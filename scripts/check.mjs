@@ -126,6 +126,14 @@ if (wanted('lint')) {
   } else {
     skip('prettier --check (outside web/)', 'root node_modules missing; run `pnpm run setup`');
   }
+  if (!lesson) {
+    // The doctor is a linter many threads depend on, so it has tests of its own.
+    run('lesson doctor self-tests', 'node', [
+      '--test',
+      '--test-reporter=dot',
+      'scripts/tests/*.test.mjs',
+    ]);
+  }
 }
 
 // ------------------------------------------------------------------------------ py
