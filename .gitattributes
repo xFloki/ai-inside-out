@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.bin binary
+*.png binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.woff2 binary
+# Generated or bulky: keep them out of diffs and language statistics.
+web/public/data/** linguist-generated=true -diff
+web/public/media/** linguist-generated=true
+uv.lock linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+web/pnpm-lock.yaml linguist-generated=true

@@ -1,0 +1,24 @@
+AI Inside Out: licence for text, figures and media
+
+Copyright (c) 2026 The AI Inside Out contributors
+
+The lesson text, explanations, figures, diagrams, screenshots, GIFs and videos
+in this repository (the "content": in particular the prose in README files, the
+files under docs/, web/src/content/ and web/public/media/) are licensed under
+the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+You may share and adapt the content for any purpose, including commercially, as
+long as you give appropriate credit, link to the licence, and say whether you
+made changes.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:           https://creativecommons.org/licenses/by/4.0/
+
+Suggested credit: "AI Inside Out (https://github.com/xFloki/ai-inside-out), CC BY 4.0".
+
+The source code (Python, TypeScript, Svelte, Astro, scripts and configuration)
+is licensed separately under the MIT License: see the LICENSE file.
+
+Third-party material keeps its own licence: model weights and datasets that the
+lessons download are listed, with their licences, in the README of the lesson
+that uses them.

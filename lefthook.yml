@@ -1,0 +1,14 @@
+# Git hooks. Installed by `pnpm install` at the repo root (lefthook's postinstall).
+# The same checks run in CI through `pnpm check`; the hook only makes the feedback faster.
+pre-commit:
+  parallel: true
+  commands:
+    ruff:
+      glob: '*.py'
+      run: uv run --no-sync ruff check {staged_files} && uv run --no-sync ruff format --check {staged_files}
+      fail_text: 'Run `pnpm format` and stage the result.'
+    prettier:
+      glob: '*.{md,json,yml,yaml,mjs,js}'
+      exclude: '(^web/|^docs/PLAN\.md$|pnpm-lock\.yaml$)'
+      run: pnpm exec prettier --check --log-level warn {staged_files}
+      fail_text: 'Run `pnpm format` and stage the result.'
