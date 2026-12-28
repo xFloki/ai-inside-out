@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const DIST = path.join(WEB_ROOT, 'dist');
+export const DIST = process.env.AIO_DIST ? path.resolve(process.env.AIO_DIST) : path.join(WEB_ROOT, 'dist');
 export const BASE = (process.env.BASE_PATH ?? '/ai-inside-out').replace(/\/+$/, '');
 
 const TYPES = {
