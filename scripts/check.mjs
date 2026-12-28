@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// The single gate for this repository. Runs every deterministic check and prints one summary.
+//
+//   pnpm check                        everything, as CI runs it
+//   pnpm check:lesson <lessonId>      only what one lesson needs (its tests, doctor, site build, verify)
+//   pnpm check:lesson <lessonId> --fast   skip the site build and the browser check (inner loop)
+//   pnpm lint                         only the fast static checks
+//
+// Options: --only <group>[,<group>]  groups: lint, py, doctor, web, verify
+//          --skip <group>[,<group>]
+//          --block <Bxx>             also check that changed files stay inside that block's paths
+//
+// Every step runs even if an earlier one failed, so one run shows everything that is broken.
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LESSON_ID = /^m\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+$/;
+const GROUPS = ['lint', 'py', 'doctor', 'web', 'verify'];
+
+function parseArgs(argv) {
+  const args = { lesson: null, fast: false, only: null, skip: [], block: null };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--lesson')
+      continue; // `pnpm check:lesson <id>` passes the id as the next positional
+    else if (a === '--fast') args.fast = true;
+    else if (a === '--only') args.only = argv[++i].split(',');
+    else if (a === '--skip') args.skip = argv[++i].split(',');
+    else if (a === '--block') args.block = argv[++i];
+    else if (a === '--') continue;
+    else if (a.startsWith('-')) fail(`Unknown option ${a}. See the header of scripts/check.mjs.`);
+    else if (!args.lesson) args.lesson = a.replace(/^lessons\//, '').replace(/\/$/, '');
+    else
+      fail(
+        `Unexpected argument ${a}. Pass one lesson id, for example m04_transformer/l05_build_a_gpt.`,
+      );
+  }
+  for (const g of [...(args.only ?? []), ...args.skip]) {
+    if (!GROUPS.includes(g)) fail(`Unknown group "${g}". Groups: ${GROUPS.join(', ')}.`);
+  }
+  if (argv.includes('--lesson') && !args.lesson) {
+    fail('Usage: pnpm check:lesson <lessonId>   (for example m04_transformer/l05_build_a_gpt)');
+  }
+  if (args.lesson && !LESSON_ID.test(args.lesson)) {
+    fail(`"${args.lesson}" is not a lesson id. Expected the form m04_transformer/l05_build_a_gpt.`);
+  }
+  return args;
+}
+
+function fail(message) {
+  console.error(`check: ${message}`);
+  process.exit(2);
+}
+
+const args = parseArgs(process.argv.slice(2));
+const wanted = (group) =>
+  (args.only ? args.only.includes(group) : true) && !args.skip.includes(group);
+
+const webPackagePath = path.join(ROOT, 'web', 'package.json');
+const webScripts = existsSync(webPackagePath)
+  ? (JSON.parse(readFileSync(webPackagePath, 'utf8')).scripts ?? {})
+  : null;
+const webInstalled = existsSync(path.join(ROOT, 'web', 'node_modules'));
+
+const results = [];
+
+function run(name, command, commandArgs, { okCodes = [0], hint = null } = {}) {
+  const printable = [command, ...commandArgs].join(' ');
+  console.log(`\n\x1b[1m▶ ${name}\x1b[0m  \x1b[2m${printable}\x1b[0m`);
+  const started = Date.now();
+  const result = spawnSync(command, commandArgs, { cwd: ROOT, stdio: 'inherit', env: process.env });
+  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  const ok = result.status !== null && okCodes.includes(result.status);
+  if (!ok && result.error) console.error(`  could not start: ${result.error.message}`);
+  if (!ok && hint) console.error(`\n  \x1b[33mhint:\x1b[0m ${hint}`);
+  results.push({ name, status: ok ? 'pass' : 'FAIL', seconds, printable });
+  return ok;
+}
+
+function skip(name, reason) {
+  results.push({ name, status: 'skip', seconds: '-', printable: reason });
+}
+
+function web(name, script, extra = []) {
+  if (!webScripts) return skip(name, 'web/ does not exist yet (block FW creates it)');
+  if (!webScripts[script]) return skip(name, `web/package.json has no "${script}" script yet`);
+  if (!webInstalled) {
+    results.push({ name, status: 'FAIL', seconds: '-', printable: 'web/node_modules is missing' });
+    console.error(
+      `\n✖ ${name}: web dependencies are not installed. Run \`pnpm run setup\` from the repo root.`,
+    );
+    return false;
+  }
+  return run(name, 'pnpm', ['--dir', 'web', 'run', script, ...extra]);
+}
+
+const lesson = args.lesson;
+const lessonPy = lesson ? path.join('lessons', lesson) : null;
+const hasLessonPy = lesson ? existsSync(path.join(ROOT, lessonPy)) : true;
+const hasLessonPage = lesson
+  ? existsSync(path.join(ROOT, 'web', 'src', 'content', 'lessons', `${lesson}.mdx`))
+  : true;
+
+// ---------------------------------------------------------------------------- lint
+if (wanted('lint')) {
+  // Ruff is fast enough to always lint the whole Python tree, so a lesson cannot break a neighbour.
+  run('ruff check', 'uv', ['run', '--no-sync', 'ruff', 'check', '.'], {
+    hint: 'Most findings fix themselves with `pnpm format`.',
+  });
+  run('ruff format --check', 'uv', ['run', '--no-sync', 'ruff', 'format', '--check', '.'], {
+    hint: 'Run `pnpm format` to reformat.',
+  });
+  if (existsSync(path.join(ROOT, 'node_modules', '.bin', 'prettier'))) {
+    run(
+      'prettier --check (outside web/)',
+      'pnpm',
+      ['exec', 'prettier', '--check', '--log-level', 'warn', '.'],
+      {
+        hint: 'Run `pnpm format` to reformat.',
+      },
+    );
+  } else {
+    skip('prettier --check (outside web/)', 'root node_modules missing; run `pnpm run setup`');
+  }
+}
+
+// ------------------------------------------------------------------------------ py
+if (wanted('py')) {
+  if (lesson && !hasLessonPy) {
+    skip('pytest', `lessons/${lesson}/ does not exist`);
+  } else {
+    const target = lesson ? [lessonPy] : [];
+    run('pytest', 'uv', ['run', '--no-sync', 'pytest', '-q', ...target], {
+      hint: lesson
+        ? 'Exit code 5 means no tests were collected: every lesson with code needs a test_*.py.'
+        : null,
+    });
+  }
+}
+
+// -------------------------------------------------------------------------- doctor
+if (wanted('doctor')) {
+  if (existsSync(path.join(ROOT, 'scripts', 'check-lessons.mjs'))) {
+    const doctorArgs = ['scripts/check-lessons.mjs'];
+    if (lesson) doctorArgs.push(lesson);
+    if (args.block) doctorArgs.push('--block', args.block);
+    run('lesson doctor', 'node', doctorArgs);
+  } else {
+    skip('lesson doctor', 'scripts/check-lessons.mjs is not written yet');
+  }
+}
+
+// ----------------------------------------------------------------------------- web
+if (wanted('web') && !(lesson && args.fast)) {
+  if (lesson && !hasLessonPage) {
+    skip(
+      'site checks',
+      `web/src/content/lessons/${lesson}.mdx does not exist yet (Python-first is fine)`,
+    );
+  } else {
+    web('astro check', 'check');
+    web('vitest', 'test');
+    web('astro build', 'build');
+  }
+}
+
+// -------------------------------------------------------------------------- verify
+if (wanted('verify') && lesson && !args.fast) {
+  if (!hasLessonPage) skip('verify (browser)', 'the lesson page does not exist yet');
+  else web('verify (browser)', 'verify', [lesson]);
+}
+
+// ------------------------------------------------------------------------- summary
+const width = Math.max(...results.map((r) => r.name.length));
+console.log(`\n\x1b[1mSummary${lesson ? ` for ${lesson}` : ''}\x1b[0m`);
+for (const r of results) {
+  const colour = r.status === 'pass' ? '\x1b[32m' : r.status === 'skip' ? '\x1b[33m' : '\x1b[31m';
+  const detail = r.status === 'skip' ? `  (${r.printable})` : `  ${r.seconds}s`;
+  console.log(`  ${colour}${r.status.padEnd(4)}\x1b[0m  ${r.name.padEnd(width)}${detail}`);
+}
+const failed = results.filter((r) => r.status === 'FAIL');
+const skipped = results.filter((r) => r.status === 'skip');
+if (failed.length) {
+  console.log(
+    `\n\x1b[31m${failed.length} check(s) failed.\x1b[0m Fix them; never weaken a test, a doctor rule or a budget to get green.`,
+  );
+  process.exit(1);
+}
+console.log(
+  skipped.length
+    ? `\n\x1b[33mPassed, with ${skipped.length} step(s) skipped.\x1b[0m A lesson is only done when nothing is skipped.`
+    : '\n\x1b[32mAll checks passed.\x1b[0m',
+);
