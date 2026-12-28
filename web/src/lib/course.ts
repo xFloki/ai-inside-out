@@ -1,0 +1,74 @@
+/**
+ * Server-side view of the course: the curriculum manifest joined with the
+ * lessons that actually exist in the content collection. Used by pages and
+ * layouts only (it imports astro:content), never by islands.
+ */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { curriculum, type LessonSpec, type ModuleSpec } from '@/data/curriculum';
+import { lessonHref } from '@core/paths';
+
+export type LessonEntry = CollectionEntry<'lessons'>;
+
+/** available: published. draft: exists but only shown in dev. planned: not written yet. */
+export type LessonState = 'available' | 'draft' | 'planned';
+
+export interface CourseLesson {
+  spec: LessonSpec;
+  entry?: LessonEntry;
+  state: LessonState;
+  /** Set only when the page exists in this build. */
+  href?: string;
+  number: number;
+}
+
+export interface CourseModule {
+  spec: ModuleSpec;
+  lessons: CourseLesson[];
+  availableCount: number;
+}
+
+/**
+ * Drafts are built in dev and when AIO_DRAFTS=1 (the verify script sets it),
+ * and left out of a normal production build.
+ */
+export const SHOW_DRAFTS: boolean = import.meta.env.DEV || process.env.AIO_DRAFTS === '1';
+
+export function isPublished(entry: LessonEntry): boolean {
+  return entry.data.status !== 'draft' || SHOW_DRAFTS;
+}
+
+/** Lessons that get a page in this build. */
+export async function getBuiltLessons(): Promise<LessonEntry[]> {
+  const all = await getCollection('lessons');
+  return all.filter(isPublished);
+}
+
+export async function getCourse(): Promise<CourseModule[]> {
+  const built = await getBuiltLessons();
+  const byId = new Map(built.map((e) => [e.id, e]));
+  return curriculum.map((spec) => {
+    const lessons = spec.lessons.map((lesson, i): CourseLesson => {
+      const entry = byId.get(lesson.id);
+      const state: LessonState = !entry ? 'planned' : entry.data.status === 'draft' ? 'draft' : 'available';
+      return { spec: lesson, entry, state, href: entry ? lessonHref(lesson.id) : undefined, number: i + 1 };
+    });
+    return { spec, lessons, availableCount: lessons.filter((l) => l.state !== 'planned').length };
+  });
+}
+
+/** Previous and next lessons that have a page, in course order. */
+export async function getNeighbours(
+  lessonId: string,
+): Promise<{ prev?: CourseLesson; next?: CourseLesson }> {
+  const course = await getCourse();
+  const flat = course.flatMap((m) => m.lessons).filter((l) => l.href);
+  const i = flat.findIndex((l) => l.spec.id === lessonId);
+  if (i < 0) return {};
+  return { prev: flat[i - 1], next: flat[i + 1] };
+}
+
+/** Rough reading time: 220 words a minute, plus two minutes of playing per lesson. */
+export function estimateMinutes(body: string | undefined): number {
+  const words = (body ?? '').split(/\s+/).filter(Boolean).length;
+  return Math.max(5, Math.round(words / 220) + 2);
+}

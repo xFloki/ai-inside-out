@@ -1,0 +1,45 @@
+---
+import { href, REPO_URL, repoUrl } from '@core/paths';
+---
+
+<footer class="site-footer">
+  <div class="page inner">
+    <p>
+      <strong>AI Inside Out</strong> is an open course. Code is MIT-licensed; text and figures are
+      CC BY 4.0. Every number you see in a piece comes from code in{' '}
+      <a href={REPO_URL}>the repository</a>.
+    </p>
+    <nav aria-label="Footer">
+      <a href={href('/')}>Course map</a>
+      <a href={href('/kit/')}>Visual kit</a>
+      <a href={repoUrl('CONTRIBUTING.md')}>Contribute</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--sp-9);
+    border-top: 1px solid var(--rule-strong);
+    padding-block: var(--sp-6) var(--sp-8);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-5) var(--sp-8);
+    justify-content: space-between;
+  }
+  p {
+    max-width: 34rem;
+  }
+  strong {
+    color: var(--ink);
+  }
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+</style>

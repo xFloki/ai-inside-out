@@ -1,0 +1,24 @@
+---
+title: Linear regression
+summary: A model is a function with knobs. Loss measures how wrong it is, and gradient descent turns the knobs until it is less wrong.
+module: m01_learning_from_data
+order: 1
+block: FW
+level: intro
+prerequisites: []
+status: draft
+updated: 2026-12-29
+---
+
+## Hook
+
+Placeholder while the reference lesson is being built. Inline maths works: $\hat{y} = wx + b$.
+
+$$
+L(w, b) = \frac{1}{n} \sum_{i=1}^{n} (w x_i + b - y_i)^2
+$$
+
+```python
+def predict(x, w, b):
+    return w * x + b
+```

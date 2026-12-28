@@ -1,0 +1,267 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Base from '@/layouts/Base.astro';
+import { estimateMinutes, getNeighbours, type LessonEntry } from '@/lib/course';
+import { findLesson, findModule, lessonNumber, moduleNumber } from '@/data/curriculum';
+import { lessonHref, moduleHref, repoUrl } from '@core/paths';
+
+interface Props {
+  entry: LessonEntry;
+  headings: MarkdownHeading[];
+}
+
+const { entry, headings } = Astro.props;
+const { data } = entry;
+const mod = findModule(data.module);
+const number = lessonNumber(entry.id);
+const total = mod?.lessons.length ?? 0;
+const { prev, next } = await getNeighbours(entry.id);
+const minutes = data.minutes ?? estimateMinutes(entry.body);
+const sections = headings.filter((h) => h.depth === 2);
+const levelLabel = { intro: 'Introductory', core: 'Core', advanced: 'Advanced' }[data.level];
+const prerequisites = data.prerequisites
+  .map((id) => ({ id, spec: findLesson(id) }))
+  .filter((p) => p.spec);
+const updated = data.updated.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Base title={data.title} description={data.summary}>
+  <article data-lesson={entry.id} data-status={data.status}>
+    <header class="prose lesson-head">
+      <p class="crumb">
+        {
+          mod && (
+            <a href={moduleHref(mod.id)}>
+              Module {moduleNumber(mod.id)}, {mod.title}
+            </a>
+          )
+        }
+        <span class="of">Lesson {number} of {total}</span>
+      </p>
+      <h1>{data.title}</h1>
+      <p class="summary">{data.summary}</p>
+      <ul class="meta">
+        <li>{levelLabel}</li>
+        <li>about {minutes} min</li>
+        {data.status === 'draft' && <li class="draft">draft, not published</li>}
+        {
+          prerequisites.length > 0 && (
+            <li>
+              builds on{' '}
+              {prerequisites.map((p, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={lessonHref(p.id)}>{p.spec!.title}</a>
+                </>
+              ))}
+            </li>
+          )
+        }
+      </ul>
+    </header>
+
+    <div class="prose lesson-body">
+      <slot />
+    </div>
+
+    <footer class="prose lesson-foot">
+      <div class="next-prev">
+        {
+          prev ? (
+            <a class="np prev" href={prev.href}>
+              <span class="np-label">Previous</span>
+              <span class="np-title">{prev.spec.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a class="np next" href={next.href}>
+              <span class="np-label">Next</span>
+              <span class="np-title">{next.spec.title}</span>
+            </a>
+          ) : (
+            mod && (
+              <a class="np next" href={moduleHref(mod.id)}>
+                <span class="np-label">Back to</span>
+                <span class="np-title">{mod.title}</span>
+              </a>
+            )
+          )
+        }
+      </div>
+      <p class="colophon">
+        Code for this lesson lives in{' '}
+        <a href={repoUrl(`lessons/${entry.id}`)}><code>lessons/{entry.id}</code></a>. Last updated {updated}. Found a mistake?{' '}
+        <a href={repoUrl(`web/src/content/lessons/${entry.id}.mdx`)}>Edit this page</a>.
+      </p>
+    </footer>
+  </article>
+
+  {
+    sections.length > 2 && (
+      <nav class="toc" aria-label="On this page">
+        <ol>
+          {sections.map((h) => (
+            <li>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+</Base>
+
+<script>
+  // Highlights the section being read in the side table of contents.
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+  if (links.length) {
+    const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            links.forEach((a) => a.removeAttribute('aria-current'));
+            byId.get(e.target.id)?.setAttribute('aria-current', 'true');
+          }
+        }
+      },
+      { rootMargin: '-15% 0px -70% 0px' },
+    );
+    for (const id of byId.keys()) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+  }
+</script>
+
+<style>
+  .lesson-head {
+    padding-block: var(--sp-7) var(--sp-6);
+  }
+  .lesson-head > * {
+    max-width: var(--w-text);
+    margin-inline: auto;
+  }
+  .lesson-head > h1 {
+    margin-top: 0;
+  }
+  .lesson-body > :first-child {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+    margin-bottom: var(--sp-4);
+  }
+  .crumb a {
+    color: var(--ink-2);
+  }
+  .summary {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .meta {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--sp-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+  .meta li + li {
+    padding-left: var(--sp-5);
+    border-left: 1px solid var(--rule);
+  }
+  .draft {
+    color: var(--c-grad);
+  }
+  .lesson-foot {
+    margin-top: var(--sp-8);
+  }
+  .next-prev {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+    border-top: 1px solid var(--rule-strong);
+    padding-top: var(--sp-5);
+  }
+  .np {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    text-decoration: none;
+  }
+  .np.next {
+    text-align: right;
+  }
+  .np-label {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+  .np-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-4);
+    font-weight: 560;
+    line-height: 1.2;
+  }
+  .np:hover .np-title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.15em;
+  }
+  .colophon {
+    margin-top: var(--sp-6);
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+
+  /* Side table of contents: only where there is room beside the column. */
+  .toc {
+    display: none;
+  }
+  @media (min-width: 92rem) {
+    .toc {
+      display: block;
+      position: fixed;
+      top: 7rem;
+      left: calc(50% + var(--w-piece) / 2 + var(--sp-5));
+      width: 11rem;
+      font-size: var(--fs-0);
+      line-height: 1.35;
+    }
+    .toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-left: 1px solid var(--rule);
+    }
+    .toc a {
+      display: block;
+      padding: var(--sp-1) var(--sp-3);
+      margin-left: -1px;
+      border-left: 1px solid transparent;
+      color: var(--ink-3);
+      text-decoration: none;
+    }
+    .toc a:hover {
+      color: var(--ink);
+    }
+    .toc a[aria-current='true'] {
+      color: var(--ink);
+      border-left-color: var(--ink);
+    }
+  }
+</style>

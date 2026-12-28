@@ -1,0 +1,304 @@
+/* Reset, page typography and the prose column. Tokens live in tokens.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-2);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+@media (max-width: 30rem) {
+  body {
+    font-size: 1.0625rem;
+  }
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.012em;
+  font-variation-settings:
+    'opsz' 72,
+    'SOFT' 30,
+    'WONK' 0;
+  text-wrap: balance;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--fs-6);
+  font-variation-settings:
+    'opsz' 144,
+    'SOFT' 30,
+    'WONK' 0;
+  letter-spacing: -0.022em;
+}
+h2 {
+  font-size: var(--fs-5);
+}
+h3 {
+  font-size: var(--fs-4);
+  font-variation-settings:
+    'opsz' 36,
+    'SOFT' 30,
+    'WONK' 0;
+}
+h4 {
+  font-size: var(--fs-3);
+  font-variation-settings:
+    'opsz' 24,
+    'SOFT' 30,
+    'WONK' 0;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  transition: text-decoration-color var(--t-fast) var(--ease);
+}
+a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 0.14em;
+}
+
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--c-token) 35%, transparent);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-variant-ligatures: none;
+}
+
+:not(pre) > code {
+  background: var(--paper-sunk);
+  padding: 0.1em 0.35em;
+  border-radius: var(--r-chip);
+}
+
+kbd {
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: var(--r-chip);
+  padding: 0.05em 0.4em;
+  background: var(--paper-raised);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: var(--sp-7) 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Numbers that should line up. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Words in prose that name a kind of data take that kind's ink:
+   <span class="k-vector">embedding</span>. Kept for the first mention only. */
+.k-token { color: var(--c-token); }
+.k-vector { color: var(--c-vector); }
+.k-attention { color: var(--c-attention); }
+.k-param { color: var(--c-param); }
+.k-grad { color: var(--c-grad); }
+.k-prob { color: var(--c-prob); }
+.k-tool { color: var(--c-tool); }
+[class^='k-'], [class*=' k-'] { font-weight: 600; }
+
+/* ── Page frame ─────────────────────────────────────────── */
+
+.page {
+  width: min(100% - 2 * var(--gutter), var(--w-page));
+  margin-inline: auto;
+}
+
+/* ── Prose ──────────────────────────────────────────────── */
+/* The prose container is as wide as a piece may get. Text blocks are held to
+   the reading column; instruments (which arrive inside <astro-island>) size
+   themselves up to --w-piece. */
+
+.prose {
+  width: min(100% - 2 * var(--gutter), var(--w-piece));
+  margin-inline: auto;
+}
+
+.prose > :not(astro-island, .breakout) {
+  max-width: var(--w-text);
+  margin-inline: auto;
+}
+
+.prose > * + * {
+  margin-top: var(--sp-5);
+}
+
+.prose > h2 {
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--rule-strong);
+}
+
+.prose > h3 {
+  margin-top: var(--sp-7);
+}
+
+.prose > h2 + *,
+.prose > h3 + * {
+  margin-top: var(--sp-4);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+.prose li + li {
+  margin-top: var(--sp-2);
+}
+.prose li::marker {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.prose blockquote {
+  margin-block: var(--sp-5);
+  padding-left: var(--sp-5);
+  border-left: 3px solid var(--rule-strong);
+  font-family: var(--font-display);
+  font-size: var(--fs-3);
+  line-height: 1.4;
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--fs-1);
+  font-variant-numeric: tabular-nums;
+}
+.prose th {
+  text-align: left;
+  font-weight: 650;
+  border-bottom: 1px solid var(--rule-strong);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
+}
+.prose td {
+  border-bottom: 1px solid var(--rule);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) 0;
+  vertical-align: top;
+}
+
+/* Code blocks (Shiki, dual theme). */
+.prose pre,
+pre.astro-code {
+  margin-block: var(--sp-5);
+  padding: var(--sp-4) var(--sp-5);
+  background: var(--paper-raised) !important;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-page);
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 4;
+}
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+}
+
+/* KaTeX: display maths may scroll sideways on phones instead of overflowing. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--sp-2);
+  margin-block: var(--sp-5);
+}
+.katex {
+  font-size: 1.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Capture mode (web/scripts/capture.mjs) ─────────────────
+   ?capture=<pieceId> shows only that piece, filling a 1280×720 viewport. */
+html.is-capture body {
+  background: var(--inst-bg);
+  overflow: hidden;
+}
+html.is-capture .site-header,
+html.is-capture .site-footer {
+  display: none;
+}
