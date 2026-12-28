@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import 'katex/dist/katex.min.css';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import SiteHeader from '@/components/SiteHeader.astro';
+import SiteFooter from '@/components/SiteFooter.astro';
+import { asset } from '@core/paths';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const SITE_NAME = 'AI Inside Out';
+const { title, description = 'Learn AI by opening it up: clear explanations, code written from scratch, and interactive pieces that show what happens inside.' } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: learn AI by opening it up`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <script is:inline>
+      // Theme: the stored choice wins, otherwise follow the system. Runs before paint.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('aio-theme');
+        } catch (e) {}
+        var forced = new URLSearchParams(location.search).get('theme');
+        var theme = forced || stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+        if (new URLSearchParams(location.search).has('capture')) {
+          document.documentElement.classList.add('is-capture');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--sp-4);
+    top: -4rem;
+    background: var(--ink);
+    color: var(--paper);
+    padding: var(--sp-2) var(--sp-4);
+    z-index: 100;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    top: var(--sp-3);
+  }
+  main {
+    min-height: 60vh;
+  }
+</style>

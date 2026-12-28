@@ -1,0 +1,62 @@
+---
+import Base from '@/layouts/Base.astro';
+import CourseMap from '@/components/CourseMap.astro';
+import { curriculum, lessonCount } from '@/data/curriculum';
+import { getCourse } from '@/lib/course';
+
+const course = await getCourse();
+const available = course.reduce((n, m) => n + m.availableCount, 0);
+---
+
+<Base>
+  <section class="page hero">
+    <h1>Learn AI by opening it up.</h1>
+    <p class="lead">
+      Every idea in this course comes three ways: explained in plain words, written from scratch in
+      code you can run, and built into an interactive piece that shows what is happening inside the
+      model while you play with it.
+    </p>
+    <p class="count num">
+      {curriculum.length} modules, {lessonCount} lessons, {available} available now
+    </p>
+  </section>
+
+  <section class="page">
+    <h2>The course</h2>
+    <p class="how">
+      Start at the top and go down, or jump to what you need. A filled lamp means the lesson is
+      ready; ★ marks the pieces that get the most care.
+    </p>
+    <CourseMap />
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(var(--sp-7), 9vw, var(--sp-9)) var(--sp-8);
+  }
+  h1 {
+    font-size: var(--fs-7);
+    max-width: 12ch;
+  }
+  .lead {
+    margin-top: var(--sp-5);
+    max-width: 40rem;
+    font-size: var(--fs-3);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .count {
+    margin-top: var(--sp-5);
+    font-size: var(--fs-0);
+    color: var(--ink-3);
+  }
+  h2 {
+    margin-bottom: var(--sp-3);
+  }
+  .how {
+    max-width: var(--w-text);
+    color: var(--ink-2);
+    margin-bottom: var(--sp-6);
+  }
+</style>

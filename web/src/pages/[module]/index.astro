@@ -1,0 +1,155 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getCourse, type CourseModule } from '@/lib/course';
+import { moduleNumber } from '@/data/curriculum';
+import { slugPart, href, repoUrl } from '@core/paths';
+
+export async function getStaticPaths() {
+  const course = await getCourse();
+  return course.map((m) => ({ params: { module: slugPart(m.spec.id) }, props: { module: m } }));
+}
+
+interface Props {
+  module: CourseModule;
+}
+const { module: m } = Astro.props;
+---
+
+<Base title={m.spec.title} description={m.spec.tagline}>
+  <header class="page head">
+    <p class="crumb"><a href={href('/') + '#course'}>Course</a> / Module {moduleNumber(m.spec.id)}</p>
+    <h1>{m.spec.title}</h1>
+    <p class="lead">{m.spec.tagline}</p>
+  </header>
+
+  <section class="page">
+    <ol class="lessons">
+      {
+        m.lessons.map((l) => (
+          <li class:list={['lesson', `is-${l.state}`]}>
+            <span class="n num" aria-hidden="true">
+              {String(l.number).padStart(2, '0')}
+            </span>
+            <div class="body">
+              <h2>
+                {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
+                {l.state === 'planned' && <span class="state">planned</span>}
+                {l.state === 'draft' && <span class="state">draft</span>}
+              </h2>
+              <dl>
+                <div>
+                  <dt>You will understand</dt>
+                  <dd>{l.spec.understand}</dd>
+                </div>
+                <div>
+                  <dt>You will run</dt>
+                  <dd>{l.spec.code}</dd>
+                </div>
+                <div>
+                  <dt>You will play with</dt>
+                  <dd>
+                    {l.spec.piece}
+                    {l.spec.star > 0 && <span class="star"> ★</span>}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="code-link">
+      Code for this module:{' '}<a href={repoUrl(`lessons/${m.spec.id}`)}><code>lessons/{m.spec.id}</code></a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .head {
+    padding-block: var(--sp-7) var(--sp-6);
+  }
+  .crumb {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+    margin-bottom: var(--sp-3);
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    color: var(--ink-2);
+    max-width: var(--w-text);
+  }
+  .lessons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .lesson {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--rule);
+  }
+  .n {
+    color: var(--ink-3);
+    font-size: var(--fs-1);
+    padding-top: 0.4rem;
+  }
+  h2 {
+    font-size: var(--fs-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-3);
+  }
+  .is-planned h2 {
+    color: var(--ink-2);
+  }
+  .state {
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink-3);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-chip);
+    padding: 0.1em 0.5em;
+  }
+  dl {
+    margin: var(--sp-3) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-4) var(--sp-6);
+    font-size: var(--fs-1);
+    line-height: 1.5;
+  }
+  dt {
+    color: var(--ink-3);
+    font-size: var(--fs-0);
+  }
+  dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+  .is-available dd {
+    color: var(--ink);
+  }
+  .star {
+    color: var(--ink-3);
+  }
+  .code-link {
+    margin-top: var(--sp-5);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+  @media (max-width: 48rem) {
+    dl {
+      grid-template-columns: 1fr;
+      gap: var(--sp-3);
+    }
+    .lesson {
+      grid-template-columns: 2.25rem 1fr;
+    }
+  }
+</style>

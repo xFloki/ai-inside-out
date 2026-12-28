@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+import Lesson from '@/layouts/Lesson.astro';
+import { getBuiltLessons, type LessonEntry } from '@/lib/course';
+import { slugPart } from '@core/paths';
+
+export async function getStaticPaths() {
+  const lessons = await getBuiltLessons();
+  return lessons.map((entry) => {
+    const [mod, lesson] = entry.id.split('/');
+    return { params: { module: slugPart(mod), lesson: slugPart(lesson) }, props: { entry } };
+  });
+}
+
+interface Props {
+  entry: LessonEntry;
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+
+<Lesson entry={entry} headings={headings}>
+  <Content />
+</Lesson>
