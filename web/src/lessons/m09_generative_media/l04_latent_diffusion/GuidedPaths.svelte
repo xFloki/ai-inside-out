@@ -99,6 +99,7 @@
 
   const others = $derived(latents ? split(latents, digit, false) : null);
   const target = $derived(latents ? split(latents, digit, true) : null);
+  const realSpread = $derived(target ? spread(target) : 0);
   function split(l: Latents, wanted: number, same: boolean): number[] {
     const out: number[] = [];
     for (let i = 0; i < l.n; i++) {
@@ -113,7 +114,7 @@
   const thumb = $derived(wide ? (capturing ? 100 : 108) : Math.floor((stage.width - 3 * 8) / 4));
 
   function draw(p: Painter) {
-    p.grid([-2, 0, 2]);
+    p.grid([-4, -2, 0, 2, 4]);
     const { ctx } = p;
     if (others) p.dots(others, others.length / 2, p.color('vector'), 1.4, 0.22);
     if (target) p.dots(target, target.length / 2, p.color('vector'), 2, 0.95);
@@ -213,14 +214,22 @@
       {:else if !finished}
         At every step the network looks at each code twice, with the label {digit} and without it, and
         the difference pulls the codes towards the {digit}s.
-      {:else if scale < 0.75}
+      {:else if hits < 0.7 * N && scale < 1}
         With so little guidance the label hardly counts: only {hits} of {N} codes ended among the
         {digit}s.
-      {:else if scale > 5}
-        {hits} of {N} codes ended among the {digit}s, but they crowd into a small part of the
-        region, so the images look alike.
+      {:else if hits < 0.7 * N && scale > 3}
+        Only {hits} of {N} codes ended among the {digit}s. Guidance this strong pushed many of the
+        others past the region.
+      {:else if hits < 0.7 * N}
+        {hits} of {N} codes ended among the {digit}s. Try more steps, or a different guidance.
+      {:else if finalSpread < 0.8 * realSpread}
+        {hits} of {N} codes ended among the {digit}s, but they fill only part of the region: their
+        spread is {fmt(finalSpread)}, against {fmt(realSpread)} for real {digit}s.
+      {:else if finalSpread > 1.25 * realSpread}
+        {hits} of {N} codes ended among the {digit}s, scattered more widely than real ones: their
+        spread is {fmt(finalSpread)}, against {fmt(realSpread)}.
       {:else}
-        {hits} of {N} codes ended among the {digit}s, spread over their region.
+        {hits} of {N} codes ended among the {digit}s, about as varied as real ones.
       {/if}
     {/snippet}
 
@@ -230,8 +239,12 @@
   </Scene>
 
   {#snippet readout()}
-    <Readout label={`end among the ${digit}s`} value={`${hits} of ${N}`} kind="prob" />
-    <Readout label="spread of the ends" value={fmt(finalSpread)} />
+    <Readout
+      label={`end among the ${digit}s`}
+      value={finished ? `${hits} of ${N}` : '…'}
+      kind="prob"
+    />
+    <Readout label="spread of the ends" value={finished ? fmt(finalSpread) : '…'} />
     <Legend
       items={[
         { kind: 'vector', label: `real codes, the ${digit}s bright`, mark: 'dot' },

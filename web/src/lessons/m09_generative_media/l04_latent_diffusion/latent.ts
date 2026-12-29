@@ -14,7 +14,7 @@ import {
 } from '@lessons/m09_generative_media/_shared/mlp';
 
 export const LESSON = 'm09_generative_media/l04_latent_diffusion';
-export const DOMAIN = [-3.6, 3.6, -3.6, 3.6] as const;
+export const DOMAIN = [-5, 5, -5, 5] as const;
 /** The extra class that means "no label given". */
 export const NO_LABEL = 10;
 const N_FREQ = 4;

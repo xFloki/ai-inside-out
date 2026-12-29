@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+from dataclasses import asdict
+
 import pytest
 
 from lessons.common.export import read_json
 from lessons.m08_agents.l08_agent_graphs import export
-from lessons.m08_agents.l08_agent_graphs.graph import END, Graph, edit
+from lessons.m08_agents.l08_agent_graphs.graph import END, Checkpoint, Graph, edit
 from lessons.m08_agents.l08_agent_graphs.refunds import (
     EDGES,
     MAX_DRAFTS,
@@ -97,6 +100,21 @@ def test_going_back_and_answering_differently_keeps_the_first_history():
     assert yes[-1].state["decision"] == "approved"
     assert no[-1].state["decision"] == "rejected"
     assert "answer" not in history[-1].state
+
+
+def test_a_paused_run_survives_a_restart():
+    """The checkpoint is plain data: write it as JSON, forget the program, and go on."""
+    first = build(scripted_model(), Payments())
+    history = first.begin(initial("chair"))
+    first.run(history)
+    text = json.dumps(asdict(history[-1]))
+
+    saved = json.loads(text)
+    checkpoint = Checkpoint(saved["step"], saved["state"], tuple(saved["due"]))
+    payments = Payments()
+    later = edit([checkpoint], checkpoint.step, answer="yes")
+    assert build(scripted_model(), payments).run(later) == "done"
+    assert payments.paid == [("B42", 180)]
 
 
 def test_after_a_crash_only_the_key_prevents_a_second_refund():

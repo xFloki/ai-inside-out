@@ -10,7 +10,7 @@ export type Part = 'header' | 'content' | 'end' | 'sep';
 export interface StreamToken {
   id: number;
   text: string;
-  /** One id of its own in the vocabulary, never produced by tokenizing normal text. */
+  /** One id of its own in the vocabulary, reserved for marking the structure of the chat. */
   special: boolean;
   message: number;
   role: Role;

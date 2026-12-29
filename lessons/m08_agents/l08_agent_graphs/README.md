@@ -4,7 +4,7 @@
 
 An agent written as a graph: nodes that do the work, edges that choose what runs next, and one
 shared state that is saved after every step. You will build the engine in about 60 lines and see
-it branch, run two nodes at once, loop, wait for a person, crash and continue.
+it branch, run two nodes in one step, loop, wait for a person, crash and continue.
 
 ![The refund graph stops before the approval node, a person says yes, and the run goes on to the refund and the reply](../../../web/public/media/m08_agents/l08_agent_graphs/graph-runner.gif)
 
@@ -62,7 +62,7 @@ the double payment are real behavior of the code.
 ## How it works
 
 One step of the engine has four parts: run every node that is due on the same copy of the state,
-merge what they return, save a checkpoint, and ask the edges who is due next. A run ends when
+merge what they return, ask the edges who is due next, and save a checkpoint. A run ends when
 nobody is.
 
 - **Merging.** A node returns only the keys it changes. Two nodes that write the same key in the
@@ -77,7 +77,7 @@ nobody is.
 ## Go deeper
 
 - LangChain, [_Graph API overview_](https://docs.langchain.com/oss/python/langgraph/graph-api). State,
-  nodes, edges, reducers and steps in the most used library of this kind.
+  nodes, edges, reducers and steps in a widely used library of this kind.
 - LangChain, [_Durable execution_](https://docs.langchain.com/oss/python/langgraph/durable-execution).
   Checkpoints, and why side effects must be safe to repeat.
 - Malewicz et al., [_Pregel: A System for Large-Scale Graph Processing_](https://doi.org/10.1145/1807167.1807184)

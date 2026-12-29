@@ -1,9 +1,11 @@
-"""Record the lesson's experiment on a real model. About 10 minutes on 4 CPU cores.
+"""Record the lesson's experiment on a real model. About 30 minutes on 4 CPU cores.
 
     uv run python -m lessons.m06_working_with_llms.l02_structured_output.record
 
 For each of the 24 messages, Qwen3-1.7B writes a ticket twice with greedy decoding:
-once freely, and once with ``constrained_decode`` and the ticket grammar. For the
+once freely, and once with ``constrained_decode`` and the ticket grammar. Both are done
+with the prompt that describes the JSON ("told") and with one that never mentions it
+("not_told"), which shows what the grammar can do without the model's help. For the
 constrained run every step is saved: the grammar state, how many tokens were
 allowed, how much of the model's probability they held, the model's favorite
 tokens and whether each was allowed, and the token that was picked.
@@ -26,7 +28,11 @@ from lessons.m06_working_with_llms.l02_structured_output.constrain import (
     free_decode,
     text_of,
 )
-from lessons.m06_working_with_llms.l02_structured_output.extract import RECORDED, build_messages
+from lessons.m06_working_with_llms.l02_structured_output.extract import (
+    RECORDED,
+    build_messages,
+    load_recorded,
+)
 from lessons.m06_working_with_llms.l02_structured_output.grammar import (
     TICKET_SCHEMA,
     Machine,
@@ -64,45 +70,53 @@ def describe(step: Step, machine: Machine, vocab: list[str]) -> dict:
     }
 
 
+def run(model: HFTokenModel, machine: Machine, text: str, *, describe_format: bool) -> dict:
+    """One message, answered freely and under the grammar."""
+    prompt_ids = model.encode_chat(build_messages(text, describe_format=describe_format))
+    free_ids = free_decode(model, prompt_ids, stop_id=model.stop_id, max_tokens=MAX_TOKENS)
+    steps = constrained_decode(model, machine, prompt_ids, max_tokens=MAX_TOKENS)
+    return {
+        "prompt_tokens": len(prompt_ids),
+        "free": {
+            "text": model.tokenizer.decode(free_ids),
+            "tokens": [model.vocab[i] for i in free_ids],
+        },
+        "constrained": {
+            "text": text_of(steps, model.vocab),
+            "steps": [describe(step, machine, model.vocab) for step in steps],
+        },
+    }
+
+
 def main() -> None:
     seed_everything(0)
+    data = load_recorded() if RECORDED.exists() else {"runs": {}}
     model = HFTokenModel()
     machine = compile_schema(TICKET_SCHEMA)
-    rows = []
-    for index, ticket in enumerate(TICKETS):
-        started = time.time()
-        prompt_ids = model.encode_chat(build_messages(ticket.text))
-        free_ids = free_decode(model, prompt_ids, stop_id=model.stop_id, max_tokens=MAX_TOKENS)
-        steps = constrained_decode(model, machine, prompt_ids, max_tokens=MAX_TOKENS)
-        rows.append(
-            {
-                "message": ticket.text,
-                "prompt_tokens": len(prompt_ids),
-                "free": {
-                    "text": model.tokenizer.decode(free_ids),
-                    "tokens": [model.vocab[i] for i in free_ids],
-                },
-                "constrained": {
-                    "text": text_of(steps, model.vocab),
-                    "steps": [describe(step, machine, model.vocab) for step in steps],
-                },
-            }
-        )
-        print(
-            f"{index + 1:>2}/{len(TICKETS)} {time.time() - started:4.0f} s  {rows[-1]['constrained']['text']}",
-            flush=True,
-        )
-        print(f"       free: {rows[-1]['free']['text']!r}", flush=True)
-
-    data = {
+    data |= {
         "model": MODEL,
         "vocab_size": len(model.vocab),
         "text_tokens": sum(text != "" for text in model.vocab),
         "states": len(machine.edges),
-        "rows": rows,
     }
     RECORDED.parent.mkdir(exist_ok=True)
-    RECORDED.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    for name, describe_format in (("told", True), ("not_told", False)):
+        rows = data["runs"].setdefault(name, [])
+        for index in range(len(rows), len(TICKETS)):  # continue where an earlier run stopped
+            started = time.time()
+            text = TICKETS[index].text
+            rows.append(
+                {"message": text, **run(model, machine, text, describe_format=describe_format)}
+            )
+            RECORDED.write_text(
+                json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+            )
+            row = rows[-1]
+            print(
+                f"{name} {index + 1:>2}/{len(TICKETS)} {time.time() - started:4.0f} s", flush=True
+            )
+            print(f"  free:        {row['free']['text']!r}", flush=True)
+            print(f"  constrained: {row['constrained']['text']}", flush=True)
 
 
 if __name__ == "__main__":

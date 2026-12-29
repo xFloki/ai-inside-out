@@ -44,7 +44,7 @@ def load_folder(folder: Path) -> dict[str, str]:
 
 
 def split_sentences(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Þ¿¡])", text) if s.strip()]
 
 
 # region: chunking

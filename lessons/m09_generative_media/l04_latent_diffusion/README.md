@@ -58,11 +58,12 @@ $$
 
 On MNIST codes with the diffusion model, a scale of 0 lands on the requested digit 10% of the time,
 1 gives 77%, and 2 gives 90%. The spread of the codes falls from 0.98 to 0.48 and 0.37; real codes
-of one class have 0.54. At 8 the codes overshoot and hits drop to 85%.
+of one class have 0.54. At 8 hits drop to 85%, mostly because the 2s and the 9s overshoot their
+region.
 
 **Flow matching.** The same network can learn the direction of the straight line from data to noise
 instead of the noise. Its sampling paths are straighter, so few steps are enough: with 2 steps
-the average distance to real codes is 0.117, against 0.190 for diffusion. With 20 steps both
+the average distance to the nearest real code, and back, is 0.117, against 0.190 for diffusion. With 20 steps both
 reach 0.073.
 
 MNIST is by Yann LeCun, Corinna Cortes and Christopher Burges, CC BY-SA 3.0. The export contains

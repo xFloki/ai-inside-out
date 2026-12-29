@@ -132,7 +132,7 @@ def execute(call: ToolCall, tools: dict[str, Tool]) -> str:
     if problems:
         return json.dumps({"error": "; ".join(problems)})
     try:
-        return json.dumps(tools[call.name].run(**call.arguments))
+        return json.dumps(tools[call.name].run(**call.arguments), allow_nan=False)
     except Exception as error:
         return json.dumps({"error": str(error)})
 
