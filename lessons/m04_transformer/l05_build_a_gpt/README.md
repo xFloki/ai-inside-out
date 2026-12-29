@@ -20,7 +20,7 @@ the GPT-2 class of Hugging Face Transformers and gets the same logits.
 | `model.py`             | The GPT in PyTorch: attention, MLP, block, the model, `generate`. Start here.                  |
 | `data.py`              | The character tokenizer (65 characters) and the batches of 128-character windows.              |
 | `train.py`             | The training loop: AdamW, warm-up and cosine learning rate, 9 saved checkpoints.               |
-| `gap.py`               | Why unseen text has a higher loss: how much is memorization, how much is other plays.          |
+| `gap.py`               | Why unseen text has a higher loss: how much is memorization, how much is different text.       |
 | `inference.py`         | The same forward pass in NumPy, keeping attention, residual stream and early guesses.          |
 | `anatomy.py`           | Where each attention head looks, and how good the guess is after every sublayer.               |
 | `with_transformers.py` | Our weights inside the GPT-2 class of Hugging Face Transformers.                               |
@@ -131,15 +131,16 @@ predictions at once, because the causal mask lets position $t$ see only position
 - **It built its own n-gram window.** In block 1, head 3 puts 100% of its attention on the
   character before and head 4 puts 99% on the one before that. Nobody designed that.
 - **One head tracks line breaks.** Block 2, head 4 spends 66% of its attention on a character
-  that makes up 4.2% of the text: a line break says whether a name or a speech comes next.
+  that makes up 4.2% of the text: line breaks mark where lines, names and speeches begin.
 - **Attention fetches, the MLP decides.** Reading the residual stream early, the guess gains 1
   to 3 points of accuracy after each attention step and 6 to 15 points after each MLP.
 - **Training loss flatters.** 1.24 on the training text against 1.48 on unseen text at the end.
 - **One byte per parameter is enough here.** The page loads int8 weights (0.8 MB per checkpoint
   instead of 3.3 MB). On the same windows the loss is 1.448 before and after rounding.
 - `gap.py` splits the gap between training text and unseen text. With one seed, at step 8,000 the loss
-  is 1.241 on the text it trained on, 1.344 on unseen text from the same plays and 1.499 on other
-  plays: about 0.10 is memorization and 0.16 is the change of play.
+  is 1.241 on the text it trained on, 1.344 on unseen blocks taken from the same part of the
+  corpus and 1.499 on the last 10%, which is the rest of The Taming of the Shrew and The Tempest, a
+  play it never met: about 0.10 is memorization and 0.16 is the change of text.
 
 ## Go deeper
 

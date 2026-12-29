@@ -6,7 +6,7 @@ order: 7
 block: B15
 level: core
 prerequisites: [m02_neural_networks/l03_backprop, m09_generative_media/l03_diffusion]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -114,7 +114,7 @@ We record 1,500 games of 100 steps, played by a small script that mostly runs af
 </Fragment>
 </WalkStep>
 <WalkStep title="Predict one step">
-Each of the 256 pixels is a yes-or-no question: will it be lit? The network answers with a probability, and <Term id="cross-entropy">cross-entropy</Term> scores it. The action enters as three extra inputs, one per action.
+Each of the 256 pixels is a yes-or-no question: will it be lit? The network answers with a probability, and <Term id="cross-entropy">cross-entropy</Term> scores it. Cross-entropy rewards the same hedge as above: with four equally likely places, the best answer is 25% for each. The action enters as three extra inputs, one per action.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -145,14 +145,14 @@ Now cut the network off from the real game. Its prediction becomes its next inpu
   step={0.01}
   tolerance={0.05}
   format="pct"
-  explain="0.999 multiplied by itself 150 times is about 0.86. The real dreams do worse: 70%. The network feeds back its probabilities, not clean pixels. A frame can count as right and still be slightly blurred, and the blur grows until a pixel flips. Round every dreamed pixel to on or off, and 88% survive."
+  explain="0.999 multiplied by itself 150 times is about 0.86. The real dreams do worse: 73%. The network feeds back its probabilities, not clean pixels. A frame can count as right and still be slightly blurred, and the blur grows until a pixel flips. Round every dreamed pixel to on or off, and 88% survive."
 />
 
 <DriftChart client:visible />
 
-So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game. That holds for a player like the one it watched. Reset, hold the left arrow from the start, and the dream breaks within the first ten frames: the recorded games rarely looked like that. A world model is reliable near the behavior it has seen.
+So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 73% of the best network's dreams still match the real game. That holds for a player like the one it watched. Reset, hold the left arrow from the start, and the dream breaks within the first ten frames: the recorded games rarely looked like that. A world model is reliable near the behavior it has seen.
 
-The curves begin below the single-step numbers because every dream here starts from a random position. The networks saw few of those, because most of their training frames come from the middle of a game. Given real frames, the one with 2,000 training steps gets 42% right at the opening and 96% by step 150.
+The curves begin below the single-step numbers because every dream here starts from a random position. The networks saw few of those, because most of their training frames come from the middle of a game. Given real frames, the one with 2,000 training steps gets 45% right at the opening and 94% by step 150.
 
 Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it.
 
@@ -258,8 +258,8 @@ The code above already is PyTorch, and at this size there is nothing to hide. Fo
 
 <Callout kind="pitfall" title="A good next frame is not a good dream">
   After 2,000 training steps the network's loss already looks tiny, because 251 of 256 pixels are
-  dark and easy. In the middle of a game it even gets 95% of single steps exactly right. Yet only
-  63% of its dreams that start there survive ten steps. Judge a world model by its rollouts, over
+  dark and easy. In the middle of a game it even gets 94% of single steps exactly right. Yet only
+  61% of its dreams that start there survive ten steps. Judge a world model by its rollouts, over
   the length you need.
 </Callout>
 
@@ -279,7 +279,7 @@ OpenAI's own report on Sora showed glass that did not shatter properly. A model 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Out of sight, out of the world">
-Our network remembers two frames. Cover the ball for three and it is gone for good. Large models remember more, but not everything: turn around in a dreamed street and the shop behind you may have changed.
+Our network remembers two frames. Cover the ball for two and nothing in its input says where the ball was, so in a dream it never comes back. Large models remember more, but not everything: turn around in a dreamed street and the shop behind you may have changed.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="A ball disappears behind a wall and does not come out on the other side">
@@ -333,7 +333,7 @@ Our network remembers two frames. Cover the ball for three and it is gone for go
     'It hides the actions, so the network has to guess them',
   ]}
   answer={1}
-  explain="In a rollout the past is always a little wrong. A network that only ever saw perfect frames has no idea what to do with a damaged one."
+  explain="In a rollout the past is always a little wrong. A network that only ever saw perfect frames never practiced repairing a damaged one."
   explanations={[
     'The number of parameters stays the same.',
     '',

@@ -3,9 +3,9 @@
     uv run python -m lessons.m04_transformer.l05_build_a_gpt.gap
 
 About as long as ``train.py``, because it trains the same model again. The last 10% of the corpus
-differs from the training text in two ways: the model never read it, and it comes from other plays.
-This run also holds back every tenth block of 5,000 characters of the training text. That text is
-unseen too, but it comes from the same plays, so its loss separates the two causes.
+differs from the training text in two ways: the model never read it, and it is a different part of
+the corpus: the rest of The Taming of the Shrew, then The Tempest, a play it never met. This run also holds back every tenth block of 5,000 characters of the training text. That text is
+unseen too, but it is mixed in with the text it trained on, so its loss separates the two causes.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def main() -> None:
     trained, same_plays = hold_back_blocks(first_plays)
     model = GPT(GPTConfig(vocab_size=tokenizer.vocab_size))
     optimizer = torch.optim.AdamW(model.parameters(), lr=MAX_LR, weight_decay=0.01)
-    print("step   trained on   unseen, same plays   unseen, other plays", flush=True)
+    print("step   trained on   unseen, mixed in     unseen, last 10%   ", flush=True)
     for step in range(MAX_STEPS):
         for group in optimizer.param_groups:
             group["lr"] = learning_rate(step, MAX_STEPS)
