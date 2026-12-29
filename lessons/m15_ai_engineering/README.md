@@ -7,7 +7,7 @@ lesson has runnable code here and an interactive page on the site.
 | --- | --- | --- |
 | `l01_choosing_a_model` | Compare models on your own task: right answers against time, memory and price. | planned: Choosing a model |
 | `l02_prompt_rag_or_fine_tune` | Three ways to make a model do your job, and what each one can and cannot fix. | planned: Prompt, RAG or fine-tune |
-| `l03_changing_without_breaking` | Change a prompt or a model and know what got worse before your users do. | planned: Changing without breaking |
+| [l03_changing_without_breaking](l03_changing_without_breaking/) | Change a prompt or a model and know what got worse before your users do. | [Changing without breaking](https://xfloki.github.io/ai-inside-out/ai-engineering/changing-without-breaking/) |
 
 The module comes last in the numbering because it was added last. You can take it as soon as you have
 finished the modules on working with LLMs (6), RAG (7) and agents (8).
