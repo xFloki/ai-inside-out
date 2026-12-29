@@ -139,10 +139,11 @@ PATTERNS = {
             node("evaluate", "Evaluate", "llm", 2, 0),
             node("check", "Check", "code", 3, 0),
             node("out", "Text", "output", 4, 0),
+            node("stop", "Last draft", "output", 4, 1),
         ],
         "edges": edges(
             "in>generate", "generate>evaluate", "evaluate>check", "check>out:PASS",
-            "check>generate:revise",
+            "check>generate:revise", "check>stop:round cap",
         ),
     },
 }  # fmt: skip
@@ -167,6 +168,8 @@ def build() -> dict:
                     "steps": steps,
                     "result": run.result,
                     "outcome": run.outcome,
+                    # Which pill the run ends at: a gate or a round cap leads to "stop".
+                    "end": "stop" if run.outcome.startswith(("stopped", "not accepted")) else "out",
                     "summary": {
                         "calls": cost.calls,
                         "tokens": cost.tokens,
@@ -181,7 +184,7 @@ def build() -> dict:
 
 def main() -> None:
     seed_everything(SEED)
-    path = write_json(LESSON, "patterns", build(), seed=SEED, digits=2)
+    path = write_json(LESSON, "patterns", build(), seed=SEED, digits=4)
     print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KB)")
 
 
