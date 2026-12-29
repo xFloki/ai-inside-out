@@ -1,6 +1,6 @@
 # FW status (web platform, visual kit, reference lesson)
 
-Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 03:30 Europe/Madrid
+Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 10:50 Europe/Madrid
 
 ## Milestones
 
@@ -13,7 +13,7 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 03:30 Europe/Madri
 | Exercises in the kit, module tests, saved progress                           | done                           |
 | Search (Pagefind)                                                            | done                           |
 | Landing page, visual patterns, reference lesson layout                       | moved to FV                    |
-| Run-in-browser Python                                                        | not started                    |
+| Exercises you program (`/build/gradient-descent/`), Python in the browser    | first one, waiting for review  |
 
 ## Lessons
 
@@ -22,6 +22,12 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 03:30 Europe/Madri
 | m01_learning_from_data/l01_linear_regression | done   | done | pass   | captured | round 1: 3 must-fix, all fixed | ready |
 
 ## Decisions taken without asking
+
+- **New dependencies for the exercises you program** (`web/src/build/`): `pyodide` is CPython for
+  the browser, so error messages, tracing and results are real Python's; CodeMirror 6 gives an
+  editor that indents, works on phones and can be used with a keyboard and a screen reader. Both
+  load only on `/build/` pages.
+- **The teacher in those exercises is written by hand**: no model, no key, no cost.
 
 - **Chrome is monochrome; hue always means data.** The seven data colors take most of the color
   wheel, so the site has no accent color: links, buttons and focus rings are ink. See

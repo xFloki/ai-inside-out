@@ -31,3 +31,7 @@ web/.verify/
 # Java (module 14)
 target/
 *.class
+
+# Source folders, not build output
+!web/src/build/
+!web/src/pages/build/
