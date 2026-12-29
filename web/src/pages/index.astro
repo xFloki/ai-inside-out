@@ -28,7 +28,6 @@ const fs = await import('node:fs');
 const path = await import('node:path');
 
 const course = await getCourse();
-const available = course.reduce((n, m) => n + m.availableCount, 0);
 
 // The hero's numbers: real GPT-2 activations exported by two lessons of module 4.
 function readExport<T>(lessonId: string, file: string): T {
@@ -259,29 +258,11 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
   </section>
 
   <section class="page block" id="course">
-    <div class="course-head">
-      <div>
-        <h2>The course</h2>
-        <p class="how">
-          Every lamp is a lesson, tied to the ones it builds on. Finish its exercises and it lights
-          up. Nothing is locked: open any lesson you like.
-        </p>
-      </div>
-      <dl class="counts">
-        <div>
-          <dd>{curriculum.length}</dd>
-          <dt>modules</dt>
-        </div>
-        <div>
-          <dd>{lessonCount}</dd>
-          <dt>lessons</dt>
-        </div>
-        <div>
-          <dd>{available}</dd>
-          <dt>ready to read</dt>
-        </div>
-      </dl>
-    </div>
+    <h2>The course</h2>
+    <p class="how">
+      Every lamp is a lesson, tied to the ones it builds on. Finish its exercises and it lights up.
+      Nothing is locked: open any lesson you like.
+    </p>
     <SkillTree />
     <ProgressReset />
   </section>
@@ -466,39 +447,5 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
 
   #course {
     scroll-margin-top: 5rem;
-  }
-  .course-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--sp-4) var(--sp-7);
-    margin-bottom: var(--sp-6);
-  }
-  .course-head .how {
-    margin-bottom: 0;
-  }
-  .counts {
-    display: flex;
-    gap: var(--sp-6);
-    margin: 0;
-  }
-  .counts dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: lining-nums;
-  }
-  .counts dt {
-    margin-top: var(--sp-1);
-    font-size: var(--fs-1);
-    color: var(--ink-3);
-  }
-  .counts > div {
-    display: flex;
-    flex-direction: column;
   }
 </style>

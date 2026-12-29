@@ -314,7 +314,6 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
         const lit = mine.filter((node) => isLit(states[node.dataset.stop ?? ''])).length;
         const full = lit === mine.length;
         tally.textContent = full ? `All ${lit} lit` : lit ? `${lit} of ${mine.length}` : '';
-        tally.closest('h4')?.toggleAttribute('data-full', full);
       }
       for (const stage of stages) {
         const mine = Array.from(stage.querySelectorAll<HTMLElement>('[data-stop]'));
@@ -636,7 +635,11 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
   .flat {
     display: none;
   }
+  .stage + .stage {
+    margin-top: var(--sp-4);
+  }
   .fold {
+    line-height: 1.2;
     flex: 1;
     display: flex;
     align-items: center;
@@ -747,9 +750,6 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     height: 0.7rem;
     border-left: 2px dotted var(--ink-3);
   }
-  h4[data-full] {
-    text-shadow: 0 0 0.9rem color-mix(in oklab, var(--ink) 55%, transparent);
-  }
   .news {
     padding-bottom: var(--sp-5);
     font-weight: 600;
@@ -835,7 +835,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
   }
   @media (min-width: 76rem) {
     .canvas {
-      --pitch: 6.4rem;
+      --pitch: 6.9rem;
       height: calc(var(--rows) * var(--pitch));
     }
     .stage,

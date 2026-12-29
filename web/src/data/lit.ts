@@ -111,6 +111,7 @@ const MAIN: Record<string, FlatKind> = {
   'm07_rag/l01_rag_from_scratch': 'vector',
   'm07_rag/l04_hybrid_and_rerank': 'vector',
   'm08_agents/l03_memory': 'tool',
+  'm09_generative_media/l02_gans': 'grad',
   'm09_generative_media/l05_vision_language': 'vector',
   'm10_reinforcement_learning/l03_search_and_self_play': 'tool',
   'm12_production_and_responsibility/l02_observability_and_guardrails': 'tool',
