@@ -135,7 +135,8 @@ class Recorder:
         return self.trace
 
     def tells_something(self, frame, event):
-        """Skips other steps, the inside of comprehensions, and the later lines of a long statement."""
+        """Skips other steps, and a statement that is still running: Python reports its line again
+        for each turn of a comprehension and for each line of a long one."""
         name = frame.f_code.co_name
         if frame.f_code.co_filename != self.filename or (name[0] == "<" and name != "<module>"):
             return False
@@ -143,8 +144,7 @@ class Recorder:
             return True
         node, open_entry = self.lines.get(frame.f_lineno), self.open.get(frame)
         again = open_entry and open_entry["line"] == frame.f_lineno
-        long = node is not None and node.end_lineno > node.lineno
-        return node is not None and not (again and long and not hasattr(node, "body"))
+        return node is not None and not (again and not hasattr(node, "body"))
 
     def begin(self, frame):
         node = self.lines.get(frame.f_lineno)
