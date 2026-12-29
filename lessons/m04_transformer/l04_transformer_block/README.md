@@ -75,6 +75,9 @@ these blocks reproduce the original model's output (a test checks it to three de
 ## Go deeper
 
 - Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). The original block, with normalization after each part instead of before.
+- nostalgebraist, _interpreting GPT: the logit lens_ (2020),
+  [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens).
+  The post that introduced reading the stream early, as `gpt2_stream.py` does.
 - Elhage et al., _A Mathematical Framework for Transformer Circuits_ (2021),
   [transformer-circuits.pub](https://transformer-circuits.pub/2021/framework/). Where the term
   "residual stream" comes from.

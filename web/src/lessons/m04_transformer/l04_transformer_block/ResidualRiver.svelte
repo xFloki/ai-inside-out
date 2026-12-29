@@ -5,16 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    Piece,
-    Scene,
-    Slider,
-    Segmented,
-    Readout,
-    Legend,
-    ElementSize,
-    captureTarget,
-  } from '@kit';
+  import { Piece, Scene, Slider, Segmented, Readout, ElementSize, captureTarget } from '@kit';
   import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import { loadData } from '@core/data';
   import { fmt, fmtPct, showWhitespace } from '@core/format';
@@ -144,7 +135,7 @@
   id={ID}
   title="The residual stream, block by block"
   data="real"
-  prompt="Press play and watch the guesses under the river. In which block does GPT-2 make up its mind about “Mary”?"
+  prompt="Press play and watch the guesses under the river. After which block does “Mary” become the top guess?"
   source="lessons/m04_transformer/l04_transformer_block/gpt2_stream.py"
   onreset={reset}
 >
@@ -241,7 +232,7 @@
               x1={x(front)}
               x2={x(front)}
               y1={y0 - tMax / 2 - 6}
-              y2={riverBottom + 18}
+              y2={riverBottom}
             />
             <line
               class="front"
@@ -253,10 +244,13 @@
 
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(0)} y2={py(0)} />
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(1)} y2={py(1)} />
+            <text class="lane" x={inset} y={py(1) + 12}>100%</text>
+            <text class="lane" x={inset} y={py(0) - 5}>0%</text>
             <path
               d={`${probLine}L${x(nLayer)},${py(0)}L${x(0)},${py(0)}Z`}
               fill="var(--c-prob)"
               opacity="0.12"
+              clip-path="url(#river-lit)"
             />
             <path
               d={probLine}
@@ -264,6 +258,7 @@
               stroke="var(--c-prob)"
               stroke-width="2"
               stroke-linejoin="round"
+              clip-path="url(#river-lit)"
             />
             <circle
               cx={x(depth)}
@@ -290,13 +285,13 @@
 
         <p class="chart-label">
           Green line: chance of “{show(answer)}”, the model’s final answer, if it stopped at that
-          depth (0 to 100%).
+          depth.
         </p>
 
         <div class="guesses">
           <p>
             {depthName(depth)}, the three most likely next tokens:
-            {#if sentence && REMARKS[sentence.id] && token === sentence.tokens.length - 1}<span
+            {#if sentence && REMARKS[sentence.id] && token === sentence.tokens.length - 1 && depth === nLayer}<span
                 class="remark"
               >
                 {REMARKS[sentence.id]}
@@ -334,14 +329,6 @@
       <Readout label="MLP added" value={depth ? len(mlp[depth - 1]) : '–'} kind="param" />
       <Readout label={`chance of ${show(answer)}`} value={pct(answerProb[depth])} kind="prob" />
     {/if}
-    <Legend
-      items={[
-        { label: 'residual stream', kind: 'vector' },
-        { label: 'attention write', kind: 'attention' },
-        { label: 'MLP write', kind: 'param' },
-        { label: 'prediction', kind: 'prob' },
-      ]}
-    />
   {/snippet}
 
   {#snippet controls()}

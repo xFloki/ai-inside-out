@@ -70,12 +70,20 @@
               aria-hidden="true"
             ></span>
           </div>
+          <p class="ends" aria-hidden="true">
+            <span>0</span><span>position</span><span>{file.n_positions - 1}</span>
+          </p>
         </figure>
       {/each}
     </div>
+    <p class="ramp">
+      <span>0 or less</span><span class="ramp-bar" aria-hidden="true"></span><span>1</span>
+      cosine similarity
+    </p>
     <p class="axes">
-      Rows and columns are positions 0 to {file.n_positions - 1}. Brighter means the two position
-      vectors point in more similar directions (cosine similarity, {file.d_model} dimensions).
+      Rows (from the top) and columns (from the left) are positions 0 to {file.n_positions - 1}.
+      Brighter means the two position vectors point in more similar directions (cosine similarity, {file.d_model}
+      dimensions).
     </p>
   {/if}
 
@@ -151,12 +159,43 @@
   }
   .cross {
     position: absolute;
-    width: 9px;
-    height: 9px;
-    margin: -5px 0 0 -5px;
-    border: 1.5px solid var(--text);
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 2px solid var(--text);
     border-radius: 50%;
+    box-shadow:
+      0 0 0 2px var(--surface),
+      inset 0 0 0 1.5px var(--surface);
     pointer-events: none;
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin: var(--sp-1) 0 0;
+    font-size: var(--fs-00);
+    color: var(--text-3);
+  }
+  .ramp {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0 0;
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .ramp-bar {
+    width: 7rem;
+    height: 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-chip);
+    background: linear-gradient(
+      to right,
+      var(--surface),
+      color-mix(in oklab, var(--c-vector) 90%, var(--surface))
+    );
   }
   .axes {
     margin: var(--sp-3) 0 0;
