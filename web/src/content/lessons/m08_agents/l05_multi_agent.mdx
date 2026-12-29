@@ -10,7 +10,21 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  Pipeline,
+  Formula,
+  Recap,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+  Sketch,
+} from '@kit/prose';
+import { OrderSteps } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import SwimLanes from '@lessons/m08_agents/l05_multi_agent/SwimLanes.svelte';
 
@@ -22,7 +36,20 @@ Four agents did keep the lead's context small, and they cost more than one agent
 
 ## The idea in one sentence
 
-A subagent is a second agent loop with an empty context: it gives you room and parallel work, and you pay in tokens and in everything you forgot to tell it.
+<KeyIdea>
+A subagent is a second agent loop with an <span class="k-token">empty context</span>. It gives you room and parallel work, and you pay in tokens and in everything you forgot to tell it.
+
+<Pipeline
+  slot="visual"
+  label="One delegation"
+  steps={[
+    { label: 'Lead', note: 'writes a brief', kind: 'token' },
+    { label: 'Subagent', note: 'reads a lot', kind: 'tool' },
+    { label: 'Summary', note: '17 tokens come back', kind: 'prob' },
+  ]}
+/>
+
+</KeyIdea>
 
 ## Intuition
 
@@ -44,23 +71,138 @@ The four agents beat the slow single agent and lose to the one that asks for eve
 
 ## Inside
 
-**1. Every call reads the whole context again.** The cost of a run is the sum over its model calls:
+<Walkthrough>
 
-$$
-\text{tokens} = \sum_{\text{calls}} (\text{read} + \text{written})
-$$
+<WalkStep title="Every call reads the whole context again">
+
+The cost of a run is the sum over its model calls.
 
 The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens.
 
-**2. Splitting adds its own cost.** The lead writes three briefs and reads three summaries. Each helper needs a system <Term id="prompt">prompt</Term> and a brief. Against the agent that asks for everything in one turn there is nothing to save, because each page is read once in both designs, so 2,232 is more than 1,166. Tokens are saved only against an agent that keeps re-reading its pages. As the pages get longer, the overhead matters less.
+<Formula
+  slot="visual"
+  tex={String.raw`\text{tokens} = \sum_{\text{calls}} (\ktoken{\text{read}} + \kprob{\text{written}})`}
+  legend={[
+    { kind: 'token', symbol: String.raw`\text{read}`, text: 'the whole context, again' },
+    { kind: 'prob', symbol: String.raw`\text{written}`, text: 'the new reply' },
+  ]}
+/>
 
-**3. The brief is all the helper knows.** It does not see the user's question, the plan or the other helpers. A useful brief has four parts: the objective, the format of the answer, which tools or sources to use, and where to stop. "Look into Pico-Embed" is a wish.
+</WalkStep>
 
-**4. Choices get made on both sides of the wall.** Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Nobody made a mistake that they could have seen.
+<WalkStep title="Splitting adds its own cost">
+
+The lead writes three briefs and reads three summaries. Each helper needs a system <Term id="prompt">prompt</Term> and a brief. Against the agent that asks for everything in one turn there is nothing to save, because each page is read once in both designs, so 2,232 is more than 1,166. Tokens are saved only against an agent that keeps re-reading its pages. As the pages get longer, the overhead matters less.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 156"
+  alt="Tokens of three ways to do the task: 5,555, 1,166 and 2,232"
+>
+  <text x="8" y="18">
+    {'one page per call: 5,555'}
+  </text>
+  <rect class="t-token s-token" x="8" y="26" width="300" height="14" rx="3" />
+  <text x="8" y="70">
+    {'all in one turn: 1,166'}
+  </text>
+  <rect class="t-token s-token" x="8" y="78" width="63" height="14" rx="3" />
+  <text x="8" y="122">
+    {'lead and 3 helpers: 2,232'}
+  </text>
+  <rect class="t-token s-token" x="8" y="130" width="121" height="14" rx="3" />
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="The brief is all the helper knows">
+
+It does not see the user's question, the plan or the other helpers. A useful brief has four parts: the objective, the format of the answer, which tools or sources to use, and where to stop. "Look into Pico-Embed" is a wish.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 150"
+  alt="A brief with its four parts filled in: objective, format, sources and limits"
+>
+  <rect class="ink" x="4" y="4" width="312" height="142" rx="4" />
+  <text class="strong" x="16" y="32">
+    {'Objective'}
+  </text>
+  <text x="112" y="32">
+    {'facts on Pico-Embed'}
+  </text>
+  <text class="strong" x="16" y="64">
+    {'Format'}
+  </text>
+  <text x="112" y="64">
+    {'one line per fact'}
+  </text>
+  <text class="strong" x="16" y="96">
+    {'Sources'}
+  </text>
+  <text x="112" y="96">
+    {'its three pages'}
+  </text>
+  <text class="strong" x="16" y="128">
+    {'Limits'}
+  </text>
+  <text x="112" y="128">
+    {'no other models'}
+  </text>
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="Choices get made on both sides of the wall">
+
+Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Nobody made a mistake that they could have seen.
 
 Walden Yan of Cognition put it in one line in 2025: actions carry implicit decisions, and conflicting decisions carry bad results.
 
-**5. Passing the context on fixes it and gives up the gain.** In the third mode the lead waits for `parse_line` and puts the code into the second brief. The program works, and the work is now sequential: 8.1 s and 989 tokens. One agent does the same job in 1.5 s with 104 tokens.
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 110"
+  alt="One helper names the field amount, the other names it value, and a wall stands between them"
+>
+  <rect class="ink" x="8" y="20" width="126" height="56" rx="4" />
+  <rect class="ink" x="186" y="20" width="126" height="56" rx="4" />
+  <path class="ink dashed" d="M160 6V90" />
+  <text x="18" y="42">
+    {'parse_line'}
+  </text>
+  <text class="strong" x="18" y="62">
+    {'"amount"'}
+  </text>
+  <text x="196" y="42">
+    {'total'}
+  </text>
+  <text class="strong" x="196" y="62">
+    {'"value"'}
+  </text>
+  <text x="96" y="104">
+    {'neither can see over'}
+  </text>
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="Passing the context on fixes it and gives up the gain">
+
+In the third mode the lead waits for `parse_line` and puts the code into the second brief. The program works, and the work is now sequential: 8.1 s and 989 tokens. One agent does the same job in 1.5 s with 104 tokens.
+
+<Pipeline
+  slot="visual"
+  label="One after the other"
+  steps={[
+    { label: 'First helper', note: 'writes parse_line', kind: 'prob' },
+    { label: 'Lead', note: 'puts it in the next brief', kind: 'token' },
+    { label: 'Second helper', note: 'writes total', kind: 'prob' },
+  ]}
+/>
+
+</WalkStep>
+
+</Walkthrough>
 
 So the question to ask is how much the parts need to know about each other. Reading many independent sources: split it. Writing one thing that must be consistent: keep it in one context.
 
@@ -112,17 +254,49 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="Splitting work that is really one decision">
-  Two helpers that build two halves of the same thing will each fill the gaps with a guess. Split by
-  independent question, not by file or by job title. If you cannot write the brief without
-  explaining the other helper's work, do not split.
-</Callout>
-
-- **Blaming the number of agents for a slow loop.** The slow run here became three times faster by asking for nine pages in one turn. Try parallel tool calls before subagents.
-- **Trusting the summary.** The lead cannot see what a helper left out. Ask for sources in the output format, so a claim can be checked.
-- **A team that mirrors a company.** "Planner", "engineer" and "critic" sharing one task pass summaries of summaries. Each hand-off loses something.
+<Tiles>
+  <Tile mark="pitfall" title="Splitting work that is really one decision">
+    Two helpers that build two halves of the same thing will each fill the gaps with a guess. Split
+    by independent question, not by file or by job title. If you cannot write the brief without
+    explaining the other helper's work, do not split.
+  </Tile>
+  <Tile mark="pitfall" title="Blaming the number of agents for a slow loop">
+    The slow run here became three times faster by asking for nine pages in one turn. Try parallel
+    tool calls before subagents.
+  </Tile>
+  <Tile mark="pitfall" title="Trusting the summary">
+    The lead cannot see what a helper left out. Ask for sources in the output format, so a claim can
+    be checked.
+  </Tile>
+  <Tile mark="pitfall" title="A team that mirrors a company">
+    "Planner", "engineer" and "critic" sharing one task pass summaries of summaries. Each hand-off
+    loses something.
+  </Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Explain what a subagent keeps out of the lead’s context, and what that costs.
+- Write a brief with an objective, a format, sources and limits.
+- Decide whether a task splits into parts or is really one decision.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="one-delegation"
+  question="Put one delegation in order."
+  steps={[
+    'The lead writes a brief',
+    'A new context starts with a system prompt and that brief',
+    'The subagent calls tools and reads what they return',
+    'Its last message goes back to the lead as a tool result',
+    'The lead writes its answer from the summaries',
+  ]}
+  explain="The subagent starts from the brief and nothing else, and only its last message returns. What it read on the way stays behind."
+/>
 
 <Quiz
   client:visible

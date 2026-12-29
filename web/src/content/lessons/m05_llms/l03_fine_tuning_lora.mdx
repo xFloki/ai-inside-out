@@ -6,7 +6,7 @@ order: 3
 block: B09
 level: core
 prerequisites: [m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -144,12 +144,12 @@ Gradients flow to $r\,(d_\text{in} + d_\text{out})$ numbers. The model of the pi
 </Fragment>
 </WalkStep>
 <WalkStep title="Merge it or take it off">
-Merging computes $W$ once and stores it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears. Removing puts $W_0$ back.
+Merging computes $W$ once and stores it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears. Removing is simpler still: drop $A$ and $B$, and the layer is $W_0$ again.
 
 <Fragment slot="visual">
   <CodeFromRepo
     file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
-    region="merge_remove"
+    region="lora_merge"
   />
 </Fragment>
 </WalkStep>
@@ -196,8 +196,10 @@ You have read the layer, the attaching and the merging above. The heart of it is
   question="Complete the forward pass of a layer with an adapter. `self.base` is the frozen layer."
   code={`
     def forward(self, x):
-        change = (x @ self.A.T) @ {{1}}
-        return self.base(x) + {{2}} * change
+        low = x @ self.A.T
+        up = low @ {{1}}
+        up = {{2}} * up
+        return self.base(x) + up
   `}
   blanks={[
     {
@@ -226,9 +228,10 @@ On SmolLM2-135M, with 30 blocks, rank 8 on query and value adds 460,800 trainabl
 
 <Callout kind="pitfall" title="Reading the percentage as the quality">
   0.5% of the numbers covered 78% of the distance on this task because the task is narrow: the words
-  are the same, only their letters changed. The distance that is left is not small. At 2.35 the text
-  is in capitals but full of words that do not exist. A task that needs much new knowledge leaves
-  more behind.
+  are the same, only their letters changed. The start is cheap too: 4.65 is worse than guessing
+  every character uniformly, which costs 4.17. The distance that is left is not small. At 2.35 the
+  text is in capitals but full of words that do not exist. A task that needs much new knowledge
+  leaves more behind.
 </Callout>
 
 <Tiles>
@@ -257,7 +260,7 @@ The change full fine-tuning made to the matrix in the piece does not: its best r
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Taking the learning rate for granted">
-The best value for an adapter depends on the rank, on $\alpha$ and on which layers carry one, and it is often higher than for full fine-tuning. Two ranks compared at one learning rate tell you less than it seems.
+The best value for an adapter depends on the rank, on $\alpha$ and on which layers carry one, and it can differ from the best one for full fine-tuning. These runs used one value each. Two ranks compared at one learning rate tell you less than it seems.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="Two valleys of loss against learning rate, with their lowest points at different places">
@@ -266,6 +269,7 @@ The best value for an adapter depends on the rank, on $\alpha$ and on which laye
     <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M144 26Q216 136 288 26" />
     <text x="94" y="18" text-anchor="middle">full</text>
     <text x="216" y="18" text-anchor="middle">adapter</text>
+    <text x="10" y="106">illustrative</text>
     <text x="310" y="106" text-anchor="end">learning rate</text>
   </Sketch>
 </Fragment>
@@ -365,9 +369,10 @@ $A$ and $B$ are a change to one exact $W_0$. On another model with the same shap
         print(r, round((kept**2).sum() / (delta**2).sum(), 2))
     ```
 
-    It prints 0.15, 0.48 and 0.89. Rank 16 keeps far more than a quarter, because the directions of
-    a trained change are not equally important. Rank 1 keeps 15%, and yet a LoRA run of rank 1 solved
-    most of the task: it was trained to do the most with one direction.
+    It prints 0.15, 0.48 and 0.89. A random 64 × 64 matrix would keep about
+    0.63 at rank 16, since the best copy takes the largest directions first. The trained change is
+    more concentrated than that. Rank 1 keeps 15%, and yet a LoRA run of rank 1 covered 78% of the
+    distance: it was trained to do the most with one direction.
 
   </Fragment>
 </Exercise>

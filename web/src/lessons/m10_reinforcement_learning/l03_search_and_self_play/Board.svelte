@@ -73,7 +73,7 @@
         type="button"
         class="cell"
         class:is-marked={marked === i}
-        style:background={shares[i] ? kindMix('prob', (shares[i] / top) * 0.6) : undefined}
+        style:background={shares[i] ? kindMix('tool', (shares[i] / top) * 0.4) : undefined}
         aria-label={`Play ${NAMES[i]}`}
         onclick={() => onpick(i)}
       >
@@ -82,10 +82,11 @@
     {:else}
       <div
         class="cell"
+        class:is-losing={losing.includes(i)}
         class:is-line={line.includes(i as never)}
         class:is-marked={marked === i}
         style:background={mark === '.' && shares[i]
-          ? kindMix('prob', (shares[i] / top) * 0.6)
+          ? kindMix('tool', (shares[i] / top) * 0.4)
           : undefined}
         role="img"
         aria-label={`${NAMES[i]}: ${mark === '.' ? 'empty' : mark}${shares[i] !== undefined ? `, ${fmtPct(shares[i], 0)}` : ''}`}
@@ -123,6 +124,7 @@
     font-variant-numeric: tabular-nums;
   }
   button.cell {
+    border: 1.5px solid var(--line-strong);
     cursor: pointer;
   }
   button.cell:hover {
@@ -135,7 +137,7 @@
     box-shadow: inset 0 0 0 2px var(--text);
   }
   .is-line {
-    background: color-mix(in oklab, var(--c-tool) 30%, var(--surface));
+    background: color-mix(in oklab, var(--text-3) 50%, var(--surface));
   }
   svg {
     width: 100%;
@@ -145,11 +147,13 @@
     stroke-width: 4;
     stroke-linecap: round;
   }
-  circle {
-    stroke: var(--c-tool);
+  .is-losing {
+    outline: 1.5px dashed var(--text);
+    outline-offset: -5px;
   }
   em {
     font-style: normal;
+    font-weight: 700;
     font-size: var(--fs-00);
     color: var(--text);
   }

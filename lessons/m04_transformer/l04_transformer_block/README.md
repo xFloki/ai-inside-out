@@ -24,7 +24,7 @@ uv run pytest lessons/m04_transformer/l04_transformer_block                     
 ```
 
 The export downloads GPT-2 small (`openai-community/gpt2`, MIT license, about 550 MB) the first time. The demo
-and the tests need no download.
+and these tests need no download.
 
 Expected output of the demo:
 
@@ -67,7 +67,8 @@ an encoder block. BERT's has the same parts, with the normalization after each a
 sequence, which is how the decoder of an encoder-decoder model (T5) sees its input.
 
 `gpt2_stream.py` shows that this is the real thing: GPT-2 small's weights loaded into 12 of
-these blocks reproduce the original model's output (a test checks it to three decimals). On
+these blocks reproduce the original model's output (a test checks it to three decimals; it needs the model, so run it with
+`uv run pytest -m slow lessons/m04_transformer/l04_transformer_block`). On
 "When Mary and John went to the store, John gave a drink to", the stream of the last token gives
 " Mary" a probability below 0.001 after block 9 and 0.998 after block 10. (GPT-2's start token,
 `<|endoftext|>`, stands in front of every sentence. Without it the numbers are different.)

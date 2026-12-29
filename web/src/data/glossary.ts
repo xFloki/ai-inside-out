@@ -36,6 +36,7 @@ const M06 = 'm06_working_with_llms';
 const M07 = 'm07_rag';
 const M08 = 'm08_agents';
 const M09 = 'm09_generative_media';
+const M12 = 'm12_production_and_responsibility';
 
 const entries = {
   // ── Learning from data ────────────────────────────────────
@@ -55,21 +56,21 @@ const entries = {
     term: 'Weight',
     short:
       'A parameter that multiplies an input, so it sets how strongly that input pushes the output.',
-    lesson: `${M01}/l01_linear_regression`,
+    lesson: `${M02}/l01_neuron`,
   },
   bias: {
     term: 'Bias',
     short:
       'A parameter added after the weighted sum, which shifts the output up or down whatever the input is.',
     long: 'This is a different sense from a model being biased against a group of people.',
-    lesson: `${M01}/l01_linear_regression`,
+    lesson: `${M02}/l01_neuron`,
     aka: ['intercept'],
   },
   feature: {
     term: 'Feature',
     short:
       'One measurable input to a model, such as the floor area of a house or the brightness of a pixel.',
-    lesson: `${M01}/l01_linear_regression`,
+    lesson: `${M01}/l03_generalization`,
   },
   label: {
     term: 'Label',
@@ -187,7 +188,7 @@ const entries = {
     short:
       'A measure of how closely two vectors point in the same direction, from −1 (opposite) to 1 (the same), ignoring their lengths.',
     long: 'It is the dot product of the two vectors divided by the product of their lengths.',
-    lesson: `${M03}/l03_sentence_embeddings`,
+    lesson: `${M03}/l02_word_embeddings`,
   },
 
   // ── Neural networks ───────────────────────────────────────
@@ -235,7 +236,7 @@ const entries = {
   epoch: {
     term: 'Epoch',
     short: 'One full pass over the training set.',
-    lesson: `${M02}/l04_training_in_practice`,
+    lesson: `${M02}/l05_cnn`,
   },
 
   // ── Text to numbers ───────────────────────────────────────
@@ -296,14 +297,14 @@ const entries = {
   'residual-stream': {
     term: 'Residual stream',
     short:
-      'The running vector kept for each token, which every transformer layer reads from and adds its output to.',
+      'The running vector kept for each token, which every transformer block reads from and adds its output to.',
     lesson: `${M04}/l04_transformer_block`,
   },
   'context-window': {
     term: 'Context window',
     short:
       'The maximum number of tokens a model can take into account at once, counting both the prompt and the reply.',
-    lesson: `${M04}/l05_build_a_gpt`,
+    lesson: `${M06}/l03_context_engineering`,
     aka: ['context length'],
   },
   temperature: {
@@ -555,7 +556,7 @@ const entries = {
     term: 'KV cache',
     short:
       'The stored keys and values of tokens already read, so that generating the next token does not process the whole text again.',
-    lesson: `${M04}/l06_generation`,
+    lesson: `${M04}/l07_modern_variants`,
   },
   'mixture-of-experts': {
     term: 'Mixture of experts',
@@ -589,7 +590,7 @@ const entries = {
     term: 'Perplexity',
     short:
       'The exponential of the average cross-entropy: roughly, how many tokens the model is hesitating between at each step.',
-    lesson: `${M05}/l01_pretraining`,
+    lesson: `${M05}/l06_efficient_inference`,
   },
   distillation: {
     term: 'Distillation',
@@ -788,7 +789,7 @@ const entries = {
   guardrail: {
     term: 'Guardrail',
     short: 'A check outside the model that blocks or corrects an input, an output or an action.',
-    lesson: `${M08}/l07_agent_safety`,
+    lesson: `${M12}/l02_observability_and_guardrails`,
   },
 
   // ── Generative media ──
@@ -818,6 +819,72 @@ const entries = {
       'Making an image follow its prompt more closely by exaggerating the difference between the prediction with the prompt and the one without it.',
     lesson: `${M09}/l04_latent_diffusion`,
     aka: ['CFG'],
+  },
+  latency: {
+    term: 'Latency',
+    short: 'How long one request takes, from the question to the last word of the answer.',
+    lesson: `${M12}/l01_serving`,
+  },
+  throughput: {
+    term: 'Throughput',
+    short:
+      'How much work a server finishes per second, summed over everyone: for a language model, tokens per second.',
+    lesson: `${M12}/l01_serving`,
+  },
+  'time-to-first-token': {
+    term: 'Time to first token',
+    short:
+      'How long a person waits before the answer starts to appear: the time in the queue plus the time to read the prompt.',
+    lesson: `${M12}/l01_serving`,
+    aka: ['TTFT'],
+  },
+  prefill: {
+    term: 'Prefill',
+    short:
+      'The first pass of a model over a prompt: it reads all its tokens at once, fills the KV cache and produces the first token of the answer.',
+    lesson: `${M12}/l01_serving`,
+  },
+  'continuous-batching': {
+    term: 'Continuous batching',
+    short:
+      'Letting requests join and leave a running batch between two tokens, so that a freed place is used at once.',
+    lesson: `${M12}/l01_serving`,
+    aka: ['iteration-level scheduling', 'in-flight batching'],
+  },
+  trace: {
+    term: 'Trace',
+    short: 'The record of everything one request did: a tree of timed spans.',
+    lesson: `${M12}/l02_observability_and_guardrails`,
+  },
+  span: {
+    term: 'Span',
+    short:
+      'One timed operation inside a trace: a model call, a search, a tool. It has a start, an end, a parent and attributes.',
+    lesson: `${M12}/l02_observability_and_guardrails`,
+  },
+  jailbreak: {
+    term: 'Jailbreak',
+    short:
+      'A message from the user that gets a model to do what its instructions or its training say it should refuse.',
+    lesson: `${M12}/l03_security`,
+  },
+  'data-poisoning': {
+    term: 'Data poisoning',
+    short:
+      'Planting examples in training data, or documents in an index, so that the system later behaves as the attacker wants.',
+    lesson: `${M12}/l03_security`,
+  },
+  'red-teaming': {
+    term: 'Red teaming',
+    short:
+      'Attacking your own system on purpose, in a systematic way, to find what breaks before someone else does.',
+    lesson: `${M12}/l03_security`,
+  },
+  alignment: {
+    term: 'Alignment',
+    short:
+      'Getting a system to pursue what people actually want from it, also in situations nobody wrote down.',
+    lesson: `${M12}/l04_limits_and_safety`,
   },
 } satisfies Record<string, GlossaryEntry>;
 

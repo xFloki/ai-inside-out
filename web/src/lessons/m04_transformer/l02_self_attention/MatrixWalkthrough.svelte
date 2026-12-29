@@ -164,8 +164,8 @@
         becomes a weight of exactly 0.
       </Step>
       <Step at={5}>
-        Each token takes a weighted average of the values. This is the only step where information
-        moves from one token to another.
+        Each token takes a weighted average of the values. This is the step where it collects what
+        the other tokens hand over.
       </Step>
       <Step at={6}>
         The second head did the same with its own three matrices. Put both outputs side by side and
@@ -211,6 +211,12 @@
     gap: var(--sp-4) var(--sp-3);
     min-height: 11.5rem;
   }
+  /* On a phone the matrices wrap: reserve the tallest step, so the page does not jump. */
+  @media (max-width: 479px) {
+    .equation {
+      min-height: 28rem;
+    }
+  }
   .group {
     display: flex;
     gap: var(--sp-3);
@@ -234,7 +240,7 @@
     overflow-wrap: anywhere;
   }
   .explain.is-empty {
-    color: var(--text-3);
+    color: var(--text-2);
     border-left-color: var(--line);
   }
   /* Filmed at 1280x720: enlarge the matrices so that the numbers stay readable in a 720px GIF. */

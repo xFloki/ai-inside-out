@@ -66,6 +66,7 @@ CLEAR_TOOL_RESULTS = {
 }
 
 #: Old turns are replaced by a summary the model writes: ``compact``.
+#: By default this starts at 150,000 input tokens.
 COMPACT = {
     "betas": ["compact-2026-01-12"],
     "context_management": {"edits": [{"type": "compact_20260112"}]},

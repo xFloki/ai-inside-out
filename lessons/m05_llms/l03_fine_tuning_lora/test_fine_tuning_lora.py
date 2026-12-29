@@ -217,3 +217,9 @@ def test_exported_data_tells_the_story_of_the_page():
     shares = [row["share"] for row in data["full_delta_energy"]]
     assert shares == sorted(shares)
     assert shares[-1] == pytest.approx(1.0)
+
+
+def test_a_random_matrix_keeps_less_at_low_rank_than_the_page_says_the_trained_change_does():
+    random = np.random.default_rng(0).normal(size=(64, 64))
+    kept = low_rank_approximation(random, 16)
+    assert round(float((kept**2).sum() / (random**2).sum()), 2) == 0.63

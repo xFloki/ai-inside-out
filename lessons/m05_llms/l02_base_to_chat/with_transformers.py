@@ -3,7 +3,8 @@
     uv run python -m lessons.m05_llms.l02_base_to_chat.with_transformers
 
 The first run downloads two small models, `HuggingFaceTB/SmolLM2-135M` (the base model) and
-`HuggingFaceTB/SmolLM2-135M-Instruct` (the same model after instruction tuning), about 270 MB
+`HuggingFaceTB/SmolLM2-135M-Instruct` (the same model after
+instruction tuning and a round of training on preferences), about 270 MB
 each, both under the Apache-2.0 license. They run on a CPU in a few seconds.
 """
 

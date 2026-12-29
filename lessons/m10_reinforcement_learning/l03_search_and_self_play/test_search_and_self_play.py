@@ -61,7 +61,7 @@ def test_ucb_matches_the_worked_example():
     assert ucb(known, 0) > ucb(rare, 0)
 
 
-def test_each_simulation_adds_one_node_and_counts_add_up():
+def test_each_simulation_counts_once_at_every_level():
     root, rng = Node(export.TRAP), make_rng(0)
     for n in range(1, 60):
         simulate(root, rng)
@@ -111,3 +111,15 @@ def test_two_headed_network_learns_from_a_search():
         optimizer.step()
     assert loss.item() < first
     assert logits.softmax(-1)[0, [0, 4, 8]].sum() < 0.05  # it no longer wants taken cells
+
+
+def test_a_walk_that_ends_in_a_finished_game_adds_no_node():
+    root, rng = Node(export.TRAP), export.BrowserRng(export.SEED)
+    for _ in range(500):
+        simulate(root, rng)
+    size, stack = 0, [root]
+    while stack:
+        node = stack.pop()
+        size += 1
+        stack += node.children
+    assert size < 501

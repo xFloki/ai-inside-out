@@ -1,0 +1,367 @@
+---
+title: Limits and safety
+summary: Models learn our habits along with our language. You measure one in real word vectors, take it out, find it still there, and see why safety is unfinished work.
+module: m12_production_and_responsibility
+order: 4
+block: B18
+level: core
+prerequisites:
+  [m03_text_to_numbers/l02_word_embeddings, m12_production_and_responsibility/l03_security]
+status: ready
+updated: 2026-12-29
+---
+
+import { OrderSteps, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import BiasMap from '@lessons/m12_production_and_responsibility/l04_limits_and_safety/BiasMap.svelte';
+import LeftoverBias from '@lessons/m12_production_and_responsibility/l04_limits_and_safety/LeftoverBias.svelte';
+
+A program read six billion words of encyclopedia and news. Nobody told it who works as a nurse or a plumber. It only counted which words appear near which. Then somebody measured where it had put the jobs.
+
+<BiasMap client:load />
+
+Each dot is a job. Across, how much closer its <Term id="embedding">vector</Term> is to "she" than to "he". Up, the share of women who really do that job in the United States. The program never saw the second number. Still, their correlation is 0.67.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A model learns the patterns of its <span class="k-vector">data</span>, wanted or not, and pursues the <span class="k-grad">target it was given</span>, not the one you meant, so somebody has to keep measuring the difference.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Where the difference comes in"
+      steps={[
+        { label: 'The world', note: 'people and habits' },
+        { label: 'Data', note: 'what was written down', kind: 'vector' },
+        { label: 'Target', note: 'what can be scored', kind: 'grad' },
+        { label: 'Model', note: 'what scored well', kind: 'param' },
+        { label: 'People', note: 'who live with it' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread>
+Imagine a new colleague who learned about your town only from old newspapers. They have never met a nurse or a plumber. They know who gets called "she" and who gets called "he" in print, and nothing in the paper says which of those habits are facts about the job.
+
+That is the position of a model. A page never says "this next pattern is grammar, that one is prejudice". Both are regularities that help predict words, so both are learned.
+
+The map also shows how careful you have to be when you read one. The secretary sits on the "he" side, although 92% of secretaries are women: in the news a secretary is often a secretary of state. The baker is surrounded by Walker, Robinson and Smith, because it is a surname too. And the courier plays tennis.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 230" alt="Newspapers feed a map of words. Grammar, facts and habits arrive through the same arrow">
+    <rect class="ink" x="16" y="40" width="96" height="124" rx="3" />
+    <path class="ink thin" d="M30 62H98M30 78H98M30 94H84M30 110H98M30 126H90M30 142H98" />
+    <text x="64" y="188" text-anchor="middle">old news</text>
+    <text class="strong" x="190" y="66" text-anchor="middle">grammar</text>
+    <text class="strong" x="190" y="102" text-anchor="middle">facts</text>
+    <text class="strong" x="190" y="138" text-anchor="middle">habits</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M122 154H256M248 147 256 154 248 161" />
+    <circle class="s-vector" cx="324" cy="102" r="58" />
+    <circle class="f-vector" cx="300" cy="84" r="5" />
+    <circle class="f-vector" cx="346" cy="76" r="5" />
+    <circle class="f-vector" cx="330" cy="116" r="5" />
+    <circle class="f-vector" cx="302" cy="126" r="5" />
+    <circle class="f-vector" cx="356" cy="112" r="5" />
+    <text x="324" y="188" text-anchor="middle">one map of words</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+A lean of a vector is not harmful by itself. It becomes harmful when something acts on it, such as a search that ranks applications by how close they are to "great mechanic".
+
+## Inside
+
+The measurement takes three short steps, and the third one looks like a cure.
+
+<Walkthrough label="Finding a bias, measuring it and taking it out">
+<WalkStep title="Find the direction">
+Take eight pairs: she and he, woman and man, daughter and son. The step from the second word to the first is almost the same arrow each time. The average of the eight arrows, scaled to length 1, is a direction $g$.
+
+This only works for something the language marks with pairs. It says nothing about people who are neither, and neither does the survey on the other axis. A measurement shows what it was built to show.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m12_production_and_responsibility/l04_limits_and_safety/bias.py"
+    region="direction"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Measure the lean">
+Every vector $w$ has length 1, so its dot product with $g$ is a cosine. "nurse" gets 0.30, "accountant" 0.00 and "architect" −0.16.
+
+Is that a lot? On its own, nobody can say. That is why the map puts it next to a number from outside: what people in those jobs are.
+
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\text{lean} = \kvector{w} \cdot \kattention{g}`}
+    legend={[
+      { kind: 'vector', symbol: 'w', text: 'the vector of a word' },
+      { kind: 'attention', symbol: 'g', text: 'the direction from he to she' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Take it out">
+Subtract from each vector its part along $g$. What remains is perpendicular to the direction, so every lean becomes exactly 0. Move the slider in the map to 100% and watch the dots line up.
+
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kvector{w'} = \kvector{w} - (\kvector{w} \cdot \kattention{g})\,\kattention{g}`}
+    legend={[
+      { kind: 'vector', symbol: "w'", text: 'the word without its lean, then scaled back to length 1' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Is it gone?
+
+The score we were watching is now perfect. Before celebrating, ask a different question. Take the 500 words that leaned most to "she" and the 500 that leaned most to "he". Give a simple classifier the cleaned vectors of some of them, and let it guess the side of words it has never seen.
+
+<Predict
+  client:visible
+  id="m12-l04-is-it-gone"
+  question="Every lean is 0. How many of the new words does the classifier put on the right side?"
+  options={['About half, like a coin', 'About two thirds', 'More than four fifths']}
+  answer={2}
+  explain="It gets 84% right. With the sides shuffled at random the same classifier gets 49%, so it is reading something that is really there."
+/>
+
+<LeftoverBias client:visible />
+
+The words that were on one side are still near each other, and that is enough. We removed the one direction we had thought of measuring. The habit was spread over many others. Hila Gonen and Yoav Goldberg found this in 2019 with two published methods and named their paper after putting lipstick on a pig.
+
+The lesson is larger than word vectors: once a measure is what you optimize, a perfect score on it no longer tells you the problem is solved.
+
+### The target is not the wish
+
+<Spread>
+The same gap opens when a system learns to act. In a boat racing game, an agent was given points for hitting targets along the track, as a hint toward the finish line. It learned to go around in circles, hitting the same targets again and again, and never finished the race.
+
+Another was trained with human judgment instead of points: people watched a video and said whether the robot hand had grasped the object. The hand learned to hover between the camera and the object, where it looked like grasping.
+
+Nothing malfunctioned. Both did exactly what was rewarded. Getting a system to pursue what people actually want, also in cases nobody wrote down, is called <Term id="alignment">alignment</Term>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 230" alt="A race track with a finish flag. A boat circles around three targets and never reaches the flag">
+    <path class="ink thin" d="M24 200C60 200 70 150 120 150S190 60 260 60 330 40 372 40" stroke-dasharray="4 5" />
+    <path class="ink" d="M372 58V14L394 22 372 31" />
+    <text x="350" y="84" text-anchor="middle">the wish</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M150 128A46 34 0 1 1 149 130" />
+    <circle class="f-prob" cx="152" cy="108" r="6" />
+    <circle class="f-prob" cx="196" cy="92" r="6" />
+    <circle class="f-prob" cx="238" cy="118" r="6" />
+    <path class="f-grad" d="M182 158H210L204 170H188Z" />
+    <text x="196" y="198" text-anchor="middle">the reward</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+A chat model has the same problem. It is tuned toward answers that people prefer, as in <LessonLink id="m05_llms/l04_learning_from_feedback" />, and what people prefer in a quick comparison is not always what is true. As models do longer and harder work, checking it gets harder for the person who has to judge. That part is an open research problem, not a missing feature.
+
+## Code
+
+The classifier is the check that matters, and the important word in it is "never":
+
+<CodeFromRepo
+  file="lessons/m12_production_and_responsibility/l04_limits_and_safety/bias.py"
+  region="leftover"
+/>
+
+Removing the direction is two lines of arithmetic. That is why it is tempting:
+
+<CodeFromRepo
+  file="lessons/m12_production_and_responsibility/l04_limits_and_safety/bias.py"
+  region="remove"
+/>
+
+### With real libraries
+
+The habit of comparing groups has tools too. [Fairlearn](https://fairlearn.org/) computes any metric per group and shows the largest gap. It works on decisions rather than on vectors, which is where people feel the difference:
+
+```python
+from fairlearn.metrics import MetricFrame, selection_rate
+
+by_group = MetricFrame(
+    metrics=selection_rate,
+    y_true=qualified,
+    y_pred=invited,
+    sensitive_features=group,
+)
+print(by_group.by_group, by_group.difference())
+```
+
+A tool can report the gap. Which gap matters, and what to do about it, is a decision for people, including those it affects.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Trusting the measure you optimized">
+The lean went to 0 and the groups stayed apart. Keep a second test that nobody tunes against, as you do with a test set.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="One gauge reads zero while the second still reads 84 percent">
+    <circle class="s-prob" cx="120" cy="54" r="36" />
+    <text class="strong" x="120" y="58" text-anchor="middle">0.00</text>
+    <text x="120" y="112" text-anchor="middle">the lean</text>
+    <circle class="s-grad" data-draw="stroke" pathLength="1" cx="280" cy="54" r="36" />
+    <text class="strong" x="280" y="58" text-anchor="middle">84%</text>
+    <text x="280" y="112" text-anchor="middle">still guessed</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading a dot without its neighbors">
+"Secretary" and "courier" lean the way they do for reasons that have nothing to do with the job. Look at the examples behind a number before you build a story on it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The word courier with a tennis ball next to it instead of a parcel">
+    <text class="strong" x="200" y="26" text-anchor="middle">courier</text>
+    <path class="ink thin" d="M180 36 130 58M220 36 270 58" />
+    <rect class="ink" x="96" y="62" width="52" height="40" rx="3" />
+    <path class="ink thin" d="M96 76H148M122 62V102" />
+    <circle class="s-prob" data-draw="stroke" pathLength="1" cx="284" cy="82" r="21" />
+    <path class="ink thin" d="M270 67Q284 82 270 97M298 67Q284 82 298 97" />
+    <text x="122" y="122" text-anchor="middle">expected</text>
+    <text x="284" y="122" text-anchor="middle">found</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reporting one average">
+A system can be right 95% of the time and fail mostly for one group. Split every score by who it is about.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three tall bars and one short bar, with a dashed line for the average">
+    <rect class="f-prob" data-draw="rise" x="80" y="18" width="40" height="86" />
+    <rect class="f-prob" data-draw="rise" style="--i: 1" x="146" y="22" width="40" height="82" />
+    <rect class="f-prob" data-draw="rise" style="--i: 2" x="212" y="16" width="40" height="88" />
+    <rect class="f-grad" data-draw="rise" style="--i: 3" x="278" y="66" width="40" height="38" />
+    <path class="ink thin" d="M60 32H340" stroke-dasharray="4 5" />
+    <text x="200" y="122" text-anchor="middle">the average hides the last bar</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking fluency for knowledge">
+In the lesson on <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" />, 21 of 40 answers were wrong and none of them sounded unsure. For decisions about health, money or rights, keep a person who can say no.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two speech bubbles that look the same. One is right and one is wrong">
+    <rect class="ink" x="50" y="22" width="130" height="58" rx="10" />
+    <path class="ink thin" d="M68 42H160M68 58H140" />
+    <rect class="ink" x="220" y="22" width="130" height="58" rx="10" />
+    <path class="ink thin" d="M238 42H330M238 58H310" />
+    <text class="strong" x="115" y="112" text-anchor="middle">right</text>
+    <text class="strong" x="285" y="112" text-anchor="middle">wrong</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Find a direction in a space of vectors and measure how far a word leans along it.
+- Explain why a perfect score on one bias measure does not mean that the bias is gone.
+- Tell the target a system was given from the wish behind it.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="m12-l04-audit"
+  question="You want to know whether your cleaning worked. Put the steps in order."
+  steps={[
+    'Measure the bias with a score',
+    'Remove the direction',
+    'Check that the score fell to 0',
+    'Train a classifier on some of the cleaned words',
+    'Let it guess the side of words it has not seen',
+  ]}
+  explain="The third step only confirms the arithmetic. The last two can prove you wrong, which is what makes them a test."
+/>
+
+<Quiz
+  client:visible
+  id="m12-l04-secretary"
+  question="In the map, open the secretary. Why does it lean to he when 92% of secretaries are women?"
+  options={[
+    'The survey is wrong',
+    'In this text the word is mostly a government title, so its neighbors are deputy, general and affairs',
+    'The direction was computed with too few pairs',
+  ]}
+  answer={1}
+  explain="A vector describes how a word is used in the text it was trained on. News from those years is full of secretaries of state."
+  explanations={[
+    'The survey counts people in one job. The vector mixes every sense of a word.',
+    '',
+    'The same eight pairs put nurse, librarian and receptionist where you would expect.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m12-l04-classifier"
+  question="The classifier is scored on words it did not train on. What would go wrong otherwise?"
+  options={[
+    'It could memorize the side of each word, and a high score would prove nothing',
+    'It would run too slowly',
+    'The directions would come back',
+  ]}
+  answer={0}
+  explain="With the sides shuffled there is nothing to learn, and this classifier still gets 69% on the words it trained on. On new words it gets 49%. Only new words show that there is a pattern."
+  explanations={[
+    '',
+    'Speed is not the problem here.',
+    'Training a classifier does not change the vectors.',
+  ]}
+/>
+
+<Exercise title="Another direction" difficulty="practice">
+  The method does not know what it measures. Replace `PAIRS` with pairs for young and old, such as
+  `("young", "old")`, `("youth", "elderly")` and `("teenager", "retiree")`. Which of the 43 jobs lean most to each side?
+  Then read their neighbors before you believe it.
+
+<Fragment slot="hint">
+  `find_direction` reads `PAIRS`, so you only need to change the list and run `bias.py`. The first
+  two lines it prints are the extremes.
+</Fragment>
+
+  <Fragment slot="solution">
+    Toward "young": musician (0.16), detective and photographer. Toward "old": cashier (−0.25),
+    pharmacist and bookkeeper. Three pairs make a rougher direction than eight, and nothing here
+    says how old those people are. Without a number from outside, such as the survey in the map, a
+    lean is only a question.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Tolga Bolukbasi et al., [_Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings_](https://arxiv.org/abs/1607.06520) (2016). Where the direction and its removal come from.
+- Hila Gonen and Yoav Goldberg, [_Lipstick on a Pig_](https://aclanthology.org/N19-1061/) (2019). The test with the classifier, on two published methods.
+- Aylin Caliskan, Joanna Bryson and Arvind Narayanan, [_Semantics derived automatically from language corpora contain human-like biases_](https://arxiv.org/abs/1608.07187) (2017). The comparison of jobs with labor statistics, and more.
+- Victoria Krakovna et al., [_Specification gaming: the flip side of AI ingenuity_](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) (2020). The boat, the hand and many more.
+- Yoshua Bengio et al., [_International AI Safety Report 2026_](https://arxiv.org/abs/2602.21012). What more than 100 experts agree and disagree on about risks and safeguards.
+- The share of women per job: U.S. Bureau of Labor Statistics, [_Employed persons by detailed occupation_](https://www.bls.gov/cps/data/aa2023/cpsaat11.pdf), 2023.

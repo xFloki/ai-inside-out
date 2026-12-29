@@ -6,11 +6,29 @@ order: 4
 block: B03
 level: core
 prerequisites: [m04_transformer/l02_self_attention, m04_transformer/l03_position]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import ResidualRiver from '@lessons/m04_transformer/l04_transformer_block/ResidualRiver.svelte';
 import BlockAnatomy from '@lessons/m04_transformer/l04_transformer_block/BlockAnatomy.svelte';
@@ -25,168 +43,270 @@ watch the guess for the next token form. Press play.
 
 ## The idea in one sentence
 
-A transformer block reads the residual stream twice, with attention to move information between
-tokens and with an MLP to work on each token alone, and adds both results back.
+<KeyIdea>
+  A transformer block reads the residual stream twice, with <span class="k-attention">attention</span> to move information between tokens and with <span class="k-param">an MLP</span> to work on each token alone, and <span class="k-vector">adds both results back</span>.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 200" alt="A horizontal stream. Attention reads from it and adds back to it, then the MLP does the same">
+      <path class="f-vector" d="M10 150H390V166H10Z" />
+      <path class="t-attention" d="M66 40h96v44h-96z" /><path class="s-attention" d="M66 40h96v44h-96z" />
+      <path class="t-param" d="M244 40h96v44h-96z" /><path class="s-param" d="M244 40h96v44h-96z" />
+      <text class="strong" x="114" y="67" text-anchor="middle">Attention</text><text class="strong" x="292" y="67" text-anchor="middle">MLP</text>
+      <path class="ink" data-draw="fade" d="M80 148V94M74 102 80 94 86 102" /><path class="ink" data-draw="fade" style="--i: 1" d="M148 88V140M142 132 148 140 154 132" />
+      <path class="ink" data-draw="fade" style="--i: 2" d="M258 148V94M252 102 258 94 264 102" /><path class="ink" data-draw="fade" style="--i: 3" d="M326 88V140M320 132 326 140 332 132" />
+      <text x="72" y="124" text-anchor="end">read</text><text x="158" y="124">add</text><text x="250" y="124" text-anchor="end">read</text><text x="336" y="124">add</text>
+      <text x="10" y="190">residual stream</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-Picture one shared document per token. It starts as the token's <Term id="embedding">embedding</Term> plus its position. Then 24 editors go through it in a fixed
-order: an attention layer, an <Term id="mlp">MLP</Term>, an attention layer, an MLP, 12 times. The
-rule for every editor is the same. Read the document, work out a contribution, and add it. No editor
-replaces what is there.
+Picture one shared document per token. It starts as the token's <Term id="embedding">embedding</Term> plus its position. Then 24 editors go through it in a fixed order: an attention layer, an <Term id="mlp">MLP</Term>, an attention layer, an MLP, 12 times. The rule for every editor is the same. Read the document, work out a contribution, and add it. No editor replaces what is there.
 
-That document is the <Term id="residual-stream">residual stream</Term>, and in the river above it
-is the cyan band. Follow it above the final "to" of "When Mary and John went to the store, John
-gave a drink to":
+That document is the <Term id="residual-stream">residual stream</Term>, and in the river above it is the cyan band. Follow it above the final "to" of "When Mary and John went to the store, John gave a drink to":
 
-- After the embeddings, the three most likely next tokens are noise.
-- After block 9, the stream says a recipient is coming, but not who: `" them"` leads with 73%.
-- Block 10 adds two vectors, one from attention and one from the MLP. After it, `" Mary"` is at
-  99.8%.
-- After the last two blocks the read-out says 68%, the model's final answer.
+<Walkthrough label="A prediction forms">
+<WalkStep title="After the embeddings">
+The three most likely next tokens are noise.
 
-One block out of 12 moved the answer from under 0.1% to 99.8%. It is the block that holds the
-head you met in [the first lesson of this module](../attention-intuition/), the one that looks
-from "to" back at "Mary". There it was called layer 9, because papers count from 0.
+<Fragment slot="visual">
+  <Stats>
+    <Stat value="74%" label="on “destro”, a piece of a word" kind="prob" />
+  </Stats>
+</Fragment>
+</WalkStep>
+<WalkStep title="After block 9">
+The stream says a recipient is coming, but not who. `" them"` leads.
 
-Why does the chance fall at the end? Not because `" Mary"` was erased. In the last two blocks the
-stream grows from a length of 173 to 478, and the read-out divides by that size, so the same lead
-over the other tokens counts for less. The model ends less sure than it was at block 10.
+<Fragment slot="visual">
+  <Stats>
+    <Stat value="73%" label="on “them”" kind="prob" />
+  </Stats>
+</Fragment>
+</WalkStep>
+<WalkStep title="After block 10">
+This block adds two vectors, one from attention and one from the MLP, and the name is there. It is the block that holds the head you met in <LessonLink id="m04_transformer/l01_attention_intuition">the first lesson of this module</LessonLink>, the one that looks from "to" back at "Mary". There it was called layer 9, because papers count from 0.
 
-The analogy is exact about the rule: every part only adds. It stops being true in two places. An
-editor can cancel earlier text by adding its opposite, so an addition can also remove. And the
-document has a fixed width, 768 numbers in GPT-2 small, so everything the model knows about a
-token has to share that space.
+<Fragment slot="visual">
+  <Stats>
+    <Stat value="99.8%" label="on “Mary”, up from under 0.1% one block earlier" kind="prob" />
+  </Stats>
+</Fragment>
+</WalkStep>
+<WalkStep title="After block 12">
+The model gives its final answer, and it is less sure than it was at block 10.
+
+<Fragment slot="visual">
+  <Stats>
+    <Stat value="68%" label="on “Mary”, the model's final answer" kind="prob" />
+  </Stats>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m04-l04-why-less-sure"
+  question="Between block 10 and the end, the chance of “Mary” falls from 99.8% to 68%. What happened?"
+  options={[
+    'The last two blocks erased part of what block 10 wrote',
+    'The model found a better name',
+    'The stream grew, so the same lead counts for less when it is read out',
+  ]}
+  answer={2}
+  explain="In the last two blocks the stream grows from a length of 173 to 478. The read-out divides by that size, so the lead of “Mary” over “them” counts for less, although in the stream itself that lead is a little larger than at block 10."
+/>
+
+The analogy is exact about the rule: every part only adds. It stops being true in two places. An editor can cancel earlier text by adding its opposite, so an addition can also remove. And the document has a fixed width, 768 numbers in GPT-2 small, so everything the model knows about a token has to share that space.
+
+Here is the rule on a stream of only two numbers, made up for illustration:
+
+| Who writes | Adds      | Stream after |
+| ---------- | --------- | ------------ |
+| embedding  |           | $[2, 1]$     |
+| attention  | $[0, 3]$  | $[2, 4]$     |
+| MLP        | $[-2, 1]$ | $[0, 5]$     |
+
+Attention wrote into the second number and left the first alone. The MLP added −2 to the first and so canceled what the embedding had put there.
 
 ## Inside
 
-A block has two sublayers. Each reads a normalized copy of the stream and adds its output to the
-stream. With $\mathbf{x}$ for the stream:
+A block has two sublayers. Each reads a normalized copy of the stream and adds its output to the stream:
 
-$$
-\begin{aligned}
-\mathbf{x} &\leftarrow \mathbf{x} + \mathrm{Attention}(\mathrm{LN}_1(\mathbf{x})) \\
-\mathbf{x} &\leftarrow \mathbf{x} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{x}))
-\end{aligned}
-$$
+<Formula
+  size="large"
+  tex={String.raw`\begin{aligned} \kvector{\mathbf{x}} &\leftarrow \kvector{\mathbf{x}} + \kattention{\mathrm{Attention}}(\mathrm{LN}_1(\kvector{\mathbf{x}})) \\ \kvector{\mathbf{x}} &\leftarrow \kvector{\mathbf{x}} + \kparam{\mathrm{MLP}}(\mathrm{LN}_2(\kvector{\mathbf{x}})) \end{aligned}`}
+  legend={[
+    { kind: 'vector', symbol: String.raw`\mathbf{x}`, text: 'the stream' },
+    {
+      kind: 'attention',
+      symbol: String.raw`\mathrm{Attention}`,
+      text: 'moves information between tokens',
+    },
+    { kind: 'param', symbol: String.raw`\mathrm{MLP}`, text: 'works on each token alone' },
+    {
+      symbol: String.raw`\mathrm{LN}_1, \mathrm{LN}_2`,
+      text: 'layer normalization, explained below',
+    },
+  ]}
+/>
 
 Select each part in the diagram to see what it computes and what it costs.
 
 <BlockAnatomy client:visible />
 
-Doubling the width makes a block about 4 times as large, because both sides of every weight
-matrix grow with the width.
+Doubling the width makes a block about 4 times as large, because both sides of every weight matrix grow with the width.
 
-**Layer normalization (LayerNorm).** Each token's vector is shifted to mean 0 and scaled to
-variance 1, then multiplied by a learned gain and shifted by a learned bias:
+<Walkthrough label="The four parts of a block">
+<WalkStep title="Layer normalization (LayerNorm)">
+Each token's vector is shifted to mean 0 and scaled to variance 1, then multiplied by a learned gain and shifted by a learned bias. $\mu$ is the mean of the numbers in the vector and $\sigma$ their standard deviation, the square root of the variance.
 
-$$
-\mathrm{LN}(\mathbf{x}) = \mathbf{g} \odot \frac{\mathbf{x} - \mu}{\sigma} + \mathbf{b}
-$$
+For $\mathbf{x} = [1, 2, 3, 6]$ the mean is 3 and the variance 3.5, so $\sigma = \sqrt{3.5} \approx 1.87$ and the result before gain and bias is $[-1.07, -0.53, 0, 1.60]$.
 
-$\mu$ is the mean of the numbers in the vector and $\sigma$ their standard deviation, the square
-root of the variance. For $\mathbf{x} = [1, 2, 3, 6]$ the mean is 3 and the variance 3.5, so
-$\sigma = \sqrt{3.5} \approx 1.87$ and the result before gain and bias is
-$[-1.07, -0.53, 0, 1.60]$. The stream itself grows a lot on its way: in the river its
-length goes from 4.5 to 478. LayerNorm gives each sublayer an input of a steady size anyway.
+The stream itself grows a lot on its way: in the river its length goes from 4.5 to 478. LayerNorm gives each sublayer an input of a steady size anyway.
 
-**Attention.** The self-attention of the [second lesson](../self-attention/), with a causal mask.
-It is the only part of the block where a token receives anything from another token.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\mathrm{LN}(\kvector{\mathbf{x}}) = \kparam{\mathbf{g}} \odot \frac{\kvector{\mathbf{x}} - \mu}{\sigma} + \kparam{\mathbf{b}}`}
+    legend={[{ kind: 'param', symbol: String.raw`\mathbf{g}, \mathbf{b}`, text: 'learned gain and bias' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Attention">
+The self-attention of the <LessonLink id="m04_transformer/l02_self_attention">second lesson</LessonLink>, with a causal mask. It is the only part of the block where a token receives anything from another token.
 
-**The MLP.** A small network applied to each token separately, with the same weights at every
-position:
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Four tokens in a row, with arcs from the last one back to the others">
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M330 76C300 6 90 6 62 74M330 76C310 30 176 30 152 74M330 76C322 50 256 50 242 74" />
+    <path class="f-vector" d="M46 82h32v32h-32zM136 82h32v32h-32zM226 82h32v32h-32zM316 82h32v32h-32z" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The MLP">
+A small network applied to each token separately, with the same weights at every position. $W_1$ widens the vector to 4 times its size, 3,072 numbers in GPT-2 small. GELU is a smooth version of ReLU, and $W_2$ brings the result back to 768.
 
-$$
-\mathrm{MLP}(\mathbf{h}) = W_2\,\mathrm{GELU}(W_1 \mathbf{h} + \mathbf{b}_1) + \mathbf{b}_2
-$$
+Attention gathers information at a token. The MLP is where the token gets to compute with it.
 
-$W_1$ widens the vector to 4 times its size, 3,072 numbers in GPT-2 small. GELU is a smooth
-version of ReLU, and $W_2$ brings the result back to 768. Attention gathers information at a
-token. The MLP is where the token gets to compute with it.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{a}} &= \mathrm{GELU}(\kparam{W_1} \kvector{\mathbf{h}} + \kparam{\mathbf{b}_1}) \\ \mathrm{MLP}(\kvector{\mathbf{h}}) &= \kparam{W_2} \kvector{\mathbf{a}} + \kparam{\mathbf{b}_2} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'the normalized vector it reads' },
+      { kind: 'vector', symbol: String.raw`\mathbf{a}`, text: 'the wide layer in the middle' },
+    ]}
+  />
+  <Sketch viewBox="0 0 400 130" alt="A vector of 768 numbers widens to 3,072 and narrows back to 768">
+    <path class="t-param" d="M52 48 170 12V108L52 72ZM218 12 336 48V72L218 108Z" />
+    <path class="f-vector" d="M36 48h14v24h-14zM338 48h14v24h-14z" /><path class="f-vector" d="M186 12h16v96h-16z" />
+    <text x="43" y="96" text-anchor="middle">768</text><text x="194" y="127" text-anchor="middle">3,072</text><text x="345" y="96" text-anchor="middle">768</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Add">
+Neither output replaces the stream. This has two consequences.
 
-**Add.** Neither output replaces the stream. This has two consequences. During training,
-gradients reach the first block through a chain of plain additions, which is what makes a stack
-of 12 or 100 blocks trainable. And any block can read what any earlier block wrote, because it is
-all still in the stream.
+During training, gradients reach the first block through a chain of plain additions, which is what makes a stack of 12 or 100 blocks trainable. And a later block can read what an earlier block wrote, unless a block in between has canceled it, because nothing is overwritten on the way.
 
-A block of GPT-2 small has 7,087,872 <Term id="parameter">parameters</Term>: 2,362,368 in
-attention, 4,722,432 in the MLP and 3,072 in the two LayerNorms. Two thirds are in the MLP. The 12
-blocks hold 85 million of the model's 124 million.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="One straight line runs past three blocks from end to end; each block branches off and adds back">
+    <path class="s-vector" style="stroke-width: 6" d="M10 90H390" />
+    <path class="fill-paper ink" d="M50 20h60v34h-60zM170 20h60v34h-60zM290 20h60v34h-60z" />
+    <path class="ink" d="M60 86V58M100 58V86M180 86V58M220 58V86M300 86V58M340 58V86" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M390 106H12M20 100 12 106 20 112" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+A block of GPT-2 small has 7,087,872 <Term id="parameter">parameters</Term>. Two thirds are in the MLP, and the 12 blocks hold 85 million of the model's 124 million.
+
+<Stats>
+  <Stat value="4,722,432" label="in the MLP" kind="param" />
+  <Stat value="2,362,368" label="in attention" kind="attention" />
+  <Stat value="3,072" label="in the two LayerNorms" />
+</Stats>
 
 ### Reading the stream early
 
-After the last block, the model applies one more LayerNorm and multiplies by the embedding matrix
-to get <Term id="logit">logits</Term>. The river applies that same read-out after every block, as
-if the model stopped there. It is a rough instrument, since the early blocks were never trained to
-be read this way, but it shows when an answer becomes readable. Researchers call this instrument
-the logit lens. Try the sentence "Counting": `" etc"` leads from block 4 until block 9, and
-`" five"` from block 10 on. Then try "Obama", where a wrong answer forms: GPT-2 small ends with
-`" Illinois"` and `" Maryland"` tied at 13%, and Obama was born in Hawaii.
+After the last block, the model applies one more LayerNorm and multiplies by the embedding matrix to get <Term id="logit">logits</Term>. The river applies that same read-out after every block, as if the model stopped there. It is a rough instrument, since the early blocks were never trained to be read this way, but it shows when an answer becomes readable. Researchers call this instrument the logit lens.
 
-Two things to know when you read the river. Early on, the lens often returns the token itself:
-"Keys" starts at `" cabinet"` with 100%. Before block 1 the stream is only the token's embedding
-plus its position, and the read-out multiplies by the same embedding matrix, so a token matches
-itself well. And as in lesson 1, GPT-2's start token stands in front of every sentence. Leave it out and the numbers change: `" Mary"`
-then ends at 45% instead of 68%.
+<Tiles columns={3}>
+  <Tile title="Try “Counting”">
+    `" etc"` leads from block 4 until block 9, and `" five"` from block 10 on.
+  </Tile>
+  <Tile title="Try “Obama”">
+    A wrong answer forms. GPT-2 small ends with `" Illinois"` and `" Maryland"` tied at 13%, and
+    Obama was born in Hawaii.
+  </Tile>
+  <Tile title="Try “Keys”">
+    It starts at `" cabinet"` with 100%: early on, the lens often returns the token itself. Before
+    block 1 the stream is only the token's embedding plus its position, and the read-out multiplies
+    by the same embedding matrix, so a word like `cabinet` matches itself well. For `to`, in the
+    Mary sentence, the same read-out gives noise.
+  </Tile>
+</Tiles>
+
+As in lesson 1, GPT-2's start token stands in front of every sentence. Leave it out and the numbers change: `" Mary"` then ends at 45% instead of 68%.
 
 ### Three families from one block
 
-Change the mask and the wiring between stacks, and the same block gives the three families of
-transformer.
+Change the mask and the wiring between stacks, and the same block gives the three families of transformer.
 
 <MaskFamilies client:visible />
 
-An encoder block is the block of this page without the causal mask. (BERT's has the same parts,
-but normalizes after each addition.) A decoder block in an
-encoder-decoder model has a third sublayer, cross-attention, whose queries come from the decoder
-and whose keys and values come from the encoder's output.
+An encoder block is the block of this page without the causal mask. (BERT's has the same parts, but normalizes after each addition.) A decoder block in an encoder-decoder model has a third sublayer, cross-attention, whose queries come from the decoder and whose keys and values come from the encoder's output.
 
 ## Code
 
-The block is two lines of `forward`. Each line is "read a normalized copy, compute, add".
+<Walkthrough label="The block in code">
+<WalkStep title="The block">
+It is two lines of `forward`. Each line is "read a normalized copy, compute, add".
 
-<CodeFromRepo
-  file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
-  region="block"
-  title="One transformer block"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
+    region="block"
+    title="One transformer block"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="LayerNorm">
+The formula from above. `unbiased=False` divides the squared differences by the number of entries, which is the plain variance. The small `eps` is there so that a vector whose numbers are all equal does not cause a division by zero.
 
-LayerNorm is the formula from above. `unbiased=False` divides the squared differences by the
-number of entries, which is the plain variance. The small `eps` is there so that a vector whose
-numbers are all equal does not cause a division by zero:
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
+    region="layer_norm"
+    title="Layer normalization"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The MLP">
+Two linear layers with GELU between them. Notice what is missing: nothing in it refers to other tokens. `approximate="tanh"` picks the cheaper formula for GELU that GPT-2 was trained with, so that its weights give the same results here.
 
-<CodeFromRepo
-  file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
-  region="layer_norm"
-  title="Layer normalization"
-/>
-
-The MLP is two linear layers with GELU between them. Notice what is missing: nothing in it refers
-to other tokens. `approximate="tanh"` picks the cheaper formula for GELU that GPT-2 was trained
-with, so that its weights give the same results here:
-
-<CodeFromRepo
-  file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
-  region="mlp"
-  title="The MLP"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
+    region="mlp"
+    title="The MLP"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
-The proof that this small class is the real thing: copy the weights of GPT-2 from `transformers`
-into 12 of these blocks. A test in `test_transformer_block.py` checks that the logits agree with
-the library's to 3 decimal places. The river was drawn from those 12 blocks.
-
-PyTorch also ships this block, as `nn.TransformerEncoderLayer`. Its defaults differ: ask for
-`norm_first=True`, `dropout=0.0`, `batch_first=True` and GELU instead of ReLU. Another test copies
-the weights of our `Block` into it and compares the outputs. The name says encoder, but with a
-causal mask it is a GPT block.
+The proof that this small class is the real thing: copy the weights of GPT-2 from `transformers` into 12 of these blocks. A test in `test_transformer_block.py` checks that the logits agree with the library's to 3 decimal places. The river was drawn from those 12 blocks.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l04_transformer_block/gpt2_stream.py"
   region="load"
   title="Loading GPT-2 into the block of this lesson"
 />
+
+PyTorch also ships this block, as `nn.TransformerEncoderLayer`. Its defaults differ: ask for `norm_first=True`, `dropout=0.0`, `batch_first=True` and GELU instead of ReLU. Another test copies the weights of our `Block` into it and compares the outputs. The name says encoder, but with a causal mask it is a GPT block.
 
 ## Pitfalls
 
@@ -195,20 +315,63 @@ causal mask it is a GPT block.
   carry it.
 </Callout>
 
-- **Normalizing the stream itself.** In this design, called pre-norm, LayerNorm is applied to the
-  copy that a sublayer reads. The stream is never normalized inside a block, which is why the model
-  needs a final LayerNorm before it reads out logits. The original transformer normalized after
-  each addition instead (post-norm), which is harder to train when the stack is deep.
-- **Forgetting the factor of 4.** The MLP is not a small appendix to attention. It holds two thirds
-  of every block's parameters.
-- **Treating an early read-out as the model's belief.** The guesses under the river are what the
-  final read-out makes of an unfinished stream. Use them to see when something becomes readable,
-  not to claim what the model "thinks" at block 3.
-- **Calling a decoder half a transformer.** "Decoder-only" means that there is no separate encoder
-  to read from, so the blocks have no cross-attention either. Nothing is missing for the job of
-  predicting the next token: the block of this page, with its causal mask, is the whole model.
+<Tiles>
+<Tile mark="pitfall" title="Normalizing the stream itself">
+In this design, called pre-norm, LayerNorm is applied to the copy that a sublayer reads. The stream is never normalized inside a block, which is why the model needs a final LayerNorm before it reads out logits. The original transformer normalized after each addition instead (post-norm), which is harder to train when the stack is deep.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="Pre-norm: the normalization sits on the branch. Post-norm: it sits on the stream itself">
+    <path class="s-vector" style="stroke-width: 5" d="M16 84H180M220 84H384" />
+    <path class="ink" d="M50 82V28H140V82M254 82V28H314V82" />
+    <path class="fill-paper ink-3" d="M38 44h24v18h-24z" /><path class="fill-paper ink-3" data-draw="fade" d="M338 75h24v18h-24z" />
+    <text x="98" y="114" text-anchor="middle">pre-norm</text><text x="302" y="114" text-anchor="middle">post-norm</text>
+  <text x="70" y="58">norm</text><text x="350" y="64" text-anchor="middle">norm</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the factor of 4">
+The MLP is not a small appendix to attention. It holds two thirds of every block's parameters.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A bar split into one third for attention and two thirds for the MLP">
+    <path class="f-attention" d="M20 40h118v34h-118z" /><path class="f-param" data-draw="fade" d="M142 40h238v34h-238z" />
+    <text x="79" y="98" text-anchor="middle">attention</text><text x="261" y="98" text-anchor="middle">MLP</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Treating an early read-out as the model's belief">
+The guesses under the river are what the final read-out makes of an unfinished stream. Use them to see when something becomes readable, not to claim what the model "thinks" at block 3.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A stream cut at block 3 and sent straight to the read-out, skipping the blocks after it">
+    <path class="fill-paper ink" d="M20 30h34v44h-34zM64 30h34v44h-34zM108 30h34v44h-34z" /><path class="ink-3 dashed" d="M152 30h34v44h-34zM196 30h34v44h-34zM240 30h34v44h-34z" />
+    <path class="ink" data-draw="fade" d="M125 80C140 112 280 112 312 66" />
+    <path class="f-prob" d="M306 28h16v32h-16zM328 42h16v18h-16zM350 48h16v12h-16z" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Calling a decoder half a transformer">
+"Decoder-only" means that there is no separate encoder to read from, so the blocks have no cross-attention either. Nothing is missing for the job of predicting the next token: a stack of the blocks on this page, with their causal mask, between an embedding and a read-out, is the whole model.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A complete stack of decoder blocks, with no encoder next to it: tokens go in below, the next token comes out on top">
+    <path class="fill-paper ink" d="M150 32h100v14h-100zM150 52h100v14h-100zM150 72h100v14h-100z" />
+    <path class="ink" data-draw="fade" d="M200 114V92M194 100 200 92 206 100M200 26V6M194 14 200 6 206 14" />
+    <text x="190" y="110" text-anchor="end">tokens in</text><text x="212" y="18">next token</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Trace what a block reads from the residual stream and what it adds back.
+- Say which part moves information between tokens, and which part works on one token alone.
+- Tell the three families of transformer apart by their masks and their wiring.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -267,6 +430,21 @@ causal mask it is a GPT block.
     is computed from the stream after attention has added to it, not from `x`. A test in `test_transformer_block.py` does this check.
   </Fragment>
 </Exercise>
+
+<OrderSteps
+  client:visible
+  id="m04-l04-one-block"
+  question="Put the work of one GPT-2 block in order."
+  steps={[
+    'Normalize a copy of the stream for attention',
+    'Let attention gather information from earlier tokens',
+    'Add what attention wrote to the stream',
+    'Normalize a copy of the updated stream for the MLP',
+    'Let the MLP compute on each token separately',
+    'Add what the MLP wrote to the stream',
+  ]}
+  explain="Read, compute, add, twice. The MLP comes second, so it already sees what attention brought in."
+/>
 
 ## Go deeper
 
