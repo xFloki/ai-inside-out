@@ -65,9 +65,8 @@ items that have not been used.</reply>
 </example>
 <example>
 <question>Can you engrave a name on a mug?</question>
-<reply>I can't tell from here, so I have passed your
-question about engraving on. A person will write back
-within a day.</reply>
+<reply>Our policies don't say. A person will write
+back within a day about the engraving.</reply>
 </example>
 <example>
 <question>My order has not left yet. Is that normal?</question>
