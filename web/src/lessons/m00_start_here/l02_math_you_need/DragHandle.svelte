@@ -20,7 +20,15 @@
     onchange?: (value: Vec2) => void;
   }
 
-  let { value = $bindable(), scale, label, kind = 'vector', step = 0.25, at, onchange }: Props = $props();
+  let {
+    value = $bindable(),
+    scale,
+    label,
+    kind = 'vector',
+    step = 0.25,
+    at,
+    onchange,
+  }: Props = $props();
 
   let dragging = $state(false);
   const shown = $derived(at ?? value);
@@ -56,7 +64,12 @@
 
   function onkeydown(event: KeyboardEvent) {
     const d = event.shiftKey ? 1 : step;
-    const moves: Record<string, Vec2> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] };
+    const moves: Record<string, Vec2> = {
+      ArrowLeft: [-d, 0],
+      ArrowRight: [d, 0],
+      ArrowUp: [0, d],
+      ArrowDown: [0, -d],
+    };
     const move = moves[event.key];
     if (!move) return;
     event.preventDefault();

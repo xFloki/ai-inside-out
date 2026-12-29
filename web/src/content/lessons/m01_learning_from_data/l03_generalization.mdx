@@ -12,8 +12,146 @@ updated: 2026-12-29
 
 import FitExplorer from '@lessons/m01_learning_from_data/l03_generalization/FitExplorer.svelte';
 
-A model that is perfect on its training data can be useless on anything new. How do you tell?
+A model that scores perfectly on the data it studied can be useless on anything new. How do you tell which kind you have before it matters?
 
 <FitExplorer client:visible />
 
+## The idea in one sentence
+
+A model is judged by its error on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
+
+## Intuition
+
+The piece above has 45 points. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a **training set** the model fits, a **validation set** it never fits, and a test set that stays in a drawer until the end.
+
+The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the mean squared error on both sets:
+
+| Degree | Weights | Training error | Validation error |
+| ------ | ------- | -------------- | ---------------- |
+| 1      | 2       | 0.154          | 0.176            |
+| 4      | 5       | 0.054          | 0.045            |
+| 9      | 10      | 0.039          | 0.075            |
+| 14     | 15      | 0.000          | 625              |
+
+The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly and is off by about 25 units, the square root of 625, on points it has not seen. It spent its freedom on reproducing the noise. That is **overfitting**.
+
+Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises. Nothing in the training column warns you: the gap between the two columns is the only signal you get.
+
+## Inside
+
+**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The **test set** is used once, to report how good the chosen model is.
+
+The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. The validation number was flattered by the selection, and the test number is the one to report.
+
+**Error has three sources.** Suppose you could repeat the experiment: new noisy measurements at the same 15 positions, the same kind of model fitted again. The piece below does it.
+
 <FitExplorer view="bias-variance" client:visible />
+
+Two things can go wrong, and they are different. **Bias** is how far the average of all those fits is from the true curve: the model family cannot draw the pattern. **Variance** is how much one fit differs from another: the model follows the noise of whichever training set it got. With noise variance $\sigma^2$, the expected squared error on a new point splits exactly:
+
+$$
+\mathbb{E}\bigl[(\hat{y} - y)^2\bigr] = \text{bias}^2 + \text{variance} + \sigma^2
+$$
+
+In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. Over 200 repetitions of this experiment:
+
+| Degree | Bias² | Variance | Noise  | Expected error |
+| ------ | ----- | -------- | ------ | -------------- |
+| 1      | 0.213 | 0.008    | 0.0625 | 0.283          |
+| 3      | 0.006 | 0.016    | 0.0625 | 0.085          |
+| 12     | 0.000 | 18.0     | 0.0625 | 18.0           |
+
+The line gives almost the same wrong answer every time. Degree 12 is right on average and far off every single time. The best model is in between, where the sum is smallest. That is the bias-variance tradeoff, and it is the reason the validation curve has the shape of a U.
+
+**Regularization keeps the freedom and charges for using it.** Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive and negative terms cancel to thread the curve through 15 points. Ridge regression adds a penalty on large weights to the loss:
+
+$$
+\mathcal{L} = \sum_{i=1}^{N} (\hat{y}_i - y_i)^2 + \lambda \sum_{j \ge 1} w_j^2
+$$
+
+The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The bias $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles.
+
+Set the degree to 14 in the first piece and raise $\lambda$:
+
+| $\lambda$ | Training error | Validation error | Largest weight |
+| --------- | -------------- | ---------------- | -------------- |
+| 0         | 0.000          | 625              | 177,484        |
+| 0.001     | 0.048          | 0.049            | 2.1            |
+| 1         | 0.094          | 0.139            | 0.7            |
+| 100       | 0.303          | 0.414            | 0.04           |
+
+A penalty of 0.001 gives up a little training error and brings the validation error from 625 to 0.049, close to the best polynomial of any degree. A penalty of 100 flattens the curve into a nearly horizontal line: the model underfits again. So $\lambda$ is one more hyperparameter with its own U, and you choose it the same way, on the validation set.
+
+## Code
+
+`polyfit.py` is the whole experiment. A polynomial is a linear model on the powers of $x$, so the features are one column per power.
+
+{/* code: polyfit.py features */}
+
+The fit. Look at how the penalty is written: as extra rows that ask each weight to be zero. One least-squares solver then handles every degree and every $\lambda$.
+
+{/* code: polyfit.py fit */}
+
+The validation curve is a loop over degrees that fits on one set and measures on two.
+
+{/* code: polyfit.py errors */}
+
+Model selection. The test set appears in exactly one line, after the choice is made.
+
+{/* code: polyfit.py select */}
+
+`bias_variance.py` repeats the experiment 200 times and measures the two kinds of error directly.
+
+{/* code: bias_variance.py decompose */}
+
+### With real libraries
+
+scikit-learn chains the same two steps. `Ridge(alpha=...)` is the $\lambda$ above.
+
+{/* code: with_sklearn.py sklearn */}
+
+At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to three decimals.
+
+## Pitfalls
+
+- **Choosing on the test set.** The moment you pick a model because of its test error, the test set has become a second validation set and you have no honest number left. Look at it once.
+- **Trusting one small split.** Validation said 0.045 and test said 0.097 for the same model, because 15 points are few. With little data, use cross-validation: rotate which part is held out and average the results.
+- **Leaking.** Anything computed from all the data before splitting carries information from validation into training: a mean used to normalize, a duplicate that lands on both sides, a feature that would not exist at prediction time. Split first, then prepare each part using the training set only.
+- **Reading a low training error as progress.** With enough freedom it always reaches 0. Degree 14 has a training error of 0.000 and is the worst model on the page.
+- **Taking the U as a law for every model.** It is the classical picture and it holds for these polynomials. Large neural networks have far more parameters than training examples and still generalize, and their test error can fall a second time as they grow, which is called double descent (Belkin et al., 2019). Why is not fully understood. What holds everywhere is the method: measure on data you held back.
+
+## Check yourself
+
+<details>
+<summary>1. In the first piece, set the degree to 14 and move the regularization from 0 up to its maximum. What happens to the validation error along the way, and which failure do you see at each end?</summary>
+
+It drops from 625 to about 0.05 near $\lambda = 0.001$ and then climbs again to 0.41 at $\lambda = 100$. At the left end the model overfits: training error 0, weights in the hundreds of thousands. At the right end it underfits: the curve is almost flat and the training error is 0.30.
+
+</details>
+
+<details>
+<summary>2. One model has a training error of 0.02 and a validation error of 0.90. Another has 0.45 and 0.47. Which problem does each have, and what would you try?</summary>
+
+The first overfits: the gap is large. Use a simpler model, a stronger penalty or more training data. The second underfits: both errors are high and close together, so the model cannot represent the pattern. Use a more flexible model or better features. More data will not help the second one.
+
+</details>
+
+<details>
+<summary>3. In the second piece, at degree 1 the eight curves are almost on top of each other, yet the expected error is high. Why?</summary>
+
+Agreement is low variance, not correctness. All eight lines miss the curve in the same way, so the bias is high: 0.213 of the 0.283. Turn on the hidden pattern to see how far the average line is from it.
+
+</details>
+
+<details>
+<summary>4. A colleague tries 50 settings, reports the best test error of the 50 and calls it the model's accuracy. What is wrong, and how large can the effect be?</summary>
+
+The test set was used to choose, so the reported number is the best of 50 noisy measurements and is too optimistic. On this page, selecting on 15 points made 0.097 look like 0.045. The fix is to choose on a validation set and measure on the test set once.
+
+</details>
+
+## Go deeper
+
+- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009), chapter 7: model assessment and selection, with the bias-variance decomposition and cross-validation in full.
+- Hoerl and Kennard, _Ridge Regression: Biased Estimation for Nonorthogonal Problems_ (1970): the penalty used on this page, from the paper that named it.
+- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off_ (2019): where the U stops being the whole story.

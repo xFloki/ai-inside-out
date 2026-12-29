@@ -8,7 +8,7 @@ Files written to web/public/data/m00_start_here/l02_math_you_need/:
   presets with their determinants. The page computes live as you drag; these are the reference
   values its arithmetic is checked against.
 * derivative.json: the example curve, its exact slope, and the slope of shrinking secant lines.
-* distribution.json: scores turned into probabilities, and how sampled frequencies approach them.
+* distribution.json: logits turned into probabilities, and how sampled frequencies approach them.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ from lessons.m00_start_here.l02_math_you_need.derivatives import (
 )
 from lessons.m00_start_here.l02_math_you_need.matrices import PRESETS, apply, determinant
 from lessons.m00_start_here.l02_math_you_need.probability import (
+    LOGITS,
     OPTIONS,
-    SCORES,
     expected_value,
     frequencies,
     sample,
@@ -93,12 +93,12 @@ def build_derivative() -> dict:
 
 
 def build_distribution(rng: np.random.Generator) -> dict:
-    probs = softmax(SCORES)
+    probs = softmax(LOGITS)
     draws = sample(rng, probs, max(DRAW_COUNTS))
     return {
         "context": "The cat sat on the",
         "options": OPTIONS,
-        "scores": SCORES,
+        "logits": LOGITS,
         "probs": probs,
         "surprise": [surprise(p) for p in probs],
         "draw_counts": DRAW_COUNTS,

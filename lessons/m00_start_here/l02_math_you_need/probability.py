@@ -1,7 +1,7 @@
 """Probability distributions.
 
 A model that predicts does not answer with one thing. It answers with a distribution: a
-probability for every option, all adding up to 1. This file turns scores into a distribution,
+probability for every option, all adding up to 1. This file turns logits into a distribution,
 samples from it, and measures surprise.
 
     uv run python -m lessons.m00_start_here.l02_math_you_need.probability
@@ -13,15 +13,15 @@ import numpy as np
 
 from lessons.common.seeds import seed_everything
 
-# An illustrative example (the scores are made up): what comes after "The cat sat on the"?
+# An illustrative example (the logits are made up): what comes after "The cat sat on the"?
 OPTIONS = ("mat", "sofa", "roof", "moon")
-SCORES = np.array([2.0, 1.0, 0.5, -1.0])
+LOGITS = np.array([2.0, 1.0, 0.5, -1.0])
 
 
 # region: softmax
-def softmax(scores: np.ndarray) -> np.ndarray:
-    """Turn any list of scores into probabilities: positive, and adding up to 1."""
-    exps = np.exp(scores - scores.max())  # subtracting the max avoids overflow, same result
+def softmax(logits: np.ndarray) -> np.ndarray:
+    """Turn any list of logits into probabilities: positive, and adding up to 1."""
+    exps = np.exp(logits - logits.max())  # subtracting the max avoids overflow, same result
     return exps / exps.sum()
 
 
@@ -58,8 +58,8 @@ def surprise(p: float) -> float:
 
 def main() -> None:
     rng = seed_everything(0)
-    probs = softmax(SCORES)
-    print("scores       ", dict(zip(OPTIONS, SCORES.tolist())))
+    probs = softmax(LOGITS)
+    print("logits       ", dict(zip(OPTIONS, LOGITS.tolist())))
     print("probabilities", dict(zip(OPTIONS, probs.round(3).tolist())), f"sum = {probs.sum():.3f}")
 
     draws = sample(rng, probs, 10_000)

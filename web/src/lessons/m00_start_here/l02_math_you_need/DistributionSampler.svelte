@@ -1,5 +1,5 @@
 <!--
-  Scores become probabilities (softmax), and sampling from the probabilities gives
+  Logits become probabilities (softmax), and sampling from the probabilities gives
   frequencies that approach them as the number of draws grows.
 -->
 <script lang="ts">
@@ -16,14 +16,14 @@
   interface Distribution {
     context: string;
     options: string[];
-    scores: number[];
+    logits: number[];
   }
 
   // Shown until distribution.json arrives; export.py writes the same values.
   let context = $state('The cat sat on the');
   let options = $state(['mat', 'sofa', 'roof', 'moon']);
   let start = $state([2, 1, 0.5, -1]);
-  let scores = $state([2, 1, 0.5, -1]);
+  let logits = $state([2, 1, 0.5, -1]);
   let draws = $state(100);
   let seed = $state(0);
 
@@ -31,11 +31,11 @@
     const data = await loadData<Distribution>(LESSON, 'distribution');
     context = data.context;
     options = data.options;
-    start = data.scores;
-    scores = [...data.scores];
+    start = data.logits;
+    logits = [...data.logits];
   });
 
-  const probs = $derived(softmax(scores));
+  const probs = $derived(softmax(logits));
   const frequencies = $derived.by(() => {
     const rng = createRng(seed + 1);
     const counts = new Array<number>(probs.length).fill(0);
@@ -45,7 +45,7 @@
   const worstGap = $derived(Math.max(...probs.map((p, i) => Math.abs(p - frequencies[i]))));
 
   function reset() {
-    scores = [...start];
+    logits = [...start];
     draws = 100;
     seed = 0;
   }
@@ -53,7 +53,7 @@
 
 <Piece
   id="distribution"
-  title="From scores to probabilities to samples"
+  title="From logits to probabilities to samples"
   data="illustrative"
   prompt="Set the draws to 10 and press Draw again a few times. Then try 10K."
   source="lessons/m00_start_here/l02_math_you_need/probability.py"
@@ -64,8 +64,21 @@
   <div class="rows">
     {#each options as option, i (option)}
       <div class="row">
-        <Slider label={option} bind:value={scores[i]} min={-3} max={3} step={0.1} kind="token" width="9rem" format={(v) => fmt(v, 1)} />
-        <div class="bar" role="img" aria-label={`${option}: probability ${fmtPct(probs[i])}, sampled ${fmtPct(frequencies[i])}`}>
+        <Slider
+          label={option}
+          bind:value={logits[i]}
+          min={-3}
+          max={3}
+          step={0.1}
+          kind="token"
+          width="9rem"
+          format={(v) => fmt(v, 1)}
+        />
+        <div
+          class="bar"
+          role="img"
+          aria-label={`${option}: probability ${fmtPct(probs[i])}, sampled ${fmtPct(frequencies[i])}`}
+        >
           <span class="fill" style:width={`${probs[i] * 100}%`}></span>
           <span class="mark" style:left={`${frequencies[i] * 100}%`}></span>
         </div>
@@ -88,7 +101,11 @@
   {/snippet}
 
   {#snippet controls()}
-    <Segmented label="Draws" bind:value={draws} options={DRAWS.map((n) => ({ value: n, label: fmtCount(n) }))} />
+    <Segmented
+      label="Draws"
+      bind:value={draws}
+      options={DRAWS.map((n) => ({ value: n, label: fmtCount(n) }))}
+    />
     <Button onclick={() => seed++}>Draw again</Button>
   {/snippet}
 </Piece>

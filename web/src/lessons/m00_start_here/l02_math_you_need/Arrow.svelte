@@ -40,10 +40,21 @@
 
 {#if geometry}
   <g aria-hidden="true">
-    <line {x1} {y1} x2={geometry.bx} y2={geometry.by} stroke={color} stroke-width={width} stroke-linecap="round" stroke-dasharray={dashed ? '5 5' : undefined} />
+    <line
+      {x1}
+      {y1}
+      x2={geometry.bx}
+      y2={geometry.by}
+      stroke={color}
+      stroke-width={width}
+      stroke-linecap="round"
+      stroke-dasharray={dashed ? '5 5' : undefined}
+    />
     <polygon points={geometry.points} fill={color} />
     {#if label}
-      <text class="label" x={geometry.lx} y={geometry.ly} fill={color} text-anchor="middle">{label}</text>
+      <text class="label" x={geometry.lx} y={geometry.ly} fill={color} text-anchor="middle">
+        {label}
+      </text>
     {/if}
   </g>
 {:else}

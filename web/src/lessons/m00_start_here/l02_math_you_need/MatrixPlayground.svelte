@@ -5,14 +5,33 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ElementSize, Piece, Readout, Scene, Segmented, Timeline, kindMix, kindVar, phase } from '@kit';
+  import {
+    ElementSize,
+    Piece,
+    Readout,
+    Scene,
+    Segmented,
+    Timeline,
+    kindMix,
+    kindVar,
+    phase,
+  } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import { easeInOut } from '@core/math';
   import Arrow from './Arrow.svelte';
   import DragHandle from './DragHandle.svelte';
   import PlaneGrid from './PlaneGrid.svelte';
-  import { IDENTITY, apply, blendFromIdentity, columnOf, determinant, fromColumns, type Mat2, type Vec2 } from './linalg';
+  import {
+    IDENTITY,
+    apply,
+    blendFromIdentity,
+    columnOf,
+    determinant,
+    fromColumns,
+    type Mat2,
+    type Vec2,
+  } from './linalg';
   import { num, planeScale, vecLabel } from './plane';
 
   const LESSON = 'm00_start_here/l02_math_you_need';
@@ -71,7 +90,9 @@
   const presetIndex = $derived(atRest ? boundary : tl.step + 1);
   const selected = $derived<Name | 'Custom'>(live ? 'Custom' : NAMES[presetIndex]);
   const description = $derived(
-    live ? 'Your own matrix. Its two columns are the two arrows you can drag.' : (presets[presetIndex]?.description ?? ''),
+    live
+      ? 'Your own matrix. Its two columns are the two arrows you can drag.'
+      : (presets[presetIndex]?.description ?? ''),
   );
 
   const det = $derived(determinant(shown));
@@ -80,7 +101,8 @@
   const c2 = $derived(columnOf(shown, 1));
 
   const areaNote = $derived.by(() => {
-    if (Math.abs(det) < 0.005) return 'Determinant 0: the plane is flattened onto a line, and no matrix can undo that.';
+    if (Math.abs(det) < 0.005)
+      return 'Determinant 0: the plane is flattened onto a line, and no matrix can undo that.';
     const flipped = det < 0 ? ' The sign is negative because the plane has been flipped over.' : '';
     return `Every area is multiplied by ${fmt(Math.abs(det))}.${flipped}`;
   });
@@ -91,12 +113,26 @@
     for (let i = -REACH; i <= REACH; i++) {
       const [a, b] = [apply(shown, [i, -REACH]), apply(shown, [i, REACH])];
       const [c, d] = [apply(shown, [-REACH, i]), apply(shown, [REACH, i])];
-      out.push({ key: `v${i}`, x1: scale.x(a[0]), y1: scale.y(a[1]), x2: scale.x(b[0]), y2: scale.y(b[1]) });
-      out.push({ key: `h${i}`, x1: scale.x(c[0]), y1: scale.y(c[1]), x2: scale.x(d[0]), y2: scale.y(d[1]) });
+      out.push({
+        key: `v${i}`,
+        x1: scale.x(a[0]),
+        y1: scale.y(a[1]),
+        x2: scale.x(b[0]),
+        y2: scale.y(b[1]),
+      });
+      out.push({
+        key: `h${i}`,
+        x1: scale.x(c[0]),
+        y1: scale.y(c[1]),
+        x2: scale.x(d[0]),
+        y2: scale.y(d[1]),
+      });
     }
     return out;
   });
-  const unitSquare = $derived([[0, 0] as Vec2, c1, [c1[0] + c2[0], c1[1] + c2[1]] as Vec2, c2].map(px).join(' '));
+  const unitSquare = $derived(
+    [[0, 0] as Vec2, c1, [c1[0] + c2[0], c1[1] + c2[1]] as Vec2, c2].map(px).join(' '),
+  );
 
   const colorI = kindVar('param');
   const colorJ = kindMix('param', 0.62);
@@ -148,7 +184,12 @@
           >
             <defs>
               <clipPath id={`${uid}-clip`}>
-                <rect x={scale.x(-RANGE)} y={scale.y(RANGE)} width={2 * RANGE * scale.unit} height={2 * RANGE * scale.unit} />
+                <rect
+                  x={scale.x(-RANGE)}
+                  y={scale.y(RANGE)}
+                  width={2 * RANGE * scale.unit}
+                  height={2 * RANGE * scale.unit}
+                />
               </clipPath>
             </defs>
             <PlaneGrid {scale} faint />
@@ -157,19 +198,65 @@
                 <line class="moved" x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
               {/each}
               <polygon class="unit" points={unitSquare} />
-              <Arrow x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(probe[0])} y2={scale.y(probe[1])} color="var(--text-3)" width={1.75} dashed label="v" />
-              <Arrow x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(image[0])} y2={scale.y(image[1])} color={kindVar('vector')} label="Mv" />
-              <Arrow x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(c2[0])} y2={scale.y(c2[1])} color={colorJ} width={3} />
-              <Arrow x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(c1[0])} y2={scale.y(c1[1])} color={colorI} width={3} />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(probe[0])}
+                y2={scale.y(probe[1])}
+                color="var(--text-3)"
+                width={1.75}
+                dashed
+                label="v"
+              />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(image[0])}
+                y2={scale.y(image[1])}
+                color={kindVar('vector')}
+                label="Mv"
+              />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(c2[0])}
+                y2={scale.y(c2[1])}
+                color={colorJ}
+                width={3}
+              />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(c1[0])}
+                y2={scale.y(c1[1])}
+                color={colorI}
+                width={3}
+              />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />
-            <DragHandle value={c2} {scale} label="Second column of the matrix" kind="param" onchange={(v) => setColumn(1, v)} />
-            <DragHandle value={c1} {scale} label="First column of the matrix" kind="param" onchange={(v) => setColumn(0, v)} />
+            <DragHandle
+              value={c2}
+              {scale}
+              label="Second column of the matrix"
+              kind="param"
+              onchange={(v) => setColumn(1, v)}
+            />
+            <DragHandle
+              value={c1}
+              {scale}
+              label="First column of the matrix"
+              kind="param"
+              onchange={(v) => setColumn(0, v)}
+            />
           </svg>
         </div>
 
         <div class="panel">
-          <div class="matrix" role="img" aria-label={`Matrix with rows ${num(shown[0][0])}, ${num(shown[0][1])} and ${num(shown[1][0])}, ${num(shown[1][1])}`}>
+          <div
+            class="matrix"
+            role="img"
+            aria-label={`Matrix with rows ${num(shown[0][0])}, ${num(shown[0][1])} and ${num(shown[1][0])}, ${num(shown[1][1])}`}
+          >
             <span class="name">M =</span>
             <span class="bracket">
               <span style:color={colorI}>{num(shown[0][0])}</span>
@@ -179,11 +266,13 @@
             </span>
           </div>
           <p class="hint">
-            The <b style:color={colorI}>first column</b> is where (1, 0) lands. The <b style:color={colorJ}>second column</b> is where (0, 1)
-            lands.
+            The <b style:color={colorI}>first column</b> is where (1, 0) lands. The
+            <b style:color={colorJ}>second column</b> is where (0, 1) lands.
           </p>
           <p class="eq">
-            M<b>v</b> = {num(probe[0])} · <span style:color={colorI}>{vecLabel(c1)}</span> + {num(probe[1])} ·
+            M<b>v</b> = {num(probe[0])} · <span style:color={colorI}>{vecLabel(c1)}</span> + {num(
+              probe[1],
+            )} ·
             <span style:color={colorJ}>{vecLabel(c2)}</span>
           </p>
           <p class="eq">= <strong>{vecLabel(image)}</strong></p>
@@ -201,7 +290,12 @@
   {/snippet}
 
   {#snippet controls()}
-    <Segmented label="Matrix" value={selected} options={[...NAMES]} onchange={(name) => choose(name as Name)} />
+    <Segmented
+      label="Matrix"
+      value={selected}
+      options={[...NAMES]}
+      onchange={(name) => choose(name as Name)}
+    />
   {/snippet}
 </Piece>
 

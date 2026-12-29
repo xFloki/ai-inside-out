@@ -20,11 +20,17 @@
   const width = $derived(Math.max(260, box.width));
   const height = $derived(Math.round(Math.max(220, Math.min(340, width * 0.5))));
 
-  const sx = (v: number) => PAD.left + ((v - X_RANGE[0]) / (X_RANGE[1] - X_RANGE[0])) * (width - PAD.left - PAD.right);
-  const sy = (v: number) => height - PAD.bottom - ((v - Y_RANGE[0]) / (Y_RANGE[1] - Y_RANGE[0])) * (height - PAD.top - PAD.bottom);
+  const sx = (v: number) =>
+    PAD.left + ((v - X_RANGE[0]) / (X_RANGE[1] - X_RANGE[0])) * (width - PAD.left - PAD.right);
+  const sy = (v: number) =>
+    height -
+    PAD.bottom -
+    ((v - Y_RANGE[0]) / (Y_RANGE[1] - Y_RANGE[0])) * (height - PAD.top - PAD.bottom);
 
   const xs = linspace(X_RANGE[0], X_RANGE[1], 121);
-  const path = $derived(xs.map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(curve(v)).toFixed(1)}`).join(''));
+  const path = $derived(
+    xs.map((v, i) => `${i ? 'L' : 'M'}${sx(v).toFixed(1)},${sy(curve(v)).toFixed(1)}`).join(''),
+  );
 
   const secant = $derived(secantSlope(x, h));
   const exact = $derived(curveDerivative(x));
@@ -38,7 +44,8 @@
   const tangentLine = $derived(lineThrough(exact));
 
   const verdict = $derived.by(() => {
-    if (Math.abs(exact) < 1e-9) return 'Slope 0: the curve is flat here. This is the bottom of the bowl.';
+    if (Math.abs(exact) < 1e-9)
+      return 'Slope 0: the curve is flat here. This is the bottom of the bowl.';
     return exact > 0
       ? 'Positive slope: moving x to the right raises f. To go down, move x to the left.'
       : 'Negative slope: moving x to the right lowers f. To go down, keep moving right.';
@@ -62,10 +69,20 @@
   onreset={reset}
 >
   <div use:box.observe>
-    <svg {width} {height} role="img" aria-label={`The curve x squared with a line through the points at x = ${num(x)} and x = ${num(x + h)}`}>
+    <svg
+      {width}
+      {height}
+      role="img"
+      aria-label={`The curve x squared with a line through the points at x = ${num(x)} and x = ${num(x + h)}`}
+    >
       <defs>
         <clipPath id={`${uid}-clip`}>
-          <rect x={PAD.left} y={PAD.top} width={width - PAD.left - PAD.right} height={height - PAD.top - PAD.bottom} />
+          <rect
+            x={PAD.left}
+            y={PAD.top}
+            width={width - PAD.left - PAD.right}
+            height={height - PAD.top - PAD.bottom}
+          />
         </clipPath>
       </defs>
       <line class="axis" x1={sx(X_RANGE[0])} x2={sx(X_RANGE[1])} y1={sy(0)} y2={sy(0)} />
@@ -91,7 +108,13 @@
   <p class="verdict">{verdict}</p>
 
   {#snippet readout()}
-    <Readout label="rise / run" value={fmt(secant, 3)} kind="grad" large hint={`(f(x + h) − f(x)) / h`} />
+    <Readout
+      label="rise / run"
+      value={fmt(secant, 3)}
+      kind="grad"
+      large
+      hint={`(f(x + h) − f(x)) / h`}
+    />
     <Readout label="exact slope" value={fmt(exact, 3)} hint="2x" />
     <Readout label="gap" value={fmt(Math.abs(secant - exact), 3)} />
     <Legend
@@ -105,7 +128,15 @@
 
   {#snippet controls()}
     <Slider label="x" bind:value={x} min={-2} max={2} step={0.1} format={(v) => num(v, 1)} />
-    <Slider label="h, the gap" bind:value={h} min={0.01} max={1} log format={(v) => fmt(v, v < 0.1 ? 3 : 2)} kind="grad" />
+    <Slider
+      label="h, the gap"
+      bind:value={h}
+      min={0.01}
+      max={1}
+      log
+      format={(v) => fmt(v, v < 0.1 ? 3 : 2)}
+      kind="grad"
+    />
   {/snippet}
 </Piece>
 

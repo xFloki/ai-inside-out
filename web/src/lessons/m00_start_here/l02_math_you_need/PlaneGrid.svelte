@@ -16,11 +16,35 @@
 
 <g class="plane-grid" class:is-faint={faint} aria-hidden="true">
   {#each lines as v (v)}
-    <line class="cell" x1={scale.x(v)} x2={scale.x(v)} y1={scale.y(-scale.range)} y2={scale.y(scale.range)} />
-    <line class="cell" x1={scale.x(-scale.range)} x2={scale.x(scale.range)} y1={scale.y(v)} y2={scale.y(v)} />
+    <line
+      class="cell"
+      x1={scale.x(v)}
+      x2={scale.x(v)}
+      y1={scale.y(-scale.range)}
+      y2={scale.y(scale.range)}
+    />
+    <line
+      class="cell"
+      x1={scale.x(-scale.range)}
+      x2={scale.x(scale.range)}
+      y1={scale.y(v)}
+      y2={scale.y(v)}
+    />
   {/each}
-  <line class="axis" x1={scale.x(-scale.range)} x2={scale.x(scale.range)} y1={scale.y(0)} y2={scale.y(0)} />
-  <line class="axis" x1={scale.x(0)} x2={scale.x(0)} y1={scale.y(-scale.range)} y2={scale.y(scale.range)} />
+  <line
+    class="axis"
+    x1={scale.x(-scale.range)}
+    x2={scale.x(scale.range)}
+    y1={scale.y(0)}
+    y2={scale.y(0)}
+  />
+  <line
+    class="axis"
+    x1={scale.x(0)}
+    x2={scale.x(0)}
+    y1={scale.y(-scale.range)}
+    y2={scale.y(scale.range)}
+  />
   {#each labels as v (v)}
     <text class="tick" x={scale.x(v)} y={scale.y(0) + 14} text-anchor="middle">{v}</text>
     <text class="tick" x={scale.x(0) - 6} y={scale.y(v) + 4} text-anchor="end">{v}</text>

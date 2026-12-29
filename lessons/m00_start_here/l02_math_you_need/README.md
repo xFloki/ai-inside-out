@@ -53,7 +53,7 @@ Four ideas carry almost all of the math in this course, and each one is a few li
   by taking two nearby points and dividing rise by run, then does the same for each input of a
   function of two inputs to get the gradient. Training walks against the gradient of the loss.
 - **Probability.** A model answers with a distribution: one probability per option, adding up to 1.
-  Softmax turns arbitrary scores into such a distribution. Sampling from it many times gives
+  Softmax turns any list of numbers (logits) into such a distribution. Sampling from it many times gives
   frequencies that approach the probabilities, and `-log(p)` measures how surprising an outcome is,
   which is the loss used to train classifiers and language models.
 

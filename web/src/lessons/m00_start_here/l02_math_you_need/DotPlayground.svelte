@@ -35,8 +35,10 @@
 
   const verdict = $derived.by(() => {
     if (!hasAngle) return 'A vector of length 0 has no direction, so the dot product is 0.';
-    if (Math.abs(product) < 1e-9) return 'Exactly 0: the arrows are at right angles. Neither says anything about the other.';
-    if (product > 0) return 'Positive: the arrows point broadly the same way (less than 90° apart).';
+    if (Math.abs(product) < 1e-9)
+      return 'Exactly 0: the arrows are at right angles. Neither says anything about the other.';
+    if (product > 0)
+      return 'Positive: the arrows point broadly the same way (less than 90° apart).';
     return 'Negative: the arrows point broadly opposite ways (more than 90° apart).';
   });
 
@@ -72,16 +74,48 @@
 >
   <div class="layout">
     <div class="plane" use:box.observe>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="group" aria-label="Two vectors, a and b, drawn as arrows from the origin">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        role="group"
+        aria-label="Two vectors, a and b, drawn as arrows from the origin"
+      >
         <PlaneGrid {scale} />
         {#if hasAngle}
           <!-- the shadow of a on the line of b -->
-          <line class="construction" x1={scale.x(a[0])} y1={scale.y(a[1])} x2={scale.x(shadow[0])} y2={scale.y(shadow[1])} />
-          <line class="shadow" x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(shadow[0])} y2={scale.y(shadow[1])} />
+          <line
+            class="construction"
+            x1={scale.x(a[0])}
+            y1={scale.y(a[1])}
+            x2={scale.x(shadow[0])}
+            y2={scale.y(shadow[1])}
+          />
+          <line
+            class="shadow"
+            x1={scale.x(0)}
+            y1={scale.y(0)}
+            x2={scale.x(shadow[0])}
+            y2={scale.y(shadow[1])}
+          />
           <path class="arc" d={arc} />
         {/if}
-        <Arrow x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(b[0])} y2={scale.y(b[1])} color={colorB} label="b" />
-        <Arrow x1={scale.x(0)} y1={scale.y(0)} x2={scale.x(a[0])} y2={scale.y(a[1])} color={colorA} label="a" />
+        <Arrow
+          x1={scale.x(0)}
+          y1={scale.y(0)}
+          x2={scale.x(b[0])}
+          y2={scale.y(b[1])}
+          color={colorB}
+          label="b"
+        />
+        <Arrow
+          x1={scale.x(0)}
+          y1={scale.y(0)}
+          x2={scale.x(a[0])}
+          y2={scale.y(a[1])}
+          color={colorA}
+          label="a"
+        />
         <DragHandle bind:value={b} {scale} label="Vector b" />
         <DragHandle bind:value={a} {scale} label="Vector a" />
       </svg>
@@ -98,15 +132,23 @@
       </p>
       <p class="eq">
         <span class="lhs"></span>
-        <span>= {num(a[0] * b[0], 3)} + {num(a[1] * b[1], 3)} = <strong>{num(product, 3)}</strong></span>
+        <span>
+          = {num(a[0] * b[0], 3)} + {num(a[1] * b[1], 3)} = <strong>{num(product, 3)}</strong>
+        </span>
       </p>
 
-      <div class="meter" role="img" aria-label={`Cosine similarity ${fmt(cos)}, on a scale from -1 to 1`}>
+      <div
+        class="meter"
+        role="img"
+        aria-label={`Cosine similarity ${fmt(cos)}, on a scale from -1 to 1`}
+      >
         <div class="track">
           <span class="zero"></span>
           <span class="needle" style:left={`${((cos + 1) / 2) * 100}%`}></span>
         </div>
-        <div class="ends"><span>−1 opposite</span><span>0 right angle</span><span>+1 same way</span></div>
+        <div class="ends">
+          <span>−1 opposite</span><span>0 right angle</span><span>+1 same way</span>
+        </div>
       </div>
 
       <p class="verdict">{verdict}</p>
@@ -119,7 +161,11 @@
     <Readout label="|b|" value={fmt(norm(b))} kind="vector" />
     <Readout label="cosine" value={hasAngle ? fmt(cos) : '–'} hint="a·b / (|a||b|)" />
     <Readout label="angle" value={hasAngle ? `${fmt(angle, 1)}°` : '–'} />
-    <Readout label="shadow of a on b" value={hasAngle ? fmt(product / norm(b)) : '–'} hint="a·b / |b|" />
+    <Readout
+      label="shadow of a on b"
+      value={hasAngle ? fmt(product / norm(b)) : '–'}
+      hint="a·b / |b|"
+    />
   {/snippet}
 </Piece>
 

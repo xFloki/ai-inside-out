@@ -14,10 +14,117 @@ import FieldMap from '@lessons/m00_start_here/l01_map_of_ai/FieldMap.svelte';
 import ThreePrograms from '@lessons/m00_start_here/l01_map_of_ai/ThreePrograms.svelte';
 import FieldTimeline from '@lessons/m00_start_here/l01_map_of_ai/FieldTimeline.svelte';
 
-AI, machine learning, deep learning, generative AI: are these four things, or one?
+AI, machine learning, deep learning, generative AI. The four names show up in the same headlines as if they were interchangeable. Are they four things, or one thing with four names?
 
 <FieldMap client:visible />
 
+## The idea in one sentence
+
+Artificial intelligence is the goal, machine learning reaches it by learning from examples, deep learning is machine learning with many-layered neural networks, and generative AI is deep learning that produces new content.
+
+## Intuition
+
+Take one small job: deciding whether a message is spam. Here are three programs that go at it in three different ways. All three run in this repository, on 12 made-up training messages and 8 new ones.
+
 <ThreePrograms client:visible />
 
+**The first program is a rule a person wrote**: a message that contains "free" is spam. This is AI in the oldest sense. The intelligence is the programmer's, frozen into code. On the 8 new messages it gets 4 right. It lets "win a prize today" through and it blocks "free lunch at the meeting".
+
+**The second program learns.** Nobody tells it which words matter. It counts how often each word appears in the 6 spam messages and in the 6 others, and turns the counts into a score per word: +1.7 for "now", +0.7 for "free", −1.3 for "the". To judge a new message it adds up the scores of its words. "free lunch at the meeting" adds up to −3.7, so it passes. This program gets all 8 right. The test messages were written to break the one-word rule, so read the 4 and the 8 as an illustration and not as a measurement.
+
+**The third program generates.** It does not sort anything. It counted which word follows which in the spam examples, and it writes new messages by repeatedly picking a word that followed the previous one: "claim your money click here now".
+
+From the first program to the second, what changes is who writes the rule. From the second to the third, what changes is what comes out: a label, or new content. Those two steps are most of the map.
+
+## Inside
+
+Go back to the boxes at the top. Each one adds a single idea to the box around it.
+
+**Artificial intelligence: the machine does a task that seems to need intelligence.** The name dates from a workshop at Dartmouth College in 1956, and it says nothing about how the task gets done. Deep Blue, the chess computer that beat world champion Garry Kasparov in 1997, got its strength from fast search, guided by an evaluation function that people designed, and not from learning. Route planners and schedulers still work this way.
+
+**Machine learning: the rule comes from data.** A person chooses a **model**, which is a function with adjustable numbers called **parameters**, and a way to measure how wrong the model is on examples. An algorithm then adjusts the parameters until the model fits. The second program is machine learning at its smallest: its 29 word scores are its parameters, and counting is its training algorithm. A person still decided what the model looks at, which here is single words.
+
+**Deep learning: what to look at is learned too.** A neural network is a stack of layers. Each layer turns its input into a slightly more useful description, and all the layers are trained together, so nobody has to say which features matter. The idea is old: the algorithm that trains such a stack, backpropagation, was popularized in 1986. It needed far more data and computing power than existed then. In 2012 a deep network called AlexNet, trained on graphics cards, won the ImageNet image recognition competition with a top-5 error of 15.3%, against 26.2% for the runner-up. Within a few years most of the field had moved to deep learning.
+
+**Generative AI: the output is new content.** A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A **large language model** (LLM) is trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in. The third program does the same with a table of word pairs. An LLM does it with a neural network called a transformer, introduced in 2017, and billions of parameters.
+
+Two of the landmarks in the innermost box are not new kinds of model. Retrieval-augmented generation (RAG) looks up documents and puts them in front of an LLM before it answers. An agent is an LLM that can call tools, running in a loop. Both are systems built around a model, and the second half of this course is about building them.
+
+So the answer to the opening question is neither. The four names are four nested things, and each is a special case of the one around it.
+
+The order of the boxes is also the order in which things happened.
+
 <FieldTimeline client:visible />
+
+Step through it and three things stand out. The ideas are old: an artificial neuron in 1943, a machine that learns in 1958. Progress was not steady: twice, from 1974 to 1980 and from 1987 to 1993, funding and interest collapsed after promises ran ahead of results, and those periods are called AI winters. And the pace has changed: 11 of the 20 turning points on this timeline fall after 2010.
+
+## Code
+
+`three_programs.py` holds the three programs. The rule is one line, and a person wrote it.
+
+{/* code: three_programs.py rule */}
+
+The learner. Look for where the knowledge comes from: two counters filled from the examples. No word is named in the code.
+
+{/* code: three_programs.py learned */}
+
+The generator learns a table of which words follow which, then walks it.
+
+{/* code: three_programs.py generator */}
+
+### With real libraries
+
+The second program has a name: it is a naive Bayes classifier. scikit-learn builds the same one from a word counter and `MultinomialNB`, and a test in this lesson checks that its word scores match the from-scratch ones.
+
+{/* code: with_sklearn.py sklearn */}
+
+## Pitfalls
+
+- **Saying "AI" when you mean one model.** A chatbot is one product of the innermost box. When a claim says "AI can do this", ask which box it is about: a search program, a learned classifier and an LLM fail in different ways.
+- **Thinking the inner box replaces the outer ones.** Deep learning dominates images, sound and text. On tables of numbers, such as prices or medical records, tree-based models from classical machine learning often still do better (Grinsztajn et al., 2022).
+- **Looking for the rule inside a learned model.** Nobody wrote +0.7 next to "free". It came out of 12 examples. That is why you cannot fix a learned model by editing a line: you change the data or the training.
+- **Treating generation as looking something up.** The third program wrote "click here to win a free prize click here now", which is in none of its examples. A generator produces what is plausible given its data, and plausible is not the same as true. In an LLM this is called hallucination.
+- **Testing a learner on the examples it learned from.** The second program would look perfect on its own 12 messages whatever it had learned. The 8 new messages are what make the score mean something.
+
+## Check yourself
+
+<details>
+<summary>1. In the map at the top, select "Retrieval-augmented generation". How many of the four fields is it part of?</summary>
+
+All four. The path above its description reads Artificial intelligence, Machine learning, Deep learning, Generative AI. Anything in an inner box is also in every box around it.
+
+</details>
+
+<details>
+<summary>2. A thermostat turns the heating on below 19 °C. Which box is it in?</summary>
+
+At most the outermost one. A person wrote the rule, and nothing was learned from examples, so it is not machine learning. Whether a rule this small deserves the name AI at all is a matter of taste: the word has no sharp lower edge.
+
+</details>
+
+<details>
+<summary>3. In the three programs piece, switch to the learned scores. "are you free at noon" contains "free". Why does it pass?</summary>
+
+Its scores add up to −2.9. "free" leans toward spam, but "are", "you", "at" and "noon" each lean the other way, and together they outweigh it. The written rule looks at one word, and the learned one weighs all of them.
+
+</details>
+
+<details>
+<summary>4. Step through the timeline and watch "years since the previous one". Which milestone comes after the longest wait, and what lies in between?</summary>
+
+Backpropagation in 1986, 17 years after the book that showed the limits of a single-layer perceptron in 1969. The first AI winter sits inside that gap. The next longest wait is 15 years, from 1997 to AlexNet in 2012.
+
+</details>
+
+<details>
+<summary>5. Is every LLM a neural network? Is every neural network generative?</summary>
+
+Yes to the first: generative AI sits inside deep learning. No to the second: AlexNet is a deep network that answers with a label, one of 1,000 kinds of object. It classifies and generates nothing.
+
+</details>
+
+## Go deeper
+
+- Russell and Norvig, _Artificial Intelligence: A Modern Approach_ (4th edition, 2020), chapter 1: the definitions and the history of the field, including the parts that involve no learning.
+- LeCun, Bengio and Hinton, _Deep Learning_ (2015): a short overview in _Nature_ by three of the people on the timeline.
+- Grinsztajn, Oyallon and Varoquaux, _Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?_ (2022): evidence that the inner boxes have not made the outer ones obsolete.

@@ -103,7 +103,7 @@ describe('the derivative figure matches the Python export', () => {
 
 describe('the distribution figure matches the Python export', () => {
   const distribution = load('distribution');
-  it('softmax of the exported scores gives the exported probabilities', () => {
-    softmax(distribution.scores).forEach((p, i) => expect(p).toBeCloseTo(distribution.probs[i], 5));
+  it('softmax of the exported logits gives the exported probabilities', () => {
+    softmax(distribution.logits).forEach((p, i) => expect(p).toBeCloseTo(distribution.probs[i], 5));
   });
 });

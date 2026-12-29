@@ -13,8 +13,147 @@ updated: 2026-12-29
 import BoundaryTrainer from '@lessons/m01_learning_from_data/l02_classification/BoundaryTrainer.svelte';
 import LossExplainer from '@lessons/m01_learning_from_data/l02_classification/LossExplainer.svelte';
 
-How does a model answer a yes-or-no question, and how sure is it?
+Linear regression answers "how much?". Most questions people put to a model are "which one?": spam or not, tumor or not, which word comes next. How does a model answer a yes-or-no question, and how does it say how sure it is?
 
 <BoundaryTrainer client:visible />
 
+## The idea in one sentence
+
+A classifier turns a weighted sum of its inputs into a probability with the sigmoid, and it learns by paying minus the logarithm of the probability it gave to the right answer.
+
+## Intuition
+
+Every point in the piece above has two coordinates, $x_1$ and $x_2$, and a class: 0 or 1. The model has three parameters: two weights and a bias. Freeze them at $\mathbf{w} = (2, -1)$ and $b = 0.5$, and follow the point $(1, 1)$, whose class is 1.
+
+1. **Weigh the inputs.** $z = 2 \cdot 1 + (-1) \cdot 1 + 0.5 = 1.5$. This number is the **logit**. Its sign says which class the model leans to, and its size says how strongly.
+2. **Squash it into a probability.** The sigmoid function maps 1.5 to 0.82. The model says: class 1, with probability 82%.
+3. **Charge for the answer.** The true class is 1 and the model gave it 0.82, so the loss is $-\ln 0.82 = 0.20$.
+
+The same three steps on four points:
+
+| Point        | Class | Logit $z$ | $P(\text{class 1})$ | Given to the true class | Loss |
+| ------------ | ----- | --------- | ------------------- | ----------------------- | ---- |
+| $(1, 1)$     | 1     | 1.5       | 0.82                | 0.82                    | 0.20 |
+| $(2, 0.5)$   | 1     | 4.0       | 0.98                | 0.98                    | 0.02 |
+| $(-1, 0.5)$  | 0     | −2.0      | 0.12                | 0.88                    | 0.13 |
+| $(0.5, 2.5)$ | 1     | −1.0      | 0.27                | 0.27                    | 1.31 |
+
+The mean loss is 0.41. Three points are on the correct side and cost little. The fourth is on the wrong side and pays 1.31, which is 79% of the total. That is the design: the loss is small when the model is right and sure, and it grows fast when the model is wrong and sure.
+
+## Inside
+
+**The logit is a dot product.** For inputs $\mathbf{x}$, weights $\mathbf{w}$ and bias $b$:
+
+$$
+z = \mathbf{w} \cdot \mathbf{x} + b
+$$
+
+This is linear regression's formula, unchanged. A positive $z$ leans to class 1, a negative $z$ to class 0.
+
+**The sigmoid turns it into a probability.**
+
+$$
+p = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+It maps any number into the range from 0 to 1: $\sigma(0) = 0.5$, $\sigma(4) = 0.98$, $\sigma(-4) = 0.02$. It never reaches 0 or 1, so the model is never completely certain.
+
+**The decision boundary is where $z = 0$.** There the model says 50%. With two inputs, the points where $2x_1 - x_2 + 0.5 = 0$ form a straight line. The weights set its direction, because $\mathbf{w}$ is perpendicular to the line and points to the class 1 side, and the bias slides it. Multiplying $\mathbf{w}$ and $b$ by 10 leaves the line where it is and makes every probability more extreme. In the piece, that is the colored band around the line getting narrower as training goes on.
+
+**The loss is the cross-entropy.** For $N$ points with labels $y_i$:
+
+$$
+\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \bigl[ y_i \ln p_i + (1 - y_i) \ln (1 - p_i) \bigr]
+$$
+
+Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class, averaged over the points. Move the logit below and watch that single number.
+
 <LossExplainer client:visible />
+
+Sure and right costs almost nothing. A shrug ($p = 0.5$) costs $\ln 2 = 0.69$. Sure and wrong has no ceiling: a logit of 6 for a point of class 0 costs 6.0, and the loss keeps growing by about 1 for every extra unit of logit.
+
+**The gradient is the error times the input.**
+
+$$
+\frac{\partial \mathcal{L}}{\partial \mathbf{w}} = \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)\, \mathbf{x}_i
+\qquad
+\frac{\partial \mathcal{L}}{\partial b} = \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)
+$$
+
+Each point pulls on the weights with a strength equal to its error, $p_i - y_i$. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
+
+**Gradient descent does the rest.** Start at $\mathbf{w} = (0, 0)$, $b = 0$. Every probability is 0.5, so the loss starts at 0.69 on any dataset. Then repeat $\mathbf{w} \leftarrow \mathbf{w} - \eta\, \partial \mathcal{L} / \partial \mathbf{w}$, and the same for $b$, where $\eta$ is the learning rate. On Blobs with $\eta = 1$, 200 steps bring the loss to 0.07 with 117 of 120 points on the correct side.
+
+**And that is the limit of this model.** Whatever the weights, the boundary is a straight line. Switch the piece to Moons and the best it can do is 101 of 120. On Circles, where one class surrounds the other, it gets 71 of 120 and a loss of 0.68, hardly better than the 0.69 of knowing nothing. More steps do not help, because no straight line separates a ring from its center. Bending the boundary takes a model that can bend, and that is the neural network of module 2.
+
+## Code
+
+The whole model is five short functions in `logistic.py`. The sigmoid, and the two functions that use it. Look for the single `@`: it computes the logits of every point at once.
+
+{/* code: logistic.py sigmoid */}
+
+{/* code: logistic.py predict */}
+
+The loss. The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 or 1.
+
+{/* code: logistic.py loss */}
+
+The gradient. `p - y` is the error of every point, and `X.T @ error` adds up error times input.
+
+{/* code: logistic.py gradient */}
+
+Training is the loop from linear regression, with a history of every step that the piece above replays.
+
+{/* code: logistic.py train */}
+
+### With real libraries
+
+scikit-learn fits the same model in two lines. It adds a penalty on large weights by default (the subject of the next lesson), so `alpha=0.0` switches the penalty off to solve exactly the same problem. The argument is named `alpha` in scikit-learn 1.10, the version this repository uses; before that it was `C`, its inverse.
+
+{/* code: with_sklearn.py sklearn */}
+
+On Moons, 3,000 steps of the from-scratch version give $\mathbf{w} = (1.928, -6.423)$ and scikit-learn gives $(1.929, -6.446)$. Libraries also compute the loss straight from the logits and skip the probability, which is exact for any size of logit. `cross_entropy_from_logits` in the same file shows how.
+
+## Pitfalls
+
+- **Watching accuracy and not the loss.** Accuracy only counts sides. On Blobs it reaches 97.5% after one step and stays there, while the loss goes on falling from 0.59 to 0.07 as the model grows more confident where it is right. Train on the loss and report both.
+- **Using squared error on a probability.** With squared error, the gradient through the sigmoid is multiplied by $p(1 - p)$. For a point of class 0 with a logit of 6, that factor is 0.0025, so the model learns slowest where it is most wrong. With cross-entropy the same point has a gradient of 0.9975.
+- **Reading the probability as a measured frequency.** A value of 0.98 says the point is far from the line. It matches "98 of 100 such points are class 1" only if the model is calibrated, and you find that out by checking on data the model did not train on.
+- **Turning the learning rate up to go faster.** On Circles with $\eta = 10$ the loss ends at 0.93, above the 0.69 it started from, and the accuracy is back at 50%. The steps overshoot.
+- **Expecting more training to fix the wrong model.** The 59% on Circles is not a training problem. Check whether the model can represent the answer at all before tuning anything.
+
+## Check yourself
+
+<details>
+<summary>1. With $\mathbf{w} = (2, -1)$ and $b = 0.5$, what does the model say about the point $(0, 0.5)$, and what is its loss?</summary>
+
+The logit is $2 \cdot 0 - 0.5 + 0.5 = 0$, so $p = 0.5$: the point sits on the boundary. The loss is $-\ln 0.5 = 0.69$ whichever class the point belongs to.
+
+</details>
+
+<details>
+<summary>2. In the loss piece, keep the true class at 1. How large must the logit be for the loss to drop below 0.1?</summary>
+
+About 2.3. The loss is below 0.1 when the probability of the true class is above $e^{-0.1} = 0.905$, and the sigmoid passes 0.905 at $z = 2.25$. A logit of −2.3 for the same point costs 2.4: being wrong is charged far more than being right is rewarded.
+
+</details>
+
+<details>
+<summary>3. In the first piece, choose Circles and try the three learning rates. Which one ends with the lowest loss, and why does none of them get far above 59% accuracy?</summary>
+
+The middle one, 1, ends at 0.676. With 0.1 the model is still on its way (0.679), and with 10 it overshoots and ends at 0.93. None gets far above 59% because the boundary is a straight line and the classes are a ring and its center. The learning rate changes how the model moves, not what it can represent.
+
+</details>
+
+<details>
+<summary>4. You multiply the trained weights and the bias by 10. What happens to the boundary, to the accuracy and to the loss?</summary>
+
+The boundary does not move: $z = 0$ at the same points. The accuracy is unchanged for the same reason. Every probability becomes more extreme, so correctly classified points cost less and misclassified points cost about 10 times more. Whether the mean loss goes up or down depends on how many points are on the wrong side.
+
+</details>
+
+## Go deeper
+
+- Cox, _The Regression Analysis of Binary Sequences_ (1958): the paper that introduced this model, under the name logistic regression.
+- Murphy, _Probabilistic Machine Learning: An Introduction_ (2022), chapter 10: the full treatment, including more than two classes, where the sigmoid becomes the softmax.
+- Guo et al., _On Calibration of Modern Neural Networks_ (2017): what it means for a predicted probability to be trustworthy, and how to measure it.
