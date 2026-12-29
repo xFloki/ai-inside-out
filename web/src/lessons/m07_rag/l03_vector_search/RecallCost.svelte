@@ -31,13 +31,13 @@
     const hnsw = [...bench.hnsw].sort((a, b) => b.M - a.M);
     return [
       {
-        name: `IVF, ${bench.ivf.n_lists} cells`,
-        kind: 'vector',
+        name: 'IVF',
+        kind: 'neutral',
         points: bench.ivf.curve.map((p) => [p.distance_computations, p.recall] as const),
       },
       ...hnsw.map((index, i): LineSeries => ({
         name: `HNSW, M = ${index.M}`,
-        kind: 'attention',
+        kind: 'vector',
         dashed: i > 0,
         points: index.curve.map((p) => [p.distance_computations, p.recall] as const),
       })),
@@ -51,7 +51,7 @@
     bench
       ? [
           {
-            name: `codes, then exact re-ranking of the top ${bench.pq.rerank_depth}`,
+            name: `top ${bench.pq.rerank_depth} reranked`,
             kind: 'vector',
             points: bench.pq.curve.map((p) => [p.bytes_per_vector, p.recall_reranked] as const),
           },
@@ -79,8 +79,8 @@
             points: bench.scaling.points.map((p) => [p.n, p.exact] as const),
           },
           {
-            name: `HNSW, M = ${bench.scaling.M}, ef = ${bench.scaling.ef}`,
-            kind: 'attention',
+            name: 'HNSW',
+            kind: 'vector',
             points: bench.scaling.points.map((p) => [p.n, p.hnsw] as const),
           },
         ]
@@ -131,12 +131,12 @@
       markers={speedMarkers}
       showPoints
       height={300}
-      legend="legend"
+      legend="auto"
     />
   {:else if view === 'memory'}
     <LineChart
       series={memory}
-      label="Recall at 10 against bytes per stored vector for product quantization, with and without exact re-ranking"
+      label="Recall at 10 against bytes per stored vector for product quantization, with and without exact reranking"
       xLabel="bytes per stored vector"
       yLabel="recall@10"
       logX
@@ -147,7 +147,7 @@
       markers={memoryMarkers}
       showPoints
       height={300}
-      legend="legend"
+      legend="auto"
     />
   {:else}
     <LineChart
@@ -159,7 +159,7 @@
       yFormat={(v) => fmtCount(v)}
       showPoints
       height={300}
-      legend="legend"
+      legend="auto"
     />
   {/if}
 
@@ -170,13 +170,13 @@
           label="HNSW at recall {fmt(best.hnsw.recall, 2)}"
           value={fmtCount(best.hnsw.distance_computations)}
           hint={`ef = ${best.hnsw.ef}`}
-          kind="attention"
+          kind="vector"
         />
         <Readout
           label="IVF at recall {fmt(best.ivf.recall, 2)}"
           value={fmtCount(best.ivf.distance_computations)}
           hint={`nprobe = ${best.ivf.nprobe}`}
-          kind="vector"
+          kind="neutral"
         />
         <Readout
           label="brute force"
@@ -185,18 +185,14 @@
         />
       {:else if view === 'memory'}
         <Readout
-          label="32 bytes, codes only"
+          label="recall, 32-byte codes"
           value={fmt(best.pq.recall, 2)}
           hint={`${best.pq.compression}× smaller`}
           kind="vector"
         />
+        <Readout label="recall, reranked" value={fmt(best.pq.recall_reranked, 2)} kind="vector" />
         <Readout
-          label="32 bytes, re-ranked"
-          value={fmt(best.pq.recall_reranked, 2)}
-          kind="vector"
-        />
-        <Readout
-          label="uncompressed"
+          label="uncompressed vector"
           value={`${fmtCount(bench.exact.bytes_per_vector)} bytes`}
           kind="neutral"
         />
@@ -211,7 +207,7 @@
           label="HNSW cost grew"
           value={`${fmt(best.last.hnsw / best.first.hnsw, 1)}×`}
           hint={`${fmtCount(best.first.hnsw)} to ${fmtCount(best.last.hnsw)}`}
-          kind="attention"
+          kind="vector"
         />
       {/if}
     {/if}

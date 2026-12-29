@@ -243,7 +243,7 @@
   id="hnsw-search"
   title="One search through a layered graph"
   data="real"
-  prompt="Press play and watch the count of distance computations. Then click anywhere on a layer to ask your own query, and lower ef until a true neighbor is missed."
+  prompt="Press play and watch the count of distance computations. Then choose preset 7 and lower ef to 3: the search misses two of the three true neighbors."
   source={`${SOURCE_DIR}/hnsw.py`}
   onreset={reset}
 >
@@ -274,7 +274,7 @@
                   {@const view = layers[panel.layer]}
                   {@const active = frame.layer === panel.layer}
                   {@const radius = keptRadius(panel)}
-                  {@const r = panel.size < 300 || !wide ? 3.4 : 4}
+                  {@const r = 4}
                   <text class="panel-label" class:is-active={active} x={panel.x} y={panel.y - 7}>
                     layer {panel.layer} · {graph.nodes_per_layer[panel.layer]} nodes
                   </text>
@@ -514,14 +514,15 @@
     {#if graph && run}
       <Readout
         label="distance computations"
-        value={`${run.nDist} of ${total}`}
-        hint="whole search"
+        value={`${frame?.nDist ?? 0} of ${total}`}
+        hint={atAnswer ? 'whole search' : 'so far'}
         kind="attention"
       />
       <Readout
         label="true neighbors found"
-        value={`${found} of ${k}`}
-        kind={found === k ? 'prob' : 'grad'}
+        value={atAnswer ? `${found} of ${k}` : '–'}
+        hint={atAnswer ? undefined : 'known at the end'}
+        kind={!atAnswer ? 'neutral' : found === k ? 'prob' : 'grad'}
       />
       <Legend
         items={[
@@ -597,6 +598,8 @@
   }
   .layout.two {
     grid-template-columns: minmax(0, 1fr) 17rem;
+    max-width: 62rem;
+    margin-inline: auto;
   }
   .drawing {
     min-width: 0;
