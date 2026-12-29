@@ -73,7 +73,8 @@ The scene below wrote 600 characters at each of 9 temperatures and measured them
 
 <TemperatureSweep client:visible />
 
-At 0 every word is a real word and 89% of the text is a repeat of something it already wrote. At
+At 0 every word is a real word and 89% of the text is repeated: runs of 12 characters that already
+appeared earlier in it. At
 0.8 the loops are gone and 96% of the words are still real. At 2 fewer than half are. The useful
 range is narrow, and where it sits depends on the model.
 
@@ -110,7 +111,9 @@ $$
 \log P(c_1 \dots c_n) = \sum_{t=1}^{n} \log p(c_t \mid c_1 \dots c_{t-1})
 $$
 
-and only the best 3 survive.
+and only the best 3 survive. The probability of a text is the product of the probabilities of its
+characters. Adding their logarithms gives the same ranking without tiny numbers. The scores are
+negative, and closer to 0 means more probable.
 
 <BeamTree client:visible />
 
@@ -127,7 +130,8 @@ One beam reaches a log-probability of −54.9. Eight beams reach −23.5, which 
 about $e^{31}$ times more probable. It reads "Well, my lord." and then, as King Richard again,
 "My lord, my lord." The sampled texts
 score between −52 and −80 and look far more like the play. Text that people write is not the
-most probable text. Beam search fits tasks with one right answer, such as translation. For
+most probable text. Beam search fits tasks where the input leaves little freedom in the output,
+such as translation. For
 open-ended writing, sampling with the tail cut off is the usual choice.
 
 ## Code

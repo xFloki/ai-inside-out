@@ -4,6 +4,8 @@
 //   node scripts/integrate.mjs                    show what each thread branch would bring
 //   node scripts/integrate.mjs --merge            merge every clean branch, then run the gate once
 //   node scripts/integrate.mjs --merge --allow-shared <branch>   also accept its declared shared fixes
+//   node scripts/integrate.mjs --merge --no-gate                  merge only; run the whole gate yourself,
+//       for example `check.mjs --only lint,py,doctor` and `--only web,verify` side by side
 //
 // For each remote branch `claude/project-thread-*` that has commits the trunk lacks, it computes
 // what a merge would change in the trunk, works out the block (docs/status/<block>.md or commit
@@ -19,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const MERGE = argv.includes('--merge');
+const GATE = !argv.includes('--no-gate');
 const allowShared = new Set(argv.flatMap((a, i) => (a === '--allow-shared' ? [argv[i + 1]] : [])));
 const SHARED_FIX = /^fix\((kit|harness|web|docs)\)!?: /;
 
@@ -240,6 +243,12 @@ if (MERGE && report.some((e) => e.merged)) {
       '--',
       'README.md',
     );
+  }
+  if (!GATE) {
+    console.log(
+      '\nMerged without the gate. Do not push before every group of check.mjs has passed.',
+    );
+    process.exit(0);
   }
   console.log('\nRunning the gate on the merged trunk…');
   const gate = spawnSync('node', ['scripts/check.mjs'], { cwd: ROOT, stdio: 'inherit' });

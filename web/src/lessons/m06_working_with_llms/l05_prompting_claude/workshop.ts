@@ -20,7 +20,7 @@ export interface Block {
 }
 
 const TITLES: Record<string, string> = {
-  sampling: 'Set effort, not temperature',
+  sampling: 'Take out temperature',
   prefill: 'Stop writing its first words',
   role: 'Say who reads the answer',
   reason: 'Give the reason, calmly',
@@ -34,7 +34,7 @@ export const titleOf = (id: string) => TITLES[id] ?? id;
 /** What the documentation says about each repair, in our words. */
 export const REASONS: Record<string, string> = {
   sampling:
-    'Claude Opus 5.6 does not accept temperature, top_p or top_k. You control how much it thinks and writes with effort, which goes from low to max.',
+    'Claude Opus 5.6 does not accept temperature, top_p or top_k, so leave them out. The effort setting that appears here is a different control: how much work Claude puts in.',
   prefill:
     'Starting the answer yourself was a common trick. Since the 4.6 models, a request that ends that way returns an error. Describe the answer, or use structured outputs.',
   role: 'One sentence is enough. "Sent as an email, exactly as you write it" explains why a heading or a note to the shop would be a mistake.',
@@ -91,6 +91,8 @@ export interface Graded {
   reply: string;
   words: number;
   passed: boolean[];
+  /** Who the lesson blames for a failure, and why. Null for a pass or a recorded reply. */
+  verdict: ['reply' | 'check', string] | null;
 }
 export interface CheckData {
   source: 'illustrative' | 'claude';
@@ -114,10 +116,11 @@ export function whyFailed(
 ): string[] {
   const text = graded.reply.toLowerCase();
   const said = c.forbidden.filter((phrase) => text.includes(phrase)).map((p) => `"${p}"`);
+  const missing = c.needs.filter((need) => !text.includes(need)).map((need) => `"${need}"`);
   const why: Record<string, string> = {
     short: `It has ${graded.words} words, and the limit is 80.`,
     plain: 'It contains Markdown marks, which an email shows as stars and dashes.',
-    fact: `It never says ${c.needs.map((n) => `"${n}"`).join(' or ')}.`,
+    fact: `It never says ${missing.join(' or ')}.`,
     'no promise': `It contains ${said.join(' and ')}, on the list of forbidden words for this case.`,
   };
   return checks.filter((_, i) => !graded.passed[i]).map((name) => why[name]);
