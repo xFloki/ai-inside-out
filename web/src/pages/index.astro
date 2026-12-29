@@ -12,11 +12,14 @@ import PieceGallery from '@/components/landing/PieceGallery.astro';
 import FilmThumb from '@/components/FilmThumb.astro';
 import { findFilm } from '@/lib/films';
 import Palette from '@/components/landing/Palette.astro';
+import OpenModel from '@/components/landing/OpenModel.svelte';
+import OpenModelFlat from '@/components/landing/OpenModelFlat.astro';
+import { PLATE_NAMES, type FlatKind } from '@/components/landing/plates';
 import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
-import { lessonHref, REPO_URL, repoUrl } from '@core/paths';
+import { lessonHref, moduleHref, REPO_URL, repoUrl } from '@core/paths';
 
 declare const process: { cwd(): string };
 const fs = await import('node:fs');
@@ -73,6 +76,72 @@ const hero = {
   dModel: 768,
 };
 
+// The opened model: the same sentence, GPT-2's own numbers, and the loss of the first lesson.
+const gpt2 = readExport<{
+  d_model: number;
+  parameters: number;
+  vectors: number[][];
+  weights: number[][];
+}>('m04_transformer/l01_attention_intuition', 'opened.json');
+const line = readExport<{ points: number[][]; trajectory: { w: number[]; b: number[] } }>(
+  'm01_learning_from_data/l01_linear_regression',
+  'run.json',
+);
+const opened = {
+  tokens: hero.tokens,
+  attention: hero.attention,
+  source: hero.source,
+  next: hero.next,
+  vectors: gpt2.vectors,
+  weights: gpt2.weights,
+  loss: { points: line.points, ...line.trajectory },
+};
+const pct = (p: number) => `${(100 * p).toFixed(1)}%`;
+const best = Math.max(...hero.attention);
+const shown = gpt2.weights.length * gpt2.weights[0].length;
+const about: Record<FlatKind, { module: string; text: string }> = {
+  token: {
+    module: 'm03_text_to_numbers',
+    text: `A model never sees letters. The sentence is cut into ${hero.tokens.length} pieces called tokens, out of the 50,257 that GPT-2 knows.`,
+  },
+  vector: {
+    module: 'm03_text_to_numbers',
+    text: `Each token becomes a vector: ${gpt2.d_model} numbers in GPT-2. Each row here is the first ${gpt2.vectors[0].length} of one token. The longer the bar, the larger the number, whatever its sign.`,
+  },
+  attention: {
+    module: 'm04_transformer',
+    text: `The token “${hero.tokens[hero.source].trim()}” looks back at the ones before it. In this part of GPT-2 it puts ${Math.round(100 * best)}% of its weight on “${hero.tokens[hero.attention.indexOf(best)].trim()}”.`,
+  },
+  param: {
+    module: 'm02_neural_networks',
+    text: `What a model has learned is stored in its weights. GPT-2 has ${Math.round(gpt2.parameters / 1e6)} million. These are ${shown} of them, and a thicker line is a stronger one.`,
+  },
+  prob: {
+    module: 'm05_llms',
+    text: `What comes out is a probability for every token GPT-2 knows. Its first choice to go on is “${hero.next[0].token.trim()}”, with ${pct(hero.next[0].prob)}. The second is “${hero.next[1].token.trim()}”, with ${pct(hero.next[1].prob)}.`,
+  },
+  grad: {
+    module: 'm01_learning_from_data',
+    text: 'Training gives each guess a score, the loss, and moves the weights downhill. This bowl is the loss of a much smaller model: the straight line you fit in the linear regression lesson.',
+  },
+  tool: {
+    module: 'm08_agents',
+    text: 'Give a model tools and a loop and it becomes an agent: it picks a tool, reads the result and decides what to do next. These four are examples.',
+  },
+};
+const plates = (Object.keys(PLATE_NAMES) as FlatKind[]).map((kind) => {
+  const spec = curriculum.find((m) => m.id === about[kind].module);
+  if (!spec)
+    throw new Error(`The landing page links to ${about[kind].module}, which is not in the course.`);
+  return {
+    kind,
+    name: PLATE_NAMES[kind],
+    text: about[kind].text,
+    module: spec.title,
+    href: moduleHref(spec.id),
+  };
+});
+
 const sample = 'm01_learning_from_data/l01_linear_regression';
 const sampleFilm = findFilm(sample);
 const hasSample = course.some((m) => m.lessons.some((l) => l.spec.id === sample && l.href));
@@ -105,8 +174,21 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
         </p>
       </div>
     </div>
+    <div class="hero-model">
+      <OpenModel client:load data={opened} plates={plates}>
+        <OpenModelFlat
+          tokens={hero.tokens}
+          label={`A language model taken apart into seven plates: ${plates.map((p) => p.name.toLowerCase()).join(', ')}`}
+        />
+      </OpenModel>
+    </div>
+  </section>
+
+  <section class="page block">
+    <h2>One sentence, step by step</h2>
+    <p class="how">The first five plates at work, with the real numbers of GPT-2.</p>
     <div class="hero-piece">
-      <HeroPiece client:load {...hero} />
+      <HeroPiece client:visible {...hero} />
     </div>
   </section>
 
@@ -219,7 +301,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
 
 <style>
   .hero {
-    padding-block: clamp(var(--sp-6), 6vw, var(--sp-8)) var(--sp-7);
+    padding-block: clamp(var(--sp-5), 3.5vw, var(--sp-7)) 0;
   }
   .hero-text {
     display: grid;
@@ -228,7 +310,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     align-items: end;
   }
   h1 {
-    font-size: clamp(3rem, 1.2rem + 8.4vw, 7.25rem);
+    font-size: clamp(3rem, 1.2rem + 6vw, 5.75rem);
     font-weight: 500;
     line-height: 0.94;
     letter-spacing: -0.035em;
@@ -270,10 +352,12 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     background: var(--ink-2);
     border-color: var(--ink-2);
   }
+  .hero-model {
+    margin-top: var(--sp-5);
+  }
   .hero-piece {
     /* As wide as the headline above it, not only as wide as a lesson piece. */
     --w-piece: 100%;
-    margin-top: clamp(var(--sp-6), 5vw, var(--sp-7));
     /* Room for the piece before it hydrates, so the page does not jump. */
     min-height: 20rem;
   }

@@ -33,12 +33,11 @@ const hasVisual = Astro.slots.has('visual');
 
 <style>
   .key-idea {
+    padding-top: var(--sp-4);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-6);
     margin-block: var(--sp-5) var(--sp-7);
-    padding-block: var(--sp-6);
-    border-block: 1px solid var(--line);
   }
   .statement {
     max-width: 34rem;
