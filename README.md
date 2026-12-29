@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**60 of 78 lessons** have their interactive page (22 of them passed the full review loop), and 62 have runnable code and tests. Lessons not built yet are listed as planned.
+**62 of 78 lessons** have their interactive page (22 of them passed the full review loop), and 63 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -205,12 +205,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(3/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(4/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Autoencoders and VAEs | Latent spaces. | [open](https://xfloki.github.io/ai-inside-out/generative-media/autoencoders-vae/) | [code](lessons/m09_generative_media/l01_autoencoders_vae/) |
-| ◐ | GANs | Generator versus discriminator, and why training is unstable. | draft | [code](lessons/m09_generative_media/l02_gans/) |
+| ● | GANs | Generator versus discriminator, and why training is unstable. | [open](https://xfloki.github.io/ai-inside-out/generative-media/gans/) | [code](lessons/m09_generative_media/l02_gans/) |
 | ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
 | ● | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | [open](https://xfloki.github.io/ai-inside-out/generative-media/latent-diffusion/) | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
 | ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
@@ -242,12 +242,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(1/4)</sub></summary>
+<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(2/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Serving | Latency, throughput, batching, streaming and cost. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/serving/) | [code](lessons/m12_production_and_responsibility/l01_serving/) |
-| ○ | Observability and guardrails | Tracing, production evals and guardrails. | planned | planned |
+| ● | Observability and guardrails | Tracing, production evals and guardrails. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/observability-and-guardrails/) | [code](lessons/m12_production_and_responsibility/l02_observability_and_guardrails/) |
 | ○ | Security | Jailbreaks, injection, poisoning and privacy. | planned | planned |
 | ○ | Limits and safety | Bias, limits, and alignment and safety as open problems. | planned | planned |
 
