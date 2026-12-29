@@ -82,7 +82,7 @@
         { x: 6, y: at('tensor', 6), label: 'one scale', kind: kindOf('tensor') },
         { x: 5, y: at('row', 5), label: 'row', kind: kindOf('row') },
         { x: 4, y: at('block', 4), label: 'block', kind: kindOf('block') },
-        { x: 3, y: at('mixed', 3), label: 'block, 8-bit embeddings', kind: kindOf('mixed') },
+        { x: 4, y: at('mixed', 4), label: 'block, 8-bit embeddings', kind: kindOf('mixed') },
       ]}
     />
   {:else}

@@ -152,7 +152,7 @@ Asked "What is 23 + 48 + 19?", it answers 80 with thinking off, after writing 17
     'Exactly 48%: accuracy depends on the budget, not on the model',
   ]}
   answer={1}
-  explain="In the table, 1 block handles 1 swap per token, 2 blocks handle 2 and 3 blocks handle 3. More blocks give more sequential steps per pass, so a deeper model can cover more swaps with each token."
+  explain="In the table, 1 block handles 1 swap per token, 2 blocks handle 2 and 3 blocks handle 3. More blocks give more sequential steps per pass. Trained with this lesson's code, a 6-block model scores 83.6% at 1 thinking token (and still 21.7% with none)."
   explanations={[
     'That is the score of a blind guess. A deeper model does more steps per pass, so it should need less thinking, not more.',
     '',
