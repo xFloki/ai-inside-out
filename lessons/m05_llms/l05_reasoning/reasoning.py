@@ -139,17 +139,20 @@ def main() -> None:
     print(f"  truth: the ball ends under cup {follow(start, swaps)[-1]}\n")
 
     print(f"Accuracy on 1,000 new problems ({N_SWAPS} swaps each), one greedy chain:")
+    models = {n_layer: load_or_train(n_layer) for n_layer in (3, 2, 1)}
+    print("  thinking tokens   3 blocks  2 blocks  1 block")
     for stride in STRIDES:
-        accuracy = greedy_accuracy(model, problems, stride)
-        print(f"  {THOUGHTS[stride]:2d} thinking tokens: {accuracy:6.1%}")
+        row = "  ".join(f"{greedy_accuracy(m, problems, stride):8.1%}" for m in models.values())
+        print(f"  {THOUGHTS[stride]:15d}   {row}")
 
     truth = torch.tensor([follow(s, w)[-1] for s, w in problems])
     generator = torch.Generator().manual_seed(0)
-    print("\nSelf-consistency: sampled chains vote (temperature 1):")
-    for stride in (6, 4):
+    print("\nSelf-consistency, 3 blocks: sampled chains vote (temperature 1)")
+    print("  thinking tokens   voters: " + "  ".join(f"{n:5d}" for n in VOTERS))
+    for stride in STRIDES:
         answers = sampled_answers(model, problems, stride, max(VOTERS), generator)
-        row = "  ".join(f"{n:2d}: {vote_accuracy(answers, truth, n):5.1%}" for n in VOTERS)
-        print(f"  {THOUGHTS[stride]} thinking tokens, voters -> {row}")
+        row = "  ".join(f"{vote_accuracy(answers, truth, n):5.1%}" for n in VOTERS)
+        print(f"  {THOUGHTS[stride]:15d}           {row}")
 
 
 if __name__ == "__main__":
