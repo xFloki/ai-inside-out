@@ -609,3 +609,7 @@ test('readme: a Java lesson documents mvn commands', () => {
     { mentions: /mvn/ },
   );
 });
+
+test('python-structure: a folder with only __pycache__ is a leftover, not a lesson', () => {
+  expectClean({ [`lessons/${OTHER}/__pycache__/second.cpython-313.pyc`]: 'x' });
+});

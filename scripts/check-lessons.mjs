@@ -675,6 +675,8 @@ function checkPython(id, lesson) {
   const dir = `lessons/${id}`;
   if (!isDir(dir)) return;
   const files = walk(dir);
+  // Git leaves __pycache__ behind when a branch switch removes a lesson: that is not a lesson.
+  if (files.length === 0) return;
   const names = files.map((f) => f.slice(dir.length + 1));
   const java = isJava(id);
   if (java) checkJava(id);
