@@ -1,4 +1,4 @@
-"""Five small experiments, one for each training choice the lesson covers.
+"""Six small experiments, one for each training choice the lesson covers.
 
 Every experiment changes one thing and keeps the rest fixed, so the curves on
 the page differ for one reason only. Each takes a second or two on a CPU.
