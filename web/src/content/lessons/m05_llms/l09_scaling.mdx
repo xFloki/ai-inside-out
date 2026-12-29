@@ -6,7 +6,7 @@ order: 9
 block: B09
 level: core
 prerequisites: [m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -80,7 +80,7 @@ Fix the budget at $10^{13}$ FLOPs and the trade is plain arithmetic. Twice the p
 | 354,336    | 4.7 million     | 1.639               |
 | 1,268,480  | 1.3 million     | 1.845               |
 
-The training text has 1.0 million characters, so the small models read it many times over: 25 passes at 65,952 parameters. Real runs mostly see each token once. The smallest model reads the most and still loses: it has too few parameters to hold what it reads. The largest one is stopped after 642 steps, before it has read enough. The best is in between, and in the piece the bottom of the curve moves right as the budget grows: about 15,000 parameters at $3 \times 10^{11}$ FLOPs, 185,000 at $10^{13}$.
+The training text has 1.0 million characters, so the small models read it many times over: 25 passes at 65,952 parameters. Real runs mostly see each token once. The smallest model in the table reads the most and still loses: it has too few parameters to hold what it reads. The largest one is stopped after 642 steps, before it has read enough. The best is in between, and in the piece the bottom of the curve moves right as the budget grows: about 15,000 parameters at $3 \times 10^{11}$ FLOPs, 185,000 at $10^{13}$.
 
 ## Inside
 
@@ -109,7 +109,7 @@ Take the best run of a budget and its two neighbors, and fit a parabola to loss 
 </Fragment>
 </WalkStep>
 <WalkStep title="Fit a line on log scales">
-A power law is a straight line on log-log axes. Fitted on the three smaller budgets, the best size grows as the budget to the power 0.56, and the best loss falls as the budget to the power −0.061: ten times the compute buys about 13% less loss. Hoffmann and colleagues found an exponent of about 0.5 for the size, for models up to 16 billion parameters.
+A power law is a straight line on log-log axes. Fitted on the three smaller budgets, the best size grows as the budget to the power 0.56, and the best loss falls as the budget to the power −0.061: ten times the compute buys about 13% less loss. Hoffmann and colleagues found an exponent of about 0.5 for the size, for models up to 16 billion parameters. Two limits come with the line. Every size here trains with the same learning rate, $3 \times 10^{-3}$, and a different rate moves the bottom of each curve, so the law belongs to one recipe. And a pure power law falls toward zero, while text never becomes fully predictable: real fits add a floor, and the line has to bend somewhere.
 
 <Fragment slot="visual">
   <Formula
@@ -151,7 +151,7 @@ Training needs memory for more than the weights. With AdamW in mixed precision (
 
 <Walkthrough label="Four ways to split one training run">
 <WalkStep title="Data: copies, different batches">
-Every GPU in a group holds the same part of the model and gets a different slice of the batch. This splits the work, not the memory: that comes from the other three splits, or from sharding the optimizer state across the copies, as ZeRO does. After the backward pass they average their gradients, an operation called all-reduce, and take the same step. Because the loss is a mean over tokens, the mean of the slices' gradients is the gradient of the whole batch. Our test checks it: four workers and one batch agree to $4 \times 10^{-9}$.
+Every GPU in a group holds the same part of the model and gets a different slice of the batch. This splits the work, not the memory: that comes from the other three splits, or from sharding the optimizer state across the copies, as ZeRO does. After the backward pass they average their gradients, an operation called all-reduce, and take the same step. Because the loss is a mean over tokens, the mean of the gradients of equal slices is the gradient of the whole batch. Our test checks it with four equal slices: their average matches the whole batch up to rounding.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m05_llms/l09_scaling/data_parallel.py" region="all_reduce" />
@@ -353,8 +353,9 @@ With four pasted copies the whole exam rose from 51.7% to 54.4%. That looks like
         print(name, law["k"] * 3e13 ** law["exponent"])
     ```
 
-    Expect the loss to land close and the size to be off by more, for the reason the Predict above
-    shows: near its bottom the curve is flat, so many sizes give almost the same loss.
+    When we tried it, the size landed within a few percent of the best run and the loss came out
+    about 0.02 higher than the law said. Don't trust the size for being close: near its bottom the
+    curve is flat, as the Predict above shows, so many sizes give almost the same loss.
 
   </Fragment>
 </Exercise>

@@ -78,7 +78,7 @@
   id="scaling-lab"
   title="How large a model, for a fixed budget?"
   data="real"
-  prompt="Step through the budgets and watch the bottom of the curve move to larger models."
+  prompt="Step through the budgets and watch the bottom of the curve move to larger models, then open The law to see those bottoms on one line."
   source="lessons/m05_llms/l09_scaling/scaling.py"
   grid={false}
   onreset={reset}

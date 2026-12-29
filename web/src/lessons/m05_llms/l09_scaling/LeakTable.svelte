@@ -50,7 +50,7 @@
       label={`Share of next characters guessed right, run "${run.name}": half that leaks ${fmtPct(run.leaked_score, 1)}, other half ${fmtPct(run.other_score, 1)}`}
       {items}
       max={0.65}
-      labelWidth="7rem"
+      labelWidth="9rem"
     />
   {:else}
     <p class="loading">Loading four training runs…</p>
