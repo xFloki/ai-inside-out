@@ -67,8 +67,8 @@ export interface Beat {
 }
 
 const KIND: Record<PatternNode['kind'], ColorKind> = {
-  input: 'token',
-  llm: 'tool',
+  input: 'neutral',
+  llm: 'token',
   code: 'neutral',
   output: 'prob',
 };
@@ -103,7 +103,7 @@ export function toBeats(run: PatternRun): Beat[] {
 }
 
 /** Names that fit a phone, where five boxes can share a row. */
-const SHORT_LABEL: Record<string, string> = {
+export const SHORT_LABEL: Record<string, string> = {
   Orchestrator: 'Plan',
   'Read plan': 'Read',
   Synthesize: 'Merge',
@@ -114,6 +114,9 @@ const SHORT_LABEL: Record<string, string> = {
   Function: 'Code',
   Technical: 'Tech',
   Decision: 'Verdict',
+  // On a phone there is no room for a label on the arrow, so the box says why the run ends there.
+  Stop: 'Failed',
+  'Last draft': 'Cap hit',
 };
 
 /** The nodes of the diagram for one run: workers the orchestrator did not ask for are left out. */
@@ -142,7 +145,11 @@ export function diagramNodes(pattern: Pattern, run: PatternRun, narrow = false):
   }));
 }
 
-export function diagramEdges(pattern: Pattern, nodes: readonly FlowNode[]): FlowEdge[] {
+export function diagramEdges(
+  pattern: Pattern,
+  nodes: readonly FlowNode[],
+  narrow = false,
+): FlowEdge[] {
   const ids = new Set(nodes.map((n) => n.id));
   return pattern.edges
     .filter((e) => ids.has(e.from) && ids.has(e.to))
@@ -153,7 +160,7 @@ export function diagramEdges(pattern: Pattern, nodes: readonly FlowNode[]): Flow
       return {
         from: e.from,
         to: e.to,
-        label: e.label || undefined,
+        label: (narrow && e.to === 'stop' ? '' : e.label) || undefined,
         dashed: e.to === 'stop' || back,
         ...(forward ? { fromSide: 'right' as const, toSide: 'left' as const } : {}),
         ...(back ? { curve: -0.22, fromSide: 'top' as const, toSide: 'top' as const } : {}),

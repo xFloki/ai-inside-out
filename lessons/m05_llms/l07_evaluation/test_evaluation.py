@@ -42,6 +42,7 @@ def test_benchmark_is_what_it_says():
         assert len(set(q.options)) == len(q.options)
         assert all(option.startswith(" ") for option in q.options)
         assert 0 <= q.answer < len(q.options)
+    assert len({q.prompt for q in questions}) == 200  # nothing is asked twice
     france = questions[0]
     assert france.prompt == "The capital of France is"
     assert france.options[france.answer] == " Paris"
@@ -84,6 +85,8 @@ def test_option_log_probs_by_hand():
         by_hand = sum(float(logp[t - 1, ids[t]]) for t in range(len(prompt), len(ids)))
         assert score == pytest.approx(by_hand)  # batching and padding change nothing
     assert all(score < 0 for score in scores)
+    per_token = option_log_probs(model, tokenizer, prompt, options, per_token=True)
+    assert per_token == pytest.approx([s / len(o) for s, o in zip(scores, options)])
 
 
 def test_evaluate_with_a_scorer_that_knows_some_answers():

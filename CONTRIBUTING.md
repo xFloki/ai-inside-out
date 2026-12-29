@@ -18,7 +18,7 @@ The structure every lesson follows is in [docs/CONVENTIONS.md](docs/CONVENTIONS.
 
 ## Set up
 
-You need Node 22 or newer, [pnpm](https://pnpm.io) 10 or newer, and [uv](https://docs.astral.sh/uv/).
+You need Node 22.23.4 or newer, [pnpm](https://pnpm.io) 10 or newer, and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/xFloki/ai-inside-out.git

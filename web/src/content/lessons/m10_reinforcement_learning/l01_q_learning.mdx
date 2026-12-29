@@ -6,7 +6,7 @@ order: 1
 block: B16
 level: core
 prerequisites: [m01_learning_from_data/l01_linear_regression]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -61,7 +62,7 @@ Each cell is cut into four triangles, one per direction. Green means "I expect p
 
 ## Intuition
 
-In the lessons so far, somebody had the right answers and the model learned to copy them. Here nobody has them. This is **reinforcement learning**: the learner, called the **agent**, acts, and all it gets back is a score, the **reward**.
+In most lessons so far, somebody had the right answers and the model learned to copy them. Here nobody has them. This is **reinforcement learning**: the learner acts, and all it gets back is a score, the **reward**. You met it when <LessonLink id="m05_llms/l04_learning_from_feedback">language models learned from feedback</LessonLink>; here it starts from zero. The learner is called the **agent**, an older and wider use of the word than a model with tools.
 
 <Spread>
 Shrink the dungeon to a corridor: cells A, B and C, then a chest worth 10. The agent walks right, again and again. At first it expects 0 everywhere.
@@ -89,7 +90,7 @@ Four ideas turn the corridor into an agent that can play any small game.
 <WalkStep title="The game is states, actions and rewards">
 A **state** $s$ is a situation: here, the cell the agent stands in. An **action** $a$ is a choice: up, right, down or left. After each action the game answers with a **reward** $r$ and the next state $s'$.
 
-The dungeon has 40 cells. The small chest pays 1, the big one 10, lava pays −5, and all three end the game. The agent sees none of this in advance.
+The dungeon has 40 cells. The small chest pays 1, the big one 10, lava pays −5, and all three end the game. A game that lasts 100 moves is stopped, with 0 points. The agent sees none of this in advance.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -117,14 +118,14 @@ Later rewards count for less. A reward that comes $k$ moves after this one is mu
 <WalkStep title="Each move corrects one number">
 The agent expected $Q(s, a)$. What it now knows is better: the reward it got, plus the best it expects from the cell it reached. That is the **target**.
 
-The difference is the error. The table moves a fraction $\alpha$ (alpha) of the way, here one half. It is the same nudge as in <Term id="gradient-descent">gradient descent</Term>, on a single number, and $\alpha$ is a <Term id="learning-rate">learning rate</Term>.
+The difference is the error. The table moves a fraction $\alpha$ (alpha) of the way, here one half. It is the same nudge as in <Term id="gradient-descent">gradient descent</Term>, on a single number, and $\alpha$ is a <Term id="learning-rate">learning rate</Term>, written $\eta$ in other lessons.
 
 In game 2 of the corridor, for cell B: the target is $0 + 0.9 \cdot 5 = 4.5$, the error is 4.5, and $Q$ goes from 0 to 2.25.
 
 <Fragment slot="visual">
   <Formula
     size="large"
-    tex={String.raw`\begin{aligned} \kgrad{\delta} &= r + \gamma \max_{a'} \kprob{Q(s',a')} - \kprob{Q(s,a)} \\[0.5em] \kprob{Q(s,a)} &\leftarrow \kprob{Q(s,a)} + \alpha\,\kgrad{\delta} \end{aligned}`}
+    tex={String.raw`\begin{aligned} \kgrad{\delta} &= r + \gamma \max_{a'} \kprob{Q(s',a')} \\ &\quad - \kprob{Q(s,a)} \\[0.5em] \kprob{Q(s,a)} &\leftarrow \kprob{Q(s,a)} + \alpha\,\kgrad{\delta} \end{aligned}`}
     legend={[
       { kind: 'prob', symbol: 'Q', text: 'the table' },
       { kind: 'grad', symbol: String.raw`\delta`, text: 'the error: target minus expectation' },
@@ -137,7 +138,7 @@ In game 2 of the corridor, for cell B: the target is $0 + 0.9 \cdot 5 = 4.5$, th
 </Fragment>
 </WalkStep>
 <WalkStep title="Sometimes it moves at random">
-An agent that always takes its best-looking move never tries the others, so it never finds out they are better. The simplest cure is **epsilon-greedy**: with probability $\varepsilon$ (epsilon) make a random move, otherwise the best one.
+An agent that always takes its best-looking move soon stops trying the others, so it rarely finds out that they are better. The simplest cure is **epsilon-greedy**: with probability $\varepsilon$ (epsilon) make a random move, otherwise the best one.
 
 Random moves are how the agent finds things. They are also how it walks into lava.
 
@@ -171,11 +172,11 @@ Random moves are how the agent finds things. They are also how it walks into lav
   question="Sixty agents play 400 games each and never make a random move, except to break ties. How many end up walking to the big chest?"
   options={['Almost all: they learn from every game', 'About half', 'Fewer than one in five']}
   answer={2}
-  explain="Six of 60. The other 54 bumped into the small chest first, saw a value above zero, and followed it for the rest of their lives."
+  explain="Six of 60. The other 54 settled on the small chest, although 33 of them had opened the big one at least once."
 />
 
 <Spread ratio="visual" align="center">
-That is the answer to the opening question. The ghost that never makes a silly move is stuck with the first good thing it found.
+That is the answer to the opening question. One visit to a chest only teaches the cell beside it, and the trail then grows backward, a cell at a time. In all 60 runs the ghost stayed forever with the chest whose trail reached the start first. The small one is nearer, so it usually won that race.
 
 More random moves help it find the big chest: 14 of 60 agents at 10%, 39 at 40%, all 60 at 100%. But an agent that moves at random all the time does not collect what it knows. It has a perfect map and spends the evening in the lava.
 
@@ -206,7 +207,12 @@ The training loop plays, corrects and repeats. Write its key line first.
       width: 20,
     },
     {
-      accept: ['reward + gamma * future', 'gamma * future + reward', 'reward + future * gamma'],
+      accept: [
+        'reward + gamma * future',
+        'gamma * future + reward',
+        'reward + future * gamma',
+        'future * gamma + reward',
+      ],
       hint: 'What you got now, plus the discounted future.',
       width: 24,
     },
@@ -235,7 +241,9 @@ The error becomes a squared loss, and PyTorch finds the gradient. With a table i
 />
 </Tab>
 <Tab label="Table or network">
-Only the model changes. The table is a layer with one row per state. The network shares its weights between states, so it can answer for a state it has never seen.
+In this code only the model changes. The table is a layer with one row per state. The network shares its weights between states, so it can answer for a state it has never seen.
+
+Sharing has a price: correcting one state also moves the others, and the targets with them, so training can run away. DQN tamed it with small steps, a memory of past moves to train on, and targets from a copy of the network that is updated only now and then.
 
 <CodeFromRepo
   file="lessons/m10_reinforcement_learning/l01_q_learning/with_pytorch.py"
@@ -276,7 +284,7 @@ In 2016 an OpenAI agent learned a boat racing game that paid points for hitting 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Judging the agent while it still explores">
-The agents that move at random 40% of the time and know the way to 10 points earn 7.1 per game: the random moves cost the rest. To see what it has learned, set $\varepsilon$ to 0 and follow its best moves, as `greedy_path` does.
+The agents that move at random 40% of the time and know the way to 10 points earn 7.1 per game: the random moves cost the rest. (The chart shows less, because it also counts the 21 agents that never learned the way.) To see what it has learned, set $\varepsilon$ to 0 and follow its best moves, as `greedy_path` does.
 
 <Fragment slot="visual">
 <Sketch
@@ -291,22 +299,22 @@ The agents that move at random 40% of the time and know the way to 10 points ear
   <rect class="f-token" x="278" y="28" width="24" height="20" rx="3" />
   <rect class="f-token" x="278" y="82" width="24" height="20" rx="3" />
   <text x="20" y="28">what it knows</text>
-  <text x="20" y="122">what it does with random moves</text>
+  <text x="20" y="124">with random moves</text>
 </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Adding a future after the game is over">
-The chest ends the game, so its target is only the reward. If the code adds $\gamma \max Q(s')$ for a cell after the end, values leak from nowhere. This is the most common bug, and it makes no noise.
+The chest ends the game, so its target is only the reward. If the code also adds $\gamma \max Q(s')$, it counts a future that does not exist. In this table you would not notice, because the cells that end a game stay at 0. A network, or a game that has already restarted, will not give you that 0.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Cells that end in a chest, and a crossed-out arrow that goes on past it">
   <rect class="t-prob" x="20" y="45" width="60" height="40" rx="3" />
   <rect class="t-prob" x="84" y="45" width="60" height="40" rx="3" />
   <rect class="f-token" x="148" y="45" width="60" height="40" rx="3" />
-  <text class="strong" x="160" y="69">end</text>
+  <text x="160" y="36">end</text>
   <path class="ink-3 dashed" d="M216 65H296" />
   <path class="s-grad" d="M246 53l22 24M268 53l-22 24" />
-  <text x="226" y="104">no future here</text>
+  <text x="212" y="108">no future</text>
 </Sketch>
 </Fragment>
 </Tile>
@@ -363,7 +371,7 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
   answer={1}
   explain="At γ = 0.5, ten points nine moves away are worth 10 × 0.5⁸ = 0.04 at the start, and one point five moves away is worth 0.5⁴ = 0.06. The agent knows both chests and prefers the near one."
   explanations={[
-    'Exploration is unchanged, so it still finds it. Look at the green blocks in the history of games.',
+    'Exploration is unchanged, so it still finds it. Look at the big-chest blocks in the history of games.',
     '',
     'There is no shorter route: nine moves is the minimum on this level.',
   ]}
@@ -385,7 +393,8 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
 
 <Exercise title="Make the ghost afraid of moving" difficulty="practice">
   Give every ordinary move a reward of −0.2 in `gridworld.py`, as many games do to reward speed.
-  Before you run it, predict: does the ghost still prefer the big chest? Then set it to −3.
+  Before you run the demo
+  (`uv run python -m lessons.m10_reinforcement_learning.l01_q_learning.demo`), predict: does the ghost still prefer the big chest? Then set it to −3.
 
 <Fragment slot="hint">
   `step` ends the game when the reward is not zero. Decide the end of the game by the tile instead,
@@ -393,17 +402,21 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
 </Fragment>
 
   <Fragment slot="solution">
-    In `step`, replace the last two lines:
+    In `step`, a move into a wall costs the same as any other, and the tile decides the end:
 
     ```python
+    if not inside or self.level[new_row][new_col] == "#":
+        return state, -0.2, False
+    next_state = new_row * self.n_cols + new_col
     tile = self.tile(next_state)
     return next_state, REWARDS.get(tile, -0.2), tile in REWARDS
     ```
 
     With −0.2 a route of nine moves is still worth it, so it walks to the big chest. With −3 every
-    extra move costs more than the big chest can pay back, and it heads for the nearest way to end
-    the game: the small chest, five moves away. The agent is not broken. You told it that being
-    alive is expensive.
+    extra move costs more than the big chest can pay back, and it hurries to
+    the small chest, five moves away. Lava is one move nearer, but pays 6 less. With −3, if you forget
+    the line for the walls, it finds something better: it bumps into a wall forever, because that is
+    free. The agent is not broken. You told it that walking is expensive.
 
   </Fragment>
 </Exercise>
@@ -411,6 +424,6 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
 ## Go deeper
 
 - Richard Sutton and Andrew Barto, _Reinforcement Learning: An Introduction_, second edition (2018), [PDF](https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf). The standard book. Chapter 6 covers Q-learning and its close relative Sarsa.
-- Christopher Watkins and Peter Dayan, _Q-learning_ (1992), [doi:10.1007/BF00992698](https://www.doi.org/10.1007/BF00992698). The proof that the table reaches the true values, as long as every action keeps being tried in every state.
+- Christopher Watkins and Peter Dayan, _Q-learning_ (1992), [doi:10.1007/BF00992698](https://www.doi.org/10.1007/BF00992698). The proof that the table reaches the true values, as long as every action keeps being tried in every state and the learning rate shrinks over time. A fixed one is enough in a dungeon without chance, like this one.
 - Google Research, [_From Pixels to Actions_](https://research.google/blog/from-pixels-to-actions-human-level-control-through-deep-reinforcement-learning/) (2015). The authors' own summary of the deep Q-network that played 49 Atari games.
 - Jack Clark and Dario Amodei, [_Faulty Reward Functions in the Wild_](https://openai.com/index/faulty-reward-functions/), OpenAI (2016). The boat in the first pitfall, with the video.

@@ -1,0 +1,52 @@
+---
+/**
+ * ClockHands: the first four hands of the sinusoidal stamp at a few positions, computed here with
+ * the lesson's own formula (speed 10000^(-2i/d), here d = 8). Rows are positions, columns hands.
+ */
+import { Sketch } from '@kit/prose';
+
+const POSITIONS = [0, 1, 2, 10];
+const HANDS = 4;
+const R = 24;
+const dials = POSITIONS.flatMap((t, row) =>
+  Array.from({ length: HANDS }, (_, i) => {
+    const angle = t * 10000 ** ((-2 * i) / (HANDS * 2));
+    const cx = 130 + i * 72;
+    const cy = 34 + row * 62;
+    return {
+      cx,
+      cy,
+      row,
+      d: `M${cx} ${cy}L${(cx + R * Math.sin(angle)).toFixed(1)} ${(cy - R * Math.cos(angle)).toFixed(1)}`,
+    };
+  }),
+);
+---
+
+<Sketch
+  viewBox="0 0 400 286"
+  alt="Four dials for each of the positions 0, 1, 2 and 10. The first hand turns a lot from one position to the next, the second a little, the last two barely move"
+>
+  {POSITIONS.map((t, row) => (
+    <text class="strong" x="16" y={39 + row * 62}>
+      {`pos. ${t}`}
+    </text>
+  ))}
+  {dials.map((dial) => (
+    <circle class="hair" cx={dial.cx} cy={dial.cy} r={R + 3}></circle>
+  ))}
+  {dials.map((dial) => (
+    <path
+      class="s-vector"
+      data-draw="stroke"
+      pathLength="1"
+      style={`--i: ${dial.row}`}
+      d={dial.d}
+    ></path>
+  ))}
+  {['fast', '', '', 'slow'].map((label, i) => (
+    <text x={130 + i * 72} y="278" text-anchor="middle">
+      {label}
+    </text>
+  ))}
+</Sketch>

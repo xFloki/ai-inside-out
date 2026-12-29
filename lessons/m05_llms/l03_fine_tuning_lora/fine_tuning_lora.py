@@ -83,6 +83,8 @@ class LoRALinear(nn.Module):
         update = (x @ self.A.T) @ self.B.T  # (..., r) -> (..., d_out)
         return self.base(x) + self.scale * update
 
+    # endregion
+    # region: lora_merge
     def delta(self) -> torch.Tensor:
         """The change to the weight matrix, at full size: ``(alpha / r) · B A``."""
         return self.scale * (self.B @ self.A)  # (d_out, d_in)

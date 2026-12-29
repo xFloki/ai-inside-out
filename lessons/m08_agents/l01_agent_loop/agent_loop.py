@@ -137,6 +137,7 @@ class Run:
     outcome: str = "running"  # "answered" or "step_limit"
 
 
+# region: act
 def act(step: Step, tools: dict[str, Tool], max_chars: int = 600) -> str:
     """Run the step's action and return the observation. Errors become observations too."""
     if step.action not in tools:
@@ -148,6 +149,9 @@ def act(step: Step, tools: dict[str, Tool], max_chars: int = 600) -> str:
     if len(result) > max_chars:  # a huge result would crowd everything else out of the context
         result = result[:max_chars] + f"… [cut, {len(result) - max_chars} more characters]"
     return result
+
+
+# endregion
 
 
 # region: loop

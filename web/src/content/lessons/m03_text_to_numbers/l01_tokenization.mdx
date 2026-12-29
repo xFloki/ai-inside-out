@@ -6,11 +6,28 @@ order: 1
 block: B02
 level: core
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import BpeTraining from '@lessons/m03_text_to_numbers/l01_tokenization/BpeTraining.svelte';
 import TokenizerPlayground from '@lessons/m03_text_to_numbers/l01_tokenization/TokenizerPlayground.svelte';
@@ -27,8 +44,17 @@ nobody has written yet? Press play and watch four words sort it out.
 
 ## The idea in one sentence
 
-A tokenizer starts from single bytes and keeps gluing the most frequent pair of neighbors into a
-new token, so common words become one token and everything else is spelled from smaller pieces.
+<KeyIdea>
+A tokenizer starts from single bytes and keeps gluing the most frequent pair of neighbors into a <span class="k-token">new token</span>, so common words become one token and everything else is spelled from smaller pieces.
+
+<Fragment slot="visual">
+<Pipeline label="Training a tokenizer" steps={[
+{ label: 'Count', note: 'every pair of neighbors', kind: 'token' },
+{ label: 'Pick', note: 'the most frequent pair', kind: 'token' },
+{ label: 'Glue', note: 'it becomes one new token', kind: 'token' },
+]} loop="until the vocabulary is full" />
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -36,27 +62,29 @@ A <Term id="token" /> is one piece of text that the model treats as a unit. The 
 text into tokens and gives each one a number, its id, is a <Term id="tokenizer" />. The list of
 all tokens it knows is its <Term id="vocabulary" />.
 
-Take the text in the piece above: "low" 5 times, "lower" 2 times, "newest" 6 times and "widest" 3
-times. Start with one token per character, spaces included (the piece draws a space as `·`):
-94 tokens. Count every pair of neighbors:
+<Spread ratio="text">
+Take the text in the piece above: "low" 5 times, "lower" 2 times, "newest" 6 times and "widest" 3 times. Start with one token per character, spaces included (the piece draws a space as `·`): 94 tokens. Then count every pair of neighbors.
 
-| Pair    | Where it occurs               | Count |
-| ------- | ----------------------------- | ----- |
-| `e` `s` | 6 × "newest" and 3 × "widest" | 9     |
-| `s` `t` | 6 × "newest" and 3 × "widest" | 9     |
-| `w` `e` | 2 × "lower" and 6 × "newest"  | 8     |
-| `l` `o` | 5 × "low" and 2 × "lower"     | 7     |
-| `o` `w` | 5 × "low" and 2 × "lower"     | 7     |
+`e` `s` wins (it was seen before `s` `t`), so every `e` `s` becomes one new token, `es`. Count again: now `es` `t` is on top with 9, and it becomes `est`. Two more merges give `lo` and then `low`. After 4 merges the 94 tokens of the text are down to 62, and `low` is a single token.
 
-`e` `s` wins (it was seen before `s` `t`), so every `e` `s` becomes one new token, `es`. Count
-again: now `es` `t` is on top with 9, and it becomes `est`. Two more merges give `lo` and then
-`low`. After 4 merges the 94 tokens of the text are down to 62, and `low` is a single token.
+<Fragment slot="visual">
+
+| Pair    | Where it occurs           | Count |
+| ------- | ------------------------- | ----- |
+| `e` `s` | 6 × newest and 3 × widest | 9     |
+| `s` `t` | 6 × newest and 3 × widest | 9     |
+| `w` `e` | 2 × lower and 6 × newest  | 8     |
+| `l` `o` | 5 × low and 2 × lower     | 7     |
+| `o` `w` | 5 × low and 2 × lower     | 7     |
+
+</Fragment>
+</Spread>
 
 Now give this tiny tokenizer a word it never saw, "lowest". It has no token for the whole word,
 but it has `low` and `est`, so the word comes out as 2 tokens. That is the answer to the question
 at the top: a new word is not unknown, it is spelled with pieces of old ones.
 
-The two simpler ways of cutting text both fail somewhere. Try them here.
+The two simpler ways of cutting text both fail somewhere. Choose Characters and then Words here to see how. The other two settings use merged pieces: Our BPE learned 1,000 merges from Tiny Shakespeare, a file of plays, and GPT-2 is the real one.
 
 <TokenizerPlayground client:visible />
 
@@ -69,40 +97,108 @@ pieces, called subwords, sit in between.
 
 The method is called byte-pair encoding, <Term id="bpe">BPE</Term>. It has a training part, which runs once, and an encoding part, which runs on every text you send to a model.
 
-**1. Start from bytes.** A computer stores text as bytes, numbers from 0 to 255, using the UTF-8
-standard. "a" is 1 byte, "é" is 2, “😀” is 4. Starting from the 256 possible bytes means every
-text can be encoded, in any language, before a single merge is learned.
+<Walkthrough label="Training and using a byte-pair tokenizer">
+<WalkStep title="Start from bytes">
+A computer stores text as bytes, numbers from 0 to 255, using the UTF-8 standard. Starting from the 256 possible bytes means every text can be encoded, in any language, before a single merge is learned.
 
-**2. Cut into chunks.** The text is first split into word-like chunks, each with its leading
-space: "the low tide" becomes `the`, `·low`, `·tide` (the dot stands for a space). Because
-the space belongs to the chunk, `low` and `·low` are different tokens. Merges never cross a chunk
-border.
+<Fragment slot="visual">
 
-**3. Count pairs and merge the winner.** With $\text{count}(a, b)$ the number of times token $a$
-is directly followed by token $b$ in the training text, merge number $i$, counting from 0, glues
-the pair
+| Character | Bytes in UTF-8 | How many |
+| --------- | -------------- | -------- |
+| a         | `61`           | 1        |
+| é         | `C3 A9`        | 2        |
+| 😀        | `F0 9F 98 80`  | 4        |
 
-$$
-(a^\ast, b^\ast) = \arg\max_{(a,\,b)} \text{count}(a, b)
-$$
+</Fragment>
+</WalkStep>
+<WalkStep title="Cut into chunks">
+The text is first split into word-like chunks, each with its leading space (the dot stands for a space). Because the space belongs to the chunk, `low` and `·low` are different tokens. Merges never cross a chunk border.
 
-into a new token with id $256 + i$. The first merge makes id 256, as in the piece at the top.
-Repeat $M$ times and the vocabulary has $256 + M$ tokens. The only thing training produces is the
-ordered list of merges.
+<Fragment slot="visual">
+<Sketch viewBox="0 0 240 72" alt="The text the low tide cut into three chunks: the, space low, space tide">
+<text x="4" y="18">the low tide</text>
+<rect class="t-token s-token thin" x="4" y="34" width="41" height="26" rx="3" data-draw="fade" style="--i: 1" />
+<text class="strong" x="24.5" y="51" text-anchor="middle" data-draw="fade" style="--i: 1">the</text>
+<rect class="t-token s-token thin" x="50" y="34" width="50" height="26" rx="3" data-draw="fade" style="--i: 2" />
+<text class="strong" x="75" y="51" text-anchor="middle" data-draw="fade" style="--i: 2">·low</text>
+<rect class="t-token s-token thin" x="105" y="34" width="60" height="26" rx="3" data-draw="fade" style="--i: 3" />
+<text class="strong" x="135" y="51" text-anchor="middle" data-draw="fade" style="--i: 3">·tide</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Count pairs and merge the winner">
+Count how often each token $a$ is directly followed by each token $b$. Each merge glues the most frequent pair into a new token with the next free id. Bytes use 0 to 255, so the first merge makes id 256, as in the piece at the top, and the second makes 257.
 
+Repeat $M$ times and the vocabulary has $256 + M$ tokens. The only thing training produces is the ordered list of merges.
+
+<Fragment slot="visual">
+<Formula size="normal" tex={String.raw`\ktoken{(a^\ast, b^\ast)} = \arg\max_{(a,\,b)} \text{count}(a, b)`} legend={[
+{ kind: 'token', symbol: String.raw`(a^\ast, b^\ast)`, text: 'the pair to glue' }
+]} />
+</Fragment>
+</WalkStep>
+<WalkStep title="Encode by replaying the merges">
+To tokenize new text, split it into chunks and bytes, then apply the merges in the order they were learned: the earliest-learned pair that is present goes first. Encoding never counts anything. It follows the list.
+
+<Fragment slot="visual">
+
+| Merge    | "lowest" becomes        |
+| -------- | ----------------------- |
+| start    | `l` `o` `w` `e` `s` `t` |
+| 1: `es`  | `l` `o` `w` `es` `t`    |
+| 2: `est` | `l` `o` `w` `est`       |
+| 3: `lo`  | `lo` `w` `est`          |
+| 4: `low` | `low` `est`             |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Decode by joining bytes">
+Each id stands for a fixed sequence of bytes. Concatenate them and read the result as UTF-8. Joining comes first: GPT-2 spells “😀” with two tokens, and neither is a character by itself.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 240 100" alt="GPT-2 stores the emoji as two tokens: id 47249 with three bytes and id 222 with one">
+<text x="4" y="18">id 47249</text>
+<text x="110" y="18">id 222</text>
+<rect class="t-token s-token thin" x="4" y="30" width="89" height="26" rx="3" />
+<text class="strong" x="48.5" y="47" text-anchor="middle">F0 9F 98</text>
+<rect class="t-token s-token thin" x="110" y="30" width="31" height="26" rx="3" data-draw="fade" style="--i: 1" />
+<text class="strong" x="125.5" y="47" text-anchor="middle" data-draw="fade" style="--i: 1">80</text>
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" style="--i: 2" d="M4 64V70H141V64" />
+<text x="4" y="90">4 bytes, one character</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Now replay the list yourself on another new word.
+
+<OrderSteps
+  client:visible
+  id="m03-l01-slowest"
+  question="The tokenizer knows four merges, learned in this order: `es`, `est`, `lo`, `low`. It encodes the word `slowest`. Put the states in order."
+  steps={[
+    '`s` `l` `o` `w` `e` `s` `t`',
+    '`s` `l` `o` `w` `es` `t`',
+    '`s` `l` `o` `w` `est`',
+    '`s` `lo` `w` `est`',
+    '`s` `low` `est`',
+  ]}
+  explain="The merges run in the order they were learned, so `es` and `est` come before `lo` and `low`. No merge contains the first `s` followed by `l`, so it stays a single byte."
+/>
+
+### What a merge buys
+
+<Spread ratio="visual">
+Tiny Shakespeare is a file of plays with 1,115,394 characters. Its first merges are `·t`, `he`, `·a` and `ou`. After 1,000 merges the text is 435,676 tokens, 2.56 characters per token, and the last merges include names such as `·BOLINGBROKE`.
+
+No merge buys more than the one before it: the first saves 23,837 tokens, the last only 90.
+
+<Fragment slot="visual">
 <CompressionCurve client:visible />
+</Fragment>
+</Spread>
 
-On Tiny Shakespeare, a 1,115,394-character file of plays, the first merges are `·t`, `he`, `·a`
-and `ou`. After 1,000 merges the text is 435,676 tokens, 2.56 characters per token, and the last
-merges are names such as `·BOLINGBROKE`. No merge buys more than the one before it: the
-first saves 23,837 tokens, the last only 90.
-
-**4. Encode by replaying the merges.** To tokenize new text, split it into chunks and bytes, then
-apply the merges in the order they were learned: the earliest-learned pair that is present goes
-first. Encoding never counts anything. It follows the list.
-
-**5. Decode by joining bytes.** Each id stands for a fixed sequence of bytes. Concatenate them and
-read the result as UTF-8.
+### The tokenizers of real models
 
 GPT-2's tokenizer is this algorithm with 50,000 merges learned from English web text, plus one
 special end-of-text token: 50,257 ids. The "GPT-2" setting of the playground runs the lesson's own
@@ -114,24 +210,52 @@ renumbers them.
 Other models differ in the training text and in details. BERT, a 2018 model from Google, uses a
 related method called WordPiece. The version shown here, `bert-base-uncased`, lowercases the text
 and strips accents first, marks pieces inside a word with `##`, and falls back to `[UNK]` when it
-has no piece. Qwen3, a 2025 model family, uses BPE learned from text in many languages: 151,669
-tokens, 26 of them special.
+has no piece. Qwen3, a 2025 model family, uses BPE learned from text in many languages: 151,669 tokens, 26 of them added by hand, such as markers for tool calls.
 
 <TokenizerComparison client:visible />
 
-What the merges were learned from decides what is cheap. The same sentence, Article 1 of the
-Universal Declaration of Human Rights, takes 33 tokens in English with both GPT-2 and Qwen3. In
-Russian it takes 172 tokens with GPT-2 and 49 with Qwen3.
+### Not every language costs the same
+
+<Predict
+  client:visible
+  id="m03-l01-russian"
+  question="Article 1 of the Universal Declaration of Human Rights takes 33 tokens in English with GPT-2. How many does the Russian version take?"
+  options={[
+    'About as many, 30 to 40',
+    'About twice as many, 60 to 70',
+    'About five times as many, 170 or so',
+  ]}
+  answer={2}
+  explain="It takes 172. GPT-2 learned its merges from English web text, so few of them fit Russian letters, and each of those letters is 2 bytes to begin with."
+/>
+
+What the merges were learned from decides what is cheap. The same text takes 33 tokens in English with both GPT-2 and Qwen3. In Russian it takes 172 tokens with GPT-2 and 49 with Qwen3, which learned from many languages and has three times as many merges to spend on them.
 
 <LanguageCost client:visible />
 
 ## Code
 
-Training is three small functions. They lean on two helpers from the same file: `pretokenize`
-cuts the text into chunks with a regular expression, and `to_bytes` turns a chunk into a list of
-single-byte tokens. Look at `train_bpe`: the loop body is count, pick the maximum, merge, and the
-result is only the list of merges. Each distinct chunk is stored once with its count, so a word
-that occurs 10,000 times is merged once, not 10,000 times.
+The heart of training is one loop. Fill in its two decisions before you read it.
+
+<FillCode
+  client:visible
+  id="m03-l01-train-loop"
+  question="Complete the loop: pick the most frequent pair, then glue it everywhere. `pairs` maps each pair to its count."
+  code={`
+    for _ in range(num_merges):
+        pairs = count_pairs(words, counts)
+        best = {{1}}(pairs, key=pairs.get)
+        merges.append(best)
+        words = {word: merge_pair(tokens, {{2}}) for word, tokens in words.items()}
+  `}
+  blanks={[
+    { accept: ['max'], hint: 'The winner is the pair with the highest count.', width: 6 },
+    { accept: ['best'], hint: 'Which pair was just added to the list?', width: 6 },
+  ]}
+  explain="The loop body is count, pick the maximum, merge. The next round counts the text as it looks after the merge."
+/>
+
+The full version is three small functions. They lean on two helpers from the same file: `pretokenize` cuts the text into chunks with a regular expression, and `to_bytes` turns a chunk into a list of single-byte tokens. Each distinct chunk is stored once with its count, so a word that occurs 10,000 times is merged once, not 10,000 times.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l01_tokenization/bpe.py"
@@ -164,22 +288,91 @@ check the lesson's own encoder against the real GPT-2.
 
 ## Pitfalls
 
-- **Counting words or characters when the limit is in tokens.** A model's
-  <Term id="context-window" /> and its price are measured in tokens. GPT-2 averages about 3.3
-  characters per token on Shakespeare, but under 1 on the Russian sentence above. Count with the
-  model's own tokenizer.
-- **Thinking a token is a word.** `hello`, `·hello` and `·Hello` are three different GPT-2 tokens
-  with unrelated ids (31373, 23748, 18435), and `·HELLO` is not a token at all: it becomes `·HELL`
-  and `O`. A leading space, a capital letter or a typo changes the pieces.
-- **Expecting the model to see letters or digits.** GPT-2 reads "3.14159" as `3`, `.`, `14`,
-  `159`. Spelling, counting letters and arithmetic are harder for a model than they look, because
-  the pieces hide the characters.
-- **Mixing tokenizers.** Ids only mean something to the model that was trained with them. Text
-  encoded with one tokenizer and fed to another model is noise.
-- **Decoding one token at a time.** A token can hold part of a character: “😀” is 4 bytes that may
-  sit in different tokens. Join the bytes of all tokens first, then decode.
+<Callout kind="pitfall" title="Counting words or characters when the limit is in tokens">
+
+A model's <Term id="context-window" /> and its price are measured in tokens. GPT-2 averages about 3.3 characters per token on Shakespeare, but under 1 on the Russian sentence above. Count with the model's own tokenizer.
+
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Thinking a token is a word">
+`hello`, `·hello` and `·Hello` are three different GPT-2 tokens with unrelated ids (31373, 23748, 18435), and `·HELLO` is not a token at all: it becomes `·HELL` and `O`. A leading space, a capital letter or a typo changes the pieces.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 240 110" alt="hello is one token, space hello is another, and space HELLO becomes two tokens">
+<rect class="t-token s-token thin" x="4" y="8" width="60" height="26" rx="3" />
+<text class="strong" x="34" y="25" text-anchor="middle">hello</text>
+<text x="130" y="25">id 31373</text>
+<rect class="t-token s-token thin" x="4" y="42" width="70" height="26" rx="3" />
+<text class="strong" x="39" y="59" text-anchor="middle">·hello</text>
+<text x="130" y="59">id 23748</text>
+<rect class="t-token s-token thin" x="4" y="76" width="60" height="26" rx="3" />
+<text class="strong" x="34" y="93" text-anchor="middle">·HELL</text>
+<rect class="t-token s-token thin" x="69" y="76" width="22" height="26" rx="3" />
+<text class="strong" x="80" y="93" text-anchor="middle">O</text>
+<text x="130" y="93">two tokens</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting the model to see letters">
+GPT-2 reads "3.14159" as `3`, `.`, `14`, `159`. Counting letters or adding digits is harder when the pieces hide them. Some newer tokenizers, such as Qwen3's, keep every digit separate: compare the two under Numbers above.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 200 110" alt="The number 3.14159 arrives as four pieces">
+<text x="4" y="24">you type 3.14159</text>
+<rect class="t-token s-token thin" x="4" y="40" width="22" height="26" rx="3" data-draw="fade" style="--i: 1" />
+<text class="strong" x="15" y="57" text-anchor="middle" data-draw="fade" style="--i: 1">3</text>
+<rect class="t-token s-token thin" x="31" y="40" width="22" height="26" rx="3" data-draw="fade" style="--i: 2" />
+<text class="strong" x="42" y="57" text-anchor="middle" data-draw="fade" style="--i: 2">.</text>
+<rect class="t-token s-token thin" x="58" y="40" width="31" height="26" rx="3" data-draw="fade" style="--i: 3" />
+<text class="strong" x="73.5" y="57" text-anchor="middle" data-draw="fade" style="--i: 3">14</text>
+<rect class="t-token s-token thin" x="94" y="40" width="41" height="26" rx="3" data-draw="fade" style="--i: 4" />
+<text class="strong" x="114.5" y="57" text-anchor="middle" data-draw="fade" style="--i: 4">159</text>
+<text x="4" y="92">the model gets 4 ids</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing tokenizers">
+Ids only mean something to the model that was trained with them. Text encoded with one tokenizer and fed to another model is noise.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 280 110" alt="An id from tokenizer A goes to model B, which looks it up in a different list">
+<text x="4" y="25">tokenizer A</text>
+<rect class="t-token s-token thin" x="150" y="8" width="60" height="26" rx="3" />
+<text class="strong" x="180" y="25" text-anchor="middle">23748</text>
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" d="M180 38V66" />
+<path class="ink-3 thin" d="M175 60 180 67 185 60" />
+<text x="4" y="86">model B</text>
+<text x="150" y="86">another word</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Decoding one token at a time">
+A token can hold part of a character: “😀” is 4 bytes that may sit in different tokens. Join the bytes of all tokens first, then decode.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 110" alt="Each of the two tokens of an emoji decodes to a replacement mark when read alone">
+<text x="4" y="18">decoded alone, each one breaks</text>
+<rect class="t-token s-token thin" x="4" y="30" width="89" height="26" rx="3" />
+<text class="strong" x="48.5" y="47" text-anchor="middle">F0 9F 98</text>
+<rect class="t-token s-token thin" x="110" y="30" width="31" height="26" rx="3" />
+<text class="strong" x="125.5" y="47" text-anchor="middle">80</text>
+<text class="strong" x="47" y="80" text-anchor="middle">�</text>
+<text class="strong" x="126" y="80" text-anchor="middle">�</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Train a tokenizer by hand on a few words: count, pick the top pair, glue, repeat.
+- Encode a word the tokenizer never saw by replaying its merges in order.
+- Explain why the same sentence costs more tokens in one language than in another.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -207,7 +400,7 @@ check the lesson's own encoder against the real GPT-2.
     '256, the size of the vocabulary',
   ]}
   answer={0}
-  explain="Without merges every byte is its own token, and this sentence is 38 bytes long. Every merge you add back can only make the list shorter."
+  explain="Without merges every byte is its own token, and this sentence is 38 bytes long. Adding a merge back never makes the list longer. Most change nothing here, because their pair is not in this sentence."
   explanations={[
     '',
     'That is the word tokenizer. BPE without merges knows nothing about words.',
@@ -245,7 +438,7 @@ times, yet the first merge removes only 4 tokens. Why?
 <Fragment slot="solution">
 
 In `aaaa` the pair sits at 3 positions that overlap, but once the first two letters are glued they
-are used up. Only 2 pairs per word can be merged. Two words give a count of 6 and 4 merges. The
+are used up. Only 2 pairs per word can be merged. Two words give a count of 6, but only 4 pairs that can be glued. The
 text goes from 9 tokens to 5, then 3, then 2.
 
 </Fragment>

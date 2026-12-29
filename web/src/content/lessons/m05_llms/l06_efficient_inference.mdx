@@ -10,7 +10,22 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import QuantizationLab from '@lessons/m05_llms/l06_efficient_inference/QuantizationLab.svelte';
 import BitsAndDamage from '@lessons/m05_llms/l06_efficient_inference/BitsAndDamage.svelte';
@@ -19,11 +34,25 @@ GPT-2 small stores 124 million weights as 32-bit numbers: a 498 MB file. Throw a
 
 <QuantizationLab client:load />
 
-Every dot is a weight that must sit on one of the horizontal lines. Fewer bits mean fewer lines, and each weight moves further from where training left it. The text on the right comes from the whole model, with every weight matrix treated this way.
+Every dot is a weight that must sit on one of the horizontal lines. Fewer bits mean fewer lines, and each weight moves further from where training left it. The text on the right comes from the whole model, with every weight matrix treated this way. In the setting shown first, the two embedding tables stay at 8 bits.
 
 ## The idea in one sentence
 
-Quantization stores each weight as a small whole number that counts steps of a shared size, and a model survives it for as long as the steps stay small compared with its typical weights.
+<KeyIdea>
+  Quantization stores each <span class="k-param">weight</span> as a small whole number that counts steps of a shared size, and a model survives it while the steps stay small compared with its typical weights.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="A weight through quantization"
+      steps={[
+        { label: 'Weight', note: '−0.5, 32 bits', kind: 'param' },
+        { label: 'Divide by the step', note: '−0.5 / 0.3 = −1.67' },
+        { label: 'Round and store', note: '−2, 3 bits', kind: 'param' },
+        { label: 'Restore', note: '−2 × 0.3 = −0.6', kind: 'param' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -44,40 +73,149 @@ Now change the last weight from 0.9 to 9. The step becomes 3, and the other thre
 
 ## Inside
 
-**1. Choose the step.** With $b$ bits, the largest code is $q = 2^{b-1} - 1$: 127 for 8 bits, 7 for 4 bits, 1 for 2 bits. The scale $s$ maps the largest weight in the group to it:
+<Walkthrough label="Quantizing a matrix">
+<WalkStep title="Choose the step">
+With $b$ bits, the largest code is $q = 2^{b-1} - 1$: 127 for 8 bits, 7 for 4 bits, 1 for 2 bits. The scale $s$, the size of one step, maps the largest weight in the group to it.
 
-$$
-s = \frac{\max_i |w_i|}{q}
-$$
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`s = \frac{\max_i |\kparam{w_i}|}{q}`}
+    legend={[
+      { kind: 'param', symbol: 'w_i', text: 'the weights' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Round to a code, restore when needed">
+The file holds the codes and the scale. The computation uses the restored weight.
 
-**2. Round to a code, and restore when needed.** The file holds the codes $c_i$ and the scale. The weight used in the computation is $\hat{w}_i$:
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kparam{c_i} = \mathrm{round}\!\left(\frac{\kparam{w_i}}{s}\right), \qquad \kparam{\hat{w}_i} = \kparam{c_i}\,s`}
+    legend={[
+      { kind: 'param', symbol: 'c_i', text: 'the stored code' },
+      { kind: 'param', symbol: String.raw`\hat{w}_i`, text: 'the restored weight' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Count the damage">
+Rounding errors are at most $s/2$. Each bit removed about doubles the step, and so the error. That is why the model looks untouched for a while and then falls apart within two or three settings.
 
-$$
-c_i = \mathrm{round}\!\left(\frac{w_i}{s}\right), \qquad \hat{w}_i = c_i \, s
-$$
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 150" alt="Three rulers: with fewer bits the marks are twice as far apart">
+    <path class="ink-3" d="M90 30H298M90 75H298M90 120H298" />
+    <path class="s-param" d="M90 22v16M103 22v16M116 22v16M129 22v16M142 22v16M155 22v16M168 22v16M181 22v16M194 22v16M207 22v16M220 22v16M233 22v16M246 22v16M259 22v16M272 22v16M285 22v16M298 22v16" />
+    <path class="s-param" d="M90 67v16M116 67v16M142 67v16M168 67v16M194 67v16M220 67v16M246 67v16M272 67v16M298 67v16" />
+    <path class="s-param" d="M90 112v16M142 112v16M194 112v16M246 112v16M298 112v16" />
+    <text x="16" y="34">b bits</text>
+    <text x="16" y="79">b − 1</text>
+    <text x="16" y="124">b − 2</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Decide who shares a scale">
+In the MLP matrix of the piece the largest weight is 1.97 and a typical one is 0.13. With one scale at 4 bits the step is 0.28, and most weights round to 0. One scale per row limits an outlier to its row. One scale per block of 32 weights limits it to 31 neighbors, and with 16-bit scales it costs half a bit per weight.
 
-**3. Count the damage.** Rounding errors are at most $s/2$. Each extra bit halves $s$, and so halves the error. Each bit removed doubles it. That is why the model looks untouched for a while and then falls apart within two or three settings.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 150" alt="The same matrix with an outlier: the area it spoils is the whole matrix, one row, or one short block">
+    <rect class="t-grad s-grad thin" x="16" y="24" width="84" height="84" />
+    <rect class="ink-3" x="118" y="24" width="84" height="84" />
+    <rect class="t-grad s-grad thin" x="118" y="52" width="84" height="14" />
+    <rect class="ink-3" x="220" y="24" width="84" height="84" />
+    <rect class="t-grad s-grad thin" x="248" y="52" width="28" height="14" />
+    <circle class="f-param" cx="60" cy="59" r="4" />
+    <circle class="f-param" cx="162" cy="59" r="4" />
+    <circle class="f-param" cx="264" cy="59" r="4" />
+    <text x="58" y="130" text-anchor="middle">one scale</text>
+    <text x="160" y="130" text-anchor="middle">per row</text>
+    <text x="262" y="130" text-anchor="middle">per block</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-**4. Decide who shares a scale.** One scale for a whole matrix costs almost nothing to store, but the largest weight of the matrix sets the step for all of them. In the MLP matrix of the piece the largest weight is 1.97 and a typical one is 0.13, so at 4 bits the step is 0.28 and most weights round to 0. One scale per row limits an outlier to its row. One scale per block of 32 weights limits it to 31 neighbors, and with 16-bit scales it costs half a bit per weight.
+### Who gets more bits
 
-**5. Decide who gets more bits.** Blocks alone do not save GPT-2 at 4 bits:
+Blocks alone do not save GPT-2 at 4 bits. The chart measures the damage as <Term id="perplexity">perplexity</Term>, roughly the number of tokens the model hesitates between. Lower is better.
 
 <BitsAndDamage client:visible />
 
-<Term id="embedding">Embedding</Term> tables are the fragile part here. GPT-2 uses the same table to
-read tokens in and to score every possible next token, so an error there hits both ends of the
-model. Keep the two embedding tables at 8 bits, quantize everything else to 4 bits, and perplexity
-goes from 26.0 to 28.9 instead of 612. (Perplexity is roughly the number of tokens the model
-hesitates between; lower is better.)
+Which part does the harm? Round one part at a time to 4 bits, in blocks, and measure again:
 
-### Four more ways to be fast
+| Rounded to 4 bits                                              | Perplexity |
+| -------------------------------------------------------------- | ---------- |
+| nothing                                                        | 26.0       |
+| <Term id="embedding">embedding</Term> table, to read tokens in | 26.0       |
+| position table                                                 | 26.1       |
+| every other matrix                                             | 28.1       |
+| embedding table, to score every possible next token            | **621.5**  |
 
-Quantization makes each weight cheaper to store and to read from memory, which is usually what limits the speed of generation. Other methods attack other costs:
+GPT-2 uses one table for both jobs, and scoring is the fragile one. Keep the two tables at 8 bits, round the rest to 4, and perplexity is 28.9 instead of 612.
 
-- **Distillation** trains a small model to copy a large one. The student learns from the teacher's full probabilities over the next token, which say much more than the single correct answer. DistilBERT is 40% smaller than BERT and 60% faster, and keeps 97% of its scores.
-- **Speculative decoding** lets a small model draft several tokens, and the large model checks them all in one pass. Accepted tokens are free speed; the first rejected one is replaced. With the right acceptance rule the output follows exactly the large model's distribution. The original paper measured 2 to 3 times faster generation.
-- **Local runtimes** such as Ollama, llama.cpp and MLX run quantized models on a laptop. As of December 2026, `Q4_K_M` is the usual default for GGUF files: small blocks with their own scales, about 4.8 bits per weight, and more bits for the tensors that need them. That is the last scheme in the piece, refined.
-- **In the browser**, libraries such as transformers.js and WebLLM download a quantized model once and run it on your own GPU through WebGPU. No server sees the text.
+That also explains an oddity in the chart: at 4 bits, "row" looks worse than "one scale". With the tables left alone the order is the expected one, 32.6 for rows against 1,935 for one scale. And once a model is broken, its perplexity no longer says how broken.
+
+### Two more ways to be fast, and where these models run
+
+Quantization makes each weight cheaper to store and to read from memory, which is usually what limits the speed of generation. Distillation leaves fewer weights. Speculative decoding needs fewer passes of the large model, one after another.
+
+<Tiles>
+<Tile title="Distillation">
+A small model learns to copy a large one, from its full probabilities over the next token. These say more than the single correct answer. DistilBERT is 40% smaller than BERT and 60% faster, and keeps 97% of its scores.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A large box passes a set of bars to a small box">
+    <rect class="t-param s-param" x="20" y="16" width="86" height="76" rx="3" />
+    <path class="s-prob" stroke-width="10" d="M142 72V32M158 72V50M174 72V58M190 72V66" />
+    <path class="ink thin" d="M110 57H128M123 52 128 57 123 62M202 57H220M215 52 220 57 215 62" />
+    <rect class="t-param s-param" x="226" y="38" width="44" height="38" rx="3" />
+    <text x="63" y="58" text-anchor="middle">teacher</text>
+    <text x="248" y="96" text-anchor="middle">student</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Speculative decoding">
+A small model drafts several tokens and the large one checks them all in one pass. The first rejected token is replaced. With the right acceptance rule the output follows exactly the large model's distribution. The original paper measured 2 to 3 times faster generation.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Five drafted tokens: three accepted, the fourth replaced, the fifth dropped">
+    <rect class="t-prob s-prob" x="20" y="38" width="48" height="26" rx="3" />
+    <rect class="t-prob s-prob" x="78" y="38" width="48" height="26" rx="3" />
+    <rect class="t-prob s-prob" x="136" y="38" width="48" height="26" rx="3" />
+    <rect class="t-grad s-grad" x="194" y="38" width="48" height="26" rx="3" />
+    <rect class="ink-3 dashed" x="252" y="38" width="48" height="26" rx="3" />
+    <text x="102" y="86" text-anchor="middle">accepted</text>
+    <text x="218" y="86" text-anchor="middle">replaced</text>
+    <text x="276" y="28" text-anchor="middle">dropped</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Local runtimes">
+Ollama, llama.cpp and MLX run quantized models on a laptop. As of December 2026, `Q4_K_M` is the usual default for GGUF files: small blocks with their own scales, about 4.8 bits per weight, and more bits for the tensors that need them.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A bar of 32 bits per weight over a bar of 4.8 bits per weight">
+    <path class="s-param" stroke-width="16" d="M20 34H290M20 76H60" />
+    <text x="20" y="20">32 bits</text>
+    <text x="72" y="80">4.8 bits</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="In the browser">
+Libraries such as transformers.js and WebLLM download a quantized model once and run it on your own GPU through WebGPU. No server sees the text.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A browser window with a model inside">
+    <rect class="ink" x="90" y="14" width="140" height="84" rx="4" />
+    <path class="ink" d="M90 32H230" />
+    <circle class="ink-3" cx="102" cy="23" r="3" />
+    <circle class="ink-3" cx="114" cy="23" r="3" />
+    <rect class="t-param s-param" x="132" y="48" width="56" height="34" rx="3" />
+    <text x="160" y="69" text-anchor="middle">model</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Code
 
@@ -114,12 +252,89 @@ In practice you rarely quantize a model yourself: you download one that is alrea
   how good a quantized model is. Measure it on text like yours, against the original.
 </Callout>
 
-- **Judging by one easy prompt.** Counting survives when harder predictions are already gone. At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt already continues differently. Use many prompts and an average, such as perplexity.
-- **Expecting speed from fewer bits alone.** Fewer bits help when moving weights through memory is the bottleneck and the hardware can compute with small integers. Our Python restores the weights to floats, so it is not faster at all.
-- **Quantizing twice.** Rounding an already rounded model adds a second error on top of the first. Start from the original weights every time.
-- **Treating these limits as universal.** They belong to one small model from 2019 and the simplest rounding. Larger models with better methods work well at 4 bits.
+<Tiles>
+<Tile mark="pitfall" title="Judging by one easy prompt">
+At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt already continues differently. Use many prompts and an average, such as perplexity.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The counting prompt passes, the story prompt fails">
+    <circle class="f-prob" cx="40" cy="38" r="7" />
+    <circle class="f-grad" cx="40" cy="72" r="7" />
+    <text x="60" y="42">counting: unchanged</text>
+    <text x="60" y="76">story: changed</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting speed from bits alone">
+Fewer bits help when memory is the bottleneck and the hardware computes with small integers. Our Python restores the weights to floats, so it is not faster at all.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Memory, a narrow pipe, and a processor">
+    <rect class="t-param s-param" x="20" y="28" width="84" height="50" rx="3" />
+    <path class="ink" d="M104 48H216M104 58H216" />
+    <rect class="t-vector s-vector" x="216" y="28" width="84" height="50" rx="3" />
+    <text x="62" y="57" text-anchor="middle">memory</text>
+    <text x="258" y="57" text-anchor="middle">compute</text>
+    <text x="160" y="40" text-anchor="middle">bottleneck</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Quantizing twice">
+Rounding a rounded model to a different grid can add error, and it never recovers what the first rounding lost. Start from the original weights.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A value moves right once, then a little further">
+    <path class="ink-3" d="M24 72H296" />
+    <circle class="f-param" cx="60" cy="72" r="6" />
+    <path class="s-grad" d="M60 62C80 34 120 34 140 60M140 60C150 44 168 44 178 60" />
+    <circle class="f-grad" cx="140" cy="72" r="6" />
+    <circle class="f-grad" cx="178" cy="72" r="6" />
+    <text x="60" y="100" text-anchor="middle">original</text>
+    <text x="178" y="100" text-anchor="middle">twice</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Treating these limits as universal">
+They belong to one small model from 2019 and the simplest rounding. Larger models with better methods work well at 4 bits.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A small box and a much larger box">
+    <rect class="t-param s-param" x="40" y="62" width="30" height="30" rx="3" />
+    <rect class="t-param s-param" x="180" y="12" width="80" height="80" rx="3" />
+    <text x="55" y="108" text-anchor="middle">GPT-2 small</text>
+    <text x="220" y="108" text-anchor="middle">larger models</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Quantize a handful of weights by hand and bound the rounding error.
+- Explain why one large weight can ruin its neighbors, and what limits it.
+- Name two other ways to make a model cheaper to run, and what each one saves.
+
+</Recap>
+
+<FillCode
+  client:visible
+  id="m05-l06-quantize"
+  question="Complete the round trip for signed codes, with the names of the formulas above. The largest code of 4 bits is 7."
+  code={`
+    q = 2 ** (bits - 1) - {{1}}
+    s = abs(w).max() / {{2}}
+    c = (w / s).round()
+    w_hat = c * {{3}}
+  `}
+  blanks={[
+    { accept: ['1'], hint: 'With bits = 4 the result must be 7.' },
+    { accept: ['q'], hint: 'The largest weight must land on the largest code.' },
+    { accept: ['s'], hint: 'Undo the division of the line above.' },
+  ]}
+  explain="The scale sends the largest weight to the largest code. Multiplying a code by the same scale brings it back, up to half a step away."
+/>
 
 <Quiz
   client:visible
@@ -173,8 +388,8 @@ In practice you rarely quantize a model yourself: you download one that is alrea
 
 <Exercise title="Predict a file size, then check it" difficulty="practice">
   GPT-2 small has 124,439,808 parameters. Estimate the file size in MB with 4 bits per weight and
-  one 16-bit scale per block of 32 weights. Then find that setting in the first piece. Why is the
-  real file slightly different from your estimate?
+  one 16-bit scale per block of 32 weights. Then find that setting in the first piece. The
+  exported file size is 70.4 MB. Where does the difference come from?
 
 <Fragment slot="hint">
   Add the cost of the scales to the 4 bits first: 16 bits shared by 32 weights. A byte has 8 bits
@@ -183,7 +398,7 @@ In practice you rarely quantize a model yourself: you download one that is alrea
 
   <Fragment slot="solution">
     Each weight costs 4 + 16/32 = 4.5 bits. That gives 124,439,808 × 4.5 / 8 = 70.0 million bytes,
-    or 70.0 MB. The piece shows 70 MB; `drift.json` has the exact value, 70.4 MB. The difference is
+    or 70.0 MB. The piece rounds it to 70 MB; `drift.json` has 70.4 MB. The difference is
     the biases and LayerNorm parameters, which stay in 32 bits because they are few and sensitive.
 
   </Fragment>

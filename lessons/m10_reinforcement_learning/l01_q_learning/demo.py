@@ -18,7 +18,7 @@ def policy_map(world: Gridworld, q) -> str:
     for r, row in enumerate(world.level):
         cells = [
             ARROWS[int(q[r * world.n_cols + c].argmax())]
-            if tile in ".S" and q[r * world.n_cols + c].max() > 0
+            if tile in ".S" and q[r * world.n_cols + c].any()
             else tile
             for c, tile in enumerate(row)
         ]
@@ -39,7 +39,10 @@ def main() -> None:
     path = greedy_path(world, run.q)
     print(f"\nWhat it learned (value of the start cell: {run.q[world.start].max():.2f}):")
     print(policy_map(world, run.q))
-    print(f"\nIt walks {len(path) - 1} moves and opens chest '{world.tile(path[-1])}'.")
+    if world.tile(path[-1]) in "cC":
+        print(f"\nIt walks {len(path) - 1} moves and opens chest '{world.tile(path[-1])}'.")
+    else:
+        print("\nIts best route never reaches a chest.")
 
 
 if __name__ == "__main__":

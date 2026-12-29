@@ -282,7 +282,7 @@
     align-items: center;
     gap: var(--sp-2);
     color: var(--text-2);
-    font-size: var(--fs-0);
+    font-size: var(--fs-00);
   }
   .ring {
     width: 12px;

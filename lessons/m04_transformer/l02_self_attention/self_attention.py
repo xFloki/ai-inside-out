@@ -25,7 +25,7 @@ def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
 
 # region: causal_mask
 def causal_mask(n_tokens: int) -> np.ndarray:
-    """True where looking is allowed: token i may look at tokens 0..i, never ahead."""
+    """True where looking is allowed: token i sees tokens 0 to i."""
     return np.tril(np.ones((n_tokens, n_tokens), dtype=bool))
 
 
@@ -40,7 +40,7 @@ def self_attention(
     w_v: np.ndarray,
     mask: np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
-    """One attention head over a sequence. Returns every intermediate step by name.
+    """One attention head over a sequence. Returns every step by name.
 
     x             (T, d_model)       one row per token
     w_q, w_k, w_v (d_model, d_head)  the three learned projections
@@ -50,9 +50,9 @@ def self_attention(
     k = x @ w_k  # (T, d_head) what each token can be found by
     v = x @ w_v  # (T, d_head) what each token hands over
     d_head = q.shape[-1]
-    scores = q @ k.T / np.sqrt(d_head)  # (T, T) row i: token i scores every token
+    scores = q @ k.T / np.sqrt(d_head)  # (T, T) token i scores j
     if mask is not None:
-        scores = np.where(mask, scores, -np.inf)  # forbidden pairs can never win
+        scores = np.where(mask, scores, -np.inf)  # never chosen
     weights = softmax(scores, axis=-1)  # (T, T) every row sums to 1
     output = weights @ v  # (T, d_head) each token's blend of values
     steps = {"q": q, "k": k, "v": v}
@@ -69,7 +69,7 @@ def multi_head_attention(
     w_o: np.ndarray,
     mask: np.ndarray | None = None,
 ) -> dict:
-    """Run several heads, glue their outputs side by side, and mix them with w_o.
+    """Run several heads, glue their outputs together, mix them with w_o.
 
     heads  one {"w_q", "w_k", "w_v"} per head, each matrix (d_model, d_head)
     w_o    (n_head * d_head, d_model)
@@ -94,14 +94,14 @@ def multi_head_attention_batched(
     n_head: int,
     mask: np.ndarray | None = None,
 ) -> np.ndarray:
-    """The same computation the way libraries write it: all heads at once, no Python loop.
+    """The same computation the way libraries write it: no Python loop.
 
-    w_q, w_k, w_v, w_o are (d_model, d_model): the per-head matrices stored side by side.
+    w_q, w_k, w_v, w_o are (d_model, d_model), the heads side by side.
     """
     n_tokens, d_model = x.shape
     d_head = d_model // n_head
 
-    def split(t: np.ndarray) -> np.ndarray:  # (T, d_model) -> (n_head, T, d_head)
+    def split(t: np.ndarray) -> np.ndarray:  # to (n_head, T, d_head)
         return t.reshape(n_tokens, n_head, d_head).transpose(1, 0, 2)
 
     q, k, v = split(x @ w_q), split(x @ w_k), split(x @ w_v)
@@ -128,7 +128,7 @@ def stack_heads(heads: list[dict[str, np.ndarray]]) -> dict[str, np.ndarray]:
 # Small numbers on purpose, so that every step can be checked by hand. The
 # embeddings and the weights are random draws from a coarse grid: nothing here
 # was trained. In a real model all of these matrices are learned. The seed was
-# picked among a few hundred so that the two heads show clearly different patterns.
+# picked among a few hundred so that the two heads show different patterns.
 TOKENS = ["the", "cat", "sat", "down"]
 D_MODEL = 4
 N_HEAD = 2
@@ -139,7 +139,7 @@ EXAMPLE_SEED = 151
 def small_example(seed: int = EXAMPLE_SEED) -> dict:
     """Embeddings for four tokens and the weights of a two-head attention layer."""
     rng = make_rng(seed)
-    x = rng.integers(-2, 3, size=(len(TOKENS), D_MODEL)) / 2  # steps of 0.5 in [-1, 1]
+    x = rng.integers(-2, 3, size=(len(TOKENS), D_MODEL)) / 2  # -1 to 1
     heads = [
         {
             name: rng.integers(-1, 2, size=(D_MODEL, D_HEAD)).astype(float)  # -1, 0 or 1

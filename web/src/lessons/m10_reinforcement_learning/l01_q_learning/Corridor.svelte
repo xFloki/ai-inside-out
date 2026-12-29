@@ -9,6 +9,7 @@
 
   let games = $state(1);
   const values = $derived(corridor(games));
+  const limits = corridor(200); // where the values end up
 </script>
 
 <Piece
@@ -22,10 +23,10 @@
 >
   <ol class="cells">
     {#each values as value, i (i)}
-      <li style:background={kindMix('prob', Math.sqrt(value / 10) * 0.9)}>
+      <li style:background={kindMix('prob', Math.sqrt(value / 10) * 0.45)}>
         <span class="name">{'ABC'[i]}</span>
         <span class="value">{fmt(value)}</span>
-        <span class="limit">heading for {fmt([8.1, 9, 10][i], 1)}</span>
+        <span class="limit">heading for {fmt(limits[i], 1)}</span>
       </li>
     {/each}
     <li class="chest">

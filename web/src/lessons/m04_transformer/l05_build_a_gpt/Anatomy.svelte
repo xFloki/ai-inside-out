@@ -104,7 +104,7 @@
         />
         <BarList
           items={stops}
-          kind="prob"
+          kind={measure === 'loss' ? 'grad' : 'prob'}
           max={measure === 'accuracy' ? 1 : undefined}
           format={(v) => (measure === 'accuracy' ? fmtPct(v, 0) : fmt(v, 2))}
           labelWidth="9.5rem"

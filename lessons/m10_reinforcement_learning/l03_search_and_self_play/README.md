@@ -52,7 +52,7 @@ simulations    visits per free cell (1 2 3 5 6 7)        choice
 
 ## How it works
 
-Each simulation walks down the tree by the UCB rule, adds one position, finishes the game with
+Each simulation walks down the tree by the UCB rule, adds one position if the game goes on, finishes the game with
 random moves and reports the result to every position on the way back:
 
 ```text
@@ -67,7 +67,8 @@ Three things to notice:
   games before training and 11% after 20,000 games of self-play.
 - **Together they are better, up to a point.** With 30 simulations per move the search loses 49% of
   its games against a perfect player with random rollouts, and 11% with the learned values. At 300
-  simulations both lose about 14%.
+  simulations both lose about 14%: the table calls every position it has not seen a draw. Give
+  those their true value and the losses fall to about 4%.
 
 ## Go deeper
 
@@ -77,4 +78,4 @@ Three things to notice:
   Learning Algorithm_ (2017), [arXiv:1712.01815](https://arxiv.org/abs/1712.01815).
 - Cameron Browne and others, _A Survey of Monte Carlo Tree Search Methods_ (2012),
   [PDF](https://turing.iimas.unam.mx/~luis/cursos/IA2022-1/lecturas/SurveyMCTS.pdf).
-- DeepSeek-AI, _DeepSeek-R1_ (2025), [arXiv:2501.12948](https://arxiv.org/abs/2501.12948).
+- DeepSeek-AI, _DeepSeek-R1_ (2025), [arXiv:2501.12948v1](https://arxiv.org/abs/2501.12948v1).

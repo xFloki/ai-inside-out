@@ -6,7 +6,7 @@ order: 2
 block: B11
 level: core
 prerequisites: [m06_working_with_llms/l01_prompting]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -32,7 +32,7 @@ import Quiz from '@kit/Quiz.svelte';
 import GrammarMask from '@lessons/m06_working_with_llms/l02_structured_output/GrammarMask.svelte';
 import BeTheMask from '@lessons/m06_working_with_llms/l02_structured_output/BeTheMask.svelte';
 
-A program asked a model for a support ticket in JSON. The answer always parsed. Near the end of one ticket, in the middle of an English sentence, the model wrote the Spanish word _país_. The same thing that kept the JSON valid put it there. What was it?
+A program asked a model for a support ticket in JSON. The answer always parsed. In one ticket, the model ended an English sentence with the Spanish word _país_. The same thing that kept the JSON valid put it there. What was it?
 
 <GrammarMask client:load />
 
@@ -75,9 +75,16 @@ At the last position two tokens survive, `true` and `false`. The format is settl
 
 ### From a schema to a machine
 
-The format comes as a **JSON Schema**: which keys, which types, which allowed values. The code compiles it into a **state machine**. Each state is a place in the document, and each arrow leaving it is a character that may come next. After `{"queue": "` the only arrows are `b`, `s`, `t` and `a`, the first letters of the four queue names.
+The format comes as a **JSON Schema**: which keys, which types, which allowed values.
 
-The ticket schema of this lesson becomes 170 states. Sixty-two of them belong to the summary, because the machine has to count: at most 60 characters, then the closing quote. It is a small machine, stricter than the schema. It accepts one layout without line breaks, no quotes inside the summary, and numbers of up to nine digits without a sign.
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l02_structured_output/grammar.py"
+  region="schema"
+/>
+
+The code compiles it into a **state machine**. Each state is a place in the document, and each arrow leaving it is a character that may come next. After `{"queue": "` the only arrows are `b`, `s`, `t` and `a`, the first letters of the four queue names.
+
+This schema becomes 170 states. Sixty-two of them belong to the summary, because the machine has to count: at most 60 characters, then the closing quote. It is a small machine, stricter than the schema. It accepts all four keys in this order, one layout without line breaks, no quotes inside the summary, and numbers of up to nine digits without a sign.
 
 ### Four moves per token
 
@@ -142,7 +149,7 @@ Every rule did its job, and the ticket is valid. The mask looks one token ahead.
 
 ### What the guarantee covers
 
-The model in the first piece is Qwen3-1.7B, small and open source, always taking the most likely token. It wrote a ticket for each of 24 messages, in four ways. "Valid" means it parses and fits the schema. The other columns count the fields that match labels written by hand:
+The model in the first piece is Qwen3-1.7B, small and open source, always taking the most likely token. It wrote a ticket for each of 24 messages, in four ways. "Valid" means it parses and fits the schema. The other columns count the fields that match labels written by hand. An answer that does not parse scores 0 in all of them, whatever its prose says:
 
 | Prompt, decoding             | Valid | Queue | Urgent | Order |
 | ---------------------------- | ----- | ----- | ------ | ----- |
@@ -153,7 +160,7 @@ The model in the first piece is Qwen3-1.7B, small and open source, always taking
 
 Read it row by row:
 
-- **Asking nicely was enough to parse.** All 24 free answers in the first row are JSON. Three summaries ran past 60 characters, a rule the prompt had not mentioned. The grammar fixes those.
+- **Asking nicely was enough to parse.** All 24 free answers in the first row are JSON. Three summaries ran past 60 characters, a rule the prompt had not mentioned. The grammar keeps those within the limit, one of them by stopping in the middle of a sentence.
 - **Valid is not right.** When asked for JSON, the model answers `"urgent": true` 23 times out of 24, with or without the grammar. No format can repair that. (With the other prompt it is right more often on this field. We did not test why.)
 - **A grammar can push a model into inventing.** In the last row the model did not know that JSON was coming. Four messages without an order number got the same one: `12345`. The model wanted to open a quote there, which the schema forbids. `null` was allowed, but nobody had said what it was for, and a number won.
 
@@ -161,7 +168,7 @@ So use both. The prompt tells the model what you want, and the grammar makes sur
 
 ### What it costs
 
-Testing 150,198 tokens takes this Python code between 0.03 and 0.12 seconds per position, on one cloud CPU. For one ticket that is fine. Production engines serve many requests at once and write hundreds of tokens per second, so they do that work once per state and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). XGrammar (Dong et al., 2024) extends it to nested formats, where a machine also needs a stack to remember which brackets are open.
+Testing 150,198 tokens takes this Python code between 0.03 and 0.12 seconds per position, timed by hand on one cloud CPU. For one ticket that is fine. Production engines serve many requests at once and write hundreds of tokens per second, so they do that work once per state and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). XGrammar (Dong et al., 2024) extends it to nested formats, where a machine also needs a stack to remember which brackets are open.
 
 ## Code
 
@@ -181,7 +188,7 @@ And this is how a list of allowed values and a number become states:
 
 ### With real libraries
 
-Hosted models do this on the server: you send the schema with the request. With the Claude API and a Pydantic class, as documented in December 2026:
+Hosted models do this on the server: you send the schema with the request. With the Claude API (here `claude-opus-5-6`) and a Pydantic class, as documented in December 2026:
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l02_structured_output/with_libraries.py"
@@ -245,7 +252,7 @@ If the prompt describes other keys than the schema, the mask fights the model ag
     <rect class="ink" x="150" y="38" width="100" height="34" rx="4" /><text x="168" y="60">next key</text>
     <path class="s-prob" data-draw="stroke" pathLength="1" d="M146 55H64M72 48l-9 7 9 7" />
     <path class="s-grad" data-draw="stroke" pathLength="1" d="M254 55H336M328 48l9 7-9 7" />
-    <text x="12" y="34">model: subject</text><text x="278" y="34">grammar: queue</text>
+    <text x="12" y="34">model: subject</text><text x="254" y="34">grammar: queue</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -284,7 +291,7 @@ If the prompt describes other keys than the schema, the mask fights the model ag
 <Quiz
   client:visible
   id="m06-l02-null"
-  question="You extract invoice dates. Some documents have no date, and your schema requires a date string. What will you get for those documents?"
+  question="You extract invoice dates. Some documents have no date, and your schema only accepts a date written as YYYY-MM-DD. What will you get for those documents?"
   options={[
     'An error from the API',
     'An empty field',

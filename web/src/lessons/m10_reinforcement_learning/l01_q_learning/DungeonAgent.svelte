@@ -186,14 +186,11 @@
               {/each}
             </div>
             <p class="ends"><span>game 1</span><span>game 400</span></p>
-            <Legend
-              items={[
-                { kind: 'prob', label: 'big chest', mark: 'box' },
-                { kind: 'token', label: 'small chest', mark: 'box' },
-                { kind: 'neg', label: 'lava', mark: 'box' },
-                { kind: 'neutral', label: 'time up', mark: 'box' },
-              ]}
-            />
+            <ul class="key">
+              {#each PARTS as part (part.key)}
+                <li><i class={part.key} aria-hidden="true"></i>{part.label}</li>
+              {/each}
+            </ul>
           </section>
           <section aria-label="Values of one cell">
             <h4>
@@ -243,8 +240,8 @@
     <Readout label="random moves" value={fmtPct(game?.epsilon ?? 1, 0)} />
     <Legend
       items={[
-        { kind: 'prob', label: 'expects reward', mark: 'box' },
-        { kind: 'neg', label: 'expects a loss', mark: 'box' },
+        { kind: 'prob', label: 'on the map: expects reward', mark: 'box' },
+        { kind: 'neg', label: 'on the map: expects a loss', mark: 'box' },
       ]}
     />
     <Goal
@@ -343,16 +340,35 @@
     flex-basis: 0;
   }
   .big {
-    background: var(--c-prob);
+    background: var(--c-token);
   }
   .small {
-    background: var(--c-token);
+    background: color-mix(in oklab, var(--c-token) 45%, var(--surface));
   }
   .lava {
     background: var(--c-neg);
   }
   .none {
     background: var(--c-neutral);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    margin: var(--sp-2) 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--text-2);
+  }
+  .key li {
+    margin: 0;
+  }
+  .key i {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: var(--sp-2);
+    border-radius: 2px;
   }
   .ends {
     display: flex;

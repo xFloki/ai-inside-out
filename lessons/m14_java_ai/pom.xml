@@ -25,6 +25,8 @@
     <module>common</module>
     <module>l01_calling_models</module>
     <module>l02_embeddings_and_rag</module>
+    <module>l03_tools_and_agents</module>
+    <module>l04_mcp_server</module>
   </modules>
 
   <properties>
@@ -36,6 +38,7 @@
     <anthropic-java.version>3.27.0</anthropic-java.version>
     <langchain4j.version>1.25.1</langchain4j.version>
     <spring-ai.version>2.1.1</spring-ai.version>
+    <mcp.version>2.2.1</mcp.version>
     <!-- `exec:java` runs only in the lesson you name: each lesson's pom sets exec.skip to false. -->
     <exec.skip>true</exec.skip>
   </properties>
@@ -85,6 +88,12 @@
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java-client-okhttp</artifactId>
         <version>${anthropic-java.version}</version>
+      </dependency>
+      <!-- The official MCP SDK. The BOM of Spring AI brings its own version, so this one is set here. -->
+      <dependency>
+        <groupId>io.modelcontextprotocol.sdk</groupId>
+        <artifactId>mcp</artifactId>
+        <version>${mcp.version}</version>
       </dependency>
       <dependency>
         <groupId>dev.aiinsideout</groupId>

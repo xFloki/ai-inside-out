@@ -51,6 +51,7 @@
   <rect class="bar" x="4" y={H - 8} width={width - 8} height="4" rx="2" />
   <rect
     class="prob"
+    class:is-fallen={fallen}
     x={4 + (width - 8) * Math.min(0.5, p)}
     y={H - 8}
     width={(width - 8) * Math.abs(p - 0.5)}

@@ -9,7 +9,7 @@
   import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import { loadData } from '@core/data';
   import { fmt, fmtPct, showWhitespace } from '@core/format';
-  import { clamp, easeOut } from '@core/math';
+  import { clamp, easeOut, lerp } from '@core/math';
   import { LESSON, at, column, depthName, longest, thickness, type StreamFile } from './stream';
 
   const ID = 'residual-river';
@@ -40,12 +40,13 @@
   const sentence = $derived(file?.sentences.find((s) => s.id === sentenceId) ?? null);
   const token = $derived(sentence ? (picked ?? sentence.tokens.length - 1) : 0);
   const nLayer = $derived(file?.n_layer ?? 12);
-  const depth = $derived(tl.step);
   const animating = $derived(tl.playing || capturing);
   /** How far the water has come, in blocks. Paused, it sits exactly on the chosen depth. */
   const front = $derived(
-    !animating || depth === 0 ? depth : depth - 1 + easeOut(clamp(tl.stepT / 0.7, 0, 1)),
+    !animating || tl.step === 0 ? tl.step : tl.step - 1 + easeOut(clamp(tl.stepT / 0.7, 0, 1)),
   );
+  /** The last block the water has reached: guesses and readouts wait for it. */
+  const depth = $derived(Math.floor(front + 0.02));
 
   const stream = $derived(sentence ? column(sentence.stream_norm, token) : []);
   const attn = $derived(sentence ? column(sentence.attn_norm, token) : []);
@@ -147,7 +148,7 @@
         <p class="status">Loading…</p>
       {:else}
         <div class="tokens">
-          <span class="tokens-label">the stream above</span>
+          <span class="tokens-label">the stream of token</span>
           <ul>
             {#each sentence.tokens as t, i (i)}
               {#if i > 0}
@@ -244,8 +245,8 @@
 
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(0)} y2={py(0)} />
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(1)} y2={py(1)} />
-            <text class="lane" x={inset} y={py(1) + 12}>100%</text>
-            <text class="lane" x={inset} y={py(0) - 5}>0%</text>
+            <text class="lane" x={inset + 7} y={py(1) + 12}>100%</text>
+            <text class="lane" x={inset + 7} y={py(0) - 5}>0%</text>
             <path
               d={`${probLine}L${x(nLayer)},${py(0)}L${x(0)},${py(0)}Z`}
               fill="var(--c-prob)"
@@ -261,8 +262,14 @@
               clip-path="url(#river-lit)"
             />
             <circle
-              cx={x(depth)}
-              cy={py(answerProb[depth])}
+              cx={x(front)}
+              cy={py(
+                lerp(
+                  answerProb[depth],
+                  answerProb[Math.min(nLayer, depth + 1)],
+                  Math.max(0, front - depth),
+                ),
+              )}
               r="5"
               fill="var(--c-prob)"
               stroke="var(--surface)"
@@ -308,6 +315,9 @@
           </ol>
         </div>
       {/if}
+    {/snippet}
+    {#snippet position()}
+      {depth === 0 ? 'emb' : `block ${depth}`}
     {/snippet}
     {#snippet caption()}
       <p class="note">

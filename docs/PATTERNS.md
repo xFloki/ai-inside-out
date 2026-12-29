@@ -90,7 +90,7 @@ explains.
 `Formula` renders with KaTeX when the site is built. Wrap a symbol in `\k<kind>{…}` to color it:
 `\ktoken`, `\kvector`, `\kattention`, `\kparam`, `\kgrad`, `\kprob`, `\ktool`. Choose the kind
 by what the symbol is ([DESIGN.md](DESIGN.md), "The data palette"), and name each colored kind in
-the `legend`. Write the TeX in a raw string so backslashes survive:
+the `legend`. An entry without a `kind` stays in ink. Write the TeX in a raw string so backslashes survive:
 
 ```mdx
 <Formula

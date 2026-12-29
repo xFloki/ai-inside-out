@@ -10,9 +10,9 @@ rule for what to keep. This file replays one conversation under four rules:
     clear_tool_results   blank out old tool results, keep the dialogue
     compact              replace old rounds with a summary written by the model
 
-Run the demo from the repository root:
+Print the comparison from the repository root:
 
-    uv run python -m lessons.m06_working_with_llms.l03_context_engineering.context
+    uv run python -m lessons.m06_working_with_llms.l03_context_engineering.demo
 """
 
 from __future__ import annotations
