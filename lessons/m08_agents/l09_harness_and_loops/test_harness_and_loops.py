@@ -8,7 +8,13 @@ import pytest
 
 from lessons.common.export import read_json
 from lessons.m08_agents.l09_harness_and_loops import export
-from lessons.m08_agents.l09_harness_and_loops.evals import all_harnesses, evaluate, interval, name
+from lessons.m08_agents.l09_harness_and_loops.evals import (
+    all_harnesses,
+    compare,
+    evaluate,
+    interval,
+    name,
+)
 from lessons.m08_agents.l09_harness_and_loops.harness import (
     MAX_ATTEMPTS,
     Harness,
@@ -84,6 +90,20 @@ def test_interval_matches_a_known_value_and_narrows():
     assert (low, high) == pytest.approx((0.490, 0.943), abs=0.001)
     wide, narrow = interval(4, 5), interval(192, 240)
     assert narrow[1] - narrow[0] < (wide[1] - wide[0]) / 4
+
+
+def test_compare_needs_enough_runs(results):
+    """Five runs per task cannot tell whether instructions help the loop. Forty can."""
+    few = [[t for i, t in enumerate(results[key]) if i % 40 < 5] for key in ("010", "110")]
+    assert compare(*few)[2] > 0.05
+    better, worse, p = compare(results["010"], results["110"])
+    assert (better, worse) == (23, 3)
+    assert p < 0.001
+
+
+def test_compare_known_values(results):
+    assert compare(results["110"], results["111"]) == (3, 0, pytest.approx(0.25))
+    assert compare(results["111"], results["111"]) == (0, 0, 1.0)
 
 
 def test_export_is_reproducible(tmp_data_dir):

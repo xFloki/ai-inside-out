@@ -172,6 +172,17 @@
   });
 </script>
 
+{#snippet temperatureSlider()}
+  <Slider
+    label="Temperature"
+    bind:value={temperature}
+    min={0}
+    max={2}
+    step={0.1}
+    format={(v) => (v === 0 ? '0 (greedy)' : fmt(v, 1))}
+  />
+{/snippet}
+
 <Piece
   id={ID}
   title="Sampling playground"
@@ -204,6 +215,8 @@
           u={view.u}
           chosen={view.chosen}
         />
+        <!-- On a narrow screen the controls strip is far below, so the main knob sits with the bars. -->
+        <div class="narrow-only">{@render temperatureSlider()}</div>
       </section>
 
       <section class="panel">
@@ -259,22 +272,13 @@
         <Button variant="quiet" onclick={() => (seed += 1)}>New dice</Button>
       </div>
     </div>
-    <Slider
-      label="Temperature"
-      bind:value={temperature}
-      min={0}
-      max={2}
-      step={0.1}
-      kind="prob"
-      format={(v) => (v === 0 ? '0 (greedy)' : fmt(v, 1))}
-    />
+    <div class="wide-only">{@render temperatureSlider()}</div>
     <Slider
       label="Top-k"
       bind:value={topK}
       min={0}
       max={20}
       step={1}
-      kind="prob"
       format={(v) => (v === 0 ? 'off' : `keep ${v}`)}
     />
     <Slider
@@ -283,7 +287,6 @@
       min={0.05}
       max={1}
       step={0.05}
-      kind="prob"
       format={(v) => (v >= 1 ? 'off' : fmt(v, 2))}
     />
     <Slider
@@ -292,7 +295,6 @@
       min={1}
       max={2}
       step={0.1}
-      kind="prob"
       format={(v) => (v === 1 ? 'off' : fmt(v, 1))}
     />
     <label class="prompt-box">
@@ -360,6 +362,12 @@
     color: var(--text-2);
     line-height: 1.4;
   }
+  .narrow-only {
+    display: none;
+  }
+  .wide-only {
+    flex: 1 1 14rem;
+  }
   .settings {
     font-family: var(--font-mono);
     color: var(--text);
@@ -415,6 +423,15 @@
     outline-offset: 1px;
   }
   @media (max-width: 56rem) {
+    .narrow-only {
+      display: block;
+    }
+    .wide-only {
+      display: none;
+    }
+    .text {
+      min-height: 8rem;
+    }
     .lab {
       grid-template-columns: minmax(0, 1fr);
     }

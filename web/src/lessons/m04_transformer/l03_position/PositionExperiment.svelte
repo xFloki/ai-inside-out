@@ -18,27 +18,25 @@
 
   let file = $state<ExperimentFile | null>(null);
   let failed = $state('');
-  let index = $state(24);
+  let index = $state(0);
 
   onMount(() => {
     loadData<ExperimentFile>(LESSON, 'experiment')
-      .then((data) => {
-        file = data;
-        index = data.runs[0].steps.length - 1;
-      })
+      .then((data) => (file = data))
       .catch((error: Error) => (failed = error.message));
   });
 
   const steps = $derived(file ? file.runs[0].steps : [0, 1]);
   const maxStep = $derived(steps[steps.length - 1]);
 
-  // One line per way of handling position, as [training step, accuracy] points.
+  // One line per way of handling position, as [training step, accuracy] points. The lines grow with the
+  // cursor, so that the outcome is not on screen before the learner drags to it.
   const series = $derived(
     file
       ? file.runs.map((run) => ({
           name: STYLE[run.scheme].label,
           kind: STYLE[run.scheme].kind,
-          points: run.steps.map((step, i) => [step, run.accuracy[i]] as const),
+          points: run.steps.slice(0, index + 1).map((step, i) => [step, run.accuracy[i]] as const),
         }))
       : [],
   );
@@ -56,9 +54,9 @@
   data="real"
   grid={false}
   width="text"
-  prompt="Drag the training step back to 0, then forward. Which model never learns the task, and which learns it first?"
+  prompt="Drag the training step forward. Which model never learns the task, and which learns it first?"
   source="lessons/m04_transformer/l03_position/experiment.py"
-  onreset={() => (index = steps.length - 1)}
+  onreset={() => (index = 0)}
 >
   {#if failed}
     <p class="status">{failed}</p>

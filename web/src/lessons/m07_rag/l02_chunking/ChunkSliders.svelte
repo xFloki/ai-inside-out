@@ -157,6 +157,7 @@
   id="chunk-sliders"
   title="Where you cut decides what can be found"
   data="real"
+  grid={false}
   prompt="The sentence that answers the selected question is cut in two. Switch the chunker to Sentences and watch it become whole."
   source={SOURCE}
   onreset={reset}
@@ -472,6 +473,10 @@
     position: relative;
     max-height: 15rem;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+    /* The text fades out at the bottom edge: there is more to scroll to. */
+    mask-image: linear-gradient(to bottom, var(--text) calc(100% - 2.5rem), transparent);
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -561,6 +566,6 @@
     font-family: var(--font-body);
     font-size: var(--fs-0);
     line-height: 1.45;
-    color: var(--text-3);
+    color: var(--text-2);
   }
 </style>

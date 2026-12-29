@@ -1,0 +1,96 @@
+"""Tests for m11_beyond_transformers/l03_frontier_tour. Fast and offline: see lessons/AGENTS.md."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+import torch
+
+from lessons.common.export import read_json
+from lessons.common.seeds import seed_everything
+from lessons.m11_beyond_transformers.l03_frontier_tour import export
+from lessons.m11_beyond_transformers.l03_frontier_tour.graph import message_passing
+from lessons.m11_beyond_transformers.l03_frontier_tour.maze import (
+    EXIT,
+    FLOOR,
+    START,
+    WALL,
+    make_mazes,
+    solve_maze,
+)
+from lessons.m11_beyond_transformers.l03_frontier_tour.recursive import RecursiveModel, load_model
+from lessons.m11_beyond_transformers.l03_frontier_tour.train import solved_by_round
+
+
+def test_a_maze_solved_by_hand():
+    w, f, s, e = WALL, FLOOR, START, EXIT
+    maze = np.array([[w, w, w, w, w], [w, s, f, f, w], [w, w, w, f, w], [w, f, f, e, w], [w] * 5])
+    route = solve_maze(maze)
+    # The two floor cells at the bottom left lead nowhere.
+    assert np.argwhere(route).tolist() == [[1, 1], [1, 2], [1, 3], [2, 3], [3, 3]]
+
+
+def test_every_route_is_one_unbroken_line():
+    mazes, routes = make_mazes(20, 6, seed_everything(0))
+    for maze, route in zip(mazes, routes, strict=True):
+        assert (route <= (maze != WALL)).all()
+        padded = np.pad(route, 1)
+        near = sum(np.roll(padded, s, axis=(0, 1)) for s in ((0, 1), (1, 0), (0, -1), (-1, 0)))
+        neighbors = near[1:-1, 1:-1]
+        ends = (maze == START) | (maze == EXIT)
+        assert (neighbors[ends] == 1).all()
+        assert (neighbors[(route == 1) & ~ends] == 2).all()
+
+
+def test_one_round_sees_three_cells_away():
+    """Each use of the network looks one cell around, and a round uses it three times."""
+    seed_everything(0)
+    model = RecursiveModel()
+    model.norm = torch.nn.Identity()  # the normalization is the one thing that sees everything
+    maze = torch.zeros(1, 21, 21, dtype=torch.long)
+    changed = maze.clone()
+    changed[0, 10, 10] = EXIT
+    for rounds in (1, 2):
+        moved = (model(maze, rounds)[-1] - model(changed, rounds)[-1])[0].abs() > 1e-7
+        reach = (torch.argwhere(moved) - 10).abs().max().item()
+        assert reach <= 3 * rounds
+
+
+def test_more_rounds_solve_more_and_bigger_mazes():
+    model = load_model()
+    small = solved_by_round(model, 5, 16, 60)
+    assert small[0] < 0.2
+    assert small[-1] > 0.9
+    big = solved_by_round(model, 10, 60, 40)
+    assert big[7] < big[-1]
+
+
+def test_the_numbers_on_the_page():
+    accuracy = read_json(export.LESSON, "accuracy")
+    assert accuracy["n_params"] == sum(p.numel() for p in load_model().parameters())
+    assert accuracy["trained_on"] == 5
+
+
+def test_messages_travel_one_edge_per_round():
+    chain = np.array([[0, 1], [1, 2], [2, 3]])  # 0 - 1 - 2 - 3
+    x = np.array([[1.0], [0.0], [0.0], [0.0]])
+    assert (message_passing(x, chain, rounds=2)[:, 0] > 0).tolist() == [True, True, True, False]
+
+
+def test_message_passing_ignores_the_order_of_the_nodes():
+    rng = seed_everything(0)
+    edges = np.array([[0, 1], [1, 2], [2, 0], [2, 3]])
+    x = rng.normal(size=(4, 3))
+    order = np.array([2, 0, 3, 1])  # node i of the new graph is node order[i] of the old one
+    new_name = np.argsort(order)
+    shuffled = message_passing(x[order], new_name[edges], rounds=2)
+    assert np.allclose(shuffled, message_passing(x, edges, rounds=2)[order])
+
+
+@pytest.mark.slow
+def test_export_is_reproducible(tmp_data_dir):
+    export.main()
+    file = tmp_data_dir / export.LESSON / "mazes.json"
+    first = file.read_bytes()
+    export.main()
+    assert file.read_bytes() == first

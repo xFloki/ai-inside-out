@@ -23,7 +23,7 @@
   // What to look for in the text of each checkpoint, written after reading the samples.
   const NOTES = [
     'Random parameters. Every character is about equally likely, so the text is noise.',
-    'Spaces and line breaks now come at a believable rate. The letters between them are still random.',
+    'Spaces and line breaks now come at a believable rate. Common letters are more likely too, but their order is still random.',
     'Lines begin with capitals and end in a colon: the shape of a speaker name. A few very short words appear: "me", "or", "he".',
     'Chunks the length of words, separated by spaces, with short real words among them: "And", "me".',
     'Syllables you could pronounce, and small common words: "I", "of", "her", "my", "would".',
@@ -63,7 +63,7 @@
                 {index}
                 showTrain
                 axes
-                height={170}
+                height={250}
                 onpick={(i) => tl.goToStep(i)}
               />
               <Legend

@@ -28,8 +28,8 @@ import katex from 'katex';
 import { DATA_KINDS, type DataKind } from '../kinds';
 
 interface LegendItem {
-  /** The kind of thing the symbol is; it sets the color. */
-  kind: DataKind;
+  /** The kind of thing the symbol is; it sets the color. Leave out for a symbol that stays in ink. */
+  kind?: DataKind;
   /** The symbol, in TeX, without color macros. */
   symbol: string;
   /** What it is, in a few words. */
@@ -72,7 +72,7 @@ function render(source: string, displayMode: boolean): string {
 }
 
 for (const item of legend) {
-  if (!DATA_KINDS.includes(item.kind)) {
+  if (item.kind && !DATA_KINDS.includes(item.kind)) {
     throw new Error(
       `Formula: unknown kind "${item.kind}" in the legend. Use one of: ${DATA_KINDS.join(', ')}.`,
     );
@@ -82,7 +82,7 @@ for (const item of legend) {
 const formulaHtml = render(tex, true);
 const items = legend.map((item) => ({
   ...item,
-  html: render(`\\k${item.kind}{${item.symbol}}`, false),
+  html: render(item.kind ? `\\k${item.kind}{${item.symbol}}` : item.symbol, false),
 }));
 ---
 
