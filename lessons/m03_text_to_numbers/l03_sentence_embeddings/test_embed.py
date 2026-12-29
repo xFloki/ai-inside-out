@@ -141,4 +141,5 @@ def test_exported_pipeline_adds_up():
     real = np.array(first["token_vectors"])[np.array(first["mask"]) == 1]
     assert np.allclose(real.mean(axis=0), first["pooled"], atol=1e-3)
     assert np.allclose(np.array(first["pooled"]) / first["norm"], first["unit"], atol=1e-3)
+    assert 0.8 < data["cosine_if_padding_averaged"] < 0.9
     assert data["parameters"] == 22_713_216
