@@ -95,7 +95,6 @@ const nav = [
     z-index: 50;
     background: color-mix(in oklab, var(--paper) 88%, transparent);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--rule);
   }
   .bar {
     display: flex;
@@ -141,10 +140,12 @@ const nav = [
     font-size: var(--fs-1);
   }
   nav a {
+    color: var(--ink-2);
     text-decoration: none;
     padding-block: var(--sp-2);
   }
   nav a:hover {
+    color: var(--ink);
     text-decoration: underline;
   }
   .icon-button {
@@ -152,14 +153,15 @@ const nav = [
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
-    border: 1px solid var(--rule);
+    border: 1px solid transparent;
     border-radius: 50%;
     background: transparent;
-    color: var(--ink);
+    color: var(--ink-2);
     cursor: pointer;
   }
   .icon-button:hover {
-    border-color: var(--ink);
+    border-color: var(--rule-strong);
+    color: var(--ink);
   }
   /* Two round buttons and three links do not fit beside the name on a phone. The footer links
      to the repository too, so that link is the one to go. */

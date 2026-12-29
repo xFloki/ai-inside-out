@@ -38,7 +38,6 @@ for (const m of course) {
       <ol class="lessons">
         {m.lessons.map((l) => (
           <li class:list={['lesson', `is-${l.state}`]}>
-            <span class="lamp" aria-hidden="true" />
             {l.href ? (
               <a href={l.href}>{l.spec.title}</a>
             ) : (
@@ -116,14 +115,12 @@ for (const m of course) {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--rule-strong);
   }
   .module {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--sp-4) var(--sp-7);
     padding-block: var(--sp-5);
-    border-bottom: 1px solid var(--rule);
     scroll-margin-top: 5rem;
   }
   .module-head {
@@ -167,28 +164,17 @@ for (const m of course) {
     gap: var(--sp-2);
     min-height: 1.9rem;
   }
-  .lamp {
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--ink-3);
-    transform: translateY(-0.05em);
-  }
-  .is-available .lamp {
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-  .is-draft .lamp {
-    background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
-    border-color: var(--ink);
-  }
   .is-planned .title {
     color: var(--ink-3);
   }
-  .is-available a,
-  .is-draft a {
-    font-weight: 600;
+  /* A list of nothing but links needs no underlines to say so. */
+  .lesson a {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .lesson a:hover {
+    color: var(--ink);
+    text-decoration: underline;
   }
   .star {
     color: var(--ink-3);
@@ -214,16 +200,14 @@ for (const m of course) {
   .is-test {
     align-items: center;
   }
-  .is-test a {
-    font-weight: 600;
-  }
+  /* After the name, so every name starts on the same line. */
   .target {
+    order: 1;
     flex: none;
-    /* Sits in the lamp's place; 12px against the lamp's 8px, so pull it back into line. */
-    margin-inline: -0.125rem;
-    color: var(--ink);
+    color: var(--ink-3);
   }
   .best {
+    order: 2;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;

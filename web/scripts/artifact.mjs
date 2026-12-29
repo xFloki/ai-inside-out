@@ -7,11 +7,13 @@
  * - Every link and asset becomes relative, and page links name their index.html.
  * - The base path in the scripts is worked out in the browser.
  * - The lesson data (many small files) is packed into one file per lesson module.
+ * - Python for the exercises you program (dist/py) is packed the same way, compressed.
  * - Old font formats and media no page uses are left out.
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { DIST } from './lib/server.mjs';
 
 const out = path.resolve(process.argv[2] ?? '/tmp/aio-site');
@@ -88,6 +90,37 @@ for (const file of files) {
 const names = new RegExp([...short.keys()].map((n) => n.replace(/[.$+]/g, '\\$&')).join('|'), 'g');
 const rename = (text) => text.replace(names, (n) => short.get(n));
 
+/** Runs first in Python's worker: it takes the binary files out of the pack, compressed. */
+const pythonFromPack = `{
+  const pack = new URL('../data/py.json', self.location.href);
+  const plain = self.fetch.bind(self);
+  let files;
+  const load = async () => {
+    const reply = await plain(pack);
+    const parts = [];
+    let done = 0;
+    for (const reader = reply.body.getReader(); ; ) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      parts.push(value);
+      done += value.byteLength;
+      self.postMessage({ kind: 'progress', done, total: PACK_SIZE });
+    }
+    return JSON.parse(await new Blob(parts).text());
+  };
+  self.fetch = async (input, init) => {
+    const file = String(input?.url ?? input).split('/').pop();
+    const packed = (await (files ??= load()))[file];
+    if (!packed) return plain(input, init);
+    const bytes = Uint8Array.from(atob(packed), (c) => c.charCodeAt(0));
+    const type = file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')), {
+      headers: { 'content-type': type },
+    });
+  };
+}
+`;
+
 const packs = {};
 let kept = 0;
 for (const file of files) {
@@ -111,6 +144,12 @@ for (const file of files) {
     (packs[module] ??= {})[rest.join('/')] = file.endsWith('.json')
       ? JSON.parse(raw.toString('utf8'))
       : raw.toString('base64');
+    continue;
+  }
+  if (/^py\/.*\.(wasm|zip|json|py)$/.test(file)) {
+    (packs.py ??= {})[file.slice(3)] = gzipSync(fs.readFileSync(from), { level: 9 }).toString(
+      'base64',
+    );
     continue;
   }
   // Names that start with an underscore are reserved where the preview is hosted.
@@ -143,6 +182,12 @@ for (const file of files) {
     fs.writeFileSync(to, rename(js.replaceAll('_astro/', 'a/')));
   } else fs.copyFileSync(from, to);
 }
+const worker = path.join(out, 'py/worker.js');
+fs.writeFileSync(
+  worker,
+  pythonFromPack.replace('PACK_SIZE', String(JSON.stringify(packs.py).length)) +
+    fs.readFileSync(worker, 'utf8'),
+);
 for (const [module, pack] of Object.entries(packs)) {
   fs.mkdirSync(path.join(out, 'data'), { recursive: true });
   fs.writeFileSync(path.join(out, 'data', `${module}.json`), JSON.stringify(pack));

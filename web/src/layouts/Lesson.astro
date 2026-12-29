@@ -7,6 +7,8 @@ import ReviewNotice from '@/routes/ReviewNotice.astro';
 import RouteNext from '@/routes/RouteNext.astro';
 import { lessonTime, timeLabel } from '@/routes/time';
 import { findLesson, findModule, lessonNumber, moduleNumber } from '@/data/curriculum';
+import OpenModelFlat from '@/components/landing/OpenModelFlat.astro';
+import { litLabel, litPlates } from '@/data/lit';
 import { lessonHref, moduleHref, repoUrl } from '@core/paths';
 
 interface Props {
@@ -44,10 +46,11 @@ const questions = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b/g) + goals;
 const islands = count(/\bclient:(?:load|visible|idle|only|media)\b/g);
 const checks = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b[^>]*\bclient:/g);
 const inside = [
-  { n: Math.max(0, islands - checks), one: 'piece to play with', many: 'pieces to play with' },
-  { n: count(/<CodeFromRepo\b/g), one: 'listing of real code', many: 'listings of real code' },
-  { n: questions, one: 'question to check yourself', many: 'questions to check yourself' },
+  { n: Math.max(0, islands - checks), one: 'piece', many: 'pieces' },
+  { n: count(/<CodeFromRepo\b/g), one: 'code listing', many: 'code listings' },
+  { n: questions, one: 'question', many: 'questions' },
 ].filter((item) => item.n > 0);
+const lit = litPlates(entry.id);
 const siblings = (mod?.lessons ?? []).map((lesson, i) => ({
   title: lesson.title,
   number: i + 1,
@@ -118,6 +121,11 @@ const updated = data.updated.toLocaleDateString('en-GB', {
               about {timeLabel(data.minutes ?? time.play)}, or {timeLabel(time.full)} with code and
               exercises
             </li>
+            {inside.map((item) => (
+              <li>
+                {item.n} {item.n === 1 ? item.one : item.many}
+              </li>
+            ))}
             {data.status === 'draft' && <li class="draft">draft, not published</li>}
             {prerequisites.length > 0 && (
               <li>
@@ -132,16 +140,13 @@ const updated = data.updated.toLocaleDateString('en-GB', {
             )}
           </ul>
         </div>
-        {inside.length > 0 && (
-          <dl class="inside" aria-label="In this lesson" data-pagefind-ignore>
-            {inside.map((item) => (
-              <div>
-                <dd class="num">{item.n}</dd>
-                <dt>{item.n === 1 ? item.one : item.many}</dt>
-              </div>
-            ))}
-          </dl>
-        )}
+        <figure class="where" data-pagefind-ignore>
+          <OpenModelFlat
+            lit={lit}
+            label={`The parts of a model this lesson is about: ${litLabel(lit)}`}
+          />
+          <figcaption>{litLabel(lit)}</figcaption>
+        </figure>
       </div>
     </header>
 
@@ -319,8 +324,6 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-5);
     margin-top: var(--sp-5);
-    padding-bottom: var(--sp-5);
-    border-bottom: 1px solid var(--rule-strong);
   }
   .head-text {
     max-width: var(--w-text);
@@ -340,83 +343,26 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     font-size: var(--fs-1);
     color: var(--ink-3);
   }
-  .meta li + li {
-    padding-left: var(--sp-5);
-    border-left: 1px solid var(--rule);
-  }
-  @media (max-width: 40rem) {
-    .meta {
-      column-gap: var(--sp-4);
-    }
-    .meta li + li {
-      padding-left: 0;
-      border-left: 0;
-    }
-  }
   .draft {
     color: var(--c-grad);
   }
-  .inside {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-3) var(--sp-6);
+  .where {
     margin: 0;
-    align-self: end;
+    max-width: 25rem;
   }
-  .inside > div {
-    display: flex;
-    align-items: baseline;
-    gap: var(--sp-2);
-  }
-  .inside dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--fs-5);
-    font-weight: 520;
-    line-height: 1;
-    font-variant-numeric: lining-nums;
-  }
-  .inside dt {
+  .where figcaption {
+    margin-top: var(--sp-2);
     font-size: var(--fs-1);
-    line-height: 1.25;
     color: var(--ink-2);
-    max-width: 9rem;
-  }
-  @media (max-width: 30rem) {
-    .inside {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--sp-3);
-    }
-    .inside > div {
-      flex-direction: column;
-      gap: var(--sp-1);
-    }
-    .inside dd {
-      font-size: var(--fs-4);
-    }
-    .inside dt {
-      font-size: var(--fs-0);
-    }
   }
   @media (min-width: 60rem) {
     .head-main {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) 25rem;
       gap: var(--sp-7);
-      align-items: end;
+      align-items: center;
     }
-    .inside {
-      flex-direction: column;
-      gap: var(--sp-2);
-      padding-left: var(--sp-5);
-      border-left: 1px solid var(--rule);
-    }
-    .inside dd {
-      min-width: 1.4ch;
-      text-align: right;
-    }
-    .inside dt {
-      max-width: none;
+    .where {
+      margin-top: -3.5rem;
     }
   }
 

@@ -14,11 +14,12 @@ The site has two surfaces and the contrast between them is its identity.
 
 - **Paper** is the page. Prose is set like a technical book: a serif for headings, a very legible
   sans for body text, a reading column of about 68 characters, hairline rules, nearly square
-  corners. Paper is calm so that the reader can think.
+  corners. Paper is calm so that the reader can think. A line is drawn only where space is not
+  enough.
 - **Instruments** are where things happen. Every interactive piece sits in a dark framed panel
-  with a title strip, a fine grid, and controls that feel physical, like a bench oscilloscope set
-  into the page. An instrument looks the same in the light and the dark theme; in the dark theme
-  the page goes dark around it and the instrument keeps a lit bezel.
+  with a plain title and controls that feel physical. Nothing divides it inside: space separates
+  the title, the picture and the controls, not lines. An instrument looks the same in the light and
+  the dark theme; in the dark theme a thin edge keeps it apart from the page.
 
 Three rules follow from this and decide most questions:
 
@@ -40,8 +41,8 @@ Three rules follow from this and decide most questions:
 | `--paper`                                      | `#eeece1`                       | `#171c20` | page background                         |
 | `--paper-raised`, `--paper-sunk`               | `#f7f5ee`, `#e4e1d3`            | dark pair | code blocks, inline code                |
 | `--ink`, `--ink-2`, `--ink-3`                  | `#18212b`, `#47525f`, `#616b77` | light set | text, secondary text, captions          |
-| `--rule`, `--rule-strong`                      | `#d0ccbc`, ink                  |           | hairlines; section rules                |
-| `--inst-bg`                                    | `#0e1519`                       | `#0a0f12` | instrument screen                       |
+| `--rule`, `--rule-strong`                      | `#d0ccbc`, `#a9a696`            |           | hairlines; section rules                |
+| `--inst-bg`                                    | `#0e1519`                       | `#0d1215` | instrument screen                       |
 | `--inst-panel`, `--inst-raised`, `--inst-edge` |                                 |           | instrument faceplate, controls, borders |
 | `--inst-ink`, `--inst-ink-2`, `--inst-ink-3`   |                                 |           | text inside an instrument               |
 
@@ -107,7 +108,7 @@ some readers, which is one more reason they always label a word and are never th
 
 Fonts are self-hosted through Fontsource; nothing loads from another host.
 
-Sizes are tokens: `--fs-00` 12px and `--fs-0` 13px (labels inside instruments), `--fs-1` 15px
+Sizes are tokens: `--fs-00` 13px and `--fs-0` 14px (labels inside instruments), `--fs-1` 15px
 (captions, meta), `--fs-2` 18px (body), `--fs-3` 21px (lead), `--fs-4` 24px, `--fs-5` 32px,
 `--fs-6` (page title), `--fs-7` (landing display). Body line height is 1.62.
 
@@ -124,12 +125,15 @@ Sizes are tokens: `--fs-00` 12px and `--fs-0` 13px (labels inside instruments), 
 - Reading column: `--w-text` (41rem, about 68 characters). Pieces may break out to `--w-piece`
   (1100px). Page frame: `--w-page`.
 - Space comes from the 4px scale `--sp-1` to `--sp-9`.
-- Shape: `--r-inst` 14px for the instrument and nothing else; `--r-ctl` 6px for controls inside
+- Shape: `--r-inst` 18px for the instrument and nothing else; `--r-ctl` 6px for controls inside
   it; `--r-chip` 4px for chips, cells and code; `--r-page` 2px for things printed on paper.
 - Every piece works at 360px wide with no horizontal scrolling of the page. On phones an
   instrument goes full-bleed and its panels stack. `pnpm verify` fails a page that overflows.
+- **Code never scrolls.** A long line gets more room first: a block in the reading column grows to
+  the right, and beside text it takes the larger column or goes under the text. What still does not
+  fit wraps, continuing under its own indentation (`web/src/lib/code-lines.ts`).
 - A lesson page is `.prose`: text blocks are held to the reading column, islands size themselves.
-  A section heading (`h2`) gets a full ink rule above it.
+  A section heading (`h2`) is large and has space above it, no rule.
 
 ## Anatomy of an instrument
 
@@ -138,20 +142,20 @@ free and look the same everywhere:
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ Gradient descent finds the line              ● real data │  title strip, data badge
-├──────────────────────────────────────────────────────────┤
-│ Try this  Press play, then raise the learning rate…      │  one instruction, visible result
-├──────────────────────────────────────────────────────────┤
+│ Gradient descent finds the line              ● real data │  title, data badge
+│                                                          │
+│ Press play, then raise the learning rate…                │  one instruction, visible result
+│                                                          │
 │                                                          │
 │                      the screen                          │  your picture (often a Scene)
 │                                                          │
 │ caption for the current step                             │
 │ ▶  ⏮ ⏭  ────────●──────────────────────  step 12/40  1× │  Scene transport
-├──────────────────────────────────────────────────────────┤
+│                                                          │
 │ w 0.74    b 0.53    loss 0.072     ● data ─ prediction   │  readouts and legend
-├──────────────────────────────────────────────────────────┤
+│                                                          │
 │ Learning rate ──────●────   ◐ Show errors   [New data]   │  controls
-├──────────────────────────────────────────────────────────┤
+│                                                          │
 │ <> gradient_descent.py                           ↺ Reset │  code behind it, reset
 └──────────────────────────────────────────────────────────┘
 ```
@@ -161,6 +165,23 @@ visible result; keyboard-reachable **controls**; a **reset**; a badge that says 
 (numbers come from code in this repo), **scripted model** (the code really ran, but a hand-written
 stand-in plays the language model, so nothing measures a model) or **illustrative** (hand-made for
 clarity); and a **link to the code** that produced what is shown.
+
+## The opened model
+
+One picture stands for the whole course: a language model opened into seven plates, one for each
+data color (tokens, vectors, attention, weights, probabilities, loss, tools).
+
+- **On the landing page** it is a Three.js scene (`components/landing/OpenModel.svelte`, drawn by
+  `opened-scene.ts`). It opens once by itself, then only moves when the reader turns it, picks a
+  plate or sends the sentence through. Each plate turns on its own axis, so the row never leaves its
+  place. Each drawing has one bright part and the rest is quiet; the first three follow the token
+  "it" along the same line. When the sentence goes through, one plate at a time lights up and a
+  line of text says what happens there: nothing is drawn between the plates.
+- The first four plates and the probabilities show exported GPT-2 numbers. The loss map belongs to
+  the linear regression lesson, and the page says so. The tools plate is a drawing.
+- **In every lesson header** it is a small flat drawing (`OpenModelFlat.astro`) with the plates the
+  lesson is about lit. `web/src/data/lit.ts` says which ones; a new lesson needs its line there.
+- Without WebGL, without JavaScript or before the scene loads, the flat drawing takes its place.
 
 ## The kit
 
