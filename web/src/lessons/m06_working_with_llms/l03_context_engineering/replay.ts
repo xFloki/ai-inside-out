@@ -168,11 +168,11 @@ export function runningCost(
   });
 }
 
-/** Prompt tokens sent so far, after each call (accepted calls only unless `billRejected`). */
+/** Tokens sent so far, prompts of summary calls included, after each call (accepted calls only unless `billRejected`). */
 export function runningTokens(calls: Call[], billRejected = false): number[] {
   let total = 0;
   return calls.map((call) => {
-    if (call.fits || billRejected) total += call.prompt;
+    if (call.fits || billRejected) total += call.prompt + (call.summary?.[0] ?? 0);
     return total;
   });
 }

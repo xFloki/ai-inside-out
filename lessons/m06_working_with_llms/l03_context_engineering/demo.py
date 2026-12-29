@@ -13,6 +13,8 @@ from __future__ import annotations
 from lessons.m06_working_with_llms.l03_context_engineering.context import (
     RESERVE,
     WINDOW,
+    Call,
+    keep_everything,
     replay,
     strategies,
 )
@@ -28,27 +30,33 @@ from lessons.m06_working_with_llms.l03_context_engineering.recorded import (
 )
 
 
+def print_row(name: str, calls: list[Call]) -> None:
+    usage = usage_of(calls)
+    sent = sum(u.prompt for u in usage)
+    share = sum(u.cached for u in usage) / sent
+    print(
+        f"{name:<21} {len(usage):>5}/{len(calls)} {sent:>14,} "
+        f"{max(u.prompt for u in usage):>8,} "
+        f"{total_cost(calls, DEFAULT_PRICES, caching=False):>9.4f} "
+        f"{total_cost(calls, DEFAULT_PRICES, caching=True):>8.4f} {share:>10.0%}"
+    )
+
+
 def main() -> None:
     count = recorded_counter()
     print(f"A window of {WINDOW:,} tokens, {RESERVE} of them reserved for the answer.")
     print("Tokens counted with the Qwen3 tokenizer, summaries written by Qwen3-1.7B.")
     print("Dollars at Claude Sonnet 5.6 list prices, read on 2026-12-29.\n")
     print(
-        f"{'strategy':<19} {'accepted':>8} {'prompt tokens':>14} {'largest':>8} "
+        f"{'strategy':<21} {'accepted':>8} {'prompt tokens':>14} {'largest':>8} "
         f"{'no cache':>9} {'cached':>8} {'from cache':>11}"
     )
+    unlimited = replay(keep_everything, count=count, window=1_000_000)
+    print_row("everything, no limit", unlimited)
     notes: list[str] = []
     for name, strategy in strategies(recorded_summarizer(), count).items():
         calls = replay(strategy, count=count)
-        usage = usage_of(calls)
-        sent = sum(u.prompt for u in usage)
-        share = sum(u.cached for u in usage) / sent
-        print(
-            f"{name:<19} {len(usage):>5}/{len(calls)} {sent:>14,} "
-            f"{max(u.prompt for u in usage):>8,} "
-            f"{total_cost(calls, DEFAULT_PRICES, caching=False):>9.4f} "
-            f"{total_cost(calls, DEFAULT_PRICES, caching=True):>8.4f} {share:>10.0%}"
-        )
+        print_row(name, calls)
         for number, call in enumerate(calls, start=1):
             if call.note:
                 notes.append(f"{name:<19} before call {number:>2}: {call.note}")
