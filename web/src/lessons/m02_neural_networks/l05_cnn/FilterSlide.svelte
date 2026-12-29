@@ -141,6 +141,14 @@
                   </span>
                 {/each}
               </div>
+              <span class="op">=</span>
+              <div class="grid3" aria-label="The nine products">
+                {#each here.products as p, i (i)}
+                  <span class="cell" style:background={signMix((p / kernelPeak) * 0.8)}>
+                    {fmt(p, 1)}
+                  </span>
+                {/each}
+              </div>
             </div>
             <p class="sum">
               sum of the nine products
@@ -192,8 +200,8 @@
     <Legend
       items={[
         { kind: 'token', label: 'pixels' },
-        { kind: 'pos', label: 'pattern found' },
-        { kind: 'neg', label: 'its opposite' },
+        { kind: 'pos', label: 'positive: like the filter' },
+        { kind: 'neg', label: 'negative: its opposite' },
       ]}
     />
   {/snippet}
@@ -248,6 +256,7 @@
   }
   .grids {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-2);
   }
