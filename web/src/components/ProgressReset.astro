@@ -1,0 +1,90 @@
+---
+/**
+ * Under the course: where progress is kept, and the reset. Shown once `progress-marks.ts` has run,
+ * so it is not there without JavaScript or storage.
+ */
+---
+
+<div class="foot" id="progress" data-progress-panel>
+  <div class="reset" data-progress-reset>
+    <p class="note">Progress is saved in this browser only.</p>
+    <button type="button" class="text-button" data-reset-ask>
+      Reset my progress
+    </button>
+    <span class="confirm" data-reset-confirm hidden>
+      <span>Reset everything?</span>
+      <button type="button" class="small-button" data-reset-yes>
+        Yes, reset
+      </button>
+      <button type="button" class="small-button" data-reset-no>
+        Cancel
+      </button>
+    </span>
+    <span class="status" role="status" data-reset-status></span>
+  </div>
+</div>
+
+<style>
+  .foot {
+    min-height: 4.25rem;
+    padding-top: var(--sp-4);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+    scroll-margin-top: 5rem;
+    visibility: hidden;
+  }
+  .foot[data-ready] {
+    visibility: visible;
+  }
+  .reset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-4);
+  }
+  .confirm {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    color: var(--ink);
+  }
+  .confirm[hidden],
+  .text-button[hidden] {
+    display: none;
+  }
+  .text-button,
+  .small-button {
+    min-height: 2.75rem;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  }
+  .text-button:hover {
+    text-decoration-color: currentColor;
+  }
+  .small-button {
+    padding: 0 var(--sp-4);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-ctl);
+    background: var(--paper-raised);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    font-weight: 600;
+  }
+  .small-button:hover {
+    background: color-mix(in oklab, var(--ink) 12%, var(--paper-raised));
+  }
+  .status:empty {
+    display: none;
+  }
+</style>

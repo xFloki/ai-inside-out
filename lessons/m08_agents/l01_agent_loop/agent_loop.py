@@ -6,7 +6,7 @@ the model says it is done. This file is that loop in the ReAct style (Yao et al.
 2022): the model writes a Thought, then an Action, and reads an Observation.
 
 Everything travels as plain text here, so you can read exactly what the model reads.
-Lesson m06/l04 shows the structured version of the same messages.
+Lesson m06/l03 shows the structured version of the same messages.
 
 Run the demo from the repository root:
 

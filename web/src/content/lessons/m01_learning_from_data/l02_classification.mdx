@@ -33,6 +33,7 @@ import {
 import BoundarySketch from '@lessons/m01_learning_from_data/l02_classification/BoundarySketch.astro';
 import SigmoidSketch from '@lessons/m01_learning_from_data/l02_classification/SigmoidSketch.astro';
 import Quiz from '@kit/Quiz.svelte';
+import { href } from '@core/paths';
 import BoundaryTrainer from '@lessons/m01_learning_from_data/l02_classification/BoundaryTrainer.svelte';
 import LossExplainer from '@lessons/m01_learning_from_data/l02_classification/LossExplainer.svelte';
 
@@ -394,6 +395,8 @@ On Circles no straight line gets more than 91 of 120, however long you train. Ch
   ]}
   explain="The losses are 0.05, 0.31, 0.69 and 2.13. The first two are on the correct side, and the one with the larger logit is surer. A logit of 0 always costs ln 2. The last one is on the wrong side."
 />
+
+Now use a classifier. In <a href={href('/build/ghost-driver/')}>Teach a ghost to drive like you</a> it learns which key to press, and in <a href={href('/build/bank-statement/')}>Teach your bank statement to sort itself</a> it learns where an expense belongs. You write both in the browser, five steps each.
 
 ## Go deeper
 

@@ -5,7 +5,7 @@
 
 The model never speaks MCP. The host does, on its behalf: it asks the server which tools
 exist, shows them to the model in the model's own tool format, and turns each tool call
-the model makes into a ``tools/call`` request. This is the tool loop of lesson m06/l04
+the model makes into a ``tools/call`` request. This is the tool loop of lesson m06/l03
 with one change: the tools live in another process, behind a protocol.
 """
 

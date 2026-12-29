@@ -30,7 +30,7 @@ the GPT-2 class of Hugging Face Transformers and gets the same logits.
 ## Run it
 
 From the repository root. The trained weights are in the repository, so everything except
-`train` runs right away:
+`train` and `export` runs right away. `export` needs the checkpoints of a full `train` run:
 
 ```bash
 uv run python -m lessons.m04_transformer.l05_build_a_gpt.inference "KING:" 200   # make it write
@@ -134,7 +134,7 @@ predictions at once, because the causal mask lets position $t$ see only position
 
 ![The same prompt written at 9 moments of training, next to the loss curve](../../../web/public/media/m04_transformer/l05_build_a_gpt/noise-to-language.gif)
 
-- **The order in which it learns.** Step 25 has the right share of spaces and line breaks. Step
+- **The order in which it learns.** Step 25 has close to the right share of spaces and line breaks. Step
   100 writes capitals and colons at the start of lines, with a few very short words. Step 500 writes
   pronounceable syllables, step 1,000 mostly real words and names. `model.json` holds a sample
   for each checkpoint.

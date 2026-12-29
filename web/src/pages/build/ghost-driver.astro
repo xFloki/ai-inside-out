@@ -1,0 +1,53 @@
+---
+/**
+ * /build/ghost-driver/: a game that teaches learning by imitation. You drive, your code learns.
+ * What it is made of: web/src/build/README.md.
+ */
+import Base from '@/layouts/Base.astro';
+import GhostDriver from '@/build/ghost/GhostDriver.svelte';
+
+const title = 'Teach a ghost to drive like you';
+---
+
+<Base
+  title={title}
+  description="Drive a lap, write the few lines of Python that learn from it, and watch a car copy you. Then put sheep on the road."
+>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      <p>
+        A driving game that you teach to play. First you drive a lap with the arrow keys. Then you
+        finish five short Python functions that learn from the keys you pressed, until a ghost car
+        drives on its own. Then come the sheep.
+      </p>
+      <noscript>
+        <p>This page runs Python and a game in your browser, so it needs JavaScript.</p>
+      </noscript>
+    </header>
+    <GhostDriver
+      client:only="svelte"
+      lesson="m01_learning_from_data/l02_classification"
+      next="m10_reinforcement_learning/l01_q_learning"
+      nextLabel="Learning when nobody shows you how: Q-learning"
+    />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-bottom: var(--sp-8);
+  }
+  header {
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  h1 {
+    font-size: var(--fs-5);
+  }
+  header p {
+    max-width: 60rem;
+    margin-top: var(--sp-2);
+    font-size: 1.0625rem;
+    color: var(--text-2);
+  }
+</style>

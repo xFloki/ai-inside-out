@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Recap,
   Sketch,
   Spread,
@@ -25,8 +26,8 @@ import {
   Term,
   Tile,
   Tiles,
-  Walkthrough,
   WalkStep,
+  Walkthrough,
 } from '@kit/prose';
 import BowlWalk from '@lessons/m00_start_here/l02_math_you_need/BowlWalk.astro';
 import Quiz from '@kit/Quiz.svelte';
@@ -345,7 +346,7 @@ The surprise of an outcome is $-\ln p$, where $\ln$, the natural logarithm, undo
 
 ## Code
 
-Each tool is a few lines of NumPy in its own file.
+Each tool is a few lines of NumPy in its own file. Coming from Java? <LessonLink id="m00_start_here/l03_python_for_java">Read this Python first</LessonLink>.
 
 <Tabs label="The four tools in NumPy">
 <Tab label="Vectors">
@@ -354,7 +355,7 @@ The dot product is written twice, as the loop you would do by hand and as the op
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/vectors.py" region="dot" />
 </Tab>
 <Tab label="Matrices">
-A matrix times a vector. `apply` builds the result from the columns, the way the piece draws it, and returns the same numbers as `M @ v`. `apply_to_points` moves a whole grid in one call: it holds one point per row, so it multiplies by the transpose, `M.T`.
+A matrix times a vector. `apply` builds the result from the columns, as the piece draws it, and returns the same numbers as `M @ v`. `apply_to_points` moves a whole grid in one call: it holds one point per row, so it multiplies by the transpose, `M.T`.
 
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/matrices.py" region="matvec" />
 </Tab>
@@ -374,7 +375,7 @@ Softmax. Subtracting the largest logit first changes nothing in the result and k
 
 <Tabs label="The same tools in two libraries">
 <Tab label="NumPy">
-NumPy does each piece of linear algebra in one expression. It has no softmax, so that one comes from PyTorch.
+Linear algebra is one expression each. NumPy has no softmax, so that one comes from PyTorch.
 
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/with_libraries.py" region="numpy" />
 </Tab>

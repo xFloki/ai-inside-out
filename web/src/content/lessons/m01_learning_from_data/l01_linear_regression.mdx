@@ -30,6 +30,7 @@ import {
   WalkStep,
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { href } from '@core/paths';
 import GradientDescentLab from '@lessons/m01_learning_from_data/l01_linear_regression/GradientDescentLab.svelte';
 import FitByHand from '@lessons/m01_learning_from_data/l01_linear_regression/FitByHand.svelte';
 import BowlSteps from '@lessons/m01_learning_from_data/l01_linear_regression/BowlSteps.astro';
@@ -486,6 +487,8 @@ With a learning rate that works and enough steps, gradient descent finds the bes
 
   </Fragment>
 </Exercise>
+
+Ready to build it? In <a href={href('/build/gradient-descent/')}>Write gradient descent yourself</a> you write the whole search in five steps, in the browser, and your own code moves the line.
 
 ## Go deeper
 

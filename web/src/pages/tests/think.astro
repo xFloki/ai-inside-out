@@ -1,0 +1,23 @@
+---
+/** Final test 3: /tests/think/. Its problems are in src/final-tests/think.ts. */
+import TestPage from '@/final-tests/TestPage.astro';
+import ThinkTest from '@/final-tests/ThinkTest.svelte';
+import { lessonLink } from '@/final-tests/load';
+import { think } from '@/final-tests/think';
+
+const problems = think.map((problem) => ({
+  ...problem,
+  lessons: problem.lessons.map(lessonLink),
+}));
+---
+
+<TestPage
+  title="Think it through yourself"
+  description={`${think.length} open problems about building with AI. Write your own answer, then compare it with a worked one.`}
+>
+  <p slot="lead">
+    {think.length} problems like the ones you meet when you build something. None has a single right
+    answer. Write what you would do, then open a worked answer and see what each of you missed.
+  </p>
+  <ThinkTest client:load problems={problems} />
+</TestPage>

@@ -176,13 +176,13 @@ Keeping the surest guesses does that. It favors what is easy to say. Let the sam
 </Fragment>
 </Spread>
 
-So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> each call is cheap. On this small language diffusion does not pay off: with as many calls as its twin it is still correct a little less often. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
+So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a <LessonLink id="m04_transformer/l07_kv_cache">KV cache</LessonLink> each call is cheap. On this small language diffusion does not pay off: with as many calls as its twin it is still correct a little less often. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
 
 <FillGaps client:visible />
 
 ### Where this stands
 
-As of December 2026, text diffusion is a small, fast-moving branch, not the default. [LLaDA](https://arxiv.org/abs/2502.09992) (2025) trained an 8-billion-parameter model this way and reported results close to a GPT-style model of the same size. Inception's commercial Mercury 2 is reported at about 1,200 tokens per second, and Google and NVIDIA have released open weights ([overview](https://kuleshov-group.github.io/blog/blog/2026/how-to-build-a-diffusion-language-model/)). Most of them write in blocks: left to right between blocks, diffusion inside each one.
+As of December 2026, text diffusion is a small, fast-moving branch, not the default. [LLaDA](https://arxiv.org/abs/2502.09992) (2025) trained an 8-billion-parameter model this way and reported results close to a GPT-style model of the same size. Inception says that its commercial [Mercury 3](https://the-decoder.com/inceptions-mercury-3-diffusion-model-claims-to-beat-gpt-6-luna-and-claude-haiku-5-5-at-a-fraction-of-the-wait/) (October 2026) writes about 1,000 tokens per second; when it came out, nobody had tested that independently. Google and NVIDIA have released open weights ([overview](https://kuleshov-group.github.io/blog/blog/2026/how-to-build-a-diffusion-language-model/)). Most of them write in blocks: left to right between blocks, diffusion inside each one.
 
 ## Code
 
@@ -212,7 +212,7 @@ Hiding words and asking for them back is older than text diffusion: it is how BE
 
 <Tiles>
 <Tile mark="pitfall" title="Counting rounds as if they were tokens">
-A round reads the whole line, not one new token. A GPT with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> only computes the newest position. Fewer calls is not the same as less work.
+A round reads the whole line, not one new token. A GPT with a <LessonLink id="m04_transformer/l07_kv_cache">KV cache</LessonLink> only computes the newest position. Fewer calls is not the same as less work.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 340 110" alt="A GPT call computes one cell of a row. A diffusion round computes every cell of the row.">

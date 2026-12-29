@@ -20,7 +20,7 @@ const hasTest = (await getModuleQuestions(moduleId)).length > 0;
 // The exercises are islands inside the page body. Where the source has some, the line's
 // space is kept free from the start, so nothing moves when the script fills it in.
 const body = (await getEntry('lessons', lessonId))?.body ?? '';
-const expectsExercises = /<(Quiz|Predict|OrderSteps|FillCode|Goal)\b/.test(body);
+const expectsExercises = /<(Quiz|Predict|OrderSteps|FillCode|WriteCode|Goal)\b/.test(body);
 ---
 
 <div

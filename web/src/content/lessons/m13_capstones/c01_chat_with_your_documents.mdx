@@ -5,7 +5,7 @@ module: m13_capstones
 order: 1
 block: B13
 level: advanced
-prerequisites: [m07_rag/l01_rag_from_scratch, m07_rag/l04_hybrid_and_rerank]
+prerequisites: [m07_rag/l01_rag_from_scratch, m07_rag/l05_hybrid_and_rerank]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -174,13 +174,13 @@ In the first turn, the chunk that introduces the ferry is third by meaning and f
 
 <HybridScore client:visible />
 
-Fusion is not magic. With $k$ chunks kept, it is 2 questions behind vector search alone at $k = 1$, and 1 ahead at $k = 4$, which is what the app uses. Differences of one or two questions out of 46 are too small to call a winner: in <LessonLink id="m07_rag/l04_hybrid_and_rerank">the hybrid search lesson</LessonLink>, with the same questions and a slightly different setup, fusion is 1 ahead at $k = 1$.
+Fusion is not magic. With $k$ chunks kept, it is 2 questions behind vector search alone at $k = 1$, and 1 ahead at $k = 4$, which is what the app uses. Differences of one or two questions out of 46 are too small to call a winner: in <LessonLink id="m07_rag/l05_hybrid_and_rerank">the hybrid search lesson</LessonLink>, with the same questions and a slightly different setup, fusion is 1 ahead at $k = 1$.
 
 ### An answer you can check
 
 Three things make the answer checkable. The sources are numbered, so a citation is a number and not a made-up title. The model has an exact sentence for "I do not know", so a missing answer is easy to detect. And after the model replies, plain code reads the citations: sentences with no citation, or with a number that does not exist, are reported.
 
-What the check cannot do is tell whether source [3] really says what the sentence claims. For that you need a judge or your own eyes, which is what <LessonLink id="m07_rag/l06_evaluating_rag">the lesson on evaluating RAG</LessonLink> is about.
+What the check cannot do is tell whether source [3] really says what the sentence claims. For that you need a judge or your own eyes, which is what <LessonLink id="m07_rag/l07_evaluating_rag">the lesson on evaluating RAG</LessonLink> is about.
 
 ### The wrong answer
 

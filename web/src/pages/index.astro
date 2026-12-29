@@ -3,28 +3,32 @@
  * The landing page. It opens with a live piece (one sentence going through
  * GPT-2, with real numbers from the m04 exports), shows one idea of the course
  * in its three forms, then the pieces that can be played now, the data
- * palette, and the course map.
+ * palette, and the course as a tree that lights up with the learner's progress.
  */
 import { Code } from 'astro:components';
 import Base from '@/layouts/Base.astro';
-import CourseMap from '@/components/CourseMap.astro';
+import ProgressReset from '@/components/ProgressReset.astro';
 import PieceGallery from '@/components/landing/PieceGallery.astro';
 import FilmThumb from '@/components/FilmThumb.astro';
 import { findFilm } from '@/lib/films';
 import Palette from '@/components/landing/Palette.astro';
+import OpenModel from '@/components/landing/OpenModel.svelte';
+import OpenModelFlat from '@/components/landing/OpenModelFlat.astro';
+import { PLATE_NAMES, type FlatKind } from '@/components/landing/plates';
 import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
+import RoutePicker from '@/routes/RoutePicker.astro';
+import SkillTree from '@/tree/SkillTree.astro';
+import BuildList from '@/build/BuildList.astro';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
-import { lessonHref, REPO_URL, repoUrl } from '@core/paths';
+import { href, lessonHref, moduleHref, REPO_URL, repoUrl } from '@core/paths';
 
 declare const process: { cwd(): string };
 const fs = await import('node:fs');
 const path = await import('node:path');
 
 const course = await getCourse();
-const available = course.reduce((n, m) => n + m.availableCount, 0);
-const first = course.flatMap((m) => m.lessons).find((l) => l.href);
 
 // The hero's numbers: real GPT-2 activations exported by two lessons of module 4.
 function readExport<T>(lessonId: string, file: string): T {
@@ -73,6 +77,72 @@ const hero = {
   dModel: 768,
 };
 
+// The opened model: the same sentence, GPT-2's own numbers, and the loss of the first lesson.
+const gpt2 = readExport<{
+  d_model: number;
+  parameters: number;
+  vectors: number[][];
+  weights: number[][];
+}>('m04_transformer/l01_attention_intuition', 'opened.json');
+const line = readExport<{ points: number[][]; trajectory: { w: number[]; b: number[] } }>(
+  'm01_learning_from_data/l01_linear_regression',
+  'run.json',
+);
+const opened = {
+  tokens: hero.tokens,
+  attention: hero.attention,
+  source: hero.source,
+  next: hero.next,
+  vectors: gpt2.vectors,
+  weights: gpt2.weights,
+  loss: { points: line.points, ...line.trajectory },
+};
+const pct = (p: number) => `${(100 * p).toFixed(1)}%`;
+const best = Math.max(...hero.attention);
+const shown = gpt2.weights.length * gpt2.weights[0].length;
+const about: Record<FlatKind, { module: string; text: string }> = {
+  token: {
+    module: 'm03_text_to_numbers',
+    text: `A model never sees letters. The sentence is cut into ${hero.tokens.length} pieces called tokens, out of the 50,257 that GPT-2 knows.`,
+  },
+  vector: {
+    module: 'm03_text_to_numbers',
+    text: `Each token becomes a vector: ${gpt2.d_model} numbers in GPT-2. Each row here is the first ${gpt2.vectors[0].length} of one token. The brighter the cell, the larger the number, whatever its sign.`,
+  },
+  attention: {
+    module: 'm04_transformer',
+    text: `The token “${hero.tokens[hero.source].trim()}” looks back at the ones before it. In this part of GPT-2 it puts ${Math.round(100 * best)}% of its weight on “${hero.tokens[hero.attention.indexOf(best)].trim()}”.`,
+  },
+  param: {
+    module: 'm02_neural_networks',
+    text: `What a model has learned is stored in its weights. GPT-2 has ${Math.round(gpt2.parameters / 1e6)} million. These are ${shown} of them, and a thicker line is a stronger one.`,
+  },
+  prob: {
+    module: 'm05_llms',
+    text: `What comes out is a probability for every token GPT-2 knows. Its first choice to go on is “${hero.next[0].token.trim()}”, with ${pct(hero.next[0].prob)}. The second is “${hero.next[1].token.trim()}”, with ${pct(hero.next[1].prob)}.`,
+  },
+  grad: {
+    module: 'm01_learning_from_data',
+    text: 'Training gives each guess a score, the loss, and moves the weights downhill. This map is from a much smaller model, the straight line you fit in the linear regression lesson: each ring joins lines that are equally wrong.',
+  },
+  tool: {
+    module: 'm08_agents',
+    text: 'Give a model tools and a loop and it becomes an agent: it picks a tool, reads the result and decides what to do next. These four are examples.',
+  },
+};
+const plates = (Object.keys(PLATE_NAMES) as FlatKind[]).map((kind) => {
+  const spec = curriculum.find((m) => m.id === about[kind].module);
+  if (!spec)
+    throw new Error(`The landing page links to ${about[kind].module}, which is not in the course.`);
+  return {
+    kind,
+    name: PLATE_NAMES[kind],
+    text: about[kind].text,
+    module: spec.title,
+    href: moduleHref(spec.id),
+  };
+});
+
 const sample = 'm01_learning_from_data/l01_linear_regression';
 const sampleFilm = findFilm(sample);
 const hasSample = course.some((m) => m.lessons.some((l) => l.spec.id === sample && l.href));
@@ -94,19 +164,39 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
           from scratch in code you can run, and built into a piece you can play with.
         </p>
         <p class="actions">
-          {first && (
-            <a class="button is-solid" href={first.href}>
-              Start the first lesson
-            </a>
-          )}
+          <a class="button is-solid" href={href('/routes/open-a-gpt/')}>
+            Start with Open a GPT
+          </a>
           <a class="button" href="#course">
             See all {lessonCount} lessons
           </a>
         </p>
       </div>
     </div>
+    <div class="hero-model">
+      <OpenModel client:load data={opened} plates={plates}>
+        <OpenModelFlat
+          tokens={hero.tokens}
+          label={`A language model taken apart into seven plates: ${plates.map((p) => p.name.toLowerCase()).join(', ')}`}
+        />
+      </OpenModel>
+    </div>
+  </section>
+
+  <section class="page block">
+    <h2>Pick a route</h2>
+    <p class="how">
+      You don't need all {lessonCount} lessons. Each route takes a few of them, in order, to answer
+      one question.
+    </p>
+    <RoutePicker />
+  </section>
+
+  <section class="page block">
+    <h2>One sentence, step by step</h2>
+    <p class="how">The first five plates at work, with the real numbers of GPT-2.</p>
     <div class="hero-piece">
-      <HeroPiece client:load {...hero} />
+      <HeroPiece client:visible {...hero} />
     </div>
   </section>
 
@@ -158,6 +248,15 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     <PieceGallery limit={12} />
   </section>
 
+  <section class="page block" id="build">
+    <h2>Programs you write yourself</h2>
+    <p class="how">
+      Five short steps in Python each, in your browser and with nothing to install. Your own code
+      draws the picture, and a teacher reads what it does.
+    </p>
+    <BuildList />
+  </section>
+
   <section class="page block">
     <h2>One color, one kind of thing</h2>
     <p class="how">
@@ -168,31 +267,14 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     <Palette />
   </section>
 
-  <section class="page block">
-    <div class="course-head">
-      <div>
-        <h2>The course</h2>
-        <p class="how">
-          Start at the top and go down, or jump to what you need. A filled lamp means the lesson is
-          ready; ★ marks the pieces that get the most care, and ★★ the flagship.
-        </p>
-      </div>
-      <dl class="counts">
-        <div>
-          <dd>{curriculum.length}</dd>
-          <dt>modules</dt>
-        </div>
-        <div>
-          <dd>{lessonCount}</dd>
-          <dt>lessons</dt>
-        </div>
-        <div>
-          <dd>{available}</dd>
-          <dt>ready to read</dt>
-        </div>
-      </dl>
-    </div>
-    <CourseMap />
+  <section class="page block" id="course">
+    <h2>The course</h2>
+    <p class="how">
+      Every lamp is a lesson, tied to the ones it builds on. Finish its exercises and it lights up.
+      Nothing is locked: open any lesson you like.
+    </p>
+    <SkillTree />
+    <ProgressReset />
   </section>
 
   <section class="page block">
@@ -219,7 +301,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
 
 <style>
   .hero {
-    padding-block: clamp(var(--sp-6), 6vw, var(--sp-8)) var(--sp-7);
+    padding-block: clamp(var(--sp-5), 3.5vw, var(--sp-7)) 0;
   }
   .hero-text {
     display: grid;
@@ -228,7 +310,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     align-items: end;
   }
   h1 {
-    font-size: clamp(3rem, 1.2rem + 8.4vw, 7.25rem);
+    font-size: clamp(3rem, 1.2rem + 6vw, 5.75rem);
     font-weight: 500;
     line-height: 0.94;
     letter-spacing: -0.035em;
@@ -270,10 +352,12 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     background: var(--ink-2);
     border-color: var(--ink-2);
   }
+  .hero-model {
+    margin-top: var(--sp-5);
+  }
   .hero-piece {
     /* As wide as the headline above it, not only as wide as a lesson piece. */
     --w-piece: 100%;
-    margin-top: clamp(var(--sp-6), 5vw, var(--sp-7));
     /* Room for the piece before it hydrates, so the page does not jump. */
     min-height: 20rem;
   }
@@ -303,14 +387,12 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
   .ways {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    border-top: 1px solid var(--rule-strong);
   }
   .way {
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
     padding-block: var(--sp-5);
-    border-bottom: 1px solid var(--rule);
     min-width: 0;
   }
   .way h3 {
@@ -342,20 +424,15 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     text-decoration: underline;
   }
   @media (min-width: 64rem) {
+    /* Words and piece on the left; the code gets the wide side, so its lines do not break. */
     .ways {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr);
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: auto 1fr;
+      column-gap: var(--sp-7);
     }
-    .way {
-      padding-inline: var(--sp-5);
-      border-bottom: 0;
-      border-left: 1px solid var(--rule);
-    }
-    .way:first-child {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .way:last-child {
-      padding-right: 0;
+    .way:nth-child(2) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
   }
 
@@ -378,38 +455,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     }
   }
 
-  .course-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--sp-4) var(--sp-7);
-    margin-bottom: var(--sp-6);
-  }
-  .course-head .how {
-    margin-bottom: 0;
-  }
-  .counts {
-    display: flex;
-    gap: var(--sp-6);
-    margin: 0;
-  }
-  .counts dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: lining-nums;
-  }
-  .counts dt {
-    margin-top: var(--sp-1);
-    font-size: var(--fs-1);
-    color: var(--ink-3);
-  }
-  .counts > div {
-    display: flex;
-    flex-direction: column;
+  #course {
+    scroll-margin-top: 5rem;
   }
 </style>

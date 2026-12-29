@@ -13,6 +13,7 @@ Takes about 10 seconds on a CPU.
 from __future__ import annotations
 
 import math
+from collections import Counter
 
 import torch
 import torch.nn.functional as F
@@ -81,6 +82,24 @@ def accuracy(model: nn.Module, tokens: torch.Tensor, targets: torch.Tensor) -> f
     return (predicted == targets).float().mean().item()
 
 
+def best_accuracy_without_order(n_sequences: int = 20_000, seed: int = 0) -> float:
+    """The ceiling for any model that sees which tokens are present, but not where.
+
+    It knows its own token, so the best it can do is to name the token that
+    appears most often among the others. Simulated, not trained.
+    """
+    generator = torch.Generator().manual_seed(seed)
+    sequences = torch.randint(VOCAB, (n_sequences, N_TOKENS), generator=generator)
+    expected_hits = 0.0
+    for tokens in sequences.tolist():
+        for own in tokens[1:]:  # position 0 has no previous token
+            others = Counter(tokens)
+            others[own] -= 1
+            # The previous token is equally likely to be any of the others.
+            expected_hits += max(others.values()) / (N_TOKENS - 1)
+    return expected_hits / (n_sequences * (N_TOKENS - 1))
+
+
 def train(scheme: str, seed: int = 0, steps: int = STEPS, learned_scale: float = 0.02) -> dict:
     """Train one model; return its accuracy on fresh sequences as training goes on."""
     seed_everything(seed)
@@ -113,6 +132,7 @@ def main() -> None:
         print(
             f"  {result['scheme']:<11} accuracy after {STEPS} steps: {result['accuracy'][-1]:.1%}"
         )
+    print(f"  best possible without order: {best_accuracy_without_order():.1%}")
 
 
 if __name__ == "__main__":

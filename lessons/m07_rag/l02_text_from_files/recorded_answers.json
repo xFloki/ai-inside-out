@@ -1,0 +1,472 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "recorded": "2026-12-29",
+  "settings": {
+    "temperature": 0.0,
+    "max_tokens": 80,
+    "top_k": 4
+  },
+  "system": "You answer questions about Skerra Station, a marine research station. Use only the handbook excerpts in the user's message. If they do not contain the answer, say that the handbook does not say.",
+  "answers": [
+    {
+      "id": "q01",
+      "reading": "across",
+      "answer": "Fault code E-417 means the generator failed backup, and it starts automatically when the battery falls below 25 percent, requiring manual start when the battery reaches 80 percent."
+    },
+    {
+      "id": "q02",
+      "reading": "across",
+      "answer": "When the dashboard shows E-520, a ground fault on the Boathouse circuit is detected, and you should switch off the Boathouse breaker, call the technical officer, and follow the instructions on the shed door card."
+    },
+    {
+      "id": "q03",
+      "reading": "across",
+      "answer": "The code W-12 means that the rain tank can fall very low, which is why the laundry days are fixed."
+    },
+    {
+      "id": "q04",
+      "reading": "across",
+      "answer": "The instrument with part number PN 71-0193 is a hydrophone."
+    },
+    {
+      "id": "q05",
+      "reading": "across",
+      "answer": "The SeaTrace 300 can go to a maximum depth of 30 meters."
+    },
+    {
+      "id": "q06",
+      "reading": "across",
+      "answer": "The handbook does not say what \"Barnacle\" refers to."
+    },
+    {
+      "id": "q07",
+      "reading": "across",
+      "answer": "Old Bertha is the filter coffee machine used by the residents to cook in teams at Skerra Station."
+    },
+    {
+      "id": "q08",
+      "reading": "across",
+      "answer": "Channel 72 is the working channel for the Friday ferry and is used for radio communication between boats and the station."
+    },
+    {
+      "id": "q09",
+      "reading": "across",
+      "answer": "The parts of a sample code such as SKR-2026-AO-0147 are the station code (SKR), the year (2026), the initials of the collector (AO), and a running number (0147)."
+    },
+    {
+      "id": "q10",
+      "reading": "across",
+      "answer": "The tether of Otter is 200 metres long."
+    },
+    {
+      "id": "q11",
+      "reading": "across",
+      "answer": "During a Rodent Alert, traps and tracking tunnels are used at the pier in Port Aldous, and all personnel and boxes must be checked to ensure no rodents are present."
+    },
+    {
+      "id": "q12",
+      "reading": "across",
+      "answer": "Cylinders can be filled with Nitrox 32 in the Dive Locker."
+    },
+    {
+      "id": "q13",
+      "reading": "across",
+      "answer": "The boat trip from the mainland takes 2 hours and 15 minutes in normal conditions."
+    },
+    {
+      "id": "q14",
+      "reading": "across",
+      "answer": "The handbook states that the washing machines are run only on Wednesdays."
+    },
+    {
+      "id": "q15",
+      "reading": "across",
+      "answer": "The handbook does not say whether cell service is available on the island."
+    },
+    {
+      "id": "q16",
+      "reading": "across",
+      "answer": "According to the handbook, each passenger may bring 30 kilograms of luggage."
+    },
+    {
+      "id": "q17",
+      "reading": "across",
+      "answer": "Electricity is kept for the hours of darkness by switching off the tumble dryer and using the solar array when possible, with the generator started by the technical officer to ensure power is available."
+    },
+    {
+      "id": "q18",
+      "reading": "across",
+      "answer": "Matteo Ferrant prepares the food at Skerra Station."
+    },
+    {
+      "id": "q19",
+      "reading": "across",
+      "answer": "The handbook does not provide specific information on how near one may go to a baby seal."
+    },
+    {
+      "id": "q20",
+      "reading": "across",
+      "answer": "The handbook does not say whether flying a quadcopter next to the bird cliffs is allowed."
+    },
+    {
+      "id": "q21",
+      "reading": "across",
+      "answer": "The handbook does not provide specific information on the deepest a beginner is allowed to go underwater."
+    },
+    {
+      "id": "q22",
+      "reading": "across",
+      "answer": "When the fire bell rings, we gather behind the call point to assess the situation."
+    },
+    {
+      "id": "q23",
+      "reading": "across",
+      "answer": "The island got rid of its rats in 2009."
+    },
+    {
+      "id": "q24",
+      "reading": "across",
+      "answer": "The ocean has warmed by 1.1 degrees since 1990 near the station."
+    },
+    {
+      "id": "q25",
+      "reading": "across",
+      "answer": "The place was founded in 1987 by the marine biologist Ingrid Solvang."
+    },
+    {
+      "id": "q26",
+      "reading": "across",
+      "answer": "One night costs a scientist 85 euros, including meals."
+    },
+    {
+      "id": "q27",
+      "reading": "across",
+      "answer": "The boats are pulled out of the water when the wind speed reaches 40 knots."
+    },
+    {
+      "id": "q28",
+      "reading": "across",
+      "answer": "The backup engine switches itself on automatically when the battery falls below 25 percent."
+    },
+    {
+      "id": "q29",
+      "reading": "across",
+      "answer": "Leftover meat should go into the sealed green bin instead of being placed anywhere, as it is considered waste and must be disposed of properly."
+    },
+    {
+      "id": "q30",
+      "reading": "across",
+      "answer": "If the seawater stops flowing, the animals in the tanks may survive for about four hours before the tank is emptied."
+    },
+    {
+      "id": "q31",
+      "reading": "across",
+      "answer": "The rescue helicopter usually reaches the island about 35 minutes after the call."
+    },
+    {
+      "id": "q32",
+      "reading": "across",
+      "answer": "The coldest freezer, the ultra-low freezer nicknamed the Vault, raises the alarm if the temperature inside rises above minus 65 degrees."
+    },
+    {
+      "id": "q33",
+      "reading": "across",
+      "answer": "According to the handbook, you may come back to port no later than 18:00 (6:00 PM) in the evening."
+    },
+    {
+      "id": "q34",
+      "reading": "across",
+      "answer": "When the waves are too high for the ship, the duty officer ensures the boat is secured, checks for damage, and prepares for potential storm conditions, including coordinating with the coastguard and ensuring all personnel are safely accounted for."
+    },
+    {
+      "id": "q35",
+      "reading": "across",
+      "answer": "The handbook does not provide specific information about the number of people that can sleep at the station."
+    },
+    {
+      "id": "q36",
+      "reading": "across",
+      "answer": "A dive plan must be handed to the Dive Officer by 18:00 on the day before the dive."
+    },
+    {
+      "id": "q37",
+      "reading": "across",
+      "answer": "Catriona Bell is the Boat Master."
+    },
+    {
+      "id": "q38",
+      "reading": "across",
+      "answer": "Maintenance week is the second week of September, during which no visitors are accepted, and the station is fully operational for maintenance and fieldwork."
+    },
+    {
+      "id": "q39",
+      "reading": "across",
+      "answer": "The beehives produce about 20 kilograms of honey in a good year."
+    },
+    {
+      "id": "q40",
+      "reading": "across",
+      "answer": "A team can keep its data private for up to two years."
+    },
+    {
+      "id": "q41",
+      "reading": "across",
+      "answer": "Dinner is laid out from 12:30 and is vegetarian on lunch, with a packed meal waiting in the cold about two weeks before arrival."
+    },
+    {
+      "id": "q42",
+      "reading": "across",
+      "answer": "A field course may bring up to 16 students."
+    },
+    {
+      "id": "q43",
+      "reading": "across",
+      "answer": "The duty officer changes at 08:00."
+    },
+    {
+      "id": "q44",
+      "reading": "across",
+      "answer": "According to the handbook, showers are limited to four minutes and are rinsed in the grey rinse tank beside the Dive Locker, never under a running tap."
+    },
+    {
+      "id": "q45",
+      "reading": "across",
+      "answer": "If you see a mouse, report it to the duty officer at seeds and soil, and ensure that food is transported in sealed plastic boxes to prevent rodent infestations."
+    },
+    {
+      "id": "q46",
+      "reading": "across",
+      "answer": "The internet connection at Skerra Station has a speed of 50 Mbps down and 10 Mbps up, provided by a satellite link."
+    },
+    {
+      "id": "q01",
+      "reading": "headings",
+      "answer": "Fault code E-417 means the generator failed to start: check the fuel valve and the starter battery, then start it by hand following the card on the shed door."
+    },
+    {
+      "id": "q02",
+      "reading": "headings",
+      "answer": "When the dashboard shows E-520, switch off the Boathouse breaker and call the technical officer."
+    },
+    {
+      "id": "q03",
+      "reading": "headings",
+      "answer": "The code W-12 means that the unit shuts itself down due to conductivity above 800 microsiemens per centimetre, prompting the station to switch to the 2,000 litre reserve of bottled water in the pantry store."
+    },
+    {
+      "id": "q04",
+      "reading": "headings",
+      "answer": "The handbook does not mention an instrument with part number PN 71-0193."
+    },
+    {
+      "id": "q05",
+      "reading": "headings",
+      "answer": "The SeaTrace 300 profiler can be lowered to 600 metres."
+    },
+    {
+      "id": "q06",
+      "reading": "headings",
+      "answer": "The handbook does not mention what \"Barnacle\" refers to."
+    },
+    {
+      "id": "q07",
+      "reading": "headings",
+      "answer": "Old Bertha is the filter coffee machine used at Skerra Station, which makes twelve cups at a time and must be switched off at the wall after use."
+    },
+    {
+      "id": "q08",
+      "reading": "headings",
+      "answer": "Channel 72 is the working channel of the station and is used for communication between the station and its staff."
+    },
+    {
+      "id": "q09",
+      "reading": "headings",
+      "answer": "The parts of a sample code such as SKR-2026-AO-0147 are the station code SKR, the year (2026), the initials of the collector (AO), and a running number (0147)."
+    },
+    {
+      "id": "q10",
+      "reading": "headings",
+      "answer": "The tether of Otter is 200 metres long."
+    },
+    {
+      "id": "q11",
+      "reading": "headings",
+      "answer": "During a Rodent Alert, traps and tracking tunnels are set within the hour, the ferry is told to inspect its hold, and the alert remains open until three weeks pass with no further sign."
+    },
+    {
+      "id": "q12",
+      "reading": "headings",
+      "answer": "Cylinders can be filled with Nitrox 32 in the middle of the day in the Dive Locker."
+    },
+    {
+      "id": "q13",
+      "reading": "headings",
+      "answer": "The boat trip from the mainland takes 2 hours and 15 minutes in normal conditions."
+    },
+    {
+      "id": "q14",
+      "reading": "headings",
+      "answer": "You are allowed to wash your clothes on Wednesdays and Sundays."
+    },
+    {
+      "id": "q15",
+      "reading": "headings",
+      "answer": "The handbook does not say whether there is anywhere on the island where cell service works."
+    },
+    {
+      "id": "q16",
+      "reading": "headings",
+      "answer": "You may take up to 30 kilograms of luggage on the ship."
+    },
+    {
+      "id": "q17",
+      "reading": "headings",
+      "answer": "The electricity is kept for the hours of darkness by using the solar array and the lithium iron phosphate battery bank, which stores enough energy to run the station for about a day and a half."
+    },
+    {
+      "id": "q18",
+      "reading": "headings",
+      "answer": "Matteo Ferrant prepares the food."
+    },
+    {
+      "id": "q19",
+      "reading": "headings",
+      "answer": "According to the Wildlife code, during the pupping season (October to December), you may not come closer than 50 metres to a pup anywhere on the island."
+    },
+    {
+      "id": "q20",
+      "reading": "headings",
+      "answer": "No, you cannot fly your quadcopter next to the bird cliffs, as drones may not fly within 300 metres of any seabird colony."
+    },
+    {
+      "id": "q21",
+      "reading": "headings",
+      "answer": "A beginner is allowed to go up to 18 metres underwater."
+    },
+    {
+      "id": "q22",
+      "reading": "headings",
+      "answer": "When the fire bell rings, we gather at the muster point, which is the lawn around the flagpole in front of the Main House."
+    },
+    {
+      "id": "q23",
+      "reading": "headings",
+      "answer": "The island got rid of its rats in 2009."
+    },
+    {
+      "id": "q24",
+      "reading": "headings",
+      "answer": "The ocean has warmed by 1.1 degrees since 1990, as measured by the mooring near the station."
+    },
+    {
+      "id": "q25",
+      "reading": "headings",
+      "answer": "The place was founded in 1987 by marine biologist Ingrid Solvang."
+    },
+    {
+      "id": "q26",
+      "reading": "headings",
+      "answer": "One night cost a scientist 85 euros."
+    },
+    {
+      "id": "q27",
+      "reading": "headings",
+      "answer": "The handbook does not provide information about the wind speed at which the boats are pulled out of the water."
+    },
+    {
+      "id": "q28",
+      "reading": "headings",
+      "answer": "The backup engine switches itself on when the battery falls below 25 percent."
+    },
+    {
+      "id": "q29",
+      "reading": "headings",
+      "answer": "Leftover meat should go into the sealed green bin."
+    },
+    {
+      "id": "q30",
+      "reading": "headings",
+      "answer": "The handbook does not provide information on how long animals survive if the seawater stops flowing."
+    },
+    {
+      "id": "q31",
+      "reading": "headings",
+      "answer": "A rescue helicopter usually reaches the island about 35 minutes after the call."
+    },
+    {
+      "id": "q32",
+      "reading": "headings",
+      "answer": "The ultra-low freezer, nicknamed the Vault, raises the alarm if the temperature inside rises above minus 65 degrees."
+    },
+    {
+      "id": "q33",
+      "reading": "headings",
+      "answer": "According to the handbook, boats must be back inside the harbour wall 30 minutes before sunset."
+    },
+    {
+      "id": "q34",
+      "reading": "headings",
+      "answer": "When the waves are too high for the ship, the Petrel is cancelled, and the ship does not sail."
+    },
+    {
+      "id": "q35",
+      "reading": "headings",
+      "answer": "The station can sleep 24 people."
+    },
+    {
+      "id": "q36",
+      "reading": "headings",
+      "answer": "A dive plan must be handed to the Dive Officer by 18:00 on the day before the dive."
+    },
+    {
+      "id": "q37",
+      "reading": "headings",
+      "answer": "The Boat Master is Catriona Bell."
+    },
+    {
+      "id": "q38",
+      "reading": "headings",
+      "answer": "Maintenance week is the second week of September, during which no visitors are accepted, and the freezers are defrosted, the boats are lifted out for servicing, and the generator gets its yearly overhaul."
+    },
+    {
+      "id": "q39",
+      "reading": "headings",
+      "answer": "The beehives produce about 20 kilograms of heather honey in a normal year."
+    },
+    {
+      "id": "q40",
+      "reading": "headings",
+      "answer": "The team can keep its data private for two years."
+    },
+    {
+      "id": "q41",
+      "reading": "headings",
+      "answer": "Dinner is at 19:00."
+    },
+    {
+      "id": "q42",
+      "reading": "headings",
+      "answer": "A field course may bring up to 16 students."
+    },
+    {
+      "id": "q43",
+      "reading": "headings",
+      "answer": "The duty officer changes at 08:00."
+    },
+    {
+      "id": "q44",
+      "reading": "headings",
+      "answer": "A shower may last up to four minutes as specified in the handbook."
+    },
+    {
+      "id": "q45",
+      "reading": "headings",
+      "answer": "If you see a mouse, tell the duty officer immediately, as it triggers a Rodent Alert, and do not move or cover the bait stations."
+    },
+    {
+      "id": "q46",
+      "reading": "headings",
+      "answer": "The internet connection at Skerra Station has a download speed of 50 megabits per second and an upload speed of 10 megabits per second."
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+---
+/**
+ * The routes side by side: question, stops, time, and Start or Continue. Takes no props, so
+ * any page can place it (the landing page, /routes/). It fills the width it is given.
+ */
+import { getRoutes } from './build';
+import { timeLabel } from './time';
+
+const built = await getRoutes();
+---
+
+<div class="picker">
+  {built.map((route, r) => (
+    <article class="route" data-route-card={route.spec.id} data-route-end={`${route.href}#next`}>
+      <h3>
+        <a href={route.href}>{route.spec.title}</a>
+      </h3>
+      <p class="question">{route.spec.question}</p>
+      <ol class="stops">
+        {route.stops.map((stop) => (
+          <li>
+            <a href={stop.href ?? route.href} data-route-go={route.spec.id}>
+              {stop.title}
+            </a>
+            <span class="pmark" data-lesson-id={stop.lesson} />
+          </li>
+        ))}
+      </ol>
+      <p class="foot">
+        <a class:list={['button', { 'is-solid': r === 0 }]} href={route.href}>
+          <span data-route-cta={route.stops.map((s) => s.lesson).join(' ')}>See the route</span>
+        </a>
+        <span class="time">
+          {route.stops.length} stops, about {timeLabel(route.time.play)} to read and play
+        </span>
+      </p>
+    </article>
+  ))}
+</div>
+
+<script>
+  import { initRoutes } from './client';
+  initRoutes();
+</script>
+
+<style>
+  .picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .route {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  h3 a {
+    text-decoration: none;
+  }
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.05em;
+  }
+  .question {
+    font-size: var(--fs-3);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  /* The stops on one line of track. */
+  .stops {
+    list-style: none;
+    margin: var(--sp-2) 0;
+    padding: 0;
+  }
+  .stops li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    margin: 0;
+    padding-left: 1.75rem;
+    font-size: var(--fs-1);
+  }
+  .stops li::before {
+    content: '';
+    position: absolute;
+    left: 0.3rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--ink-3);
+  }
+  .stops li:first-child::before {
+    top: 50%;
+  }
+  .stops li:last-child::before {
+    bottom: 50%;
+  }
+  .stops li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: calc(50% - 0.375rem);
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .stops a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .stops a:hover {
+    text-decoration: underline;
+  }
+  .pmark {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3) var(--sp-4);
+    margin-top: auto;
+  }
+  .time {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--sp-2) var(--sp-4);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-ctl);
+    font-size: var(--fs-1);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .button:hover,
+  .button.is-solid {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .button.is-solid:hover {
+    background: var(--ink-2);
+  }
+  @media (min-width: 52rem) {
+    .picker {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .route {
+      padding-right: var(--sp-6);
+      border-bottom: 0;
+    }
+    .route + .route {
+      padding-right: 0;
+      padding-left: var(--sp-6);
+      border-left: 1px solid var(--rule);
+    }
+  }
+</style>

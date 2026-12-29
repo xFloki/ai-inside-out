@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { OrderSteps, Predict } from '@kit';
+import { OrderSteps, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -28,6 +28,7 @@ import {
 } from '@kit/prose';
 import ShapeRow from '@lessons/m04_transformer/l02_self_attention/ShapeRow.astro';
 import Quiz from '@kit/Quiz.svelte';
+import { mask } from '@lessons/m04_transformer/l02_self_attention/write';
 import MatrixWalkthrough from '@lessons/m04_transformer/l02_self_attention/MatrixWalkthrough.svelte';
 import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
 
@@ -329,9 +330,9 @@ A head works in $d_k = d_\text{model} / n_\text{head}$ dimensions. Twelve heads 
 Some heads have one. Many do not, and Michel, Levy and Neubig (2019) found that a large share of the heads of a trained model can be removed with little loss in quality.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Twelve heads as squares; a few are solid, the others are faint">
-    <path class="t-attention" d="M106 16h40v40h-40zM156 16h40v40h-40zM256 16h40v40h-40zM306 16h40v40h-40zM56 70h40v40h-40zM106 70h40v40h-40zM156 70h40v40h-40zM206 70h40v40h-40zM256 70h40v40h-40z" />
-    <path class="f-attention" data-draw="fade" d="M56 16h40v40h-40zM206 16h40v40h-40zM306 70h40v40h-40z" />
+  <Sketch viewBox="0 0 400 130" alt="Twelve heads as squares; two are solid, the others are faint">
+    <path class="t-attention" d="M56 16h40v40h-40zM106 16h40v40h-40zM156 16h40v40h-40zM256 16h40v40h-40zM306 16h40v40h-40zM56 70h40v40h-40zM106 70h40v40h-40zM156 70h40v40h-40zM206 70h40v40h-40zM256 70h40v40h-40z" />
+    <path class="f-attention" data-draw="fade" d="M206 16h40v40h-40zM306 70h40v40h-40z" />
     <text x="200" y="128" text-anchor="middle">solid: a clear job</text>
   </Sketch>
 </Fragment>
@@ -425,6 +426,8 @@ The mask hides the future, but among the tokens it can see, a head still cannot 
     'Scores are dot products and are often negative. Look at the scene.',
   ]}
 />
+
+<WriteCode client:visible {...mask} />
 
 <Exercise title="Show that the past does not depend on the future" difficulty="practice">
   Run `self_attention` with the causal mask on the four-token example. Then replace the vector of

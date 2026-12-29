@@ -38,6 +38,7 @@ const M08 = 'm08_agents';
 const M09 = 'm09_generative_media';
 const M10 = 'm10_reinforcement_learning';
 const M12 = 'm12_production_and_responsibility';
+const M15 = 'm15_ai_engineering';
 
 const entries = {
   // ── Learning from data ────────────────────────────────────
@@ -133,6 +134,20 @@ const entries = {
     long: 'It is 0 when the model is certain and right, and grows without limit as the model becomes certain and wrong.',
     lesson: `${M01}/l02_classification`,
     aka: ['log loss', 'negative log-likelihood'],
+  },
+  recall: {
+    term: 'Recall',
+    short: 'Of all the cases a detector should find, the share that it does find.',
+    long: 'It does not change when those cases become rarer. Also called sensitivity or the true positive rate.',
+    lesson: `${M01}/l04_judging_a_detector`,
+    aka: ['sensitivity', 'true positive rate'],
+  },
+  precision: {
+    term: 'Precision',
+    short: 'Of all the alarms a detector raises, the share that is right.',
+    long: 'It falls when the cases to find become rarer, even if the detector itself does not change.',
+    lesson: `${M01}/l04_judging_a_detector`,
+    aka: ['positive predictive value'],
   },
   overfitting: {
     term: 'Overfitting',
@@ -305,7 +320,7 @@ const entries = {
     term: 'Context window',
     short:
       'The maximum number of tokens a model can take into account at once, counting both the prompt and the reply.',
-    lesson: `${M06}/l03_context_engineering`,
+    lesson: `${M06}/l04_context_engineering`,
     aka: ['context length'],
   },
   temperature: {
@@ -346,25 +361,25 @@ const entries = {
     term: 'Fine-tuning',
     short:
       'Continuing to train a pretrained model on a smaller, specific dataset so that it gets better at one task or style.',
-    lesson: `${M05}/l03_fine_tuning_lora`,
+    lesson: `${M05}/l04_fine_tuning_lora`,
   },
   lora: {
     term: 'LoRA',
     short:
       'Low-rank adaptation: a cheap way to fine-tune in which the original weights stay frozen and a small pair of low-rank matrices added to them is trained instead.',
-    lesson: `${M05}/l03_fine_tuning_lora`,
+    lesson: `${M05}/l04_fine_tuning_lora`,
     aka: ['low-rank adaptation'],
   },
   quantization: {
     term: 'Quantization',
     short:
       'Storing numbers, such as the weights of a model or an embedding, with fewer bits (for example 4 instead of 16), which saves memory and time at a small cost in accuracy.',
-    lesson: `${M05}/l06_efficient_inference`,
+    lesson: `${M05}/l07_efficient_inference`,
   },
   hallucination: {
     term: 'Hallucination',
     short: 'Fluent output that states something false or unsupported as if it were fact.',
-    lesson: `${M05}/l07_evaluation`,
+    lesson: `${M05}/l08_evaluation`,
     aka: ['confabulation'],
   },
 
@@ -378,7 +393,7 @@ const entries = {
     term: 'Tool use',
     short:
       'A model asking for a function to be run by writing a structured request; the surrounding program runs it and hands the result back to the model.',
-    lesson: `${M06}/l04_tool_use`,
+    lesson: `${M06}/l03_tool_use`,
     aka: ['function calling'],
   },
   rag: {
@@ -392,12 +407,12 @@ const entries = {
     term: 'Chunk',
     short:
       'A passage cut from a longer document, small enough to be embedded and retrieved on its own.',
-    lesson: `${M07}/l02_chunking`,
+    lesson: `${M07}/l03_chunking`,
   },
   'vector-database': {
     term: 'Vector database',
     short: 'A store of embeddings that can quickly return the ones nearest to a query vector.',
-    lesson: `${M07}/l03_vector_search`,
+    lesson: `${M07}/l04_vector_search`,
     aka: ['vector store', 'vector index'],
   },
   agent: {
@@ -557,64 +572,77 @@ const entries = {
     term: 'KV cache',
     short:
       'The stored keys and values of tokens already read, so that generating the next token does not process the whole text again.',
-    lesson: `${M04}/l07_modern_variants`,
+    lesson: `${M04}/l07_kv_cache`,
   },
   'mixture-of-experts': {
     term: 'Mixture of experts',
     short:
       'A layer split into several sub-networks of which only a few run for each token, so a model can be large without every token paying for all of it.',
-    lesson: `${M04}/l07_modern_variants`,
+    lesson: `${M04}/l08_modern_variants`,
     aka: ['MoE'],
   },
   'instruction-tuning': {
     term: 'Instruction tuning',
     short:
       'Training a pretrained model on examples of requests with good answers, so that it responds instead of only continuing the text.',
-    lesson: `${M05}/l02_base_to_chat`,
+    lesson: `${M05}/l03_base_to_chat`,
     aka: ['supervised fine-tuning', 'SFT'],
   },
   rlhf: {
     term: 'RLHF',
     short:
       'Reinforcement learning from human feedback: training a model towards the answers people prefer, usually through a reward model that learned those preferences.',
-    lesson: `${M05}/l04_learning_from_feedback`,
+    lesson: `${M05}/l05_learning_from_feedback`,
     aka: ['reinforcement learning from human feedback'],
   },
   dpo: {
     term: 'DPO',
     short:
       'Direct preference optimization: learning from pairs of better and worse answers directly, without a separate reward model.',
-    lesson: `${M05}/l04_learning_from_feedback`,
+    lesson: `${M05}/l05_learning_from_feedback`,
     aka: ['direct preference optimization'],
   },
   perplexity: {
     term: 'Perplexity',
     short:
       'The exponential of the average cross-entropy: roughly, how many tokens the model is hesitating between at each step.',
-    lesson: `${M05}/l06_efficient_inference`,
+    lesson: `${M05}/l07_efficient_inference`,
   },
   distillation: {
     term: 'Distillation',
     short: 'Training a small model to imitate the outputs of a larger one.',
-    lesson: `${M05}/l06_efficient_inference`,
+    lesson: `${M05}/l07_efficient_inference`,
   },
   'speculative-decoding': {
     term: 'Speculative decoding',
     short:
       'Letting a small model draft several tokens that the large model then checks in one pass, which gives the same output faster.',
-    lesson: `${M05}/l06_efficient_inference`,
+    lesson: `${M05}/l07_efficient_inference`,
   },
   eval: {
     term: 'Eval',
     short:
       'A repeatable test of a model or an application: a set of inputs, a way to score the outputs, and a number to compare over time.',
-    lesson: `${M05}/l07_evaluation`,
+    lesson: `${M05}/l08_evaluation`,
     aka: ['evaluation'],
   },
   benchmark: {
     term: 'Benchmark',
     short: 'A public set of tasks with an agreed score, used to compare models with each other.',
-    lesson: `${M05}/l07_evaluation`,
+    lesson: `${M05}/l08_evaluation`,
+  },
+  'model-card': {
+    term: 'Model card',
+    short:
+      'The page its makers publish with a model: what it is for, what it is not for, its license, its size and how it was tested.',
+    lesson: `${M15}/l01_choosing_a_model`,
+  },
+  cascade: {
+    term: 'Cascade',
+    short:
+      'Asking a small, cheap model first and passing on to a larger one only the requests the small one is unsure about.',
+    lesson: `${M15}/l01_choosing_a_model`,
+    aka: ['model cascade'],
   },
 
   // ── Prompting and context ──
@@ -634,7 +662,7 @@ const entries = {
     term: 'Chain of thought',
     short:
       'Intermediate steps written before the final answer, which often makes a multi-step answer more accurate.',
-    lesson: `${M05}/l05_reasoning`,
+    lesson: `${M05}/l06_reasoning`,
     aka: ['CoT'],
   },
   'structured-output': {
@@ -646,13 +674,13 @@ const entries = {
   'context-engineering': {
     term: 'Context engineering',
     short: 'Choosing what goes into the context window at each step, and what stays out.',
-    lesson: `${M06}/l03_context_engineering`,
+    lesson: `${M06}/l04_context_engineering`,
   },
   'prompt-caching': {
     term: 'Prompt caching',
     short:
       'Reusing the work done on an unchanged beginning of a prompt, which makes repeated calls cheaper and faster.',
-    lesson: `${M06}/l03_context_engineering`,
+    lesson: `${M06}/l04_context_engineering`,
   },
 
   // ── Retrieval ──
@@ -666,7 +694,7 @@ const entries = {
     term: 'Nearest neighbors',
     short:
       'The stored vectors closest to a query vector. An exact search compares them all; an approximate one checks only a promising part.',
-    lesson: `${M07}/l03_vector_search`,
+    lesson: `${M07}/l04_vector_search`,
     aka: ['k-NN', 'ANN'],
   },
   'dense-retrieval': {
@@ -680,80 +708,80 @@ const entries = {
     term: 'BM25',
     short:
       'A keyword score that rewards passages containing the query words, more so when a word is rare, with a correction for length.',
-    lesson: `${M07}/l04_hybrid_and_rerank`,
+    lesson: `${M07}/l05_hybrid_and_rerank`,
   },
   idf: {
     term: 'IDF',
     short:
       'Inverse document frequency: a weight that is high for words found in few documents and low for words found in most.',
-    lesson: `${M07}/l04_hybrid_and_rerank`,
+    lesson: `${M07}/l05_hybrid_and_rerank`,
     aka: ['inverse document frequency'],
   },
   'hybrid-search': {
     term: 'Hybrid search',
     short: 'Running a keyword search and an embedding search together and merging their rankings.',
-    lesson: `${M07}/l04_hybrid_and_rerank`,
+    lesson: `${M07}/l05_hybrid_and_rerank`,
   },
   rrf: {
     term: 'Reciprocal rank fusion',
     short:
       'Merging several rankings by giving each result points for its position in every list, whatever the original scores were.',
-    lesson: `${M07}/l04_hybrid_and_rerank`,
+    lesson: `${M07}/l05_hybrid_and_rerank`,
     aka: ['RRF'],
   },
   reranker: {
     term: 'Reranker',
     short:
       'A slower, more careful model that reads the query and each candidate passage together and puts a short list in a better order.',
-    lesson: `${M07}/l04_hybrid_and_rerank`,
+    lesson: `${M07}/l05_hybrid_and_rerank`,
     aka: ['cross-encoder'],
   },
   'late-interaction': {
     term: 'Late interaction',
     short:
       'Keeping one vector per token and matching query tokens to passage tokens at search time, a middle ground between embeddings and a reranker.',
-    lesson: `${M07}/l04_hybrid_and_rerank`,
+    lesson: `${M07}/l05_hybrid_and_rerank`,
     aka: ['ColBERT'],
   },
   'recall-at-k': {
     term: 'Recall@k',
     short: 'The share of the relevant passages that appear among the first k results.',
     long: 'For an approximate index it is measured against exact search: the share of the true k nearest vectors that the index also returns.',
-    lesson: `${M07}/l02_chunking`,
+    lesson: `${M07}/l03_chunking`,
   },
   mrr: {
     term: 'Mean reciprocal rank',
     short:
       'The average, over many queries, of one divided by the position of the first right result.',
-    lesson: `${M07}/l02_chunking`,
+    lesson: `${M07}/l03_chunking`,
     aka: ['MRR'],
   },
   hnsw: {
     term: 'HNSW',
     short:
       'A vector index built as layers of linked neighbors: the search takes long hops on top and short ones below.',
-    lesson: `${M07}/l03_vector_search`,
+    lesson: `${M07}/l04_vector_search`,
     aka: ['hierarchical navigable small world'],
   },
   ivf: {
     term: 'IVF',
     short:
       'A vector index that groups vectors into clusters and searches only the few clusters nearest to the query.',
-    lesson: `${M07}/l03_vector_search`,
+    lesson: `${M07}/l04_vector_search`,
     aka: ['inverted file index'],
   },
   'product-quantization': {
     term: 'Product quantization',
     short:
       'Compressing vectors by cutting each into pieces and storing, for every piece, only the number of its nearest pattern.',
-    lesson: `${M07}/l03_vector_search`,
+    lesson: `${M07}/l04_vector_search`,
     aka: ['PQ'],
   },
   'k-means': {
     term: 'k-means',
     short:
       'Grouping points into k clusters by repeating two steps: assign each point to its nearest center, then move each center to the mean of its points.',
-    lesson: `${M01}/l04_classic_algorithms`,
+    lesson: `${M01}/l05_classic_algorithms`,
   },
 
   hyde: {
@@ -761,7 +789,7 @@ const entries = {
     short:
       'Asking a model to write a made-up answer and searching with that text, because it looks more like the documents than the question does.',
     aka: ['hypothetical document embeddings'],
-    lesson: `${M07}/l05_advanced_rag`,
+    lesson: `${M07}/l06_advanced_rag`,
   },
 
   // ── Agents ──
@@ -939,6 +967,25 @@ const entries = {
     short: 'How much better an action turned out than what was to be expected in that situation.',
     lesson: `${M10}/l02_policy_gradients`,
   },
+  grpo: {
+    term: 'GRPO',
+    short:
+      'Group relative policy optimization: a language model writes several answers to one question, and each becomes more or less likely depending on how it scored against the others.',
+    lesson: `${M10}/l04_write_a_reward`,
+  },
+  'reward-hacking': {
+    term: 'Reward hacking',
+    short:
+      'Collecting the reward by a route that its author did not intend, without doing what the reward was meant to measure.',
+    aka: ['specification gaming'],
+    lesson: `${M10}/l04_write_a_reward`,
+  },
+  environment: {
+    term: 'Environment',
+    short:
+      'What an agent acts in: it starts an episode, answers every action with what the agent sees next, and pays the reward.',
+    lesson: `${M10}/l04_write_a_reward`,
+  },
   'monte-carlo-tree-search': {
     term: 'Monte Carlo tree search',
     short:
@@ -957,6 +1004,26 @@ const entries = {
     short:
       'Learning a game by playing against yourself, so the opponent is always about as strong as you are.',
     lesson: `${M10}/l03_search_and_self_play`,
+  },
+
+  // ── AI engineering ───────────────────────────────────────
+  'software-regression': {
+    term: 'Regression (in software)',
+    short: 'Something that worked before a change and does not work after it.',
+    lesson: 'm15_ai_engineering/l03_changing_without_breaking',
+  },
+  'canary-release': {
+    term: 'Canary release',
+    short:
+      'Giving a new version to a small share of the users first, and watching it, while the rest keep the old one.',
+    lesson: 'm15_ai_engineering/l03_changing_without_breaking',
+  },
+  'continuous-integration': {
+    term: 'Continuous integration',
+    short:
+      'A service that runs your checks on every proposed change, and can refuse the ones that fail.',
+    aka: ['CI'],
+    lesson: 'm15_ai_engineering/l03_changing_without_breaking',
   },
 } satisfies Record<string, GlossaryEntry>;
 

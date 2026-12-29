@@ -1,23 +1,25 @@
 # FV status (visual layer: prose patterns, lesson shell, landing page)
 
-Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 06:10 Europe/Madrid
+Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 23:45 Europe/Madrid
 
 Started on the project owner's request of 02:42: the site should have life and movement and not read as a
 long column of markdown. FV shares `web/` with FW; the split is below.
 
 ## Milestones
 
-| Milestone                                                                                  | State       |
-| ------------------------------------------------------------------------------------------ | ----------- |
-| Research on visual teaching (`docs/research/visual-teaching.md`)                           | done        |
-| Paper patterns in `web/src/kit/prose/`, gallery `/kit/patterns/`, guide `docs/PATTERNS.md` | done        |
-| Lesson shell: header, what is inside, progress line, section rail (`layouts/Lesson.astro`) | done        |
-| Landing page with a live piece on real GPT-2 data, three ways, piece gallery, palette      | done        |
-| Reference lesson page rebuilt with the patterns, FW exercises placed, two reviews applied  | done        |
-| Module pages with captured pieces (`lib/films.ts`, `components/FilmThumb.astro`)           | done        |
-| Patterns into the lesson template, conventions and doctor (with FH)                        | done by FH  |
-| Modules 0, 1 (l02, l03), 2 (l01 to l05), 4 (l01 to l04) and 14 (l01, l02) on the patterns  | done        |
-| Other finished lessons brought to the new level (with their blocks)                        | in progress |
+| Milestone                                                                                  | State      |
+| ------------------------------------------------------------------------------------------ | ---------- |
+| Research on visual teaching (`docs/research/visual-teaching.md`)                           | done       |
+| Paper patterns in `web/src/kit/prose/`, gallery `/kit/patterns/`, guide `docs/PATTERNS.md` | done       |
+| Lesson shell: header, what is inside, progress line, section rail (`layouts/Lesson.astro`) | done       |
+| Landing page with a live piece on real GPT-2 data, three ways, piece gallery, palette      | done       |
+| Reference lesson page rebuilt with the patterns, FW exercises placed, two reviews applied  | done       |
+| Module pages with captured pieces (`lib/films.ts`, `components/FilmThumb.astro`)           | done       |
+| Patterns into the lesson template, conventions and doctor (with FH)                        | done by FH |
+| Modules 0, 1 (l02, l03), 2 (l01 to l05), 4 (l01 to l04) and 14 (l01, l02) on the patterns  | done       |
+| Other finished lessons brought to the new level (with their blocks)                        | done       |
+| The opened model in 3D on the landing page, in small in every lesson header                | done       |
+| Calmer frame: fewer lines in pieces, headings, course map and site header                  | done       |
 
 ## Who edits what in `web/` (agreed with FW, 02:45)
 
@@ -92,6 +94,20 @@ pages are fixed; those in pieces, Python and Java went to Momento and Moka, who 
 
 A later fresh review of the reference lesson (Delta) found one false claim in a quiz: that points more
 spread along x always lower the largest learning rate. Fixed and checked, and the clip was recorded again.
+
+## Clips with their own capture settings
+
+All 34 clips were recorded again on 29 December with the calmer frame. `pnpm capture <lessonId> --piece <id>`
+is enough for 28 of them. These six show the wrong moment without extra flags:
+
+| Piece                                     | Flags                       |
+| ----------------------------------------- | --------------------------- |
+| m03 tokenization, `bpe-training`          | `--to 7.5`                  |
+| m05 interpretability, `logit-lens`        | `--poster 6.9`              |
+| m06 structured output, `grammar-mask`     | `--from 41.6 --poster 47.4` |
+| m06 context engineering, `context-window` | `--to 8 --poster 5.9`       |
+| m09 diffusion, `denoising-lab`            | `--poster 13.9`             |
+| m09 latent diffusion, `guided-paths`      | `--poster 6.9`              |
 
 ## Known gaps
 
