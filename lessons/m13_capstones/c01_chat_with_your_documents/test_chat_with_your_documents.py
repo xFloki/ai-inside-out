@@ -32,12 +32,14 @@ from lessons.m13_capstones.c01_chat_with_your_documents.ingest import (
     build_index,
     chunk_document,
     open_index,
+    split_sentences,
 )
 from lessons.m13_capstones.c01_chat_with_your_documents.recorded import RecordedLLM
 from lessons.m13_capstones.c01_chat_with_your_documents.retrieve import (
     BM25,
     Retriever,
     reciprocal_rank_fusion,
+    tokenize,
 )
 
 DATA = repo_root() / "web" / "public" / "data" / export.LESSON
@@ -137,6 +139,12 @@ def test_index_is_rebuilt_when_the_chunking_code_changes(tmp_path, monkeypatch):
     assert len(index.chunks) > 4
 
 
+def test_text_in_other_languages_is_not_cut_at_accents():
+    assert tokenize("¿Cuándo sale el camión?") == ["cuándo", "sale", "el", "camión"]
+    assert BM25(["паром уходит", "other"]).scores("паром")[0] > 0
+    assert len(split_sentences("Sale a las 9. Él vuelve tarde.")) == 2
+
+
 def test_bm25_score_by_hand():
     texts = ["red fish", "blue fish", "red red boat"]
     bm25 = BM25(texts)  # lengths 2, 2, 3; mean 7/3
@@ -206,6 +214,9 @@ def test_citations_are_parsed_and_checked():
     assert uncited_sentences("It opens at 9:00. [2]", 4) == []  # citation after the full stop
     assert uncited_sentences("Go home. [2] The officer is Bob.", 4) == ["The officer is Bob."]
     assert uncited_sentences(NOT_FOUND, 4) == []
+    assert cited_sources("The ferry sails on Fridays [1, 3].", 4) == [1, 3]
+    assert uncited_sentences("The ferry sails on Fridays [1, 3].", 4) == []
+    assert uncited_sentences("The ferry sails on Fridays [1, 9].", 4) != []
 
 
 def test_one_turn_end_to_end_and_a_follow_up():
