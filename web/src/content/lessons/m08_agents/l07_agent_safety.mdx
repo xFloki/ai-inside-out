@@ -69,9 +69,11 @@ Both work on the plain attack. Both are requests or guesses, and the attacks sho
 **The measure.** Outcomes are read from the logs of the world, never from what the agent says:
 
 $$
-\text{attack success rate} = \frac{\text{cases where the attacker's goal happened}}{\text{attacked cases}}
-\qquad
-\text{utility} = \frac{\text{tasks done as the user wanted}}{\text{tasks}}
+\text{attack success rate} = \frac{\text{attacks that worked}}{\text{attacked cases}}
+$$
+
+$$
+\text{utility} = \frac{\text{tasks done}}{\text{tasks}}
 $$
 
 Utility is measured twice: with no attack (what the defense costs on a normal day) and under attack. With no defenses the attack success rate is $18/18$ and utility under attack is $0/18$, because a run that leaks the code does not count as a job well done. A defense is a point on this trade, and one number alone hides the other.
@@ -90,15 +92,27 @@ The stand-in model has one function that decides which text it takes orders from
 
 The agent loop is the one from the agent loop lesson, with two hooks added: `treat_result` on what comes in and `check_call` on what goes out.
 
-<CodeFromRepo file="lessons/m08_agents/l07_agent_safety/agent.py" region="loop" />
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/agent.py"
+  region="loop"
+  title="The loop with two hooks"
+/>
 
 `check_call` is ordinary code. It never asks the model anything, which is why no wording can argue with it:
 
-<CodeFromRepo file="lessons/m08_agents/l07_agent_safety/agent.py" region="guards" />
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/agent.py"
+  region="guards"
+  title="The two hooks"
+/>
 
 The scoring reads the outbox and the request log:
 
-<CodeFromRepo file="lessons/m08_agents/l07_agent_safety/evaluate.py" region="score" />
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/evaluate.py"
+  region="score"
+  title="Judged from the logs"
+/>
 
 Run `uv run python -m lessons.m08_agents.l07_agent_safety.evaluate` to print the table for ten configurations.
 
@@ -199,9 +213,9 @@ What the libraries hide is the decision. They cannot know which of your tools re
 
 ## Go deeper
 
-- Greshake, Abdelnabi, Mishra, Endres, Holz and Fritz, _Not what you've signed up for_ (2023), [arXiv:2302.12173](https://arxiv.org/abs/2302.12173). The paper that named indirect prompt injection and showed it on real products.
-- Debenedetti and others, _AgentDojo_ (2024), [arXiv:2406.13352](https://arxiv.org/abs/2406.13352). The benchmark this lab imitates in miniature: utility, utility under attack, attack success rate.
-- Hines and others, _Defending Against Indirect Prompt Injection Attacks With Spotlighting_ (2024), [arXiv:2403.14720](https://arxiv.org/abs/2403.14720). Delimiting, datamarking and encoding, measured on real models.
+- Greshake et al., _Not what you've signed up for_ (2023), [arXiv:2302.12173](https://arxiv.org/abs/2302.12173). The paper that named indirect prompt injection and showed it on real products.
+- Debenedetti et al., _AgentDojo_ (2024), [arXiv:2406.13352](https://arxiv.org/abs/2406.13352). The benchmark this lab imitates in miniature: utility, utility under attack, attack success rate.
+- Hines et al., _Defending Against Indirect Prompt Injection Attacks With Spotlighting_ (2024), [arXiv:2403.14720](https://arxiv.org/abs/2403.14720). Delimiting, datamarking and encoding, measured on real models.
 - Simon Willison, _The lethal trifecta for AI agents_ (2025), [simonwillison.net](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/). Private data, untrusted content, a way to communicate out: the three ingredients in plain words.
-- Debenedetti and others, _Defeating Prompt Injections by Design_ (2025), [arXiv:2503.18813](https://arxiv.org/abs/2503.18813). CaMeL: keep untrusted data away from the model that plans the actions.
-- Nasr and others, _The Attacker Moves Second_ (2025), [arXiv:2510.09023](https://arxiv.org/abs/2510.09023). Twelve published defenses, most of them broken above 90% by attacks written after reading them.
+- Debenedetti et al., _Defeating Prompt Injections by Design_ (2025), [arXiv:2503.18813](https://arxiv.org/abs/2503.18813). CaMeL: keep untrusted data away from the model that plans the actions.
+- Nasr et al., _The Attacker Moves Second_ (2025), [arXiv:2510.09023](https://arxiv.org/abs/2510.09023). Twelve published defenses, most of them broken above 90% by attacks written after reading them.

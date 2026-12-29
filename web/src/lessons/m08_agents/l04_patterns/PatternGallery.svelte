@@ -64,7 +64,7 @@
     gallery?.patterns.find((p) => p.id === patternId) ?? null,
   );
   const run = $derived<PatternRun | null>(pattern?.runs.find((r) => r.id === runId) ?? null);
-  const beats = $derived(pattern && run ? toBeats(pattern, run) : []);
+  const beats = $derived(run ? toBeats(run) : []);
   const nodes = $derived(pattern && run ? diagramNodes(pattern, run) : []);
   const edges = $derived(pattern ? diagramEdges(pattern, nodes) : []);
   const messages = $derived(toMessages(beats, edges, BEAT));
@@ -179,7 +179,13 @@
                   <p class="who">input</p>
                   <p class="text">{run.input}</p>
                 {:else if finished}
-                  <p class="who">{beat.nodes[0] === 'stop' ? 'stopped' : 'result'}</p>
+                  <p class="who">
+                    {run.end === 'out'
+                      ? 'result'
+                      : run.result
+                        ? 'last draft, not accepted'
+                        : 'stopped'}
+                  </p>
                   <p class="text">
                     {run.result || 'Nothing is published: the gate stopped the chain.'}
                   </p>
@@ -253,6 +259,9 @@
     <p class="decides">
       <strong>Who decides the path.</strong>
       {pattern?.decided_by ?? ''}
+      <br />
+      <strong>Use it when.</strong>
+      {pattern?.when_to_use ?? ''}
     </p>
     <Legend
       items={[

@@ -14,11 +14,11 @@ import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import PatternGallery from '@lessons/m08_agents/l04_patterns/PatternGallery.svelte';
 
-A job is too big for one prompt: turn a changelog into a release announcement in Spanish, answer support tickets of three kinds, review a function for three kinds of problems. You could hand a model some tools and let it loop until it says it is done. Or you could write the steps yourself and call the model at each one. Which is better, and what does each cost?
+A job is too big for one prompt: turn a changelog into a release announcement in Spanish, answer support tickets of three kinds, review a function for three kinds of problems. You could hand a model some tools and let it loop until it says it is done. Or you could write the steps yourself and call the model at each one. When is fixed code the better choice, and what does each way of wiring the calls cost?
 
 <PatternGallery client:load />
 
-Each diagram is a few lines of ordinary code around model calls. The violet boxes are calls, the plain boxes are code, and in every pattern the code decides at least part of the path. The model here is scripted so the runs are the same every time. The prompts, the token counts and the plumbing are real, and the clock is simulated: every call costs 0.4 s plus 0.02 s per token it writes.
+Each diagram is a few lines of ordinary code around model calls. The violet boxes are calls, the plain boxes are code, and in every pattern the code decides at least part of the path. The model here is scripted so the runs are the same every time. The prompts and the plumbing are real. Tokens are estimated at 4 characters each, and the clock is simulated: every call costs 0.4 s plus 0.02 s per token it writes.
 
 ## The idea in one sentence
 
@@ -49,7 +49,7 @@ Here is every pattern on one input each, from the same runs the gallery plays.
 | orchestrator-workers | a migration guide | 6           | 504    | 3.5 s |
 | evaluator-optimizer  | offline mode      | 6           | 392    | 3.9 s |
 
-The rows go from least to most freedom for the model. In the first five, your code chose the path, and in routing the model only picked among branches you wrote. In the last three the model wrote the plan or decided when to stop, and those rows cannot tell you their cost before they run.
+The rows go from least to most freedom for the model. In the first five, your code chose the path, and in routing the model only picked among branches you wrote. In the last three the model wrote the plan or decided when to stop, and there you can only bound the number of calls, not know it, before the run.
 
 ## Inside
 
@@ -59,7 +59,7 @@ $$
 T_{\text{chain}} = t_1 + t_2 + \dots + t_n
 $$
 
-For the clear changelog that is $0.82 + 1.08 + 1.10 = 3.0$ s. Errors add up too. If each step is right 95% of the time, three steps are all right $0.95^3 = 86\%$ of the time. A **gate** is a plain check between steps: here, that the summary names a version number. The summary of the vague changelog ("cleanup, perf tweaks") does not, and the chain stops after 46 tokens instead of 215.
+For the clear changelog that is $0.82 + 1.04 + 1.12 = 2.98$ s. Errors compound too. If each step is right 95% of the time, three steps are all right $0.95^3 = 86\%$ of the time. A **gate** is a plain check between steps: here, that the summary names a version number. The vague changelog says "Tern 2.4.1", the prompt asks to keep the number, and the model drops it anyway. One regular expression notices, and the chain stops after 46 tokens, before a wrong announcement is drafted and translated.
 
 **2. Routing.** One call classifies, then code sends the input to the prompt written for that class. Each branch can use a different prompt, different tools or a cheaper model. The classifier's answer is data to check, never a command: that is the `sales` example above.
 
@@ -85,7 +85,7 @@ An agent is the next step on this ladder: the model also chooses which tool to c
 
 ## Code
 
-Every pattern is one function in `patterns.py`. `ask(llm, name, prompt)` is one model call, and `note` records what the code decided.
+Every pattern is one short function in `patterns.py`, two for parallelization. `ask(llm, node, prompt)` is one model call, and `note` records what the code decided.
 
 A chain is a loop with an optional gate:
 
@@ -99,23 +99,30 @@ The evaluator loop keeps the critiques and stops at `max_rounds`:
 
 <CodeFromRepo file="lessons/m08_agents/l04_patterns/patterns.py" region="evaluate" />
 
-The other two are in the same file. Run `uv run python -m lessons.m08_agents.l04_patterns.demo` to print every run of the gallery.
+The others are in the same file. Run `uv run python -m lessons.m08_agents.l04_patterns.demo` to print every run of the gallery.
 
 ### With real libraries
 
-You do not need a framework for these. The functions take any `LLM` from `lessons/common/llm.py`, and `get_llm()` returns the backend named in the `AIO_LLM` environment variable, so a local or hosted model runs the same code. Two things differ in production. Parallel calls need real concurrency, such as `asyncio.gather` over an async client; here `parallel` only tells the simulated clock that the calls overlap. And replies are messier than a scripted model's, so the parsing in `route` and `orchestrate` is where real systems use structured output.
+You do not need a framework for these. The functions take any `LLM` from `lessons/common/llm.py`, and `get_llm()` returns the backend named in the `AIO_LLM` environment variable, so a local or hosted model runs the same code. What changes with a hosted model is the waiting. `parallel_sections` only tells the simulated clock that its calls overlap. With an async client they really do, and `asyncio.gather` is the whole pattern:
 
-Frameworks give you these shapes ready-made, plus retries, tracing and state that survives a crash. The agent graphs lesson builds that layer. What a framework hides is how little is underneath: a loop, a dictionary lookup, a list comprehension.
+<CodeFromRepo
+  file="lessons/m08_agents/l04_patterns/async_sections.py"
+  region="gather"
+  title="Sectioning with the Anthropic client"
+/>
+
+Frameworks such as LangGraph give you these shapes ready-made, plus retries, tracing and state that survives a crash. What they hide is how little is underneath: a loop, a dictionary lookup, a list comprehension.
 
 ## Pitfalls
 
 <Callout kind="pitfall" title="Reaching for an agent when a chain would do">
-  An agent that picks its own steps looks general, and it is slower, costlier and harder to test. If
-  you can write the steps on paper before seeing the input, write them in code. Keep the agent for
-  tasks where the number and kind of steps depend on what it finds.
+  An agent that picks its own steps looks general, and it costs more and is harder to test: in June
+  2025 Anthropic reported that its agents used about four times the tokens of a chat. If you can
+  write the steps on paper before seeing the input, write them in code. Keep the agent for tasks
+  where the number and kind of steps depend on what it finds.
 </Callout>
 
-- **Voters that agree for the wrong reason.** Three calls to one model with one prompt mostly repeat the same mistake, so the formula above no longer holds. Vary the prompt, the model or the evidence each voter sees.
+- **Voters that agree for the wrong reason.** At temperature 0, three calls with one prompt give one answer three times. Sampling makes the answers differ and voting starts to help, but the mistakes are still related, so the gain is smaller than the formula says. Vary the prompt, the model or the evidence each voter sees.
 - **A loop without a cap.** The encryption run would revise forever. Every loop the model controls needs a limit that your code enforces, and a plan for what to return when it is hit.
 - **Trusting the label.** A classifier can answer outside the list, with other casing, or with a sentence. Validate, and decide the fallback on purpose.
 - **Parallel work that is not independent.** If section B needs section A's answer, running them together gives you two answers that contradict each other.
@@ -195,6 +202,6 @@ Frameworks give you these shapes ready-made, plus retries, tracing and state tha
 ## Go deeper
 
 - Erik Schluntz and Barry Zhang, _Building effective agents_ (Anthropic, 2024), [anthropic.com](https://www.anthropic.com/engineering/building-effective-agents). The article that named these five patterns and the workflow and agent distinction.
-- Yao and others, _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The loop at the top of the ladder: the model reasons, acts and reads the result.
-- Wang and others, _Self-Consistency Improves Chain of Thought Reasoning in Language Models_ (2022), [arXiv:2203.11171](https://arxiv.org/abs/2203.11171). Voting over several samples of one model, with measurements of when it helps.
-- Madaan and others, _Self-Refine: Iterative Refinement with Self-Feedback_ (2023), [arXiv:2303.17651](https://arxiv.org/abs/2303.17651). The evaluator-optimizer loop studied on seven tasks.
+- Yao et al., _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The loop at the top of the ladder: the model reasons, acts and reads the result.
+- Wang et al., _Self-Consistency Improves Chain of Thought Reasoning in Language Models_ (2022), [arXiv:2203.11171](https://arxiv.org/abs/2203.11171). Voting over several samples of one model, with measurements of when it helps.
+- Madaan et al., _Self-Refine: Iterative Refinement with Self-Feedback_ (2023), [arXiv:2303.17651](https://arxiv.org/abs/2303.17651). The evaluator-optimizer loop studied on seven tasks.

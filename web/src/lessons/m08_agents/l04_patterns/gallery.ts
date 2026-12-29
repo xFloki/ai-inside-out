@@ -33,6 +33,8 @@ export interface PatternRun {
   steps: PatternStep[];
   result: string;
   outcome: string;
+  /** Where the run ends: the output, or "stop" when a gate or a round cap ended it. */
+  end: 'out' | 'stop';
   summary: { calls: number; tokens: number; seconds: number };
 }
 
@@ -71,14 +73,8 @@ const KIND: Record<PatternNode['kind'], ColorKind> = {
   output: 'prob',
 };
 
-/** Where a run ends: the chain's gate can send it to "stop" instead of the output. */
-export function endNode(pattern: Pattern, run: PatternRun): string {
-  const hasStop = pattern.nodes.some((n) => n.id === 'stop');
-  return hasStop && run.result === '' ? 'stop' : 'out';
-}
-
 /** Input, then the steps (simultaneous ones together), then the end. */
-export function toBeats(pattern: Pattern, run: PatternRun): Beat[] {
+export function toBeats(run: PatternRun): Beat[] {
   const beats: Beat[] = [{ nodes: ['in'], steps: [], clock: 0, calls: 0, tokens: 0 }];
   let calls = 0;
   let tokens = 0;
@@ -102,7 +98,7 @@ export function toBeats(pattern: Pattern, run: PatternRun): Beat[] {
     }
   }
   const end = beats[beats.length - 1];
-  beats.push({ nodes: [endNode(pattern, run)], steps: [], clock: end.clock, calls, tokens });
+  beats.push({ nodes: [run.end], steps: [], clock: end.clock, calls, tokens });
   return beats;
 }
 
@@ -136,7 +132,7 @@ export function diagramEdges(pattern: Pattern, nodes: readonly FlowNode[]): Flow
         to: e.to,
         label: e.label || undefined,
         dashed: e.to === 'stop' || back,
-        ...(back ? { curve: 0.45, fromSide: 'bottom' as const, toSide: 'bottom' as const } : {}),
+        ...(back ? { curve: -0.22, fromSide: 'top' as const, toSide: 'top' as const } : {}),
       };
     });
 }
