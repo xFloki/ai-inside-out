@@ -33,7 +33,7 @@
     /** Sorted by x. `[x, y]` pairs or `{ x, y }` objects. */
     points: readonly (readonly [number, number])[] | readonly { x: number; y: number }[];
     /** Dashed stroke: a second way to tell lines apart (e.g. validation against training). */
-    dashed?: boolean;
+    dashed?: boolean | 'dotted';
     /** Fill a light wash under the line. */
     area?: boolean;
   }
@@ -464,34 +464,29 @@
     });
     const head = `${xLabel ? `${xLabel} ` : ''}${xText(x)}`;
 
-    // The tooltip's size, from the mono metrics, so it can be kept inside the chart.
-    const rowWidth = Math.max(
-      0,
-      ...rows.map((r) => 22 + monoWidth(r.name) + 16 + monoWidth(r.value)),
-    );
-    const w = Math.max(monoWidth(head), rowWidth) + 22;
+    // The tooltip's height, so it can be kept inside the chart. It minds its width itself.
     const h = (rows.length + 1) * 17 + 14;
     const dotsY = rows.flatMap((r) => (r.dot ? [r.dot.py] : []));
     const anchorY = hover.keyboard ? Math.min(plotBottom, ...dotsY) : hover.y;
-    const fitsRight = px + 12 + w <= width;
-    const fitsLeft = px - 12 - w >= 0;
-    const flip = !fitsRight && fitsLeft;
     return {
       x,
       px,
       rows,
       head,
-      flip,
-      tipX: fitsRight || fitsLeft ? px : Math.max(-12, width - 12 - w),
       tipY: clamp(anchorY, Math.min(h + 10, height), height),
     };
   });
+
+  function markOf(dashed: boolean | 'dotted') {
+    if (dashed === 'dotted') return 'dots' as const;
+    return dashed ? ('dash' as const) : ('line' as const);
+  }
 
   const legendItems = $derived(
     data.map((s) => ({
       kind: s.kind,
       label: s.name,
-      mark: s.dashed ? ('dash' as const) : ('line' as const),
+      mark: markOf(s.dashed),
     })),
   );
 
@@ -683,11 +678,18 @@
             />
           {/if}
           {#if dim}
-            <path class="line is-ahead" class:is-dashed={s.dashed} d={s.line} stroke={s.color} />
+            <path
+              class="line is-ahead"
+              class:is-dashed={s.dashed === true}
+              class:is-dotted={s.dashed === 'dotted'}
+              d={s.line}
+              stroke={s.color}
+            />
           {/if}
           <path
             class="line"
-            class:is-dashed={s.dashed}
+            class:is-dashed={s.dashed === true}
+            class:is-dotted={s.dashed === 'dotted'}
             d={s.line}
             stroke={s.color}
             clip-path={dim ? `url(#${uid}-past)` : undefined}
@@ -725,14 +727,17 @@
       {/each}
 
       {#each endMarks as e (e.i)}
-        <circle
-          class="dot"
-          class:is-ahead={dim && cursor !== null && e.x > cursor}
-          cx={e.px}
-          cy={e.py}
-          r="4"
-          fill={e.color}
-        />
+        <!-- With a cursor, only the dot at the cursor is drawn: it marks "now". -->
+        {#if cursor === null}
+          <circle
+            class="dot"
+            class:is-ahead={dim && cursor !== null && e.x > cursor}
+            cx={e.px}
+            cy={e.py}
+            r="4"
+            fill={e.color}
+          />
+        {/if}
         {#if naming === 'direct'}
           <text class="name" x={e.px + 10} y={e.py} dy="0.34em">{e.name}</text>
         {/if}
@@ -758,17 +763,17 @@
       {/if}
     </svg>
 
-    <Tooltip
-      x={probe?.tipX ?? 0}
-      y={probe?.tipY ?? 0}
-      visible={probe !== null}
-      bound={probe?.flip ? probe.tipX : Infinity}
-    >
+    <Tooltip x={probe?.px ?? 0} y={probe?.tipY ?? 0} visible={probe !== null} bound={width}>
       {#if probe}
         <div class="tip-head">{probe.head}</div>
         {#each probe.rows as r, i (i)}
           <div class="tip-row">
-            <span class="tip-key" class:is-dashed={r.dashed} style:--c={r.color} aria-hidden="true"
+            <span
+              class="tip-key"
+              class:is-dashed={r.dashed === true}
+              class:is-dotted={r.dashed === 'dotted'}
+              style:--c={r.color}
+              aria-hidden="true"
             ></span>
             <span class="tip-name">{r.name}</span>
             <strong>{r.value}</strong>
@@ -819,6 +824,9 @@
   .line.is-dashed {
     stroke-dasharray: 6 5;
     stroke-linecap: butt;
+  }
+  .line.is-dotted {
+    stroke-dasharray: 0 5;
   }
   .is-ahead {
     opacity: 0.4;
@@ -893,6 +901,9 @@
   }
   .tip-key.is-dashed {
     background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px);
+  }
+  .tip-key.is-dotted {
+    background: repeating-linear-gradient(90deg, var(--c) 0 2px, transparent 2px 5px);
   }
   .tip-name {
     flex: 1 1 auto;

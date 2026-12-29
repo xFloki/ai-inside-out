@@ -74,5 +74,7 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 03:30 Europe/Madri
   They are warnings only; a kit-wide move to attachments is not done.
 - `chart/Tooltip.svelte` flips near the right edge but does not clamp itself; `LineChart` and
   `Scatter` work around it.
+- **Private preview.** `node web/scripts/artifact.mjs <folder>` turns the built site into a folder that works from any
+  address (relative paths, one script, data packed per module). Used until GitHub Pages is on.
 - No Pyodide yet: Python runs from the repository, not in the page.
 - `aria-live` announcements were checked by reading the region's text, not with a screen reader.
