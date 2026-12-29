@@ -112,9 +112,9 @@ def train_policy_gradient(
     answers: Sequence[str],
     rng: np.random.Generator,
     *,
-    lr: float = 1.0,
-    steps: int = 200,
-    batch: int = 8,
+    lr: float = 0.3,
+    steps: int = 300,
+    batch: int = 32,
     kl_coef: float = 0.0,
 ) -> dict[str, list]:
     """REINFORCE with a baseline: sample answers, check them, make the rewarded ones more likely."""
@@ -155,7 +155,7 @@ def main() -> None:
 
     print(f"2. A reward that a program checks. Prompt: {ARITHMETIC_PROMPT}")
     history = train_policy_gradient(ANSWER_REF_LOGITS, ANSWERS, rng)
-    for step in (0, 10, 50, 200):
+    for step in (0, 10, 50, 100, 300):
         probs = history["probs"][step]
         print(
             f'   step {step:>3}: P("42") = {probs[0]:5.1%}   most likely: "{ANSWERS[probs.argmax()]}"'

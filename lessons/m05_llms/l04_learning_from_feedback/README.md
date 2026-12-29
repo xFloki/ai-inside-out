@@ -71,9 +71,10 @@ Expected output of `rewards`:
 
 2. A reward that a program checks. Prompt: 17 + 25 = ?
    step   0: P("42") = 12.5%   most likely: "43"
-   step  10: P("42") = 62.5%   most likely: "42"
-   step  50: P("42") = 98.4%   most likely: "42"
-   step 200: P("42") = 99.6%   most likely: "42"
+   step  10: P("42") = 18.7%   most likely: "43"
+   step  50: P("42") = 83.6%   most likely: "42"
+   step 100: P("42") = 95.0%   most likely: "42"
+   step 300: P("42") = 98.9%   most likely: "42"
 ```
 
 ## How it works

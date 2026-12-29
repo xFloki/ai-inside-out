@@ -50,7 +50,7 @@ SWEEP_BETAS = (0.1, 0.25, 0.5, 1.0, 2.0, 4.0)
 SWEEP_STEPS = (10, 50, 200, 1000)
 SATISFIED_LOSS = 0.05  # a pair counts as "satisfied" once its loss is below this
 RLHF_BETAS = (4.0, 1.0, 0.25)
-PG_LR, PG_STEPS, PG_BATCH, PG_KL_COEF = 1.0, 200, 8, 0.3
+PG_LR, PG_STEPS, PG_BATCH, PG_KL_COEF = 0.3, 300, 32, 0.3
 RARE_LOGIT = -10.0  # the right answer starts with a probability of about 0.0004%
 
 
