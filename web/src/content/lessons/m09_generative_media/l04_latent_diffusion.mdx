@@ -183,15 +183,16 @@ One line of the guidance function does the steering. Write it.
   code={`
     without = predict(x, t, NO_LABEL)
     with_label = predict(x, t, label)
-    return without + {{1}} * ({{2}})
+    change = {{1}}
+    return without + {{2}} * change
   `}
   blanks={[
-    { accept: ['scale'], hint: 'The knob multiplies the difference.', width: 8 },
     {
       accept: ['with_label - without'],
       hint: 'What does the label change? Go from “without” to “with”.',
       width: 22,
     },
+    { accept: ['scale'], hint: 'The knob multiplies the change.', width: 8 },
   ]}
   explain="At scale 0 only `without` is left. At scale 1 the two `without` cancel and `with_label` remains. Above 1 the result goes past it."
 />
@@ -333,7 +334,7 @@ Diffusion expects data with a spread of about 1. Our VAE’s codes already have 
     <circle class="f-vector" cx="300" cy="76" r="4" />
     <circle class="f-vector" cx="148" cy="60" r="4" />
     <circle class="f-vector" cx="330" cy="48" r="4" />
-    <text x="234" y="60">expected spread</text>
+    <text x="200" y="122" text-anchor="middle">expected spread</text>
   </Sketch>
 </Fragment>
 </Tile>

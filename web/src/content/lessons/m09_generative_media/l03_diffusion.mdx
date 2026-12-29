@@ -187,17 +187,19 @@ You have read the four functions above. Write the two lines that make a training
   question="Complete the training step: make the noisy points, then compare the network's answer with the right target."
   code={`
     eps = rng.normal(size=x0.shape)
-    x_t = signal * x0 + noise * {{1}}
+    x_t = signal * x0
+    x_t += noise * {{1}}
     eps_pred = model(x_t, t)
-    loss = ((eps_pred - {{2}}) ** 2).mean()
+    error = eps_pred - {{2}}
+    loss = (error ** 2).mean()
   `}
   blanks={[
     {
       accept: ['eps'],
       hint: 'The noise factor scales the random numbers drawn one line above.',
-      width: 8,
+      width: 5,
     },
-    { accept: ['eps'], hint: 'The network predicts the noise, not the clean point.', width: 8 },
+    { accept: ['eps'], hint: 'The network predicts the noise, not the clean point.', width: 5 },
   ]}
   explain="The same `eps` appears twice: it goes into the point, and it is the answer the network should find."
 />
