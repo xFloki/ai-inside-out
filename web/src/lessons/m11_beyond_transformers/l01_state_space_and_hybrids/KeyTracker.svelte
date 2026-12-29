@@ -99,8 +99,9 @@
           {/each}
         </div>
         <p class="note">
-          One square per memory slot. Bright: it keeps its content at this event. Dark: it lets go.
-          “Key left” follows the slot that holds the last key best.
+          One square per memory slot. Its brightness is what would be left after ten events like
+          this one, so a slot that keeps 80% each time is already nearly dark. “Key left” follows
+          the slot that holds the last key best.
         </p>
       {/if}
     {/snippet}

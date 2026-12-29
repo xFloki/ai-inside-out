@@ -23,6 +23,14 @@
     probe
       ? [
           { name: 'real labels', kind: 'vector', points: line(probe.real) },
+          {
+            name: 'coin toss',
+            kind: 'neutral' as const,
+            points: [
+              [0, 0.5],
+              [12, 0.5],
+            ],
+          },
           ...(control
             ? [
                 {
@@ -61,7 +69,6 @@
       height={240}
       showPoints
       legend="legend"
-      markers={[{ x: 6, y: 0.5, label: 'coin toss', kind: 'neutral' }]}
     />
   {:else}
     <p class="loading">Loading…</p>

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from lessons.common.llm import LLM
@@ -25,6 +25,7 @@ class Question:
     question: str
     keys: list[list[str]]  # each inner list: one fact, in the spellings we accept
     hops: int  # documents needed; 0 means the archive has no answer
+    wrong: list[str] = field(default_factory=list)  # a false claim that spoils a right key
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,8 @@ def is_correct(question: Question, report: Report) -> bool:
     if not question.keys:
         return not report.found
     text = report.answer.lower()
+    if any(claim in text for claim in question.wrong):
+        return False
     return all(any(spelling in text for spelling in fact) for fact in question.keys)
 
 

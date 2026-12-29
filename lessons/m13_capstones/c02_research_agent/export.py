@@ -19,8 +19,8 @@ from typing import Any
 from lessons.common.export import write_json
 from lessons.common.llm import INVALID_ARGUMENTS_KEY
 from lessons.common.seeds import seed_everything
-from lessons.m13_capstones.c02_research_agent.agent import Step
-from lessons.m13_capstones.c02_research_agent.archive import load_archive
+from lessons.m13_capstones.c02_research_agent.agent import NOT_YET, Step
+from lessons.m13_capstones.c02_research_agent.archive import Document, load_archive
 from lessons.m13_capstones.c02_research_agent.evaluate import (
     SYSTEMS,
     Result,
@@ -28,6 +28,7 @@ from lessons.m13_capstones.c02_research_agent.evaluate import (
     load_questions,
 )
 from lessons.m13_capstones.c02_research_agent.recorded import RecordedLLM
+from lessons.m13_capstones.c02_research_agent.report import passage
 
 LESSON = "m13_capstones/c02_research_agent"
 SEED = 0
@@ -41,26 +42,30 @@ def step_for_page(step: Step) -> dict[str, Any]:
     if step.tool == "search_archive" and step.status == "ok":
         found = re.findall(r"^id: (.+)\n.*\nmatch: (.+)$", step.result, flags=re.MULTILINE)
         out["hits"] = [{"id": id, "match": match} for id, match in found]
+        if not found:
+            out["result"] = step.result
     elif step.tool != "read_document" or step.status != "ok":
         out["result"] = step.result
     return out
 
 
-def run_for_page(result: Result) -> dict[str, Any]:
+def run_for_page(result: Result, documents: dict[str, Document]) -> dict[str, Any]:
     run, steps = result.run, [step_for_page(step) for step in result.run.steps]
     acted = {step.turn for step in run.steps}
     for turn in range(1, run.turns + 1):  # a turn without a call is the model writing DONE
         if turn not in acted:
             last = turn == run.turns and run.outcome == "done"
-            steps.append(
-                {"turn": turn, "tool": "done", "status": "ok" if last else "back", "arguments": {}}
-            )
+            done = {"turn": turn, "tool": "done", "status": "ok" if last else "back"}
+            steps.append(done | {"arguments": {}} | ({} if last else {"result": NOT_YET}))
     return {
         "id": result.question.id,
         "question": result.question.question,
         "hops": result.question.hops,
         "steps": sorted(steps, key=lambda step: step["turn"]),
-        "notes": [{"id": id, "quote": quote} for id, quote in run.notes],
+        "notes": [
+            {"id": id, "quote": quote, "passage": passage(documents[id], quote)}
+            for id, quote in run.notes
+        ],
         "outcome": run.outcome,
         "answer": result.report.answer,
         "cited": result.report.cited,
@@ -71,14 +76,15 @@ def run_for_page(result: Result) -> dict[str, Any]:
 def build(llm: RecordedLLM) -> tuple[dict, dict]:
     questions = load_questions()
     results = {system.id: evaluate(system, llm, questions) for system in SYSTEMS}
+    archive = load_archive()
     documents = {
         d.id: {"title": d.title, "kind": d.kind, "date": d.date, "text": d.text}
-        for d in load_archive().values()
+        for d in archive.values()
     }
     runs = {
         "llm": llm.model,
         "documents": documents,
-        "runs": [run_for_page(result) for result in results[AGENT]],
+        "runs": [run_for_page(result, archive) for result in results[AGENT]],
     }
     scores = {
         "llm": llm.model,
@@ -110,7 +116,7 @@ def main() -> None:
     seed_everything(SEED)
     runs, scores = build(RecordedLLM())
     write_json(LESSON, "runs", runs, seed=SEED)
-    write_json(LESSON, "scores", scores, seed=SEED, digits=1)
+    write_json(LESSON, "scores", scores, seed=SEED, digits=5)
     print(f"wrote runs.json and scores.json for {LESSON}")
 
 

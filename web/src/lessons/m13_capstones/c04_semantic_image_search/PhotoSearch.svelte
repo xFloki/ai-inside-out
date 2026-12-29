@@ -43,9 +43,9 @@
     return rank(photos, query, mode === 'corrected' ? info.usual : undefined);
   });
   const shown = $derived(hits.slice(0, 8));
-  // Corrected scores can be negative, so the bars run from the lowest score to the highest.
-  const low = $derived(hits.at(-1)?.score ?? 0);
-  const share = (score: number) => (100 * (score - low)) / ((hits[0]?.score ?? 0) - low || 1);
+  // The bars start at zero. Corrected scores can be negative, and then there is no bar.
+  const best = $derived(hits[0]?.score ?? 0);
+  const share = (score: number) => (best > 0 && score > 0 ? (100 * score) / best : 0);
   const byName = $derived(mode === 'names' && like === null);
 
   function choose() {
@@ -80,6 +80,7 @@
         Photos most like
         <img src={dataUrl(LESSON, `photos/${like}.jpg`)} alt={like} width="96" height="72" />
         <Button variant="quiet" onclick={() => (like = null)}>Back to the sentence</Button>
+        <small>Photo to photo, without correction.</small>
       </p>
     {:else}
       <p class="query">“{sentence}”</p>
@@ -152,7 +153,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--sp-3);
     align-content: start;
-    min-height: 24rem;
+    min-height: 30rem;
   }
   .photo {
     display: block;
@@ -169,12 +170,11 @@
     display: block;
     width: 100%;
     height: auto;
-    border: 2px solid transparent;
     border-radius: var(--r-ctl);
   }
   .photo:hover img,
   .photo.is-first img {
-    border-color: var(--c-attention);
+    outline: 2px solid var(--c-attention);
   }
   .name {
     display: block;
@@ -201,7 +201,7 @@
   @media (max-width: 46rem) {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      min-height: 18rem;
+      min-height: 21rem;
     }
     /* Four photos, so that the controls and their effect fit on one screen. */
     .photo:nth-child(n + 5) {

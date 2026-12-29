@@ -16,14 +16,14 @@ export default defineQuestions([
     type: 'choice',
     id: 'llm-first-loss-bug',
     question:
-      'You start training with a vocabulary of 1,024 tokens, and the loss before the first step is 0.4. What do you do?',
+      'You train a small GPT with 1,024 tokens. The loss starts at 6.97, as it should. After only 300 steps it is 0.05. What do you do?',
     options: [
-      'Celebrate: the initialization is excellent',
+      'Celebrate: the model learned very fast',
       'Look for a bug: the model probably sees the answers',
       'Raise the learning rate',
     ],
     answer: 1,
     explain:
-      'An untrained model should score about ln 1024 = 6.93. A value far below that means information is leaking, for example targets that are not shifted or a missing causal mask.',
+      'Nobody can be that sure of the next word of a new story. We removed the causal mask from the GPT of this lesson and got this run, while the correct one was still at 3.6. Targets that are not shifted do the same. Before training, a missing mask does not show, because random weights cannot use the answers yet.',
   },
 ]);

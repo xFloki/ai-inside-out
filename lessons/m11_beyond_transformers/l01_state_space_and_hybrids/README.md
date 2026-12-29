@@ -7,13 +7,14 @@ A minimal selective state-space layer, the idea behind Mamba, and a game that sh
 
 ## What is here
 
-| File | What it does |
-| --- | --- |
-| `ssm.py` | The layer, plain and selective, and the memory arithmetic. Start here. |
-| `experiment.py` | The dungeon game: two tiny models must remember which key the player holds. |
-| `with_transformers.py` | A real Mamba layer from Hugging Face Transformers, tiny and untrained. |
-| `export.py` | Trains both models and writes `memory.json` and `tracker.json`. |
-| `test_state_space_and_hybrids.py` | One step by hand, no look into the future, the numbers on the page. |
+| File                              | What it does                                                                |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `ssm.py`                          | The layer, plain and selective, and the memory arithmetic. Start here.      |
+| `experiment.py`                   | The dungeon game: two tiny models must remember which key the player holds. |
+| `controls.py`                     | Checks the explanation: is it size, and is it only fading? About a minute.  |
+| `with_transformers.py`            | A real Mamba layer from Hugging Face Transformers, tiny and untrained.      |
+| `export.py`                       | Trains both models and writes `memory.json` and `tracker.json`.             |
+| `test_state_space_and_hybrids.py` | One step by hand, no look into the future, the numbers on the page.         |
 
 ## Run it
 
@@ -67,8 +68,12 @@ model has to use the same fading speeds for every event, so it forgets during lo
 a key it is right 45% of the time. The selective model learns to clear most of its state when a
 key arrives and to hold some slots almost still for noise, and is right every time. After 52 events
 of noise its best slot still has 80% of the key, against 5% in the plain model. It has more
-parameters (700 against 316), all of them in the map that computes the settings. A plain model with
-`D_MODEL = 40` (772 parameters) still forgets: right about two times in three after 40 events.
+parameters (700 against 316), all of them in the map that computes the settings.
+
+`controls.py` checks two explanations. Size is not the reason: a selective model with 292 parameters
+is right 100% of the time after 40 events, and a plain one with 772 only 65%. And fading is not the
+only reason: with everything that noise writes into the plain state set to zero, the same trained
+model goes from 45% to 85%.
 
 The memory numbers are arithmetic for a made-up 48-layer model, at 2 bytes per number. A
 state-space layer there holds 1,048,576 numbers, as many as an attention cache of 512 tokens.

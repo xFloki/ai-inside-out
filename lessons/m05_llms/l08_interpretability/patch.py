@@ -25,11 +25,21 @@ OTHER = "When Anna and John went to the store, John gave a drink to"
 
 # region: patch
 @torch.no_grad()
-def patched_probs(model, ids: list[int], other_ids: list[int], block: int) -> torch.Tensor:
-    """Next-token probabilities when ``block`` adds what it added in the other sentence. ``(vocab,)``."""
+def patched_probs(
+    model, ids: list[int], other_ids: list[int], block: int, position: int | None = None
+) -> torch.Tensor:
+    """Next-token probabilities when ``block`` adds what it added in the other sentence. ``(vocab,)``.
+
+    With ``position``, only that token gets the other addition.
+    """
     other = residual_stream(model, other_ids)
     addition = other[block] - other[block - 1]  # what the block wrote, at every position
-    x = residual_stream(model, ids)[block - 1] + addition  # (time, d_model)
+    own = residual_stream(model, ids)
+    if position is not None:
+        only = own[block] - own[block - 1]
+        only[position] = addition[position]
+        addition = only
+    x = own[block - 1] + addition  # (time, d_model)
     for later in model.transformer.h[block:]:
         out = later(x[None])
         x = (out[0] if isinstance(out, tuple) else out)[0]
@@ -40,24 +50,38 @@ def patched_probs(model, ids: list[int], other_ids: list[int], block: int) -> to
 
 
 def run(model, tokenizer) -> dict:
-    """Probability of " Mary" in the original run and with each block patched."""
+    """Probability of each name in the original run and with each block patched."""
     ids, other_ids = encode(tokenizer, SENTENCE), encode(tokenizer, OTHER)
     assert len(ids) == len(other_ids)  # the names must line up
-    mary = tokenizer.encode(" Mary")[0]
-    original = float(logit_lens(model, residual_stream(model, ids))[-1, -1, mary])
+    mary, anna = tokenizer.encode(" Mary")[0], tokenizer.encode(" Anna")[0]
+    original = logit_lens(model, residual_stream(model, ids))[-1, -1]  # (vocab,)
     patched = [
-        float(patched_probs(model, ids, other_ids, block)[mary])
+        patched_probs(model, ids, other_ids, block)
         for block in range(1, len(model.transformer.h) + 1)
     ]
-    return {"sentence": SENTENCE, "other": OTHER, "original": original, "patched": patched}
+    name = next(i for i, (a, b) in enumerate(zip(ids, other_ids)) if a != b)
+    return {
+        "sentence": SENTENCE,
+        "other": OTHER,
+        "original": float(original[mary]),
+        "original_other": float(original[anna]),
+        "patched": [float(p[mary]) for p in patched],
+        "patched_other": [float(p[anna]) for p in patched],
+        # Block 1 again, with the swap only at the token where the sentences differ.
+        "block_1_at_name": float(patched_probs(model, ids, other_ids, 1, name)[mary]),
+    }
 
 
 def main() -> None:
     result = run(*load_gpt2())
-    print(f"{SENTENCE!r}\nP(' Mary') in the original run: {result['original']:.0%}")
+    print(
+        f"{SENTENCE!r}\nOriginal run: ' Mary' {result['original']:.0%}, ' Anna' {result['original_other']:.0%}"
+    )
     print("With one block's addition taken from the sentence about Anna:")
-    for block, prob in enumerate(result["patched"], start=1):
-        print(f"  block {block:2d}  {prob:5.0%}")
+    rows = zip(result["patched"], result["patched_other"])
+    for block, (mary, anna) in enumerate(rows, start=1):
+        print(f"  block {block:2d}  Mary {mary:4.0%}  Anna {anna:4.0%}")
+    print(f"Block 1, only at the name itself: Mary {result['block_1_at_name']:.0%}")
 
 
 if __name__ == "__main__":

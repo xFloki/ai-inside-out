@@ -9,9 +9,14 @@ import torch
 
 from lessons.common.export import read_json
 from lessons.common.seeds import seed_everything
-from lessons.m11_beyond_transformers.l01_state_space_and_hybrids import export, with_transformers
+from lessons.m11_beyond_transformers.l01_state_space_and_hybrids import (
+    controls,
+    export,
+    with_transformers,
+)
 from lessons.m11_beyond_transformers.l01_state_space_and_hybrids.experiment import (
     KEYS,
+    KeyTracker,
     dungeon,
     events_since_key,
     train,
@@ -99,6 +104,23 @@ def test_a_real_mamba_carries_a_state_of_fixed_size():
 
 def test_a_short_training_already_learns():
     assert train(selective=True, steps=3).answer.weight.shape == (len(KEYS), 16)
+
+
+def test_silenced_noise_adds_nothing_to_the_state():
+    model = controls.silence_noise(KeyTracker(selective=False))
+    noise = torch.full((1, 5), len(KEYS))
+    remembered, _ = model.memory(model.embed(noise))
+    assert not remembered.any()
+
+
+@pytest.mark.slow
+def test_the_two_controls_on_the_page():
+    plain = train(selective=False)
+    assert round(controls.after_40(plain), 2) == 0.45
+    assert 0.8 < controls.after_40(controls.silence_noise(plain)) < 0.9
+    small = train(selective=True, d_model=8)
+    assert sum(p.numel() for p in small.parameters()) == 292
+    assert controls.after_40(small) > 0.99
 
 
 @pytest.mark.slow

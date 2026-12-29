@@ -74,6 +74,7 @@ Karpathy; the plays are in the public domain.
 - Andrej Karpathy, "The Unreasonable Effectiveness of Recurrent Neural Networks", 2015,
   [karpathy.github.io](https://karpathy.github.io/2015/05/21/rnn-effectiveness/).
 - Sepp Hochreiter and Jürgen Schmidhuber, "Long Short-Term Memory", 1997.
+- Felix Gers, Jürgen Schmidhuber and Fred Cummins, "Learning to Forget", 2000: the forget gate.
 - Ilya Sutskever, Oriol Vinyals and Quoc Le, "Sequence to Sequence Learning with Neural Networks",
   2014, [arXiv:1409.3215](https://arxiv.org/abs/1409.3215).
 - Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio, "Neural Machine Translation by Jointly Learning

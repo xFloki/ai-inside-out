@@ -6,7 +6,7 @@ order: 6
 block: B10
 level: core
 prerequisites: [m04_transformer/l04_transformer_block, m04_transformer/l06_generation]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -39,7 +39,7 @@ Every dot is a weight that must sit on one of the horizontal lines. Fewer bits m
 ## The idea in one sentence
 
 <KeyIdea>
-  Quantization stores each <span class="k-param">weight</span> as a small whole number that counts steps of a shared size, and a model survives it while the steps stay small compared with its typical weights.
+  Quantization stores each <span class="k-param">weight</span> as a small whole number that counts steps of a shared size, and a model survives it while the rounding errors, multiplied by what flows through them, stay small.
 
   <Fragment slot="visual">
     <Pipeline
@@ -137,7 +137,7 @@ In the MLP matrix of the piece the largest weight is 1.97 and a typical one is 0
 
 ### Who gets more bits
 
-Blocks alone do not save GPT-2 at 4 bits. The chart measures the damage as <Term id="perplexity">perplexity</Term>, roughly the number of tokens the model hesitates between. Lower is better.
+Blocks alone do not save GPT-2 at 4 bits. The chart measures the damage as <Term id="perplexity">perplexity</Term>, roughly the number of tokens the model hesitates between, here on 302 tokens of plain text written for this lesson. Lower is better.
 
 <BitsAndDamage client:visible />
 
@@ -151,9 +151,11 @@ Which part does the harm? Round one part at a time to 4 bits, in blocks, and mea
 | every other matrix                                             | 28.1       |
 | embedding table, to score every possible next token            | **621.5**  |
 
-GPT-2 uses one table for both jobs, and scoring is the fragile one. Keep the two tables at 8 bits, round the rest to 4, and perplexity is 28.9 instead of 612.
+GPT-2 uses one table for both jobs, and scoring is the fragile one. The reason is outliers again, this time in what the table is multiplied by. The vector that scores the tokens has 768 numbers. Three of them are over 80, and a typical one is 0.4, so in those three columns a tiny rounding error, different for each token, pushes every score by a different large amount. Round only those 3 columns and perplexity is already 610.6. Round the other 765 and it is 30.2.
 
-That also explains an oddity in the chart: at 4 bits, "row" looks worse than "one scale". With the tables left alone the order is the expected one, 32.6 for rows against 1,935 for one scale. And once a model is broken, its perplexity no longer says how broken.
+Keep the two tables at 8 bits, round the rest to 4, and perplexity is 28.9 instead of 612.
+
+That also explains an oddity in the chart: at 4 bits, "row" is worse than "one scale". In those three columns all tokens have almost the same value. One shared scale rounds them all to the same code, so every score moves by the same amount and softmax cancels it. Row scales round each token differently. With the tables left alone the order is the expected one, 32.6 for rows against 1,935 for one scale.
 
 ### Two more ways to be fast, and where these models run
 
@@ -191,7 +193,7 @@ A small model drafts several tokens and the large one checks them all in one pas
 </Fragment>
 </Tile>
 <Tile title="Local runtimes">
-Ollama, llama.cpp and MLX run quantized models on a laptop. As of December 2026, `Q4_K_M` is the usual default for GGUF files: small blocks with their own scales, about 4.8 bits per weight, and more bits for the tensors that need them.
+Ollama, llama.cpp and MLX run quantized models on a laptop. As of December 2026, `Q4_K_M` is the usual default for GGUF, the file format of llama.cpp: small blocks with their own scales, about 4.8 bits per weight, and more bits for the tensors that need them.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="A bar of 32 bits per weight over a bar of 4.8 bits per weight">
@@ -202,7 +204,7 @@ Ollama, llama.cpp and MLX run quantized models on a laptop. As of December 2026,
 </Fragment>
 </Tile>
 <Tile title="In the browser">
-Libraries such as transformers.js and WebLLM download a quantized model once and run it on your own GPU through WebGPU. No server sees the text.
+As of December 2026, libraries such as transformers.js and WebLLM download a quantized model once and run it on your own GPU through WebGPU. No server sees the text.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="A browser window with a model inside">
@@ -254,7 +256,7 @@ In practice you rarely quantize a model yourself: you download one that is alrea
 
 <Tiles>
 <Tile mark="pitfall" title="Judging by one easy prompt">
-At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt already continues differently. Use many prompts and an average, such as perplexity.
+At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt has continued differently since 8 bits. Use many prompts and an average, such as perplexity.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="The counting prompt passes, the story prompt fails">
@@ -347,6 +349,20 @@ They belong to one small model from 2019 and the simplest rounding. Larger model
     '',
     'That is the step between two levels. The nearest level is never more than half a step away.',
     'That divides by 8. The largest code with 4 bits is 7, and the error is at most half a step.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l06-lab"
+  question="In the first piece, keep the counting prompt and lower the bits. Compare “one scale” with “row”. At how many bits does each first stop counting to ten?"
+  options={['One scale at 6, row at 5', 'Both at 4', 'One scale at 5, row at 6']}
+  answer={0}
+  explain="With one scale, a few large weights set the step for the whole matrix, so it breaks one setting earlier. A scale per row keeps the damage inside each row for longer."
+  explanations={[
+    '',
+    'Both have already failed by then. Go back up one setting at a time.',
+    'The other way around: a scale of its own protects each row for longer.',
   ]}
 />
 

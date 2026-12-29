@@ -14,7 +14,7 @@
 
   /** Our reading of the examples. A feature without an entry is one we could not name. */
   const READING: Record<number, string> = {
-    1756: 'The line break after a speaker is announced, most of the time.',
+    1756: 'A line break at the end of a line. Several of the strongest follow a speaker’s name, but most others do not.',
     1530: 'The first word of a line, when the sentence runs on from the line above.',
     979: 'The empty line that ends a speech.',
     1902: 'The first word of a line, after a pause in the line above.',
@@ -33,6 +33,8 @@
   const feature = $derived(sae?.features.find((f) => f.id === selected));
   const strongest = $derived(feature ? feature.examples[0].activation : 1);
   const visible = (s: string) => s.replaceAll('\n', '⏎');
+  /** The marked token is often just a line break: make it wide enough to see. */
+  const isBreak = (s: string) => s.trim() === '';
 
   function open(id: number) {
     selected = id;
@@ -68,7 +70,8 @@
           {#each feature.examples as e, i (i)}
             <li>
               <span class="text">
-                {visible(e.before)}<mark
+                {visible(e.before.trimStart() || e.before)}<mark
+                  class:is-break={isBreak(e.token)}
                   style:--strength={`${Math.round((e.activation / strongest) * 60)}%`}
                 >
                   {visible(e.token)}
@@ -110,13 +113,17 @@
         value={sae.report.n_features.toLocaleString('en-US')}
       />
       <Readout label="active per token" value={fmt(sae.report.active_per_token, 0)} />
-      <Readout label="variance explained" value={fmtPct(sae.report.variance_explained, 0)} />
+      <Readout
+        label="variance explained"
+        hint="on its training text"
+        value={fmtPct(sae.report.variance_explained, 0)}
+      />
     {/if}
   {/snippet}
 
   {#snippet controls()}
-    <Button variant="quiet" disabled={revealed} onclick={() => (revealed = true)}>
-      Show our reading
+    <Button variant="quiet" onclick={() => (revealed = !revealed)}>
+      {revealed ? 'Hide our reading' : 'Show our reading'}
     </Button>
   {/snippet}
 </Piece>
@@ -158,7 +165,7 @@
     outline: var(--focus);
   }
   .examples {
-    max-width: 40rem;
+    max-width: 34rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -184,6 +191,13 @@
     color: var(--text);
     background: color-mix(in oklab, var(--c-vector) var(--strength), transparent);
     border-radius: 2px;
+  }
+  mark.is-break {
+    display: inline-block;
+    min-width: 1.6em;
+    font-size: 1.25em;
+    line-height: 1.1;
+    text-align: center;
   }
   .value {
     flex: none;

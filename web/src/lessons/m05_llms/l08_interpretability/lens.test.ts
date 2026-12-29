@@ -63,14 +63,20 @@ describe('claims the page makes', () => {
   });
 
   it('swapping block 10 breaks the answer, swapping block 9 does not', () => {
-    const { original, patched } = read<{ original: number; patched: number[] }>('patch.json');
+    const { original, patched, patched_other } = read<{
+      original: number;
+      patched: number[];
+      patched_other: number[];
+    }>('patch.json');
+    expect(patched_other[9]).toBeCloseTo(0.22, 2);
     expect(original).toBeCloseTo(0.68, 2);
     expect(patched[9]).toBeCloseTo(0.185, 3); // 18% before rounding to three digits
     expect(patched[8]).toBeCloseTo(0.66, 2);
   });
 
   it('the dictionary explains 85% with about 20 features per token', () => {
-    const { report } = read<SaeData>('sae.json');
+    const { report, held_out } = read<SaeData>('sae.json');
+    expect(held_out.variance_explained).toBeCloseTo(0.71, 2);
     expect(report.variance_explained).toBeCloseTo(0.85, 2);
     expect(Math.round(report.active_per_token)).toBe(20);
   });

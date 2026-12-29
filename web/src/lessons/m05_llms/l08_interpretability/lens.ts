@@ -46,6 +46,8 @@ export interface SaeData {
     dead_features: number;
     n_features: number;
   };
+  /** The same report on tokens the dictionary was not trained on. */
+  held_out: { variance_explained: number; active_per_token: number };
   features: Feature[];
 }
 
