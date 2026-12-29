@@ -123,7 +123,10 @@
 
     <div class="panel">
       <p class="eq">
-        <span class="lhs"><b style:color={colorA}>a</b> · <b style:color={colorB}>b</b></span>
+        <span class="lhs">
+          <b class="entry" style:--mark={colorA}>a</b> ·
+          <b class="entry" style:--mark={colorB}>b</b>
+        </span>
         <span>= a₁b₁ + a₂b₂</span>
       </p>
       <p class="eq">
@@ -142,6 +145,7 @@
         role="img"
         aria-label={`Cosine similarity ${fmt(cos)}, on a scale from -1 to 1`}
       >
+        <p class="meter-name">Cosine similarity: {fmt(cos)}</p>
         <div class="track">
           <span class="zero"></span>
           <span class="needle" style:left={`${((cos + 1) / 2) * 100}%`}></span>
@@ -207,8 +211,17 @@
     flex: 0 0 3.2rem;
   }
   .eq strong {
-    color: var(--c-vector);
     font-size: var(--fs-3);
+  }
+  /* Letters stay in the text color; the underline carries the arrow's color. */
+  .entry {
+    padding-bottom: 1px;
+    border-bottom: 2px solid var(--mark);
+  }
+  .meter-name {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   .meter {
     margin-top: var(--sp-5);

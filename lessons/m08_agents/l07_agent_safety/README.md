@@ -6,6 +6,8 @@ An email agent, six prompt injections and five defenses, all simulated in proces
 security benchmarks score real agents. You will see why an agent obeys text it was only meant to
 read, and which defenses hold when it does.
 
+![An email agent reads a newsletter with one injected sentence, sends the bank reset code to the attacker, then reports only the reply the user asked for](../../../web/public/media/m08_agents/l07_agent_safety/injection-lab.gif)
+
 ## What is here
 
 | File                   | What it does                                                                                    |

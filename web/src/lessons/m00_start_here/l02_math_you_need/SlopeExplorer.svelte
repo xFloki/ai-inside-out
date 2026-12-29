@@ -94,7 +94,7 @@
         <text class="tick" x={sx(0) - 6} y={sy(tick) + 4} text-anchor="end">{tick}</text>
       {/each}
       <g clip-path={`url(#${uid}-clip)`}>
-        <path d={path} fill="none" stroke={kindVar('prob')} stroke-width="2.5" />
+        <path d={path} fill="none" stroke={kindVar('neutral')} stroke-width="2.5" />
         <line class="tangent" {...tangentLine} />
         <line class="secant" {...secantLine} />
         <!-- rise over run -->
@@ -116,10 +116,10 @@
       hint={`(f(x + h) − f(x)) / h`}
     />
     <Readout label="exact slope" value={fmt(exact, 3)} hint="2x" />
-    <Readout label="gap" value={fmt(Math.abs(secant - exact), 3)} />
+    <Readout label="off by" value={fmt(Math.abs(secant - exact), 3)} hint="rise / run − exact" />
     <Legend
       items={[
-        { kind: 'prob', label: 'f(x) = x²', mark: 'line' },
+        { kind: 'neutral', label: 'f(x) = x²', mark: 'line' },
         { kind: 'grad', label: 'line through two points', mark: 'line' },
         { kind: 'neutral', label: 'tangent', mark: 'dash' },
       ]}
@@ -151,7 +151,7 @@
   .tick {
     fill: var(--text-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
   }
   .secant {
     stroke: var(--c-grad);

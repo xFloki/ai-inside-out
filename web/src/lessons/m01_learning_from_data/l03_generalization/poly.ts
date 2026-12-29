@@ -41,6 +41,11 @@ export function powerOfTenLabel(e: number): string {
     .join('')}`;
 }
 
+/** 10 to the power e as a plain number for an axis tick: "0.001", "1", "1,000". */
+export function decadeLabel(e: number): string {
+  return e < 0 ? (10 ** e).toFixed(-e) : (10 ** e).toLocaleString('en-US');
+}
+
 /** Label for a regularization strength: "off" for 0, otherwise a power of ten such as "10⁻³". */
 export function lamLabel(lam: number): string {
   return lam === 0 ? 'off' : powerOfTenLabel(Math.round(Math.log10(lam)));

@@ -98,7 +98,7 @@ class MLP(nn.Module):
 
 # region: block
 class Block(nn.Module):
-    """One transformer block (pre-norm). ``causal=True`` is a GPT block, ``False`` a BERT block."""
+    """One transformer block (pre-norm). ``causal=True`` is a GPT block, ``False`` an encoder block."""
 
     def __init__(self, d_model: int, n_head: int, causal: bool = True):
         super().__init__()
