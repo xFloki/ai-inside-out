@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**54 of 78 lessons** have their interactive page (20 of them passed the full review loop), and 58 have runnable code and tests. Lessons not built yet are listed as planned.
+**55 of 78 lessons** have their interactive page (20 of them passed the full review loop), and 59 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -188,7 +188,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(8/9)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(9/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Coding agents and computer use | Coding agents, computer use and skills. | [open](https://xfloki.github.io/ai-inside-out/agents/coding-and-computer-use/) | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ● | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) | [code](lessons/m08_agents/l08_agent_graphs/) |
-| ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
+| ● | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | [open](https://xfloki.github.io/ai-inside-out/agents/harness-and-loops/) | [code](lessons/m08_agents/l09_harness_and_loops/) |
 
 </details>
 
