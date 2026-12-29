@@ -1,0 +1,34 @@
+{
+  "people": 60,
+  "drivers": 53,
+  "finishes": {
+    "empty": 100,
+    "sheep": 0,
+    "firstSheep": 53,
+    "coachedOnce": 70,
+    "coachedTwice": 79,
+    "moved": 83,
+    "empty2": 100,
+    "moreLaps": 0,
+    "onlySheep": 58,
+    "lastSheep": 30,
+    "lastEmpty": 81,
+    "lastMoved": 23
+  },
+  "accuracy": {
+    "plain": 76.4,
+    "last": 80.4,
+    "plainNew": 75.7,
+    "lastNew": 80.3
+  },
+  "repeats": {
+    "people": 76,
+    "plain": 66,
+    "last": 86
+  },
+  "moments": {
+    "lap": 236,
+    "corrections": 129
+  },
+  "sheepWeightsStayZero": true
+}

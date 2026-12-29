@@ -45,6 +45,8 @@ export interface BuildExercise<S = unknown> {
   /** Names that get a color in the editor: the color of the same thing in the picture. */
   inks: Partial<Record<string, DataKind>>;
   steps: BuildStep<S>[];
+  /** Ready-made Python every step may call. */
+  given?: string;
   /** Shown when every step is done. `setup` goes above the program when it is copied. */
   end: { title: string; text: string; setup: string };
 }
