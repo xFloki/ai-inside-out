@@ -51,6 +51,7 @@ N_PER_CLASS = 200  # generated points per class for every measurement
 SCALES = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0]
 FEW_STEPS = [1, 2, 4, 8, 20, 50]
 DEFAULT_STEPS = 20
+MORE_STEPS = 50
 SAMPLERS = {"diffusion": sample_diffusion, "flow": sample_flow}
 WORKED = {"x": [0.5, 0.5], "t01": 0.5, "label": 3, "scale": 3.0}
 CHECK = {"label": 3, "scale": 2.0, "n_steps": 8, "n_points": 5}
@@ -100,6 +101,9 @@ def measure(
             hits.append(float(np.mean(hit)))
             by_class.append(hit)
             spread.append(float(np.mean([e.std(axis=0).mean() for e in ends])))
+        # The strongest guidance again, with more and therefore shorter steps.
+        ends = [sampler(predict, start, c, SCALES[-1], MORE_STEPS)[-1] for c in range(10)]
+        patient = [np.mean(nearest_labels(ends[c], *judge) == c) for c in range(10)]
         distance, straightness = [], []
         for n_steps in FEW_STEPS:
             paths = [sampler(predict, start, c, 1.0, n_steps) for c in range(10)]
@@ -109,6 +113,8 @@ def measure(
         out[kind] = {
             "hit_rate": hits,
             "hit_rate_by_class": by_class,  # one row per scale, one column per digit
+            "hit_rate_more_steps": float(np.mean(patient)),
+            "hit_rate_more_steps_by_class": patient,
             "spread": spread,
             "distance_by_steps": distance,
             "straightness_by_steps": straightness,
@@ -172,6 +178,7 @@ def build(
         "guidance": {
             "T": T,
             "default_steps": DEFAULT_STEPS,
+            "more_steps": MORE_STEPS,
             "n_per_class": n_per_class,
             **measure(models, latents, labels, shown, n_per_class),
             "worked": worked_example(models),

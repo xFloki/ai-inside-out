@@ -42,7 +42,7 @@
     {
       id: 'net',
       label: 'Denoiser',
-      sub: 'runs 20 to 50 times',
+      sub: '20 to 50 steps',
       kind: 'vector',
       x: 2.2,
       y: 0.6,
