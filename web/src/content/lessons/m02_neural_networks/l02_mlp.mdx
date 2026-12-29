@@ -44,7 +44,7 @@ One neuron draws one straight line. How do you get a spiral out of straight line
 
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 190" alt="Straight edges in the first layer, bands and corners in the second, and a closed shape at the output">
-      <path class="ink-3 thin" d="M104 40 156 40M104 40 156 110M104 110 156 40M104 110 156 110M244 40 296 75M244 110 296 75" />
+      <path class="ink-3 thin" d="M112 40 160 40M112 44 160 114M112 114 160 44M112 118 160 118M240 40 300 68M240 118 300 82" />
       <path class="t-vector" d="M40 72V8L104 72ZM40 86H104V118L40 104Z" /><path class="ink" d="M40 8h64v64h-64zM40 86h64v64h-64z" />
       <path class="t-vector" data-draw="fade" style="--i: 1" d="M168 72V44L204 8H232V24L184 72ZM180 86H232V130H180Z" /><path class="ink" d="M168 8h64v64h-64zM168 86h64v64h-64z" />
       <path class="f-vector" data-draw="fade" style="--i: 2" d="M340 50 362 92 318 92Z" /><path class="ink" d="M308 43h64v64h-64z" />
@@ -91,9 +91,11 @@ Now move to (0.8, 0.5). Only the second neuron changes its mind, from −0.690 t
 
 The output neuron says "middle" only where all three edges agree, and that region is a triangle with soft corners.
 
-A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network computes because it is useful for the task, not because anyone asked for it. The first layer can only make edges. A second hidden layer reads those edges and makes its own features out of them: bands, corners, blobs. In the playground at the top, point at or tap any neuron to see what it responds to across the plane. The pictures in the first layer are always straight edges. The curves only appear further in.
+A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network computes because it is useful for the task, not because anyone asked for it. The first layer can only make edges. A second hidden layer reads those edges and makes its own features out of them: bands, corners, blobs. In the playground at the top, point at or tap any neuron to see its picture: straight edges in the first layer, curves only further in.
 
 ## Inside
+
+One layer first, then the whole network.
 
 ### A layer is one matrix
 
@@ -135,17 +137,13 @@ The network's size is written as the number of neurons per layer. The playground
 <Predict
   client:visible
   id="m02-l02-count"
-  question="One weight per input per neuron, plus one bias per neuron. How many parameters does the 2-4-4-1 network have?"
-  options={['11', '28', '37', '45']}
+  question="One weight per input per neuron, plus one bias per neuron. How many parameters does a 2-6-3-1 network have?"
+  options={['12', '33', '43', '52']}
   answer={2}
-  explain="(2 · 4 + 4) + (4 · 4 + 4) + (4 · 1 + 1) = 12 + 20 + 5 = 37. The 28 counts the weights and forgets the 9 biases."
+  explain="(2 · 6 + 6) + (6 · 3 + 3) + (3 · 1 + 1) = 18 + 21 + 4 = 43. The 33 counts the weights and forgets the 10 biases."
 />
 
-<Formula
-  tex={String.raw`\begin{aligned} &(2 \cdot 4 + 4) + (4 \cdot 4 + 4) + (4 \cdot 1 + 1) \\ &\quad = 12 + 20 + 5 = 37 \end{aligned}`}
-/>
-
-The spiral preset is the largest of the five in the playground: 2-8-8-1, with 105 parameters.
+The same count gives 37 for the 2-4-4-1 network. The spiral preset is the largest of the five in the playground: 2-8-8-1, with 105 parameters.
 
 ### The loss says how wrong the network is
 
@@ -198,7 +196,7 @@ Move every parameter a little against its slope, where $\eta$ is the <Term id="l
 </WalkStep>
 </Walkthrough>
 
-Press play in the playground and the four steps run 1,500 times. On the two moons the loss falls from 0.758 to 0.040, and 98% of the points end on the right side. The dashed line in the loss chart is the same run in NumPy, from the same starting weights.
+Press play in the playground and the four steps run 1,500 times. On the two moons the loss falls from 0.758 to 0.040, and 98% of the points end on the right side. The dashed line is the same run in NumPy.
 
 ### How wide, how deep
 
@@ -212,9 +210,9 @@ The spiral shows the difference. Three networks, trained in NumPy on the same po
   <Stat value="100%" label="2-8-8-1, two hidden layers of 8, 105 parameters" kind="prob" />
 </Stats>
 
-At the same 105 parameters, two layers get every point right and one wide layer does not: a second layer reuses the edges of the first instead of spending a fresh neuron on every bend. These are single runs from one seed, an example and not a law.
+At the same 105 parameters, two layers get every point right and one wide layer does not: a second layer reuses the edges of the first instead of spending a fresh neuron on every bend. These are single runs, an example and not a law.
 
-That answers the question at the top. The first layer draws 8 straight edges, the second combines them into bent bands, and the output neuron adds the bands up. Choose Spiral, press play, let it finish, then point at or tap the neurons of the second layer to see them.
+That answers the question at the top. The first layer draws 8 straight edges, the second combines them into bent bands, and the output neuron adds the bands up. Train the Spiral and tap the second layer to see them.
 
 ## Code
 
@@ -289,26 +287,27 @@ In PyTorch you describe the layers and the library derives the backward pass. Th
 ## Pitfalls
 
 <Callout kind="pitfall" title="Starting every weight at the same value">
-  If all the weights of a layer start equal, its neurons compute the same output, receive the same
-  gradient and stay identical forever. Start the 2-4-4-1 network with every weight at 0.5 and train
-  it on the moons: it ends at a loss of 0.287 and 89% accuracy, about where a single neuron ends
-  (0.285 and 89%). With every weight at 0 it does not move at all. Random starting weights break the
-  tie.
+  If all the weights of the network start equal, the neurons of a layer compute the same output,
+  receive the same gradient and stay identical forever. Start the 2-4-4-1 network with every weight
+  at 0.5 and train it on the moons: it ends at a loss of 0.287 and 89% accuracy, about where a
+  single neuron ends (0.285 and 89%). With every weight at 0 it does not move at all. Random
+  starting weights break the tie.
 </Callout>
 
 <Tiles>
 <Tile mark="pitfall" title="A learning rate that is too small or too large">
-On the moons, 1,500 steps at $\eta = 0.03$ leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall smoothly: in the playground it spikes to 2.3 around step 110, three times where it started, before it recovers. The spiral does it even at 0.3, around step 520. The exact height of a spike differs between the browser and NumPy, because near one tiny rounding differences grow.
+On the moons, 1,500 steps at $\eta = 0.03$ leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall smoothly: in the playground it spikes to 2.3 around step 110, three times where it started, before it recovers. The spiral does it even at 0.3, around step 520.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="A loss curve that falls, shoots up in a spike and comes down again">
+  <Sketch viewBox="0 0 400 130" alt="Two loss curves: one falls very slowly, the other falls, shoots up in a spike and comes down again">
     <path class="hair" d="M40 112H360" />
     <path class="s-grad" data-draw="stroke" pathLength="1" d="M40 78C52 88 62 92 74 94L84 12L98 80C120 98 200 104 360 106" />
+    <path class="ink-3 dashed" d="M40 44C140 56 240 64 360 70" /><text x="104" y="24">too large</text><text x="360" y="58" text-anchor="end">too small</text>
   </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="A neuron that dies">
-Choose Circles and switch to ReLU: the network stalls at 83%. One hidden neuron outputs 0 for all 200 points, and a ReLU neuron that outputs 0 everywhere receives no gradient, so it never recovers. That is bad luck in the starting weights, not a flaw of ReLU.
+Choose Circles and switch to ReLU: the network stalls at 83%. One hidden neuron outputs 0 for all 200 points, and a ReLU neuron that outputs 0 everywhere receives no gradient, so it never recovers. The neuron starts out active on half of the points, and training pushes it onto the flat side within 100 steps. Other starting weights avoid it, but the risk comes with ReLU's flat side.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The ReLU curve, with all the points on the flat part at zero">
@@ -334,7 +333,7 @@ These datasets live roughly between −1.3 and 1.3. An input in the thousands sa
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two bars side by side, one tiny and one that fills the height">
-    <path class="hair" d="M100 112H300" /><path class="f-token" d="M140 106h36v6h-36z" /><path class="f-token" data-draw="fade" d="M224 10h36v102h-36z" />
+    <path class="hair" d="M136 112H264" /><path class="f-token" d="M140 106h36v6h-36z" /><path class="f-token" data-draw="fade" d="M224 10h36v102h-36z" /><text x="128" y="112" text-anchor="end">x₁, about 1</text><text x="272" y="66">x₂, thousands</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -432,7 +431,7 @@ These datasets live roughly between −1.3 and 1.3. An input in the thousands sa
 
   </Fragment>
   <Fragment slot="solution">
-    All four rows of the first weight matrix are `[0.172, -0.541]`. The four neurons started equal,
+    All four rows of the first weight matrix are `[0.172, -0.541]`. The four neurons started equal, and the next layer weighed them equally,
     so they computed the same output and received the same gradient at every step. Four copies of
     one neuron draw one edge, and the network ends at 89% accuracy: the same as a network with a
     single neuron.

@@ -38,7 +38,7 @@ in one pass?
 ## The idea in one sentence
 
 <KeyIdea>
-  Backpropagation computes the <span class="k-grad">slope of the loss</span> with respect to <span class="k-param">every parameter</span> in one backward sweep, by applying the chain rule once per operation and reusing every intermediate result.
+  Backpropagation computes the <span class="k-grad">slope of the loss</span> with respect to <span class="k-param">every parameter</span> in one backward sweep, by applying the chain rule once per arrow of the graph and reusing every intermediate result.
 
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 190" alt="Values flow from the parameter to the loss; slopes flow back along the same path">
@@ -153,7 +153,7 @@ Write $\partial \mathcal{L} / \partial v$ for the slope of the loss with respect
   ]}
 />
 
-The order matters. A node must have received everything from the nodes after it before it passes anything on, which is what "from the loss backward" guarantees.
+The order matters. A node must have received everything from the nodes that use it before it passes anything on. So the walk starts at the loss and visits a node only after every node that uses it. The code calls this reverse topological order.
 
 Follow it on <LessonLink id="m02_neural_networks/l01_neuron">the neuron</LessonLink> from two lessons ago, now with a loss. It is the graph in the piece at the top of the page, $\mathcal{L} = (\tanh(x_1 w_1 + x_2 w_2 + b) - y)^2$, with $\mathbf{x} = [2, 3]$, $\mathbf{w} = [0.5, -1]$, $b = 1$ and $y = 1$. The forward pass computes the two products $p_1 = 1$ and $p_2 = -3$, their sum $s = -2$, then $z = s + b = -1$, $a = \tanh(z) = -0.7616$, $e = a - y = -1.7616$ and $\mathcal{L} = e^2 = 3.1032$. Now backward:
 
@@ -197,7 +197,7 @@ Each weight receives the slope times the input it was multiplied by. The numbers
 </WalkStep>
 </Walkthrough>
 
-The last step holds for every weight in every network: the gradient of a weight is the value that flowed in through it on the forward pass, times the slope that flows back to it on the backward pass. That is why the forward pass has to store its values.
+The last step holds for every weight, each time it is used: its contribution is the value that flowed in on the forward pass, times the slope that flows back on the backward pass. With many examples the contributions add up, by the rule of the next section. That is why the forward pass has to store its values.
 
 ### A value used twice receives two contributions
 
@@ -295,7 +295,7 @@ The array version has the same structure.
 
 <Walkthrough label="The same walk for arrays, in code">
 <WalkStep title="An array with a memory">
-Each operation stores a `backward_fn` that turns the gradient of its output into gradients for its inputs. Look for the matrix product: its two gradients, `g @ other.data.T` and `self.data.T @ g`, are the $G B^\top$ and $A^\top G$ of the text.
+Each operation stores a `backward_fn` that turns the gradient of its output into gradients for its inputs. Look for the matrix product: its two gradients, `g @ other.data.T` and `self.data.T @ g`, are the $G B^\top$ and $A^\top G$ of the text. `unbroadcast` is there for the bias: NumPy copies one bias to every example in the batch, so the gradients of all the copies are added back into one.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -468,8 +468,8 @@ Compare it with the nudge method on a few random inputs. The two should agree to
 />
 
 <Exercise title="Teach the engine a new operation" difficulty="practice">
-  Add a method `square` to `Value` that returns the square of a value in a single node, instead of
-  going through `**`. Then check that `Value(3.0).square()` gives the right gradient after
+  Add a method `square` to `Value` that returns the square of a value, without using the
+  engine's own `**`. Then check that `Value(3.0).square()` gives the right gradient after
   `backward()`.
 
   <Fragment slot="hint">

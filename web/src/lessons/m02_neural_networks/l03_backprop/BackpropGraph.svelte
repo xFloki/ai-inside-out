@@ -611,7 +611,7 @@
   }
   @media (max-width: 34rem) {
     .headline {
-      min-height: 6.2em;
+      min-height: 3.4em;
       font-size: var(--fs-0);
     }
   }
@@ -784,7 +784,7 @@
   }
   @media (max-width: 34rem) {
     .story {
-      min-height: 11.5em;
+      min-height: 9em;
     }
   }
 </style>

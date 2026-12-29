@@ -68,8 +68,11 @@ The result, $z = -1$, is called the weighted sum. It is negative, so the evidenc
 <Fragment slot="visual">
   <Formula
     size="large"
-    tex={String.raw`\begin{aligned} z &= 2 \cdot \kparam{0.5} + 3 \cdot \kparam{(-1)} + \kparam{1} \\ &= 1 - 3 + 1 = -1 \end{aligned}`}
-    legend={[{ kind: 'param', symbol: 'w_1, w_2, b', text: 'the numbers the neuron owns' }]}
+    tex={String.raw`\begin{aligned} z &= \ktoken{2} \cdot \kparam{0.5} + \ktoken{3} \cdot \kparam{(-1)} + \kparam{1} \\ &= 1 - 3 + 1 = -1 \end{aligned}`}
+    legend={[
+      { kind: 'token', symbol: 'x_1, x_2', text: 'the inputs' },
+      { kind: 'param', symbol: 'w_1, w_2, b', text: 'the numbers the neuron owns' },
+    ]}
   />
 </Fragment>
 </Spread>
@@ -108,7 +111,7 @@ The weight vector, drawn as the blue arrow in the playground, is perpendicular t
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 170" alt="A straight line, with an arrow standing on it at a right angle">
-    <path class="t-param" d="M60 160 230 10H310V160Z" />
+    <path class="t-prob" d="M60 160 230 10H310V160Z" />
     <path class="ink" d="M60 160 230 10" />
     <path class="s-param" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M145 85 185 130.3M170 126 185 130.3 183 115" />
     <text x="262" y="100" text-anchor="middle">z &gt; 0</text><text x="80" y="60" text-anchor="middle">z &lt; 0</text>

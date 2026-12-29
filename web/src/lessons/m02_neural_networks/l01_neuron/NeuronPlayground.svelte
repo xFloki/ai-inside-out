@@ -344,12 +344,12 @@
         <!-- inputs -->
         <circle class="node is-input" cx="30" cy="48" r="22" />
         <text class="node-name" x="30" y="14" text-anchor="middle">x1</text>
-        <text class="node-value" x="30" y="53" text-anchor="middle">
+        <text class="node-value" class:is-long={!isGate} x="30" y="53" text-anchor="middle">
           {fmt(point[0], isGate ? 0 : 2)}
         </text>
         <circle class="node is-input" cx="30" cy="142" r="22" />
         <text class="node-name" x="30" y="182" text-anchor="middle">x2</text>
-        <text class="node-value" x="30" y="147" text-anchor="middle">
+        <text class="node-value" class:is-long={!isGate} x="30" y="147" text-anchor="middle">
           {fmt(point[1], isGate ? 0 : 2)}
         </text>
 
@@ -607,6 +607,9 @@
     font-size: 14px;
     font-weight: 600;
     fill: var(--text);
+  }
+  .node-value.is-long {
+    font-size: 11.5px;
   }
   .out-value {
     font-size: 17px;
