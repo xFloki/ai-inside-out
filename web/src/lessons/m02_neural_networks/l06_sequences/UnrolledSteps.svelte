@@ -38,7 +38,7 @@
       out.push({
         id: `x${i}`,
         label: quote(preset.text[i]),
-        sub: `character ${i + 1}`,
+        sub: `input ${i + 1}`,
         kind: 'token',
         shape: 'pill',
         x: i,
@@ -49,7 +49,7 @@
       out.push({
         id: `h${i}`,
         label: 'RNN cell',
-        sub: i === 0 ? 'starts from zeros' : 'same weights',
+        sub: i === 0 ? 'h = zeros' : 'same weights',
         kind: 'vector',
         x: i,
         y: 1,
@@ -76,7 +76,7 @@
     for (let i = 0; i < N; i++) {
       out.push({ from: `x${i}`, to: `h${i}`, kind: 'token' });
       out.push({ from: `h${i}`, to: `y${i}`, kind: 'prob' });
-      if (i + 1 < N) out.push({ from: `h${i}`, to: `h${i + 1}`, kind: 'vector', label: 'h' });
+      if (i + 1 < N) out.push({ from: `h${i}`, to: `h${i + 1}`, kind: 'vector' });
     }
     return out;
   });
@@ -101,7 +101,7 @@
   id="unrolled-rnn"
   title="The same cell, four times"
   data="real"
-  prompt="Press play, or step with the arrow keys. Follow what travels along the middle row."
+  prompt="Press play, or step with the arrow keys. Follow what is handed from cell to cell."
   source="lessons/m02_neural_networks/l06_sequences/rnn.py"
   onreset={() => tl.reset()}
   width="text"
@@ -128,11 +128,13 @@
       {#snippet caption()}
         <Step at={0}>
           The first character goes in. There is no memory yet, so the hidden state starts as 64
-          zeros. Out come a guess for the next character and a new hidden state, <code>h</code>.
+          zeros. Out come a guess for the next character and a new hidden state, <span class="h">
+            h
+          </span>.
         </Step>
         <Step at={1}>
-          The second character goes into the same cell, together with <code>h</code> from the first step.
-          That vector is everything the network knows about what it has read.
+          The second character goes into the same cell, together with <span class="h">h</span> from the
+          first step. That vector is everything the network knows about what it has read.
         </Step>
         <Step at={2}>
           Again. The cell cannot look back at the first two characters: it only sees the third one
@@ -148,6 +150,9 @@
 </Piece>
 
 <style>
+  .h {
+    font-family: var(--font-mono);
+  }
   .status {
     margin: 0;
     padding: var(--sp-6);

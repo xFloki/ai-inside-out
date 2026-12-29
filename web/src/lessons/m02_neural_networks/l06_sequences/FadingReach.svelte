@@ -20,10 +20,10 @@
       .catch((error: Error) => (failed = error.message));
   });
 
-  /** Below this the chart has no room; values are drawn on the floor. */
-  const FLOOR = 1e-9;
+  /** The chart stops here: further back the RNN's gradient is down to rounding noise. */
+  const MAX_BACK = 50;
   const curve = (values: number[]) =>
-    values.map((value, d): [number, number] => [d, Math.max(FLOOR, value)]);
+    values.slice(0, MAX_BACK + 1).map((value, d): [number, number] => [d, value]);
 
   // Three lines of one kind (a gradient): the plain RNN is the gray baseline,
   // the two gated cells share the gradient color, dashed and solid.
@@ -69,15 +69,15 @@
       xLabel="characters back"
       yLabel="influence left (log scale)"
       logY
-      xDomain={[0, fading.length - 2]}
-      yDomain={[FLOOR, 1]}
+      xDomain={[0, MAX_BACK]}
+      yDomain={[1e-11, 1]}
       height={300}
       cursor={back}
       oncursor={(x, dragging) =>
-        dragging && x !== null && (back = Math.max(1, Math.min(fading!.length - 2, Math.round(x))))}
+        dragging && x !== null && (back = Math.max(1, Math.min(MAX_BACK, Math.round(x))))}
       xFormat={(v) => fmt(v, 0)}
       yFormat={(v) => (v >= 0.01 ? fmt(v, 2) : v.toExponential(0))}
-      legend="direct"
+      legend="legend"
     />
   {/if}
 
@@ -99,7 +99,7 @@
       label="Characters back"
       bind:value={back}
       min={1}
-      max={62}
+      max={MAX_BACK}
       step={1}
       format={(v) => fmt(v, 0)}
       kind="token"

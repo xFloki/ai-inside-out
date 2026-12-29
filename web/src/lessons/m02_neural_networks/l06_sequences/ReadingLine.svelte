@@ -31,11 +31,16 @@
 
   /** Seconds a character stays on screen at normal speed. */
   const PER_CHAR = 0.2;
+  /** Characters already read when the piece opens: up to the comma of “I have a daughter,”. */
+  const START = 17;
 
   let models = $state.raw<Models | null>(null);
   let hidden = $state.raw<Record<string, Tensor> | null>(null);
   let influence = $state.raw<Record<string, Tensor> | null>(null);
   let failed = $state('');
+  // One timeline per line of text. One step per prediction: after each character except the
+  // last, which has no "next" to check.
+  let timelines = $state.raw<Timeline[]>([]);
 
   let cell = $state<Cell>('rnn');
   let line = $state(0);
@@ -48,6 +53,11 @@
       loadTensors(LESSON, 'influence'),
     ])
       .then(([m, h, g]) => {
+        timelines = m.presets.map(({ length }) => {
+          const timeline = new Timeline({ duration: (length - 1) * PER_CHAR, steps: length - 1 });
+          timeline.goToStep(START);
+          return timeline;
+        });
         models = m;
         hidden = h;
         influence = g;
@@ -58,9 +68,8 @@
   const ready = $derived(models !== null && hidden !== null && influence !== null);
   const preset = $derived(models?.presets[line] ?? null);
   const T = $derived(preset?.length ?? 2);
-  // One step per prediction: after each character except the last, which has no "next" to check.
-  const tl = $derived(new Timeline({ duration: (T - 1) * PER_CHAR, steps: T - 1 }));
-  const t = $derived(Math.min(T - 2, tl.step));
+  const tl = $derived(timelines[line] ?? null);
+  const t = $derived(tl ? Math.min(T - 2, tl.step) : 0);
 
   const chars = $derived(preset ? Array.from(preset.text) : []);
   const shares = $derived.by(() => {
@@ -84,7 +93,9 @@
   const truth = $derived(chars[t + 1] ?? '');
   const pTruth = $derived(predictions?.p_next[t] ?? NaN);
   const hit = $derived(predictions ? predictions.top_chars[t][0] === truth : false);
-  const spaceUnit = $derived(models?.cells[cell].space_unit ?? null);
+  const hiddenSize = $derived(models?.hidden_size ?? 64);
+  const info = $derived(models?.cells[cell] ?? null);
+  const spaceUnit = $derived(info?.space_unit ?? null);
 
   const LINES = ['I have a…', 'A man well…', 'We will go…', 'And every day…'];
 
@@ -92,7 +103,10 @@
     cell = 'rnn';
     line = 0;
     showSpaceUnit = false;
-    tl.reset();
+    for (const timeline of timelines) {
+      timeline.pause();
+      timeline.goToStep(START);
+    }
   }
 </script>
 
@@ -100,13 +114,13 @@
   id="reading-line"
   title="One line, one character at a time"
   data="real"
-  prompt="Press play and watch the fill of the first characters fade. Then switch to the LSTM and step to the end of the line."
+  prompt="Switch from RNN to LSTM and look at the very first character. Then drag back to the start and press play."
   source="lessons/m02_neural_networks/l06_sequences/export.py"
   onreset={reset}
 >
   {#if failed}
     <p class="status">{failed}</p>
-  {:else if !ready || !models || !preset}
+  {:else if !ready || !tl || !preset}
     <p class="status">Loading…</p>
   {:else}
     {#key tl}
@@ -135,10 +149,10 @@
             <div class="split">
               <section class="memory">
                 <p class="caption">
-                  its memory · {models.hidden_size} hidden units (rows) after each character (columns)
+                  its memory · {hiddenSize} hidden units (rows) after each character (columns)
                 </p>
                 <Heatmap
-                  label={`Hidden state of the ${models.cells[cell].name} after each character of the line`}
+                  label={`Hidden state of the ${info?.name} after each character of the line`}
                   values={states}
                   colLabels={chars.map(showWhitespace)}
                   diverging
@@ -146,7 +160,7 @@
                   showValues={false}
                   cellSize={16}
                   minCellSize={7}
-                  aspect={2.6}
+                  aspect={3.2}
                   highlightCol={showSpaceUnit ? null : t}
                   highlightRow={showSpaceUnit && spaceUnit ? spaceUnit.unit : null}
                   format={(v) => fmtSigned(v, 2)}
@@ -157,7 +171,7 @@
                 />
                 {#if showSpaceUnit && spaceUnit}
                   <p class="note">
-                    Unit {spaceUnit.unit} of the {models.cells[cell].name}: on average
+                    Unit {spaceUnit.unit} of the {info?.name}: on average
                     {fmtSigned(spaceUnit.mean_after_space, 2)} right after a space and
                     {fmtSigned(spaceUnit.mean_elsewhere, 2)} after any other character, over
                     {spaceUnit.n_chars.toLocaleString('en-US')} characters of text it never trained on.
@@ -175,7 +189,8 @@
                   labelWidth="2rem"
                 />
                 <p class="truth">
-                  What came next: <span class="ch">{showWhitespace(truth)}</span>
+                  What came next:
+                  {#if truth === ' '}a space{:else}<span class="ch">{truth}</span>{/if}
                   {#if hit}
                     · its first guess
                   {:else}

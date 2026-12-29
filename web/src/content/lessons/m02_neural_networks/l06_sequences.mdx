@@ -6,7 +6,7 @@ order: 6
 block: B08
 level: core
 prerequisites: [m02_neural_networks/l03_backprop, m02_neural_networks/l04_training_in_practice]
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
@@ -55,7 +55,9 @@ In words: one matrix reads the character, another reads the old memory, and thei
 
 **Step 2: predict.** A linear <Term id="layer">layer</Term> turns $h_t$ into 65 <Term id="logit">logits</Term>, one per character of the vocabulary, and <Term id="softmax">softmax</Term> turns those into probabilities. The <Term id="loss">loss</Term> is the <Term id="cross-entropy">cross-entropy</Term> of the character that really came next, averaged over all positions.
 
-**Step 3: backpropagation through time.** Unrolled as in the diagram above, the network is a deep network with one layer per character, and <a href={lessonHref('m02*neural_networks/l03_backprop')}>backpropagation</a> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered for this late guess" has to travel back through every step between them. Each step multiplies it by $W*{hh}$ and by the slope of tanh, $1 - h^2$, which is at most 1.
+**Step 3: backpropagation through time.** Unrolled as in the diagram above, the network is a deep network with one layer per character, and <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered for this late guess" has to travel back through every step between them.
+
+Each step back multiplies it by $W_{hh}$ and by the slope of tanh, $1 - h^2$, which is at most 1.
 
 Multiply by the same kind of factor again and again and the result shrinks or grows exponentially. In the trained RNN of this page the factor is about 0.62 per character. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth. This is the **vanishing gradient**: the network is never told that something far back mattered, so it never learns to keep it.
 
@@ -93,7 +95,7 @@ PyTorch has the three cells as layers. The models of this page are one recurrent
 
 <CodeFromRepo file="lessons/m02_neural_networks/l06_sequences/train.py" region="model" />
 
-Each was trained for 5,000 steps on Tiny Shakespeare (two minutes for the three on 4 CPU cores). Their loss on text held out from training:
+Each was trained for 5,000 steps on Tiny Shakespeare (two to four minutes for the three on 4 CPU cores, no GPU). Their loss on text held out from training:
 
 | Model | Parameters | Validation loss |
 | ----- | ---------- | --------------- |
