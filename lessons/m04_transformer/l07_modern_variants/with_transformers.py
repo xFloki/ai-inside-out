@@ -31,7 +31,7 @@ def compare(model: LlamaForCausalLM, prompt: torch.Tensor) -> tuple[bool, tuple[
     options = {"max_new_tokens": 20, "do_sample": False}
     cached = model.generate(prompt, use_cache=True, **options)  # the default
     plain = model.generate(prompt, use_cache=False, **options)
-    cache = model(prompt, use_cache=True).past_key_values
+    cache = model(prompt, use_cache=True).cache  # `past_key_values` in older versions
     return torch.equal(cached, plain), tuple(cache.layers[0].keys.shape)
 
 

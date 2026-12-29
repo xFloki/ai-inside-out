@@ -68,18 +68,23 @@
     yDomain={[0, 1]}
     xFormat={(v) => fmt(v, 0)}
     yFormat={(v) => fmtPct(v, 0)}
+    cursor={rounds}
     height={250}
     legend="legend"
   />
   {#snippet readout()}
     <Readout label="diffusion, correct" value={q ? fmtPct(q.diffusion[at], 0) : '–'} kind="prob" />
-    <Readout label="different ones" value={count(q?.diffusion_variety[at])} kind="prob" />
+    <Readout label="diffusion, different" value={count(q?.diffusion_variety[at])} kind="prob" />
     <Readout
       label="left to right, correct"
       value={q ? fmtPct(q.left_to_right, 0) : '–'}
       kind="neutral"
     />
-    <Readout label="different ones" value={count(q?.left_to_right_variety)} kind="neutral" />
+    <Readout
+      label="left to right, different"
+      value={count(q?.left_to_right_variety)}
+      kind="neutral"
+    />
   {/snippet}
   {#snippet controls()}
     <Segmented

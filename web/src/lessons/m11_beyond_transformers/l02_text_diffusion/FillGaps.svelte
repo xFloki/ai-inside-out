@@ -27,7 +27,9 @@
   /** The line after every round. Only the first entry until the learner presses Fill. */
   let frames = $state.raw<number[][]>([toIds(PRESETS[0].text)]);
   let tl = $state.raw(new Timeline({ duration: 1, steps: 1 }));
-  let seed = 0;
+  /** The first seed. From here on, Two gaps shows both of its answers within three presses. */
+  const FIRST_SEED = 11;
+  let seed = FIRST_SEED;
 
   onMount(async () => {
     try {
@@ -72,7 +74,7 @@
   }
 
   function reset() {
-    seed = 0;
+    seed = FIRST_SEED;
     load(PRESETS[0].text);
   }
 </script>
