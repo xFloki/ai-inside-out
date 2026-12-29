@@ -109,7 +109,7 @@
                 />
               {/each}
               {#each data.x as x, i (i)}
-                <circle class="point" cx={px(x)} cy={py(data.y[i])} r="3.5" />
+                <circle class="point" cx={px(x)} cy={py(data.y[i])} r="4" />
               {/each}
               {#each centers as c, j (j)}
                 <rect class="center" x={px(c[0]) - 8} y={py(c[1]) - 8} width="16" height="16" />
@@ -140,8 +140,10 @@
 
   {#snippet readout()}
     <Readout
-      label="sum of squared distances"
-      value={sum === undefined ? '–' : fmt(sum, 2)}
+      label={sum !== undefined && reach < 1
+        ? 'sum of squared distances, last round'
+        : 'sum of squared distances'}
+      value={sum === undefined ? 'not joined yet' : fmt(sum, 2)}
       kind="grad"
       large
     />
@@ -171,6 +173,8 @@
   }
   .point {
     fill: var(--c-token);
+    stroke: var(--surface);
+    stroke-width: 1;
   }
   .center {
     fill: var(--c-param);
