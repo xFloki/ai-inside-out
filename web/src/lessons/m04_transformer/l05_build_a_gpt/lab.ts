@@ -41,7 +41,7 @@ export interface LabView {
   /** The inspected position. */
   sel: number;
   stops: StopView[];
-  /** Largest absolute value in any residual strip, for a shared colour scale. */
+  /** Largest absolute value in any residual strip, for a shared color scale. */
   residualScale: number;
   writtenMax: number;
   /** The model's prediction for the character after `sel`, most likely first. */
@@ -95,7 +95,9 @@ export function computeView(gpt: GPT, promptLength: number, sel: number, topN = 
       readout: top(gpt.readout(stop, sel), gpt.vocab, 3),
     };
     if (part === 'attention') {
-      view.heads = Array.from({ length: H }, (_, head) => Float32Array.from(gpt.attention(layer, head, sel)));
+      view.heads = Array.from({ length: H }, (_, head) =>
+        Float32Array.from(gpt.attention(layer, head, sel)),
+      );
     } else if (part === 'mlp') {
       const hidden = gpt.mlpHidden(layer, sel);
       let active = 0;
@@ -116,7 +118,25 @@ export function computeView(gpt: GPT, promptLength: number, sel: number, topN = 
     residualScale,
     writtenMax,
     next: top(probs, gpt.vocab, topN),
-    actualNext: followingId === null ? null : { id: followingId, ch: gpt.vocab[followingId], p: probs[followingId] },
+    actualNext:
+      followingId === null
+        ? null
+        : { id: followingId, ch: gpt.vocab[followingId], p: probs[followingId] },
     isFull: gpt.isFull,
   };
+}
+
+/** How many of the most recent characters a head strip in the layer table shows. */
+export const HEAD_WINDOW = 32;
+
+/**
+ * The last `size` entries of an attention row, right-aligned: the final cell is the
+ * character doing the looking, the one before it is one character back, and so on.
+ * Shorter rows are padded with zeros on the left.
+ */
+export function recentWindow(weights: ArrayLike<number>, size = HEAD_WINDOW): Float32Array {
+  const out = new Float32Array(size);
+  const n = Math.min(size, weights.length);
+  for (let i = 0; i < n; i++) out[size - 1 - i] = weights[weights.length - 1 - i];
+  return out;
 }

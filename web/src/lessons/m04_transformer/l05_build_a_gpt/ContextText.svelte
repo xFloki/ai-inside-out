@@ -36,7 +36,9 @@
     const c = chars[t];
     const name = c.ch === '\n' ? 'new line' : c.ch === ' ' ? 'space' : c.ch;
     if (mode === 'attention') {
-      return t <= sel ? `${name}: ${fmtPct(weights[t])} of the attention` : `${name}: not visible from here`;
+      return t <= sel
+        ? `${name}: ${fmtPct(weights[t])} of the attention`
+        : `${name}: not visible from here`;
     }
     if (c.isPrompt) return `${name}: part of the prompt`;
     return `${name}: the model gave it ${fmtPct(c.prob ?? 0)}`;
@@ -87,8 +89,10 @@
       title={describe(t)}
       aria-label={describe(t)}
       aria-pressed={t === sel}
-      onclick={() => onselect(t)}>{showChar(c.ch)}</button
-    >{#if c.ch === '\n'}<br />{/if}
+      onclick={() => onselect(t)}
+    >
+      {showChar(c.ch)}
+    </button>{#if c.ch === '\n'}<br />{/if}
   {/each}<span class="caret" aria-hidden="true"></span>
 </div>
 
@@ -153,5 +157,8 @@
     height: 1.7em;
     vertical-align: top;
     background: var(--text-3);
+  }
+  :global(html.is-capture) .context {
+    min-height: 7rem;
   }
 </style>

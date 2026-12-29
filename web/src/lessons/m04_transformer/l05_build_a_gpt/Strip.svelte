@@ -24,7 +24,16 @@
     label: string;
   }
 
-  let { values, scale, mode = 'sign', kind = 'vector', slots, mark = -1, height = 14, label }: Props = $props();
+  let {
+    values,
+    scale,
+    mode = 'sign',
+    kind = 'vector',
+    slots,
+    mark = -1,
+    height = 14,
+    label,
+  }: Props = $props();
 
   let canvas: HTMLCanvasElement | undefined = $state();
   let colors: { surface: Rgb; neg: Rgb; pos: Rgb; amount: Rgb; text: Rgb } | null = $state(null);
@@ -54,7 +63,8 @@
     for (let i = 0; i < values.length && i < n; i++) {
       // Square-root ink: small values stay visible next to large ones.
       const ink = Math.sqrt(Math.abs(values[i]) * k);
-      if (mode === 'sign') ctx.fillStyle = mixRgb(colors.surface, values[i] < 0 ? colors.neg : colors.pos, ink);
+      if (mode === 'sign')
+        ctx.fillStyle = mixRgb(colors.surface, values[i] < 0 ? colors.neg : colors.pos, ink);
       else ctx.fillStyle = mixRgb(colors.surface, colors.amount, ink);
       ctx.fillRect(i * cell, 0, cell, cell);
     }

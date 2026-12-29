@@ -1,6 +1,6 @@
 """Turn the training checkpoints into the files the lesson page loads.
 
-    uv run python -m lessons.m04_transformer.l05_build_a_gpt.train     # once, about 30 minutes
+    uv run python -m lessons.m04_transformer.l05_build_a_gpt.train     # once, about 40 minutes
     uv run python -m lessons.m04_transformer.l05_build_a_gpt.export
 
 Writes to ``web/public/data/m04_transformer/l05_build_a_gpt/``:
@@ -11,6 +11,8 @@ Writes to ``web/public/data/m04_transformer/l05_build_a_gpt/``:
   losses and a sample of text.
 * ``reference.json``: logits, attention rows and a greedy continuation for a fixed prompt.
   The browser model is tested against these numbers, so the page cannot drift from Python.
+* ``anatomy.json``: where each attention head of the final model looks, and how good the
+  early guess is after every sublayer (see ``anatomy.py``).
 
 Everything measured here uses the int8 weights, because that is the model the page runs.
 """
@@ -24,6 +26,7 @@ import numpy as np
 
 from lessons.common.export import write_json, write_tensors
 from lessons.common.seeds import make_rng, seed_everything
+from lessons.m04_transformer.l05_build_a_gpt.anatomy import measure, stop_labels
 from lessons.m04_transformer.l05_build_a_gpt.data import CharTokenizer, load_corpus
 from lessons.m04_transformer.l05_build_a_gpt.inference import (
     Params,
@@ -45,23 +48,26 @@ SAMPLE_LENGTH = 240
 SAMPLE_TEMPERATURE = 0.8
 REFERENCE_PROMPT = "First Citizen:\nBefore we proceed any further, hear me sp"
 VAL_WINDOWS = 64
+# Two prompts the page walks through: one with an obvious next character, one that is open.
+EXAMPLE_PROMPTS = ("thou ar", "ROMEO:\n")
 
 
 def checkpoint_name(step: int) -> str:
     return f"step_{step:05d}"
 
 
-def quantized_params(path: Path) -> tuple[dict[str, np.ndarray], dict[str, float], dict]:
-    """Read a checkpoint and return its weights as int8 arrays, their scales and the config."""
+def load_params(path: Path) -> tuple[Params, dict[str, np.ndarray], dict[str, float], dict]:
+    """Read a checkpoint: float32 weights, the same as int8 arrays, their scales, and the config."""
     model, checkpoint = load_checkpoint(path)
+    floats = {name: tensor.numpy() for name, tensor in model.state_dict().items()}
     ints, scales = {}, {}
-    for name, tensor in model.state_dict().items():
-        ints[name], scales[name] = quantize(tensor.numpy())
-    return ints, scales, checkpoint["config"]
+    for name, array in floats.items():
+        ints[name], scales[name] = quantize(array)
+    return floats, ints, scales, checkpoint["config"]
 
 
 def validation_loss(params: Params, val_ids: np.ndarray, n_head: int) -> float:
-    """Loss on fixed windows of held-out text, with the weights the browser will run."""
+    """Loss on fixed windows of held-out text (the same windows every time it is called)."""
     block_size = params["wpe.weight"].shape[0]
     rng = make_rng(SEED)
     starts = rng.integers(0, len(val_ids) - block_size - 1, size=VAL_WINDOWS)
@@ -87,6 +93,26 @@ def reference(params: Params, tokenizer: CharTokenizer, n_head: int, prompt: str
     }
 
 
+def example(params: Params, tokenizer: CharTokenizer, n_head: int, prompt: str) -> dict:
+    """The model's answer for one prompt: its five favorite next characters, and the
+    favorite at every stop of the residual stream."""
+    trace = forward(params, np.array(tokenizer.encode(prompt)), n_head)
+    readout = early_readout(params, trace)[:, -1, :]  # (stops, V)
+    final = readout[-1]
+    n_layer = (len(readout) - 1) // 2
+    return {
+        "prompt": prompt,
+        "top": [
+            {"char": tokenizer.decode([int(i)]), "prob": float(final[i])}
+            for i in np.argsort(-final)[:5]
+        ],
+        "readout": [
+            {"stop": label, "char": tokenizer.decode([int(row.argmax())]), "prob": float(row.max())}
+            for label, row in zip(stop_labels(n_layer), readout, strict=True)
+        ],
+    }
+
+
 def export_all(ckpt_dir: Path, tokenizer: CharTokenizer, val_ids: np.ndarray) -> dict:
     """Export every checkpoint listed in ``ckpt_dir/log.json``. Returns the ``model.json`` payload."""
     log = json.loads((ckpt_dir / "log.json").read_text(encoding="utf-8"))
@@ -97,7 +123,7 @@ def export_all(ckpt_dir: Path, tokenizer: CharTokenizer, val_ids: np.ndarray) ->
     checkpoints, references, config = [], [], {}
     for step in log["checkpoints"]:
         name = checkpoint_name(step)
-        ints, scales, config = quantized_params(ckpt_dir / f"{name}.pt")
+        floats, ints, scales, config = load_params(ckpt_dir / f"{name}.pt")
         write_tensors(
             LESSON, name, ints, dtype="int8", seed=SEED, meta={"step": step, "scales": scales}
         )
@@ -117,6 +143,8 @@ def export_all(ckpt_dir: Path, tokenizer: CharTokenizer, val_ids: np.ndarray) ->
                 "step": step,
                 "train_loss": evals[step]["train_loss"],
                 "val_loss": evals[step]["val_loss"],
+                # The same held-out windows, before and after rounding the weights to int8.
+                "val_loss_float32": validation_loss(floats, val_ids, n_head),
                 "val_loss_int8": validation_loss(params, val_ids, n_head),
                 "sample": tokenizer.decode(sample),
             }
@@ -139,6 +167,12 @@ def export_all(ckpt_dir: Path, tokenizer: CharTokenizer, val_ids: np.ndarray) ->
         },
         "sample_prompt": "".join(prompt),
         "sample_temperature": SAMPLE_TEMPERATURE,
+        # ``params`` is now the last checkpoint: the trained model.
+        "examples": [
+            example(params, tokenizer, config["n_head"], text)
+            for text in EXAMPLE_PROMPTS
+            if all(ch in tokenizer.char_to_id for ch in text)
+        ],
         "checkpoints": checkpoints,
         "train_curve": log["train_curve"],
         "evals": {
@@ -148,6 +182,15 @@ def export_all(ckpt_dir: Path, tokenizer: CharTokenizer, val_ids: np.ndarray) ->
         },
     }
     write_json(LESSON, "model", model_info, seed=SEED)
+    # ``params`` is now the last checkpoint: the trained model.
+    newline_id = tokenizer.encode("\n")[0]
+    write_json(
+        LESSON,
+        "anatomy",
+        measure(params, val_ids, config["n_head"], newline_id),  # already rounded
+        seed=SEED,
+        digits=8,
+    )
     write_json(
         LESSON,
         "reference",
@@ -170,7 +213,7 @@ def main() -> None:
     info = export_all(ckpt_dir, tokenizer, val_ids)
     for entry in info["checkpoints"]:
         print(
-            f"{entry['name']}  val {entry['val_loss']:.3f}  int8 {entry['val_loss_int8']:.3f}  "
+            f"{entry['name']}  val {entry['val_loss_float32']:.3f}  int8 {entry['val_loss_int8']:.3f}  "
             f"{entry['sample'][:60]!r}"
         )
 

@@ -2,10 +2,8 @@ import numpy as np
 import pytest
 import torch
 
-from lessons.common.export import export_dir
 from lessons.common.seeds import make_rng, seed_everything
 from lessons.m04_transformer.l05_build_a_gpt.inference import (
-    LESSON,
     cross_entropy,
     dequantize,
     early_readout,
@@ -18,11 +16,6 @@ from lessons.m04_transformer.l05_build_a_gpt.inference import (
 from lessons.m04_transformer.l05_build_a_gpt.model import GPT, GPTConfig
 
 TINY = GPTConfig(vocab_size=11, block_size=16, n_layer=2, n_head=2, d_model=16, dropout=0.0)
-
-needs_exported_weights = pytest.mark.skipif(
-    not (export_dir(LESSON) / "model.json").exists(),
-    reason="the exported weights are redirected or missing (run the lesson's export.py)",
-)
 
 
 def tiny_model_and_params():
@@ -89,7 +82,6 @@ def test_quantization_error_is_at_most_half_a_step():
     assert np.abs(dequantize(ints, scale) - values).max() <= scale / 2 + 1e-7
 
 
-@needs_exported_weights
 def test_trained_model_has_learned_english_spelling():
     params, info = load_exported("final")
     vocab = info["vocab"]
@@ -100,7 +92,6 @@ def test_trained_model_has_learned_english_spelling():
     assert probs.max() > 0.5
 
 
-@needs_exported_weights
 def test_untrained_checkpoint_is_close_to_uniform():
     params, info = load_exported("step_00000")
     ids = np.array([info["vocab"].index(ch) for ch in "ROMEO:"])
@@ -108,11 +99,10 @@ def test_untrained_checkpoint_is_close_to_uniform():
     assert probs.max() < 3 / info["config"]["vocab_size"]
 
 
-@needs_exported_weights
 def test_exported_losses_tell_the_training_story():
     _, info = load_exported("final")
     first, last = info["checkpoints"][0], info["checkpoints"][-1]
     assert abs(first["val_loss"] - np.log(info["config"]["vocab_size"])) < 0.1
     assert last["val_loss"] < 1.75
     # The int8 weights the page runs lose almost nothing against the float32 originals.
-    assert abs(last["val_loss_int8"] - last["val_loss"]) < 0.05
+    assert abs(last["val_loss_int8"] - last["val_loss_float32"]) < 0.02

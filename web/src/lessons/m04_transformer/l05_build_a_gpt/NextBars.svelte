@@ -13,7 +13,9 @@
   let { items, actual }: Props = $props();
 
   const rows = $derived(
-    actual && !items.some((item) => item.id === actual.id) ? [...items.slice(0, -1), actual] : items,
+    actual && !items.some((item) => item.id === actual.id)
+      ? [...items.slice(0, -1), actual]
+      : items,
   );
 </script>
 

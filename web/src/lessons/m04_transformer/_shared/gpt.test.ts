@@ -18,7 +18,8 @@ import {
 } from './gpt';
 
 const LESSON = 'm04_transformer/l05_build_a_gpt';
-const dataRoot = process.env.AIO_DATA_DIR ?? resolve(import.meta.dirname, '../../../../public/data');
+const dataRoot =
+  process.env.AIO_DATA_DIR ?? resolve(import.meta.dirname, '../../../../public/data');
 const folder = resolve(dataRoot, LESSON);
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(resolve(folder, file), 'utf8'));
 

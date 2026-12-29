@@ -7,8 +7,11 @@ export interface CheckpointInfo {
   name: string;
   step: number;
   train_loss: number;
+  /** Loss on held-out text, measured during training. */
   val_loss: number;
-  /** Validation loss of the int8 weights the page runs. */
+  /** Loss on one fixed set of held-out windows with the float32 weights... */
+  val_loss_float32: number;
+  /** ...and with the int8 weights the page runs. */
   val_loss_int8: number;
   /** Text written by Python from this checkpoint. */
   sample: string;
@@ -25,4 +28,16 @@ export interface ModelInfo {
   checkpoints: CheckpointInfo[];
   train_curve: { step: number[]; loss: number[] };
   evals: { step: number[]; train_loss: number[]; val_loss: number[] };
+}
+
+/** Payload of anatomy.json, written by export.py from anatomy.py. */
+export interface Anatomy {
+  windows: number;
+  window_length: number;
+  /** Share of the characters that are line breaks. */
+  newline_rate: number;
+  /** How many positions back each entry of `by_offset` looks: 0, 1, 2, ... */
+  offsets: number[];
+  heads: { layer: number; head: number; by_offset: number[]; to_newline: number }[];
+  stops: { label: string; loss: number; accuracy: number }[];
 }

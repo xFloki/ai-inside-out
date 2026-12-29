@@ -2,7 +2,7 @@
 
 The architecture is GPT-2's, shrunk: token and position embeddings, a stack of
 identical blocks (causal self-attention, then an MLP, each added back to the
-residual stream), a final normalisation and a linear layer that turns the last
+residual stream), a final normalization and a linear layer that turns the last
 vector into one score per character.
 
 Shape comments use ``B`` for batch, ``T`` for time (position in the context),
@@ -92,7 +92,7 @@ class MLP(nn.Module):
 class Block(nn.Module):
     """Attention moves information between positions; the MLP processes it in place.
 
-    Both read a normalised copy of the residual stream and add their result back.
+    Both read a normalized copy of the residual stream and add their result back.
     """
 
     def __init__(self, config: GPTConfig) -> None:
@@ -168,9 +168,8 @@ class GPT(nn.Module):
         for _ in range(max_new_tokens):
             context = idx[:, -self.config.block_size :]  # the model sees at most block_size tokens
             logits, _ = self(context)
-            logits = (
-                logits[:, -1, :] / temperature
-            )  # only the last position predicts the next token
+            # Only the last position predicts the next token.
+            logits = logits[:, -1, :] / temperature
             probs = F.softmax(logits, dim=-1)
             next_id = torch.multinomial(probs, num_samples=1, generator=generator)
             idx = torch.cat([idx, next_id], dim=1)

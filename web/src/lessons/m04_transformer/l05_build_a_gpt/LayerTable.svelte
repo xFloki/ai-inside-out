@@ -7,7 +7,7 @@
   import { showChar } from '@lessons/m04_transformer/_shared/gpt';
   import { fmtPct } from '@core/format';
   import Strip from './Strip.svelte';
-  import type { StopView } from './lab';
+  import { HEAD_WINDOW, recentWindow, type StopView } from './lab';
 
   interface Props {
     stops: StopView[];
@@ -25,7 +25,7 @@
 <div class="table" role="table" aria-label="The residual stream after every write">
   <div class="row head" role="row">
     <span role="columnheader">written by</span>
-    <span role="columnheader">heads: where each looks</span>
+    <span role="columnheader">heads: where each looks in the last {HEAD_WINDOW} characters</span>
     <span role="columnheader">residual stream after the write</span>
     <span role="columnheader">if it stopped here</span>
   </div>
@@ -35,7 +35,9 @@
         {#if s.part === 'embedding'}
           <span class="block">input</span><span class="part">embedding</span>
         {:else}
-          <span class="block">block {s.layer + 1}</span><span class="part">{s.part === 'mlp' ? 'MLP' : 'attention'}</span>
+          <span class="block">block {s.layer + 1}</span><span class="part">
+            {s.part === 'mlp' ? 'MLP' : 'attention'}
+          </span>
         {/if}
       </span>
 
@@ -52,21 +54,21 @@
               >
                 <span class="head-n" aria-hidden="true">{h + 1}</span>
                 <Strip
-                  values={weights}
+                  values={recentWindow(weights)}
                   scale={1}
                   mode="amount"
                   kind="attention"
                   height={10}
-                  label={`Attention of head ${h + 1} over the context`}
+                  label={`Attention of head ${h + 1} over the last ${HEAD_WINDOW} characters, newest on the right`}
                 />
               </button>
             {/each}
           </span>
         {:else if s.part === 'mlp'}
           <span class="neurons">
-            <span class="meter"
-              ><span style:width={`${((s.activeNeurons ?? 0) / (s.hiddenSize ?? 1)) * 100}%`}></span></span
-            >
+            <span class="meter">
+              <span style:width={`${((s.activeNeurons ?? 0) / (s.hiddenSize ?? 1)) * 100}%`}></span>
+            </span>
             {s.activeNeurons} of {s.hiddenSize} units on
           </span>
         {:else}
@@ -75,15 +77,24 @@
       </span>
 
       <span class="stream" role="cell">
-        <Strip values={s.residual} scale={residualScale} label={`Residual stream after ${s.label}`} />
-        <span class="written" title="How much this write changed the stream (length of the added vector)">
+        <Strip
+          values={s.residual}
+          scale={residualScale}
+          label={`Residual stream after ${s.label}`}
+        />
+        <span
+          class="written"
+          title="How much this write changed the stream (length of the added vector)"
+        >
           <span style:width={`${(s.written / (writtenMax || 1)) * 100}%`}></span>
         </span>
       </span>
 
       <span class="readout" role="cell">
         <span class="chip">{showChar(s.readout[0].ch)}</span>
-        <span class="track"><span class="fill" style:width={`${s.readout[0].p * 100}%`}></span></span>
+        <span class="track">
+          <span class="fill" style:width={`${s.readout[0].p * 100}%`}></span>
+        </span>
         <span class="pct">{fmtPct(s.readout[0].p, 0)}</span>
       </span>
     </div>
@@ -101,7 +112,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 5.2rem minmax(7rem, 0.9fr) minmax(6rem, 1.3fr) 6.6rem;
+    grid-template-columns: 5.2rem minmax(9rem, 1.1fr) minmax(6rem, 1.2fr) 6.6rem;
     align-items: center;
     gap: var(--sp-3);
     padding: 5px var(--sp-2);
@@ -136,7 +147,8 @@
   }
   .heads {
     display: grid;
-    gap: 2px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 4px;
   }
   .head-btn {
     display: grid;

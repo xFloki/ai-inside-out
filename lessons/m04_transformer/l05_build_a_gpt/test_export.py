@@ -74,3 +74,18 @@ def test_export_is_byte_identical_when_run_twice(tmp_path, tmp_data_dir):
     assert {"model.json", "reference.json", "step_00000.bin", "step_00005.tensors.json"} <= set(
         first
     )
+
+
+def test_export_writes_the_anatomy_of_the_last_checkpoint(tmp_path, tmp_data_dir):
+    tokenizer, ids = make_checkpoints(tmp_path)
+    export_all(tmp_path, tokenizer, ids)
+
+    anatomy = read_json(LESSON, "anatomy")
+    assert len(anatomy["heads"]) == 1 * 2  # one layer, two heads
+    assert [stop["label"] for stop in anatomy["stops"]] == [
+        "embedding",
+        "block 1 attention",
+        "block 1 MLP",
+    ]
+    for head in anatomy["heads"]:
+        assert 0 <= sum(head["by_offset"]) <= 1 + 1e-3

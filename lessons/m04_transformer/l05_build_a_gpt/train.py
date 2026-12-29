@@ -2,9 +2,10 @@
 
     uv run python -m lessons.m04_transformer.l05_build_a_gpt.train
 
-About 20 minutes on a 4-core laptop CPU, no GPU needed. Checkpoints and the loss
+About 40 minutes on a 4-core laptop CPU, no GPU needed. Checkpoints and the loss
 log land in ``.cache/m04_transformer/l05_build_a_gpt/``; ``export.py`` turns them
-into the files the lesson page loads. ``--steps 300`` gives a quick look (1 minute).
+into the files the lesson page loads. ``--steps 500`` gives a quick look (about 2 minutes)
+and keeps its checkpoints in a folder of its own.
 """
 
 from __future__ import annotations
@@ -21,7 +22,12 @@ import torch
 from lessons.common.data import cache_dir
 from lessons.common.seeds import make_rng, seed_everything
 from lessons.m04_transformer.l05_build_a_gpt.data import get_batch, load_corpus
-from lessons.m04_transformer.l05_build_a_gpt.model import GPT, GPTConfig, save_checkpoint
+from lessons.m04_transformer.l05_build_a_gpt.model import (
+    GPT,
+    GPTConfig,
+    load_checkpoint,
+    save_checkpoint,
+)
 
 LESSON = "m04_transformer/l05_build_a_gpt"
 SEED = 0
@@ -153,8 +159,20 @@ def main() -> None:
     parser.add_argument("--steps", type=int, default=MAX_STEPS, help="number of training steps")
     args = parser.parse_args()
     steps = (*(s for s in CHECKPOINT_STEPS if s < args.steps), args.steps)
-    log = train(max_steps=args.steps, checkpoint_steps=steps)
-    print(f"done in {log['seconds']} s; checkpoints in {checkpoint_dir()}")
+    # A shorter run gets its own folder, so it never replaces the full run that export.py reads.
+    out_dir = checkpoint_dir()
+    if args.steps != MAX_STEPS:
+        out_dir = out_dir / f"steps_{args.steps}"
+    log = train(max_steps=args.steps, checkpoint_steps=steps, out_dir=out_dir)
+    print(f"done in {log['seconds']} s; checkpoints in {out_dir}")
+
+    # Let the model that was just trained write a few lines.
+    model, _ = load_checkpoint(out_dir / f"step_{args.steps:05d}.pt")
+    tokenizer, _, _ = load_corpus()
+    prompt = torch.tensor([tokenizer.encode("ROMEO:\n")])
+    generator = torch.Generator().manual_seed(SEED)
+    written = model.generate(prompt, 200, temperature=0.8, generator=generator)
+    print("\n" + tokenizer.decode(written[0].tolist()))
 
 
 if __name__ == "__main__":

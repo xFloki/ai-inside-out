@@ -100,7 +100,7 @@ def forward(p: Params, ids: np.ndarray, n_head: int) -> dict:
 
 
 def unembed(p: Params, x: np.ndarray) -> np.ndarray:
-    """Final normalisation, then one score per vocabulary entry."""
+    """Final normalization, then one score per vocabulary entry."""
     return linear(layer_norm(x, p["ln_f.weight"], p["ln_f.bias"]), p["lm_head.weight"])
 
 

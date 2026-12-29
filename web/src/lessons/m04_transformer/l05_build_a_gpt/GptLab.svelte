@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { Button, Piece, Segmented, Slider, captureTarget, registerPiece } from '@kit';
+  import { Button, Piece, Segmented, Slider, Timeline, captureTarget, registerPiece } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import {
@@ -32,6 +32,11 @@
   const DEFAULT_PROMPT = 'ROMEO:\n';
   const DEFAULTS = { seed: 1, temperature: 0.8 };
   const CAPTURE_SECONDS = 8;
+  const filming = captureTarget() === ID;
+  // Writing is a timeline with one step per character, so it plays, pauses and steps like any scene.
+  const SECONDS_PER_CHAR = 0.07;
+  const MAX_CHARS = 256;
+  const writing = new Timeline({ duration: MAX_CHARS * SECONDS_PER_CHAR, steps: MAX_CHARS });
 
   let info = $state<ModelInfo | null>(null);
   let failure = $state<string | null>(null);
@@ -40,14 +45,13 @@
   let shown = $state(-1); // the checkpoint on screen (lags behind `wanted` while weights load)
 
   let prompt = $state(DEFAULT_PROMPT);
-  let n = $state(0); // characters to generate after the prompt
+  const n = $derived(writing.step); // characters to generate after the prompt
   let seed = $state(DEFAULTS.seed);
   let temperature = $state(DEFAULTS.temperature);
   let pinned = $state<number | null>(null); // inspected position; null follows the last character
   let layer = $state(0);
   let head = $state(0);
   let mode = $state<'attention' | 'confidence'>('attention');
-  let playing = $state(false);
 
   async function ensure(index: number): Promise<void> {
     if (!info || engines.has(index)) return;
@@ -70,10 +74,13 @@
     if (!info || !gpt) return null;
     const promptIds = gpt.encode(prompt);
     if (promptIds.length === 0) return null;
-    generateTo(gpt, promptIds, n, (logits, i) => pick(probsFromLogits(logits, temperature), uniformAt(seed, i)));
+    generateTo(gpt, promptIds, n, (logits, i) =>
+      pick(probsFromLogits(logits, temperature), uniformAt(seed, i)),
+    );
     const last = gpt.length - 1;
     const sel = pinned === null ? last : Math.min(pinned, last);
-    return computeView(gpt, Math.min(promptIds.length, gpt.length), sel);
+    // The film has room for 4 candidates; the page shows 8.
+    return computeView(gpt, Math.min(promptIds.length, gpt.length), sel, filming ? 4 : 8);
   });
 
   const weights = $derived(view?.stops[1 + 2 * layer].heads?.[head] ?? new Float32Array(0));
@@ -85,26 +92,21 @@
           .join('')
       : '',
   );
-  const unknown = $derived(info ? [...new Set([...prompt].filter((ch) => !info!.vocab.includes(ch)))] : []);
+  const unknown = $derived(
+    info ? [...new Set([...prompt].filter((ch) => !info!.vocab.includes(ch)))] : [],
+  );
 
-  // Writing: one more character every 70 ms until the context window is full.
+  // The context window is the end of the line: stop writing when it is full.
   $effect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => {
-      if (view?.isFull) playing = false;
-      else n += 1;
-    }, 70);
-    return () => clearInterval(timer);
+    if (view?.isFull && writing.playing) writing.pause();
   });
 
   function step() {
-    playing = false;
-    if (!view?.isFull) n += 1;
+    if (!view?.isFull) writing.goToStep(n + 1);
   }
 
   function clear() {
-    playing = false;
-    n = 0;
+    writing.reset();
     pinned = null;
   }
 
@@ -125,35 +127,36 @@
   }
 
   onMount(() => {
-    const capturing = captureTarget() === ID;
     const ready = (async () => {
       info = await loadData<ModelInfo>(LESSON, 'model');
       const final = info.checkpoints.length - 1;
-      if (capturing) await Promise.all(info.checkpoints.map((_, i) => ensure(i)));
+      if (filming) await Promise.all(info.checkpoints.map((_, i) => ensure(i)));
       await setCheckpoint(final);
-      if (capturing) n = 90;
+      return true;
     })().catch((error) => {
       failure = String(error);
+      return false;
     });
 
     // A scripted run for the capture script: sweep through training, then write.
-    return registerPiece(ID, {
+    const unregister = registerPiece(ID, {
       duration: CAPTURE_SECONDS,
       ready,
       async seek(t: number) {
         if (!info) return;
         const count = info.checkpoints.length;
         const sweep = 3.2;
-        playing = false;
         pinned = null;
         if (t < sweep) {
           wanted = shown = Math.min(count - 1, Math.floor((t / sweep) * count));
-          n = 90;
+          writing.goToStep(88);
           mode = 'confidence';
+          layer = 0;
+          head = 0;
         } else {
           const u = (t - sweep) / (CAPTURE_SECONDS - sweep);
           wanted = shown = count - 1;
-          n = Math.round(u * 110);
+          writing.goToStep(Math.round(u * 96));
           mode = 'attention';
           layer = Math.min(info.config.n_layer - 1, Math.floor(u * info.config.n_layer));
           head = layer % info.config.n_head;
@@ -161,6 +164,10 @@
         await tick();
       },
     });
+    return () => {
+      unregister();
+      writing.destroy();
+    };
   });
 </script>
 
@@ -189,7 +196,11 @@
 
         <div class="panel">
           <div class="panel-head">
-            <span>Context <span class="dim">{view.chars.length} of {info.config.block_size} characters</span></span>
+            <span>
+              Context <span class="dim">
+                {view.chars.length} of {info.config.block_size} characters
+              </span>
+            </span>
             <Segmented
               label="Bars behind the characters show"
               hideLabel
@@ -200,12 +211,19 @@
               ]}
             />
           </div>
-          <ContextText chars={view.chars} sel={view.sel} {mode} {weights} onselect={(t) => (pinned = t)} />
+          <ContextText
+            chars={view.chars}
+            sel={view.sel}
+            {mode}
+            {weights}
+            onselect={(t) => (pinned = t)}
+          />
           <p class="legend">
             {#if mode === 'attention'}
               <span class="swatch is-attention"></span>
               where block {layer + 1}, head {head + 1} looks from the outlined character.
-              {#if view.isFull}The context is full: this model cannot see further back than {info.config.block_size}
+              {#if view.isFull}The context is full: this model cannot see further back than {info
+                  .config.block_size}
                 characters.{/if}
             {:else}
               <span class="swatch is-prob"></span>
@@ -216,12 +234,14 @@
 
         <div class="panel">
           <div class="panel-head">
-            <span
-              >Next character
-              <span class="dim">after “{readSoFar}”</span></span
-            >
+            <span>
+              Next character
+              <span class="dim">after “{readSoFar}”</span>
+            </span>
             {#if pinned !== null}
-              <button type="button" class="link" onclick={() => (pinned = null)}>follow the end</button>
+              <button type="button" class="link" onclick={() => (pinned = null)}>
+                follow the end
+              </button>
             {/if}
           </div>
           <NextBars items={view.next} actual={view.actualNext} />
@@ -230,7 +250,11 @@
 
       <section class="right">
         <div class="panel-head">
-          <span>Inside the model <span class="dim">at character {view.sel + 1}, “{showChar(view.chars[view.sel].ch)}”</span></span>
+          <span>
+            Inside the model <span class="dim">
+              at character {view.sel + 1}, “{showChar(view.chars[view.sel].ch)}”
+            </span>
+          </span>
         </div>
         <LayerTable
           stops={view.stops}
@@ -250,8 +274,8 @@
 
   {#snippet controls()}
     <div class="buttons">
-      <Button onclick={() => (playing = !playing)} disabled={!view || view.isFull}>
-        {playing ? 'Pause' : 'Write'}
+      <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
+        {writing.playing ? 'Pause' : 'Write'}
       </Button>
       <Button variant="quiet" onclick={step} disabled={!view || view.isFull}>+1 character</Button>
       <Button variant="quiet" onclick={clear} disabled={n === 0}>Clear</Button>
@@ -259,8 +283,10 @@
         variant="quiet"
         onclick={() => {
           seed += 1;
-        }}>New dice</Button
+        }}
       >
+        New dice
+      </Button>
     </div>
     <Slider
       label="Temperature"
@@ -273,7 +299,8 @@
     />
     <label class="prompt-box">
       <span>Prompt</span>
-      <textarea rows="2" maxlength="60" spellcheck="false" value={prompt} oninput={editPrompt}></textarea>
+      <textarea rows="2" maxlength="60" spellcheck="false" value={prompt} oninput={editPrompt}
+      ></textarea>
       {#if unknown.length > 0}
         <span class="warn">not in the model's 65 characters, skipped: {unknown.join(' ')}</span>
       {/if}

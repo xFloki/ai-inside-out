@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import { fmt, fmtPct } from '@core/format';
+  import LossCurve from './LossCurve.svelte';
   import type { ModelInfo } from './types';
 
   interface Props {
@@ -17,20 +18,6 @@
 
   let { info, index, loading, onchange }: Props = $props();
 
-  const W = 320;
-  const H = 64;
-  const PAD = 6;
-  // Most of the learning happens early, so the step axis is logarithmic.
-  const xOf = (step: number) => Math.log(step + 20);
-  const xMax = $derived(xOf(info.training.max_steps));
-  const xMin = xOf(0);
-  const lossMax = $derived(Math.max(...info.evals.val_loss));
-  const lossMin = $derived(Math.min(...info.evals.val_loss));
-  const px = (step: number) => PAD + ((xOf(step) - xMin) / (xMax - xMin)) * (W - 2 * PAD);
-  const py = (loss: number) => PAD + (1 - (loss - lossMin) / (lossMax - lossMin || 1)) * (H - 2 * PAD);
-  const curve = $derived(
-    info.evals.step.map((s, i) => `${i ? 'L' : 'M'}${px(s).toFixed(1)},${py(info.evals.val_loss[i]).toFixed(1)}`).join(''),
-  );
   const current = $derived(info.checkpoints[index]);
   const uid = $props.id();
 </script>
@@ -45,19 +32,7 @@
     </span>
   </div>
 
-  <svg viewBox={`0 0 ${W} ${H}`} class="curve" role="img" aria-label="Validation loss during training">
-    <path d={curve} fill="none" stroke="var(--c-grad)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
-    {#each info.checkpoints as c, i (c.name)}
-      <circle
-        cx={px(c.step)}
-        cy={py(c.val_loss)}
-        r={i === index ? 4.5 : 2.5}
-        fill={i === index ? 'var(--text)' : 'var(--c-grad)'}
-        stroke="var(--surface)"
-        stroke-width="1.5"
-      />
-    {/each}
-  </svg>
+  <LossCurve {info} {index} onpick={onchange} />
 
   <input
     id={uid}
@@ -72,8 +47,9 @@
   />
 
   <p class="reading">
-    loss <strong>{fmt(current.val_loss_int8, 2)}</strong>: on text it has never seen, the right character gets
-    <strong>{fmtPct(Math.exp(-current.val_loss_int8), 1)}</strong> on average
+    loss <strong>{fmt(current.val_loss, 2)}</strong> on text it has never seen: the same as giving
+    the right character a chance of
+    <strong>{fmtPct(Math.exp(-current.val_loss), 1)}</strong> every time
   </p>
 </div>
 
@@ -109,12 +85,6 @@
   .loading {
     margin-left: 0.6em;
   }
-  .curve {
-    display: block;
-    width: 100%;
-    height: 4rem;
-    overflow: visible;
-  }
   input {
     appearance: none;
     width: 100%;
@@ -126,7 +96,11 @@
   input::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 3px;
-    background: linear-gradient(90deg, var(--c-grad) calc(var(--p) * 100%), var(--line) calc(var(--p) * 100%));
+    background: linear-gradient(
+      90deg,
+      var(--c-grad) calc(var(--p) * 100%),
+      var(--line) calc(var(--p) * 100%)
+    );
   }
   input::-moz-range-track {
     height: 6px;

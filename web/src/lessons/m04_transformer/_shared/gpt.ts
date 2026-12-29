@@ -50,7 +50,8 @@ function scaled(ints: ArrayLike<number>, scale: number): Float32Array {
 export function dequantize(manifest: WeightsManifest, bytes: Int8Array): Weights {
   const weights: Weights = {};
   for (const [name, entry] of Object.entries(manifest.tensors)) {
-    if (entry.dtype !== 'int8') throw new Error(`${name}: expected int8 weights, got ${entry.dtype}`);
+    if (entry.dtype !== 'int8')
+      throw new Error(`${name}: expected int8 weights, got ${entry.dtype}`);
     const ints = bytes.subarray(entry.offset, entry.offset + entry.byteLength);
     weights[name] = scaled(ints, manifest.meta.scales[name]);
   }
@@ -92,7 +93,12 @@ function linear(
 }
 
 /** Mean 0 and variance 1 across the vector, then a learned scale and shift. */
-function layerNorm(x: Float32Array, weight: Float32Array, bias: Float32Array, out: Float32Array): void {
+function layerNorm(
+  x: Float32Array,
+  weight: Float32Array,
+  bias: Float32Array,
+  out: Float32Array,
+): void {
   const n = x.length;
   let mean = 0;
   for (let i = 0; i < n; i++) mean += x[i];
@@ -208,7 +214,12 @@ export class GPT {
   setTokens(ids: readonly number[]): void {
     const wanted = ids.slice(-this.config.block_size);
     let shared = 0;
-    while (shared < wanted.length && shared < this.tokens.length && wanted[shared] === this.tokens[shared]) shared++;
+    while (
+      shared < wanted.length &&
+      shared < this.tokens.length &&
+      wanted[shared] === this.tokens[shared]
+    )
+      shared++;
     this.truncate(shared);
     for (let i = shared; i < wanted.length; i++) this.append(wanted[i]);
   }
@@ -230,7 +241,8 @@ export class GPT {
   append(token: number): Float32Array {
     const { block_size: T, d_model: C, n_layer: L, n_head: H, vocab_size: V } = this.config;
     const t = this.tokens.length;
-    if (t >= T) throw new Error(`The context is full (${T} tokens). Call slide() or reset() first.`);
+    if (t >= T)
+      throw new Error(`The context is full (${T} tokens). Call slide() or reset() first.`);
     if (!(token >= 0 && token < V)) throw new Error(`Token id ${token} is outside the vocabulary.`);
     const w = this.weights;
     const dHead = C / H;
@@ -263,7 +275,8 @@ export class GPT {
         softmaxInto(scores, t + 1, this.attn, attnBase); // positions after t never enter: the causal mask
         for (let i = 0; i < dHead; i++) {
           let sum = 0;
-          for (let s = 0; s <= t; s++) sum += this.attn[attnBase + s] * this.values[(l * T + s) * C + lo + i];
+          for (let s = 0; s <= t; s++)
+            sum += this.attn[attnBase + s] * this.values[(l * T + s) * C + lo + i];
           mixed[lo + i] = sum;
         }
       }
@@ -282,7 +295,7 @@ export class GPT {
       this.resid.set(x, ((2 + 2 * l) * T + t) * C);
     }
 
-    // Final normalisation, then one score per vocabulary entry.
+    // Final normalization, then one score per vocabulary entry.
     layerNorm(x, w['ln_f.weight'], w['ln_f.bias'], normed);
     linear(normed, w['lm_head.weight'], null, this.logitsAll, t * V);
     this.tokens.push(token);
@@ -293,7 +306,8 @@ export class GPT {
   // All of these return views into the model's own memory: read them, do not write.
 
   private check(t: number): void {
-    if (!(t >= 0 && t < this.tokens.length)) throw new Error(`Position ${t} has not been computed.`);
+    if (!(t >= 0 && t < this.tokens.length))
+      throw new Error(`Position ${t} has not been computed.`);
   }
 
   /** Logits at position t: scores for the token at t + 1. */
@@ -328,7 +342,7 @@ export class GPT {
 
   /**
    * Early readout (the "logit lens"): the next-token probabilities the model would give
-   * if it stopped at `stop` and went straight to the final normalisation and lm_head.
+   * if it stopped at `stop` and went straight to the final normalization and lm_head.
    * At the last stop this is the model's real prediction.
    */
   readout(stop: number, t: number): Float32Array {
@@ -404,7 +418,8 @@ export function generateTo(
     return 0;
   }
   let shared = 0;
-  while (shared < prompt.length && shared < gpt.length && gpt.tokens[shared] === prompt[shared]) shared++;
+  while (shared < prompt.length && shared < gpt.length && gpt.tokens[shared] === prompt[shared])
+    shared++;
   if (shared < prompt.length) {
     gpt.truncate(shared);
     for (let i = shared; i < prompt.length; i++) gpt.append(prompt[i]);
