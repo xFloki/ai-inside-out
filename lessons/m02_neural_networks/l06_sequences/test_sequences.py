@@ -169,6 +169,7 @@ def test_each_model_has_a_unit_that_tracks_spaces():
         assert unit["mean_after_space"] * unit["mean_elsewhere"] < 0  # opposite signs
     rnn = models["cells"]["rnn"]["space_unit"]
     assert rnn["unit"] == 12
+    assert rnn["n_tracking"] == 13
     assert rnn["mean_after_space"] == pytest.approx(-0.90, abs=0.01)
     assert rnn["mean_elsewhere"] == pytest.approx(0.43, abs=0.01)
 

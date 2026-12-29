@@ -15,7 +15,7 @@ import Quiz from '@kit/Quiz.svelte';
 import OptimizerRace from '@lessons/m02_neural_networks/l04_training_in_practice/OptimizerRace.svelte';
 import TrainingLab from '@lessons/m02_neural_networks/l04_training_in_practice/TrainingLab.svelte';
 
-Three optimizers start from the same point on the same <Term id="loss">loss</Term> surface and are handed the same gradients. One crawls, one swings past the bottom, one cuts straight across. Why, and which would you pick?
+Three optimizers start from the same point on the same <Term id="loss">loss</Term> surface and each is told only the slope where it stands. One crawls, one swings past the bottom, one cuts straight across. Why, and which would you pick?
 
 <OptimizerRace client:visible />
 
@@ -56,15 +56,22 @@ $$
 \mathbf{v} \leftarrow \beta\,\mathbf{v} + \mathbf{g}, \qquad \theta \leftarrow \theta - \eta\,\mathbf{v}
 $$
 
-Along the valley every gradient points the same way, so they add up: the velocity grows until steps are $1/(1-\beta) = 10$ times larger. Across the valley consecutive gradients have opposite signs and largely cancel. On the ravine, momentum settles at the minimum at step 79, where SGD has not arrived after 150. It also survives a learning rate of 0.03 that makes SGD explode. The price is the swing you see in the race: a heavy ball overshoots.
+Along the valley every gradient points the same way, so they add up: the velocity grows until steps are $1/(1-\beta) = 10$ times larger. Across the valley the gradients keep changing sign and partly cancel, which is why momentum tolerates a higher learning rate: up to 0.038 here, against 0.02. On the ravine, momentum settles at step 79, where SGD has not after 150. ("Settles" means that the loss gets within 0.01 of the minimum and stays there.) It wins by its speed along the valley. The price is the swing you see in the race: a heavy ball overshoots, and across the valley it takes longer to calm down than SGD does. It also survives a learning rate of 0.03 that makes SGD explode.
 
 **Adam** adds a second memory. It tracks a running average of the gradient, $\mathbf{m}$ (the direction, as momentum does), and of the squared gradient, $\mathbf{v}$ (how large gradients have been, per parameter), and divides one by the other:
+
+$$
+\begin{aligned}
+\mathbf{m} &\leftarrow \beta_1 \mathbf{m} + (1 - \beta_1)\,\mathbf{g}, & \hat{\mathbf{m}} &= \mathbf{m} / (1 - \beta_1^t) \\
+\mathbf{v} &\leftarrow \beta_2 \mathbf{v} + (1 - \beta_2)\,\mathbf{g}^2, & \hat{\mathbf{v}} &= \mathbf{v} / (1 - \beta_2^t)
+\end{aligned}
+$$
 
 $$
 \theta \leftarrow \theta - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}
 $$
 
-The hats mark a correction for both averages starting at zero. The division is the point: a parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size. (That division on its own, without the first average, is an older optimizer called **RMSProp**.) Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. On the saddle, where the gradient near the start is almost zero, SGD settles after 79 steps and Adam after 49.
+Adam reuses the letter $\mathbf{v}$: here it is not a velocity. The hats mark a correction at step $t$ for both averages starting at zero, with $\beta_1 = 0.9$ and $\beta_2 = 0.999$. The division is the point: a parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size. (That division on its own, without the first average, is an older optimizer called **RMSProp**.) Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. The saddle slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. There SGD settles after 79 steps and Adam after 49.
 
 **No rule wins everywhere.** Choose "Line fit" and switch on "Standardize x". The surface becomes a round bowl, and now plain SGD arrives first, at step 28, while momentum (51) and Adam (47) swing around the minimum. Memory helps when the surface is awkward and costs time when it is not.
 
@@ -96,7 +103,7 @@ Momentum adds one array per parameter, the velocity:
   region="momentum"
 />
 
-Adam keeps two, and counts its steps for the correction. Read the last three lines against the formula above.
+Adam keeps two, and counts its steps for the correction. Read the last three lines against the formulas above.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
@@ -115,7 +122,7 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
 ## Pitfalls
 
 - **An Adam learning rate is not an SGD learning rate.** For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails. (On the ravine the order flips, 0.015 for SGD and 0.1 for Adam, because gradients there reach 80 and SGD multiplies by them.)
-- **Comparing optimizers at one learning rate.** Each has its own best value. A fair race tunes each one first, which the piece lets you do with two sliders.
+- **Comparing optimizers at one learning rate.** Each has its own best value. A fair race tunes each one first. In the piece SGD and momentum share a slider, so tune for one, note its result, then tune for the other.
 - **Leaving dropout on at test time.** Dropout belongs to training. In PyTorch, `model.eval()` switches it off; forget it and your predictions are randomly worse.
 - **Normalizing with statistics of the wrong data.** Compute the mean and standard deviation on the <Term id="training-set">training set</Term> and reuse those numbers for validation and test data. Anything else leaks information.
 - **Blaming the model for a bad learning rate.** A loss that explodes, or that does not move at all, is a learning-rate problem far more often than an architecture problem. Try values a factor of 3 apart before changing anything else.

@@ -6,7 +6,7 @@ order: 5
 block: B08
 level: core
 prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -57,13 +57,13 @@ An edge that goes the other way, from bright to dark, gives -3. In the scene suc
 
 **Step 3: keep the matches.** Each sum goes through ReLU, the <Term id="activation-function">activation function</Term> that turns negative values into 0. What is left says "the pattern is here, this strongly", or nothing.
 
-**Step 4: pool.** **Max pooling** cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer tolerant to a stroke that moved by a pixel.
+**Step 4: pool.** **Max pooling** cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer more tolerant to a stroke that moved by a pixel.
 
 **Step 5: stack.** The 8 pooled maps are the 8 input **channels** of the second layer (the gray image has one channel; a color photo has three). The second layer has 16 filters that slide over all 8 channels at once. Each has 3 × 3 weights per input map, 72 in all, so it can ask for combinations: "a top edge here and a right edge next to it" is a corner. One value of a second-layer map depends on an 8 × 8 area of the original image. That is how small patterns compose into larger ones. Switch the piece at the top to "After pooling" and you see the 16 final maps of 7 × 7.
 
 **Step 6: decide.** Those 16 × 7 × 7 = 784 numbers go into one ordinary linear layer that produces 10 <Term id="logit">logits</Term>, one per digit, and <Term id="softmax">softmax</Term> turns them into probabilities.
 
-Nobody designed the 24 filters. They started as random numbers and were shaped by <Term id="backpropagation">backpropagation</Term>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful.
+Nobody designed the 24 filters. They started as random numbers and were shaped by <Term id="backpropagation">backpropagation</Term>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful. Map 4 does the opposite: its weights are almost all negative and its bias is +0.48, so it lights up where there is no ink. A positive bias is why some maps glow faintly on an empty background.
 
 ## Code
 
@@ -85,7 +85,7 @@ In PyTorch the whole network is four layers. The tests check that `conv2d` above
 
 <CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/model.py" region="model" />
 
-Trained for 6 <Term id="epoch">epochs</Term> on the 60,000 MNIST training digits (26 seconds on 4 CPU cores, no GPU), it classifies 98.61% of the 10,000 test digits correctly. The 139 it gets wrong include some it is very sure about: press "Show a mistake" in the piece.
+Trained for 6 <Term id="epoch">epochs</Term> (6 passes over the 60,000 MNIST training digits, 26 seconds on 4 CPU cores, no GPU), it classifies 98.61% of the 10,000 test digits correctly. The 139 it gets wrong include some it is very sure about: press "Show a mistake" in the piece.
 
 ## Pitfalls
 
