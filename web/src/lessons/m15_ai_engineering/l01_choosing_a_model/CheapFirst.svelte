@@ -114,38 +114,40 @@
       <li><i class="mark is-handed"></i>large model, right</li>
       <li><i class="mark is-wrong"></i>wrong</li>
     </ul>
-    {#if row && data && small && large}
-      <div class="one" aria-live="polite">
-        <p class="text">{data.messages.mixed[row.index].text}</p>
-        <p>belongs to <b>{data.queues[data.messages.mixed[row.index].queue]}</b></p>
-        <p>
-          {small.name} says <b>{answerOf('small')}</b>, {percent(row.confidence)} sure
-        </p>
-        <p>
-          {large.name}
-          {selected < handed ? 'says' : 'was not asked. It would say'}
-          <b>{answerOf('large')}</b>
-        </p>
-      </div>
-    {/if}
-    <table>
-      <thead><tr><th></th><th>right of 40</th><th>average time</th></tr></thead>
-      <tbody>
-        <tr>
-          <th>only {small?.name ?? ''}</th><td>{all?.small.right ?? ''}</td><td>
-            {all ? seconds(all.small.ms) : ''}
-          </td>
-        </tr>
-        <tr class="is-now">
-          <th>small first</th><td>{now?.right ?? ''}</td><td>{now ? seconds(now.ms) : ''}</td>
-        </tr>
-        <tr>
-          <th>only {large?.name ?? ''}</th><td>{all?.largeRight ?? ''}</td><td>
-            {all ? seconds(all.largeMs) : ''}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="below">
+      {#if row && data && small && large}
+        <div class="one" aria-live="polite">
+          <p class="text">{data.messages.mixed[row.index].text}</p>
+          <p>belongs to <b>{data.queues[data.messages.mixed[row.index].queue]}</b></p>
+          <p>
+            {small.name} says <b>{answerOf('small')}</b>, {percent(row.confidence)} sure
+          </p>
+          <p>
+            {large.name}
+            {selected < handed ? 'says' : 'was not asked. It would say'}
+            <b>{answerOf('large')}</b>
+          </p>
+        </div>
+      {/if}
+      <table>
+        <thead><tr><th></th><th>right of 40</th><th>average time</th></tr></thead>
+        <tbody>
+          <tr>
+            <th>only {small?.name ?? ''}</th><td>{all?.small.right ?? ''}</td><td>
+              {all ? seconds(all.small.ms) : ''}
+            </td>
+          </tr>
+          <tr class="is-now">
+            <th>small first</th><td>{now?.right ?? ''}</td><td>{now ? seconds(now.ms) : ''}</td>
+          </tr>
+          <tr>
+            <th>only {large?.name ?? ''}</th><td>{all?.largeRight ?? ''}</td><td>
+              {all ? seconds(all.largeMs) : ''}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   {#snippet readout()}
@@ -217,6 +219,7 @@
       var(--c-grad) 0 50%,
       color-mix(in oklab, var(--c-grad) 30%, var(--surface)) 50% 100%
     );
+    background-origin: border-box;
   }
   .mark.is-wrong.is-handed {
     border-color: var(--c-param);
@@ -248,10 +251,16 @@
     border-radius: 2px;
     cursor: default;
   }
-  .one {
-    min-height: 7rem;
+  .below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--sp-4) var(--sp-5);
+    align-items: start;
     padding-top: var(--sp-3);
     border-top: 1px solid var(--line);
+  }
+  .one {
+    min-height: 7rem;
   }
   .one p {
     margin: 0 0 0.15rem;
@@ -291,6 +300,9 @@
     font-weight: 600;
   }
   @media (max-width: 760px) {
+    .below {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .marks {
       grid-template-columns: repeat(10, minmax(0, 1fr));
     }

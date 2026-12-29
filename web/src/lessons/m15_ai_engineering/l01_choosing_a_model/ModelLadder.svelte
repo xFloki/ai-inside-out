@@ -37,14 +37,14 @@
   const shown = $derived(rungs.find((m) => m.id === opened) ?? pick);
   const wrong = $derived(data && shown ? mistakes(data, shown, set) : []);
 
-  const seconds = (ms: number) => `${(ms / 1000).toFixed(ms < 995 ? 2 : 1)} s`;
+  const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
   const gb = (mb: number) => `${(mb / 1000).toFixed(1)} GB`;
   function why(model: Model): string {
     const reason = reasonOut(model, needs);
     if (reason === 'license') return 'license';
     if (reason === 'memory') return 'too big';
     if (reason === 'bar') return 'below the bar';
-    return model === pick ? 'your pick' : 'passes, slower';
+    return model === pick ? 'your pick' : 'passes';
   }
 
   function reset() {
@@ -64,7 +64,9 @@
 >
   <div class="ladder">
     <div class="row head" aria-hidden="true">
-      <span>fastest first</span><span class="scale">right answers, of 40</span><span class="num">
+      <span class="order">fastest first</span><span class="scale">right answers, of 40</span><span
+        class="num"
+      >
         time
       </span><span class="num mem">memory</span><span></span>
     </div>
@@ -98,7 +100,7 @@
       {#if shown && data}
         <h4>{shown.name} <span>{wrong.length} wrong of 40</span></h4>
         <ul>
-          {#each wrong.slice(0, 4) as row (row.index)}
+          {#each wrong.slice(0, 3) as row (row.index)}
             <li>
               <span class="text">{row.text}</span>
               <span class="answer">
@@ -108,7 +110,7 @@
             </li>
           {/each}
         </ul>
-        {#if wrong.length > 4}<p>and {wrong.length - 4} more</p>{/if}
+        {#if wrong.length > 3}<p>and {wrong.length - 3} more</p>{/if}
       {:else if data}
         <h4>Nobody is left. Lower the bar or give it more room.</h4>
       {/if}
@@ -173,7 +175,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr) 4rem 4.5rem 8.5rem;
+    grid-template-columns: 8.5rem minmax(0, 1fr) 4rem 4.5rem 9rem;
     gap: var(--sp-3);
     align-items: center;
     width: 100%;
@@ -209,6 +211,9 @@
   .is-pick .why {
     font-weight: 600;
     color: var(--c-param);
+  }
+  .why {
+    padding-left: var(--sp-3);
   }
   .num {
     text-align: right;
@@ -251,7 +256,7 @@
     font-variant-numeric: tabular-nums;
   }
   .wrong {
-    min-height: 11rem;
+    min-height: 9rem;
     margin-top: var(--sp-3);
     padding-top: var(--sp-3);
     border-top: 1px solid var(--line);
@@ -291,12 +296,20 @@
 
   @media (max-width: 760px) {
     .row {
-      grid-template-columns: minmax(0, 1fr) 3.2rem 4rem;
+      grid-template-columns: minmax(0, 1fr) auto 3.2rem 3.4rem;
       gap: 0.25rem var(--sp-2);
       padding-inline: var(--sp-2);
     }
-    .head {
-      display: none;
+    .head .order,
+    .head .scale {
+      white-space: nowrap;
+    }
+    .head .scale {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .head .num:not(.mem) {
+      grid-column: 3;
     }
     .track {
       grid-column: 1 / -1;
@@ -304,11 +317,12 @@
       height: 1.05rem;
     }
     .why {
-      grid-column: 1 / -1;
-      grid-row: 3;
+      grid-column: 2;
+      grid-row: 1;
+      padding: 0;
     }
     .wrong {
-      min-height: 17rem;
+      min-height: 12rem;
     }
     .wrong li {
       grid-template-columns: minmax(0, 1fr);

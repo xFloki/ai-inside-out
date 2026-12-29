@@ -42,9 +42,9 @@ Gemma 4 E2B         40    34       422 ms   3.6 GB
 Gemma 4 E4B         40    39      1262 ms   5.7 GB
 Qwen3.5 9B          40    39      3282 ms   6.1 GB
 
-Bar of 36 of 40 on the plain messages: Gemma 4 E2B
+Bar of 36 on the plain messages: Gemma 4 E2B
 
-Bar of 36 of 40 on the mixed messages: Gemma 4 E4B
+Bar of 36 on the mixed messages: Gemma 4 E4B
 ```
 
 ## How it works

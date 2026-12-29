@@ -117,7 +117,11 @@ def main() -> None:
     done = recorded() if RECORDED.exists() else {}
     for candidate in CANDIDATES:
         path = args.models / candidate.file
-        if candidate.id in done or not path.exists():
+        if candidate.id in done:
+            print(f"{candidate.id}: already recorded, skipped")
+            continue
+        if not path.exists():
+            print(f"{candidate.id}: {candidate.file} is not in the folder, skipped")
             continue
         process = start(args.server, path)
         try:

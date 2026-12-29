@@ -21,6 +21,8 @@ from statistics import mean, median
 from lessons.m15_ai_engineering.l01_choosing_a_model.candidates import CANDIDATES, RECORDED
 from lessons.m15_ai_engineering.l01_choosing_a_model.messages import QUEUES, SETS, Message
 
+BAR = 36  # right answers needed, decided before looking at any result
+
 
 @dataclass(frozen=True)
 class Answer:
@@ -129,6 +131,7 @@ def results(data: dict, name: str, prompt: str = "definitions") -> list[Result]:
     return [
         measure(c.name, read_answers(data[c.id], prompt, name), SETS[name], data[c.id]["memory_mb"])
         for c in CANDIDATES
+        if c.id in data
     ]
 
 
@@ -141,8 +144,8 @@ def main() -> None:
             f"{p.model:<16} {p.right:>5} {m.right:>5}  {m.ms:>8.0f} ms  {m.memory_mb / 1000:>4.1f} GB"
         )
     for name, found in (("plain", plain), ("mixed", mixed)):
-        pick = choose(found, bar=36)
-        print(f"\nBar of 36 of 40 on the {name} messages: {pick.model if pick else 'nobody'}")
+        pick = choose(found, BAR)
+        print(f"\nBar of {BAR} on the {name} messages: {pick.model if pick else 'nobody'}")
 
 
 if __name__ == "__main__":
