@@ -15,6 +15,7 @@ import {
   Callout,
   CodeFromRepo,
   Exercise,
+  Formula,
   KeyIdea,
   LessonLink,
   Pipeline,
@@ -77,9 +78,10 @@ Say the instructions take 500 tokens and each round of the chat adds 300. The fi
 
 With $F$ fixed tokens and $r$ tokens per round, $n$ calls send
 
-$$
-F n + r\,\frac{n (n - 1)}{2}
-$$
+<Formula
+  tex={String.raw`F\,n + \ktoken{r}\,\frac{n (n - 1)}{2}`}
+  legend={[{ kind: 'token', symbol: 'r', text: 'tokens per round' }]}
+/>
 
 tokens in total. The $n^2$ is what hurts. At 20 calls you have sent 67,000 tokens to hold a conversation of 6,200. Twice as many calls send almost four times as much: 254,000.
 
@@ -126,12 +128,12 @@ At call 7 the prompt would be 2,035 tokens. Something has to leave, and here the
 
 What each strategy does at call 7:
 
-| Strategy           | What it does at call 7                                              | Prompt after | What it loses                 |
-| ------------------ | ------------------------------------------------------------------- | ------------ | ----------------------------- |
-| Keep everything    | nothing: too little room for an answer, now and in every later call | 2,035        | the conversation              |
-| Sliding window     | drops the oldest round                                              | 1,410        | whatever was said in it       |
-| Clear tool results | swaps the oldest tool result for a one-line placeholder             | 1,503        | details nobody repeated       |
-| Compact            | asks the model to summarize the old rounds, 926 tokens to 87        | 1,196        | whatever the summary left out |
+| Strategy           | What it does                             | Prompt after | What it loses                 |
+| ------------------ | ---------------------------------------- | ------------ | ----------------------------- |
+| Keep everything    | nothing, so no answer fits, now or later | 2,035        | the conversation              |
+| Sliding window     | drops the oldest round                   | 1,410        | whatever was said in it       |
+| Clear tool results | blanks out the oldest tool result        | 1,503        | details nobody repeated       |
+| Compact            | summarizes old rounds, 926 tokens to 87  | 1,196        | whatever the summary left out |
 
 ### Why the assistant forgot the day
 
