@@ -33,10 +33,11 @@ export interface OpenedState {
   focus: readonly number[];
   /** For each plate, 0 to 1: raised under the pointer. */
   lift: readonly number[];
-  /** The sentence on its way through: 0 at the first plate, 4 at the fifth. Null when at rest. */
+  /** The sentence on its way through: 0 to 1 at the first plate, 4 to 5 at the fifth. Null at rest. */
   pulse: number | null;
   /** 0 to 1: the predicted token has joined the sentence. */
   joined: number;
+  /** How far every plate has turned on its own axis. */
   yaw: number;
   pitch: number;
 }
@@ -62,8 +63,10 @@ export interface PlatePlace {
 
 const W = 1.5;
 const H = 2.75;
-const DEPTH = 0.07;
+const DEPTH = 0.13;
 const FRONT = DEPTH / 2;
+/** From one plate to the next when open. Wider than a plate, so they can turn without touching. */
+const SPACING = 1.66;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clean = (token: string) => token.trim() || '␣';
@@ -72,11 +75,12 @@ interface Plate {
   kind: PlateKind;
   group: THREE.Group;
   body: THREE.Mesh;
-  /** Every colored part, with the color it has at rest. */
-  parts: { material: THREE.MeshStandardMaterial; base: number }[];
   edge: THREE.MeshBasicMaterial;
-  faders: THREE.Material[];
+  /** Every material of the drawing, with its color and strength at rest. */
+  parts: { material: Tinted; color: THREE.Color; strength: number }[];
+  solid: THREE.Material[];
 }
+type Tinted = THREE.MeshBasicMaterial | THREE.MeshLambertMaterial;
 
 export class OpenedScene {
   private renderer: THREE.WebGLRenderer;
@@ -84,16 +88,13 @@ export class OpenedScene {
   private camera = new THREE.PerspectiveCamera(9, 1, 1, 200);
   private root = new THREE.Group();
   private plates: Plate[] = [];
-  private spark: THREE.Mesh;
-  private sparkLight: THREE.PointLight;
-  private rail: THREE.Mesh;
   private joinedChip?: THREE.Group;
-  private topBar?: THREE.MeshStandardMaterial;
   private disposables: { dispose(): void }[] = [];
   private raycaster = new THREE.Raycaster();
   private width = 1;
   private height = 1;
   private tall = false;
+  private readonly white = new THREE.Color(0xffffff);
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -103,28 +104,13 @@ export class OpenedScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.scene.add(this.root);
-    this.scene.add(new THREE.AmbientLight(palette.ink, 1.15));
-    const key = new THREE.DirectionalLight(palette.ink, 2.4);
-    key.position.set(-4, 5, 7);
+    // Soft light from the upper left, only to tell the top of a relief from its sides.
+    this.scene.add(new THREE.AmbientLight(0xffffff, 1.9));
+    const key = new THREE.DirectionalLight(0xffffff, 1.5);
+    key.position.set(-3, 5, 8);
     this.scene.add(key);
-    const rim = new THREE.DirectionalLight(palette.ink, 0.8);
-    rim.position.set(5, 1, -3);
-    this.scene.add(rim);
 
     for (const kind of PLATES) this.plates.push(this.buildPlate(kind));
-
-    const glow = this.keep(new THREE.MeshBasicMaterial({ color: palette.ink }));
-    this.spark = new THREE.Mesh(this.keep(new THREE.SphereGeometry(0.055, 20, 14)), glow);
-    this.sparkLight = new THREE.PointLight(palette.ink, 0, 3.2, 1.6);
-    this.root.add(this.spark, this.sparkLight);
-    const railMaterial = this.keep(
-      new THREE.MeshBasicMaterial({ color: palette.ink, transparent: true, opacity: 0.55 }),
-    );
-    this.rail = new THREE.Mesh(
-      this.keep(new THREE.CylinderGeometry(0.007, 0.007, 1, 8)),
-      railMaterial,
-    );
-    this.root.add(this.rail);
   }
 
   private keep<T extends { dispose(): void }>(thing: T): T {
@@ -137,35 +123,45 @@ export class OpenedScene {
   private buildPlate(kind: PlateKind): Plate {
     const color = this.palette.kinds[kind];
     const group = new THREE.Group();
+    // A slab: its sides carry the plate's color, its face is dark like a screen.
+    const side = new THREE.Color(this.palette.plate).lerp(new THREE.Color(color), 0.34);
+    const slab = this.keep(
+      new THREE.MeshBasicMaterial({
+        color: side,
+        transparent: true,
+        // The face lies right on the slab, so the slab gives way or the two would flicker.
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 16,
+      }),
+    );
     const fill = this.keep(
       new THREE.MeshBasicMaterial({ color: this.palette.plate, transparent: true }),
     );
-    const body = new THREE.Mesh(this.keep(new RoundedBoxGeometry(W, H, DEPTH, 4, 0.03)), fill);
+    const body = new THREE.Mesh(this.keep(new RoundedBoxGeometry(W, H, DEPTH, 4, 0.05)), slab);
     body.userData.layer = 0;
-    group.add(body);
-    const edge = this.keep(new THREE.MeshBasicMaterial({ color, transparent: true }));
-    group.add(new THREE.Mesh(this.keep(frame(W, H, 0.014)), edge));
-    const plate: Plate = { kind, group, body, parts: [], edge, faders: [fill, edge] };
     body.userData.index = this.plates.length;
+    const face = new THREE.Mesh(this.keep(new THREE.ShapeGeometry(rounded(W, H, 0.07), 6)), fill);
+    face.position.z = FRONT + 0.001;
+    face.userData.layer = 1;
+    const edge = this.keep(new THREE.MeshBasicMaterial({ color, transparent: true }));
+    group.add(body, face, new THREE.Mesh(this.keep(outline(W, H, 0.012, 0.07)), edge));
+    const plate: Plate = { kind, group, body, solid: [slab, fill], edge, parts: [] };
     this[`draw_${kind}`](plate);
     this.root.add(group);
     return plate;
   }
 
-  private paint(plate: Plate, color = this.palette.kinds[plate.kind], glow = 0.35, opacity = 1) {
+  /** `solid` parts take the light, so their depth shows. The rest is flat color, like ink. */
+  private paint(
+    plate: Plate,
+    { color = this.palette.kinds[plate.kind], strength = 1, solid = false } = {},
+  ): Tinted {
+    const options = { color, transparent: true, opacity: strength };
     const material = this.keep(
-      new THREE.MeshStandardMaterial({
-        color,
-        emissive: color,
-        emissiveIntensity: glow,
-        roughness: 0.5,
-        transparent: true,
-        opacity,
-      }),
+      solid ? new THREE.MeshLambertMaterial(options) : new THREE.MeshBasicMaterial(options),
     );
-    material.userData.opacity = opacity;
-    plate.parts.push({ material, base: glow });
-    plate.faders.push(material);
+    plate.parts.push({ material, color: new THREE.Color(color), strength });
     return material;
   }
 
@@ -176,7 +172,14 @@ export class OpenedScene {
   }
 
   /** Words are drawn on a canvas in the site's own mono font. */
-  private text(plate: Plate, words: string, height: number, color: string, align: 'l' | 'c' | 'r') {
+  private text(
+    plate: Plate,
+    words: string,
+    height: number,
+    color: string,
+    align: 'l' | 'c' | 'r',
+    strength = 1,
+  ) {
     const px = 72;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
@@ -191,10 +194,9 @@ export class OpenedScene {
     const texture = this.keep(new THREE.CanvasTexture(canvas));
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
-    const material = this.keep(
-      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
-    );
-    plate.faders.push(material);
+    const material = this.paint(plate, { color: '#ffffff', strength });
+    material.map = texture;
+    material.depthWrite = false;
     const h = height * 1.4;
     const w = (h * canvas.width) / canvas.height;
     const mesh = this.add(plate, new THREE.PlaneGeometry(w, h), material);
@@ -210,72 +212,100 @@ export class OpenedScene {
     return H / 2 - 0.2 - (i * (H - 0.4)) / (rows - 1);
   }
 
-  private chip(plate: Plate, token: string, y: number) {
+  /** A token. The one the drawings follow is solid; the others are only outlined. */
+  private chip(plate: Plate, token: string, y: number, main: boolean) {
     const words = clean(token);
-    const w = 0.13 + words.length * 0.093;
+    const w = 0.15 + words.length * 0.0885;
+    const x = -W / 2 + 0.17 + w / 2;
+    const h = 0.158;
     const group = new THREE.Group();
-    const box = this.add(
-      plate,
-      new RoundedBoxGeometry(w, 0.165, 0.05, 3, 0.022),
-      this.paint(plate, this.palette.kinds.token, 0.12),
-    );
-    box.position.set(-W / 2 + 0.13 + w / 2, y, FRONT + 0.03);
-    const label = this.text(plate, words, 0.125, this.palette.plate, 'c');
-    label.at(box.position.x, y, FRONT + 0.058);
-    group.add(box, label.mesh);
+    if (main) {
+      const box = new RoundedBoxGeometry(w, h, 0.05, 3, 0.024);
+      const tile = this.add(plate, box, this.paint(plate, { solid: true }));
+      tile.position.set(x, y, FRONT + 0.025);
+      group.add(tile);
+    } else {
+      const line = this.add(
+        plate,
+        outline(w, h, 0.007, 0.03),
+        this.paint(plate, { strength: 0.42 }),
+      );
+      line.position.set(x, y, 0);
+      group.add(line);
+    }
+    const color = main ? this.palette.plate : this.palette.kinds.token;
+    const label = this.text(plate, words, 0.13, color, 'c');
+    label.at(x, y - 0.004, FRONT + (main ? 0.054 : 0.006));
+    group.add(label.mesh);
     plate.group.add(group);
     return group;
   }
 
   private draw_token(plate: Plate) {
-    this.data.tokens.forEach((token, i) => this.chip(plate, token, this.rowY(i)));
-    this.joinedChip = this.chip(plate, this.data.next[0].token, this.rowY(this.data.tokens.length));
+    const { tokens, source, next } = this.data;
+    tokens.forEach((token, i) => this.chip(plate, token, this.rowY(i), i === source));
+    this.joinedChip = this.chip(plate, next[0].token, this.rowY(tokens.length), true);
   }
 
+  /** One row of cells per token, on the same lines as the tokens. A larger number stands higher. */
   private draw_vector(plate: Plate) {
-    const { vectors } = this.data;
+    const { vectors, source } = this.data;
     const max = Math.max(...vectors.flat().map(Math.abs));
     const dims = vectors[0].length;
-    const pitch = (W - 0.26) / dims;
-    const box = new THREE.BoxGeometry(pitch * 0.8, 0.13, 1);
-    const material = this.paint(plate, this.palette.ink, 0);
-    material.color.set(0xffffff);
-    const mesh = new THREE.InstancedMesh(this.keep(box), material, vectors.length * dims);
+    const pitch = (W - 0.34) / dims;
+    const box = this.keep(new THREE.BoxGeometry(pitch * 0.76, pitch * 1.08, 1));
     const m = new THREE.Matrix4();
     const low = new THREE.Color(this.palette.plate);
     const high = new THREE.Color(this.palette.kinds.vector);
-    vectors.forEach((row, i) =>
-      row.forEach((value, j) => {
-        const size = Math.sqrt(Math.abs(value) / max);
-        const depth = 0.02 + 0.3 * size;
-        m.makeScale(1, 1, depth);
-        m.setPosition(-W / 2 + 0.13 + (j + 0.5) * pitch, this.rowY(i), FRONT + depth / 2);
-        mesh.setMatrixAt(i * dims + j, m);
-        mesh.setColorAt(
-          i * dims + j,
-          low.clone().lerp(high, 0.1 + 0.9 * (Math.abs(value) / max) ** 0.75),
-        );
-      }),
+    const cells = (rows: number[], strength: number) => {
+      const material = this.paint(plate, { color: '#ffffff', strength, solid: true });
+      const mesh = new THREE.InstancedMesh(box, material, rows.length * dims);
+      rows.forEach((i, r) =>
+        vectors[i].forEach((value, j) => {
+          const size = Math.sqrt(Math.abs(value) / max);
+          const depth = 0.012 + 0.05 * size * size;
+          m.makeScale(1, 1, depth);
+          m.setPosition(-W / 2 + 0.17 + (j + 0.5) * pitch, this.rowY(i), FRONT + depth / 2);
+          mesh.setMatrixAt(r * dims + j, m);
+          mesh.setColorAt(r * dims + j, low.clone().lerp(high, 0.14 + 0.86 * size));
+        }),
+      );
+      plate.group.add(mesh);
+    };
+    cells(
+      vectors.map((_, i) => i).filter((i) => i !== source),
+      0.6,
     );
-    plate.group.add(mesh);
+    cells([source], 1);
   }
 
   private draw_attention(plate: Plate) {
     const { attention, source, tokens } = this.data;
-    const x = 0.42;
-    const ball = this.keep(new THREE.SphereGeometry(0.042, 18, 12));
-    const big = this.keep(new THREE.SphereGeometry(0.066, 20, 14));
-    const dots = this.paint(plate);
-    tokens.forEach((_, i) => {
-      const dot = new THREE.Mesh(i === source ? big : ball, dots);
-      dot.position.set(x, this.rowY(i), FRONT + 0.05);
-      plate.group.add(dot);
+    const x = 0.02;
+    const z = FRONT + 0.012;
+    const looked = attention.indexOf(Math.max(...attention.slice(0, source)));
+    const dot = this.keep(new THREE.CircleGeometry(0.026, 24));
+    const big = this.keep(new THREE.CircleGeometry(0.05, 32));
+    const quiet = this.paint(plate, { strength: 0.5 });
+    const loud = this.paint(plate);
+    tokens.forEach((token, i) => {
+      const main = i === source || i === looked;
+      const mesh = new THREE.Mesh(main ? big : dot, main ? loud : quiet);
+      mesh.position.set(x, this.rowY(i), z + 0.004);
+      plate.group.add(mesh);
+      if (main)
+        this.text(plate, clean(token), 0.13, this.palette.ink, 'l').at(
+          x + 0.12,
+          this.rowY(i),
+          z + 0.002,
+        );
     });
+    const span = this.rowY(0) - this.rowY(source);
     attention.slice(0, source).forEach((weight, i) => {
-      const from = new THREE.Vector3(x, this.rowY(source), FRONT + 0.05);
-      const to = new THREE.Vector3(x, this.rowY(i), FRONT + 0.05);
-      const reach = 0.14 + 0.42 * (from.distanceTo(to) / H) * 1.5;
-      const bend = new THREE.Vector3(-reach * 1.35, 0, reach * 1.15);
+      const from = new THREE.Vector3(x, this.rowY(source), z);
+      const to = new THREE.Vector3(x, this.rowY(i), z);
+      const reach = 0.74 * (from.distanceTo(to) / span) ** 0.85;
+      const bend = new THREE.Vector3(-reach, 0, reach * 0.42);
       const curve = new THREE.CubicBezierCurve3(
         from,
         from.clone().add(bend),
@@ -284,8 +314,8 @@ export class OpenedScene {
       );
       this.add(
         plate,
-        new THREE.TubeGeometry(curve, 48, 0.006 + 0.034 * weight, 10),
-        this.paint(plate, undefined, 0.4, 0.35 + 0.65 * Math.sqrt(weight)),
+        new THREE.TubeGeometry(curve, 56, 0.004 + 0.02 * weight, 10),
+        this.paint(plate, { strength: 0.28 + 0.72 * Math.sqrt(weight) }),
       );
     });
   }
@@ -293,14 +323,15 @@ export class OpenedScene {
   private draw_param(plate: Plate) {
     const { weights } = this.data;
     const max = Math.max(...weights.flat().map(Math.abs));
-    const spread = (n: number, i: number) => ((n - 1) / 2 - i) * (n > 5 ? 0.34 : 0.44);
-    const left = weights.map(
-      (_, i) => new THREE.Vector3(-0.44, spread(weights.length, i), FRONT + 0.08),
-    );
-    const right = weights[0].map(
-      (_, j) => new THREE.Vector3(0.44, spread(weights[0].length, j), FRONT + 0.42),
-    );
-    const ball = this.keep(new THREE.SphereGeometry(0.066, 20, 14));
+    const tall = H - 0.62;
+    const column = (n: number, x: number, z: number) =>
+      Array.from(
+        { length: n },
+        (_, i) => new THREE.Vector3(x, tall / 2 - (i * tall) / (n - 1), FRONT + z),
+      );
+    const left = column(weights.length, -0.5, 0.03);
+    const right = column(weights[0].length, 0.5, 0.16);
+    const ball = this.keep(new THREE.SphereGeometry(0.045, 24, 16));
     const nodes = this.paint(plate);
     for (const at of [...left, ...right]) {
       const node = new THREE.Mesh(ball, nodes);
@@ -312,8 +343,8 @@ export class OpenedScene {
         const size = Math.abs(weights[i][j]) / max;
         this.add(
           plate,
-          new THREE.TubeGeometry(new THREE.LineCurve3(from, to), 1, 0.003 + 0.022 * size, 8),
-          this.paint(plate, undefined, 0.3, 0.3 + 0.6 * size),
+          new THREE.TubeGeometry(new THREE.LineCurve3(from, to), 1, 0.0035 + 0.011 * size, 8),
+          this.paint(plate, { strength: 0.24 + 0.74 * size ** 1.4 }),
         );
       }),
     );
@@ -321,120 +352,97 @@ export class OpenedScene {
 
   private draw_prob(plate: Plate) {
     const max = this.data.next[0].prob;
+    const left = -W / 2 + 0.17;
+    const full = W - 0.34;
+    const h = 0.07;
     this.data.next.forEach((option, i) => {
-      const y = 0.96 - i * 0.48;
-      const w = (W - 0.3) * (option.prob / max);
-      const depth = 0.12 + (i === 0 ? 0.12 : 0);
-      const material = this.paint(plate, undefined, i === 0 ? 0.4 : 0.12, i === 0 ? 1 : 0.75);
-      if (i === 0) this.topBar = material;
-      const bar = this.add(plate, new RoundedBoxGeometry(w, 0.17, depth, 3, 0.025), material);
-      bar.position.set(-W / 2 + 0.15 + w / 2, y - 0.09, FRONT + depth / 2);
-      this.text(plate, clean(option.token), 0.125, this.palette.ink, 'l').at(
-        -W / 2 + 0.15,
-        y + 0.11,
-        FRONT + 0.01,
+      const y = 0.98 - i * 0.49;
+      const w = full * (option.prob / max);
+      const main = i === 0;
+      const track = this.add(
+        plate,
+        new THREE.PlaneGeometry(full, h),
+        this.paint(plate, { strength: 0.14 }),
       );
-      this.text(plate, `${(option.prob * 100).toFixed(1)}%`, 0.105, this.palette.ink, 'r').at(
-        W / 2 - 0.14,
-        y + 0.11,
-        FRONT + 0.01,
+      track.position.set(0, y - 0.09, FRONT + 0.004);
+      const bar = this.add(
+        plate,
+        new RoundedBoxGeometry(w, h, main ? 0.08 : 0.04, 3, 0.018),
+        this.paint(plate, { strength: main ? 1 : 0.6, solid: true }),
+      );
+      bar.position.set(left + w / 2, y - 0.09, FRONT + (main ? 0.04 : 0.02));
+      const seen = main ? 1 : 0.75;
+      const z = FRONT + 0.008;
+      this.text(plate, clean(option.token), 0.15, this.palette.ink, 'l', seen).at(
+        left,
+        y + 0.07,
+        z,
+      );
+      this.text(plate, `${(option.prob * 100).toFixed(1)}%`, 0.115, this.palette.ink, 'r', seen).at(
+        -left,
+        y + 0.07,
+        z,
       );
     });
   }
 
-  /** The loss of every line for the lesson's 20 points, as a bowl you look down into. */
+  /**
+   * The loss of every line for the lesson's 20 points, as a map: each ring joins the lines with the
+   * same loss, and stands higher the larger it is. The path goes down to the lowest point.
+   */
   private draw_grad(plate: Plate) {
     const { points, w: ws, b: bs } = this.data.loss;
-    const mean = (f: (x: number, y: number) => number) =>
-      points.reduce((s, [x, y]) => s + f(x, y), 0) / points.length;
-    const [xx, x1, xy, y1, yy] = [
-      mean((x) => x * x),
-      mean((x) => x),
-      mean((x, y) => x * y),
-      mean((_, y) => y),
-      mean((_, y) => y * y),
-    ];
-    const loss = (w: number, b: number) =>
-      w * w * xx + 2 * w * b * x1 + b * b - 2 * w * xy - 2 * b * y1 + yy;
+    const mean = (f: (x: number) => number) =>
+      points.reduce((sum, [x]) => sum + f(x), 0) / points.length;
+    const xx = mean((x) => x * x);
+    const x1 = mean((x) => x);
     const cw = ws[ws.length - 1];
     const cb = bs[bs.length - 1];
-    const radius = 3.15;
-    const top = loss(cw + radius, cb);
-    const R = 0.63;
-    const height = (value: number) => 0.55 * Math.min(1.15, value / top);
-    const place = (w: number, b: number, up = 0) =>
-      new THREE.Vector3(
-        ((w - cw) / radius) * R,
-        ((b - cb) / radius) * R * 1.5,
-        FRONT + 0.03 + height(loss(w, b)) + up,
-      );
-    const rings = 22;
-    const around = 72;
-    const position: number[] = [];
-    const color: number[] = [];
-    const index: number[] = [];
-    const low = new THREE.Color(this.palette.plate);
-    const high = new THREE.Color(this.palette.kinds.grad);
-    for (let r = 0; r <= rings; r++)
-      for (let a = 0; a <= around; a++) {
-        const q = (r / rings) * radius;
-        const angle = (a / around) * Math.PI * 2;
-        const w = cw + q * Math.cos(angle);
-        const b = cb + q * Math.sin(angle);
-        const at = place(w, b);
-        position.push(at.x, at.y, at.z);
-        const tone = low.clone().lerp(high, 0.12 + 0.75 * Math.min(1, loss(w, b) / top));
-        color.push(tone.r, tone.g, tone.b);
-        if (r < rings && a < around) {
-          const i = r * (around + 1) + a;
-          index.push(i, i + around + 1, i + 1, i + 1, i + around + 1, i + around + 2);
-        }
-      }
-    const bowl = new THREE.BufferGeometry();
-    bowl.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-    bowl.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
-    bowl.setIndex(index);
-    bowl.computeVertexNormals();
-    const surface = this.paint(plate, this.palette.ink, 0);
-    surface.color.set(0xffffff);
-    surface.vertexColors = true;
-    surface.side = THREE.DoubleSide;
-    this.add(plate, bowl, surface);
-    for (const q of [0.25, 0.45, 0.65, 0.85, 1]) {
-      const loop = Array.from({ length: 64 }, (_, a) => {
-        const angle = (a / 64) * Math.PI * 2;
-        return place(cw + q * radius * Math.cos(angle), cb + q * radius * Math.sin(angle), 0.006);
+    /** How much more loss than at the lowest point: exact, because this loss is quadratic. */
+    const extra = (dw: number, db: number) => dw * dw * xx + 2 * dw * db * x1 + db * db;
+    const top = extra(ws[0] - cw, bs[0] - cb) * 1.2;
+    const spread = xx - x1 * x1;
+    const scaleW = 0.53 / Math.sqrt(top / spread);
+    const scaleB = 0.98 / Math.sqrt((top * xx) / spread);
+    const place = (dw: number, db: number, up = 0) =>
+      new THREE.Vector3(dw * scaleW, db * scaleB, FRONT + 0.015 + 0.2 * (extra(dw, db) / top) + up);
+    const rings = 8;
+    for (let k = 1; k <= rings; k++) {
+      const level = top * (k / rings) ** 2;
+      const loop = Array.from({ length: 72 }, (_, a) => {
+        const angle = (a / 72) * Math.PI * 2;
+        const [c, d] = [Math.cos(angle), Math.sin(angle)];
+        const q = Math.sqrt(level / extra(c, d));
+        return place(q * c, q * d);
       });
       this.add(
         plate,
-        new THREE.TubeGeometry(
-          new THREE.CatmullRomCurve3(loop, true),
-          96,
-          q === 1 ? 0.011 : 0.005,
-          6,
-          true,
-        ),
-        this.paint(plate, undefined, 0.5, q === 1 ? 1 : 0.7),
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop, true), 128, 0.0065, 6, true),
+        this.paint(plate, { strength: 1 - 0.62 * ((k - 1) / (rings - 1)) }),
       );
     }
-    const steps = 24;
-    const path = ws.slice(0, steps).map((w, i) => place(w, bs[i], 0.03));
-    const blue = this.paint(plate, this.palette.param, 0.5);
-    this.add(plate, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 80, 0.013, 8), blue);
-    const ball = this.add(plate, new THREE.SphereGeometry(0.06, 20, 14), blue);
-    ball.position.copy(place(cw, cb, 0.06));
+    const path = ws.slice(0, 24).map((w, i) => place(w - cw, bs[i] - cb, 0.02));
+    const blue = this.paint(plate, { color: this.palette.param });
+    this.add(plate, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path), 80, 0.011, 8), blue);
+    this.add(plate, new THREE.SphereGeometry(0.03, 20, 14), blue).position.copy(path[0]);
+    this.add(plate, new THREE.SphereGeometry(0.055, 24, 16), blue).position.copy(place(0, 0, 0.04));
   }
 
   private draw_tool(plate: Plate) {
+    const [w, h] = [W - 0.34, 0.4];
     ['search', 'read', 'run', 'write'].forEach((name, i) => {
       const y = 0.87 - i * 0.58;
-      const tile = this.add(
-        plate,
-        new RoundedBoxGeometry(W - 0.34, 0.4, 0.1, 4, 0.045),
-        this.paint(plate, undefined, 0.12),
-      );
-      tile.position.set(0, y, FRONT + 0.06);
-      this.text(plate, name, 0.165, this.palette.plate, 'c').at(0, y, FRONT + 0.115);
+      const main = i === 0;
+      const tile = main
+        ? this.add(
+            plate,
+            new RoundedBoxGeometry(w, h, 0.07, 4, 0.034),
+            this.paint(plate, { solid: true }),
+          )
+        : this.add(plate, outline(w, h, 0.009, 0.06), this.paint(plate, { strength: 0.6 }));
+      tile.position.set(0, y, main ? FRONT + 0.035 : 0);
+      const color = main ? this.palette.plate : this.palette.kinds.tool;
+      this.text(plate, name, 0.165, color, 'c').at(0, y, FRONT + (main ? 0.075 : 0.006));
     });
   }
 
@@ -456,37 +464,46 @@ export class OpenedScene {
       pose.turn.set(-1.02, 0, 0.62);
       pose.at.set(-0.62, lerp(-k * 0.17, -k * 1.32, open), 0);
     } else {
-      pose.turn.set(0, -0.74, 0);
+      pose.turn.set(0, lerp(-0.74, -0.5, open), 0);
       const normal = new THREE.Vector3(0, 0, 1).applyEuler(pose.turn);
-      pose.at.copy(normal.multiplyScalar(-k * 0.17)).lerp(new THREE.Vector3(k * 1.52, 0, 0), open);
+      pose.at
+        .copy(normal.multiplyScalar(-k * 0.17))
+        .lerp(new THREE.Vector3(k * SPACING, 0, 0), open);
     }
   }
 
   draw(state: OpenedState): PlatePlace[] {
     const focused = Math.max(...state.focus);
-    // Fit: the row is about 11.4 wide and 3.6 high; the phone's stack about 3.2 by 10.6.
+    // Fit: the row at its widest, every plate facing the reader; or the phone's stack.
     const [fitW, fitH] = this.tall
       ? [lerp(3.75, 2.2, focused), lerp(10.4, 3.4, focused)]
-      : [10.45, 3.3];
+      : [SPACING * 6 + W + 0.35, 3.2];
     const tan = Math.tan((this.camera.fov * Math.PI) / 360);
     const distance = Math.max(fitH / 2 / tan, fitW / 2 / tan / this.camera.aspect);
     this.camera.position.set(0, this.tall ? 0 : distance * 0.13, distance);
+    // A tight depth range, so that surfaces almost touching do not flicker.
+    this.camera.near = distance - 12;
+    this.camera.far = distance + 12;
     this.camera.lookAt(0, 0, 0);
     this.camera.updateProjectionMatrix();
-    this.root.rotation.set(state.pitch, state.yaw, 0);
 
     const pose = { at: new THREE.Vector3(), turn: new THREE.Euler() };
-    const reading = new THREE.Vector3(this.tall ? 0 : -2.7, this.tall ? 0 : 0.4, 3);
+    const reading = new THREE.Vector3(this.tall ? 0 : -2.9, this.tall ? 0 : 0.34, 3);
     this.plates.forEach((plate, i) => {
       const f = state.focus[i];
       this.rest(i, state.open, pose);
-      const lift = state.lift[i] * (1 - focused);
+      const near = state.pulse === null || i > 4 ? 0 : during(state.pulse - i);
+      const lift = Math.max(state.lift[i], near) * (1 - focused);
       pose.at.y += lift * (this.tall ? 0.12 : 0.14);
+      // Each plate turns on its own axis, so the row never leaves its place.
+      if (this.tall) pose.turn.z += state.yaw * 0.5;
+      else pose.turn.y += state.yaw * state.open;
+      pose.turn.x += state.pitch * state.open;
       const q = new THREE.Quaternion().setFromEuler(pose.turn);
       const front = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.06, -0.36, 0));
       plate.group.position.copy(pose.at).lerp(reading, f);
       plate.group.quaternion.copy(q.slerp(front, f));
-      const size = lerp(1, 0.96, f);
+      const size = lerp(1, this.tall ? 0.96 : 0.98, f);
       // Closed, the plates are pressed flat so that nothing pokes through its neighbor.
       plate.group.scale.set(size, size, size * lerp(lerp(0.12, 1, state.open), 1, f));
       // Painted back to front: the first plate is the nearest, and the one being read is on top.
@@ -495,47 +512,23 @@ export class OpenedScene {
         part.renderOrder = depth * 10 + ((part.userData.layer as number | undefined) ?? 2);
       });
 
-      const near =
-        state.pulse === null || i > 4 ? 0 : Math.max(0, 1 - Math.abs(state.pulse - i) * 1.4);
       const away = focused * (1 - f);
-      const alpha = 1 - 0.93 * away;
-      for (const { material, base } of plate.parts)
-        material.emissiveIntensity = base + 0.75 * near + 0.12 * lift;
-      plate.edge.color
-        .set(this.palette.kinds[plate.kind])
-        .lerp(new THREE.Color(this.palette.ink), 0.75 * near);
-      for (const material of plate.faders) {
-        const own = (material.userData.opacity as number | undefined) ?? 1;
-        material.opacity =
-          own * alpha * (material === plate.edge ? 0.8 + 0.2 * Math.max(f, lift, near) : 1);
+      // While the sentence is at one plate, the others step back.
+      const waiting = state.pulse === null ? 0 : 1 - near;
+      const alpha = (1 - 0.93 * away) * (1 - 0.6 * waiting);
+      for (const { material, color, strength } of plate.parts) {
+        const lit = Math.max(near, 0.5 * lift, f);
+        material.opacity = alpha * lerp(strength, Math.min(1, strength * 1.5), lit);
+        material.color.copy(color).lerp(this.white, 0.12 * near);
       }
-      plate.group.visible = alpha > 0.08;
+      for (const material of plate.solid) material.opacity = 1 - 0.93 * away;
+      plate.edge.opacity = alpha * lerp(0.5, 1, Math.max(f, lift));
+      plate.group.visible = away < 0.99;
     });
 
     if (this.joinedChip) {
       this.joinedChip.visible = state.joined > 0;
       this.joinedChip.scale.setScalar(Math.max(0.001, state.joined));
-    }
-
-    // The line the sentence travels on joins the first five plates.
-    const a = this.plates[0].group.position;
-    const b = this.plates[4].group.position;
-    const railOn = state.open * (1 - focused);
-    this.rail.visible = railOn > 0.02;
-    (this.rail.material as THREE.MeshBasicMaterial).opacity = 0.5 * railOn;
-    this.rail.position.copy(a).lerp(b, 0.5);
-    this.rail.scale.set(1, a.distanceTo(b), 1);
-    this.rail.quaternion.setFromUnitVectors(
-      new THREE.Vector3(0, 1, 0),
-      b.clone().sub(a).normalize(),
-    );
-    const running = state.pulse !== null && state.pulse >= 0 && state.pulse <= 4;
-    this.spark.visible = running;
-    this.sparkLight.intensity = running ? 5 : 0;
-    if (running) {
-      const at = a.clone().lerp(b, state.pulse! / 4);
-      this.spark.position.copy(at);
-      this.sparkLight.position.copy(at).add(new THREE.Vector3(0, 0, 0.5));
     }
 
     this.renderer.render(this.scene, this.camera);
@@ -580,22 +573,33 @@ export class OpenedScene {
   }
 }
 
-/** A thin rounded frame that sits just in front of a plate. */
-function frame(w: number, h: number, thickness: number): THREE.BufferGeometry {
-  const rounded = (path: THREE.Path, x: number, y: number, r: number) => {
-    path.moveTo(-x + r, -y);
-    path.lineTo(x - r, -y);
-    path.quadraticCurveTo(x, -y, x, -y + r);
-    path.lineTo(x, y - r);
-    path.quadraticCurveTo(x, y, x - r, y);
-    path.lineTo(-x + r, y);
-    path.quadraticCurveTo(-x, y, -x, y - r);
-    path.lineTo(-x, -y + r);
-    path.quadraticCurveTo(-x, -y, -x + r, -y);
-    return path;
-  };
-  const shape = rounded(new THREE.Shape(), w / 2, h / 2, 0.07) as THREE.Shape;
-  shape.holes.push(rounded(new THREE.Path(), w / 2 - thickness, h / 2 - thickness, 0.06));
+/** 1 while `t` is inside a plate's turn, with soft ends. */
+const during = (t: number) => {
+  const edge = Math.max(0, Math.min(1, t / 0.2, (1 - t) / 0.2));
+  return edge * edge * (3 - 2 * edge);
+};
+
+function trace<T extends THREE.Path>(path: T, w: number, h: number, r: number): T {
+  const [x, y] = [w / 2, h / 2];
+  path.moveTo(-x + r, -y);
+  path.lineTo(x - r, -y);
+  path.quadraticCurveTo(x, -y, x, -y + r);
+  path.lineTo(x, y - r);
+  path.quadraticCurveTo(x, y, x - r, y);
+  path.lineTo(-x + r, y);
+  path.quadraticCurveTo(-x, y, -x, y - r);
+  path.lineTo(-x, -y + r);
+  path.quadraticCurveTo(-x, -y, -x + r, -y);
+  return path;
+}
+const rounded = (w: number, h: number, r: number) => trace(new THREE.Shape(), w, h, r);
+
+/** A thin rounded outline that sits just in front of a plate. */
+function outline(w: number, h: number, thickness: number, radius: number): THREE.BufferGeometry {
+  const shape = rounded(w, h, radius);
+  shape.holes.push(
+    trace(new THREE.Path(), w - 2 * thickness, h - 2 * thickness, radius - thickness),
+  );
   const geometry = new THREE.ShapeGeometry(shape, 6);
   geometry.translate(0, 0, FRONT + 0.003);
   return geometry;

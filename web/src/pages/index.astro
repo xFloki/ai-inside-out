@@ -106,7 +106,7 @@ const about: Record<FlatKind, { module: string; text: string }> = {
   },
   vector: {
     module: 'm03_text_to_numbers',
-    text: `Each token becomes a vector: ${gpt2.d_model} numbers in GPT-2. Each row here is the first ${gpt2.vectors[0].length} of one token. The longer the bar, the larger the number, whatever its sign.`,
+    text: `Each token becomes a vector: ${gpt2.d_model} numbers in GPT-2. Each row here is the first ${gpt2.vectors[0].length} of one token. The brighter the cell, the larger the number, whatever its sign.`,
   },
   attention: {
     module: 'm04_transformer',
@@ -122,7 +122,7 @@ const about: Record<FlatKind, { module: string; text: string }> = {
   },
   grad: {
     module: 'm01_learning_from_data',
-    text: 'Training gives each guess a score, the loss, and moves the weights downhill. This bowl is the loss of a much smaller model: the straight line you fit in the linear regression lesson.',
+    text: 'Training gives each guess a score, the loss, and moves the weights downhill. This map is from a much smaller model, the straight line you fit in the linear regression lesson: each ring joins lines that are equally wrong.',
   },
   tool: {
     module: 'm08_agents',

@@ -170,9 +170,12 @@ data color (tokens, vectors, attention, weights, probabilities, loss, tools).
 
 - **On the landing page** it is a Three.js scene (`components/landing/OpenModel.svelte`, drawn by
   `opened-scene.ts`). It opens once by itself, then only moves when the reader turns it, picks a
-  plate or sends the sentence through. The first four plates and the probabilities show exported
-  GPT-2 numbers. The loss bowl belongs to the linear regression lesson, and the page says so. The
-  tools plate is a drawing.
+  plate or sends the sentence through. Each plate turns on its own axis, so the row never leaves its
+  place. Each drawing has one bright part and the rest is quiet; the first three follow the token
+  "it" along the same line. When the sentence goes through, one plate at a time lights up and a
+  line of text says what happens there: nothing is drawn between the plates.
+- The first four plates and the probabilities show exported GPT-2 numbers. The loss map belongs to
+  the linear regression lesson, and the page says so. The tools plate is a drawing.
 - **In every lesson header** it is a small flat drawing (`OpenModelFlat.astro`) with the plates the
   lesson is about lit. `web/src/data/lit.ts` says which ones; a new lesson needs its line there.
 - Without WebGL, without JavaScript or before the scene loads, the flat drawing takes its place.

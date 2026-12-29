@@ -60,8 +60,16 @@
   let still = false;
   let opening = 0;
   const OPEN_TIME = 1.7;
-  const RUN_TIME = 4.6;
+  const RUN_TIME = 9;
   let runTime = 0;
+  let step = $state(0);
+  const steps = $derived([
+    `The sentence is cut into ${data.tokens.length} tokens.`,
+    'Each token becomes a list of 768 numbers.',
+    'In this attention head, “it” looks mostly at “animal”.',
+    'Weights turn those numbers into new ones, layer after layer.',
+    'Out comes a probability for every token that could follow.',
+  ]);
 
   const active = $derived(selected === null ? null : plates[selected]);
 
@@ -110,8 +118,9 @@
     if (running) {
       runTime = still ? RUN_TIME : runTime + dt;
       const u = runTime / RUN_TIME;
-      now.pulse = u < 0.85 ? -0.4 + (u / 0.85) * 4.4 : 4;
-      now.joined = easeOut(clamp((u - 0.85) / 0.15, 0, 1));
+      now.pulse = Math.min(4.7, (u / 0.94) * 5);
+      step = Math.floor(now.pulse);
+      now.joined = easeOut(clamp((u - 0.94) / 0.06, 0, 1));
       if (u >= 1) {
         running = false;
         done = true;
@@ -191,8 +200,8 @@
       if (Math.hypot(dx, dy) > 5) drag.moved = true;
       if (drag.moved) {
         turn = {
-          yaw: clamp(drag.yaw + dx * 0.004, -0.75, 0.75),
-          pitch: clamp(drag.pitch + (event.pointerType === 'touch' ? 0 : dy * 0.003), -0.3, 0.45),
+          yaw: clamp(drag.yaw + dx * 0.004, -0.55, 0.95),
+          pitch: clamp(drag.pitch + (event.pointerType === 'touch' ? 0 : dy * 0.003), -0.3, 0.3),
         };
         wake();
       }
@@ -281,13 +290,12 @@
               type="button"
               tabindex={selected !== null || !opened ? -1 : 0}
               style:left={`${tall ? place.right + 10 : place.x}px`}
-              style:top={`${tall ? (place.top + place.bottom) / 2 : place.y + 12}px`}
+              style:top={tall ? `${(place.top + place.bottom) / 2}px` : undefined}
               onclick={() => choose(i)}
               onpointerenter={() => ((hovered = i), wake())}
               onpointerleave={leave}
             >
               <strong>{plate.name}</strong>
-              <span>{plate.module}</span>
             </button>
           {/if}
         {/each}
@@ -309,7 +317,7 @@
     </div>
   {/if}
   {#if ready}
-    <div class="bar">
+    <div class="bar" class:is-off={selected !== null}>
       <button type="button" class="ctl" onclick={run} disabled={running}>
         Send the sentence through
       </button>
@@ -317,7 +325,9 @@
         {opened ? 'Close the model' : 'Open the model'}
       </button>
       <p aria-live="polite">
-        {#if done}
+        {#if running}
+          {steps[step]}
+        {:else if done}
           GPT-2 added “{data.next[0].token.trim()}”. To write more, it does this again for every
           token.
         {:else}
@@ -334,7 +344,7 @@
   }
   .stage {
     position: relative;
-    height: clamp(20rem, 31vw, 28rem);
+    aspect-ratio: 3.5;
     background: none;
   }
   .fallback {
@@ -370,8 +380,10 @@
     opacity: 0;
     pointer-events: none;
   }
+  /* The names have a row of their own under the drawing, so nothing can run into it. */
   .names button {
     position: absolute;
+    top: 100%;
     transform: translateX(-50%);
     display: grid;
     padding: var(--sp-1) var(--sp-2);
@@ -388,20 +400,11 @@
   }
   .names strong {
     font-weight: 650;
-    font-size: 1.0625rem;
-  }
-  .names span {
-    color: var(--ink-3);
-    font-size: var(--fs-0);
+    font-size: clamp(0.875rem, 0.55rem + 0.8vw, 1.0625rem);
   }
   .names button:hover strong {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  .names.is-tall span {
-    max-width: 8.5rem;
-    white-space: normal;
-    line-height: 1.2;
   }
   .names.is-tall button {
     transform: translateY(-50%);
@@ -437,8 +440,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--sp-2) var(--sp-3);
-    margin-top: var(--sp-5);
+    gap: var(--sp-3) var(--sp-4);
+    /* The row of names, then room. */
+    margin-top: calc(2.25rem + var(--sp-7));
+  }
+  .bar.is-off {
+    visibility: hidden;
   }
   .bar p {
     margin-left: var(--sp-2);
@@ -468,7 +475,11 @@
 
   @media (max-width: 40rem) {
     .stage {
+      aspect-ratio: auto;
       height: 41rem;
+    }
+    .bar {
+      margin-top: var(--sp-5);
     }
     .is-reading .stage {
       height: 24rem;
