@@ -109,13 +109,15 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
 
 /**
  * Where to print the word beside the question's mark: right, left, above or below, whichever
- * keeps clear of the links to the retrieved chunks and of the other marks. Returns the center.
+ * keeps clear of the links to the retrieved chunks and of the other marks. Among spots that do,
+ * the one that covers the fewest dots of the `crowd` wins. Returns the center.
  */
 export function placeQuestionLabel(
   question: Point,
   linked: readonly Point[],
   others: readonly Point[],
   bounds: { width: number; height: number },
+  crowd: readonly Point[] = [],
   size = { width: 58, height: 12 },
 ): Point {
   const side = 13 + size.width / 2;
@@ -124,6 +126,10 @@ export function placeQuestionLabel(
     { x: question.x - side, y: question.y },
     { x: question.x, y: question.y - 20 },
     { x: question.x, y: question.y + 20 },
+    { x: question.x + side, y: question.y - 16 },
+    { x: question.x - side, y: question.y - 16 },
+    { x: question.x + side, y: question.y + 16 },
+    { x: question.x - side, y: question.y + 16 },
   ];
   let best = spots[0];
   let bestScore = -Infinity;
@@ -144,7 +150,12 @@ export function placeQuestionLabel(
       ]),
       13, // enough: as far as the mark itself
     );
-    const score = room - (inside ? 0 : 100);
+    const covered = crowd.filter(
+      (dot) =>
+        Math.abs(dot.x - spot.x) < size.width / 2 + 4 &&
+        Math.abs(dot.y - spot.y) < size.height / 2 + 4,
+    ).length;
+    const score = room - 2 * covered - (inside ? 0 : 100);
     if (score > bestScore + 0.5) {
       best = spot;
       bestScore = score;
@@ -232,7 +243,7 @@ export interface Excerpt {
 
 /**
  * A short excerpt of a chunk for small screens. If the chunk contains the evidence quote, the
- * excerpt is centerd on it and returns it separately so it can be highlighted; otherwise it is
+ * excerpt is centered on it and returns it separately so it can be highlighted; otherwise it is
  * the beginning of the chunk. Cuts fall on word boundaries.
  */
 export function excerpt(text: string, evidence: string | null, maxChars = 180): Excerpt {

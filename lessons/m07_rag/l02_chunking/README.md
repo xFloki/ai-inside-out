@@ -114,7 +114,7 @@ differences under about 10 points as noise.
   Sentence packing with 50% overlap matches them, with an index 1.5 times larger. The best cell of the grid by MRR
   is structure-aware, 40 words, 50% overlap: recall@1 0.80, MRR 0.86, and only 105 words of context.
 - **Whole pages find less and cost more.** One chunk per page: recall@1 0.57, and the top 3 hand
-  740 words to the language model. About half of the gap to structure-aware chunks is the next
+  740 words to the language model. Part of the gap to structure-aware chunks may be the next
   point: with a limit of 512 tokens, whole pages reach recall@1 0.65 and recall@3 0.89.
 - **The model stops reading at 256 tokens.** 23 of the 24 pages are longer. For the 7 questions
   whose evidence lies beyond that point, recall@1 is 2 of 7 with the default limit and 4 of 7 when
