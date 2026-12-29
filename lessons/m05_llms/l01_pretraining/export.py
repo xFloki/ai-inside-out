@@ -2,28 +2,54 @@
 
     uv run python -m lessons.m05_llms.l01_pretraining.export
 
-Writes to web/public/data/m05_llms/l01_pretraining/. Running it twice gives identical files.
+Writes ``training.json`` to web/public/data/m05_llms/l01_pretraining/. It reads the run cached by
+``train.py`` (and runs it first, about 2.5 minutes on 4 CPU cores, when the cache is empty), so
+running it twice gives identical files.
 """
 
 from __future__ import annotations
 
 from lessons.common.export import write_json
-from lessons.common.seeds import seed_everything
-from lessons.m05_llms.l01_pretraining.pretraining import example
+from lessons.m05_llms.l01_pretraining.train import SEED, load_or_run
 
 LESSON = "m05_llms/l01_pretraining"
-SEED = 0
 
 
-def build() -> dict:
-    """Compute everything the page needs. Separate from writing, so tests can call it."""
-    rng = seed_everything(SEED)
-    x = rng.normal(size=8)
-    return {"x": x, "y": example(x)}  # TODO(scaffold): export what the piece really shows
+def build(run: dict) -> dict:
+    """Shape a training run for the page. Separate from writing, so tests can call it."""
+    checkpoints = [
+        {
+            "step": c["step"],
+            "train_loss": c["train_loss"],
+            "val_loss": c["val_loss"],
+            "word_rate": c["word_rate"],
+            "sample": c["sample"],
+            "probs": [round(p, 4) for p in c["probs"]],  # one per character of the vocabulary
+        }
+        for c in run["checkpoints"]
+    ]
+    return {
+        "config": run["config"],
+        "vocab": run["vocab"],
+        "prompt": run["prompt"],
+        "temperature": run["temperature"],
+        "context": run["context"],
+        "context_next": run["context_next"],
+        "baselines": run["baselines"],
+        # The loss of single training batches, every 10 steps: noisy, as training really looks.
+        "steps": run["steps"],
+        "train_loss": run["train_loss"],
+        "lr": run["lr"],
+        # The loss on fixed windows of the training and validation text, every 50 steps.
+        "eval_steps": run["eval_steps"],
+        "eval_train": run["eval_train"],
+        "eval_val": run["eval_val"],
+        "checkpoints": checkpoints,
+    }
 
 
 def main() -> None:
-    path = write_json(LESSON, "example", build(), seed=SEED)
+    path = write_json(LESSON, "training", build(load_or_run()), seed=SEED, digits=4)
     print(f"wrote {path}")
 
 
