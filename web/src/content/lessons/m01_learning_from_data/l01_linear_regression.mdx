@@ -53,7 +53,7 @@ The ball on the loss map is the program's current guess. It never sees the whole
         { label: 'Predict', note: 'a value for every point', kind: 'prob' },
         { label: 'Score', note: 'one number: the loss', kind: 'grad' },
         { label: 'Find downhill', note: 'the gradient', kind: 'grad' },
-        { label: 'Nudge', note: 'both knobs, a little', kind: 'param' },
+        { label: 'Nudge', note: 'both numbers, a little', kind: 'param' },
       ]}
       loop="until it stops improving"
     />
@@ -133,6 +133,8 @@ The data is fixed, so the loss depends only on $w$ and $b$. Every possible line 
 </WalkStep>
 <WalkStep title="The gradient says which way is uphill">
 The <Term id="gradient">gradient</Term> is the slope of the loss along each knob. Each point pulls on the knobs in proportion to its error.
+
+The slope of a squared error is twice the error. Raising $b$ moves a prediction by the same amount, so that point's slope along $b$ is $2 \cdot \text{error}$. Raising $w$ moves it $x$ times as much, so its slope along $w$ is $2 \cdot \text{error} \cdot x$.
 
 For the three points at $w = 1$, $b = 0$ the errors are −1, −2 and 0, so the gradient is $-1.33$ along $w$ and $-2$ along $b$. Both are negative: raising either knob lowers the loss.
 
@@ -243,7 +245,7 @@ The factor is −1.16. Every jump ends higher up the other side.
 </Tile>
 </Tiles>
 
-Once the factor is below −1, every step ends farther away than it started. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. After the first step or two, every step lands higher than the last, forever.
+Once the factor is below −1, every step ends farther away than it started. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. After the first few steps, every step lands higher than the last, forever.
 
 ## Code
 
@@ -313,15 +315,15 @@ For a straight line you do not need a loop at all: there is an exact formula, an
 If one input is measured in thousands and another in fractions, the bowl becomes a long, thin valley. The steep direction forces a tiny learning rate, and the flat one then takes thousands of steps. Rescale each input to a similar range before training.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="A long thin valley seen from above; the path bounces between its walls and hardly moves along it">
+  <Sketch viewBox="0 0 400 140" alt="A long thin valley seen from above; the path bounces between its walls and hardly moves along it">
     <ellipse class="s-grad thin" cx="200" cy="66" rx="186" ry="50" />
     <ellipse class="s-grad thin" cx="200" cy="66" rx="134" ry="35" />
     <ellipse class="s-grad thin" cx="200" cy="66" rx="82" ry="20" />
     <path class="s-param" data-draw="stroke" pathLength="1" d="M44 44 58 92 72 42 86 88 99 46 112 85 124 49 136 82" />
     <circle class="f-param" data-draw="fade" cx="44" cy="44" r="5" />
     <path class="ink thin" d="M194 66H206M200 60V72" />
-    <text x="164" y="129">lowest loss</text>
-    <path class="hair" d="M200 78V116" />
+    <text x="200" y="135" text-anchor="middle">lowest loss</text>
+    <path class="hair" d="M200 78V120" />
   </Sketch>
 </Fragment>
 </Tile>
@@ -344,7 +346,7 @@ The points cover $x$ from −2 to 2. The model will answer for $x = 50$ just as 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Forgetting that one far point dominates">
-Squared error makes a miss of 4 cost 16. Drag a single point to the top of the first piece and watch the whole line follow it.
+Squared error makes a miss of 4 cost 16. In the first piece, let the run finish, then drag the leftmost point to the top and watch the line tilt toward it.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A row of points close to a flat line, and one far point that tilts the fitted line towards itself">
@@ -359,7 +361,7 @@ Squared error makes a miss of 4 cost 16. Drag a single point to the top of the f
     <circle class="f-token" cx="300" cy="91" r="4.5" />
     <circle class="f-token" data-draw="fade" cx="352" cy="14" r="5.5" />
     <path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M352 22V48" />
-    <text x="236" y="18">one far point</text>
+    <text x="338" y="18" text-anchor="end">one far point</text>
     <text x="206" y="112">without it</text>
   </Sketch>
 </Fragment>

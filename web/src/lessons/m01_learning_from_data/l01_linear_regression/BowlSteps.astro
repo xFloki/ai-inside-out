@@ -28,6 +28,15 @@ const cx = W / 2;
 const px = (x: number) => cx + x * 140;
 const py = (x: number) => 130 - x * x * 112;
 
+// Beside the first dot: inside the bowl near the rim, outside it lower down, where paths cross.
+const side = Math.sign(start) || 1;
+const nearRim = Math.abs(start) > 0.75;
+const label = {
+  x: px(start) + side * (nearRim ? -10 : 9),
+  y: py(start) + (nearRim ? -6 : 16),
+  anchor: side > 0 === nearRim ? 'end' : 'start',
+};
+
 const xs = Array.from({ length: steps + 1 }, (_, k) => start * factor ** k);
 const bowl = Array.from({ length: 41 }, (_, i) => -1 + i / 20)
   .map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(x).toFixed(1)}`)
@@ -37,6 +46,9 @@ const bowl = Array.from({ length: 41 }, (_, i) => -1 + i / 20)
 <Sketch viewBox={`0 0 ${W} ${H}`} alt={alt}>
   <path class="s-grad" d={bowl}></path>
   <path class="hair" d={`M${cx} 134V142`}></path>
+  <text x={label.x.toFixed(1)} y={label.y.toFixed(1)} text-anchor={label.anchor}>
+    start
+  </text>
   {xs.slice(1).map((x, k) => (
     <path
       class="s-param thin"
