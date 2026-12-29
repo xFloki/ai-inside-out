@@ -1,0 +1,124 @@
+---
+/**
+ * Callout: an aside in the reading column. Ink on paper, no coloured box:
+ * a strong rule in the margin, the kind in small mono, the title in Fraunces.
+ *
+ *   import { Callout } from '@kit/prose';
+ *
+ *   <Callout kind="pitfall" title="A learning rate that is too high">
+ *     The loss goes up instead of down, and it does so faster at every step.
+ *   </Callout>
+ *
+ * Kinds: "note" (an aside), "key" (the idea to keep), "pitfall" (a mistake that
+ * is easy to make), "history" (where an idea came from).
+ */
+interface Props {
+  /** What sort of aside this is. It sets the word and the small mark beside it. */
+  kind?: 'note' | 'pitfall' | 'key' | 'history';
+  /** Optional heading, set in the display face. */
+  title?: string;
+}
+
+const KIND_WORD = {
+  note: 'Note',
+  pitfall: 'Pitfall',
+  key: 'Key idea',
+  history: 'History',
+} as const;
+
+const { kind = 'note', title } = Astro.props;
+if (!(kind in KIND_WORD)) {
+  throw new Error(
+    `Callout: unknown kind "${kind}". Use one of: ${Object.keys(KIND_WORD).join(', ')}.`,
+  );
+}
+---
+
+<aside class={`callout is-${kind}`}>
+  <p class="kind">
+    <svg class="mark" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      {kind === 'note' && (
+        <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+      )}
+      {kind === 'key' && <path d="M6 0.75 11.25 6 6 11.25 0.75 6z" fill="currentColor" />}
+      {kind === 'pitfall' && <path d="M6 1 11.5 11h-11z" fill="currentColor" />}
+      {kind === 'history' && (
+        <path
+          d="M6 1.75a4.25 4.25 0 1 0 0 8.5 4.25 4.25 0 0 0 0-8.5zM6 3.5V6l1.75 1.25"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      )}
+    </svg>
+    <span>{KIND_WORD[kind]}</span>
+  </p>
+  {title && <p class="title">{title}</p>}
+  <div class="body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    margin-block: var(--sp-6);
+    padding: var(--sp-1) 0 var(--sp-1) var(--sp-5);
+    border-left: 2px solid var(--line-strong);
+    font-size: 1rem;
+    line-height: 1.58;
+  }
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+  .mark {
+    flex: none;
+    color: var(--text);
+  }
+  /* The one place a callout uses hue: the warning mark. */
+  .is-pitfall .mark {
+    color: var(--c-grad);
+  }
+  .title {
+    margin-top: var(--sp-2);
+    font-family: var(--font-display);
+    font-size: var(--fs-3);
+    font-weight: 560;
+    line-height: 1.22;
+    letter-spacing: -0.008em;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+    text-wrap: balance;
+  }
+  .body {
+    margin-top: var(--sp-2);
+    color: var(--text);
+  }
+  .body > :global(* + *) {
+    margin-top: var(--sp-3);
+  }
+  .body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .body > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .body :global(pre) {
+    margin-block: var(--sp-3);
+  }
+
+  @media (max-width: 30rem) {
+    .callout {
+      padding-left: var(--sp-4);
+    }
+  }
+</style>

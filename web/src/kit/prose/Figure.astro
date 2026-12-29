@@ -1,0 +1,135 @@
+---
+/**
+ * Figure: a picture, a clip or a drawing with a caption, in the reading column
+ * or breaking out to the width of a piece.
+ *
+ *   import { Figure } from '@kit/prose';
+ *
+ *   <Figure src="/media/m01_learning_from_data/l01_linear_regression/descent.png"
+ *           alt="A ball rolling down a bowl-shaped loss surface"
+ *           label="Figure 2" caption="Each step moves against the gradient." />
+ *
+ *   <Figure label="Figure 3" caption="Drawn by hand." width="wide">
+ *     <svg viewBox="0 0 400 120" role="img" aria-label="…">…</svg>
+ *   </Figure>
+ *
+ * `src` starting with "/" is a file in web/public and goes through asset(), so
+ * it works under any base path. ".mp4" and ".webm" render as a muted, looping
+ * video with controls; anything else (png, jpg, svg, gif, webp) as an image.
+ * A caption that needs links or maths goes in the "caption" slot instead of
+ * the `caption` prop.
+ */
+import { asset } from '@core/paths';
+
+interface Props {
+  /** Caption text under the figure. */
+  caption?: string;
+  /** Short reference label printed before the caption, e.g. "Figure 2". */
+  label?: string;
+  /** "text" stays in the reading column; "wide" may grow to the width of a piece. */
+  width?: 'text' | 'wide';
+  /** Image or video to show. Leave out to pass the content as children instead. */
+  src?: string;
+  /** Text alternative for `src`. Required with `src`; use "" only for decoration. */
+  alt?: string;
+}
+
+const { caption, label, width = 'text', src, alt } = Astro.props;
+
+if (src !== undefined && alt === undefined) {
+  throw new Error(
+    `Figure: "${src}" has no alt text (on ${Astro.url.pathname}). Add alt="…" that says what the picture shows, or alt="" if it is decoration.`,
+  );
+}
+
+const url =
+  src === undefined ? undefined : src.startsWith('/') && !src.startsWith('//') ? asset(src) : src;
+const isVideo = src !== undefined && /\.(mp4|webm)(?:[?#].*)?$/i.test(src);
+const hasCaption = Boolean(caption) || Boolean(label) || Astro.slots.has('caption');
+---
+
+<figure class:list={['figure', { breakout: width === 'wide', 'is-wide': width === 'wide' }]}>
+  <div class="frame">
+    {url !== undefined && isVideo && (
+      <video
+        src={url}
+        controls
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-label={alt || undefined}
+      />
+    )}
+    {url !== undefined && !isVideo && <img src={url} alt={alt} loading="lazy" decoding="async" />}
+    <slot />
+  </div>
+  {hasCaption && (
+    <figcaption>
+      {label && <span class="label">{label}</span>}
+      <span class="text">
+        <slot name="caption">{caption}</slot>
+      </span>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .figure {
+    margin-block: var(--sp-6);
+    margin-inline: auto;
+    padding: 0;
+  }
+  .figure.is-wide {
+    max-width: var(--w-piece);
+  }
+  .frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .frame > :global(img),
+  .frame > :global(video),
+  .frame > :global(svg),
+  .frame > :global(canvas) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--r-page);
+  }
+  .frame > :global(img),
+  .frame > :global(video) {
+    border: 1px solid var(--line);
+    background: var(--surface-raised);
+  }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-3);
+    margin-top: var(--sp-3);
+    margin-inline: auto;
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+    max-width: var(--w-text);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .label {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .text {
+    min-width: 0;
+    text-wrap: pretty;
+  }
+  @media (max-width: 26rem) {
+    figcaption {
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+  }
+</style>

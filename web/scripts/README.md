@@ -1,0 +1,188 @@
+# Site scripts
+
+Three scripts look at the built site in headless Chrome. They serve the build folder under the
+site's base path, so they test what gets deployed.
+
+| Script        | Run it as                               | What it is for                                  |
+| ------------- | --------------------------------------- | ----------------------------------------------- |
+| `verify.mjs`  | `pnpm verify <lessonId>`                | The browser check of the gate, plus screenshots |
+| `capture.mjs` | `pnpm capture <lessonId>`               | Film a piece to MP4, GIF and poster PNG         |
+| `shot.mjs`    | `node scripts/shot.mjs /route/ out.png` | One quick screenshot of a page or an element    |
+
+`pnpm verify` and `pnpm capture` work from the repository root and from `web/`. A page is named by
+its lesson id (`m04_transformer/l05_build_a_gpt`) or, when it is not a lesson, by its route
+relative to the base path (`/kit/`, `/`).
+
+Both scripts first run `astro build` with drafts included (`AIO_DRAFTS=1`), printing the build
+output only if it fails. `--no-build` skips that and uses the build that is already there.
+
+## verify
+
+```bash
+pnpm verify m04_transformer/l05_build_a_gpt
+pnpm verify m04_transformer/l05_build_a_gpt /kit/ --no-build
+pnpm verify --all                  # every built lesson page, plus / and /kit/
+```
+
+| Option            | Meaning                                                              |
+| ----------------- | -------------------------------------------------------------------- |
+| `--all`           | Every page with a `data-lesson` attribute in the build, `/`, `/kit/` |
+| `--no-build`      | Do not build first                                                   |
+| `--out <dir>`     | Where screenshots go (default `web/.verify`)                         |
+| `--out-dir <dir>` | Build into and serve this folder instead of `web/dist`               |
+
+Each page is opened three ways: **desktop** (1280×900, light), **mobile** (360×740, touch, 2×
+pixels, light) and **dark** (desktop with `?theme=dark`). The script scrolls through the whole
+page so `client:visible` islands hydrate.
+
+It fails (exit code 1) on:
+
+- an HTTP status other than 200 for the page;
+- a console error or an uncaught error in the page;
+- a failed request to the site itself (a 404 on a data file, a video, an asset);
+- an `astro-island` that still has its `ssr` attribute 5 s after scrolling (it did not hydrate);
+- a `[data-piece]` element without `data-hydrated="true"`;
+- horizontal overflow at any size; the report names the elements that reach furthest right;
+- a lesson page without any piece, unless its status is `draft` (then it is a warning);
+- two pieces with the same id on one page;
+- an image without an `alt` attribute (`alt=""` is fine for decoration);
+- an internal link whose target is not in the build, or that leaves the base path;
+- a page that stops responding for 45 s.
+
+It warns on: the text `undefined` or `NaN` showing inside a piece, a link to an anchor that does
+not exist, an internal link without its trailing slash, a failed request to another host.
+
+Output, per page, in `web/.verify/<lessonId or route>/` (the folder is emptied first):
+
+```
+desktop.png  mobile.png  dark.png          full-page screenshots
+piece-<id>-desktop.png  piece-<id>-mobile.png    one per piece
+```
+
+The paths are printed. Open them: a passing check does not mean the page looks right. The run
+ends with one line per page:
+
+```
+Summary
+  PASS  /kit/                                         islands 1, pieces 9, failures 0, warnings 0  9.7s
+  FAIL  m01_learning_from_data/l01_linear_regression  islands 0, pieces 0, failures 1, warnings 1  3.1s
+```
+
+A failure names the page, the configurations it happened in and what to do about it. Fix the page;
+do not loosen the check.
+
+## capture
+
+```bash
+pnpm capture m04_transformer/l05_build_a_gpt                      # the first capturable piece
+pnpm capture m04_transformer/l05_build_a_gpt --piece attention-flow
+pnpm capture m04_transformer/l05_build_a_gpt --all-pieces --no-build
+node scripts/capture.mjs /kit/ --piece kit-piece-demo
+```
+
+| Option                  | Default | Meaning                                                     |
+| ----------------------- | ------- | ----------------------------------------------------------- |
+| `--piece <id>`          | first   | Which piece to film                                         |
+| `--all-pieces`          |         | Film every capturable piece on the page                     |
+| `--fps <n>`             | 12      | GIF frame rate; the MP4 has twice as many frames            |
+| `--width <px>`          | 720     | GIF width; MP4 and poster are always 1280×720               |
+| `--max-seconds <s>`     | 8       | Longest film; a longer scene is sped up to fit              |
+| `--from <s>` `--to <s>` | all     | Film only this part of the scene (scene seconds)            |
+| `--speed <x>`           | auto    | Scene seconds per film second, instead of the automatic fit |
+| `--hold <s>`            | 1       | How long the last frame stays, so a loop is readable        |
+| `--poster <s>`          | 60%     | Scene time of the poster frame (frame 0 is often empty)     |
+| `--theme light\|dark`   | light   | Page theme                                                  |
+| `--no-build`            |         | Do not build first                                          |
+| `--out <dir>`           |         | Write the three files here instead                          |
+| `--out-dir <dir>`       |         | Build into and serve this folder instead of `web/dist`      |
+| `--keep-frames`         |         | Keep the PNG frames and print their folder                  |
+
+Output: `web/public/media/<lessonId>/<pieceId>.{mp4,gif,png}`. For a page that is not a lesson
+(such as `/kit/`): `web/.capture/<route>/`, which git ignores. The three files are written
+together at the end, so a failed run leaves nothing half done.
+
+- **MP4**: H.264, yuv420p, CRF 20, 1280×720, at twice `--fps` (24 fps). Every frame is a real
+  frame of the scene, not a duplicate, so motion is smooth.
+- **GIF**: every other frame (12 fps), 720 px wide, one palette for the whole film, ordered
+  dithering. The budget is 4 MB (`docs/CONVENTIONS.md`). If the GIF is larger, the script retries
+  with 128 then 64 colours, then 10 and 8 fps, then 640 and 560 px, says what it did, and fails
+  if nothing fits. Then shorten the film (`--from`, `--to`, `--max-seconds`) or calm the scene.
+- **PNG**: the frame at 60% of the scene, 1280×720, for `poster=` and link previews.
+
+### The capture contract
+
+Defined in [`../src/kit/capture.ts`](../src/kit/capture.ts). A piece that can be filmed registers
+
+```ts
+window.__aio.pieces[id] = { duration, seek(t), ready };
+```
+
+A `Scene` inside a `Piece` does this by itself. The script opens the page with `?capture=<id>`,
+which makes that piece fill the 1280×720 viewport (`html` gets the class `is-capture`), waits up
+to 15 s for `ready` (a boolean or a promise) and for fonts, then for every frame calls
+`await seek(t)`, waits two animation frames and takes a screenshot.
+
+The film depends on `t` alone, so two runs give the same frames, byte for byte. That only holds if
+the picture is a pure function of the scene's time: no `Date.now()`, timers, `Math.random()`, CSS
+transitions on data marks, or state carried from one `seek` to the next. After filming, the script
+seeks back to three moments and compares; if a picture changed it prints a warning that says so.
+
+A scene longer than `--max-seconds` is played faster, never cut: a 12 s scene becomes an 8 s
+film at 1.5×, and the speed is printed.
+
+## shot
+
+```bash
+node scripts/shot.mjs /kit/ out.png
+node scripts/shot.mjs /kit/ out.png --width 360 --theme dark
+node scripts/shot.mjs /kit/ out.png --selector '#piece-kit-heatmap'
+```
+
+Options: `--width` (1280), `--height` (900), `--theme light|dark`, `--viewport` (first screen
+only), `--selector <css>`, `--scale <n>`. It does not build: run `pnpm build` first, or point it
+at another build with `AIO_DIST`.
+
+## Working next to other agents
+
+`astro build` empties its output folder, so two runs that share `web/dist` would break each
+other. The scripts therefore take a lock on the build folder for the whole run and wait for each
+other (a line says so). That makes parallel runs correct, but they queue. To not wait at all, give
+each worker its own build folder:
+
+```bash
+AIO_DIST=/tmp/aio-B04/dist pnpm verify m04_transformer/l05_build_a_gpt
+```
+
+A plain `pnpm build` (or the build step of `pnpm check`) does not take the lock: do not run it
+into a folder another run is verifying.
+
+## Environment
+
+| Variable                | Meaning                                                           | Default          |
+| ----------------------- | ----------------------------------------------------------------- | ---------------- |
+| `AIO_DIST`              | Build folder to build into and serve (same as `--out-dir`)        | `web/dist`       |
+| `BASE_PATH`, `SITE_URL` | Passed to the build; the server mounts the site under `BASE_PATH` | `/ai-inside-out` |
+| `CHROME_PATH`           | Chrome or Chromium executable                                     | found by itself  |
+| `FFMPEG_PATH`           | ffmpeg executable (capture only)                                  | `ffmpeg` on PATH |
+
+## Troubleshooting
+
+- **"No Chrome found"**: set `CHROME_PATH` to a Chrome or Chromium executable. The scripts use
+  `playwright-core`, which does not download a browser.
+- **"ffmpeg was not found"**: install it (`apt install ffmpeg`, `brew install ffmpeg`) or set
+  `FFMPEG_PATH`. Only capture needs it.
+- **"… has no index.html"**: there is no build in that folder. Drop `--no-build`.
+- **HTTP 404 for a lesson page**: the MDX file is missing, or the build was made without drafts.
+  Let verify build, or build with `AIO_DRAFTS=1`.
+- **Every asset is a 404 and the page is unstyled**: the build and the script disagree about
+  `BASE_PATH`. Use the same value for both; the script prints a warning when it sees this.
+- **"this page has no capturable piece"**: the picture must be inside a `Scene` inside a `Piece`
+  (or call `registerPiece`), and the island needs a `client:` directive.
+- **"… was not ready after 15s"**: the scene's `ready` never became true. Check that the data
+  file exists (verify reports a 404) and that the scene gets `ready={…}` once it has loaded.
+- **"the page stopped responding"**: something on the page never returns: an endless loop, an
+  `$effect` that keeps triggering itself, or heavy work on the main thread.
+- **"waiting for another verify/capture run"**: another run uses the same build folder. Wait, or
+  use your own `AIO_DIST`. A lock whose owner has died is taken over automatically.
+- **The scripts never hang**: every run has a global timeout, closes the browser and the server
+  when it ends, and exits with 1 on failure and 2 on a wrong command line.

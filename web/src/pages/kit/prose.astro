@@ -1,0 +1,351 @@
+---
+/**
+ * Gallery of the prose components: what a lesson page is written with between
+ * the instruments. Each one is shown live, then as the MDX that produced it.
+ */
+import { Code } from 'astro:components';
+import Base from '@/layouts/Base.astro';
+import { Callout, Term, Figure, Exercise, CodeFromRepo } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import { href, repoUrl } from '@core/paths';
+
+const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
+
+const usage = {
+  imports: `import { Callout, Term, Figure, Exercise, CodeFromRepo } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';`,
+
+  callout: `<Callout kind="pitfall" title="A learning rate that is too high">
+  The loss does not go down more quickly. It goes **up**, and faster at every step.
+</Callout>
+
+<Callout>A callout without a title is a short aside.</Callout>
+
+{/* kind: "note" (default) | "key" | "pitfall" | "history" */}`,
+
+  term: `The <Term id="gradient">gradient</Term> says which way is uphill, so
+<Term id="gradient-descent">gradient descent</Term> walks the other way.
+
+{/* Without children it prints the glossary's own wording: */}
+Pick a <Term id="learning-rate" /> first.`,
+
+  figure: `<Figure label="Figure 1" caption="Three steps of gradient descent on a bowl-shaped loss.">
+  <svg viewBox="0 0 480 210" role="img" aria-label="…">…</svg>
+</Figure>
+
+{/* A file from web/public (png, jpg, svg, gif, webp; mp4 and webm play as video): */}
+<Figure src="/media/m01_learning_from_data/l01_linear_regression/descent.gif"
+        alt="A ball rolling down the loss surface" label="Figure 2"
+        caption="The same three steps, animated." width="wide" />`,
+
+  quiz: `<Quiz client:visible
+  id="lr-too-high"
+  question="The loss doubles at every step. What should you change first?"
+  options={['Add more training data', 'Lower the \`learning_rate\`', 'Train for more steps']}
+  answer={1}
+  explain="A loss that grows means every step overshoots the minimum. Smaller steps stop that."
+  explanations={[
+    'More data changes the loss surface a little, but each step still overshoots.',
+    '',
+    'More steps of a diverging run only take you further away.',
+  ]}
+/>`,
+
+  exercise: `<Exercise title="Find the largest stable learning rate" difficulty="practice">
+  Run the descent with a learning rate of 0.5, 1.0 and 1.5.
+  At which value does the loss start to grow?
+
+  <Fragment slot="hint">Print the loss at every step, not only the last one.</Fragment>
+
+  <Fragment slot="solution">
+    It diverges just above 1.0. For this loss a step is stable only while
+    \`learning_rate * curvature < 2\`.
+  </Fragment>
+</Exercise>
+
+{/* difficulty: "warm-up" | "practice" | "stretch"; hint and solution are optional */}`,
+
+  code: `<CodeFromRepo file="web/src/lib/core/regions.ts" region="dedent"
+              title="Removing the indentation a region shares" lines />
+
+{/* The whole file, without region markers: */}
+<CodeFromRepo file="lessons/common/seeds.py" />`,
+
+  region: `def fit(x, y, learning_rate=0.1, steps=100):
+    w, b = 0.0, 0.0
+    for _ in range(steps):
+        # region: step
+        error = w * x + b - y
+        w -= learning_rate * 2 * np.mean(error * x)
+        b -= learning_rate * 2 * np.mean(error)
+        # endregion
+    return w, b`,
+};
+
+const sections = [
+  ['callout', 'Callout'],
+  ['term', 'Term'],
+  ['figure', 'Figure'],
+  ['quiz', 'Quiz'],
+  ['exercise', 'Exercise'],
+  ['code-from-repo', 'CodeFromRepo'],
+] as const;
+---
+
+<Base
+  title="Prose components"
+  description="The components a lesson page is written with: callouts, glossary terms, figures, quizzes, exercises and code read from the repository."
+>
+  <div class="prose kit-prose">
+    <header class="head">
+      <p class="crumb">
+        <a href={href('/kit/')}>Visual kit</a>
+      </p>
+      <h1>Prose components</h1>
+      <p class="lead">
+        What a lesson is written with between the instruments. They sit on paper: ink, hairline
+        rules and almost no colour, so that the pieces stay the only loud thing on a page.
+      </p>
+      <ul class="contents">
+        {sections.map(([id, name]) => (
+          <li>
+            <a href={`#${id}`}>{name}</a>
+          </li>
+        ))}
+      </ul>
+    </header>
+
+    <p>
+      All of them are imported at the top of a lesson's MDX file. Everything except{' '}
+      <code>Quiz</code> is an Astro component and costs no JavaScript on the page.
+    </p>
+    <Code code={usage.imports} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="callout">Callout</h2>
+    <p>
+      An aside in the reading column. Use it sparingly: one or two a lesson, for the thing a learner
+      would otherwise trip over or the sentence they should leave with.
+    </p>
+    <Callout kind="note" title="Why the squares?">
+      Squaring an error makes it positive, so errors in opposite directions cannot cancel. It also
+      makes one large miss cost more than several small ones.
+    </Callout>
+    <Callout kind="key" title="A model is a function with knobs">
+      Training never changes the shape of the function. It only turns the knobs, the{' '}
+      <strong>parameters</strong>, until the loss is small.
+    </Callout>
+    <Callout kind="pitfall" title="A learning rate that is too high">
+      The loss does not go down more quickly. It goes <strong>up</strong>, and faster at every step,
+      because each step jumps past the minimum and lands higher on the other side.
+    </Callout>
+    <Callout kind="history" title="Older than computers">
+      Least squares was published by Legendre in 1805, to fit the orbits of comets. Gauss said he
+      had been using it since 1795.
+    </Callout>
+    <Callout>
+      A callout without a title is a short aside: <code>kind="note"</code> is the default.
+    </Callout>
+    <Code code={usage.callout} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="term">Term</h2>
+    <p>
+      A word linked to the <a href={href('/glossary/')}>glossary</a>. Hover it, or reach it with
+      Tab, to read its one-sentence definition without leaving the page. Use it the first time a
+      term appears in a lesson.
+    </p>
+    <p class="sample">
+      The <Term id="gradient">gradient</Term> says which way is uphill, so{' '}
+      <Term id="gradient-descent">gradient descent</Term> walks the other way, a little at a time.
+      How far each step goes is set by the <Term id="learning-rate" />, and a model that follows the
+      training data too closely ends in <Term id="overfitting">overfitting</Term>.
+    </p>
+    <Code code={usage.term} lang="mdx" themes={themes} defaultColor={false} />
+    <p>
+      The <code>id</code> is a key of{' '}
+      <a href={repoUrl('web/src/data/glossary.ts')}>
+        <code>src/data/glossary.ts</code>
+      </a>
+      . An id that is not there stops the build and names the file to edit.
+    </p>
+
+    <h2 id="figure">Figure</h2>
+    <p>
+      A drawing, an image or a captured clip with a numbered caption. It stays in the reading column
+      unless <code>width="wide"</code> lets it grow to the width of a piece.
+    </p>
+    <Figure
+      label="Figure 1"
+      caption="Three steps of gradient descent on a bowl-shaped loss. Each step is shorter than the last, because the slope shrinks near the bottom."
+    >
+      <svg
+        class="demo-figure"
+        viewBox="0 0 480 210"
+        role="img"
+        aria-label="A U-shaped loss curve with four points stepping down its left side towards the minimum, each step shorter than the one before"
+      >
+        <line x1="40" y1="180" x2="450" y2="180" stroke="var(--grid-strong)"></line>
+        <line x1="40" y1="16" x2="40" y2="180" stroke="var(--grid-strong)"></line>
+        <path d="M100 24 Q265 316 430 24" fill="none" stroke="var(--text)" stroke-width="2"></path>
+        <circle
+          cx="123"
+          cy="62"
+          r="6"
+          fill="var(--c-grad)"
+          stroke="var(--surface)"
+          stroke-width="2"
+        ></circle>
+        <circle
+          cx="173"
+          cy="124"
+          r="6"
+          fill="var(--c-grad)"
+          stroke="var(--surface)"
+          stroke-width="2"
+        ></circle>
+        <circle
+          cx="212"
+          cy="155"
+          r="6"
+          fill="var(--c-grad)"
+          stroke="var(--surface)"
+          stroke-width="2"
+        ></circle>
+        <circle
+          cx="242"
+          cy="167"
+          r="6"
+          fill="var(--c-grad)"
+          stroke="var(--surface)"
+          stroke-width="2"
+        ></circle>
+        <text x="48" y="26">
+          loss
+        </text>
+        <text x="450" y="198" text-anchor="end">
+          weight w
+        </text>
+      </svg>
+    </Figure>
+    <Code code={usage.figure} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="quiz">Quiz</h2>
+    <p>
+      One multiple-choice question. Pick an option and press Check; a wrong answer gets feedback for
+      that option and can be retried. It is the only prose component that is an island, so it needs{' '}
+      <code>client:visible</code>. Backticks in its strings become inline code.
+    </p>
+    <Quiz
+      client:visible
+      id="kit-prose-quiz"
+      question="The loss doubles at every step. What should you change first?"
+      options={['Add more training data', 'Lower the `learning_rate`', 'Train for more steps']}
+      answer={1}
+      explain="A loss that grows means every step overshoots the minimum. Smaller steps stop that."
+      explanations={[
+        'More data changes the loss surface a little, but each step still overshoots.',
+        '',
+        'More steps of a diverging run only take you further away.',
+      ]}
+    />
+    <Code code={usage.quiz} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="exercise">Exercise</h2>
+    <p>
+      A task the learner does in the code, with an optional hint and an optional solution that stay
+      folded until asked for.
+    </p>
+    <Exercise title="Find the largest stable learning rate" difficulty="practice">
+      <p>
+        Run the descent with a learning rate of 0.5, 1.0 and 1.5. At which value does the loss start
+        to grow?
+      </p>
+      <p slot="hint">Print the loss at every step, not only the last one.</p>
+      <Fragment slot="solution">
+        <p>
+          It diverges just above 1.0. For this loss a step is stable only while{' '}
+          <code>learning_rate * curvature &lt; 2</code>, and the curvature here is 2.
+        </p>
+      </Fragment>
+    </Exercise>
+    <Exercise title="Predict before you run" difficulty="warm-up">
+      <p>
+        With <code>w = 0</code> and <code>b = 0</code>, what does the model predict for every input?
+        Check it.
+      </p>
+    </Exercise>
+    <Code code={usage.exercise} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="code-from-repo">CodeFromRepo</h2>
+    <p>
+      Code on a page is never pasted. This component reads a named region of a real file in the
+      repository when the site is built, so what a lesson prints is what the tests run. A missing
+      file or region stops the build and lists the regions that do exist.
+    </p>
+    <CodeFromRepo
+      file="web/src/lib/core/regions.ts"
+      region="dedent"
+      title="Removing the indentation a region shares"
+      lines
+    />
+    <Code code={usage.code} lang="mdx" themes={themes} defaultColor={false} />
+    <p>
+      A region is marked in the source with two comment lines (<code># region: name</code> and{' '}
+      <code># endregion</code> in Python, <code>// region: name</code> and <code>// endregion</code>{' '}
+      in TypeScript and JavaScript). Regions may nest; marker lines are never shown.
+    </p>
+    <Code code={usage.region} lang="python" themes={themes} defaultColor={false} />
+    <p>
+      Without <code>region</code>, the whole file is shown:
+    </p>
+    <CodeFromRepo file="lessons/common/seeds.py" />
+  </div>
+</Base>
+
+<style>
+  .kit-prose {
+    padding-bottom: var(--sp-7);
+  }
+  .head {
+    padding-block: var(--sp-7) var(--sp-5);
+  }
+  .crumb {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+    margin-bottom: var(--sp-4);
+  }
+  .crumb a {
+    color: var(--ink-2);
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .contents {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-5);
+    margin: var(--sp-5) 0 0;
+    padding: var(--sp-3) 0 0;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+  }
+  .contents li {
+    margin: 0;
+  }
+  .demo-figure {
+    width: 100%;
+    height: auto;
+  }
+  .kit-prose > p > code {
+    white-space: nowrap;
+  }
+  .demo-figure text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--text-2);
+  }
+</style>
