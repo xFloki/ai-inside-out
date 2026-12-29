@@ -74,9 +74,9 @@ Do Ada's question by hand. The recipe needs 3 iron bars and 2 ice cores. Her bag
   <path class="ink thin" data-draw="stroke" pathLength="1" d="M150 42 90 76" />
   <path class="ink thin" data-draw="stroke" pathLength="1" d="M190 42 250 76" />
   <rect class="t-tool" x="16" y="78" width="140" height="34" rx="4" />
-  <text class="strong" x="86" y="100" text-anchor="middle">count ice cores</text>
+  <text class="strong" x="86" y="100" text-anchor="middle">count cores</text>
   <rect class="t-tool" x="184" y="78" width="140" height="34" rx="4" />
-  <text class="strong" x="254" y="100" text-anchor="middle">count iron bars</text>
+  <text class="strong" x="254" y="100" text-anchor="middle">count bars</text>
   <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M90 112 150 146" />
   <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M250 112 190 146" />
   <rect class="t-tool" x="100" y="148" width="140" height="34" rx="4" />
@@ -268,11 +268,11 @@ Jackson 2 fills an absent `int` with 0 by default, so `auction_price` without a 
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 90" alt="JSON without a quantity turns into a record whose quantity is 0">
-  <text class="strong" x="8" y="34">{'{"item":"ice core"}'}</text>
-  <path class="ink thin" data-draw="stroke" pathLength="1" d="M160 30H196M190 25 197 30 190 35" />
-  <text class="strong" x="206" y="34">quantity = 0</text>
-  <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 1" d="M206 42H292" />
-  <text x="206" y="62">nobody said 0</text>
+  <text class="strong" x="8" y="34">{'{"item":"core"}'}</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M158 30H186M180 25 187 30 180 35" />
+  <text class="strong" x="196" y="34">quantity = 0</text>
+  <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 1" d="M196 42H282" />
+  <text x="196" y="62">never sent</text>
 </Sketch>
 </Fragment>
 </Tile>
@@ -294,11 +294,11 @@ Reading a price is harmless. Buying is not, and the model may ask for it because
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 90" alt="A call to buy_item stops at a gate until a person agrees">
   <text class="strong" x="8" y="48">buy_item</text>
-  <path class="ink thin" data-draw="stroke" pathLength="1" d="M78 44H142" />
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M92 44H142" />
   <path class="s-tool" data-draw="stroke" pathLength="1" style="--i: 1" d="M150 18V70" />
   <text x="124" y="84">your yes</text>
-  <path class="ink thin dashed" d="M158 44H222" />
-  <text class="strong" x="230" y="48">gold spent</text>
+  <path class="ink thin dashed" d="M158 44H206" />
+  <text class="strong" x="214" y="48">gold spent</text>
 </Sketch>
 </Fragment>
 </Tile>
