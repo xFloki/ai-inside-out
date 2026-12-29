@@ -1,0 +1,337 @@
+---
+title: Judging a detector
+summary: 'When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs.'
+module: m01_learning_from_data
+order: 5
+block: B19
+level: core
+prerequisites:
+  [m01_learning_from_data/l02_classification, m01_learning_from_data/l03_generalization]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import SpamDesk from '@lessons/m01_learning_from_data/l05_judging_a_detector/SpamDesk.svelte';
+import TwoDetectors from '@lessons/m01_learning_from_data/l05_judging_a_detector/TwoDetectors.svelte';
+
+This spam filter is right about 98 of every 100 text messages it has never seen. If only 1 message in 1,000 were spam, it would be right even more often, and you should still not let it touch your phone. Why?
+
+<SpamDesk client:load />
+
+The bill counts a missed spam as 1 and a real message lost in the spam folder as 10. Those prices are yours to change.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Judge a detector of rare things by <span class="k-prob">the share of them it catches</span>, <span class="k-prob">the share of its alarms that are right</span> and <span class="k-grad">the price of both mistakes</span>, not by how often it is right.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From a score to a bill"
+      steps={[
+        { label: 'Score', note: 'p(spam) for each message', kind: 'prob' },
+        { label: 'Threshold', note: 'above it, an alarm', kind: 'param' },
+        { label: 'Count', note: 'caught, missed, false alarms' },
+        { label: 'Price', note: 'what the mistakes cost', kind: 'grad' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Take 1,000 messages, 10 of them spam. A detector catches 9 of the 10. It also raises an alarm on 20 of the 990 real messages, about 2%.
+
+<Walkthrough label="Four numbers from one example">
+<WalkStep title="How often is it right?">
+It is right about 9 spam and 970 real messages: 979 of 1,000, or 97.9%. A detector that never raises an alarm is right 990 times. By this measure, **accuracy**, the one that does nothing wins.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Accuracy: the detector 97.9 percent, doing nothing 99 percent">
+    <rect class="ink-2" x="110" y="16" width="176" height="24" />
+    <text x="100" y="33" text-anchor="end">detector</text>
+    <text x="198" y="33" text-anchor="middle">97.9%</text>
+    <rect class="ink-2" x="110" y="58" width="178" height="24" />
+    <text x="100" y="75" text-anchor="end">do nothing</text>
+    <text x="199" y="75" text-anchor="middle">99.0%</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="How much of the spam does it catch?">
+9 of 10, so 90%. This is the <Term id="recall">recall</Term>. Doing nothing has a recall of 0%.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 76" alt="Ten spam messages, nine caught and one missed">
+    <path class="f-prob" d="M20 18h22v22h-22zM48 18h22v22h-22zM76 18h22v22h-22zM104 18h22v22h-22zM132 18h22v22h-22zM160 18h22v22h-22zM188 18h22v22h-22zM216 18h22v22h-22zM244 18h22v22h-22z" />
+    <path class="f-grad" d="M272 18h22v22h-22z" />
+    <text x="20" y="62">9 caught</text>
+    <text x="294" y="62" text-anchor="end">1 missed</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="How many alarms are right?">
+There were 29 alarms and 9 were right: 31%. This is the <Term id="precision">precision</Term>. Two of every three messages in the spam folder are real ones.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 76" alt="Twenty-nine alarms: nine right ones, then twenty false ones">
+    <path class="f-prob" d="M15 18h8v22h-8zM25 18h8v22h-8zM35 18h8v22h-8zM45 18h8v22h-8zM55 18h8v22h-8zM65 18h8v22h-8zM75 18h8v22h-8zM85 18h8v22h-8zM95 18h8v22h-8z" />
+    <path class="s-grad" d="M105 18h8v22h-8zM115 18h8v22h-8zM125 18h8v22h-8zM135 18h8v22h-8zM145 18h8v22h-8zM155 18h8v22h-8zM165 18h8v22h-8zM175 18h8v22h-8zM185 18h8v22h-8zM195 18h8v22h-8zM205 18h8v22h-8zM215 18h8v22h-8zM225 18h8v22h-8zM235 18h8v22h-8zM245 18h8v22h-8zM255 18h8v22h-8zM265 18h8v22h-8zM275 18h8v22h-8zM285 18h8v22h-8zM295 18h8v22h-8z" />
+    <text x="15" y="62">9 right</text>
+    <text x="303" y="62" text-anchor="end">20 real messages</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="What do the mistakes cost?">
+One missed spam at 1, and 20 lost messages at 10: a bill of 201. Doing nothing misses all 10 spam and costs 10. This detector is worse than no detector.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kgrad{\text{bill}} &= 1 \cdot 1 + 20 \cdot 10 = 201 \\[0.4em] \kgrad{\text{nothing}} &= 10 \cdot 1 = 10 \end{aligned}`}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+The detector is not careless: it disturbs only 2% of the real messages. But there are 99 times more of them, and 2% of many is more than 90% of few.
+
+## Inside
+
+### Rarity bends precision, not recall
+
+The filter in the piece is the logistic regression of <LessonLink id="m01_learning_from_data/l02_classification" />, reading which words appear. It learned from 2,564 real text messages, 12.6% of them spam. On 1,282 new ones, with the usual threshold of 50%, it catches 125 of 152 spam and disturbs 4 of 1,130 real messages. Of its alarms, 96.9% are right.
+
+<Predict
+  client:visible
+  id="m01-l05-rarer"
+  question="Same filter, same threshold. Spam falls from 12 in 100 to 1 in 1,000. What share of its alarms is right now?"
+  options={['Still about 97%', 'About 70%', 'About 19%']}
+  answer={2}
+  explain="In 1,000 messages there is 1 spam, caught 0.82 times on average. The 999 real ones give 3.5 false alarms. So 0.82 of 4.4 alarms are right, 19%."
+/>
+
+Recall looks only at the spam. The share of real messages lost looks only at the real ones. Neither notices how large the other group is. The pieces use this: they keep both measured shares and change only the size of the groups, which assumes that rarer spam is still the same kind of spam. Precision mixes both groups, so it falls.
+
+That answers the question at the top. At 1 in 1,000 this filter is right 99.6% of the time, but four of every five messages in its spam folder are real, and its bill is 35.5. Doing nothing is right 99.9% of the time and costs 1.
+
+<TwoDetectors client:visible />
+
+The second detector counts the digits in a message, because spam is full of prices and phone numbers. When 12 in 100 are spam, that rule looks almost as good as the model. When 1 in 1,000 is, 31% of the model's alarms are right and 8% of the rule's, both catching 80% of the spam.
+
+The first view, with the axes swapped, is known as the **ROC curve**, the second as the **precision-recall curve**. The first compares detectors whatever the rarity. The second tells you what your spam folder will look like.
+
+### The prices set the threshold
+
+Say a message has probability $p$ of being spam. Letting it through costs the price of a missed spam, $p$ of the time. Raising the alarm costs the price of a lost message, the other $1 - p$ of the time. Raise it when that is cheaper:
+
+<Formula
+  tex={String.raw`\kprob{p} > \frac{\kgrad{c_\text{lost}}}{\kgrad{c_\text{lost}} + \kgrad{c_\text{missed}}} = \frac{10}{10 + 1} = 91\%`}
+  legend={[
+    { kind: 'prob', symbol: 'p', text: 'the probability of spam, if it is honest' },
+    { kind: 'grad', symbol: String.raw`c_\text{lost}`, text: 'price of a real message lost' },
+    { kind: 'grad', symbol: String.raw`c_\text{missed}`, text: 'price of a spam missed' },
+  ]}
+/>
+
+With equal prices this gives 50%. If missing is what hurts, as with a tumor, the threshold falls: at 100 to 1 you act above 1%.
+
+"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects for the rarity. It works on the **odds**, $p / (1 - p)$: how many spam for each real message. Spam about 145 times rarer means odds 145 times smaller, so a $p$ of 99% becomes 41%.
+
+### Choose on one set, pay on another
+
+The piece finds the cheapest threshold by trying every stop of the slider on 1,282 messages. With spam at 1 in 1,000 it finds a perfect one: no real message lost, a bill of 0.2. On the new messages the same threshold costs 9.1, nine times more than doing nothing. A single real message did it.
+
+That was one shuffle of the data. Here are the averages of 20, with prices 1 and 10:
+
+| Bill per 1,000 messages              | Spam 12 in 100 | 1 in 100 | 1 in 1,000 |
+| ------------------------------------ | -------------- | -------- | ---------- |
+| Doing nothing                        | 120            | 10.0     | 1.0        |
+| Cheapest threshold, as promised      | 28.3           | 2.6      | 0.26       |
+| Cheapest threshold, on new messages  | 37.1           | 9.2      | 6.9        |
+| The 91% rule, corrected for rarity   | 45.6           | 7.6      | 0.95       |
+| The same rule, $p$ made honest first | 34.8           | 4.6      | 0.67       |
+
+With plenty of spam, searching works. With rare spam, one unlucky message sinks it: it lost to doing nothing in 8 of the 20 shuffles.
+
+The rule never lost, but at 1 in 1,000 it saves almost nothing, because this model's $p$ is not honest. It is too cautious: of the messages it scores between 70% and 80%, 95% are spam. So the rule hardly ever raises an alarm, and catches 5% of the spam.
+
+The last row first learns, on the messages to choose on, how far to stretch $p$ so that it means what it says. This is **calibration**. The same model then catches 33%, although it lost to doing nothing once, at 1 in 100.
+
+All this judges a yes or a no. For a model that predicts a number, start with the average miss, the **mean absolute error**: misses of 1, 2 and 9 minutes average 4.
+
+## Code
+
+Four counts, and two shares of them. Look at what each one divides by:
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l05_judging_a_detector/judge.py"
+  region="counts"
+/>
+
+<Tabs>
+<Tab label="Price">
+
+<CodeFromRepo file="lessons/m01_learning_from_data/l05_judging_a_detector/judge.py" region="cost" />
+
+</Tab>
+<Tab label="Rule">
+
+<CodeFromRepo file="lessons/m01_learning_from_data/l05_judging_a_detector/judge.py" region="rule" />
+
+</Tab>
+<Tab label="Honest p">
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l05_judging_a_detector/evaluate.py"
+  region="calibrate"
+/>
+
+</Tab>
+</Tabs>
+
+### With real libraries
+
+scikit-learn has the counts and the search for a threshold. You write the bill:
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l05_judging_a_detector/with_sklearn.py"
+  region="tuned"
+/>
+
+It chooses 57%, at the rarity of the training messages.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Trusting a zero">
+No false alarm in 1,129 real messages does not mean none ever. The true rate can still be about 3 divided by the cases seen: 3 / 1,129 = 0.27%. Only above that would a clean run be rarer than 1 in 20. At 1 spam in 1,000, it means almost three false alarms for each spam.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Seen: zero false alarms. Possible: up to 0.27 percent">
+    <path class="hair" d="M30 60H290" />
+    <circle class="fill-ink" cx="30" cy="60" r="5" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M30 60H250M250 52v16" />
+    <text x="30" y="40">seen: 0</text>
+    <text x="250" y="88" text-anchor="middle">up to 0.27%</text>
+    <text x="30" y="88">false alarms</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Measuring recall on ten cases">
+Rare things leave you few examples. Catch 9 of 10, and any true recall from 55% to 99.7% is still believable (a 95% confidence interval). Count the bad cases in your test before you compare two detectors.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Nine of ten caught fits a true recall from 55 to 99.7 percent">
+    <path class="hair" d="M30 60H290" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M173 60H289M173 52v16M289 52v16" />
+    <circle class="fill-ink" cx="264" cy="60" r="5" />
+    <text x="30" y="88">0%</text>
+    <text x="173" y="88" text-anchor="middle">55%</text>
+    <text x="264" y="40" text-anchor="middle">9 of 10</text>
+    <text x="289" y="88" text-anchor="middle">99.7%</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Training half and half, then believing p">
+People often add copies of the rare cases to balance the training set. The model then speaks from a world where half of everything is bad. Correct $p$ for the real rarity before you use the rule.
+</Tile>
+<Tile mark="pitfall" title="Judging once">
+These messages are from before 2012. Spam changes on purpose to pass the filter, so its recall falls while nobody touches the code. Keep counting. <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" /> shows how.
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<FillCode
+  client:visible
+  id="m01-l05-shares"
+  question="Complete the two shares."
+  code={`
+    all_spam = caught + {{1}}
+    recall = caught / all_spam
+    alarms = caught + {{2}}
+    precision = caught / alarms
+  `}
+  blanks={[
+    { accept: ['missed'], hint: 'All the spam there was: the caught and the …' },
+    { accept: ['false_alarms'], hint: 'All the alarms there were: the right ones and the …' },
+  ]}
+  explain="Both start from the cases caught. Recall divides by all the bad cases, precision by all the alarms."
+/>
+
+<Quiz
+  client:visible
+  id="m01-l05-prices"
+  question="In the piece, set the missed spam to 10 and the lost message to 1, with 12 in 100. Where does the cheapest threshold go?"
+  options={['Down to about 12%', 'It stays at 73%', 'Up to about 91%']}
+  answer={0}
+  explanations={[
+    '',
+    '73% is the choice for the old prices, 1 and 10. The threshold follows the prices.',
+    'That is what the rule says for the opposite prices, when the lost message is the dear one.',
+  ]}
+  explain="Missing is now the dear mistake, so the filter should raise the alarm on a weak suspicion. The rule says 1 / (1 + 10) = 9%, and the search on these messages lands on the stop at 12%."
+/>
+
+<Quiz
+  client:visible
+  id="m01-l05-tumor"
+  question="A test for a rare disease has a recall of 99%, and 5% of its alarms are right. A second, careful exam follows every alarm. Is the test useless?"
+  options={[
+    'Yes: 95% of its alarms are wrong',
+    'Not by these numbers: it depends on the price of the second exam',
+    'No: 99% recall is always enough',
+  ]}
+  answer={1}
+  explanations={[
+    'Wrong alarms only matter for what they cost. A cheap second exam sorts them out.',
+    '',
+    'An alarm for everybody has a recall of 100%, and is worth nothing.',
+  ]}
+  explain="Each case found costs about 19 needless exams. If the exam is cheap and harmless, that can be a bargain. If it is a risky operation, it is not. Precision and recall do not decide; the prices do."
+/>
+
+<Exercise title="Swap the prices" difficulty="practice">
+  In `evaluate.py`, set `PRICE_MISSED = 10` and `PRICE_LOST = 1`, and run it. Does the cheapest threshold still lose to doing nothing?
+
+  <Fragment slot="hint">Compare the columns "paid" and "nothing", then read the last column.</Fragment>
+  <Fragment slot="solution">
+    No: it wins in all 20 shuffles at every rarity. At 1 in 1,000 it pays 3.4 on average and doing
+    nothing costs 10. One false alarm that the choice did not foresee now costs 1, not 10, so a wrong
+    guess about them can no longer sink the bill.
+  </Fragment>
+</Exercise>
+
+<Recap>
+
+- Say why "right 99% of the time" can mean nothing.
+- Compute recall and precision, and predict which one rarity bends.
+- Turn the prices of two mistakes into a threshold.
+- Check that threshold on cases that did not choose it, against doing nothing.
+
+</Recap>
+
+## Go deeper
+
+- Takaya Saito and Marc Rehmsmeier, _The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets_ (2015), [PLOS ONE](https://doi.org/10.1371/journal.pone.0118432). Why rarity makes a good-looking curve mislead its reader.
+- Eve Richardson et al., _The receiver operating characteristic curve accurately assesses imbalanced datasets_ (2024), [Patterns](https://pmc.ncbi.nlm.nih.gov/articles/PMC11240176/). The other side: precisely because it ignores rarity, the ROC curve is fair for comparing.
+- scikit-learn, [Tuning the decision threshold for class prediction](https://scikit-learn.org/stable/modules/classification_threshold.html). The tool used above, with its own warnings.
+- The messages: the [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) by Tiago Almeida and José María Gómez Hidalgo, CC BY 4.0.
