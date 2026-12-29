@@ -117,7 +117,7 @@ That is one row of one head. Pause the scene on step 6, "Blend", and point at th
 
 ## Inside
 
-The scene does the same for all tokens at once, with matrices. $T$ is the number of tokens (4), $d_\text{model}$ the width of a token vector (4) and $d_k$ the width of one head (2). The steps have the same numbers as in the scene.
+The scene does the same for all tokens at once, with matrices. $T$ is the number of tokens (4), $d_\text{model}$ the width of a token vector (4) and $d_k$ the width of one head (2). The steps have the same numbers as in the scene, which colors scores by their sign.
 
 <Walkthrough label="The seven steps of the layer">
 <WalkStep title="Tokens">
@@ -247,7 +247,7 @@ Head 3 is the one that links "it" to "animal". Head 11 puts every token's weight
 
 <Walkthrough label="The layer in code">
 <WalkStep title="One head">
-These are the seven steps above without step 7. Read the comments on the right: each line is one step, with its shape. The code writes `d_head` for $d_k$.
+These are the seven steps above without step 7. Read the comments in the listing: each line is one step, with its shape. The code writes `d_head` for $d_k$.
 
 The mask is step 4: `np.where` keeps a score where the mask is `True` and puts $-\infty$ everywhere else, before the softmax sees it.
 
@@ -323,6 +323,7 @@ Some heads have one. Many do not, and Michel, Levy and Neubig (2019) found that 
   <Sketch viewBox="0 0 400 130" alt="Twelve heads as squares; a few are solid, the others are faint">
     <path class="t-attention" d="M106 16h40v40h-40zM156 16h40v40h-40zM256 16h40v40h-40zM306 16h40v40h-40zM56 70h40v40h-40zM106 70h40v40h-40zM156 70h40v40h-40zM206 70h40v40h-40zM256 70h40v40h-40z" />
     <path class="f-attention" data-draw="fade" d="M56 16h40v40h-40zM206 16h40v40h-40zM306 70h40v40h-40z" />
+    <text x="200" y="128" text-anchor="middle">solid: a clear job</text>
   </Sketch>
 </Fragment>
 </Tile>

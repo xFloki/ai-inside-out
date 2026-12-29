@@ -166,7 +166,7 @@ The largest score takes most of the weight, but no weight is ever exactly 0. For
 <WalkStep title="Blend">
 Add up the values, each multiplied by its weight. The value of "animal" is $[1, 0, 0]$, the value of "street" is $[0, 1, 0]$, and the other two tokens share $[0, 0, 1]$. The output is $[0.93, 0.05, 0.02]$: mostly what "animal" had to give.
 
-The model adds this vector to its representation of "it". From here on, "it" carries some of the animal with it.
+After one more learned matrix, which the next lesson shows, the model adds this vector to its representation of "it". From here on, "it" carries some of the animal with it.
 
 <Fragment slot="visual">
   <Formula
@@ -292,9 +292,10 @@ To compute attention instead of reading it, PyTorch has `F.scaled_dot_product_at
 ## Pitfalls
 
 <Callout kind="pitfall" title="Reading a weight as an explanation">
-  A weight says where a head looked, not what the model did with what it found. Layer 10, head 7
-  puts 0.82 on "Mary" in the same sentence, and Wang et al. (2022) show that this head lowers the
-  probability of `" Mary"`. An attention map is a clue to test, not a proof.
+  A weight says where a head looked, not what the model did with what it found. From the final "to"
+  of the "Mary and John" sentence, layer 10, head 7 puts 0.82 on "Mary", and Wang et al. (2022) show
+  that this head lowers the probability of `" Mary"`. An attention map is a clue to test, not a
+  proof.
 </Callout>
 
 <Tiles>
@@ -416,7 +417,7 @@ Nothing in the three steps uses the position of a token. Shuffle the keys togeth
   ]}
 />
 
-<Exercise title="Turn attention back into a dictionary" difficulty="practice">
+<Exercise title="Turn attention into a best-match lookup" difficulty="practice">
   In `attention.py`, multiply the scores by 100 before the softmax and run the hand-made example
   again. Compare the output with `hard_lookup`.
 
@@ -426,7 +427,7 @@ Nothing in the three steps uses the position of a token. Shuffle the keys togeth
   </Fragment>
   <Fragment slot="solution">
     The weights become 1, 0, 0, 0 and the output equals the value of "animal", which is what
-    `hard_lookup` returns. A dictionary is attention with infinitely sharp scores. A test in `test_attention.py` checks the same effect with a very strong query.
+    `hard_lookup` returns. With infinitely sharp scores, attention becomes the forgiving lookup: the best match and nothing else. A real dictionary would raise a `KeyError` here, because no key equals the query. A test in `test_attention.py` checks the same effect with a very strong query.
   </Fragment>
 </Exercise>
 

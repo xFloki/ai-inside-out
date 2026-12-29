@@ -234,7 +234,7 @@
     overflow-wrap: anywhere;
   }
   .explain.is-empty {
-    color: var(--text-3);
+    color: var(--text-2);
     border-left-color: var(--line);
   }
   /* Filmed at 1280x720: enlarge the matrices so that the numbers stay readable in a 720px GIF. */
