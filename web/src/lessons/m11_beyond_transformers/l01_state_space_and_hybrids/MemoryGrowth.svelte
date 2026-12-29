@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Slider, kindVar, type ColorKind } from '@kit';
+  import { Piece, Slider } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
 
@@ -19,7 +19,9 @@
   }
 
   const START = 2048;
-  const KINDS: ColorKind[] = ['attention', 'attention', 'attention', 'vector'];
+  /** The axis runs from 10 MB to 1 TB, one tick per factor of ten. */
+  const TICKS = ['10 MB', '100 MB', '1 GB', '10 GB', '100 GB', '1 TB'];
+  const place = (gb: number) => ((Math.log10(gb) + 2) / 5) * 100;
 
   let data = $state<Memory | null>(null);
   let length = $state(START);
@@ -32,10 +34,7 @@
     const slope = (gigabytes.at(-1)! - gigabytes[0]) / (xs.at(-1)! - xs[0]);
     return gigabytes[0] + slope * (length - xs[0]);
   }
-  const rows = $derived(
-    data?.mixes.map((mix, i) => ({ ...mix, gb: at(mix.gigabytes), kind: KINDS[i] })) ?? [],
-  );
-  const top = $derived(Math.max(1, ...rows.map((r) => r.gb)));
+  const rows = $derived(data?.mixes.map((mix) => ({ ...mix, gb: at(mix.gigabytes) })) ?? []);
   const size = (gb: number) =>
     gb < 1 ? `${fmt(gb * 1000, 0)} MB` : `${fmt(gb, gb < 10 ? 1 : 0)} GB`;
   const tokens = (n: number) =>
@@ -46,7 +45,7 @@
   id="memory-growth"
   title="What the model carries while it reads"
   data="real"
-  prompt="Drag the text length to one million tokens. Which row does not move?"
+  prompt="Drag the text length to one million tokens. Which dot does not move?"
   source="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/ssm.py"
   onreset={() => (length = START)}
   grid={false}
@@ -68,19 +67,23 @@
           <b>{size(row.gb)}</b>
         </div>
         <div class="track">
-          <div
-            class="bar"
-            style:width={`${(row.gb / top) * 100}%`}
-            style:background={kindVar(row.kind)}
-          ></div>
+          {#each TICKS as _, i (i)}
+            <i style:left={`${i * 20}%`}></i>
+          {/each}
+          <span class="dot" style:left={`${place(row.gb)}%`}></span>
         </div>
       </li>
     {/each}
   </ul>
+  <div class="axis" aria-hidden="true">
+    {#each TICKS as tick, i (tick)}
+      <span style:left={`${i * 20}%`}>{tick}</span>
+    {/each}
+  </div>
   <p class="key">
     <span class="swatch is-attention"></span> attention layer
     <span class="swatch"></span> state-space layer
-    <span class="scale">full bar: {size(top)}</span>
+    <span class="scale">each tick is ten times more</span>
   </p>
   {#snippet controls()}
     <Slider
@@ -138,14 +141,53 @@
     font-weight: 600;
   }
   .track {
+    position: relative;
     height: 14px;
-    border-radius: 3px;
-    background: var(--surface-sunk);
+    margin-right: 0.5rem;
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
   }
-  .bar {
-    height: 100%;
-    min-width: 2px;
-    border-radius: 0 3px 3px 0;
+  .track i {
+    position: absolute;
+    top: 3px;
+    width: 1px;
+    height: 8px;
+    background: var(--line-strong, var(--text-3));
+  }
+  .dot {
+    position: absolute;
+    top: 0;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+  .axis {
+    position: relative;
+    height: 1.2rem;
+    margin: var(--sp-2) 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .axis span {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .axis span:first-child {
+    transform: none;
+  }
+  .axis span:last-child {
+    transform: translateX(calc(-100% + 0.5rem));
+  }
+  @media (max-width: 30rem) {
+    .axis span:nth-child(even):not(:last-child) {
+      display: none;
+    }
+    .axis span:nth-child(5) {
+      display: none;
+    }
   }
   .key {
     display: flex;

@@ -23,6 +23,6 @@ export default defineQuestions([
     ],
     answer: 1,
     explain:
-      'The first round starts from a blank line and the last one has a single gap. A model that only practiced on half-hidden lines would be lost at both ends.',
+      'The first round starts from a blank line and the last one has a single gap. A model that only practiced on half-hidden lines is lost at the start, when there is nothing to read.',
   },
 ]);

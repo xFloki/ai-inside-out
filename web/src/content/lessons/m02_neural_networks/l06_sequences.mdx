@@ -31,7 +31,7 @@ import ReadingLine from '@lessons/m02_neural_networks/l06_sequences/ReadingLine.
 import UnrolledSteps from '@lessons/m02_neural_networks/l06_sequences/UnrolledSteps.svelte';
 import FadingReach from '@lessons/m02_neural_networks/l06_sequences/FadingReach.svelte';
 
-A small network reads a line of Shakespeare, one character at a time, and guesses the next one. It cannot look back at the text. All the simplest version keeps between two characters is 64 numbers. After 40 characters, how much of the first one is still in there?
+A small network reads a line of Shakespeare, one character at a time, and guesses the next one. It cannot look back at the text. The simplest version, called an RNN, keeps only 64 numbers between two characters. (GRU and LSTM, the other two in the piece, are later designs you will meet below.) After 40 characters, how much of the first one is still in there?
 
 <ReadingLine client:visible />
 

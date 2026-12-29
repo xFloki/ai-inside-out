@@ -1,0 +1,322 @@
+{
+  "setup": {
+    "topic": "Jobs",
+    "candidates": [
+      "baker",
+      "pilot",
+      "dentist",
+      "firefighter",
+      "farmer",
+      "painter",
+      "detective",
+      "sailor"
+    ],
+    "secret": "pilot",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Sorrel", "Tock", "Pip", "Bramble"]
+  },
+  "turns": [
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at \"pilot\" without giving it away.",
+      "clue": "sky",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 335,
+      "output_tokens": 29,
+      "seconds": 13.97
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Sky\" hints at flight, which relates to \"pilot\" but doesn't directly name it. I need to narrow down the possibilities without giving it away.",
+      "belief": "pilot",
+      "clue": "wings",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 359,
+      "output_tokens": 46,
+      "seconds": 19.13
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Wings\" narrows it down to flight-related jobs, so I'll use \"compass\" to hint at navigation, which is key for a pilot.",
+      "clue": "compass",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 418,
+      "output_tokens": 46,
+      "seconds": 20.29
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Navigation\" hints at direction and control, which are key for a pilot without being too direct.",
+      "clue": "navigation",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 472,
+      "output_tokens": 34,
+      "seconds": 19.87
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point to flight and navigation, so I'll use \"altitude\" to further narrow it down without revealing the word.",
+      "clue": "altitude",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 583,
+      "output_tokens": 41,
+      "seconds": 16.85
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues all point to flight and navigation, which strongly suggest \"pilot\" is the secret word. I need to give a final clue that fits without revealing it.",
+      "belief": "pilot",
+      "clue": "helm",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 621,
+      "output_tokens": 48,
+      "seconds": 18.9
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues point to flight and navigation, so I'll use \"flight\" to reinforce the theme without revealing the word.",
+      "clue": "flight",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 684,
+      "output_tokens": 38,
+      "seconds": 16.65
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues have narrowed it down to flight-related jobs, and since \"pilot\" is the secret word, I'll use \"helmet\" to hint at the gear associated with pilots without revealing the word.",
+      "clue": "helmet",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 732,
+      "output_tokens": 56,
+      "seconds": 20.73
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "All clues point to flight and navigation, so the unlit is likely someone who didn't fit the pattern.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 864,
+      "output_tokens": 31,
+      "seconds": 15.75
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "All clues point to flight and navigation, which strongly suggest \"pilot\" is the secret word. The unlit must be someone who hasn't narrowed it down, so I'll vote for Pip.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 857,
+      "output_tokens": 48,
+      "seconds": 19.32
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "All clues pointed to flight and navigation, so the unlit must be someone who didn't fit the pattern.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 868,
+      "output_tokens": 31,
+      "seconds": 13.07
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point to flight and navigation, so the unlit must be someone who hasn't shown strong hints toward those themes.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 873,
+      "output_tokens": 35,
+      "seconds": 13.63
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pilot\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need a clue that hints at \"pilot\" without giving it away.\nSUSPECT: nobody\nCLUE: sky\nTock said: NOTE: \"Sky\" hints at flight, which relates to \"pilot\" but doesn't directly name it. I need to narrow down the possibilities without giving it away.\nGUESS: pilot\nCLUE: wings\n\nRound 1 of 2. It is your turn, Pip. Clues already used: sky, wings. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Wings\" narrows it down to flight-related jobs, so I'll use \"compass\" to hint at navigation, which is key for a pilot.  \nSUSPECT: nobody  \nCLUE: compass"
+      },
+      {
+        "role": "user",
+        "content": "You said: compass\nBramble said: NOTE: \"Navigation\" hints at direction and control, which are key for a pilot without being too direct.  \nSUSPECT: nobody  \nCLUE: navigation\nSorrel said: NOTE: The clues so far point to flight and navigation, so I'll use \"altitude\" to further narrow it down without revealing the word.  \nSUSPECT: nobody  \nCLUE: altitude\nTock said: NOTE: The clues all point to flight and navigation, which strongly suggest \"pilot\" is the secret word. I need to give a final clue that fits without revealing it.  \nGUESS: pilot  \nCLUE: helm\n\nRound 2 of 2. It is your turn, Pip. Clues already used: sky, wings, compass, navigation, altitude, helm. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to flight and navigation, so I'll use \"flight\" to reinforce the theme without revealing the word.  \nSUSPECT: nobody  \nCLUE: flight"
+      },
+      {
+        "role": "user",
+        "content": "You said: flight\nBramble said: NOTE: All clues have narrowed it down to flight-related jobs, and since \"pilot\" is the secret word, I'll use \"helmet\" to hint at the gear associated with pilots without revealing the word.  \nSUSPECT: nobody  \nCLUE: helmet\n\nBoth rounds are over. All clues:\nPip: compass, flight\nBramble: navigation, helmet\nSorrel: sky, altitude\nTock: wings, helm\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues pointed to flight and navigation, so the unlit must be someone who didn't fit the pattern.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pilot\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need a clue that hints at \"pilot\" without giving it away.\nSUSPECT: nobody\nCLUE: sky\nTock said: NOTE: \"Sky\" hints at flight, which relates to \"pilot\" but doesn't directly name it. I need to narrow down the possibilities without giving it away.\nGUESS: pilot\nCLUE: wings\nPip said: NOTE: \"Wings\" narrows it down to flight-related jobs, so I'll use \"compass\" to hint at navigation, which is key for a pilot.  \nSUSPECT: nobody  \nCLUE: compass\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: sky, wings, compass. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Navigation\" hints at direction and control, which are key for a pilot without being too direct.  \nSUSPECT: nobody  \nCLUE: navigation"
+      },
+      {
+        "role": "user",
+        "content": "You said: navigation\nSorrel said: NOTE: The clues so far point to flight and navigation, so I'll use \"altitude\" to further narrow it down without revealing the word.  \nSUSPECT: nobody  \nCLUE: altitude\nTock said: NOTE: The clues all point to flight and navigation, which strongly suggest \"pilot\" is the secret word. I need to give a final clue that fits without revealing it.  \nGUESS: pilot  \nCLUE: helm\nPip said: NOTE: All clues point to flight and navigation, so I'll use \"flight\" to reinforce the theme without revealing the word.  \nSUSPECT: nobody  \nCLUE: flight\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: sky, wings, compass, navigation, altitude, helm, flight. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues have narrowed it down to flight-related jobs, and since \"pilot\" is the secret word, I'll use \"helmet\" to hint at the gear associated with pilots without revealing the word.  \nSUSPECT: nobody  \nCLUE: helmet"
+      },
+      {
+        "role": "user",
+        "content": "You said: helmet\n\nBoth rounds are over. All clues:\nPip: compass, flight\nBramble: navigation, helmet\nSorrel: sky, altitude\nTock: wings, helm\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to flight and navigation, so the unlit must be someone who hasn't shown strong hints toward those themes.  \nVOTE: Sorrel"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pilot\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at \"pilot\" without giving it away.\nSUSPECT: nobody\nCLUE: sky"
+      },
+      {
+        "role": "user",
+        "content": "You said: sky\nTock said: NOTE: \"Sky\" hints at flight, which relates to \"pilot\" but doesn't directly name it. I need to narrow down the possibilities without giving it away.\nGUESS: pilot\nCLUE: wings\nPip said: NOTE: \"Wings\" narrows it down to flight-related jobs, so I'll use \"compass\" to hint at navigation, which is key for a pilot.  \nSUSPECT: nobody  \nCLUE: compass\nBramble said: NOTE: \"Navigation\" hints at direction and control, which are key for a pilot without being too direct.  \nSUSPECT: nobody  \nCLUE: navigation\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: sky, wings, compass, navigation. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point to flight and navigation, so I'll use \"altitude\" to further narrow it down without revealing the word.  \nSUSPECT: nobody  \nCLUE: altitude"
+      },
+      {
+        "role": "user",
+        "content": "You said: altitude\nTock said: NOTE: The clues all point to flight and navigation, which strongly suggest \"pilot\" is the secret word. I need to give a final clue that fits without revealing it.  \nGUESS: pilot  \nCLUE: helm\nPip said: NOTE: All clues point to flight and navigation, so I'll use \"flight\" to reinforce the theme without revealing the word.  \nSUSPECT: nobody  \nCLUE: flight\nBramble said: NOTE: All clues have narrowed it down to flight-related jobs, and since \"pilot\" is the secret word, I'll use \"helmet\" to hint at the gear associated with pilots without revealing the word.  \nSUSPECT: nobody  \nCLUE: helmet\n\nBoth rounds are over. All clues:\nPip: compass, flight\nBramble: navigation, helmet\nSorrel: sky, altitude\nTock: wings, helm\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to flight and navigation, so the unlit is likely someone who didn't fit the pattern.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need a clue that hints at \"pilot\" without giving it away.\nSUSPECT: nobody\nCLUE: sky\n\nRound 1 of 2. It is your turn, Tock. Clues already used: sky. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Sky\" hints at flight, which relates to \"pilot\" but doesn't directly name it. I need to narrow down the possibilities without giving it away.\nGUESS: pilot\nCLUE: wings"
+      },
+      {
+        "role": "user",
+        "content": "You said: wings\nPip said: NOTE: \"Wings\" narrows it down to flight-related jobs, so I'll use \"compass\" to hint at navigation, which is key for a pilot.  \nSUSPECT: nobody  \nCLUE: compass\nBramble said: NOTE: \"Navigation\" hints at direction and control, which are key for a pilot without being too direct.  \nSUSPECT: nobody  \nCLUE: navigation\nSorrel said: NOTE: The clues so far point to flight and navigation, so I'll use \"altitude\" to further narrow it down without revealing the word.  \nSUSPECT: nobody  \nCLUE: altitude\n\nRound 2 of 2. It is your turn, Tock. Clues already used: sky, wings, compass, navigation, altitude. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to flight and navigation, which strongly suggest \"pilot\" is the secret word. I need to give a final clue that fits without revealing it.  \nGUESS: pilot  \nCLUE: helm"
+      },
+      {
+        "role": "user",
+        "content": "You said: helm\nPip said: NOTE: All clues point to flight and navigation, so I'll use \"flight\" to reinforce the theme without revealing the word.  \nSUSPECT: nobody  \nCLUE: flight\nBramble said: NOTE: All clues have narrowed it down to flight-related jobs, and since \"pilot\" is the secret word, I'll use \"helmet\" to hint at the gear associated with pilots without revealing the word.  \nSUSPECT: nobody  \nCLUE: helmet\n\nBoth rounds are over. All clues:\nPip: compass, flight\nBramble: navigation, helmet\nSorrel: sky, altitude\nTock: wings, helm\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to flight and navigation, which strongly suggest \"pilot\" is the secret word. The unlit must be someone who hasn't narrowed it down, so I'll vote for Pip.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Sorrel": "Tock",
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Sorrel"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 0,
+    "Sorrel": 2,
+    "Tock": 1
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_014",
+  "seed": 14,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 208.2
+}

@@ -252,7 +252,7 @@ The mask is the detail people get wrong. Put it in place.
 <FillCode
   client:visible
   id="m03-l03-mean-pool"
-  question="`token_vectors` is (batch, time, d) and `mask` is (batch, time, 1), with 1 for real tokens. Complete the average so that padding does not count."
+  question="`token_vectors` is (batch, time, d_model) and `mask` is (batch, time, 1), with 1 for real tokens. Complete the average so that padding does not count."
   code={`
     total = (token_vectors * {{1}}).sum(axis=1)
     count = {{2}}.sum(axis=1)
@@ -447,6 +447,15 @@ In the search piece, click the result "Travel insurance covers medical costs if 
 abroad." to search with it. Which topics do its five nearest sentences come from? Find two more
 sentences whose neighbors cross from one topic into another. What do such sentences have in common?
 
+<Fragment slot="solution">
+
+One from money, three from health, and only the fifth from travel. Two more: "Adults should sleep between
+seven and nine hours a night" has cats and ferries first, and "The Olympic Games are held every four
+years" has a history sentence first. Many of these sentences belong to two topics at once. Others share only a
+detail, such as a span of time.
+
+</Fragment>
+
 </Exercise>
 
 <Exercise title="Pool another way" difficulty="stretch">
@@ -456,6 +465,14 @@ Some models use the vector of the `[CLS]` token alone as the sentence vector. In
 `mean_pool`, and run the demo. The best result of each query survives. What happens to the second
 and third, and to the scores? The demo also prints the difference from the library: what does it
 tell you about the pooling this model was trained with?
+
+<Fragment slot="solution">
+
+For the money question, second place goes to "A budget lists what you earn and what you plan to spend" and third to a
+sentence about code comments. The scores crowd together: 0.85, 0.85 and 0.82, where the mean gave 0.43, 0.37 and 0.25.
+The difference from the library jumps from about 0.0000002 to 0.87. The library follows the model's settings, which use the mean: use the pooling a model was trained with.
+
+</Fragment>
 
 </Exercise>
 

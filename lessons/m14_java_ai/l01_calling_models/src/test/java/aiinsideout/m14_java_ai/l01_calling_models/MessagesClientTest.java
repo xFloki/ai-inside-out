@@ -143,6 +143,17 @@ class MessagesClientTest {
   }
 
   @Test
+  void aStreamThatJustEndsIsNotAReply() {
+    String half =
+        """
+        event: content_block_delta
+        data: {"delta":{"type":"text_delta","text":"Half an ans"}}
+
+        """;
+    assertThrows(IllegalStateException.class, () -> streamOf(half, new ArrayList<>()));
+  }
+
+  @Test
   void onlyTextDeltasReachTheCaller() throws IOException {
     List<String> seen = new ArrayList<>();
     MessagesClient.Response response =
@@ -153,6 +164,9 @@ class MessagesClientTest {
 
             event: content_block_delta
             data: {"delta":{"type":"text_delta","text":"Hi."}}
+
+            event: message_stop
+            data: {"type":"message_stop"}
 
             """,
             seen);
@@ -196,11 +210,21 @@ class MessagesClientTest {
   }
 
   @Test
-  void theFirstMessageMustComeFromTheUser() {
-    ApiException error =
-        assertThrows(
-            ApiException.class, () -> client.send(null, List.of(Message.assistant("Hello."))));
+  void aRequestWithoutMessagesIsRefused() {
+    ApiException error = assertThrows(ApiException.class, () -> client.send(null, List.of()));
     assertEquals(400, error.status());
     assertEquals("invalid_request_error", error.type());
+  }
+
+  @Test
+  void aRefusalIsNotRemembered() {
+    try (var refusing =
+        ScriptedModelServer.start(
+            request -> new ScriptedModelServer.Reply(List.of(), "refusal"))) {
+      var conversation =
+          new Conversation(new MessagesClient(refusing.baseUrl(), "test-key", "m"), "");
+      assertThrows(IllegalStateException.class, () -> conversation.say("Hi"));
+      assertEquals(List.of(), conversation.history());
+    }
   }
 }

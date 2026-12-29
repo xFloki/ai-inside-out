@@ -54,7 +54,7 @@
   {#if click}
     <g class="click">
       <path d={`M ${click.x} ${click.y} l 0 15 l 4 -3.5 l 3 6.5 l 3 -1.4 l -3 -6.3 l 5.5 -0.6 Z`} />
-      {#if click.missed}<text x={click.x + 76} y={click.y}>missed</text>{/if}
+      {#if click.missed}<text x={click.x - 4} y={click.y + 26}>missed</text>{/if}
     </g>
   {/if}
 </svg>
@@ -63,7 +63,7 @@
   svg {
     display: block;
     width: 100%;
-    max-width: 400px;
+    max-width: 520px;
     height: auto;
     font-family: var(--font-mono);
     font-size: 12px;

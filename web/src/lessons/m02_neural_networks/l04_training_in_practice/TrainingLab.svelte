@@ -80,7 +80,7 @@
         says:
           `1,000 random inputs pushed through 10 tanh layers of 100 neurons, before any training. ` +
           `Weights that start too small shrink the signal at every layer: ${fmtAuto(last(tanh[0].std))} is left after layer 10. ` +
-          `Too large, and every neuron is pushed against -1 or 1, where tanh is flat and gradients vanish. ` +
+          `Too large, and about a third of the neurons end up beyond 0.9 or -0.9, where tanh is nearly flat, while the gradient grows about 4 times on its way back to the first layer. ` +
           `With ReLU the right variance is 2 / n: at 1 / n the signal falls to ${fmtAuto(last(relu[0].std))}, at 2 / n it holds at ${fmtAuto(last(relu[1].std))}.`,
       };
     }

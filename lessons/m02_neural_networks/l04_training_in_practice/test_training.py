@@ -188,8 +188,22 @@ def test_initialization_scales():
     runs = {(r["activation"], r["gain"]): r["std"] for r in experiments.initialization()["runs"]}
     assert runs[("tanh", 0.25)][-1] < 0.01  # the signal dies
     assert 0.1 < runs[("tanh", 1.0)][-1] < 0.5  # it survives
-    assert runs[("tanh", 4.0)][-1] > 0.7  # every unit is pushed against -1 or 1
+    assert runs[("tanh", 4.0)][-1] > 0.7  # many units sit near -1 or 1
     assert runs[("relu", 1.0)][-1] < 0.05 < 0.5 < runs[("relu", 2.0)][-1] < 1.5
+
+
+def test_too_large_weights_saturate_a_third_of_the_units_and_the_gradient_grows():
+    rng = make_rng(0)
+    h, weights, hidden = rng.normal(size=(1000, 100)), [], []
+    for _ in range(10):
+        weights.append(rng.normal(size=(100, 100)) * np.sqrt(4 / 100))
+        hidden.append(np.tanh((h if not hidden else hidden[-1]) @ weights[-1]))
+    assert 0.25 < (np.abs(hidden[-1]) > 0.9).mean() < 0.4
+    d = rng.normal(size=h.shape)
+    before = np.linalg.norm(d)
+    for W, out in zip(weights[::-1], hidden[::-1], strict=True):
+        d = (d * (1 - out**2)) @ W.T
+    assert 2 < np.linalg.norm(d) / before < 7
 
 
 def test_experiments_show_what_the_page_says():

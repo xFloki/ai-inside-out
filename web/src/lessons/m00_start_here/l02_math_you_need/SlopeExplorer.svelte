@@ -140,7 +140,6 @@
       max={1}
       log
       format={(v) => fmt(v, v < 0.1 ? 3 : 2)}
-      kind="grad"
     />
   {/snippet}
 </Piece>

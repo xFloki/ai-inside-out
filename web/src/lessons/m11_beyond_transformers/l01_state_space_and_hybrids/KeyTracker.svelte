@@ -34,6 +34,8 @@
     while (i > 0 && !isKey(data.stream[i])) i--;
     return now - i;
   });
+  const slotsLabel = (keep: number[]) =>
+    `${keep.filter((k) => k ** 10 > 0.5).length} of 64 memory slots would last ten events like this`;
   const best = (row: number[]) => row.indexOf(Math.max(...row));
 </script>
 
@@ -69,12 +71,17 @@
             {@const right = best(belief) === data.answer[now]}
             <section>
               <h4>{title}</h4>
+              <div class="slots" role="img" aria-label={slotsLabel(model.keep[now])}>
+                {#each model.keep[now] as kept, s (s)}
+                  <span><i style:opacity={kept ** 10}></i></span>
+                {/each}
+              </div>
               <div class="meter">
-                <span>keeps</span>
+                <span>key left</span>
                 <div class="track">
-                  <div class="bar is-keep" style:width={`${model.keep[now] * 100}%`}></div>
+                  <div class="bar is-left" style:width={`${model.left[now] * 100}%`}></div>
                 </div>
-                <b>{fmtPct(model.keep[now], 0)}</b>
+                <b>{fmtPct(model.left[now], 0)}</b>
               </div>
               <div class="beliefs">
                 {#each belief as p, k (k)}
@@ -91,6 +98,10 @@
             </section>
           {/each}
         </div>
+        <p class="note">
+          One square per memory slot. Bright: it keeps its content at this event. Dark: it lets go.
+          “Key left” follows the slot that holds the last key best.
+        </p>
       {/if}
     {/snippet}
     {#snippet position()}
@@ -148,8 +159,31 @@
   }
   h4 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
     font-weight: 600;
+  }
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(32, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .slots span {
+    height: 12px;
+    border-radius: 2px;
+    background: var(--surface-sunk);
+  }
+  .slots i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--c-param);
+  }
+  .note {
+    margin: var(--sp-4) 0;
+    max-width: 44rem;
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   .beliefs {
     display: grid;
@@ -187,7 +221,7 @@
     border-radius: 0 2px 2px 0;
     background: var(--c-prob);
   }
-  .bar.is-keep {
+  .bar.is-left {
     background: var(--c-vector);
   }
   .verdict {

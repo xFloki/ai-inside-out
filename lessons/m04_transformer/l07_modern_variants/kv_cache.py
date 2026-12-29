@@ -80,6 +80,7 @@ class MiniGPT:
         scale = d_model**-0.5
         self.up = [rng.normal(0, scale, (d_model, 4 * d_model)) for _ in range(n_layer)]
         self.down = [rng.normal(0, scale / 2, (4 * d_model, d_model)) for _ in range(n_layer)]
+        self.unembed = rng.normal(0, 1, (d_model, vocab))
 
     def __call__(self, tokens: list[int], caches: list[dict] | None = None) -> np.ndarray:
         """Logits for the given tokens. With caches, pass only the new tokens."""
@@ -88,7 +89,7 @@ class MiniGPT:
         for i in range(self.n_layer):
             x = x + self.attention[i](normalize(x), caches[i] if caches else None)
             x = x + np.maximum(normalize(x) @ self.up[i], 0) @ self.down[i]
-        return normalize(x) @ self.embed.T  # (n_new, vocab)
+        return normalize(x) @ self.unembed  # (n_new, vocab)
 
 
 # region: generate
@@ -143,6 +144,7 @@ def main() -> None:
     prompt = [5, 17, 42, 8]
     slow = generate(model, prompt, 60, use_cache=False)
     fast = generate(model, prompt, 60, use_cache=True)
+    print("the first 12 tokens:", fast[4:16])
     print("same tokens with and without the cache:", slow == fast)
     print("positions computed without cache:", rows_computed(4, 60, False))
     print("positions computed with cache:   ", rows_computed(4, 60, True))

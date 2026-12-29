@@ -62,8 +62,18 @@
   ];
 </script>
 
-<FlowDiagram
-  label="A RAG pipeline and the parts each metric reads: recall and MRR read the ranking that the search returns, faithfulness reads the prompt and the answer, correctness reads the answer"
-  {nodes}
-  {edges}
-/>
+<!-- Until the island wakes up, the diagram has its server-side width, wider than a phone. -->
+<div class="fit">
+  <FlowDiagram
+    label="A RAG pipeline and the parts each metric reads: recall and MRR read the ranking that the search returns, faithfulness reads the prompt and the answer, correctness reads the answer"
+    {nodes}
+    {edges}
+  />
+</div>
+
+<style>
+  .fit {
+    width: 100%;
+    overflow-x: clip;
+  }
+</style>

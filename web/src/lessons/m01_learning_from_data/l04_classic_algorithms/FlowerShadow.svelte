@@ -80,7 +80,7 @@
         <line class="drop" x1={px(p.x)} y1={py(p.y)} x2={px(p.sx)} y2={py(p.sy)} />
       {/each}
       {#each cloud as p, i (i)}
-        <circle class="flower" cx={px(p.x)} cy={py(p.y)} r="3.5" />
+        <circle class="flower" cx={px(p.x)} cy={py(p.y)} r="4" />
       {/each}
       {#each cloud as p, i (i)}
         <circle class="shadow" cx={px(p.sx)} cy={py(p.sy)} r="3" />
@@ -141,6 +141,8 @@
   }
   .flower {
     fill: var(--c-token);
+    stroke: var(--surface);
+    stroke-width: 1;
   }
   .shadow {
     fill: var(--c-vector);
