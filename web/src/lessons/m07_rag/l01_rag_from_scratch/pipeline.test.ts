@@ -6,6 +6,8 @@ import {
   excerpt,
   hitRateRows,
   outcome,
+  placeLabels,
+  placeQuestionLabel,
   rankOrder,
   ranks,
   sceneState,
@@ -82,16 +84,43 @@ describe('sceneState', () => {
   const n = VIEWS.length;
   it('rests on the finished view of the current step', () => {
     for (let step = 0; step < n; step++) {
-      expect(sceneState(step, 0, n)).toEqual({ view: step, progress: 1, check: 0 });
+      expect(sceneState(step, n)).toEqual({ view: step, progress: 1, check: 0 });
     }
   });
-  it('builds the next view while a step plays', () => {
-    expect(sceneState(0, 0.25, n)).toEqual({ view: 1, progress: 0.25, check: 0 });
-    expect(sceneState(2, 0.5, n)).toEqual({ view: 3, progress: 0.5, check: 0 });
+  it('builds the next view on the way to it', () => {
+    expect(sceneState(0.25, n)).toEqual({ view: 1, progress: 0.25, check: 0 });
+    expect(sceneState(2.5, n)).toEqual({ view: 3, progress: 0.5, check: 0 });
   });
   it('uses the last step for the comparison with the reference', () => {
-    expect(sceneState(n - 1, 0.5, n)).toEqual({ view: n - 1, progress: 1, check: 0.5 });
-    expect(sceneState(n - 1, 1, n)).toEqual({ view: n - 1, progress: 1, check: 1 });
+    expect(sceneState(n - 0.5, n)).toEqual({ view: n - 1, progress: 1, check: 0.5 });
+    expect(sceneState(n, n)).toEqual({ view: n - 1, progress: 1, check: 1 });
+  });
+});
+
+describe('placeLabels', () => {
+  it('keeps every rank label clear of the question and of the other labels', () => {
+    for (const [width, height] of [
+      [480, 300],
+      [310, 210],
+    ]) {
+      const at = (p: { x: number; y: number }) => ({
+        x: 18 + ((p.x + 1) / 2) * (width - 36),
+        y: 18 + ((1 - p.y) / 2) * (height - 36),
+      });
+      for (const q of file.questions) {
+        const labels = placeLabels(
+          q.top.map((id) => at(index.chunks[id])),
+          at(q),
+          { width, height },
+        );
+        expect(labels).toHaveLength(q.top.length);
+        labels.forEach((label, i) => {
+          for (const other of [at(q), ...labels.slice(i + 1)]) {
+            expect(Math.hypot(label.x - other.x, label.y - other.y)).toBeGreaterThan(11);
+          }
+        });
+      }
+    }
   });
 });
 
@@ -158,5 +187,28 @@ describe('hitRateRows', () => {
     // A weighted mean of the kinds gives the overall rate back.
     const mean = rows.slice(1).reduce((sum, r) => sum + r.rate * r.n, 0) / rows[0].n;
     expect(mean).toBeCloseTo(rows[0].rate, 3);
+  });
+});
+
+describe('placeQuestionLabel', () => {
+  const bounds = { width: 300, height: 300 };
+  const question = { x: 150, y: 150 };
+  it('stays on the right when nothing is there', () => {
+    expect(placeQuestionLabel(question, [{ x: 50, y: 150 }], [], bounds).x).toBeGreaterThan(150);
+  });
+  it('leaves both sides when links run left and right', () => {
+    const spot = placeQuestionLabel(
+      question,
+      [
+        { x: 50, y: 150 },
+        { x: 250, y: 150 },
+      ],
+      [],
+      bounds,
+    );
+    expect(spot.x).toBe(150);
+  });
+  it('keeps the word inside the map', () => {
+    expect(placeQuestionLabel({ x: 290, y: 150 }, [], [], bounds).x).toBeLessThan(290);
   });
 });

@@ -288,7 +288,7 @@
   }
 
   const fmtLoss = (v: number) => (Number.isFinite(v) ? fmt(v, 3) : 'overflow');
-  const prompt = 'Press play. Then choose Circles, take one hidden neuron away and train again.';
+  const prompt = 'Choose Spiral, press play and watch the boundary bend.';
 
   /** One sentence about where the run is, under the stage. */
   const story = $derived.by(() => {

@@ -160,13 +160,19 @@ doctor checks the headings):
 4. **Inside**: the mechanism step by step, with math and a scene or figure.
 5. **Code**: from scratch (shown with `CodeFromRepo`), then "with real libraries".
 6. **Pitfalls**: common mistakes and nuances.
-7. **Check yourself**: 3 to 5 `Quiz` or `Exercise` items.
+7. **Check yourself**: 3 to 5 items. At least one is hands-on, on this section or beside the idea it
+   tests: `Predict`, `OrderSteps`, `FillCode`, or a `Goal` inside a piece (all from `@kit`).
+   `Quiz` and `Exercise` complete the set.
 8. **Go deeper**: verified papers and resources.
 
 **Not a wall of text.** The page follows [PATTERNS.md](PATTERNS.md): the idea sentence in a
 `KeyIdea`, the steps of a mechanism in a `Walkthrough`, the main formula in a `Formula`, pitfalls in
 `Tiles`. **Any process with more than two steps gets a diagram** (`Pipeline` on the page,
 `FlowDiagram` or a `Scene` in a piece); a paragraph that lists steps is not enough.
+
+**Module test.** `web/src/lessons/<lessonId>/questions.ts` adds two or three questions to the test at
+the end of the module. They are not the page's own quizzes: the test asks whether the idea
+transfers. Copy the one in the reference lesson.
 
 Links to other lessons use `LessonLink` from `@kit/prose`, never `lessonHref()` or a relative path:
 it stays plain text until the target page is published, so no page ships a dead link.

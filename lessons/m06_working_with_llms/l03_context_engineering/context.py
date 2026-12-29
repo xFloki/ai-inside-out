@@ -195,8 +195,8 @@ def replay(
 ) -> list[Call]:
     """Replay the conversation. Before every model call the strategy edits the history."""
     pinned = [
-        Block("system", "system", SYSTEM_PROMPT, count(SYSTEM_PROMPT)),
         Block("tools", "tools", TOOLS_TEXT, count(TOOLS_TEXT)),
+        Block("system", "system", SYSTEM_PROMPT, count(SYSTEM_PROMPT)),
     ]
     room = window - reserve - total(pinned)  # tokens the history may use
     history: list[Block] = []

@@ -86,9 +86,10 @@ $$
 
 The noise forces nearby codes to decode to similar images, and the KL term keeps all codes close
 to the origin at unit scale. On MNIST the VAE's codes end up with a standard deviation of 1.02
-and 1.05; the plain autoencoder's run from −26 to 24. Of 10,000 samples from a standard normal,
-0.2% land nearest to a 1 in the plain autoencoder's latent space and 13.5% in the VAE's. The
-test reconstruction loss is 133.6 for the autoencoder and 134.0 for the VAE.
+and 1.05; the plain autoencoder's run from −26 to 24. Samples from a
+standard normal look like digits in both, but in the plain autoencoder's space only 0.2% of 10,000
+land nearest to a 1, against 13.5% in the VAE's. The mean test reconstruction loss is 133.6 for
+the autoencoder and 135.0 for the VAE (134.0 when it decodes `mu` without the noise).
 
 `decode_numpy` is the decoder as three matrix multiplications. The page runs a TypeScript port
 of it, tested against `decoder_check.json`.

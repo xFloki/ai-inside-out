@@ -70,6 +70,14 @@ def test_chunks_carry_their_heading_path():
     ]
 
 
+def test_text_right_under_a_heading_is_kept():
+    pieces = chunk_document("n.md", "# Notes\nThe code is 1234.\n\n## Trip\nWe leave at nine.")
+    assert [(headings, text) for _, headings, text in pieces] == [
+        ("Notes", "The code is 1234."),
+        ("Notes > Trip", "We leave at nine."),
+    ]
+
+
 def test_long_sections_are_cut_between_sentences():
     text = "# T\n\n" + " ".join(f"Sentence number {i} has exactly seven words." for i in range(10))
     pieces = chunk_document("t.md", text, max_words=20)
@@ -158,9 +166,9 @@ def test_prompt_numbers_the_sources_and_the_budget_drops_the_last_ones():
 def test_citations_are_parsed_and_checked():
     answer = "The office opens at 9:00 [1]. It closes at 17:00 [1][3]. Lunch is free. See [9]."
     assert cited_sources(answer, n_sources=4) == [1, 3]  # [9] does not exist
-    assert uncited_sentences(answer) == ["Lunch is free."]
-    assert uncited_sentences("It opens at 9:00. [2]") == []  # citation after the full stop
-    assert uncited_sentences(NOT_FOUND) == []
+    assert uncited_sentences(answer, 4) == ["Lunch is free.", "See [9]."]
+    assert uncited_sentences("It opens at 9:00. [2]", 4) == []  # citation after the full stop
+    assert uncited_sentences(NOT_FOUND, 4) == []
 
 
 def test_one_turn_end_to_end_and_a_follow_up():

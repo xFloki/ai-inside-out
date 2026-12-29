@@ -78,7 +78,7 @@ class HNSW:
         while candidates:
             d, node = heapq.heappop(candidates)
             worst = (-results[0][0], -results[0][1])
-            if (d, node) > worst:  # nothing left that could improve the results
+            if (d, node) > worst:  # bet: nothing beyond this one is closer
                 self.on_step(layer, node, None, results)
                 break
             fresh = [e for e in self.links[node][layer] if e not in visited]

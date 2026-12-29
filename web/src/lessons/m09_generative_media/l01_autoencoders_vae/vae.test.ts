@@ -7,7 +7,9 @@ import {
   decoderFrom,
   klPerDim,
   neighbors,
+  reconstructionLoss,
   reparameterize,
+  spreadOut,
   tourPoint,
   viewDomain,
   type Latents,
@@ -36,6 +38,12 @@ interface Check {
   ae: number[][];
 }
 interface Examples {
+  digits: {
+    label: number;
+    pixels: number[];
+    ae: { z: number[]; recon: number };
+    vae: { mu: number[]; recon: number };
+  }[];
   worked: {
     mu: number[];
     sigma: number[];
@@ -85,8 +93,8 @@ describe('the latent map', () => {
     expect(Math.max(...latents.ae.z1.map(Math.abs))).toBeLessThan(hi);
   });
 
-  it('rests on a class center, then glides to the next one', () => {
-    const centers = latents.vae.class_centers;
+  it('rests on a typical code, then glides to the next one', () => {
+    const centers = latents.vae.typical;
     expect(tourPoint(centers, 3, 0)).toEqual([centers[3][0], centers[3][1]]);
     expect(tourPoint(centers, 3, 0.2)).toEqual([centers[3][0], centers[3][1]]);
     const end = tourPoint(centers, 3, 1);
@@ -96,12 +104,30 @@ describe('the latent map', () => {
     expect(wrap[0]).toBeCloseTo(centers[0][0], 9);
   });
 
+  it.each(['vae', 'ae'] as const)('stops the %s tour where the named digit is at home', (model) => {
+    latents[model].typical.forEach(([z1, z2], digit) => {
+      expect(neighbors(latents[model], latents.labels, [z1, z2]).label).toBe(digit);
+    });
+  });
+
   it('finds mostly the right digit around a class center', () => {
     const at = latents.vae.class_centers[1];
     const found = neighbors(latents.vae, latents.labels, [at[0], at[1]]);
     expect(found.label).toBe(1);
     expect(found.votes).toBeGreaterThan(10);
     expect(found.nearest).toBeLessThan(0.1);
+  });
+});
+
+describe('labels on the map', () => {
+  const { vae } = loadJson<Latents>('latents.json');
+
+  it('keeps codes that are at least the gap apart, and leaves none out that would fit', () => {
+    const kept = spreadOut(vae, 0.3);
+    const near = (i: number, j: number) =>
+      Math.hypot(vae.z1[i] - vae.z1[j], vae.z2[i] - vae.z2[j]) < 0.3;
+    expect(kept.some((i) => kept.some((j) => i !== j && near(i, j)))).toBe(false);
+    expect(vae.z1.every((_, i) => kept.some((j) => near(i, j)))).toBe(true);
   });
 });
 
@@ -117,5 +143,17 @@ describe('the worked example', () => {
     const kl = klPerDim(worked.mu, worked.sigma);
     kl.forEach((value, i) => expect(value / worked.kl_per_dim[i]).toBeCloseTo(1, 1));
     expect((kl[0] + kl[1]) / worked.kl).toBeCloseTo(1, 1);
+  });
+
+  it('measures the same reconstruction loss as Python', () => {
+    const { digits } = loadJson<Examples>('examples.json');
+    const decoders = { ae: loadDecoder('ae'), vae: loadDecoder('vae') };
+    for (const digit of digits) {
+      const input = digit.pixels.map((v) => v / 255);
+      const ae = decode(decoders.ae, digit.ae.z[0], digit.ae.z[1]);
+      const vae = decode(decoders.vae, digit.vae.mu[0], digit.vae.mu[1]);
+      expect(reconstructionLoss(ae, input) / digit.ae.recon).toBeCloseTo(1, 2);
+      expect(reconstructionLoss(vae, input) / digit.vae.recon).toBeCloseTo(1, 2);
+    }
   });
 });

@@ -45,6 +45,7 @@
   let cell = $state<Cell>('rnn');
   let line = $state(0);
   let showSpaceUnit = $state(false);
+  let memoryWidth = $state(700);
 
   onMount(() => {
     Promise.all([
@@ -127,6 +128,15 @@
       <Scene timeline={tl} {ready} speeds>
         {#snippet children()}
           <div class="stage">
+            <Segmented
+              label="Model"
+              bind:value={cell}
+              options={[
+                { value: 'rnn', label: 'RNN' },
+                { value: 'gru', label: 'GRU' },
+                { value: 'lstm', label: 'LSTM' },
+              ]}
+            />
             <section class="read">
               <p class="caption">
                 read so far · the fill of a character is how much it still matters for the next
@@ -147,14 +157,15 @@
               </div>
             </section>
             <div class="split">
-              <section class="memory">
+              <section class="memory" bind:clientWidth={memoryWidth}>
                 <p class="caption">
-                  its memory · {hiddenSize} hidden units (rows) after each character (columns)
+                  its memory · {hiddenSize} hidden units (rows) after each character (columns), blue below
+                  zero, orange above
                 </p>
                 <Heatmap
                   label={`Hidden state of the ${info?.name} after each character of the line`}
                   values={states}
-                  colLabels={chars.map(showWhitespace)}
+                  colLabels={memoryWidth > 560 ? chars.map(showWhitespace) : undefined}
                   diverging
                   domain={[-1, 1]}
                   showValues={false}
@@ -202,7 +213,7 @@
           </div>
         {/snippet}
         {#snippet position()}
-          <span class="position">{t + 1} of {T - 1}</span>
+          <span class="position">guess {t + 1}/{T - 1}</span>
         {/snippet}
       </Scene>
     {/key}
@@ -228,15 +239,6 @@
   {/snippet}
 
   {#snippet controls()}
-    <Segmented
-      label="Model"
-      bind:value={cell}
-      options={[
-        { value: 'rnn', label: 'RNN' },
-        { value: 'gru', label: 'GRU' },
-        { value: 'lstm', label: 'LSTM' },
-      ]}
-    />
     <Segmented
       label="Line"
       bind:value={line}
@@ -272,6 +274,9 @@
     gap: var(--sp-5);
   }
   @media (min-width: 56rem) {
+    .strip {
+      min-height: 0;
+    }
     .split {
       grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr);
     }

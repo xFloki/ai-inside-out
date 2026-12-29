@@ -71,14 +71,6 @@ export interface CellsFile {
     probe_order: number[];
     results: { nprobe: number; result: number[]; n_dist: number }[];
   }[];
-  pq: {
-    pieces: number;
-    n_centroids: number;
-    bits_per_point: number;
-    codebooks: number[][];
-    codes: number[][];
-    mean_error: number;
-  };
 }
 
 export interface BenchmarkFile {
@@ -228,7 +220,7 @@ export function searchHnsw(graph: GraphFile, query: Point, k: number, ef: number
       const current = candidates.pop();
       let worst = results.peek();
       if (nearer(worst, current)) {
-        // Nothing left that could improve the results.
+        // The bet that ends the search: nothing beyond this candidate is closer.
         const ids = kept().map(([, node]) => node);
         trace.push({ layer, node: current[1], stop: true, results: ids, n_dist: nDist });
         break;
@@ -409,7 +401,7 @@ export function describeFrame(frame: Frame, width: number, k: number, total: num
   if (frame.kind === 'stop') {
     const kept =
       frame.layer === 0 ? `the worst of the ${frame.results.length} kept nodes` : 'the kept node';
-    return `${dropped}${where}: the nearest candidate left, ${frame.node}, is farther than ${kept}. Nothing can improve, so this layer ends.`;
+    return `${dropped}${where}: the nearest candidate left, ${frame.node}, is farther than ${kept}. The search bets that nothing beyond it is closer, so this layer ends.`;
   }
   const n = frame.evaluated.length;
   const measured =

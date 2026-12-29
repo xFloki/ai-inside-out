@@ -129,7 +129,7 @@ def run_benchmark(
         if scaling:
             results["scaling"] = {"M": M, "ef": scaling_ef, "points": scaling}
 
-    # PQ: one index per code size. Recall of the raw estimate, and after exact re-ranking.
+    # PQ: one index per code size. Recall of the raw estimate, and after exact reranking.
     curve = []
     pq = None
     for pieces in pq_pieces:
@@ -241,7 +241,7 @@ def main() -> None:
         print(
             f"  {p['bytes_per_vector']:>3} bytes ({p['compression']:>3.0f}x smaller)   "
             f"recall {p['recall']:.3f}   "
-            f"after exact re-ranking of the top {pq['rerank_depth']}: {p['recall_reranked']:.3f}"
+            f"after exact reranking of the top {pq['rerank_depth']}: {p['recall_reranked']:.3f}"
         )
     scaling = results["scaling"]
     print(f"\nHNSW cost as the index grows (M = {scaling['M']}, ef = {scaling['ef']})")

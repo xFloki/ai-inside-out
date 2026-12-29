@@ -429,7 +429,9 @@
       <Readout
         label="perceptron passes"
         value={String(passes)}
-        hint={lastMistakes === null ? undefined : `${lastMistakes} corrections in the last one`}
+        hint={lastMistakes === null
+          ? undefined
+          : `${lastMistakes} ${lastMistakes === 1 ? 'correction' : 'corrections'} in the last one`}
       />
     {/if}
   {/snippet}

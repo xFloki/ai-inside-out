@@ -2,7 +2,8 @@
 
 > Module 2, Neural networks · lesson 1 · [open the interactive page](https://xfloki.github.io/ai-inside-out/neural-networks/neuron/)
 
-A weighted sum plus an activation, and why non-linearity matters.
+You will see how a neuron turns a weighted sum into a decision, why that decision is always one
+straight line, and why a nonlinear activation is what makes stacking neurons worthwhile.
 
 ## What is here
 
@@ -67,7 +68,8 @@ network the collapsed neuron has weights `[0, 0]` and bias `-0.5`: it answers 0 
 
 ## Go deeper
 
-- Frank Rosenblatt, "The Perceptron: A Probabilistic Model for Information Storage and
-  Organization in the Brain", 1958.
+- Frank Rosenblatt,
+  [_The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain_](https://pubmed.ncbi.nlm.nih.gov/13602029/)
+  (1958).
 - Marvin Minsky and Seymour Papert, "Perceptrons: An Introduction to Computational Geometry", 1969.
   The book that made the XOR limit famous.

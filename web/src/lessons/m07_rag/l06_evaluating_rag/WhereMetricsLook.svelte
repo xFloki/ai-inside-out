@@ -25,8 +25,8 @@
     {
       id: 'recall',
       label: 'recall@k, MRR',
-      sub: 'is the evidence there?',
-      x: 1.5,
+      sub: 'where is the evidence?',
+      x: 1,
       y: 1.25,
       cx: 1,
       cy: 1,
@@ -55,7 +55,7 @@
     { from: 'search', to: 'prompt' },
     { from: 'prompt', to: 'model' },
     { from: 'model', to: 'answer' },
-    { from: 'prompt', to: 'recall', dashed: true },
+    { from: 'search', to: 'recall', dashed: true },
     { from: 'prompt', to: 'faithfulness', dashed: true },
     { from: 'answer', to: 'faithfulness', dashed: true },
     { from: 'answer', to: 'correct', dashed: true },
@@ -63,7 +63,7 @@
 </script>
 
 <FlowDiagram
-  label="A RAG pipeline and the parts each metric reads: recall and MRR read the prompt, faithfulness reads the prompt and the answer, correctness reads the answer"
+  label="A RAG pipeline and the parts each metric reads: recall and MRR read the ranking that the search returns, faithfulness reads the prompt and the answer, correctness reads the answer"
   {nodes}
   {edges}
 />

@@ -37,7 +37,7 @@ SCENARIOS = {
     ),
     "two_calls": (
         "Two calls in one turn",
-        "A model can ask for several tools at once. Every call gets its own result, matched by id.",
+        "A model can ask for several tools at once. Every call gets its own result, in the same order.",
     ),
     "tool_error": (
         "The tool fails",
