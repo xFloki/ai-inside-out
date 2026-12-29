@@ -8,6 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import aiinsideout.common.ScriptedModelServer;
 import aiinsideout.common.ScriptedModelServer.Exchange;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -103,6 +109,68 @@ class MessagesClientTest {
     assertEquals("end_turn", streamed.stopReason());
     assertEquals(whole.usage(), streamed.usage());
     assertTrue(server.exchanges().get(1).streamed());
+  }
+
+  @Test
+  void aStreamThatBreaksOffAfterThe200Throws() throws IOException {
+    List<String> seen = new ArrayList<>();
+    ApiException e =
+        assertThrows(
+            ApiException.class,
+            () ->
+                streamOf(
+                    """
+                    event: content_block_delta
+                    data: {"delta":{"type":"text_delta","text":"Half an ans"}}
+
+                    event: error
+                    data: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}
+
+                    """,
+                    seen));
+    assertEquals("overloaded_error", e.type());
+    assertEquals(List.of("Half an ans"), seen);
+  }
+
+  @Test
+  void onlyTextDeltasReachTheCaller() throws IOException {
+    List<String> seen = new ArrayList<>();
+    MessagesClient.Response response =
+        streamOf(
+            """
+            event: content_block_delta
+            data: {"delta":{"type":"thinking_delta","thinking":"Hmm."}}
+
+            event: content_block_delta
+            data: {"delta":{"type":"text_delta","text":"Hi."}}
+
+            """,
+            seen);
+    assertEquals(List.of("Hi."), seen);
+    assertEquals("Hi.", response.text());
+  }
+
+  /** Streams a fixed body, for the cases the scripted server does not produce. */
+  private static MessagesClient.Response streamOf(String events, List<String> seen)
+      throws IOException {
+    HttpServer raw = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    raw.createContext(
+        "/",
+        exchange -> {
+          exchange.getRequestBody().readAllBytes();
+          byte[] body = events.getBytes(StandardCharsets.UTF_8);
+          exchange.sendResponseHeaders(200, body.length);
+          exchange.getResponseBody().write(body);
+          exchange.close();
+        });
+    raw.start();
+    try {
+      URI url = URI.create("http://localhost:" + raw.getAddress().getPort());
+      return new MessagesClient(url, "test-key", "test-model")
+          .stream("", List.of(Message.user("Hi")), seen::add);
+    } finally {
+      raw.stop(0);
+    }
   }
 
   @Test

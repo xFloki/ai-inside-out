@@ -111,7 +111,8 @@
         {#if current.event === 'message_start'}
           The stream opens with the message's id and the input token count. No text yet.
         {:else if current.event === 'content_block_start'}
-          A text block opens, empty.
+          A text block opens, empty. The scripted server cuts its answer one word per delta; a real
+          API sends pieces of any size.
         {:else if current.event === 'content_block_delta'}
           A delta carries the next piece of text. Your code appends it and can show it at once.
         {:else if current.event === 'content_block_stop'}
@@ -162,7 +163,7 @@
     padding: 0;
     display: grid;
     gap: var(--sp-1);
-    min-height: 15.5rem;
+    min-height: 18.5rem;
     align-content: start;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
@@ -197,6 +198,12 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .log li.is-current .data {
+    display: block;
+  }
+  .log {
+    font-variant-ligatures: none;
+  }
   .text {
     margin: 0;
     min-height: 4.5rem;
@@ -209,6 +216,14 @@
     line-height: 1.5;
     color: var(--text);
     white-space: pre-wrap;
+  }
+  @media (max-width: 600px) {
+    .log {
+      min-height: 23rem;
+    }
+    .text {
+      min-height: 7.5rem;
+    }
   }
   .text .is-latest {
     box-shadow: inset 0 -2px 0 var(--c-prob);

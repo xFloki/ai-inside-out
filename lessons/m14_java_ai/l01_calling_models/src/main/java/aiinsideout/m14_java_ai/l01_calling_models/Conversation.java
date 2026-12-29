@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A conversation with memory. The memory lives here, in your process: the API keeps nothing
- * between two requests.
+ * A conversation with memory. The memory lives here, in your process: by default the API
+ * keeps nothing between two requests.
  */
 public final class Conversation {
   private final MessagesClient client;
@@ -21,7 +21,8 @@ public final class Conversation {
   /** Adds your message, sends the whole history, and remembers the answer. */
   public String say(String text) {
     history.add(Message.user(text));
-    MessagesClient.Response response = client.send(system, history); // all of it, every time
+    // The whole history, every time.
+    MessagesClient.Response response = client.send(system, history);
     history.add(Message.assistant(response.text()));
     return response.text();
   }

@@ -52,6 +52,7 @@
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     line-height: 1.5;
+    font-variant-ligatures: none;
     color: var(--text);
     background: var(--surface-sunk);
     border: 1px solid var(--line);

@@ -19,7 +19,7 @@ You ask a model "What is a virtual thread?" and then "Which Java version made th
 
 <WireInspector client:load />
 
-Everything the model knows about your conversation is in the request on the right. The memory is the list on the left, and that list lives in your process.
+Everything the model knows about your conversation is in the request body. The memory is the list, and that list lives in your process.
 
 ## The idea in one sentence
 
@@ -49,19 +49,19 @@ Request 2 repeats request 1 and its answer, word for word, before it adds the ne
 
 ## Inside
 
-**1. The request is one POST.** For Claude it goes to `/v1/messages` with three headers: `content-type`, your key in `x-api-key`, and `anthropic-version`, which names the version of the wire format. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs that starts with `user`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
+**1. The request is one POST.** For Claude it goes to `/v1/messages` with three headers: `content-type`, your key in `x-api-key`, and `anthropic-version`, which names the version of the wire format. Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs that starts with `user`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
 
-**2. The response is one message.** Its `content` is a list of blocks. Here it holds one text block; in the lesson on tools it will also hold tool calls. `stop_reason` says why the model stopped: `end_turn` when it was done, `max_tokens` when it hit your cap in the middle of a sentence. `usage` reports `input_tokens` and `output_tokens`.
+**2. The response is one message.** Its `content` is a list of blocks. Here it holds one text block; in the lesson on tools it will also hold tool calls. A real reply may contain `thinking` blocks too. They count toward `max_tokens`, and this client keeps only the text. `stop_reason` says why the model stopped: `end_turn` when it was done, `max_tokens` when it hit your cap in the middle of a sentence. `usage` reports `input_tokens` and `output_tokens`.
 
-**3. Memory is a list in your process.** To continue, append the reply to your list, append the next question, and send the whole list. The API stores nothing between requests. Turn $n$ resends $2n - 1$ messages, so the total input of a conversation grows roughly with the square of its length. The list cannot grow forever either: a model reads at most its <Term id="context-window">context window</Term> in one request.
+**3. Memory is a list in your process.** To continue, append the reply to your list, append the next question, and send the whole list. By default the API stores nothing between requests. (As of December 2026 Claude has a beta feature, message threads, that keeps a conversation for a short time.) Turn $n$ sends $2n - 1$ messages, and $2n - 2$ of them were sent before, so the total input of a conversation grows roughly with the square of its length. The list cannot grow forever either: a model reads at most its <Term id="context-window">context window</Term> in one request.
 
 **4. Streaming is the same request with one more field.** With `"stream": true` the response body becomes server-sent events: lines of text where `event:` names an event, `data:` carries its JSON, and an empty line ends it.
 
 <StreamAssembler client:visible />
 
-This reply arrives as 31 events. The first carries the message id and the input token count. Then 26 `content_block_delta` events each bring one piece of text, which your code can show at once. The stop reason and the output token count arrive in `message_delta`, the second-to-last event. The total time is the same as without streaming. What changes is that the first word shows up right away, and that a long reply cannot run into an HTTP timeout while nothing has arrived.
+This reply arrives as 31 events. The first carries the message id and the input token count. Then 26 `content_block_delta` events each bring one piece of text, which your code can show at once. The scripted server sends one word per event; a real API sends pieces of any size. The stop reason and the output token count arrive in `message_delta`, the second-to-last event. The total time is the same as without streaming. What changes is that the first word shows up right away, and that a long reply cannot run into an HTTP timeout while nothing has arrived.
 
-**5. Errors are HTTP statuses with a JSON body.** A 400 `invalid_request_error` means your request is wrong, and sending it again will fail again. A 429 `rate_limit_error` or a 529 `overloaded_error` means "try later", and a retry after a short wait usually works.
+**5. Errors are HTTP statuses with a JSON body.** A 400 `invalid_request_error` means your request is wrong, and sending it again will fail again. A 429 `rate_limit_error` or a 529 `overloaded_error` means "try later", and a retry after a short wait usually works. A stream can also fail after its 200. Then the error arrives as an `error` event, and code that ignores it takes half a reply for a whole one.
 
 ## Code
 
@@ -132,7 +132,7 @@ Which one? If your application is a Spring Boot service, start with Spring AI. I
 
 - **Letting the history grow without limit.** Every turn pays for all earlier turns, and at some point the list no longer fits the context window. Keep the last N messages, or replace old turns with a summary. `MessageWindowChatMemory.withMaxMessages(20)` above is the first option.
 - **Retrying a 400.** The same request fails the same way. Retry 429 and 5xx responses, with a pause, a few times.
-- **Copying `temperature` from an old tutorial.** As of December 2026 the current Claude models reject a request that sets `temperature`, `top_p` or `top_k` with a 400. Other providers still accept them, which is one more reason to read the error body.
+- **Copying `temperature` from an old tutorial.** With the API version used here (`2026-10-21`), a request to any Claude model that sets `temperature`, `top_p` or `top_k` gets a 400. Other providers still accept them, which is one more reason to read the error body.
 - **Two versions of one SDK on the classpath.** Spring AI 2.1.1 depends on an older official SDK than 3.27.0. Without a pin in `dependencyManagement` this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`.
 - **A key in the source code.** Read it from the environment or a secret store, and keep request headers out of your logs.
 
@@ -166,7 +166,7 @@ Which one? If your application is a Spring Boot service, start with Spring AI. I
   explanations={[
     'No model remembers across requests. A larger model would be just as lost.',
     '',
-    'There is no session store. The API keeps nothing between two requests.',
+    'There is no session store in this design. The memory is the list your code sends.',
   ]}
 />
 
@@ -208,7 +208,7 @@ Which one? If your application is a Spring Boot service, start with Spring AI. I
       region="retry"
     />
 
-    A production version would also read the `retry-after` header and add random jitter, so that
+    A production version would also read the `retry-after` and `x-should-retry` headers and add random jitter, so that
     many clients do not retry at the same instant.
 
   </Fragment>

@@ -17,11 +17,10 @@ public final class WithSpringAi {
 
   // region: chat-client
   static ChatClient chatClient(AnthropicClient sdk) {
+    AnthropicChatOptions options =
+        AnthropicChatOptions.builder().model(WithSdk.MODEL).maxTokens(1024).build();
     AnthropicChatModel model =
-        AnthropicChatModel.builder()
-            .anthropicClient(sdk)
-            .options(AnthropicChatOptions.builder().model(WithSdk.MODEL).maxTokens(1024).build())
-            .build();
+        AnthropicChatModel.builder().anthropicClient(sdk).options(options).build();
     return ChatClient.builder(model).defaultSystem(JavaTutor.SYSTEM).build();
   }
 
