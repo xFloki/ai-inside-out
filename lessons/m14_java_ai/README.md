@@ -7,7 +7,7 @@ The same ideas from the JVM: calling models, RAG, tools, agents and local infere
 | [l01_calling_models](l01_calling_models/) | A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK. | [Calling a model from Java](https://xfloki.github.io/ai-inside-out/java-ai/calling-models/) |
 | [l02_embeddings_and_rag](l02_embeddings_and_rag/) | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | [Embeddings and RAG in Java](https://xfloki.github.io/ai-inside-out/java-ai/embeddings-and-rag/) |
 | [l03_tools_and_agents](l03_tools_and_agents/) | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | [Tools and agents in Java](https://xfloki.github.io/ai-inside-out/java-ai/tools-and-agents/) |
-| [l04_mcp_server](l04_mcp_server/) | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | [An MCP server in Java](https://xfloki.github.io/ai-inside-out/java-ai/mcp-server/) |
+| [l04_mcp_server](l04_mcp_server/) | What an MCP server is on the wire, and how to expose Java code as tools an MCP client can call. | [An MCP server in Java](https://xfloki.github.io/ai-inside-out/java-ai/mcp-server/) |
 | [l05_local_inference](l05_local_inference/) | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | [A model inside the JVM](https://xfloki.github.io/ai-inside-out/java-ai/local-inference/) |
 
 The ideas of modules 5 to 8 again, for people who work in Java: first with nothing but the JDK, then

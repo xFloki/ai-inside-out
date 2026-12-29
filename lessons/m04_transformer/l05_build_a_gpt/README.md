@@ -95,6 +95,16 @@ block 3 attention  loss 2.07   right 38%
 block 3 MLP        loss 1.68   right 49%
 block 4 attention  loss 1.65   right 51%
 block 4 MLP        loss 1.45   right 57%
+
+The whole model with one part switched off
+block 1 attention  loss 2.90   right 25%
+block 1 MLP        loss 4.44   right 11%
+block 2 attention  loss 1.52   right 55%
+block 2 MLP        loss 1.54   right 54%
+block 3 attention  loss 1.52   right 55%
+block 3 MLP        loss 1.59   right 52%
+block 4 attention  loss 1.47   right 57%
+block 4 MLP        loss 1.68   right 50%
 ```
 
 `with_transformers` copies the trained weights into `GPT2LMHeadModel`:
@@ -132,8 +142,11 @@ predictions at once, because the causal mask lets position $t$ see only position
   character before and head 4 puts 99% on the one before that. Nobody designed that.
 - **One head tracks line breaks.** Block 2, head 4 spends 66% of its attention on a character
   that makes up 4.2% of the text: line breaks mark where lines, names and speeches begin.
-- **Attention fetches, the MLP decides.** Reading the residual stream early, the guess gains 1
-  to 3 points of accuracy after each attention step and 6 to 15 points after each MLP.
+- **The guess shows up after the MLPs, and still needs attention.** Reading the residual stream
+  early, the guess gains 1 to 3 points of accuracy after each attention step and 6 to 15 points
+  after each MLP. But switch off the attention of block 1 (it then writes its average vector
+  everywhere) and the finished model drops from 57% to 25%. An early readout shows when the answer
+  becomes readable. It does not show which parts the answer depends on.
 - **Training loss flatters.** 1.24 on the training text against 1.48 on unseen text at the end.
 - **One byte per parameter is enough here.** The page loads int8 weights (0.8 MB per checkpoint
   instead of 3.3 MB). On the same windows the loss is 1.448 before and after rounding.
