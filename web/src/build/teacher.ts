@@ -84,7 +84,9 @@ export function explainError(error: PyError, code: string, step: string): string
       if (/NoneType/.test(message))
         return /not callable/.test(message)
           ? 'You are calling something that is not a function.'
-          : `Something on this line is \`None\`, which is what a function gives back when it has no \`return\`. Check that each function you call here ends in one.`;
+          : /\.get\([^(),]+\)/.test(text)
+            ? 'The name is not in the dictionary yet, so `.get(name)` gives `None`. Say what to use instead: `.get(name, 0)`.'
+            : `Something on this line is \`None\`, which is what a function gives back when it has no \`return\`. Check that each function you call here ends in one.`;
       const missing = message.match(/(\w+)\(\) missing .*: (.*)/);
       if (missing)
         return `\`${missing[1]}\` needs more numbers than it got. Missing: ${missing[2].replaceAll("'", '`')}.`;
@@ -156,7 +158,7 @@ export function tellFrame(frame: Frame): string {
         : `Works out \`${filled}\` and gives back ${out}.`;
     case 'If':
     case 'While':
-      return `Asks whether \`${filled}\`.`;
+      return `Asks whether \`${filled}\`${result ? `: ${result}` : ''}.`;
     default:
       return filled.startsWith('print') ? 'Prints.' : `Runs \`${filled}\`.`;
   }

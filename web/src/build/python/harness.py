@@ -213,6 +213,10 @@ class Recorder:
             # The loop line runs once more after the last turn, and then it changes nothing.
             entry["done"] = event != "line" or not self.inside(entry["line"], frame)
             entry["result"] = short(here.get(entry["names"][0])) if entry["names"] else ""
+        elif entry["kind"] in ("If", "While"):
+            body = self.lines[entry["line"]].body
+            if event == "line" and body[0].lineno > entry["line"]:
+                entry["result"] = "yes" if self.inside(entry["line"], frame) else "no"
         elif "place" in entry:
             # The key is read now: `d[k] = v` cannot change `k` itself.
             place = place_of(self.lines[entry["line"]])
