@@ -1,7 +1,8 @@
 ---
 import Base from '@/layouts/Base.astro';
-import { getCourse, type CourseModule } from '@/lib/course';
+import { getCourse, getModuleQuestions, moduleTestHref, type CourseModule } from '@/lib/course';
 import { moduleNumber } from '@/data/curriculum';
+import { PASS_SHARE_LABEL } from '@kit/exercises/module-test';
 import { slugPart, href, repoUrl } from '@core/paths';
 
 export async function getStaticPaths() {
@@ -13,6 +14,8 @@ interface Props {
   module: CourseModule;
 }
 const { module: m } = Astro.props;
+// The module has a test page when one of its built lessons has a questions.ts.
+const questionCount = (await getModuleQuestions(m.spec.id)).length;
 ---
 
 <Base title={m.spec.title} description={m.spec.tagline}>
@@ -36,6 +39,7 @@ const { module: m } = Astro.props;
               {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
               {l.state === 'planned' && <span class="state">planned</span>}
               {l.state === 'draft' && <span class="state">draft</span>}
+              {l.href && <span class="pmark" data-lesson-id={l.spec.id} />}
             </h2>
             <dl>
               <div>
@@ -58,6 +62,25 @@ const { module: m } = Astro.props;
         </li>
       ))}
     </ol>
+    {questionCount > 0 && (
+      <div class="test-row" data-module-test={m.spec.id}>
+        <svg class="target" viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+          <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="6" cy="6" r="1.5" fill="currentColor" />
+        </svg>
+        <div class="test-body">
+          <a class="test-link" href={moduleTestHref(m.spec.id)}>
+            Test yourself on this module: {questionCount}{' '}
+            {questionCount === 1 ? 'question' : 'questions'}
+          </a>
+          <p class="test-note">
+            From the lessons above. {PASS_SHARE_LABEL} right passes, and you can try as often as you
+            like.
+          </p>
+        </div>
+        <span class="best num" data-test-best />
+      </div>
+    )}
     <p class="code-link">
       Code for this module:{' '}
       <a href={repoUrl(`lessons/${m.spec.id}`)}>
@@ -66,6 +89,11 @@ const { module: m } = Astro.props;
     </p>
   </section>
 </Base>
+
+<script>
+  import { initProgressMarks } from '@/components/progress-marks';
+  initProgressMarks();
+</script>
 
 <style>
   .head {
@@ -141,6 +169,61 @@ const { module: m } = Astro.props;
   .star {
     color: var(--ink-3);
   }
+  /* A lesson's progress mark. The slot keeps its size while it is empty. */
+  .pmark {
+    flex: none;
+    align-self: center;
+    display: inline-grid;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    color: var(--ink);
+  }
+  .pmark :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .test-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: start;
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .target {
+    margin-top: 0.5rem;
+    color: var(--ink);
+  }
+  .test-link {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: var(--fs-4);
+    font-weight: 560;
+    line-height: var(--lh-tight);
+    letter-spacing: -0.012em;
+    font-variation-settings:
+      'opsz' 36,
+      'SOFT' 30,
+      'WONK' 0;
+    text-wrap: balance;
+  }
+  .test-note {
+    margin-top: var(--sp-2);
+    font-size: var(--fs-1);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .best {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45em;
+    min-width: 6.5rem;
+    min-height: 1.75rem;
+    padding-left: var(--sp-4);
+    font-size: var(--fs-0);
+    color: var(--ink-2);
+  }
   .code-link {
     margin-top: var(--sp-5);
     font-size: var(--fs-1);
@@ -153,6 +236,15 @@ const { module: m } = Astro.props;
     }
     .lesson {
       grid-template-columns: 2.25rem 1fr;
+    }
+    .test-row {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+    }
+    .best {
+      grid-column: 2;
+      justify-content: flex-start;
+      padding-left: 0;
+      margin-top: var(--sp-2);
     }
   }
 </style>

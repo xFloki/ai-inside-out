@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import Base from '@/layouts/Base.astro';
+import LessonProgress from '@/components/LessonProgress.astro';
 import { estimateMinutes, getBuiltLessons, getNeighbors, type LessonEntry } from '@/lib/course';
 import { findLesson, findModule, lessonNumber, moduleNumber } from '@/data/curriculum';
 import { lessonHref, moduleHref, repoUrl } from '@core/paths';
@@ -71,6 +72,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       <slot />
     </div>
 
+    <LessonProgress lessonId={entry.id} />
     <footer class="prose lesson-foot" data-pagefind-ignore>
       <div class="next-prev">
         {prev ? (

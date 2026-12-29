@@ -98,25 +98,40 @@
         <text class="tick" x={sx(X[0]) - 7} y={sy(t) + 4} text-anchor="end">{t}</text>
       {/each}
 
-      {#each errors as e (e.x)}
-        <rect
-          class="square"
-          x={e.rect.x}
-          y={e.rect.y}
-          width={e.rect.side}
-          height={e.rect.side}
-          rx="2"
+      <defs>
+        <clipPath id="fit-by-hand-clip">
+          <rect
+            x={sx(X[0])}
+            y={sy(Y[1])}
+            width={Math.max(0, sx(X[1]) - sx(X[0]))}
+            height={Math.max(0, sy(Y[0]) - sy(Y[1]))}
+          />
+        </clipPath>
+      </defs>
+      <!-- Squares, error lines and the model's line stop at the plot's edge, clear of the tick labels. -->
+      <g clip-path="url(#fit-by-hand-clip)">
+        {#each errors as e (e.x)}
+          <rect
+            class="square"
+            x={e.rect.x}
+            y={e.rect.y}
+            width={e.rect.side}
+            height={e.rect.side}
+            rx="2"
+          />
+        {/each}
+        <line
+          class="model"
+          x1={sx(X[0])}
+          x2={sx(X[1])}
+          y1={clamp(sy(w * X[0] + b), -2000, 2000)}
+          y2={clamp(sy(w * X[1] + b), -2000, 2000)}
         />
-      {/each}
-      <line
-        class="model"
-        x1={sx(X[0])}
-        x2={sx(X[1])}
-        y1={clamp(sy(w * X[0] + b), -2000, 2000)}
-        y2={clamp(sy(w * X[1] + b), -2000, 2000)}
-      />
+        {#each errors as e (e.x)}
+          <line class="error" x1={sx(e.x)} x2={sx(e.x)} y1={sy(e.y)} y2={sy(e.prediction)} />
+        {/each}
+      </g>
       {#each errors as e (e.x)}
-        <line class="error" x1={sx(e.x)} x2={sx(e.x)} y1={sy(e.y)} y2={sy(e.prediction)} />
         <circle class="dot" cx={sx(e.x)} cy={sy(e.y)} r="6" />
         <text
           class="label"

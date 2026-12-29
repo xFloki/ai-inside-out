@@ -1,17 +1,27 @@
 # Linear regression
 
-You fit a straight line, `ŷ = w·x + b`, to 20 noisy points. The line has two knobs: `w` (its
-slope) and `b` (its height at x = 0). The mean squared error turns "how wrong is this line?" into
-one number, the loss. Its gradient says which way to turn each knob to make that number smaller,
-and gradient descent turns them a little, 60 times, from a bad first guess (`w = -2, b = 2`) to
-the best line. A closed-form solution gives the exact answer to check against. You also see what
-the learning rate does: too small and you run out of steps, too large and every step lands
-farther away than the last. Everything is NumPy, about 55 lines of code once you take out the
-comments, and the same fit is then repeated with scikit-learn and PyTorch.
+> Module 1, Learning from data · lesson 1 · [open the interactive page](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/)
+
+You fit a straight line to 20 noisy points with gradient descent, in NumPy, and check the result
+against the exact answer. You also see what the learning rate does: too small and you run out of
+steps, too large and every step lands farther away than the last.
 
 ![Gradient descent finding the line](../../../web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif)
 
-**Interactive lesson:** <https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/>
+## What is here
+
+| File                        | What it does                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `linear_regression.py`      | The model, the loss, its gradients and the closed-form solution. Start here.     |
+| `gradient_descent.py`       | The update loop, and the largest learning rate that still converges.             |
+| `data.py`                   | The toy dataset: points scattered around a line you know.                        |
+| `with_libraries.py`         | The same fit with scikit-learn and with PyTorch autograd.                        |
+| `demo.py`                   | Prints the run below.                                                            |
+| `export.py`                 | Writes `run.json` and `lr_sweep.json`, the data the interactive page shows.      |
+| `test_linear_regression.py` | Gradients against finite differences, convergence, agreement with the libraries. |
+
+The two core files hold about 60 lines of code once you take out comments, docstrings and blank
+lines.
 
 ## Run it
 
@@ -20,14 +30,12 @@ From the repository root:
 ```bash
 uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo     # watch it learn
 uv run python -m lessons.m01_learning_from_data.l01_linear_regression.export   # regenerate the page's data
-uv run pytest lessons/m01_learning_from_data/l01_linear_regression             # the tests
+uv run pytest lessons/m01_learning_from_data/l01_linear_regression             # tests
 ```
 
 Each command takes a few seconds on a laptop CPU. Nothing is downloaded.
 
-## Expected output
-
-The demo prints exactly this (the data is seeded, and a test compares this block with the real
+Expected output of the demo (the data is seeded, and a test compares this block with the real
 output):
 
 ```text
@@ -51,33 +59,42 @@ lr = 0.55  oscillating  loss = 0.0719
 lr = 0.65  diverging    loss = 1,380,429.5124
 ```
 
-## Files
+## How it works
 
-| File                        | What it is                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `linear_regression.py`      | The model, the loss, its gradients and the closed-form solution. Start here.     |
-| `gradient_descent.py`       | The update loop, and the largest learning rate that still converges.             |
-| `data.py`                   | The toy dataset: points scattered around a line you know.                        |
-| `with_libraries.py`         | The same fit with scikit-learn and with PyTorch autograd.                        |
-| `demo.py`                   | Prints the run above.                                                            |
-| `export.py`                 | Writes `run.json` and `lr_sweep.json`, the data the interactive page shows.      |
-| `test_linear_regression.py` | Gradients against finite differences, convergence, agreement with the libraries. |
+The model is a line, `ŷ = w·x + b`, with two knobs: `w` is its slope and `b` is its height at
+x = 0. `mse_loss` turns "how wrong is this line?" into one number, the mean of the squared
+errors. `gradients` returns the slope of that number along each knob, and `gradient_descent`
+repeats one update from a bad first guess (`w = -2, b = 2`):
 
-## What to notice
+```text
+w ← w − lr · mean(2 · error · x)
+b ← b − lr · mean(2 · error)          where error = ŷ − y
+```
 
-- **Two roads, one answer, and it is not the "true" one.** Gradient descent and the closed form
-  both end at `w = 0.7414, b = 0.5278`. The data was generated with 0.8 and 0.5. The model
-  recovers the line that fits these 20 noisy points best, which is not the line that made them.
-  The loss also stops at 0.0719, not at 0: that is the noise, which no straight line can explain.
+Three things to notice in the output above:
+
+- **Two roads, one answer, and it is not the "true" one.** Gradient descent and
+  `fit_closed_form` both end at `w = 0.7414, b = 0.5278`. The data was generated with 0.8 and
+  0.5. The model recovers the line that fits these 20 noisy points best, which is not the line
+  that made them. The loss stops at 0.0719, not at 0: that is the noise, which no straight line
+  can explain.
 - **Fast, then slow.** The first 10 steps take the loss from 14.29 to 0.11. The next 10 only take
-  it from 0.11 to 0.07. Nothing changed in the algorithm: the gradient shrinks as the bottom gets
-  closer, so the steps shrink with it.
-- **The learning rate has a hard limit, and you can compute it.** For this data it is 0.6025. At
-  0.02, 40 steps are not enough. At 0.55 every step jumps over the best `w` and still lands
-  closer. At 0.65, just 8% past the limit, the loss is over a million after 40 steps.
+  it from 0.11 to 0.07. The gradient shrinks as the bottom gets closer, so the steps shrink too.
+- **The learning rate has a hard limit, and you can compute it.** `stable_learning_rate_limit`
+  returns 2 divided by the largest curvature of the loss, 0.6025 for this data. At 0.02, 40
+  steps are not enough. At 0.55 every step jumps over the best `w` and still lands closer. At
+  0.65, 8% past the limit, the loss is over a million after 40 steps.
+
+The page explains where the gradient formulas and the limit come from.
 
 ## Go deeper
 
-The [interactive lesson](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/)
-lets you drag the points, watch the ball roll down the loss surface and push the learning rate
-past the limit yourself. It also explains where the gradient formulas and the limit come from.
+- Sebastian Ruder, _An overview of gradient descent optimization algorithms_ (2016),
+  [arXiv:1609.04747](https://arxiv.org/abs/1609.04747). What changes when the data is too large
+  to use all of it in every step, and the variants (momentum, Adam) that later lessons build on.
+- Gabriel Goh, _Why Momentum Really Works_, Distill (2017),
+  [distill.pub/2017/momentum](https://distill.pub/2017/momentum/). Its first sections analyze
+  plain gradient descent on a bowl like this one and derive the 2 / λ limit.
+- Ian Goodfellow, Yoshua Bengio and Aaron Courville, _Deep Learning_ (2016), section 4.3,
+  "Gradient-Based Optimization", free at [deeplearningbook.org](https://www.deeplearningbook.org/).
+  The same idea stated for any number of knobs.

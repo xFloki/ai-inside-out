@@ -62,7 +62,11 @@
     if (!run) return { w0: 0, w1: 0, b: 0 };
     const i = Math.min(lastStep - 1, Math.floor(position));
     const t = position - i;
-    return { w0: lerp(run.w0[i], run.w0[i + 1], t), w1: lerp(run.w1[i], run.w1[i + 1], t), b: lerp(run.b[i], run.b[i + 1], t) };
+    return {
+      w0: lerp(run.w0[i], run.w0[i + 1], t),
+      w1: lerp(run.w1[i], run.w1[i + 1], t),
+      b: lerp(run.b[i], run.b[i + 1], t),
+    };
   });
 
   // ------------------------------------------------------------------ layout
@@ -84,21 +88,41 @@
     const cx = (-b * w0) / n2;
     const cy = (-b * w1) / n2;
     const reach = 4 / n2; // logit 4 is 4 / |w| away from the boundary, along w / |w|
-    return { x1: px(cx - reach * w0), y1: py(cy - reach * w1), x2: px(cx + reach * w0), y2: py(cy + reach * w1) };
+    return {
+      x1: px(cx - reach * w0),
+      y1: py(cy - reach * w1),
+      x2: px(cx + reach * w0),
+      y2: py(cy + reach * w1),
+    };
   });
   const STOPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((z) => {
     const p = sigmoid(z);
-    return { offset: (z + 4) / 8, kind: p < 0.5 ? 'neg' : 'pos', strength: Math.abs(2 * p - 1) * 46 };
+    return {
+      offset: (z + 4) / 8,
+      kind: p < 0.5 ? 'neg' : 'pos',
+      strength: Math.abs(2 * p - 1) * 46,
+    };
   });
   const segment = $derived(boundarySegment(model, R));
-  const wrong = $derived(points ? points.x.map((x, i) => probability(model, x, points.y[i]) >= 0.5 !== (points.label[i] === 1)) : []);
+  const wrong = $derived(
+    points
+      ? points.x.map(
+          (x, i) => probability(model, x, points.y[i]) >= 0.5 !== (points.label[i] === 1),
+        )
+      : [],
+  );
 
   // --------------------------------------------------------------- loss chart
   const C = { left: 34, right: 12, top: 10, bottom: 22 };
   const lossMax = 1;
   const lx = (s: number) => C.left + (s / lastStep) * (chartW - C.left - C.right);
-  const ly = (v: number) => chartH - C.bottom - (Math.min(v, lossMax) / lossMax) * (chartH - C.top - C.bottom);
-  const lossPath = $derived(run ? run.loss.map((v, s) => `${s ? 'L' : 'M'}${lx(s).toFixed(1)},${ly(v).toFixed(1)}`).join('') : '');
+  const ly = (v: number) =>
+    chartH - C.bottom - (Math.min(v, lossMax) / lossMax) * (chartH - C.top - C.bottom);
+  const lossPath = $derived(
+    run
+      ? run.loss.map((v, s) => `${s ? 'L' : 'M'}${lx(s).toFixed(1)},${ly(v).toFixed(1)}`).join('')
+      : '',
+  );
   const lossSoFar = $derived(
     run
       ? run.loss
@@ -110,8 +134,10 @@
 
   const NOTES: Record<DatasetName, string> = {
     blobs: 'Two clouds with a gap between them: one straight line is enough.',
-    moons: 'Two interleaved moons: a straight line gets most of the points and can never get all of them.',
-    circles: 'A ring around a blob: no straight line can split them, so the model stays near a coin flip. This is the limit that neural networks remove.',
+    moons:
+      'Two interleaved moons: a straight line gets most of the points and can never get all of them.',
+    circles:
+      'A ring around a blob: no straight line can split them, so the model stays near a coin flip. This is the limit that neural networks remove.',
   };
 
   function restart() {
@@ -137,12 +163,27 @@
   <Scene timeline={tl} {ready} speeds>
     {#snippet children()}
       <div class="layout" class:is-wide={wide} use:box.observe>
-        <svg width={size} height={size} role="img" aria-label={`Two classes of points and the decision boundary after ${step} steps of training`}>
+        <svg
+          width={size}
+          height={size}
+          role="img"
+          aria-label={`Two classes of points and the decision boundary after ${step} steps of training`}
+        >
           <defs>
             {#if field}
-              <linearGradient id={`${uid}-field`} gradientUnits="userSpaceOnUse" x1={field.x1} y1={field.y1} x2={field.x2} y2={field.y2}>
+              <linearGradient
+                id={`${uid}-field`}
+                gradientUnits="userSpaceOnUse"
+                x1={field.x1}
+                y1={field.y1}
+                x2={field.x2}
+                y2={field.y2}
+              >
                 {#each STOPS as stop (stop.offset)}
-                  <stop offset={stop.offset} stop-color={`color-mix(in oklab, ${kindVar(stop.kind as 'neg' | 'pos')} ${stop.strength}%, transparent)`} />
+                  <stop
+                    offset={stop.offset}
+                    stop-color={`color-mix(in oklab, ${kindVar(stop.kind as 'neg' | 'pos')} ${stop.strength}%, transparent)`}
+                  />
                 {/each}
               </linearGradient>
             {/if}
@@ -154,17 +195,35 @@
           <line class="axis" x1={px(-R)} x2={px(R)} y1={py(0)} y2={py(0)} />
           <line class="axis" x1={px(0)} x2={px(0)} y1={py(-R)} y2={py(R)} />
           {#if segment}
-            <line class="boundary" x1={px(segment[0][0])} y1={py(segment[0][1])} x2={px(segment[1][0])} y2={py(segment[1][1])} />
+            <line
+              class="boundary"
+              x1={px(segment[0][0])}
+              y1={py(segment[0][1])}
+              x2={px(segment[1][0])}
+              y2={py(segment[1][1])}
+            />
           {/if}
           {#if points}
             {#each points.x as x, i (i)}
-              <circle class="point" class:is-one={points.label[i] === 1} class:is-wrong={wrong[i]} cx={px(x)} cy={py(points.y[i])} r="4.5" />
+              <circle
+                class="point"
+                class:is-one={points.label[i] === 1}
+                class:is-wrong={wrong[i]}
+                cx={px(x)}
+                cy={py(points.y[i])}
+                r="4.5"
+              />
             {/each}
           {/if}
         </svg>
 
         <div class="side">
-          <svg width={chartW} height={chartH} role="img" aria-label="Cross-entropy loss at every training step">
+          <svg
+            width={chartW}
+            height={chartH}
+            role="img"
+            aria-label="Cross-entropy loss at every training step"
+          >
             {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}
               <line class="rule" x1={C.left} x2={chartW - C.right} y1={ly(tick)} y2={ly(tick)} />
               <text class="tick" x={C.left - 6} y={ly(tick) + 3} text-anchor="end">{tick}</text>
@@ -172,7 +231,9 @@
             {#each [0, 50, 100, 150, 200] as tick (tick)}
               <text class="tick" x={lx(tick)} y={chartH - 6} text-anchor="middle">{tick}</text>
             {/each}
-            <text class="tick" x={chartW - C.right} y={C.top + 8} text-anchor="end">loss at each training step</text>
+            <text class="tick" x={chartW - C.right} y={C.top + 8} text-anchor="end">
+              loss at each training step
+            </text>
             <path class="loss is-ahead" d={lossPath} />
             <path class="loss" d={lossSoFar} />
             {#if run}
