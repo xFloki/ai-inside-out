@@ -73,10 +73,11 @@ lesson. Come back when `docs/DESIGN.md` and the reference lesson exist.
 
 Lives in `web/src/lessons/<lessonId>/`. Rules are in `web/AGENTS.md` and `docs/DESIGN.md`.
 
-- Build it from the kit (`@kit/…`): the instrument frame, the scene and its timeline, the data
-  views and controls. If the kit lacks something, build it in your lesson folder and list it under
-  "Kit candidates" in your status file.
-- Load data with the loader from `@core/data`. Never fetch a hard-coded path.
+- Build it from the kit: `import { Piece, Scene, Step, Slider, LineChart, … } from '@kit'`. The
+  gallery at `/kit/` shows every component with its props; the rules for writing a component are
+  in `web/src/kit/README.md`. If the kit lacks something, build it in your lesson folder and list
+  it under "Kit candidates" in your status file.
+- Load data with `loadData` / `loadTensors` from `@core/data`. Never fetch a hard-coded path.
 - **A scene is a function of time or step**, never of timers: it can be paused, stepped, scrubbed
   and captured frame by frame.
 - **Tokens only.** Colors come from the design tokens, and each data color means one kind of thing
@@ -93,7 +94,9 @@ Lives in `web/src/lessons/<lessonId>/`. Rules are in `web/AGENTS.md` and `docs/D
 lengths, the voice, the terminology and notation tables.
 
 - The hook is one question and the piece, before the first heading.
-- Code comes from the repo through `CodeFromRepo`, never pasted.
+- Code comes from the repo through `CodeFromRepo` (`file=` and `region=`), never pasted. Prose
+  components (`Callout`, `Term`, `Figure`, `Exercise`, `CodeFromRepo`) come from `@kit/prose`;
+  terms link to the glossary in `web/src/data/glossary.ts`.
 - Each formula is followed by what it does in plain words and by the same computation on the
   small example.
 - Three to five "Check yourself" items; at least one needs the piece to answer.
@@ -117,12 +120,15 @@ still fails after five rounds, write it under "Known gaps" in your status file a
 
 ## 8. Look at it
 
-`pnpm verify <lessonId>` (part of the gate) writes screenshots for desktop, 360 px mobile and the
-dark theme, and prints where. **Open each PNG with the Read tool and look.** Check: nothing
-overflows or overlaps, the piece is visible without scrolling far, labels are readable, the data
-colors mean what they should, the dark theme is intact, and the page looks like the reference
-lesson's sibling. Then operate the piece in your head against the data: does "try this" do what
-the text says? Fix what is wrong and run the gate again.
+`pnpm verify <lessonId>` (part of the gate) writes screenshots to `web/.verify/<lessonId>/`:
+`desktop.png`, `mobile.png` (360 px) and `dark.png` for the whole page, and
+`piece-<id>-desktop.png` / `piece-<id>-mobile.png` for each piece. **Open them with the Read tool
+and look**, the piece crops first. Check: nothing overflows or overlaps, the piece is visible
+without scrolling far, labels are readable, the data colors mean what they should, the dark theme
+is intact, and the page looks like the reference lesson's sibling. Then operate the piece in your
+head against the data: does "try this" do what the text says? For a state you cannot see in the
+default screenshot, `node web/scripts/shot.mjs` takes one of any element. Fix what is wrong and
+run the gate again. A passing check does not mean the page looks right.
 
 ## 9. Media (star lessons)
 
