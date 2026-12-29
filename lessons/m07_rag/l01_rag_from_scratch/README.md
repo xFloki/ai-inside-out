@@ -16,6 +16,7 @@ Chunk, embed, retrieve, generate.
 | `evaluate.py`           | Hit rate at k: how often a chunk that contains the evidence is among the k retrieved               |
 | `demo.py`               | Ask one question and print every step                                                              |
 | `record.py`             | Asks a real local model each preset question with and without retrieval                            |
+| `permission.py`         | A control: the same questions without excerpts, but allowed to say that the handbook does not say  |
 | `recorded_answers.json` | What the model said (committed, so nothing else needs a language model)                            |
 | `with_libraries.py`     | The same search with `sentence-transformers` and scikit-learn                                      |
 | `export.py`             | Writes the data the page shows to `web/public/data/m07_rag/l01_rag_from_scratch/`                  |
