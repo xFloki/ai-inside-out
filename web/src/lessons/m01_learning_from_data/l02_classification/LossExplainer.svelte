@@ -39,7 +39,7 @@
     const right = p >= 0.5 === (label === 1);
     const sure = Math.abs(z) >= 2;
     if (Math.abs(z) < 0.05)
-      return 'On the boundary the model says 50%, and the loss is log 2 ≈ 0.69 whatever the true class is.';
+      return 'On the boundary the model says 50%, and the loss is ln 2 ≈ 0.69 whatever the true class is.';
     if (right && sure)
       return 'Confident and right: the loss is close to 0, and pushing further gains almost nothing.';
     if (right)
@@ -142,7 +142,7 @@
     <Readout label="logit z" value={fmtSigned(z)} kind="param" />
     <Readout label="p(class 1)" value={fmt(p, 3)} kind="prob" />
     <Readout label="p(true class)" value={fmt(pTrue, 3)} kind="prob" />
-    <Readout label="loss" value={fmt(loss, 3)} kind="grad" large hint="−log p(true class)" />
+    <Readout label="loss" value={fmt(loss, 3)} kind="grad" large hint="−ln p(true class)" />
     <Legend
       items={[
         { kind: 'prob', label: 'probability', mark: 'line' },

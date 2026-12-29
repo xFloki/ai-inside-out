@@ -73,6 +73,9 @@
   const scale = $derived(planeScale(size, RANGE));
 
   const matrixOf = (index: number): Mat2 => presets[index]?.matrix ?? IDENTITY;
+  $effect(() => {
+    if (custom && custom.t !== tl.t) custom = null;
+  });
   const live = $derived(custom && custom.t === tl.t ? custom.m : null);
 
   const shown = $derived.by((): Mat2 => {

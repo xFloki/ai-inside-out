@@ -160,7 +160,7 @@
   );
 
   const NOTES: Record<DatasetName, string> = {
-    blobs: 'Two clouds with a gap between them: one straight line is enough.',
+    blobs: 'Two clouds that barely touch: one straight line is almost enough.',
     moons:
       'Two interleaved moons: a straight line gets most of the points and can never get all of them.',
     circles:

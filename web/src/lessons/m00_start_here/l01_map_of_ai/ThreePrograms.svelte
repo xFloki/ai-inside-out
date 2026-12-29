@@ -48,7 +48,7 @@
     const score = data.word_scores[word] ?? 0;
     return `background:${signMix(Math.sign(score) * Math.min(1, Math.abs(score) / maxScore) * 0.7)}`;
   }
-  const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
+  const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2)}`;
 
   function reset() {
     program = 'rule';
@@ -92,7 +92,7 @@
         {:else}
           Nobody wrote a rule. The program counted words in 12 labeled messages and gave each word a
           score: positive leans spam, negative leans not spam. A message is spam when its scores add
-          up to more than zero.
+          up to more than zero. (Scores are shown rounded, so a sum can look off by 0.01.)
         {/if}
       </p>
       <table>

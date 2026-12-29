@@ -14,7 +14,9 @@
   const PAD = { left: 34, right: 12, top: 12, bottom: 24 };
 
   let x = $state(1);
-  let h = $state(1);
+  let gap = $state(1);
+  // Two digits, so the number on the slider is the number the slope uses.
+  const h = $derived(Number(gap.toPrecision(2)));
 
   const box = new ElementSize(640, 320);
   const width = $derived(Math.max(260, box.width));
@@ -55,7 +57,7 @@
 
   function reset() {
     x = 1;
-    h = 1;
+    gap = 1;
   }
 </script>
 
@@ -130,7 +132,7 @@
     <Slider label="x" bind:value={x} min={-2} max={2} step={0.1} format={(v) => num(v, 1)} />
     <Slider
       label="h, the gap"
-      bind:value={h}
+      bind:value={gap}
       min={0.01}
       max={1}
       log

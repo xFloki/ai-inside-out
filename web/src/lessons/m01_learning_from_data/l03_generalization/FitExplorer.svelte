@@ -240,8 +240,8 @@
       return `A good fit: the validation error is at or near ${fmtError(globalBest)}, the lowest any setting reaches.`;
     if (degree > bestDegree)
       return 'Overfitting: the training error keeps falling while the validation error climbs. The curve is fitting the noise.';
-    if (rowBest > 1.6 * globalBest && valError <= 1.5 * rowBest)
-      return `Underfitting: the penalty is too strong. No degree does better at this λ, and the validation error is ${(valError / globalBest).toFixed(1)} times the best fit's.`;
+    if (rowBest > 1.6 * globalBest && valError <= 1.1 * rowBest)
+      return `Underfitting: the penalty is too strong. No degree does much better at this λ, and the validation error is ${(valError / globalBest).toFixed(1)} times the best fit's.`;
     return 'Underfitting: the curve is too stiff to follow the pattern. Both errors are high.';
   });
 
@@ -264,7 +264,7 @@
   data="real"
   prompt={view === 'validation'
     ? 'Press play and watch the two error curves part ways. Then set the degree to 14 and raise the regularization.'
-    : 'Compare degree 1 with degree 12. In which one do the eight curves agree, and in which one is their average right?'}
+    : 'Compare degree 1 with degree 12. In which one do the eight curves agree, and in which one is the average right?'}
   source={view === 'validation'
     ? 'lessons/m01_learning_from_data/l03_generalization/polyfit.py'
     : 'lessons/m01_learning_from_data/l03_generalization/bias_variance.py'}
