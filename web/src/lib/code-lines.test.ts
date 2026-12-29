@@ -10,7 +10,7 @@ it('gives every line its own indentation, through nested spans', () => {
       { type: 'element', children: [{ type: 'text', value: '  return 1' }] },
     ],
   };
-  codeLines.line.call({} as never, node as never, 1);
+  codeLines.line.call({} as never, node as never);
   expect(node.properties.style).toBe('--in:6');
 });
 
@@ -21,7 +21,7 @@ it('marks a block by how much room its lines need', () => {
       source: lengths.map((n) => 'x'.repeat(n)).join('\n'),
       addClassToHast: (_: never, name: string) => names.push(name),
     };
-    codeLines.pre.call(context, {} as never);
+    codeLines.pre.call(context as never, {} as never);
     return names;
   };
   expect(marks(62, 10)).toEqual([]);

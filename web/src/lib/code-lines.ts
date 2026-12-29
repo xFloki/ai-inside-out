@@ -8,20 +8,14 @@
  *
  * Used for Markdown code (astro.config.mjs) and for CodeFromRepo.
  */
+import type { ShikiConfig } from 'astro';
+
 interface Node {
   type: string;
   value?: string;
   children?: Node[];
 }
-interface Transformer {
-  name: string;
-  line(this: LineContext, node: never, line: number): void;
-  pre(this: LineContext, node: never): void;
-}
-interface LineContext {
-  source: string;
-  addClassToHast(node: never, name: string): unknown;
-}
+type Transformer = NonNullable<ShikiConfig['transformers']>[number];
 
 /** Characters that fit in one of two equal columns at the size code has there. */
 const HALF = 62;
@@ -34,16 +28,15 @@ const textOf = (node: Node): string =>
 
 export const indentOf = (line: string) => line.length - line.trimStart().length;
 
-export const codeLines: Transformer = {
+export const codeLines = {
   name: 'aio-code-lines',
   line(node) {
-    const element = node as Node & { properties: Record<string, unknown> };
-    const indent = indentOf(textOf(element));
-    if (indent) element.properties.style = `--in:${indent}`;
+    const indent = indentOf(textOf(node as Node));
+    if (indent) node.properties.style = `--in:${indent}`;
   },
   pre(node) {
     const lengths = this.source.split('\n').map((l) => l.trimEnd().length);
     if (lengths.filter((n) => n > LARGER).length >= TOO_MANY) this.addClassToHast(node, 'is-full');
     else if (lengths.some((n) => n > HALF)) this.addClassToHast(node, 'is-wide');
   },
-};
+} satisfies Transformer;
