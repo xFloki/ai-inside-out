@@ -17,8 +17,13 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/"><img src="web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif" alt="Word embeddings: animated capture of the interactive piece" width="100%"></a><br><sub><b>Word embeddings</b><br>Meaning as direction and distance; word2vec.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/"><img src="web/public/media/m07_rag/l01_rag_from_scratch/rag-pipeline.gif" alt="RAG from scratch: animated capture of the interactive piece" width="100%"></a><br><sub><b>RAG from scratch</b><br>Chunk, embed, retrieve, generate.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l03_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
 </tr>
 </table>
 
@@ -69,7 +74,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**13 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
+**18 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -112,12 +117,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(1/4)</sub></summary>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(2/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/) | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
-| ◐ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
+| ● | ★ Word embeddings | Meaning as direction and distance; word2vec. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/) | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
 | ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
 | ◐ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
 
@@ -167,15 +172,15 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(0/6)</sub></summary>
+<details open>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(4/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ RAG from scratch | Chunk, embed, retrieve, generate. | planned | [code](lessons/m07_rag/l01_rag_from_scratch/) |
-| ◐ | Chunking | Size, overlap and structure-aware splitting. | planned | [code](lessons/m07_rag/l02_chunking/) |
-| ◐ | ★ Vector search | Brute force, IVF, HNSW and product quantization. | planned | [code](lessons/m07_rag/l03_vector_search/) |
-| ◐ | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | planned | [code](lessons/m07_rag/l04_hybrid_and_rerank/) |
+| ● | ★ RAG from scratch | Chunk, embed, retrieve, generate. | [open](https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/) | [code](lessons/m07_rag/l01_rag_from_scratch/) |
+| ● | Chunking | Size, overlap and structure-aware splitting. | [open](https://xfloki.github.io/ai-inside-out/rag/chunking/) | [code](lessons/m07_rag/l02_chunking/) |
+| ● | ★ Vector search | Brute force, IVF, HNSW and product quantization. | [open](https://xfloki.github.io/ai-inside-out/rag/vector-search/) | [code](lessons/m07_rag/l03_vector_search/) |
+| ● | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | [open](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) | [code](lessons/m07_rag/l04_hybrid_and_rerank/) |
 | ○ | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | planned | planned |
 | ○ | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | planned | planned |
 
