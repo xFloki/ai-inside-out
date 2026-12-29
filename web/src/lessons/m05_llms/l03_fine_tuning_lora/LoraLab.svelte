@@ -187,7 +187,8 @@
                 B is {d} × {run.rank} and A is {run.rank} × {d}: {count((run.rank ?? 0) * 2 * d)} trained
                 numbers stand for a change to all {count(d * d)}.
               {:else if stop.kind === 'full'}
-                All {count(d * d)} numbers of this matrix moved freely.
+                All {count(d * d)} numbers of this matrix moved, on average by less than with LoRA. The
+                color scale is the same at every stop.
               {:else}
                 The {count(d * d)} pretrained numbers of this matrix, untouched. A and B will go in the
                 dashed strips.
@@ -235,7 +236,7 @@
         Loading…
       {:else if stop.kind === 'base'}
         No fine-tuning. The pretrained model has hardly seen words in capitals: its loss on them is
-        {fmt(run.loss_new, 2)}, worse than guessing uniformly (4.17).
+        {fmt(run.loss_new, 2)}, worse than guessing every character uniformly.
       {:else if stop.kind === 'lora'}
         LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
         {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of the

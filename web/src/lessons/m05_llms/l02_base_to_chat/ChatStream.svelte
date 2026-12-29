@@ -202,8 +202,8 @@
         The model writes one token. It goes onto the end of the stream, and the model reads
         everything again to choose the next one.
       {:else}
-        The model chooses {endToken}. The chat program sees it, stops asking for tokens, and hands
-        the turn back to you.
+        The most likely token is now {endToken}. The chat program picks it, stops asking for tokens,
+        and hands the turn back to you.
       {/if}
     {/snippet}
 
