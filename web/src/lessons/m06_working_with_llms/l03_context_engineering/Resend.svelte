@@ -40,8 +40,9 @@
       };
     }),
   );
-  const labelEvery = $derived(slot < 44 ? Math.ceil(44 / slot) : 1);
-  const labeled = (call: number) => call === calls || (calls - call) % labelEvery === 0;
+  // When the columns are thin, only the last one is labeled: other labels would run into their neighbor.
+  const labeled = (call: number) => slot >= 44 || call === calls;
+  const labelX = (x: number) => Math.min(x + barWidth / 2, box.width - 20);
 
   function reset() {
     calls = START.calls;
@@ -85,7 +86,7 @@
         {#if labeled(c.call)}
           <text
             class="value"
-            x={c.x + barWidth / 2}
+            x={labelX(c.x)}
             y={base - c.repeated - c.fresh - 6}
             text-anchor="middle"
           >
@@ -101,13 +102,7 @@
 
   {#snippet readout()}
     <Readout label="written" hint="tokens" value={result.written.toLocaleString('en-US')} />
-    <Readout
-      label="sent"
-      hint="tokens"
-      value={result.sent.toLocaleString('en-US')}
-      kind="token"
-      large
-    />
+    <Readout label="sent" hint="tokens" value={result.sent.toLocaleString('en-US')} large />
     <Readout label="sent before" value={fmtPct(1 - result.written / result.sent)} />
     <Legend
       items={[

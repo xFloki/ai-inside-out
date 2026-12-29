@@ -47,7 +47,7 @@ There is a third, softer limit. Models use a long prompt unevenly: Liu et al. (2
 
 ## Inside
 
-The conversation in the first piece has 12 rounds and 19 model calls. Before anyone speaks, the prompt holds 256 tokens of <Term id="prompt">system prompt</Term> and 305 of tool definitions. The window is 2,048 tokens, small on purpose, and 256 of them are reserved for the answer. That leaves 1,792 for the prompt.
+The conversation in the first piece has 12 rounds and 19 model calls. Before anyone speaks, the prompt holds 256 tokens of <Term id="prompt">system prompt</Term> and 305 of tool definitions. A tool is a function the model can ask the application to run, such as an order lookup; the result comes back as another message (<Term id="tool-use">tool use</Term> is the next lesson). The window is 2,048 tokens, small on purpose, and 256 of them are reserved for the answer. That leaves 1,792 for the prompt.
 
 **1. Before each call, count.** Add up the blocks and compare with 1,792. The largest are tool results: the first order lookup is 540 tokens, and the customer's question that caused it is 23.
 
@@ -55,12 +55,12 @@ The conversation in the first piece has 12 rounds and 19 model calls. Before any
 
 **3. If it does not fit, choose what goes.** At call 7 the prompt would be 2,035 tokens. Here the strategies part ways:
 
-| Strategy           | What it does at call 7                                       | Prompt after | What it loses                 |
-| ------------------ | ------------------------------------------------------------ | ------------ | ----------------------------- |
-| Keep everything    | nothing, so the call is rejected, and so is every later one  | 2,035        | the conversation              |
-| Sliding window     | drops the oldest round                                       | 1,410        | whatever was said in it       |
-| Clear tool results | swaps the oldest tool result for a one-line placeholder      | 1,503        | details nobody repeated       |
-| Compact            | asks the model to summarize the old rounds, 926 tokens to 87 | 1,196        | whatever the summary left out |
+| Strategy           | What it does at call 7                                              | Prompt after | What it loses                 |
+| ------------------ | ------------------------------------------------------------------- | ------------ | ----------------------------- |
+| Keep everything    | nothing: too little room for an answer, now and in every later call | 2,035        | the conversation              |
+| Sliding window     | drops the oldest round                                              | 1,410        | whatever was said in it       |
+| Clear tool results | swaps the oldest tool result for a one-line placeholder             | 1,503        | details nobody repeated       |
+| Compact            | asks the model to summarize the old rounds, 926 tokens to 87        | 1,196        | whatever the summary left out |
 
 ### Why the assistant forgot the day
 
@@ -68,13 +68,13 @@ Select **Sliding window** and step to call 15. The delivery day was agreed in ro
 
 Clearing tool results keeps both facts, because the dialogue around the results stays. It works here for a reason you can reuse: the assistant's own messages had already repeated the parts of the order that mattered.
 
-Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." Nobody reading that could tell who or what 16 is.
+Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." It no longer says that 16 is a neighbor, so a model that reads it has to guess. (A fact counts as gone here when its wording is no longer in the prompt.)
 
 ### What the order of the blocks costs
 
-A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. At the prices in the piece, a token read from the cache costs a twentieth of a normal input token, and a token written to it costs a quarter more.
+A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
 
-Turn on **Prompt caching**. When a conversation only grows, each prompt starts with the whole previous one, so 78% to 85% of the tokens come from the cache. Then look at call 7 under the sliding window. Dropping the first round moves everything after the tool definitions, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
+Turn on **Prompt caching**. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens come from the cache. With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
 
 That repeats over the whole conversation, at the Sonnet 5.6 prices in the piece:
 
@@ -149,7 +149,7 @@ Two of the strategies also exist on the server, as beta features (checked on Dec
 - **Forgetting the answer.** Prompt and answer share the window. Without a reserve, a prompt that fits can still leave the answer cut in half.
 - **Treating a larger window as memory.** It ends with the conversation. Facts that must survive belong in storage that you search, which is what the memory lesson in module 8 builds.
 
-What is simplified here: tokens are counted with the tokenizer of Qwen3-1.7B, which also wrote the summaries. Other models count differently. The customer, the store and the assistant's replies were written for this lesson and replayed the same way under every strategy. Real caches also have a minimum length and expire after some minutes.
+What is simplified here: tokens are counted with the tokenizer of Qwen3-1.7B, which also wrote the summaries. Other models count differently. The customer, the store and the assistant's replies were written for this lesson and replayed the same way under every strategy. That is kind to the strategies: at call 15 the correct answer joins the conversation even when the model could not have given it, and brings the lost facts back. Real caches also have a minimum length and expire after some minutes.
 
 ## Check yourself
 
