@@ -4,7 +4,7 @@
     <Readout label="loss" value={fmt(loss, 3)} kind="grad" />
     <Readout label="w" value={fmt(w)} kind="param" hint="slope" />
 
-  The swatch carries the kind's colour; the number itself stays in text ink.
+  The swatch carries the kind's color; the number itself stays in text ink.
 -->
 <script lang="ts">
   import type { ColorKind } from './kinds';

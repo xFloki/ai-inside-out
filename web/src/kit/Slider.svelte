@@ -1,5 +1,5 @@
 <!--
-  Slider: a labelled fader with its value printed beside the label.
+  Slider: a labeled fader with its value printed beside the label.
 
     <Slider label="Learning rate" bind:value={lr} min={0.001} max={1} log
             format={(v) => fmt(v, 3)} kind="param" />
@@ -19,7 +19,7 @@
     log?: boolean;
     /** How the value is printed. */
     format?: (value: number) => string;
-    /** Colour of the filled track: the kind of thing this knob controls. */
+    /** Color of the filled track: the kind of thing this knob controls. */
     kind?: ColorKind;
     disabled?: boolean;
     /** Minimum width of the control, e.g. "14rem". */
@@ -75,7 +75,7 @@
     type="range"
     min="0"
     max={RES}
-    step={log ? 1 : Math.max(1e-6, (step / (max - min)) * RES)}
+    step="any"
     value={pos}
     {disabled}
     oninput={handle}

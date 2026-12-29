@@ -67,7 +67,7 @@ export async function getCourse(): Promise<CourseModule[]> {
 }
 
 /** Previous and next lessons that have a page, in course order. */
-export async function getNeighbours(
+export async function getNeighbors(
   lessonId: string,
 ): Promise<{ prev?: CourseLesson; next?: CourseLesson }> {
   const course = await getCourse();
