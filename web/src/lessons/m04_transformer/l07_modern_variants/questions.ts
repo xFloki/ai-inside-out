@@ -4,13 +4,12 @@ import { defineQuestions } from '@kit/exercises/questions';
 export default defineQuestions([
   {
     type: 'number',
-    id: 'positions-with-a-cache',
+    id: 'latent-numbers',
     question:
-      'A prompt has 100 tokens and the model writes 50 more. With a KV cache, how many positions go through the network in total?',
-    answer: 149,
-    tolerance: 0.5,
-    explain:
-      'The first call reads the 100 prompt tokens and gives the first new token. The other 49 calls read one token each: 100 + 49 = 149. The last token written is never read.',
+      'Plain attention with 16 heads of 128 stores a key and a value per head. A latent design stores 512 numbers per token instead. How many times smaller is its cache?',
+    answer: 8,
+    tolerance: 0.01,
+    explain: '2 × 16 × 128 = 4,096 numbers per token and layer, and 4,096 / 512 = 8.',
   },
   {
     type: 'choice',

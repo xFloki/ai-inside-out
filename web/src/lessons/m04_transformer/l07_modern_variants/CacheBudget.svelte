@@ -49,7 +49,7 @@
   title="The cache of one conversation"
   data="real"
   prompt="Select each design. How many 80 GB cards does the cache alone fill?"
-  source="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
+  source="lessons/m04_transformer/l07_modern_variants/grouped_query.py"
   onreset={() => {
     length = START;
     selected = 0;
