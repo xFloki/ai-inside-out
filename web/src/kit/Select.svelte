@@ -59,7 +59,7 @@
 
 {#snippet choice(item: Option)}
   <option
-    value={items.indexOf(item)}
+    value={String(items.indexOf(item))}
     disabled={item.disabled}
     selected={items.indexOf(item) === index}
   >
