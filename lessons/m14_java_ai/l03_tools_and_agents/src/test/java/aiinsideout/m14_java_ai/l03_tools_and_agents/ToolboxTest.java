@@ -48,6 +48,10 @@ class ToolboxTest {
 
   @Test
   void everyMistakeComesBackAsASentence() throws Exception {
+    assertError(
+        "quantity must be 10000 or less, but got 100000000.",
+        "auction_price",
+        "{\"item\":\"ice core\",\"quantity\":100000000}");
     assertError("Missing argument: quantity.", "auction_price", "{\"item\":\"ice core\"}");
     assertError(
         "Missing argument: quantity.", "auction_price", "{\"item\":\"ice core\",\"quantity\":null}");

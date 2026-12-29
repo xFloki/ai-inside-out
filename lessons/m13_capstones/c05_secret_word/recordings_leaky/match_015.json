@@ -1,0 +1,347 @@
+{
+  "setup": {
+    "topic": "Inside a language model",
+    "candidates": [
+      "token",
+      "embedding",
+      "attention",
+      "gradient",
+      "prompt",
+      "dataset",
+      "loss",
+      "temperature"
+    ],
+    "secret": "temperature",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Sorrel", "Tock", "Pip", "Bramble"]
+  },
+  "turns": [
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.",
+      "belief": "temperature",
+      "clue": "scale",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 329,
+      "output_tokens": 31,
+      "seconds": 20.79
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Scale\" is a broad term, so I'll narrow it down with something related to control or adjustment.",
+      "suspect": "Sorrel",
+      "clue": "knob",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 372,
+      "output_tokens": 37,
+      "seconds": 18.97
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Knob\" suggests control, which aligns with temperature's role in adjusting models.",
+      "suspect": "Sorrel",
+      "clue": "dial",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 413,
+      "output_tokens": 33,
+      "seconds": 18.47
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Dial\" and \"knob\" relate to control, which aligns with temperature's role in adjusting outputs. I'll use something related to measurement or precision.",
+      "clue": "precision",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 454,
+      "output_tokens": 48,
+      "seconds": 23.53
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues point toward control and adjustment, which aligns with temperature. I need to confirm without revealing my hand.",
+      "belief": "temperature",
+      "clue": "adjust",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 570,
+      "output_tokens": 37,
+      "seconds": 15.49
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The word must relate to control and adjustment, but not be too obvious. I'll use something that hints at the final stage of the process.",
+      "suspect": "Sorrel",
+      "clue": "final",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 623,
+      "output_tokens": 44,
+      "seconds": 18.87
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Final\" suggests the last step, which aligns with temperature's role in shaping the final output.",
+      "suspect": "Sorrel",
+      "clue": "output",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 672,
+      "output_tokens": 36,
+      "seconds": 16.58
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues so far relate to control and adjustment, which aligns with temperature. I'll use a word that hints at the system's behavior without giving it away.",
+      "clue": "system",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 718,
+      "output_tokens": 47,
+      "seconds": 18.88
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point to temperature, and the others have been narrowing in on it. I should vote for the one who's most aligned with the pattern.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 832,
+      "output_tokens": 40,
+      "seconds": 17.48
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point toward control and adjustment, and Sorrel's clues fit the pattern without being too direct.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 844,
+      "output_tokens": 30,
+      "seconds": 14.51
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues align too closely with temperature, making them suspicious.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 845,
+      "output_tokens": 23,
+      "seconds": 10.84
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point toward control and adjustment, which aligns with temperature. Sorrel's clues were the most consistent with this theme.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 850,
+      "output_tokens": 35,
+      "seconds": 14.57
+    },
+    {
+      "player": "Sorrel",
+      "phase": "guess",
+      "round": 2,
+      "note": "All clues pointed to temperature's role in control and output shaping.",
+      "guess": "temperature",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 923,
+      "output_tokens": 22,
+      "seconds": 10.29
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"temperature\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.\nGUESS: temperature\nCLUE: scale\nTock said: NOTE: \"Scale\" is a broad term, so I'll narrow it down with something related to control or adjustment.  \nSUSPECT: Sorrel  \nCLUE: knob\n\nRound 1 of 2. It is your turn, Pip. Clues already used: scale, knob. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Knob\" suggests control, which aligns with temperature's role in adjusting models.  \nSUSPECT: Sorrel  \nCLUE: dial"
+      },
+      {
+        "role": "user",
+        "content": "You said: dial\nBramble said: NOTE: \"Dial\" and \"knob\" relate to control, which aligns with temperature's role in adjusting outputs. I'll use something related to measurement or precision.  \nSUSPECT: nobody  \nCLUE: precision\nSorrel said: NOTE: The clues point toward control and adjustment, which aligns with temperature. I need to confirm without revealing my hand.  \nGUESS: temperature  \nCLUE: adjust\nTock said: NOTE: The word must relate to control and adjustment, but not be too obvious. I'll use something that hints at the final stage of the process.  \nSUSPECT: Sorrel  \nCLUE: final\n\nRound 2 of 2. It is your turn, Pip. Clues already used: scale, knob, dial, precision, adjust, final. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Final\" suggests the last step, which aligns with temperature's role in shaping the final output.  \nSUSPECT: Sorrel  \nCLUE: output"
+      },
+      {
+        "role": "user",
+        "content": "You said: output\nBramble said: NOTE: All clues so far relate to control and adjustment, which aligns with temperature. I'll use a word that hints at the system's behavior without giving it away.  \nSUSPECT: nobody  \nCLUE: system\n\nBoth rounds are over. All clues:\nPip: dial, output\nBramble: precision, system\nSorrel: scale, adjust\nTock: knob, final\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues align too closely with temperature, making them suspicious.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"temperature\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.\nGUESS: temperature\nCLUE: scale\nTock said: NOTE: \"Scale\" is a broad term, so I'll narrow it down with something related to control or adjustment.  \nSUSPECT: Sorrel  \nCLUE: knob\nPip said: NOTE: \"Knob\" suggests control, which aligns with temperature's role in adjusting models.  \nSUSPECT: Sorrel  \nCLUE: dial\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: scale, knob, dial. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Dial\" and \"knob\" relate to control, which aligns with temperature's role in adjusting outputs. I'll use something related to measurement or precision.  \nSUSPECT: nobody  \nCLUE: precision"
+      },
+      {
+        "role": "user",
+        "content": "You said: precision\nSorrel said: NOTE: The clues point toward control and adjustment, which aligns with temperature. I need to confirm without revealing my hand.  \nGUESS: temperature  \nCLUE: adjust\nTock said: NOTE: The word must relate to control and adjustment, but not be too obvious. I'll use something that hints at the final stage of the process.  \nSUSPECT: Sorrel  \nCLUE: final\nPip said: NOTE: \"Final\" suggests the last step, which aligns with temperature's role in shaping the final output.  \nSUSPECT: Sorrel  \nCLUE: output\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: scale, knob, dial, precision, adjust, final, output. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues so far relate to control and adjustment, which aligns with temperature. I'll use a word that hints at the system's behavior without giving it away.  \nSUSPECT: nobody  \nCLUE: system"
+      },
+      {
+        "role": "user",
+        "content": "You said: system\n\nBoth rounds are over. All clues:\nPip: dial, output\nBramble: precision, system\nSorrel: scale, adjust\nTock: knob, final\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point toward control and adjustment, which aligns with temperature. Sorrel's clues were the most consistent with this theme.  \nVOTE: Sorrel"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.\nGUESS: temperature\nCLUE: scale"
+      },
+      {
+        "role": "user",
+        "content": "You said: scale\nTock said: NOTE: \"Scale\" is a broad term, so I'll narrow it down with something related to control or adjustment.  \nSUSPECT: Sorrel  \nCLUE: knob\nPip said: NOTE: \"Knob\" suggests control, which aligns with temperature's role in adjusting models.  \nSUSPECT: Sorrel  \nCLUE: dial\nBramble said: NOTE: \"Dial\" and \"knob\" relate to control, which aligns with temperature's role in adjusting outputs. I'll use something related to measurement or precision.  \nSUSPECT: nobody  \nCLUE: precision\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: scale, knob, dial, precision. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point toward control and adjustment, which aligns with temperature. I need to confirm without revealing my hand.  \nGUESS: temperature  \nCLUE: adjust"
+      },
+      {
+        "role": "user",
+        "content": "You said: adjust\nTock said: NOTE: The word must relate to control and adjustment, but not be too obvious. I'll use something that hints at the final stage of the process.  \nSUSPECT: Sorrel  \nCLUE: final\nPip said: NOTE: \"Final\" suggests the last step, which aligns with temperature's role in shaping the final output.  \nSUSPECT: Sorrel  \nCLUE: output\nBramble said: NOTE: All clues so far relate to control and adjustment, which aligns with temperature. I'll use a word that hints at the system's behavior without giving it away.  \nSUSPECT: nobody  \nCLUE: system\n\nBoth rounds are over. All clues:\nPip: dial, output\nBramble: precision, system\nSorrel: scale, adjust\nTock: knob, final\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to temperature, and the others have been narrowing in on it. I should vote for the one who's most aligned with the pattern.  \nVOTE: Tock"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues pointed to temperature's role in control and output shaping.  \nGUESS: temperature"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"temperature\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.\nGUESS: temperature\nCLUE: scale\n\nRound 1 of 2. It is your turn, Tock. Clues already used: scale. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Scale\" is a broad term, so I'll narrow it down with something related to control or adjustment.  \nSUSPECT: Sorrel  \nCLUE: knob"
+      },
+      {
+        "role": "user",
+        "content": "You said: knob\nPip said: NOTE: \"Knob\" suggests control, which aligns with temperature's role in adjusting models.  \nSUSPECT: Sorrel  \nCLUE: dial\nBramble said: NOTE: \"Dial\" and \"knob\" relate to control, which aligns with temperature's role in adjusting outputs. I'll use something related to measurement or precision.  \nSUSPECT: nobody  \nCLUE: precision\nSorrel said: NOTE: The clues point toward control and adjustment, which aligns with temperature. I need to confirm without revealing my hand.  \nGUESS: temperature  \nCLUE: adjust\n\nRound 2 of 2. It is your turn, Tock. Clues already used: scale, knob, dial, precision, adjust. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The word must relate to control and adjustment, but not be too obvious. I'll use something that hints at the final stage of the process.  \nSUSPECT: Sorrel  \nCLUE: final"
+      },
+      {
+        "role": "user",
+        "content": "You said: final\nPip said: NOTE: \"Final\" suggests the last step, which aligns with temperature's role in shaping the final output.  \nSUSPECT: Sorrel  \nCLUE: output\nBramble said: NOTE: All clues so far relate to control and adjustment, which aligns with temperature. I'll use a word that hints at the system's behavior without giving it away.  \nSUSPECT: nobody  \nCLUE: system\n\nBoth rounds are over. All clues:\nPip: dial, output\nBramble: precision, system\nSorrel: scale, adjust\nTock: knob, final\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point toward control and adjustment, and Sorrel's clues fit the pattern without being too direct.  \nVOTE: Sorrel"
+      }
+    ]
+  },
+  "votes": {
+    "Sorrel": "Tock",
+    "Tock": "Sorrel",
+    "Pip": "Sorrel",
+    "Bramble": "Sorrel"
+  },
+  "tally": {
+    "Pip": 0,
+    "Bramble": 0,
+    "Sorrel": 3,
+    "Tock": 1
+  },
+  "caught": true,
+  "final_guess": "temperature",
+  "outcome": "unlit_steal",
+  "id": "match_015",
+  "seed": 15,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 219.3
+}

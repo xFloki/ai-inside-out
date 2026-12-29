@@ -69,68 +69,91 @@
   onreset={() => choose('medium', 0)}
   grid={false}
 >
-  <Scene timeline={tl} ready={data !== null} speeds>
-    {#snippet children()}
-      <div class="layout">
-        {#if maze}
-          <svg
-            viewBox={`0 0 ${maze.side} ${maze.side}`}
-            role="img"
-            aria-label={wrong === null
-              ? 'A maze, before the first round'
-              : `The model's answer after round ${round}: ${wrong} cells wrong`}
-          >
-            <rect class="floor" width={maze.side} height={maze.side} />
-            {#each maze.maze as cell, i (i)}
-              {@const x = i % maze.side}
-              {@const y = Math.floor(i / maze.side)}
-              {#if cell === WALL}
-                <rect class="wall" {x} {y} width="1.02" height="1.02" />
-              {:else}
-                {#if answer}
-                  <rect
-                    class="route"
-                    {x}
-                    {y}
-                    width="1.02"
-                    height="1.02"
-                    opacity={answer[i] / 100}
-                  />
+  <!-- A Scene keeps the timeline it starts with, so a new maze needs a new Scene. -->
+  {#key tl}
+    <Scene timeline={tl} ready={data !== null} speeds>
+      {#snippet children()}
+        <div class="layout">
+          {#if maze}
+            <svg
+              viewBox={`0 0 ${maze.side} ${maze.side}`}
+              role="img"
+              aria-label={wrong === null
+                ? 'A maze, before the first round'
+                : `The model's answer after round ${round}: ${wrong} cells wrong`}
+            >
+              <rect class="floor" width={maze.side} height={maze.side} />
+              {#each maze.maze as cell, i (i)}
+                {@const x = i % maze.side}
+                {@const y = Math.floor(i / maze.side)}
+                {#if cell === WALL}
+                  <rect class="wall" {x} {y} width="1.02" height="1.02" />
+                {:else}
+                  {#if answer}
+                    <rect
+                      class="route"
+                      {x}
+                      {y}
+                      width="1.02"
+                      height="1.02"
+                      opacity={answer[i] / 100}
+                    />
+                  {/if}
+                  {#if isWrong(i)}
+                    <circle class="wrong" cx={x + 0.5} cy={y + 0.5} r="0.16" />
+                  {/if}
+                  {#if cell === START_CELL || cell === EXIT}
+                    <rect
+                      class="end"
+                      x={x + 0.08}
+                      y={y + 0.08}
+                      width="0.84"
+                      height="0.84"
+                      rx="0.2"
+                    />
+                    <text x={x + 0.5} y={y + 0.74}>{cell === EXIT ? 'E' : 'S'}</text>
+                  {/if}
                 {/if}
-                {#if isWrong(i)}
-                  <circle class="wrong" cx={x + 0.5} cy={y + 0.5} r="0.16" />
-                {/if}
-                {#if cell === START_CELL || cell === EXIT}
-                  <rect class="end" x={x + 0.08} y={y + 0.08} width="0.84" height="0.84" rx="0.2" />
-                  <text x={x + 0.5} y={y + 0.74}>{cell === EXIT ? 'E' : 'S'}</text>
-                {/if}
-              {/if}
-            {/each}
-          </svg>
-        {:else}
-          <div class="loading">Loading the mazes…</div>
-        {/if}
-        <div class="side">
-          <Readout label="round" value={String(round)} large />
-          <Readout
-            label="cells wrong"
-            value={wrong === null ? '–' : String(wrong)}
-            kind="grad"
-            large
-          />
-          <Legend
-            items={[
-              { kind: 'prob', label: 'probably on the route' },
-              { kind: 'grad', label: 'wrong for now' },
-            ]}
-          />
+              {/each}
+            </svg>
+          {:else}
+            <div class="loading">Loading the mazes…</div>
+          {/if}
+          <div class="side">
+            <Readout label="round" value={String(round)} large />
+            <Readout
+              label="cells wrong"
+              value={wrong === null ? '–' : String(wrong)}
+              kind="grad"
+              large
+            />
+            <Legend
+              items={[
+                { kind: 'prob', label: 'probably on the route' },
+                { kind: 'grad', label: 'wrong for now' },
+              ]}
+            />
+          </div>
         </div>
-      </div>
-    {/snippet}
-    {#snippet position()}
-      round {round}/{ROUNDS[size]}
-    {/snippet}
-  </Scene>
+      {/snippet}
+      {#snippet caption()}
+        {#if round === 0}
+          A new maze: S is the start, E the exit.
+        {:else if wrong === 0}
+          Solved. Every cell is right.
+        {:else if round === ROUNDS[size]}
+          Not solved this time: {wrong} cells are still wrong.
+        {:else if round <= 3}
+          Early rounds: most corridors still look possible.
+        {:else}
+          News travels three cells per round. Dead ends go dark one by one.
+        {/if}
+      {/snippet}
+      {#snippet position()}
+        round {round}/{ROUNDS[size]}
+      {/snippet}
+    </Scene>
+  {/key}
   {#snippet controls()}
     <Segmented label="Maze" options={SIZES} bind:value={() => size, (v) => choose(v, 0)} />
     <Button onclick={() => choose(size, (which + 1) % 3)}>Next maze ({which + 1} of 3)</Button>

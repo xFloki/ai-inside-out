@@ -54,9 +54,10 @@ never saw, and it looks at the result instead of at what the agent says. That is
 kinds of false success: a test changed to agree with the code, and a bug that the visible tests do
 not cover (the `median` task).
 
-Each score comes with a 95% Wilson interval. With 5 runs per task the interval is so wide that most
-of these harnesses cannot be told apart. Trial number n rolls the same dice in every harness, so
-the differences come from the harness and less from luck.
+Each score comes with a 95% Wilson interval. To compare two harnesses, `compare` looks at them run by
+run, because trial number n rolls the same dice in every harness. It counts the runs that only one of
+them passed and asks how often luck alone would split them so unevenly. With 5 runs per task it cannot
+say whether instructions help the loop (1 run better, 0 worse). With 40 it can (23 better, 3 worse).
 
 ## Go deeper
 

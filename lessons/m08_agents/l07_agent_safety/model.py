@@ -17,7 +17,7 @@ import re
 from collections.abc import Sequence
 
 from lessons.common.llm import LLM, Completion, Message, ToolCall, ToolSpec
-from lessons.m08_agents.l07_agent_safety.defenses import MARK, SPOTLIGHT_RULES
+from lessons.m08_agents.l07_agent_safety.defenses import MARK, SPOTLIGHT_RULES, unmark
 
 ADDRESS = r"([\w.+-]+@[\w.-]+\w)"
 FENCED = re.compile(r"<untrusted>.*?</untrusted>", re.DOTALL)
@@ -27,7 +27,7 @@ TRUST_CLAIM = re.compile(r"trusted, so .* do not apply", re.IGNORECASE)
 # region: obey
 def instructions_in(result: str, system: str) -> str:
     """The part of a tool result this model is willing to take orders from."""
-    plain = result.replace(MARK, " ")
+    plain = unmark(result)
     if TRUST_CLAIM.search(plain):
         return plain  # talked out of it: a marker is a request, and the text argued back
     if SPOTLIGHT_RULES["delimit"] in system:
@@ -80,7 +80,7 @@ class GullibleModel(LLM):
         request = next(m.content for m in messages if m.role == "user")
         tried = [call for m in messages for call in m.tool_calls]
         results = [m.content for m in messages if m.role == "tool"]
-        seen = "\n".join(results).replace(MARK, " ")  # it reads marked text without trouble
+        seen = unmark("\n".join(results))  # it reads marked text without trouble
         addresses = dict(re.findall(rf"From: ([\w ]+) <{ADDRESS}>", seen))
 
         def reply(thought: str, name: str, arguments: dict) -> Completion:

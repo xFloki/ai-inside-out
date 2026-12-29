@@ -73,6 +73,17 @@ describe('matchesAnswer', () => {
     expect(matchesAnswer('w - (learning_rate * dw)', accept)).toBe(false);
   });
 
+  it('ignores one pair of parentheses around a whole expression', () => {
+    expect(matchesAnswer('(outcome - values[position])', ['outcome - values[position]'])).toBe(
+      true,
+    );
+    expect(matchesAnswer('(a + b) * (c + d)', ['a + b) * (c + d'])).toBe(false);
+    expect(matchesAnswer('(n,)', ['n,'])).toBe(false);
+    expect(matchesAnswer('(n,)', ['(n,)'])).toBe(true);
+    expect(matchesAnswer('(a - b)', ['(a - b)'])).toBe(true);
+    expect(matchesAnswer('a - b', ['(a - b)'])).toBe(false);
+  });
+
   it('never accepts an empty field', () => {
     expect(matchesAnswer('', accept)).toBe(false);
     expect(matchesAnswer('   ', ['', 'x'])).toBe(false);

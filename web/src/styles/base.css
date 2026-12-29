@@ -340,24 +340,24 @@ html.is-capture .site-footer {
    Sketch, Aside, Stats, Recap. Reference: docs/PATTERNS.md, gallery /kit/patterns/. */
 
 /* Slot content inside a pattern flows like prose, with tighter spacing. */
-.flow > * {
+.paper-flow > * {
   margin-block: 0;
 }
-.flow > * + * {
+.paper-flow > * + * {
   margin-top: var(--sp-4);
 }
-.flow > h3,
-.flow > h4 {
+.paper-flow > h3,
+.paper-flow > h4 {
   margin-top: var(--sp-5);
 }
-.flow > :first-child {
+.paper-flow > :first-child {
   margin-top: 0;
 }
-.flow .katex-display {
+.paper-flow .katex-display {
   margin-block: var(--sp-3);
 }
-.flow pre,
-.flow figure {
+.paper-flow pre,
+.paper-flow figure {
   margin-block: 0;
 }
 
@@ -564,11 +564,19 @@ html.is-capture .site-footer {
   fill: var(--text-2);
   stroke: none;
 }
-/* On a phone a drawing shrinks to the column: larger units keep its text near 12px. */
+/* A name in code stays in one piece inside a table: it breaks at spaces, never inside a word. */
+.prose td code {
+  overflow-wrap: normal;
+}
+.prose td:first-child code {
+  white-space: nowrap;
+}
+/* On a phone a drawing shrinks to the column, so its text grows by as much as that
+   drawing shrinks (Sketch sets the size from its viewBox): a narrow one keeps 12px. */
 @media (max-width: 40rem) {
   .sketch-svg text,
   .sketch-svg .label {
-    font-size: 16px;
+    font-size: var(--sketch-text, 14px);
   }
 }
 .sketch-svg text.strong {

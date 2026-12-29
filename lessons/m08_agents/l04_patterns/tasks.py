@@ -187,13 +187,18 @@ def _review(aspect: str) -> Callable[[Sequence[Message]], str]:
     return reply
 
 
-def _vote(strictness: int) -> Callable[[Sequence[Message]], str]:
-    """A moderator that hides a comment when its severity reaches ``strictness``."""
+def _vote(strictness: int, wrong_about: str = "\0") -> Callable[[Sequence[Message]], str]:
+    """A moderator that hides a comment when its severity reaches ``strictness``.
+
+    ``wrong_about`` makes it answer the opposite when the comment contains that text, so the
+    vote has a mistake to correct.
+    """
 
     def reply(messages: Sequence[Message]) -> str:
         comment = _prompt(messages).split("Comment:")[-1].lower()
-        severity = 3 if "followers" in comment else 2 if "idiot" in comment else 1
-        return "YES" if severity >= strictness else "NO"
+        severity = 3 if "followers" in comment else 2 if "idiot" in comment else 0
+        hide = (severity >= strictness) != (wrong_about in comment)
+        return "YES" if hide else "NO"
 
     return reply
 
@@ -306,7 +311,7 @@ def scripted_model() -> ScriptedLLM:
             "for security problems": _review("security"),
             "for performance problems": _review("performance"),
             "for bugs and edge cases": _review("correctness"),
-            "Forum rules:": _vote(strictness=2),
+            "Forum rules:": _vote(strictness=2, wrong_about="garbage"),
             "You are a strict moderator": _vote(strictness=1),
             "You are a lenient moderator": _vote(strictness=3),
             "Break this task into": _plan,

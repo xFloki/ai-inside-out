@@ -1,16 +1,31 @@
 ---
 title: Multi-agent systems
-summary: 'Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt.'
+summary: 'A helper agent starts with a fresh context and returns a summary. What that buys, what it costs, and which work should never be split.'
 module: m08_agents
 order: 5
 block: B14
 level: advanced
 prerequisites: [m08_agents/l01_agent_loop, m08_agents/l04_patterns]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  Pipeline,
+  Formula,
+  Recap,
+  Tile,
+  Tiles,
+  LessonLink,
+  WalkStep,
+  Walkthrough,
+  Sketch,
+} from '@kit/prose';
+import { OrderSteps } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import SwimLanes from '@lessons/m08_agents/l05_multi_agent/SwimLanes.svelte';
 
@@ -18,11 +33,24 @@ One agent has to read nine pages to answer a question. You could split the work:
 
 <SwimLanes client:load />
 
-Four agents did keep the lead's context small, and they cost more than one agent that reads in parallel. On the second task they produced code that crashes. The model is scripted, so the runs repeat exactly, and the clash on the second task is written into the script to show what can happen. The three embedding models are made up. The loop, the delegation and the check of the final code are real. Tokens are estimated at 4 characters each. The clock is simulated: 0.5 s per model call, 0.02 s per token written and 1 s per page. Reading is free on it, which favors long contexts a little.
+Four agents did keep the lead's context small, and they cost more than one agent that reads in parallel. On the second task, a lead and two helpers produced code that crashes. The model is scripted, so the runs repeat exactly, and the clash on the second task is written into the script to show what can happen. The three embedding models are made up. The loop, the delegation and the check of the final code are real. Tokens are estimated at 4 characters each. The clock is simulated: 0.5 s per model call, 0.02 s per token written and 1 s per page. Reading is free on it, which favors long contexts a little.
 
 ## The idea in one sentence
 
-A subagent is a second agent loop with an empty context: it gives you room and parallel work, and you pay in tokens and in everything you forgot to tell it.
+<KeyIdea>
+A subagent is a second agent loop with an <span class="k-token">fresh context</span>: it gives you room and parallel work, and you pay in tokens and in everything you forgot to tell it.
+
+<Pipeline
+  slot="visual"
+  label="One delegation"
+  steps={[
+    { label: 'Lead', note: 'writes a brief', kind: 'token' },
+    { label: 'Subagent', note: 'reads a lot', kind: 'tool' },
+    { label: 'Summary', note: '17 tokens come back', kind: 'prob' },
+  ]}
+/>
+
+</KeyIdea>
 
 ## Intuition
 
@@ -40,29 +68,148 @@ Now the whole task, done three ways:
 | 1 agent, nine pages in one turn | 2           | 1,166  | 1,005                | 5.5 s  |
 | lead and 3 subagents            | 8           | 2,232  | 416                  | 10.1 s |
 
-The four agents beat the slow single agent and lose to the one that asks for everything at once. They are better at exactly one thing, the size of the lead's context. With nine short pages that does not matter. With ninety long ones, the single agent would not fit them in its context at all, and the lead would hardly notice.
+The four agents beat the slow single agent and lose to the one that asks for everything at once. They are better at exactly one thing, the size of the lead's context. With nine short pages that does not matter. Ninety pages of 2,000 tokens would put 180,000 tokens in the single agent's context, while a lead would hold only briefs and summaries, a few thousand.
+
+Parallel helpers were also slower here. The lead spends 5.1 of its 10.1 seconds writing three briefs before any helper can start.
+
+In <LessonLink id="m08_agents/l04_patterns" /> the orchestrator was code that read a plan, and each worker was one model call. Here the model itself decides to delegate, and each helper is a whole agent with tools.
 
 ## Inside
 
-**1. Every call reads the whole context again.** The cost of a run is the sum over its model calls:
+<Walkthrough>
 
-$$
-\text{tokens} = \sum_{\text{calls}} (\text{read} + \text{written})
-$$
+<WalkStep title="Every call reads the whole context again">
 
-The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens.
+The cost of a run is the sum over its model calls.
 
-**2. Splitting adds its own cost.** The lead writes three briefs and reads three summaries. Each helper needs a system <Term id="prompt">prompt</Term> and a brief. Against the agent that asks for everything in one turn there is nothing to save, because each page is read once in both designs, so 2,232 is more than 1,166. Tokens are saved only against an agent that keeps re-reading its pages. As the pages get longer, the overhead matters less.
+The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens. We count without prompt caching, which makes re-reading much cheaper (<LessonLink id="m06_working_with_llms/l03_context_engineering" />). With a cache, the slow agent can cost less than the team.
 
-**3. The brief is all the helper knows.** It does not see the user's question, the plan or the other helpers. A useful brief has four parts: the objective, the format of the answer, which tools or sources to use, and where to stop. "Look into Pico-Embed" is a wish.
+<Formula
+  slot="visual"
+  tex={String.raw`\text{tokens} = \sum_{\text{calls}} (\ktoken{\text{read}} + \kprob{\text{written}})`}
+  legend={[
+    { kind: 'token', symbol: String.raw`\text{read}`, text: 'the whole context, again' },
+    { kind: 'prob', symbol: String.raw`\text{written}`, text: 'the new reply' },
+  ]}
+/>
 
-**4. Choices get made on both sides of the wall.** Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Nobody made a mistake that they could have seen.
+</WalkStep>
+
+<WalkStep title="Splitting adds its own cost">
+
+The lead writes three briefs and reads three summaries. Each helper needs a system <Term id="prompt">prompt</Term> and a brief. Against the agent that asks for everything in one turn there is nothing to save, because each page is read once in both designs, so 2,232 is more than 1,166. Tokens are saved only against an agent that keeps re-reading its pages. As the pages get longer, the overhead matters less.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 156"
+  alt="Tokens of three ways to do the task: 5,555, 1,166 and 2,232"
+>
+  <text x="8" y="18">
+    {'one page per call: 5,555'}
+  </text>
+  <rect class="t-token s-token" x="8" y="26" width="300" height="14" rx="3" />
+  <text x="8" y="70">
+    {'all in one turn: 1,166'}
+  </text>
+  <rect class="t-token s-token" x="8" y="78" width="63" height="14" rx="3" />
+  <text x="8" y="122">
+    {'lead and 3 helpers: 2,232'}
+  </text>
+  <rect class="t-token s-token" x="8" y="130" width="121" height="14" rx="3" />
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="The brief is all the helper knows">
+
+It does not see the user's question, the plan or the other helpers. A useful brief has four parts: the objective, the format of the answer, which tools or sources to use, and where to stop. "Look into Pico-Embed" is a wish.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 150"
+  alt="A brief with its four parts filled in: objective, format, sources and limits"
+>
+  <rect class="ink" x="4" y="4" width="312" height="142" rx="4" />
+  <text class="strong" x="16" y="32">
+    {'Objective'}
+  </text>
+  <text x="112" y="32">
+    {'facts on Pico-Embed'}
+  </text>
+  <text class="strong" x="16" y="64">
+    {'Format'}
+  </text>
+  <text x="112" y="64">
+    {'one line, three facts'}
+  </text>
+  <text class="strong" x="16" y="96">
+    {'Sources'}
+  </text>
+  <text x="112" y="96">
+    {'its three pages'}
+  </text>
+  <text class="strong" x="16" y="128">
+    {'Limits'}
+  </text>
+  <text x="112" y="128">
+    {'no other models'}
+  </text>
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="Choices get made on both sides of the wall">
+
+Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Neither helper could have seen the problem. The lead could: it has both functions in its context when it pastes them together, and it does not run them.
 
 Walden Yan of Cognition put it in one line in 2025: actions carry implicit decisions, and conflicting decisions carry bad results.
 
-**5. Passing the context on fixes it and gives up the gain.** In the third mode the lead waits for `parse_line` and puts the code into the second brief. The program works, and the work is now sequential: 8.1 s and 989 tokens. One agent does the same job in 1.5 s with 104 tokens.
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 110"
+  alt="One helper names the field amount, the other names it value, and a wall stands between them"
+>
+  <rect class="ink" x="8" y="20" width="126" height="56" rx="4" />
+  <rect class="ink" x="186" y="20" width="126" height="56" rx="4" />
+  <path class="ink dashed" d="M160 6V90" />
+  <text x="18" y="42">
+    {'parse_line'}
+  </text>
+  <text class="strong" x="18" y="62">
+    {'"amount"'}
+  </text>
+  <text x="196" y="42">
+    {'total'}
+  </text>
+  <text class="strong" x="196" y="62">
+    {'"value"'}
+  </text>
+  <text x="96" y="104">
+    {'neither can see over'}
+  </text>
+</Sketch>
 
-So the question to ask is how much the parts need to know about each other. Reading many independent sources: split it. Writing one thing that must be consistent: keep it in one context.
+</WalkStep>
+
+<WalkStep title="Passing the context on fixes it and ends the parallel work">
+
+In the third mode the lead waits for `parse_line` and puts the code into the second brief. The program works, and the work is now sequential: 8.1 s and 989 tokens. One agent does the same job in 1.5 s with 104 tokens.
+
+<Pipeline
+  slot="visual"
+  label="One after the other"
+  steps={[
+    { label: 'First helper', note: 'writes parse_line', kind: 'prob' },
+    { label: 'Lead', note: 'puts it in the next brief', kind: 'token' },
+    { label: 'Second helper', note: 'writes total', kind: 'prob' },
+  ]}
+/>
+
+</WalkStep>
+
+</Walkthrough>
+
+So the question to ask is how much the parts need to know about each other. If they are independent and the reading is too much for one context, split. If they are independent and it fits, one agent with parallel calls is cheaper, and here it was also faster. Helpers can win on time when each part needs a lot of writing, because they write at the same time. If the parts must agree, keep them in one context, or settle what they share before you split.
 
 ### Agents that belong to someone else
 
@@ -100,7 +247,15 @@ Run `uv run python -m lessons.m08_agents.l05_multi_agent.tasks` to print all six
 
 ### With real libraries
 
-Agent frameworks and coding agents offer subagents as a feature: you describe a helper with a name, a prompt and a list of tools, and the main agent decides when to call it. Underneath is the `delegate` tool above. In `a2a.py` one helper sits behind a simplified A2A request, so you can see what changes when the call crosses a network: the brief becomes a message and the summary becomes an artifact. Run `uv run python -m lessons.m08_agents.l05_multi_agent.a2a` to print both.
+In the Claude Agent SDK (0.2.205, December 2026) you describe a helper with a prompt and a list of tools, and the main agent decides when to call it. Underneath is the `delegate` tool above.
+
+<CodeFromRepo
+  file="lessons/m08_agents/l05_multi_agent/with_agent_sdk.py"
+  region="sdk"
+  title="A subagent in the Claude Agent SDK"
+/>
+
+When the helper belongs to somebody else, the call crosses a network. In `a2a.py` one helper sits behind a simplified A2A request, so you can see what changes: the brief becomes a message and the summary becomes an artifact. Run `uv run python -m lessons.m08_agents.l05_multi_agent.a2a` to print both.
 
 <CodeFromRepo
   file="lessons/m08_agents/l05_multi_agent/a2a.py"
@@ -112,17 +267,49 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="Splitting work that is really one decision">
-  Two helpers that build two halves of the same thing will each fill the gaps with a guess. Split by
-  independent question, not by file or by job title. If you cannot write the brief without
-  explaining the other helper's work, do not split.
-</Callout>
-
-- **Blaming the number of agents for a slow loop.** The slow run here became three times faster by asking for nine pages in one turn. Try parallel tool calls before subagents.
-- **Trusting the summary.** The lead cannot see what a helper left out. Ask for sources in the output format, so a claim can be checked.
-- **A team that mirrors a company.** "Planner", "engineer" and "critic" sharing one task pass summaries of summaries. Each hand-off loses something.
+<Tiles>
+  <Tile mark="pitfall" title="Splitting work that is really one decision">
+    Two helpers that build two halves of the same thing will each fill the gaps with a guess. Split
+    by independent question, not by file or by job title. If you cannot write the brief without
+    explaining the other helper's work, do not split.
+  </Tile>
+  <Tile mark="pitfall" title="Blaming the number of agents for a slow loop">
+    The slow run here became three times faster by asking for nine pages in one turn. Try parallel
+    tool calls before subagents.
+  </Tile>
+  <Tile mark="pitfall" title="Trusting the summary">
+    The lead cannot see what a helper left out. Run the combined result before you answer, and ask
+    for sources in the output format, so a claim can be checked.
+  </Tile>
+  <Tile mark="pitfall" title="A team that mirrors a company">
+    "Planner", "engineer" and "critic" sharing one task pass summaries of summaries. Each hand-off
+    loses something.
+  </Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Explain what a subagent keeps out of the lead’s context, and what that costs.
+- Write a brief with an objective, a format, sources and limits.
+- Decide whether a task splits into parts or is really one decision.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="one-delegation"
+  question="Put one delegation in order."
+  steps={[
+    'The lead writes a brief',
+    'A new context starts with a system prompt and that brief',
+    'The subagent calls tools and reads what they return',
+    'Its last message goes back to the lead as a tool result',
+    'The lead writes its answer from the summaries',
+  ]}
+  explain="The subagent starts from the brief and nothing else, and only its last message returns. What it read on the way stays behind."
+/>
 
 <Quiz
   client:visible
@@ -162,7 +349,8 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 
 <Exercise title="Write the brief that would have saved it" difficulty="practice">
   In the coupled task, keep the two helpers parallel, with no code passed between them. Change only
-  the two briefs so that the program works. What did you have to decide before delegating?
+  the two briefs, in `_lead_coder` in `tasks.py`, so that the program works. Each scripted
+  helper uses the first field name it finds in quotes or backticks in its own brief. What did you have to decide before delegating?
 
 <Fragment slot="hint">Which word did each helper have to invent?</Fragment>
 

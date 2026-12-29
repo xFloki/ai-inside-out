@@ -18,13 +18,14 @@ You are given a lesson id such as `m04_transformer/l05_build_a_gpt`. Work from t
    folder for everything you run (the scripts are described in `web/scripts/README.md`):
 
    ```bash
-   export AIO_DIST=/tmp/visual-review/dist
-   pnpm verify m01_learning_from_data/l01_linear_regression <lessonId> --out /tmp/visual-review/shots
+   export V=$(mktemp -d) && echo $V   # shell state may not persist: reuse the printed path
+   export AIO_DIST=$V/dist
+   pnpm verify m01_learning_from_data/l01_linear_regression <lessonId> --out $V/shots
    ```
 
    That builds once and writes, for the reference lesson and for the lesson under review,
    `desktop.png`, `mobile.png` (360 px) and `dark.png`, plus one `piece-<id>-desktop.png` and
-   `piece-<id>-mobile.png` per piece, under `/tmp/visual-review/shots/<lessonId>/`. If verify
+   `piece-<id>-mobile.png` per piece, under `$V/shots/<lessonId>/`. If verify
    reports a failure for the lesson under review, that is a must-fix: quote it.
 
 3. Open **every** screenshot of the lesson under review with the Read tool, and the reference
@@ -34,7 +35,7 @@ You are given a lesson id such as `m04_transformer/l05_build_a_gpt`. Work from t
    open them:
 
    ```bash
-   ffmpeg -v error -i web/public/media/<lessonId>/<piece>.mp4 -vf fps=5/8 -frames:v 5 /tmp/visual-review/<piece>-%d.png
+   ffmpeg -v error -i web/public/media/<lessonId>/<piece>.mp4 -vf fps=5/8 -frames:v 5 $V/<piece>-%d.png
    ```
 
    The frames must differ from each other in a way that shows the mechanism progressing. A scene

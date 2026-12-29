@@ -10,6 +10,7 @@
   import { Button, Piece, Scene, Timeline } from '@kit';
   import { loadTensors } from '@core/data';
   import { createRng } from '@core/rng';
+  import CellLegend from './CellLegend.svelte';
   import CharCells from './CharCells.svelte';
   import { decode, encode, LENGTH, MASK, unmaskRound, type Weights } from './engine';
 
@@ -26,7 +27,9 @@
   /** The line after every round. Only the first entry until the learner presses Fill. */
   let frames = $state.raw<number[][]>([toIds(PRESETS[0].text)]);
   let tl = $state.raw(new Timeline({ duration: 1, steps: 1 }));
-  let seed = 0;
+  /** The first seed. From here on, Two gaps shows both of its answers within three presses. */
+  const FIRST_SEED = 11;
+  let seed = FIRST_SEED;
 
   onMount(async () => {
     try {
@@ -71,7 +74,7 @@
   }
 
   function reset() {
-    seed = 0;
+    seed = FIRST_SEED;
     load(PRESETS[0].text);
   }
 </script>
@@ -100,12 +103,16 @@
         oninput={(e) => load(e.currentTarget.value)}
       />
     </label>
-    <Scene timeline={tl} transport={frames.length > 1}>
-      {#snippet children()}
-        <CharCells text={decode(canvas)} {before} {given} label="The line" />
-      {/snippet}
-      {#snippet position()}round {at}{/snippet}
-    </Scene>
+    <!-- A Scene keeps the timeline it starts with, so a new line needs a new Scene. -->
+    {#key tl}
+      <Scene timeline={tl} transport={frames.length > 1}>
+        {#snippet children()}
+          <CharCells text={decode(canvas)} {before} {given} label="The line" />
+        {/snippet}
+        {#snippet position()}round {at}{/snippet}
+      </Scene>
+    {/key}
+    <CellLegend given />
     <p class="status" aria-live="polite">
       {#if failed}
         The model could not be loaded.
@@ -118,7 +125,7 @@
       {:else if canvas.includes(MASK)}
         {canvas.filter((id) => id === MASK).length} characters to go
       {:else}
-        Done. Press Fill again for another answer.
+        Done. Press Fill again: is the answer always different?
       {/if}
     </p>
   </div>

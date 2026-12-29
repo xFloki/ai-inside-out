@@ -63,11 +63,20 @@ Follow one token, "cat", in the sequence "the cat sat down". It arrives as a vec
 
 <Walkthrough label="One token through one head">
 <WalkStep title="Make a query">
-Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. Out comes the query of "cat", $[-0.5, 1]$. Two more matrices, $W_K$ and $W_V$, turn the same $\mathbf{x}$ into its key and its value.
+Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. In the <LessonLink id="m00_start_here/l02_math_you_need">math lesson</LessonLink> the matrix stood on the left of a column. Tokens are rows now, so the vector goes on the left, $\mathbf{x} W_Q$, and each number of the result is a dot product of $\mathbf{x}$ with one column. The first is $-1 + 0.5 + 0.5 - 0.5 = -0.5$. Out comes the query of "cat", $[-0.5, 1]$.
+
+Two more matrices, $W_K$ and $W_V$, turn the same $\mathbf{x}$ into its key and its value.
 
 Every token goes through the same three matrices. That is the "self" in the name: queries, keys and values all come from one sequence.
 
 <Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} &\kvector{\begin{pmatrix} 1 & 0.5 & -0.5 & 0.5 \end{pmatrix}} \kparam{\begin{pmatrix} -1 & 0 \\ 1 & 0 \\ -1 & -1 \\ -1 & 1 \end{pmatrix}} \\ &\quad = \kvector{\begin{pmatrix} -0.5 & 1 \end{pmatrix}} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{x}`, text: 'the vector of cat' },
+      { kind: 'param', symbol: 'W_Q', text: 'the same for every token' },
+    ]}
+  />
 
 | Token | Key            | Value      |
 | ----- | -------------- | ---------- |
@@ -333,7 +342,7 @@ Doubling the input length makes four times as many scores per head. The paramete
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A small square of scores, and one twice as wide and twice as tall">
     <path class="f-attention" d="M70 62h48v48h-48z" /><path class="f-attention" data-draw="fade" style="--i: 1" d="M210 14h96v96h-96z" />
-    <text x="94" y="127" text-anchor="middle">T</text><text x="258" y="127" text-anchor="middle">2T</text><text class="strong" x="318" y="66">4 × scores</text>
+    <text x="94" y="127" text-anchor="middle">T</text><text x="258" y="127" text-anchor="middle">2T</text><text class="strong" x="314" y="60">4 times</text><text class="strong" x="314" y="80">the scores</text>
   </Sketch>
 </Fragment>
 </Tile>

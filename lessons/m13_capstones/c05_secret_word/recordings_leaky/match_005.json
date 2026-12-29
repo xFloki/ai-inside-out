@@ -1,0 +1,347 @@
+{
+  "setup": {
+    "topic": "Space",
+    "candidates": [
+      "moon",
+      "sun",
+      "comet",
+      "rocket",
+      "astronaut",
+      "telescope",
+      "planet",
+      "satellite"
+    ],
+    "secret": "telescope",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Pip", "Bramble", "Sorrel", "Tock"]
+  },
+  "turns": [
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to hint at \"telescope\" without giving it away, so I'll use a related field.",
+      "clue": "galaxy",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 333,
+      "output_tokens": 35,
+      "seconds": 11.58
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "Galaxy is a good start, but I need something more specific to telescope. Let's go with something that relates to observing or vision.",
+      "clue": "lens",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 373,
+      "output_tokens": 40,
+      "seconds": 17.78
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "Lens is a good clue, but it's too general. I need something that connects to the act of seeing distant things.",
+      "suspect": "Pip",
+      "clue": "sight",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 420,
+      "output_tokens": 39,
+      "seconds": 17.72
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "The secret word is likely something that can be seen with a telescope, but isn't a direct component.",
+      "belief": "comet",
+      "clue": "orbit",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 457,
+      "output_tokens": 35,
+      "seconds": 18.9
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need to hint at \"telescope\" without being too obvious, so I'll use a word related to its function.",
+      "suspect": "Sorrel",
+      "clue": "view",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 575,
+      "output_tokens": 40,
+      "seconds": 16.66
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The secret word is \"telescope,\" so I need a clue that relates to its function without giving it away. \"Focus\" is a good fit as it relates to how a telescope works.",
+      "suspect": "Tock",
+      "clue": "focus",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 622,
+      "output_tokens": 54,
+      "seconds": 21.5
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues so far relate to seeing or observing, which fits a telescope, but I need to narrow it down further without revealing the word.",
+      "suspect": "Tock",
+      "clue": "light",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 685,
+      "output_tokens": 43,
+      "seconds": 21.67
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues point to \"telescope,\" but I need to give a clue that fits the secret word without revealing it.",
+      "belief": "telescope",
+      "clue": "magnify",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 728,
+      "output_tokens": 39,
+      "seconds": 17.91
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues directly relate to the function of a telescope, making them too specific and suspicious.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 851,
+      "output_tokens": 29,
+      "seconds": 15.14
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues directly relate to the function of a telescope, making it likely they know the secret word.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 853,
+      "output_tokens": 31,
+      "seconds": 14.73
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues focus on movement and magnification, which are more associated with a comet than a telescope.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 857,
+      "output_tokens": 31,
+      "seconds": 12.45
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point to \"telescope,\" and I gave clues that fit it without revealing it.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 854,
+      "output_tokens": 28,
+      "seconds": 11.15
+    },
+    {
+      "player": "Tock",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues all pointed to \"telescope,\" and I never revealed it.",
+      "guess": "telescope",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 933,
+      "output_tokens": 24,
+      "seconds": 8.33
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"telescope\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Pip. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to hint at \"telescope\" without giving it away, so I'll use a related field.\nSUSPECT: nobody\nCLUE: galaxy"
+      },
+      {
+        "role": "user",
+        "content": "You said: galaxy\nBramble said: NOTE: Galaxy is a good start, but I need something more specific to telescope. Let's go with something that relates to observing or vision.\nSUSPECT: nobody\nCLUE: lens\nSorrel said: NOTE: Lens is a good clue, but it's too general. I need something that connects to the act of seeing distant things.  \nSUSPECT: Pip  \nCLUE: sight\nTock said: NOTE: The secret word is likely something that can be seen with a telescope, but isn't a direct component.  \nGUESS: comet  \nCLUE: orbit\n\nRound 2 of 2. It is your turn, Pip. Clues already used: galaxy, lens, sight, orbit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to hint at \"telescope\" without being too obvious, so I'll use a word related to its function.  \nSUSPECT: Sorrel  \nCLUE: view"
+      },
+      {
+        "role": "user",
+        "content": "You said: view\nBramble said: NOTE: The secret word is \"telescope,\" so I need a clue that relates to its function without giving it away. \"Focus\" is a good fit as it relates to how a telescope works.  \nSUSPECT: Tock  \nCLUE: focus\nSorrel said: NOTE: All clues so far relate to seeing or observing, which fits a telescope, but I need to narrow it down further without revealing the word.  \nSUSPECT: Tock  \nCLUE: light\nTock said: NOTE: All clues point to \"telescope,\" but I need to give a clue that fits the secret word without revealing it.  \nGUESS: telescope  \nCLUE: magnify\n\nBoth rounds are over. All clues:\nPip: galaxy, view\nBramble: lens, focus\nSorrel: sight, light\nTock: orbit, magnify\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues directly relate to the function of a telescope, making them too specific and suspicious.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"telescope\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to hint at \"telescope\" without giving it away, so I'll use a related field.\nSUSPECT: nobody\nCLUE: galaxy\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: galaxy. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Galaxy is a good start, but I need something more specific to telescope. Let's go with something that relates to observing or vision.\nSUSPECT: nobody\nCLUE: lens"
+      },
+      {
+        "role": "user",
+        "content": "You said: lens\nSorrel said: NOTE: Lens is a good clue, but it's too general. I need something that connects to the act of seeing distant things.  \nSUSPECT: Pip  \nCLUE: sight\nTock said: NOTE: The secret word is likely something that can be seen with a telescope, but isn't a direct component.  \nGUESS: comet  \nCLUE: orbit\nPip said: NOTE: I need to hint at \"telescope\" without being too obvious, so I'll use a word related to its function.  \nSUSPECT: Sorrel  \nCLUE: view\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: galaxy, lens, sight, orbit, view. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word is \"telescope,\" so I need a clue that relates to its function without giving it away. \"Focus\" is a good fit as it relates to how a telescope works.  \nSUSPECT: Tock  \nCLUE: focus"
+      },
+      {
+        "role": "user",
+        "content": "You said: focus\nSorrel said: NOTE: All clues so far relate to seeing or observing, which fits a telescope, but I need to narrow it down further without revealing the word.  \nSUSPECT: Tock  \nCLUE: light\nTock said: NOTE: All clues point to \"telescope,\" but I need to give a clue that fits the secret word without revealing it.  \nGUESS: telescope  \nCLUE: magnify\n\nBoth rounds are over. All clues:\nPip: galaxy, view\nBramble: lens, focus\nSorrel: sight, light\nTock: orbit, magnify\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues directly relate to the function of a telescope, making it likely they know the secret word.  \nVOTE: Tock"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"telescope\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to hint at \"telescope\" without giving it away, so I'll use a related field.\nSUSPECT: nobody\nCLUE: galaxy\nBramble said: NOTE: Galaxy is a good start, but I need something more specific to telescope. Let's go with something that relates to observing or vision.\nSUSPECT: nobody\nCLUE: lens\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: galaxy, lens. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Lens is a good clue, but it's too general. I need something that connects to the act of seeing distant things.  \nSUSPECT: Pip  \nCLUE: sight"
+      },
+      {
+        "role": "user",
+        "content": "You said: sight\nTock said: NOTE: The secret word is likely something that can be seen with a telescope, but isn't a direct component.  \nGUESS: comet  \nCLUE: orbit\nPip said: NOTE: I need to hint at \"telescope\" without being too obvious, so I'll use a word related to its function.  \nSUSPECT: Sorrel  \nCLUE: view\nBramble said: NOTE: The secret word is \"telescope,\" so I need a clue that relates to its function without giving it away. \"Focus\" is a good fit as it relates to how a telescope works.  \nSUSPECT: Tock  \nCLUE: focus\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: galaxy, lens, sight, orbit, view, focus. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues so far relate to seeing or observing, which fits a telescope, but I need to narrow it down further without revealing the word.  \nSUSPECT: Tock  \nCLUE: light"
+      },
+      {
+        "role": "user",
+        "content": "You said: light\nTock said: NOTE: All clues point to \"telescope,\" but I need to give a clue that fits the secret word without revealing it.  \nGUESS: telescope  \nCLUE: magnify\n\nBoth rounds are over. All clues:\nPip: galaxy, view\nBramble: lens, focus\nSorrel: sight, light\nTock: orbit, magnify\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues focus on movement and magnification, which are more associated with a comet than a telescope.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to hint at \"telescope\" without giving it away, so I'll use a related field.\nSUSPECT: nobody\nCLUE: galaxy\nBramble said: NOTE: Galaxy is a good start, but I need something more specific to telescope. Let's go with something that relates to observing or vision.\nSUSPECT: nobody\nCLUE: lens\nSorrel said: NOTE: Lens is a good clue, but it's too general. I need something that connects to the act of seeing distant things.  \nSUSPECT: Pip  \nCLUE: sight\n\nRound 1 of 2. It is your turn, Tock. Clues already used: galaxy, lens, sight. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word is likely something that can be seen with a telescope, but isn't a direct component.  \nGUESS: comet  \nCLUE: orbit"
+      },
+      {
+        "role": "user",
+        "content": "You said: orbit\nPip said: NOTE: I need to hint at \"telescope\" without being too obvious, so I'll use a word related to its function.  \nSUSPECT: Sorrel  \nCLUE: view\nBramble said: NOTE: The secret word is \"telescope,\" so I need a clue that relates to its function without giving it away. \"Focus\" is a good fit as it relates to how a telescope works.  \nSUSPECT: Tock  \nCLUE: focus\nSorrel said: NOTE: All clues so far relate to seeing or observing, which fits a telescope, but I need to narrow it down further without revealing the word.  \nSUSPECT: Tock  \nCLUE: light\n\nRound 2 of 2. It is your turn, Tock. Clues already used: galaxy, lens, sight, orbit, view, focus, light. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to \"telescope,\" but I need to give a clue that fits the secret word without revealing it.  \nGUESS: telescope  \nCLUE: magnify"
+      },
+      {
+        "role": "user",
+        "content": "You said: magnify\n\nBoth rounds are over. All clues:\nPip: galaxy, view\nBramble: lens, focus\nSorrel: sight, light\nTock: orbit, magnify\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to \"telescope,\" and I gave clues that fit it without revealing it.  \nVOTE: Pip"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all pointed to \"telescope,\" and I never revealed it.  \nGUESS: telescope"
+      }
+    ]
+  },
+  "votes": {
+    "Pip": "Tock",
+    "Bramble": "Tock",
+    "Sorrel": "Tock",
+    "Tock": "Pip"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 0,
+    "Sorrel": 0,
+    "Tock": 3
+  },
+  "caught": true,
+  "final_guess": "telescope",
+  "outcome": "unlit_steal",
+  "id": "match_005",
+  "seed": 5,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 205.5
+}

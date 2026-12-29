@@ -36,6 +36,7 @@ const M06 = 'm06_working_with_llms';
 const M07 = 'm07_rag';
 const M08 = 'm08_agents';
 const M09 = 'm09_generative_media';
+const M10 = 'm10_reinforcement_learning';
 const M12 = 'm12_production_and_responsibility';
 
 const entries = {
@@ -56,21 +57,21 @@ const entries = {
     term: 'Weight',
     short:
       'A parameter that multiplies an input, so it sets how strongly that input pushes the output.',
-    lesson: `${M01}/l01_linear_regression`,
+    lesson: `${M02}/l01_neuron`,
   },
   bias: {
     term: 'Bias',
     short:
       'A parameter added after the weighted sum, which shifts the output up or down whatever the input is.',
     long: 'This is a different sense from a model being biased against a group of people.',
-    lesson: `${M01}/l01_linear_regression`,
+    lesson: `${M02}/l01_neuron`,
     aka: ['intercept'],
   },
   feature: {
     term: 'Feature',
     short:
       'One measurable input to a model, such as the floor area of a house or the brightness of a pixel.',
-    lesson: `${M01}/l01_linear_regression`,
+    lesson: `${M01}/l03_generalization`,
   },
   label: {
     term: 'Label',
@@ -188,7 +189,7 @@ const entries = {
     short:
       'A measure of how closely two vectors point in the same direction, from −1 (opposite) to 1 (the same), ignoring their lengths.',
     long: 'It is the dot product of the two vectors divided by the product of their lengths.',
-    lesson: `${M03}/l03_sentence_embeddings`,
+    lesson: `${M03}/l02_word_embeddings`,
   },
 
   // ── Neural networks ───────────────────────────────────────
@@ -236,7 +237,7 @@ const entries = {
   epoch: {
     term: 'Epoch',
     short: 'One full pass over the training set.',
-    lesson: `${M02}/l04_training_in_practice`,
+    lesson: `${M02}/l05_cnn`,
   },
 
   // ── Text to numbers ───────────────────────────────────────
@@ -297,14 +298,14 @@ const entries = {
   'residual-stream': {
     term: 'Residual stream',
     short:
-      'The running vector kept for each token, which every transformer layer reads from and adds its output to.',
+      'The running vector kept for each token, which every transformer block reads from and adds its output to.',
     lesson: `${M04}/l04_transformer_block`,
   },
   'context-window': {
     term: 'Context window',
     short:
       'The maximum number of tokens a model can take into account at once, counting both the prompt and the reply.',
-    lesson: `${M04}/l05_build_a_gpt`,
+    lesson: `${M06}/l03_context_engineering`,
     aka: ['context length'],
   },
   temperature: {
@@ -556,7 +557,7 @@ const entries = {
     term: 'KV cache',
     short:
       'The stored keys and values of tokens already read, so that generating the next token does not process the whole text again.',
-    lesson: `${M04}/l06_generation`,
+    lesson: `${M04}/l07_modern_variants`,
   },
   'mixture-of-experts': {
     term: 'Mixture of experts',
@@ -590,7 +591,7 @@ const entries = {
     term: 'Perplexity',
     short:
       'The exponential of the average cross-entropy: roughly, how many tokens the model is hesitating between at each step.',
-    lesson: `${M05}/l01_pretraining`,
+    lesson: `${M05}/l06_efficient_inference`,
   },
   distillation: {
     term: 'Distillation',
@@ -754,6 +755,14 @@ const entries = {
     lesson: `${M01}/l04_classic_algorithms`,
   },
 
+  hyde: {
+    term: 'HyDE',
+    short:
+      'Asking a model to write a made-up answer and searching with that text, because it looks more like the documents than the question does.',
+    aka: ['hypothetical document embeddings'],
+    lesson: `${M07}/l05_advanced_rag`,
+  },
+
   // ── Agents ──
   harness: {
     term: 'Harness',
@@ -789,7 +798,7 @@ const entries = {
   guardrail: {
     term: 'Guardrail',
     short: 'A check outside the model that blocks or corrects an input, an output or an action.',
-    lesson: `${M08}/l07_agent_safety`,
+    lesson: `${M12}/l02_observability_and_guardrails`,
   },
 
   // ── Generative media ──
@@ -885,6 +894,68 @@ const entries = {
     short:
       'Getting a system to pursue what people actually want from it, also in situations nobody wrote down.',
     lesson: `${M12}/l04_limits_and_safety`,
+  },
+  // ── Reinforcement learning ──
+  'reinforcement-learning': {
+    term: 'Reinforcement learning',
+    short: 'Learning by acting: nobody shows the right move, and all that comes back is a score.',
+    aka: ['RL'],
+    lesson: `${M10}/l01_q_learning`,
+  },
+  reward: {
+    term: 'Reward',
+    short:
+      'The number a learner gets back after an action; training tries to collect as much of it as possible.',
+    lesson: `${M10}/l01_q_learning`,
+  },
+  discount: {
+    term: 'Discount',
+    short:
+      'A factor, usually a little below 1, that makes a reward count for less the later it comes.',
+    aka: ['gamma', 'discount factor'],
+    lesson: `${M10}/l01_q_learning`,
+  },
+  'q-value': {
+    term: 'Q-value',
+    short:
+      'The total discounted reward to expect from taking one action in one state and playing well afterwards.',
+    aka: ['action value'],
+    lesson: `${M10}/l01_q_learning`,
+  },
+  'epsilon-greedy': {
+    term: 'Epsilon-greedy',
+    short:
+      'Taking a random action with a small probability, and the best-looking one the rest of the time, so that nothing goes untried.',
+    lesson: `${M10}/l01_q_learning`,
+  },
+  policy: {
+    term: 'Policy',
+    short: 'The rule by which an agent acts: from what it sees to a probability for each action.',
+    lesson: `${M10}/l02_policy_gradients`,
+  },
+  advantage: {
+    term: 'Advantage',
+    short: 'How much better an action turned out than what was to be expected in that situation.',
+    lesson: `${M10}/l02_policy_gradients`,
+  },
+  'monte-carlo-tree-search': {
+    term: 'Monte Carlo tree search',
+    short:
+      'A way to choose a move by simulating many games from here, and spending more of them on the moves that look promising.',
+    aka: ['MCTS'],
+    lesson: `${M10}/l03_search_and_self_play`,
+  },
+  rollout: {
+    term: 'Rollout',
+    short:
+      'Playing a position to the end with quick, often random moves, to estimate how good it is.',
+    lesson: `${M10}/l03_search_and_self_play`,
+  },
+  'self-play': {
+    term: 'Self-play',
+    short:
+      'Learning a game by playing against yourself, so the opponent is always about as strong as you are.',
+    lesson: `${M10}/l03_search_and_self_play`,
   },
 } satisfies Record<string, GlossaryEntry>;
 

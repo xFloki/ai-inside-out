@@ -9,7 +9,7 @@ import torch
 
 from lessons.common.export import read_json
 from lessons.common.seeds import seed_everything
-from lessons.m11_beyond_transformers.l01_state_space_and_hybrids import export
+from lessons.m11_beyond_transformers.l01_state_space_and_hybrids import export, with_transformers
 from lessons.m11_beyond_transformers.l01_state_space_and_hybrids.experiment import (
     KEYS,
     dungeon,
@@ -74,7 +74,27 @@ def test_the_result_on_the_page():
     models = read_json(export.LESSON, "tracker")["models"]
     assert models["selective"]["accuracy"] > 0.99 > 0.98 > models["plain"]["accuracy"]
     assert models["selective"]["accuracy_by_age"][40] > 0.98
-    assert models["plain"]["accuracy_by_age"][40] < 0.8
+    assert round(models["plain"]["accuracy_by_age"][40], 3) == 0.448
+    assert round(models["plain"]["accuracy_by_age"][20], 2) == 0.90
+    assert [models[m]["n_params"] for m in ("plain", "selective")] == [316, 700]
+    assert [round(models[m]["left"][-1], 2) for m in ("plain", "selective")] == [0.05, 0.80]
+
+
+def test_the_selective_slots_react_to_the_event():
+    tracker = read_json(export.LESSON, "tracker")
+    green = tracker["stream"].index(KEYS.index("green key"))
+    bright = {
+        name: [sum(k**10 > 0.5 for k in slots) for slots in model["keep"]]
+        for name, model in tracker["models"].items()
+    }
+    assert len(set(bright["plain"])) == 1
+    assert bright["selective"][green] == 0 < 20 < bright["selective"][green + 1]
+
+
+def test_a_real_mamba_carries_a_state_of_fixed_size():
+    model = with_transformers.tiny_mamba()
+    shapes = {with_transformers.state_shape(model, n) for n in (10, 100)}
+    assert shapes == {(1, 64, 16)}
 
 
 def test_a_short_training_already_learns():

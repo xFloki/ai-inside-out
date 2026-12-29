@@ -47,6 +47,8 @@ const width = Number(viewBox.trim().split(/[\s,]+/)[2]);
 if (!Number.isFinite(width) || width <= 0) {
   throw new Error(`Sketch: viewBox "${viewBox}" is not "min-x min-y width height".`);
 }
+/** Label size on phones, in viewBox units: at least 11px once the drawing has shrunk to a column of about 282px. */
+const phoneText = Math.min(16, Math.max(12, (11 * width) / 282)).toFixed(1);
 ---
 
 <figure class="sketch">
@@ -55,7 +57,7 @@ if (!Number.isFinite(width) || width <= 0) {
     viewBox={viewBox}
     role="img"
     aria-label={alt}
-    style={stretch ? undefined : `max-width: ${width}px`}
+    style={`--sketch-text: ${phoneText}px${stretch ? '' : `; max-width: ${width}px`}`}
   >
     <slot />
   </svg>
@@ -67,6 +69,31 @@ if (!Number.isFinite(width) || width <= 0) {
   )}
 </figure>
 <DrawOnce />
+
+<script>
+  // On phones the labels are larger than the drawing was planned for. One that would leave
+  // the drawing is moved back inside it, by as much as it sticks out.
+  const phone = window.matchMedia('(max-width: 40rem)');
+
+  function keepLabelsInside() {
+    for (const svg of document.querySelectorAll<SVGSVGElement>('.sketch-svg')) {
+      const { x: left, width } = svg.viewBox.baseVal;
+      for (const label of svg.querySelectorAll<SVGTextElement>('text')) {
+        label.removeAttribute('dx');
+        if (!phone.matches) continue;
+        const box = label.getBBox();
+        const over = box.x + box.width - (left + width);
+        const under = left - box.x;
+        const shift = over > 0 ? -over : under > 0 ? under : 0;
+        if (shift !== 0) label.setAttribute('dx', shift.toFixed(1));
+      }
+    }
+  }
+
+  keepLabelsInside();
+  phone.addEventListener('change', keepLabelsInside);
+  void document.fonts.ready.then(keepLabelsInside);
+</script>
 
 <style>
   .sketch {

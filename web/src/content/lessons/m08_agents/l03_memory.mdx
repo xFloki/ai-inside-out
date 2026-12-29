@@ -12,8 +12,25 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
-import { lessonHref } from '@core/paths';
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import ContextOverTime from '@lessons/m08_agents/l03_memory/ContextOverTime.svelte';
 import TwoVisits from '@lessons/m08_agents/l03_memory/TwoVisits.svelte';
@@ -26,13 +43,52 @@ Each block is one message, as wide as its size in <Term id="token">tokens</Term>
 
 ## The idea in one sentence
 
-A model keeps nothing between calls, so an agent's memory is what your code sends again: a context it trims when full, and a file of notes for the next conversation.
+<KeyIdea>
+A model keeps nothing between calls, so an agent's memory is what your code sends again: <span class="k-token">a context</span> it trims when full, and <span class="k-tool">a file of notes</span> for the next conversation.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 126"
+  alt="Two conversations, each with its own context. A file of notes is the only thing that reaches from the first to the second."
+>
+  <g>
+    <rect class="t-token" x="0" y="8" width="170" height="40" rx="3" />
+    <rect class="s-token thin" x="0" y="8" width="170" height="40" rx="3" />
+    <text x="85" y="32" text-anchor="middle">context, visit 1</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-token" x="230" y="8" width="170" height="40" rx="3" />
+    <rect class="s-token thin" x="230" y="8" width="170" height="40" rx="3" />
+    <text x="315" y="32" text-anchor="middle">context, visit 2</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="125" y="86" width="150" height="34" rx="3" />
+    <rect class="s-tool thin" x="125" y="86" width="150" height="34" rx="3" />
+    <text x="200" y="107" text-anchor="middle">notes.md</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="s-tool thin" d="M85 48L150 84" />
+    <path class="s-tool thin" d="M146.0 78.3L150 84L143.0 83.6" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-tool thin" d="M250 84L315 50" />
+    <path class="s-tool thin" d="M308.0 50.2L315 50L310.8 55.6" />
+  </g>
+  <path class="s-grad" data-draw="fade" style="--i: 3" d="M194 22L206 34M206 22L194 34" />
+</Sketch>
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
 The recording above is a real conversation with Qwen3-1.7B, a small open model running on a CPU. Ada has 300 euros and needs helmets in size S. She says so once, in her first message. Then she asks about prices, orders, notes, returns and suppliers, and each question makes the assistant read a file with a tool.
 
+<Spread>
 The model has no state. On every call it reads the whole conversation again, from the system prompt down. So every call is larger than the one before:
+
+Look at what grows. The three questions of turns 1 to 3 take 82 tokens. The three files the assistant read to answer them take 416. In an <Term id="agent">agent</Term>, tool results fill the context far faster than the conversation does.
+
+<Fragment slot="visual">
 
 | Call | New since the last call                       | Tokens sent |
 | ---- | --------------------------------------------- | ----------- |
@@ -44,7 +100,8 @@ The model has no state. On every call it reads the whole conversation again, fro
 | 7    | answer 3, question 4                          | 892         |
 | 8    | the tool call, and the notes file             | 1,001       |
 
-Look at what grows. The three questions of turns 1 to 3 take 82 tokens. The three files the assistant read to answer them take 416. In an <Term id="agent">agent</Term>, tool results fill the context far faster than the conversation does.
+</Fragment>
+</Spread>
 
 The <Term id="context-window">context window</Term> here is 1,024 tokens, and 124 of them are kept free for the reply, so a call may send at most 900. Call 8 needs 1,001. With no policy the request fails, and the conversation is over before Ada's last question.
 
@@ -52,42 +109,262 @@ That window is a teaching size. The real window of Qwen3-1.7B is 32,768 tokens, 
 
 ## Inside
 
-**1. Two lists.** The code keeps a `transcript`, which only grows, and a `context`, which is what the next call will send. Before every call the context passes through a policy, and the policy's answer becomes the new context. If the result is still over the limit, the call is not made.
+<Walkthrough label="What happens before every model call">
+<WalkStep title="Keep two lists">
+The code keeps a `transcript`, which only grows, and a `context`, which is what the next call will send. Before every call the context passes through a policy, and the policy's answer becomes the new context. If the result is still over the limit, the call is not made.
 
-**2. Sizes are counted in tokens, by the model's own tokenizer.** The window is a number of tokens, and nothing else predicts it well. The system prompt is three sentences, yet the first block is 231 tokens, because the description of the tool travels in the prompt too.
+<Fragment slot="visual">
 
-**3. A policy decides what to give up.** The four in the piece make four different trades.
+<Pipeline
+  label="What happens before a call"
+  steps={[
+    { label: 'Transcript', note: 'everything, only grows', kind: 'token' },
+    { label: 'Policy', note: 'decides what to drop' },
+    { label: 'Context', note: 'what this call sends', kind: 'token' },
+  ]}
+/>
 
-- **Keep everything** gives up nothing. It works for seven calls and fails on the eighth.
-- **Sliding window** drops the oldest turns until the rest fits. At call 8 it drops turn 1 and sends 804 tokens. Turn 1 held the budget and the size. At call 13 the model is asked for them and answers: "The budget for the helmets was 100 euros, and the helmet size needed was medium." Neither is what she said. "Medium" appears nowhere in the context. 100 euros does appear, in the notes file, as the free delivery threshold, so the model may have picked it up there. This is a <Term id="hallucination">hallucination</Term> with a plain cause: the question arrived and the facts did not.
-- **Clearing old tool results** replaces file contents with a short placeholder and keeps every question and answer. At call 8 the files of turns 1 and 2 shrink from 259 tokens to 22. The first message survives, and the last answer is right.
-- **Compaction** asks the model to summarize everything before the current turn, and puts the summary in its place. At call 8 a 102-token summary replaces 647 tokens, and the call sends 460. The summary kept "300 euros to spend" and "every helmet must be size S", so the last answer is right too. That is no accident: the summary prompt asks for "every fact, number and requirement the user stated about themselves". With a vaguer prompt you cannot count on it.
+</Fragment>
+</WalkStep>
+<WalkStep title="Count in the model's own tokens">
+The window is a number of tokens, and nothing else predicts it well. The system prompt is three sentences, yet the first block is 231 tokens, because the description of the tool travels in the prompt too.
 
-**4. Each trade has a price.** The window policy is free and blind: it cannot know that the oldest message was the important one. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens, one more large file away from failing. Compaction costs an extra model call each time, and it loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered without reading the file again.
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 92"
+  alt="The first block of 231 tokens: 63 for the prompt itself, the rest for the description of the tool."
+>
+  <text x="0" y="16">the first block, 231 tokens</text>
+  <g>
+    <rect class="t-token" x="0" y="26" width="95" height="34" rx="3" />
+    <rect class="s-token thin" x="0" y="26" width="95" height="34" rx="3" />
+    <text x="47.5" y="47" text-anchor="middle">63</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="95" y="26" width="252" height="34" rx="3" />
+    <rect class="s-tool thin" x="95" y="26" width="252" height="34" rx="3" />
+    <text x="221" y="47" text-anchor="middle">168</text>
+  </g>
+  <text x="0" y="80">prompt</text>
+  <text x="95" y="80" data-draw="fade" style="--i: 1">the tool, described</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Check the limit before you send">
+`fitted` binds a policy to a limit, and turns "still too big" into an error instead of a request that the API would reject.
 
-**5. Memory that outlives the conversation is a file.** Everything so far is short-term memory: it lives in one context and ends with it. For the next conversation you need something outside the model.
+<Fragment slot="visual">
+
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="fit" />
+
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m08-l03-who-forgets"
+  question="Ada said her budget once, in her first message. Which policy makes the model forget it by call 13?"
+  options={[
+    'Sliding window: drop the oldest turns',
+    'Clearing: empty the old tool results',
+    'Compaction: summarize the earlier turns',
+  ]}
+  answer={0}
+  explain="The oldest turn is the one with the budget, and the window drops it first. Clearing only touches tool results, and this summary kept the number."
+/>
+
+### Four policies, four trades
+
+<Tiles>
+<Tile title="Keep everything">
+Gives up nothing. It works for seven calls and fails on the eighth.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="Four turns; the last one crosses the limit.">
+  <g data-draw="fade">
+    <rect class="t-token" x="0" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="0" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade">
+    <rect class="t-tool" x="28" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="28" y="34" width="52" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-token" x="88" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="88" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="116" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="116" y="34" width="52" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-token" x="176" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="176" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="204" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="204" y="34" width="52" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-token" x="264" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="264" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-tool" x="292" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="292" y="34" width="52" height="34" rx="3" />
+  </g>
+  <path class="ink" d="M300 20V84" />
+  <text x="300" y="100" text-anchor="middle">limit</text>
+  <path class="s-grad" data-draw="fade" style="--i: 4" d="M338 45L350 57M350 45L338 57" />
+</Sketch>
+</Fragment>
+</Tile>
+<Tile title="Sliding window">
+Drops the oldest turns until the rest fits. At call 8 it drops turn 1 and sends 804 tokens. Turn 1 held the budget and the size. At call 13 the model is asked for them and answers: "The budget for the helmets was 100 euros, and the helmet size needed was medium." Neither is what she said. "Medium" appears nowhere in the context. 100 euros does appear, in the notes file, as the free delivery threshold, so the model may have picked it up there. This is a <Term id="hallucination">hallucination</Term> with a plain cause: the question arrived and the facts did not.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="The oldest turn is dropped and the three that follow fit.">
+  <g>
+    <rect class="fill-paper" x="0" y="34" width="80" height="34" rx="3" />
+    <rect class="s-token thin dashed" x="0" y="34" width="80" height="34" rx="3" />
+    <text x="40" y="55" text-anchor="middle">dropped</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-token" x="92" y="34" width="20" height="34" rx="3" />
+    <rect class="s-token thin" x="92" y="34" width="20" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="114" y="34" width="42" height="34" rx="3" />
+    <rect class="s-tool thin" x="114" y="34" width="42" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-token" x="160" y="34" width="20" height="34" rx="3" />
+    <rect class="s-token thin" x="160" y="34" width="20" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="182" y="34" width="42" height="34" rx="3" />
+    <rect class="s-tool thin" x="182" y="34" width="42" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-token" x="228" y="34" width="20" height="34" rx="3" />
+    <rect class="s-token thin" x="228" y="34" width="20" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-tool" x="250" y="34" width="42" height="34" rx="3" />
+    <rect class="s-tool thin" x="250" y="34" width="42" height="34" rx="3" />
+  </g>
+  <path class="ink" d="M300 20V84" />
+  <text x="300" y="100" text-anchor="middle">limit</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile title="Clear old tool results">
+Replaces file contents with a short placeholder and keeps every question and answer. At call 8 the files of turns 1 and 2 shrink from 259 tokens to 22. The first message survives, and the last answer is right.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="Old tool results shrink to placeholders; every message from the user stays."
+>
+  <g data-draw="fade">
+    <rect class="t-token" x="0" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="0" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade">
+    <rect class="t-tool" x="28" y="34" width="16" height="34" rx="3" />
+    <rect class="s-tool thin dashed" x="28" y="34" width="16" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-token" x="52" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="52" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="80" y="34" width="16" height="34" rx="3" />
+    <rect class="s-tool thin dashed" x="80" y="34" width="16" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-token" x="104" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="104" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="132" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="132" y="34" width="52" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-token" x="192" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="192" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-tool" x="220" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="220" y="34" width="52" height="34" rx="3" />
+  </g>
+  <path class="ink" d="M300 20V84" />
+  <text x="300" y="100" text-anchor="middle">limit</text>
+  <text x="0" y="24">files gone, questions kept</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile title="Compaction">
+Asks the model to summarize everything before the current turn, and puts the summary in its place. At call 8 a 102-token summary replaces 647 tokens, and the call sends 460. The summary kept "300 euros to spend" and "every helmet must be size S", so the last answer is right too. That is no accident: the summary prompt asks for "every fact, number and requirement the user stated about themselves". With a vaguer prompt you cannot count on it.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="A summary takes the place of the earlier turns.">
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-prob" x="0" y="34" width="86" height="34" rx="3" />
+    <rect class="s-prob thin" x="0" y="34" width="86" height="34" rx="3" />
+    <text x="43" y="55" text-anchor="middle">summary</text>
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-token" x="94" y="34" width="26" height="34" rx="3" />
+    <rect class="s-token thin" x="94" y="34" width="26" height="34" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-tool" x="122" y="34" width="52" height="34" rx="3" />
+    <rect class="s-tool thin" x="122" y="34" width="52" height="34" rx="3" />
+  </g>
+  <path class="ink" d="M300 20V84" />
+  <text x="300" y="100" text-anchor="middle">limit</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+### What each trade costs
+
+The window policy needs no extra model call, but it is blind: it cannot know that the oldest message was the important one. Cutting near the start can also <LessonLink id="m06_working_with_llms/l03_context_engineering">break the prompt cache</LessonLink>, which may cost more than the tokens saved. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens. Compaction costs an extra model call, and loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered.
+
+### Memory that outlives the conversation
+
+Everything so far is short-term memory: it lives in one context and ends with it. For the next conversation you need something outside the model.
 
 <TwoVisits client:visible />
 
 In the first visit the model calls a `remember` tool, and your code appends one line to a Markdown file. The second visit starts with an empty context. The only thing that connects the two is that file, copied into the system prompt. Switch it off and the same model, asked the same question, answers: "I cannot recall your budget or helmet size."
 
-Loading the whole file works while it is small. When notes run into thousands of lines, agents search them instead and load only what matches, which is retrieval, the subject of module 7.
+Loading the whole file works while it is small. When notes run into thousands of lines, agents search them instead and load only what matches, which is <LessonLink id="m07_rag/l01_rag_from_scratch">retrieval</LessonLink>.
 
 ## Code
 
-A turn is a user message and everything up to the next one. The window policy drops whole turns, so a tool result never stays behind without the call that asked for it:
+<Tabs label="Three policies in code">
+<Tab label="Sliding window">
+A turn is a user message and everything up to the next one. The policy drops whole turns, so a tool result never stays behind without the call that asked for it.
 
 <CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="sliding_window" />
+</Tab>
+<Tab label="Clearing">
+The message stays, so the call and its result still match. Only the content is replaced.
 
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="clear_tool_results" />
+</Tab>
+<Tab label="Compaction">
 Compaction is a model call inside the policy. Look for what is protected: the turn in progress is never summarized.
 
 <CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="compact" />
+</Tab>
+</Tabs>
 
-`fitted` binds a policy to a limit, and turns "still too big" into an error instead of a request that the API would reject:
-
-<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="fit" />
-
-This is the loop from the lesson on <a href={lessonHref('m06_working_with_llms/l04_tool_use')}>tool use</a>, with one important addition: the policy runs before every model call, not once per turn, because a single tool result can be what fills the window.
+This is the loop from the lesson on <LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink>, with one important addition: the policy runs before every model call, not once per turn, because a single tool result can be what fills the window.
 
 <CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="ask" />
 
@@ -130,13 +407,124 @@ client.beta.messages.create(
   (requirements, decisions, open tasks), and read real summaries before you trust them.
 </Callout>
 
-- **Cutting between a tool call and its result.** Drop one without the other and most APIs reject the request. Trim whole turns.
-- **Filling the window to the last token.** The reply needs room too. Reserve it, and act before the limit, not at it.
-- **Trusting a long context because it fits.** Models use the middle of a long input worse than its start and end, so answers can degrade well before the window is full.
-- **A memory file that only grows.** Notes are never checked again, so a wrong note is trusted in every later session, and the file itself eats the window. Review, dedupe and expire entries.
-- **Private data in memory.** A memory file is a database of what users said. Decide what may be written, who can read it, and how it gets deleted.
+<Tiles>
+<Tile mark="pitfall" title="Cutting between a tool call and its result">
+Drop one without the other and most APIs reject the request. Trim whole turns.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="A result without the call that asked for it is rejected.">
+  <g>
+    <rect class="fill-paper" x="0" y="38" width="100" height="34" rx="3" />
+    <rect class="s-prob thin dashed" x="0" y="38" width="100" height="34" rx="3" />
+    <text x="50" y="59" text-anchor="middle">tool call</text>
+  </g>
+  <path class="s-grad" data-draw="fade" style="--i: 1" d="M94 32L106 44M106 32L94 44" />
+  <g>
+    <rect class="t-tool" x="112" y="38" width="110" height="34" rx="3" />
+    <rect class="s-tool thin" x="112" y="38" width="110" height="34" rx="3" />
+    <text x="167" y="59" text-anchor="middle">tool result</text>
+  </g>
+  <text x="236" y="59" data-draw="fade" style="--i: 2">result of what?</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Filling the window to the last token">
+The reply needs room too. Reserve it, and act before the limit, not at it.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="A window with a part kept free for the reply.">
+  <g>
+    <rect class="t-token" x="0" y="36" width="300" height="34" rx="3" />
+    <rect class="s-token thin" x="0" y="36" width="300" height="34" rx="3" />
+    <text x="150" y="57" text-anchor="middle">context</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-prob" x="300" y="36" width="60" height="34" rx="3" />
+    <rect class="s-prob thin" x="300" y="36" width="60" height="34" rx="3" />
+    <text x="330" y="57" text-anchor="middle">reply</text>
+  </g>
+  <text x="300" y="24" text-anchor="middle" class="strong" data-draw="fade" style="--i: 2">act here</text>
+  <path class="ink" data-draw="fade" style="--i: 2" d="M300 28V84" />
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting a long context because it fits">
+Models use the middle of a long input worse than its start and end, so answers can degrade well before the window is full.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="Attention to a long input is high at both ends and lower in the middle."
+>
+  <path class="hair" d="M10 92H390" />
+  <path
+    class="s-attention"
+    data-draw="stroke"
+    pathLength="1"
+    d="M10 22C70 30 100 78 200 78S330 34 390 26"
+  />
+  <text x="10" y="108">start</text>
+  <text x="200" y="108" text-anchor="middle">middle</text>
+  <text x="390" y="108" text-anchor="end">end</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A memory file that only grows">
+Notes are never checked again, so a wrong note is trusted in every later session, and the file itself eats the window. Review, dedupe and expire entries.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="A notes file that grows until it fills the context.">
+  <g data-draw="fade">
+    <rect class="t-tool" x="0" y="72" width="64" height="30" rx="3" />
+    <rect class="s-tool thin" x="0" y="72" width="64" height="30" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="92" y="54" width="64" height="48" rx="3" />
+    <rect class="s-tool thin" x="92" y="54" width="64" height="48" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="184" y="36" width="64" height="66" rx="3" />
+    <rect class="s-tool thin" x="184" y="36" width="64" height="66" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-tool" x="276" y="18" width="64" height="84" rx="3" />
+    <rect class="s-tool thin" x="276" y="18" width="64" height="84" rx="3" />
+  </g>
+  <text x="0" y="20">notes, month by month</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Private data in memory">
+A memory file is a database of what users said. Decide what may be written, who can read it, and how it gets deleted.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="Before a line enters the file, three questions.">
+  <g>
+    <rect class="t-prob" x="0" y="38" width="110" height="34" rx="3" />
+    <rect class="s-prob thin" x="0" y="38" width="110" height="34" rx="3" />
+    <text x="55" y="59" text-anchor="middle">remember</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="s-tool thin" d="M110 55L160 55" />
+    <path class="s-tool thin" d="M153.7 52.0L160 55L153.7 58.0" />
+  </g>
+  <text x="172" y="32" data-draw="fade" style="--i: 1">may it be written?</text>
+  <text x="172" y="59" data-draw="fade" style="--i: 2">who can read it?</text>
+  <text x="172" y="86" data-draw="fade" style="--i: 3">when is it deleted?</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Explain why every call of a conversation costs more tokens than the last.
+- Choose between dropping, clearing and summarizing, and say what each one loses.
+- Build a memory that survives a conversation out of one file and one tool.
+
+</Recap>
 
 <Quiz
   client:visible

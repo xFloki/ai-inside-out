@@ -109,7 +109,13 @@
             </text>
             <text class="tick" x={px(-Z_MAX)} y={H - 5}>−6</text>
             <text class="tick" x={px(Z_MAX)} y={H - 5} text-anchor="end">6</text>
-            <text class="axis-name" x={px(0)} y={H - 5} text-anchor="middle">z</text>
+            <text class="tick" x={px(-3)} y={H - 5} text-anchor="middle">−3</text>
+            <text class="tick" x={px(0)} y={H - 5} text-anchor="middle">0</text>
+            <text class="tick" x={px(3)} y={H - 5} text-anchor="middle">3</text>
+            <text class="axis-name" x={W - PAD.r} y={py(0) - 5} text-anchor="end">z</text>
+            {#if panel.lo < 0}
+              <text class="tick" x={PAD.l - 9} y={py(0) + 4} text-anchor="end">0</text>
+            {/if}
             <text class="axis-name" x={px(0) - 6} y={PAD.t + 9} text-anchor="end">a</text>
             <path class="curve" d={path(panel.name, px, py)} />
             <line class="drop" x1={px(z)} x2={px(z)} y1={py(0)} y2={py(a)} />

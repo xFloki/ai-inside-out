@@ -6,7 +6,7 @@ order: 2
 block: B16
 level: core
 prerequisites: [m10_reinforcement_learning/l01_q_learning, m02_neural_networks/l01_neuron]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -62,7 +62,7 @@ The cart is pushed left or right 50 times a second, and the arrow shows which wa
 
 ## Intuition
 
-Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a <Term id="softmax">probability</Term> for each action, and training adjusts those probabilities.
+Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a probability for each action, and training adjusts those probabilities. It can also give a number, such as how hard to push, where a Q-table would need a column for every possible force. This lesson keeps to two buttons.
 
 <Spread>
 Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the <LessonLink id="m02_neural_networks/l01_neuron">neuron lesson</LessonLink>. With $z = 0$ it is 50%.
@@ -114,7 +114,7 @@ If the pole falls after 20 moves, the first push gets 18.2 points of credit and 
 </Fragment>
 </WalkStep>
 <WalkStep title="The credit scales the nudge">
-$\nabla_\theta \log \pi$ is the direction that makes the chosen push more likely. For this policy it is $(a - p)$ times what it saw, where $a$ is 1 for right and 0 for left, and $p$ is the probability of right. Multiply it by the credit, add up the whole game, and take a step.
+$\nabla_\theta \log \pi$ is the direction that makes the chosen push more likely. For this policy it is $(a - p)$ times what it saw, where $a$ is 1 for right and 0 for left, and $p$ is the probability of right. Multiply it by the credit, add up the whole game, and take a step. The logarithm, the natural one here, divides by the probability, so a push gets no extra credit just for being drawn often.
 
 This is **REINFORCE**, published by Ronald Williams in 1992. The <LessonLink id="m01_learning_from_data/l01_linear_regression">gradient</LessonLink> now points uphill on reward, so the step is added, not subtracted.
 
@@ -124,13 +124,14 @@ This is **REINFORCE**, published by Ronald Williams in 1992. The <LessonLink id=
     legend={[
       { kind: 'param', symbol: String.raw`\theta`, text: 'the five numbers' },
       { kind: 'grad', symbol: 'A_t', text: 'the advantage: better or worse than expected' },
+      { symbol: 'V', text: 'what was expected: 0 for now' },
       { kind: 'prob', symbol: String.raw`\pi_t`, text: 'the probability of the push it made' },
     ]}
   />
 </Fragment>
 </WalkStep>
 <WalkStep title="A critic says what was expected">
-Here the usual pay depends on the situation: a pole that leans has less to look forward to. So a second small model, the **critic**, learns to predict the credit from the state. Its prediction $V(s)$ is the baseline.
+Here the usual pay depends on the situation: a pole that leans has less to look forward to. So a second small model, the **critic**, learns to predict the credit from the state. Its prediction $V(s)$ is the baseline. It looks at squares and products of the four measurements, because leaning left is as bad as leaning right.
 
 Without a critic, $V$ is 0 and you have plain REINFORCE.
 
@@ -171,7 +172,7 @@ This is the answer to the opening question. REINFORCE does not know which push t
 
 Subtracting a baseline removes the noise of "all games pay something": 6 of 20 agents master the task. Judging every push on the spot removes the noise of everything that happened later: all 20 do, and by game 100 they already average about 340 moves.
 
-Each method uses the best of three learning rates, and they differ: 0.001, 0.002 and 0.03.
+Each method uses the best of three learning rates, by the average over all 400 games. They differ: 0.001, 0.002 and 0.03. (With 0.0005, REINFORCE starts slower and ends higher, at about 230 moves. Still none of the 20 masters it.)
 
 The price is a new way to be wrong. If the critic misjudges, the actor learns from bad advice.
 
@@ -205,7 +206,7 @@ For one trained agent the weight of the angle is 26.3 and that of the angular sp
 
 ### With real libraries
 
-An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want.
+An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want. In PyTorch, `Categorical` applies <Term id="softmax">softmax</Term> to turn logits into probabilities, and `log_prob` gives the log of the probability of each action you took.
 
 <FillCode
   client:visible
@@ -216,7 +217,11 @@ An optimizer goes downhill on a loss, so you write a loss whose gradient is the 
     loss = {{1}}(log_probs * {{2}}).sum()
   `}
   blanks={[
-    { accept: ['-'], hint: 'You want to climb, and the optimizer descends.', width: 3 },
+    {
+      accept: ['-', '-1 *', '-1.0 *'],
+      hint: 'You want to climb, and the optimizer descends.',
+      width: 3,
+    },
     { accept: ['advantages'], hint: 'What scales each nudge?', width: 11 },
   ]}
   explain="Minimizing the negative makes well-paid actions more likely. The advantages are plain numbers: no gradient flows through them."
@@ -241,13 +246,13 @@ Replace the neuron with a network and the update stays as it is. Replace it with
 </Tab>
 </Tabs>
 
-That last step is not a joke. Learning from human feedback and training models to reason both adjust the probability of tokens with updates of this family, most often a careful variant called **PPO** or one of its relatives. <LessonLink id="m10_reinforcement_learning/l03_search_and_self_play">Search and self-play</LessonLink> picks this up.
+That last step is not a joke. When a language model is trained with a <LessonLink id="m05_llms/l04_learning_from_feedback">reward for its answers</LessonLink>, updates of this family adjust the probability of its tokens. A careful variant called **PPO** is a classic choice. <LessonLink id="m10_reinforcement_learning/l03_search_and_self_play">Search and self-play</LessonLink> picks this up.
 
 ## Pitfalls
 
 <Tiles>
 <Tile mark="pitfall" title="Reading the loss as progress">
-The loss of the PyTorch version is a trick to get the gradient. It can go up while the agent improves, because each game brings new data. Plot the reward instead.
+The loss of the PyTorch version is a trick to get the gradient. With plain REINFORCE it often goes up because the agent improves: longer games add more terms to the sum. Plot the reward instead.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Reward rises steadily while the loss wanders up and down">
@@ -351,9 +356,9 @@ The same code with another seed can fail. Of 20 agents with a baseline, 6 master
     'Nothing. It lasts the ten seconds',
   ]}
   answer={1}
-  explain="The weights for the angle are large, so it saves the pole. The weight for the speed is negative, so a cart that rolls right gets pushed a little further right. With the sign of that one weight flipped, 84 of 100 carts survive this shove. As it is, none does."
+  explain="The weights for the angle are large, so it saves the pole. The weight for the speed is negative, so a cart that rolls right is pushed left. That tips the pole to the right, and the angle weights push right again to save it. The pushes cancel, and the cart never brakes. With the sign of that one weight flipped, 84 of 100 carts survive this shove. As it is, none does."
   explanations={[
-    'That happens with shoves of 2.5 and more.',
+    'That starts to happen at shoves of about 2.25.',
     '',
     'It does last without a shove. Look at where the cart is after second five.',
   ]}
@@ -364,22 +369,29 @@ The same code with another seed can fail. Of 20 agents with a baseline, 6 master
   id="m10-l02-surprise"
   question="The critic valued the state at 40. The push paid 1, and the critic values the new state at 41. With γ = 0.99, how does actor-critic treat that push?"
   options={[
-    'As clearly good: 41 is more than 40, and it was paid',
+    'As very good: the nudge is scaled by 41, the value of the new state',
     'As slightly better than expected: the surprise is about +1.6',
     'As bad: the discount makes the future worth less',
   ]}
   answer={1}
   explain="1 + 0.99 × 41 − 40 = 1.59. The push becomes a little more likely, and the critic raises its estimate for the old state."
   explanations={[
-    'The size matters. The nudge is scaled by the surprise, 1.59, not by 41.',
+    'The critic already expected 40 of that. Only the surprise, 1.59, scales the nudge.',
     '',
     'The discount is already in the numbers, and the surprise is still positive.',
   ]}
 />
 
 <Exercise title="Take away the critic's eyes" difficulty="practice">
-  In `judge_features`, keep only the constant, so that the critic says the same number for every
-  state (`w` needs a single entry then). Train the `baseline` method again. Predict first: closer to plain REINFORCE, or closer to the real critic?
+  The critic sees the state through `judge_features`:
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l02_policy_gradients/policy_gradients.py"
+  region="critic"
+/>
+
+Keep only the constant, so that the critic says the same number for every
+state (`w` needs a single entry then). Train the `baseline` method again. Predict first: closer to plain REINFORCE, or closer to the real critic?
 
 <Fragment slot="hint">
   A constant critic still removes "all games pay something". What can it no longer tell apart?
@@ -388,8 +400,10 @@ The same code with another seed can fail. Of 20 agents with a baseline, 6 master
   <Fragment slot="solution">
     Return `np.array([one])` from `judge_features` and start from `w = np.zeros(1)` in `train`. A
     constant learns the average credit, and that is already more than half of the gain: over seeds 0
-    to 19 the last 50 games average about 325 moves, against 170 without a baseline and 425 with the
-    real critic.
+    to 19 the last 50 games average about 360 moves, against 170 without a baseline and 425 with the
+    real critic. Four other sets of 20 seeds gave between 320 and 430, and in one of them the
+    constant beat the real critic, 429 to 406. Trust the direction more than the number.
+
     What it cannot say is that a leaning pole has less to look forward to than an upright one, so a
     good push in a bad situation still looks bad.
 

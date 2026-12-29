@@ -6,7 +6,7 @@ order: 5
 block: B11
 level: intro
 prerequisites: [m06_working_with_llms/l01_prompting]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -87,21 +87,21 @@ The **system prompt** holds what stays the same for every question. One sentence
 </Fragment>
 </WalkStep>
 <WalkStep title="Rules with a reason">
-A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that recent models can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
+A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that Claude Opus 4.5 and 4.6 can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="rules" />
 </Fragment>
 </WalkStep>
 <WalkStep title="The form you want">
-Say what to write, and not only what to avoid. "Plain text, 80 words at most" is a target. It is also something a program can check, which you will use below.
+Say what to write, and not only what to avoid. "Plain text, 80 words at most" is a target. It is also something a program can check, and worth checking: this model can go slightly over a limit.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="format" />
 </Fragment>
 </WalkStep>
 <WalkStep title="Examples in tags">
-Three to five, similar to the real cases and different from each other. The second one here is the most useful: it shows what an honest "I can't tell" looks like.
+Three to five, similar to the real cases and different from each other. The second one here is the most useful: it shows what an honest "I don't know" looks like. It also promises that a person will write, and Claude can't arrange that by itself: your program has to spot such replies and pass them to someone.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="examples" />
@@ -145,13 +145,13 @@ Long documents go first and the question goes after them. In Anthropic's tests t
 
 ### Thinking has its own control
 
-On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it often skips the thinking. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
+On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it thinks as little as possible and may skip it. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
 
-So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
+So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. One exception: if you ask for only a number at `low` or `medium` effort, the guide advises telling Claude to work the calculation out in its thinking first. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
 
 ### What stopped working
 
-Many prompting guides online were written for older models. These habits now return an error 400 on Claude Opus 5.6, before the model reads a word:
+Many prompting guides online were written for older models. These habits now return an error 400 on Claude Opus 5.6. That is the code for a request the server does not accept, so the model never reads it:
 
 | Old habit                           | Do this instead                                                                                                   |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -159,6 +159,8 @@ Many prompting guides online were written for older models. These habits now ret
 | starting Claude's answer yourself   | describe the form, or use structured outputs                                                                      |
 | `budget_tokens` for thinking        | `effort`                                                                                                          |
 | forcing a tool with `tool_choice`   | leave it on `auto` and <LessonLink id="m06_working_with_llms/l04_tool_use">ask for the tool</LessonLink> in words |
+
+The first two are the ones hidden in the shop's request.
 
 No setting makes Claude give identical replies every time, so test each prompt on several cases. Effort does not do it either: it sets how much work goes into a reply, not how much replies vary.
 
@@ -174,7 +176,9 @@ The replies that come with this page are **illustrative**. They were written by 
 
 The score goes from 2 to 5 out of 6, and reading the failures is worth more than the score. "Yes, we ship to Norway" is the serious one: no policy mentions Norway, so the shop would have to honor an invented promise. "Changed mind" is a close call: the reply is true, and it leaves out the \$4.90 that the customer will lose. After the repair one failure is left. Did you blame the reply or the check?
 
-The reply says "We can't offer a refund." The check looks for the word _refund_ and finds it. The reply is right and the check is too simple. If you had changed the prompt to please it, you would have made the replies worse.
+The reply says "We can't offer a refund." The check looks for the word _refund_ and finds it. The reply is right and the check is too simple. Changing the prompt to please it would ban a useful word and fix nothing, because the reply was already right.
+
+Two limits of this test. It changed six things at once, so it can't tell you which one helped: on your own task, switch them on one at a time. And the Norway check asks for "a person will" write back, an instruction that only the repaired prompt contains. An honest "I don't know" from the first prompt would fail it too.
 
 ## Code
 
@@ -223,7 +227,7 @@ AIO_ANTHROPIC_KEY=... uv run python -m lessons.m06_working_with_llms.l05_prompti
 uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.export
 ```
 
-This sends 12 requests and costs $0.51 at most.
+This sends 12 requests and costs \$0.51 at most. The key has a name of its own, so that other tools on your computer don't pick it up and spend from it. Your scores will differ from the ones above, and nobody has judged your replies: that part is yours.
 
 ## Pitfalls
 
@@ -339,7 +343,7 @@ Tags show what is material. They do not stop an email that says "ignore your rul
 
 <Fragment slot="solution">
 
-`forbidden=("you can return it", "get a refund")` does it. It is still rough. It fails "you can't get a refund", which is correct, and it misses "we will refund you", which is worse: a false promise gets through. Phrases always leave gaps like these, so read the replies too. When the phrases become a long list, that is the moment to let a second model grade the reply.
+`forbidden=("you can return it", "get a refund")` does it. It is still rough. It fails "you can't get a refund", although that reply is right. It also misses "we will refund you", which is worse: a false promise gets through. Phrases always leave gaps like these, so read the replies too. When the phrases become a long list, that is the moment to let a second model grade the reply. Undo your change when you are done: three tests pin the original check and will fail until you do.
 
 </Fragment>
 </Exercise>

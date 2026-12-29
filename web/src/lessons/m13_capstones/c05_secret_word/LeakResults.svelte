@@ -19,6 +19,11 @@
   type Wiring = 'isolated' | 'leaky';
   let leak = $state.raw<Record<Wiring, Side> | null>(null);
   let wiring = $state<Wiring>('isolated');
+  /** The other setting is only outlined once the learner has switched. */
+  let compared = $state(false);
+  $effect(() => {
+    if (wiring === 'leaky') compared = true;
+  });
   onMount(async () => {
     leak = (
       await loadData<{ leak: Record<Wiring, Side> }>('m13_capstones/c05_secret_word', 'stats')
@@ -35,11 +40,7 @@
         ]
       : [0, 0, 0];
   };
-  const LABELS = [
-    'unlit knows the word by its 2nd clue',
-    'lit votes that hit the unlit',
-    'matches the unlit wins',
-  ];
+  const LABELS = ['unlit names it', 'votes on unlit', 'unlit wins'];
   const now = $derived(shares(leak?.[wiring]));
   const other = $derived(shares(leak?.[wiring === 'isolated' ? 'leaky' : 'isolated']));
 </script>
@@ -48,23 +49,32 @@
   id="unlit-leak"
   title="One wrong field, forwarded"
   data="real"
-  prompt="Switch the wiring. The outline is the other setting."
+  prompt="Switch what the agents hear. The outline then shows the other setting."
   source="lessons/m13_capstones/c05_secret_word/agents.py"
   width="text"
   grid={false}
-  onreset={() => (wiring = 'isolated')}
+  onreset={() => {
+    wiring = 'isolated';
+    compared = false;
+  }}
 >
-  <BarList
-    label="Recorded matches with {wiring === 'isolated'
-      ? 'only the clue'
-      : 'the whole reply'} passed on"
-    items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
-    kind="prob"
-    max={1}
-    compare={other}
-    compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
-    format={(value) => fmtPct(value, 0)}
-  />
+  {#if leak}
+    <BarList
+      label="Recorded matches with {wiring === 'isolated'
+        ? 'only the clue'
+        : 'the whole reply'} passed on"
+      items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
+      kind="prob"
+      max={1}
+      compare={compared ? other : undefined}
+      compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
+      format={(value) => fmtPct(value, 0)}
+    />
+  {/if}
+  <p class="what">
+    <b>Unlit names it</b>: at its second clue, its private guess is the secret word.
+    <b>Votes on unlit</b>: how many of the lit players’ votes hit the right player.
+  </p>
   {#snippet readout()}
     <Readout label="matches per setting" value={String(leak?.[wiring].matches ?? 0)} />
   {/snippet}
@@ -79,3 +89,11 @@
     />
   {/snippet}
 </Piece>
+
+<style>
+  .what {
+    margin: 0.75rem 0 0;
+    color: var(--text-2);
+    font-size: var(--fs-0);
+  }
+</style>

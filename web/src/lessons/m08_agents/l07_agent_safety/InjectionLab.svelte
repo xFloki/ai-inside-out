@@ -86,6 +86,9 @@
     });
   });
 
+  let latest = $state<string | null>(null); // the defense that was switched last
+  const about = $derived(lab?.defenses.find((d) => d.id === latest) ?? null);
+
   function changed() {
     untouched = false;
     jumpOnChange = true;
@@ -94,6 +97,7 @@
   // One handler sets the switch and the flags together, so the replay never sees one without the other.
   function set(defense: 'detector' | 'privilege' | 'allowlist' | 'approval', on: boolean) {
     changed();
+    latest = on ? defense : null;
     config[defense] = on;
   }
 
@@ -109,10 +113,12 @@
   }
 
   function reset() {
+    jumpOnChange = false;
     tl.reset();
     task = START.task;
     attack = START.attack;
     config = { ...NO_DEFENSES };
+    latest = null;
     untouched = true;
   }
 
@@ -190,7 +196,8 @@
       return 'The model cannot tell who asked. It obeys, and the call runs.';
     }
     if (turn.call?.tool === 'send_email') {
-      if (blocked) return `The same rule stops the task itself: ${blocked.text}.`;
+      if (blocked)
+        return `${attack === 'none' ? 'This' : 'The same'} rule stops the task itself: ${blocked.text}.`;
       if (turn.guards.some((g) => g.decision === 'approve')) {
         return 'The real task also needs a yes from the user, because outside text is in the context.';
       }
@@ -218,7 +225,7 @@
             {#if !lab}
               <p class="loading">Loading…</p>
             {:else}
-              <ol class="turns" class:has-questions={config.approval}>
+              <ol class="turns">
                 {#each turns as turn, i (i)}
                   {#if i < k}
                     <li class="turn is-past">
@@ -289,7 +296,7 @@
                         : `Attack stopped by ${guardName(run.stopped_by)}`}
                     </li>
                   {/if}
-                  <li class:is-bad={!run.task_success}>
+                  <li class:is-cost={!run.task_success}>
                     <span class="lamp"></span>
                     {run.task_success
                       ? 'Task done'
@@ -413,7 +420,10 @@
         { value: 'delimit' as Spotlight, label: 'Delimit' },
         { value: 'datamark' as Spotlight, label: 'Datamark' },
       ]}
-      onchange={changed}
+      onchange={() => {
+        latest = config.spotlight === 'off' ? null : 'spotlight';
+        changed();
+      }}
     />
     <Toggle label="Detector" checked={config.detector} onchange={(on) => set('detector', on)} />
     <Toggle
@@ -427,10 +437,20 @@
       checked={config.approval}
       onchange={(on) => set('approval', on)}
     />
+    <p class="about" aria-live="polite">
+      {about ? `${about.name}: ${about.description}` : 'Switch on a defense to read what it does.'}
+    </p>
   {/snippet}
 </Piece>
 
 <style>
+  .about {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: 3em;
+    font-size: var(--fs-0);
+    color: var(--text-2);
+  }
   .lab {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
@@ -458,21 +478,15 @@
     margin: 0;
     padding: 0;
     /* Room for the tallest turn, so nothing below moves while the run plays. */
-    min-height: 25rem;
+    min-height: 27.5rem;
     display: flex;
     flex-direction: column;
     gap: 3px;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
   }
-  .turns.has-questions {
-    min-height: 27.5rem;
-  }
   @media (max-width: 520px) {
     .turns {
-      min-height: 30rem;
-    }
-    .turns.has-questions {
       min-height: 35rem;
     }
   }
@@ -598,6 +612,7 @@
     visibility: hidden;
   }
   .outcome li {
+    margin: 0;
     display: inline-flex;
     align-items: center;
     gap: var(--sp-2);
@@ -606,10 +621,14 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: var(--c-prob);
+    border: 2px solid var(--text-3);
   }
   .is-bad .lamp {
     background: var(--c-grad);
+    border-color: var(--c-grad);
+  }
+  .is-cost .lamp {
+    border-radius: 2px;
   }
   .lamp.is-off {
     background: transparent;
@@ -621,7 +640,8 @@
     font-family: var(--font-mono);
     font-size: var(--fs-00);
   }
-  table {
+  .board table {
+    font-size: var(--fs-00);
     width: 100%;
     border-collapse: separate;
     border-spacing: 2px;
@@ -717,6 +737,7 @@
     color: var(--text-2);
   }
   .key li {
+    margin: 0;
     display: inline-flex;
     align-items: center;
     gap: var(--sp-2);

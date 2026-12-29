@@ -25,6 +25,8 @@ export interface Results {
     string,
     { accuracy: number; low: number; high: number; n: number; ece: number; bins: Bin[] }
   >;
+  /** Accuracy when each option's log-probability is divided by its number of tokens, in all and per task. */
+  accuracy_per_token: Record<string, Record<string, number>>;
   comparisons: {
     a: string;
     b: string;

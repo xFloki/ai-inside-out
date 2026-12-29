@@ -75,7 +75,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
         </p>
         {siblings.length > 1 && (
           <nav class="strip" aria-label={`Lessons of ${mod?.title ?? 'this module'}`}>
-            <ol>
+            <ol class="ticks">
               {siblings.map((lesson) => (
                 <li>
                   {lesson.href && !lesson.current ? (

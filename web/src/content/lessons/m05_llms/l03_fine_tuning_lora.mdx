@@ -6,7 +6,7 @@ order: 3
 block: B09
 level: core
 prerequisites: [m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -184,7 +185,7 @@ So the answer to the opening question is: none of them. 1,024 new numbers beside
 
 The adapter is also a separate object. Look at the readout for the old task, the plays as written. Full fine-tuning takes that loss from 1.74 to 6.58, and the old model is gone. With LoRA the loss on the old task gets worse too, while the adapter is on. Take it off and the loss is 1.74 again, exactly, because $W_0$ never moved. One large model can serve many tasks, each with its own small file.
 
-**QLoRA** goes one step further on memory. The frozen matrices do not need to be precise, since nobody trains them, so it stores them with 4 bits per number (<Term id="quantization">quantization</Term>) and trains the adapters in 16 bits on top.
+**QLoRA** goes one step further on memory. The frozen matrices do not need to be precise, since nobody trains them, so it stores them with 4 bits per number (<Term id="quantization">quantization</Term>) and trains the adapters in 16 bits on top. <LessonLink id="m05_llms/l06_efficient_inference" /> measures what that rounding costs.
 
 ## Code
 

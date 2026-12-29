@@ -6,7 +6,7 @@ order: 3
 block: B11
 level: core
 prerequisites: [m06_working_with_llms/l01_prompting]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -15,6 +15,7 @@ import {
   Callout,
   CodeFromRepo,
   Exercise,
+  Formula,
   KeyIdea,
   LessonLink,
   Pipeline,
@@ -37,7 +38,7 @@ A customer has been chatting with a store's assistant for ten minutes. They agre
 
 <ContextWindow client:load />
 
-Each block is one message, drawn as wide as it is long in tokens. The bar is everything the model sees in that call.
+Each block is one message, drawn as wide as it is long in tokens. The bar is everything the model sees in that call. The chat was written for this lesson. The token counts and the summaries come from a real model.
 
 ## The idea in one sentence
 
@@ -77,13 +78,14 @@ Say the instructions take 500 tokens and each round of the chat adds 300. The fi
 
 With $F$ fixed tokens and $r$ tokens per round, $n$ calls send
 
-$$
-F n + r\,\frac{n (n - 1)}{2}
-$$
+<Formula
+  tex={String.raw`F\,n + \ktoken{r}\,\frac{n (n - 1)}{2}`}
+  legend={[{ kind: 'token', symbol: 'r', text: 'tokens per round' }]}
+/>
 
 tokens in total. The $n^2$ is what hurts. At 20 calls you have sent 67,000 tokens to hold a conversation of 6,200. Twice as many calls send almost four times as much: 254,000.
 
-Two limits follow. The <Term id="context-window">context window</Term> caps a single prompt, and the bill grows with the sum of all of them. A window of a million tokens, which several current models have as of December 2026, moves the first limit far away. It does nothing about the second.
+Two limits follow. The <Term id="context-window">context window</Term> caps a single prompt, and the bill grows with the sum of all of them. A window of a million tokens, which several models have as of December 2026, moves only the first limit.
 
 There is a third, softer limit. Models use a long prompt unevenly: Liu et al. (2023) found that the models they tested answered best when the relevant passage was near the start or the end, and worse when it sat in the middle. A token that does not help is not free, even when it fits.
 
@@ -126,37 +128,39 @@ At call 7 the prompt would be 2,035 tokens. Something has to leave, and here the
 
 What each strategy does at call 7:
 
-| Strategy           | What it does at call 7                                              | Prompt after | What it loses                 |
-| ------------------ | ------------------------------------------------------------------- | ------------ | ----------------------------- |
-| Keep everything    | nothing: too little room for an answer, now and in every later call | 2,035        | the conversation              |
-| Sliding window     | drops the oldest round                                              | 1,410        | whatever was said in it       |
-| Clear tool results | swaps the oldest tool result for a one-line placeholder             | 1,503        | details nobody repeated       |
-| Compact            | asks the model to summarize the old rounds, 926 tokens to 87        | 1,196        | whatever the summary left out |
+| Strategy           | What it does                             | Prompt after | What it loses                 |
+| ------------------ | ---------------------------------------- | ------------ | ----------------------------- |
+| Keep everything    | nothing, so no answer fits, now or later | 2,035        | the conversation              |
+| Sliding window     | drops the oldest round                   | 1,410        | whatever was said in it       |
+| Clear tool results | blanks out the oldest tool result        | 1,503        | details nobody repeated       |
+| Compact            | summarizes old rounds, 926 tokens to 87  | 1,196        | whatever the summary left out |
 
 ### Why the assistant forgot the day
 
 Select **Sliding window** and step to call 15. The delivery day was agreed in round 3. That round left the window at this very call, to make room for later ones, and with it went the day and the neighbor who would take the parcel. The model did not forget. It was never told, in the only prompt it can see.
 
-Clearing tool results keeps both facts, because the dialogue around the results stays. It works here for a reason you can reuse: the assistant's own messages had already repeated the parts of the order that mattered.
+Clearing tool results keeps both facts, because the dialogue around the results stays. Losing the results did little harm here, because the assistant's own messages had already repeated most of what mattered. Most, and not all: the name of the lamp was only in the order lookup, and the recap at call 18 needs it.
 
-Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." It no longer says that 16 is a neighbor, so a model that reads it has to guess. (A fact counts as gone here when its wording is no longer in the prompt.)
+Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." It no longer says that 16 is a neighbor, so a model that reads it has to guess. (The piece tracks the five facts it lists, and counts one as gone when its wording is no longer in the prompt. The lamp is not one of them.)
 
 ### What the order of the blocks costs
 
-A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
+A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. (It stores a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink>.) At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
 
-Turn on **Prompt caching** and compare the two costs at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls come from the cache. With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
+Stay on **Sliding window**, turn on **Prompt caching** and compare the two lines of the chart at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls would come from the cache (`demo.py` prints these totals). With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
 
-That repeats over the whole conversation, at the Sonnet 5.6 prices in the piece:
+The totals for the whole conversation, at the Sonnet 5.6 prices in the piece:
 
-| Strategy                       | No cache | With cache | Answers missing a fact |
-| ------------------------------ | -------- | ---------- | ---------------------- |
-| Everything, in a larger window | 8.9¢     | 1.8¢       | 0                      |
-| Sliding window                 | 6.3¢     | 2.4¢       | 1                      |
-| Clear tool results             | 6.4¢     | 2.4¢       | 0                      |
-| Compact                        | 6.2¢     | 2.3¢       | 1                      |
+| Strategy                       | No cache | With cache | Answers missing a tracked fact |
+| ------------------------------ | -------- | ---------- | ------------------------------ |
+| Everything, in a larger window | 8.9¢     | 1.8¢       | 0                              |
+| Sliding window                 | 6.3¢     | 2.4¢       | 1                              |
+| Clear tool results             | 6.4¢     | 2.4¢       | 0                              |
+| Compact                        | 6.2¢     | 2.3¢       | 1                              |
 
-Without a cache, trimming saves money. With one, trimming this conversation costs more than leaving it alone. So edit the context when you must, remove a lot at once, and leave the start of the prompt untouched.
+The 0 for clearing depends on what is tracked: the lamp's name is gone there too.
+
+Without a cache, trimming saves money. With one, all three strategies, as set up here, cost more than leaving the conversation alone. For the first two, the reason is the broken prefix you just saw. Compaction is different: its 19 calls cost 1.75¢, a little less than sending everything, and the two summary calls add 0.60¢. So edit the context when you must, remove a lot at once, and leave the start of the prompt untouched.
 
 ## Code
 
@@ -316,9 +320,9 @@ What is simplified here: tokens are counted with the tokenizer of Qwen3-1.7B, wh
   ]}
 />
 
-<Exercise title="Find the smallest window that forgets nothing" difficulty="practice">
+<Exercise title="Find the smallest window that keeps the five facts" difficulty="practice">
   `replay` takes a `window` argument. Using `sliding_window` and the recorded token counts, find
-  the smallest window in which no call is `blind`. Is it much larger than 2,048?
+  the smallest window in which no call is `blind`. Is it much larger than 2,048? (`blind` looks only at the five tracked facts.)
 
 <Fragment slot="hint">
 

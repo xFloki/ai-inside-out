@@ -28,7 +28,7 @@ def softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
 
 # region: hard_lookup
 def hard_lookup(query: np.ndarray, keys: np.ndarray, values: np.ndarray) -> np.ndarray:
-    """A dictionary: return the single value whose key matches the query best."""
+    """A forgiving dictionary: return the value whose key matches the query best."""
     scores = keys @ query  # (n_keys,)
     return values[np.argmax(scores)]  # winner takes all
 
@@ -128,7 +128,7 @@ def main() -> None:
             f"  {toy['scores'][i]:6.2f}  {toy['weights'][i]:6.3f}"
         )
     print("soft lookup (attention):", toy["output"])
-    print("hard lookup (dictionary):", toy["hard_output"])
+    print("hard lookup (best match):", toy["hard_output"])
 
 
 if __name__ == "__main__":

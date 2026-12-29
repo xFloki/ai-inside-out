@@ -37,7 +37,11 @@
     })) ?? [],
   );
   const pick = $derived(sizes[selected ?? 0]);
-  const gb = (v: number) => `${fmt(v, v < 10 ? 1 : 0)} GB`;
+  const gb = (v: number) =>
+    v < 1
+      ? `${fmt(v * 1000, 0)} MB`
+      : `${v < 10 ? fmt(v, 1) : Math.round(v).toLocaleString('en-US')} GB`;
+  const cards = (v: number) => (v < 0.1 ? 'under 0.1' : fmt(v, 1));
 </script>
 
 <Piece
@@ -50,6 +54,7 @@
     length = START;
     selected = 0;
   }}
+  grid={false}
 >
   <BarList
     label="Cache size per design, in gigabytes"
@@ -65,7 +70,7 @@
       value={pick ? pick.per_token.toLocaleString('en-US') : '–'}
       kind="vector"
     />
-    <Readout label="80 GB cards filled" value={pick ? fmt(pick.gb / GPU, 1) : '–'} />
+    <Readout label="80 GB cards filled" value={pick ? cards(pick.gb / GPU) : '–'} />
   {/snippet}
   {#snippet controls()}
     <Slider

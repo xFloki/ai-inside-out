@@ -9,13 +9,13 @@ under 30 lines) and then watches real runs of it, the good ones and the bad ones
 
 ## What is here
 
-| File                 | What it does                                                                                  |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `agent_loop.py`      | The prompt, the parser for the model's text, the loop, and a small bike shop to work in       |
-| `record.py`          | Runs five tasks with Qwen3-1.7B on a CPU and saves every step                                 |
-| `recordings.json`    | The result of `record.py`, committed so nothing here needs a model to run                     |
+| File                 | What it does                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `agent_loop.py`      | The prompt, the parser for the model's text, the loop, and a small bike shop to work in        |
+| `record.py`          | Runs five tasks with Qwen3-1.7B on a CPU and saves every step                                  |
+| `recordings.json`    | The result of `record.py`, committed so nothing here needs a model to run                      |
 | `export.py`          | Replays the recording against the code and writes `web/public/data/m08_agents/l01_agent_loop/` |
-| `test_agent_loop.py` | Tests: parsing, tool errors as observations, the step limit, the recording replay             |
+| `test_agent_loop.py` | Tests: parsing, tool errors as observations, the step limit, the recording replay              |
 
 ## Run it
 
@@ -26,6 +26,9 @@ uv run pytest lessons/m08_agents/l01_agent_loop                   # tests
 AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B \
   uv run python -m lessons.m08_agents.l01_agent_loop.agent_loop   # same task, real model on your CPU
 ```
+
+The last command downloads the model the first time, about 4 GB. Qwen3-1.7B is published under the
+Apache 2.0 license.
 
 Expected output of the demo:
 
@@ -75,10 +78,10 @@ Nothing else is going on: the "memory" of the agent is the growing transcript, w
 tokens read per step climb in the output above, and the "decision" is the model's next piece of
 text.
 
-The recorded runs are kept as they happened. Two of five are correct. One prices a helmet as a
-pump and reports 174 instead of 200. One answers a different question from the one asked and never reads the note that holds the
-answer. One
-lists the files four times, then breaks the format on its eighth and last step. The page plays each of them step by step.
+Each task was run once and is kept as it happened. Two of five are correct. One prices a helmet as a
+pump and reports 174 instead of 200. One answers a different question from the one asked and never
+reads the note that holds the answer. One lists the files four times, then breaks the format on its
+eighth and last step. The page plays each of them step by step.
 
 ## Go deeper
 

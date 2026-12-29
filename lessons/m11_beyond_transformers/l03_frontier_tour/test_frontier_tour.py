@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import shutil
+from pathlib import Path
+
 import numpy as np
 import pytest
 import torch
@@ -20,6 +23,9 @@ from lessons.m11_beyond_transformers.l03_frontier_tour.maze import (
 )
 from lessons.m11_beyond_transformers.l03_frontier_tour.recursive import RecursiveModel, load_model
 from lessons.m11_beyond_transformers.l03_frontier_tour.train import solved_by_round
+from lessons.m11_beyond_transformers.l03_frontier_tour.with_pytorch import sparse_message_passing
+
+REPO_DATA = Path(__file__).parents[3] / "web" / "public" / "data"
 
 
 def test_a_maze_solved_by_hand():
@@ -77,6 +83,14 @@ def test_messages_travel_one_edge_per_round():
     assert (message_passing(x, chain, rounds=2)[:, 0] > 0).tolist() == [True, True, True, False]
 
 
+def test_the_sparse_version_agrees():
+    rng = seed_everything(0)
+    edges = np.array([[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [1, 5]])
+    x = rng.normal(size=(6, 3))
+    sparse = sparse_message_passing(torch.tensor(x), torch.tensor(edges), rounds=3)
+    assert np.allclose(sparse.numpy(), message_passing(x, edges, rounds=3))
+
+
 def test_message_passing_ignores_the_order_of_the_nodes():
     rng = seed_everything(0)
     edges = np.array([[0, 1], [1, 2], [2, 0], [2, 3]])
@@ -89,6 +103,10 @@ def test_message_passing_ignores_the_order_of_the_nodes():
 
 @pytest.mark.slow
 def test_export_is_reproducible(tmp_data_dir):
+    folder = tmp_data_dir / export.LESSON
+    folder.mkdir(parents=True)
+    for file in (REPO_DATA / export.LESSON).glob("weights.*"):
+        shutil.copy(file, folder)  # the export starts from the trained weights
     export.main()
     file = tmp_data_dir / export.LESSON / "mazes.json"
     first = file.read_bytes()

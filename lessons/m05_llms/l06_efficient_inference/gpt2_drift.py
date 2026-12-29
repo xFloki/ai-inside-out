@@ -91,7 +91,8 @@ def quantize_state(
         how, n_bits = scheme, bits
         if scheme == "mixed":
             how = "block"
-            n_bits = max(bits, EMBEDDING_BITS) if is_embedding(name) else bits
+            if is_embedding(name):
+                n_bits = max(bits, EMBEDDING_BITS)
         restored = round_trip(w, n_bits, how)
         restored = restored if is_embedding(name) else restored.T  # back to GPT-2's layout
         new_state[name] = torch.from_numpy(np.ascontiguousarray(restored))
@@ -159,6 +160,32 @@ class Gpt2Lab:
         self.model.load_state_dict(state)
         return size_mb
 
+    def blame(self, bits: int = 4, scheme: str = "block") -> dict[str, float]:
+        """Perplexity when only one part of the model is quantized: which part does the harm?
+
+        GPT-2 uses one token table twice: to read tokens in and to score every next token.
+        Here the two uses are separated, so each can be rounded on its own.
+        """
+        table, positions = "transformer.wte.weight", "transformer.wpe.weight"
+        rounded, _ = quantize_state(self.original, bits, scheme)
+        parts = {
+            "read_tokens": {table: rounded[table]},
+            "positions": {positions: rounded[positions]},
+            "all_but_tables": {k: v for k, v in rounded.items() if not is_embedding(k)}
+            | {"lm_head.weight": self.original[table]},
+            "score_tokens": {"lm_head.weight": rounded[table]},
+        }
+        head = self.model.lm_head
+        shared = head.weight
+        head.weight = torch.nn.Parameter(shared.detach().clone())  # untie the two uses
+        result = {}
+        for part, changed in parts.items():
+            self.model.load_state_dict(self.original | changed)
+            result[part] = perplexity(log_probs(self.model, self.eval_ids), self.eval_ids)
+        head.weight = shared  # tie them again
+        self.load(None)
+        return result
+
     @torch.no_grad()
     def continue_text(self, text: str, n_tokens: int = 12) -> str:
         """Greedy continuation: always the most likely token."""
@@ -202,6 +229,9 @@ def main() -> None:
                 f"  {row['kl_bits']:12.4f}  {row['top1_agreement']:14.1%}"
                 f"  {lab.continue_text(prompt)!r}"
             )
+    print("\nPerplexity when only one part is rounded to 4 bits, in blocks of 32:")
+    for part, value in lab.blame().items():
+        print(f"  {part:15s} {value:8.1f}")
 
 
 if __name__ == "__main__":

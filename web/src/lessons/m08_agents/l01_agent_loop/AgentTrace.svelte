@@ -93,6 +93,8 @@
   let picked = $state<number | null>(null);
   let list = $state<HTMLElement | null>(null);
   let tl = $state.raw<Timeline | null>(null);
+  /** The transcript is taller than its window, so it says that it scrolls. */
+  let scrolls = $state(false);
 
   /** A scene for one run. It opens on its last frame: the whole run and its verdict. */
   function timelineFor(run: Run, atEnd: boolean): Timeline {
@@ -141,7 +143,8 @@
   // Where the transcript scrolls, keep the step on show inside it, below the pinned task.
   $effect(() => {
     const at = scene.done && picked === null ? Infinity : stepIndex;
-    if (!list || list.scrollHeight <= list.clientHeight) return;
+    scrolls = !!list && list.scrollHeight > list.clientHeight + 1;
+    if (!list || !scrolls) return;
     const entry = list.querySelectorAll<HTMLElement>('.is-step')[at];
     const task = list.querySelector<HTMLElement>('.is-task')?.offsetHeight ?? 0;
     list.scrollTop = entry
@@ -336,6 +339,9 @@
                   <span class="entry-meta">
                     + the system prompt with {file?.tools.length} tools
                   </span>
+                  {#if scrolls}
+                    <span class="scroll-cue">{run.steps.length} steps, scroll to read</span>
+                  {/if}
                 </p>
                 <p class="entry-body">{run.task}</p>
               </li>
@@ -413,7 +419,7 @@
                 series={tokenSeries}
                 xLabel="step"
                 xDomain={[0.8, Math.max(2, run.steps.length) + 0.2]}
-                yDomain={[0, 1000]}
+                yDomain={[0, 1200]}
                 xFormat={(x) => fmt(x, 0)}
                 height={150}
                 cursor={stepsBegun > 0 ? (picked ?? stepsBegun - 1) + 1 : null}
@@ -700,6 +706,10 @@
   .entry-meta {
     color: var(--text-2);
   }
+  .scroll-cue {
+    margin-left: auto;
+    color: var(--text);
+  }
   .entry-body {
     margin: 2px 0 0;
     font-family: var(--font-body);
@@ -825,8 +835,12 @@
   @media (max-width: 52rem) {
     .stage {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'transcript' 'chart' 'loop' 'now';
+      grid-template-areas: 'transcript' 'loop' 'now';
       grid-template-rows: none;
+    }
+    /* Every step card prints the same number, so the phone does without the chart. */
+    .chart {
+      display: none;
     }
     .is-result .clamp {
       display: block;
