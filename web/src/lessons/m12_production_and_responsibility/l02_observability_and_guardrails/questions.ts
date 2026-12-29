@@ -5,11 +5,11 @@ export default defineQuestions([
     type: 'choice',
     id: 'which-span',
     question:
-      'A trace shows this: the search returned the right page, the model wrote the opposite of what the page says, and the output guard passed it. Where does the wrong answer come from?',
+      'A player asks about order 4539 1488 0343 6467. In the trace, the question reached the model as “order [card number]”, the search returned the right page, and the model answered that it needs the order number. Which step made the mistake?',
     options: ['The search', 'The model', 'The input guard'],
-    answer: 1,
+    answer: 2,
     explain:
-      'The model had the right page in front of it. The guard failed to catch the mistake, but it did not make it.',
+      'The guard took a long order number for a card number: about one long number in ten passes the checksum by chance. The search and the model did what they could with what was left.',
   },
   {
     type: 'number',
