@@ -13,6 +13,7 @@ updated: 2026-12-29
 ---
 
 import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { lessonHref } from '@core/paths';
 import Quiz from '@kit/Quiz.svelte';
 import McpSequence from '@lessons/m08_agents/l02_mcp/McpSequence.svelte';
 import McpErrors from '@lessons/m08_agents/l02_mcp/McpErrors.svelte';
@@ -132,7 +133,7 @@ On the other side, the client attaches the same metadata to every request and wa
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/client.py" region="request" />
 
-The host is the loop from the lesson on tool use, with two changes: the tools come from `client.list_tools()` at run time, and a tool call becomes `client.call_tool(...)`.
+The host is the loop from the lesson on <a href={lessonHref('m06_working_with_llms/l04_tool_use')}>tool use</a>, with two changes: the tools come from `client.list_tools()` at run time, and a tool call becomes `client.call_tool(...)`.
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/host.py" region="host" />
 
@@ -152,7 +153,7 @@ In practice you use an SDK. These are the same two tools and the notes resource 
   standard error.
 </Callout>
 
-- **Trusting a server's descriptions.** Tool descriptions and tool results go straight into the model's context. A server you did not write can put instructions there, and the model may follow them. Treat both as untrusted text. The Agent safety lesson, later in this module, shows the attack and the defenses. This lesson's host even pastes the server's `instructions` into the system prompt, which is acceptable only for a server you wrote.
+- **Trusting a server's descriptions.** Tool descriptions and tool results go straight into the model's context. A server you did not write can put instructions there, and the model may follow them. Treat both as untrusted text. The lesson on <a href={lessonHref('m08_agents/l07_agent_safety')}>agent safety</a> shows the attack and the defenses. This lesson's host even pastes the server's `instructions` into the system prompt, which is acceptable only for a server you wrote.
 - **Connecting everything.** Every tool's name, description and schema is sent to the model on every call. Ten servers with thirty tools each fill the context before the user has typed a word, and the model picks worse from a long list. Connect what the task needs.
 - **Mixing up the two failures.** If your server raises a protocol error when a tool fails, the model never learns why and cannot recover. If your host shows a protocol error to the model as if it were a tool result, the model will try to argue with a bug in your code.
 - **Assuming every server speaks the newest revision.** Servers written before July 2026 expect `initialize`. A client can probe with `server/discover` and fall back to the handshake when the server times out or does not know the method. An "unsupported version" error is different: it comes from a modern server, so the client should pick one of the versions it lists.

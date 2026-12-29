@@ -168,7 +168,7 @@ There is no parser and no stop sequence, because the API returns each call as da
 - **No stop sequence.** Without it the model writes its own observations and then reasons from them, as in the 555-1234 example.
 - **Errors that crash the loop.** A missing file or bad JSON is information the model can use. Return it as an observation, as `act` does, and keep the exception for bugs in your own code.
 - **Using an agent where a script would do.** If the steps are always the same (read two files, add two numbers), write those steps as code and call the model only where judgment is needed. A fixed workflow is cheaper, faster and gives the same result every time. The lesson on agent patterns, later in this module, compares the two.
-- **Giving the loop real power too early.** These tools only read. A tool that sends email or deletes files turns every wrong step into damage. Permissions and human approval are covered in the lesson on agent safety at the end of this module.
+- **Giving the loop real power too early.** These tools only read. A tool that sends email or deletes files turns every wrong step into damage. Permissions and human approval are covered in the lesson on <a href={lessonHref('m08_agents/l07_agent_safety')}>agent safety</a>.
 
 ## Check yourself
 
