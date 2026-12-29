@@ -24,7 +24,7 @@
     <li class={['row', { 'is-actual': actual?.id === item.id }]}>
       <span class="ch">{showChar(item.ch)}</span>
       <span class="track"><span class="fill" style:width={`${item.p * 100}%`}></span></span>
-      <span class="pct">{fmtPct(item.p, 1)}</span>
+      <span class="pct">{item.p > 0 && item.p < 0.0005 ? '<0.1%' : fmtPct(item.p, 1)}</span>
     </li>
   {/each}
 </ol>

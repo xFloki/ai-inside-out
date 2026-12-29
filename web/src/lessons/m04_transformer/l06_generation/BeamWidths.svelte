@@ -23,7 +23,7 @@
         ? '1 beam (greedy)'
         : `${row.width} beams`
       : `sampled, run ${(row.seed ?? i) + 1}`;
-  // A bar is the average probability per character: exp(log p / length). Longer is more likely.
+  // A bar is the geometric mean of the probability per character: exp(log p / length). Longer is more likely.
   const items = $derived(
     rows.map((row, i) => ({
       label: name(row, i),
@@ -55,8 +55,10 @@
   {:else}
     <div class="widths">
       <p class="legend">
-        Average probability the model gives to each character of the text. The sampled runs use
-        temperature {rows.find((r) => r.kind === 'sample')?.temperature ?? 0.8}.
+        The probability the model gives to a typical character of the text: the geometric mean, so
+        that a higher bar is a more probable text. The sampled runs use temperature {rows.find(
+          (r) => r.kind === 'sample',
+        )?.temperature ?? 0.8}.
       </p>
       <BarList
         {items}
@@ -65,7 +67,7 @@
         format={(v) => fmtPct(v, 0)}
         bind:selected
         labelWidth="8.5rem"
-        label="Average probability per character of each continuation"
+        label="Geometric mean of the probability per character of each continuation"
       />
       <div class="sample" aria-live="polite">
         <span class="prompt">{data.prompt}</span>{row.text}
