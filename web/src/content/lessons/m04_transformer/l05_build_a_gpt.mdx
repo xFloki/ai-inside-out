@@ -129,7 +129,7 @@ Nothing is overwritten, only added. The stream stays one running sum from start 
 </Fragment>
 </WalkStep>
 <WalkStep title="Out: the vector becomes 65 probabilities">
-After one last layer normalization, a matrix with one row per character turns the vector into 65 <Term id="logit">logits</Term>. A <Term id="softmax">softmax</Term> turns those into probabilities.
+After a last layer normalization, a matrix with one row per character turns the vector into 65 <Term id="logit">logits</Term>. A <Term id="softmax">softmax</Term> turns those into probabilities.
 
 <Fragment slot="visual">
   <Formula
@@ -168,11 +168,11 @@ Where the 826,368 parameters live:
 | Final layer normalization                | 128 + 128                            |        256 |
 | Output matrix $W_U$                      | 65 × 128                             |      8,320 |
 
-The four blocks hold 793,088 of them, 96%. The model has no other memory: whatever it knows about English is in these numbers.
+The four blocks hold 793,088 of them, 96%. Whatever it knows about English is in these numbers.
 
 ### What training changes
 
-The architecture is the same at step 0 and at step 8,000. Only the numbers differ.
+From step 0 to step 8,000 only the numbers change.
 
 <Predict
   client:visible
@@ -191,21 +191,21 @@ Here is the same prompt, written with the same random choices and at temperature
 
 <TrainingStory client:visible />
 
-Things appear in the order of how easy they are to predict. At step 25, spaces, line breaks and common letters such as `e` are already more likely, but their order is still random. At step 100 comes the shape of a play, and at step 500 syllables you could pronounce ("wit wick sere"). At step 1,000 about three quarters of the words are real and speakers have names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
+What is easy to predict appears first. At step 25, spaces, line breaks and common letters such as `e` are already more likely, but their order is still random. At step 100 comes the shape of a play, and at step 500 syllables you could pronounce ("wit wick sere"). At step 1,000 about three quarters of the words are real and speakers have names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
 
 ### What it learned
 
-You can measure what the trained numbers do. The piece below averages over 5,120 characters of unseen text.
+The piece below measures what the trained numbers do, on 5,120 characters of unseen text.
 
 <Anatomy client:visible />
 
-**It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1, which looks mostly 3 back, they hand most positions their last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 have no simple description.
+**It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1, which looks mostly 3 back, they hand most positions their last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 show no such clear pattern.
 
 **Attention fetches, the MLP decides.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points).
 
 ## Code
 
-The model is one class. The forward pass is the first three steps above. It stops at the logits: the loss and the writing loop apply the softmax.
+The forward pass is the first three steps above. It stops at the logits: the loss and the writing loop apply the softmax. `lm_head` is $W_U$.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/model.py"
@@ -213,7 +213,7 @@ The model is one class. The forward pass is the first three steps above. It stop
   title="The whole model: embed, run the blocks, read out"
 />
 
-Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, so the loss is an average over 4,096 predictions. The learning rate rises for 100 steps and then falls, and clipping limits how far one batch can move the parameters. During training, `dropout` sets random values to zero so the model does not lean on any one.
+Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, which makes 4,096 predictions. The optimizer is AdamW, a gradient descent that adapts the step for each parameter. The learning rate rises for 100 steps, then falls. Clipping limits how far one batch can move the parameters, and `dropout` sets random values to zero so the model does not lean on any one.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/train.py"
@@ -221,7 +221,7 @@ Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 c
   title="One training step"
 />
 
-Writing is a loop around the forward pass. Complete it before you read ours.
+Writing is a loop around the forward pass. Complete it first.
 
 <FillCode
   client:visible
@@ -293,7 +293,7 @@ So can 826,368 numbers learn to write? They learn the spelling, the layout and t
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Judging the model by its training loss">
-At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. The gap is the model starting to memorize its 1 million training characters. Only the second number says how well it predicts.
+At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. More than half of the gap (measured in `gap.py`) is there because the unseen text comes from other plays, with names it never met, such as PROSPERO. The rest is the model starting to memorize. Only the second number says how well it predicts.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Two loss curves fall together and then separate: training text ends lower than unseen text">
