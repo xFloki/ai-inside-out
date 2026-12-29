@@ -65,7 +65,7 @@ def test_checks_catch_each_kind_of_failure():
     assert not check(norway, "**" + good)["plain"]
     assert not check(norway, "- " + good)["plain"]
     assert not check(norway, "I will ask about Norway.")["fact"]
-    assert not check(norway, "Yes. " + good)["no promise"]
+    assert not check(norway, "Yes, we ship there. " + good)["no promise"]
 
 
 def test_the_numbers_the_page_quotes_for_the_handwritten_replies():

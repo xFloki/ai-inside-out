@@ -97,3 +97,4 @@ no tracking   ok          ok          ok          ok
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), Claude API documentation.
 - [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), what changes with this model.
 - [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide), which parameters return an error.
+- [Effort](https://platform.claude.com/docs/en/build-with-claude/effort), what each level is for.

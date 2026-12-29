@@ -15,9 +15,9 @@ cache, and the next call reads the longest prefix the two prompts share. Real
 caches also expire after minutes of silence and have a minimum prefix length;
 both are ignored here.
 
-Run the demo from the repository root:
+Print the comparison from the repository root:
 
-    uv run python -m lessons.m06_working_with_llms.l03_context_engineering.cost
+    uv run python -m lessons.m06_working_with_llms.l03_context_engineering.demo
 """
 
 from __future__ import annotations
