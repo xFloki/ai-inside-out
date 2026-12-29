@@ -33,6 +33,16 @@
       "l04_hybrid_and_rerank",
       "l05_advanced_rag",
       "l06_evaluating_rag"
+    ],
+    "m04_transformer": [
+      "l01_attention_intuition",
+      "l02_self_attention",
+      "l03_position",
+      "l04_transformer_block",
+      "l05_build_a_gpt",
+      "l06_generation",
+      "l08_kv_cache",
+      "l07_modern_variants"
     ]
   },
   "sentences": [
