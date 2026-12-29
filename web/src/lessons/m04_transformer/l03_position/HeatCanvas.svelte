@@ -80,6 +80,8 @@
     height={rows}
     role="img"
     aria-label={label}
+    class:is-pickable={Boolean(onhover)}
+    onpointerdown={move}
     onpointermove={move}
     onpointerleave={() => onhover?.(null)}
   ></canvas>
@@ -101,6 +103,11 @@
     image-rendering: pixelated;
     border: 1px solid var(--line);
     border-radius: var(--r-chip);
+  }
+  /* A tap or a sideways drag picks a cell; an up-and-down drag still scrolls the page. */
+  canvas.is-pickable {
+    touch-action: pan-y;
+    cursor: crosshair;
   }
   .mark {
     position: absolute;

@@ -66,17 +66,20 @@ output changes by exactly 0 when the others swap places.
 hand, `(sin, cos)` of an angle that grows with the position, and each pair turns at its own speed:
 
 $$
-PE_{(p,\,2i)} = \sin\left(\frac{p}{10000^{2i/d}}\right), \qquad
-PE_{(p,\,2i+1)} = \cos\left(\frac{p}{10000^{2i/d}}\right)
+p_{t,\,2i} = \sin(t\,\omega_i), \qquad
+p_{t,\,2i+1} = \cos(t\,\omega_i), \qquad
+\omega_i = 10000^{-2i/d}
 $$
 
-Row `p` of the table is added to the embedding of token `p`.
+Here $t$ is the position, $i$ counts the pairs, $d$ is the width of a token vector and $\omega_i$ is
+the speed of pair $i$ in radians per position (`frequencies` in the code). Row $t$ of the table is
+added to the embedding of the token at position $t$.
 
 **Learned** positions (GPT-2, BERT) are a table too, but its rows start random and are trained
 with the model. The table has a fixed number of rows, so the model cannot read longer inputs.
 
-**RoPE** (most current LLMs) adds nothing to the embeddings. Inside every attention layer it
-rotates each pair of dimensions of the queries and keys by `p` times that pair's frequency.
+**RoPE** (Llama since 2023, Qwen and many other LLMs) adds nothing to the embeddings. Inside every
+attention layer it rotates pair $i$ of the queries and keys by $t\,\omega_i$.
 Rotating both sides by the same amount leaves a dot product unchanged, so the attention score
 between two tokens depends only on how far apart they are, not on where they are.
 
@@ -89,3 +92,6 @@ three schemes reach 100%, RoPE first and the learned table last.
 - Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Section 3.5 introduces the sinusoidal encoding.
 - Su et al., _RoFormer: Enhanced Transformer with Rotary Position Embedding_ (2021),
   [arXiv:2104.09864](https://arxiv.org/abs/2104.09864). The paper that introduced RoPE.
+- Touvron et al., _LLaMA: Open and Efficient Foundation Language Models_ (2023),
+  [arXiv:2302.13971](https://arxiv.org/abs/2302.13971). Section 2.1 replaces the position table
+  with RoPE.
