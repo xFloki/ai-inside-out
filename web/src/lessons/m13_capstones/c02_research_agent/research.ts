@@ -17,6 +17,8 @@ export interface RunStep {
 export interface Note {
   id: string;
   quote: string;
+  /** The paragraph around the quote, which is what the writer reads. */
+  passage: string;
 }
 
 export interface Run {
@@ -82,7 +84,7 @@ export const NODES: FlowNode[] = [
   { id: 'loop', label: 'loop', sub: 'plain code', kind: 'tool', x: 1, y: 0.5, cx: 0, cy: 1 },
   {
     id: 'archive',
-    label: 'archive server',
+    label: 'archive',
     sub: '15 documents',
     kind: 'attention',
     shape: 'store',
@@ -93,7 +95,7 @@ export const NODES: FlowNode[] = [
   },
   {
     id: 'notebook',
-    label: 'notebook server',
+    label: 'notebook',
     sub: 'checks quotes',
     kind: 'attention',
     shape: 'store',
@@ -169,6 +171,14 @@ export function documentOf(step: RunStep, ids: string[]): string | null {
   if (ids.includes(given)) return given;
   const named = ids.filter((id) => given.split(/[^\w.-]+/).includes(id));
   return named.length === 1 ? named[0] : null;
+}
+
+/** Cut a paragraph around the quote it contains, or null when it is not there as one piece. */
+export function aroundQuote(note: Note): [string, string, string] | null {
+  const at = note.passage.toLowerCase().indexOf(note.quote.toLowerCase());
+  if (at < 0) return null;
+  const end = at + note.quote.length;
+  return [note.passage.slice(0, at), note.passage.slice(at, end), note.passage.slice(end)];
 }
 
 export type AnswerPart = { text: string } | { cite: number };

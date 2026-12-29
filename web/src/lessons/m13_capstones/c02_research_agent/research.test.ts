@@ -3,6 +3,7 @@ import {
   EDGES,
   NODES,
   STEP_SECONDS,
+  aroundQuote,
   documentOf,
   messagesOf,
   noteSavedBy,
@@ -36,12 +37,25 @@ const run: Run = {
     step({ tool: 'save_quote', result: 'Saved as note 1, from goose.' }),
     step({ tool: 'done' }),
   ],
-  notes: [{ id: 'goose', quote: 'The developers call it Bernard.' }],
+  notes: [{ id: 'goose', quote: 'The developers call it Bernard.', passage: '' }],
   outcome: 'done',
   answer: 'Bernard [1].',
   cited: [1],
   correct: true,
 };
+
+describe('the paragraph around a quote', () => {
+  it('is cut where the quote starts and ends', () => {
+    const note = { id: 'team', quote: 'Ines Okoro', passage: 'By Ines Okoro, with a tortoise.' };
+    expect(aroundQuote(note)).toEqual(['By ', 'Ines Okoro', ', with a tortoise.']);
+    expect(aroundQuote({ ...note, quote: 'ines okoro' })).toEqual([
+      'By ',
+      'Ines Okoro',
+      ', with a tortoise.',
+    ]);
+    expect(aroundQuote({ ...note, quote: 'a goose' })).toBeNull();
+  });
+});
 
 describe('a run as a scene', () => {
   it('names every step, and the answer', () => {
