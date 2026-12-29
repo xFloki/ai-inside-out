@@ -135,11 +135,15 @@ public final class MessagesClient {
                 switch (event.name()) {
                   case "message_start" -> reply.start(data.path("message"));
                   case "content_block_delta" -> {
-                    String text = data.path("delta").path("text").asText("");
-                    reply.text.append(text);
-                    onText.accept(text);
+                    JsonNode delta = data.path("delta");
+                    if (delta.path("type").asText().equals("text_delta")) {
+                      reply.text.append(delta.path("text").asText());
+                      onText.accept(delta.path("text").asText());
+                    }
                   }
                   case "message_delta" -> reply.finish(data);
+                  // The 200 was already sent, so a failure from here on is an event.
+                  case "error" -> throw error(response.statusCode(), event.data());
                   default -> {} // content_block_start, content_block_stop, ping, message_stop
                 }
               });

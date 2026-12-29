@@ -143,11 +143,18 @@
             <ol class="history">
               {#each history as message, i (i)}
                 {@const sent = i >= firstSent && i < firstSent + sentCount}
-                <li class={`is-${message.role}`} class:is-sent={sent}>
+                <li
+                  class={`is-${message.role}`}
+                  class:is-sent={sent}
+                  class:is-out={!isResponse && !sent}
+                  class:is-newest={i === history.length - 1}
+                >
                   <span class="role">{message.role}</span>
                   <span class="content">{message.content}</span>
                   {#if !isResponse}
                     <span class="flag">{sent ? 'in this request' : 'left out'}</span>
+                  {:else if i === history.length - 1}
+                    <span class="flag">just added</span>
                   {/if}
                 </li>
               {/each}
@@ -176,7 +183,10 @@
     {/snippet}
     {#snippet caption()}
       {#if mode === 'resend'}
-        <Step at={0}>The first request carries one message: your question.</Step>
+        <Step at={0}>
+          The first request carries one message: your question. The request is real; the answers
+          come from a script, and the token counts are an estimate.
+        </Step>
         <Step at={1}>
           The reply comes back with its token counts. Your code appends it to the list.
         </Step>
@@ -240,10 +250,14 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--sp-4);
     margin-top: var(--sp-3);
+    /* Room for the longest request, so the transport does not move between steps. */
+    min-height: 32rem;
+    align-content: start;
   }
   @media (max-width: 760px) {
     .panels {
       grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
     }
     .panels .history {
       min-height: 0;
@@ -299,13 +313,26 @@
     justify-self: start;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .history li.is-sent .flag {
     color: var(--text);
   }
-  .history li:not(.is-sent) .content {
+  .history li.is-out {
+    border-style: dashed;
+    border-left-style: solid;
+    background: transparent;
+  }
+  .history li.is-out .content {
     color: var(--text-2);
+  }
+  /* On a phone the older messages take one line each, so the wire stays near the controls. */
+  @media (max-width: 760px) {
+    .history li:not(.is-newest) .content {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   .loading {
     margin: 0;

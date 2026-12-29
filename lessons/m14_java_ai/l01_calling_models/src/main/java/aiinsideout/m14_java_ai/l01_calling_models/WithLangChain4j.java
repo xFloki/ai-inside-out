@@ -30,7 +30,8 @@ public final class WithLangChain4j {
     return AiServices.builder(Tutor.class)
         .chatModel(model)
         .systemMessage(JavaTutor.SYSTEM)
-        .chatMemory(MessageWindowChatMemory.withMaxMessages(20)) // the history list, managed
+        // The history list, managed for you.
+        .chatMemory(MessageWindowChatMemory.withMaxMessages(20))
         .build();
   }
   // endregion
