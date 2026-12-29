@@ -93,8 +93,8 @@ describe('the latent map', () => {
     expect(Math.max(...latents.ae.z1.map(Math.abs))).toBeLessThan(hi);
   });
 
-  it('rests on a class center, then glides to the next one', () => {
-    const centers = latents.vae.class_centers;
+  it('rests on a typical code, then glides to the next one', () => {
+    const centers = latents.vae.typical;
     expect(tourPoint(centers, 3, 0)).toEqual([centers[3][0], centers[3][1]]);
     expect(tourPoint(centers, 3, 0.2)).toEqual([centers[3][0], centers[3][1]]);
     const end = tourPoint(centers, 3, 1);
@@ -102,6 +102,12 @@ describe('the latent map', () => {
     expect(end[1]).toBeCloseTo(centers[4][1], 9);
     const wrap = tourPoint(centers, 9, 1);
     expect(wrap[0]).toBeCloseTo(centers[0][0], 9);
+  });
+
+  it.each(['vae', 'ae'] as const)('stops the %s tour where the named digit is at home', (model) => {
+    latents[model].typical.forEach(([z1, z2], digit) => {
+      expect(neighbors(latents[model], latents.labels, [z1, z2]).label).toBe(digit);
+    });
   });
 
   it('finds mostly the right digit around a class center', () => {

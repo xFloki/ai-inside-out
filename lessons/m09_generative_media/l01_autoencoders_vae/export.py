@@ -73,6 +73,22 @@ def nearest_label_share(codes: np.ndarray, labels: np.ndarray, points: np.ndarra
     return (np.bincount(labels[nearest], minlength=10) / len(points)).tolist()
 
 
+def typical_codes(codes: np.ndarray, labels: np.ndarray, k: int = 50) -> np.ndarray:
+    """One real code per digit, from the part of the map where that digit is at home.
+
+    It is the code whose ``k`` nearest codes agree most with its label; ties go to the one closest
+    to the class average. The average itself is no good: 2s surround the 6s, so theirs is a 6.
+    """
+    _, neighbors = KDTree(codes).query(codes, k=k)
+    agreement = (labels[neighbors] == labels[:, None]).mean(axis=1)
+    out = []
+    for c in range(10):
+        members = np.flatnonzero(labels == c)
+        from_average = np.linalg.norm(codes[members] - codes[members].mean(axis=0), axis=1)
+        out.append(codes[members[np.lexsort((from_average, -agreement[members]))[0]]])
+    return np.stack(out)
+
+
 def build(
     models: dict[str, VAE], images: np.ndarray, labels: np.ndarray, train_images: np.ndarray
 ) -> dict[str, dict]:
@@ -95,6 +111,7 @@ def build(
             "min": mu.min(axis=0),
             "max": mu.max(axis=0),
             "class_centers": [mu[labels == c].mean(axis=0) for c in range(10)],
+            "typical": typical_codes(mu, labels),
         }
     latents["vae"]["mean_sigma"] = codes["vae"]["sigma"].mean(axis=0)
 

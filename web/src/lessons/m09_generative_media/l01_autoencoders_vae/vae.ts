@@ -25,6 +25,8 @@ export interface Space {
   min: number[];
   max: number[];
   class_centers: number[][];
+  /** One real code per digit, surrounded by codes of the same digit. */
+  typical: number[][];
   mean_sigma?: number[];
 }
 
@@ -63,12 +65,12 @@ export function viewDomain(space: Space): [number, number, number, number] {
 
 /**
  * Where the tour is at step `step` (0..9) and progress `stepT` (0..1): it rests
- * on the average code of digit `step`, then glides to the average code of the
+ * on a typical code of digit `step`, then glides to a typical code of the
  * next digit (9 goes back to 0).
  */
-export function tourPoint(centers: readonly number[][], step: number, stepT: number): Point {
-  const from = centers[step % centers.length];
-  const to = centers[(step + 1) % centers.length];
+export function tourPoint(stops: readonly number[][], step: number, stepT: number): Point {
+  const from = stops[step % stops.length];
+  const to = stops[(step + 1) % stops.length];
   const glide = easeInOut(Math.min(1, Math.max(0, (stepT - 0.2) / 0.8)));
   return [lerp(from[0], to[0], glide), lerp(from[1], to[1], glide)];
 }

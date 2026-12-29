@@ -202,7 +202,7 @@
   }
   .picker button {
     min-width: 0;
-    padding: var(--sp-1) 0;
+    padding: var(--sp-2) 0;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     color: var(--text-2);
@@ -225,7 +225,14 @@
     align-items: start;
   }
   .flow.is-wide {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+  }
+  .flow.is-wide .codes {
+    align-self: center;
+  }
+  .flow.is-wide dl {
+    font-size: var(--fs-1);
   }
   .swatch {
     display: inline-block;
