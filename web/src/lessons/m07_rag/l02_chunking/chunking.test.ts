@@ -5,6 +5,7 @@ import {
   countWords,
   evidenceState,
   findSpan,
+  holders,
   overlapWords,
   segments,
   toSpans,
@@ -170,5 +171,18 @@ describe('truncationPoints', () => {
       const recall = points.filter((p) => p.rank === 1).length / points.length;
       expect(recall).toBeCloseTo(truncation.results[i].recall_at_1, 4);
     });
+  });
+});
+
+describe('holders', () => {
+  it('lists every chunk that contains the whole evidence', () => {
+    const spans: [number, number][] = [
+      [0, 15],
+      [10, 30],
+      [12, 40],
+    ];
+    expect(holders(spans, [12, 28])).toEqual([1, 2]); // overlap: two chunks hold it
+    expect(holders(spans, [14, 35])).toEqual([2]);
+    expect(holders(spans, [5, 20])).toEqual([]); // cut by every boundary
   });
 });

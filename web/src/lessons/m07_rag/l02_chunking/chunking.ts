@@ -188,6 +188,11 @@ export function evidenceState(spans: readonly Span[], evidence: Span): EvidenceS
   return { holder, partial };
 }
 
+/** Every chunk that contains the whole quote. With overlap there can be more than one. */
+export function holders(spans: readonly Span[], evidence: Span): number[] {
+  return spans.flatMap(([a, b], index) => (a <= evidence[0] && evidence[1] <= b ? [index] : []));
+}
+
 /** Index of the chunk with exactly these offsets, or -1. */
 export function findSpan(spans: readonly Span[], start: number, end: number): number {
   return spans.findIndex(([a, b]) => a === start && b === end);
