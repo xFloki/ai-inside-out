@@ -44,7 +44,7 @@ SENTENCES = [
     Sentence(
         "animal",
         "The animal didn't cross the street because it was too tired",
-        'What does "it" refer to?',
+        "What does “it” refer to?",
     ),
     Sentence(
         "mary",
@@ -54,12 +54,12 @@ SENTENCES = [
     Sentence(
         "keys",
         "The keys to the cabinet are on the table",
-        'The verb "are" has to agree with "keys", not with the nearer "cabinet".',
+        "The verb “are” has to agree with “keys”, not with the nearer “cabinet”.",
     ),
     Sentence(
         "chef",
         "The chef who trained in Paris opened her own restaurant",
-        '"her" points back across a whole clause.',
+        "“her” points back across a whole clause.",
     ),
     Sentence(
         "dursley",
@@ -77,7 +77,7 @@ PRESETS = [
         " it",
         " animal",
         "A pronoun finds its noun",
-        'From "it", this head puts almost all of its weight on "animal".',
+        "From “it”, this head puts almost all of its weight on “animal”.",
     ),
     Preset(
         "previous",
@@ -97,7 +97,7 @@ PRESETS = [
         " to",
         " Mary",
         "Who gets the drink?",
-        'From the final "to", this head looks back at "Mary", the name the sentence has not repeated.',
+        "From the final “to”, this head looks back at “Mary”, the name the sentence has not repeated.",
     ),
     Preset(
         "subject",
@@ -107,7 +107,7 @@ PRESETS = [
         " are",
         " keys",
         "A verb finds its subject",
-        'The same head as the first example. From "are" it skips "cabinet" and lands on "keys".',
+        "The same head as the first example. From “are” it skips “cabinet” and lands on “keys”.",
     ),
     Preset(
         "copy",
@@ -117,7 +117,7 @@ PRESETS = [
         "urs",
         "ley",
         "What came next last time?",
-        'On the second "urs", this head looks at "ley": the token that followed "urs" the first time.',
+        "On the second “urs”, this head looks at “ley”: the token that followed “urs” the first time.",
     ),
     Preset(
         "parked",

@@ -29,7 +29,7 @@ def choose_action(q_row: np.ndarray, epsilon: float, rng) -> int:
 
 # region: update
 def q_update(q, state, action, reward, next_state, done, alpha, gamma) -> float:
-    """Move one number of the table towards what just happened. Returns the error."""
+    """Move one number of the table toward what just happened. Returns the error."""
     future = 0.0 if done else q[next_state].max()
     target = reward + gamma * future
     error = target - q[state, action]

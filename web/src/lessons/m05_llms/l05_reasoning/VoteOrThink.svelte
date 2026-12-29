@@ -58,7 +58,8 @@
       xLabel="tokens written per question (log scale)"
       yLabel="accuracy"
       logX
-      yDomain={[0, 1]}
+      xDomain={[0.85, 120]}
+      yDomain={[0, 1.06]}
       yFormat={(v) => fmtPct(v, 0)}
       height={280}
       showPoints

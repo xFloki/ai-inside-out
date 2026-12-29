@@ -2,7 +2,7 @@
   Pattern gallery: five ways to wire model calls together, each replayed on real inputs.
 
   The diagram is the pattern; the replay sends one input through it. Boxes with a
-  violet tab are model calls, plain boxes are ordinary code. Below the diagram, the
+  amber tab are model calls, plain boxes are ordinary code. Below the diagram, the
   current step shows what the model was sent and what it answered, and the clock
   chart shows which calls ran one after another and which ran at the same time.
 
@@ -29,6 +29,7 @@
     diagramEdges,
     diagramNodes,
     doneBefore,
+    SHORT_LABEL,
     toBeats,
     toMessages,
     visit,
@@ -66,10 +67,9 @@
   );
   const run = $derived<PatternRun | null>(pattern?.runs.find((r) => r.id === runId) ?? null);
   const beats = $derived(run ? toBeats(run) : []);
-  const nodes = $derived(
-    pattern && run ? diagramNodes(pattern, run, width > 0 && width < 560) : [],
-  );
-  const edges = $derived(pattern ? diagramEdges(pattern, nodes) : []);
+  const narrow = $derived(width > 0 && width < 560);
+  const nodes = $derived(pattern && run ? diagramNodes(pattern, run, narrow) : []);
+  const edges = $derived(pattern ? diagramEdges(pattern, nodes, narrow) : []);
   const messages = $derived(toMessages(beats, edges, BEAT));
   const calls = $derived(run ? run.steps.filter((s) => s.kind === 'llm') : []);
 
@@ -114,7 +114,10 @@
     untouched = true;
   }
 
-  const label = (id: string) => pattern?.nodes.find((n) => n.id === id)?.label ?? id;
+  const label = (id: string) => {
+    const full = pattern?.nodes.find((n) => n.id === id)?.label ?? id;
+    return narrow ? (SHORT_LABEL[full] ?? full) : full;
+  };
   const seconds = (s: number) => `${s.toFixed(1)} s`;
   const firstLine = (text: string) => text.split('\n')[0];
 
@@ -136,7 +139,7 @@
     }
     const step = beat.steps[0];
     if (step.kind === 'code') {
-      return `${label(step.node)} is ordinary code, with no model call: ${step.note}.`;
+      return `${label(step.node)} is ordinary code, not a model call. It decides: ${step.note.replace(/^after \w+: /, '')}.`;
     }
     return `${stepTitle(step)} is one model call: ${step.input_tokens} tokens in, ${step.output_tokens} out.`;
   }
@@ -221,6 +224,8 @@
                               <p class="tag">sent</p>
                               <p class="text is-prompt">{step.prompt}</p>
                               <p class="tag">answered</p>
+                            {:else}
+                              <p class="text is-prompt">{firstLine(step.prompt)} …</p>
                             {/if}
                             <p class="text">{step.reply}</p>
                           {:else}
@@ -273,10 +278,10 @@
       label="model calls"
       hint={run ? `of ${run.summary.calls}` : ''}
       value={beat ? String(beat.calls) : '…'}
-      kind="tool"
+      kind="token"
       large
     />
-    <Readout label="tokens" hint="so far" value={beat ? String(beat.tokens) : '…'} kind="token" />
+    <Readout label="tokens" hint="so far" value={beat ? String(beat.tokens) : '…'} />
     <Readout label="clock" hint="simulated" value={beat ? seconds(beat.clock) : '…'} />
     <p class="decides">
       <strong>Who decides the path.</strong>
@@ -287,9 +292,8 @@
     </p>
     <Legend
       items={[
-        { kind: 'tool', label: 'model call', mark: 'box' },
-        { kind: 'neutral', label: 'code', mark: 'box' },
-        { kind: 'token', label: 'input', mark: 'box' },
+        { kind: 'token', label: 'model call', mark: 'box' },
+        { kind: 'neutral', label: 'input or code', mark: 'box' },
         { kind: 'prob', label: 'output', mark: 'box' },
       ]}
     />
@@ -348,7 +352,7 @@
   }
   .step {
     padding-left: var(--sp-2);
-    border-left: 3px solid var(--c-tool);
+    border-left: 3px solid var(--c-token);
   }
   .step.is-code {
     border-left-color: var(--line-strong);
@@ -358,6 +362,9 @@
     margin: 0;
     font-size: var(--fs-00);
     color: var(--text-3);
+  }
+  .tag {
+    margin-top: var(--sp-1);
   }
   .who {
     color: var(--text-2);
@@ -374,6 +381,8 @@
     overflow-wrap: anywhere;
   }
   .text.is-prompt {
+    max-height: 9em;
+    overflow-y: auto;
     color: var(--text-2);
   }
 
@@ -387,7 +396,7 @@
   }
   .bars li {
     display: grid;
-    grid-template-columns: 9.5em minmax(0, 1fr);
+    grid-template-columns: 7.75rem minmax(0, 1fr);
     gap: var(--sp-2);
     align-items: center;
   }
@@ -412,16 +421,16 @@
     border-radius: 2px;
   }
   .bar.is-past {
-    background: color-mix(in oklab, var(--c-tool) 45%, var(--surface));
+    background: color-mix(in oklab, var(--c-token) 45%, var(--surface));
     border-color: transparent;
   }
   .bar.is-now {
-    background: var(--c-tool);
+    background: var(--c-token);
     border-color: transparent;
   }
   .axis {
     margin: var(--sp-1) 0 0;
-    padding-left: calc(9.5em + var(--sp-2));
+    padding-left: calc(7.75rem + var(--sp-2));
     display: flex;
     justify-content: space-between;
     font-size: var(--fs-00);

@@ -161,7 +161,10 @@
     <Goal
       id="m10-l02-shove"
       label="Shove the poles at 3 seconds, just hard enough that not even the fully trained policy lasts."
-      met={policies !== null && shove > 0 && (lanes.at(-1)?.fallen ?? false)}
+      met={policies !== null &&
+        shove > 0 &&
+        (games.at(-1)?.actions.length ?? 0) > SHOVE_AT &&
+        (lanes.at(-1)?.fallen ?? false)}
       success="Nobody ever shoved it in training. A policy is only as good as the situations it has met."
     />
   {/snippet}
