@@ -160,7 +160,7 @@ EDGES = (
     ("policy", "decide", ""),
     ("history", "decide", ""),
     ("decide", "refund", f"up to {AUTO_LIMIT}"),
-    ("decide", "approve", "above"),
+    ("decide", "approve", f"above {AUTO_LIMIT}"),
     ("approve", "refund", "yes"),
     ("approve", "write", "no"),
     ("refund", "write", ""),

@@ -175,39 +175,41 @@
       options={TICKETS}
       onchange={(v: string) => pick({ ticket: v as Choice['ticket'] })}
     />
-    {#if choice.ticket === 'chair'}
-      <Segmented
-        label="The person says"
-        value={choice.answer}
-        options={[
-          { value: 'yes', label: 'Yes' },
-          { value: 'no', label: 'No' },
-        ]}
-        onchange={(v: string) => pick({ answer: v as Choice['answer'] })}
-      />
-    {:else if choice.ticket === 'lamp'}
-      <Toggle
-        label="Crash while paying"
-        checked={choice.crash}
-        onchange={(crash: boolean) => pick({ crash })}
-      />
-      {#if choice.crash}
+    <div class="more">
+      {#if choice.ticket === 'chair'}
         <Segmented
-          label="After the crash"
-          value={choice.after}
+          label="The person says"
+          value={choice.answer}
           options={[
-            { value: 'restart', label: 'Start again' },
-            { value: 'resume', label: 'Resume' },
+            { value: 'yes', label: 'Yes' },
+            { value: 'no', label: 'No' },
           ]}
-          onchange={(v: string) => pick({ after: v as Choice['after'] })}
+          onchange={(v: string) => pick({ answer: v as Choice['answer'] })}
         />
+      {:else if choice.ticket === 'lamp'}
         <Toggle
-          label="Send a key with the refund"
-          checked={choice.key}
-          onchange={(key: boolean) => pick({ key })}
+          label="Crash while paying"
+          checked={choice.crash}
+          onchange={(crash: boolean) => pick({ crash })}
         />
+        {#if choice.crash}
+          <Segmented
+            label="After the crash"
+            value={choice.after}
+            options={[
+              { value: 'restart', label: 'Start again' },
+              { value: 'resume', label: 'Resume' },
+            ]}
+            onchange={(v: string) => pick({ after: v as Choice['after'] })}
+          />
+          <Toggle
+            label="Send a key with the refund"
+            checked={choice.key}
+            onchange={(key: boolean) => pick({ key })}
+          />
+        {/if}
       {/if}
-    {/if}
+    </div>
   </div>
 
   {#key `${data !== null}/${name}`}
@@ -256,7 +258,7 @@
             {#each KEYS as key (key)}
               {@const fresh = written && k > 0 && frame.changed.includes(key)}
               <div class="row" class:is-fresh={fresh} class:is-long={key === 'draft'}>
-                <dt>{key}</dt>
+                <dt>{key === 'drafts' ? 'draft count' : key}</dt>
                 <dd>{shown.state[key] || '–'}</dd>
               </div>
             {/each}
@@ -312,6 +314,15 @@
     align-items: end;
     gap: var(--sp-3) var(--sp-5);
     margin-bottom: var(--sp-4);
+  }
+  /* A row of its own with a fixed height, so the graph does not move when a switch adds more. */
+  .more {
+    flex-basis: 100%;
+    min-height: 3.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--sp-3) var(--sp-5);
   }
   .ticket {
     margin: 0 0 var(--sp-3);
@@ -380,7 +391,7 @@
   }
   .row {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 6.5rem minmax(0, 1fr);
     padding: 3px var(--sp-2);
     border-left: 3px solid transparent;
     border-bottom: 1px solid var(--line);
