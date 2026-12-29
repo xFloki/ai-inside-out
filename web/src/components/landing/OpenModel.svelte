@@ -136,7 +136,8 @@
       const mono = read('--font-mono');
       const [module] = await Promise.all([
         import('./opened-scene'),
-        document.fonts.load(`500 20px ${mono}`),
+        // A font that fails to load must not stop the model: the fallback font will do.
+        document.fonts.load(`500 20px ${mono}`).catch(() => []),
       ]);
       if (gone) return;
       try {

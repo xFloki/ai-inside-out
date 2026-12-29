@@ -2,7 +2,10 @@
 import type { MarkdownHeading } from 'astro';
 import Base from '@/layouts/Base.astro';
 import LessonProgress from '@/components/LessonProgress.astro';
-import { estimateMinutes, getBuiltLessons, getNeighbors, type LessonEntry } from '@/lib/course';
+import { getBuiltLessons, getNeighbors, type LessonEntry } from '@/lib/course';
+import ReviewNotice from '@/routes/ReviewNotice.astro';
+import RouteNext from '@/routes/RouteNext.astro';
+import { lessonTime, timeLabel } from '@/routes/time';
 import { findLesson, findModule, lessonNumber, moduleNumber } from '@/data/curriculum';
 import OpenModelFlat from '@/components/landing/OpenModelFlat.astro';
 import { litLabel, litPlates } from '@/data/lit';
@@ -19,7 +22,7 @@ const mod = findModule(data.module);
 const number = lessonNumber(entry.id);
 const total = mod?.lessons.length ?? 0;
 const { prev, next } = await getNeighbors(entry.id);
-const minutes = data.minutes ?? estimateMinutes(entry.body);
+const time = lessonTime(entry.body);
 const sections = headings.filter((h) => h.depth === 2);
 const levelLabel = { intro: 'Introductory', core: 'Core', advanced: 'Advanced' }[data.level];
 // A prerequisite is a link only when its page exists in this build; until then it is plain text.
@@ -114,7 +117,10 @@ const updated = data.updated.toLocaleDateString('en-GB', {
           <p class="summary">{data.summary}</p>
           <ul class="meta" data-pagefind-ignore>
             <li>{levelLabel}</li>
-            <li>about {minutes} min</li>
+            <li>
+              about {timeLabel(data.minutes ?? time.play)}, or {timeLabel(time.full)} with code and
+              exercises
+            </li>
             {inside.map((item) => (
               <li>
                 {item.n} {item.n === 1 ? item.one : item.many}
@@ -149,6 +155,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     </div>
 
     <LessonProgress lessonId={entry.id} />
+    <RouteNext lessonId={entry.id} />
     <footer class="prose lesson-foot" data-pagefind-ignore>
       <div class="next-prev">
         {prev ? (
@@ -179,8 +186,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
         <a href={repoUrl(`lessons/${entry.id}`)}>
           <code>lessons/{entry.id}</code>
         </a>
-        . Last updated {updated}. Found a mistake?{' '}
-        <a href={repoUrl(`web/src/content/lessons/${entry.id}.mdx`)}>Edit this page</a>.
+        . Last updated {updated}. <ReviewNotice lessonId={entry.id} title={data.title} />
       </p>
     </footer>
   </article>

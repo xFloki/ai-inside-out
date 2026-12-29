@@ -1,0 +1,33 @@
+---
+/**
+ * Says who has checked the course so far, and how to report an error. When people have
+ * reviewed lessons, this is the one place to change.
+ *
+ *   <ReviewNotice />                                   the whole course
+ *   <ReviewNotice lessonId="…" title="Tokenization" /> one lesson; the report names it
+ */
+import { REPO_URL } from '@core/paths';
+
+interface Props {
+  lessonId?: string;
+  title?: string;
+}
+const { lessonId, title } = Astro.props;
+const query = new URLSearchParams({
+  title: title ? `Error in "${title}"` : 'Error in the course',
+  body: [
+    lessonId ? `Lesson: ${lessonId}` : 'Page:',
+    '',
+    'What is wrong (copy the sentence, or say which piece and what you did):',
+    '',
+    'What you expected, and a source if you have one:',
+    '',
+  ].join('\n'),
+});
+---
+
+<span class="review" data-pagefind-ignore>
+  {lessonId ? 'This lesson has' : 'The lessons have'} been checked only by AI reviewers and
+  automatic tests so far, not by a person. Something looks wrong?{' '}
+  <a href={`${REPO_URL}/issues/new?${query}`}>Report an error</a>.
+</span>
