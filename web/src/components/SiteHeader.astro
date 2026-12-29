@@ -18,11 +18,25 @@ const nav = [
       <span class="name">AI Inside Out</span>
     </a>
     <nav aria-label="Site">
-      {nav.map((item) => <a href={item.url}>{item.label}</a>)}
+      {nav.map((item) => (
+        <a href={item.url}>{item.label}</a>
+      ))}
       <a href={REPO_URL}>GitHub</a>
-      <button type="button" class="theme" id="theme-toggle" aria-label="Switch between light and dark theme">
+      <button
+        type="button"
+        class="theme"
+        id="theme-toggle"
+        aria-label="Switch between light and dark theme"
+      >
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-          <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+          <circle
+            cx="10"
+            cy="10"
+            r="7.25"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          ></circle>
           <path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"></path>
         </svg>
       </button>
