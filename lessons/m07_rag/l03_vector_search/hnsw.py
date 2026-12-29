@@ -1,7 +1,7 @@
 """HNSW, hierarchical navigable small world graphs, from scratch.
 
-Every vector is a node in a graph whose edges join it to a few near neighbours. A search
-walks the graph: it starts somewhere and keeps moving to whichever neighbour is closer to
+Every vector is a node in a graph whose edges join it to a few near neighbors. A search
+walks the graph: it starts somewhere and keeps moving to whichever neighbor is closer to
 the query. To make the walk short, the graph has layers. Layer 0 holds every node. Each
 higher layer holds a random subset of the layer below (about one node in ``M``), so the top
 layers are sparse and their edges are long. A search starts at the top, takes a few long hops,
@@ -9,7 +9,7 @@ and drops down a layer each time it cannot get closer, until it reaches layer 0,
 search (``ef`` candidates kept at once) collects the answer.
 
 This follows Malkov and Yashunin (2018): Algorithm 1 (insert), 2 (search one layer),
-4 (select neighbours with the heuristic) and 5 (search). Simplifications: no deletions, the
+4 (select neighbors with the heuristic) and 5 (search). Simplifications: no deletions, the
 heuristic does not extend its candidates or keep pruned ones, and everything is plain Python
 with one NumPy call per expanded node.
 
@@ -122,7 +122,7 @@ class HNSW:
             best = self.search_layer(query, best, 1, layer)
         for layer in range(min(level, top), -1, -1):  # from its level down: connect
             best = self.search_layer(query, best, self.ef_construction, layer)
-            for _, other in self.select_neighbours(best, self.M):
+            for _, other in self.select_neighbors(best, self.M):
                 self.links[node][layer].append(other)
                 self.links[other][layer].append(node)
                 self.shrink(other, layer)
@@ -131,9 +131,9 @@ class HNSW:
 
     # endregion
 
-    # region: select_neighbours
-    def select_neighbours(self, candidates: list[Scored], M: int) -> list[Scored]:
-        """Keep a candidate only if it is closer to the new point than to every neighbour kept so far.
+    # region: select_neighbors
+    def select_neighbors(self, candidates: list[Scored], M: int) -> list[Scored]:
+        """Keep a candidate only if it is closer to the new point than to every neighbor kept so far.
 
         ``candidates`` are sorted nearest first. Taking simply the M nearest would link a point
         only inside its own cluster; this rule keeps links that point in different directions,
@@ -154,17 +154,17 @@ class HNSW:
         linked = self.links[node][layer]
         if len(linked) > limit:
             scored = sorted(zip(self.distances(self.vectors[node], linked), linked))
-            self.links[node][layer] = [n for _, n in self.select_neighbours(scored, limit)]
+            self.links[node][layer] = [n for _, n in self.select_neighbors(scored, limit)]
 
     # endregion
 
 
 def main() -> None:
     rng = seed_everything(0)
-    centres = rng.normal(size=(20, 32))  # 20 clusters in 32 dimensions
+    centers = rng.normal(size=(20, 32))  # 20 clusters in 32 dimensions
 
     def sample(n: int) -> np.ndarray:
-        return centres[rng.integers(0, 20, size=n)] + 0.6 * rng.normal(size=(n, 32))
+        return centers[rng.integers(0, 20, size=n)] + 0.6 * rng.normal(size=(n, 32))
 
     vectors, queries = sample(3000), sample(100)
     index = HNSW.build(vectors, rng, M=12, ef_construction=80)

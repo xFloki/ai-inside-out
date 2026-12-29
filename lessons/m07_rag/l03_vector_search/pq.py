@@ -1,4 +1,4 @@
-"""Product quantisation: store each vector in a handful of bytes.
+"""Product quantization: store each vector in a handful of bytes.
 
 Cut every vector into ``m`` pieces. For each piece position, learn 256 typical pieces with
 k-means (a codebook). A vector is then stored as ``m`` bytes: for each piece, the number of

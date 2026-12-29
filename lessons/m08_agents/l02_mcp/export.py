@@ -19,6 +19,7 @@ from typing import Any
 from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
 from lessons.m08_agents.l02_mcp.client import CLIENT_INFO, META, PROTOCOL_VERSION
+from lessons.m08_agents.l02_mcp.host import system_prompt, tool_text
 from lessons.m08_agents.l02_mcp.server import RESOURCES, TOOLS, handle
 
 LESSON = "m08_agents/l02_mcp"
@@ -69,26 +70,50 @@ def label(message: dict[str, Any]) -> str:
 
 
 def to_events(session: dict[str, Any]) -> list[dict[str, Any]]:
-    """The session as arrows between four parties: user, host, model and server."""
+    """The session as arrows between four parties: user, host, model and server.
+
+    A prompt arrow carries the chat messages the host had built at that moment. They are
+    rebuilt here from the recorded responses with the host's own two helpers, so the page
+    shows what the model read: plain messages, and no JSON-RPC anywhere.
+    """
     question = {"from": "user", "to": "host", "kind": "chat", "label": "question"}
     events: list[dict[str, Any]] = [{**question, "text": session["question"]}]
     tools_offered: list[str] = []
+    server: dict[str, Any] = {}
+    documents: dict[str, str] = {}
+    chat: list[dict[str, Any]] = []  # the messages after the system prompt
+    waiting: list[dict[str, Any]] = []  # tool calls of the model that have no result yet
     for entry in session["log"]:
         message = entry["message"]
         if entry["direction"] == "request":
             arrow = {"from": "host", "to": "server", "kind": "request"}
             events.append({**arrow, "label": label(message), "message": message})
         elif entry["direction"] == "response":
-            if "result" in message and "tools" in message["result"]:
-                tools_offered = [tool["name"] for tool in message["result"]["tools"]]
+            result = message.get("result", {})
+            if "supportedVersions" in result:
+                server = result
+            if "tools" in result:
+                tools_offered = [tool["name"] for tool in result["tools"]]
+            for document in result.get("contents", []):
+                documents[document["uri"]] = document["text"]
+            if "content" in result and waiting:
+                call = waiting.pop(0)
+                chat.append(
+                    {"role": "tool", "tool_call_id": call["id"], "content": tool_text(result)}
+                )
             arrow = {"from": "server", "to": "host", "kind": "response"}
             events.append({**arrow, "label": label(message), "message": message})
         else:  # a reply of the model: first the host's prompt goes out, then the reply returns
+            if not chat:
+                chat.append({"role": "user", "content": session["question"]})
+            system = {"role": "system", "content": system_prompt(server, documents)}
             prompt = {"from": "host", "to": "model", "kind": "prompt", "label": "prompt"}
-            events.append({**prompt, "tools": tools_offered})
+            events.append({**prompt, "tools": tools_offered, "messages": [system, *chat]})
             calls = message.get("tool_calls", [])
             reply = {"from": "model", "to": "host", "kind": "reply", "message": message}
             events.append({**reply, "label": "tool call" if calls else "answer"})
+            chat.append(message)
+            waiting = list(calls)
     answer = {"from": "host", "to": "user", "kind": "chat", "label": "answer"}
     events.append({**answer, "text": session["answer"]})
     return events
