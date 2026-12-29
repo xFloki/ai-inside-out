@@ -143,6 +143,17 @@ class MessagesClientTest {
   }
 
   @Test
+  void aStreamThatJustEndsIsNotAReply() {
+    String half =
+        """
+        event: content_block_delta
+        data: {"delta":{"type":"text_delta","text":"Half an ans"}}
+
+        """;
+    assertThrows(IllegalStateException.class, () -> streamOf(half, new ArrayList<>()));
+  }
+
+  @Test
   void onlyTextDeltasReachTheCaller() throws IOException {
     List<String> seen = new ArrayList<>();
     MessagesClient.Response response =
@@ -153,6 +164,9 @@ class MessagesClientTest {
 
             event: content_block_delta
             data: {"delta":{"type":"text_delta","text":"Hi."}}
+
+            event: message_stop
+            data: {"type":"message_stop"}
 
             """,
             seen);
