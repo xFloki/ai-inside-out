@@ -158,7 +158,9 @@
     vertical-align: top;
     background: var(--text-3);
   }
+  /* A fixed height on film, so nothing below moves while the text grows. */
   :global(html.is-capture) .context {
-    min-height: 7rem;
+    height: 10.5rem;
+    overflow: hidden;
   }
 </style>

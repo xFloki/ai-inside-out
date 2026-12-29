@@ -19,8 +19,11 @@
     type Retrieval,
   } from './retrieval';
 
+  /** The RAM question, which the page opens with. */
+  const START = 2;
+
   let data = $state<Retrieval | null>(null);
-  let picked = $state(0);
+  let picked = $state(START);
   let embedder = $state<EmbedderName>('minilm');
   let k = $state(1);
 
@@ -40,7 +43,7 @@
   const wasFound = $derived(rank !== null && rank <= k);
 
   function reset() {
-    picked = 0;
+    picked = START;
     embedder = 'minilm';
     k = 1;
   }
@@ -50,7 +53,7 @@
   id="runbook-search"
   title="Ask the runbook"
   data="real"
-  prompt="Ask about the RAM snapshot. Switch to “Count equal words” and find where the right chunk went. Then ask for the Wi-Fi password."
+  prompt="Read which chunk was sent. Switch to “Count equal words” and find where the right chunk went. Then ask for the Wi-Fi password."
   source="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Export.java"
   grid={false}
   onreset={reset}
@@ -70,6 +73,16 @@
           {q.text}
         </button>
       {/each}
+    </div>
+    <div class="embedder">
+      <Segmented
+        label="Embedder"
+        bind:value={embedder}
+        options={[
+          { value: 'minilm', label: 'Embedding model' },
+          { value: 'words', label: 'Count equal words' },
+        ]}
+      />
     </div>
     <div class="panels">
       <section aria-label="The chunks, closest first">
@@ -127,7 +140,6 @@
         : answerScore === 0
           ? 'tied at 0'
           : `${rank} of ${data?.chunks.length ?? 0}`}
-      kind="vector"
     />
     <Legend
       items={[
@@ -138,14 +150,6 @@
   {/snippet}
 
   {#snippet controls()}
-    <Segmented
-      label="Embedder"
-      bind:value={embedder}
-      options={[
-        { value: 'minilm', label: 'Embedding model' },
-        { value: 'words', label: 'Count equal words' },
-      ]}
-    />
     <Slider
       label="k, chunks in the prompt"
       bind:value={k}
@@ -212,6 +216,9 @@
     background: var(--surface-raised);
     border-color: var(--c-token);
   }
+  .embedder {
+    margin-bottom: var(--sp-4);
+  }
   .panels {
     display: grid;
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
@@ -237,7 +244,7 @@
   }
   .ranking li {
     display: grid;
-    grid-template-columns: 1.6em minmax(0, 1fr) 5rem 2.4em;
+    grid-template-columns: 1.6em minmax(0, 1fr) 5rem 3.2em;
     align-items: center;
     column-gap: var(--sp-2);
     margin: 0;
@@ -260,9 +267,13 @@
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--sp-2);
+  }
   .tag {
-    display: inline-block;
-    margin-left: var(--sp-2);
     padding: 0 var(--sp-1);
     font-family: var(--font-mono);
     font-size: var(--fs-00);

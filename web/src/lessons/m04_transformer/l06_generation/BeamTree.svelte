@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Scene, Timeline } from '@kit';
+  import { Piece, Scene, Timeline, prefersReducedMotion } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import { showChar } from '@lessons/m04_transformer/_shared/gpt';
@@ -21,7 +21,7 @@
   const COL = 58;
   const ROW = 30;
   const LEFT = 12;
-  const TOP = 10;
+  const TOP = 26; // room for the column numbers
   const HALF = 12; // half the side of a node
 
   let scroller: HTMLDivElement | undefined = $state();
@@ -29,10 +29,13 @@
   const width = $derived(data?.tree.width ?? 3);
   const steps = $derived(data?.tree.steps ?? []);
   const rows = $derived(Math.max(1, ...steps.map((s) => s.length)));
-  const W = $derived(LEFT * 2 + STEPS * COL);
-  const H = $derived(TOP * 2 + rows * ROW);
-  const decided = $derived(tl.stepT >= 0.5 || tl.atEnd); // second half of a step: the pruning has happened
-  const x = (step: number) => LEFT + step * COL + COL / 2;
+  const W = $derived(LEFT * 2 + (STEPS + 1) * COL);
+  const H = $derived(TOP + 10 + rows * ROW);
+  // The pruning happens halfway through a step. With reduced motion the steps jump from start to
+  // start, so the pruned state is shown at once.
+  const still = prefersReducedMotion();
+  const decided = $derived(still || tl.stepT >= 0.5 || tl.atEnd);
+  const x = (step: number) => LEFT + (step + 1) * COL + COL / 2; // column 0 holds the prompt
   const y = (row: number) => TOP + row * ROW + ROW / 2;
 
   // The text of each surviving beam after the current step, best first.
@@ -123,16 +126,26 @@
             role="img"
             aria-label={`Beam search tree after ${tl.step + 1} of ${STEPS} characters. The best beam reads: ${beams[0]?.text ?? ''}`}
           >
+            <text x={x(-1)} y={14} text-anchor="middle" class="axis">prompt</text>
+            {#each steps as _, s (s)}
+              <text x={x(s)} y={14} text-anchor="middle" class={['axis', { now: s === tl.step }]}>
+                {s + 1}
+              </text>
+            {/each}
+            <g class="node root">
+              <rect x={x(-1) - HALF} y={y(0) - HALF} width={2 * HALF} height={2 * HALF} rx="4" />
+              <text x={x(-1)} y={y(0)} text-anchor="middle" dominant-baseline="central">
+                {showChar('\n')}
+              </text>
+            </g>
             {#each marks as m (m.key)}
-              {#if m.s > 0}
-                <line
-                  x1={x(m.s - 1) + HALF}
-                  y1={y(m.c.parent)}
-                  x2={x(m.s) - HALF}
-                  y2={y(m.r)}
-                  class={['edge', { faded: m.faded, best: m.best }]}
-                />
-              {/if}
+              <line
+                x1={x(m.s - 1) + HALF}
+                y1={y(m.s > 0 ? m.c.parent : 0)}
+                x2={x(m.s) - HALF}
+                y2={y(m.r)}
+                class={['edge', { faded: m.faded, best: m.best }]}
+              />
               <g class={['node', { faded: m.faded, best: m.best }]}>
                 <rect
                   x={x(m.s) - HALF}
@@ -162,7 +175,10 @@
       {/snippet}
       {#snippet caption()}
         <p>
-          {#if !decided}
+          {#if tl.step === 0}
+            The search starts from one beginning, the prompt. Its {width} most likely next characters
+            become the first {width} beams. Each column is one new character.
+          {:else if !decided}
             Each of the {width} beams proposes its {width} most likely next characters. All
             {steps[tl.step]?.length ?? 0} candidates are scored by the log-probability of the whole sequence
             so far.
@@ -211,6 +227,20 @@
     fill: var(--text);
     font-family: var(--font-mono);
     font-size: 14px;
+  }
+  .axis {
+    fill: var(--text-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+  }
+  .axis.now {
+    fill: var(--text);
+  }
+  .node.root rect {
+    stroke: var(--c-token);
+  }
+  .node.root text {
+    fill: var(--c-token);
   }
   .node.faded rect {
     stroke: var(--line);

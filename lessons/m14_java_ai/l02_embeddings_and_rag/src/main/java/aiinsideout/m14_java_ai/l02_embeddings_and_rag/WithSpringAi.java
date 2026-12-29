@@ -18,13 +18,24 @@ public final class WithSpringAi {
   private WithSpringAi() {}
 
   // region: advisor
-  static ChatClient assistant(ChatModel chat, EmbeddingModel embeddings, List<Chunk> chunks, int k) {
+  static ChatClient assistant(
+      ChatModel chat, EmbeddingModel embeddings, List<Chunk> chunks, int k) {
     SimpleVectorStore store = SimpleVectorStore.builder(embeddings).build();
     store.add(chunks.stream().map(chunk -> new Document(chunk.content())).toList());
 
-    var retriever = VectorStoreDocumentRetriever.builder().vectorStore(store).topK(k).build();
-    var advisor = RetrievalAugmentationAdvisor.builder().documentRetriever(retriever).build();
-    return ChatClient.builder(chat).defaultSystem(Rag.SYSTEM).defaultAdvisors(advisor).build();
+    var retriever =
+        VectorStoreDocumentRetriever.builder()
+            .vectorStore(store)
+            .topK(k)
+            .build();
+    var advisor =
+        RetrievalAugmentationAdvisor.builder()
+            .documentRetriever(retriever)
+            .build();
+    return ChatClient.builder(chat)
+        .defaultSystem(Rag.SYSTEM)
+        .defaultAdvisors(advisor)
+        .build();
   }
 
   // endregion

@@ -101,7 +101,8 @@ large β leaves the policy closer to the reference. It never reaches zero: more 
 **RLHF** does it in two stages: `fit_reward_model` learns one reward per reply from the same
 pairs, then the policy moves toward high reward under a KL penalty, which for this toy has the
 closed form $\pi \propto \pi_\text{ref}\,\exp(r/\beta)$. DPO is that same objective with the
-reward model removed.
+reward model removed. The numbers differ here (71.2% against 41.8% for "Fixes it") because the
+reward model has a small penalty on its rewards.
 
 **A verifiable reward** needs no annotator. `train_policy_gradient` samples answers to
 "17 + 25 = ?", a program checks them, and REINFORCE makes rewarded answers more likely. If the

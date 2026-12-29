@@ -15,6 +15,8 @@ export interface SpaceUnit {
   mean_after_space: number;
   mean_elsewhere: number;
   n_chars: number;
+  /** Units whose correlation with "just read a space" is beyond 0.5 and whose mean changes sign. */
+  n_tracking: number;
 }
 
 export interface CellSummary {
