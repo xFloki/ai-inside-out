@@ -21,6 +21,10 @@ export interface Pair {
 
 export interface BiasData {
   correlation: number;
+  /** The jobs along what the cleaned pairs share, and how often a coin gets that far. */
+  second: { correlation: number; coin: number };
+  /** Share of pairs guessed right when a coin picks the sides. */
+  coin: number;
   jobs: Job[];
   pairs: Pair[];
 }

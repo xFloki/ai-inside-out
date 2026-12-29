@@ -83,6 +83,19 @@ def coin_flips(steps: np.ndarray, times: int = 1000) -> tuple[float, float]:
     return float(np.mean(held_out)), float(np.mean(seen))
 
 
+def coin_correlation(
+    steps: np.ndarray, vectors: np.ndarray, target: np.ndarray, reach: float, times: int = 1000
+) -> float:
+    """How often an arrow averaged from coin-flipped pairs correlates as strongly as `reach`,
+    in either direction."""
+    rng = np.random.default_rng(0)
+    hits = 0
+    for _ in range(times):
+        arrow = np.mean(steps * rng.choice([-1, 1], size=(len(steps), 1)), axis=0)
+        hits += abs(correlation(vectors @ arrow, target)) >= abs(reach)
+    return hits / times
+
+
 def load(num_words: int = 50_000):
     """The most frequent words of GloVe, their unit vectors, and the row of each word."""
     import json
@@ -122,6 +135,8 @@ def main() -> None:
     second = normalize(steps.mean(axis=0))
     r = correlation(lean(clean[rows], second), percent)
     print(f"jobs along this second direction, correlation: {r:.2f}")
+    share = coin_correlation(steps, clean[rows], percent, r)
+    print(f"as strong, in either direction, with a coin: {share:.1%}")
 
 
 if __name__ == "__main__":

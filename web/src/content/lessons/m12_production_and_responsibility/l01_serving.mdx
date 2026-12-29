@@ -181,16 +181,16 @@ seconds.
 
 ### What a token costs
 
-You rent the machine by the hour, whether it writes one answer or thirty-two. So the price of a token is the price of the hour divided by the tokens written in it:
+You rent the machine by the hour, whether it writes one answer or thirty-two. So the cost of a token is the price of the hour divided by the tokens written in it:
 
 <Formula
   size="large"
-  tex={String.raw`\text{cost of a token} = \frac{\text{price of an hour}}{3600 \times \kprob{\text{tokens per second}}}`}
+  tex={String.raw`\text{cost} = \frac{\text{price per hour}}{3600 \times \kprob{\text{speed}}}`}
   legend={[
     {
       kind: 'prob',
-      symbol: String.raw`\text{tokens per second}`,
-      text: 'of the whole machine, on average over the hour',
+      symbol: String.raw`\text{speed}`,
+      text: 'tokens per second of the whole machine, on average over the hour',
     },
   ]}
 />
