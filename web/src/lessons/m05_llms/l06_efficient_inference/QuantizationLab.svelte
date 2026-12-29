@@ -232,7 +232,11 @@
             <Legend
               items={[
                 { kind: 'param', label: 'stored weight', mark: 'dot' },
-                { kind: 'neutral', label: 'original weight and rounding error', mark: 'dot' },
+                {
+                  kind: 'neutral',
+                  label: 'ring and stem: original weight, rounding error',
+                  mark: 'line',
+                },
               ]}
             />
           </section>
@@ -278,7 +282,7 @@
 
   {#snippet readout()}
     {#if setting}
-      <Readout label="bits per weight" value={`${bits}`} large />
+      <Readout label="bits per code" value={`${bits}`} large />
       <Readout
         label="model file"
         hint={bits === 32
@@ -390,7 +394,7 @@
     font-variant-numeric: tabular-nums;
   }
   .level {
-    stroke: var(--line-strong);
+    stroke: var(--grid-strong);
   }
   .wash {
     fill: var(--grid);

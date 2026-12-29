@@ -10,7 +10,20 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+import { OrderSteps } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import BugFixReplay from '@lessons/m08_agents/l06_coding_and_computer_use/BugFixReplay.svelte';
 import ScreenReplay from '@lessons/m08_agents/l06_coding_and_computer_use/ScreenReplay.svelte';
@@ -23,7 +36,21 @@ The first fix looked correct and broke a test that used to pass. The agent did n
 
 ## The idea in one sentence
 
-A coding agent is the agent loop with tools for files and tests, and it works because running the code tells the model what its own guess got wrong.
+<KeyIdea>
+A coding agent is the agent loop with <span class="k-tool">tools for files and tests</span>, and it works because running the code tells the model what its own guess got wrong.
+
+<Pipeline
+  slot="visual"
+  label="The loop of a coding agent"
+  steps={[
+    { label: 'Read', note: 'files and errors', kind: 'token' },
+    { label: 'Edit', note: 'one exact change', kind: 'tool' },
+    { label: 'Run', note: 'the whole test suite', kind: 'tool' },
+  ]}
+  loop="red: read the report"
+/>
+
+</KeyIdea>
 
 ## Intuition
 
@@ -42,15 +69,70 @@ That is one reason <Term id="agent">agents</Term> took hold in coding early. The
 
 ## Inside
 
-**1. The loop does not change.** The model reads the context, asks for a tool, your code runs it, and the result goes back into the context. The replay has 9 model calls. The context grows from 156 to 1,147 tokens (estimated at 4 characters each), because every file and every test report stays in it.
+<Walkthrough>
 
-**2. Four tools are enough.** `list_files`, `read_file`, `edit_file`, `run_tests`. The model sees the project only through them. In the replay the file is gray until call 4, because until then the model knew it only from error messages.
+<WalkStep title="The loop does not change">
 
-**3. Edits are exact replacements.** The model does not rewrite the file. It sends the old text and the new text, and the tool refuses unless the old text appears exactly once. A model that misremembers a line gets an error instead of damaging the file, and the error tells it to read again.
+The model reads the context, asks for a tool, your code runs it, and the result goes back into the context. The replay has 9 model calls. The context grows from 156 to 1,147 tokens (estimated at 4 characters each), because every file and every test report stays in it.
 
-**4. The check is outside the model.** The model still decides when to stop, but here it stops on evidence: the last run says 5 passed. Nothing in the loop forces that. A stricter setup runs the tests itself before it accepts the answer.
+<Pipeline
+  slot="visual"
+  label="One turn"
+  steps={[
+    { label: 'Context', note: '156 to 1,147 tokens', kind: 'token' },
+    { label: 'Model', note: 'asks for a tool', kind: 'prob' },
+    { label: 'Your code', note: 'runs it', kind: 'tool' },
+  ]}
+  loop="add the result to the context"
+/>
 
-**5. Skills load instructions when they are needed.** A project may have dozens of procedures: how to fix a test, how to write a changelog, how to release. Putting them all in the system <Term id="prompt">prompt</Term> costs tokens on every call. A **skill** is a folder with a `SKILL.md` file: a name and a one-line description on top, the full instructions below. Only names and descriptions go into the prompt. When a task matches, the model calls a fifth tool, `load_skill`, as in call 1 of the replay, and the instructions come back as its result. In this run:
+</WalkStep>
+
+<WalkStep title="Four tools are enough">
+
+`list_files`, `read_file`, `edit_file`, `run_tests`. The model sees the project only through them. In the replay the file is gray until call 4, because until then the model knew it only from error messages.
+
+<CodeFromRepo
+  slot="visual"
+  file="lessons/m08_agents/l06_coding_and_computer_use/tools.py"
+  region="specs"
+  title="What the model is told about its tools"
+/>
+
+</WalkStep>
+
+<WalkStep title="Edits are exact replacements">
+
+The model does not rewrite the file. It sends the old text and the new text, and the tool refuses unless the old text appears exactly once. A model that misremembers a line gets an error instead of damaging the file, and the error tells it to read again. Most of this function is refusals, written for the model to read.
+
+<CodeFromRepo
+  slot="visual"
+  file="lessons/m08_agents/l06_coding_and_computer_use/tools.py"
+  region="edit_file"
+  title="An edit must match exactly once"
+/>
+
+</WalkStep>
+
+<WalkStep title="The check is outside the model">
+
+The model still decides when to stop, but here it stops on evidence: the last run says 5 passed. Nothing in the loop forces that. A stricter setup runs the tests itself before it accepts the answer.
+
+<Pipeline
+  slot="visual"
+  label="Who decides that it is done"
+  steps={[
+    { label: 'Tests', note: '5 passed', kind: 'prob' },
+    { label: 'Model', note: 'reads the report', kind: 'token' },
+    { label: 'Answer', note: 'it stops calling tools' },
+  ]}
+/>
+
+</WalkStep>
+
+<WalkStep title="Skills load instructions when they are needed">
+
+A project may have dozens of procedures: how to fix a test, how to write a changelog, how to release. Putting them all in the system <Term id="prompt">prompt</Term> costs tokens on every call. A **skill** is a folder with a `SKILL.md` file: a name and a one-line description on top, the full instructions below. Only names and descriptions go into the prompt. When a task matches, the model calls a fifth tool, `load_skill`, as in call 1 of the replay, and the instructions come back as its result. In this run:
 
 | what is in the context    | tokens |
 | ------------------------- | ------ |
@@ -59,6 +141,20 @@ That is one reason <Term id="agent">agents</Term> took hold in coding early. The
 | the skill that did not    | 0      |
 
 With two skills the saving is 130 tokens. With fifty skills of this size, it is about 1,800 tokens in every call instead of 9,300, and real skills are often much longer.
+
+<Pipeline
+  slot="visual"
+  label="A skill, loaded when needed"
+  steps={[
+    { label: 'Description', note: 'in every call', kind: 'token' },
+    { label: 'It matches', note: 'the model calls load_skill', kind: 'tool' },
+    { label: 'Instructions', note: '172 tokens, once needed', kind: 'token' },
+  ]}
+/>
+
+</WalkStep>
+
+</Walkthrough>
 
 ### The same loop on a screen
 
@@ -74,20 +170,12 @@ A test run says what is wrong. A screenshot only shows how things are, and the m
 
 ## Code
 
-The loop is the one from the agent loop lesson, with a log of the context size:
+The loop is the one from <LessonLink id="m08_agents/l01_agent_loop" />, with a log of the context size:
 
 <CodeFromRepo
   file="lessons/m08_agents/l06_coding_and_computer_use/agent.py"
   region="loop"
   title="One loop for both agents"
-/>
-
-`edit_file` is short, and most of it is refusals. Read the error messages: they are written for the model.
-
-<CodeFromRepo
-  file="lessons/m08_agents/l06_coding_and_computer_use/tools.py"
-  region="edit_file"
-  title="An edit must match exactly once"
 />
 
 `run_tests` runs code that a model just changed, so it starts a separate process with a time limit and an almost empty environment:
@@ -108,20 +196,56 @@ What they do not give you is the check. An agent in a project without tests is t
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="Letting the agent change the test">
-  The quickest way to turn a red test green is to edit the test. An agent told only "make the tests
-  pass" may do exactly that. The system prompt and the skill here forbid it, which is a request.
-  Real setups enforce it outside the model, for example by restoring the original test files before
-  the final run.
-</Callout>
-
-- **Reading green as correct.** Passing tests say that the tested cases work. Without the test for 6 items, the wrong `+ 1` fix would be all green.
-- **Rerunning only the test that failed.** Call 6 found the new failure because the whole suite ran. A narrower run would have shown green.
-- **Treating the working folder as a sandbox.** Tests are code, and code can read any file and open any connection its process can. Run agents in a container or a virtual machine.
-- **Clicking without looking.** On a screen, "OK" means the click was sent, not that it did something.
-- **Long outputs.** A thousand lines of log stay in the context for the rest of the run. Trim tool results to what the next step needs.
+<Tiles>
+  <Tile mark="pitfall" title="Letting the agent change the test">
+    The quickest way to turn a red test green is to edit the test. An agent told only "make the
+    tests pass" may do exactly that. The system prompt and the skill here forbid it, which is a
+    request. Real setups enforce it outside the model, for example by restoring the original test
+    files before the final run.
+  </Tile>
+  <Tile mark="pitfall" title="Reading green as correct">
+    Passing tests say that the tested cases work. Without the test for 6 items, the wrong `+ 1` fix
+    would be all green.
+  </Tile>
+  <Tile mark="pitfall" title="Rerunning only the test that failed">
+    Call 6 found the new failure because the whole suite ran. A narrower run would have shown green.
+  </Tile>
+  <Tile mark="pitfall" title="Treating the working folder as a sandbox">
+    Tests are code, and code can read any file and open any connection its process can. Run agents
+    in a container or a virtual machine.
+  </Tile>
+  <Tile mark="pitfall" title="Clicking without looking">
+    On a screen, "OK" means the click was sent, not that it did something.
+  </Tile>
+  <Tile mark="pitfall" title="Long outputs">
+    A thousand lines of log stay in the context for the rest of the run. Trim tool results to what
+    the next step needs.
+  </Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Follow a coding agent through read, edit and run, and say what each result adds.
+- Explain why a failing test helps the model more than a longer prompt.
+- Say why a click needs a second look, and when to prefer a file or a command.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="fix-a-bug"
+  question="A good agent gets the task “the tests fail”. Put its work in order."
+  steps={[
+    'Run the tests to see the failure',
+    'Read the code that the failure points to',
+    'Make one small edit',
+    'Run the whole test suite again',
+    'Report what the last test run said',
+  ]}
+  explain="It reproduces the problem before touching anything, and the last word belongs to a test run that came after the last edit."
+/>
 
 <Quiz
   client:visible
