@@ -478,6 +478,11 @@ test('ownership: changes inside the block pass, outside fail, declared fixes war
     let result = doctor(root, '--block', 'B01', '--base', 'trunk');
     assert.equal(result.status, 0, result.output);
 
+    // An unstaged change to an owned, tracked file (porcelain line " M path") is fine.
+    writeFileSync(path.join(root, 'docs/status/B01.md'), '# B01\n\nmore\n');
+    result = doctor(root, '--block', 'B01', '--base', 'trunk');
+    assert.equal(result.status, 0, result.output);
+
     writeFileSync(
       path.join(root, 'curriculum.json'),
       readFileSync(path.join(root, 'curriculum.json'), 'utf8') + '\n',

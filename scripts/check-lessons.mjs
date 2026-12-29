@@ -1555,13 +1555,14 @@ function checkComponents(id, files, { shared = false } = {}) {
 
 // ------------------------------------------------------------------------ ownership
 
-function git(...args) {
+function gitRaw(...args) {
   return execFileSync('git', args, {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim();
+  });
 }
+const git = (...args) => gitRaw(...args).trim();
 
 function ownedBy(block) {
   const patterns = [new RegExp(`^docs/status/${block}\\.md$`), ...(EXTRA_OWNERSHIP[block] ?? [])];
@@ -1642,7 +1643,8 @@ function checkOwnership(block) {
         else outside.set(file, `commit ${sha.slice(0, 7)} "${subject}"`);
       }
     }
-    const uncommitted = git('status', '--porcelain', '--untracked-files=all')
+    // Porcelain lines are "XY path" and X or Y may be a space, so this output must not be trimmed.
+    const uncommitted = gitRaw('status', '--porcelain', '--untracked-files=all')
       .split('\n')
       .filter(Boolean)
       .map((l) => l.slice(3).split(' -> ').pop().replace(/^"|"$/g, ''));
