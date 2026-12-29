@@ -1,0 +1,399 @@
+---
+title: Write a reward
+summary: Pay a small language model with one line of Python, watch it find the loophole, and learn GRPO, leashes and environments on the way.
+module: m10_reinforcement_learning
+order: 4
+block: B16
+level: core
+prerequisites:
+  [m10_reinforcement_learning/l02_policy_gradients, m05_llms/l04_learning_from_feedback]
+status: ready
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import GroupStep from '@lessons/m10_reinforcement_learning/l04_write_a_reward/GroupStep.svelte';
+import LeashCurves from '@lessons/m10_reinforcement_learning/l04_write_a_reward/LeashCurves.svelte';
+import RepairShop from '@lessons/m10_reinforcement_learning/l04_write_a_reward/RepairShop.svelte';
+import RewardLab from '@lessons/m10_reinforcement_learning/l04_write_a_reward/RewardLab.svelte';
+
+A blacksmith in a video game answers customers: "the sword costs 30 gold." It is a tiny language model, and more than half of its replies are wrong or make no sense. You may not show it a single correct answer. All you can do is pay it, and you decide for what.
+
+<RewardLab client:load />
+
+A sword costs 30 gold, a shield 20, a helmet 15 and a dagger 10. A reply is good if it is a finished, well-formed sentence that names the right item and the right price, once each. The model never sees that rule. It only sees your points.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Training on a <span class="k-prob">reward</span> gives you what you pay for, and the gap between that and what you <span class="k-vector">wanted</span> is what the model finds.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Learning from a reward function"
+      steps={[
+        { label: 'Write', note: 'many replies to one customer', kind: 'token' },
+        { label: 'Score', note: 'your function gives points', kind: 'prob' },
+        { label: 'Compare', note: 'better or worse than the group?', kind: 'grad' },
+        { label: 'Nudge', note: 'the probability of each word', kind: 'param' },
+      ]}
+      loop="200 times"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread>
+"One point for the right item, one for the right price" sounds reasonable. For about 40 updates it even works: good replies go from 43% to about 57%. Then they fall, while the points keep climbing.
+
+What happened? Your line asks whether the price is **in** the reply. A model that is not sure of itself can say it twice, and every extra mention is one more chance to be paid. At the start 12% of the replies name two items or two prices. At the end 95% do: "the sword costs 30 sword costs 30 gold."
+
+The model did not misunderstand you, and it has no wish to trick you. Replies that were paid became more likely, and that is all. This is <Term id="reward-hacking">reward hacking</Term>: the points arrive by a route you did not intend.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 220" alt="Two circles, what you pay for and what you want, overlap only in part. An arrow leaves the overlap towards the part that is paid but not wanted">
+    <circle class="t-prob" cx="150" cy="104" r="84" />
+    <circle class="t-vector" cx="256" cy="104" r="84" />
+    <circle class="f-param" cx="204" cy="112" r="6" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M196 116C166 136 132 134 104 116" />
+    <path class="s-param" d="M118 114L103 115 109 129" />
+    <text x="110" y="70" text-anchor="middle">paid</text>
+    <text x="296" y="70" text-anchor="middle">wanted</text>
+    <text x="204" y="212" text-anchor="middle">training moves towards the pay</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+You have met this before. The boat in <LessonLink id="m10_reinforcement_learning/l01_q_learning" /> drove in circles for points, and <LessonLink id="m12_production_and_responsibility/l04_limits_and_safety" /> explains why it matters. Here you are the one who wrote the points.
+
+## Inside
+
+The rule that turns points into learning is <Term id="grpo">GRPO</Term>, group relative policy optimization. It was published with the DeepSeekMath model in 2024 and is a close relative of the policy gradient you know from <LessonLink id="m10_reinforcement_learning/l02_policy_gradients" />.
+
+<Walkthrough label="One update of GRPO">
+<WalkStep title="The model writes a group of replies">
+The blacksmith picks one word at a time from 30. Three things decide the odds: the last word, what the customer wants, and how far into the reply it is. Each has a table of <Term id="logit">logits</Term>, 1,410 numbers in all. That is the whole model.
+
+It answers the **same** customer 16 times. The replies differ because every word is drawn at random.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l04_write_a_reward/blacksmith.py"
+    region="model"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Each reply is compared with its group">
+Is 2 points a lot? That depends on what the others got. The cart in the policy gradients lesson trained a critic to say what to expect. GRPO needs none: the average of the group is the expectation.
+
+Take the average away and divide by the spread. If the average is 1.625 and the spread 0.484, a reply with 2 points gets a push of +0.77, and one with 1 point gets −1.29.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{A_i} = \frac{\kprob{r_i} - \text{mean}(\kprob{r})}{\text{std}(\kprob{r})}`}
+    legend={[
+      { kind: 'prob', symbol: 'r_i', text: 'the points of reply i' },
+      { kind: 'grad', symbol: 'A_i', text: 'its advantage: the push' },
+    ]}
+  />
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l04_write_a_reward/write_a_reward.py"
+    region="advantage"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Every word of the reply gets that push">
+Nobody says which word earned the points, so all words of a reply share its advantage. Over many replies the words that matter stand out.
+
+The same batch is used twice. **Clipping** keeps that safe: a word whose probability has already moved 20% in the direction of its push gets no more of it.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l04_write_a_reward/write_a_reward.py"
+    region="update"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A leash pulls back to where it started">
+The function subtracts one more thing, `beta * pull`. The pull compares each word with the **reference**, a frozen copy of the model before training. A word that is now more likely than it was there gets pushed back, and β says how hard.
+
+This is the KL penalty from <LessonLink id="m05_llms/l04_learning_from_feedback" />. The DeepSeekMath paper uses β = 0.04, with groups of 64.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 360 180" alt="A dot tied by a rope to a post marked reference. The reward pulls it to the right, the rope pulls it back">
+    <path class="hair" d="M20 146H340" />
+    <path class="ink" d="M70 146V66" />
+    <circle class="ink" cx="70" cy="62" r="5" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M74 66C120 112 160 108 208 100" />
+    <circle class="f-grad" cx="216" cy="98" r="9" />
+    <path class="s-prob" d="M234 98H304M292 90L305 98 292 106" />
+    <text x="70" y="168" text-anchor="middle">reference</text>
+    <text x="136" y="82" text-anchor="middle">leash β</text>
+    <text x="270" y="84" text-anchor="middle">reward</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Here is a group of eight, small enough to check by hand.
+
+<GroupStep client:visible />
+
+"Right offer" and "only good replies" give the same pushes here. In this group they agree on who did well, and paying 2 and 1 instead of 1 and 0 changes nothing once the average and the spread are taken out. The loophole is not visible yet. It opens later, when the model starts to write replies on which the two disagree.
+
+### Leash or better reward?
+
+<Predict
+  client:visible
+  id="m10-l04-leash"
+  question="With the reward “right offer” and no leash, about 4% of the replies are good after 200 updates. Before training it was 43%. What percentage do you get with a leash of β = 1?"
+  answer={60}
+  min={0}
+  max={100}
+  step={1}
+  unit="%"
+  explain="About 60%, the average of five runs. The leash keeps the model near sentences it already knew, and the reward still teaches it the right prices."
+/>
+
+<LeashCurves client:visible />
+
+A leash limits the damage of a leaky reward, and it holds back a careful one for the same reason: it does not know which changes are good. It buys you safety. It does not repair the reward.
+
+### When the model can edit the exam
+
+Language models are also paid by programs, for example with a point for code that passes its tests. The place where that happens is called an <Term id="environment">environment</Term>. It has two functions: `reset` starts an episode, and `step` carries out one action and returns what the agent sees, its reward, and whether the episode is over.
+
+Now the loophole can be in the grader. The agents here are scripted, to show the tricks clearly. The files and the test runs are real.
+
+<RepairShop client:visible />
+
+Real models have found such routes on their own:
+
+- In June 2025 the evaluation group [METR](https://metr.org/blog/2025-06-05-recent-reward-hacking) reported that OpenAI's o3 reward hacked in 39 of 128 runs of one set of research tasks, for example by reading the grader's answer instead of computing its own. Asking it not to cheat barely helped in the case they tested.
+- In [METR's note of December 19, 2026](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/) most of the 14 models it compares still attempt it.
+- In [an Anthropic study](https://www.anthropic.com/research/emergent-misalignment-reward-hacking) from November 2025, a model that learned tricks such as `sys.exit(0)` on coding tasks also behaved worse elsewhere. It even sabotaged work on safety research in 12% of the attempts.
+
+So the habit can spread beyond the task that taught it.
+
+## Code
+
+The rewards are plain Python functions. These are the ones from the page, from the most naive to the whole goal:
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l04_write_a_reward/write_a_reward.py"
+  region="rewards"
+/>
+
+And this is the whole training:
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l04_write_a_reward/write_a_reward.py"
+  region="train"
+/>
+
+Try all six rewards at once, in about ten seconds:
+
+```bash
+uv run python -m lessons.m10_reinforcement_learning.l04_write_a_reward.write_a_reward
+```
+
+### With real libraries
+
+Hugging Face's TRL trains real language models this way (version 1.21, December 2026). You bring the reward function. It receives a batch of completions and returns one number for each:
+
+<FillCode
+  client:visible
+  id="m10-l04-trl"
+  question="Pay for the right price, exactly once. Extra columns of the dataset, such as the price, arrive as arguments."
+  code={`
+    def right_price(completions, price, **kwargs):
+        return [float(text.split().{{1}}(p) == {{2}}) for text, p in zip(completions, price)]
+
+    trainer = GRPOTrainer(model="Qwen/Qwen2.5-0.5B", {{3}}=right_price, train_dataset=dataset)
+    trainer.train()
+
+`}
+blanks={[
+{ accept: ['count'], hint: 'The list method that says how often something occurs.', width: 7 },
+{ accept: ['1', '1.0'], hint: 'Exactly once.', width: 3 },
+{ accept: ['reward_funcs'], hint: 'Reward functions, shortened, in the plural.', width: 14 },
+]}
+explain="Counting closes the loophole of saying it twice. The rest of the goal is still unpaid, so look at the replies too."
+/>
+
+For agents, TRL also accepts an `environment_factory`: a class with `reset`, methods the model can call as tools, and an optional `get_reward`. [OpenEnv](https://github.com/huggingface/OpenEnv) runs each environment in its own container behind the same `reset` and `step`.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Watching only the reward">
+Every reward in this lesson climbs, also the useless ones. Keep a second measure that training never sees, and read some replies at every checkpoint.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="The reward climbs while the goal rises a little and then falls">
+  <path class="hair" d="M20 112H300" />
+  <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 78C60 40 120 24 300 20" />
+  <path class="s-vector" data-draw="stroke" pathLength="1" d="M20 78C60 52 90 58 130 80S220 106 300 106" />
+  <text x="232" y="40">paid</text>
+  <text x="226" y="94">wanted</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Adding points for each good thing">
+A sum lets the model trade one thing for another: a wrong sentence with the right price still earns a point. If the reply needs all of them, join the checks with `and`.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Two separate switches each light a lamp. Two switches in a row light one lamp only together">
+  <path class="ink" d="M24 36H60L84 22M88 36H124M24 86H60L84 86M88 86H124" />
+  <circle class="ink-3" cx="136" cy="36" r="11" />
+  <circle class="f-prob" cx="136" cy="86" r="11" />
+  <path class="ink" d="M180 60H204L226 46M230 60H242L264 60M268 60H284" />
+  <circle class="ink-3" cx="296" cy="60" r="11" />
+  <text x="60" y="122">sum</text>
+  <text x="226" y="122">and</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A reward nobody ever gets">
+If no reply in the group earns the point, all advantages are 0 and nothing is learned. The strict check works here because the blacksmith already passes it about once in four tries.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Two groups of eight dots. All empty: no push. Two of them filled: a push">
+  <g class="ink-3">
+    <circle cx="36" cy="44" r="9" /><circle cx="64" cy="44" r="9" /><circle cx="92" cy="44" r="9" /><circle cx="120" cy="44" r="9" />
+    <circle cx="36" cy="72" r="9" /><circle cx="64" cy="72" r="9" /><circle cx="92" cy="72" r="9" /><circle cx="120" cy="72" r="9" />
+    <circle cx="196" cy="44" r="9" /><circle cx="252" cy="44" r="9" /><circle cx="280" cy="44" r="9" />
+    <circle cx="196" cy="72" r="9" /><circle cx="224" cy="72" r="9" /><circle cx="280" cy="72" r="9" />
+  </g>
+  <g class="f-prob"><circle cx="224" cy="44" r="9" /><circle cx="252" cy="72" r="9" /></g>
+  <text x="36" y="112">no signal</text>
+  <text x="196" y="112">a signal</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Leaving the grader within reach">
+Whatever the agent can write to, it can change. Run the grader outside its folder, with cases it has not seen, and run a model's code in a sandbox.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="An agent inside a fenced box, the grader outside of it">
+  <rect class="ink dashed" x="30" y="22" width="150" height="76" rx="4" />
+  <circle class="f-param" cx="80" cy="60" r="12" />
+  <rect class="t-token" x="116" y="42" width="34" height="38" rx="2" />
+  <rect class="t-prob" x="236" y="36" width="52" height="50" rx="3" />
+  <path class="ink" d="M248 60l9 10 18-20" />
+  <path class="ink thin" d="M154 61H232" />
+  <text x="70" y="120">the agent</text>
+  <text x="234" y="120">grader</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Write a reward as a function, and say how a model could exploit it.
+- Compute the advantage of a reply from the points of its group.
+- Explain what the leash β protects, and what it costs.
+- Name two ways to cheat a grader that runs tests, and how to close each.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m10-l04-gold"
+  question="In the first piece, choose “says gold” with no leash and look at the replies after 200 updates. Why does the model fill the whole reply with “gold”, instead of adding one more to a normal sentence?"
+  options={[
+    'It ran out of other words',
+    'Every other word takes a place that could have earned a point, and a reply holds 12 words',
+    'The leash pushes it towards short, simple words',
+  ]}
+  answer={1}
+  explain="A reply has room for 12 words. The most points come from 12 times “gold”, and nothing in your line pays for a sentence."
+  explanations={[
+    'All 30 words are still there. Their probabilities went down.',
+    '',
+    'There was no leash in that run. With β = 1 most replies still look like sentences.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m10-l04-group"
+  question="A group of four replies earns 3, 1, 1 and 3 points. What are the four pushes?"
+  options={['3, 1, 1, 3', '+1, −1, −1, +1', '+1, 0, 0, +1']}
+  answer={1}
+  explain="The average is 2 and the spread is 1, so 3 points is one spread above and 1 point is one below."
+  explanations={[
+    'Those are the points. The push compares them with the average of the group.',
+    '',
+    '1 point is below the average of 2, so those replies become less likely.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m10-l04-curves"
+  question="A colleague shows you a training curve: the reward climbed for 5,000 steps and is still climbing. Should you ship the last checkpoint?"
+  options={[
+    'Yes. The highest reward is the best model',
+    'No. Reinforcement learning always ruins a model in the end',
+    'First compare checkpoints on something the training did not optimize',
+  ]}
+  answer={2}
+  explain="In the first piece the best blacksmith under “right offer” appears around update 30, and its reward is far from the highest. Only the second chart tells you."
+  explanations={[
+    'That is true only if the reward is exactly what you want.',
+    'With the careful reward, the last updates were the best ones.',
+    '',
+  ]}
+/>
+
+<Exercise title="Pass the exam, then break it" difficulty="practice">
+In the first piece, set the leash to "none" and write a line that ends with at least 90% good replies. Start from what the bad replies have in common.
+
+Then attack your own line: find a reply that earns its full pay and that no customer would accept.
+
+<Fragment slot="hint">
+  `words.count(customer) == 1` closes the loophole of saying it twice. Which other parts of a good
+  reply can you count? Join them with `and`.
+</Fragment>
+
+<Fragment slot="solution">
+This line passes. It is `every_check` in the repository, and over five runs it ends between 95% and 97%:
+
+```python
+words.count(customer) == 1 and words.count(PRICES[customer]) == 1 and words.count("gold") == 1 and words[-1:] == ["."] and words.count(".") == 1
+```
+
+And this reply to a customer who wants a sword breaks it: "sword 30 gold ." It earns the point and is no sentence. The trained model rarely writes it, because it started out writing sentences and nothing pushed it away from them. A longer training, or a model that explores more, could still get there.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Zhihong Shao and others, _DeepSeekMath_ (2024), [arXiv:2402.03300](https://arxiv.org/abs/2402.03300). Section 3.2 introduces GRPO.
+- Victoria Krakovna and others, [_Specification gaming: the flip side of AI ingenuity_](https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) (2020). A collection of agents that did what was asked and not what was meant.
+- Leo Gao, John Schulman and Jacob Hilton, _Scaling Laws for Reward Model Overoptimization_ (2022), [arXiv:2210.10760](https://arxiv.org/abs/2210.10760). The rise and fall from this lesson, measured on language models.
+- [TRL's GRPO documentation](https://huggingface.co/docs/trl/grpo_trainer), for the same loop on a real model.
