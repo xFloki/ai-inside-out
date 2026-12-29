@@ -28,13 +28,17 @@ root. If you were given the author's reasoning or opinions about the lesson, ign
 - Run the tests: `uv run --no-sync pytest lessons/<id> -q`.
 - Run the demo commands from the README and compare with the "expected output" shown there.
 - Run the export into a scratch folder and compare with what is committed:
-  `AIO_DATA_DIR=/tmp/review-data uv run --no-sync python -m lessons.<module>.<lesson>.export`
-  then `diff -r /tmp/review-data/<id> web/public/data/<id>`. A difference means the committed data
+  `D=$(mktemp -d); AIO_DATA_DIR=$D uv run --no-sync python -m lessons.<module>.<lesson>.export`
+  then `diff -r $D/<id> web/public/data/<id>`. A difference means the committed data
   is stale or the export is not deterministic: must-fix.
 - **Recompute at least three numbers** that the page or the piece shows, independently: by hand
   for the small example, or with a few lines of Python of your own (not by calling the lesson's
   function and believing it). Check every formula against the code that implements it: same
   operation, same axis, same sign, same normalization.
+- **Attack the explanations.** Wrong reasons are the most common serious fault in this course. For
+  every quiz `explain`, every exercise solution and every sentence with "because", "never",
+  "always" or "needs": is it true, and does the lesson's own data support it? Test the doubtful ones
+  with a few lines of Python. Check that each question has exactly one right answer.
 - Read the piece's code against the data: does each control change what its label says, does the
   "try this" produce what the text claims, are axes and units right, is anything hard-coded that
   the page presents as computed?

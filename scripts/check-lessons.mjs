@@ -166,6 +166,7 @@ const RULES = {
   frontmatter: 'the page frontmatter has exactly the agreed fields with valid values',
   sections: 'the page has the anatomy headings, in order',
   'has-piece': 'the page has at least one interactive piece',
+  'hands-on': 'a finished page has a hands-on exercise and questions for the module test',
   'code-from-repo': 'every CodeFromRepo points at an existing file and region',
   'word-count': `a finished page has ${WORDS_MIN} to ${WORDS_MAX} words of prose`,
   'lesson-links': 'lesson ids mentioned on a page exist, and links go to pages that are built',
@@ -1346,6 +1347,32 @@ function checkPage(id, lesson) {
       );
     else if (words > WORDS_MAX)
       warn('word-count', id, file, null, message, 'One idea per lesson. Cut, or split.');
+  }
+
+  // --- practice: warnings, because lessons finished before the exercises existed are catching up
+  if (finished && exists('web/src/kit/exercises/Predict.svelte')) {
+    const components = walk(`web/src/lessons/${id}`).filter((f) => f.endsWith('.svelte'));
+    if (
+      !/<(Predict|OrderSteps|FillCode)\b/.test(body) &&
+      !components.some((f) => /<Goal\b/.test(read(f)))
+    )
+      warn(
+        'hands-on',
+        id,
+        file,
+        null,
+        'The page has no hands-on exercise, only quizzes.',
+        'Add at least one of Predict, OrderSteps or FillCode (from \'@kit\', with client:visible), or a Goal inside a piece. Examples: /kit/, group "Exercises".',
+      );
+    if (!exists(`web/src/lessons/${id}/questions.ts`))
+      warn(
+        'hands-on',
+        id,
+        file,
+        null,
+        'The lesson adds no questions to the module test.',
+        `Create web/src/lessons/${id}/questions.ts with two or three questions, like the reference lesson's.`,
+      );
   }
 
   // --- lesson ids mentioned in the body
