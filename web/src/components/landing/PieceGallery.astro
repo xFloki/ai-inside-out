@@ -1,0 +1,172 @@
+---
+/**
+ * PieceGallery: the captured star pieces of the lessons that are already
+ * built, as a wall of small instruments. Each one links to its lesson and
+ * plays its film while the pointer or the keyboard focus is on it.
+ *
+ * Nothing is listed by hand: it reads web/public/media/<lessonId>/*.png (the
+ * poster `pnpm capture` writes) and joins it with the built lessons, so a
+ * lesson appears here as soon as its piece has been filmed.
+ */
+import { getCourse } from '@/lib/course';
+import { moduleNumber } from '@/data/curriculum';
+import { mediaUrl } from '@core/paths';
+
+declare const process: { cwd(): string };
+const fs = await import('node:fs');
+const path = await import('node:path');
+
+interface Props {
+  /** Show at most this many pieces. */
+  limit?: number;
+}
+
+const { limit = 9 } = Astro.props;
+
+function findMediaRoot(): string | undefined {
+  for (const candidate of ['public/media', 'web/public/media']) {
+    const dir = path.resolve(process.cwd(), candidate);
+    if (fs.existsSync(dir)) return dir;
+  }
+  return undefined;
+}
+
+const mediaRoot = findMediaRoot();
+const course = await getCourse();
+const pieces = course
+  .flatMap((m) => m.lessons.map((lesson) => ({ lesson, module: m.spec })))
+  .filter(({ lesson }) => lesson.state === 'available' && lesson.href)
+  .flatMap(({ lesson, module }) => {
+    if (!mediaRoot) return [];
+    const dir = path.join(mediaRoot, lesson.spec.id);
+    if (!fs.existsSync(dir)) return [];
+    const files = fs.readdirSync(dir).sort();
+    const poster = files.find((f) => f.endsWith('.png'));
+    if (!poster) return [];
+    const film = poster.replace(/\.png$/, '.mp4');
+    return [
+      {
+        id: lesson.spec.id,
+        title: lesson.spec.title,
+        href: lesson.href!,
+        module: `Module ${moduleNumber(module.id)}, ${module.title}`,
+        poster: mediaUrl(lesson.spec.id, poster),
+        film: files.includes(film) ? mediaUrl(lesson.spec.id, film) : undefined,
+      },
+    ];
+  })
+  .slice(0, limit);
+---
+
+{pieces.length > 0 && (
+  <ul class="gallery" data-piece-gallery>
+    {pieces.map((piece) => (
+      <li>
+        <a href={piece.href}>
+          <span class="screen">
+            {piece.film ? (
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster={piece.poster}
+                data-src={piece.film}
+                aria-hidden="true"
+                tabindex="-1"
+              />
+            ) : (
+              <img src={piece.poster} alt="" loading="lazy" decoding="async" />
+            )}
+          </span>
+          <span class="title">{piece.title}</span>
+          <span class="module">{piece.module}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<script>
+  // A film loads and plays only while its card is pointed at or focused.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-piece-gallery] a')) {
+    const video = link.querySelector('video');
+    if (!video) continue;
+    const play = () => {
+      if (still.matches) return;
+      if (!video.src && video.dataset.src) video.src = video.dataset.src;
+      void video.play().catch(() => {});
+    };
+    const stop = () => {
+      video.pause();
+    };
+    link.addEventListener('pointerenter', play);
+    link.addEventListener('pointerleave', stop);
+    link.addEventListener('focus', play);
+    link.addEventListener('blur', stop);
+  }
+</script>
+
+<style>
+  .gallery {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: var(--sp-5) var(--sp-4);
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 40rem) {
+    .gallery {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: var(--sp-6) var(--sp-5);
+    }
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .screen {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--inst-bg);
+    border: 1px solid var(--inst-edge);
+    border-radius: var(--r-ctl);
+    transition: box-shadow var(--t-fast) var(--ease);
+  }
+  .screen :global(video),
+  .screen :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  a:hover .screen,
+  a:focus-visible .screen {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .title {
+    margin-top: var(--sp-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-3);
+    font-weight: 560;
+    line-height: 1.2;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  a:hover .title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.15em;
+  }
+  .module {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+/**
+ * Recap: what the reader can do now, as a short checked list at the end of a
+ * lesson, just before "Check yourself" or "Go deeper". It is a summary, not a
+ * test: questions go in `Quiz`, `Predict` and the other exercise components.
+ *
+ *   import { Recap } from '@kit/prose';
+ *
+ *   <Recap>
+ *     - Say what a model, a parameter and a loss are, with the line as the example.
+ *     - Compute one step of gradient descent by hand.
+ *     - Explain why a learning rate above 2 / λ makes the loss grow.
+ *   </Recap>
+ *
+ * Write each line as something the reader can do, starting with a verb.
+ * Three to five lines.
+ */
+
+interface Props {
+  /** The heading of the band. */
+  title?: string;
+}
+
+const { title = 'You can now' } = Astro.props;
+---
+
+<section class="recap">
+  <p class="title">{title}</p>
+  <div class="items">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .recap {
+    margin-block: var(--sp-7);
+    padding: var(--sp-5) var(--sp-5) var(--sp-5);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--line-strong);
+    border-radius: var(--r-page);
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--fs-4);
+    font-weight: 560;
+    line-height: 1.2;
+    font-variation-settings:
+      'opsz' 36,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  .items :global(ul) {
+    list-style: none;
+    margin: var(--sp-4) 0 0;
+    padding: 0;
+  }
+  .items :global(li) {
+    position: relative;
+    margin: 0;
+    padding: var(--sp-2) 0 var(--sp-2) 1.9rem;
+    border-top: 1px solid var(--line);
+    line-height: 1.5;
+  }
+  .items :global(li::before) {
+    content: '';
+    position: absolute;
+    left: 0.3rem;
+    top: 0.92rem;
+    width: 0.8rem;
+    height: 0.42rem;
+    border-left: 2px solid var(--text);
+    border-bottom: 2px solid var(--text);
+    transform: rotate(-45deg);
+  }
+  @media (max-width: 30rem) {
+    .recap {
+      padding: var(--sp-4);
+    }
+  }
+</style>
