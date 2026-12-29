@@ -1,0 +1,319 @@
+---
+title: Audio
+summary: Spectrograms, speech recognition (Whisper) and speech synthesis.
+module: m09_generative_media
+order: 6
+block: B15
+level: core
+prerequisites: [m04_transformer/l04_transformer_block]
+status: draft
+updated: 2026-12-29
+---
+
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import LiveSpectrogram from '@lessons/m09_generative_media/l06_audio/LiveSpectrogram.svelte';
+import FrequencyFinder from '@lessons/m09_generative_media/l06_audio/FrequencyFinder.svelte';
+import WhisperReads from '@lessons/m09_generative_media/l06_audio/WhisperReads.svelte';
+import RebuildVoice from '@lessons/m09_generative_media/l06_audio/RebuildVoice.svelte';
+
+A microphone gives a computer 16,000 numbers per second and nothing else. No letters, no words, no pauses marked. How does a model find "stuff it into you, his belly counselled him" in there?
+
+<LiveSpectrogram client:load />
+
+It looks at a picture. Speech models turn the wave into an image of pitch over time, and read that.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Slice a <span class="k-token">sound</span> into short pieces, measure which pitches each piece contains, and you get a <span class="k-vector">picture</span> that a transformer can turn into <span class="k-prob">text</span>; run it the other way and text becomes a voice.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From a sound to text"
+      steps={[
+        { label: 'Wave', note: '16,000 numbers a second', kind: 'token' },
+        { label: 'Spectrogram', note: 'pitch over time', kind: 'vector' },
+        { label: 'Transformer', note: 'encoder and decoder', kind: 'param' },
+        { label: 'Text', note: 'token by token', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+A sound is air pressure going up and down. Fast changes are high notes, slow ones are low. To find out whether a certain pitch is in a sound, multiply the sound by a pure wave of that pitch and add everything up.
+
+<Spread>
+Take a sound of four numbers: 1, 0, −1, 0. That is one full swing.
+
+| probe      | numbers      | products    | sum   |
+| ---------- | ------------ | ----------- | ----- |
+| one swing  | 1, 0, −1, 0  | 1, 0, 1, 0  | **2** |
+| two swings | 1, −1, 1, −1 | 1, 0, −1, 0 | **0** |
+
+When sound and probe swing together, every product is positive and the sum grows. When they do not, pluses and minuses cancel. Doing this for every pitch is the **Fourier transform**.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 190" alt="A sound and a probe wave that swing together give humps above the line; with a faster probe the humps cancel">
+    <text x="4" y="16">same pitch</text>
+    <path class="hair" d="M4 56H150M4 146H150M176 56H316M176 146H316" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M4 56C22 12 40 12 58 56S94 100 112 56 136 26 150 34" />
+    <path class="s-param dashed" d="M4 60C22 16 40 16 58 60S94 104 112 60 136 30 150 38" />
+    <path class="t-prob s-prob" data-draw="fade" style="--i: 1" d="M4 146C18 104 44 104 58 146 72 104 98 104 112 146 124 112 138 108 150 122V146Z" />
+    <text x="4" y="178">all above: it adds up</text>
+    <text x="176" y="16">other pitch</text>
+    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M176 56C194 12 212 12 230 56S266 100 284 56 306 28 316 32" />
+    <path class="s-param dashed" d="M176 56C183 22 192 22 199 56S215 90 222 56 238 22 245 56 261 90 268 56 284 22 291 56 307 90 314 56" />
+    <path class="t-grad s-grad" data-draw="fade" style="--i: 3" d="M176 146C183 118 192 118 199 146S215 174 222 146 238 172 245 146 261 118 268 146 284 172 291 146 307 122 314 146Z" />
+    <text x="176" y="188">it cancels out</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+Now be the Fourier transform yourself:
+
+<FrequencyFinder client:visible />
+
+One sum tells you which pitches are in the whole sound, but not when. In speech, "when" is everything: a word played backwards contains exactly the same pitches. So cut the sound into short slices and transform each one. Put the results side by side and you have the **spectrogram** from the first piece.
+
+## Inside
+
+<Walkthrough label="From a wave to the picture Whisper reads">
+<WalkStep title="Slice, fade, transform">
+Whisper uses slices of 25 ms, one every 10 ms, so they overlap. Each slice is faded in and out before the transform. Without the fade its cut edges would sound like clicks, and a click contains every pitch.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kvector{X[t, f]} = \sum_{n} \ktoken{x[n + tH]}\; w[n]\; e^{-2\pi i f n / N}`}
+    legend={[
+      { kind: 'token', symbol: 'x', text: 'the sound' },
+      { kind: 'vector', symbol: 'X[t, f]', text: 'pitch f in slice t' },
+    ]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l06_audio/spectrogram.py" region="stft" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Bend the pitch axis">
+You easily hear the step from 200 to 300 Hz. From 7,000 to 7,100 Hz you hear almost nothing. The **mel scale** follows the ear: narrow bands for low pitches, wide ones for high pitches. Whisper's 201 frequencies become 80 rows.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Triangular filters along the frequency axis, narrow on the left and wider to the right">
+    <path class="hair" d="M8 92H312" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M8 92 20 24 32 92M20 92 32 24 44 92M32 92 44 24 58 92M44 92 58 24 76 92M58 92 76 24 100 92M76 92 100 24 132 92M100 92 132 24 176 92M132 92 176 24 236 92M176 92 236 24 312 92" />
+    <text x="8" y="112">low pitch</text>
+    <text x="312" y="112" text-anchor="end">high pitch</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Take the logarithm">
+A voice across the room carries a hundredth of the power of one next to you, yet you follow both. Ears work with ratios, so the picture stores the logarithm of the power. Anything 80 decibels below the loudest spot is cut off.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m09_generative_media/l06_audio/spectrogram.py" region="log_mel" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Stats label="What Whisper's encoder receives for every 30 seconds of sound">
+  <Stat value="480,000" label="samples in the wave" kind="token" />
+  <Stat value="80 × 3,000" label="cells in the log-mel picture" kind="vector" />
+  <Stat value="1,500" label="positions in the encoder" kind="vector" />
+</Stats>
+
+### Reading the picture
+
+Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right.
+
+<Predict
+  client:visible
+  id="m09-l06-silence"
+  question="We give Whisper tiny two seconds of perfect silence. What does it write?"
+  options={['Nothing', 'The word `you`', 'A row of dots']}
+  answer={1}
+  explain="It writes `you`. The decoder is a language model: it always has a most likely next token, also when there is nothing to hear. Likely reason: it learned from web transcripts, where the text does not always match the sound."
+/>
+
+<WhisperReads client:visible />
+
+Even the clean clip goes slightly wrong. This is the smallest Whisper, with 38 million parameters, and the sentence is from a 1916 novel by James Joyce. "Counselled him" is not what people usually say about bellies.
+
+### Speaking
+
+**Speech synthesis** runs the pipeline backwards. One network turns text into a mel picture. A second one, the **vocoder**, turns the picture into a wave.
+
+The second job is harder than it looks. A spectrogram says how loud each pitch is, but the timing of the waves, their **phase**, is gone. The Griffin-Lim algorithm starts from random timing and repairs it step by step. A neural vocoder has learned what voices sound like and fills it in at once.
+
+<RebuildVoice client:visible />
+
+The picture-based error of the neural vocoder is larger than after 100 steps of Griffin-Lim, although listeners usually prefer it. It worked from 80 mel rows instead of 257 exact frequencies, and the ear does not measure pixels.
+
+Many newer systems skip the picture. A neural codec squeezes sound into a sequence of discrete tokens, and a language model learns to continue that sequence. VALL-E showed in 2023 that three seconds of a voice are then enough to imitate it.
+
+## Code
+
+The heart of the Fourier transform is two sums. Fill them in.
+
+<FillCode
+  client:visible
+  id="m09-l06-match"
+  question="Measure how strongly `frequency` is present in `samples`, at times `t` in seconds."
+  code={`
+    angle = 2 * np.pi * frequency * t
+    in_step = np.sum(samples * {{1}})
+    quarter_turn_late = np.sum(samples * {{2}})
+    strength = 2 * np.hypot(in_step, quarter_turn_late) / len(samples)
+  `}
+  blanks={[
+    {
+      accept: ['np.cos(angle)'],
+      hint: 'A cosine wave that swings `frequency` times per second.',
+      width: 14,
+    },
+    { accept: ['np.sin(angle)'], hint: 'The same wave a quarter of a cycle later.', width: 14 },
+  ]}
+  explain="One probe is not enough: a sine and a cosine of the same pitch cancel to zero. With both, it does not matter where in its cycle the sound starts."
+/>
+
+Griffin-Lim is one short loop on top of the transform and its inverse:
+
+<CodeFromRepo file="lessons/m09_generative_media/l06_audio/griffin_lim.py" region="griffin_lim" />
+
+### With real libraries
+
+<Tabs label="Listening and speaking with the transformers library">
+<Tab label="Whisper: speech to text">
+The processor computes the same log-mel picture as our `log_mel`; a test compares the two.
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l06_audio/with_libraries.py"
+  region="transcribe"
+/>
+</Tab>
+<Tab label="HiFi-GAN: picture to voice">
+Here the mel picture comes from a recording. In a complete system, a first network writes it from text.
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l06_audio/with_libraries.py"
+  region="vocoder"
+/>
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Fluent text that nobody said">
+  With loud noise, Whisper tiny heard "That's the door." It is a perfect sentence and pure
+  invention. A 2024 study found that about 1% of the transcripts it checked contained whole invented
+  phrases. Cut silence out before transcribing, and never let an unchecked transcript decide
+  anything important.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="The wrong sample rate">
+Feed a model 44,100 samples per second when it expects 16,000 and it hears a very slow giant. There is no error message, only bad text. Resample first, and check the rate.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="The same wave drawn normally and stretched to almost three times its length">
+    <path class="s-token" d="M10 28q7-22 14 0t14 0 14 0 14 0 14 0 14 0" />
+    <text x="110" y="32">16,000 per second</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M10 70q19-24 38 0t38 0 38 0 38 0 38 0 38 0" />
+    <text x="10" y="98">44,100 read as 16,000: 2.8 times slower</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="One slice length for everything">
+Long slices separate close pitches but blur moments. Short slices do the opposite. No setting gives you both, so choose for the job: about 25 ms for speech, longer for music.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Two tiles: a short slice is thin in time and tall in pitch, a long slice is wide in time and flat in pitch">
+    <rect class="t-vector s-vector" x="60" y="10" width="12" height="66" />
+    <rect class="t-vector s-vector" x="190" y="37" width="96" height="12" />
+    <text x="66" y="96" text-anchor="middle">short slice</text>
+    <text x="238" y="96" text-anchor="middle">long slice</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+  - Read a spectrogram: tell a vowel from an "s", and a note from a click. - Explain how multiplying
+  by a wave reveals a pitch. - Describe what Whisper sees, and why it sometimes invents text. - Say
+  what a vocoder adds that a spectrogram does not contain.
+</Recap>
+
+<Quiz
+  client:visible
+  id="m09-l06-tradeoff"
+  question="You want to see exactly when each drum hit in a fast solo happens. Which slice length do you try first?"
+  options={['8 ms', '128 ms', 'It makes no difference: the samples are the same']}
+  answer={0}
+  explain="A slice cannot tell where inside itself something happened. Short slices place a hit precisely in time. The price is blurred pitch, which matters little for drums."
+  explanations={[
+    '',
+    'Two hits 50 ms apart would fall into the same slice and melt into one, like the clicks in the first piece.',
+    'The samples are the same, but each slice gives one column, and everything in it shares that column.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l06-phase"
+  question="Griffin-Lim gets the exact loudness of every pitch in every slice. Why does it still need many steps?"
+  options={[
+    'The loudness values are rounded',
+    'It must find wave timings under which overlapping slices agree with each other',
+    'It has to learn the speaker’s voice first',
+  ]}
+  answer={1}
+  explain="Neighboring slices share most of their samples. With random timing they contradict each other, and the overlaps partly cancel. Each step moves the timings toward agreement."
+  explanations={[
+    'They are exact here. What is missing is the phase.',
+    '',
+    'Griffin-Lim learns nothing and has no idea what a voice is. That is what the neural vocoder adds.',
+  ]}
+/>
+
+<Exercise title="Find the limit" difficulty="practice">
+How much noise can Whisper tiny take? In the export the noise is as loud as the speech (0 dB), or ten times more powerful (−10 dB). Find the level at which the transcript stops being about bellies.
+
+<Fragment slot="hint">
+  Call `add_noise(load_clip(), decibels, rng)` from `export.py` for 20, 15, 10, 5 and 0, and pass
+  each result to `transcribe`. Convert to `np.float32` first.
+</Fragment>
+
+<Fragment slot="solution">
+There is no clean edge. Small word errors appear first, then whole phrases change, and the text stays fluent all the way down. Try three seeds for the noise at each level: near the limit, each gives a different sentence. The model never says "I cannot hear this".
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Alec Radford and others, _Robust Speech Recognition via Large-Scale Weak Supervision_ (2022), [arXiv:2212.04356](https://arxiv.org/abs/2212.04356). The Whisper paper: 680,000 hours of audio with web transcripts.
+- Allison Koenecke and others, _Careless Whisper: Speech-to-Text Hallucination Harms_ (2024), [arXiv:2402.08021](https://arxiv.org/abs/2402.08021). When invented transcripts hurt people.
+- Jungil Kong and others, _HiFi-GAN_ (2020), [arXiv:2010.05646](https://arxiv.org/abs/2010.05646). The vocoder you heard, trained against a discriminator, as in <LessonLink id="m09_generative_media/l02_gans" />.
+- Chengyi Wang and others, _Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers_ (2023), [arXiv:2301.02111](https://arxiv.org/abs/2301.02111). VALL-E: speech as a language of audio tokens.
