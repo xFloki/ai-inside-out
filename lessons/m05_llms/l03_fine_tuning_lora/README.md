@@ -15,6 +15,7 @@ each matrix as the product of two thin ones, and take it off when you do not wan
 | `gpt.py` | The model being fine-tuned: a character-level GPT with 212,480 parameters |
 | `train.py` | The experiment: pretrain, then fine-tune fully and with LoRA at 5 ranks on 2 choices of matrices |
 | `with_peft.py` | The same with the `peft` library on SmolLM2-135M (Apache-2.0) |
+| `distill.py` | Distillation and synthetic data: a student learns from the pretrained model's probabilities or from its text, and three generations train on each other's text |
 | `export.py` | Writes the data the page shows to `web/public/data/m05_llms/l03_fine_tuning_lora/` |
 | `test_fine_tuning_lora.py` | The small example by hand, frozen weights stay frozen, merging and removing are exact, the exported runs |
 
@@ -23,6 +24,7 @@ each matrix as the product of two thin ones, and take it off when you do not wan
 ```bash
 uv run python -m lessons.m05_llms.l03_fine_tuning_lora.fine_tuning_lora     # demo, a second
 uv run python -m lessons.m05_llms.l03_fine_tuning_lora.train                # the experiment: about 12 minutes on 4 CPU cores
+uv run python -m lessons.m05_llms.l03_fine_tuning_lora.distill              # distillation: about 7 minutes
 uv run python -m lessons.m05_llms.l03_fine_tuning_lora.export               # regenerate the page's data
 uv run --with peft python -m lessons.m05_llms.l03_fine_tuning_lora.with_peft  # with the peft library
 uv run pytest lessons/m05_llms/l03_fine_tuning_lora                         # tests, offline

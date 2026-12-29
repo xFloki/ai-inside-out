@@ -187,6 +187,24 @@ The adapter is also a separate object. Look at the readout for the old task, the
 
 **QLoRA** goes one step further on memory. The frozen matrices do not need to be precise, since nobody trains them, so it stores them with 4 bits per number (<Term id="quantization">quantization</Term>) and trains the adapters in 16 bits on top. <LessonLink id="m05_llms/l06_efficient_inference" /> measures what that rounding costs.
 
+### Learning from a larger model
+
+In <Term id="distillation">distillation</Term>, a small student learns from what a large teacher predicts. The teacher is the pretrained model above, with 212,480 parameters and a loss of 1.74. Each student has 37,680:
+
+| Student trained on                     | Loss on unseen text |
+| -------------------------------------- | ------------------- |
+| real text, true next characters        | 1.85                |
+| real text, teacher's probabilities     | 1.85                |
+| a million characters the teacher wrote | 1.92                |
+| 5% of the real text, true characters   | 2.40                |
+| the same 5%, teacher's probabilities   | 1.94                |
+
+With all the text, the teacher's probabilities change nothing. With 5% of it, 50,000 characters, they close most of the gap: the teacher read all of it, and at each position it says which other characters were plausible. The loss compares the student's whole distribution with the teacher's, and is zero only when the two agree:
+
+<CodeFromRepo file="lessons/m05_llms/l03_fine_tuning_lora/distill.py" region="soft_loss" />
+
+Text the teacher wrote is a weaker substitute. The plays are 98% real words, and a student trained on them writes 61%. Train the next student only on that text, and so on: 54%, then 49%. Of the words the plays use exactly twice, 12%, 11%, then 10% still appear. Losing rare cases first is called model collapse.
+
 ## Code
 
 You have read the layer, the attaching and the merging above. The heart of it is one line. Write it yourself:
@@ -382,3 +400,5 @@ $A$ and $B$ are a change to one exact $W_0$. On another model with the same shap
 
 - Hu et al., _LoRA: Low-Rank Adaptation of Large Language Models_ (2021), [arXiv:2106.09685](https://arxiv.org/abs/2106.09685). The method of this lesson, with adapters on the query and value matrices of GPT-3.
 - Dettmers et al., _QLoRA: Efficient Finetuning of Quantized LLMs_ (2023), [arXiv:2305.14314](https://arxiv.org/abs/2305.14314). Adapters on a 4-bit model, and the experiments on where to put them.
+- Hinton, Vinyals and Dean, _Distilling the Knowledge in a Neural Network_ (2015), [arXiv:1503.02531](https://arxiv.org/abs/1503.02531). Students that learn from probabilities.
+- Shumailov et al., _AI models collapse when trained on recursively generated data_ (Nature, 2024), [arXiv:2305.17493](https://arxiv.org/abs/2305.17493).

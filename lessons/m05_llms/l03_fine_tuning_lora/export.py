@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from lessons.common.export import write_json
-from lessons.m05_llms.l03_fine_tuning_lora import train
+from lessons.m05_llms.l03_fine_tuning_lora import distill, train
 from lessons.m05_llms.l03_fine_tuning_lora.fine_tuning_lora import (
     SMALL_A,
     SMALL_B,
@@ -128,6 +128,8 @@ def build(results: dict) -> dict:
 
 def main() -> None:
     path = write_json(LESSON, "lora", build(train.load_results()), seed=SEED, digits=4)
+    print(f"wrote {path}")
+    path = write_json(LESSON, "distill", distill.load_or_run(), seed=SEED, digits=4)
     print(f"wrote {path}")
 
 

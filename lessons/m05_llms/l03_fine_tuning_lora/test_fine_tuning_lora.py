@@ -223,3 +223,44 @@ def test_a_random_matrix_keeps_less_at_low_rank_than_the_page_says_the_trained_c
     random = np.random.default_rng(0).normal(size=(64, 64))
     kept = low_rank_approximation(random, 16)
     assert round(float((kept**2).sum() / (random**2).sum()), 2) == 0.63
+
+
+# ------------------------------------------------------------- distillation, synthetic data
+
+
+def test_soft_label_loss_is_zero_only_when_the_student_copies_the_teacher():
+    from lessons.m05_llms.l03_fine_tuning_lora.distill import soft_label_loss
+
+    torch.manual_seed(0)
+    teacher = torch.randn(2, 5, 7)
+    assert soft_label_loss(teacher.clone(), teacher).item() == pytest.approx(0, abs=1e-6)
+    assert soft_label_loss(torch.randn(2, 5, 7), teacher).item() > 0.1
+    # Adding a constant to every logit changes no probability, so no loss.
+    assert soft_label_loss(teacher + 3.0, teacher).item() == pytest.approx(0, abs=1e-6)
+
+
+def test_describe_text_counts_what_a_corpus_keeps():
+    from lessons.m05_llms.l03_fine_tuning_lora.distill import describe_text
+
+    stats = describe_text("the cat sat zzq", {"the", "cat", "sat"}, {"cat", "dog"})
+    assert stats["distinct_words"] == 4
+    assert stats["real_word_share"] == pytest.approx(0.75)
+    assert stats["rare_words_kept"] == pytest.approx(0.5)
+
+
+def test_committed_distillation_data_shows_what_the_page_claims():
+    data = read_json("m05_llms/l03_fine_tuning_lora", "distill")
+    students = {name: round(s["val_loss"], 2) for name, s in data["students"].items()}
+    assert round(data["teacher"]["val_loss"], 2) == 1.74
+    assert data["teacher"]["params"] == 212_480
+    assert data["students"]["hard"]["params"] == 37_680
+    assert students == {
+        "hard": 1.85,
+        "soft": 1.85,
+        "synthetic": 1.92,
+        "hard, little text": 2.40,
+        "soft, little text": 1.94,
+    }
+    shares = [round(100 * g["real_word_share"]) for g in data["generations"][1:]]
+    assert shares == [61, 54, 49]
+    assert data["little_data"] == 50_000
