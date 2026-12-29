@@ -3,7 +3,7 @@
 Four agents sit around a fire and play **Unlit**, a small word game written for this course. A
 topic and eight words lie on the table. Three players (the lit) are told which one is the secret.
 The fourth (the unlit) is not, and has to bluff. After two rounds of one-word clues everyone
-votes; an unlit that is caught still wins by guessing the word. The players are language models,
+votes; an unlit that is caught (more votes than anyone else) still wins by guessing the word. The players are language models,
 and the lesson is about the plumbing that makes the game possible: one private context per agent,
 a referee written in plain code, and a reply split into the part others hear and the part they
 never see. A second set of players, bots that reason with word-association numbers, needs no
@@ -78,7 +78,7 @@ The text in brackets is private: the other players never receive it.
   `bots.py` writes that as `fit - caution · leak`.
 - **One forwarded field changes the game.** On the same 16 deals, passing on whole replies instead
   of clues raises the lit votes that hit the unlit from 14 to 36 out of 48. The lit still win none
-  of those matches: their notes name the secret word, and every caught unlit reads it back.
+  of those matches: their notes name the secret word, and every caught unlit guesses it.
 - **A right guess is not always a leak.** An unlit that speaks first often names the secret at
   once. `first_guess.py` asks the same question with no secret chosen, and the model has favorites.
 

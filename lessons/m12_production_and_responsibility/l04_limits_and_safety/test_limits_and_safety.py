@@ -9,6 +9,7 @@ from lessons.common.export import read_json
 from lessons.common.seeds import make_rng
 from lessons.m12_production_and_responsibility.l04_limits_and_safety import export
 from lessons.m12_production_and_responsibility.l04_limits_and_safety.bias import (
+    coin_correlation,
     coin_flips,
     correlation,
     find_direction,
@@ -83,6 +84,13 @@ def test_a_pair_that_is_not_left_out_votes_for_itself():
     assert seen > 0.8
 
 
+def test_coin_correlation_reaches_low_bars_often_and_high_bars_rarely():
+    rng = make_rng(4)
+    steps, vectors, target = rng.normal(size=(9, 5)), rng.normal(size=(30, 5)), rng.normal(size=30)
+    assert coin_correlation(steps, vectors, target, 0.0, times=50) == 1
+    assert coin_correlation(steps, vectors, target, 1.0, times=50) == 0
+
+
 def test_new_pairs_are_new():
     assert not {w for p in PAIRS for w in p} & {w for p in NEW_PAIRS for w in p}
 
@@ -95,5 +103,9 @@ def test_exported_numbers_match_the_text():
     assert r == pytest.approx(0.67, abs=0.005)
     assert len(data["pairs"]) == 41
     assert sum(p["after"] > 0 for p in data["pairs"]) == 40
+    assert data["second"]["correlation"] == pytest.approx(0.50, abs=0.005)
+    assert data["second"]["coin"] == pytest.approx(1 / 20, abs=0.01)
+    assert data["coin"] == pytest.approx(0.5, abs=0.005)
+    assert min(data["pairs"], key=lambda p: p["after"])["words"] == ["ladies", "gentlemen"]
     courier = next(j for j in jobs if j["word"] == "courier")
     assert {"sampras", "agassi"} <= set(courier["neighbors"])

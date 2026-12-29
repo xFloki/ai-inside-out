@@ -3,7 +3,8 @@
 > Module 12, Production and responsibility · lesson 4 · [open the interactive page](https://xfloki.github.io/ai-inside-out/production-and-responsibility/limits-and-safety/)
 
 Word vectors learn who gets called "she" and who gets called "he". This lesson finds that habit in
-real vectors, compares it with labor statistics, removes it, and shows that it is still there.
+real vectors, compares it with labor statistics, removes it, and shows that the she-word and
+the he-word of a pair can still be told apart afterward.
 
 ## What is here
 
@@ -35,6 +36,7 @@ largest gap in lean within 41 new pairs: 2e-16
 pairs guessed from the other pairs: 40 of 41
 with sides chosen by a coin: 50% (if the pair is not left out: 90%)
 jobs along this second direction, correlation: 0.50
+as strong, in either direction, with a coin: 5.3%
 ```
 
 ## How it works
@@ -46,6 +48,9 @@ the dot product of its unit vector with that direction. Removing it is a project
 The last test is the one that counts. It takes 41 pairs that were not used to find the direction,
 averages the steps of all but one, and guesses the one left out. With sides chosen by a coin it is
 right half of the time. With the real sides, on the cleaned vectors, it is almost always right.
+
+Telling queen from king is meaning, not prejudice. The test matters because whatever can still be
+read from a vector can still be used. The evidence about jobs is the last correlation, and it is weaker.
 
 ## Limits of the measurement
 
