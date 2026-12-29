@@ -6,7 +6,7 @@ order: 1
 block: FW
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -249,7 +249,7 @@ The factor is −1.16. Every jump ends higher up the other side.
 </Tile>
 </Tiles>
 
-Once the factor is below −1, every step ends farther away than it started. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. After the first few steps, every step lands higher than the last, forever.
+Once the factor is below −1, every step ends farther away along the steep direction. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. The first steps can still lower the loss, because the ball also closes in along the flatter direction. After that, every step lands higher than the last, forever.
 
 ## Code
 
@@ -398,7 +398,7 @@ With a learning rate that works and enough steps, gradient descent finds the bes
 
 - Say what a model, a parameter and a loss are, with a straight line as the example.
 - Compute one step of gradient descent by hand and check that the loss went down.
-- Explain why a learning rate above $2 / \lambda$ makes every step land farther away.
+- Explain why a learning rate above $2 / \lambda$ makes every step land farther away along the steep direction.
 
 </Recap>
 
