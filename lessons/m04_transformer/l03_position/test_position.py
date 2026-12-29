@@ -116,6 +116,14 @@ def test_experiment_position_information_is_needed():
     assert sighted["accuracy"][-1] > 0.9
 
 
+def test_the_model_without_positions_is_at_the_ceiling():
+    # The page says so: 22% is the best any model can do when it cannot see order.
+    ceiling = experiment.best_accuracy_without_order(n_sequences=5_000)
+    assert ceiling == pytest.approx(0.223, abs=0.005)
+    runs = {r["scheme"]: r["accuracy"][-1] for r in read_json(export.LESSON, "experiment")["runs"]}
+    assert runs["none"] == pytest.approx(ceiling, abs=0.015)
+
+
 def test_export_is_reproducible(tmp_data_dir):
     files = ["sinusoidal.json", "rope.json"]
     export.write_json(export.LESSON, "sinusoidal", export.build_sinusoidal(), seed=0, digits=4)
