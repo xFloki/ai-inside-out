@@ -25,6 +25,7 @@ import nodeFs from 'node:fs';
 import nodePath from 'node:path';
 import { extractRegion, langFromFile, RegionError } from '@core/regions';
 import { repoUrl } from '@core/paths';
+import { codeLines } from '@/lib/code-lines';
 
 // The few Node APIs used here, typed by hand (see the @ts-ignore above).
 declare const process: { cwd(): string };
@@ -156,6 +157,7 @@ const fileName = parts.pop()!;
     lang={language as never}
     themes={{ light: 'github-light', dark: 'github-dark-dimmed' }}
     defaultColor={false}
+    transformers={[codeLines]}
   />
 </figure>
 
@@ -229,6 +231,9 @@ const fileName = parts.pop()!;
   .has-lines :global(pre.astro-code code) {
     counter-reset: line;
   }
+  .has-lines :global(pre.astro-code .line) {
+    --hang: calc((var(--in, 0) + var(--digits, 2) + 3.5) * 1ch);
+  }
   .has-lines :global(pre.astro-code .line)::before {
     counter-increment: line;
     content: counter(line);
@@ -236,6 +241,7 @@ const fileName = parts.pop()!;
     width: calc(var(--digits, 2) * 1ch);
     margin-right: 1.5ch;
     text-align: right;
+    text-indent: 0;
     color: var(--text-3);
     user-select: none;
   }

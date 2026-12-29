@@ -13,6 +13,7 @@ site with MDX lesson pages and Svelte 5 islands. It is a map; the rules live nex
 | `public/data/<lessonId>/`                        | Data the page shows, written by the lesson's `export.py`                         | generated                |
 | `public/media/<lessonId>/`                       | GIF, MP4, PNG written by `pnpm capture`                                          | generated                |
 | `src/kit/`                                       | The visual kit: instrument frame, scenes, data views, controls, prose components | shared (FW)              |
+| `src/build/`                                     | Exercises you program step by step; see its README                               | shared (FW)              |
 | `src/lib/core/`                                  | Paths, data loading, formatting, math, seeded randomness                         | shared (FW)              |
 | `src/styles/tokens.css`                          | The design tokens. The only source of color, space and type                      | shared (FW)              |
 | `src/data/curriculum.ts`, `src/data/glossary.ts` | Course map and glossary                                                          | shared (FW)              |

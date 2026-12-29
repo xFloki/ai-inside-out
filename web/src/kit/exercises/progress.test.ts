@@ -9,6 +9,8 @@ import {
   markDone,
   onProgress,
   parseProgress,
+  lessonKey,
+  lessonProgress,
   readProgress,
   recordVisit,
   resetProgress,
@@ -16,6 +18,7 @@ import {
   testPassed,
   type LessonProgress,
 } from './progress';
+import { allLessons } from '../../data/curriculum';
 
 const EMPTY = { v: 1, lessons: {}, tests: {} };
 const AT = '2026-12-29T10:00:00.000Z';
@@ -44,7 +47,7 @@ describe('parseProgress', () => {
   it('keeps a well-formed record as it is', () => {
     const data = {
       v: 1,
-      lessons: { 'm01_x/l01_y': { seen: AT, ids: ['a', 'b'], done: { a: AT } } },
+      lessons: { 'm01_x/y': { seen: AT, ids: ['a', 'b'], done: { a: AT } } },
       tests: { m01_x: { best: 2, total: 3, at: AT } },
     };
     expect(parseProgress(JSON.stringify(data))).toEqual(data);
@@ -101,6 +104,59 @@ describe('parseProgress', () => {
 
   it('tolerates lessons or tests that are not objects', () => {
     expect(parseProgress('{"v":1,"lessons":[1,2],"tests":"x"}')).toEqual(EMPTY);
+  });
+});
+
+describe('lessonKey', () => {
+  const EARLIER = '2026-12-28T10:00:00.000Z';
+
+  it('drops the lesson number and nothing else', () => {
+    expect(lessonKey('m06_x/l04_tool_use')).toBe('m06_x/tool_use');
+    expect(lessonKey('m13_x/c05_secret_word')).toBe('m13_x/secret_word');
+    expect(lessonKey('m06_x/tool_use')).toBe('m06_x/tool_use');
+    expect(lessonKey('page:/kit/')).toBe('page:/kit/');
+  });
+
+  it('gives every lesson of the course a key of its own', () => {
+    const ids = allLessons.map((lesson) => lesson.id);
+    const seen = new Map<string, string>();
+    const shared: string[] = [];
+    for (const id of ids) {
+      const other = seen.get(lessonKey(id));
+      if (other) shared.push(`${other} and ${id}`);
+      seen.set(lessonKey(id), id);
+    }
+    expect(ids.length).toBeGreaterThan(0);
+    expect(shared, 'these lessons would share their ticks: rename one').toEqual([]);
+  });
+
+  it('finds ticks saved under full ids, also when two lessons swapped numbers', () => {
+    const data = parseProgress(
+      JSON.stringify({
+        v: 1,
+        lessons: {
+          'm06_x/l03_output': { seen: AT, done: { a: AT } },
+          'm06_x/l04_tools': { seen: AT, done: { b: AT } },
+        },
+      }),
+    );
+    expect(lessonProgress(data, 'm06_x/l04_output')?.done).toEqual({ a: AT });
+    expect(lessonProgress(data, 'm06_x/l03_tools')?.done).toEqual({ b: AT });
+  });
+
+  it('joins two records of one lesson: every tick, the earliest dates', () => {
+    const data = parseProgress(
+      JSON.stringify({
+        v: 1,
+        lessons: {
+          'm06_x/l04_tools': { seen: EARLIER, ids: ['a', 'b'], done: { a: AT, b: AT } },
+          'm06_x/tools': { seen: AT, done: { a: EARLIER, c: AT } },
+        },
+      }),
+    );
+    expect(data.lessons).toEqual({
+      'm06_x/tools': { seen: EARLIER, ids: ['a', 'b'], done: { a: EARLIER, b: AT, c: AT } },
+    });
   });
 });
 
@@ -238,11 +294,15 @@ describe('with storage', () => {
 
   it('recordVisit remembers the first visit and the current exercises, without repeats', () => {
     recordVisit('m01_x/l01_y', ['a', 'b', 'a']);
-    expect(readProgress().lessons['m01_x/l01_y']).toEqual({ seen: AT, ids: ['a', 'b'], done: {} });
+    expect(lessonProgress(readProgress(), 'm01_x/l01_y')).toEqual({
+      seen: AT,
+      ids: ['a', 'b'],
+      done: {},
+    });
 
     vi.setSystemTime(new Date('2026-12-30T10:00:00.000Z'));
     recordVisit('m01_x/l01_y', ['a', 'b', 'c']);
-    expect(readProgress().lessons['m01_x/l01_y']).toEqual({
+    expect(lessonProgress(readProgress(), 'm01_x/l01_y')).toEqual({
       seen: AT,
       ids: ['a', 'b', 'c'],
       done: {},
@@ -252,14 +312,14 @@ describe('with storage', () => {
   it('markDone moves a lesson from seen to started to done', () => {
     const id = 'm01_x/l01_y';
     recordVisit(id, ['a', 'b']);
-    expect(lessonState(readProgress().lessons[id])).toBe('seen');
+    expect(lessonState(lessonProgress(readProgress(), id))).toBe('seen');
     markDone(id, 'a');
     expect(isDone(id, 'a')).toBe(true);
     expect(isDone(id, 'b')).toBe(false);
-    expect(lessonState(readProgress().lessons[id])).toBe('started');
+    expect(lessonState(lessonProgress(readProgress(), id))).toBe('started');
     markDone(id, 'b');
-    expect(lessonCount(readProgress().lessons[id])).toEqual({ done: 2, total: 2 });
-    expect(lessonState(readProgress().lessons[id])).toBe('done');
+    expect(lessonCount(lessonProgress(readProgress(), id))).toEqual({ done: 2, total: 2 });
+    expect(lessonState(lessonProgress(readProgress(), id))).toBe('done');
   });
 
   it('tells listeners about real changes only', () => {
@@ -350,7 +410,7 @@ describe('with storage', () => {
     markDone('m01_x/l01_y', 'a');
     expect(JSON.parse(store.get(PROGRESS_KEY)!)).toMatchObject({
       v: 1,
-      lessons: { 'm01_x/l01_y': { done: { a: AT } } },
+      lessons: { 'm01_x/y': { done: { a: AT } } },
     });
   });
 });

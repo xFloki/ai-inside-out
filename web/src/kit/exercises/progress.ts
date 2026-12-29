@@ -5,12 +5,16 @@
  *
  *   {
  *     v: 1,
- *     lessons: { "<lessonId>": { seen: "<ISO date>", ids: ["<exerciseId>", …], done: { "<exerciseId>": "<ISO date>" } } },
+ *     lessons: { "<lessonKey>": { seen: "<ISO date>", ids: ["<exerciseId>", …], done: { "<exerciseId>": "<ISO date>" } } },
  *     tests:   { "<moduleId>": { best: 7, total: 9, at: "<ISO date>" } }
  *   }
  *
  * `ids` is the list of exercises found on the lesson page the last time it was opened (the
  * lesson layout records it), so a course map can say "3 of 5" without loading the lesson.
+ *
+ * `lessonKey` is the lesson id without the lesson's number, so renumbering lessons keeps the
+ * ticks. Records saved earlier under full ids are read as well. Look a lesson up with
+ * `lessonProgress(data, lessonId)`, never with `data.lessons[lessonId]`.
  *
  * Everything here is safe to call on the server and when storage is blocked: reads return an
  * empty record and writes do nothing.
@@ -45,6 +49,30 @@ export interface ProgressData {
 
 export type LessonState = 'new' | 'seen' | 'started' | 'done';
 
+/** `m06_x/l04_tool_use` → `m06_x/tool_use`. Anything that is not a lesson id stays as it is. */
+export function lessonKey(lessonId: string): string {
+  return lessonId.replace(/^(m\d+_[^/]+\/)[a-z]\d+_/, '$1');
+}
+
+/** What is saved about a lesson, by its id. */
+export function lessonProgress(data: ProgressData, lessonId: string): LessonProgress | undefined {
+  return data.lessons[lessonKey(lessonId)];
+}
+
+/** Two records of one lesson, saved under different numbers: earliest dates, every tick. */
+function merge(a: LessonProgress, b: LessonProgress): LessonProgress {
+  const out: LessonProgress = { done: { ...a.done } };
+  for (const [exercise, at] of Object.entries(b.done)) {
+    const before = out.done[exercise];
+    if (!before || at < before) out.done[exercise] = at;
+  }
+  const seen = [a.seen, b.seen].filter((x) => x !== undefined).sort()[0];
+  if (seen !== undefined) out.seen = seen;
+  const ids = b.ids ?? a.ids;
+  if (ids) out.ids = ids;
+  return out;
+}
+
 function empty(): ProgressData {
   return { v: 1, lessons: {}, tests: {} };
 }
@@ -77,7 +105,9 @@ export function parseProgress(raw: string | null | undefined): ProgressData {
           if (typeof at === 'string') lesson.done[exercise] = at;
         }
       }
-      out.lessons[id] = lesson;
+      const key = lessonKey(id);
+      const other = out.lessons[key];
+      out.lessons[key] = other ? merge(other, lesson) : lesson;
     }
   }
   if (isRecord(value.tests)) {
@@ -139,7 +169,7 @@ function update(change: (data: ProgressData) => boolean): void {
 }
 
 function lessonOf(data: ProgressData, lessonId: string): LessonProgress {
-  return (data.lessons[lessonId] ??= { done: {} });
+  return (data.lessons[lessonKey(lessonId)] ??= { done: {} });
 }
 
 function now(): string {
@@ -169,7 +199,7 @@ export function markDone(lessonId: string, exerciseId: string): void {
 }
 
 export function isDone(lessonId: string, exerciseId: string): boolean {
-  return Boolean(readProgress().lessons[lessonId]?.done[exerciseId]);
+  return Boolean(lessonProgress(readProgress(), lessonId)?.done[exerciseId]);
 }
 
 /** Keeps the best score of a module test. */
