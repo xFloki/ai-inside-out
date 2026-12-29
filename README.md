@@ -11,6 +11,11 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/"><img src="web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif" alt="Linear regression: animated capture of the interactive piece" width="100%"></a><br><sub><b>Linear regression</b><br>A model is a function with knobs, loss measures error, and gradient descent turns the knobs.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/"><img src="web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif" alt="Generalization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Generalization</b><br>Overfitting, train/validation/test splits, bias and variance, and regularization.</sub></td>
 </tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
+</tr>
 </table>
 
 <sub>Every animation above is a capture of a piece you can play with on the site, made with `pnpm capture`.</sub>
@@ -60,7 +65,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**5 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 20 have runnable code and tests. Lessons not built yet are listed as planned.
+**10 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 23 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -96,33 +101,33 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ◐ | The neuron | A weighted sum plus an activation, and why non-linearity matters. | draft | [code](lessons/m02_neural_networks/l01_neuron/) |
 | ◐ | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | draft | [code](lessons/m02_neural_networks/l02_mlp/) |
 | ◐ | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | draft | [code](lessons/m02_neural_networks/l03_backprop/) |
-| ○ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | planned |
-| ○ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | planned |
-| ○ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | planned |
+| ◐ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | [code](lessons/m02_neural_networks/l04_training_in_practice/) |
+| ◐ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | [code](lessons/m02_neural_networks/l05_cnn/) |
+| ◐ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | [code](lessons/m02_neural_networks/l06_sequences/) |
 
 </details>
 
-<details>
-<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(0/4)</sub></summary>
+<details open>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(1/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | planned | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
+| ● | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/) | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
 | ◐ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
 | ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
 | ◐ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
 
 </details>
 
-<details>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(0/7)</sub></summary>
+<details open>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(4/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | draft | [code](lessons/m04_transformer/l01_attention_intuition/) |
-| ◐ | ★ Self-attention | The full computation, masking and multiple heads. | draft | [code](lessons/m04_transformer/l02_self_attention/) |
-| ◐ | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | draft | [code](lessons/m04_transformer/l03_position/) |
-| ◐ | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | draft | [code](lessons/m04_transformer/l04_transformer_block/) |
+| ● | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | [open](https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/) | [code](lessons/m04_transformer/l01_attention_intuition/) |
+| ● | ★ Self-attention | The full computation, masking and multiple heads. | [open](https://xfloki.github.io/ai-inside-out/transformer/self-attention/) | [code](lessons/m04_transformer/l02_self_attention/) |
+| ● | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | [open](https://xfloki.github.io/ai-inside-out/transformer/position/) | [code](lessons/m04_transformer/l03_position/) |
+| ● | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | [open](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/) | [code](lessons/m04_transformer/l04_transformer_block/) |
 | ○ | ★ Build a GPT | The whole model end to end, and what training changes. | planned | planned |
 | ○ | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | planned | planned |
 | ○ | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | planned | planned |
