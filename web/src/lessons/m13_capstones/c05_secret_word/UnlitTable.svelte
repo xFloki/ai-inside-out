@@ -128,7 +128,8 @@
       : `You said ${guessed}. The agents missed it too.`;
   });
   const score = $derived.by(() => {
-    const played = (file?.matches ?? []).filter((m) => (guesses[m.id] ?? '-') !== '-');
+    const played = (file?.matches ?? []).filter((m) => (guesses[m.id] ?? '-') !== '-' && (m.id !== match?.id || frame?.revealed),
+    );
     if (played.length === 0) return null;
     return {
       you: played.filter((m) => guesses[m.id] === m.setup.unlit).length,
@@ -256,9 +257,9 @@
               {@const own = frame.clues.filter((clue) => clue.player === name)}
               <tr>
                 <th scope="row">{name}</th>
-                <td class="clue">{own[0]?.word ?? ''}</td>
-                <td class="clue">{own[1]?.word ?? ''}</td>
-                <td class="ballot">{frame.votes[name] ?? ''}</td>
+                <td class="clue">{own[0]?.word ?? '–'}</td>
+                <td class="clue">{own[1]?.word ?? '–'}</td>
+                <td class="ballot">{frame.votes[name] ?? '–'}</td>
               </tr>
             {/each}
           </tbody>

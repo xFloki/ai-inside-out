@@ -31,6 +31,7 @@ from lessons.m13_capstones.c05_secret_word.bots import (
     AssociationBot,
     make_bots,
 )
+from lessons.m13_capstones.c05_secret_word.first_guess import RESULTS as FIRST_GUESS
 from lessons.m13_capstones.c05_secret_word.game import PLAYERS, ROUNDS, deal, play_match
 from lessons.m13_capstones.c05_secret_word.record import LEAKY, RECORDINGS
 from lessons.m13_capstones.c05_secret_word.words import PACKS
@@ -134,6 +135,8 @@ def build_stats(
     same_deals = {record["seed"] for record in leaky}
     return {
         "llm": llm_stats(recordings),
+        # What the unlit answers before any clue, from first_guess.py.
+        "first_guess": json.loads(FIRST_GUESS.read_text(encoding="utf-8")),
         # The leak experiment: the same deals with and without private notes forwarded to all.
         "leak": {
             "isolated": llm_stats([r for r in recordings if r["seed"] in same_deals]),

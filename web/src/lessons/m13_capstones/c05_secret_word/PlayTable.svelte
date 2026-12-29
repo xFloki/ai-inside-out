@@ -181,8 +181,12 @@
   const picked = $derived(
     game && pick !== null ? weigh(game.setup.pack, game.clues, pick, game.setup.secret, tau) : null,
   );
-  const wins = $derived(Object.values(record).filter(Boolean).length);
-  const played = $derived(Object.keys(record).length);
+  // The match on screen counts once its ending has been shown, not before.
+  const results = $derived(
+    Object.entries(record).filter(([id]) => Number(id) !== seed || tl.step >= ENDING),
+  );
+  const wins = $derived(results.filter(([, won]) => won).length);
+  const played = $derived(results.length);
   const label = $derived(
     `You and three bots around a fire. ${heard.map((c) => `${c.player} said ${c.word}`).join(', ') || 'No clues yet'}.`,
   );
