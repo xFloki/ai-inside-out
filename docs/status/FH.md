@@ -10,7 +10,7 @@ Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-2
 | H1 `AGENTS.md` set                                                                  | root and `lessons/` done; `web/AGENTS.md` is written by FW with the kit                 |
 | H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | done                                                                                    |
 | H3 lesson doctor                                                                    | done: 29 rules, 59 tests of its own                                                     |
-| H4 scaffolder, `pnpm check`                                                         | done for Python; web templates follow the reference lesson                              |
+| H4 scaffolder, `pnpm check`                                                         | done: Python and web templates (`scripts/templates/`)                                   |
 | H5 lefthook, edit hook, CI, Pages                                                   | done; CI runs on pull requests and `main` only                                          |
 | H6 skills and reviewer agents                                                       | done                                                                                    |
 | H7 decision records                                                                 | done: 0001 to 0008                                                                      |
