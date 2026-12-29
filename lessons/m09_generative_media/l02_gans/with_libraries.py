@@ -1,22 +1,14 @@
-"""Two stabilizers that image GANs use, as PyTorch ships them.
+"""A stabilizer that image GANs use, as PyTorch ships it.
 
 uv run python -m lessons.m09_generative_media.l02_gans.with_libraries
+
+Trains with and without it, with the four seeds of the page. About a minute.
 """
 
 from __future__ import annotations
 
 from torch import nn
 from torch.nn.utils.parametrizations import spectral_norm
-
-from lessons.common.seeds import seed_everything
-from lessons.m09_generative_media.l02_gans.gans import (
-    generate,
-    make_discriminator,
-    make_generator,
-    mode_report,
-    one_thread,
-    train_gan,
-)
 
 
 # region: spectral_norm
@@ -32,13 +24,12 @@ def with_spectral_norm(discriminator: nn.Sequential) -> nn.Sequential:
 # endregion
 
 
-def main(steps: int = 6000) -> None:
-    rng = seed_everything(0)
-    generator, discriminator = make_generator(), with_spectral_norm(make_discriminator())
-    with one_thread():
-        train_gan(generator, discriminator, steps=steps, rng=rng)
-    report = mode_report(generate(generator, rng.normal(size=(2000, 2))))
-    print(f"clouds covered {report['covered']} of 8, on a cloud {report['on_target']:.0%}")
+def main() -> None:
+    from lessons.m09_generative_media.l02_gans import export  # export imports this module
+
+    presets = [p for p in export.PRESETS if p["id"] == "equal"] + [export.SPECTRAL]
+    for row in export.over_seeds(export.STEPS, export.SEEDS, processes=4, presets=presets):
+        print(f"{row['id']:>9} seed {row['seed']}: ends on {row['covered_end']} of 8 clouds")
 
 
 if __name__ == "__main__":

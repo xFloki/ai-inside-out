@@ -41,16 +41,16 @@ The amber points are the real data: eight small clouds on a circle. The green po
 ## The idea in one sentence
 
 <KeyIdea>
-  Train a <span class="k-prob">generator</span> to turn noise into fakes and a <span class="k-grad">discriminator</span> to tell fakes from real data, and let each learn from the other's success.
+  Train a <span class="k-prob">generator</span> to turn noise into fakes and a **discriminator** to tell fakes from <span class="k-token">real data</span>, and let each learn from the other's success.
 
   <Fragment slot="visual">
     <Pipeline
       label="One round of the game"
       steps={[
         { label: 'Fake', note: 'G turns noise into points', kind: 'prob' },
-        { label: 'Judge', note: 'D rates real and fake', kind: 'grad' },
+        { label: 'Judge', note: 'D rates real and fake' },
         { label: 'Teach D', note: 'spot the fakes better', kind: 'grad' },
-        { label: 'Teach G', note: 'fool the new D', kind: 'prob' },
+        { label: 'Teach G', note: 'fool the new D', kind: 'grad' },
       ]}
       loop="thousands of rounds"
     />
@@ -88,7 +88,7 @@ One round has three parts.
 
 <Walkthrough label="The parts of one training round">
 <WalkStep title="The generator makes fakes">
-It takes random numbers $\mathbf{z}$ and turns them into a point $G(\mathbf{z})$. Here $\mathbf{z}$ has two numbers and so does the point. In an image GAN the output is a whole picture.
+It takes random numbers $\mathbf{z}$ and turns them into a point $G(\mathbf{z})$. (This $\mathbf{z}$ is noise, not logits.) Here $\mathbf{z}$ has two numbers and so does the point. In an image GAN the output is a whole picture.
 
 Both networks are small <Term id="mlp">MLPs</Term>.
 
@@ -121,8 +121,8 @@ The original game has G minimize $\ln(1 - D(G(\mathbf{z})))$ instead. It has the
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kprob{\mathcal{L}_G} = -\ln D(\kprob{G(\mathbf{z})})`}
-    legend={[{ kind: 'prob', symbol: String.raw`\mathcal{L}_G`, text: 'what G makes small' }]}
+    tex={String.raw`\kgrad{\mathcal{L}_G} = -\ln D(\kprob{G(\mathbf{z})})`}
+    legend={[{ kind: 'grad', symbol: String.raw`\mathcal{L}_G`, text: 'what G makes small' }]}
   />
   <CodeFromRepo file="lessons/m09_generative_media/l02_gans/gans.py" region="losses" />
 </Fragment>
@@ -145,13 +145,13 @@ What does a perfect D answer for given fakes? Only the mix of real and fake at t
 
 ### Mode collapse
 
-In the first piece, D learns 5 times slower than G. G finds one place that D calls real and sends nearly every point there. By the time D has caught on, G moves to the next cloud. It is called **mode collapse**: many inputs, one output. Nothing in G's loss asks for variety. It scores each fake alone, and eight copies of one good forgery score as well as eight different ones.
+In the first piece, D's learning rate starts out 5 times smaller than G's: 0.0002 against 0.001. G squeezes its points into one clump and moves it toward the place that D rates highest. By the time D has caught on, the clump is off to another cloud. This is **mode collapse**: many inputs, one output. Nothing in G's loss asks for variety. It scores each fake alone, and eight copies of one good forgery score as well as eight different ones.
 
-Is that bad luck? We trained every setting four times, with four random seeds, for 6,000 rounds:
+Is that bad luck? We trained every setting four times, with four random seeds, for 6,000 rounds. A cloud counts when at least 2% of the points land on it:
 
 | D learns             | Clouds at the end | Time on all 8 |
 | -------------------- | ----------------- | ------------- |
-| 5× slower than G     | 1, 1, 1, 1        | 0% in all     |
+| 5× slower            | 1, 1, 1, 1        | 0% in all     |
 | at the same speed    | 0, 7, 8, 8        | 0% to 61%     |
 | 3× faster            | 8, 8, 7, 8        | 85% to 97%    |
 | same speed + penalty | 8, 8, 8, 8        | 75% to 95%    |
@@ -180,7 +180,10 @@ The loop is short. Before you read it, complete the line that keeps the two play
   question="Complete D's update. Its loss must not send any gradient into the generator."
   code={`
     fake = generator(z)
-    d_loss = discriminator_loss(discriminator(real), discriminator({{1}}))
+    d_loss = discriminator_loss(
+        discriminator(real),
+        discriminator({{1}}),
+    )
     opt_d.zero_grad()
     d_loss.backward()
     {{2}}
@@ -215,7 +218,7 @@ PyTorch has another well-known stabilizer built in, spectral normalization. It k
 
 It was made for large image GANs. On our eight clouds, at the same speed, it makes things worse: the four seeds of our table end on 1, 0, 1 and 0 clouds. A trick that rescues one GAN can break another, so test it on yours.
 
-Today most image generators are <LessonLink id="m09_generative_media/l03_diffusion">diffusion</LessonLink> models, but the detective is still at work. SDXL Turbo (November 2023) was trained with a discriminator so that one step gives a sharp picture. The VAE of Stable Diffusion was trained with one too.
+Many image generators, such as Stable Diffusion, are <LessonLink id="m09_generative_media/l03_diffusion">diffusion</LessonLink> models, but the detective is still at work. SDXL Turbo (November 2023) was trained with a discriminator so that one step gives a sharp picture. The VAE of Stable Diffusion was trained with one too.
 
 ## Pitfalls
 
@@ -227,7 +230,7 @@ Today most image generators are <LessonLink id="m09_generative_media/l03_diffusi
 
 <Tiles>
 <Tile mark="pitfall" title="Believing one seed">
-At the same speed, three of our four seeds end with 7 or 8 clouds and one with none. Even adding numbers in another order, with more CPU threads, changed our results. Repeat a run before you call a setting good.
+At the same speed, three of our four seeds end with 7 or 8 clouds and one with none. Repeat a run with other seeds before you call a setting good.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Four runs from the same code: three end high, one ends at zero">
@@ -316,24 +319,20 @@ At the end of the slow run, 95% of the points sit on a cloud. Each one is a fine
   a parameter for it, `d_steps`. Train for 3,000 rounds at the same speed with 1, 3 and 5 updates,
   with three seeds each, and count the clouds. What does it cost?
 
-<Fragment slot="hint">
-  Use `mode_report(generate(generator, z))` to count, and `one_thread()` around the training to get
-  the same numbers as below.
-</Fragment>
+<Fragment slot="hint">Use `mode_report(generate(generator, z))` to count.</Fragment>
 
   <Fragment slot="solution">
     ```python
     from lessons.common.seeds import seed_everything
     from lessons.m09_generative_media.l02_gans.gans import (
-        generate, make_discriminator, make_generator, mode_report, one_thread, train_gan,
+        generate, make_discriminator, make_generator, mode_report, train_gan,
     )
 
     for d_steps in (1, 3, 5):
         for seed in range(3):
             rng = seed_everything(seed)
             generator, discriminator = make_generator(), make_discriminator()
-            with one_thread():
-                train_gan(generator, discriminator, steps=3000, rng=rng, d_steps=d_steps)
+            train_gan(generator, discriminator, steps=3000, rng=rng, d_steps=d_steps)
             report = mode_report(generate(generator, rng.normal(size=(2000, 2))))
             print(d_steps, seed, report["covered"], f"{report['on_target']:.0%}")
     ```

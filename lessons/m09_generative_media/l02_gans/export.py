@@ -4,7 +4,7 @@
 
 Trains the same GAN four times from the same starting weights. Only the discriminator's
 learning rate and penalty differ. Then repeats every setting, and one more, with four seeds.
-About four minutes on a CPU with four cores. Writes to
+About three minutes on a CPU with four cores. Writes to
 web/public/data/m09_generative_media/l02_gans/:
 
 * ``runs.json``: settings, losses and cloud coverage of each run, frame by frame, plus the
@@ -18,10 +18,12 @@ web/public/data/m09_generative_media/l02_gans/:
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
+import torch
 
 from lessons.common.data import repo_root
 from lessons.common.export import write_json, write_tensors
@@ -35,7 +37,6 @@ from lessons.m09_generative_media.l02_gans.gans import (
     make_generator,
     mode_centers,
     mode_report,
-    one_thread,
     probability_real,
     ring_of_gaussians,
     train_gan,
@@ -81,6 +82,17 @@ def grid_points() -> np.ndarray:
     centers = (np.arange(GRID) + 0.5) / GRID * 2 * EXTENT - EXTENT
     xx, yy = np.meshgrid(centers, centers[::-1])
     return np.stack([xx.ravel(), yy.ravel()], axis=1)
+
+
+@contextmanager
+def one_thread():
+    """Run PyTorch on one CPU thread, so that four training runs can share four cores."""
+    before = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        yield
+    finally:
+        torch.set_num_threads(before)
 
 
 def run(preset: dict, seed: int = SEED, steps: int = STEPS) -> dict:
@@ -138,8 +150,11 @@ def summary(job: tuple[dict, int, int]) -> dict:
     }
 
 
-def over_seeds(steps: int, seeds: tuple[int, ...], processes: int) -> list[dict]:
-    jobs = [(preset, seed, steps) for preset in [*PRESETS, SPECTRAL] for seed in seeds]
+def over_seeds(
+    steps: int, seeds: tuple[int, ...], processes: int, presets: list[dict] | None = None
+) -> list[dict]:
+    presets = presets or [*PRESETS, SPECTRAL]
+    jobs = [(preset, seed, steps) for preset in presets for seed in seeds]
     if processes == 1:
         return [summary(job) for job in jobs]
     with ProcessPoolExecutor(processes, mp_context=get_context("spawn")) as pool:
