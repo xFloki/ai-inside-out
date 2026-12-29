@@ -204,7 +204,7 @@ The piece uses the shape of DeepSeek-V3: 61 layers, 128 heads of 128 numbers. On
 
 ### Long context is a memory problem
 
-Now you can read an announcement like a mechanic. [DeepSeek-V4](https://arxiv.org/abs/2606.19348), from April 2026, takes a million tokens of context. Its report says that at that length it needs about 10% of the cache of the previous version. The network owns 1.6 trillion parameters and uses 49 billion per token. Cache and experts: the two levers of this lesson.
+Now you can read an announcement like a mechanic. [DeepSeek-V4](https://arxiv.org/abs/2606.19348), from April 2026, takes a million tokens of context. Its larger model owns 1.6 trillion parameters and uses 49 billion per token: a mixture of experts. Its report says that at a million tokens it needs about 10% of the cache of DeepSeek-V3.2. That comes from a new hybrid of two compressed attentions, not from a design you saw here, but it pulls the same lever: store less.
 
 ## Code
 
