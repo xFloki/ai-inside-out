@@ -7,29 +7,31 @@
   import { fmtPct } from '@core/format';
   import { LESSON, type ModelName } from './world';
 
+  type Line = ModelName | 'long_rounded';
   interface Drift {
     one_step: Record<ModelName, number>;
-    still_correct: Record<ModelName, number[]>;
+    still_correct: Record<Line, number[]>;
   }
-  const NAMES: Record<ModelName, string> = {
+  const NAMES: Record<Line, string> = {
     one_frame: '1 frame, 4,000 steps',
     short: '2 frames, 2,000 steps',
     long: '2 frames, 8,000 steps',
+    long_rounded: '8,000 steps, rounded',
   };
   let drift = $state.raw<Drift | null>(null);
-  let chosen = $state<ModelName>('long');
+  let chosen = $state<Line>('long');
   onMount(async () => {
     drift = await loadData(LESSON, 'drift');
   });
   const right = $derived(drift?.still_correct[chosen]);
   // The chosen network comes last, so that its line lies on top.
   const series = $derived(
-    (Object.keys(NAMES) as ModelName[])
+    (Object.keys(NAMES) as Line[])
       .sort((a, b) => Number(a === chosen) - Number(b === chosen))
       .map((name) => ({
         name: NAMES[name],
         kind: name === chosen ? ('prob' as const) : ('neutral' as const),
-        dashed: name !== chosen && name !== 'short' && !(chosen === 'short' && name === 'long'),
+        dashed: name !== chosen && (name === 'one_frame' || name === 'long_rounded'),
         points: drift?.still_correct[name].map((y, i) => ({ x: i + 1, y })) ?? [],
       })),
   );
@@ -39,7 +41,7 @@
   id="drift-chart"
   title="How long a dream stays right"
   data="real"
-  prompt="Choose each network. Compare its single steps with its dreams."
+  prompt="Choose each network and compare its single steps with its dreams. Then round every dreamed pixel to on or off."
   source="lessons/m09_generative_media/l07_video_and_world_models/export.py"
   width="text"
   grid={false}
@@ -57,7 +59,10 @@
   />
 
   {#snippet readout()}
-    <Readout label="single steps right" value={fmtPct(drift?.one_step[chosen] ?? 0, 1)} />
+    <Readout
+      label="single steps right"
+      value={fmtPct(drift?.one_step[chosen === 'long_rounded' ? 'long' : chosen] ?? 0, 1)}
+    />
     <Readout label="dreams right after 10 steps" value={fmtPct(right?.[9] ?? 0, 0)} kind="prob" />
     <Readout label="after 150" value={fmtPct(right?.[149] ?? 0, 0)} kind="prob" />
   {/snippet}
@@ -66,7 +71,7 @@
     <Segmented
       label="The network: memory and training"
       bind:value={chosen}
-      options={(Object.keys(NAMES) as ModelName[]).map((value) => ({ value, label: NAMES[value] }))}
+      options={(Object.keys(NAMES) as Line[]).map((value) => ({ value, label: NAMES[value] }))}
     />
   {/snippet}
 </Piece>

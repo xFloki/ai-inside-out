@@ -102,15 +102,15 @@ Nobody trained CLIP on these four labels as categories. Choosing among labels it
 <WalkStep title="Patches become tokens">
 The smallest vision transformer in CLIP takes a photo of 224 × 224 pixels and patches of 32 × 32. That makes $7 \times 7 = 49$ patches of $32 \times 32 \times 3 = 3{,}072$ numbers each.
 
-One matrix $E$, learned in training, turns each flat patch $x_p$ into a token vector. A position vector is added, because a patch does not know where it was cut. The class token, ★ in the first piece, goes in front.
+One matrix $E$, learned in training, turns each flat patch $\mathbf{x}_p$ into a token vector. A position vector is added, because a patch does not know where it was cut. The class token, ★ in the first piece, goes in front.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kvector{z_p} = \ktoken{x_p}\,\kparam{E} + \kparam{\mathrm{pos}_p}`}
+    tex={String.raw`\kvector{\mathbf{e}_p} = \ktoken{\mathbf{x}_p}\,\kparam{E} + \kparam{\mathrm{pos}_p}`}
     legend={[
-      { kind: 'token', symbol: 'x_p', text: 'the pixels of patch p' },
+      { kind: 'token', symbol: String.raw`\mathbf{x}_p`, text: 'the pixels of patch p' },
       { kind: 'param', symbol: String.raw`E, \mathrm{pos}_p`, text: 'learned' },
-      { kind: 'vector', symbol: 'z_p', text: 'the token' },
+      { kind: 'vector', symbol: String.raw`\mathbf{e}_p`, text: 'the token' },
     ]}
   />
   <CodeFromRepo
@@ -177,7 +177,7 @@ CLIP can only score sentences you give it. A **vision-language model** (VLM) wri
 
 <AskPhoto client:visible />
 
-Between encoder and language model, SmolVLM merges each 4 × 4 group of patch vectors into one: 1,024 patches become 64 tokens. Fewer tokens are cheaper, and small print is the first thing to get lost.
+Between encoder and language model, SmolVLM saves tokens. It first enlarges the photo to 512 × 512 and cuts 16-pixel patches, which makes 32 × 32 = 1,024. Then it merges each 4 × 4 group of patch vectors into one, and 64 tokens are left. Fewer tokens are cheaper, and small print is the first thing to get lost.
 
 <OrderSteps
   client:visible
@@ -195,7 +195,7 @@ Between encoder and language model, SmolVLM merges each 4 × 4 group of patch ve
 
 ## Code
 
-The training loop draws a fresh batch of shapes, scores every pair and steps. It takes about 20 seconds on four CPU cores.
+The training loop draws a fresh batch of shapes, scores every pair and steps. It takes about 20 seconds on one CPU core.
 
 <FillCode
   client:visible
@@ -250,7 +250,7 @@ The chat template inserts a placeholder for the photo, and the processor swaps i
   Asked to read the text in the cat photo, SmolVLM quotes a sentence that is not there. A
   vision-language model continues the sequence, and a quotation is what usually follows that
   question. This is <Term id="hallucination">hallucination</Term> with a photo attached. Ask "is
-  there any text?" first.
+  there any text?" first. With a model this small, the exact wording matters.
 </Callout>
 
 <Tiles>
@@ -360,7 +360,7 @@ In `tiny_clip.py`, keep more pairs out of training: also hold out `red cross`, `
   Try two or three seeds before you believe a difference.
 </Fragment>
 
-<Fragment slot="solution">Run `uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip`. Much worse. In our runs with four seeds, the average on unseen pairs fell from between 57% and 82% to between 20% and 37%, and `blue cross` was almost never recognized. The trained pairs stayed at 98% or more. Each color now appears with fewer shapes, so the model has less reason to treat color and shape as separate things. The exact figure changes with the seed; the drop does not.</Fragment>
+<Fragment slot="solution">Run `uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip`. Much worse. In our runs with four seeds, the average on unseen pairs fell from between 55% and 82% to between 20% and 37%, and `blue cross` was almost never recognized. The trained pairs stayed at 98% or more. The likely reason: blue is down to two shapes, so the model has little chance to learn blue apart from them. Green lost nothing, and `green triangle` still works most of the time. The exact figure changes with the seed; the drop does not.</Fragment>
 </Exercise>
 
 ## Go deeper

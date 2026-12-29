@@ -3,7 +3,7 @@
 uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip
 
 An image encoder (a two-layer vision transformer) and a text encoder learn to put a drawing and
-its caption in the same place. Training takes about half a minute on a laptop CPU.
+its caption in the same place. Training takes about 20 seconds on one CPU core.
 """
 
 from __future__ import annotations

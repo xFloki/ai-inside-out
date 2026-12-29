@@ -54,7 +54,7 @@
 <Piece
   id="frequency-finder"
   title="Tune in to a hidden pitch"
-  data="real"
+  data="illustrative"
   prompt="Drag the probe slowly. Two pitches are hidden in this sound."
   source="lessons/m09_generative_media/l06_audio/spectrogram.py"
   grid={false}

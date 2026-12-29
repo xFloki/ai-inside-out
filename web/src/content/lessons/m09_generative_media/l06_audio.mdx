@@ -64,7 +64,7 @@ It looks at a picture. Speech models turn the wave into an image of pitch over t
 
 ## Intuition
 
-A sound is air pressure going up and down. Fast changes are high notes, slow ones are low. To find out whether a certain pitch is in a sound, multiply the sound by a pure wave of that pitch and add everything up.
+A sound is air pressure going up and down. Fast changes are high notes, slow ones are low. Pitch is counted in hertz (Hz), swings per second. To find out whether a certain pitch is in a sound, multiply the sound by a pure wave of that pitch and add everything up.
 
 <Spread>
 Take a sound of four numbers: 1, 0, −1, 0. That is one full swing.
@@ -133,7 +133,7 @@ You easily hear the step from 200 to 300 Hz. From 7,000 to 7,100 Hz you hear alm
 </Fragment>
 </WalkStep>
 <WalkStep title="Take the logarithm">
-A voice across the room carries a hundredth of the power of one next to you, yet you follow both. Ears work with ratios, so the picture stores the logarithm of the power. Anything 80 decibels below the loudest spot is cut off.
+A voice across the room carries a hundredth of the power of one next to you, yet you follow both. Ears work with ratios, so the picture stores the logarithm of the power. Every 10 decibels is a factor of 10 in power. Anything 80 decibels below the loudest spot, a hundred-millionth of its power, is cut off.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m09_generative_media/l06_audio/spectrogram.py" region="log_mel" />
@@ -149,7 +149,7 @@ A voice across the room carries a hundredth of the power of one next to you, yet
 
 ### Reading the picture
 
-Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right.
+Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right. For the final period there is no sound to look at, and it falls back to the start.
 
 <Predict
   client:visible

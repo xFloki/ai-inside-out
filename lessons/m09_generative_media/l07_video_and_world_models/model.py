@@ -77,12 +77,18 @@ def train(model: WorldModel, games: Games, steps: int, lr: float = 2e-3) -> list
 # region: dream
 @torch.no_grad()
 def dream(
-    model: WorldModel, before: torch.Tensor, now: torch.Tensor, actions: torch.Tensor
+    model: WorldModel,
+    before: torch.Tensor,
+    now: torch.Tensor,
+    actions: torch.Tensor,
+    rounded: bool = False,
 ) -> torch.Tensor:
     """Predict many frames in a row. After the start, the model only sees its own output."""
     frames = []
     for action in actions.unbind(-1):
         before, now = now, model(before, now, action).sigmoid()
+        if rounded:
+            now = (now > 0.5).float()  # clean pixels, no blur to pass on
         frames.append(now)
     return torch.stack(frames, dim=-2)  # (..., time, pixels)
 
@@ -91,10 +97,10 @@ def dream(
 
 
 @torch.no_grad()
-def still_correct(model: WorldModel, games: Games) -> np.ndarray:
+def still_correct(model: WorldModel, games: Games, rounded: bool = False) -> np.ndarray:
     """For every step into the dream: the share of games whose frame is right in all pixels."""
     frames, actions = games
-    dreams = dream(model, frames[:, 0], frames[:, 1], actions[:, 1:])
+    dreams = dream(model, frames[:, 0], frames[:, 1], actions[:, 1:], rounded)
     right = ((dreams > 0.5) == (frames[:, 2:] > 0.5)).all(-1)
     return right.float().mean(0).numpy()
 

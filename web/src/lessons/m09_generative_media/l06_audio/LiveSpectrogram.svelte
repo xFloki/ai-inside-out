@@ -28,8 +28,8 @@
   const SAYS: Record<Source, string> = {
     speech:
       'A person reads one sentence. Stripes are vowels: one voice, many pitches at once. Fuzzy tall patches are sounds like “s”.',
-    whistle: 'One pure whistle that rises and falls. One pitch at a time, so one line.',
-    notes: 'Two steady notes, close together, and two quick clicks in the middle.',
+    whistle: 'A synthetic whistle that rises and falls. One pitch at a time, so one line.',
+    notes: 'Two synthetic notes, close together, and two quick clicks in the middle.',
     tune: 'Plucked notes, one after the other. You could almost write the score from this.',
     mic: 'You, for three seconds.',
   };

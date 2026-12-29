@@ -69,6 +69,9 @@ def main() -> None:
     games = record_games(1000, 151, rng)
     single = {name: one_step_accuracy(model, games) for name, model in models.items()}
     drift = {name: still_correct(model, games) for name, model in models.items()}
+    drift["long_rounded"] = still_correct(models["long"], games, rounded=True)
+    # The same games, joined at step 100: no unfamiliar opening position.
+    midway = (games[0][:, 100:], games[1][:, 100:])
     write_json(
         LESSON,
         "drift",
@@ -77,6 +80,10 @@ def main() -> None:
             "parameters": sum(p.numel() for p in models["long"].parameters()),
             "one_step": {k: float(v.mean()) for k, v in single.items()},
             "one_step_opening": {k: float(v[0]) for k, v in single.items()},
+            "midway": {
+                "one_step": float(one_step_accuracy(models["short"], midway).mean()),
+                "after_10": float(still_correct(models["short"], midway)[9]),
+            },
             "one_step_late": {k: float(v[-1]) for k, v in single.items()},
             "still_correct": {k: np.asarray(v, dtype=float) for k, v in drift.items()},
         },

@@ -44,8 +44,9 @@ short        15 s   still right after 1: 41%  10: 5%  50: 5%  150: 1%
 long         40 s   still right after 1: 96%  10: 88%  50: 77%  150: 72%
 ```
 
-We also tried two known remedies for drift, noise on the past frames and training on short
-rollouts. At this size neither beat plain one-step training for longer, so they are not included.
+A frame can count as right and still be slightly blurred, and the blur is fed back. With
+`dream(..., rounded=True)`, which turns every dreamed pixel fully on or off, 88% of the best
+model's dreams last 150 steps instead of 70% (1,000 games, in `drift.json`).
 
 ## Go deeper
 

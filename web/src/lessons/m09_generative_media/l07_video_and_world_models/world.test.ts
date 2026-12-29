@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseTensors } from '@core/data';
-import { autopilot, pickNetwork, predict, render, Rollout, step, type Action } from './world';
+import {
+  autopilot,
+  pickNetwork,
+  predict,
+  render,
+  Rollout,
+  sameFrame,
+  step,
+  type Action,
+  type State,
+} from './world';
 
 const DATA = '../../../../public/data/m09_generative_media/l07_video_and_world_models/';
 const read = (name: string) => readFileSync(new URL(DATA + name, import.meta.url));
@@ -32,6 +42,18 @@ describe('the dream', () => {
       [before, now] = [now, predict(network, before, now, action)];
     }
     now.forEach((v, i) => expect(v).toBeCloseTo(check.dream_last[i], 2));
+  });
+
+  it('breaks early for a player the network never watched', () => {
+    const start = { x: 3, y: 2, vx: 1, vy: 1, paddle: 6 }; // where DreamGame starts
+    const lasts = (play: (state: State, n: number) => Action) => {
+      const rollout = new Rollout(start, pickNetwork(tensors, 'long'));
+      rollout.ensure(120, play);
+      const wrong = rollout.dream.findIndex((d, i) => !sameFrame(d, rollout.real[i]!));
+      return wrong < 0 ? 120 : wrong;
+    };
+    expect(lasts(() => -1)).toBeLessThanOrEqual(10);
+    expect(lasts(autopilot)).toBe(120);
   });
 
   it('can be rewound and played differently', () => {

@@ -35,7 +35,7 @@ import DreamGame from '@lessons/m09_generative_media/l07_video_and_world_models/
 import OneFrame from '@lessons/m09_generative_media/l07_video_and_world_models/OneFrame.svelte';
 import DriftChart from '@lessons/m09_generative_media/l07_video_and_world_models/DriftChart.svelte';
 
-On the left is a game with rules. On the right there is no game: a neural network watched people play, and now imagines every frame itself. Can you play inside its imagination?
+On the left is a game with rules. On the right there is no game: a neural network watched recordings of it, and now imagines every frame itself. Can you play inside its imagination?
 
 <DreamGame client:load />
 
@@ -94,13 +94,13 @@ The cure for this blur is memory. Two frames show the direction, and almost ever
 
 <OneFrame client:visible />
 
-Drag the ball around and the one-frame bets become uneven. The network found hints. Some places are usually crossed in one direction, and the player usually chases the ball, so the paddle is a clue too. Nobody told it that either.
+Drag the ball around and the one-frame bets become uneven. The network found hints. Some places are usually crossed in one direction, and the player usually chases the ball, so the paddle is a clue too. In a few places on the right it draws almost no ball at all: with the paddle that far away, it has rarely seen such a position.
 
 ## Inside
 
 <Walkthrough label="From watching a game to dreaming it">
 <WalkStep title="Watch">
-We record 1,500 games of 100 steps. Every example is two frames, the key that was pressed, and the frame that came next. There are no labels to write: the future is the label. Language models learn from the next <Term id="token">token</Term> in the same way.
+We record 1,500 games of 100 steps, played by a small script that mostly runs after the ball. Every example is two frames, the key that was pressed, and the frame that came next. There are no labels to write: the future is the label. Language models learn from the next <Term id="token">token</Term> in the same way.
 
 <Fragment slot="visual">
   <Formula
@@ -145,16 +145,16 @@ Now cut the network off from the real game. Its prediction becomes its next inpu
   step={0.01}
   tolerance={0.05}
   format="pct"
-  explain="0.999 multiplied by itself 150 times is about 0.86. The real dreams do worse: 70%. Steps in a dream are not independent, because after one mistake the next input is already damaged. The network with 2,000 training steps gets 89% of single steps right and 1% of its dreams."
+  explain="0.999 multiplied by itself 150 times is about 0.86. The real dreams do worse: 70%. The network feeds back its probabilities, not clean pixels. A frame can count as right and still be slightly blurred, and the blur grows until a pixel flips. Round every dreamed pixel to on or off, and 88% survive."
 />
 
 <DriftChart client:visible />
 
-So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game.
+So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game. That holds for a player like the one it watched. Reset, hold the left arrow from the start, and the dream breaks in about ten frames: the recorded games rarely looked like that. A world model is reliable near the behavior it has seen.
 
 The curves begin below the single-step numbers because every dream here starts from a random position. The networks saw few of those, because most of their training frames come from the middle of a game. Given real frames, the one with 2,000 training steps gets 42% right at the opening and 96% by step 150.
 
-Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it. At our toy size we tried that too, and simply training longer worked as well.
+Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it.
 
 ### From 256 pixels to video
 
@@ -258,8 +258,9 @@ The code above already is PyTorch, and at this size there is nothing to hide. Fo
 
 <Callout kind="pitfall" title="A good next frame is not a good dream">
   After 2,000 training steps the network's loss already looks tiny, because 251 of 256 pixels are
-  dark and easy. It even gets 89% of single steps exactly right. Yet only 5% of its dreams survive
-  ten. Judge a world model by its rollouts, over the length you need.
+  dark and easy. In the middle of a game it even gets 95% of single steps exactly right. Yet only
+  63% of its dreams that start there survive ten steps. Judge a world model by its rollouts, over
+  the length you need.
 </Callout>
 
 <Tiles>
@@ -337,6 +338,24 @@ Our network remembers two frames. Cover the ball for three and it is gone for go
     'The number of parameters stays the same.',
     '',
     'The noise goes on the frames. The actions stay exact.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l07-hold-left"
+  question="Reset the game at the top, then hold the left arrow from the first frame. The best network's dream breaks early. What is the best explanation?"
+  options={[
+    'The network cannot read the left key',
+    'Moves like these are rare in its recordings',
+    'The network has run out of memory',
+  ]}
+  answer={1}
+  explain="The script it watched mostly runs after the ball. A player who ignores the ball brings the game to positions the network has hardly seen."
+  explanations={[
+    'The autopilot uses the left key all the time, and the dream follows it.',
+    '',
+    'Its memory is always the last two frames, whatever you press.',
   ]}
 />
 
