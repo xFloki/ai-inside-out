@@ -34,7 +34,7 @@ export default defineQuestions([
     type: 'choice',
     id: 'same-search-again',
     question:
-      'An agent sends the same search four times in a row and gets the same three results each time. What is the cheapest fix that works for any question?',
+      'An agent sends the same search four times in a row and gets the same three results each time. What is the cheapest first step?',
     options: [
       'Raise the limit on the number of turns',
       'Refuse a repeated call in the loop, and say so in the result',
@@ -42,6 +42,6 @@ export default defineQuestions([
     ],
     answer: 1,
     explain:
-      'Comparing a call with the earlier ones takes one line and no model. The message tells the model that something has to change. More turns would only buy more repetitions.',
+      'Comparing a call with the earlier ones takes one line and no model. The message tells the model that something has to change. It may not be enough, but more turns alone would only leave room for more repetitions.',
   },
 ]);

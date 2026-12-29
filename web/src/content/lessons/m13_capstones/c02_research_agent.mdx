@@ -9,7 +9,7 @@ prerequisites:
   - m08_agents/l01_agent_loop
   - m08_agents/l02_mcp
   - m13_capstones/c01_chat_with_your_documents
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -93,18 +93,18 @@ Now you can search for something that was not in the question.
 <LessonLink id="m13_capstones/c01_chat_with_your_documents">The last capstone</LessonLink> searched
 once per question. One keyword search with this question, keeping three documents, returns the bug
 report, the forum thread and the patch notes. The page about the team comes fifth, because it shares
-one useful word with the question: "programmer". Sometimes a single search is lucky and gets both
-documents. It cannot look for a name that nobody has read yet.
+one useful word with the question: "programmer". One search may be lucky, but it cannot look for a
+name that nobody has read yet.
 
-An <Term id="agent">agent</Term> can take the second hop because each result goes back to the model before the next search is written.
+An <Term id="agent">agent</Term> can, because each result goes back to the model before the next search.
 
 ## Inside
 
 ### Two servers, one loop
 
-The tools live in two small <Term id="mcp">MCP</Term> servers, like the ones in <LessonLink id="m08_agents/l02_mcp">the MCP lesson</LessonLink>. One can search and open documents, the other can save a quote. The loop asks each for its list of tools, and hands the model one list of three. The model does not know that there are two servers, and the loop knows one thing about the tools: how the notebook says that a note was saved.
+The tools live in two <Term id="mcp">MCP</Term> servers, like the ones in <LessonLink id="m08_agents/l02_mcp">the MCP lesson</LessonLink>. One can search and open documents, the other can save a quote. The loop asks each for its list of tools, and hands the model one list of three. The model does not know that there are two servers, and the loop knows one thing about the tools: how the notebook says that a note was saved.
 
-To add a tool, you add a server, and the loop stays as it is. A new source of evidence, such as your email, needs one more change: the notebook and the writer only know the documents in the archive folder.
+To add a tool, you add a server, and the loop stays as it is. A new source of evidence, such as your email, needs one more change: the notebook only knows the documents in the archive folder.
 
 ### A notebook that can say no
 
@@ -112,7 +112,7 @@ The notebook takes a document id and a quote, and it looks for the quote in the 
 
 ### The answer comes from the notes
 
-When the model says it is done, a second prompt writes the answer. It contains the question and the numbered notes, each with its document and the paragraph around the quote, and nothing else.
+When the model says it is done, a second prompt, the writer, gives the answer. It contains the question and the numbered notes, each with its document and the paragraph around the quote, and nothing else. With an empty notebook the model is not even asked: plain code answers "The archive does not say."
 
 The same prompt is also the test for "done". If its answer is "The archive does not say.", the loop sends the model back to work, at most twice, with some advice: if a document names a person, search for that name. In the tortoise run, the next call is the search for Ines Okoro.
 
@@ -120,15 +120,15 @@ The same prompt is also the test for "done". If its answer is "The archive does 
 
 The first version had the same model and the same prompts, and got 13 of our 22 questions right. Then we read its 216 tool calls:
 
-- **It copied too much.** A search result was one packed line, `goose | wiki page, 2025-08-19 | The goose`, and in 25 calls the model gave a piece of such a line as the document id. Now the id stands on a line of its own, a server also accepts an id with extra text around it, and each result shows its best matching sentence, ready to copy.
+- **It copied too much.** A search result was one packed line, `goose | wiki page, 2025-08-19 | The goose`, and in 25 calls the model gave such a line, or a piece of it, as the document id. Now the id stands on a line of its own, a server also accepts an id with extra text around it, and each result shows its best matching sentence, ready to copy.
 - **It repeated itself.** 77 calls were exact copies of an earlier one. Now the loop refuses a copy, and says why.
 - **It stopped too soon.** Now the loop sends it back when the writer cannot answer. A writer that is wrong and sure still passes: see the question about the name of the goose.
 
-The first change is in the tools, the other two in the loop. With the kinder tools the model began to write several calls in one reply, before seeing a result, so the loop now runs only the first.
+The first change is in the tools, the others in the loop. With the kinder tools the model began to write several calls in one reply, before seeing a result, so the loop now runs only the first.
 
 ### Does it beat one search?
 
-The baseline is one search with the question itself, and the same writer reading the documents it finds, three at most. It gets 16 of our 22 questions right.
+The baseline is one search with the question itself, and the same writer reading the documents it finds, three at most. It gets 16 of 22.
 
 <Predict
   client:visible
@@ -139,10 +139,10 @@ The baseline is one search with the question itself, and the same writer reading
   max={22}
   step={1}
   tolerance={0}
-  explain="17, one more than the single search, for 8.5 turns on average. The board below shows that they are right about different questions."
+  explain="17, one more than the single search, for 8.5 turns on average. A turn is one reply inside the loop. With the calls that try the answer, that makes about 10 model calls per question, against 1. They are right about different questions."
 />
 
-What counts as right? The program looks for key words:
+What is right? The program looks for key words:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/evaluate.py" region="score" />
 
@@ -150,19 +150,19 @@ So we also read all 110 answers. One had the right number next to a false claim,
 
 <ScoreBoard client:visible />
 
-One question more is a tie, not a win. The agent finds the tortoise and the current speedrun record, and it does not invent an engine. The single search knows who added the goose and when the hotfix came out: its writer gets whole documents, while the agent has to choose the right sentence to save, and may pick the wrong one or have it refused.
+One question more is a tie, not a win. The agent finds the tortoise and the current speedrun record, and it does not invent an engine, because its notebook is empty. The single search knows who added the goose and when the hotfix came out: its writer gets whole documents, while the agent has to choose the right sentence to save, and may pick the wrong one or have it refused.
 
 The rows in between surprised us. Kinder tools alone took the first version from 13 to 17. A stricter loop alone left it at 13, and on top of the kinder tools it won two questions and lost two.
 
-There are only 22 questions, we tuned the agent on some of them, and each was run once. Still, an agent is not an upgrade that you install. It is a trade: more calls and more ways to fail, for questions that one search can miss.
+There are only 22 questions, we tuned the agent on some of them, and each was run once. We also did not try the simplest system: these 15 documents fit in one prompt. An agent is a trade: more calls and more ways to fail, for questions that one search can miss.
 
 ## Code
 
-The loop is the idea from <LessonLink id="m08_agents/l01_agent_loop">the agent loop lesson</LessonLink>, with structured tool calls and a check before it stops. Look for the two places where `guard` changes what happens:
+The loop is the idea from <LessonLink id="m08_agents/l01_agent_loop">the agent loop lesson</LessonLink>, with structured tool calls and a check before it stops. Look for `guard`: it appears in two conditions, and `run_call` uses it to refuse repeats:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/agent.py" region="loop" />
 
-A repeated call never reaches a server. Complete the test:
+Complete that last test:
 
 <FillCode
   client:visible
@@ -200,7 +200,7 @@ The function that puts the parts together:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/app.py" region="investigate" />
 
-Run it on a folder of your own `.md` files. The first start downloads about 4 GB for the model:
+Run it on your own `.md` files. The first start downloads about 4 GB:
 
 ```bash
 AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B \
@@ -208,11 +208,11 @@ AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B \
   --docs path/to/your/notes --question "Who decided to move the launch?"
 ```
 
-With `--demo` it replays the tortoise run and needs no model.
+`--demo` replays the tortoise run without a model.
 
 ### With real libraries
 
-The official MCP SDK builds the tool list from type hints and docstrings. This archive server offers the same two tools, and a test checks that our client gets the same results from both:
+The official MCP SDK builds the tool list from type hints and docstrings. This server offers the same two tools, and a test checks that our client gets the same results from both:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/with_libraries.py" region="sdk" />
 
@@ -281,7 +281,7 @@ Some questions have no answer in the archive. Without a limit on turns, and a se
 
 <Tile mark="pitfall" title="An agent where a search would do">
 
-If the answers are in one document, one search is cheaper, and here it got 9 of those 12 questions while the agent got 8. Measure the simple version first.
+If the answers are in one document, one search is cheaper, and here it got 9 of those 12 and the agent 8. Measure the simple version first.
 
 <Sketch
   slot="visual"
@@ -408,7 +408,7 @@ If the answers are in one document, one search is cheaper, and here it got 9 of 
   <Fragment slot="solution">
     Take the words of the answer that are not in the question, and count how many are in the
     paragraph of each note. Flag the answer when a note that it does not cite has more than the
-    ones it cites. Here note 4 has seven, "tortoise" and "Patch" among them, and note 1 has two: the name. One shared word is not enough as a test: note 1 would pass. The check is wrong when
+    ones it cites. Here note 4 has seven, small words such as "has" included, and note 1 has two: the name. One shared word is not enough as a test: note 1 would pass. The check is wrong when
     a note about something else repeats more words of the answer than the note that proves it.
   </Fragment>
 </Exercise>
