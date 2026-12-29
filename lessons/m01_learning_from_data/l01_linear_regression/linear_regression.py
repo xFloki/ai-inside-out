@@ -1,6 +1,6 @@
 """Linear regression with one input, from scratch in NumPy.
 
-The whole lesson in four functions, in the order the page explains them:
+The model, its loss and the gradients, in the order the page explains them, plus an exact answer:
 
 1. ``predict``: the model, a straight line with two knobs, ``w`` and ``b``.
 2. ``mse_loss``: one number that says how wrong the line is.
@@ -54,9 +54,9 @@ def gradients(
     gives dL/dw = mean(2·error·x) and dL/db = mean(2·error).
     """
     error = predict(x, w, b) - y  # (n,)
-    # A point far from x = 0 pulls harder on the slope.
+    # For the same error, a point far from x = 0 pulls harder.
     grad_w = 2.0 * np.mean(error * x)
-    # Every point pulls on the height equally.
+    # For the height only the error counts, not where the point is.
     grad_b = 2.0 * np.mean(error)
     return float(grad_w), float(grad_b)
 
