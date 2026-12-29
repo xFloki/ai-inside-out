@@ -31,7 +31,14 @@ const question: Question = {
   doc: 'meals',
   evidence: 'Dinner is at 19:00',
 };
-const noAnswer: Question = { ...question, id: 'q2', kind: 'unanswerable', answer: null, doc: null, evidence: null };
+const noAnswer: Question = {
+  ...question,
+  id: 'q2',
+  kind: 'unanswerable',
+  answer: null,
+  doc: null,
+  evidence: null,
+};
 const dense3: System = { id: 'dense_k3', label: 'MiniLM, k = 3', retriever: 'dense', k: 3 };
 const closed: System = { id: 'closed_book', label: 'Closed book', retriever: null, k: 0 };
 
@@ -65,7 +72,11 @@ describe('split', () => {
       record({ question: 'q1', diagnosis: 'generation', correct: false }),
       record({ question: 'q2', diagnosis: 'generation', correct: false }), // unanswerable: not counted
     ];
-    expect(split(records, [question, noAnswer])).toEqual({ correct: 1, retrieval: 1, generation: 1 });
+    expect(split(records, [question, noAnswer])).toEqual({
+      correct: 1,
+      retrieval: 1,
+      generation: 1,
+    });
   });
 });
 
@@ -77,12 +88,18 @@ describe('explain', () => {
     );
     const wrong = record({ rank: 2, correct: false, diagnosis: 'generation' });
     expect(explain(wrong, question, dense3)).toContain('Lost in generation');
-    expect(explain(record({ rank: null, correct: false, diagnosis: 'retrieval', ranking: [] }), question, closed)).toContain(
-      'nothing was retrieved',
-    );
+    expect(
+      explain(
+        record({ rank: null, correct: false, diagnosis: 'retrieval', ranking: [] }),
+        question,
+        closed,
+      ),
+    ).toContain('nothing was retrieved');
   });
   it('handles questions the handbook cannot answer', () => {
     expect(explain(record({ abstained: true }), noAnswer, dense3)).toContain('said so');
-    expect(explain(record({ abstained: false, correct: false }), noAnswer, dense3)).toContain('answered anyway');
+    expect(explain(record({ abstained: false, correct: false }), noAnswer, dense3)).toContain(
+      'answered anyway',
+    );
   });
 });

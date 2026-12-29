@@ -22,7 +22,14 @@ const run = (found: boolean[]): Run => ({
 describe('pipeline', () => {
   it('has no extra box for the basic pipeline', () => {
     const { nodes, edges } = pipeline('baseline');
-    expect(nodes.map((n) => n.id)).toEqual(['pages', 'chunks', 'index', 'question', 'search', 'answer']);
+    expect(nodes.map((n) => n.id)).toEqual([
+      'pages',
+      'chunks',
+      'index',
+      'question',
+      'search',
+      'answer',
+    ]);
     expect(edges).toContainEqual({ from: 'question', to: 'search' });
   });
 
@@ -38,7 +45,9 @@ describe('pipeline', () => {
 
   it('draws the second search of multi-hop as a loop back', () => {
     const { edges } = pipeline('multi_hop');
-    expect(edges).toContainEqual(expect.objectContaining({ from: 'read', to: 'search', dashed: true }));
+    expect(edges).toContainEqual(
+      expect.objectContaining({ from: 'read', to: 'search', dashed: true }),
+    );
   });
 
   it('gives every node a place in the compact layout', () => {
@@ -74,7 +83,13 @@ describe('helpers', () => {
       { id: 'b', kind: 'multihop' },
     ] as PatternsData['questions'];
     expect(questionsOfKind(questions, 'multihop').map((q) => q.id)).toEqual(['b']);
-    const chunk = { doc: 'd', title: 'Power system', heading: 'Fault codes', text: '', context: '' };
+    const chunk = {
+      doc: 'd',
+      title: 'Power system',
+      heading: 'Fault codes',
+      text: '',
+      context: '',
+    };
     expect(chunkPlace(chunk)).toBe('Power system › Fault codes');
     expect(chunkPlace({ ...chunk, heading: '' })).toBe('Power system');
   });

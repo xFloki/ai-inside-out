@@ -69,10 +69,47 @@ export const STAGE_SECONDS = 2.4;
 
 export const NODES: FlowNode[] = [
   { id: 'message', label: 'message', kind: 'token', shape: 'pill', x: 0, y: 0, cx: 0, cy: 0 },
-  { id: 'rewrite', label: 'rewrite', sub: 'standalone question', kind: 'tool', x: 1, y: 0, cx: 1, cy: 0 },
-  { id: 'search', label: 'search', sub: 'meaning + words', kind: 'attention', x: 2, y: 0, cx: 1, cy: 1 },
-  { id: 'prompt', label: 'prompt', sub: 'numbered sources', kind: 'token', x: 3, y: 0, cx: 0, cy: 1 },
-  { id: 'answer', label: 'answer', sub: 'with citations', kind: 'prob', shape: 'pill', x: 4, y: 0, cx: 0, cy: 2 },
+  {
+    id: 'rewrite',
+    label: 'rewrite',
+    sub: 'standalone question',
+    kind: 'tool',
+    x: 1,
+    y: 0,
+    cx: 1,
+    cy: 0,
+  },
+  {
+    id: 'search',
+    label: 'search',
+    sub: 'meaning + words',
+    kind: 'attention',
+    x: 2,
+    y: 0,
+    cx: 1,
+    cy: 1,
+  },
+  {
+    id: 'prompt',
+    label: 'prompt',
+    sub: 'numbered sources',
+    kind: 'token',
+    x: 3,
+    y: 0,
+    cx: 0,
+    cy: 1,
+  },
+  {
+    id: 'answer',
+    label: 'answer',
+    sub: 'with citations',
+    kind: 'prob',
+    shape: 'pill',
+    x: 4,
+    y: 0,
+    cx: 0,
+    cy: 2,
+  },
 ];
 
 export const EDGES: FlowEdge[] = [
@@ -124,5 +161,8 @@ export function wasRewritten(turn: Turn): boolean {
 
 /** File name without its number and extension: "04_power_system.md" → "power system". */
 export function sourceName(file: string): string {
-  return file.replace(/\.(md|txt)$/i, '').replace(/^\d+_/, '').replaceAll('_', ' ');
+  return file
+    .replace(/\.(md|txt)$/i, '')
+    .replace(/^\d+_/, '')
+    .replaceAll('_', ' ');
 }

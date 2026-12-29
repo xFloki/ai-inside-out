@@ -64,6 +64,7 @@
   {:else if !data || !turn}
     <p class="status">Loading…</p>
   {:else}
+    {@const conv = data}
     <Scene timeline={tl} ready={data !== null}>
       {#snippet children(timeline)}
         {@const step = timeline.step}
@@ -82,7 +83,7 @@
             {#if turnIndex > 0}
               <p class="history">
                 Earlier in this conversation:
-                {#each data.turns.slice(Math.max(0, turnIndex - 2), turnIndex) as earlier, i (i)}
+                {#each conv.turns.slice(Math.max(0, turnIndex - 2), turnIndex) as earlier, i (i)}
                   <span class="earlier">“{earlier.message}”</span>
                 {/each}
               </p>
@@ -118,7 +119,8 @@
             {#if step >= 2}
               <div class="row">
                 <p class="tag">
-                  3 · two rankings of the {data.n_chunks} chunks, fused: the {turn.hits.length} best go on
+                  3 · two rankings of the {conv.n_chunks} chunks, fused: the {turn.hits.length} best go
+                  on
                 </p>
                 <div class="rankings">
                   {#each [{ name: 'by meaning (vectors)', ids: turn.dense }, { name: 'by words (BM25)', ids: turn.keyword }] as ranking (ranking.name)}
@@ -126,7 +128,7 @@
                       <p class="ranking-title">{ranking.name}</p>
                       <ol>
                         {#each ranking.ids as id (id)}
-                          {@const chunk = data.chunks[String(id)]}
+                          {@const chunk = conv.chunks[String(id)]}
                           {@const n = sourceNumber(turn, id)}
                           <li class:is-kept={n !== null}>
                             <span class="place">{chunk.headings}</span>
@@ -145,12 +147,12 @@
             {#if step >= 3}
               <div class="row">
                 <p class="tag">
-                  4 · the prompt: instructions, {turn.sources.length} numbered sources, the question
-                  (about {turn.prompt_tokens} tokens)
+                  4 · the prompt: instructions, {turn.sources.length} numbered sources, the question (about
+                  {turn.prompt_tokens} tokens)
                 </p>
                 <ol class="sources">
                   {#each turn.sources as id, i (id)}
-                    {@const chunk = data.chunks[String(id)]}
+                    {@const chunk = conv.chunks[String(id)]}
                     <li class:is-cited={step >= 4 && turn.cited.includes(i + 1)}>
                       <span class="n">[{i + 1}]</span>
                       <span>
@@ -168,7 +170,9 @@
                 <p class="tag">5 · the model’s answer, and the citation check</p>
                 <p class="bubble is-answer">
                   {#each splitCitations(turn.answer) as part, i (i)}
-                    {#if 'cite' in part}<span class="cite">[{part.cite}]</span>{:else}{part.text}{/if}
+                    {#if 'cite' in part}<span class="cite">
+                        [{part.cite}]
+                      </span>{:else}{part.text}{/if}
                   {/each}
                 </p>
                 <p class="check">

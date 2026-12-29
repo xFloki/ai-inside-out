@@ -87,15 +87,23 @@
         <p class="split-title">
           {answerable} answerable questions on “{system.label}”
         </p>
-        <div class="bar" role="img" aria-label={`${parts.correct} correct, ${parts.retrieval} lost in retrieval, ${parts.generation} lost in generation`}>
+        <div
+          class="bar"
+          role="img"
+          aria-label={`${parts.correct} correct, ${parts.retrieval} lost in retrieval, ${parts.generation} lost in generation`}
+        >
           {#if parts.correct}
             <span class="seg is-correct" style:flex-grow={parts.correct}>{parts.correct}</span>
           {/if}
           {#if parts.retrieval}
-            <span class="seg is-retrieval" style:flex-grow={parts.retrieval}>{parts.retrieval}</span>
+            <span class="seg is-retrieval" style:flex-grow={parts.retrieval}>
+              {parts.retrieval}
+            </span>
           {/if}
           {#if parts.generation}
-            <span class="seg is-generation" style:flex-grow={parts.generation}>{parts.generation}</span>
+            <span class="seg is-generation" style:flex-grow={parts.generation}>
+              {parts.generation}
+            </span>
           {/if}
         </div>
         <p class="key">
@@ -198,7 +206,9 @@
               </ul>
             {/if}
             <p class="col-title">Reference answer</p>
-            <p class="answer is-reference">{question.answer ?? 'None: the handbook does not say.'}</p>
+            <p class="answer is-reference">
+              {question.answer ?? 'None: the handbook does not say.'}
+            </p>
             <dl class="scores">
               <div>
                 <dt>faithfulness (judge)</dt>

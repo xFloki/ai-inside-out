@@ -171,3 +171,13 @@ def test_export_is_reproducible(tmp_data_dir):
     data = read_json(export.LESSON, "patterns")
     assert len(data["chunks"]) == len(build_chunks(load_documents()))
     assert set(data["runs"]) == {"baseline", "hyde", "contextual", "multi_hop"}
+
+
+def test_readme_table_matches_the_exported_numbers():
+    summary = json.loads(EXPORTED.read_text(encoding="utf-8"))["data"]["summary"]
+    readme = (repo_root() / "lessons" / export.LESSON / "README.md").read_text(encoding="utf-8")
+    kinds = ["keyword", "paraphrase", "plain", "multihop", "all"]
+    for pattern, by_kind in summary.items():
+        shares = [by_kind[kind]["hits"] / by_kind[kind]["n"] for kind in kinds]
+        row = f"{pattern:<12}" + "".join(f"{share:>16.0%}" for share in shares)
+        assert row in readme, f"README row for {pattern} is out of date: expected {row!r}"

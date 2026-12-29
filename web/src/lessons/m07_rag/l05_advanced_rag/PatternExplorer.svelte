@@ -25,7 +25,7 @@
     type PatternsData,
   } from './patterns';
 
-  const FIRST_QUESTION = 'm01';
+  const FIRST_QUESTION = 'm04';
 
   let data = $state<PatternsData | null>(null);
   let failed = $state('');
@@ -61,7 +61,7 @@
   id="pattern-explorer"
   title="Three patterns on one pipeline"
   data="real"
-  prompt="The basic pipeline finds half of the evidence for this question. Switch to Multi-hop, then try the other patterns on other questions."
+  prompt="The basic pipeline finds half of the evidence for this question. Switch to Multi-hop and read its second search, then try HyDE."
   source="lessons/m07_rag/l05_advanced_rag/advanced_rag.py"
   onreset={reset}
 >
@@ -178,7 +178,11 @@
                   {/if}
                 </p>
                 <p class="text">
-                  {#if pattern === 'contextual'}<span class="context">{chunk.context}</span>{' '}{/if}{parts.before}{#if parts.quote}<mark>{parts.quote}</mark>{/if}{parts.after}
+                  {#if pattern === 'contextual'}<span class="context">
+                      {chunk.context}
+                    </span>{' '}{/if}{parts.before}{#if parts.quote}<mark>
+                      {parts.quote}
+                    </mark>{/if}{parts.after}
                 </p>
               </div>
             </li>

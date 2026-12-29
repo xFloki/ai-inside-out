@@ -99,10 +99,10 @@ export const PATTERNS: PatternInfo[] = [
 ];
 
 export const KIND_LABEL: Record<Kind, string> = {
-  keyword: 'exact codes and names',
-  paraphrase: 'reworded',
+  keyword: 'keyword',
+  paraphrase: 'paraphrase',
   plain: 'plain',
-  multihop: 'two pages needed',
+  multihop: 'multi-hop',
 };
 
 export function patternInfo(id: PatternId): PatternInfo {
@@ -115,24 +115,71 @@ export function patternInfo(id: PatternId): PatternInfo {
  */
 export function pipeline(pattern: PatternId): { nodes: FlowNode[]; edges: FlowEdge[] } {
   const nodes: FlowNode[] = [
-    { id: 'pages', label: 'handbook', sub: '24 pages', kind: 'token', shape: 'pill', x: 0, y: 0, cx: 0, cy: 0 },
+    {
+      id: 'pages',
+      label: 'handbook',
+      sub: '24 pages',
+      kind: 'token',
+      shape: 'pill',
+      x: 0,
+      y: 0,
+      cx: 0,
+      cy: 0,
+    },
     { id: 'chunks', label: 'chunk', sub: '209 chunks', kind: 'token', x: 1, y: 0, cx: 0, cy: 1 },
-    { id: 'index', label: 'index', sub: 'one vector each', kind: 'vector', shape: 'store', x: 3, y: 0, cx: 0, cy: 3 },
+    {
+      id: 'index',
+      label: 'index',
+      sub: 'one vector each',
+      kind: 'vector',
+      shape: 'store',
+      x: 3,
+      y: 0,
+      cx: 0,
+      cy: 3,
+    },
     { id: 'question', label: 'question', kind: 'token', shape: 'pill', x: 0, y: 1, cx: 1, cy: 0 },
-    { id: 'search', label: 'search', sub: 'nearest 5', kind: 'attention', x: 3, y: 1, cx: 1, cy: 3 },
+    {
+      id: 'search',
+      label: 'search',
+      sub: 'nearest 5',
+      kind: 'attention',
+      x: 3,
+      y: 1,
+      cx: 1,
+      cy: 3,
+    },
     { id: 'answer', label: 'model', sub: 'reads, answers', kind: 'prob', x: 5, y: 1, cx: 1, cy: 5 },
   ];
   const edges: FlowEdge[] = [{ from: 'pages', to: 'chunks' }];
 
   if (pattern === 'contextual') {
-    nodes.push({ id: 'context', label: 'add context', sub: '1 sentence each', kind: 'tool', x: 2, y: 0, cx: 0, cy: 2 });
+    nodes.push({
+      id: 'context',
+      label: 'add context',
+      sub: '1 sentence each',
+      kind: 'tool',
+      x: 2,
+      y: 0,
+      cx: 0,
+      cy: 2,
+    });
     edges.push({ from: 'chunks', to: 'context' }, { from: 'context', to: 'index' });
   } else {
     edges.push({ from: 'chunks', to: 'index' });
   }
 
   if (pattern === 'hyde') {
-    nodes.push({ id: 'hyde', label: 'made-up answer', sub: 'written by model', kind: 'tool', x: 1.5, y: 1, cx: 1, cy: 1.5 });
+    nodes.push({
+      id: 'hyde',
+      label: 'made-up answer',
+      sub: 'written by model',
+      kind: 'tool',
+      x: 1.5,
+      y: 1,
+      cx: 1,
+      cy: 1.5,
+    });
     edges.push({ from: 'question', to: 'hyde' }, { from: 'hyde', to: 'search' });
   } else {
     edges.push({ from: 'question', to: 'search' });
@@ -141,7 +188,16 @@ export function pipeline(pattern: PatternId): { nodes: FlowNode[]; edges: FlowEd
   edges.push({ from: 'index', to: 'search', kind: 'vector' });
 
   if (pattern === 'multi_hop') {
-    nodes.push({ id: 'read', label: 'read, ask again', sub: 'second query', kind: 'tool', x: 4, y: 1, cx: 1, cy: 4 });
+    nodes.push({
+      id: 'read',
+      label: 'read, ask again',
+      sub: 'second query',
+      kind: 'tool',
+      x: 4,
+      y: 1,
+      cx: 1,
+      cy: 4,
+    });
     edges.push(
       { from: 'search', to: 'read' },
       { from: 'read', to: 'search', curve: 0.45, dashed: true, kind: 'tool' },

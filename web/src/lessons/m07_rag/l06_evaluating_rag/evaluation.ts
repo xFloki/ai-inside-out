@@ -70,7 +70,12 @@ export interface EvalData {
   summary: Record<string, Summary>;
   curves: Record<'dense' | 'lexical', { recall: number[]; mrr: number }>;
   agreement: { n: number; agree: number; judge_only: number; rules_only: number };
-  worked_example: { questions: string[]; ranks: (number | null)[]; recall_at_3: number; mrr: number };
+  worked_example: {
+    questions: string[];
+    ranks: (number | null)[];
+    recall_at_3: number;
+    mrr: number;
+  };
 }
 
 export const KIND_LABEL: Record<Kind, string> = {
@@ -98,7 +103,12 @@ export function evidenceInPrompt(record: EvalRecord, k: number): boolean {
   return record.rank !== null && record.rank <= k;
 }
 
-export function cellState(row: RowId, record: EvalRecord, question: Question, k: number): CellState {
+export function cellState(
+  row: RowId,
+  record: EvalRecord,
+  question: Question,
+  k: number,
+): CellState {
   if (row === 'retrieved') {
     if (question.answer === null) return 'na'; // nothing to find
     return evidenceInPrompt(record, k) ? 'full' : 'none';
