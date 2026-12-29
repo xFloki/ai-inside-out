@@ -121,6 +121,22 @@ const pythonFromPack = `{
 }
 `;
 
+/**
+ * What a lazy import() asks for in advance: a list of files, used by number. The scripts end up in
+ * one bundle, so only the style sheets stay, and those are copied as files.
+ */
+const lazyStyles = new Set();
+function onlyStyles(js) {
+  const list = js.match(/__vite__mapDeps=[^[]*?(\[(?:"[^"]*",?)+\])/)?.[1];
+  if (!list) return js;
+  const deps = JSON.parse(list);
+  return js.replace(/__vite__mapDeps\(\[([\d,]*)\]\)/g, (_, numbers) => {
+    const styles = numbers.split(',').filter((n) => deps[n]?.endsWith('.css'));
+    for (const n of styles) lazyStyles.add(deps[n]);
+    return `__vite__mapDeps([${styles}])`;
+  });
+}
+
 const packs = {};
 let kept = 0;
 for (const file of files) {
@@ -175,12 +191,19 @@ for (const file of files) {
         : html;
     fs.writeFileSync(to, rename(described));
   } else if (file.endsWith('.js') && !file.startsWith('pagefind/')) {
-    const js = fs
-      .readFileSync(from, 'utf8')
-      .replace(/([`"'])\/ai-inside-out\/?\1/g, '(globalThis.__AIO_BASE+"/")');
+    const js = onlyStyles(fs.readFileSync(from, 'utf8')).replace(
+      /([`"'])\/ai-inside-out\/?\1/g,
+      '(globalThis.__AIO_BASE+"/")',
+    );
     if (js.includes('/ai-inside-out/')) console.warn(`check ${file}: a fixed base path is left`);
     fs.writeFileSync(to, rename(js.replaceAll('_astro/', 'a/')));
   } else fs.copyFileSync(from, to);
+}
+for (const css of lazyStyles) {
+  const text = fs
+    .readFileSync(path.join(DIST, css), 'utf8')
+    .replaceAll('/ai-inside-out/_astro/', './');
+  fs.writeFileSync(path.join(out, css.replace(/^_astro\//, 'a/')), rename(text));
 }
 const worker = path.join(out, 'py/worker.js');
 fs.writeFileSync(
