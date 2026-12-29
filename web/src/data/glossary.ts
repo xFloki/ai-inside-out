@@ -958,6 +958,26 @@ const entries = {
       'Learning a game by playing against yourself, so the opponent is always about as strong as you are.',
     lesson: `${M10}/l03_search_and_self_play`,
   },
+
+  // ── AI engineering ───────────────────────────────────────
+  'software-regression': {
+    term: 'Regression (in software)',
+    short: 'Something that worked before a change and does not work after it.',
+    lesson: 'm15_ai_engineering/l03_changing_without_breaking',
+  },
+  'canary-release': {
+    term: 'Canary release',
+    short:
+      'Giving a new version to a small share of the users first, and watching it, while the rest keep the old one.',
+    lesson: 'm15_ai_engineering/l03_changing_without_breaking',
+  },
+  'continuous-integration': {
+    term: 'Continuous integration',
+    short:
+      'A service that runs your checks on every proposed change, and can refuse the ones that fail.',
+    aka: ['CI'],
+    lesson: 'm15_ai_engineering/l03_changing_without_breaking',
+  },
 } satisfies Record<string, GlossaryEntry>;
 
 /** Every id that `<Term id="…">` accepts. */
