@@ -114,7 +114,7 @@ If the pole falls after 20 moves, the first push gets 18.2 points of credit and 
 </Fragment>
 </WalkStep>
 <WalkStep title="The credit scales the nudge">
-$\nabla_\theta \log \pi$ is the direction that makes the chosen push more likely. For this policy it is $(a - p)$ times what it saw, where $a$ is 1 for right and 0 for left, and $p$ is the probability of right. Multiply it by the credit, add up the whole game, and take a step. The logarithm divides by the probability, so a push gets no extra credit just for being drawn often.
+$\nabla_\theta \log \pi$ is the direction that makes the chosen push more likely. For this policy it is $(a - p)$ times what it saw, where $a$ is 1 for right and 0 for left, and $p$ is the probability of right. Multiply it by the credit, add up the whole game, and take a step. The logarithm, the natural one here, divides by the probability, so a push gets no extra credit just for being drawn often.
 
 This is **REINFORCE**, published by Ronald Williams in 1992. The <LessonLink id="m01_learning_from_data/l01_linear_regression">gradient</LessonLink> now points uphill on reward, so the step is added, not subtracted.
 

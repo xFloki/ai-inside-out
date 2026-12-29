@@ -185,7 +185,7 @@ The self-attention of the <LessonLink id="m04_transformer/l02_self_attention">se
 </Fragment>
 </WalkStep>
 <WalkStep title="The MLP">
-A small network applied to each token separately, with the same weights at every position. $W_1$ widens the vector to 4 times its size, 3,072 numbers in GPT-2 small. GELU is a smooth version of ReLU, and $W_2$ brings the result back to 768.
+A small network applied to each token separately, with the same weights at every position. $W_1$ widens the vector to 4 times its size, 3,072 numbers in GPT-2 small. GELU is a smooth version of ReLU, and $W_2$ brings the result back to 768. The formula is written for one token as a column, so the matrix is on the left again.
 
 Attention gathers information at a token. The MLP is where the token gets to compute with it.
 
