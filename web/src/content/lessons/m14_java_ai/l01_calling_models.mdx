@@ -125,7 +125,7 @@ Other providers use other paths and field names, but the shape is the same: the 
 <WalkStep title="The response is one message">
 Its `content` is a list of blocks. Here it holds one text block; in <LessonLink id="m14_java_ai/l03_tools_and_agents">the lesson on tools</LessonLink> it will also hold tool calls, requests to run one of your methods. A real reply may contain `thinking` blocks too, and they count toward `max_tokens`.
 
-The table shows two stop reasons. There are others, such as `tool_use` and `refusal`: treat a value you do not know as not finished.
+The table shows two stop reasons. There are others, such as `tool_use` and `refusal`: treat a value you do not know as not finished. This client throws on a `refusal` and leaves that turn out of its memory.
 
 <Fragment slot="visual">
 
