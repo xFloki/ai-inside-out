@@ -80,7 +80,6 @@ class Clue:
     word: str
 
 
-# region: view
 @dataclass(frozen=True)
 class View:
     """What one player is allowed to know at one moment. The only thing a player ever gets."""
@@ -100,6 +99,7 @@ class View:
         return tuple(clue.word for clue in self.clues if clue.player == player)
 
 
+# region: view
 def view_for(
     setup: Setup,
     player: str,
@@ -108,7 +108,7 @@ def view_for(
     round: int,
     votes_against_me: int | None = None,
 ) -> View:
-    """Build one player's view. This is the only place the secret word can leave the referee."""
+    """What one player may know. Only here can the secret leave the referee."""
     role = setup.role_of(player)
     return View(
         me=player,
@@ -275,6 +275,8 @@ def play_match(setup: Setup, players: dict[str, Player]) -> Match:
             move = Move(**{**move.__dict__, "clue": word})
             turns.append(Turn(len(turns), name, "clue", round, move, rejected, forfeited))
 
+    # endregion
+
     # Votes are secret ballots: every player votes on the same view of the clues.
     votes: dict[str, str] = {}
     for name in setup.order:
@@ -305,6 +307,3 @@ def play_match(setup: Setup, players: dict[str, Player]) -> Match:
     else:
         outcome = "lit_win"
     return Match(setup, turns, votes, caught, final_guess, outcome)
-
-
-# endregion

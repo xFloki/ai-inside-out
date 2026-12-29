@@ -211,6 +211,9 @@
         Loading the networks…
       {:else if progress === 0}
         {N} random codes. The decoder turns each into some digit, but nobody asked for these.
+      {:else if !finished && scale === 0}
+        At guidance 0 the difference between the two predictions is multiplied by 0, so the label
+        {digit} changes nothing.
       {:else if !finished}
         At every step the network looks at each code twice, with the label {digit} and without it, and
         the difference pulls the codes towards the {digit}s.

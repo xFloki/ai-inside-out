@@ -96,8 +96,7 @@ The real vectors on the map have 300 numbers instead of 2, and the same recipe g
 
 Closeness is half of the story. The other half is direction. The step from "france" to "paris"
 and the step from "japan" to "tokyo" point in similar directions: the two steps have a cosine
-similarity of 0.68. They are not the same step, but they are far more alike than two random
-directions in 300 dimensions, which would score close to 0.
+similarity of 0.68. Two random directions in 300 dimensions would score close to 0.
 
 <OffsetArrows client:visible />
 
@@ -110,7 +109,7 @@ If a relation is a direction, you can borrow it: start at "king", take the step 
   question="Compute king − man + woman and look for the closest of the 10,000 words. No word is left out of the search. Which one wins?"
   options={['queen', 'king', 'woman', 'princess']}
   answer={1}
-  explain="king itself wins with 0.76, ahead of queen with 0.67: the step from man to woman is short compared with the vector you started from. The usual recipe leaves the three input words out, and then queen is first."
+  explain="king itself wins with 0.76, ahead of queen with 0.67. After the step, the landing point is still closer to king than to any other word. The usual recipe leaves the three input words out, and then queen is first."
 />
 
 <AnalogyCalculator client:visible />
@@ -244,16 +243,16 @@ For every real pair the model also gets $K = 5$ made-up neighbors, drawn at rand
 The trick is called negative sampling, and this variant of word2vec is called skip-gram. Because $W_\text{out}$ starts at zero, every score is 0 and every probability is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
 
 <Fragment slot="visual">
-<Formula size="normal" tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}} = {} & -\log \sigma(\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_o}) \\ & - \sum_{k=1}^{K} \log \sigma(-\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_k}) \end{aligned}`} legend={[
+<Formula size="normal" tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}} = {} & -\ln \sigma(\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_o}) \\ & - \sum_{k=1}^{K} \ln \sigma(-\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_k}) \end{aligned}`} legend={[
 { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss of one real pair' },
 { kind: 'param', symbol: String.raw`\mathbf{u}_k`, text: 'a fake neighbor' }
 ]} />
 </Fragment>
 </WalkStep>
 <WalkStep title="Nudge the vectors">
-<Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$ toward the vector of the real neighbor and away from the fake ones, by an amount proportional to how wrong the probability was. The neighbors' vectors get the same nudge: the real one moves toward $\mathbf{v}_c$, the fake ones away from it. (On the very first update only $W_\text{out}$ moves, because it starts at zero.)
+<Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$ toward the vector of the real neighbor and away from the fake ones, by an amount proportional to how wrong the probability was. The neighbors' vectors get the same nudge: the real one moves toward $\mathbf{v}_c$, the fake ones away from it.
 
-That is the whole rule. Two words that keep getting the same neighbors keep getting pulled toward the same places, and so they end up near each other.
+Two words that keep getting the same neighbors keep getting pulled toward the same places, and so they end up near each other.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 170" alt="The center vector is pulled toward the vector of the real neighbor and pushed away from a fake one">
@@ -285,17 +284,12 @@ answering 1/6 costs 2.70, and the loss is 2.72 when the dot begins to open. From
 words apart can lower it.
 
 The kings and queens of the map come from GloVe, which reaches the same kind of space by another
-route: it counts how often words appear near each other in all the text, and fits the vectors to
-those counts. Our model is much smaller, and it shows. "queen" is not among the words closest to
-"king", and on the same 336 analogy questions it gets 20 right, where GloVe gets 290. GloVe saw about
-3,700 times more text, uses 300 numbers per word instead of 64, and is a different method. We did
-not measure how much each of the three counts.
+route: it counts how often words appear near each other in all the text, and fits the vectors to those counts. That is how the kings ended up next to the queens: the two words appear near many of the same words, and both methods give such words similar vectors. Our model is much smaller, and it shows. "queen" is not among the words closest to
+"king", and on the same 336 analogy questions it gets 20 right, where GloVe gets 290. GloVe saw about 3,700 times more text, uses 300 numbers per word instead of 64, and is a different method.
 
 ## Code
 
-Three steps of the list above are code you can read in a minute. The pairs are made with array
-slices instead of a loop over words. Look at how `offset` shifts the
-text against itself.
+The pairs are made with array slices instead of a loop over words. Look at how `offset` shifts the text against itself.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/word2vec.py"
@@ -312,7 +306,7 @@ The error of the model fits in one line. Write it first.
   code={`
     error = {{1}}
     grad_v = np.einsum("bk,bkd->bd", error, u)
-    W_in[center] += {{2}} * grad_v
+    np.add.at(W_in, center, {{2}} * grad_v)  # adds up the updates of repeated words
   `}
   blanks={[
     {
@@ -341,9 +335,7 @@ every update in this lesson is that number times a vector.
 ### With real libraries
 
 In practice you rarely train word vectors yourself. You download a table that someone trained on
-far more text and look words up in it. The library part is the download: `hf_hub_download` fetches
-the file once and caches it, and `get_slice` reads only the rows you ask for from the 480 MB
-table.
+far more text and look words up in it. `hf_hub_download` fetches the file once, and `get_slice` reads only the rows you ask for.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
@@ -351,8 +343,7 @@ table.
   title="Load pretrained GloVe vectors from the Hugging Face Hub"
 />
 
-Looking words up uses two short functions. A table of vectors is a table of vectors, whoever
-trained it, so they work for GloVe and for our own model.
+Looking words up uses two short functions, which work for GloVe and for our own model.
 
 <Tabs label="Looking words up">
 <Tab label="The two functions">
@@ -379,7 +370,7 @@ trained it, so they work for GloVe and for our own model.
 
 <Callout kind="pitfall" title="Taking similar to mean the same">
 
-"good" and "bad" have a cosine of 0.64, "hot" and "cold" 0.51. Opposites appear in the same sentences, so they get similar vectors. Similarity here means "used alike", not "means the same".
+"good" and "bad" have a cosine of 0.64, "hot" and "cold" 0.51. Opposites appear next to the same words ("a good idea", "a bad idea"), so they get similar vectors. Similarity here means "used alike", not "means the same".
 
 </Callout>
 
@@ -404,7 +395,7 @@ The word closest to king − man + woman is "king" itself. "queen" wins only bec
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 120" alt="king scores 0.76 and queen 0.67">
 <text class="strong" x="96" y="29" text-anchor="end">king</text>
-<rect class="f-token" x="106" y="16" width="114" height="16" />
+<rect class="f-vector" x="106" y="16" width="114" height="16" />
 <text x="228" y="29">0.76</text>
 <text class="strong" x="96" y="61" text-anchor="end">queen</text>
 <rect class="f-vector" x="106" y="48" width="100.5" height="16" />
@@ -417,28 +408,28 @@ The word closest to king − man + woman is "king" itself. "queen" wins only bec
 Each word has a single vector, whatever the sentence. The neighbors of "mouse" are "mice", "keyboard", "cat" and "cartoon": three meanings averaged into one point. Models that read the whole sentence fix this. <LessonLink id="m03_text_to_numbers/l03_sentence_embeddings">The next lesson</LessonLink> uses one.
 
 <Fragment slot="visual">
-<Sketch viewBox="0 0 320 120" alt="One point for the word mouse, between mice and cat on one side and keyboard on the other">
-<circle class="f-vector" cx="160" cy="58" r="6" />
-<text class="strong" x="160" y="42" text-anchor="middle">mouse</text>
-<path class="hair" d="M66 62 154 58M166 58 228 62M160 64V92" />
-<text x="60" y="66" text-anchor="end">mice</text>
-<text x="234" y="66">keyboard</text>
-<text x="160" y="108" text-anchor="middle">cartoon</text>
+<Sketch viewBox="0 0 320 120" alt="One point for the word mouse, between mice, cat, cartoon and keyboard">
+<path class="ink-3 thin" d="M66 30 153 56M66 90 153 62M167 56 228 30M167 62 228 90" />
+<circle class="f-vector" cx="160" cy="59" r="6" />
+<text class="strong" x="160" y="40" text-anchor="middle">mouse</text>
+<text x="60" y="34" text-anchor="end">mice</text>
+<text x="60" y="95" text-anchor="end">cat</text>
+<text x="234" y="34">keyboard</text>
+<text x="234" y="95">cartoon</text>
 </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Assuming the vectors are neutral">
-They record how words are used in the training text, including its stereotypes. With these vectors, "nurse" comes right behind "physician".
+They record how words are used in the training text, including its stereotypes. Ask `man → woman, doctor → ?` and "nurse" comes 2nd. Ask `woman → man, doctor → ?` and it drops to 87th. We measure this in <LessonLink id="m12_production_and_responsibility/l04_limits_and_safety" />.
 
 <Fragment slot="visual">
-<Sketch viewBox="0 0 320 120" alt="For man to woman, doctor to what: physician 0.61, nurse 0.60">
-<text class="strong" x="96" y="29" text-anchor="end">physician</text>
-<rect class="f-vector" x="106" y="16" width="91.5" height="16" />
-<text x="205.5" y="29">0.61</text>
-<text class="strong" x="96" y="61" text-anchor="end">nurse</text>
-<rect class="f-vector" x="106" y="48" width="90" height="16" />
-<text x="204" y="61">0.60</text>
-<text x="6" y="100">man → woman, doctor → ?</text>
+<Sketch viewBox="0 0 320 120" alt="Rank of nurse for doctor: 2nd after the step from man to woman, 87th after the opposite step">
+<text x="6" y="22">rank of nurse, starting at doctor</text>
+<text class="strong" x="170" y="56" text-anchor="end">man → woman</text>
+<text class="strong" x="190" y="56">2nd</text>
+<text class="strong" x="170" y="88" text-anchor="end">woman → man</text>
+<text class="strong" x="190" y="88">87th</text>
+<path class="hair" d="M6 68H300" />
 </Sketch>
 </Fragment>
 </Tile>
@@ -519,6 +510,12 @@ They record how words are used in the training text, including its stereotypes. 
 On the map, look up "apple". Do its neighbors come from the fruit or from the company? Then find
 another word whose neighbors mix two meanings. What does that tell you about the text the vectors
 were trained on?
+
+<Fragment slot="solution">
+
+All eight neighbors of "apple" come from computing, among them "microsoft", "intel" and "software". The fruit is nowhere, which says a lot about how often each apple was written about. "java" does mix: its neighbors include "indonesia" and "jakarta" next to "server" and "windows".
+
+</Fragment>
 
 </Exercise>
 

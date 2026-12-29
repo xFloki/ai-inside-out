@@ -71,7 +71,7 @@ exception is logged, and the model gets a fixed sentence.
 
 The demo and the tests need no key and no network: `ScriptedModelServer` speaks the wire format of
 the Messages API, and `GameMaster` decides the replies by rules written by hand. LangChain4j and
-Spring AI run against the same server and send the same four requests.
+Spring AI run against the same server and ask for the same tool calls in four requests.
 
 ## Go deeper
 

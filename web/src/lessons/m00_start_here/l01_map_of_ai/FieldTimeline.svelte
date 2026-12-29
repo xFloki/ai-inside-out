@@ -31,8 +31,9 @@
   onMount(async () => {
     const data = await loadData<Field>(LESSON, 'field');
     tl = new Timeline({
-      duration: data.milestones.length * SECONDS_PER_MILESTONE,
-      steps: data.milestones.length,
+      // The first milestone is where it starts, so there is one step fewer than milestones.
+      duration: (data.milestones.length - 1) * SECONDS_PER_MILESTONE,
+      steps: data.milestones.length - 1,
     });
     field = data;
   });
@@ -171,7 +172,10 @@
                 cx={sx(milestone.year)}
                 cy={laneY(milestone.ring) + offsets[i]}
                 r={radius + 4}
-                onclick={() => tl!.goToStep(i)}
+                onclick={() => {
+                  tl!.pause();
+                  tl!.seek(i * tl!.stepDuration);
+                }}
               >
                 <title>{milestone.year}: {milestone.title}</title>
               </circle>

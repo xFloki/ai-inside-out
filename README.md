@@ -7,24 +7,24 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <!-- gallery:start -->
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/start-here/math-you-need/"><img src="web/public/media/m00_start_here/l02_math_you_need/matrix-playground.gif" alt="The math you need: animated capture of the interactive piece" width="100%"></a><br><sub><b>The math you need</b><br>Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/"><img src="web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif" alt="Linear regression: animated capture of the interactive piece" width="100%"></a><br><sub><b>Linear regression</b><br>A model is a function with knobs, loss measures error, and gradient descent turns the knobs.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/"><img src="web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif" alt="Generalization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Generalization</b><br>Overfitting, train/validation/test splits, bias and variance, and regularization.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/mlp/"><img src="web/public/media/m02_neural_networks/l02_mlp/mlp-playground.gif" alt="Multilayer perceptrons: animated capture of the interactive piece" width="100%"></a><br><sub><b>Multilayer perceptrons</b><br>Layers compose simple features into complex ones.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/backprop/"><img src="web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif" alt="Backpropagation: animated capture of the interactive piece" width="100%"></a><br><sub><b>Backpropagation</b><br>The chain rule on a computation graph, and how autograd automates it.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/training-in-practice/"><img src="web/public/media/m02_neural_networks/l04_training_in_practice/optimizer-race.gif" alt="Training in practice: animated capture of the interactive piece" width="100%"></a><br><sub><b>Training in practice</b><br>SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/cnn/"><img src="web/public/media/m02_neural_networks/l05_cnn/digit-lab.gif" alt="Convolutional networks: animated capture of the interactive piece" width="100%"></a><br><sub><b>Convolutional networks</b><br>Convolution, filters, pooling and feature hierarchies.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/"><img src="web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif" alt="Word embeddings: animated capture of the interactive piece" width="100%"></a><br><sub><b>Word embeddings</b><br>Meaning as direction and distance; word2vec.</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/"><img src="web/public/media/m04_transformer/l05_build_a_gpt/gpt-lab.gif" alt="Build a GPT: animated capture of the interactive piece" width="100%"></a><br><sub><b>Build a GPT</b><br>The whole model end to end, and what training changes.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/"><img src="web/public/media/m05_llms/l03_fine_tuning_lora/lora-ranks.gif" alt="Fine-tuning and LoRA: animated capture of the interactive piece" width="100%"></a><br><sub><b>Fine-tuning and LoRA</b><br>Full fine-tuning versus LoRA and QLoRA.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l03_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/agents/agent-graphs/"><img src="web/public/media/m08_agents/l08_agent_graphs/graph-runner.gif" alt="Agent graphs: animated capture of the interactive piece" width="100%"></a><br><sub><b>Agent graphs</b><br>Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/generative-media/diffusion/"><img src="web/public/media/m09_generative_media/l03_diffusion/denoising-lab.gif" alt="Diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Diffusion</b><br>Add noise, then learn to remove it.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/q-learning/"><img src="web/public/media/m10_reinforcement_learning/l01_q_learning/dungeon-agent.gif" alt="Q-learning: animated capture of the interactive piece" width="100%"></a><br><sub><b>Q-learning</b><br>States, actions, rewards and exploration.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/"><img src="web/public/media/m11_beyond_transformers/l02_text_diffusion/unmasking.gif" alt="Text diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Text diffusion</b><br>Generating text by iterative unmasking.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/capstones/secret-word/"><img src="web/public/media/m13_capstones/c05_secret_word/unlit-table.gif" alt="The odd one out: agents with hidden information: animated capture of the interactive piece" width="100%"></a><br><sub><b>The odd one out: agents with hidden information</b><br>Several agents share a secret word and one does not: deduction, bluffing and voting between language models.</sub></td>
 </tr>
 </table>
 
@@ -36,7 +36,7 @@ from scratch. From a single neuron to transformers, RAG and agents.
 | | Where | What it is |
 | --- | --- | --- |
 | **The site** | [`web/`](web/) | The main way to learn. One page per lesson: you play with the piece first, then read how it works. Static, runs anywhere. |
-| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. It also produces every number the site shows. |
+| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. Module 14 is in Java. It also produces every number the site shows. |
 | **The READMEs** | next to each lesson | A technical summary, how to run it, and what to expect. |
 
 Three rules shape every lesson:
@@ -49,7 +49,7 @@ Three rules shape every lesson:
 
 ## Quick start
 
-You need [Node](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
+You need [Node](https://nodejs.org) 22.23.4 or newer, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
 No GPU and no API key.
 
 ```bash
@@ -58,8 +58,12 @@ cd ai-inside-out
 pnpm run setup      # site dependencies and the Python environment (includes PyTorch: a few GB)
 
 pnpm dev            # the interactive site at http://localhost:4321/ai-inside-out/
-uv run pytest       # the tests behind every lesson
+uv run pytest       # the tests of every Python lesson
 ```
+
+Until the site is published, the "open" links in the course map lead nowhere: use `pnpm dev`.
+
+Module 14 also needs JDK 21 and Maven 3.9. Its tests run with `mvn -f lessons/m14_java_ai/pom.xml test`.
 
 Run the code of any lesson directly:
 
@@ -75,7 +79,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**67 of 78 lessons** have their interactive page (25 of them passed the full review loop), and 68 have runnable code and tests. Lessons not built yet are listed as planned.
+**75 of 78 lessons** have their interactive page (44 of them passed the full review loop), and 75 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -92,14 +96,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(3/4)</sub></summary>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(4/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/) | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
 | ● | Classification | Logistic regression, decision boundaries and cross-entropy. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classification/) | [code](lessons/m01_learning_from_data/l02_classification/) |
 | ● | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/) | [code](lessons/m01_learning_from_data/l03_generalization/) |
-| ○ | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | planned | planned |
+| ● | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classic-algorithms/) | [code](lessons/m01_learning_from_data/l04_classic_algorithms/) |
 
 </details>
 
@@ -205,7 +209,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(4/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(7/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -213,9 +217,9 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | GANs | Generator versus discriminator, and why training is unstable. | [open](https://xfloki.github.io/ai-inside-out/generative-media/gans/) | [code](lessons/m09_generative_media/l02_gans/) |
 | ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
 | ● | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | [open](https://xfloki.github.io/ai-inside-out/generative-media/latent-diffusion/) | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
-| ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
-| ○ | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | planned | planned |
-| ○ | Video and world models | Video generation and world models, at overview level. | planned | planned |
+| ● | Vision and language | ViT patches, CLIP and vision-language models. | [open](https://xfloki.github.io/ai-inside-out/generative-media/vision-language/) | [code](lessons/m09_generative_media/l05_vision_language/) |
+| ● | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | [open](https://xfloki.github.io/ai-inside-out/generative-media/audio/) | [code](lessons/m09_generative_media/l06_audio/) |
+| ● | Video and world models | Video generation and world models, at overview level. | [open](https://xfloki.github.io/ai-inside-out/generative-media/video-and-world-models/) | [code](lessons/m09_generative_media/l07_video_and_world_models/) |
 
 </details>
 
@@ -242,19 +246,19 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(2/4)</sub></summary>
+<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(4/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Serving | Latency, throughput, batching, streaming and cost. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/serving/) | [code](lessons/m12_production_and_responsibility/l01_serving/) |
 | ● | Observability and guardrails | Tracing, production evals and guardrails. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/observability-and-guardrails/) | [code](lessons/m12_production_and_responsibility/l02_observability_and_guardrails/) |
-| ○ | Security | Jailbreaks, injection, poisoning and privacy. | planned | planned |
-| ○ | Limits and safety | Bias, limits, and alignment and safety as open problems. | planned | planned |
+| ● | Security | Jailbreaks, injection, poisoning and privacy. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/security/) | [code](lessons/m12_production_and_responsibility/l03_security/) |
+| ● | Limits and safety | Bias, limits, and alignment and safety as open problems. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/limits-and-safety/) | [code](lessons/m12_production_and_responsibility/l04_limits_and_safety/) |
 
 </details>
 
 <details open>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(1/5)</sub></summary>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(2/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -262,12 +266,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
 | ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
 | ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
-| ◐ | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | draft | [code](lessons/m13_capstones/c05_secret_word/) |
+| ● | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | [open](https://xfloki.github.io/ai-inside-out/capstones/secret-word/) | [code](lessons/m13_capstones/c05_secret_word/) |
 
 </details>
 
 <details open>
-<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(4/5)</sub></summary>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(5/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -275,7 +279,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | [open](https://xfloki.github.io/ai-inside-out/java-ai/embeddings-and-rag/) | [code](lessons/m14_java_ai/l02_embeddings_and_rag/) |
 | ● | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | [open](https://xfloki.github.io/ai-inside-out/java-ai/tools-and-agents/) | [code](lessons/m14_java_ai/l03_tools_and_agents/) |
 | ● | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | [open](https://xfloki.github.io/ai-inside-out/java-ai/mcp-server/) | [code](lessons/m14_java_ai/l04_mcp_server/) |
-| ○ | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | planned | planned |
+| ● | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | [open](https://xfloki.github.io/ai-inside-out/java-ai/local-inference/) | [code](lessons/m14_java_ai/l05_local_inference/) |
 
 </details>
 <!-- course-map:end -->
@@ -305,7 +309,7 @@ agents and people can keep extending it without it drifting apart:
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md): the contract (layout, ownership, definition of done).
 - The **lesson doctor** ([`scripts/check-lessons.mjs`](scripts/check-lessons.mjs)): a structural
   linter whose messages say how to fix what it finds.
-- One gate, `pnpm check`, run at commit, in CI, and by hand; a scaffolder (`pnpm new:lesson`) and a
+- One gate, `pnpm check`, run in CI and by hand, with its fast checks also run at every commit; a scaffolder (`pnpm new:lesson`) and a
   reference lesson to copy; reviewer agents that rerun the code and look at the screenshots.
 
 Why each of these exists is written down in [`docs/decisions/`](docs/decisions/), starting with
@@ -318,5 +322,6 @@ If something on a page is wrong or lost you, an issue that says where is already
 
 ## License
 
-Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT). Models and
-datasets that lessons download keep their own licenses, named in each lesson's README.
+Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT). Models,
+datasets, photos and recordings from others keep their own licenses, named in the README of the lesson
+that uses them.

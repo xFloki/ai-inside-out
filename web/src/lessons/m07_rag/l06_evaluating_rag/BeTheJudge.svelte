@@ -6,7 +6,7 @@
     <BeTheJudge client:visible />
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { Button, Piece, Readout } from '@kit';
   import { loadData } from '@core/data';
   import { LESSON, judgeItems, type EvalData, type JudgeItem } from './evaluation';
@@ -38,6 +38,15 @@
   );
 
   const word = (supported: boolean) => (supported ? 'supported' : 'not supported');
+
+  let buttons = $state<HTMLElement | null>(null);
+
+  /** The pressed button disappears, so keyboard focus moves to the one that takes its place. */
+  async function thenFocus(change: () => void) {
+    change();
+    await tick();
+    buttons?.querySelector('button')?.focus({ preventScroll: true });
+  }
 
   function decide(supported: boolean) {
     if (mine === null) verdicts[round] = supported;
@@ -131,14 +140,18 @@
   {/snippet}
 
   {#snippet controls()}
-    {#if mine === null}
-      <Button onclick={() => decide(true)} disabled={!item}>Supported</Button>
-      <Button onclick={() => decide(false)} disabled={!item}>Not supported</Button>
-    {:else if round < items.length - 1}
-      <Button onclick={() => (round += 1)}>Next answer</Button>
-    {:else}
-      <Button variant="quiet" onclick={reset}>Start again</Button>
-    {/if}
+    <div class="buttons" bind:this={buttons}>
+      {#if mine === null}
+        <Button onclick={() => thenFocus(() => decide(true))} disabled={!item}>Supported</Button>
+        <Button onclick={() => thenFocus(() => decide(false))} disabled={!item}>
+          Not supported
+        </Button>
+      {:else if round < items.length - 1}
+        <Button onclick={() => thenFocus(() => (round += 1))}>Next answer</Button>
+      {:else}
+        <Button variant="quiet" onclick={() => thenFocus(reset)}>Start again</Button>
+      {/if}
+    </div>
   {/snippet}
 </Piece>
 
@@ -148,6 +161,9 @@
     padding: var(--sp-5) 0;
     color: var(--text-2);
     text-align: center;
+  }
+  .buttons {
+    display: contents;
   }
   .round {
     display: grid;

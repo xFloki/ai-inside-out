@@ -10,6 +10,7 @@ import torch
 
 from lessons.common.export import read_json, write_json
 from lessons.m05_llms.l01_pretraining import export
+from lessons.m05_llms.l01_pretraining.gap import hold_back_blocks
 from lessons.m05_llms.l01_pretraining.gpt import GPT, GPTConfig
 from lessons.m05_llms.l01_pretraining.pretraining import (
     CharTokenizer,
@@ -100,6 +101,13 @@ def test_word_rate():
     assert word_rate("...", {"the"}) == 0.0
     assert words_of("I say that's a cat") == {"i", "say", "that", "a", "cat"}  # not the "s"
     assert known_spans("The cat xqz", {"the", "cat"}) == [[0, 3], [4, 7]]
+
+
+def test_held_back_blocks_are_unseen_text_from_the_same_plays():
+    trained, held = hold_back_blocks(torch.arange(100), block=5, every=10)
+    assert held.tolist() == [*range(45, 50), *range(95, 100)]
+    assert len(trained) + len(held) == 100
+    assert not set(trained.tolist()) & set(held.tolist())
 
 
 def tiny_run() -> dict:

@@ -337,14 +337,17 @@
     {/snippet}
     {#snippet caption()}
       <Step at={0}>
-        A model never sees letters. The sentence is cut into {tokens.length} tokens.
+        GPT-2 is a language model from 2019. It never sees letters: the sentence is cut into {tokens.length}
+        pieces called tokens.
       </Step>
       <Step at={1}>
         Each token becomes a vector: {dModel} numbers the model can compute with.
       </Step>
       <Step at={2}>
-        Attention lets a token look back. In one of GPT-2's 144 heads, "{clean(tokens[source])}"
-        puts {fmtPct(attention[target], 0)} of its weight on "{clean(tokens[target])}".
+        Attention lets a token look back. GPT-2 does it in 144 separate ways, called heads. In this
+        one, "{clean(tokens[source])}" puts {fmtPct(attention[target], 0)} of its weight on "{clean(
+          tokens[target],
+        )}".
       </Step>
       <Step at={3}>
         From the last vector, GPT-2 scores all 50,257 tokens it knows. These are its five favorites.
@@ -361,15 +364,15 @@
       value={String(tokens.length + (s >= 4 && moveT >= 1 ? 1 : 0))}
       kind="token"
     />
-    <Readout label="vector size" value={String(dModel)} kind="vector" />
+    <Readout label="vector size" value={s >= 1 ? String(dModel) : '–'} kind="vector" />
     <Readout
-      label={`${clean(tokens[source])} → ${clean(tokens[target])}`}
+      label={s >= 2 ? `${clean(tokens[source])} → ${clean(tokens[target])}` : 'attention'}
       value={s >= 2 ? fmtPct(attention[target] * arcT(0), 0) : '–'}
       kind="attention"
-      hint={head}
+      hint={s >= 2 ? head : undefined}
     />
     <Readout
-      label={`next: ${clean(picked.token)}`}
+      label={s >= 3 ? `next: ${clean(picked.token)}` : 'next token'}
       value={s >= 3 ? fmtPct(picked.prob * barT(0)) : '–'}
       kind="prob"
     />

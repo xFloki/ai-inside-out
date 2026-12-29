@@ -89,13 +89,14 @@
     );
     run = next;
     computed = 0;
+    // Computes the run in slices so the page stays responsive; no frame depends on it.
     let timer = 0;
     const fill = () => {
       for (let i = 0; i < SLICE; i++) next.advance();
       computed = next.frames.length - 1;
-      if (!next.done) timer = window.setTimeout(fill, 0);
+      if (!next.done) timer = window.setTimeout(fill, 0); // doctor-allow wall-clock: background computing, not animation
     };
-    timer = window.setTimeout(fill, 0);
+    timer = window.setTimeout(fill, 0); // doctor-allow wall-clock: background computing, not animation
     return () => window.clearTimeout(timer);
   });
 

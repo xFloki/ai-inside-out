@@ -41,6 +41,7 @@
       label="How often the model answered each queue, out of 40 messages. The outline marks the true number, 10."
       items={QUEUES.map((q) => ({ label: q, value: run.answers[q] }))}
       compare={[10, 10, 10, 10]}
+      compareLabel="true number"
       kind="prob"
       max={40}
       format={(v) => String(v)}

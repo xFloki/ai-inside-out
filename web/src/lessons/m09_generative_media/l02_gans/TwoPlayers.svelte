@@ -23,7 +23,7 @@
     phase,
   } from '@kit';
   import { loadData, loadTensors, type Tensor } from '@core/data';
-  import { fmt } from '@core/format';
+  import { fmt, fmtCount } from '@core/format';
   import Plot, { type Painter } from '@lessons/m09_generative_media/_shared/Plot.svelte';
   import { LESSON, pointsAt, type RunId, type Runs } from './gans';
 
@@ -122,30 +122,18 @@
   const series = $derived(
     data && run
       ? [
+          // Balance first, so that the losses and their dots are drawn on top.
+          ...[data.balance.d_loss, data.balance.g_loss].map((y) => ({
+            name: '',
+            kind: 'neutral' as const,
+            dashed: true,
+            points: [
+              [0, y],
+              [data!.steps, y],
+            ] as [number, number][],
+          })),
           { name: 'D loss', kind: 'grad' as const, points: line(run.d_loss, data.frame_every) },
-          {
-            name: 'G loss',
-            kind: 'prob' as const,
-            points: line(run.g_loss, data.frame_every),
-          },
-          {
-            name: 'balance',
-            kind: 'neutral' as const,
-            dashed: true,
-            points: [
-              [0, data.balance.d_loss],
-              [data.steps, data.balance.d_loss],
-            ] as [number, number][],
-          },
-          {
-            name: 'balance',
-            kind: 'neutral' as const,
-            dashed: true,
-            points: [
-              [0, data.balance.g_loss],
-              [data.steps, data.balance.g_loss],
-            ] as [number, number][],
-          },
+          { name: 'G loss', kind: 'grad' as const, points: line(run.g_loss, data.frame_every) },
         ]
       : [],
   );
@@ -189,13 +177,15 @@
             height={wide ? 300 : 210}
             cursor={step}
             dimAfterCursor
-            legend="none"
+            legend="direct"
           />
           <Legend
             items={[
-              { kind: 'grad', label: 'D loss', mark: 'line' },
-              { kind: 'prob', label: 'G loss', mark: 'line' },
-              { kind: 'neutral', label: 'where both would sit at perfect balance', mark: 'dash' },
+              {
+                kind: 'neutral',
+                label: 'where the two losses sit at perfect balance',
+                mark: 'dash',
+              },
             ]}
           />
         </div>
@@ -209,19 +199,23 @@
         The generator G starts with a small clump in the middle. The discriminator D has learned
         nothing yet.
       {:else if frame === last}
-        The run ends with {covered} of 8 clouds covered. Its best moment was {best} of 8.
+        The run ends with {covered} of 8 clouds covered (ringed).
+        {#if best > covered}Its best moment was {best} of 8.{/if}
+        {#if id === 'slow_d'}The nearly even gray means that D can hardly tell real from fake
+          anywhere.{/if}
       {:else if covered === 0}
         The generated points are on their way between clouds, and D is learning to spot them.
       {:else if covered <= 2}
-        Many different inputs, almost the same output: G crowds onto {covered}
-        {covered === 1 ? 'cloud' : 'clouds'}. This is mode collapse.
+        Many different inputs, almost the same output: G's points form a clump that moves from cloud
+        to cloud. This is mode collapse. A ring marks a cloud that G covers.
       {:else}
-        G covers {covered} of 8 clouds. The lighter a place, the surer D is that points there are real.
+        G covers {covered} of 8 clouds (ringed). The lighter a place, the surer D is that points there
+        are real.
       {/if}
     {/snippet}
 
     {#snippet position()}
-      step {step}
+      step {fmtCount(step)}
     {/snippet}
   </Scene>
 
@@ -229,7 +223,7 @@
     <Readout label="clouds covered" value={`${covered} of 8`} kind="prob" />
     <Readout label="points on a cloud" value={`${Math.round(onTarget * 100)}%`} kind="prob" />
     <Readout label="D loss" value={frame === 0 ? '…' : fmt(dLoss)} kind="grad" />
-    <Readout label="G loss" value={frame === 0 ? '…' : fmt(gLoss)} kind="prob" />
+    <Readout label="G loss" value={frame === 0 ? '…' : fmt(gLoss)} kind="grad" />
     <Legend
       items={[
         { kind: 'token', label: 'real points', mark: 'dot' },

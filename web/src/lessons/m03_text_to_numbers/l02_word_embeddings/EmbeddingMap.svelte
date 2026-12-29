@@ -4,7 +4,7 @@
   are measured in the original 300 dimensions (export.py), not on the map.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { Piece, Scatter, BarList, Button, Readout, Legend } from '@kit';
   import { loadData, loadTensors } from '@core/data';
   import { fmt } from '@core/format';
@@ -21,6 +21,7 @@
   let selected = $state<number | null>(null);
   let typed = $state('');
   let missing = $state('');
+  let side = $state<HTMLElement>();
 
   const rows = $derived(new Map(map?.words.map((word, i) => [word, i]) ?? []));
 
@@ -70,6 +71,14 @@
     selected = index;
   }
 
+  /** Jump to a neighbor. Its row leaves the list, so the keyboard focus moves to the new first row. */
+  async function jump(index: number) {
+    selected = index;
+    await tick();
+    if (document.activeElement !== document.body) return;
+    side?.querySelector('button')?.focus({ preventScroll: true });
+  }
+
   function reset() {
     typed = '';
     missing = '';
@@ -111,12 +120,12 @@
             { kind: 'attention', label: 'link to one of its 8 nearest neighbors', mark: 'line' },
           ]}
         />
-        <p class="hint">
+        <p class="hint caveat">
           Positions come from t-SNE, a method that keeps close words close when it flattens 300
           dimensions into 2. Its axes mean nothing, and long distances on the map are not reliable.
         </p>
       </div>
-      <figure class="side">
+      <figure class="side" bind:this={side}>
         {#if selected !== null}
           <figcaption>
             closest to <strong>{word}</strong> in 300 dimensions (cosine similarity)
@@ -127,7 +136,7 @@
             kind="vector"
             format={(v) => fmt(v, 2)}
             labelWidth="6.5rem"
-            onselect={(i) => i !== null && (selected = near[i].index)}
+            onselect={(i) => i !== null && jump(near[i].index)}
             label={`The eight words most similar to ${word}`}
           />
           <p class="hint">Click a neighbor to jump to it.</p>
@@ -221,6 +230,11 @@
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-00);
     color: var(--text-3);
+  }
+  .caveat {
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   .search {
     display: flex;
