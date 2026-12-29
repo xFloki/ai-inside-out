@@ -2,7 +2,9 @@
 
 > Module 4, The transformer · lesson 4 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/)
 
-The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families.
+You build one transformer block in PyTorch, load GPT-2's weights into 12 of them, and watch what
+each block adds to the residual stream. You also see how a mask turns the same block into an
+encoder, a decoder or an encoder-decoder.
 
 ## What is here
 
@@ -67,7 +69,8 @@ sequence, which is how the decoder of an encoder-decoder model (T5) sees its inp
 `gpt2_stream.py` shows that this is the real thing: GPT-2 small's weights loaded into 12 of
 these blocks reproduce the original model's output (a test checks it to three decimals). On
 "When Mary and John went to the store, John gave a drink to", the stream of the last token gives
-" Mary" a probability below 0.001 after block 9 and 0.998 after block 10.
+" Mary" a probability below 0.001 after block 9 and 0.998 after block 10. (GPT-2's start token,
+`<|endoftext|>`, stands in front of every sentence. Without it the numbers are different.)
 
 ## Go deeper
 

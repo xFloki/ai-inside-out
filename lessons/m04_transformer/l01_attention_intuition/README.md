@@ -2,7 +2,9 @@
 
 > Module 4, The transformer · lesson 1 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/)
 
-Each token asks a question and collects answers from the others: query, key and value.
+You see where 144 attention heads of GPT-2 look in real sentences, and compute the idea behind
+them by hand: each token asks a question (query), matches it against labels (keys) and takes home
+a blend of answers (values).
 
 ![A tour of six attention heads of GPT-2: a line runs from the token that asks to the token it looks at, from "it" to "animal", from "to" to "Mary"](../../../web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif)
 

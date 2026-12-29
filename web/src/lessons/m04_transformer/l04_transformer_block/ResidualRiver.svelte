@@ -296,7 +296,9 @@
         <div class="guesses">
           <p>
             {depthName(depth)}, the three most likely next tokens:
-            {#if sentence && REMARKS[sentence.id]}<span class="remark">
+            {#if sentence && REMARKS[sentence.id] && token === sentence.tokens.length - 1}<span
+                class="remark"
+              >
                 {REMARKS[sentence.id]}
               </span>{/if}
           </p>
