@@ -16,6 +16,7 @@ the code did.
 | `Editor.svelte`, `Picture.svelte`    | CodeMirror with the data colors, and the drawing                                                 |
 | `view.ts`, `store.ts`                | Ranges, loss map and rings; the code saved in this browser (`aio:build:<exerciseId>:v1`)         |
 | `line-fit.test.ts`                   | Runs starters, solutions and about 40 known mistakes in real Python                              |
+| `statement/`                         | The second exercise, a tool for a bank statement. See below                                      |
 
 Rules that keep it honest:
 
@@ -30,3 +31,20 @@ a component like `LineFit.svelte` that joins them, and a page like
 `src/pages/build/gradient-descent.astro`. The picture may ask for thousands of calls: put them in one
 `python.draw` request, as many rows of one question, because every request crosses to the worker.
 A single request may run 200,000 lines of the learner's code before it is stopped.
+
+An exercise may set `before`, Python that runs ahead of step 1. The workbench takes `after`, a
+snippet shown below the steps with the learner's code, and `inRepo={false}` when no lesson in the
+repository holds the same code.
+
+## A project for daily life: `/build/bank-statement/`
+
+The learner writes naive Bayes and one line of active learning, and then uses them on a real bank
+statement. The file never leaves the browser and is not stored.
+
+| File in `statement/`                       | What it does                                                                            |
+| ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `statement.ts`, `statement.test.ts`        | The five steps, their known mistakes, and the claims in the texts, measured             |
+| `sample.ts`                                | Made-up statements from a seed. The page uses seed 7                                    |
+| `table.ts`                                 | Reads a bank's CSV (separators, commas, encodings, columns) and writes one              |
+| `trust.ts`                                 | When the tool may decide alone. `trust.test.ts` measures it on other seeds              |
+| `StatementStage.svelte`, `SortMine.svelte` | The picture of each step, and the tool. The tool's guesses come from the learner's code |

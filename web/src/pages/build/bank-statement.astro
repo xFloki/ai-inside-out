@@ -1,0 +1,54 @@
+---
+/**
+ * /build/bank-statement/: five functions that learn to sort a bank statement, and the tool they
+ * become. What it is made of: web/src/build/README.md.
+ */
+import Base from '@/layouts/Base.astro';
+import Statement from '@/build/statement/Statement.svelte';
+
+const title = 'Teach your bank statement to sort itself';
+---
+
+<Base
+  title={title}
+  description="Program a small model that learns from your answers and sorts a bank statement, in five steps, in your browser. Then use it on your own."
+>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      <p>
+        Groceries, eating out, transport: sorting expenses by hand is dull. Write five short Python
+        functions that learn from a few answers, sort the rest, and ask only about what they do not
+        know. The practice statement is made up. At the end, the program is yours to use on a real
+        one.
+      </p>
+      <noscript>
+        <p>This page runs Python in your browser, so it needs JavaScript.</p>
+      </noscript>
+    </header>
+    <Statement
+      client:only="svelte"
+      lesson="m01_learning_from_data/l02_classification"
+      next="m01_learning_from_data/l03_generalization"
+      nextLabel="Next lesson: generalization"
+    />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-bottom: var(--sp-8);
+  }
+  header {
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  h1 {
+    font-size: var(--fs-5);
+  }
+  header p {
+    max-width: 60rem;
+    margin-top: var(--sp-2);
+    font-size: 1.0625rem;
+    color: var(--text-2);
+  }
+</style>
