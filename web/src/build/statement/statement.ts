@@ -108,7 +108,7 @@ const clean: BuildStep<StatementStageSpec> = {
     if (is(asWords))
       return {
         right: true,
-        say: 'Clean. The picture shows what your function keeps from each line; the rest is crossed out. “Card” and “payment” are still there, in nearly every line. You do not need to remove them: the counts will show that they say little.',
+        say: 'Clean. The picture shows what your function keeps from each line; the rest is crossed out. “Card” and “payment” are still there, in nearly every line. You do not need to remove them: at most they tell a card payment from a direct debit.',
       };
     if (got.every((g) => g === null || g === undefined))
       return { right: false, say: 'Your function gives nothing back. End it with `return kept`.' };
@@ -120,6 +120,15 @@ const clean: BuildStep<StatementStageSpec> = {
       [
         is((t) => t.toLowerCase().split(' ')),
         'The capitals are gone. The card number `4471` is still in the list: keep a word only if `word.isalpha()`.',
+      ],
+      [
+        is((t) =>
+          t
+            .toLowerCase()
+            .split(' ')
+            .filter((w) => !/^\d+$/.test(w)),
+        ),
+        'The card number is gone, and `3b` is still there: it is not all digits, and not all letters either. Ask for letters: `word.isalpha()`.',
       ],
       [
         is((t) => t.split(' ').filter((w) => /^\p{L}+$/u.test(w))),
@@ -145,13 +154,19 @@ const clean: BuildStep<StatementStageSpec> = {
     ];
     return {
       right: false,
-      say:
-        javaHabits(code) ??
-        known.find(([hit]) => hit)?.[1] ??
-        `For \`${TEXTS[0]}\` I expected \`${JSON.stringify(asWords(TEXTS[0]))}\`, and yours gives \`${JSON.stringify(got[0] ?? null)}\`.`,
+      say: javaHabits(code) ?? known.find(([hit]) => hit)?.[1] ?? differs(TEXTS, got, asWords),
     };
   },
 };
+
+/** Names the first try that went wrong. The others may be right. */
+function differs(texts: string[], got: (Value | undefined)[], want: (text: string) => unknown) {
+  const i = Math.max(
+    0,
+    texts.findIndex((t, k) => !same(got[k], want(t))),
+  );
+  return `For \`${texts[i]}\` I expected \`${JSON.stringify(want(texts[i]))}\`, and yours gives \`${JSON.stringify(got[i] ?? null)}\`.`;
+}
 
 // ── 2. Count ──
 const TINY: [string, string][] = [
@@ -233,7 +248,9 @@ const count: BuildStep<StatementStageSpec> = {
     if (!Array.isArray(small))
       return {
         right: false,
-        say: 'I need the dictionary `counts` back at the end. Keep the last line as it was.',
+        say: /counts\[word\]/.test(code)
+          ? 'You store the number in `counts`, next to the categories. It belongs to one category: use `seen[word]`.'
+          : 'I need the dictionary `counts` back at the end. Keep the last line as it was.',
       };
     const known: [boolean, string][] = [
       [
@@ -347,7 +364,20 @@ const scoring: BuildStep<StatementStageSpec> = {
       };
     const first = (share: Share) => (t: [string, string]) =>
       product([asWords(t[0])[0], t[1]], share);
+    if (/\/\//.test(code.replace(/#.*/g, '')))
+      return {
+        right: false,
+        say: '`//` divides and drops everything after the point, so a share below 1 becomes 0. Use `/`.',
+      };
     const known = whichMistake(got, TRIES, [
+      {
+        gives: (t) => {
+          const seen = tally(TINY)[t[1]];
+          const known = asWords(t[0]).filter((w) => seen[w]);
+          return known.length ? product([known.join(' '), t[1]], rightShare) : 1;
+        },
+        say: 'You leave out the words this category has never seen. Then a line of unknown words gets the highest score of all. Count them too: `n` is 0, and the 1 on top takes care of it.',
+      },
       {
         gives: () => 0,
         say: 'Every chance is 0, because `share` is still 0. Work it out from `n` and `total`.',
@@ -385,12 +415,16 @@ const scoring: BuildStep<StatementStageSpec> = {
         say: 'Only the first word counts. The `return` is inside the loop. Line it up with `for`.',
       },
     ]);
+    const off = Math.max(
+      0,
+      got.findIndex((g, i) => !near(g!, product(TRIES[i], rightShare))),
+    );
     return {
       right: false,
       say:
         javaHabits(code) ??
         known ??
-        `For \`CAFE LUNA\` under “Eating out” I expected ${fmt(product(TRIES[0], rightShare), 5)}, and yours gives ${got[0] === null ? 'no number' : fmt(got[0], 5)}. In the examples I used, \`cafe\` was seen twice, \`luna\` once, and \`total\` is 4.`,
+        `For \`${TRIES[off][0]}\` under “${TRIES[off][1]}” I expected ${fmt(product(TRIES[off], rightShare), 6)}, and yours gives ${fmt(got[off]!, 6)}. Press “Watch it run” and compare \`n\`, \`total\` and \`share\` on each turn.`,
     };
   },
 };
@@ -440,7 +474,7 @@ const guessing: BuildStep<StatementStageSpec> = {
     },
     {
       q: 'Is “sure” the real chance of being right?',
-      a: 'No. After 15 answers, every guess above 50% was right in our tests on 30 made-up statements. After 5 answers, almost four in ten were wrong. A program that has never seen a rent payment has no “Home” to choose, so it is sure about the wrong thing.',
+      a: 'No. We let the program choose its questions on 30 made-up statements. After 5 answers, almost four in ten of its guesses above 50% were wrong. After 15, none were. A program that has never seen a rent payment has no “Home” to choose, so it is sure about the wrong thing.',
     },
     {
       q: 'Where else is a share like this used?',
@@ -494,6 +528,12 @@ const guessing: BuildStep<StatementStageSpec> = {
         'The guesses are right. `sure` is still 0: divide the best score by the sum of all scores.',
       ],
       [
+        namesRight &&
+          LINES.every((t, i) => Math.abs(Number(sures[i]) - guessOf(t)[1]) <= 0.05) &&
+          /round|int\(/.test(code),
+        'The guesses are right, and `sure` is rounded. Keep the whole number: in the next step, small differences decide which line to ask about.',
+      ],
+      [
         namesRight && suresAre((t) => Math.max(...scoresOf(t).map((s) => s[1]))),
         'The guesses are right. `sure` is the bare score, which is tiny. Divide it by `sum(scores.values())` to get a share.',
       ],
@@ -508,7 +548,7 @@ const guessing: BuildStep<StatementStageSpec> = {
       say:
         javaHabits(code) ??
         known.find(([hit]) => hit)?.[1] ??
-        `For \`CAFE LUNA\` I expected “${want[0][0]}” and ${fmt(want[0][1], 2)}, and yours gives \`${JSON.stringify(got[0])}\`.`,
+        differs(LINES, got, (t) => guessOf(t)),
     };
   },
 };
@@ -629,7 +669,7 @@ export const statement: BuildExercise<StatementStageSpec> = {
   steps: [clean, count, scoring, guessing, asking],
   end: {
     title: 'You wrote a program that learns from you',
-    text: 'These are your five functions in one file. They know nothing about banks: give them messages and folders, or songs and moods, and they learn that instead. Copied, the file comes with four examples and a first guess.',
+    text: 'These are your five functions in one file. They know nothing about banks: give them messages and folders, or songs and moods, and they learn that instead. Copied, the file comes with four examples, and a line that shows how to ask for a guess.',
     setup: `examples = [
     ("CARD PAYMENT CAFE LUNA", "Eating out"),
     ("CARD PAYMENT FRESCO MARKET", "Groceries"),

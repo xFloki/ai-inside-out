@@ -16,6 +16,7 @@ the code did.
 | `Editor.svelte`, `Picture.svelte`    | CodeMirror with the data colors, and the drawing                                                 |
 | `view.ts`, `store.ts`                | Ranges, loss map and rings; the code saved in this browser (`aio:build:<exerciseId>:v1`)         |
 | `line-fit.test.ts`                   | Runs starters, solutions and about 40 known mistakes in real Python                              |
+| `Code.svelte`                        | Code to read, with long lines wrapped to the right of where they start                           |
 | `statement/`                         | The second exercise, a tool for a bank statement. See below                                      |
 
 Rules that keep it honest:
@@ -46,5 +47,6 @@ statement. The file never leaves the browser and is not stored.
 | `statement.ts`, `statement.test.ts`        | The five steps, their known mistakes, and the claims in the texts, measured             |
 | `sample.ts`                                | Made-up statements from a seed. The page uses seed 7                                    |
 | `table.ts`                                 | Reads a bank's CSV (separators, commas, encodings, columns) and writes one              |
+| `size.ts`                                  | Cuts a long statement into calls that fit Python's limit                                |
 | `trust.ts`                                 | When the tool may decide alone. `trust.test.ts` measures it on other seeds              |
 | `StatementStage.svelte`, `SortMine.svelte` | The picture of each step, and the tool. The tool's guesses come from the learner's code |

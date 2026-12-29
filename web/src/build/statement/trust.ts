@@ -1,11 +1,11 @@
 /**
  * When the tool may decide without asking. Being "sure" is not enough early on: a program that
  * has never seen a rent payment has no "Home" to choose, and it is sure about the wrong thing.
- * So a guess also needs evidence: half of the line's telling words must be known in that category.
+ * So a guess also needs evidence: most of the line's telling words must be known in that category.
  * trust.test.ts measures the rule on made-up statements that were not used to find it.
  */
 export interface Answered {
-  /** What the learner's `words` keeps of the line. */
+  /** The pieces of the line, from `shopOf`. */
   words: readonly string[];
   category: string;
 }
@@ -25,7 +25,7 @@ export function evidence(answered: readonly Answered[]) {
     backs(words: readonly string[], category: string): boolean {
       const telling = words.filter((w) => seenIn(w) <= known.size / 2);
       const has = telling.filter((w) => known.get(category)?.has(w)).length;
-      return known.size >= 3 && telling.length > 0 && has / telling.length >= 0.5;
+      return known.size >= 3 && telling.length > 0 && has / telling.length > 0.5;
     },
   };
 }

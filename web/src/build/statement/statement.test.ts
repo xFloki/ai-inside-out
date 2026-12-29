@@ -75,6 +75,23 @@ describe('the exercise', () => {
   });
 
   const mistakes: [string, string, string, RegExp][] = [
+    ['1', 'word.isalpha()', 'not word.isdigit()', /`3b` is still there/],
+    ['2', 'seen.get(word, 0)', 'seen.get(word)', /gives `None`/],
+    ['2', 'seen[word] =', 'counts[word] =', /belongs to one category/],
+    ['3', ') / (', ') // (', /drops everything after the point/],
+    [
+      '3',
+      '        chance = chance * share',
+      '        if n > 0:\n            chance = chance * share',
+      /never seen/,
+    ],
+    ['4', 'sum(scores.values())', 'sum(scores.values()) // 0.001 / 1000', /and yours gives/],
+    [
+      '4',
+      'scores[best] / sum(scores.values())',
+      'round(scores[best] / sum(scores.values()), 2)',
+      /is rounded/,
+    ],
     ['1', '.lower()', '', /count as two words/],
     ['1', '        if word.isalpha():\n            kept', '        kept', /4471/],
     ['1', '    return kept', '        return kept', /first turn/],
@@ -187,6 +204,12 @@ describe('what the texts claim', () => {
     const told = attempt('2', steps[1].solution).result.frames.map(tellFrame);
     expect(told).not.toContain('This line did not finish.');
     expect(told.find((t) => t.includes('seen[word]'))).toMatch(/keeps 1 in `seen\[word\]`/);
+  });
+
+  it('says whether an if was true', () => {
+    const told = attempt('1', steps[0].solution).result.frames.map(tellFrame);
+    expect(told).toContain('Asks whether `word.isalpha()`: yes.');
+    expect(told).toContain('Asks whether `word.isalpha()`: no.');
   });
 
   it('is often sure and wrong after 5 answers, and not after 15', () => {

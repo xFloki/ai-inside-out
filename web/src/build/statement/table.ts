@@ -7,12 +7,18 @@ export interface Table {
   /** Names of the columns: from the header if there is one, "Column 1" and so on if not. */
   names: string[];
   rows: string[][];
+  /** Rows after the header that do not fit the table, as they came. The page shows them. */
+  unread: string[];
 }
 export interface Columns {
   text: number;
   amount: number | null;
   /** Some banks write money in and money out in two columns. This is the one for money in. */
   moneyIn: number | null;
+  /** A column that says which way the money went: Soll and Haben, debit and credit, D and C. */
+  way: number | null;
+  /** Card statements often write a purchase without a minus. Then every amount changes its sign. */
+  flip: boolean;
   date: number | null;
   /** A column this tool wrote before. Its values count as answers. */
   category: number | null;
@@ -22,6 +28,7 @@ export interface Columns {
 export interface Entry {
   date: string;
   text: string;
+  /** Below 0 when the money left. */
   amount: number | null;
   /** An answer the person gave, found in the file, or null. */
   category: string | null;
@@ -64,9 +71,24 @@ function cells(text: string, separator: string): string[][] {
   return rows.filter((row) => row.some((c) => c));
 }
 
-const isDate = (c: string) => /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}([ T].*)?$/.test(c);
-const bare = (c: string) => c.replace(/[\s\u00a0'’]|[€$£]|EUR|USD|GBP/gi, '').replace('−', '-');
-const isAmount = (c: string) => !isDate(c) && /^\(?[-+]?\d[\d.,]*-?\)?$/.test(bare(c));
+const DATES = [
+  /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}([ T].*)?$/,
+  /^(19|20)\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/,
+  /^\d{1,2}[ \-/.]+\p{L}{3,10}[ \-/.,]+\d{2,4}$/u,
+  /^\p{L}{3,10}\.? \d{1,2},? \d{4}$/u,
+];
+const isDate = (c: string) => DATES.some((d) => d.test(c));
+const CURRENCY =
+  /\p{Sc}|\b(EUR|USD|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|CAD|AUD|NZD|MXN|ARS|CLP|COP|BRL|JPY|INR)\b/giu;
+const bare = (c: string) =>
+  c
+    .replace(CURRENCY, '')
+    .replace(/[\s\u00a0\u202f'’]/g, '')
+    .replace(/[−–]/, '-');
+const AMOUNT_CELL = /^\(?[-+]?\d[\d.,]*-?\)?(CR|DR)?$/i;
+const isAmount = (c: string) => !isDate(c) && AMOUNT_CELL.test(bare(c));
+/** Empty, or the 0.00 that some banks write in the column they do not use. */
+const isNothing = (c: string) => !c || /^[-+]?0*([.,]0*)?$/.test(bare(c));
 const letters = (c: string) => (c.match(/\p{L}/gu) ?? []).length;
 const share = (rows: string[][], i: number, test: (c: string) => boolean) => {
   const full = rows.map((r) => r[i] ?? '').filter(Boolean);
@@ -86,22 +108,38 @@ export function parseTable(raw: string): Table | null {
         best = { rows, width, size: times * width };
   }
   if (!best) return null;
-  const { width } = best;
-  const same = best.rows.filter((r) => r.length === width);
+  const { rows, width } = best;
   const holdsData = (r: string[]) => r.some((c) => isDate(c) || isAmount(c));
-  const first = same.findIndex(holdsData);
+  const fits = (r: string[]) => r.length === width && holdsData(r);
+  const first = rows.findIndex(fits);
   if (first < 0) return null;
-  const header = first > 0 ? same[first - 1] : null;
+  // The header is the last full row before the data. A broken row may stand between the two.
+  const head = rows.slice(0, first).findLastIndex((r) => r.length === width);
+  const good: string[][] = [];
+  const unread: string[] = [];
+  for (const r of rows.slice(head < 0 ? first : head + 1)) {
+    // Some exports leave out the last cells of a row when they are empty.
+    const full = r.length < width && r.length > 1 ? [...r, ...Array(width - r.length).fill('')] : r;
+    if (fits(full)) good.push(full);
+    else unread.push(r.filter(Boolean).join('  '));
+  }
   return {
-    names: Array.from({ length: width }, (_, i) => header?.[i] || `Column ${i + 1}`),
-    rows: same.slice(first).filter(holdsData),
+    names: Array.from({ length: width }, (_, i) => rows[head]?.[i] || `Column ${i + 1}`),
+    rows: good,
+    unread,
   };
 }
 
 const BY = 'sorted_by';
-const MONEY_IN = /credit|abono|haber|deposit|paid in|money in/i;
-const AMOUNT = /amount|importe|betrag|montant|importo|valor|value/i;
+const MONEY_IN = /credit|cr[ée]dito|abono|haber|haben|gutschrift|ingreso|deposit|paid in|money in/i;
+const MONEY_OUT =
+  /debit|d[ée]bito|cargo|debe|soll|lastschrift|gasto|pago|withdraw|paid out|money out/i;
+const AMOUNT =
+  /amount|importe|betrag|umsatz|montant|importo|bedrag|monto|cantidad|valor|value|total/i;
+const NOT_AMOUNT = /balance|saldo|solde|\bid\b|\bref|number|n[úu]mero|konto|account|iban/i;
 const CATEGORY = /^(category|categor[ií]a|kategorie|cat[ée]gorie)$/i;
+const OUT = /^(s|d|dr|soll|debit|debe|cargo)$/i;
+const IN = /^(h|c|cr|haben|credit|haber|abono)$/i;
 
 /** The most likely job of each column. Null if no column holds text. */
 export function guessColumns({ names, rows }: Table): Columns | null {
@@ -109,61 +147,108 @@ export function guessColumns({ names, rows }: Table): Columns | null {
   const category = all.find((i) => CATEGORY.test(names[i])) ?? null;
   const by = names.indexOf(BY) < 0 ? null : names.indexOf(BY);
   const date = all.find((i) => share(rows, i, isDate) > 0.7) ?? null;
-  const amounts = all.filter((i) => share(rows, i, isAmount) > 0.7 && i !== date);
-  // The balance is a column of numbers too. It usually comes after the amount.
-  let amount = amounts.find((i) => AMOUNT.test(names[i])) ?? amounts[0] ?? null;
+  const way =
+    all.find((i) => i !== category && share(rows, i, (c) => OUT.test(c) || IN.test(c)) > 0.95) ??
+    null;
+  const numbers = all.filter((i) => share(rows, i, isAmount) > 0.7 && share(rows, i, isDate) < 0.7);
+  const used = numbers.filter((i) => rows.some((r) => !isNothing(r[i])));
+
+  // By name first. Then a column with cents or a minus, because an order number has neither.
+  const looksLikeMoney = (i: number) => rows.some((r) => /[.,]\d{1,2}\D*$|^\D*[-−(]/.test(r[i]));
+  const fair = used.filter((i) => !NOT_AMOUNT.test(names[i]));
+  let amount =
+    fair.find((i) => AMOUNT.test(names[i])) ??
+    fair.find(looksLikeMoney) ??
+    fair[0] ??
+    used.find(looksLikeMoney) ??
+    used[0] ??
+    null;
+
   let moneyIn: number | null = null;
-  const [a, b] = amounts;
-  const filled = (i: number) => rows.filter((r) => r[i]).length;
-  if (b !== undefined && filled(a) && filled(b) && rows.every((r) => !r[a] !== !r[b]))
-    [amount, moneyIn] = MONEY_IN.test(names[a]) ? [b, a] : [a, b];
+  for (const a of used)
+    for (const b of used) {
+      if (b <= a || moneyIn !== null) continue;
+      const filled = rows.map((r) => Number(!isNothing(r[a])) + Number(!isNothing(r[b])));
+      if (filled.some((n) => n > 1) || filled.filter((n) => n === 1).length < 0.7 * rows.length)
+        continue;
+      const swapped = MONEY_IN.test(names[a]) || MONEY_OUT.test(names[b]);
+      [amount, moneyIn] = swapped ? [b, a] : [a, b];
+    }
+
   const size = (i: number) => rows.reduce((sum, r) => sum + letters(r[i] ?? ''), 0) / rows.length;
   const text = all
-    .filter((i) => i !== category && i !== by && i !== date && !amounts.includes(i))
+    .filter((i) => ![category, by, date, way].includes(i) && !numbers.includes(i))
+    .filter((i) => share(rows, i, isDate) < 0.7)
     .sort((a, b) => size(b) - size(a))[0];
   if (text === undefined || size(text) < 2) return null;
-  return { text, amount, moneyIn, date, category, by };
+  const guess = { text, amount, moneyIn, way, date, category, by, flip: false };
+  // Most lines of a statement are money that left. This tool's own files already have it right.
+  const known = readEntries({ names, rows, unread: [] }, guess).map((e) => e.amount ?? 0);
+  const onlyIn = amount !== null && MONEY_IN.test(names[amount]);
+  const more = known.filter((v) => v > 0).length > known.filter((v) => v < 0).length;
+  return { ...guess, flip: by === null && moneyIn === null && way === null && !onlyIn && more };
 }
 
 /** Reads the amounts of one column. All of them together show which mark is the decimal one. */
 export function readAmounts(column: readonly string[]): (number | null)[] {
   const clean = column.map(bare);
-  const comma = clean.some((c) => /,\d{1,2}\)?-?$/.test(c) || /\.\d{3},/.test(c));
+  const dotted = clean.map((c) => c.replace(/[-+()a-z]/gi, '')).filter((c) => c.includes('.'));
+  const comma =
+    clean.some((c) => /,\d{1,2}\)?-?(CR|DR)?$/i.test(c) || /\.\d{3},/.test(c)) ||
+    // 1.200 next to 2.050 and 35: no bank writes three decimals, so the point marks thousands.
+    (dotted.length > 0 && dotted.every((c) => /^\d{1,3}(\.\d{3})+$/.test(c)));
+  // Where money in carries "CR", a plain amount is money that left.
+  const marked = clean.some((c) => /CR$/i.test(c));
   return clean.map((c) => {
     if (!isAmount(c)) return null;
-    const minus = c.includes('-') || c.startsWith('(');
-    const digits = c.replace(/[-+()]/g, '');
+    const minus = marked ? !/CR$/i.test(c) : /^[(-]|[-)]$|DR$/i.test(c);
+    const digits = c.replace(/[-+()a-z]/gi, '');
     const value = Number(
       comma ? digits.replaceAll('.', '').replace(',', '.') : digits.replaceAll(',', ''),
     );
-    return Number.isFinite(value) ? (minus ? -value : value) : null;
+    return Number.isFinite(value) ? (minus && value ? -value : value) : null;
   });
 }
 
 export function readEntries({ rows }: Table, columns: Columns): Entry[] {
-  const { text, amount, moneyIn, date, category, by } = columns;
+  const { text, amount, moneyIn, way, date, category, by, flip } = columns;
   const read = (i: number | null) => (i === null ? [] : readAmounts(rows.map((r) => r[i] ?? '')));
   const into = read(moneyIn);
-  const amounts = read(amount).map((v, i) =>
-    moneyIn === null ? v : v === null ? (into[i] ?? null) : -Math.abs(v),
-  );
-  return rows
-    .map((r, i) => ({
-      date: date === null ? '' : r[date],
-      text: (r[text] ?? '').replace(/\s+/g, ' '),
-      amount: amounts[i] ?? null,
-      category: (category !== null && (by === null || r[by] === 'you') && r[category]) || null,
-    }))
-    .filter((e) => e.text);
+  const amounts = read(amount).map((v, i) => {
+    if (moneyIn !== null) return into[i] || (v ? -Math.abs(v) : (v ?? into[i]));
+    if (v === null) return null;
+    if (way !== null) return OUT.test(rows[i][way]) ? -Math.abs(v) : v;
+    return flip && v ? -v : v;
+  });
+  return rows.map((r, i) => ({
+    date: date === null ? '' : r[date],
+    text: (r[text] ?? '').replace(/\s+/g, ' ') || '(no description)',
+    amount: amounts[i] ?? null,
+    category: (category !== null && (by === null || r[by] === 'you') && r[category]) || null,
+  }));
+}
+
+/**
+ * What makes two lines the same shop: every piece that holds a letter, so "PAYPAL *SPOTIFY 4471" is
+ * not "PAYPAL *IKEA 9921". Money in and money out are never the same question.
+ */
+export function shopOf({ text, amount }: Entry): { key: string; pieces: string[] } {
+  const pieces = text
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((w) => /\p{L}/u.test(w));
+  const kept = pieces.length ? pieces : [text.toLowerCase()];
+  return { key: `${kept.join(' ')}${(amount ?? 0) > 0 ? ' (in)' : ''}`, pieces: kept };
 }
 
 /** A cell as CSV. A text that starts like a formula gets a quote mark, so a spreadsheet leaves it. */
 const cell = (v: string) => {
   const safe = /^[=+@-]/.test(v) ? `'${v}` : v;
-  return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  return /[",\t\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 };
 export type SortedEntry = Entry & { by: 'you' | 'program' | null };
-export function toCsv(entries: readonly SortedEntry[]): string {
+/** With a tab as the separator, the rows can be pasted into a spreadsheet. */
+export function toCsv(entries: readonly SortedEntry[], separator = ','): string {
   const rows = entries.map((e) =>
     [
       cell(e.date),
@@ -171,7 +256,7 @@ export function toCsv(entries: readonly SortedEntry[]): string {
       e.amount === null ? '' : String(e.amount),
       cell(e.category ?? ''),
       e.by ?? '',
-    ].join(','),
+    ].join(separator),
   );
-  return [`date,text,amount,category,${BY}`, ...rows].join('\n') + '\n';
+  return [['date', 'text', 'amount', 'category', BY].join(separator), ...rows].join('\n') + '\n';
 }

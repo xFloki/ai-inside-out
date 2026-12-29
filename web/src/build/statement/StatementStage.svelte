@@ -94,7 +94,12 @@
   );
   const alone = $derived(sorted?.filter((l) => l.sure >= enough) ?? []);
   const rightAlone = $derived(alone.filter((l) => l.guess === l.category).length);
-  const unsure = $derived(sorted?.slice(alone.length).slice(-6).reverse() ?? []);
+  const unsure = $derived.by(() => {
+    const seen = new Map<string, (typeof alone)[number]>();
+    for (const l of sorted?.slice(alone.length).reverse() ?? [])
+      if (!seen.has(l.text.replace(/\d+/g, ''))) seen.set(l.text.replace(/\d+/g, ''), l);
+    return [...seen.values()].slice(0, 6);
+  });
 
   // ── Step 5: asking, against going from the top ──
   type Line = { text: string; category: string };
@@ -228,7 +233,12 @@
         {/each}
       </div>
       <p class="key">
-        Filled: the guess is right. Hollow: wrong. Pale: not sure enough, so it asks.
+        <span class="strip"><span class="is-right"></span></span> right
+        <span class="strip"><span></span></span> wrong
+        <span class="strip">
+          <span class="is-right is-mine"></span><span class="is-mine"></span>
+        </span>
+        not sure enough, so it asks
       </p>
       <p class="sum">
         It decides <strong>{alone.length}</strong> of {sorted.length} lines alone, and
@@ -295,7 +305,7 @@
     display: grid;
     gap: var(--sp-3);
     align-content: start;
-    min-height: 26rem;
+    min-height: 20rem;
     min-width: 0;
   }
   p {
@@ -392,7 +402,27 @@
     background: var(--c-prob);
   }
   .strip .is-mine {
-    opacity: 0.3;
+    border-style: dashed;
+  }
+  .strip .is-mine.is-right {
+    background: color-mix(in oklab, var(--c-prob) 25%, transparent);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-2);
+  }
+  @media (max-width: 40rem) {
+    thead th:not(:first-child) {
+      writing-mode: vertical-rl;
+      padding: 0.3rem 0;
+      text-align: left;
+    }
+    table th,
+    table td {
+      padding-inline: 0.15rem;
+    }
   }
   .sum {
     min-height: 3em;

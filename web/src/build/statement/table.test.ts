@@ -6,6 +6,7 @@ import {
   readAmounts,
   readEntries,
   toCsv,
+  shopOf,
   type SortedEntry,
 } from './table';
 
@@ -52,8 +53,8 @@ describe('reading a statement', () => {
   it('manages without dates or amounts, and gives up on plain text', () => {
     expect(parseTable('hello\nworld')).toBeNull();
     expect(read('Shop,Paid\nCAFE LUNA,3.20\nFISH HALL,12.00')).toMatchObject([
-      { date: '', text: 'CAFE LUNA', amount: 3.2 },
-      { date: '', text: 'FISH HALL', amount: 12 },
+      { date: '', text: 'CAFE LUNA', amount: -3.2 },
+      { date: '', text: 'FISH HALL', amount: -12 },
     ]);
   });
 
@@ -65,10 +66,75 @@ describe('reading a statement', () => {
     ).toMatchObject([{ amount: -3.5 }, { amount: 900 }]);
   });
 
+  it('joins two columns when some rows use neither, or write 0,00 in the other', () => {
+    const uk =
+      'Date,Details,Paid out,Paid in\n1/9/2026,BALANCE BROUGHT FORWARD,,\n2/9/2026,CAFE,3.50,\n3/9/2026,RENT,700.00,\n4/9/2026,SALARY,,900.00';
+    expect(read(uk).map((e) => e.amount)).toEqual([null, -3.5, -700, 900]);
+    const es =
+      'Fecha;Concepto;Cargo;Abono\n1/9/2026;NOMINA;0,00;1.800,00\n2/9/2026;CAFE;45,20;0,00';
+    expect(read(es).map((e) => e.amount)).toEqual([1800, -45.2]);
+    const inFirst =
+      'Fecha;Concepto;Ingresos;Gastos\n1/9/2026;NOMINA;1.800,00;\n2/9/2026;CAFE;;45,20';
+    expect(read(inFirst).map((e) => e.amount)).toEqual([1800, -45.2]);
+  });
+
+  it('turns the amounts of a card statement around, where a purchase has no minus', () => {
+    const card =
+      'Date,Description,Amount\n09/01/2026,WHOLE FOODS,120.00\n09/02/2026,SHELL OIL,60.00\n09/03/2026,CINEMA LUX,20.00\n09/04/2026,AUTOPAY THANK YOU,-200.00';
+    expect(read(card).map((e) => e.amount)).toEqual([-120, -60, -20, 200]);
+  });
+
+  it('reads which way the money went from its own column', () => {
+    const de =
+      'Buchungstag;Verwendungszweck;Umsatz;Soll/Haben\n20260901;MIETE;780,00;S\n20260902;GEHALT;2.000,00;H';
+    expect(read(de)).toMatchObject([
+      { date: '20260901', amount: -780 },
+      { date: '20260902', amount: 2000 },
+    ]);
+    const us =
+      'Date,Description,Amount,Type\n9/1/2026,CAFE,3.50,DEBIT\n9/2/2026,PAYROLL,2000.00,CREDIT';
+    expect(read(us).map((e) => e.amount)).toEqual([-3.5, 2000]);
+  });
+
+  it('is not misled by order numbers, balances and written dates', () => {
+    expect(
+      read(
+        'Transaction ID,Date,Details,Total,Balance\n100234,01 Sep 2026,CAFE LUNA,-3.50,96.50\n100235,02 Sep 2026,RENT,-80.00,16.50',
+      ),
+    ).toMatchObject([
+      { date: '01 Sep 2026', text: 'CAFE LUNA', amount: -3.5 },
+      { date: '02 Sep 2026', text: 'RENT', amount: -80 },
+    ]);
+  });
+
+  it('loses no row without saying so', () => {
+    const table = parseTable(
+      'Date;Description;Amount;Note\n1/9/2026;RENT;-500\n2/9/2026;;-90;x\n3/9/2026;CAFE;-3;y\n4/9/2026;PARIS; TEXAS DINER;-20;z\n5/9/2026;BAR;-4;',
+    )!;
+    expect(table.unread).toEqual(['4/9/2026  PARIS  TEXAS DINER  -20  z']);
+    expect(readEntries(table, guessColumns(table)!)).toMatchObject([
+      { text: 'RENT', amount: -500 },
+      { text: '(no description)', amount: -90 },
+      { text: 'CAFE', amount: -3 },
+      { text: 'BAR', amount: -4 },
+    ]);
+  });
+
+  it('keeps different shops apart', () => {
+    const key = (text: string, amount = -1) =>
+      shopOf({ date: '', text, amount, category: null }).key;
+    expect(key('CARD 4471 CAFE LUNA')).toBe(key('Card 9921 Cafe Luna'));
+    expect(key('PAYPAL *SPOTIFY')).not.toBe(key('PAYPAL *IKEA'));
+    expect(key('TRANSFER 20-11-33')).not.toBe(key('TRANSFER J.SMITH'));
+    expect(key('TRANSFER 20-11-33', -700)).not.toBe(key('TRANSFER 20-11-33', 900));
+  });
+
   it('finds the decimal mark from the whole column', () => {
     expect(readAmounts(['1.234', '-5,20'])).toEqual([1234, -5.2]);
     expect(readAmounts(['1,234', '-5.20'])).toEqual([1234, -5.2]);
     expect(readAmounts(['1.234,00', '12'])).toEqual([1234, 12]);
+    expect(readAmounts(['-1.200', '1.800', '35'])).toEqual([-1200, 1800, 35]);
+    expect(readAmounts(['CHF -12.50', '900.00 CR', '3.50'])).toEqual([-12.5, 900, -3.5]);
     expect(readAmounts(['(3.10)', '4.00-', '−2.5', 'n/a'])).toEqual([-3.1, -4, -2.5, null]);
   });
 
@@ -86,6 +152,7 @@ describe('reading a statement', () => {
     ];
     const plain = entries.map(({ by, ...e }) => (by === 'you' ? e : { ...e, category: null }));
     expect(read(toCsv(entries))).toEqual(plain);
+    expect(read(toCsv(entries, '\t'))).toEqual(plain);
   });
 
   it('writes no text a spreadsheet would run as a formula', () => {

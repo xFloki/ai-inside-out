@@ -11,11 +11,13 @@
   import { SAMPLE, CATEGORIES } from './sample';
   import { BEFORE, statement } from './statement';
   import { evidence } from './trust';
+  import { chunks, chunkSize, examplesFrom } from './size';
   import {
     decode,
     guessColumns,
     parseTable,
     readEntries,
+    shopOf,
     toCsv,
     type Columns,
     type Entry,
@@ -30,10 +32,8 @@
   }
   let { code, finished }: Props = $props();
 
-  /** Lines per call. Python stops a call after 200,000 lines of code, and cuts lists at 200. */
-  const CHUNK = 150;
-  const ASK_AT_MOST = 400;
   const SHOWN = 10;
+  const MONEY_IN = 'Money in';
 
   // ── The files ──
   type Source = { name: string; table: Table; columns: Columns };
@@ -43,7 +43,34 @@
   let picker = $state<HTMLInputElement>();
   let top = $state<HTMLElement>();
 
-  const entries = $derived(sources.flatMap((s) => readEntries(s.table, s.columns)));
+  /** `old`: from a file this tool wrote before. Such a line teaches, and is not new spending. */
+  type Line = Entry & { order: number; old: boolean };
+  const read = $derived(
+    sources.map((s) =>
+      readEntries(s.table, s.columns).map((e) => ({ ...e, old: s.columns.by !== null })),
+    ),
+  );
+  const entries = $derived<Line[]>(read.flat().map((e, order) => ({ ...e, order })));
+  const onlyOld = $derived(entries.every((e) => e.old));
+
+  /** Per file: what was read, so that a wrong column shows before the first question. */
+  const reading = $derived(
+    read.map((lines, i) => {
+      const id = (e: Entry) => `${e.date}|${e.text}|${e.amount}`;
+      const before = new Set(read.slice(0, i).flat().map(id));
+      const sum = (sign: number) =>
+        lines.reduce((n, e) => n + Math.max(0, sign * (e.amount ?? 0)), 0);
+      return {
+        name: sources[i].name,
+        lines: lines.length,
+        spent: sum(-1),
+        into: sum(1),
+        again: lines.filter((e) => before.has(id(e))).length,
+        unread: sources[i].table.unread,
+        first: lines.slice(0, 3),
+      };
+    }),
+  );
 
   function add(name: string, raw: string) {
     problem = '';
@@ -56,7 +83,12 @@
     }
     sources = [...sources, { name, table, columns }];
     pasted = '';
-    begin();
+    begin().then(toQuestion);
+  }
+  function removeFile(i: number) {
+    sources = sources.filter((_, k) => k !== i);
+    if (sources.length) begin();
+    else clear();
   }
   async function readFile(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
@@ -74,6 +106,9 @@
   function clear() {
     sources = [];
     answers = {};
+    given = [];
+    copied = '';
+    split = [];
     skipped = [];
     groups = [];
     current = null;
@@ -106,18 +141,24 @@
     python?.close();
   });
 
-  // ── Lines with the same words are one shop, and one question ──
+  // ── Lines with the same pieces are one shop, and one question ──
   interface Group {
     key: string;
-    words: string[];
+    pieces: string[];
     text: string;
-    entries: Entry[];
+    entries: Line[];
+    /** The other ways its lines are written, so that a wrong match shows. */
+    also: string[];
   }
   /** `backed`: the program knows enough of the line's words. See trust.ts. */
   type Guess = { category: string; sure: number; backed: boolean };
   let groups = $state.raw<Group[]>([]);
   let answers = $state.raw<Record<string, string>>({});
+  /** The questions answered here, in order, for "Undo". */
+  let given = $state.raw<string[]>([]);
   let skipped = $state.raw<string[]>([]);
+  /** Shops the person has split: each way of writing them is then its own question. */
+  let split = $state.raw<string[]>([]);
   let guesses = $state.raw<Record<string, Guess>>({});
   let current = $state<string | null>(null);
   let working = $state(false);
@@ -127,31 +168,27 @@
   let own = $state.raw<string[]>([]);
   let fresh = $state('');
   const categories = $derived([
-    ...new Set([...CATEGORIES, 'Money in', ...own, ...Object.values(answers)]),
+    ...new Set([...CATEGORIES, MONEY_IN, ...own, ...Object.values(answers)]),
   ]);
 
   async function begin() {
     const mine = ++round;
     working = true;
     try {
-      const py = await ready();
-      const texts = [...new Set(entries.map((e) => e.text))];
-      const keys: Record<string, string> = {};
-      for (let i = 0; i < texts.length; i += 1000) {
-        const part = texts.slice(i, i + 1000);
-        const got = await py.draw({ ask: { w: ['words', part.map((t) => [t])] } });
-        part.forEach((t, k) => {
-          const words = got.w?.[k];
-          keys[t] = Array.isArray(words) && words.length ? words.join(' ') : t;
-        });
-      }
-      if (mine !== round) return;
       const all = new Map<string, Group>();
       const found: Record<string, string> = {};
       for (const e of entries) {
-        const key = keys[e.text];
-        const group = all.get(key) ?? { key, words: key.split(' '), text: e.text, entries: [] };
+        const shop = shopOf(e);
+        const key = split.includes(shop.key) ? `${shop.key} = ${e.text}` : shop.key;
+        const group = all.get(key) ?? {
+          key,
+          pieces: shop.pieces,
+          text: e.text,
+          entries: [],
+          also: [],
+        };
         group.entries.push(e);
+        if (e.text !== group.text && !group.also.includes(e.text)) group.also.push(e.text);
         all.set(key, group);
         if (e.category) found[key] = e.category;
       }
@@ -170,26 +207,33 @@
 
   async function sort(mine: number) {
     const py = await ready();
-    const examples = groups.flatMap((g) =>
-      answers[g.key] ? g.entries.map((e) => [e.text, answers[g.key]]) : [],
-    );
+    const known = groups.filter((g) => answers[g.key]);
     const rest = groups.filter((g) => !answers[g.key]);
-    if (!examples.length) {
+    if (!known.length) {
+      if (mine !== round) return;
       guesses = {};
-      current = rest[0]?.key ?? null;
+      current = rest.find((g) => !skipped.includes(g.key))?.key ?? null;
       return;
     }
-    const proof = evidence(
-      groups
-        .filter((g) => answers[g.key])
-        .map((g) => ({ words: g.words, category: answers[g.key] })),
+    const examples = examplesFrom(
+      known.map((g) => ({ text: g.text, times: g.entries.length, category: answers[g.key] })),
     );
+    const size = chunkSize(
+      rest.map((g) => g.text),
+      new Set(known.map((g) => answers[g.key])).size,
+    );
+    // Who paid you says nothing about where a transfer of yours went, so the two are kept apart.
+    const isIn = (g: Group) => (g.entries[0].amount ?? 0) > 0;
+    const about = (side: Group[]) =>
+      evidence(side.map((g) => ({ words: g.pieces, category: answers[g.key] })));
+    const proofIn = about(known.filter(isIn));
+    const proofOut = about(known.filter((g) => !isIn(g)));
     const next: Record<string, Guess> = {};
-    for (let i = 0; i < rest.length; i += CHUNK) {
-      const part = rest.slice(i, i + CHUNK);
+    for (const part of chunks(rest, size)) {
       const got = await py.draw({
         ask: { s: ['sort_all', [[examples, part.map((g) => g.text)]]] },
       });
+      if (mine !== round) return;
       const all = got.s?.[0];
       if (!Array.isArray(all)) throw new Error('no guesses');
       part.forEach((g, k) => {
@@ -197,19 +241,30 @@
         next[g.key] = {
           category: String(category),
           sure: Number(sure),
-          backed: proof.backs(g.words, String(category)),
+          backed: (isIn(g) ? proofIn : proofOut).backs(g.pieces, String(category)),
         };
       });
     }
-    const open = rest
+    // The learner's function chooses. In a long statement it chooses in rounds.
+    let open = rest
       .filter((g) => !skipped.includes(g.key) && !decides(next[g.key]))
-      .slice(0, ASK_AT_MOST);
-    const got = open.length
-      ? await py.draw({ ask: { q: ['ask_next', [[examples, open.map((g) => g.text)]]] } })
-      : {};
+      .map((g) => g.text);
+    while (open.length > 1) {
+      const winners: string[] = [];
+      for (const part of chunks(open, Math.max(2, size))) {
+        const got = await py.draw({ ask: { q: ['ask_next', [[examples, part]]] } });
+        if (mine !== round) return;
+        const pick = got.q?.[0];
+        if (typeof pick !== 'string') throw new Error('no question');
+        winners.push(pick);
+      }
+      open = winners;
+    }
     if (mine !== round) return;
     guesses = next;
-    current = open.find((g) => g.text === got.q?.[0])?.key ?? null;
+    current =
+      rest.find((g) => g.text === open[0] && !skipped.includes(g.key) && !decides(next[g.key]))
+        ?.key ?? null;
   }
   async function again() {
     const mine = ++round;
@@ -222,10 +277,25 @@
     if (mine === round) working = false;
   }
   function answer(key: string, category: string) {
+    if (working) return;
+    given = [...given.filter((k) => k !== key), key];
     answers = { ...answers, [key]: category };
     again();
   }
+  function undo() {
+    if (working) return;
+    const { [given.at(-1)!]: _, ...rest } = answers;
+    answers = rest;
+    given = given.slice(0, -1);
+    again();
+  }
+  function takeApart(key: string) {
+    if (working) return;
+    split = [...split, key];
+    begin();
+  }
   function skip(key: string) {
+    if (working) return;
     skipped = [...skipped, key];
     again();
   }
@@ -254,14 +324,13 @@
     return { rows, you: lines('you'), program: lines('program'), open: lines(null) };
   });
   const money = $derived.by(() => {
-    const amounts = entries.map((e) => e.amount ?? 0);
-    // Card statements often write what you spent without a minus.
-    const spent = amounts.some((a) => a < 0) ? (a: number) => Math.max(0, -a) : Math.abs;
     const sums = new Map<string, number>();
     for (const r of now.rows)
       for (const e of r.entries) {
+        if (e.old && !onlyOld) continue;
         const name = r.category ?? 'not sorted yet';
-        sums.set(name, (sums.get(name) ?? 0) + spent(e.amount ?? 0));
+        // A refund takes away from what its category cost.
+        if (name !== MONEY_IN) sums.set(name, (sums.get(name) ?? 0) - (e.amount ?? 0));
       }
     return [...sums]
       .filter(([, value]) => value > 0)
@@ -282,10 +351,21 @@
     ),
   );
 
+  const sorted = (): SortedEntry[] =>
+    now.rows
+      .flatMap((r) => r.entries.map((e) => ({ ...e, category: r.category, by: r.by })))
+      .sort((a, b) => a.order - b.order);
+  let copied = $state('');
+  async function copyRows() {
+    try {
+      await navigator.clipboard.writeText(toCsv(sorted(), '\t'));
+      copied = 'Copied. Paste them into a spreadsheet.';
+    } catch {
+      copied = 'This browser did not let me copy.';
+    }
+  }
   function download() {
-    const rows = now.rows.flatMap((r) =>
-      r.entries.map((e): SortedEntry => ({ ...e, category: r.category, by: r.by })),
-    );
+    const rows = sorted();
     const url = URL.createObjectURL(new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }));
     const link = document.createElement('a');
     link.href = url;
@@ -297,10 +377,16 @@
     await tick();
     top?.scrollIntoView({ block: 'start' });
   }
+  let question = $state<HTMLElement>();
+  /** The button that was pressed is gone, so the keyboard goes on from the first question. */
+  async function toQuestion() {
+    await tick();
+    question?.focus({ preventScroll: true });
+  }
   const euros = (v: number) => fmt(v, 2);
 </script>
 
-<section class="mine" bind:this={top} aria-labelledby="mine-title">
+<section class="mine" id="your-statement" bind:this={top} aria-labelledby="mine-title">
   <h2 id="mine-title">Now use it on your own statement</h2>
   <p class="lead">
     {finished
@@ -329,16 +415,114 @@
         {/if}
       </div>
     {:else}
-      <div class="ask" aria-live="polite">
+      <div class="reading">
+        {#each reading as r, i (i)}
+          <div class="tag">
+            Read {r.lines}
+            {r.lines === 1 ? 'line' : 'lines'} from {r.name}: {euros(r.spent)} went out,
+            {euros(r.into)} came in.
+            {#if reading.length > 1}
+              <button type="button" class="plain" onclick={() => removeFile(i)}>Remove it</button>
+            {/if}
+            {#if r.again}
+              <p class="problem">
+                {r.again} of these lines were already here, so they count twice. If it is the same file,
+                remove it.
+              </p>
+            {/if}
+            {#if r.unread.length}
+              <details class="problem">
+                <summary>
+                  {r.unread.length}
+                  {r.unread.length === 1 ? 'row does' : 'rows do'} not fit the table, so I left
+                  {r.unread.length === 1 ? 'it' : 'them'} out. Show
+                </summary>
+                <ul>
+                  {#each r.unread.slice(0, 50) as row, k (k)}<li>{row}</li>{/each}
+                </ul>
+              </details>
+            {/if}
+          </div>
+        {/each}
+        <details>
+          <summary>Something wrong? See the first lines and choose the columns</summary>
+          {#each sources as s, i (i)}
+            {@const names = s.table.names.map((label, value) => ({ value, label }))}
+            {@const some = [{ value: -1, label: 'none' }, ...names]}
+            {@const pick = (v: number) => (v < 0 ? null : v)}
+            <div class="columns">
+              <ul>
+                {#each reading[i].first as e, k (k)}
+                  <li>
+                    {e.date || 'no date'} · {e.text} ·
+                    {e.amount === null ? 'no amount' : euros(e.amount)}
+                  </li>
+                {/each}
+              </ul>
+              <Select
+                label="Description"
+                value={s.columns.text}
+                options={names}
+                onchange={(text) => setColumn(i, { text })}
+              />
+              <Select
+                label={s.columns.moneyIn === null ? 'Amount' : 'Money out'}
+                value={s.columns.amount ?? -1}
+                options={some}
+                onchange={(v) => setColumn(i, { amount: pick(v) })}
+              />
+              <Select
+                label="Money in, if it has its own column"
+                value={s.columns.moneyIn ?? -1}
+                options={some}
+                onchange={(v) => setColumn(i, { moneyIn: pick(v) })}
+              />
+              <Select
+                label="Date"
+                value={s.columns.date ?? -1}
+                options={some}
+                onchange={(v) => setColumn(i, { date: pick(v) })}
+              />
+              {#if s.columns.moneyIn === null}
+                <Button
+                  variant="quiet"
+                  onclick={() => setColumn(i, { flip: !s.columns.flip, way: null })}
+                >
+                  Swap money in and money out
+                </Button>
+              {/if}
+            </div>
+          {/each}
+        </details>
+      </div>
+
+      <div
+        class="ask"
+        class:is-open={asking || working}
+        aria-live="polite"
+        bind:this={question}
+        tabindex="-1"
+      >
         {#if runner?.kind === 'failed'}
           <p>Python did not load, so nothing can run. Check your connection and reload the page.</p>
-        {:else if asking && (now.open || !trusted)}
-          {@const guess = trusted ? guesses[asking.key] : undefined}
+        {:else if asking}
+          {@const income = (asking.entries[0].amount ?? 0) > 0}
+          {@const guess = trusted && !income ? guesses[asking.key] : undefined}
           {@const n = asking.entries.length}
           <p class="tag">
             What is this?{n > 1 ? ` You have ${n} lines like it.` : ''}
           </p>
           <p class="line">{asking.text}</p>
+          {#if asking.also.length && asking.pieces.length <= 2}
+            <p class="tag">
+              Also written {asking.also.slice(0, 3).join(', ')}{asking.also.length > 3
+                ? ` and ${asking.also.length - 3} more ways`
+                : ''}.
+              <button type="button" class="plain" onclick={() => takeApart(asking.key)}>
+                They are not the same
+              </button>
+            </p>
+          {/if}
           <p class="tag">
             {asking.entries[0].date}{asking.entries[0].amount === null
               ? ''
@@ -351,8 +535,8 @@
             {#each categories as c (c)}
               <button
                 type="button"
-                class:is-guess={guess?.category === c}
-                disabled={working}
+                class:is-guess={(income ? MONEY_IN : guess?.category) === c}
+                aria-disabled={working}
                 onclick={() => answer(asking.key, c)}
               >
                 {c}
@@ -369,9 +553,12 @@
               onsubmit={addCategory}
             />
             {#if fresh.trim()}<Button variant="quiet" onclick={addCategory}>Add it</Button>{/if}
-            <button type="button" class="plain" disabled={working} onclick={() => skip(asking.key)}>
+            <button type="button" class="plain" onclick={() => skip(asking.key)}>
               Skip this one
             </button>
+            {#if given.length}
+              <button type="button" class="plain" onclick={undo}>Undo the last answer</button>
+            {/if}
           </div>
         {:else if working || !groups.length}
           <p>
@@ -383,9 +570,18 @@
           <p class="line">Nothing left to ask.</p>
           <p class="tag">
             {now.open
-              ? `You skipped ${now.open} lines. You can sort them in the list below.`
-              : `You gave ${Object.keys(answers).length} answers. They cover ${now.you} lines, and the program worked out the other ${now.program}. Look through the list below before you trust it.`}
+              ? `You skipped ${now.open} ${now.open === 1 ? 'line' : 'lines'}. You can sort them in the list below.`
+              : `You sorted ${now.rows.filter((r) => r.by === 'you').length} shops. That covers ${now.you} lines, and the program worked out the other ${now.program}. Look through the list below before you trust it.`}
           </p>
+          <p class="tag">
+            The first statement takes an answer for most shops. The next one is quicker: open it
+            together with the file you download now, and only new shops need you.
+          </p>
+          <div class="start">
+            <Button onclick={download}>Download it sorted</Button>
+            <Button variant="quiet" onclick={copyRows}>Copy the rows</Button>
+            <span class="tag" role="status">{copied}</span>
+          </div>
         {/if}
       </div>
 
@@ -397,60 +593,65 @@
             <span class="by-none" style:flex-grow={now.open}></span>
           </div>
           <p class="tag">
-            {now.you} lines from your answers, {now.program} sorted by the program,
-            {now.open} still open{!trusted
-              ? '. It starts to decide alone once it knows three categories.'
-              : ''}
+            <span class="swatch by-you"></span>{now.you} lines from your answers,
+            <span class="swatch by-program"></span>{now.program} sorted by the program,
+            <span class="swatch"></span>{now.open} still open.
+            {trusted ? '' : 'It starts to decide alone once it knows three categories.'}
           </p>
         </div>
 
-        <div class="halves">
-          <div>
-            <h3>Where the money went</h3>
-            {#if money.length}
-              <BarList label="Money spent per category" items={money} format={euros} />
-            {:else}
-              <p class="tag">No amounts found. Check the columns below.</p>
-            {/if}
+        {#if trusted || !asking}
+          <div class="halves">
+            <div>
+              <h3>
+                Where the money went{onlyOld || !entries.some((e) => e.old)
+                  ? ''
+                  : ', without the old file'}
+              </h3>
+              {#if money.length}
+                <BarList label="Money spent per category" items={money} format={euros} />
+              {:else}
+                <p class="tag">No spending found. Check the columns above.</p>
+              {/if}
+            </div>
+            <div>
+              <h3>Check its work</h3>
+              <p class="tag">The least sure ones come first. Change any of them, and it learns.</p>
+              <ul>
+                {#each showAll ? list : list.slice(0, SHOWN) as row (row.key)}
+                  <li>
+                    <span class="text">
+                      {row.text}{row.entries.length > 1 ? ` ×${row.entries.length}` : ''}
+                      <small>
+                        {row.by === 'you'
+                          ? 'your answer'
+                          : row.guess && trusted
+                            ? `${row.by ? '' : `perhaps ${row.guess.category}, `}${fmtPct(row.guess.sure, 0)} sure`
+                            : 'not sorted yet'}
+                      </small>
+                    </span>
+                    <select
+                      aria-label={`Category of ${row.text}`}
+                      value={row.category ?? ''}
+                      disabled={working}
+                      onchange={(e) => answer(row.key, e.currentTarget.value)}
+                    >
+                      {#if !row.category}<option value="">?</option>{/if}
+                      {#each categories as c (c)}<option value={c}>{c}</option>{/each}
+                    </select>
+                  </li>
+                {/each}
+              </ul>
+              {#if list.length > SHOWN}
+                <button type="button" class="plain" onclick={() => (showAll = !showAll)}>
+                  {showAll ? 'Show fewer' : `Show all ${list.length}`}
+                </button>
+              {/if}
+            </div>
           </div>
-          <div>
-            <h3>Check its work</h3>
-            <p class="tag">The least sure ones come first. Change any of them, and it learns.</p>
-            <ul>
-              {#each showAll ? list : list.slice(0, SHOWN) as row (row.key)}
-                <li>
-                  <span class="text">
-                    {row.text}{row.entries.length > 1 ? ` ×${row.entries.length}` : ''}
-                    <small>
-                      {row.by === 'you'
-                        ? 'your answer'
-                        : row.guess && trusted
-                          ? `${row.by ? '' : `perhaps ${row.guess.category}, `}${fmtPct(row.guess.sure, 0)} sure`
-                          : 'not sorted yet'}
-                    </small>
-                  </span>
-                  <select
-                    aria-label={`Category of ${row.text}`}
-                    value={row.category ?? ''}
-                    disabled={working}
-                    onchange={(e) => answer(row.key, e.currentTarget.value)}
-                  >
-                    {#if !row.category}<option value="">?</option>{/if}
-                    {#each categories as c (c)}<option value={c}>{c}</option>{/each}
-                  </select>
-                </li>
-              {/each}
-            </ul>
-            {#if list.length > SHOWN}
-              <button type="button" class="plain" onclick={() => (showAll = !showAll)}>
-                {showAll ? 'Show fewer' : `Show all ${list.length}`}
-              </button>
-            {/if}
-          </div>
-        </div>
-
+        {/if}
         <div class="foot">
-          <Button onclick={download}>Download it sorted</Button>
+          {#if asking}<Button variant="quiet" onclick={download}>Download it as it is</Button>{/if}
           <Button variant="quiet" onclick={() => picker?.click()}>Add another file</Button>
           <button type="button" class="plain" onclick={() => (clear(), toTop())}>
             Start again
@@ -467,38 +668,9 @@
           />
         </div>
         <p class="tag foot-note">
-          It decides alone when it is sure enough and has seen at least half of the words that tell
-          categories apart. Next month, open the new statement and add the file you download now. It
-          remembers which answers were yours and learns from them again.
+          It decides alone when it is sure enough and has seen most of the words that set a line
+          apart. The file you download remembers which answers were yours.
         </p>
-        <details>
-          <summary>Wrong columns?</summary>
-          {#each sources as s, i (i)}
-            {@const names = s.table.names.map((label, value) => ({ value, label }))}
-            {@const none = { value: -1, label: 'none' }}
-            <div class="columns">
-              <span class="tag">{s.name}</span>
-              <Select
-                label="Description"
-                value={s.columns.text}
-                options={names}
-                onchange={(text) => setColumn(i, { text })}
-              />
-              <Select
-                label="Amount"
-                value={s.columns.amount ?? -1}
-                options={[none, ...names]}
-                onchange={(v) => setColumn(i, { amount: v < 0 ? null : v, moneyIn: null })}
-              />
-              <Select
-                label="Date"
-                value={s.columns.date ?? -1}
-                options={[none, ...names]}
-                onchange={(v) => setColumn(i, { date: v < 0 ? null : v })}
-              />
-            </div>
-          {/each}
-        </details>
       {/if}
     {/if}
     {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
@@ -560,8 +732,29 @@
     justify-items: start;
   }
   .ask {
-    min-height: 13rem;
     align-content: start;
+    outline: none;
+  }
+  /* Room for a question, so that the rest stays in place while Python works. */
+  .ask.is-open {
+    min-height: 15rem;
+  }
+  .reading {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .reading li {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    overflow-wrap: anywhere;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.35em;
+    border: 1px solid var(--line-strong);
   }
   .start,
   .choices,
@@ -586,6 +779,9 @@
     color: var(--text);
     font: inherit;
     cursor: pointer;
+  }
+  .choices button[aria-disabled='true'] {
+    opacity: 0.6;
   }
   .choices button:hover {
     border-color: var(--text);
@@ -688,7 +884,7 @@
     gap: var(--sp-3);
     padding-top: var(--sp-3);
   }
-  .columns .tag {
+  .columns ul {
     flex-basis: 100%;
   }
   .problem {
