@@ -2,8 +2,9 @@
 
     uv run python -m lessons.m09_generative_media.l02_gans.export
 
-Trains the same GAN three times from the same starting weights; only the discriminator's
-learning rate differs. About one minute on a CPU. Writes to
+Trains the same GAN four times from the same starting weights. Only the discriminator's
+learning rate and penalty differ. Then repeats every setting, and one more, with four seeds.
+About three minutes on a CPU with four cores. Writes to
 web/public/data/m09_generative_media/l02_gans/:
 
 * ``runs.json``: settings, losses and cloud coverage of each run, frame by frame, plus the
@@ -16,15 +17,20 @@ web/public/data/m09_generative_media/l02_gans/:
 
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
+import torch
 
 from lessons.common.data import repo_root
 from lessons.common.export import write_json, write_tensors
 from lessons.common.seeds import seed_everything
 from lessons.m09_generative_media.l02_gans.gans import (
     MODE_STD,
+    N_MODES,
     NOISE_DIM,
     generate,
     make_discriminator,
@@ -36,6 +42,7 @@ from lessons.m09_generative_media.l02_gans.gans import (
     train_gan,
     xy_game,
 )
+from lessons.m09_generative_media.l02_gans.with_libraries import with_spectral_norm
 
 LESSON = "m09_generative_media/l02_gans"
 SEED = 0
@@ -49,10 +56,20 @@ POINT_SCALE = 8000  # int16 = coordinate * 8000, so coordinates up to ±4.09 fit
 LR_G = 1e-3
 # One knob: how fast the discriminator learns compared with the generator.
 PRESETS = [
-    {"id": "slow_d", "label": "D learns 5x slower", "lr_d": 2e-4},
-    {"id": "equal", "label": "same speed", "lr_d": 1e-3},
-    {"id": "fast_d", "label": "D learns 3x faster", "lr_d": 3e-3},
+    {"id": "slow_d", "label": "D learns 5x slower", "lr_d": 2e-4, "r1": 0.0},
+    {"id": "equal", "label": "same speed", "lr_d": 1e-3, "r1": 0.0},
+    {"id": "fast_d", "label": "D learns 3x faster", "lr_d": 3e-3, "r1": 0.0},
+    {"id": "penalty", "label": "same speed, with a gradient penalty", "lr_d": 1e-3, "r1": 0.1},
 ]
+# Only in the table over several seeds, not in the piece.
+SPECTRAL = {
+    "id": "spectral",
+    "label": "same speed, with spectral norm",
+    "lr_d": 1e-3,
+    "r1": 0.0,
+    "spectral": True,
+}
+SEEDS = (0, 1, 2, 3)
 
 
 def data_dir() -> Path:
@@ -67,10 +84,23 @@ def grid_points() -> np.ndarray:
     return np.stack([xx.ravel(), yy.ravel()], axis=1)
 
 
-def run(lr_d: float, steps: int = STEPS) -> dict:
+@contextmanager
+def one_thread():
+    """Run PyTorch on one CPU thread, so that four training runs can share four cores."""
+    before = torch.get_num_threads()
+    torch.set_num_threads(1)
+    try:
+        yield
+    finally:
+        torch.set_num_threads(before)
+
+
+def run(preset: dict, seed: int = SEED, steps: int = STEPS) -> dict:
     """Train once and record a frame every FRAME_EVERY steps."""
-    rng = seed_everything(SEED)
+    rng = seed_everything(seed)
     generator, discriminator = make_generator(), make_discriminator()
+    if preset.get("spectral"):
+        with_spectral_norm(discriminator)
     z_shown = rng.normal(size=(N_POINTS, NOISE_DIM))
     z_report = rng.normal(size=(N_REPORT, NOISE_DIM))
     grid = grid_points()
@@ -92,15 +122,52 @@ def run(lr_d: float, steps: int = STEPS) -> dict:
             frames["g_loss"].append(float(np.mean(history["g_loss"][-FRAME_EVERY:])))
 
     record(0, None)
-    train_gan(generator, discriminator, steps=steps, rng=rng, lr_g=LR_G, lr_d=lr_d, on_step=record)
+    with one_thread():
+        train_gan(
+            generator,
+            discriminator,
+            steps=steps,
+            rng=rng,
+            lr_g=LR_G,
+            lr_d=preset["lr_d"],
+            r1=preset["r1"],
+            on_step=record,
+        )
     return frames
 
 
-def build(steps: int = STEPS) -> tuple[dict, dict, dict]:
+def summary(job: tuple[dict, int, int]) -> dict:
+    """One row of the table over seeds, small enough to send between processes."""
+    preset, seed, steps = job
+    frames = run(preset, seed, steps)
+    return {
+        "id": preset["id"],
+        "seed": seed,
+        "covered_end": frames["covered"][-1],
+        "covered_max": max(frames["covered"]),
+        "all_8": float(np.mean([c == N_MODES for c in frames["covered"]])),
+        "on_target_end": frames["on_target"][-1],
+    }
+
+
+def over_seeds(
+    steps: int, seeds: tuple[int, ...], processes: int, presets: list[dict] | None = None
+) -> list[dict]:
+    presets = presets or [*PRESETS, SPECTRAL]
+    jobs = [(preset, seed, steps) for preset in presets for seed in seeds]
+    if processes == 1:
+        return [summary(job) for job in jobs]
+    with ProcessPoolExecutor(processes, mp_context=get_context("spawn")) as pool:
+        return list(pool.map(summary, jobs))
+
+
+def build(
+    steps: int = STEPS, seeds: tuple[int, ...] = SEEDS, processes: int = 1
+) -> tuple[dict, dict, dict]:
     """Returns (runs.json payload, points tensors, heat tensors)."""
     runs, points, heat = [], {}, {}
     for preset in PRESETS:
-        frames = run(preset["lr_d"], steps)
+        frames = run(preset, steps=steps)
         quantized = np.round(np.stack(frames["points"]) * POINT_SCALE)
         points[preset["id"]] = np.clip(quantized, -32767, 32767)  # (frames, N_POINTS, 2)
         heat[preset["id"]] = np.round(np.stack(frames["heat"]) * 255)  # (frames, GRID, GRID)
@@ -129,20 +196,25 @@ def build(steps: int = STEPS) -> tuple[dict, dict, dict]:
         "real": np.round(ring_of_gaussians(400, rng), 4),
         "balance": {"d_loss": 2 * np.log(2), "g_loss": np.log(2)},
         "runs": runs,
+        "seeds": over_seeds(steps, seeds, processes),
         "xy_game": {
             "start": [1.0, 1.0],
             "lr": 0.5,
             "worked": xy_game(1.0, 1.0, lr=0.5, steps=4),
             "simultaneous": xy_game(1.0, 1.0, lr=0.2, steps=40),
             "alternating": xy_game(1.0, 1.0, lr=0.2, steps=40, alternating=True),
+            "penalized": xy_game(1.0, 1.0, lr=0.2, steps=40, penalty=1.0),
+            "alternating_penalized": xy_game(
+                1.0, 1.0, lr=0.2, steps=40, alternating=True, penalty=1.0
+            ),
             "path_lr": 0.2,
         },
     }
     return payload, points, heat
 
 
-def main(steps: int = STEPS) -> None:
-    payload, points, heat = build(steps)
+def main(steps: int = STEPS, seeds: tuple[int, ...] = SEEDS, processes: int = 4) -> None:
+    payload, points, heat = build(steps, seeds, processes)
     write_json(LESSON, "runs", payload, seed=SEED)
     write_tensors(LESSON, "points", points, dtype="int16", seed=SEED)
     write_tensors(LESSON, "heat", heat, dtype="uint8", seed=SEED)
@@ -153,6 +225,12 @@ def main(steps: int = STEPS) -> None:
             f"  {r['label']:>20} (lr_d {r['lr_d']}): clouds covered at the end {covered[-1]} of 8, "
             f"frames with all 8 covered {sum(c == 8 for c in covered)} of {len(covered)}, "
             f"on a cloud at the end {r['on_target'][-1]:.0%}"
+        )
+    for row in payload["seeds"]:
+        print(
+            f"  {row['id']:>9} seed {row['seed']}: end {row['covered_end']} of 8, best "
+            f"{row['covered_max']}, all 8 in {row['all_8']:.0%} of frames, "
+            f"on a cloud {row['on_target_end']:.0%}"
         )
 
 

@@ -162,11 +162,18 @@ def test_committed_export_shows_what_the_page_claims(monkeypatch):
     assert by_bits["tensor"][16]["perplexity"] == pytest.approx(original["perplexity"], rel=0.01)
     assert by_bits["row"][8]["perplexity"] < 1.1 * original["perplexity"]
     assert by_bits["row"][8]["size_mb"] < 0.26 * original["size_mb"]
-    # Fewer bits never help, and 2 bits destroy the model.
+    # 2 bits destroy the model in every scheme.
     for scheme in drift["schemes"]:
         assert by_bits[scheme][2]["perplexity"] > 20 * original["perplexity"]
     # Local scales survive lower bit widths than one scale per tensor.
     assert by_bits["block"][4]["perplexity"] < by_bits["tensor"][4]["perplexity"]
+    # At 4 bits in blocks, the harm comes from scoring tokens with a rounded table.
+    blame = drift["blame"]["block"]
+    assert blame["score_tokens"] > 500
+    for part in ("read_tokens", "positions", "all_but_tables"):
+        assert blame[part] < 30
+    # Away from the tables, a scale per row does contain the outliers.
+    assert drift["blame"]["row"]["all_but_tables"] < 40 < drift["blame"]["tensor"]["all_but_tables"]
     # The sampled rows on the page are real rows of the real matrices.
     weights = read_tensors(export.LESSON, "weights")
     facts = {m["key"]: m for m in read_json(export.LESSON, "matrices")["matrices"]}

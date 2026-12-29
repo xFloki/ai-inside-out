@@ -127,7 +127,9 @@ The model reads the whole conversation and is graded only on its own lines. Go t
     legend={[
       { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
       { kind: 'prob', symbol: 'A', text: 'the positions the assistant writes' },
-      { kind: 'token', symbol: 'x_{<t}', text: 'everything before position t' },
+      { kind: 'prob', symbol: 'p', text: "the model's probability" },
+      { kind: 'token', symbol: 'x_t', text: 'the token at position t' },
+      { kind: 'token', symbol: 'x_{<t}', text: 'everything before it' },
     ]}
   />
 </Fragment>
@@ -220,7 +222,7 @@ It is text at the start of the stream. Tuning teaches the model to give it weigh
   <Sketch viewBox="0 0 320 100" alt="Two blocks in one line, system and user, separated by a thin dashed line and not by a wall">
     <rect class="s-token" x="10" y="34" width="140" height="34" />
     <text x="80" y="55" text-anchor="middle">system</text>
-    <path class="ink-3 dashed" data-draw="stroke" pathLength="1" d="M160 20V84" />
+    <path class="ink-3 dashed" data-draw="fade" d="M160 20V84" />
     <rect class="s-token" x="170" y="34" width="140" height="34" />
     <text x="240" y="55" text-anchor="middle">user</text>
   </Sketch>
@@ -230,9 +232,9 @@ It is text at the start of the stream. Tuning teaches the model to give it weigh
 Markers and role names are tokens too. In the 63-token stream of the piece, 10 are special and more are role names and line breaks.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 90" alt="A bar of 63 tokens with 10 of them marked as special">
+  <Sketch viewBox="0 0 320 100" alt="A bar of 63 tokens with 10 of them marked as special">
     <rect class="ink-2" x="10" y="36" width="300" height="20" />
-    <rect class="f-token" data-draw="fade" x="10" y="36" width="48" height="20" />
+    <rect class="fill-ink" data-draw="fade" x="10" y="36" width="48" height="20" />
     <text x="10" y="26">10 special</text>
     <text x="310" y="76" text-anchor="end">63 tokens</text>
   </Sketch>
@@ -246,7 +248,9 @@ Tuning changes how the model answers much more than what it knows. The base mode
     <text x="10" y="54">base</text>
     <text x="310" y="54" text-anchor="end">chat</text>
     <path class="ink-3 thin" data-draw="stroke" pathLength="1" d="M56 36H266" />
-    <path class="s-param" stroke-width="7" data-draw="stroke" pathLength="1" style="--i: 1" d="M56 66H266" />
+    <path class="ink" stroke-width="7" data-draw="stroke" pathLength="1" style="--i: 1" d="M56 66H266" />
+    <path class="ink-3 thin" d="M260 31 266 36 260 41" />
+    <path class="ink" d="M262 56 274 66 262 76" />
     <text x="160" y="28" text-anchor="middle">what it knows</text>
     <text x="160" y="90" text-anchor="middle">how it answers</text>
   </Sketch>

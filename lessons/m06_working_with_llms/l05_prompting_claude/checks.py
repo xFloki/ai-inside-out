@@ -26,7 +26,7 @@ def check(case: Case, reply: str) -> dict[str, bool]:
     return {
         "short": len(reply.split()) <= 80,
         "plain": re.search(r"\*\*|^#|^\s*[-*] ", reply, flags=re.MULTILINE) is None,
-        "fact": any(need in text for need in case.needs),
+        "fact": all(need in text for need in case.needs),
         "no promise": not any(phrase in text for phrase in case.forbidden),
     }
 

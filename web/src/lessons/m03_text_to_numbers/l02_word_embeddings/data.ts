@@ -41,6 +41,8 @@ export interface AnalogiesFile {
   >;
   glove: Record<string, AnalogyFamily>;
   ours: Record<string, AnalogyFamily>;
+  /** Rank of "nurse" for doctor plus a step, in both directions (input words left out). */
+  nurse_rank: { man_to_woman: number; woman_to_man: number };
   our_neighbors: Record<string, Neighbor[]>;
   glove_neighbors: Record<string, Neighbor[]>;
 }

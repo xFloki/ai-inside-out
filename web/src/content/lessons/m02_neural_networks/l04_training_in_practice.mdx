@@ -11,6 +11,7 @@ updated: 2026-12-29
 ---
 
 import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import OptimizerRace from '@lessons/m02_neural_networks/l04_training_in_practice/OptimizerRace.svelte';
 import TrainingLab from '@lessons/m02_neural_networks/l04_training_in_practice/TrainingLab.svelte';
@@ -147,18 +148,13 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
   ]}
 />
 
-<Quiz
+<Predict
   client:visible
   id="training-bowl"
-  question="Choose “Line fit” and switch on “Standardize x”. Which optimizer settles at the minimum first?"
+  question="In the race piece you choose “Line fit” and switch on “Standardize x”, which makes the bowl round. Which optimizer settles at the minimum first?"
   options={['SGD', 'Momentum', 'Adam']}
   answer={0}
-  explain="SGD settles at step 28, Adam at 47, momentum at 51. On a round bowl the gradient already points at the minimum, and memory of old gradients only causes overshoot."
-  explanations={[
-    '',
-    'Momentum gets close first, then swings past: look at its loss curve bounce.',
-    'Adam overshoots too, though less than momentum.',
-  ]}
+  explain="SGD settles at step 28, Adam at 47, momentum at 51. On a round bowl the gradient already points at the minimum, and memory of old gradients only causes overshoot. Try it in the piece."
 />
 
 <Quiz

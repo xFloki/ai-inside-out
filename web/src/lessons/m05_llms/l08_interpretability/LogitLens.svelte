@@ -77,7 +77,7 @@
       ? sentence.top_tokens[depth][position].map((token, k) => ({
           label: token,
           value: sentence.top_probs[depth][position][k],
-          kind: token === sentence.answer[position] ? ('prob' as const) : ('neutral' as const),
+          kind: 'prob' as const,
         }))
       : [],
   );
@@ -148,7 +148,7 @@
                 max={1}
                 labelWidth="6.5rem"
                 showWhitespace
-                format={(v) => fmtPct(v, v < 0.1 ? 1 : 0)}
+                format={(v) => (v < 0.0005 ? '<0.1%' : fmtPct(v, v < 0.1 ? 1 : 0))}
               />
               <p class="note">
                 The model ends up saying <strong>“{show(sentence.answer[position])}”</strong>. At
@@ -160,12 +160,8 @@
             </section>
           </div>
         </div>
-        <Legend
-          items={[
-            { kind: 'prob', label: 'greener: more certain', mark: 'box' },
-            { kind: 'neutral', label: 'outlined: already the final answer', mark: 'line' },
-          ]}
-        />
+        <Legend items={[{ kind: 'prob', label: 'greener: more certain', mark: 'box' }]} />
+        <p class="key"><span class="outline" aria-hidden="true"></span>already the final answer</p>
       {:else}
         <p class="loading">Loading the lens…</p>
       {/if}
@@ -297,6 +293,20 @@
   .side .note:last-child {
     margin: var(--sp-3) 0 0;
     min-height: 4.5em;
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: var(--sp-1) 0 0;
+    font: 400 var(--fs-00) / 1.4 var(--font-mono);
+    color: var(--text-2);
+  }
+  .outline {
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1px solid var(--text);
+    border-radius: 2px;
   }
   strong {
     color: var(--text);

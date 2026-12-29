@@ -559,7 +559,6 @@
       <Segmented label="Expression" value={example} options={OPTIONS} onchange={selectExample} />
       <Slider
         label="Learning rate"
-        kind="param"
         bind:value={lr}
         min={0.01}
         max={0.5}
@@ -612,7 +611,7 @@
   }
   @media (max-width: 34rem) {
     .headline {
-      min-height: 6.2em;
+      min-height: 3.4em;
       font-size: var(--fs-0);
     }
   }
@@ -635,7 +634,7 @@
     stroke-width: 1.5;
   }
   .edge.is-pending {
-    stroke: var(--line);
+    stroke: var(--text-3);
     stroke-dasharray: 3 4;
   }
   .edge.is-forward {
@@ -691,7 +690,7 @@
     stroke: var(--c-grad);
   }
   .is-pending .body {
-    stroke: var(--line);
+    stroke: var(--text-3);
     stroke-dasharray: 3 4;
   }
   .ring {
@@ -785,7 +784,7 @@
   }
   @media (max-width: 34rem) {
     .story {
-      min-height: 11.5em;
+      min-height: 9em;
     }
   }
 </style>

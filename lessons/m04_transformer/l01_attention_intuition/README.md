@@ -12,10 +12,10 @@ a blend of answers (values).
 
 | File                  | What it does                                                                                   |
 | --------------------- | ---------------------------------------------------------------------------------------------- |
-| `attention.py`        | Attention from scratch in NumPy: `softmax`, a hard dictionary lookup, the soft lookup, a toy   |
+| `attention.py`        | Attention from scratch in NumPy: `softmax`, a hard best-match lookup, the soft lookup, a toy   |
 | `gpt2_traces.py`      | Runs GPT-2 small on five sentences and returns the attention weights of its 144 heads          |
 | `export.py`           | Writes the data the page shows to `web/public/data/m04_transformer/l01_attention_intuition/`   |
-| `test_attention.py`   | Hand-computed values, the dictionary limit, agreement with PyTorch                             |
+| `test_attention.py`   | Hand-computed values, the best-match limit, agreement with PyTorch                             |
 | `test_gpt2_traces.py` | Checks the exported GPT-2 data: rows sum to 1, nothing looks ahead, presets show what they say |
 
 ## Run it
@@ -39,12 +39,12 @@ query from "it": [1. 1.]
    cross   [-2.  0.]   -2.0   -1.41   0.013
  because   [-2. -2.]   -4.0   -2.83   0.003
 soft lookup (attention): [0.929 0.055 0.017]
-hard lookup (dictionary): [1. 0. 0.]
+hard lookup (best match): [1. 0. 0.]
 ```
 
 ## How it works
 
-A dictionary returns the one value whose key equals your query. Attention is the soft version:
+A dictionary returns the one value whose key equals your query, or a `KeyError`. Attention is the soft version:
 it compares a query with every key, turns the comparison scores into weights that sum to 1, and
 returns the weighted average of all the values.
 

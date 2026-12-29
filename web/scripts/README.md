@@ -51,7 +51,9 @@ It fails (exit code 1) on:
 - a page that stops responding for 45 s.
 
 It warns on: the text `undefined` or `NaN` showing inside a piece, a link to an anchor that does
-not exist, an internal link without its trailing slash, a failed request to another host.
+not exist, an internal link without its trailing slash, a failed request to another host, and on the
+phone size a label of a prose drawing (`Sketch`, `Tile`, `KeyIdea`) that leaves its box, runs off the
+drawing or touches another label.
 
 Output, per page, in `web/.verify/<lessonId or route>/` (the folder is emptied first):
 

@@ -3,7 +3,7 @@
     uv run python -m lessons.m10_reinforcement_learning.l03_search_and_self_play.export
 
 Writes to web/public/data/m10_reinforcement_learning/l03_search_and_self_play/. Running it twice
-gives identical files. Takes about a minute on four CPU cores.
+gives identical files. Takes about 40 seconds on four CPU cores.
 """
 
 from __future__ import annotations
@@ -107,6 +107,17 @@ def search_player(simulations: int, evaluate):
     return lambda board, rng: best_move(search(board, simulations, rng, C, evaluate))
 
 
+def filled(values: Values):
+    """The learned values, with the true value for every position that self-play never saw."""
+    learned = learned_evaluation(values)
+
+    def evaluate(board: str, player: str, rng) -> float:
+        # perfect_value speaks for the player to move; the search asks for the one who just moved
+        return learned(board, player, rng) if board in values else (1 - perfect_value(board)) / 2
+
+    return evaluate
+
+
 def one_run(seed: int) -> dict:
     """Train one table by self-play, testing it on the way, then lend it to the search."""
     rng, values = make_rng(seed), new_values()
@@ -123,6 +134,7 @@ def one_run(seed: int) -> dict:
         "random": against_random,
         "rollouts": [losses(search_player(n, rollout), perfect_move, seed) for n in BUDGETS],
         "learned": [losses(search_player(n, learned), perfect_move, seed) for n in BUDGETS],
+        "filled": [losses(search_player(BUDGETS[-1], filled(values)), perfect_move, seed)],
     }
 
 
@@ -146,6 +158,7 @@ def main() -> None:
         "budgets": BUDGETS,
         "search_with_rollouts": average("rollouts"),
         "search_with_table": average("learned"),
+        "search_with_unseen_filled_in": average("filled")[0],
         "trap": {"simulations": trap_budgets, "chose_a_losing_corner": trap},
     }
     print(f"wrote {write_json(LESSON, 'self_play', self_play, seed=0, digits=4)}")

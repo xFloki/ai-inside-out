@@ -111,7 +111,7 @@
             { kind: 'attention', label: 'link to one of its 8 nearest neighbors', mark: 'line' },
           ]}
         />
-        <p class="hint">
+        <p class="hint caveat">
           Positions come from t-SNE, a method that keeps close words close when it flattens 300
           dimensions into 2. Its axes mean nothing, and long distances on the map are not reliable.
         </p>
@@ -221,6 +221,11 @@
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-00);
     color: var(--text-3);
+  }
+  .caveat {
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   .search {
     display: flex;

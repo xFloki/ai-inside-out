@@ -78,6 +78,18 @@ def generator_loss(fake_logits: torch.Tensor) -> torch.Tensor:
 # endregion
 
 
+# region: penalty
+def gradient_penalty(discriminator: nn.Module, real: torch.Tensor) -> torch.Tensor:
+    """R1: how steep D is at the real points, as the mean squared length of its slope there.
+    At the balance D should be flat on the data; this term pulls it that way."""
+    real = real.detach().requires_grad_()
+    (slope,) = torch.autograd.grad(discriminator(real).sum(), real, create_graph=True)
+    return slope.square().sum(dim=1).mean()
+
+
+# endregion
+
+
 # region: train
 def train_gan(
     generator: nn.Module,
@@ -89,9 +101,11 @@ def train_gan(
     lr_g: float = 1e-3,
     lr_d: float = 1e-3,
     d_steps: int = 1,
+    r1: float = 0.0,
     on_step=None,
 ) -> dict[str, list[float]]:
-    """Alternate: ``d_steps`` updates of the discriminator, then one update of the generator."""
+    """Alternate: ``d_steps`` updates of the discriminator, then one update of the generator.
+    ``r1`` is the weight of the gradient penalty on the discriminator; 0 turns it off."""
     opt_g = torch.optim.Adam(generator.parameters(), lr=lr_g, betas=(0.5, 0.999))
     opt_d = torch.optim.Adam(discriminator.parameters(), lr=lr_d, betas=(0.5, 0.999))
     history = {"d_loss": [], "g_loss": []}
@@ -101,8 +115,9 @@ def train_gan(
             fake = generator(_tensor(rng.normal(size=(batch_size, NOISE_DIM))))
             # detach(): this update must not change the generator
             d_loss = discriminator_loss(discriminator(real), discriminator(fake.detach()))
+            penalty = r1 / 2 * gradient_penalty(discriminator, real) if r1 > 0 else 0.0
             opt_d.zero_grad()
-            d_loss.backward()
+            (d_loss + penalty).backward()
             opt_d.step()
 
         fake = generator(_tensor(rng.normal(size=(batch_size, NOISE_DIM))))
@@ -131,8 +146,11 @@ def generate(generator: nn.Module, z: np.ndarray) -> np.ndarray:
 
 
 def probability_real(discriminator: nn.Module, points: np.ndarray) -> np.ndarray:
+    discriminator.eval()  # looking must not change D: spectral norm updates itself in train mode
     with torch.no_grad():
-        return torch.sigmoid(discriminator(_tensor(points)))[:, 0].numpy()
+        p = torch.sigmoid(discriminator(_tensor(points)))[:, 0].numpy()
+    discriminator.train()
+    return p
 
 
 # region: metrics
@@ -154,16 +172,19 @@ def mode_report(points: np.ndarray) -> dict:
 
 
 # region: xy_game
-def xy_game(x: float, y: float, lr: float, steps: int, alternating: bool = False) -> np.ndarray:
+def xy_game(
+    x: float, y: float, lr: float, steps: int, alternating: bool = False, penalty: float = 0.0
+) -> np.ndarray:
     """The smallest two-player game: one player moves x to make x*y small, the other moves y
-    to make x*y large. The balance point is (0, 0). Returns the path, shape (steps + 1, 2)."""
+    to make x*y large. The balance point is (0, 0). ``penalty`` pulls y back to 0, like the
+    gradient penalty pulls D flat. Returns the path, shape (steps + 1, 2)."""
     path = [(x, y)]
     for _ in range(steps):
         new_x = x - lr * y  # gradient of x*y with respect to x is y; x walks downhill
         if alternating:
-            y = y + lr * new_x  # y answers the move x just made
+            y = y + lr * (new_x - penalty * y)  # y answers the move x just made
         else:
-            y = y + lr * x  # both move at once, each using the other's old position
+            y = y + lr * (x - penalty * y)  # both move at once, each using the other's old position
         x = new_x
         path.append((x, y))
     return np.array(path)
@@ -183,7 +204,7 @@ def main() -> None:
     rng = seed_everything(0)
     generator, discriminator = make_generator(), make_discriminator()
     fixed_z = rng.normal(size=(2000, NOISE_DIM))
-    print("\nTraining a GAN on the ring of eight clouds")
+    print("\nTraining a GAN on the ring of eight clouds, with D learning 3x faster than G")
     print("   step   D loss   G loss   clouds covered   points on a cloud")
 
     def report(step: int, history: dict[str, list[float]]) -> None:
@@ -194,7 +215,7 @@ def main() -> None:
                 f"  {step:5d}   {d:6.3f}   {g:6.3f}   {r['covered']:8d} of 8   {r['on_target']:12.0%}"
             )
 
-    train_gan(generator, discriminator, steps=5000, rng=rng, on_step=report)
+    train_gan(generator, discriminator, steps=5000, rng=rng, lr_d=3e-3, on_step=report)
     print(
         "\nAt perfect balance D outputs 0.5 everywhere: D loss = 2 ln 2 = 1.386, G loss = ln 2 = 0.693"
     )

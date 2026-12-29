@@ -11,6 +11,7 @@ updated: 2026-12-29
 ---
 
 import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import DigitLab from '@lessons/m02_neural_networks/l05_cnn/DigitLab.svelte';
 import FilterSlide from '@lessons/m02_neural_networks/l05_cnn/FilterSlide.svelte';
@@ -114,18 +115,14 @@ Trained for 6 <Term id="epoch">epochs</Term> (6 passes over the 60,000 MNIST tra
   ]}
 />
 
-<Quiz
+<Predict
   client:visible
   id="cnn-params"
-  question="The first layer has 8 filters of 3 × 3 on a one-channel image. If the image were 280 × 280 instead of 28 × 28, how many parameters would that layer have?"
-  options={['80', '800', '8,000']}
-  answer={0}
-  explain="Still 8 × 9 weights and 8 biases. A filter's size does not depend on the size of the image it slides over."
-  explanations={[
-    '',
-    'The count does not grow with the image: the same nine weights are reused at every position.',
-    'The count does not grow with the image: the same nine weights are reused at every position.',
-  ]}
+  question="The first layer has 8 filters of 3 × 3 on a one-channel image of 28 × 28. How many parameters would that layer have if the image were 280 × 280?"
+  answer={80}
+  tolerance={0}
+  unit="parameters"
+  explain="Still 8 × 9 weights and 8 biases. The same nine weights are reused at every position, so the count does not depend on the size of the image."
 />
 
 <Quiz

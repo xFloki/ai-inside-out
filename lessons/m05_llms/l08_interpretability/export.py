@@ -8,6 +8,7 @@ takes about 3 minutes on 4 CPU cores, most of it training the sparse autoencoder
 
 * ``lens.json``: the logit lens on six sentences: the top guesses at every layer and position.
 * ``probe.json``: accuracy of a linear probe for "is the subject plural?" at every layer.
+* ``patch.json``: the probability of "Mary" when one block's addition comes from another sentence.
 * ``sae.json``: a 2,048-feature sparse autoencoder on block 6: its quality and twelve features
   with the text that activates them most.
 """
@@ -28,6 +29,7 @@ from lessons.m05_llms.l08_interpretability.logit_lens import (
     read_lens,
     residual_stream,
 )
+from lessons.m05_llms.l08_interpretability.patch import run as run_patching
 from lessons.m05_llms.l08_interpretability.probe import (
     build_sentences,
     last_token_streams,
@@ -123,6 +125,7 @@ def main() -> None:
     meta = {"kind": "real", "model": MODEL_ID}
     write_json(LESSON, "lens", build_lens(model, tokenizer), seed=SEED, digits=3, meta=meta)
     write_json(LESSON, "probe", build_probe(model, tokenizer), seed=SEED, digits=3, meta=meta)
+    write_json(LESSON, "patch", run_patching(model, tokenizer), seed=SEED, digits=3, meta=meta)
     write_json(LESSON, "sae", build_sae(model, tokenizer), seed=SEED, digits=3, meta=meta)
     print(f"Exported data for {LESSON}")
 

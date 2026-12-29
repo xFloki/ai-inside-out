@@ -6,7 +6,7 @@ order: 3
 block: B09
 level: core
 prerequisites: [m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -144,12 +144,12 @@ Gradients flow to $r\,(d_\text{in} + d_\text{out})$ numbers. The model of the pi
 </Fragment>
 </WalkStep>
 <WalkStep title="Merge it or take it off">
-Merging computes $W$ once and stores it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears. Removing puts $W_0$ back.
+Merging computes $W$ once and stores it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears. Removing is simpler still: drop $A$ and $B$, and the layer is $W_0$ again.
 
 <Fragment slot="visual">
   <CodeFromRepo
     file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
-    region="merge_remove"
+    region="lora_merge"
   />
 </Fragment>
 </WalkStep>
@@ -196,8 +196,10 @@ You have read the layer, the attaching and the merging above. The heart of it is
   question="Complete the forward pass of a layer with an adapter. `self.base` is the frozen layer."
   code={`
     def forward(self, x):
-        change = (x @ self.A.T) @ {{1}}
-        return self.base(x) + {{2}} * change
+        low = x @ self.A.T
+        up = low @ {{1}}
+        up = {{2}} * up
+        return self.base(x) + up
   `}
   blanks={[
     {

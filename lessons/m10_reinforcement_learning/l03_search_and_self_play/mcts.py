@@ -1,7 +1,7 @@
 """Monte Carlo tree search from scratch.
 
-The search knows the rules and nothing else. It grows a tree of positions, one node per
-simulation, and spends more simulations on the moves that have turned out well.
+The search knows the rules and nothing else. It grows a tree of positions, at most one
+node per simulation, and spends more simulations on the moves that have turned out well.
 """
 
 from __future__ import annotations

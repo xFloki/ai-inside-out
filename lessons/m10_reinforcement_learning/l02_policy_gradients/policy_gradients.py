@@ -122,8 +122,9 @@ class Training:
     checkpoints: dict[int, np.ndarray] = field(default_factory=dict)
 
 
-# Learning rates (policy, critic): the best of three tried for each method.
-METHODS = {"reinforce": (0.001, 0.0), "baseline": (0.003, 0.3), "actor_critic": (0.03, 0.1)}
+# Learning rates (policy, critic). The policy rate is the best of three tried for each method,
+# by the average over all 400 games of 20 agents.
+METHODS = {"reinforce": (0.001, 0.0), "baseline": (0.002, 0.3), "actor_critic": (0.03, 0.1)}
 
 
 def train(method: str, rng, games: int = 400, keep: tuple[int, ...] = ()) -> Training:

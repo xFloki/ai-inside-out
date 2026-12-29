@@ -75,6 +75,8 @@
   const sx = $derived((x: number) => ((x - domain[0]) / span) * size);
   const sy = $derived((y: number) => size - ((y - domain[0]) / span) * size);
   const count = $derived(labels?.length ?? 0);
+  /** On a small plane the top tick sits right under the corner: the name moves beside it. */
+  const yNameX = $derived(size < 380 ? 26 : 2);
   /** Width of the plate behind a label of mono text at the tick size. */
   const plate = (text: string) => text.length * 7 + 6;
 </script>
@@ -129,8 +131,8 @@
         <text class="axis-name" x={size - w + 1} y={size - 23}>{xName}</text>
       {/if}
       {#if yName}
-        <rect class="tick-plate" x={2} y={2} width={plate(yName)} height={14} rx="2" />
-        <text class="axis-name" x={5} y={13}>{yName}</text>
+        <rect class="tick-plate" x={yNameX} y={2} width={plate(yName)} height={14} rx="2" />
+        <text class="axis-name" x={yNameX + 3} y={13}>{yName}</text>
       {/if}
     </g>
   </svg>

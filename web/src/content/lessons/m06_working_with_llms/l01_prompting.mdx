@@ -6,7 +6,7 @@ order: 1
 block: B11
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -63,7 +63,7 @@ A <Term id="llm">language model</Term> does one thing: given some text, it gives
 <Spread ratio="visual">
 Take one message: "The box arrived crushed and one of the mugs is broken." It belongs to _shipping_. The table shows what the model was most likely to write first, under four prompts.
 
-Each addition closes off something. The instruction says _what to do_. The format rule says _what the answer looks like_. The definitions say _what your words mean_. "Shipping" could mean many things. This store's _shipping_ queue includes parcels that arrive damaged. Without that fact the model leaned the wrong way, and with it the answer is settled.
+Each addition closes off something. The instruction says _what to do_. The format rule says _what the answer looks like_. The definitions say _what your words mean_. With all three in the prompt, the model puts 100% on _shipping_.
 
 <Fragment slot="visual">
 
@@ -97,10 +97,10 @@ To compare prompts you need numbers. Two are enough here:
   min={0}
   max={40}
   step={1}
-  explain="13 of 40, and guessing at random would get about 10. The next section shows where the other 27 went."
+  explain="13 of 40, and guessing at random would get about 10. The table below shows where the other 27 went."
 />
 
-The two measures fail for different reasons, and the switches above show it. These are real answers from Qwen3-1.7B, a small open-source model, always taking the most likely token, with its optional thinking step switched off:
+The two measures fail for different reasons, and the switches above show it. The messages were written for this lesson. The answers are real, recorded from Qwen3-1.7B, a small open-source model, always taking the most likely token, with its option to write out reasoning first switched off:
 
 | Parts of the prompt              | Usable | Right |
 | -------------------------------- | ------ | ----- |
@@ -110,7 +110,7 @@ The two measures fail for different reasons, and the switches above show it. The
 | instruction, format, definitions | 40     | 37    |
 | all five parts                   | 40     | 38    |
 
-In the first row the model starts an explanation. The recording stops after 16 tokens, and by then only 6 of the 40 answers have named the right queue. A program that expects one word cannot use any of them.
+In the first row the model starts an explanation. A program that expects one word cannot use any of them.
 
 The second row is the dangerous one. Every answer is well formed, and 37 of the 40 are the word _billing_. If you only checked the format, you would ship it. The model gives no warning either: in 25 of the 27 wrong answers it gave its first token more than 90%. A high probability says that the model is sure, given this prompt. It does not say that the prompt told it enough.
 
@@ -132,21 +132,21 @@ It is what turns a paragraph into something a program can read: from 0 usable an
 </Fragment>
 </WalkStep>
 <WalkStep title="The definitions say what your words mean">
-This is context, and it is the biggest gain in the table: from 13 right to 37.
+This is the biggest gain in the table: from 13 right to 37. It is tempting to say that the facts did it. A control further down shows that they are only part of the reason.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="definitions" />
 </Fragment>
 </WalkStep>
 <WalkStep title="The examples show the task">
-This is **few-shot prompting**: a handful of solved cases before the real one. Four of them take the model from 13 to 33. They work even without an instruction: format plus examples alone gets 23 right.
+This is <Term id="few-shot">few-shot prompting</Term>: a handful of solved cases before the real one. Four of them take the model from 13 to 33. They work even without an instruction: format plus examples alone gets 23 right.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/tickets.py" region="examples" />
 </Fragment>
 </WalkStep>
 <WalkStep title="The role sets a point of view">
-It goes in the **system prompt**, a separate message that comes before the user's and holds what stays the same for every request. Here it adds one right answer to a prompt that already has the instruction, the definitions and the format rule. It helps more when the instruction is missing: with only definitions and format, the role takes the score from 11 to 25.
+It goes in the <Term id="system-prompt">system prompt</Term>, a separate message that comes before the user's and holds what stays the same for every request. Here it adds one right answer, too few to count, to a prompt that already has the instruction, the definitions and the format rule. In one combination it helps a lot: with only definitions and format, the role takes the score from 11 to 25.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="role" />
@@ -154,7 +154,7 @@ It goes in the **system prompt**, a separate message that comes before the user'
 </WalkStep>
 </Walkthrough>
 
-So the prompt that got 38 right says who the model is, what to do, what each queue covers and what an answer looks like, and shows four solved cases. Most of the gain came from the format rule and the definitions.
+So the prompt that got 38 right says who the model is, what to do, what each queue covers and what an answer looks like, and shows four solved cases. No part does it alone. Without the format rule nothing is usable. With it, the instruction and the definitions together reach 37, and either one without the other gets 13 or 11.
 
 ### Why "billing"?
 
@@ -162,9 +162,24 @@ With an instruction and a format rule, the model overuses _billing_. That name c
 
 <LabelOrder client:visible />
 
-Being named first explains part of it: _billing_ falls from 37 answers to between 17 and 23 when another queue goes first. It is still overused in every order, so the model also leans towards that word by itself. The number of right answers moves between 13 and 25, and no information was added. Researchers have measured related effects on larger scales. Zhao et al. (2021) found that GPT-3 leaned the other way, towards answers placed near the end of the prompt. Sclar et al. (2023) changed only the formatting, such as separators and spacing, and saw accuracy move by up to 76 points.
+Being named first explains part of it: _billing_ falls from 37 answers to between 17 and 23 when another queue goes first. It is still overused in every order, so the model also leans towards that word by itself. Another name can take over too: with _shipping_ first, the model answers _shipping_ 23 times. The number of right answers moves between 13 and 25, and no information was added. Researchers have measured related effects on larger scales. Zhao et al. (2021) found that GPT-3 leaned towards the labels of the last examples in the prompt. Sclar et al. (2023) changed only the formatting, such as separators and spacing, and saw accuracy move by up to 76 points.
 
-The model has to put its probability somewhere. When the prompt does not say enough to separate the options, details that should not matter decide. The cure is more information, not a lucky order: the best of these four orders gets 25 right, and definitions in the original order get 37.
+The model has to put its probability somewhere. When the prompt does little to separate the options, details that should not matter decide.
+
+### Did the facts help, or just the list?
+
+The definitions do two things at once. They repeat the four names as a list, and they say what each one covers. To tell the two apart, keep the list and take out the facts:
+
+<CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/controls.py" region="empty" />
+
+| Between instruction and message | Right, billing first | Right, billing last |
+| ------------------------------- | -------------------- | ------------------- |
+| four empty lines                | 34                   | 21                  |
+| the real definitions            | 37                   | 40                  |
+
+Lines that say nothing get 34 right, almost as many as the definitions. If you stopped there, you would conclude that the facts hardly matter. Move the _billing_ line to the end, and the empty lines fall to 21 while the definitions hold. So here the list alone helps by luck, and the facts make the gain hold.
+
+This is a **control**: a prompt that differs in the one thing you want to explain.
 
 ### Is 38 better than 37?
 
@@ -176,7 +191,7 @@ The prompt is assembled from constants, so an experiment can switch each one:
 
 <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="build" />
 
-Notice the last lines. The message comes last, and with examples it ends in `Queue:`, the same pattern as the solved cases, which cues the model to fill in the label.
+Notice the last lines. The message comes last, and with examples it ends in `Queue:`, the same pattern as the solved cases. That pattern was not enough here: without the format rule, no prompt with examples gave a usable answer.
 
 Scoring is strict on purpose. `"Billing."` is a fine answer for a person and a bug for a program:
 
@@ -186,7 +201,7 @@ Run `uv run python -m lessons.m06_working_with_llms.l01_prompting.experiment` to
 
 ### With real libraries
 
-"System" and "user" are not special to the network. The model's **chat template** turns the messages into one text, with special tokens that mark where each one begins and ends:
+The network has no separate input for "system" and "user". The model's **chat template** turns the messages into one text, with special tokens that mark where each one begins and ends. The model learned to read those marks when it was trained to chat:
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l01_prompting/with_libraries.py"
@@ -228,16 +243,16 @@ Provider APIs apply that template for you. This function works with a local mode
     <text x="26" y="37">be accurate</text>
     <text class="strong" x="340" y="38">?</text>
     <rect class="ink" x="12" y="66" width="300" height="36" rx="4" />
-    <text x="26" y="89">shipping includes damaged parcels</text>
+    <text x="26" y="89">shipping includes damage</text>
     <path class="s-prob" data-draw="stroke" pathLength="1" d="M334 84l9 10 18-22" />
   </Sketch>
 </Fragment>
 </Tile>
-<Tile mark="pitfall" title="Examples that all look alike">
-The model copies what they share, including their label. Use one per case, and include a difficult one.
+<Tile mark="pitfall" title="Trusting any set of examples">
+What they have in common can pull the answers. Here the effect was small: four _billing_ examples got 30 right, and four different ones 33. Measure it on your task.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 120" alt="Three example cards that all say billing lead to an answer that says billing">
+  <Sketch viewBox="0 0 400 120" alt="Three example cards that all say billing lead to an answer with a question mark">
     <rect class="ink-3" x="12" y="12" width="110" height="26" rx="4" /><text x="26" y="30">billing</text>
     <rect class="ink-3" x="12" y="46" width="110" height="26" rx="4" /><text x="26" y="64">billing</text>
     <rect class="ink-3" x="12" y="80" width="110" height="26" rx="4" /><text x="26" y="98">billing</text>
@@ -247,7 +262,7 @@ The model copies what they share, including their label. Use one per case, and i
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Carrying a prompt over untested">
-These numbers belong to one small model. Larger models need less help and break in other places. Keep the 40 messages, and measure again when you change models.
+These numbers belong to one small model. Another model may need less help, or fail on other messages. Keep the 40 messages, and measure again when you change models.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="The same prompt goes to two models; the score of the second is a question mark">
@@ -267,6 +282,7 @@ These numbers belong to one small model. Larger models need less help and break 
 - Name the five parts of a prompt, and the guess each one can remove.
 - Measure a prompt with two numbers: how many answers are usable, and how many are right.
 - Explain why the order of a list can change an answer.
+- Use a control to check why a change helped.
 
 </Recap>
 
@@ -276,11 +292,11 @@ These numbers belong to one small model. Larger models need less help and break 
   question="In the first piece, switch on only Definitions and Format rule. Click some of the dashed squares. Why are many answers not usable?"
   options={[
     'The definitions are too long for the model',
-    'Nothing tells the model to choose a queue for the message, so it often labels it with a word of its own',
+    'No sentence states the task, to decide which of these queues should handle the message, so the model often answers with a word of its own',
     'The answers are longer than one word',
   ]}
   answer={1}
-  explain="You get answers such as 'invoice', 'payment' and 'tracking'. The queue names and the format are in the prompt, but the instruction to decide between them is missing."
+  explain="You get answers such as 'invoice', 'payment' and 'tracking'. The queue names are in the prompt, and the format rule even asks for 'the queue name'. The sentence that states the task is missing, and adding it makes all 40 answers usable."
   explanations={[
     'With the instruction added, the same definitions give 40 usable answers.',
     '',
@@ -331,13 +347,13 @@ These numbers belong to one small model. Larger models need less help and break 
 
 <Fragment slot="hint">
 
-The full prompt still gets "Your website logs me out every few minutes" wrong. In the first piece, select that message (third row) and switch Examples off. What changes, and which of the four examples could be pulling it?
+The full prompt still gets "Your website logs me out every few minutes" wrong. In the first piece, select that message (third row) and switch Examples off. What changes?
 
 </Fragment>
 
 <Fragment slot="solution">
 
-There is no single answer, but start from what the recorded runs show. Instruction, definitions and format reach 37 with about 119 tokens. The role adds 17 tokens and reaches 38. The examples add 69 more, and the total stays at 38: they fix one message and break another, the one about being logged out. Then change one thing at a time. If you tune on these 40 messages, your score on them stops being a fair test: write ten new ones for the final check.
+There is no single answer, but start from what the recorded runs show. Instruction, definitions and format reach 37 with about 119 tokens. The role adds 17 tokens and reaches 38, a difference too small to count. The examples add 69 more, and the total stays at 38: they fix one message and break another, the one about being logged out. Then change one thing at a time. If you tune on these 40 messages, your score on them stops being a fair test: write ten new ones for the final check.
 
 </Fragment>
 </Exercise>

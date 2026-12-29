@@ -17,7 +17,7 @@
 
   let workshop = $state<Workshop | null>(null);
   let applied = $state<string[]>([]);
-  let current = $state('sampling');
+  let current = $state('role');
 
   onMount(async () => {
     workshop = await loadData<Workshop>('m06_working_with_llms/l05_prompting_claude', 'workshop');
@@ -29,6 +29,20 @@
   const refused = $derived(left.some((fix) => fix.rejected));
   const now = $derived(workshop?.fixes.find((fix) => fix.id === current));
 
+  let request = $state<HTMLElement>();
+
+  // Bring the lines that a repair changed into view, inside the panel only.
+  $effect(() => {
+    void applied;
+    const span = request?.querySelector<HTMLElement>('p.is-current');
+    if (!request || !span || applied.length === 0) return;
+    const top = span.offsetTop;
+    const seen =
+      top >= request.scrollTop &&
+      top + span.offsetHeight <= request.scrollTop + request.clientHeight;
+    if (!seen) request.scrollTop = Math.max(0, top - 40);
+  });
+
   function toggle(id: string) {
     current = id;
     applied = fixes.has(id) ? applied.filter((other) => other !== id) : [...applied, id];
@@ -38,7 +52,7 @@
   }
   function reset() {
     applied = [];
-    current = 'sampling';
+    current = 'role';
   }
 </script>
 
@@ -46,7 +60,7 @@
   id="request-workshop"
   title="Repair this request"
   data="real"
-  prompt="The first two repairs make the API accept the request. Do them, then the other six, and watch which lines change."
+  prompt="Switch on one repair at a time and watch which lines change. Which two does the API insist on?"
   source="lessons/m06_working_with_llms/l05_prompting_claude/request.py"
   width="wide"
   grid={false}
@@ -74,7 +88,8 @@
         {REASONS[current]}
       </p>
     </div>
-    <div class="request">
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="request" bind:this={request} tabindex="0" role="region" aria-label="The request">
       {#each blocks as block (block.name)}
         <section>
           <h4>{NAMES[block.name]}</h4>
@@ -173,9 +188,16 @@
     color: var(--text);
   }
   .request {
+    position: relative;
+    height: 35rem;
+    overflow-y: auto;
     min-width: 0;
     padding-left: var(--sp-5);
     border-left: 1px solid var(--line);
+  }
+  .request:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
   }
   h4 {
     margin: 0 0 0.3rem;
@@ -236,6 +258,7 @@
       min-height: 9.5em;
     }
     .request {
+      height: 26rem;
       padding: var(--sp-4) 0 0;
       border-top: 1px solid var(--line);
       border-left: 0;

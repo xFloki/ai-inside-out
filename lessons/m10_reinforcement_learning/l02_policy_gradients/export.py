@@ -3,7 +3,7 @@
     uv run python -m lessons.m10_reinforcement_learning.l02_policy_gradients.export
 
 Writes to web/public/data/m10_reinforcement_learning/l02_policy_gradients/. Running it twice gives
-identical files. Takes about a minute on four CPU cores: it trains 60 agents.
+identical files. Takes about half a minute on four CPU cores: it trains 60 agents.
 """
 
 from __future__ import annotations

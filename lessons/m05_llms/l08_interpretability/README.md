@@ -3,7 +3,7 @@
 > Module 5, Large language models · lesson 8 · [open the interactive page](https://xfloki.github.io/ai-inside-out/llms/interpretability/)
 
 Three ways to read GPT-2 small from the inside: the logit lens, a linear probe with a control, and
-a small sparse autoencoder.
+a small sparse autoencoder. And one way to test a reading: activation patching.
 
 ![Block by block, GPT-2's guess for the word after "The first president of the United States was George" goes from George to Bush to Washington](../../../web/public/media/m05_llms/l08_interpretability/logit-lens.gif)
 
@@ -13,6 +13,7 @@ a small sparse autoencoder.
 | --- | --- |
 | `logit_lens.py` | Collects the residual stream and decodes it after every block |
 | `probe.py` | Trains a linear classifier per depth: is the subject of the sentence plural? |
+| `patch.py` | Replaces what one block adds and measures the effect on the answer |
 | `sae.py` | Trains a sparse autoencoder on the stream after block 6 and lists what activates its features |
 | `export.py` | Writes the data the page shows to `web/public/data/m05_llms/l08_interpretability/` |
 | `test_interpretability.py` | Tests: the stream against the model's real output, ranks by hand, probe, sparsity, exported claims |
@@ -22,6 +23,7 @@ a small sparse autoencoder.
 ```bash
 uv run python -m lessons.m05_llms.l08_interpretability.logit_lens  # seconds
 uv run python -m lessons.m05_llms.l08_interpretability.probe       # under a minute
+uv run python -m lessons.m05_llms.l08_interpretability.patch  # seconds
 uv run python -m lessons.m05_llms.l08_interpretability.sae         # about 2 minutes, trains the dictionary
 uv run python -m lessons.m05_llms.l08_interpretability.export      # regenerate the page's data
 uv run pytest lessons/m05_llms/l08_interpretability                # tests
@@ -54,19 +56,19 @@ Expected output of `probe`:
 400 sentences, for example ['The managers behind the dogs', 'The key near the letters', 'The doctors beside the manager', 'The student next to the dog']
 
 Is the subject plural? Accuracy of a linear probe on 100 held-out sentences
-  embeddings    60%   (shuffled labels:  51%)
-  block  1      88%   (shuffled labels:  40%)
-  block  2      96%   (shuffled labels:  44%)
-  block  3      98%   (shuffled labels:  49%)
-  block  4     100%   (shuffled labels:  50%)
-  block  5     100%   (shuffled labels:  45%)
-  block  6     100%   (shuffled labels:  48%)
-  block  7     100%   (shuffled labels:  48%)
-  block  8     100%   (shuffled labels:  43%)
-  block  9     100%   (shuffled labels:  44%)
-  block 10     100%   (shuffled labels:  45%)
-  block 11     100%   (shuffled labels:  45%)
-  block 12     100%   (shuffled labels:  45%)
+  embeddings    50%   (shuffled labels:  53%)
+  block  1      91%   (shuffled labels:  48%)
+  block  2      95%   (shuffled labels:  47%)
+  block  3     100%   (shuffled labels:  45%)
+  block  4      98%   (shuffled labels:  47%)
+  block  5      99%   (shuffled labels:  45%)
+  block  6     100%   (shuffled labels:  43%)
+  block  7      99%   (shuffled labels:  43%)
+  block  8     100%   (shuffled labels:  45%)
+  block  9     100%   (shuffled labels:  47%)
+  block 10     100%   (shuffled labels:  46%)
+  block 11      98%   (shuffled labels:  46%)
+  block 12      99%   (shuffled labels:  45%)
 ```
 
 Expected output of `sae`:
@@ -89,12 +91,12 @@ feature 1874 (fires on 1.31% of tokens): IUS:[⏎] | IUS:[⏎] | IUS:[⏎] | IUS
 
 ## How it works
 
-A transformer block adds its result to a shared vector, the residual stream, so after block $l$ the
-stream is the embedding plus $l$ additions. The logit lens applies the model's own final
+A transformer block adds its result to a shared vector, the residual stream, so after block $\ell$ the
+stream is the embedding plus $\ell$ additions. The logit lens applies the model's own final
 LayerNorm and unembedding matrix to it early:
 
 $$
-p_l = \mathrm{softmax}\big(W_U \, \mathrm{LN}(x_l)\big)
+\mathbf{p}_\ell = \mathrm{softmax}\big(W_U \, \mathrm{LN}(\mathbf{x}_\ell)\big)
 $$
 
 Nothing is trained. The early rows should be read with care, because those two steps were only ever
@@ -110,11 +112,14 @@ features printed above are picked by rule (evenly spaced among the 300 most freq
 fewer than 5% of tokens), so some have a clear reading and some do not. It is trained on 20,400
 tokens of Shakespeare, which is tiny: expect punctuation and position, not concepts.
 
-All three read; none proves that the model uses what it finds. That takes an intervention.
+These three read; none proves that the model uses what it finds. `patch.py` intervenes: it lets one
+block add what it added in a sentence about Anna. With block 10 swapped, "Mary" falls from 68% to
+18%; with block 9 swapped it stays at 66%.
 
 ## Go deeper
 
-- nostalgebraist, _interpreting GPT: the logit lens_ (2020),
-  [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens).
-- Trenton Bricken and others, _Towards Monosemanticity: Decomposing Language Models With Dictionary
-  Learning_ (2023), [transformer-circuits.pub](https://transformer-circuits.pub/2023/monosemantic-features).
+- nostalgebraist, _interpreting GPT: the logit lens_ (2020), [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens). The post that introduced the technique.
+- Nora Belrose and others, _Eliciting Latent Predictions from Transformers with the Tuned Lens_ (2023), [arXiv:2303.08112](https://arxiv.org/abs/2303.08112). A trained correction for the early rows.
+- Kevin Wang and others, _Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small_ (2022), [arXiv:2211.00593](https://arxiv.org/abs/2211.00593). The "Mary and John" circuit, taken apart by patching.
+- Nelson Elhage and others, _Toy Models of Superposition_ (2022), [arXiv:2209.10652](https://arxiv.org/abs/2209.10652). How a model stores more concepts than dimensions.
+- Trenton Bricken and others, _Towards Monosemanticity: Decomposing Language Models With Dictionary Learning_ (2023), [transformer-circuits.pub](https://transformer-circuits.pub/2023/monosemantic-features). Sparse autoencoders on a small transformer, with an interactive browser of features.
