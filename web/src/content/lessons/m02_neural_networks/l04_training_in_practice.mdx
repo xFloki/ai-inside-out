@@ -131,7 +131,7 @@ The hats mark a correction at step $t$ for both averages starting at zero, with 
 </Fragment>
 </WalkStep>
 <WalkStep title="Adam: divide one by the other">
-The square root turns a squared size back into a size. A parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size: about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions.
+The square root turns a squared size back into a size. A parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size: about $\eta$ per step while the gradient keeps its sign, and less once it shrinks or starts to flip. On the ravine, Adam's first step is 0.1 in both directions.
 
 This division on its own, without the first average, is an older optimizer called **RMSProp**.
 
@@ -159,13 +159,13 @@ The saddle slopes down along $x$ to a flat point, and the only way on is sideway
 <Predict
   client:visible
   id="training-bowl"
-  question="In the race piece you choose “Line fit” and switch on “Standardize x”, which makes the bowl round. Which optimizer settles at the minimum first?"
+  question="In the race piece you choose “Line fit” and switch on “Standardize x”, which makes the bowl round. At the starting learning rates, which optimizer settles at the minimum first?"
   options={['SGD', 'Momentum', 'Adam']}
   answer={0}
-  explain="SGD settles at step 28, Adam at 47, momentum at 51. On a round bowl the gradient already points at the minimum, and memory of old gradients only causes overshoot. Try it in the piece."
+  explain="SGD settles at step 28, Adam at 47, momentum at 51. At this learning rate SGD already takes big enough steps, so the extra speed of momentum turns into overshoot. Lower both sliders to 0.03 and momentum wins."
 />
 
-No rule wins everywhere. Memory helps when the surface is awkward and costs time when it is not.
+No rule wins everywhere. Memory helps when the steps are too small in some direction, and costs time when they are already large enough.
 
 So which would you pick? Start with Adam: it copes with gradients of very different sizes, and its usual learning rate of 0.001 is often a workable first try. Try SGD with momentum when you have time to tune the learning rate, and compare the two on validation data.
 
@@ -383,13 +383,13 @@ A loss that explodes, or that does not move at all, is a learning-rate problem f
   <Fragment slot="solution">
     The factor is $-1.1$. So $y$ goes $0.8 \to -0.88 \to 0.968$, growing by 10% per step, while
     $x$ shrinks by 2.1% per step: $-2 \to -1.958 \to -1.917$. After 150 steps $y$ is about
-    $0.8 \cdot 1.1^{150} \approx 1.3$ million. Check it in the piece with the slider at 0.021.
+    $0.8 \cdot 1.1^{150} \approx 1.3$ million. In the piece, SGD is marked as diverged with the slider at 0.021.
   </Fragment>
 </Exercise>
 
 ## Go deeper
 
-- Gabriel Goh, _Why Momentum Really Works_ (Distill, 2017). An interactive article on exactly the ravine picture, with the math of why momentum's limit is higher.
+- Gabriel Goh, [_Why Momentum Really Works_](https://distill.pub/2017/momentum/) (Distill, 2017). An interactive article on exactly the ravine picture, with the math of why momentum's limit is higher.
 - Diederik Kingma and Jimmy Ba, _Adam: A Method for Stochastic Optimization_ (2014), [arXiv:1412.6980](https://arxiv.org/abs/1412.6980). Its Algorithm 1 is the code above.
 - Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun, _Delving Deep into Rectifiers_ (2015), [arXiv:1502.01852](https://arxiv.org/abs/1502.01852). Where the $2/n$ rule for ReLU comes from.
 - Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever and Ruslan Salakhutdinov, _Dropout: A Simple Way to Prevent Neural Networks from Overfitting_ (2014).
