@@ -55,7 +55,7 @@ def main() -> None:
     X, y = toy_dataset("moons")
     model = torch_mlp([2, 4, 4, 1])
     loss = train_torch(
-        model, torch.tensor(X, dtype=torch.float32), torch.tensor(y, dtype=torch.float32), 1.0, 1000
+        model, torch.tensor(X, dtype=torch.float32), torch.tensor(y, dtype=torch.float32), 0.3, 3000
     )
     with torch.no_grad():
         p = torch.sigmoid(model(torch.tensor(X, dtype=torch.float32))[:, 0]).numpy()

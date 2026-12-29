@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 
 import numpy as np
 import pytest
@@ -106,26 +107,27 @@ def test_training_matches_pytorch_step_for_step():
     X, y = toy_dataset("moons")
     params = make([2, 4, 4, 1], seed=1)
     model = load_params(torch_mlp([2, 4, 4, 1]).double(), params)
-    ours = train(params, X, y, lr=1.0, steps=50)[-1]
-    theirs = train_torch(model, torch.from_numpy(X), torch.from_numpy(y), lr=1.0, steps=50)
+    ours = train(params, X, y, lr=0.3, steps=50)[-1]
+    theirs = train_torch(model, torch.from_numpy(X), torch.from_numpy(y), lr=0.3, steps=50)
     assert ours == pytest.approx(theirs, abs=1e-9)
 
 
 def test_loss_goes_down_and_moons_are_solved():
     X, y = toy_dataset("moons")
     params = make([2, 4, 4, 1])
-    losses = train(params, X, y, lr=1.0, steps=1000)
+    losses = train(params, X, y, lr=0.3, steps=1500)
     assert losses[-1] < 0.1 < losses[0]
+    assert all(later < earlier for earlier, later in itertools.pairwise(losses))  # no spikes
     assert accuracy(params, X, y) > 0.97
 
 
 def test_one_neuron_cannot_solve_circles_but_three_hidden_neurons_can():
     X, y = toy_dataset("circles")
     single = make([2, 1])
-    train(single, X, y, lr=1.0, steps=1000)
+    train(single, X, y, lr=0.3, steps=1500)
     assert accuracy(single, X, y) < 0.7
     hidden = make([2, 3, 1])
-    train(hidden, X, y, lr=1.0, steps=1000)
+    train(hidden, X, y, lr=0.3, steps=1500)
     assert accuracy(hidden, X, y) > 0.97
 
 
@@ -136,7 +138,7 @@ def test_zero_initialisation_never_breaks_the_symmetry():
         {"W": np.zeros((3, 2)), "b": np.zeros(3)},
         {"W": np.zeros((1, 3)), "b": np.zeros(1)},
     ]
-    train(params, X, y, lr=1.0, steps=200)
+    train(params, X, y, lr=0.3, steps=500)
     assert np.allclose(params[0]["W"], params[0]["W"][0])  # all three rows are the same neuron
     assert accuracy(params, X, y) < 0.7
 

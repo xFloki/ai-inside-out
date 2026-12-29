@@ -36,18 +36,21 @@ from lessons.m02_neural_networks.l02_mlp.mlp import (
 LESSON = "m02_neural_networks/l02_mlp"
 SEED = 0
 ACTIVATION = "tanh"
-LEARNING_RATE = 1.0
+LEARNING_RATE = 0.3
 
 # One preset per dataset: the smallest network that solves it comfortably.
 PRESETS = [
     {"dataset": "blobs", "sizes": [2, 1], "steps": 300},
-    {"dataset": "circles", "sizes": [2, 3, 1], "steps": 1000},
-    {"dataset": "xor", "sizes": [2, 4, 1], "steps": 1000},
-    {"dataset": "moons", "sizes": [2, 4, 4, 1], "steps": 1000},
-    {"dataset": "spiral", "sizes": [2, 8, 8, 1], "steps": 2000},
+    {"dataset": "circles", "sizes": [2, 3, 1], "steps": 1500},
+    {"dataset": "xor", "sizes": [2, 4, 1], "steps": 1500},
+    {"dataset": "moons", "sizes": [2, 4, 4, 1], "steps": 1500},
+    {"dataset": "spiral", "sizes": [2, 8, 8, 1], "steps": 4000},
 ]
 CHECK_STEPS = [0, 1, 2, 5, 10, 20, 50, 100, 200, 300]  # where the browser code is compared
 CURVE_EVERY = 10
+# The Intuition figure: the circles preset trained for longer, so its three edges are crisp.
+FEATURE_SIZES = [2, 3, 1]
+FEATURE_STEPS = 3000
 MAP_SIZE = 40
 PROBES = {"inside": [0.1, 0.2], "outside": [0.8, 0.5]}
 
@@ -84,11 +87,10 @@ def reference_run(dataset: str, sizes: list[int], steps: int) -> dict:
 
 
 def circle_features() -> dict:
-    preset = next(p for p in PRESETS if p["dataset"] == "circles")
     rng = seed_everything(SEED)
     X, y = toy_dataset("circles")
-    params = init_mlp(preset["sizes"], rng, ACTIVATION)
-    losses = train(params, X, y, lr=LEARNING_RATE, steps=preset["steps"], activation=ACTIVATION)
+    params = init_mlp(FEATURE_SIZES, rng, ACTIVATION)
+    losses = train(params, X, y, lr=LEARNING_RATE, steps=FEATURE_STEPS, activation=ACTIVATION)
     hidden_maps, output_map = neuron_maps(params, MAP_SIZE, ACTIVATION)
     probes = {}
     for label, point in PROBES.items():
@@ -96,8 +98,9 @@ def circle_features() -> dict:
         z_out = hidden[0] @ params[1]["W"][0] + params[1]["b"][0]
         probes[label] = {"x": point, "hidden": hidden[0], "z": z_out, "p": p[0, 0]}
     return {
-        "sizes": preset["sizes"],
-        "steps": preset["steps"],
+        "sizes": FEATURE_SIZES,
+        "steps": FEATURE_STEPS,
+        "lr": LEARNING_RATE,
         "loss": losses[-1],
         "accuracy": accuracy(params, X, y, ACTIVATION),
         "params": params,

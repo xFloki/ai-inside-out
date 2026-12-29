@@ -127,7 +127,7 @@ def train(
     X: np.ndarray,
     y: np.ndarray,
     *,
-    lr: float = 0.5,
+    lr: float = 0.3,
     steps: int = 1000,
     activation: str = "tanh",
 ) -> list[float]:
@@ -191,10 +191,10 @@ def neuron_maps(params: Params, n: int = 32, activation: str = "tanh") -> list[n
 def main() -> None:
     demos = [
         ("blobs", [2, 1], 300),
-        ("circles", [2, 3, 1], 1000),
-        ("xor", [2, 4, 1], 1000),
-        ("moons", [2, 4, 4, 1], 1000),
-        ("spiral", [2, 8, 8, 1], 2000),
+        ("circles", [2, 3, 1], 1500),
+        ("xor", [2, 4, 1], 1500),
+        ("moons", [2, 4, 4, 1], 1500),
+        ("spiral", [2, 8, 8, 1], 4000),
     ]
     print(
         f"{'dataset':8s} {'layers':14s} {'params':>7s} {'steps':>6s} {'loss':>16s} {'accuracy':>9s}"
@@ -203,7 +203,7 @@ def main() -> None:
         rng = seed_everything(0)
         X, y = toy_dataset(name)
         params = init_mlp(sizes, rng)
-        losses = train(params, X, y, lr=1.0, steps=steps)
+        losses = train(params, X, y, lr=0.3, steps=steps)
         print(
             f"{name:8s} {'-'.join(map(str, sizes)):14s} {count_parameters(params):7d} {steps:6d} "
             f"{losses[0]:7.3f} -> {losses[-1]:.3f} {accuracy(params, X, y):9.1%}"
