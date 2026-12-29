@@ -56,7 +56,13 @@ export function placeBubbles(requests: readonly BubbleRequest[], width: number):
       y = hit.y - hit.height - GAP;
     }
     y = Math.max(h + GAP, y);
-    placed[i] = { x, y, width: w, height: h, lifted: request.y - y > 14 };
+    placed[i] = {
+      x,
+      y,
+      width: w,
+      height: h,
+      lifted: request.y - y > 14 || Math.abs(request.x - x) > 14,
+    };
   }
   return placed;
 }

@@ -15,7 +15,9 @@
     unlit_escape: number;
   }
   let rows = $state.raw<Row[]>([]);
-  let caution = $state(0);
+  /** At 0 two of the three lines sit on top of each other. */
+  const START = 0.2;
+  let caution = $state(START);
   onMount(async () => {
     rows = (await loadData<{ caution_sweep: Row[] }>('m13_capstones/c05_secret_word', 'stats'))
       .caution_sweep;
@@ -35,11 +37,11 @@
   id="unlit-caution"
   title="How careful should the lit be?"
   data="real"
-  prompt="Drag the caution up and watch the unlit’s right guesses fall by half."
+  prompt="Drag the caution from 0 to 1 and watch the unlit’s right guesses fall by half."
   source="lessons/m13_capstones/c05_secret_word/export.py"
   width="text"
   grid={false}
-  onreset={() => (caution = 0)}
+  onreset={() => (caution = START)}
 >
   <LineChart
     label="Share of 800 bot matches that end each way, by caution of the lit bots"
