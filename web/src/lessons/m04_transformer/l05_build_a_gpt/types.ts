@@ -40,4 +40,6 @@ export interface Anatomy {
   offsets: number[];
   heads: { layer: number; head: number; by_offset: number[]; to_newline: number }[];
   stops: { label: string; loss: number; accuracy: number }[];
+  /** The whole model with one sublayer switched off, one row per sublayer. */
+  without: { label: string; loss: number; accuracy: number }[];
 }
