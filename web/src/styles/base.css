@@ -118,6 +118,8 @@ pre {
 }
 
 :not(pre) > code {
+  /* Long paths and commands must wrap on phones instead of widening the page. */
+  overflow-wrap: anywhere;
   background: var(--paper-sunk);
   padding: 0.1em 0.35em;
   border-radius: var(--r-chip);

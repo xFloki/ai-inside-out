@@ -206,4 +206,9 @@
     color: var(--text-3);
     border-left-color: var(--line);
   }
+  /* Filmed at 1280x720: enlarge the matrices so that the numbers stay readable in a 720px GIF. */
+  :global(html.is-capture) .equation,
+  :global(html.is-capture) .explain {
+    zoom: 1.7;
+  }
 </style>

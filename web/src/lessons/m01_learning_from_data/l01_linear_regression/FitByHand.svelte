@@ -1,0 +1,211 @@
+<!--
+  Fit a line to three points by hand: two sliders, three squared errors, one
+  loss. The learner does the job gradient descent will do, and feels why a
+  single number to minimize is useful.
+-->
+<script lang="ts">
+  import { Piece, Slider, Readout, Legend, ElementSize } from '@kit';
+  import { fmt } from '@core/format';
+  import { clamp } from '@core/math';
+  import { fitClosedForm, mseLoss, type Point } from './gd';
+
+  // The three points worked through in the lesson text.
+  const POINTS: Point[] = [
+    [0, 1],
+    [1, 3],
+    [2, 2],
+  ];
+  const START = { w: 1, b: 0 };
+  const best = fitClosedForm(POINTS);
+  const bestLoss = mseLoss(POINTS, best.w, best.b);
+
+  let w = $state(START.w);
+  let b = $state(START.b);
+
+  const box = new ElementSize(560, 340);
+  const X: [number, number] = [-0.6, 3.4];
+  const Y: [number, number] = [-0.6, 4.4];
+  const PAD = { top: 10, right: 12, bottom: 24, left: 28 };
+
+  // One unit must be the same length on both axes, or the squares would not be square.
+  const unit = $derived(Math.min((box.width - PAD.left - PAD.right) / (X[1] - X[0]), 76));
+  const height = $derived(Math.round(unit * (Y[1] - Y[0]) + PAD.top + PAD.bottom));
+  const left = $derived(PAD.left + (box.width - PAD.left - PAD.right - unit * (X[1] - X[0])) / 2);
+  const sx = (x: number) => left + (x - X[0]) * unit;
+  const sy = (y: number) => PAD.top + (Y[1] - y) * unit;
+
+  const loss = $derived(mseLoss(POINTS, w, b));
+  const found = $derived(loss < bestLoss + 0.02);
+  const errors = $derived(
+    POINTS.map(([x, y]) => {
+      const prediction = w * x + b;
+      const error = prediction - y;
+      const side = Math.abs(error) * unit;
+      return {
+        x,
+        y,
+        prediction,
+        error,
+        // The square sits beside the error line, on the side with more room.
+        rect: { x: sx(x) - (x >= 2 ? side : 0), y: sy(Math.max(y, prediction)), side },
+      };
+    }),
+  );
+
+  function reset() {
+    w = START.w;
+    b = START.b;
+  }
+</script>
+
+<Piece
+  id="fit-by-hand"
+  title="Fit the line by hand"
+  data="illustrative"
+  prompt="Move w and b until the loss is as low as you can get it. Can you get below 0.51?"
+  source="web/src/lessons/m01_learning_from_data/l01_linear_regression/FitByHand.svelte"
+  width="text"
+  grid={false}
+  onreset={reset}
+>
+  <div use:box.observe>
+    <svg
+      width={box.width}
+      {height}
+      role="img"
+      aria-label={`Three points and the line y = ${fmt(w)} x + ${fmt(b)}. Each point's error is drawn as a square. The loss is ${fmt(loss)}.`}
+    >
+      {#each [0, 1, 2, 3] as t (t)}
+        <line
+          class="grid"
+          class:is-zero={t === 0}
+          x1={sx(t)}
+          x2={sx(t)}
+          y1={sy(Y[1])}
+          y2={sy(Y[0])}
+        />
+        <text class="tick" x={sx(t)} y={height - 6} text-anchor="middle">{t}</text>
+      {/each}
+      {#each [0, 1, 2, 3, 4] as t (t)}
+        <line
+          class="grid"
+          class:is-zero={t === 0}
+          x1={sx(X[0])}
+          x2={sx(X[1])}
+          y1={sy(t)}
+          y2={sy(t)}
+        />
+        <text class="tick" x={sx(X[0]) - 7} y={sy(t) + 4} text-anchor="end">{t}</text>
+      {/each}
+
+      {#each errors as e (e.x)}
+        <rect
+          class="square"
+          x={e.rect.x}
+          y={e.rect.y}
+          width={e.rect.side}
+          height={e.rect.side}
+          rx="2"
+        />
+      {/each}
+      <line
+        class="model"
+        x1={sx(X[0])}
+        x2={sx(X[1])}
+        y1={clamp(sy(w * X[0] + b), -2000, 2000)}
+        y2={clamp(sy(w * X[1] + b), -2000, 2000)}
+      />
+      {#each errors as e (e.x)}
+        <line class="error" x1={sx(e.x)} x2={sx(e.x)} y1={sy(e.y)} y2={sy(e.prediction)} />
+        <circle class="dot" cx={sx(e.x)} cy={sy(e.y)} r="6" />
+        <text
+          class="label"
+          x={sx(e.x) + (e.x >= 2 ? 10 : -10)}
+          y={sy(e.y) + (e.error > 0 ? -10 : 18)}
+          text-anchor={e.x >= 2 ? 'start' : 'end'}
+        >
+          {fmt(e.error * e.error)}
+        </text>
+      {/each}
+    </svg>
+  </div>
+
+  {#snippet readout()}
+    <Readout label="loss" hint="mean of the squares" value={fmt(loss)} kind="grad" large />
+    <Readout label="lowest possible" value={fmt(bestLoss)} />
+    <p class="verdict" aria-live="polite">
+      {#if found}
+        That is the best line there is for these three points.
+      {:else if loss < 1}
+        Close. Each square is one point's error, squared.
+      {:else}
+        The big square is the point the line misses most.
+      {/if}
+    </p>
+    <Legend
+      items={[
+        { kind: 'token', label: 'data', mark: 'dot' },
+        { kind: 'prob', label: 'prediction', mark: 'line' },
+        { kind: 'grad', label: 'squared error', mark: 'box' },
+      ]}
+    />
+  {/snippet}
+
+  {#snippet controls()}
+    <Slider label="w, the slope" bind:value={w} min={-1} max={2} step={0.05} kind="param" />
+    <Slider label="b, the height" bind:value={b} min={-1} max={3} step={0.05} kind="param" />
+  {/snippet}
+</Piece>
+
+<style>
+  svg {
+    display: block;
+  }
+  .grid {
+    stroke: var(--grid);
+  }
+  .grid.is-zero {
+    stroke: var(--grid-strong);
+  }
+  .tick,
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .label {
+    font-size: 12px;
+    fill: var(--text);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+  }
+  .square {
+    fill: color-mix(in oklab, var(--c-grad) 30%, var(--surface));
+    stroke: var(--c-grad);
+    stroke-width: 1;
+  }
+  .error {
+    stroke: var(--c-grad);
+    stroke-width: 2;
+  }
+  .model {
+    stroke: var(--c-prob);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .dot {
+    fill: var(--c-token);
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
+  .verdict {
+    flex: 1 1 14rem;
+    margin: 0;
+    align-self: center;
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    color: var(--text);
+  }
+</style>

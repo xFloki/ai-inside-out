@@ -63,6 +63,7 @@ def test_parse_tool_call_tags_handles_several_and_broken_json():
 def test_split_thinking():
     assert split_thinking("<think>\n2+2 is 4\n</think>\n\nFour.") == ("2+2 is 4", "Four.")
     assert split_thinking("Four.") == ("", "Four.")
+    assert split_thinking("<think>Let me see, 2+2") == ("Let me see, 2+2", "")
 
 
 def test_backends_default_models(monkeypatch):
@@ -120,6 +121,7 @@ def test_local_llm_calls_a_tool_with_real_weights():
     second = llm.chat(history, tools=[WEATHER], max_tokens=80)
     assert second.stop_reason == "end"
     assert "rain" in second.text.lower()
+    assert llm.count_tokens(history, [WEATHER]) == second.usage.input_tokens
     cut = llm.chat([Message.user("Write a long poem about the sea.")], max_tokens=8)
     assert cut.stop_reason == "max_tokens"
     assert cut.usage.output_tokens == 8

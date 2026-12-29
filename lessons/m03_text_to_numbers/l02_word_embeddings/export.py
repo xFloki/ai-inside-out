@@ -129,7 +129,6 @@ def export_training(checkpoint: dict) -> tuple[list[str], np.ndarray]:
         "batch_size": train_script.BATCH_SIZE,
         "learning_rate": train_script.LEARNING_RATE,
         "total_steps": int(checkpoint["total_steps"]),
-        "train_seconds": round(float(checkpoint["seconds"]), -1),
         "loss": {"every": train_script.LOSS_EVERY, "values": loss},
         "snapshot_steps": steps,
         "probes": probes,
