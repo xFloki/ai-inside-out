@@ -55,7 +55,7 @@
   }: Props = $props();
 
   const box = new ElementSize(480, 150);
-  const M = { top: 20, right: 14, bottom: 22, left: 38 };
+  const M = { top: 20, right: 14, bottom: 34, left: 38 };
   const MAX_POINTS = 240;
 
   const width = $derived(Math.max(160, box.width));
@@ -160,13 +160,13 @@
         </text>
       {/each}
       {#each xTicks as t (t)}
-        <text class="tick" x={sx(t)} y={height - 6} text-anchor={t >= maxStep ? 'end' : 'middle'}>
+        <text class="tick" x={sx(t)} y={sy(0) + 14} text-anchor={t >= maxStep ? 'end' : 'middle'}>
           {t}
         </text>
       {/each}
       <line class="axis" x1={M.left} x2={width - M.right} y1={sy(0)} y2={sy(0)} />
       <text class="axis-name" x={2} y={10}>{yLabel}</text>
-      <text class="axis-name" x={M.left - 8} y={height - 6} text-anchor="end">step</text>
+      <text class="axis-name" x={width - M.right} y={height - 4} text-anchor="end">step</text>
 
       {#each series as s, i (s.label)}
         <path class="line" class:is-dashed={s.dashed} d={paths[i]} style:stroke={kindVar(s.kind)} />
@@ -211,6 +211,10 @@
   .plot {
     position: relative;
     min-width: 0;
+  }
+  /* The page's prose spacing for list items must not reach the legend. */
+  .chart :global(li) {
+    margin: 0;
   }
   svg {
     display: block;

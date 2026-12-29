@@ -155,6 +155,13 @@ def test_exported_tradeoff_is_complete_and_consistent():
         )
 
 
+def test_leaving_out_the_query_prefix_costs_a_lot():
+    data = read_json(LESSON, "tradeoff")
+    arctic = next(m for m in data["models"] if m["id"] == "arctic_m")
+    full = next(s for s in arctic["settings"] if s["dim"] == 768 and s["precision"] == "float32")
+    assert arctic["without_query_prompt"]["recall_at_10"] < full["recall_at_10"] - 0.2
+
+
 def test_exported_examples_match_the_settings():
     data = read_json(LESSON, "tradeoff")
     examples = read_json(LESSON, "examples")

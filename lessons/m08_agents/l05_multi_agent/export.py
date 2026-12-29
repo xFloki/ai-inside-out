@@ -63,7 +63,7 @@ def build_a2a() -> dict:
 
 def main() -> None:
     seed_everything(SEED)
-    runs = write_json(LESSON, "runs", build_runs(), seed=SEED, digits=2)
+    runs = write_json(LESSON, "runs", build_runs(), seed=SEED, digits=4)
     write_json(LESSON, "a2a", build_a2a(), seed=SEED)
     print(f"wrote {runs} ({runs.stat().st_size / 1024:.0f} KB) and a2a.json")
 

@@ -3,12 +3,22 @@
  * The course map: every module and lesson in order, generated from the
  * curriculum manifest. Lessons that are not written yet are listed as planned
  * and are not links.
+ *
+ * Saved progress is drawn on top in the browser (progress-marks.ts): a mark after each lesson
+ * that was opened, started or finished, the best score of each module test, and under the map
+ * a key to the marks with the reset. The slots are empty and fixed in size on the server, so
+ * without JavaScript or storage the map is the plain list.
  */
-import { getCourse } from '@/lib/course';
+import { getCourse, getModuleQuestions, moduleTestHref } from '@/lib/course';
 import { moduleNumber } from '@/data/curriculum';
 import { moduleHref } from '@core/paths';
 
 const course = await getCourse();
+// Modules that have a test page in this build.
+const tested = new Set<string>();
+for (const m of course) {
+  if ((await getModuleQuestions(m.spec.id)).length > 0) tested.add(m.spec.id);
+}
 ---
 
 <ol class="map" id="course">
@@ -44,12 +54,62 @@ const course = await getCourse();
             )}
             {l.state === 'planned' && <span class="state">planned</span>}
             {l.state === 'draft' && <span class="state">draft</span>}
+            {l.href && <span class="pmark" data-lesson-id={l.spec.id} />}
           </li>
         ))}
+        {tested.has(m.spec.id) && (
+          <li class="lesson is-test" data-module-test={m.spec.id}>
+            <svg class="target" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="6" cy="6" r="1.5" fill="currentColor" />
+            </svg>
+            <a href={moduleTestHref(m.spec.id)}>Module test</a>
+            <span class="best num" data-test-best />
+          </li>
+        )}
       </ol>
     </li>
   ))}
 </ol>
+
+<div class="map-foot" id="progress" data-progress-panel>
+  <p class="key">
+    <span class="key-title">Your progress</span>
+    <span class="key-item">
+      <span class="pmark" data-mark-key="seen" />
+      opened
+    </span>
+    <span class="key-item">
+      <span class="pmark" data-mark-key="started" />
+      some exercises done
+    </span>
+    <span class="key-item">
+      <span class="pmark" data-mark-key="done" />
+      all exercises done
+    </span>
+  </p>
+  <div class="reset" data-progress-reset>
+    <p class="note">Progress is saved in this browser only.</p>
+    <button type="button" class="text-button" data-reset-ask>
+      Reset my progress
+    </button>
+    <span class="confirm" data-reset-confirm hidden>
+      <span>Reset everything?</span>
+      <button type="button" class="small-button" data-reset-yes>
+        Yes, reset
+      </button>
+      <button type="button" class="small-button" data-reset-no>
+        Cancel
+      </button>
+    </span>
+    <span class="status" role="status" data-reset-status></span>
+  </div>
+</div>
+
+<script>
+  import { initProgressMarks } from '@/components/progress-marks';
+  initProgressMarks();
+</script>
 
 <style>
   .map {
@@ -140,12 +200,128 @@ const course = await getCourse();
     font-size: var(--fs-00);
     color: var(--ink-3);
   }
+
+  /* A lesson's progress mark. The slot keeps its size while it is empty. */
+  .pmark {
+    flex: none;
+    align-self: center;
+    display: inline-grid;
+    place-items: center;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--ink);
+  }
+  .is-test {
+    align-items: center;
+  }
+  .is-test a {
+    font-weight: 600;
+  }
+  .target {
+    flex: none;
+    /* Sits in the lamp's place; 12px against the lamp's 8px, so pull it back into line. */
+    margin-inline: -0.125rem;
+    color: var(--ink);
+  }
+  .best {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-width: 5.5rem;
+    font-size: var(--fs-00);
+    color: var(--ink-2);
+  }
+
+  /* Under the map: the key to the marks, and the reset. Shown once the script has run. */
+  .map-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2) var(--sp-6);
+    min-height: 4.25rem;
+    padding-top: var(--sp-4);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+    scroll-margin-top: 5rem;
+    visibility: hidden;
+  }
+  .map-foot[data-ready] {
+    visibility: visible;
+  }
+  .key,
+  .reset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-4);
+  }
+  .key-title {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .confirm {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    color: var(--ink);
+  }
+  .confirm[hidden],
+  .text-button[hidden] {
+    display: none;
+  }
+  .text-button,
+  .small-button {
+    min-height: 2.75rem;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .text-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  }
+  .text-button:hover {
+    text-decoration-color: currentColor;
+  }
+  .small-button {
+    padding: 0 var(--sp-4);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-ctl);
+    background: var(--paper-raised);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    font-weight: 600;
+  }
+  .small-button:hover {
+    background: color-mix(in oklab, var(--ink) 12%, var(--paper-raised));
+  }
+  .status:empty {
+    display: none;
+  }
   @media (max-width: 52rem) {
     .module {
       grid-template-columns: 1fr;
     }
     .lessons {
       padding-left: 2.75rem;
+    }
+    .map-foot {
+      min-height: 9rem;
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: flex-start;
     }
   }
 </style>

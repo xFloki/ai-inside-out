@@ -92,6 +92,10 @@ def search_binary(query: np.ndarray, corpus_bits: np.ndarray, k: int) -> np.ndar
     return top_k(-hamming_distance(to_binary(query), corpus_bits).astype(np.int32), k)
 
 
+# endregion
+
+
+# region: rescore
 def search_binary_rescored(
     query: np.ndarray, corpus_bits: np.ndarray, k: int, oversample: int = 4
 ) -> np.ndarray:

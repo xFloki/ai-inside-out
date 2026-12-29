@@ -134,6 +134,7 @@ def build() -> dict:
         "tools": [{"name": tool.name, "description": tool.description} for tool in SHOP_TOOLS],
         "files": [{"path": path, "content": content} for path, content in sorted(FILES.items())],
         "runs": runs,
+        "withoutStop": recording["without_stop"],
     }
 
 

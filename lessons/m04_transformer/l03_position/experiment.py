@@ -40,7 +40,7 @@ def rope_torch(x: torch.Tensor) -> torch.Tensor:
 class TinyAttention(nn.Module):
     """Token embedding, one attention head, and a layer that reads out the answer."""
 
-    def __init__(self, scheme: str):
+    def __init__(self, scheme: str, learned_scale: float = 0.02):
         super().__init__()
         self.scheme = scheme
         self.embed = nn.Embedding(VOCAB, D_MODEL)
@@ -49,7 +49,8 @@ class TinyAttention(nn.Module):
         self.value = nn.Linear(D_MODEL, D_MODEL)
         self.unembed = nn.Linear(D_MODEL, VOCAB)
         if scheme == "learned":
-            self.positions = nn.Parameter(torch.randn(N_TOKENS, D_MODEL) * 0.02)  # trained
+            table = torch.randn(N_TOKENS, D_MODEL) * learned_scale
+            self.positions = nn.Parameter(table)  # trained
         if scheme == "sinusoidal":
             table = torch.tensor(sinusoidal_encoding(N_TOKENS, D_MODEL), dtype=torch.float32)
             self.register_buffer("positions", table)  # fixed, never trained
@@ -80,12 +81,12 @@ def accuracy(model: nn.Module, tokens: torch.Tensor, targets: torch.Tensor) -> f
     return (predicted == targets).float().mean().item()
 
 
-def train(scheme: str, seed: int = 0, steps: int = STEPS) -> dict:
+def train(scheme: str, seed: int = 0, steps: int = STEPS, learned_scale: float = 0.02) -> dict:
     """Train one model; return its accuracy on fresh sequences as training goes on."""
     seed_everything(seed)
     generator = torch.Generator().manual_seed(seed)
     test_tokens, test_targets = make_batch(torch.Generator().manual_seed(seed + 1), 512)
-    model = TinyAttention(scheme)
+    model = TinyAttention(scheme, learned_scale)
     optimizer = torch.optim.Adam(model.parameters(), lr=3e-3)
 
     curve_steps, curve_accuracy = [0], [accuracy(model, test_tokens, test_targets)]

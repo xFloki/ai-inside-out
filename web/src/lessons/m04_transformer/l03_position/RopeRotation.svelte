@@ -81,6 +81,7 @@
   id="rope-rotation"
   title="RoPE: position as rotation"
   data="illustrative"
+  grid={false}
   prompt="Switch on “Move both together” and drag a slider: every arrow turns, the score does not. Switch it off and drag again."
   source="lessons/m04_transformer/l03_position/position.py"
   onreset={reset}
@@ -171,7 +172,7 @@
       {file.d_head} numbers are enough to show fast and slow pairs.
     </p>
     <figure class="curve">
-      <figcaption>The score for every offset. The dot is where you are.</figcaption>
+      <figcaption>The score for every offset. The vertical line marks yours.</figcaption>
       <LineChart
         label={`Score by offset. Current offset ${offset}, score ${fmt(score, 2)}.`}
         series={[{ name: 'score', kind: 'attention', points }]}

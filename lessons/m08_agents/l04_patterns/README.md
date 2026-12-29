@@ -13,6 +13,7 @@ leaves to the model, and what it costs in calls, tokens and time.
 | `patterns.py`      | The five patterns (parallelization in its two forms), written against the `LLM` interface  |
 | `tracing.py`       | `TracingLLM`: records every model call and every decision in code, with a simulated clock  |
 | `tasks.py`         | The inputs each pattern runs on and the scripted model that answers them                   |
+| `async_sections.py` | Sectioning on a hosted model: real concurrency with `asyncio.gather` |
 | `demo.py`          | Runs every pattern on every input and prints what each run cost                            |
 | `export.py`        | Writes the diagrams and recorded runs to `web/public/data/m08_agents/l04_patterns/`        |
 | `test_patterns.py` | The control flow of each pattern, the clock on hand-computed numbers, reproducible export  |
@@ -63,7 +64,7 @@ the model.
   label you never defined (`sales`), the code falls back instead of crashing.
 - **Parallelization** runs calls that do not need each other at the same time, as sections of one
   job or as votes on one question. The tokens are the same as running them in a row. The time is
-  not: three reviews take 0.88 simulated seconds instead of 2.58.
+  not: three reviews take 0.88 simulated seconds instead of 2.44.
 - **Orchestrator-workers** lets the model decide how many workers run and what each one does: 2
   for the FAQ entry, 4 for the migration guide.
 - **Evaluator-optimizer** lets a second call decide when the work is good enough, and keeps a cap
@@ -82,3 +83,9 @@ Sequential calls add up, and a parallel group ends when its slowest call ends.
 - Erik Schluntz and Barry Zhang, [_Building effective agents_](https://www.anthropic.com/engineering/building-effective-agents)
   (Anthropic, 2024). The source of this taxonomy, with advice on when each pattern fits and when
   one well-written call is enough.
+- Yao et al., [_ReAct: Synergizing Reasoning and Acting in Language Models_](https://arxiv.org/abs/2210.03629)
+  (2022). The agent loop that the fixed patterns stop short of.
+- Wang et al., [_Self-Consistency Improves Chain of Thought Reasoning in Language Models_](https://arxiv.org/abs/2203.11171)
+  (2022). Voting over several samples of one model.
+- Madaan et al., [_Self-Refine: Iterative Refinement with Self-Feedback_](https://arxiv.org/abs/2303.17651)
+  (2023). The evaluator-optimizer loop, studied on seven tasks.

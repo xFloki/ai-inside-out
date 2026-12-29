@@ -2,7 +2,8 @@
 
 > Module 1, Learning from data · lesson 2 · [open the interactive page](https://xfloki.github.io/ai-inside-out/learning-from-data/classification/)
 
-Logistic regression, decision boundaries and cross-entropy.
+You train a classifier on 2D points from scratch and see why a confident wrong answer costs so much,
+and why a straight boundary cannot separate a ring from its center.
 
 ## What is here
 

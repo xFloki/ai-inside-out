@@ -145,16 +145,21 @@ class Tensor:
     # endregion
 
 
+# One layer is its weights W, shape (n_out, n_in), and its biases b, shape (n_out,).
+Layers = list[tuple[Tensor, Tensor]]
+
+
 # region: tensor_mlp
-def init_mlp(sizes: list[int], rng: np.random.Generator) -> list[tuple[Tensor, Tensor]]:
-    """Weights W of shape (n_out, n_in) and biases b of shape (n_out,) for each layer."""
-    return [
-        (Tensor(rng.normal(size=(n_out, n_in)) / np.sqrt(n_in)), Tensor(np.zeros(n_out)))
-        for n_in, n_out in itertools.pairwise(sizes)
-    ]
+def init_mlp(sizes: list[int], rng: np.random.Generator) -> Layers:
+    """Random weights and zero biases for a network such as sizes = [2, 4, 4, 1]."""
+    layers = []
+    for n_in, n_out in itertools.pairwise(sizes):
+        W = rng.normal(size=(n_out, n_in)) / np.sqrt(n_in)
+        layers.append((Tensor(W), Tensor(np.zeros(n_out))))
+    return layers
 
 
-def mlp_loss(layers: list[tuple[Tensor, Tensor]], X: Tensor, y: Tensor) -> Tensor:
+def mlp_loss(layers: Layers, X: Tensor, y: Tensor) -> Tensor:
     """Forward pass and cross-entropy loss, written with ordinary operators."""
     h = X
     for i, (W, b) in enumerate(layers):
@@ -166,9 +171,7 @@ def mlp_loss(layers: list[tuple[Tensor, Tensor]], X: Tensor, y: Tensor) -> Tenso
     return (z.softplus() - y * z).mean()
 
 
-def train(
-    layers: list[tuple[Tensor, Tensor]], X: np.ndarray, y: np.ndarray, *, lr: float, steps: int
-) -> list[float]:
+def train(layers: Layers, X: np.ndarray, y: np.ndarray, *, lr: float, steps: int) -> list[float]:
     """Gradient descent where every gradient comes from ``backward()``."""
     X, y = Tensor(X), Tensor(y.reshape(-1, 1))
     losses = []

@@ -3,7 +3,7 @@
 The file follows the lesson in order:
 
 1. activations: the small functions that bend the weighted sum;
-2. the neuron itself, three lines long;
+2. the neuron itself, two lines long;
 3. the perceptron rule, which lets a single neuron learn any pattern one
    straight line can separate (AND, OR) and never the ones it cannot (XOR);
 4. why the activation matters: stacked linear layers collapse into one;
@@ -61,7 +61,12 @@ ACTIVATIONS: dict[str, Activation] = {
 
 
 # region: neuron
-def neuron(x: np.ndarray, w: np.ndarray, b: float, activation: Activation = sigmoid) -> np.ndarray:
+def neuron(
+    x: np.ndarray,
+    w: np.ndarray,
+    b: float,
+    activation: Activation = sigmoid,
+) -> np.ndarray:
     """Output of one neuron for one input vector or for a batch of them.
 
     x: (n_inputs,) or (batch, n_inputs)    w: (n_inputs,)    b: a single number
@@ -88,7 +93,7 @@ def decision_line(w: np.ndarray, b: float) -> tuple[float, float] | None:
 def train_perceptron(
     X: np.ndarray, y: np.ndarray, *, lr: float = 1.0, max_epochs: int = 25
 ) -> tuple[np.ndarray, float, list[dict]]:
-    """Rosenblatt's perceptron rule: nudge the line towards every point it gets wrong.
+    """Rosenblatt's perceptron rule: nudge the line toward every point it gets wrong.
 
     X: (n, n_inputs)    y: (n,) of 0s and 1s
     Returns the weights, the bias and one history entry per pass over the data.
@@ -102,7 +107,7 @@ def train_perceptron(
         mistakes = 0
         for x_i, y_i in zip(X, y):
             error = y_i - neuron(x_i, w, b, step)  # 0 if right, +1 or -1 if wrong
-            w = w + lr * error * x_i  # move the line towards (or away from) x_i
+            w = w + lr * error * x_i  # move the line toward (or away from) x_i
             b = b + lr * error
             mistakes += int(error != 0)
         history.append({"epoch": epoch, "w": w.copy(), "b": b, "mistakes": mistakes})

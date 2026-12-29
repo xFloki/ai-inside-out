@@ -54,8 +54,9 @@
   id="position-experiment"
   title="Same model, four ways to handle position"
   data="real"
+  grid={false}
   width="text"
-  prompt="Drag the training step from 0 to 600. Which model never learns the task, and which learns it first?"
+  prompt="Drag the training step back to 0, then forward. Which model never learns the task, and which learns it first?"
   source="lessons/m04_transformer/l03_position/experiment.py"
   onreset={() => (index = steps.length - 1)}
 >

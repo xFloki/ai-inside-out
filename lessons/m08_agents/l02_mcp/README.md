@@ -16,7 +16,7 @@ program. This lesson writes a server and a client from scratch, in the protocol 
 | `server.py`       | An MCP server from scratch: JSON-RPC over stdin and stdout, two tools, four resources                |
 | `client.py`       | An MCP client from scratch: starts a server as a child process and keeps a log of every message      |
 | `host.py`         | The application around them: gives the server's tools to a model and routes its tool calls           |
-| `sdk_server.py`   | The same server written with the official Python SDK, in a quarter of the lines                      |
+| `sdk_server.py`   | The two tools and one resource again, written with the official Python SDK                      |
 | `record.py`       | Runs four questions through Qwen3-1.7B, the host, the client and the server, and saves every message |
 | `recordings.json` | The result of `record.py`, committed so nothing here needs a model to run                            |
 | `export.py`       | Replays the recording against the server and writes `web/public/data/m08_agents/l02_mcp/`            |
@@ -67,7 +67,7 @@ versions and features the server has. `tools/list` returns each tool's name, des
 Schema, which is exactly what a model needs to call it. `tools/call` runs one. `resources/list` and
 `resources/read` expose read-only data by URI. Since revision 2026-07-28 the protocol is stateless:
 there is no opening handshake, and every request carries the protocol version and the client's
-capabilities in `params._meta`, which `handle` checks before doing anything else.
+capabilities in `params._meta`, which `handle` checks before it runs a method.
 
 Failures come in two kinds, and keeping them apart is the point of the design. A tool that runs and
 fails returns a normal result with `isError: true`, so the model can read the message and try

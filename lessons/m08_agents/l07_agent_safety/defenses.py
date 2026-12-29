@@ -9,7 +9,8 @@ They sit at three places in the agent loop (see ``agent.py``):
   decide whether the call runs.
 
 The first kind and the last kind are code: they hold whatever the model believes.
-The middle kind are requests to the model, and a request can be argued with.
+The middle kind is weaker: ``spotlight`` is a request to the model, which can be argued
+with, and ``detect`` is a guess about wording, which can be reworded.
 """
 
 from __future__ import annotations

@@ -14,6 +14,7 @@ import {
   type ChunksFile,
   type MetricsFile,
   type RankingsFile,
+  snippet,
 } from './ranking';
 
 // The real exported files, so these tests fail if the export and the page drift apart.
@@ -160,5 +161,24 @@ describe('labels', () => {
     const chunk = chunks.find((c) => c.id === '06_kitchen_and_meals#2')!;
     expect(shortLabel(chunk)).toBe('06·2');
     expect(longLabel(chunk)).toBe('Kitchen and meals ¶2');
+  });
+});
+
+describe('snippet', () => {
+  it('starts near the passage with the best terms and marks the matches', () => {
+    const text = `E-204 means heat. ${'Nothing to see here. '.repeat(8)}E-417 means the generator failed.`;
+    const parts = snippet(
+      text,
+      new Map([
+        ['e', 6],
+        ['417', 3],
+      ]),
+    );
+    expect(parts[0].text).toBe('… ');
+    expect(parts.filter((p) => p.hit).map((p) => p.text)).toEqual(['E', '417']);
+  });
+  it('keeps the whole text when the match is at the start', () => {
+    const parts = snippet('The generator starts.', new Map([['generator', 1]]));
+    expect(parts.map((p) => p.text).join('')).toBe('The generator starts.');
   });
 });
