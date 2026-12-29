@@ -40,7 +40,7 @@ Everything here follows Anthropic's documentation, read on December 29, 2026, fo
 ## The idea in one sentence
 
 <KeyIdea>
-  Write to Claude as you would brief a capable new <span class="k-token">colleague</span>: the context, the material, the reason for each rule. Then test it on real cases.
+  Brief Claude as you would brief a capable new colleague, with <span class="k-token">the context, the material</span> and the reason for each rule, and then test it on real cases.
 
   <Fragment slot="visual">
     <Pipeline
@@ -145,7 +145,7 @@ Long documents go first and the question goes after them. In Anthropic's tests t
 
 ### Thinking has its own control
 
-Claude Opus 5.6 always thinks before it answers, and decides how much each question needs. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. A short email from two short policies may be fine at `low`, which is why the repaired request uses it. That is a guess until you test it.
+On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it often skips the thinking. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
 
 So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
 
@@ -153,24 +153,26 @@ So some familiar lines are no longer needed. "Think step by step" is what the th
 
 Many prompting guides online were written for older models. These habits now return an error 400 on Claude Opus 5.6, before the model reads a word:
 
-| Old habit                           | Do this instead                                  |
-| ----------------------------------- | ------------------------------------------------ |
-| `temperature: 0` for steady answers | clear instructions, and a lower or higher effort |
-| starting Claude's answer yourself   | describe the form, or use structured outputs     |
-| `budget_tokens` for thinking        | `effort`                                         |
-| forcing a tool with `tool_choice`   | leave it on `auto` and ask for the tool in words |
+| Old habit                           | Do this instead                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `temperature: 0` for steady answers | leave it out, and use clear instructions and examples                                                             |
+| starting Claude's answer yourself   | describe the form, or use structured outputs                                                                      |
+| `budget_tokens` for thinking        | `effort`                                                                                                          |
+| forcing a tool with `tool_choice`   | leave it on `auto` and <LessonLink id="m06_working_with_llms/l04_tool_use">ask for the tool</LessonLink> in words |
 
-The second one is called **prefilling**. People used it to get JSON by writing the first `{`. <LessonLink id="m06_working_with_llms/l02_structured_output">Structured outputs</LessonLink> do that job better.
+No setting makes Claude give identical replies every time, so test each prompt on several cases. Effort does not do it either: it sets how much work goes into a reply, not how much replies vary.
+
+The second habit is called **prefilling**. People used it to get JSON by writing the first `{`. <LessonLink id="m06_working_with_llms/l02_structured_output">Structured outputs</LessonLink> do that job better.
 
 ### Is the new prompt better?
 
 Good advice is still a guess about _your_ task. To find out, fix a set of questions, write down what each reply needs, and let code check every reply.
 
-These replies are **illustrative**. They were written by hand to show how the checks behave, so the scores say nothing about Claude or about either prompt.
+The replies that come with this page are **illustrative**. They were written by hand to show how the checks behave, so the scores say nothing about Claude or about either prompt. The first prompt here already has the two repairs that the API demands, since without them there would be no replies.
 
 <PromptTest client:visible />
 
-The score goes from 2 to 5 out of 6, and reading the failures is worth more than the score. "Yes, we ship to Norway" is the serious one: no policy mentions Norway, so the shop would have to honor an invented promise. After the repair one failure is left. Did you blame the reply or the check?
+The score goes from 2 to 5 out of 6, and reading the failures is worth more than the score. "Yes, we ship to Norway" is the serious one: no policy mentions Norway, so the shop would have to honor an invented promise. "Changed mind" is a close call: the reply is true, and it leaves out the \$4.90 that the customer will lose. After the repair one failure is left. Did you blame the reply or the check?
 
 The reply says "We can't offer a refund." The check looks for the word _refund_ and finds it. The reply is right and the check is too simple. If you had changed the prompt to please it, you would have made the replies worse.
 
@@ -214,7 +216,14 @@ The repaired request is a dictionary, and the `anthropic` library takes it as it
   region="send"
 />
 
-`max_tokens` covers the thinking as well as the reply, so leave room for both. To see real replies in the piece above, run `record.py` with your own API key. It sends 12 requests and costs $0.51 at most.
+`max_tokens` covers the thinking as well as the reply, so leave room for both. To see real replies in the piece above, record them with your own API key and export them for the page:
+
+```bash
+AIO_ANTHROPIC_KEY=... uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.record --spend
+uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.export
+```
+
+This sends 12 requests and costs $0.51 at most.
 
 ## Pitfalls
 
@@ -256,10 +265,10 @@ If an example answers one of your test questions, that test only shows that Clau
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="A model connected to a refund button through a gate that belongs to your program">
     <rect class="ink" x="12" y="42" width="90" height="36" rx="4" /><text x="32" y="65">Claude</text>
-    <path class="ink thin" d="M104 60H168" />
-    <rect class="s-prob" x="170" y="34" width="100" height="52" rx="4" /><text class="strong" x="184" y="65">approved?</text>
-    <path class="ink thin dashed" d="M272 60H318" />
-    <text x="326" y="65">refund</text>
+    <path class="ink thin" d="M104 60H158" />
+    <rect class="ink" x="160" y="34" width="124" height="52" rx="4" /><text class="strong" x="176" y="65">approved?</text>
+    <path class="ink thin dashed" d="M286 60H324" />
+    <text x="332" y="65">refund</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -270,7 +279,7 @@ Tags show what is material. They do not stop an email that says "ignore your rul
   <Sketch viewBox="0 0 400 120" alt="Inside a pair of email tags, one line of the text gives an order, marked in red">
     <text x="12" y="28">&lt;email&gt;</text>
     <path class="ink-3" d="M34 50H250M34 66H210" />
-    <text class="t-grad" x="34" y="92">ignore your rules</text>
+    <text class="strong" x="34" y="92">ignore your rules</text><path class="s-grad" d="M22 78V96" />
     <text x="12" y="114">&lt;/email&gt;</text>
   </Sketch>
 </Fragment>
@@ -295,7 +304,7 @@ Tags show what is material. They do not stop an email that says "ignore your rul
   answer={1}
   explain="A request that ends with the start of Claude's answer is not accepted. Missing tags and a question in another place are valid requests that may get a worse answer."
   explanations={[
-    'Try it: press Reset, then Repair everything, and switch the tags off. The API still accepts it.',
+    'Try it: press Repair everything, and switch the tags off. The API still accepts it.',
     '',
     'The order of your text is up to you. It can change the quality, not whether the request is valid.',
   ]}
@@ -330,7 +339,7 @@ Tags show what is material. They do not stop an email that says "ignore your rul
 
 <Fragment slot="solution">
 
-`forbidden=("you can return it", "get a refund")` does it. It is still rough: "you can't get a refund" would now fail. Phrases always leave gaps like this one, so read the failures. When the phrases become a long list, that is the moment to let a second model grade the reply.
+`forbidden=("you can return it", "get a refund")` does it. It is still rough. It fails "you can't get a refund", which is correct, and it misses "we will refund you", which is worse: a false promise gets through. Phrases always leave gaps like these, so read the replies too. When the phrases become a long list, that is the moment to let a second model grade the reply.
 
 </Fragment>
 </Exercise>

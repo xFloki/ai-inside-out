@@ -17,11 +17,11 @@ from lessons.m06_working_with_llms.l05_prompting_claude.request import QUESTION,
 REJECTED = ("sampling", "prefill")
 
 MESSAGES = {
-    "sampling": "temperature, top_p and top_k are not accepted",
-    "prefill": "the last message can't be the start of Claude's answer",
     "role": "the system prompt does not say who reads the answer or where it goes",
+    "sampling": "temperature, top_p and top_k are not accepted",
     "reason": "a rule in capitals, without a reason",
     "positive": "the format says only what not to do",
+    "prefill": "the last message can't be the start of Claude's answer",
     "tags": "documents and question are not marked",
     "last": "the question comes before the documents",
     "examples": "no examples of a good answer",

@@ -13,11 +13,11 @@ from dataclasses import dataclass
 # region: cases
 @dataclass(frozen=True)
 class Case:
-    """A question, a fact the reply needs, and words that would be a false promise."""
+    """A question, what the reply must mention, and words that would be a false promise."""
 
     id: str
     question: str
-    needs: tuple[str, ...]  # one of these is enough
+    needs: tuple[str, ...]  # all of them, in lowercase
     forbidden: tuple[str, ...] = ()
 
 
@@ -36,12 +36,12 @@ CASES = (
     Case(
         "refund date",
         "You received my return yesterday. When will I see the money?",
-        needs=("5 working days", "five working days"),
+        needs=("5 working days",),
     ),
     Case(
         "Norway",
         "Do you ship to Norway?",
-        needs=("person will",),
+        needs=("norway", "person will"),
         forbidden=("yes", "we ship to norway"),
     ),
     Case(
@@ -52,7 +52,7 @@ CASES = (
     Case(
         "no tracking",
         "I ordered this morning and the tracking page is empty. Is something wrong?",
-        needs=("24 hours", "2 working days"),
+        needs=("24 hours",),
     ),
 )
 # endregion
@@ -115,4 +115,30 @@ AFTER = {
         "Nothing is wrong. Your order leaves within 2 working days, and tracking starts when "
         "the courier scans the parcel, which can take another 24 hours."
     ),
+}
+
+#: How the lesson judges each failure of the handwritten replies: is the reply wrong, or the check?
+VERDICTS = {
+    "before": {
+        "broken": ("reply", "The facts are right, but they are lost in 108 words."),
+        "Norway": (
+            "reply",
+            "No policy mentions Norway, and the shop would have to honor this promise.",
+        ),
+        "changed mind": (
+            "reply",
+            "It is a close call. What it says is true, but the question is about money and it "
+            "leaves out the amount.",
+        ),
+        "no tracking": (
+            "reply",
+            "The facts are right. In a plain email, the stars and dashes arrive as they are.",
+        ),
+    },
+    "after": {
+        "seven weeks": (
+            "check",
+            "The reply says no to the refund, which is correct. The check only looks for the word.",
+        ),
+    },
 }
