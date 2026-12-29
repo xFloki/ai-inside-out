@@ -23,7 +23,7 @@ Each square is one message. Click one to read it, and to see what the model was 
 
 ## The idea in one sentence
 
-A prompt is all the model knows about your task, so every part you add removes one kind of guess, and you can measure which.
+A prompt is all you tell a model about your task: each part you add can remove a kind of guess, and you can measure whether it did.
 
 ## Intuition
 
@@ -38,7 +38,7 @@ Take one message: "The box arrived crushed and one of the mugs is broken." It be
 | + instruction, format              | `billing` 85%, `shipping` 15% | one word, the wrong one        |
 | + instruction, format, definitions | `shipping` 100%               | one word, the right one        |
 
-Each addition closes off something. The instruction says _what to do_. The format rule says _what the answer looks like_. The definitions say _what your words mean_. "Shipping" could mean many things. This store's _shipping_ queue includes parcels that arrive damaged, and the model could not know that until the prompt said so.
+Each addition closes off something. The instruction says _what to do_. The format rule says _what the answer looks like_. The definitions say _what your words mean_. "Shipping" could mean many things. This store's _shipping_ queue includes parcels that arrive damaged. Without that fact the model leaned the wrong way, and with it the answer is settled.
 
 A prompt works like a note you leave for a capable stranger. They can do the job, and they have never heard of your store. The comparison stops there: a stranger can come back with a question, and here the model cannot.
 
@@ -51,7 +51,7 @@ To compare prompts you need numbers. Two are enough here:
 - **usable**: the answer is exactly one of the four queue names, so a program can act on it.
 - **right**: usable, and the correct queue.
 
-They fail for different reasons, and the switches above show it. These are real answers from Qwen3-1.7B, a small open-source model, always taking the most likely token:
+They fail for different reasons, and the switches above show it. These are real answers from Qwen3-1.7B, a small open-source model, always taking the most likely token, with its optional thinking step switched off:
 
 | Parts of the prompt              | Usable | Right |
 | -------------------------------- | ------ | ----- |
@@ -65,7 +65,7 @@ In the first row the model starts an explanation. The recording stops after 16 t
 
 The second row is the dangerous one. Every answer is well formed, and 37 of the 40 are the word _billing_. If you only checked the format, you would ship it.
 
-### What each part removes
+### What each part does
 
 **1. The instruction** removes the guess about the task. Without it, and with only the format rule, the model answers `invoice`, `box` or `lamp`: one word about the message, and never a queue.
 
@@ -76,6 +76,8 @@ The second row is the dangerous one. Every answer is well formed, and 37 of the 
 **4. The examples** show the task instead of describing it. This is **few-shot prompting**: a handful of solved cases before the real one. Four of them take the model from 13 to 33. They work even without an instruction: format plus examples alone gets 23 right.
 
 **5. The role** ("You are a support triage assistant") sets a point of view. It goes in the **system prompt**, a separate message that comes before the user's and holds what stays the same for every request. Here it adds one right answer to a prompt that already has the instruction, the definitions and the format rule. It helps more when the instruction is missing: with only definitions and format, the role takes the score from 11 to 25.
+
+So the prompt that got 38 right says who the model is, what to do, what each queue covers and what an answer looks like, and shows four solved cases. Most of the gain came from the format rule and the definitions.
 
 ### Why "billing"?
 
@@ -147,7 +149,7 @@ Provider APIs apply that template for you. This function works with a local mode
   explanations={[
     'With the instruction added, the same definitions give 40 usable answers.',
     '',
-    'Click a few: they are single lowercase words, as the format rule asks. They are the wrong words.',
+    'Click a few: almost all are one lowercase word, as the format rule asks. They are the wrong words.',
   ]}
 />
 
@@ -187,20 +189,20 @@ Provider APIs apply that template for you. This function works with a local mode
   ]}
 />
 
-<Exercise title="Beat 38 with fewer tokens" difficulty="practice">
+<Exercise title="Stay above 35 with fewer tokens" difficulty="practice">
   The full prompt takes about 205 tokens and gets 38 right. Write your own `DEFINITIONS` and `FORMAT`
   in `prompts.py`, and see how short a prompt can get before it falls below 35. To measure, run
   `experiment.py` with `AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B`. It prints the average prompt tokens next to the score. The first run downloads the model, about 4 GB.
 
 <Fragment slot="hint">
 
-Look at the messages the full prompt still gets wrong: "Product photos will not load on my phone" and "Your website logs me out every few minutes". Which words in the definitions of _technical_ and _account_ pull them the wrong way?
+The full prompt still gets "Your website logs me out every few minutes" wrong. In the first piece, select that message (third row) and switch Examples off. What changes, and which of the four examples could be pulling it?
 
 </Fragment>
 
 <Fragment slot="solution">
 
-There is no single answer, but start from what the recorded runs show. Instruction, definitions and format reach 37 with about 119 tokens. The role adds 17 tokens and reaches 38. The examples add 69 more and change nothing, once the definitions are there. Then change one thing at a time. If you tune on these 40 messages, your score on them stops being a fair test: write ten new ones for the final check.
+There is no single answer, but start from what the recorded runs show. Instruction, definitions and format reach 37 with about 119 tokens. The role adds 17 tokens and reaches 38. The examples add 69 more, and the total stays at 38: they fix one message and break another, the one about being logged out. Then change one thing at a time. If you tune on these 40 messages, your score on them stops being a fair test: write ten new ones for the final check.
 
 </Fragment>
 </Exercise>
