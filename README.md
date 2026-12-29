@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**44 of 78 lessons** have their interactive page (10 of them passed the full review loop), and 54 have runnable code and tests. Lessons not built yet are listed as planned.
+**46 of 78 lessons** have their interactive page (14 of them passed the full review loop), and 54 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -145,12 +145,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(4/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(5/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Pretraining | Data, the next-token objective, scale and compute. | [open](https://xfloki.github.io/ai-inside-out/llms/pretraining/) | [code](lessons/m05_llms/l01_pretraining/) |
-| ◐ | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | planned | [code](lessons/m05_llms/l02_base_to_chat/) |
+| ● | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | [open](https://xfloki.github.io/ai-inside-out/llms/base-to-chat/) | [code](lessons/m05_llms/l02_base_to_chat/) |
 | ● | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | [open](https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/) | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
 | ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
 | ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
@@ -205,13 +205,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(1/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(2/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Autoencoders and VAEs | Latent spaces. | [open](https://xfloki.github.io/ai-inside-out/generative-media/autoencoders-vae/) | [code](lessons/m09_generative_media/l01_autoencoders_vae/) |
 | ◐ | GANs | Generator versus discriminator, and why training is unstable. | draft | [code](lessons/m09_generative_media/l02_gans/) |
-| ◐ | ★ Diffusion | Add noise, then learn to remove it. | draft | [code](lessons/m09_generative_media/l03_diffusion/) |
+| ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
 | ◐ | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | draft | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
 | ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
 | ○ | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | planned | planned |
