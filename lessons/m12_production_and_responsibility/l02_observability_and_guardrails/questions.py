@@ -1,6 +1,7 @@
 """Forty questions from players, with the truth and a verdict on each recorded answer.
 
-`truth` is what the help pages say. `right` was decided by reading every answer in
+`truth` is what the help pages say. An answer is right if it is true and the two pages that the
+model was given support it: a lucky guess is not. `right` was decided by reading every answer in
 recording.json against it, the way a person samples traces in production. If you record
 again, the answers change and the verdicts have to be made again.
 The card number is a public test number that no bank has issued.

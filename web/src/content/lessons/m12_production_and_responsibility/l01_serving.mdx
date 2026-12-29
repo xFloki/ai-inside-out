@@ -6,7 +6,7 @@ order: 1
 block: B18
 level: core
 prerequisites: [m04_transformer/l06_generation]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -154,7 +154,8 @@ This is how the blacksmith can be silent while slots go to waste. The machine wo
 
 <Term id="continuous-batching">Continuous batching</Term> looks at the slots before every step and
 gives a free one to the next in the queue. Same machine, same players: the median wait falls to 0.2
-seconds.
+seconds. That is for a rush of 30 questions. They arrive a little faster than 6 slots can answer
+them, so in a longer rush a queue would grow here too.
 
 <Fragment slot="visual">
   <CodeFromRepo
