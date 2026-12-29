@@ -141,6 +141,8 @@
           A new maze: S is the start, E the exit.
         {:else if wrong === 0}
           Solved. Every cell is right.
+        {:else if round === ROUNDS[size]}
+          Not solved this time: {wrong} cells are still wrong.
         {:else if round <= 3}
           Early rounds: most corridors still look possible.
         {:else}
