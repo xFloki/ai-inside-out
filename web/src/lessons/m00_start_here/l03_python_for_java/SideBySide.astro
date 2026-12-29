@@ -1,0 +1,36 @@
+---
+/**
+ * SideBySide: two code listings of the same size, as wide as a piece. On a phone they stack.
+ *
+ *   <SideBySide>
+ *     <CodeFromRepo title="Python" … />
+ *     <CodeFromRepo title="Java" … />
+ *   </SideBySide>
+ *
+ * `Spread` sets the code in its visual slot smaller than the code beside it, and here the two are
+ * compared line by line.
+ */
+---
+
+<div class="side-by-side breakout">
+  <slot />
+</div>
+
+<style>
+  .side-by-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4) var(--sp-6);
+    align-items: start;
+    margin-block: var(--sp-5);
+  }
+  .side-by-side > :global(*) {
+    width: 100%;
+    margin: 0;
+  }
+  @media (min-width: 60rem) {
+    .side-by-side {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

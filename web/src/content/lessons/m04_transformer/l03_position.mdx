@@ -64,7 +64,7 @@ import RopeRotation from '@lessons/m04_transformer/l03_position/RopeRotation.sve
 ## Intuition
 
 <Spread>
-First, check the claim. Run one attention head on a few tokens, then shuffle all the tokens except the first and run it again. The output for the first token changes by exactly 0.000000. Each score depends on one query and one key, and softmax and the weighted sum do not care about the order of their terms.
+Check the claim: run one attention head on a few tokens, then shuffle all the tokens except the first and run it again. The output for the first token changes by exactly 0.000000. Each score depends on one query and one key, and softmax and the weighted sum do not care about the order of their terms.
 
 Attention sees a bag of tokens.
 
@@ -99,10 +99,10 @@ Does that matter? Train four copies of a small attention model on a task that is
 
 <PositionExperiment client:visible />
 
-The model without position information stops at 23%. The three models that are told the position all reach 100%.
+The model without position information stops at 23%. That is the ceiling: the best guess without order, the most frequent of the other tokens, is right 22% of the time, give or take noise. The three that are told the position reach 100%.
 
 <Spread>
-Now, how do you tell a model a position? The first thing that comes to mind is to append the number itself: 0, 1, 2, and so on. That number grows without limit, and at position 1,000 it would drown the token it belongs to.
+How do you tell a model a position? The obvious idea is to add the number itself: 0, 1, 2, and so on. That number grows without limit, and at position 1,000 it would drown the token it belongs to.
 
 A clock has a better answer. One hand alone is ambiguous: the second hand shows the same thing every minute. Three hands turning at different speeds name every second of half a day, and no hand ever leaves the dial.
 
@@ -230,7 +230,7 @@ So after the rotation, pair $i$ contributes a term that depends on the angle $(m
 
 <RopeRotation client:visible />
 
-In the code of this lesson, a query at position 3 and a key at position 1 score −7.8627. Move them to positions 10 and 8, or 100 and 98, and the score is −7.8627 again. RoPE has no parameters and no last row, and it is applied in every layer instead of once at the input. The first Llama (2023) used RoPE in place of the original transformer's position table, and a paper from December 2025 calls RoPE "a standard for encoding sequence order" in LLMs (both are under "Go deeper").
+In our code, a query at position 3 and a key at position 1 score −7.8627. Move them to positions 10 and 8, or 100 and 98, and the score is −7.8627 again. RoPE has no parameters and no last row, and it is applied in every layer instead of once at the input. The first Llama (2023) used RoPE in place of the original transformer's position table, and a paper from December 2025 calls RoPE "a standard for encoding sequence order" in LLMs (both are under "Go deeper").
 
 ## Code
 
@@ -247,7 +247,7 @@ Everything starts from the speeds of the hands, one per pair of dimensions. This
 </Fragment>
 </WalkStep>
 <WalkStep title="The sinusoidal table">
-It is six lines. Look for the two slices that fill even and odd columns: they are the two coordinates of each hand.
+Look for the two slices that fill even and odd columns: they are the two coordinates of each hand.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -292,7 +292,7 @@ And this is the PyTorch model from the experiment. Read `forward` for the differ
 
 <Callout kind="pitfall" title="Reading 23% as chance">
   Chance is 1 in 16, about 6%. The model without positions does better because it sees which tokens
-  are present. What it lacks is their order, and no amount of training fixes that.
+  are present. It cannot see their order, and no training fixes that.
 </Callout>
 
 <Tiles>
