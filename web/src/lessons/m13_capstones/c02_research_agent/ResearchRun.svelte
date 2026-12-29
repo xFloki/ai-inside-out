@@ -63,6 +63,7 @@
   id="research-run"
   title="A research run, step by step"
   data="real"
+  grid={false}
   prompt="Step through the run and watch the notebook. Then pick “Which instrument does the person who added the goose play?”"
   source="lessons/m13_capstones/c02_research_agent/agent.py"
   onreset={() => {
@@ -194,7 +195,7 @@
 
   {#snippet controls()}
     {#if data}
-      <Select label="Question" bind:value={runId} {options} width="34rem" />
+      <Select label="Question" bind:value={runId} {options} width="38rem" />
     {/if}
   {/snippet}
 </Piece>
@@ -224,7 +225,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--sp-5);
-    min-height: 24rem;
+    min-height: 25.5rem;
   }
   .panel {
     display: grid;
@@ -335,7 +336,7 @@
   @media (max-width: 40rem) {
     .panels {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 36rem;
+      min-height: 40.5rem;
       align-content: start;
     }
   }

@@ -105,7 +105,7 @@ def main() -> None:
     from lessons.m13_capstones.c02_research_agent.recorded import RecordedLLM
 
     questions = load_questions()
-    print(f"{'':<22}{'one doc':>9}{'two docs':>10}{'no answer':>11}{'all':>8}{'calls':>7}")
+    print(f"{'':<22}{'one doc':>9}{'two docs':>10}{'no answer':>11}{'all':>8}{'turns':>7}")
     for system in SYSTEMS:
         results = evaluate(system, RecordedLLM(), questions)
         cells = []
@@ -113,9 +113,9 @@ def main() -> None:
             group = [r.correct for r in results if r.question.hops == hops]
             cells.append(f"{sum(group)}/{len(group)}")
         cells.append(f"{sum(r.correct for r in results)}/{len(results)}")
-        calls = sum(r.run.turns for r in results) / len(results)
+        turns = sum(r.run.turns for r in results) / len(results)
         one, two, none, total = cells
-        print(f"{system.label:<22}{one:>9}{two:>10}{none:>11}{total:>8}{calls:>7.1f}")
+        print(f"{system.label:<22}{one:>9}{two:>10}{none:>11}{total:>8}{turns:>7.1f}")
 
 
 if __name__ == "__main__":

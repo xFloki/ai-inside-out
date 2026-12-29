@@ -28,6 +28,7 @@
   id="score-board"
   title="Same model, same questions, five ways"
   data="real"
+  grid={false}
   prompt="Compare the rows. Then press a question number and read what each version answered."
   source="lessons/m13_capstones/c02_research_agent/evaluate.py"
   onreset={() => (picked = 'engine')}
@@ -88,15 +89,24 @@
     </p>
 
     <div class="pick" role="group" aria-label="Question">
-      {#each scores.questions as q, i (q.id)}
-        <button
-          type="button"
-          aria-pressed={q.id === picked}
-          aria-label={`Question ${i + 1}: ${q.question}`}
-          onclick={() => (picked = q.id)}
-        >
-          {i + 1}
-        </button>
+      {#each GROUPS as group (group.hops)}
+        <div>
+          <span class="count">{group.label}</span>
+          <div class="buttons">
+            {#each scores.questions as q, i (q.id)}
+              {#if q.hops === group.hops}
+                <button
+                  type="button"
+                  aria-pressed={q.id === picked}
+                  aria-label={`Question ${i + 1}: ${q.question}`}
+                  onclick={() => (picked = q.id)}
+                >
+                  {i + 1}
+                </button>
+              {/if}
+            {/each}
+          </div>
+        </div>
       {/each}
     </div>
 
@@ -168,7 +178,7 @@
   }
   .cell.is-picked {
     outline: 2px solid var(--text);
-    outline-offset: 1px;
+    outline-offset: 0;
   }
   .key {
     display: flex;
@@ -185,10 +195,15 @@
     font-size: var(--fs-00);
     color: var(--text-2);
   }
-  .pick {
+  .buttons {
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-1);
+  }
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
     margin-top: var(--sp-4);
   }
   .pick button {
