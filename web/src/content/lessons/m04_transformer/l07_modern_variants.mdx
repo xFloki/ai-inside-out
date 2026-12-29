@@ -137,7 +137,9 @@ In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what
 <WalkStep title="Latent attention: store a summary">
 DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores that. Every head rebuilds its own key and value from it when they are needed, with its own matrices.
 
-For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Another 64 hold a small separate key for the position, because <LessonLink id="m04_transformer/l03_position">rotary positions</LessonLink> do not survive the squeeze. Plain multi-head attention would need 32,768.
+For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Another 64 hold a small separate key for the position, because <LessonLink id="m04_transformer/l03_position">rotary positions</LessonLink> do not survive the squeeze. Plain multi-head attention would need 2 × 128 heads × 128 numbers = 32,768. All of that is per token and per layer, so the whole bill is:
+
+**2 × key heads × head size × layers × tokens × bytes per number**
 
 <Fragment slot="visual">
   <Formula

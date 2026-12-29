@@ -11,6 +11,7 @@ from lessons.common.export import read_json
 from lessons.common.seeds import seed_everything
 from lessons.m11_beyond_transformers.l02_text_diffusion import diffusion, export, with_transformers
 from lessons.m11_beyond_transformers.l02_text_diffusion.model import TinyTransformer
+from lessons.m11_beyond_transformers.l02_text_diffusion.schedules import PLANS
 from lessons.m11_beyond_transformers.l02_text_diffusion.sentences import (
     LENGTH,
     MASK,
@@ -86,6 +87,20 @@ def test_the_numbers_on_the_page():
     assert share[1] == share[2] == 0
     assert share[44] > 0.9
     assert quality["left_to_right"] > 0.98
+    assert round(share[22], 2) == 0.53
+    distinct = [v["distinct"] for v in quality["diffusion_variety"]]
+    assert max(distinct) < 50 < 250 < quality["left_to_right_variety"]["distinct"]
+    assert quality["diffusion_variety"][-1]["patterns"][3] > 0.9  # nearly all about guards
+    assert quality["random_place"] < 0.7 < 0.95 < share[44]
+    assert quality["random_place_variety"]["distinct"] > 200
+
+
+def test_plans_write_every_character_once():
+    assert diffusion.even_plan(44, 11) == [4] * 11
+    assert sum(diffusion.even_plan(19, 7)) == 19
+    for plan in PLANS.values():
+        assert (len(plan), sum(plan)) == (22, 44)
+        assert min(plan) >= 1
 
 
 def test_export_is_reproducible():
@@ -95,6 +110,6 @@ def test_export_is_reproducible():
 def test_a_masked_language_model_can_take_the_same_step():
     seed_everything(0)
     model = with_transformers.tiny_bert()
-    text = torch.tensor([encode(s) for s in all_sentences()[:8]])
+    text = torch.tensor([encode(s).tolist() for s in all_sentences()[:8]])
     loss = with_transformers.diffusion_step_loss(model, text)
     assert 2 < loss.item() < 5  # an untrained model guesses among VOCAB characters

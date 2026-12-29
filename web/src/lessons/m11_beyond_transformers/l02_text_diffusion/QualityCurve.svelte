@@ -14,12 +14,16 @@
     n: number;
     rounds: number[];
     diffusion: number[];
+    diffusion_variety: { distinct: number }[];
     left_to_right: number;
+    left_to_right_variety: { distinct: number };
+    n_sentences: number;
   }
   const START = 44;
   let q = $state<Quality | null>(null);
   let rounds = $state(START);
-  const chosen = $derived(q ? fmtPct(q.diffusion[q.rounds.indexOf(rounds)], 0) : '–');
+  const at = $derived(q?.rounds.indexOf(rounds) ?? 0);
+  const count = (v: { distinct: number } | undefined) => (v ? String(v.distinct) : '–');
   onMount(async () => {
     q = await loadData<Quality>('m11_beyond_transformers/l02_text_diffusion', 'quality');
   });
@@ -40,14 +44,6 @@
     series={q
       ? [
           {
-            name: 'diffusion',
-            kind: 'prob',
-            // Drawn from the right down to the chosen setting: going there reveals the curve.
-            points: q.rounds
-              .map((r, i) => [r, q!.diffusion[i]] as const)
-              .filter(([r]) => r >= rounds),
-          },
-          {
             name: 'left to right, 44 calls',
             kind: 'neutral',
             dashed: true,
@@ -55,6 +51,14 @@
               [1, q.left_to_right],
               [44, q.left_to_right],
             ],
+          },
+          {
+            name: 'diffusion',
+            kind: 'prob',
+            // Drawn from the right down to the chosen setting: going there reveals the curve.
+            points: q.rounds
+              .map((r, i) => [r, q!.diffusion[i]] as const)
+              .filter(([r]) => r >= rounds),
           },
         ]
       : []}
@@ -65,12 +69,17 @@
     xFormat={(v) => fmt(v, 0)}
     yFormat={(v) => fmtPct(v, 0)}
     height={250}
-    showPoints
     legend="legend"
   />
   {#snippet readout()}
-    <Readout label="diffusion, correct" value={chosen} kind="prob" />
-    <Readout label="left to right" value={q ? fmtPct(q.left_to_right, 0) : '–'} kind="neutral" />
+    <Readout label="diffusion, correct" value={q ? fmtPct(q.diffusion[at], 0) : '–'} kind="prob" />
+    <Readout label="different ones" value={count(q?.diffusion_variety[at])} kind="prob" />
+    <Readout
+      label="left to right, correct"
+      value={q ? fmtPct(q.left_to_right, 0) : '–'}
+      kind="neutral"
+    />
+    <Readout label="different ones" value={count(q?.left_to_right_variety)} kind="neutral" />
   {/snippet}
   {#snippet controls()}
     <Segmented

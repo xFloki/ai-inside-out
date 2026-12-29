@@ -15,6 +15,7 @@ from left to right. Both speak a toy language of 305 sentences, so "correct" can
 | `model.py` | One transformer; a flag decides whether it may look ahead. |
 | `diffusion.py` | The training loss and the sampler. Start here. |
 | `train.py` | Trains both models (about 6 minutes each on 2 CPU cores). |
+| `schedules.py` | Two sampler choices, measured: how much to write per round, and where. |
 | `with_transformers.py` | The training loss with a BERT from Hugging Face Transformers. |
 | `export.py` | Writes `runs.json`, `quality.json` and `reference.json`. |
 | `test_text_diffusion.py` | What each round writes, gaps that agree with their context, more rounds against fewer. |
@@ -26,6 +27,7 @@ From the repository root:
 ```bash
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.diffusion   # a few sentences from the trained models
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.sentences   # the language
+uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.schedules   # compare samplers, about 40 seconds
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.with_transformers   # the same loss with a library
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.train   # train both models again
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.export   # regenerate the page's data, about a minute
@@ -68,6 +70,12 @@ The number of rounds is a free choice, and it is a trade. Guesses made in the sa
 see each other, so they can belong to different words. Out of 1,000 sentences, 95% are correct with
 44 rounds, 53% with 22 and fewer than 1% with 4. The left-to-right twin reaches 99% with its 44 calls.
 In the output above, 8 rounds are not enough for the first sentence.
+
+**Correct is not varied.** With 44 rounds, 94% of the lines follow one of the four patterns
+("one troll guards the exit."), and the 1,000 lines hold about 20 different correct sentences. The
+left-to-right twin writes more than 280 different ones. Keeping the surest guesses is what does it:
+if the same model writes at random places instead, it reaches 232 different sentences, and only 56%
+of its lines are correct. `schedules.py` prints both.
 
 On this tiny language diffusion does not win. What it adds is the choice of speed, and the
 ability to fill a gap from both sides.

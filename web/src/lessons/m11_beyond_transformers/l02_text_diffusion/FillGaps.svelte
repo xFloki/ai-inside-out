@@ -10,6 +10,7 @@
   import { Button, Piece, Scene, Timeline } from '@kit';
   import { loadTensors } from '@core/data';
   import { createRng } from '@core/rng';
+  import CellLegend from './CellLegend.svelte';
   import CharCells from './CharCells.svelte';
   import { decode, encode, LENGTH, MASK, unmaskRound, type Weights } from './engine';
 
@@ -100,12 +101,16 @@
         oninput={(e) => load(e.currentTarget.value)}
       />
     </label>
-    <Scene timeline={tl} transport={frames.length > 1}>
-      {#snippet children()}
-        <CharCells text={decode(canvas)} {before} {given} label="The line" />
-      {/snippet}
-      {#snippet position()}round {at}{/snippet}
-    </Scene>
+    <!-- A Scene keeps the timeline it starts with, so a new line needs a new Scene. -->
+    {#key tl}
+      <Scene timeline={tl} transport={frames.length > 1}>
+        {#snippet children()}
+          <CharCells text={decode(canvas)} {before} {given} label="The line" />
+        {/snippet}
+        {#snippet position()}round {at}{/snippet}
+      </Scene>
+    {/key}
+    <CellLegend given />
     <p class="status" aria-live="polite">
       {#if failed}
         The model could not be loaded.

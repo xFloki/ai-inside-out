@@ -41,7 +41,7 @@
     series={sizes
       ? [
           { name: '11 × 11 (trained on)', kind: 'neutral', points: line(11), dashed: true },
-          { name: '15 × 15', kind: 'vector', points: line(15) },
+          { name: '15 × 15', kind: 'prob', points: line(15), dashed: 'dotted' },
           { name: '21 × 21', kind: 'prob', points: line(21) },
         ]
       : []}
@@ -57,7 +57,7 @@
   />
   {#snippet readout()}
     <Readout label="11 × 11" value={solved(11)} kind="neutral" />
-    <Readout label="15 × 15" value={solved(15)} kind="vector" />
+    <Readout label="15 × 15" value={solved(15)} kind="prob" />
     <Readout label="21 × 21" value={solved(21)} kind="prob" />
   {/snippet}
   {#snippet controls()}
