@@ -51,7 +51,7 @@
   const idfItems = $derived(
     result && index
       ? result.terms.map((term) => ({
-          label: `${term.term} · ${term.df}`,
+          label: `${term.term} (in ${term.df})`,
           value: term.idf,
           note: term.df === 0 ? 'in no chunk' : `in ${term.df} of ${index!.n_docs} chunks`,
         }))
@@ -114,7 +114,7 @@
             labelWidth="8.5rem"
           />
           <p class="hint">
-            After each term: how many of the {index.n_docs} chunks contain it. A term in no chunk scores
+            “in 16” means that 16 of the {index.n_docs} chunks contain the term. A term in no chunk scores
             0.
           </p>
         {:else}
@@ -263,7 +263,7 @@
     font-family: var(--font-body);
     font-size: var(--fs-00);
     line-height: 1.5;
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .list {
     list-style: none;

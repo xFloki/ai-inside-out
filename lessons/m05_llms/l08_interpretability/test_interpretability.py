@@ -175,7 +175,12 @@ def test_committed_export_shows_what_the_page_claims(monkeypatch):
     assert patch["original"] > 0.6
     assert patch["patched"][8] > 0.6  # block 9 hardly matters
     assert patch["patched"][9] < 0.25  # block 10 does
+    assert patch["original_other"] < 0.01
+    assert patch["patched"][0] < 0.01  # block 1 matters most ...
+    assert patch["block_1_at_name"] < 0.01  # ... through what it writes at the name
+    assert patch["patched_other"][9] > 0.2  # "Anna" rises instead
     sae = read_json(export.LESSON, "sae")
     assert sae["report"]["variance_explained"] > 0.8
     assert sae["report"]["active_per_token"] < 30
+    assert 0.65 < sae["held_out"]["variance_explained"] < 0.75
     assert len(sae["features"]) == export.N_SHOWN_FEATURES

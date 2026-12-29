@@ -26,7 +26,7 @@ uv run python -m lessons.m05_llms.l05_reasoning.export             # regenerate 
 uv run pytest lessons/m05_llms/l05_reasoning                       # tests
 ```
 
-The first run trains the three models: about 8 minutes on 4 CPU cores, no GPU. Checkpoints are
+The first run trains the models with 1, 2, 3 and 6 blocks: roughly 15 minutes on 4 CPU cores, no GPU. Checkpoints are
 kept in `.cache/l05_reasoning/`.
 
 Expected output of the demo:
@@ -48,6 +48,8 @@ Accuracy on 1,000 new problems (12 swaps each), one greedy chain:
                 3      98.2%     35.2%     19.5%
                 5      99.9%     99.6%     27.3%
                11     100.0%    100.0%     87.2%
+
+The same accuracies with 6 blocks: 21.7%  83.6%  99.8%  100.0%  100.0%  100.0%
 
 Self-consistency, 3 blocks: sampled chains vote (temperature 1)
   thinking tokens   voters:     1      3      5      9     15     25
@@ -99,8 +101,7 @@ one more thinking token (98.2%), because many wrong chains
 make the same mistake, and a vote cannot add computation that no chain did. It only wins back what
 sampling lost: a single greedy chain already scores 84.1% there.
 
-The numbers belong to these small models after 3,000 training steps. More width or training
-moves the cliff; it does not remove it.
+The numbers belong to these small models after 3,000 training steps. More blocks move the cliff (6 blocks reach 83.6% at 1 thinking token); width and longer training may too.
 
 ## Go deeper
 

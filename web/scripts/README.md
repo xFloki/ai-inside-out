@@ -121,7 +121,8 @@ window.__aio.pieces[id] = { duration, seek(t), ready };
 ```
 
 A `Scene` inside a `Piece` does this by itself. The script opens the page with `?capture=<id>`,
-which makes that piece fill the 1280×720 viewport (`html` gets the class `is-capture`), waits up
+which makes that piece fill the 1280×720 viewport (a taller scene gets a larger window of the same
+shape, scaled back to 1280×720; `html` gets the class `is-capture`), waits up
 to 15 s for `ready` (a boolean or a promise) and for fonts, then for every frame calls
 `await seek(t)`, waits two animation frames and takes a screenshot.
 

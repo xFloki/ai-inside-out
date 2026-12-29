@@ -29,8 +29,8 @@ export default defineQuestions([
     items: [
       'Read the last character written',
       'Mix it with the old hidden state into a new hidden state',
-      'Turn the new hidden state into one score per character',
-      'Turn the scores into probabilities',
+      'Turn the new hidden state into one logit per character',
+      'Turn the logits into probabilities',
       'Sample the next character',
     ],
     explain:

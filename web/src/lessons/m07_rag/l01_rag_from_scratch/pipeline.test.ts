@@ -7,7 +7,11 @@ import {
   hitRateRows,
   outcome,
   placeLabels,
+  boxTouchesCircle,
+  boxesOverlap,
   placeQuestionLabel,
+  QUESTION_LABEL,
+  RANK_LABEL,
   rankOrder,
   ranks,
   sceneState,
@@ -215,5 +219,32 @@ describe('placeQuestionLabel', () => {
   });
   it('keeps the word inside the map', () => {
     expect(placeQuestionLabel({ x: 290, y: 150 }, [], [], bounds).x).toBeLessThan(290);
+  });
+  it.each([
+    ['desktop', 480, 300],
+    ['a 360 px phone', 294, 210],
+    ['a wider phone', 340, 210],
+  ])('covers no rank and no ring for any recorded question, on %s', (_, width, height) => {
+    const at = (p: { x: number; y: number }) => ({
+      x: 18 + ((p.x + 1) / 2) * (width - 36),
+      y: 18 + ((1 - p.y) / 2) * (height - 36),
+    });
+    const problems: string[] = [];
+    for (const q of file.questions) {
+      const top = q.top.map((id) => at(index.chunks[id]));
+      const gold = q.relevant.map((id) => at(index.chunks[id]));
+      const labels = placeLabels(top, at(q), { width, height });
+      const crowd = index.chunks.map(at);
+      const spot = placeQuestionLabel(at(q), top, gold, { width, height }, crowd, labels);
+      labels.forEach((label, i) => {
+        if (boxesOverlap(spot, QUESTION_LABEL, label, RANK_LABEL))
+          problems.push(`${q.id}: rank ${i + 1}`);
+      });
+      if (gold.some((dot) => boxTouchesCircle(spot, QUESTION_LABEL, dot, 11)))
+        problems.push(`${q.id}: evidence ring`);
+      if (top.some((dot) => boxTouchesCircle(spot, QUESTION_LABEL, dot, 8)))
+        problems.push(`${q.id}: ring`);
+    }
+    expect(problems).toEqual([]);
   });
 });

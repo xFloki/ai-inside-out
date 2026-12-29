@@ -57,6 +57,22 @@ def solved_by_round(model: RecursiveModel, n: int, rounds: int, count: int = 300
     return right.float().mean(-1).tolist()
 
 
+def solved_by_route(model: RecursiveModel, n: int, rounds: tuple[int, ...], count: int) -> dict:
+    """The same share for short and for long routes, at a few chosen rounds."""
+    mazes, routes = make_mazes(count, n, seed_everything(123))
+    answers = solve(model, torch.tensor(mazes), max(rounds)) > 0.5
+    right = (answers == torch.tensor(routes)).flatten(2).all(-1)
+    length = torch.tensor(routes).flatten(1).sum(1)  # cells of the route
+    groups = {"all": length > 0, "up to 20 cells": length <= 20, "over 60 cells": length > 60}
+    return {
+        name: {
+            "mazes": int(chosen.sum()),
+            "solved": [right[r - 1][chosen].float().mean().item() for r in rounds],
+        }
+        for name, chosen in groups.items()
+    }
+
+
 def main() -> None:
     start = time.time()
     model = train()

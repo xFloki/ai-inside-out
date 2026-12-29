@@ -106,7 +106,8 @@
     />
     <p class="note">
       {#if overall}The outline is the value over all {metrics.n_questions.all} questions.{/if}
-      One question moves a bar by {fmt(1 / n, 3)}, so gaps of one or two questions are noise.
+      A full bar is 1. One question moves a bar by {fmt(1 / n, 3)}, so gaps of one or two questions
+      are noise.
     </p>
   {/if}
 
@@ -156,6 +157,6 @@
     font-family: var(--font-body);
     font-size: var(--fs-00);
     line-height: 1.5;
-    color: var(--text-3);
+    color: var(--text-2);
   }
 </style>

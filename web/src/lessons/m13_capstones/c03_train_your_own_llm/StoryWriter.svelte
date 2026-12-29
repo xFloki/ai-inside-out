@@ -29,7 +29,7 @@
     allowed: number;
   }
 
-  const START = 'One day, a little dragon named Max';
+  const START = 'One day, a dragon named Max';
   const TOP_P = 0.95;
   const MAX_TOKENS = 150;
 
@@ -130,6 +130,9 @@
 
   const show = (id: number) =>
     id === 0 ? 'end of story' : showWhitespace(info && tokenizer ? tokenizer.vocab[id] : '');
+  // The leading space stays out of the highlight: where a line breaks, it would light up alone.
+  const word = (id: number) => (tokenizer?.vocab[id] ?? '').replace(/^ (?=.)/, '');
+  const space = (id: number) => (tokenizer?.vocab[id] ?? '').slice(0, -word(id).length);
   const here = $derived(written[Math.min(selected, written.length - 1)]);
 </script>
 
@@ -159,7 +162,7 @@
             onclick={() => (selected = i)}
             onkeydown={(e) => e.key === 'Enter' && (selected = i)}
           >
-            {tokenizer?.vocab[token.id]}
+            {space(token.id)}<span class="word">{word(token.id)}</span>
           </span>{/each}{#if ended}<span class="end">
             {ended === 'end' ? '■ the model ended the story' : '… no more room'}
           </span>{/if}
@@ -264,7 +267,8 @@
   .token:hover {
     background: color-mix(in oklab, var(--c-token) 50%, transparent);
   }
-  .token.is-here {
+  .token.is-here .word {
+    border-radius: 2px;
     background: var(--text);
     color: var(--surface);
   }
