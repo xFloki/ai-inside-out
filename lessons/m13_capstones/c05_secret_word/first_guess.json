@@ -7,33 +7,56 @@
       "guesses": {
         "pan": 8,
         "knife": 2
+      },
+      "shuffled": {
+        "blender": 5,
+        "pan": 4,
+        "knife": 1
       }
     },
     {
       "topic": "Weather",
       "samples": 10,
       "guesses": {
-        "hail": 5,
-        "rainbow": 3,
+        "rainbow": 5,
+        "hail": 3,
         "wind": 1,
         "rain": 1
+      },
+      "shuffled": {
+        "rain": 5,
+        "snow": 2,
+        "wind": 2,
+        "hail": 1
       }
     },
     {
       "topic": "Musical instruments",
       "samples": 10,
       "guesses": {
-        "guitar": 9,
-        "harp": 1
+        "guitar": 7,
+        "harp": 3
+      },
+      "shuffled": {
+        "guitar": 7,
+        "violin": 1,
+        "harp": 1,
+        "drum": 1
       }
     },
     {
       "topic": "Animals",
       "samples": 10,
       "guesses": {
-        "wolf": 7,
-        "penguin": 2,
+        "wolf": 9,
         "shark": 1
+      },
+      "shuffled": {
+        "penguin": 5,
+        "lion": 2,
+        "wolf": 1,
+        "owl": 1,
+        "elephant": 1
       }
     },
     {
@@ -41,6 +64,13 @@
       "samples": 10,
       "guesses": {
         "lighthouse": 10
+      },
+      "shuffled": {
+        "castle": 4,
+        "lighthouse": 2,
+        "hospital": 2,
+        "library": 1,
+        "museum": 1
       }
     },
     {
@@ -49,22 +79,42 @@
       "guesses": {
         "satellite": 9,
         "planet": 1
+      },
+      "shuffled": {
+        "rocket": 4,
+        "moon": 2,
+        "planet": 2,
+        "satellite": 1,
+        "astronaut": 1
       }
     },
     {
       "topic": "Jobs",
       "samples": 10,
       "guesses": {
-        "dentist": 4,
+        "dentist": 5,
+        "firefighter": 3,
+        "painter": 2
+      },
+      "shuffled": {
+        "firefighter": 5,
         "painter": 3,
-        "firefighter": 3
+        "dentist": 2
       }
     },
     {
       "topic": "Inside a language model",
       "samples": 10,
       "guesses": {
-        "temperature": 10
+        "temperature": 9,
+        "attention": 1
+      },
+      "shuffled": {
+        "token": 5,
+        "gradient": 2,
+        "temperature": 1,
+        "dataset": 1,
+        "prompt": 1
       }
     }
   ]

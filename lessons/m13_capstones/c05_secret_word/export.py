@@ -44,7 +44,7 @@ OUTCOMES = ("lit_win", "unlit_steal", "unlit_escape")
 
 #: Recordings shown in full on the page, in this order. The first one opens the lesson.
 SHOWCASE: tuple[str, ...] = (
-    "match_000",  # pan: the unlit opens with the model's favorite word
+    "match_000",  # pan: the unlit opens with the guess it nearly always makes
     "match_003",  # wolf: Tock says who knows the word, then votes for them
     "match_004",  # farm: caught, and guesses it
     "match_001",  # thunder: caught, and guesses wrong

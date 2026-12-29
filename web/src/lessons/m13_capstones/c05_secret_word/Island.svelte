@@ -239,7 +239,10 @@
       {#each Object.entries(votes) as [voter, target] (voter)}
         {@const a = at.chests[seat(voter)]}
         {@const c = at.chests[seat(target)]}
-        {@const b = { x: c.x + clamp((a.x - c.x) * 0.1, -20, 20), y: c.y + (seat(voter) - 1.5) * 9 }}
+        {@const b = {
+          x: c.x + clamp((a.x - c.x) * 0.1, -20, 20),
+          y: c.y + (seat(voter) - 1.5) * 9,
+        }}
         {@const side = seat(voter) < seat(target) ? 1 : -1}
         {@const bend = -30 - Math.abs(a.x - b.x) * 0.2 - (side > 0 ? 0 : 26)}
         <path
@@ -275,11 +278,17 @@
         onclick={onselect ? () => onselect(name) : undefined}
       >
         <span class="name">{name}</span>
-        {#if roles && open > 0.5}
-          <span class="role" class:is-lit={roles[name] === 'lit'}>{roles[name]}</span>
-        {/if}
-        {#if tally[name]}
-          <span class="count">{tally[name]} {tally[name] === 1 ? 'vote' : 'votes'}</span>
+        {#if (roles && open > 0.5) || tally[name]}
+          <span class="facts">
+            {#if roles && open > 0.5}
+              <span class="role" class:is-lit={roles[name] === 'lit'}>{roles[name]}</span>
+            {/if}
+            {#if tally[name]}
+              <span class="count" aria-label="{tally[name]} votes">
+                {tally[name]}{box.width < 480 ? '' : tally[name] === 1 ? ' vote' : ' votes'}
+              </span>
+            {/if}
+          </span>
         {/if}
       </svelte:element>
     {/each}
@@ -390,6 +399,10 @@
   }
   .name {
     font-weight: 600;
+  }
+  .facts {
+    display: flex;
+    gap: 0.6em;
   }
   .role {
     color: var(--text-2);
