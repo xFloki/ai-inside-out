@@ -41,20 +41,26 @@ Take the smallest case. Six replies, all equally likely at 16.7%. One annotator 
 
 The winner's logit went up by 0.25 and the loser's went down by 0.25. Nothing pushed on the other four: they lost a little only because six probabilities must sum to 1. The comparison said nothing about them, so the model learned nothing about them.
 
-The words "than it did before training" matter. The starting model is kept as a frozen copy, the **reference**. Without it, a pair could be satisfied forever more: the winner would go to 100% and take with it everything the model knew about the replies nobody compared. With the reference, a pair stops pushing once the model favors its winner clearly more than the reference did. In the first piece, drag β up: the policy stays closer to the outline, which is the reference.
+The words "than it did before training" matter. The starting model is kept as a frozen copy, the **reference**, and every pair is scored against it. A pair is not asked "is the winner likely?" but "did the winner gain on the loser?". The more it has gained, the weaker the push. In the first piece, drag β up: the model being trained, called the **policy**, stays closer to the outline, which is the reference.
 
 ## Inside
 
 **DPO**, direct preference optimization, is the rule the first piece runs. For a winner $y_w$ and a loser $y_l$ it computes a margin $h$ and a <Term id="loss">loss</Term>:
 
 $$
-h = \big(\log \pi(y_w) - \log \pi_\text{ref}(y_w)\big) - \big(\log \pi(y_l) - \log \pi_\text{ref}(y_l)\big),
-\qquad \mathcal{L} = -\log \sigma(\beta h)
+\begin{aligned}
+h &= \log \pi(y_w) - \log \pi_\text{ref}(y_w) \\
+  &\quad - \big(\log \pi(y_l) - \log \pi_\text{ref}(y_l)\big)
+\end{aligned}
 $$
 
-Here $\pi$ is the model being trained (the policy), $\pi_\text{ref}$ is the frozen reference and $\sigma$ is the sigmoid. At step 0 the two models are the same, so $h = 0$ and the loss is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β. The gradient pushes the winner's logit up and the loser's down with strength $\beta\,(1 - \sigma(\beta h))$, which fades to zero as $\beta h$ grows.
+$$
+\mathcal{L} = -\log \sigma(\beta h)
+$$
 
-With the four default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. β sets where the pushing stops:
+Here $\pi$ is the policy, $\pi_\text{ref}$ is the frozen reference and $\sigma$ is the sigmoid. At step 0 the two models are the same, so $h = 0$ and the loss is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β. The gradient pushes the winner's logit up and the loser's down with strength $\beta\,(1 - \sigma(\beta h))$, which fades to zero as $\beta h$ grows.
+
+With the four default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. β sets how soon the push fades. A larger β is satisfied with a smaller margin, so in the same number of steps the policy moves less. The last column measures how far it went with the KL divergence, $\sum_y \pi(y) \ln \frac{\pi(y)}{\pi_\text{ref}(y)}$: 0 when the two models agree, larger as they part.
 
 | β    | "Fixes it" after 200 steps | Distance from the reference (KL) |
 | ---- | -------------------------- | -------------------------------- |
@@ -64,7 +70,9 @@ With the four default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "
 
 In a real <Term id="llm">LLM</Term> there is no logit per reply. The model gives a probability to each next token, and $\log \pi(y)$ of a whole reply is the sum of the log-probabilities of its tokens. A reply of three tokens with probabilities 0.5, 0.2 and 0.1 has $\log \pi = \ln 0.01 = -4.61$. The loss is the same; the gradient flows into every <Term id="parameter">parameter</Term> that produced those token probabilities.
 
-**RLHF**, reinforcement learning from human feedback, is the older recipe with two stages. First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then train the policy to produce high-reward replies, minus β times its KL distance from the reference. DPO reaches the same goal in one stage, without a reward model and without sampling.
+The push never reaches exactly zero. With β = 1 and 1,000 steps instead of 200, "Fixes it" reaches 79.9%. The number of steps is therefore part of the leash, and training longer moves the policy further.
+
+**RLHF**, reinforcement learning from human feedback, is the older recipe with two stages. First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then train the policy to produce high-reward replies, minus β times its KL divergence from the reference. DPO reaches the same goal in one stage, without a reward model and without sampling.
 
 **A reward that a program checks** removes the annotator. If the task has a verifiable answer (a sum, a unit test that passes, a proof that checks), the model can try answers and a program can score them:
 
@@ -88,7 +96,7 @@ The training loop. It records every step, which is what the first piece plays ba
   region="train_dpo"
 />
 
-The policy gradient for a checked reward. `check_answer` is three lines: it returns 1.0 when the answer parses as a number equal to 17 + 25.
+The policy gradient for a checked reward. `check_answer` is a few lines: it returns 1.0 when the answer parses as a number equal to 17 + 25.
 
 <CodeFromRepo
   file="lessons/m05_llms/l04_learning_from_feedback/rewards.py"
@@ -193,7 +201,7 @@ With a real model you need $\log \pi(y)$ of each reply from two models, the poli
 
     The strength of the push is $\beta\,(1 - \sigma(\beta h))$: $1 \times 0.2 = 0.2$ for β = 1 and
     $2 \times 0.059 = 0.118$ for β = 2. The larger β is closer to satisfied and pushes less, which
-    is why it stops nearer to the reference.
+    is why it stays nearer to the reference.
 
   </Fragment>
 </Exercise>

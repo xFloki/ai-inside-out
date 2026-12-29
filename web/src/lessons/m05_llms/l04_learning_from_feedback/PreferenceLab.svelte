@@ -86,6 +86,9 @@
   const kl = $derived(history?.kl[step] ?? 0);
   const top = $derived(probs.indexOf(Math.max(...probs)));
 
+  // Two active pairs that ask for opposite things.
+  const conflict = $derived(pairs.some(([w, l]) => pairs.some(([a, b]) => a === l && b === w)));
+
   const name = (i: number) => data?.replies[i]?.label ?? '';
   // The margin of every candidate pair at this step, active or not.
   const marginOf = (pair: Pair): number => {
@@ -174,6 +177,7 @@
               label="Mean DPO loss and KL divergence from the reference policy over 200 training steps"
               {series}
               xLabel="training step"
+              yLabel="nats"
               xDomain={[0, STEPS]}
               height={170}
               cursor={step}
@@ -216,14 +220,14 @@
         same for every reply.
       {:else if step === 0}
         Step 0. The policy is a copy of the reference, so every margin h is 0 and every pair costs
-        ln 2 = 0.69, whatever β is.
-      {:else if history.loss[STEPS] > 0.3 && step > 60}
+        ln 2 = 0.69 for any β.
+      {:else if conflict}
         Step {step}. Two pairs ask for opposite things, so neither can be satisfied and the loss
-        stays near {fmt(history.loss[STEPS])}. Their two replies are tied together, and the other
-        pairs decide where both end up.
+        ends at {fmt(history.loss[STEPS])}. Their two replies are tied together, and the other pairs
+        decide where both end up.
       {:else}
         Step {step}. Each pair pushes its winner's logit up and its loser's down. The push fades as
-        β·h grows, so the policy stops moving once every pair is satisfied.
+        β·h grows, so the policy moves more and more slowly.
         {#if top >= 0}Most likely reply now: “{name(top)}” at {fmtPct(probs[top], 0)}.{/if}
       {/if}
     {/snippet}
@@ -237,12 +241,7 @@
     <Readout label="loss" value={fmt(loss, 3)} kind="grad" />
     <Readout label="KL from reference" value={fmt(kl, 3)} />
     <Readout label="pairs in use" value={String(pairs.length)} />
-    <Legend
-      items={[
-        { kind: 'prob', label: 'policy now' },
-        { kind: 'neutral', label: 'reference (outline)', mark: 'dash' },
-      ]}
-    />
+    <Legend items={[{ kind: 'prob', label: 'policy now (outline: the reference)' }]} />
   {/snippet}
 
   {#snippet controls()}
@@ -326,5 +325,17 @@
     display: grid;
     place-items: center;
     color: var(--text-3);
+  }
+  /* On a phone the feedback comes first, so the bars sit next to the play button. */
+  @media (max-width: 40rem) {
+    .panel:first-child {
+      order: 2;
+    }
+    .pairs li {
+      padding-bottom: var(--sp-2);
+    }
+    .margin {
+      display: none;
+    }
   }
 </style>

@@ -13,6 +13,7 @@ change from step 0 to step 3,000.
 | `pretraining.py`      | The anatomy of the loop: tokenizer, batches, the next-token loss, the learning-rate schedule, one step, the loop, and three baselines without a network |
 | `gpt.py`              | The model being trained: a small decoder-only transformer (the one `m04_transformer/l05_build_a_gpt` builds) |
 | `train.py`            | The full run: 3,000 steps, stopping at 16 checkpoints to sample text and record one prediction             |
+| `with_transformers.py` | The same loss from the `transformers` library on SmolLM2-135M (downloads 270 MB on the first run) |
 | `export.py`           | Writes the data the page shows to `web/public/data/m05_llms/l01_pretraining/`                              |
 | `test_pretraining.py` | Hand-computed losses and baselines, the shifted targets, a tiny run that learns, the committed export      |
 
@@ -20,7 +21,7 @@ change from step 0 to step 3,000.
 
 ```bash
 uv run python -m lessons.m05_llms.l01_pretraining.pretraining   # demo: 300 steps, about 20 s
-uv run python -m lessons.m05_llms.l01_pretraining.train         # the full run: 141 s on 4 CPU cores, no GPU
+uv run python -m lessons.m05_llms.l01_pretraining.train         # the full run: 155 s on 4 CPU cores, no GPU
 uv run python -m lessons.m05_llms.l01_pretraining.export        # regenerate the page's data
 uv run pytest lessons/m05_llms/l01_pretraining                  # tests, offline
 ```
@@ -87,7 +88,7 @@ between the training loss (1.42) and the validation loss (1.62) is the start of 
 
 Large models run this same loop. What changes is scale: subword tokens instead of characters,
 trillions of tokens instead of a million, billions of parameters, and thousands of GPUs for
-weeks instead of 4 CPU cores for 141 seconds.
+weeks instead of 4 CPU cores for 155 seconds.
 
 ## Go deeper
 

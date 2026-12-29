@@ -23,7 +23,7 @@ from lessons.m05_llms.l01_pretraining.pretraining import (
     uniform_loss,
     unigram_loss,
 )
-from lessons.m05_llms.l01_pretraining.train import run, word_rate
+from lessons.m05_llms.l01_pretraining.train import known_spans, run, word_rate
 
 # A text small enough to train on in a second, with enough structure to learn.
 TEXT = "the cat sat on the mat. the dog sat on the log. " * 40
@@ -98,13 +98,14 @@ def test_training_lowers_the_loss_below_the_bigram_baseline_on_a_tiny_text():
 def test_word_rate():
     assert word_rate("the cat xqz", {"the", "cat"}) == pytest.approx(2 / 3)
     assert word_rate("...", {"the"}) == 0.0
+    assert known_spans("The cat xqz", {"the", "cat"}) == [[0, 3], [4, 7]]
 
 
 def tiny_run() -> dict:
     config = TrainConfig(max_steps=40, warmup_steps=5, eval_every=20, batch_size=8)
     return run(
         TEXT, TINY, config, checkpoints=(0, 20, 40), context="the cat sa", context_next="t",
-        prompt="the", sample_chars=30,
+        window="the cat sat", prompt="the", sample_chars=30,
     )  # fmt: skip
 
 
@@ -119,6 +120,7 @@ def test_build_on_a_tiny_run_is_reproducible(tmp_data_dir):
         assert len(checkpoint["probs"]) == len(first["vocab"])
         assert sum(checkpoint["probs"]) == pytest.approx(1.0, abs=0.01)
         assert checkpoint["sample"].startswith("the")
+        assert len(checkpoint["window_probs"]) == len(first["window"]) - 1
     path = write_json(export.LESSON, "training", first, seed=0, digits=4)
     again = path.read_bytes()
     write_json(export.LESSON, "training", second, seed=0, digits=4)
@@ -150,5 +152,11 @@ def test_committed_export_tells_the_story_the_page_tells():
     for checkpoint in checkpoints:
         assert len(checkpoint["probs"]) == data["config"]["vocab_size"]
         assert sum(checkpoint["probs"]) == pytest.approx(1.0, abs=0.01)
+    # The example window ends with the fixed context, so its last question is that prediction.
+    assert data["window"] == data["context"] + data["context_next"]
+    for checkpoint in checkpoints:
+        assert checkpoint["window_probs"][-1] == pytest.approx(checkpoint["probs"][right], abs=1e-3)
+        for start, end in checkpoint["known_spans"]:
+            assert checkpoint["sample"][start:end].isalpha()
     assert len(data["steps"]) == len(data["train_loss"]) == len(data["lr"])
     assert len(data["eval_steps"]) == len(data["eval_val"]) == len(data["eval_train"])

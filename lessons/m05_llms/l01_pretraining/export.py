@@ -24,6 +24,9 @@ def build(run: dict) -> dict:
             "val_loss": c["val_loss"],
             "word_rate": c["word_rate"],
             "sample": c["sample"],
+            "known_spans": c["known_spans"],  # [start, end] of the words found in the corpus
+            # p(true next character) at each position of the example window
+            "window_probs": [round(p, 4) for p in c["window_probs"]],
             "probs": [round(p, 4) for p in c["probs"]],  # one per character of the vocabulary
         }
         for c in run["checkpoints"]
@@ -35,6 +38,7 @@ def build(run: dict) -> dict:
         "temperature": run["temperature"],
         "context": run["context"],
         "context_next": run["context_next"],
+        "window": run["window"],
         "baselines": run["baselines"],
         # The loss of single training batches, every 10 steps: noisy, as training really looks.
         "steps": run["steps"],

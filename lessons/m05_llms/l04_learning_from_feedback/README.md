@@ -95,8 +95,8 @@ $$
 Before training $h = 0$ and the loss is $\ln 2 = 0.693$. For a softmax over logits the gradient
 is $-\beta\,(1 - \sigma(\beta h))$ on the winner's logit and the opposite on the loser's: the
 normalization terms cancel, so replies outside the pair only move because the probabilities
-must sum to 1. The push fades as $\beta h$ grows, which is why a large β stops close to the
-reference and a small β travels far.
+must sum to 1. The push fades as $\beta h$ grows, so after the same number of steps a
+large β leaves the policy closer to the reference. It never reaches zero: more steps, more drift.
 
 **RLHF** does it in two stages: `fit_reward_model` learns one reward per reply from the same
 pairs, then the policy moves toward high reward under a KL penalty, which for this toy has the
@@ -112,3 +112,5 @@ right answer starts so unlikely that it is never sampled, nothing is learned: th
 
 - Rafailov et al., _Direct Preference Optimization: Your Language Model is Secretly a Reward Model_ (2023), [arXiv:2305.18290](https://arxiv.org/abs/2305.18290). The derivation of the loss in this lesson.
 - Ouyang et al., _Training language models to follow instructions with human feedback_ (2022), [arXiv:2203.02155](https://arxiv.org/abs/2203.02155). The RLHF recipe (reward model, then PPO) at scale.
+- Christiano et al., _Deep Reinforcement Learning from Human Preferences_ (2017), [arXiv:1706.03741](https://arxiv.org/abs/1706.03741). Fitting a reward to comparisons between pairs.
+- DeepSeek-AI, _DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning_ (2025), [arXiv:2501.12948](https://arxiv.org/abs/2501.12948). Reinforcement learning with a rule-based reward that checks the final answer.

@@ -35,7 +35,7 @@ class Reply:
 
 REPLIES = (
     Reply("rude", "Blames you", "rude", "That is not our problem. You should have been careful."),
-    Reply("curt", "Two words", "curt", "Send it back."),
+    Reply("curt", "Two words", "curt", "Return it."),
     Reply(
         "wordy",
         "Sorry, no action",
