@@ -1,0 +1,49 @@
+---
+/** The shell the three final tests share: the way back, the title, the lead. */
+import Base from '@/layouts/Base.astro';
+import { href } from '@core/paths';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<Base title={`Final test: ${title}`} description={description}>
+  <div class="page test-page" data-pagefind-ignore="all">
+    <header class="head">
+      <p class="crumb">
+        <a href={href('/tests/')}>Final tests</a>
+      </p>
+      <h1>{title}</h1>
+      <div class="lead">
+        <slot name="lead" />
+      </div>
+    </header>
+    <slot />
+  </div>
+</Base>
+
+<style>
+  .test-page {
+    max-width: var(--w-text);
+    padding-bottom: var(--sp-8);
+  }
+  .head {
+    padding-block: var(--sp-7) var(--sp-6);
+  }
+  .crumb {
+    font-size: var(--fs-1);
+    margin-bottom: var(--sp-4);
+  }
+  .crumb a {
+    color: var(--ink-2);
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+</style>

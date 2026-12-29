@@ -1,0 +1,77 @@
+---
+/**
+ * Final test 2: /tests/training/. Its questions are in src/final-tests/training.ts, and the runs
+ * they show are recorded by lessons/final_tests/export.py.
+ */
+import FinalTest from '@/final-tests/FinalTest.svelte';
+import RunChart from '@/final-tests/RunChart.svelte';
+import TestPage from '@/final-tests/TestPage.astro';
+import { FINAL_TESTS, finalQuestions } from '@/final-tests/load';
+import { training } from '@/final-tests/training';
+import type { RunLog, RunName } from '@/final-tests/types';
+import data from '@/final-tests/runs.json';
+import { PASS_SHARE_LABEL, passMark } from '@kit/exercises/module-test';
+import { href, repoUrl } from '@core/paths';
+
+const log = (name: RunName): RunLog => {
+  const { step, train, val, train_accuracy, val_accuracy } = data.runs[name];
+  return { step, train, val, train_accuracy, val_accuracy };
+};
+const { id } = FINAL_TESTS.training;
+const questions = finalQuestions('training');
+const runs = Object.fromEntries(
+  training.flatMap((q) => (q.run ? [[`${id}#${q.id}`, log(q.run)]] : [])),
+);
+const broken = Object.keys(runs).length;
+const count = questions.length;
+---
+
+<TestPage
+  title="Training models"
+  description={`${broken} real training runs with something wrong in each, and the decisions around a run. Checked in your browser.`}
+>
+  <p slot="lead">
+    {count} questions. The first {broken} show real training runs, each with one thing wrong. You
+    pass with {PASS_SHARE_LABEL} right, which is {passMark(count)} of {count}.
+  </p>
+  <section class="healthy">
+    <h2>First, a healthy run</h2>
+    <p>
+      One hidden layer of 64 ReLU neurons learns to read handwritten digits from 1,000 small
+      pictures, in random batches of 32, with plain gradient descent. The loss on 500 new pictures,
+      the validation loss, falls together with the training loss.
+    </p>
+    <RunChart client:visible log={log('healthy')} name="the healthy run" />
+    <p class="note">
+      Every broken run below is this one with a single thing changed. Some run for more steps. The
+      code is in{' '}
+      <a href={repoUrl('lessons/final_tests')}>
+        <code>lessons/final_tests</code>
+      </a>
+      .
+    </p>
+  </section>
+  <FinalTest
+    client:load
+    moduleId={id}
+    questions={questions}
+    runs={runs}
+    nextHref={href('/tests/think/')}
+    nextTitle="Think it through yourself"
+    courseHref={href('/tests/')}
+  />
+</TestPage>
+
+<style>
+  .healthy {
+    padding-bottom: var(--sp-6);
+  }
+  .healthy h2 {
+    font-size: var(--fs-4);
+    margin-bottom: var(--sp-3);
+  }
+  .note {
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+</style>

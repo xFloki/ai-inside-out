@@ -11,7 +11,8 @@
  */
 import { getCourse, getModuleQuestions, moduleTestHref } from '@/lib/course';
 import { moduleNumber } from '@/data/curriculum';
-import { moduleHref } from '@core/paths';
+import { href, moduleHref } from '@core/paths';
+import { finalTests } from '@/final-tests/list';
 
 const course = await getCourse();
 // Modules that have a test page in this build.
@@ -70,6 +71,29 @@ for (const m of course) {
       </ol>
     </li>
   ))}
+  <li class="module" id="final-tests">
+    <div class="module-head">
+      <span aria-hidden="true" />
+      <div>
+        <h3>
+          <a href={href('/tests/')}>Final tests</a>
+        </h3>
+        <p class="tagline">Questions from the whole course, for when you have finished it.</p>
+      </div>
+    </div>
+    <ol class="lessons">
+      {finalTests.map((test) => (
+        <li class="lesson is-test" data-module-test={test.id}>
+          <svg class="target" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <circle cx="6" cy="6" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="6" cy="6" r="1.5" fill="currentColor" />
+          </svg>
+          <a href={href(test.path)}>{test.title}</a>
+          {test.id && <span class="best num" data-test-best />}
+        </li>
+      ))}
+    </ol>
+  </li>
 </ol>
 
 <div class="map-foot" id="progress" data-progress-panel>

@@ -1,0 +1,92 @@
+---
+/** The final tests, after the last module: /tests/. The tests themselves live in src/final-tests/. */
+import Base from '@/layouts/Base.astro';
+import { finalTests } from '@/final-tests/list';
+import { href } from '@core/paths';
+---
+
+<Base
+  title="Final tests"
+  description="Three tests over the whole course: fundamentals, training models, and open problems to think through yourself."
+>
+  <div class="page tests" data-pagefind-ignore="all">
+    <header class="head">
+      <p class="crumb">
+        <a href={href('/') + '#course'}>The course</a>
+      </p>
+      <h1>Final tests</h1>
+      <p class="lead">
+        The module tests ask about one module. These three mix the whole course. Take them in any
+        order and as often as you like: your answers stay in this browser.
+      </p>
+    </header>
+    <ol class="list" role="list">
+      {finalTests.map((test) => (
+        <li data-module-test={test.id}>
+          <h2>
+            <a href={href(test.path)}>{test.title}</a>
+          </h2>
+          <p>{test.about}</p>
+          <p class="note">
+            {test.note}
+            {test.id && <span class="best num" data-test-best />}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<script>
+  import { initProgressMarks } from '@/components/progress-marks';
+  initProgressMarks();
+</script>
+
+<style>
+  .tests {
+    max-width: var(--w-text);
+  }
+  .head {
+    padding-block: var(--sp-7) var(--sp-6);
+  }
+  .crumb {
+    font-size: var(--fs-1);
+    margin-bottom: var(--sp-4);
+  }
+  .crumb a {
+    color: var(--ink-2);
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  li {
+    display: grid;
+    gap: var(--sp-3);
+    padding-block: var(--sp-5) var(--sp-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+  h2 {
+    font-size: var(--fs-5);
+  }
+  .note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+  .best {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+</style>
