@@ -1,0 +1,350 @@
+---
+title: Changing without breaking
+summary: Change a prompt or a model and know what got worse before your users do, with real answers from four versions of one prompt.
+module: m15_ai_engineering
+order: 3
+block: B06
+level: core
+prerequisites: [m06_working_with_llms/l01_prompting, m05_llms/l07_evaluation]
+status: ready
+updated: 2026-12-29
+---
+
+import { OrderSteps, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import VersionGate from '@lessons/m15_ai_engineering/l03_changing_without_breaking/VersionGate.svelte';
+import ReleaseShare from '@lessons/m15_ai_engineering/l03_changing_without_breaking/ReleaseShare.svelte';
+
+A help desk uses a prompt that gets 73 of 100 test messages right. You improve it, and version 2 gets 79. Do you release it?
+
+<VersionGate client:load />
+
+Each square is one message. Version 2 fixed 19 of them and broke 13 that used to work.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Compare versions case by case, stop a release that <span class="k-grad">breaks</span> what worked, and show the new version to a few people first.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The way of a change"
+      steps={[
+        { label: 'Change', note: 'a prompt or a model', kind: 'token' },
+        { label: 'Test cases', note: 'fixed? broken?', kind: 'prob' },
+        { label: 'Gate', note: 'stop, or go on', kind: 'grad' },
+        { label: 'A few users', note: 'watch the signals', kind: 'tool' },
+        { label: 'Everyone' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+The program reads a message and fills in two fields: the queue that handles it, and the order number, or `null` when the customer gives none. Take five messages, and mark each answer right or wrong:
+
+<Spread ratio="visual">
+Version 1 gets 3 of 5. Version 2 gets 4 of 5. The totals say "one better". The pairs say something else: two cases were fixed, and one that worked is now broken.
+
+The person behind message 3 does not care about your average. For them, the program worked yesterday and fails today. That is a <Term id="software-regression">regression</Term>, a word that has nothing to do with <LessonLink id="m01_learning_from_data/l01_linear_regression" />.
+
+<Fragment slot="visual">
+
+| Message | Version 1 | Version 2 | The change  |
+| ------- | --------- | --------- | ----------- |
+| 1       | right     | right     | still right |
+| 2       | wrong     | right     | fixed       |
+| 3       | right     | wrong     | **broken**  |
+| 4       | wrong     | right     | fixed       |
+| 5       | right     | right     | still right |
+
+</Fragment>
+</Spread>
+
+We wrote 100 messages for this lesson, in four kinds, and a real model answered them. Three kinds improved. The fourth holds messages with some number that is not an order number, such as "My card ending in 40718 was charged twice." It fell from 17 right to 13. Six of them broke and two were fixed. In three of the six, the model now takes a card, a gift card or a customer number for an order. The other three have a different problem.
+
+<Predict
+  client:visible
+  id="m15-l03-why-unreadable"
+  question="Version 2 also gave 8 answers that the program could not read. Version 1 gave none. How many different mistakes are behind those 8?"
+  options={['One', 'Three or four', 'Eight']}
+  answer={0}
+  explain={
+    'All 8 answers are the same text: {"queue": "technical", "order": null"}. There is one quote too many at the end, and the queue is always technical. A total of 79 does not tell you that.'
+  }
+/>
+
+## Inside
+
+<Walkthrough label="From a change to a decision">
+<WalkStep title="Write the cases first, and give each one a kind">
+Write down messages with the answer you want, and never change them together with the prompt. The kinds are your guess about where things may break: a language, a long message, a confusing number. Add the cases that may never fail, such as a request to delete personal data.
+
+<Fragment slot="visual">
+
+| Kind    | Cases | Example                      |
+| ------- | ----- | ---------------------------- |
+| order   | 30    | "Where is order 58231?"      |
+| none    | 30    | "Do you deliver to Norway?"  |
+| other   | 20    | "I get error 50012."         |
+| spanish | 20    | "He olvidado mi contraseña." |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Name every failure">
+"Wrong" is not something you can fix. "It gave a number and the customer gave none" is. Counting names also shows a failure that you never had before.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l03_changing_without_breaking/checks.py"
+    region="failure"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Ask whether luck could do it">
+Only the cases that changed carry news: 19 fixed and 13 broken. If each of those 32 were a coin toss, a split at least this uneven would happen 38% of the time. So version 2 has not even shown that it is better. Version 4 fixed 21 and broke 7. Luck would split them like that about 1% of the time, though that flatters it, as you will see.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`p = 2 \sum_{k=0}^{\kgrad{b}} \binom{\kprob{f} + \kgrad{b}}{k} \left(\tfrac{1}{2}\right)^{\kprob{f} + \kgrad{b}}`}
+    legend={[
+      { kind: 'prob', symbol: 'f', text: 'fixed cases' },
+      { kind: 'grad', symbol: 'b', text: 'broken cases, the smaller group here' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Decide by rules written in advance">
+This gate has three. The total may not fall. No kind may lose more than two cases. The must-pass cases have to pass. Write the rules before you see the results, or you will find a reason to like your own change.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l03_changing_without_breaking/compare.py"
+    region="gate"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Four versions of one prompt
+
+Version 3 shows three solved examples and says which numbers are not order numbers. Version 4 adds two more examples. The answers are recorded from Qwen3-1.7B, a small open-source model. The first numbers count 100 messages, "other" counts its 20, and the gate compares each version with version 1:
+
+| Version | Right  | “other” | Gate    | New 40 |
+| ------- | ------ | ------- | ------- | ------ |
+| 1       | 73     | 17      | in use  | 29     |
+| 2       | 79     | 13      | stop    | 32     |
+| 3       | **89** | 14      | stop    | 33     |
+| 4       | 87     | 17      | release | 34     |
+
+The highest total is not the one that goes out. Version 3 stops because "other" lost three, one more than the rule allows. Version 2 loses four, so the answer to the first question is no: do not release it yet.
+
+A gate only checks what you wrote down. Version 4 passes, and it still invents an order number for 3 of the 100 messages, where version 1 invented none. If your program cancels orders, you need a fourth rule: no new invented numbers. It would stop version 4 too.
+
+The last column counts 40 new messages. It is there because we wrote versions 3 and 4 after reading failures. A prompt can fit your cases and nothing else. So we wrote these 40 afterwards and used them once. Version 4 gets 85% of them and 87% of the old ones, so nothing suggests that it only fits the old ones. But against version 1 it fixed 8 and broke 3 of the 40, and luck does that 23% of the time. Forty are too few to be sure.
+
+### A new model is a change too
+
+In the piece, choose "v2, small model" as the version in use and "v2" as the new one. The prompt is the same and only the model changes, from Qwen3-0.6B to Qwen3-1.7B. The total goes from 51 to 79, the gate says release, and 7 cases still broke.
+
+A hosted model can also change behind a name that stays the same. Where your provider offers a dated version, use it, and run your cases when you move to the next one.
+
+### Release to a few first
+
+The test holds what you thought of. Real messages hold the rest. So send the new version a small share of them, and keep the old one ready. This is called a <Term id="canary-release">canary release</Term>. Then watch signals of two sorts:
+
+| Signal            | Who notices     | Example                                                                  |
+| ----------------- | --------------- | ------------------------------------------------------------------------ |
+| from your program | code, at once   | an unreadable answer, an order number that is not in your database       |
+| from people       | a person, later | a colleague moves the message to another queue, the customer writes back |
+
+If a fault hits a share $p$ of the messages, you have to see about $3/p$ of them to be 95% sure to meet it once.
+
+<ReleaseShare client:visible />
+
+At 8%, that is 36 messages. The first failure usually comes sooner, after about 13. That one bad answer goes out whatever share you choose. What a small share limits is how many follow while you switch back, and you pay for it with time. The rare faults are the hard ones. This made-up help desk gets 200 messages an hour, so 5% is 10 an hour. If 1% of the answers fail, the first shows up after 10 hours on average, and you need 30 to be 95% sure.
+
+<OrderSteps
+  client:visible
+  id="m15-l03-order"
+  question="You found a better prompt. Put the steps in order."
+  steps={[
+    'Run the test cases on the old and the new version',
+    'The gate says stop: read the cases that broke',
+    'Repair the prompt, and run everything again until the gate says release',
+    'Send the new version 5% of the messages and watch the signals',
+    'Give it to everyone, and add the new failures you met to the cases',
+  ]}
+  explain="The cheap check comes first. The last step feeds the first one: each failure that real use shows you becomes a case for the next change."
+/>
+
+## Code
+
+The heart of it is comparing pairs. `None` means that the answer was right:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l03_changing_without_breaking/compare.py"
+  region="pairs"
+/>
+
+Run `uv run python -m lessons.m15_ai_engineering.l03_changing_without_breaking.compare v1 v2`. It prints the table and ends with exit code 1, which means "failed" to other programs.
+
+### With real tools
+
+That exit code is all a <Term id="continuous-integration">continuous integration</Term> service needs. It runs your checks on every proposed change and can block the merge. This is a workflow for GitHub Actions:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l03_changing_without_breaking/gate.yml"
+  region="workflow"
+  lang="yaml"
+/>
+
+The answers are saved in a file, so the comparison is instant and costs nothing. Only a changed prompt or a changed case needs the model: each recording keeps a fingerprint of both, and the gate refuses answers to older ones. If you add a case, ask both versions again.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Comparing two averages">
+19 fixed and 13 broken look like "+6". Always print the two numbers, and read the broken cases.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A long green bar labeled 19 fixed to the right, a red bar labeled 13 broken to the left, and a short bar labeled plus 6">
+    <path class="hair" d="M140 10V100" />
+    <rect class="f-prob" x="142" y="18" width="152" height="22" />
+    <rect class="f-grad" x="36" y="18" width="102" height="22" />
+    <text x="152" y="56">19 fixed</text>
+    <text x="128" y="56" text-anchor="end">13 broken</text>
+    <rect class="ink" x="142" y="70" width="48" height="18" />
+    <text class="strong" x="200" y="84">+6</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A gate stricter than the noise">
+We ran version 1 five more times, drawing its words at random as many services do. With nothing changed it scored 70 to 76. Our gate lets the total fall by nothing, which only works because its runs always take the most likely token. If yours draw at random, allow for that spread.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Five dots at 70, 72, 73, 74 and 76 on a line, all from the same prompt">
+    <path class="hair" d="M30 70H290" />
+    <circle class="f-prob" cx="50" cy="70" r="6" />
+    <circle class="f-prob" cx="122" cy="70" r="6" />
+    <circle class="f-prob" cx="158" cy="70" r="6" />
+    <circle class="f-prob" cx="194" cy="70" r="6" />
+    <circle class="f-prob" cx="266" cy="70" r="6" />
+    <text x="50" y="96" text-anchor="middle">70</text>
+    <text x="266" y="96" text-anchor="middle">76</text>
+    <text x="158" y="36" text-anchor="middle">one prompt, five runs</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Fixing in the prompt what code can fix">
+Eight answers failed over one quote. Asking the model to be careful may or may not help. <LessonLink id="m06_working_with_llms/l02_structured_output" /> makes such an answer impossible.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The end of an answer, null followed by a quote and a brace, with the quote underlined in red">
+    <text x="60" y="58">{'"order": null"}'}</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M158 68H170" />
+    <text class="strong" x="190" y="58">one quote</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Overwriting the old version">
+If the new one goes wrong at night, you want to go back with one switch. Keep each version under its name, with its recorded answers.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Boxes for versions 1 to 4 in a row, with an arrow going back from 4 to 1">
+    <rect class="ink-3" x="24" y="50" width="52" height="32" rx="4" /><text x="42" y="70">v1</text>
+    <rect class="ink-3" x="96" y="50" width="52" height="32" rx="4" /><text x="114" y="70">v2</text>
+    <rect class="ink-3" x="168" y="50" width="52" height="32" rx="4" /><text x="186" y="70">v3</text>
+    <rect class="ink" x="240" y="50" width="52" height="32" rx="4" /><text class="strong" x="258" y="70">v4</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M266 46C230 14 90 14 52 44M52 44l2-11M52 44l11-3" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Split a change into still right, fixed, broken and still wrong.
+- Name failures, and find a new one that the total hides.
+- Write a gate with rules for the total, for each kind and for the cases that may never fail.
+- Estimate how many messages a small release needs before a fault shows up.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m15-l03-v3-v4"
+  question="In the first piece, set version 3 as the one in use and version 4 as the new one, with “Each kind” switched on. What does the gate say, and why?"
+  options={[
+    'Release, because version 4 passed before',
+    'Stop, because the kind “order” fell from 29 to 24',
+    'Stop, because version 4 gives unreadable answers',
+  ]}
+  answer={1}
+  explain="A gate compares with what is in use. Next to version 1, no kind got worse in version 4. Next to version 3, the kind “order” loses five and the total loses two."
+  explanations={[
+    'It passed against version 1. The comparison is a different one now.',
+    '',
+    'It gives none. Look at the first row of the failure table.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m15-l03-first-signal"
+  question="Version 2 goes to 5% of the messages. Which of its failures does your program notice first, without help from anyone?"
+  options={['The wrong queue', 'The unreadable answer', 'The missed order number']}
+  answer={1}
+  explain="Reading the answer fails right there, in your code. A wrong queue is a valid answer, so somebody has to notice it."
+  explanations={[
+    'It looks like any other answer until a colleague moves the message.',
+    '',
+    'null is a valid answer, so nothing fails. Code could flag every message with a five-digit number, but many of those are not order numbers.',
+  ]}
+/>
+
+<Exercise title="Release version 2 without touching the prompt" difficulty="practice">
+  The 8 unreadable answers of version 2 share one stray quote. Change `read` in `checks.py` so that it
+  accepts them, and run `compare v1 v2` again. Before you do: does the kind “other” recover enough to pass?
+
+<Fragment slot="hint">
+
+Repair the text before `json.loads` sees it: replace `null"` with `null`. A few of the 8 answers belong to the kind "other".
+
+</Fragment>
+
+<Fragment slot="solution">
+
+```python
+fields = json.loads(answer.replace('null"', "null"))
+```
+
+Version 2 now gets 86. Seven of the eight are right, and the eighth missed an order number, which the stray quote was hiding. The kind "other" is at 16, and the gate says release. The three invented numbers are still there, and only one kind of failure was repaired. One line of code did almost as much as two more versions of the prompt, and you only found it because the failures had names.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Canarying releases](https://sre.google/workbook/canarying-releases/), Alec Warner and Štěpán Davidovič, in Google's Site Reliability Workbook. How large and how long a small release should be, and why you compare it with the old version and not with the average.
+- [How are evaluations used differently in CI/CD and in production?](https://hamel.dev/blog/posts/evals-faq/how-are-evaluations-used-differently-in-cicd-vs-monitoring-production.html), Hamel Husain and Shreya Shankar (2025). A short answer from two people who teach this.
+- [How is ChatGPT's behavior changing over time?](https://arxiv.org/abs/2307.09009), Chen, Zaharia and Zou (2023). The same questions, asked three months apart, to a service whose name had not changed.
