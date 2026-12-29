@@ -54,6 +54,8 @@ export async function getTree(): Promise<Tree> {
       group.stops.map((stop) => ({ id: stop.id, group: group.id, part: group.part })),
     ),
     graph,
+    undefined,
+    Object.fromEntries(groups.map((group) => [group.id, group.title])),
   );
   return {
     ...drawn,

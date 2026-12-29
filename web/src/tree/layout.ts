@@ -64,7 +64,15 @@ export function reduce(graph: Graph): Graph {
   );
 }
 
-export function layout(nodes: LayoutNode[], full: Graph, width = COLS): Layout {
+/** Characters of a module's title that fit above one column, with air before the next title. */
+const TITLE_CHARS = 11;
+
+export function layout(
+  nodes: LayoutNode[],
+  full: Graph,
+  width = COLS,
+  titles: Record<string, string> = {},
+): Layout {
   const graph = reduce(full);
   const groupOf = new Map(nodes.map((n) => [n.id, n.group]));
   const position = new Map(nodes.map((n, i) => [n.id, i]));
@@ -147,12 +155,14 @@ export function layout(nodes: LayoutNode[], full: Graph, width = COLS): Layout {
       cols.set(id, cell % wide);
       settle(id, cell % wide, Math.floor(cell / wide));
     }
-    if (left > 0 && left + wide > width) {
+    // A long title keeps free columns beside its lessons, so that it never meets the next one.
+    const room = Math.max(wide, Math.ceil((titles[group]?.length ?? 0) / TITLE_CHARS));
+    if (left > 0 && left + room > width) {
       top = floor;
       left = 0;
     }
     const start = left;
-    left += wide;
+    left += room;
     floor = Math.max(floor, top + HEAD + Math.max(...rows.values()) + 1);
     groups.push({ id: group, col: start, row: top, line });
     line += 1;
