@@ -4,7 +4,7 @@ This is the byte-level BPE that GPT-2 introduced and that most language models s
 use in some form. The whole algorithm is three ideas:
 
 1. Start from the 256 possible bytes, so any text at all can be encoded.
-2. Training: find the most frequent pair of neighbouring tokens and glue it into one
+2. Training: find the most frequent pair of neighboring tokens and glue it into one
    new token. Repeat. The ordered list of glued pairs (the *merges*) is the tokenizer.
 3. Encoding: replay the merges, in the order they were learned, on the new text.
 
@@ -49,10 +49,10 @@ def to_bytes(chunk: str) -> list[bytes]:
 
 # region: train
 def count_pairs(words: dict[str, list[bytes]], counts: dict[str, int]) -> Counter[Pair]:
-    """How often each pair of neighbouring tokens occurs in the corpus."""
+    """How often each pair of neighboring tokens occurs in the corpus."""
     pairs: Counter[Pair] = Counter()
     for word, tokens in words.items():
-        for pair in pairwise(tokens):  # every two neighbours
+        for pair in pairwise(tokens):  # every two neighbors
             pairs[pair] += counts[word]
     return pairs
 

@@ -1,13 +1,13 @@
 """word2vec from scratch: skip-gram with negative sampling (SGNS) in NumPy.
 
 The idea in one line: slide a window over text, and train a tiny model to tell real
-(word, neighbour) pairs from made-up ones. Nobody tells the model what words mean. To
+(word, neighbor) pairs from made-up ones. Nobody tells the model what words mean. To
 do the job it has to put words that keep the same company close together.
 
 The model is two tables of vectors and nothing else:
 
-    W_in[w]    the vector of word w when it is the centre of the window   (V, d)
-    W_out[w]   the vector of word w when it is a neighbour, or "context"  (V, d)
+    W_in[w]    the vector of word w when it is the center of the window   (V, d)
+    W_out[w]   the vector of word w when it is a neighbor, or "context"  (V, d)
 
 The score of a pair is a dot product, ``W_in[center] · W_out[context]``, squashed to a
 probability with a sigmoid. After training, ``W_in`` is what people call the word vectors.
@@ -39,7 +39,7 @@ def build_vocab(tokens: list[str], min_count: int = 5) -> tuple[list[str], np.nd
 
 
 def subsample(ids: np.ndarray, counts: np.ndarray, rng: np.random.Generator, t: float = 1e-4):
-    """Randomly drop very frequent words ("the", "of"): they say little about their neighbours.
+    """Randomly drop very frequent words ("the", "of"): they say little about their neighbors.
 
     A word with relative frequency f is kept with probability sqrt(t / f), capped at 1.
     """
@@ -53,16 +53,16 @@ def subsample(ids: np.ndarray, counts: np.ndarray, rng: np.random.Generator, t: 
 
 # region: pairs
 def training_pairs(ids: np.ndarray, window: int) -> tuple[np.ndarray, np.ndarray]:
-    """Every (center, context) pair: each word with each neighbour up to ``window`` away."""
+    """Every (center, context) pair: each word with each neighbor up to ``window`` away."""
     centers, contexts = [], []
     for offset in range(1, window + 1):
-        centers += [ids[:-offset], ids[offset:]]  # the neighbour to the right, then to the left
+        centers += [ids[:-offset], ids[offset:]]  # the neighbor to the right, then to the left
         contexts += [ids[offset:], ids[:-offset]]
     return np.concatenate(centers), np.concatenate(contexts)
 
 
 def noise_distribution(counts: np.ndarray) -> np.ndarray:
-    """Where the made-up neighbours come from: word frequency raised to the power 3/4.
+    """Where the made-up neighbors come from: word frequency raised to the power 3/4.
 
     The power flattens the distribution, so rare words are picked a little more often
     than their frequency alone would give.
@@ -90,8 +90,8 @@ class SkipGram:
     def loss_and_gradients(self, center: np.ndarray, targets: np.ndarray):
         """Loss of a batch, and its gradient with respect to the vectors involved.
 
-        ``center`` (B,) holds word ids. ``targets`` (B, 1 + K) holds, for each centre,
-        the real neighbour in column 0 and K made-up ("negative") words after it.
+        ``center`` (B,) holds word ids. ``targets`` (B, 1 + K) holds, for each center,
+        the real neighbor in column 0 and K made-up ("negative") words after it.
         """
         v = self.W_in[center]  # (B, d)
         u = self.W_out[targets]  # (B, 1 + K, d)
@@ -165,7 +165,7 @@ def train(
 # endregion
 
 
-# region: neighbours
+# region: neighbors
 def normalize(vectors: np.ndarray) -> np.ndarray:
     """Scale every row to length 1, so a dot product between rows is a cosine similarity."""
     return vectors / np.linalg.norm(vectors, axis=1, keepdims=True).clip(min=1e-12)
@@ -193,7 +193,7 @@ def analogy(a: int, b: int, c: int, unit_vectors: np.ndarray, k: int = 5):
 def toy_corpus(rng: np.random.Generator, sentences: int = 3000) -> list[str]:
     """A made-up corpus with two topics that never mix: pets and vehicles."""
     pets = ["cat", "dog", "kitten", "puppy", "purrs", "barks", "fur", "paw", "pet", "vet"]
-    cars = ["car", "truck", "engine", "wheel", "road", "drives", "fuel", "brake", "garage", "tyre"]
+    cars = ["car", "truck", "engine", "wheel", "road", "drives", "fuel", "brake", "garage", "tire"]
     tokens: list[str] = []
     for _ in range(sentences):
         topic = pets if rng.random() < 0.5 else cars

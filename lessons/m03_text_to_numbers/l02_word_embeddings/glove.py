@@ -1,4 +1,4 @@
-"""Real word vectors: GloVe, trained on 6 billion words, with nearest neighbours and analogies.
+"""Real word vectors: GloVe, trained on 6 billion words, with nearest neighbors and analogies.
 
 Our own word2vec sees about 1.6 million words. GloVe (Pennington, Socher and Manning,
 2014) was trained on Wikipedia plus news text, 6 billion words in all, and is free to

@@ -1,4 +1,4 @@
-"""Write the data the tokenisation page shows.
+"""Write the data the tokenization page shows.
 
     uv run python -m lessons.m03_text_to_numbers.l01_tokenization.export
 

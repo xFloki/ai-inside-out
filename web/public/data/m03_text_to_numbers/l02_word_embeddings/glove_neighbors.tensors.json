@@ -1,0 +1,1 @@
+{"meta":{"format":"aio-tensors/1","lesson":"m03_text_to_numbers/l02_word_embeddings","generator":"lessons.m03_text_to_numbers.l02_word_embeddings.export","seed":0,"source":"NeuML/glove-6B","words":10000,"dim":300},"file":"glove_neighbors.bin","byteLength":160000,"littleEndian":true,"tensors":{"index":{"dtype":"int16","shape":[10000,8],"offset":0,"byteLength":160000}}}
