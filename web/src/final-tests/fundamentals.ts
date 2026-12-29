@@ -300,6 +300,6 @@ export const fundamentals: FinalQuestion[] = [
     ],
     answer: 2,
     explain:
-      'Training makes a model favor the system prompt, but that is a tendency and not a wall. What holds is outside the model: do not give this agent the power to forward mail, or have a person approve it. Then a successful trick has nothing to use.',
+      'Training makes a model favor the system prompt, but that is a tendency and not a wall. What holds is outside the model: do not give this agent the power to forward mail, or have a person approve it. Then a successful trick can do far less damage.',
   },
 ];

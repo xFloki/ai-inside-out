@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -101,3 +102,10 @@ def test_sorted_batches_go_in_waves(results) -> None:
 
     assert climbs(waves) > 10 * climbs(healthy)
     assert waves[-1] < 0.6
+
+
+def test_sorted_batches_answer_seven_after_the_sevens() -> None:
+    _, y, X_val, _ = digits(HEALTHY.n_train)
+    after_sevens = int((y <= 7).sum()) // HEALTHY.batch_size
+    params, _ = run(replace(SETUPS["sorted_batches"], steps=after_sevens - 1), points=1)
+    assert (forward(params, X_val)[1].argmax(axis=1) == 7).mean() > 0.9

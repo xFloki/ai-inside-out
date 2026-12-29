@@ -21,7 +21,7 @@ export const training: FinalQuestion[] = [
     ],
     answer: 0,
     explain:
-      'With every weight at zero, the hidden ReLU neurons output 0, and no gradient reaches any weight. Only the biases of the output can move. 2.30 is `ln 10`, the cost of giving each of the ten digits the same chance. Random starting weights break the tie.',
+      'With every weight at zero, the hidden ReLU neurons output 0, and no gradient reaches any weight. Only the biases of the output can move. 2.30 is `ln 10`, the cost of giving each of the ten digits the same chance. Random starting weights let the gradient through, and make the neurons differ from each other.',
   },
   {
     lesson: 'm01_learning_from_data/l03_generalization',
@@ -55,7 +55,7 @@ export const training: FinalQuestion[] = [
     ],
     answer: 1,
     explain:
-      'Every step overshoots, so the loss jumps instead of falling. In the end the jumps have thrown all 64 ReLU neurons to the side where they output 0 for every picture. From there no gradient gets through, so the run cannot recover. Lower the learning rate and start again: waiting does not help.',
+      'Every step overshoots, so the loss jumps instead of falling. In the end the jumps have thrown all 64 ReLU neurons to the side where they output 0 for every training picture. From there no gradient reaches their weights, so the run cannot recover. Lower the learning rate and start again: waiting does not help.',
   },
   {
     lesson: 'm02_neural_networks/l04_training_in_practice',
@@ -72,7 +72,7 @@ export const training: FinalQuestion[] = [
     ],
     answer: 3,
     explain:
-      'The loss is going down steadily and has not leveled off, so the direction is right and the steps are tiny: this run used a learning rate 600 times lower than the healthy one. More data and dropout fight overfitting, and here there is no gap between the lines to fight.',
+      'The loss is going down steadily and has not leveled off, so the direction is right and the steps are tiny: this run used a learning rate 600 times lower than the healthy one. More data and dropout fight overfitting, and here there is almost no gap between the lines.',
   },
   {
     lesson: 'm01_learning_from_data/l03_generalization',
@@ -106,7 +106,7 @@ export const training: FinalQuestion[] = [
     ],
     answer: 3,
     explain:
-      'While the network sees only sevens, it learns to answer “seven” to everything and gets worse at the other digits. Each group pulls it in another direction. A random batch holds a bit of every digit, so its gradient points roughly where the whole training set would. Shuffle before you train.',
+      'While the network sees only sevens, it is pulled toward the answer “seven” and gets worse at the other digits. In the first pass it answers “seven” to almost everything. Each group pulls it in another direction. A random batch holds a bit of every digit, so its gradient points roughly where the whole training set would. Shuffle before you train.',
   },
   {
     lesson: 'm05_llms/l01_pretraining',
@@ -216,7 +216,7 @@ export const training: FinalQuestion[] = [
     ],
     answer: 2,
     explain:
-      'A model trained on 2,000 tickets alone would hardly learn the language. An existing model already has it, and only the style is missing. Swapping the tokenizer would make every token id mean something else. Keep some tickets aside to check that the tuned model is really better than the prompt.',
+      'A model trained on 2,000 tickets alone would hardly learn the language. An existing model already has it, and only the style is missing. Swapping the tokenizer would make almost every token id mean something else. Keep some tickets aside to check that the tuned model is really better than the prompt.',
   },
   {
     lesson: 'm05_llms/l04_learning_from_feedback',
