@@ -2,7 +2,7 @@
 // `pnpm new:lesson <lessonId>`: create every file of a lesson from the templates in scripts/templates/.
 //
 //   pnpm new:lesson m04_transformer/l05_build_a_gpt            Python side and web side
-//   pnpm new:lesson m04_transformer/l05_build_a_gpt --python   only lessons/<lessonId>/
+//   pnpm new:lesson m04_transformer/l05_build_a_gpt --python   only lessons/<lessonId>/ (Java for a Java lesson)
 //   pnpm new:lesson m04_transformer/l05_build_a_gpt --web      only the page and its component folder
 //   pnpm new:lesson --list [Bxx]                               list lesson ids (of one block)
 //
@@ -74,23 +74,43 @@ if (!lesson) {
 
 const [moduleId, lessonFolder] = lessonId.split('/');
 const name = stripPrefix(lessonFolder);
+const java = lesson.language === 'java';
+/** A value for the page's frontmatter: quoted only when YAML would misread it. */
+const yaml = (text) => (/: |^[\s'"&*!|>%@`#[{-]| #|:$/.test(text) ? JSON.stringify(text) : text);
+const componentName = name
+  .split('_')
+  .map((w) => w[0].toUpperCase() + w.slice(1))
+  .join('');
+const pythonPath = `lessons.${moduleId}.${lessonFolder}`;
+const javaPackage = `aiinsideout.${moduleId}.${lessonFolder}`;
+const javaSource = `lessons/${lessonId}/src/main/java/aiinsideout/${moduleId}/${lessonFolder}`;
+const mvn = `mvn -q -f lessons/${moduleId}/pom.xml -pl ${lessonFolder} -am`;
 const values = {
   lessonId,
   module: moduleId,
   lesson: lessonFolder,
   name,
-  componentName: name
-    .split('_')
-    .map((w) => w[0].toUpperCase() + w.slice(1))
-    .join(''),
+  componentName,
   title: lesson.title,
+  titleYaml: yaml(lesson.title),
+  summaryYaml: yaml(lesson.summary),
   summary: lesson.summary,
   block: lesson.block,
   order: String(lesson.order),
   star: String(Boolean(lesson.star)),
+  pieceId: name.replaceAll('_', '-'),
+  shortId: `${moduleId.slice(0, 3)}-${lessonFolder.slice(0, 3)}`,
   moduleTitle: lesson.module.title,
   moduleNumber: String(Number(moduleId.slice(1, 3))),
-  pythonPath: `lessons.${moduleId}.${lessonFolder}`,
+  pythonPath,
+  javaPackage,
+  mvn,
+  // Where the page finds the lesson's code and how its data is regenerated, in either language.
+  codeFile: java ? `${javaSource}/${componentName}.java` : `lessons/${lessonId}/${name}.py`,
+  exportFile: java ? `${javaSource}/Export.java` : `lessons/${lessonId}/export.py`,
+  exportCommand: java
+    ? `${mvn} compile exec:java -Dexec.mainClass=${javaPackage}.Export`
+    : `uv run python -m ${pythonPath}.export`,
   urlPath: lessonUrlPath(lessonId),
   pageUrl: `${SITE_URL}${lessonUrlPath(lessonId)}`,
   today: new Date().toISOString().slice(0, 10),
@@ -134,7 +154,25 @@ const wantPython = flags.size === 0 || flags.has('--python');
 const wantWeb = flags.size === 0 || flags.has('--web');
 const notes = [];
 
-if (wantPython) {
+if (wantPython && java) {
+  // A Java lesson is a module of its course module's Maven reactor (lessons/AGENTS.md, "Java lessons").
+  render(path.join(TEMPLATES, 'java'), `lessons/${lessonId}`);
+  const parent = path.join(OUT, 'lessons', moduleId, 'pom.xml');
+  const line = `<module>${lessonFolder}</module>`;
+  if (!existsSync(parent)) {
+    notes.push(
+      `lessons/${moduleId}/pom.xml does not exist: merge the trunk, then add ${line} to it.`,
+    );
+  } else if (!readFileSync(parent, 'utf8').includes(line)) {
+    const text = readFileSync(parent, 'utf8');
+    if (text.includes('</modules>')) {
+      writeFileSync(parent, text.replace(/([ \t]*)<\/modules>/, `$1  ${line}\n$1</modules>`));
+      notes.push(`Added ${line} to lessons/${moduleId}/pom.xml.`);
+    } else {
+      notes.push(`Add ${line} to the <modules> of lessons/${moduleId}/pom.xml.`);
+    }
+  }
+} else if (wantPython) {
   const moduleInit = path.join(OUT, 'lessons', moduleId, '__init__.py');
   if (!existsSync(moduleInit)) {
     mkdirSync(path.dirname(moduleInit), { recursive: true });
@@ -145,17 +183,16 @@ if (wantPython) {
 }
 
 if (wantWeb) {
-  const pageTemplates = path.join(TEMPLATES, 'web');
-  if (!existsSync(pageTemplates)) {
-    notes.push(
-      'The web templates are not available yet (they are derived from the reference lesson). ' +
-        'Run this command again after merging the trunk to add the page and its component folder.',
-    );
-  } else if (!existsSync(path.join(OUT, 'web', 'src'))) {
+  if (!existsSync(path.join(OUT, 'web', 'src'))) {
     notes.push('web/ does not exist in this checkout; merge the trunk and run this command again.');
   } else {
-    // scripts/templates/web mirrors web/: content/… -> web/src/content/…, components/… -> web/src/lessons/<id>/
-    render(pageTemplates, 'web/src');
+    // templates/web mirrors web/src. The piece goes into the lesson's component folder: a Scene on
+    // a timeline for a star lesson (it will be captured), a plain instrument for the others.
+    render(path.join(TEMPLATES, 'web'), 'web/src');
+    render(
+      path.join(TEMPLATES, lesson.star ? 'piece-star' : 'piece-plain'),
+      `web/src/lessons/${lessonId}`,
+    );
   }
 }
 
@@ -171,7 +208,9 @@ for (const note of notes) console.log(`\n  note: ${note}`);
 console.log(`
 ${lesson.title} (${lessonId}), block ${lesson.block}${lesson.star ? ', star piece' : ''}
 Next:
-  1. Replace every TODO(scaffold) (grep -rn "TODO(scaffold)" lessons/${lessonId}).
-  2. pnpm check:lesson ${lessonId} --fast     while you work
-  3. pnpm check:lesson ${lessonId}            before you push
+  1. ${values.exportCommand}     writes the data the scaffolded piece loads
+  2. Replace every TODO(scaffold): grep -rn "TODO(scaffold)" lessons/${lessonId} web/src/content/lessons/${lessonId}.mdx web/src/lessons/${lessonId}
+  3. pnpm check:lesson ${lessonId} --fast     while you work
+  4. pnpm check:lesson ${lessonId} --block ${lesson.block}     before you push
+The page starts as \`status: draft\`: it is left out of the production build until you set \`ready\`.
 The step-by-step is the build-lesson skill; the golden example is m01_learning_from_data/l01_linear_regression.`);

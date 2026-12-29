@@ -251,6 +251,7 @@
   .readout {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--sp-3) var(--sp-6);
     padding: var(--sp-3) var(--sp-4);
     border-top: 1px solid var(--inst-edge);

@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { allLessons } from './lib/curriculum.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LESSON_ID = /^m\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+$/;
@@ -65,6 +66,22 @@ const webScripts = existsSync(webPackagePath)
   ? (JSON.parse(readFileSync(webPackagePath, 'utf8')).scripts ?? {})
   : null;
 const webInstalled = existsSync(path.join(ROOT, 'web', 'node_modules'));
+
+// web/ is installed on its own (it is not a workspace of the root package), so a merge that changes
+// web/pnpm-lock.yaml leaves web/node_modules behind and the type check fails in confusing ways.
+// pnpm keeps a copy of the lockfile it installed from: when the two differ, install first.
+function refreshWebDependencies() {
+  const lock = path.join(ROOT, 'web', 'pnpm-lock.yaml');
+  const installed = path.join(ROOT, 'web', 'node_modules', '.pnpm', 'lock.yaml');
+  if (!webInstalled || !existsSync(lock) || !existsSync(installed)) return;
+  if (readFileSync(lock, 'utf8') === readFileSync(installed, 'utf8')) return;
+  console.log('\nweb/pnpm-lock.yaml changed since the last install: installing web dependencies.');
+  spawnSync('pnpm', ['--dir', 'web', 'install', '--frozen-lockfile'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+}
+if (wanted('web') || wanted('verify')) refreshWebDependencies();
 
 const results = [];
 
@@ -140,9 +157,37 @@ if (wanted('lint')) {
 }
 
 // ------------------------------------------------------------------------------ py
+// Java lessons (curriculum.json, "language": "java") are modules of one Maven reactor per course
+// module. Their tests take the place of pytest for those lessons.
+const javaLessons = allLessons().filter((l) => l.language === 'java');
+const isJavaLesson = lesson ? javaLessons.some((l) => l.id === lesson) : false;
+const javaModules = [...new Set(javaLessons.map((l) => l.id.split('/')[0]))].filter((m) =>
+  existsSync(path.join(ROOT, 'lessons', m, 'pom.xml')),
+);
+
+function maven(name, moduleId, extra = []) {
+  if (spawnSync('mvn', ['-v'], { stdio: 'ignore' }).status !== 0) {
+    // CI always has a JDK. A learner without one can still check the rest of the course.
+    if (process.env.CI) {
+      results.push({ name, status: 'FAIL', seconds: '-', printable: 'mvn is not installed' });
+      return false;
+    }
+    return skip(
+      name,
+      'Maven is not installed (needs JDK 21 and Maven 3.9): Java lessons not tested',
+    );
+  }
+  return run(name, 'mvn', ['-q', '-B', '-f', `lessons/${moduleId}/pom.xml`, ...extra, 'test'], {
+    hint: 'Run the same command without -q to see the full Maven output.',
+  });
+}
+
 if (wanted('py')) {
   if (lesson && !hasLessonPy) {
     skip('pytest', `lessons/${lesson}/ does not exist`);
+  } else if (isJavaLesson) {
+    const [moduleId, folder] = lesson.split('/');
+    maven('maven test', moduleId, ['-pl', folder, '-am']);
   } else {
     const target = lesson ? [lessonPy] : [];
     run('pytest', 'uv', ['run', '--no-sync', 'pytest', '-q', ...target], {
@@ -150,6 +195,7 @@ if (wanted('py')) {
         ? 'Exit code 5 means no tests were collected: every lesson with code needs a test_*.py.'
         : null,
     });
+    if (!lesson) for (const moduleId of javaModules) maven(`maven test (${moduleId})`, moduleId);
   }
 }
 

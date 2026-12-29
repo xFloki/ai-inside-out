@@ -109,3 +109,28 @@ export function collapse(net: TinyNetwork): { w: number[]; b: number } {
   const b = net.out.w.reduce((sum, wOut, j) => sum + wOut * net.hidden.b[j], net.out.b);
   return { w, b };
 }
+
+/**
+ * One pass of Rosenblatt's perceptron rule over the data, starting from (w, b):
+ * for every point the neuron gets wrong, move the line towards it. Same loop
+ * as train_perceptron in neuron.py.
+ */
+export function perceptronPass(
+  points: readonly (readonly number[])[],
+  labels: readonly number[],
+  w: readonly number[],
+  b: number,
+  lr = 1,
+): { w: number[]; b: number; mistakes: number } {
+  const next = [...w];
+  let bias = b;
+  let mistakes = 0;
+  for (let i = 0; i < points.length; i++) {
+    const error = labels[i] - classify(points[i], next, bias); // 0 if right, +1 or -1 if wrong
+    if (error === 0) continue;
+    for (let k = 0; k < next.length; k++) next[k] += lr * error * points[i][k];
+    bias += lr * error;
+    mistakes++;
+  }
+  return { w: next, b: bias, mistakes };
+}

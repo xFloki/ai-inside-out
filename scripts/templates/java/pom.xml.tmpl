@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.aiinsideout</groupId>
+    <artifactId>java-ai</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>{{lesson}}</artifactId>
+  <name>{{title}}</name>
+
+  <properties>
+    <!-- `exec:java` runs this lesson's demo; pass -Dexec.mainClass=…Export to write the page's data. -->
+    <exec.skip>false</exec.skip>
+    <exec.mainClass>{{javaPackage}}.{{componentName}}</exec.mainClass>
+  </properties>
+
+  <!-- Versions come from the parent pom. A new dependency needs a reason in your status file. -->
+  <dependencies>
+    <dependency>
+      <groupId>dev.aiinsideout</groupId>
+      <artifactId>common</artifactId>
+    </dependency>
+  </dependencies>
+</project>

@@ -4,6 +4,8 @@
 
 Overfitting, train/validation/test splits, bias and variance, and regularization.
 
+![A polynomial fitted to 15 points as its degree rises from 0 to 14: the training error keeps falling while the validation error turns and climbs](../../../web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif)
+
 ## What is here
 
 | File                     | What it does                                                                                   |

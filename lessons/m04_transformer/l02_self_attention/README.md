@@ -4,15 +4,14 @@
 
 The full computation, masking and multiple heads.
 
-<!-- TODO(scaffold): once `pnpm capture m04_transformer/l02_self_attention` has run, embed the GIF here:
-![Self-attention](../../../web/public/media/m04_transformer/l02_self_attention/PIECE.gif)
--->
+![Self-attention on four tokens, one matrix at a time: queries times keys give scores, the mask hides the future, softmax gives weights, values are blended, two heads are combined](../../../web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif)
 
 ## What is here
 
 | File                     | What it does                                                                                                         |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | `self_attention.py`      | One head (`self_attention`), the causal mask, several heads in a loop, the batched version libraries use, an example |
+| `with_pytorch.py`        | The same head in one call to `torch.nn.functional.scaled_dot_product_attention` |
 | `gpt2_heads.py`          | The 12 heads of GPT-2 small's layer 4 on one sentence                                                                |
 | `export.py`              | Writes the data the page shows to `web/public/data/m04_transformer/l02_self_attention/`                              |
 | `test_self_attention.py` | Hand-computed scores, masking, loop against batched, agreement with `torch.nn.MultiheadAttention`                    |
