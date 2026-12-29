@@ -123,12 +123,13 @@ The difference in the brackets is what the label changes. With $w = 0$ the label
 
 <GuidanceArrows client:visible />
 
-The piece opens with a code at $(0.5, 0.5)$, halfway through the process, and the label 3. The network predicts the noise $(0.48, 0.50)$ without the label and $(0.08, 0.58)$ with it. The difference is $(-0.40, 0.08)$, and with $w = 3$:
+The piece opens with a code at $(0.5, 0.5)$, halfway through the process, and the label 3. The network predicts the noise $(0.480, 0.499)$ without the label and $(0.076, 0.576)$ with it. The difference is $(-0.405, 0.076)$, and with $w = 3$:
 
 $$
 \begin{aligned}
-\hat{\boldsymbol{\varepsilon}} &= (0.48, 0.50) + 3 \cdot (-0.40, 0.08) \\
-&= (-0.73, 0.73)
+\hat{\boldsymbol{\varepsilon}} &= (0.480, 0.499) \\
+&\quad + 3 \cdot (-0.405, 0.076) \\
+&\approx (-0.73, 0.73)
 \end{aligned}
 $$
 
@@ -136,7 +137,7 @@ Sampling moves against the noise, so the code now moves right, to where the 3s a
 
 ### What the scale costs
 
-We asked the diffusion model for each digit 200 times at every scale, with 20 steps, and checked where the codes ended. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
+We asked the diffusion model for each digit 200 times at every scale, with 20 steps. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
 
 | Guidance $w$ | Hits | Spread |
 | ------------ | ---- | ------ |
@@ -146,7 +147,7 @@ We asked the diffusion model for each digit 200 times at every scale, with 20 st
 | 4            | 92%  | 0.27   |
 | 8            | 80%  | 0.29   |
 
-Real digits pass this test only 80% of the time, because the classes overlap in two dimensions. So at 1 the model behaves almost like the data, in hits and in spread. At 2 it is more obedient than real digits are, and less varied. More guidance then stops helping. At 8 hits fall, because most 2s and 9s miss their region. With flow matching (below) they fall less, to 91%. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
+Real digits pass this test only 80% of the time, because the classes overlap in two dimensions. So at 1 the model behaves almost like the data. At 2 it is more obedient than real digits are, and less varied. At 8, most 2s overshoot their region, and most 9s crowd into the part they share with the 4s, where the 4s win the vote. With 50 steps the 2s recover, and hits are back at 94%. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
 
 ### A straighter road: flow matching
 
