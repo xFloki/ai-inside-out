@@ -1,0 +1,269 @@
+---
+title: Sentence embeddings
+summary: One vector for a whole sentence, so that a question can find its answer without sharing a single word with it. Search 144 sentences by meaning and see where that goes wrong.
+module: m03_text_to_numbers
+order: 3
+block: B02
+level: core
+prerequisites: [m03_text_to_numbers/l02_word_embeddings]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import SemanticSearch from '@lessons/m03_text_to_numbers/l03_sentence_embeddings/SemanticSearch.svelte';
+import PoolingPipeline from '@lessons/m03_text_to_numbers/l03_sentence_embeddings/PoolingPipeline.svelte';
+import SimilarityMatrix from '@lessons/m03_text_to_numbers/l03_sentence_embeddings/SimilarityMatrix.svelte';
+
+A help page says "Refunds are issued within five business days." A customer types "How do I get my
+money back?" The two share no word that matters, so a search that matches words finds nothing
+useful. Below, 144 sentences are searched in two ways at once. One of the two finds the refund
+sentence. Nobody told it that a refund is money coming back.
+
+<SemanticSearch client:load />
+
+## The idea in one sentence
+
+A sentence embedding is one vector for a whole text, made by a transformer trained on pairs of
+texts that belong together, so that texts with the same meaning point in the same direction.
+
+## Intuition
+
+The last lesson gave every word one vector. A sentence needs more than a bag of those: "mouse" had
+a single vector for the animal and the device, and nothing in a table of words can tell which one a
+sentence is about.
+
+A sentence embedding model reads the whole sentence first. It is a small
+
+<Term id="transformer" />, the kind of network module 4 opens up. For now, treat it as a box with
+one property: it takes the tokens of a sentence and returns one vector per token, and each of those
+vectors has been adjusted by all the other tokens around it. The vectors are then averaged into one,
+which stands for the sentence.
+
+Search by meaning needs nothing else:
+
+1. Turn every sentence of the collection into a vector, once, and keep the vectors.
+2. Turn the query into a vector with the same model.
+3. Compare the query vector with every stored vector, and sort.
+
+The comparison is the <Term id="cosine-similarity">cosine similarity</Term> from the last lesson: 1
+when two vectors point the same way, 0 when they have nothing in common.
+
+Step through the prepared queries in the piece above. "feline nap time" finds "Cats sleep for up to
+sixteen hours a day" with a score of 0.55, although that sentence contains none of the three words.
+The misspelled query, "wehn did peopel land on teh moon", still finds the first walk on the Moon
+(0.56). Word search fails on both. It can only count words that are written the same, so it returns
+a sentence about basketball because of "time", and one about elephants because of "land".
+
+The map shows why this works. Each dot is a sentence, and sentences on one subject sit together.
+A query lands somewhere on the same map, and its answer is whatever lies nearest.
+
+## Inside
+
+The model here is `all-MiniLM-L6-v2`: 6 layers, 22.7 million parameters, vectors of 384 numbers. It
+is small enough to embed the 144 sentences in 0.3 seconds on 4 CPU cores. Follow one
+sentence through it.
+
+<PoolingPipeline client:visible />
+
+**Tokens.** The tokenizer lower-cases the text and cuts it into pieces from a vocabulary of 30,522,
+as in the tokenization lesson. It adds two markers, `[CLS]` at the start and `[SEP]` at the end.
+Sentences are processed several at a time, in a <Term id="batch">batch</Term>, and a batch is a
+rectangle of numbers, so shorter sentences are filled up with `[PAD]`. A list of ones and zeros, the
+attention mask, records which positions are real.
+
+**Token vectors.** The transformer returns a vector $\mathbf{h}_t$ of 384 numbers for each
+position $t$.
+
+**Mean pooling.** Average the vectors of the real tokens. With the mask $m_t$ (1 for a real token,
+0 for padding), the sentence vector is
+
+$$
+\mathbf{s} = \frac{\sum_t m_t \, \mathbf{h}_t}{\sum_t m_t}
+$$
+
+Switch the scene to "Cats nap." and go to the third step. The four padding rows fade out and the
+average runs over 5 rows, not 9.
+
+**Length 1.** Divide $\mathbf{s}$ by its length. The first sentence has length 6.18 before this
+step and 1 after it. The direction does not change, which is why the row keeps its pattern of
+colors. Once every vector has length 1, the cosine similarity of two sentences is their
+
+<Term id="dot-product">dot product</Term>: multiply matching entries and add up.
+
+Nothing in that arithmetic knows about meaning. The meaning comes from training. The makers of the
+model collected more than a billion pairs of texts that belong together: a question and its answer,
+a title and its article, two questions marked as duplicates. Training runs in batches of 1,024
+pairs. The model is rewarded for giving each text a higher cosine with its own partner than with
+the other texts of the batch. After 100,000 such steps, texts that belong together point the same
+way.
+
+<Callout kind="key" title="The model only knows what its pairs taught it">
+
+"Similar" means "would have been a pair in the training data". That covers a question and its
+answer, or a sentence and its paraphrase. It does not have to cover what you need: two sentences
+that contradict each other are still about the same thing.
+
+</Callout>
+
+The next piece compares ten sentences with each other. Five pairs were written to go together.
+
+<SimilarityMatrix client:visible />
+
+The cat and the kitten score 0.74, the guitar and the instrument 0.59, and unrelated sentences stay
+near 0. Now read the last two pairs. "The dog bit the man" and "The man bit the dog" score 0.98.
+"I love this movie" and "I do not love this movie" score 0.74.
+
+## Code
+
+The pooling and the normalization are two functions of one line each. Look at how the mask gets a
+third axis so that it can multiply every one of the 384 numbers of a token.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
+  region="pooling"
+  title="Mean pooling and normalization"
+/>
+
+`embed` is the whole path from text to vectors. The transformer is used as a box
+(`model(**batch).last_hidden_state`), everything after it is the two functions above.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
+  region="embed"
+  title="From sentences to unit vectors"
+/>
+
+Search is one matrix product. `corpus_vectors` has one row per sentence, so `corpus_vectors @
+query_vector` is all 144 cosine similarities at once.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
+  region="search"
+  title="Semantic search"
+/>
+
+### With real libraries
+
+In practice you call `sentence-transformers`, which wraps the tokenizer, the transformer, the
+pooling and the normalization in one object. The demo checks that both routes agree: the largest
+difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e-7.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
+  region="library"
+  title="The same vectors from sentence-transformers"
+/>
+
+## Pitfalls
+
+- **Taking the nearest sentence for an answer.** Something is always nearest. "How do I grow
+  tomatoes?" has no answer among the 144 sentences, and still returns a sentence about tomato
+  sauce with 0.48. That is higher than the 0.43 of the correct refund answer. No score threshold
+  separates right from wrong across queries.
+- **Trusting it with negation and word order.** "Which planet is not hot?" returns "Venus is the
+  hottest planet" with 0.77. Who bit whom changes the score by 0.02. An average of token vectors
+  keeps the subject of a sentence and loses much of its logic.
+- **Using a model outside its language.** This one was trained on English. The Spanish query
+  about a cat's sleep scores 0.14 at best, and its top result is about bread dough. Multilingual
+  models exist. Check before you use one.
+- **Embedding long documents whole.** This model reads at most 256 tokens and drops the rest
+  without a warning. Even below that limit, one average over many subjects describes none of them
+  well. Splitting documents into passages is part of the module on retrieval.
+- **Comparing scores between models.** A cosine of 0.5 is a strong match for one model and a weak
+  one for another. Compare the order of results, not raw scores across models.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m03-l03-q1"
+  question="In the search piece, choose query 11, “Which planet is not hot?”. What does search by meaning put first?"
+  options={[
+    'The sentence about Venus being the hottest planet, with a high score',
+    'A sentence about a cold planet, because the model understands “not”',
+    'Nothing: the score falls below a threshold and no result is shown',
+    'The same sentence that word search puts first',
+  ]}
+  answer={0}
+  explain="The top result is “Venus is the hottest planet…” with 0.77, the highest score of all thirteen prepared queries. The vector of the query is mostly about planets and heat. The word “not” moves it very little."
+  explanations={[
+    '',
+    'The collection has no better match on “planet” and “hot” than the Venus sentence, and “not” barely changes the query vector.',
+    'There is no threshold in the search. It sorts all 144 sentences and shows the best five, whatever their scores.',
+    'Word search puts the sentence about Jupiter first, because it shares the word “planet” and has fewer other words.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m03-l03-q2"
+  question="“Cats nap.” is embedded in a batch with a longer sentence, so it gets four [PAD] tokens. What would happen if mean pooling averaged all nine rows instead of five?"
+  options={[
+    'The vector of “Cats nap.” would depend on how long the other sentence in the batch is',
+    'Nothing, because the vectors of padding tokens are all zeros',
+    'The vector would get shorter, and normalization would undo that exactly',
+    'The model would raise an error, since padding has no token id',
+  ]}
+  answer={0}
+  explain="Padding positions also come out of the transformer with a vector. Averaging them in would mix those vectors into the sentence, and how many there are depends on the longest sentence of the batch. The same text would get different vectors in different batches. Here the wrong average has a cosine of only 0.85 with the right one."
+  explanations={[
+    '',
+    'The transformer returns a vector for every position, padding included, and those vectors are not zero. Only the mask says which rows to ignore.',
+    'Normalization fixes the length of a vector, not its direction. Mixing in other rows changes the direction.',
+    '[PAD] is an ordinary entry of the vocabulary with its own id. Nothing fails, which is what makes this mistake easy to miss.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m03-l03-q3"
+  question="A query about growing tomatoes gets a best score of 0.48. The refund query gets 0.43 for the correct answer. What follows?"
+  options={[
+    'A score says how a result ranks for its own query, not whether it answers it',
+    'The tomato result is the better answer, because 0.48 is more than 0.43',
+    'The model is broken and should be retrained',
+    'Any result under 0.5 should be thrown away',
+  ]}
+  answer={0}
+  explain="The collection holds a correct answer to the refund question and none to the tomato question, and the scores do not show it. Systems that must not answer from an irrelevant text add a second check on top of the search."
+  explanations={[
+    '',
+    'Scores of different queries are not on a common scale. The sentence about tomato sauce is near the query and still does not answer it.',
+    'It behaves as trained: texts on the same subject get similar vectors. Tomatoes and tomato sauce are the same subject.',
+    'That rule would throw away the correct refund answer (0.43) as well.',
+  ]}
+/>
+
+<Exercise title="Find the borders" difficulty="practice">
+
+In the search piece, click the result "Travel insurance covers medical costs if you get sick
+abroad." to search with it. Which topics do its five nearest sentences come from? Find two more
+sentences whose neighbors cross from one topic into another. What do such sentences have in common?
+
+</Exercise>
+
+<Exercise title="Pool another way" difficulty="stretch">
+
+Some models use the vector of the `[CLS]` token alone as the sentence vector. In `embed.py`, write
+`cls_pool(token_vectors)` that returns `token_vectors[:, 0]`, use it in `embed` in place of
+`mean_pool`, and run the demo. The best result of each query survives. What happens to the second
+and third, and to the scores? The demo also prints the difference from the library: what does it
+tell you about the pooling this model was trained with?
+
+</Exercise>
+
+## Go deeper
+
+- Reimers and Gurevych, _Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks_ (2019),
+  [arXiv:1908.10084](https://arxiv.org/abs/1908.10084). The paper that made sentence vectors from
+  transformers practical, and the origin of the library.
+- Wang et al., _MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of
+  Pre-Trained Transformers_ (2020), [arXiv:2002.10957](https://arxiv.org/abs/2002.10957). Where
+  the small transformer under this model comes from.
+- The [model card of all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+  lists the training pairs, the batch size and the 256-token limit quoted above (read on
+  2026-12-29).
+- The [Sentence Transformers documentation](https://sbert.net), for the library in the "With real
+  libraries" part.
