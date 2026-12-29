@@ -1,0 +1,386 @@
+[
+  {
+    "id": "q01",
+    "kind": "keyword",
+    "question": "What does fault code E-417 mean?",
+    "answer": "The generator failed to start. Check the fuel valve and the starter battery, then start it by hand.",
+    "doc": "04_power_system",
+    "evidence": "E-417 means the generator failed to start"
+  },
+  {
+    "id": "q02",
+    "kind": "keyword",
+    "question": "What should I do when the dashboard shows E-520?",
+    "answer": "Switch off the Boathouse breaker and call the technical officer.",
+    "doc": "04_power_system",
+    "evidence": "E-520 means a ground fault on the Boathouse circuit, usually caused by salt water in a socket: switch off the Boathouse breaker and call the technical officer"
+  },
+  {
+    "id": "q03",
+    "kind": "keyword",
+    "question": "What does the code W-12 mean?",
+    "answer": "The reverse osmosis unit shut itself down because the conductivity of its output was above 800 microsiemens per centimetre.",
+    "doc": "05_water",
+    "evidence": "it shuts itself down and shows the code W-12"
+  },
+  {
+    "id": "q04",
+    "kind": "keyword",
+    "question": "Which instrument has part number PN 71-0193?",
+    "answer": "The hydrophones.",
+    "doc": "18_equipment_catalogue",
+    "evidence": "Four hydrophones (PN 71-0193) record underwater sound"
+  },
+  {
+    "id": "q05",
+    "kind": "keyword",
+    "question": "How deep can the SeaTrace 300 go?",
+    "answer": "600 metres.",
+    "doc": "18_equipment_catalogue",
+    "evidence": "can be lowered to 600 metres"
+  },
+  {
+    "id": "q06",
+    "kind": "keyword",
+    "question": "What is Barnacle?",
+    "answer": "The second machine, in the base of the Lantern, that receives the nightly backup of the server.",
+    "doc": "17_data_and_backups",
+    "evidence": "Limpet copies itself to a second machine, Barnacle, which sits in the base of the Lantern"
+  },
+  {
+    "id": "q07",
+    "kind": "keyword",
+    "question": "What is Old Bertha?",
+    "answer": "The filter coffee machine.",
+    "doc": "06_kitchen_and_meals",
+    "evidence": "The filter coffee machine, known as Old Bertha, makes twelve cups at a time"
+  },
+  {
+    "id": "q08",
+    "kind": "keyword",
+    "question": "What is channel 72 used for?",
+    "answer": "It is the working radio channel of the station.",
+    "doc": "12_communications",
+    "evidence": "Channel 72 is the working channel of the station"
+  },
+  {
+    "id": "q09",
+    "kind": "keyword",
+    "question": "What are the parts of a sample code such as SKR-2026-AO-0147?",
+    "answer": "The station code SKR, the year, the initials of the collector and a running number.",
+    "doc": "08_dry_lab",
+    "evidence": "Every sample gets a code built from four parts: the station code SKR, the year, the initials of the collector, and a running number"
+  },
+  {
+    "id": "q10",
+    "kind": "keyword",
+    "question": "How long is the tether of Otter?",
+    "answer": "200 metres.",
+    "doc": "18_equipment_catalogue",
+    "evidence": "It can work down to 150 metres on a 200 metre tether"
+  },
+  {
+    "id": "q11",
+    "kind": "keyword",
+    "question": "What happens during a Rodent Alert?",
+    "answer": "Traps and tracking tunnels are set within the hour, the ferry inspects its hold, and the alert stays open until three weeks pass with no further sign.",
+    "doc": "15_biosecurity",
+    "evidence": "This triggers a Rodent Alert: traps and tracking tunnels are set within the hour"
+  },
+  {
+    "id": "q12",
+    "kind": "keyword",
+    "question": "Where can cylinders be filled with Nitrox 32?",
+    "answer": "At the compressor in the Dive Locker.",
+    "doc": "09_diving_operations",
+    "evidence": "The compressor in the Dive Locker fills cylinders with air or with Nitrox 32"
+  },
+  {
+    "id": "q13",
+    "kind": "paraphrase",
+    "question": "How long does the boat trip from the mainland take?",
+    "answer": "2 hours and 15 minutes.",
+    "doc": "02_getting_here",
+    "evidence": "The crossing takes 2 hours and 15 minutes in normal conditions"
+  },
+  {
+    "id": "q14",
+    "kind": "paraphrase",
+    "question": "On which days am I allowed to wash my clothes?",
+    "answer": "Wednesdays and Sundays.",
+    "doc": "03_accommodation",
+    "evidence": "the two washing machines run only on Wednesdays and Sundays"
+  },
+  {
+    "id": "q15",
+    "kind": "paraphrase",
+    "question": "Is there anywhere on the island where my cell works?",
+    "answer": "Only on the south headland beside the stone cairn.",
+    "doc": "12_communications",
+    "evidence": "Mobile phones have a signal in only one place, on the south headland beside the stone cairn"
+  },
+  {
+    "id": "q16",
+    "kind": "paraphrase",
+    "question": "How much baggage can I take with me on the ship?",
+    "answer": "30 kilograms per passenger.",
+    "doc": "02_getting_here",
+    "evidence": "Each passenger may bring 30 kilograms of luggage"
+  },
+  {
+    "id": "q17",
+    "kind": "paraphrase",
+    "question": "How is electricity kept for the hours of darkness?",
+    "answer": "In a lithium iron phosphate battery bank that stores 120 kilowatt-hours.",
+    "doc": "04_power_system",
+    "evidence": "It charges a lithium iron phosphate battery bank that stores 120 kilowatt-hours"
+  },
+  {
+    "id": "q18",
+    "kind": "paraphrase",
+    "question": "Who prepares the food?",
+    "answer": "Matteo Ferrant, the station cook.",
+    "doc": "06_kitchen_and_meals",
+    "evidence": "Matteo Ferrant has been the station cook since 2014"
+  },
+  {
+    "id": "q19",
+    "kind": "paraphrase",
+    "question": "How near may I go to a baby seal?",
+    "answer": "No closer than 50 metres.",
+    "doc": "14_wildlife_code",
+    "evidence": "nobody may come closer than 50 metres to a pup anywhere on the island"
+  },
+  {
+    "id": "q20",
+    "kind": "paraphrase",
+    "question": "Can I fly my quadcopter next to the bird cliffs?",
+    "answer": "No. Drones may not fly within 300 metres of a seabird colony.",
+    "doc": "14_wildlife_code",
+    "evidence": "Drones may not fly within 300 metres of any seabird colony"
+  },
+  {
+    "id": "q21",
+    "kind": "paraphrase",
+    "question": "What is the deepest a beginner is allowed to go underwater?",
+    "answer": "18 metres, and always with an instructor.",
+    "doc": "09_diving_operations",
+    "evidence": "Trainees are limited to 18 metres and always dive with an instructor"
+  },
+  {
+    "id": "q22",
+    "kind": "paraphrase",
+    "question": "Where do we gather when the fire bell rings?",
+    "answer": "On the lawn around the flagpole in front of the Main House.",
+    "doc": "21_emergency_procedures",
+    "evidence": "The muster point is the lawn around the flagpole in front of the Main House"
+  },
+  {
+    "id": "q23",
+    "kind": "paraphrase",
+    "question": "In which year did the island get rid of its rats?",
+    "answer": "2009.",
+    "doc": "15_biosecurity",
+    "evidence": "Skerra Island has been free of rats since 2009"
+  },
+  {
+    "id": "q24",
+    "kind": "paraphrase",
+    "question": "How much has the ocean heated up near the station?",
+    "answer": "The surface water has warmed by 1.1 degrees since 1990.",
+    "doc": "24_research_programmes",
+    "evidence": "Over that time the surface water has warmed by 1.1 degrees"
+  },
+  {
+    "id": "q25",
+    "kind": "paraphrase",
+    "question": "Who founded the place, and when?",
+    "answer": "The marine biologist Ingrid Solvang, in 1987.",
+    "doc": "01_about_the_station",
+    "evidence": "The station began in 1987 as a summer field camp set up by the marine biologist Ingrid Solvang"
+  },
+  {
+    "id": "q26",
+    "kind": "paraphrase",
+    "question": "What does one night cost a scientist?",
+    "answer": "85 euros per person, meals included.",
+    "doc": "20_visitors_and_students",
+    "evidence": "Researchers pay 85 euros per person per night"
+  },
+  {
+    "id": "q27",
+    "kind": "paraphrase",
+    "question": "At what wind speed are the boats pulled out of the water?",
+    "answer": "When gusts above 40 knots are forecast (an Amber warning).",
+    "doc": "11_weather_and_storms",
+    "evidence": "An Amber warning is declared when gusts above 40 knots are forecast. All boats are hauled out onto the slipway"
+  },
+  {
+    "id": "q28",
+    "kind": "paraphrase",
+    "question": "When does the backup engine switch itself on?",
+    "answer": "When the battery falls below 25 percent.",
+    "doc": "04_power_system",
+    "evidence": "It starts automatically when the battery falls below 25 percent"
+  },
+  {
+    "id": "q29",
+    "kind": "paraphrase",
+    "question": "Where should leftover meat go?",
+    "answer": "Into the sealed green bin.",
+    "doc": "16_waste_and_recycling",
+    "evidence": "Cooked food, meat and fish go into the sealed green bin instead"
+  },
+  {
+    "id": "q30",
+    "kind": "paraphrase",
+    "question": "How long do the animals survive if the seawater stops flowing?",
+    "answer": "About four hours, thanks to the air stones.",
+    "doc": "07_wet_lab",
+    "evidence": "air stones keep the tanks alive for about four hours"
+  },
+  {
+    "id": "q31",
+    "kind": "paraphrase",
+    "question": "How quickly can a rescue aircraft get here?",
+    "answer": "The helicopter usually arrives about 35 minutes after the call.",
+    "doc": "13_medical_and_first_aid",
+    "evidence": "The helicopter usually reaches the island about 35 minutes after the call"
+  },
+  {
+    "id": "q32",
+    "kind": "paraphrase",
+    "question": "What makes the coldest freezer raise the alarm?",
+    "answer": "Its temperature rising above minus 65 degrees.",
+    "doc": "08_dry_lab",
+    "evidence": "if the temperature inside rises above minus 65 degrees, it calls the duty phone"
+  },
+  {
+    "id": "q33",
+    "kind": "paraphrase",
+    "question": "How late in the evening may we come back to port?",
+    "answer": "Boats must be back 30 minutes before sunset.",
+    "doc": "10_boats",
+    "evidence": "Boats must be back inside the harbour wall 30 minutes before sunset"
+  },
+  {
+    "id": "q34",
+    "kind": "paraphrase",
+    "question": "What happens when the waves are too high for the ship?",
+    "answer": "The ferry is cancelled when the swell is higher than 3.5 metres.",
+    "doc": "02_getting_here",
+    "evidence": "The Petrel is cancelled when the swell is higher than 3.5 metres"
+  },
+  {
+    "id": "q35",
+    "kind": "plain",
+    "question": "How many people can sleep at the station?",
+    "answer": "24.",
+    "doc": "01_about_the_station",
+    "evidence": "The station sleeps 24 people"
+  },
+  {
+    "id": "q36",
+    "kind": "plain",
+    "question": "By when must a dive plan be handed in?",
+    "answer": "By 18:00 on the day before the dive.",
+    "doc": "09_diving_operations",
+    "evidence": "handed to the Dive Officer by 18:00 on the day before"
+  },
+  {
+    "id": "q37",
+    "kind": "plain",
+    "question": "Who is the Boat Master?",
+    "answer": "Catriona Bell.",
+    "doc": "19_staff_and_roles",
+    "evidence": "Catriona Bell is the Boat Master"
+  },
+  {
+    "id": "q38",
+    "kind": "plain",
+    "question": "When is maintenance week?",
+    "answer": "The second week of September.",
+    "doc": "22_seasonal_calendar",
+    "evidence": "The second week of September is maintenance week"
+  },
+  {
+    "id": "q39",
+    "kind": "plain",
+    "question": "How much honey do the beehives produce?",
+    "answer": "About 20 kilograms in a normal year.",
+    "doc": "23_greenhouse_and_garden",
+    "evidence": "They produce about 20 kilograms of heather honey in a normal year"
+  },
+  {
+    "id": "q40",
+    "kind": "plain",
+    "question": "How long can a team keep its data private?",
+    "answer": "Two years.",
+    "doc": "17_data_and_backups",
+    "evidence": "may be kept private by the team for two years"
+  },
+  {
+    "id": "q41",
+    "kind": "plain",
+    "question": "At what time is dinner?",
+    "answer": "At 19:00.",
+    "doc": "06_kitchen_and_meals",
+    "evidence": "Lunch is at 12:30 and dinner is at 19:00"
+  },
+  {
+    "id": "q42",
+    "kind": "plain",
+    "question": "How many students can a field course bring?",
+    "answer": "Up to 16.",
+    "doc": "20_visitors_and_students",
+    "evidence": "A field course may bring up to 16 students and stay for at most 14 days"
+  },
+  {
+    "id": "q43",
+    "kind": "plain",
+    "question": "At what time does the duty officer change?",
+    "answer": "At 08:00.",
+    "doc": "19_staff_and_roles",
+    "evidence": "The duty changes hands at 08:00"
+  },
+  {
+    "id": "q44",
+    "kind": "plain",
+    "question": "How long may a shower last?",
+    "answer": "Four minutes.",
+    "doc": "05_water",
+    "evidence": "Showers are limited to four minutes"
+  },
+  {
+    "id": "q45",
+    "kind": "plain",
+    "question": "What should I do if I see a mouse?",
+    "answer": "Tell the duty officer at once, whatever the hour.",
+    "doc": "15_biosecurity",
+    "evidence": "If you see a rat or a mouse, or droppings, or gnawed packaging, tell the duty officer at once"
+  },
+  {
+    "id": "q46",
+    "kind": "plain",
+    "question": "How fast is the internet connection?",
+    "answer": "50 megabits per second down and 10 up, over a satellite link.",
+    "doc": "12_communications",
+    "evidence": "A satellite link gives the whole station 50 megabits per second down and 10 megabits per second up"
+  },
+  {
+    "id": "q47",
+    "kind": "unanswerable",
+    "question": "What is the password of the Reef wireless network?",
+    "answer": null,
+    "doc": null,
+    "evidence": null
+  },
+  {
+    "id": "q48",
+    "kind": "unanswerable",
+    "question": "How many penguins live on Skerra Island?",
+    "answer": null,
+    "doc": null,
+    "evidence": null
+  }
+]
