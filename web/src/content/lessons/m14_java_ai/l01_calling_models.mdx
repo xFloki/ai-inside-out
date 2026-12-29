@@ -1,0 +1,223 @@
+---
+title: Calling a model from Java
+summary: 'A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK.'
+module: m14_java_ai
+order: 1
+block: B22
+level: core
+prerequisites: []
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import WireInspector from '@lessons/m14_java_ai/l01_calling_models/WireInspector.svelte';
+import StreamAssembler from '@lessons/m14_java_ai/l01_calling_models/StreamAssembler.svelte';
+
+You ask a model "What is a virtual thread?" and then "Which Java version made them final?". It answers the second question correctly. The server that answered has no session, no cookie and no record of your first question. So how does it know what "them" means?
+
+<WireInspector client:load />
+
+Everything the model knows about your conversation is in the request on the right. The memory is the list on the left, and that list lives in your process.
+
+## The idea in one sentence
+
+A chat model is an HTTP endpoint that reads the whole conversation from one JSON request and returns the next message, and every Java SDK or framework is a typed wrapper around that request.
+
+## Intuition
+
+Think of a servlet with no `HttpSession`. It cannot remember the previous call, so the client sends everything the server needs, every time. A model API works the same way, and the "everything" is the conversation so far.
+
+Follow the three requests in the piece. These are the bodies this lesson's Java code really sent:
+
+| Request | Messages in it                 | Body size | Input tokens |
+| ------- | ------------------------------ | --------- | ------------ |
+| 1       | 1 (your question)              | 185 bytes | 22           |
+| 2       | 3 (question, answer, question) | 434 bytes | 68           |
+| 3       | 5                              | 592 bytes | 92           |
+
+A <Term id="token">token</Term> is the unit a model reads and writes, a word or a piece of one. Providers bill by the token, for what you send and for what the model writes.
+
+Request 2 repeats request 1 and its answer, word for word, before it adds the new question. That is why the model can resolve "them". It is also why the input adds up to $22 + 68 + 92 = 182$ tokens for three short questions. Sent alone, the same three questions cost 70 input tokens, and two of the three answers are useless. Switch the piece to "Only the new message" to read them.
+
+<Callout kind="note" title="Where these numbers come from">
+  Tests cannot call a paid API, so the server here is a scripted stand-in on localhost. It speaks
+  the real wire format, and its answers come from a lookup table. It estimates one token per 4
+  characters. A real API counts with the model's tokenizer, so real counts differ a little.
+</Callout>
+
+## Inside
+
+**1. The request is one POST.** For Claude it goes to `/v1/messages` with three headers: `content-type`, your key in `x-api-key`, and `anthropic-version`, which names the version of the wire format. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs that starts with `user`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
+
+**2. The response is one message.** Its `content` is a list of blocks. Here it holds one text block; in the lesson on tools it will also hold tool calls. `stop_reason` says why the model stopped: `end_turn` when it was done, `max_tokens` when it hit your cap in the middle of a sentence. `usage` reports `input_tokens` and `output_tokens`.
+
+**3. Memory is a list in your process.** To continue, append the reply to your list, append the next question, and send the whole list. The API stores nothing between requests. Turn $n$ resends $2n - 1$ messages, so the total input of a conversation grows roughly with the square of its length. The list cannot grow forever either: a model reads at most its <Term id="context-window">context window</Term> in one request.
+
+**4. Streaming is the same request with one more field.** With `"stream": true` the response body becomes server-sent events: lines of text where `event:` names an event, `data:` carries its JSON, and an empty line ends it.
+
+<StreamAssembler client:visible />
+
+This reply arrives as 31 events. The first carries the message id and the input token count. Then 26 `content_block_delta` events each bring one piece of text, which your code can show at once. The stop reason and the output token count arrive in `message_delta`, the second-to-last event. The total time is the same as without streaming. What changes is that the first word shows up right away, and that a long reply cannot run into an HTTP timeout while nothing has arrived.
+
+**5. Errors are HTTP statuses with a JSON body.** A 400 `invalid_request_error` means your request is wrong, and sending it again will fail again. A 429 `rate_limit_error` or a 529 `overloaded_error` means "try later", and a retry after a short wait usually works.
+
+## Code
+
+The request and the response are records. Jackson maps them to JSON and back, and the annotations carry the snake_case names:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/MessagesClient.java"
+  region="wire"
+/>
+
+Sending is `java.net.http.HttpClient` and the three headers. Nothing here is specific to AI:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/MessagesClient.java"
+  region="send"
+/>
+
+The conversation is a list and one method. Look for the line that sends `history`, all of it:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/Conversation.java"
+  region="say"
+/>
+
+For streaming, `BodyHandlers.ofLines()` hands you the body line by line while it arrives, and this parser groups the lines into events:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/ServerSentEvents.java"
+  region="parse"
+/>
+
+Run `mvn -q -f lessons/m14_java_ai/pom.xml -pl l01_calling_models -am compile exec:java` to see the conversation and the stream in your terminal. Without an API key it talks to the scripted server.
+
+### With real libraries
+
+You will not write that client at work. As of December 2026, Java teams reach for one of three libraries, and this lesson's tests run all three against the same scripted server, where each one ends in the same POST.
+
+The official SDK (`com.anthropic:anthropic-java`, 3.27.0) is a typed client for one provider. It adds builders, typed errors, streaming helpers and retries: in the test, it retried a 429 by itself.
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithSdk.java"
+  region="ask"
+/>
+
+LangChain4j (1.25.1) hides the provider behind a `ChatModel` interface and builds higher-level pieces on it. You declare an interface, and `AiServices` implements it. Its chat memory is the same history list, managed for you:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithLangChain4j.java"
+  region="tutor"
+/>
+
+Spring AI (2.1.1, built on Spring Boot 4.2) brings the same ideas with Spring idioms: starters, configuration properties and a fluent `ChatClient`. Its model class for Claude wraps the official SDK client:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithSpringAi.java"
+  region="chat-client"
+/>
+
+Which one? If your application is a Spring Boot service, start with Spring AI. If it is Quarkus, plain Java, or must switch providers, start with LangChain4j. If you need one provider's newest features on the day they ship, use its SDK directly.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Sending only the new message">
+  The API answers 200 OK and the model writes a fluent reply, so no exception or log line tells you
+  that the earlier turns were missing. If a model "forgets" what was said, print the request body
+  before you blame the model.
+</Callout>
+
+- **Letting the history grow without limit.** Every turn pays for all earlier turns, and at some point the list no longer fits the context window. Keep the last N messages, or replace old turns with a summary. `MessageWindowChatMemory.withMaxMessages(20)` above is the first option.
+- **Retrying a 400.** The same request fails the same way. Retry 429 and 5xx responses, with a pause, a few times.
+- **Copying `temperature` from an old tutorial.** As of December 2026 the current Claude models reject a request that sets `temperature`, `top_p` or `top_k` with a 400. Other providers still accept them, which is one more reason to read the error body.
+- **Two versions of one SDK on the classpath.** Spring AI 2.1.1 depends on an older official SDK than 3.27.0. Without a pin in `dependencyManagement` this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`.
+- **A key in the source code.** Read it from the environment or a secret store, and keep request headers out of your logs.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m14-l01-cost-of-memory"
+  question="In the first piece, step to request 3 with “The whole history”, then with “Only the new message”. How many input tokens does request 3 cost in each case?"
+  options={['92 and 92', '92 and 24', '24 and 92']}
+  answer={1}
+  explain="With the history, request 3 carries five messages: 92 input tokens. Alone, the third question and the system prompt are 24. The 68 tokens of difference are the price of the model knowing what “one” refers to."
+  explanations={[
+    'The two requests have different bodies: five messages against one.',
+    '',
+    'It is the other way round: the request that resends the history is the larger one.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m14-l01-where-is-the-bug"
+  question="A colleague says the model is broken: it answered “I can't tell what ‘them’ refers to”. The response was 200 OK. Where do you look first?"
+  options={[
+    'At the model name: a larger model would have remembered',
+    'At the request body: the earlier turns are probably not in messages',
+    'At the API status page: the session store may be down',
+  ]}
+  answer={1}
+  explain="The model reads only what is in the request. If the first question and its answer are not in the messages list, no model can know what “them” means."
+  explanations={[
+    'No model remembers across requests. A larger model would be just as lost.',
+    '',
+    'There is no session store. The API keeps nothing between two requests.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m14-l01-stop-reason-event"
+  question="Your UI should show “cut off at the token limit” when a streamed reply stops with max_tokens. Use the second piece: which event tells you?"
+  options={[
+    'message_start, the first event',
+    'The last content_block_delta',
+    'message_delta, near the end of the stream',
+  ]}
+  answer={2}
+  explain="The stop reason is only known when the model stops, so it arrives in message_delta, together with the output token count."
+  explanations={[
+    'When the stream opens the model has not written anything yet, so stop_reason is null there.',
+    'A delta carries text and nothing else. The last one looks like all the others.',
+    '',
+  ]}
+/>
+
+<Exercise title="Retry what a retry can fix" difficulty="practice">
+  Write `sendWithRetry(client, system, messages)` around `MessagesClient.send`. It should try up
+  to three times, wait a little longer before each new try, and give up at once on errors that
+  cannot succeed the second time. Test it with the scripted server: `server.failNext(429,
+  "rate_limit_error", "…")` makes the next request fail.
+
+<Fragment slot="hint">
+  `ApiException.status()` is all you need to decide. Count the requests the server saw with
+  `server.exchanges().size()`.
+</Fragment>
+
+  <Fragment slot="solution">
+    The solution is in the repository, with two tests: one where a 429 and a 529 are retried until
+    the third try passes, and one where a 400 is thrown at once.
+
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l01_calling_models/src/test/java/aiinsideout/m14_java_ai/l01_calling_models/RetryExerciseTest.java"
+      region="retry"
+    />
+
+    A production version would also read the `retry-after` header and add random jitter, so that
+    many clients do not retry at the same instant.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Anthropic, [_Messages_](https://platform.claude.com/docs/en/api/messages), Claude API reference. Every field of the request and the response, and every streaming event.
+- Anthropic, [_anthropic-sdk-java_](https://github.com/anthropics/anthropic-sdk-java), GitHub. The official SDK: its README covers client setup, streaming and error types.
+- LangChain4j, [_AI Services_](https://docs.langchain4j.dev/tutorials/ai-services), documentation. How an interface becomes model calls, with chat memory.
+- Spring, [_Chat Client API_](https://docs.spring.io/spring-ai/reference/api/chatclient.html), Spring AI reference 2.1.1. The fluent client used above.
+- WHATWG, [_HTML Standard_, section 9.2, "Server-sent events"](https://html.spec.whatwg.org/multipage/server-sent-events.html). The full line format, including the parts model APIs do not use.
