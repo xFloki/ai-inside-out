@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**30 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 42 have runnable code and tests. Lessons not built yet are listed as planned.
+**37 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 52 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -104,7 +104,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(5/6)</sub></summary>
+<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(6/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -113,18 +113,18 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/backprop/) | [code](lessons/m02_neural_networks/l03_backprop/) |
 | ● | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/training-in-practice/) | [code](lessons/m02_neural_networks/l04_training_in_practice/) |
 | ● | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/cnn/) | [code](lessons/m02_neural_networks/l05_cnn/) |
-| ◐ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | [code](lessons/m02_neural_networks/l06_sequences/) |
+| ● | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/sequences/) | [code](lessons/m02_neural_networks/l06_sequences/) |
 
 </details>
 
 <details open>
-<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(2/4)</sub></summary>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(3/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/) | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
 | ● | ★ Word embeddings | Meaning as direction and distance; word2vec. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/) | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
-| ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
+| ● | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/sentence-embeddings/) | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
 | ◐ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
 
 </details>
@@ -145,18 +145,18 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(1/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(3/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | Pretraining | Data, the next-token objective, scale and compute. | planned | [code](lessons/m05_llms/l01_pretraining/) |
+| ● | Pretraining | Data, the next-token objective, scale and compute. | [open](https://xfloki.github.io/ai-inside-out/llms/pretraining/) | [code](lessons/m05_llms/l01_pretraining/) |
 | ◐ | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | planned | [code](lessons/m05_llms/l02_base_to_chat/) |
 | ◐ | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | planned | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
 | ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
-| ○ | Reasoning | Chain of thought, reasoning models and test-time compute. | planned | planned |
-| ○ | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | planned | planned |
-| ○ | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | planned | planned |
-| ○ | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | planned | planned |
+| ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
+| ◐ | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | draft | [code](lessons/m05_llms/l06_efficient_inference/) |
+| ◐ | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | draft | [code](lessons/m05_llms/l07_evaluation/) |
+| ◐ | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | draft | [code](lessons/m05_llms/l08_interpretability/) |
 
 </details>
 
@@ -165,16 +165,16 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | planned |
-| ○ | ★ Structured output | JSON schemas and constrained decoding. | planned | planned |
-| ○ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | planned | planned |
+| ◐ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | [code](lessons/m06_working_with_llms/l01_prompting/) |
+| ◐ | ★ Structured output | JSON schemas and constrained decoding. | planned | [code](lessons/m06_working_with_llms/l02_structured_output/) |
+| ◐ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | draft | [code](lessons/m06_working_with_llms/l03_context_engineering/) |
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l04_tool_use/) |
 | ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
 
 </details>
 
 <details open>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(4/6)</sub></summary>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(6/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -182,17 +182,17 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Chunking | Size, overlap and structure-aware splitting. | [open](https://xfloki.github.io/ai-inside-out/rag/chunking/) | [code](lessons/m07_rag/l02_chunking/) |
 | ● | ★ Vector search | Brute force, IVF, HNSW and product quantization. | [open](https://xfloki.github.io/ai-inside-out/rag/vector-search/) | [code](lessons/m07_rag/l03_vector_search/) |
 | ● | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | [open](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) | [code](lessons/m07_rag/l04_hybrid_and_rerank/) |
-| ○ | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | planned | in progress |
-| ○ | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | planned | in progress |
+| ● | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | [open](https://xfloki.github.io/ai-inside-out/rag/advanced-rag/) | [code](lessons/m07_rag/l05_advanced_rag/) |
+| ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l06_evaluating_rag/) |
 
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(4/9)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(5/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ The agent loop | An agent is a model, tools and a loop. | planned | [code](lessons/m08_agents/l01_agent_loop/) |
+| ● | ★ The agent loop | An agent is a model, tools and a loop. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-loop/) | [code](lessons/m08_agents/l01_agent_loop/) |
 | ● | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | [open](https://xfloki.github.io/ai-inside-out/agents/mcp/) | [code](lessons/m08_agents/l02_mcp/) |
 | ● | Memory | Short and long-term memory, memory files and compaction. | [open](https://xfloki.github.io/ai-inside-out/agents/memory/) | [code](lessons/m08_agents/l03_memory/) |
 | ● | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | [open](https://xfloki.github.io/ai-inside-out/agents/patterns/) | [code](lessons/m08_agents/l04_patterns/) |
@@ -258,7 +258,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | Chat with your documents | A local RAG app, end to end. | planned | in progress |
+| ◐ | Chat with your documents | A local RAG app, end to end. | draft | [code](lessons/m13_capstones/c01_chat_with_your_documents/) |
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
 | ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
 | ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
