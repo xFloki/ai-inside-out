@@ -394,19 +394,19 @@
     stroke-width: 2.5;
     stroke-linecap: round;
   }
-  /* Class by shape, not by color: filled is class 1, hollow is class 0. */
+  /* Data points wear the input color. Class by shape: filled is class 1, hollow is class 0. */
   .point {
     fill: var(--surface);
-    stroke: var(--text);
-    stroke-width: 1.75;
+    stroke: var(--c-token);
+    stroke-width: 2;
   }
   .point.is-one {
-    fill: var(--text);
+    fill: var(--c-token);
     stroke: var(--surface);
     stroke-width: 1.5;
   }
   .point.is-hover {
-    stroke: var(--c-grad);
+    stroke: var(--text);
     stroke-width: 2.5;
   }
   .miss {
