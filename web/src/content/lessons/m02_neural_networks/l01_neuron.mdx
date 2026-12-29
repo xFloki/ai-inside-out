@@ -10,77 +10,137 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import NeuronPlayground from '@lessons/m02_neural_networks/l01_neuron/NeuronPlayground.svelte';
 import Activations from '@lessons/m02_neural_networks/l01_neuron/Activations.svelte';
 import XorByHand from '@lessons/m02_neural_networks/l01_neuron/XorByHand.svelte';
 
 Every network in this course, from a digit reader to a language model, is built out of one small
-part repeated millions of times. What can a single one of those parts decide, and what can it
+part repeated many times. What can a single one of those parts decide, and what can it
 never decide?
 
 <NeuronPlayground client:visible />
 
 ## The idea in one sentence
 
-A neuron adds up its weighted inputs and a bias, which splits the input space with one straight
-line, and an activation function turns the side of that line into its output.
+<KeyIdea>
+  A neuron adds up its <span class="k-param">weighted</span> inputs and a <span class="k-param">bias</span>, which splits the input space with one straight line, and an activation function turns the side of that line into its output.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 200" alt="Two inputs, each with a weight, and a bias meet in a sum. The sum passes through an activation and leaves as the output">
+      <circle class="f-token" cx="34" cy="44" r="13" /><circle class="f-token" cx="34" cy="110" r="13" />
+      <path class="s-param" style="stroke-width: 4" data-draw="stroke" pathLength="1" d="M50 48 164 86" /><path class="s-param" data-draw="stroke" pathLength="1" d="M50 108 164 96" /><path class="s-param" data-draw="stroke" pathLength="1" d="M186 172V120" />
+      <circle class="ink" cx="186" cy="94" r="22" /><text class="strong" x="186" y="99" text-anchor="middle">sum</text>
+      <path class="ink" data-draw="fade" style="--i: 1" d="M212 94H254M246 88 254 94 246 100" />
+      <path class="ink" data-draw="fade" style="--i: 1" d="M262 72h48v44h-48zM270 106h16V82h16" />
+      <path class="ink" data-draw="fade" style="--i: 2" d="M316 94H356M348 88 356 94 348 100" />
+      <text x="34" y="24" text-anchor="middle">x₁</text><text x="34" y="142" text-anchor="middle">x₂</text><text x="104" y="54" text-anchor="middle">w₁</text><text x="104" y="124" text-anchor="middle">w₂</text><text x="186" y="192" text-anchor="middle">bias</text><text x="286" y="138" text-anchor="middle">activation</text><text x="364" y="99">out</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-Think of a <Term id="neuron">neuron</Term> as weighing evidence. Each input is a piece of
-evidence. Its <Term id="weight">weight</Term> says how much that evidence counts and in which
-direction: a positive weight argues for "yes", a negative weight argues against. The <Term id="bias">bias</Term>
-is how the neuron leans before it has seen anything.
+<Spread>
+Think of a <Term id="neuron">neuron</Term> as weighing evidence. Each input is a piece of evidence. Its <Term id="weight">weight</Term> says how much that evidence counts and in which direction: a positive weight argues for "yes", a negative weight argues against. The <Term id="bias">bias</Term> is how the neuron leans before it has seen anything.
 
-Take two inputs, $x_1 = 2$ and $x_2 = 3$, with weights $w_1 = 0.5$ and $w_2 = -1$, and a bias
-$b = 1$. Multiply, then add:
+Take two inputs, $x_1 = 2$ and $x_2 = 3$, with weights $w_1 = 0.5$ and $w_2 = -1$, and a bias $b = 1$. Multiply, then add. The first input pushes the total up by 1, the second pushes it down by 3, and the bias adds 1.
 
-$$
-\begin{aligned}
-z &= 2 \cdot 0.5 + 3 \cdot (-1) + 1 \\
-  &= 1 - 3 + 1 = -1
-\end{aligned}
-$$
+The result, $z = -1$, is called the weighted sum. It is negative, so the evidence came out against.
 
-The first input pushed the total up by 1, the second pushed it down by 3, and the bias added 1. The
-result, $z = -1$, is called the weighted sum. It is negative, so the evidence came out against.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\begin{aligned} z &= \ktoken{2} \cdot \kparam{0.5} + \ktoken{3} \cdot \kparam{(-1)} + \kparam{1} \\ &= 1 - 3 + 1 = -1 \end{aligned}`}
+    legend={[
+      { kind: 'token', symbol: 'x_1, x_2', text: 'the inputs' },
+      { kind: 'param', symbol: 'w_1, w_2, b', text: 'the numbers the neuron owns' },
+    ]}
+  />
+</Fragment>
+</Spread>
 
-The neuron does not output $z$ itself. It passes $z$ through an <Term id="activation-function">activation function</Term>,
-and the choice of function decides what
-"against" looks like on the way out. A step function says a flat 0. A sigmoid says 0.27, a soft
-"probably not". Tanh says −0.76, and ReLU says 0.
+The neuron does not output $z$ itself. It passes $z$ through an <Term id="activation-function">activation function</Term>, and the choice of function decides what "against" looks like on the way out:
 
-The name comes from biology, and the resemblance ends about here. A real neuron is a living cell
-with timing, chemistry and thousands of connections. The artificial one is the arithmetic above.
+| Activation | Output for $z = -1$ | How it reads           |
+| ---------- | ------------------- | ---------------------- |
+| Step       | 0                   | a flat no              |
+| Sigmoid    | 0.27                | a soft "probably not"  |
+| Tanh       | −0.76               | a clear lean to the no |
+| ReLU       | 0                   | nothing to report      |
+
+The name comes from biology, and the resemblance ends about here. A real neuron is a living cell with timing, chemistry and thousands of connections. The artificial one is the arithmetic above.
 
 ## Inside
 
 ### The weighted sum draws a line
 
-With the inputs and the weights written as vectors, the weighted sum is a dot product plus the
-bias:
+With the inputs and the weights written as vectors, the weighted sum is a dot product plus the bias: one multiplication per input, one sum. For the example, $\mathbf{w} = [0.5, -1]$ and $\mathbf{x} = [2, 3]$ give $z = -1$, as before.
 
-$$
-\begin{aligned}
-z &= \mathbf{w} \cdot \mathbf{x} + b \\
-  &= w_1 x_1 + w_2 x_2 + \dots + w_n x_n + b
-\end{aligned}
-$$
+<Formula
+  size="large"
+  tex={String.raw`\begin{aligned} z &= \kparam{\mathbf{w}} \cdot \ktoken{\mathbf{x}} + \kparam{b} \\ &= \kparam{w_1} \ktoken{x_1} + \kparam{w_2} \ktoken{x_2} + \dots + \kparam{w_n} \ktoken{x_n} + \kparam{b} \end{aligned}`}
+  legend={[
+    { kind: 'token', symbol: String.raw`\mathbf{x}`, text: 'the inputs' },
+    { kind: 'param', symbol: String.raw`\mathbf{w}, b`, text: 'the weights and the bias' },
+  ]}
+/>
 
-In words: one multiplication per input, one sum. For the example, $\mathbf{w} = [0.5, -1]$ and
-$\mathbf{x} = [2, 3]$ give $z = -1$, as before.
+Now look at where $z$ is exactly 0. With two inputs, the points that satisfy $w_1 x_1 + w_2 x_2 + b = 0$ form a straight line: the white line in the playground. On one side $z$ is positive, on the other negative.
 
-Now look at where $z$ is exactly 0. With two inputs, the points that satisfy
-$w_1 x_1 + w_2 x_2 + b = 0$ form a straight line: the white line in the playground. On one side $z$
-is positive, on the other negative. The weight vector, drawn as the blue arrow, is perpendicular
-to the line and points to the positive side. Turning the arrow turns the line. Changing the bias
-slides the line without turning it. With three inputs the line becomes a plane, and with more it
-is a flat surface you cannot draw. It is always flat, and there is never more than one. With all
-weights at 0 there is no line at all: $z$ equals the bias everywhere, and every point gets the same
-answer.
+<Tiles columns={3}>
+<Tile title="The weights point">
+The weight vector, drawn as the blue arrow in the playground, is perpendicular to the line and points to the positive side.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="A straight line, with an arrow standing on it at a right angle">
+    <path class="t-prob" d="M60 160 230 10H310V160Z" />
+    <path class="ink" d="M60 160 230 10" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M145 85 185 130.3M170 126 185 130.3 183 115" />
+    <text x="262" y="100" text-anchor="middle">z &gt; 0</text><text x="80" y="60" text-anchor="middle">z &lt; 0</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Turn the arrow">
+The line turns with it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="The line in its old position, dashed, and turned around a point">
+    <path class="ink-3 dashed" d="M75 147 245 -3" /><path class="ink" data-draw="stroke" pathLength="1" d="M50 98 270 72" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="stroke-width: 4; --i: 1" d="M160 85 167 145M154 134 167 145 176 131" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Change the bias">
+The line slides and keeps its direction.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="The line in its old position, dashed, and a parallel line next to it">
+    <path class="ink-3 dashed" d="M40 150 180 26.5" /><path class="ink" data-draw="stroke" pathLength="1" d="M130 150 270 26.5" />
+    <path class="s-param" data-draw="fade" style="--i: 1" d="M118 88H190M180 81 190 88 180 95" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+With three inputs the line becomes a plane, and with more it is a flat surface you cannot draw. It is always flat, and there is never more than one. With all weights at 0 there is no line at all: $z$ equals the bias everywhere, and every point gets the same answer.
 
 ### The activation decides what leaves the neuron
 
@@ -88,115 +148,148 @@ The output is $a = f(z)$, where $f$ is the activation function. Four are worth k
 
 <Activations client:visible />
 
-- **Step** outputs 1 when $z \ge 0$ and 0 otherwise. It is the activation of the first learning
-  neuron, the perceptron of 1958.
-- **Sigmoid** squeezes any $z$ into the range 0 to 1, so its output reads as a probability.
-- **Tanh** has the same S shape, from −1 to 1, centered on 0.
-- **ReLU**, the rectified linear unit, outputs $z$ when it is positive and 0 when it is not. It and
-  its smooth relatives are the usual choice inside deep networks, as of December 2026.
+<Tiles>
+  <Tile title="Step">
+    Outputs 1 when $z \ge 0$ and 0 otherwise. It is the activation of the first learning neuron, the
+    perceptron of 1958.
+  </Tile>
+  <Tile title="Sigmoid">
+    Squeezes any $z$ into the range 0 to 1, so its output reads as a probability.
+  </Tile>
+  <Tile title="Tanh">Has the same S shape, from −1 to 1, centered on 0.</Tile>
+  <Tile title="ReLU">
+    The rectified linear unit outputs $z$ when it is positive and 0 when it is not. It and its
+    smooth relatives are the usual choice inside deep networks, as of December 2026.
+  </Tile>
+</Tiles>
 
-A neuron with a sigmoid is a model you have met: it is the logistic regression of <a href={lessonHref('m01_learning_from_data/l02_classification')}>the classification lesson</a>,
-with the same weighted sum, the same line where $z = 0$ and the same output read as a probability.
-Choose "Two clusters" in the playground and switch the activation to Sigmoid to see it again.
+A neuron with a sigmoid is a model you have met. It is the logistic regression of <LessonLink id="m01_learning_from_data/l02_classification">the classification lesson</LessonLink>, with the same weighted sum, the same line where $z = 0$ and the same output read as a probability. Choose "Two clusters" in the playground and switch the activation to Sigmoid to see it again.
 
-None of them moves the line. The line is where $z = 0$, and that is fixed by the weights and the
-bias. The activation only decides how the output changes as you walk away from the line: in one
-jump, or gradually. Switch the activation in the playground and watch the boundary stay put while
-the colors on either side change.
+None of them moves the line. The line is where $z = 0$, and that is fixed by the weights and the bias. The activation only decides how the output changes as you walk away from the line: in one jump, or gradually. Switch the activation in the playground and watch the boundary stay put while the colors on either side change.
 
 ### One neuron can learn, up to a point
 
-You found weights for AND, which outputs 1 only when both inputs are 1, by dragging. A neuron can also find them itself. The perceptron rule
-looks at one point at a time: if the neuron says 0 and the target is 1, add the point to the
-weights and 1 to the bias; if it says 1 and the target is 0, subtract them. Each correction moves
-the line toward the point it got wrong.
+You found weights for AND, which outputs 1 only when both inputs are 1, by dragging. A neuron can also find them itself. The perceptron rule looks at one point at a time. If the neuron says 0 and the target is 1, add the point to the weights and 1 to the bias. If it says 1 and the target is 0, subtract them. Each correction pushes the weighted sum at that point in the right direction: up if the neuron said 0, down if it said 1.
 
-Try it. Choose AND, press "Set weights to zero", then press "One pass of the perceptron rule" and
-count. After 5 passes over the four points all of them are right, with $\mathbf{w} = [2, 1]$ and
-$b = -3$. The 6th pass makes no correction, and that is how the rule knows it is done. OR, which
-outputs 1 when at least one input is 1, takes 4 passes, the last one again without a correction. On "Two clusters", again from zero, one pass is
-enough: 2 corrections put all 40 points on the right side.
+Try it. Choose AND, press "Set weights to zero", then press "One pass of the perceptron rule" and count.
 
-Now do the same on XOR, where the target is 1 when exactly one input is 1. After two passes the
-line stops moving, with 2 points right out of 4. It has not settled. The readout still counts 4
-corrections in every pass: each of the four points pushes the line, and the four pushes cancel
-out exactly, so every pass ends where it began. The neuron is going in circles. The tests run the
-Python version for 200 passes, and the last pass still makes mistakes.
+| Task         | Passes, from zero                    | What happens                                      |
+| ------------ | ------------------------------------ | ------------------------------------------------- |
+| AND          | 5, and a 6th without a correction    | ends at $\mathbf{w} = [2, 1]$ and $b = -3$        |
+| OR           | 4, the last one without a correction | 1 when at least one input is 1                    |
+| Two clusters | 1                                    | 2 corrections put all 40 points on the right side |
 
-The rule is not at fault. XOR puts its two 1s on opposite corners of the square and its two 0s on
-the other two corners. No single straight line has both 1s on one side and both 0s on the other.
-The best any line can do is 3 points out of 4. That is the answer to the question at the top: a
-single neuron can decide anything that one straight line can separate, and it can never decide
-XOR.
+A pass without a correction is how the rule knows it is done.
+
+<Predict
+  client:visible
+  id="m02-l01-xor-line"
+  question="Now XOR: the target is 1 when exactly one of the two inputs is 1. What will the perceptron rule do, starting from zero?"
+  options={[
+    'Find a line after a few more passes',
+    'Go in circles, soon correcting four times in every pass',
+    'Stop at 3 points out of 4, without further corrections',
+  ]}
+  answer={1}
+  explain="After two passes the line stops moving, but the readout still counts 4 corrections per pass: each of the four points pushes the line, and the four pushes cancel out exactly."
+/>
+
+Check it in the playground: choose XOR, press "Set weights to zero" and run a few passes. After two passes the line stops moving, with 2 points right out of 4. It has not settled. Every pass ends where it began, so the neuron is going in circles. The tests run the Python version for 200 passes, and the last pass still makes mistakes.
+
+<Spread>
+The rule is not at fault. XOR puts its two 1s on opposite corners of the square and its two 0s on the other two corners. No single straight line has both 1s on one side and both 0s on the other. The best any line can do is 3 points out of 4.
+
+That is the answer to the question at the top: a single neuron can decide anything that one straight line can separate, and it can never decide XOR.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 200" alt="Four corners of a square: ones at two opposite corners, zeros at the other two. A line cuts off one corner and leaves one point on the wrong side">
+    <path class="hair" d="M130 40H270V160H130Z" />
+    <circle class="f-prob" cx="130" cy="40" r="13" /><circle class="f-prob" cx="270" cy="160" r="13" />
+    <circle class="ink" cx="270" cy="40" r="13" /><circle class="ink" cx="130" cy="160" r="13" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M66 88 252 200" />
+    <text x="106" y="45" text-anchor="end">1</text><text x="294" y="165">1</text><text x="294" y="45">0</text><text x="106" y="165" text-anchor="end">0</text>
+    <circle class="s-grad" data-draw="fade" style="--i: 1" cx="270" cy="40" r="22" />
+  </Sketch>
+</Fragment>
+</Spread>
 
 ### Why the activation has to be nonlinear
 
-Split XOR into parts that a line can handle: "at least one input is on" (OR), "not both are on"
-(NAND), and "both of those hold" (AND). That takes three neurons. The two that read the inputs
-form the first <Term id="layer">layer</Term>. It is called hidden, because its outputs are not the
-answer: they only feed the third neuron, which is the second layer.
+Split XOR into parts that a line can handle: "at least one input is on" (OR), "not both are on" (NAND), and "both of those hold" (AND). That takes three neurons. The two that read the inputs form the first <Term id="layer">layer</Term>. It is called hidden, because its outputs are not the answer: they only feed the third neuron, which is the second layer.
 
 <XorByHand client:visible />
 
-Now switch the hidden activation off. The two hidden neurons hand over their weighted sums as they
-are, $x_1 + x_2 - 0.5$ and $-x_1 - x_2 + 1.5$. The output neuron adds them, and the inputs cancel:
-the sum is 1 whatever $x_1$ and $x_2$ are. With its bias of −1.5, the output neuron always gets
-$z = -0.5$ and always answers 0.
+Now switch the hidden activation off. The two hidden neurons hand over their weighted sums as they are, $x_1 + x_2 - 0.5$ and $-x_1 - x_2 + 1.5$. The output neuron adds them, and the inputs cancel: the sum is 1 whatever $x_1$ and $x_2$ are. With its bias of −1.5, the output neuron always gets $z = -0.5$ and always answers 0.
 
-The same happens in any network. Stack the weights of a layer's neurons as the rows of a matrix
-$W_1$ and their biases in a vector $\mathbf{b}_1$. Without an activation, two layers compute
+The same happens in any network. Stack the weights of a layer's neurons as the rows of a matrix $W_1$ and their biases in a vector $\mathbf{b}_1$. Without an activation, two layers compute one weighted sum with different numbers:
 
-$$
-\begin{aligned}
-& W_2 (W_1 \mathbf{x} + \mathbf{b}_1) + \mathbf{b}_2 \\
-&= (W_2 W_1)\,\mathbf{x} + (W_2 \mathbf{b}_1 + \mathbf{b}_2)
-\end{aligned}
-$$
+<Formula
+  size="large"
+  tex={String.raw`\begin{aligned} & \kparam{W_2} (\kparam{W_1} \ktoken{\mathbf{x}} + \kparam{\mathbf{b}_1}) + \kparam{\mathbf{b}_2} \\ &= (\kparam{W_2 W_1})\,\ktoken{\mathbf{x}} + (\kparam{W_2 \mathbf{b}_1 + \mathbf{b}_2}) \end{aligned}`}
+  legend={[
+    { kind: 'token', symbol: String.raw`\mathbf{x}`, text: 'the input' },
+    {
+      kind: 'param',
+      symbol: String.raw`W, \mathbf{b}`,
+      text: 'weights and biases, one row per neuron',
+    },
+  ]}
+/>
 
-which is one weighted sum with different numbers. Two layers have collapsed into one. For the XOR
-network the collapsed weights are $[0, 0]$ and the bias is −0.5. The step between the layers is what lets the second layer build on what the
-first one decided. Without a nonlinear activation, stacking layers adds nothing.
+Two layers have collapsed into one. For the XOR network the collapsed weights are $[0, 0]$ and the bias is −0.5. The step between the layers is what lets the second layer build on what the first one decided. Without a nonlinear activation, stacking layers adds nothing.
 
 ## Code
 
-The whole neuron is two lines. `x @ w` is the dot product, and it works unchanged for one input
-vector or for a batch of them.
+<Walkthrough label="The neuron in code">
+<WalkStep title="One neuron">
+The whole neuron is two lines. `x @ w` is the dot product, and it works unchanged for one input vector or for a batch of them.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l01_neuron/neuron.py"
-  region="neuron"
-  title="One neuron"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l01_neuron/neuron.py"
+    region="neuron"
+    title="One neuron"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Activations">
+One line each. Notice that each takes the weighted sum and nothing else.
 
-The activations are one line each. Notice that each takes the weighted sum and nothing else.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l01_neuron/neuron.py"
+    region="activations"
+    title="Activation functions"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The perceptron rule">
+Look for `error`: it is 0 when the neuron is right, so only mistakes move the weights.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l01_neuron/neuron.py"
-  region="activations"
-  title="Activation functions"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l01_neuron/neuron.py"
+    region="perceptron"
+    title="Learning from mistakes"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The collapse">
+Two linear layers become one. The tests check it on random matrices.
 
-The perceptron rule. Look for `error`: it is 0 when the neuron is right, so only mistakes move
-the weights.
-
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l01_neuron/neuron.py"
-  region="perceptron"
-  title="Learning from mistakes"
-/>
-
-And the collapse of two linear layers into one, which the tests check on random matrices.
-
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l01_neuron/neuron.py"
-  region="collapse"
-  title="Two layers without an activation are one layer"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l01_neuron/neuron.py"
+    region="collapse"
+    title="Two layers without an activation are one layer"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
-In PyTorch the weighted sum is `nn.Linear` and the activation is a separate module. The test suite
-checks that this module and the NumPy function above agree to six decimal places.
+In PyTorch the weighted sum is `nn.Linear` and the activation is a separate module. The test suite checks that this module and the NumPy function above agree to six decimal places.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l01_neuron/with_torch.py"
@@ -206,23 +299,63 @@ checks that this module and the NumPy function above agree to six decimal places
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="Leaving out the bias">
-  Without a bias the line must pass through the origin. A neuron with $b = 0$ computes $z = 0$ for
-  the input (0, 0) whatever its weights are, so it can never learn AND.
+<Callout kind="pitfall" title="Reading the biology literally">
+  "Neuron", "fires" and "learns" are borrowed words. What happens is multiplication, addition and
+  one small function.
 </Callout>
 
-- **Trying to train a step neuron with gradient descent.** The step function is flat everywhere
-  except at the jump, so its slope gives no hint about which way to move the weights. That is why
-  networks trained with gradients use sigmoid, tanh or ReLU.
-- **Feeding large numbers into a sigmoid or tanh.** At $z = 6$ a sigmoid outputs 0.9975 and its
-  slope is 0.0025. The neuron is saturated: big changes in its inputs barely change its output.
-  Keep inputs on a scale of about −1 to 1.
-- **Expecting more linear layers to help.** Ten layers with no activation between them compute
-  exactly what one layer computes.
-- **Reading the biology literally.** "Neuron", "fires" and "learns" are borrowed words. What
-  happens is multiplication, addition and one small function.
+<Tiles>
+<Tile mark="pitfall" title="Leaving out the bias">
+Without a bias the line must pass through the origin. A neuron with $b = 0$ computes $z = 0$ for the input (0, 0) whatever its weights are, so it can never learn AND.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three possible lines, all passing through the origin">
+    <path class="hair" d="M100 118H300M200 6V126" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M110 100 290 30M120 40 280 90M176 8 222 120" /><circle class="fill-ink" cx="200" cy="65" r="6" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Training a step neuron with gradient descent">
+The step function is flat everywhere except at the jump, so its slope gives no hint about which way to move the weights. That is why networks trained with gradients use sigmoid, tanh or ReLU.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A step function: two flat stretches where the slope is zero">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M50 96H200V34H350" />
+    <text x="125" y="120" text-anchor="middle">slope 0</text><text x="275" y="22" text-anchor="middle">slope 0</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Feeding large numbers into a sigmoid or tanh">
+At $z = 6$ a sigmoid outputs 0.9975 and its slope is 0.0025. The neuron is saturated: big changes in its inputs barely change its output. Keep inputs on a scale of about −1 to 1.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="An S curve, flat at both ends; a point sits on the flat right end">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M25 109.9L38 109.9L50 109.8L62 109.6L75 109.4L88 109.0L100 108.4L112 107.4L125 105.7L138 103.2L150 99.3L162 93.6L175 85.8L188 76.0L200 65.0L212 54.0L225 44.2L238 36.4L250 30.7L262 26.8L275 24.3L288 22.6L300 21.6L312 21.0L325 20.6L338 20.4L350 20.2L362 20.1L375 20.1" />
+    <circle class="f-grad" data-draw="fade" style="--i: 1" cx="350" cy="20.3" r="7" /><text x="350" y="50" text-anchor="middle">z = 6</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting more linear layers to help">
+Ten layers with no activation between them compute exactly what one layer computes.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Ten thin layers on the left equal a single layer on the right">
+    <path class="t-param" d="M40 25h14v80h-14zM60 25h14v80h-14zM80 25h14v80h-14zM100 25h14v80h-14zM120 25h14v80h-14zM140 25h14v80h-14zM160 25h14v80h-14zM180 25h14v80h-14zM200 25h14v80h-14zM220 25h14v80h-14z" /><text class="strong" x="262" y="70" text-anchor="middle">=</text>
+    <path class="f-param" data-draw="fade" style="--i: 1" d="M292 25h14v80h-14z" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Compute what a neuron outputs from its inputs, weights, bias and activation.
+- See a neuron as one straight line, and say what turns the line and what slides it.
+- Explain why XOR needs a second layer, and why the layers need an activation between them.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -299,6 +432,31 @@ checks that this module and the NumPy function above agree to six decimal places
   </Fragment>
 </Exercise>
 
+<FillCode
+  client:visible
+  id="m02-l01-perceptron"
+  question="Complete one correction of the perceptron rule."
+  code={`
+    error = target - {{1}}
+    w = w + error * {{2}}
+    b = b + {{3}}
+  `}
+  blanks={[
+    {
+      accept: ['output', 'prediction', 'a', 'y_hat', 'neuron(x, w, b)', 'neuron(x)'],
+      hint: 'What did the neuron say?',
+      width: 11,
+    },
+    { accept: ['x'], hint: 'The rule adds the point itself to the weights.', width: 5 },
+    {
+      accept: ['error', 'error * 1', 'error*1'],
+      hint: 'The bias behaves like a weight whose input is always 1.',
+      width: 8,
+    },
+  ]}
+  explain="The error is 0 when the neuron is right, so only mistakes move the weights. It is +1 or −1 when the neuron is wrong, which adds the point or subtracts it."
+/>
+
 ## Go deeper
 
 - Frank Rosenblatt,
@@ -306,5 +464,5 @@ checks that this module and the NumPy function above agree to six decimal places
   (1958). The paper that introduced a neuron that learns its own weights.
 - Marvin Minsky and Seymour Papert, _Perceptrons: An Introduction to Computational Geometry_
   (1969). The book that worked out what a single layer cannot do, XOR included.
-- Next, <a href={lessonHref('m02_neural_networks/l02_mlp')}>multilayer perceptrons</a>: what
+- Next, <LessonLink id="m02_neural_networks/l02_mlp">multilayer perceptrons</LessonLink>: what
   happens when the weights of those three XOR neurons are learned instead of wired by hand.

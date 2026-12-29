@@ -16,22 +16,36 @@
     x: number;
     y: number;
     visible: boolean;
-    /** Width of the container, to flip the tooltip before it leaves on the right. */
+    /** Width of the container. The tooltip measures itself and stays inside it. */
     bound?: number;
     children: Snippet;
   }
 
   let { x, y, visible, bound = Infinity, children }: Props = $props();
 
-  const flip = $derived(x > bound - 150);
+  const GAP = 12;
+  /** The tooltip's own width, measured once it is on the page. */
+  let width = $state(0);
+
+  const left = $derived.by(() => {
+    const right = x + GAP;
+    if (right + width <= bound) return right;
+    const flipped = x - GAP - width;
+    // No room on either side: slide along the edge instead of leaving the container.
+    return flipped >= 0 ? flipped : Math.max(0, bound - width);
+  });
+  const maxWidth = $derived(
+    Number.isFinite(bound) ? `min(22rem, max(${Math.round(bound)}px, 14rem))` : '22rem',
+  );
 </script>
 
 {#if visible}
   <div
     class="tooltip"
-    class:is-flipped={flip}
-    style:left={`${x}px`}
+    bind:offsetWidth={width}
+    style:left={`${left}px`}
     style:top={`${y}px`}
+    style:max-width={maxWidth}
     role="status"
   >
     {@render children()}
@@ -42,7 +56,8 @@
   .tooltip {
     position: absolute;
     z-index: 5;
-    transform: translate(12px, calc(-100% - 10px));
+    width: max-content;
+    transform: translateY(calc(-100% - 10px));
     padding: 0.35rem 0.55rem;
     border-radius: var(--r-chip);
     border: 1px solid var(--line);
@@ -52,11 +67,8 @@
     font-size: var(--fs-00);
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    overflow-wrap: break-word;
     pointer-events: none;
     box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.5);
-  }
-  .tooltip.is-flipped {
-    transform: translate(calc(-100% - 12px), calc(-100% - 10px));
   }
 </style>

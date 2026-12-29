@@ -171,4 +171,12 @@ describe('update text', () => {
     const tooFar = descend('chain', inputs, trainable, 0.12);
     expect(updateSentence(chain, tooFar)).toContain('too large');
   });
+
+  it('does not say that nothing moved when the step lands at the mirror point', () => {
+    const inputs = { w: 2, x: 2, y: 10 };
+    const jump = descend('chain', inputs, ['w'], 0.25);
+    expect(jump.params.w).toBe(8);
+    expect(jump.loss_after).toBe(jump.loss_before);
+    expect(updateSentence(chain, jump)).toContain('jumped over the minimum');
+  });
 });

@@ -66,7 +66,6 @@
     model?.settings.find((s) => s.dim === model.full_dim && s.precision === 'float32') ?? null,
   );
   const ranks = $derived(examples?.ranks[`${modelId}/${dim}/${precision}`] ?? []);
-  const found = $derived(ranks.filter((r) => r > 0).length);
 
   const chartLines = $derived.by<RecallLine[]>(() => {
     if (!file || !model) return [];
@@ -135,14 +134,18 @@
           onpick={pickPoint}
         />
         <p class="hint">
-          Each dot is a measured setting: click one to choose it. Along a line, only the number of
-          dimensions changes.
+          Recall@10 is the share of questions whose paragraph is among the ten best results, here
+          out of 2,067 paragraphs. Each dot is a measured setting: click one to choose it. Hollow
+          dots miss 0.90.
         </p>
       </div>
       <div class="examples">
         <h4>
           Rank of the right paragraph <span>
             examples from the {file.task.questions.toLocaleString('en-US')} questions
+            <span class="on-phone">
+              One box per question. “> 10” means the paragraph was not among the ten best.
+            </span>
           </span>
         </h4>
         <ol>
@@ -150,7 +153,7 @@
             {@const rank = ranks[i]}
             <li>
               <span class="rank" class:is-lost={rank === 0}>{rank === 0 ? '> 10' : rank}</span>
-              <span>{q.question}</span>
+              <span class="question">{q.question}</span>
             </li>
           {/each}
         </ol>
@@ -160,7 +163,13 @@
 
   {#snippet readout()}
     {#if setting && full}
-      <Readout label="recall@10" value={fmt(setting.recall_at_10, 3)} kind="vector" large />
+      <Readout
+        label="recall@10"
+        hint="among 2,067 paragraphs"
+        value={fmt(setting.recall_at_10, 3)}
+        kind="vector"
+        large
+      />
       <Readout label="bytes per vector" value={setting.bytes.toLocaleString('en-US')} />
       <Readout
         label={`${fmtCount(docs)} vectors`}
@@ -171,7 +180,6 @@
         label="smaller than full float32"
         value={`${Number((full.bytes / setting.bytes).toFixed(1))}×`}
       />
-      <Readout label="examples in the top 10" value={`${found} of ${ranks.length}`} />
     {/if}
   {/snippet}
 
@@ -248,9 +256,13 @@
   }
   h4 span {
     display: block;
+    margin-top: var(--sp-1);
     font-size: var(--fs-00);
     font-weight: 400;
     color: var(--text-3);
+  }
+  h4 .on-phone {
+    display: none;
   }
   ol {
     display: flex;
@@ -271,6 +283,7 @@
     color: var(--text-2);
   }
   .rank {
+    display: block;
     padding: 0.05rem 0;
     border: 1px solid var(--c-vector);
     border-radius: var(--r-chip);
@@ -284,9 +297,20 @@
     color: var(--text-3);
   }
   @media (max-width: 40rem) {
-    /* Keep the chart and its controls close together on a phone. */
-    .examples li:nth-child(n + 4) {
+    /* On a phone the eight ranks fit in one row, which keeps the chart close to its controls. */
+    .examples ol {
+      flex-direction: row;
+      gap: 3px;
+    }
+    .examples li {
+      display: block;
+      flex: 1 1 0;
+    }
+    .question {
       display: none;
+    }
+    h4 .on-phone {
+      display: block;
     }
   }
 </style>

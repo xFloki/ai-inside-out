@@ -28,7 +28,16 @@ const prerequisites = data.prerequisites
 // What is inside the lesson, counted from its source, so the header can say it.
 const body = entry.body ?? '';
 const count = (pattern: RegExp) => (body.match(pattern) ?? []).length;
-const questions = count(/<(?:Quiz|Exercise|Predict|OrderSteps|FillCode)\b/g);
+// The same set the progress line at the end counts: checks in the page and goals inside its pieces.
+const pieceSources = import.meta.glob<string>('/src/lessons/**/*.svelte', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const goals = Object.entries(pieceSources).filter(
+  ([path, source]) => path.includes(`/${entry.id}/`) && /^\s*<Goal\b/m.test(source),
+).length;
+const questions = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b/g) + goals;
 const islands = count(/\bclient:(?:load|visible|idle|only|media)\b/g);
 const checks = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b[^>]*\bclient:/g);
 const inside = [
@@ -329,6 +338,15 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     padding-left: var(--sp-5);
     border-left: 1px solid var(--rule);
   }
+  @media (max-width: 40rem) {
+    .meta {
+      column-gap: var(--sp-4);
+    }
+    .meta li + li {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
   .draft {
     color: var(--c-grad);
   }
@@ -493,7 +511,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       align-items: center;
       justify-content: flex-end;
       gap: var(--sp-3);
-      padding: 0.32rem 0.5rem 0.32rem var(--sp-4);
+      padding: 0.32rem 0.5rem 0.32rem 0.25rem;
       color: var(--ink-3);
       text-decoration: none;
     }
@@ -505,8 +523,10 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       background: currentColor;
       transition: width var(--t-fast) var(--ease);
     }
+    /* Clipped, not only hidden: an invisible name must not cover the edge of a piece. */
     .toc a span {
-      visibility: hidden;
+      width: 0;
+      overflow: hidden;
       white-space: nowrap;
     }
     .toc a:hover,
@@ -523,12 +543,12 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     }
     .toc:hover a span,
     .toc:focus-within a span {
-      visibility: visible;
+      width: auto;
     }
   }
   @media (min-width: 96rem) {
     .toc a span {
-      visibility: visible;
+      width: auto;
     }
     .toc:hover,
     .toc:focus-within {

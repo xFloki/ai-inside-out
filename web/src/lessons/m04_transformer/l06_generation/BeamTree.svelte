@@ -34,7 +34,7 @@
   // The pruning happens halfway through a step. With reduced motion the steps jump from start to
   // start, so the pruned state is shown at once.
   const still = prefersReducedMotion();
-  const decided = $derived(still || tl.stepT >= 0.5 || tl.atEnd);
+  const decided = $derived(still || tl.step === 0 || tl.stepT >= 0.5 || tl.atEnd);
   const x = (step: number) => LEFT + (step + 1) * COL + COL / 2; // column 0 holds the prompt
   const y = (row: number) => TOP + row * ROW + ROW / 2;
 

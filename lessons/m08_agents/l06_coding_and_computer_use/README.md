@@ -81,7 +81,7 @@ pages = (n_items + per_page - 1) // per_page
 ```
 
 Two details carry over to real coding agents. `edit_file` takes the exact text to replace and
-refuses unless it matches exactly once, so the model cannot edit a line it has not read. And the
+refuses unless it matches exactly once, so an edit based on a misremembered line is refused. And the
 workspace resolves every path and rejects anything outside its folder. That check is a convenience,
 not a wall: real agents run in a container or a virtual machine.
 
@@ -90,7 +90,8 @@ the names and descriptions of both skills (88 tokens). The body of the one the t
 tokens) enters the context when the agent calls `load_skill`; the other never does.
 
 Computer use is the same loop again. The observation is a screenshot and the actions are clicks at
-pixel coordinates, so the agent can miss, and only the next screenshot shows it.
+pixel coordinates, so the agent can miss, and only the next screenshot shows it. Here the
+screen reports itself as text with positions; a real model has to find the box in the pixels of an image.
 
 ## Go deeper
 

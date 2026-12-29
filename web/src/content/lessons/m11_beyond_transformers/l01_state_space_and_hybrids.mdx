@@ -1,0 +1,352 @@
+---
+title: State-space models and hybrids
+summary: State-space models (Mamba), linear-attention hybrids and recurrent revivals.
+module: m11_beyond_transformers
+order: 1
+block: B17
+level: advanced
+prerequisites:
+  - m04_transformer/l07_modern_variants
+status: ready
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import MemoryGrowth from '@lessons/m11_beyond_transformers/l01_state_space_and_hybrids/MemoryGrowth.svelte';
+import KeyTracker from '@lessons/m11_beyond_transformers/l01_state_space_and_hybrids/KeyTracker.svelte';
+import Forgetting from '@lessons/m11_beyond_transformers/l01_state_space_and_hybrids/Forgetting.svelte';
+
+A transformer never throws anything away: every token it has read stays in memory, whole, until the conversation ends. You read a novel without doing that. Can a model?
+
+<MemoryGrowth client:load />
+
+The piece computes the memory of one made-up mid-size model with 48 layers. Only the kind of layer changes from row to row.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A state-space layer reads one <span class="k-token">token</span> at a time and folds it into a <span class="k-vector">state of fixed size</span>, and in a selective one the token itself decides how much of the old state to keep.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="A state-space layer reading one token"
+      steps={[
+        { label: 'Token', note: 'the next one', kind: 'token' },
+        { label: 'Keep how much?', note: 'the gate', kind: 'attention' },
+        { label: 'State', note: 'old, faded + new', kind: 'vector' },
+      ]}
+      loop="next token, same state"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Think of a transcript and a notepad. <Term id="attention">Attention</Term> keeps the transcript: every word, searchable, longer with every sentence. A state-space layer keeps one notepad page. When a new word arrives, it has to blend it in, and something old gets fainter.
+
+<Spread>
+Suppose the page keeps 80% of itself at every step. You write down one fact, and then only noise follows. How much of the fact is left?
+
+| Steps later | Left of the fact |
+| ----------- | ---------------- |
+| 1           | 80%              |
+| 10          | 11%              |
+| 40          | 0.01%            |
+
+No fixed percentage works. Keep more, and old facts pile up on top of the new ones. Keep less, and everything is gone in a moment.
+
+The fix is not to use a fixed percentage. When noise arrives, keep the page as it is. When a fact arrives, wipe and write. That is what "selective" means in Mamba, the model that made this idea popular.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 220" alt="Two curves of what is left of a fact. With a fixed setting it decays to nothing. With a selective one it stays flat until a new fact replaces it.">
+    <text class="strong" x="0" y="14">always keep 80%</text>
+    <path class="hair" d="M0 90H390" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M0 26 20 39 40 49 60 57 80 64 110 71 150 79 200 85 270 88 390 89" />
+    <text x="250" y="78">almost nothing left</text>
+    <text class="strong" x="0" y="130">keep, unless it matters</text>
+    <path class="hair" d="M0 206H390" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M0 142H260V205" />
+    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 3" d="M260 206V142H390" />
+    <text x="96" y="162">first fact</text>
+    <text x="284" y="162">second fact</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+Here is that difference in two trained models. A dungeon game sends 64 events. Most are noise: steps, coins, chat. Sometimes the player picks up a key, which replaces the key they had. The model must always know which key that is.
+
+<KeyTracker client:visible />
+
+Look at the "keeps" bar while it plays. The plain model has one setting for every event. The selective one drops to about 9% when a key arrives and goes back up for the noise. Nobody told it which events matter.
+
+## Inside
+
+<Walkthrough label="How a state-space layer reads one token">
+<WalkStep title="The state fades, and the token is added">
+The state $\mathbf{h}$ is a small table of numbers. At every token the layer multiplies the old state by a factor $a_t$ between 0 and 1 and adds something new.
+
+The output is a readout of the state. There is no list of earlier tokens anywhere, so there is nothing to search and nothing that grows.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{h}_t} &= \kattention{a_t}\, \kvector{\mathbf{h}_{t-1}} + (1 - \kattention{a_t})\, \kparam{\mathbf{b}_t}\, \ktoken{x_t} \\[0.4em] y_t &= \kparam{\mathbf{c}_t} \cdot \kvector{\mathbf{h}_t} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'the state' },
+      { kind: 'attention', symbol: 'a_t', text: 'how much to keep' },
+      { kind: 'token', symbol: 'x_t', text: 'the token, as a number' },
+      { kind: 'param', symbol: String.raw`\mathbf{b}_t, \mathbf{c}_t`, text: 'how to write and read' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The factor comes from a clock">
+$a_t = e^{-\Delta_t \lambda}$. The rate $\lambda$ says how fast a slot of the state fades, and each slot has its own, so some slots are quick and some are slow. The step $\Delta_t$ says how much time this token takes. A step near zero freezes the state: $a_t \approx 1$, and the token goes by unnoticed. A large step wipes the state and lets the token in.
+
+The name comes from control engineering, where the same equation describes a system that changes with time.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 150" alt="A curve that falls from 1 to 0 as the step grows. Noise sits at the left end, a key at the right end.">
+    <path class="hair" d="M40 120H380M40 120V16" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M40 22 70 46 100 65 130 79 170 93 220 104 290 113 380 117" />
+    <text x="32" y="26" text-anchor="end">1</text>
+    <text x="32" y="124" text-anchor="end">0</text>
+    <text x="210" y="142" text-anchor="middle">step size of this token</text>
+    <circle class="f-vector" cx="52" cy="32" r="5" />
+    <text class="strong" x="66" y="30">noise: keep the state</text>
+    <circle class="f-token" cx="320" cy="115" r="5" />
+    <text class="strong" x="320" y="100" text-anchor="middle">key: wipe and write</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Selective: the token sets the clock">
+In the plain layer $\Delta$, $\mathbf{b}$ and $\mathbf{c}$ are learned once and used for every token. In the selective layer a small linear map computes them from the token. In the code that is one line: `self.control(x)` instead of `self.control`.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/ssm.py"
+    region="layer"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m11-l01-forty-events"
+  question="Over all events, the plain model names the right key 95% of the time. How often is it right 40 events after the last key?"
+  answer={0.448}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="About 45%, with four colors to choose from. In the game above it ends up naming the green key, picked up two events before the right one. The average hides it, because long waits are rare. The selective model stays at 100%."
+/>
+
+<Forgetting client:visible />
+
+### What a fixed state cannot do
+
+A page of fixed size cannot hold a book. If a question needs the exact seventh word of a contract, attention can look it up, and a state has probably blended it away. That is why most large models with state-space layers are **hybrids**: many cheap layers that carry the gist, and a few attention layers that can look things up.
+
+The mix sets the bill. At a million tokens our made-up model needs 206 GB with attention everywhere, and 52 GB with one attention layer in four.
+
+<LessonLink id="m04_transformer/l07_modern_variants">Linear attention</LessonLink> ends up in the
+same place from the other side. Drop the softmax and the cache turns into a running sum of fixed
+size, which is again a state that is updated token by token. Modern versions add a gate for
+forgetting, so the two families now look very much alike.
+
+As of December 2026 you can find them here:
+
+| Model                                                                                                  | What it does                                                          |
+| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| [Mamba-3](https://arxiv.org/abs/2603.15569) (2026)                                                     | A better selective state-space layer, designed around fast generation |
+| [Nemotron 3](https://arxiv.org/abs/2512.20856) (NVIDIA)                                                | Mostly Mamba-2 layers, a few of attention, up to 1M tokens            |
+| [Qwen3-Next, Kimi Linear](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison) | Three linear-attention layers for each full one                       |
+| [RWKV-7](https://arxiv.org/abs/2503.14456)                                                             | A recurrent network with no attention layers at all                   |
+
+## Code
+
+<Tabs label="The three files of the lesson">
+<Tab label="The game">
+Each stream is random, so the models can never learn an answer by heart.
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/experiment.py"
+  region="task"
+/>
+</Tab>
+<Tab label="The memory bill">
+All the numbers of the first piece come from these three functions.
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/ssm.py"
+  region="memory"
+/>
+</Tab>
+</Tabs>
+
+Train both models yourself, in about a minute:
+
+```bash
+uv run python -m lessons.m11_beyond_transformers.l01_state_space_and_hybrids.experiment
+```
+
+Our layer loops over the tokens in Python. Real implementations compute the same recurrence for the whole sequence in parallel during training, and add a gate and a short convolution around it.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Thinking that a state is always smaller">
+One state of our model holds 1,048,576 numbers per layer, as much as the attention cache of 512 tokens. For a short chat, attention is the cheaper one.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Memory against text length: attention rises in a straight line and crosses the flat line of the state at 512 tokens">
+    <path class="hair" d="M20 104H390" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M20 64H390" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 1" d="M20 104 260 8" />
+    <circle class="fill-ink" cx="120" cy="64" r="4" />
+    <text x="120" y="122" text-anchor="middle">512 tokens</text>
+    <text x="280" y="20">attention</text>
+    <text x="330" y="56">state</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading “one million tokens” as “remembers a million tokens”">
+A state-space model can process any length without running out of memory. What it still knows about the first page is another question. Test it with facts placed early in the text.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 100" alt="A long text whose early part is faded. A question at the end asks about the beginning.">
+    <rect class="t-token" opacity="0.3" x="0" y="20" width="120" height="26" />
+    <rect class="t-token" opacity="0.6" x="122" y="20" width="120" height="26" />
+    <rect class="t-token" x="244" y="20" width="120" height="26" />
+    <text class="strong" x="372" y="38">?</text>
+    <path class="ink thin" d="M376 52V76H60V52M55 58 60 52 65 58" />
+    <text x="218" y="94" text-anchor="middle">asked about the first page</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Judging by the average">
+The plain model is right 95% of the time in our game and still fails where it matters. Always look at the hard cases on their own: here, the long waits.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="Many short waits with right answers and a few long waits with wrong ones">
+    <path class="hair" d="M10 86H390" />
+    <rect class="f-prob" x="20" y="10" width="44" height="76" />
+    <rect class="f-prob" x="74" y="34" width="44" height="52" />
+    <rect class="f-prob" x="128" y="54" width="44" height="32" />
+    <rect class="f-prob" x="182" y="68" width="44" height="18" />
+    <rect class="f-grad" x="290" y="80" width="44" height="6" />
+    <text x="96" y="104" text-anchor="middle">short waits</text>
+    <text x="312" y="104" text-anchor="middle">long waits</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Calling it a return to old recurrent networks">
+Older recurrent networks also carried a state. They had to be trained one token after another, which is slow on a GPU. The update here is linear in the state, so it can be computed in parallel, as attention is.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 100" alt="On the left, steps in a chain, one after another. On the right, all steps joined in pairs at once.">
+    <circle class="t-vector" cx="20" cy="40" r="12" />
+    <circle class="t-vector" cx="66" cy="40" r="12" />
+    <circle class="t-vector" cx="112" cy="40" r="12" />
+    <circle class="t-vector" cx="158" cy="40" r="12" />
+    <path class="ink thin" d="M33 40H53M79 40H99M125 40H145" />
+    <text x="89" y="84" text-anchor="middle">4 steps, one by one</text>
+    <circle class="t-vector" cx="240" cy="58" r="9" />
+    <circle class="t-vector" cx="282" cy="58" r="9" />
+    <circle class="t-vector" cx="324" cy="58" r="9" />
+    <circle class="t-vector" cx="366" cy="58" r="9" />
+    <path class="ink thin" d="M243 49 261 34 279 49M327 49 345 34 363 49M264 30 303 12 342 30" />
+    <text x="303" y="84" text-anchor="middle">in pairs, at once</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Explain why the memory of a state-space layer does not depend on the length of the text.
+- Say what "selective" adds, and what goes wrong without it.
+- Say why large models mix a few attention layers with many cheap ones.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m11-l01-gate"
+  question="Play the key tracker and watch the selective model's “keeps” bar when a key arrives. Why does it drop?"
+  options={[
+    'The model runs out of memory and has to delete something',
+    'A new key makes the old one worthless, so the model wipes the state and writes the new one',
+    'Keys are rare, so the model is not sure what they mean',
+  ]}
+  answer={1}
+  explain="It learned that a key replaces everything it knew. For noise the bar goes back up, because there is nothing worth writing."
+  explanations={[
+    'The state has the same size at every event. Nothing runs out.',
+    '',
+    'Right after a key the model is certain: see the bars below.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m11-l01-double"
+  question="In the first piece you double the text from 200,000 to 400,000 tokens. What happens to the hybrid with 1 attention layer in 4?"
+  options={[
+    'Its memory almost doubles',
+    'Its memory stays the same, because most layers are state-space layers',
+    'Its memory grows by a quarter',
+  ]}
+  answer={0}
+  explain="The attention layers it still has grow with the text, and at this length they are nearly all of the bill. A hybrid divides the slope by four. It does not remove it."
+  explanations={[
+    '',
+    'Only the last row stays flat. Every attention layer keeps its cache.',
+    'A quarter is the size of the bill compared with full attention, not how fast it grows.',
+  ]}
+/>
+
+<Exercise title="Find the breaking point" difficulty="practice">
+  In `experiment.py`, keys arrive with a chance of 8% per event (`KEY_RATE`). Guess what happens to
+  the plain model's accuracy if keys are three times as common, then set it to 0.24 and run the file.
+
+<Fragment slot="hint">
+  Two things change at once: waits get shorter, and there are more old keys to confuse with the
+  newest one.
+</Fragment>
+
+<Fragment slot="solution">
+  Overall accuracy goes up, from 95% to about 98%, because most waits are now short. But the model
+  tuned itself to them and fades faster: 16 events after a key it is right about half of the time,
+  against 93% before. The average and the hard cases moved in opposite directions.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Albert Gu and Tri Dao, _Mamba: Linear-Time Sequence Modeling with Selective State Spaces_ (2023), [arXiv:2312.00752](https://arxiv.org/abs/2312.00752). The paper behind the selective layer, with the parallel version.
+- Aakash Lahoti and others, _Mamba-3_ (2026), [arXiv:2603.15569](https://arxiv.org/abs/2603.15569). What has been improved since, and why linear models are not automatically fast on real hardware.
+- Angelos Katharopoulos and others, _Transformers are RNNs_ (2020), [arXiv:2006.16236](https://arxiv.org/abs/2006.16236). Linear attention, and the proof that it is a recurrent network.
+- Bo Peng and others, _RWKV-7 "Goose"_ (2025), [arXiv:2503.14456](https://arxiv.org/abs/2503.14456). A modern recurrent language model with no attention layers.

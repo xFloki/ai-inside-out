@@ -34,8 +34,13 @@ Scorer = Callable[[str, Sequence[str]], list[float]]
 
 # region: score
 @torch.no_grad()
-def option_log_probs(model, tokenizer, prompt: str, options: Sequence[str]) -> list[float]:
-    """How likely is each option as the continuation of the prompt? One log-probability each."""
+def option_log_probs(
+    model, tokenizer, prompt: str, options: Sequence[str], per_token: bool = False
+) -> list[float]:
+    """How likely is each option as the continuation of the prompt? One log-probability each.
+
+    Long options add up more negative numbers. ``per_token`` divides each sum by its length.
+    """
     n_prompt = len(tokenizer.encode(prompt, add_special_tokens=False))
     rows = [tokenizer.encode(prompt + option, add_special_tokens=False) for option in options]
     # One batch for all options. Shorter rows are padded on the right, which cannot
@@ -45,19 +50,22 @@ def option_log_probs(model, tokenizer, prompt: str, options: Sequence[str]) -> l
         row[: len(ids)] = torch.tensor(ids)
     logp = F.log_softmax(model(batch).logits.double(), dim=-1)  # (options, time, vocab)
     # Add up the log-probability of every token of the option, given what came before.
-    return [
+    sums = [
         float(sum(logp[k, t - 1, ids[t]] for t in range(n_prompt, len(ids))))
         for k, ids in enumerate(rows)
     ]
+    if per_token:
+        return [s / (len(ids) - n_prompt) for s, ids in zip(sums, rows)]
+    return sums
 
 
-def make_scorer(model_id: str) -> Scorer:
+def make_scorer(model_id: str, per_token: bool = False) -> Scorer:
     """Load a causal language model from Hugging Face and wrap it as a scorer."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(model_id)
     model = AutoModelForCausalLM.from_pretrained(model_id).eval()
-    return lambda prompt, options: option_log_probs(model, tokenizer, prompt, options)
+    return lambda prompt, options: option_log_probs(model, tokenizer, prompt, options, per_token)
 
 
 def evaluate(scorer: Scorer, questions: list[Question]) -> np.ndarray:
@@ -184,6 +192,18 @@ def main() -> None:
             f"  {a} vs {b}: {r['difference']:+.1%} (95% interval {r['low']:+.1%} to "
             f"{r['high']:+.1%}), better in {r['p_a_better']:.0%} of resamples"
         )
+
+    print("\nThe same exam, with each option's log-probability divided by its number of tokens:")
+    for key, model_id, label, _ in MODELS:
+        probs = evaluate(make_scorer(model_id, per_token=True), questions)
+        after = correct_answers(probs, questions).mean()
+        print(f"  {label:14s} {results[key].mean():5.1%} -> {after:5.1%}")
+
+    question = next(q for q in questions if "Switzerland" in q.prompt)
+    logp = np.array(make_scorer(MODELS[0][1])(question.prompt, question.options))
+    print(f"\nGPT-2 on {question.prompt!r}: probability, and share among the options")
+    for option, p in zip(question.options, np.exp(logp)):
+        print(f"  {option:8s} {p:6.2%}  {p / np.exp(logp).sum():4.0%}")
 
 
 if __name__ == "__main__":

@@ -44,6 +44,9 @@ const USAGE = `Usage: node scripts/verify.mjs <lessonId | /route/> [more ids or 
 
 Options:
   --all             every built lesson page, plus / and /kit/
+  --jobs <n>        pages checked at the same time (default: 3 with --all, otherwise 1). With more
+                    than one, a page that fails is checked again alone; if it then passes, the
+                    summary calls it flaky and shows what failed
   --no-build        use the existing build instead of running astro build (drafts included) first
   --out <dir>       where screenshots go (default: web/.verify)
   --out-dir <dir>   build into and serve this folder instead of web/dist (or set AIO_DIST)`;
@@ -66,6 +69,7 @@ const CONFIGS = [
     name: 'mobile',
     label: 'mobile 360×740 light',
     theme: 'light',
+    drawingLabels: true,
     pieceShots: true,
     context: {
       viewport: { width: 360, height: 740 },
@@ -85,6 +89,8 @@ const CONFIGS = [
   },
 ];
 
+const ALL_JOBS = 3; // The container has 4 CPUs, and each page keeps a browser busy.
+const MAX_JOBS = 8;
 const HYDRATION_TIMEOUT_MS = 5000;
 const CONFIG_DEADLINE_MS = 45_000; // One page in one configuration. A healthy page needs 1 to 3 s.
 const MAX_SHOT_PX = 16000; // Chrome cannot paint a taller screenshot in one piece.
@@ -233,6 +239,59 @@ function inspectPage() {
     samePageHashes,
     height: de.scrollHeight,
   };
+}
+
+/**
+ * Runs in the page. Labels of prose drawings (Sketch, Tile, KeyIdea) that do not fit: text in a
+ * drawing grows to 16 units on a phone (base.css), so a label that fits on a desktop can leave its
+ * box, run off the drawing or touch its neighbor.
+ */
+function inspectDrawingLabels() {
+  const short = (value) => value.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const overlap = (a, b) => ({
+    x: Math.min(a.right, b.right) - Math.max(a.left, b.left),
+    y: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
+  });
+  const found = [];
+  for (const svg of document.querySelectorAll('.sketch-svg')) {
+    const frame = svg.getBoundingClientRect();
+    if (!frame.width) continue; // in a closed tab
+    const boxes = [...svg.querySelectorAll('rect')].map((el) => el.getBoundingClientRect());
+    // Boxes are often drawn as "M x y h w v h h -w z" subpaths of one path.
+    const m = svg.getScreenCTM();
+    const box =
+      /M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*h\s*([\d.]+)\s*v\s*([\d.]+)\s*h\s*-\s*([\d.]+)\s*z/gi;
+    for (const el of svg.querySelectorAll('path:not([transform])')) {
+      if (el.closest('g[transform]')) continue;
+      for (const match of (el.getAttribute('d') ?? '').matchAll(box)) {
+        const [x, y, w, h] = match.slice(1).map(Number);
+        boxes.push({
+          left: m.a * x + m.e,
+          right: m.a * (x + w) + m.e,
+          top: m.d * y + m.f,
+          bottom: m.d * (y + h) + m.f,
+        });
+      }
+    }
+    const labels = [...svg.querySelectorAll('text')]
+      .map((el) => ({ text: short(el.textContent ?? ''), rect: el.getBoundingClientRect() }))
+      .filter((label) => label.text && label.rect.width);
+    const alt = short(svg.getAttribute('aria-label') ?? '');
+    labels.forEach(({ text, rect }, i) => {
+      const add = (problem) => found.push({ alt, text, problem });
+      if (rect.right > frame.right + 1 || rect.left < frame.left - 1) add('runs off the drawing');
+      const crossed = boxes.some((b) => {
+        const o = overlap(rect, b);
+        return o.x > 1 && o.y > 3 && (rect.left < b.left || rect.right > b.right);
+      });
+      if (crossed) add('crosses the edge of a box');
+      for (const other of labels.slice(i + 1)) {
+        const o = overlap(rect, other.rect);
+        if (o.x > 1 && o.y > 4) add(`touches the label "${other.text}"`);
+      }
+    });
+  }
+  return found;
 }
 
 /** The cheap dead-link check: does each internal link point at a file that exists in dist? */
@@ -443,6 +502,15 @@ async function checkConfig(context, target, config, { server, dist, outDir }) {
       );
     }
 
+    if (config.drawingLabels) {
+      for (const label of await page.evaluate(inspectDrawingLabels)) {
+        warn(
+          `drawing "${label.alt}": the label "${label.text}" ${label.problem} on a phone. ` +
+            'Shorten it or move it: text in a drawing is larger there (16 units, not 12)',
+        );
+      }
+    }
+
     if (config.structural) {
       if (target.lessonId && info.lesson?.id !== target.lessonId) {
         fail(
@@ -578,6 +646,33 @@ async function verifyPage(session, target, shared) {
   return record;
 }
 
+/** One browser with one context per configuration. Pages are checked in it one after another. */
+function createSession() {
+  return {
+    browser: null,
+    contexts: [],
+    async open() {
+      this.browser = await launchBrowser();
+      this.contexts = [];
+      for (const config of CONFIGS) {
+        const context = await this.browser.newContext({
+          ...config.context,
+          reducedMotion: 'no-preference',
+        });
+        context.setDefaultTimeout(15_000);
+        this.contexts.push(context);
+      }
+    },
+    async close() {
+      await Promise.race([this.browser.close().catch(() => {}), sleep(5000)]);
+    },
+    async reset() {
+      await this.close();
+      await this.open();
+    },
+  };
+}
+
 // ---------------------------------------------------------------------------------- report
 
 /** The same message from several configurations is printed once, with all their names. */
@@ -619,6 +714,7 @@ async function main() {
   const { positional, opts } = parseArgs(process.argv.slice(2), {
     '--no-build': Boolean,
     '--all': Boolean,
+    '--jobs': Number,
     '--out': String,
     '--out-dir': String,
   });
@@ -628,6 +724,12 @@ async function main() {
   }
   if (!positional.length && !opts.all) {
     throw new UsageError('Say which page to verify: a lesson id, a route, or --all.');
+  }
+  if (
+    opts.jobs !== undefined &&
+    !(Number.isInteger(opts.jobs) && opts.jobs >= 1 && opts.jobs <= MAX_JOBS)
+  ) {
+    throw new UsageError(`--jobs needs a whole number from 1 to ${MAX_JOBS}.`);
   }
   const targets = positional.map(parseTarget);
   const dist = resolveDist(opts['out-dir']);
@@ -659,44 +761,61 @@ async function main() {
     'A page is probably stuck loading or running a long script.',
   );
   const started = Date.now();
-  const session = {
-    browser: null,
-    contexts: [],
-    async open() {
-      this.browser = await launchBrowser();
-      this.contexts = [];
-      for (const config of CONFIGS) {
-        const context = await this.browser.newContext({
-          ...config.context,
-          reducedMotion: 'no-preference',
-        });
-        context.setDefaultTimeout(15_000);
-        this.contexts.push(context);
-      }
-    },
-    async reset() {
-      await Promise.race([this.browser.close().catch(() => {}), sleep(5000)]);
-      await this.open();
-    },
-  };
-  await session.open();
+  const shared = { server, dist, out };
+  const jobs = Math.min(opts.jobs ?? (opts.all ? ALL_JOBS : 1), targets.length);
 
-  const records = [];
-  for (const target of targets) {
-    const record = await verifyPage(session, target, { server, dist, out });
-    printRecord(record);
-    records.push(record);
+  // Each job has its own browser, so a page that hangs takes down only its own job.
+  // A page's lines are printed together, when it is done.
+  const records = new Array(targets.length);
+  const sessions = [];
+  let next = 0;
+  const work = async () => {
+    const session = createSession();
+    sessions.push(session);
+    await session.open();
+    while (next < targets.length) {
+      const i = next++;
+      records[i] = await verifyPage(session, targets[i], shared);
+      printRecord(records[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, work));
+
+  // A slow machine can fail a healthy page. Look again, alone, and say so either way.
+  if (jobs > 1 && records.some((r) => r.failCount)) {
+    await Promise.all(sessions.slice(1).map((session) => session.close()));
+    for (let i = 0; i < records.length; i++) {
+      const first = records[i];
+      if (!first.failCount) continue;
+      console.log(`\n${bold('Checking again, alone:')} ${first.target.label}`);
+      const again = await verifyPage(sessions[0], first.target, shared);
+      printRecord(again);
+      again.ms += first.ms;
+      if (!again.failCount) again.flaky = groupIssues(first.issues).fails;
+      records[i] = again;
+    }
   }
 
   console.log(`\n${bold('Summary')}`);
   const width = Math.max(...records.map((r) => r.target.label.length));
   for (const r of records) {
-    const verdict = r.failCount ? red('FAIL') : green('PASS');
+    const verdict = r.failCount ? red('FAIL ') : r.flaky ? yellow('FLAKY') : green('PASS ');
     const islands = r.pending ? `${r.islands} (${r.pending} not hydrated)` : `${r.islands}`;
     console.log(
       `  ${verdict}  ${r.target.label.padEnd(width)}  islands ${islands}, pieces ${r.pieces}, ` +
         `failures ${r.failCount}, warnings ${r.warnCount}  ${dim(seconds(r.ms))}`,
     );
+  }
+  const flaky = records.filter((r) => r.flaky);
+  if (flaky.length) {
+    console.log(
+      yellow(`\n${flaky.length} flaky page(s)`) +
+        ': failed while other pages were being checked, passed alone. First failures:',
+    );
+    for (const r of flaky) {
+      for (const f of r.flaky)
+        console.log(`  ${r.target.label} [${f.configs.join(', ')}] ${f.msg}`);
+    }
   }
   const failed = records.filter((r) => r.failCount);
   console.log(

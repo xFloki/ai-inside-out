@@ -12,12 +12,15 @@ export { default as Step } from './Step.svelte';
 export { default as Slider } from './Slider.svelte';
 export { default as Toggle } from './Toggle.svelte';
 export { default as Segmented } from './Segmented.svelte';
+export { default as Select } from './Select.svelte';
+export { default as TextField } from './TextField.svelte';
 export { default as Button } from './Button.svelte';
 export { default as Readout } from './Readout.svelte';
 export { default as Legend } from './Legend.svelte';
 export { default as Tooltip } from './chart/Tooltip.svelte';
 
 export { Timeline, phase, prefersReducedMotion, type TimelineOptions } from './timeline.svelte';
+export { SteppingTimeline } from './stepping.svelte';
 export { ElementSize, niceTicks } from './chart/size.svelte';
 export { registerPiece, captureTarget, isCapturing, type CaptureApi } from './capture';
 export { getPieceContext, getSceneContext } from './context';
@@ -32,6 +35,7 @@ export {
 } from './kinds';
 
 export { default as Heatmap, type HeatmapCell } from './Heatmap.svelte';
+export { default as PixelMap } from './PixelMap.svelte';
 export { default as TokenStrip, type Token } from './TokenStrip.svelte';
 export { default as BarList, type BarItem } from './BarList.svelte';
 export { default as LineChart, type LineSeries, type LineMarker } from './LineChart.svelte';

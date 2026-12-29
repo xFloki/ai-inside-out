@@ -156,17 +156,27 @@
       flex-direction: row;
       gap: 0;
     }
+    /* Eight number columns of equal width over both tables; the first also holds the names. */
+    .tables table {
+      flex: 5.6 1 0;
+    }
+    .tables table.is-second {
+      flex-grow: 4;
+    }
     /* Side by side, one column of row names is enough. */
-    .is-second .name {
-      position: absolute;
-      width: 1px;
-      height: 1px;
+    .is-second thead .name,
+    .is-second .name,
+    .is-second .name span {
+      width: 0;
+      padding: 0;
       overflow: hidden;
-      clip-path: inset(50%);
+      font-size: 0;
     }
   }
   table {
     width: 100%;
+    min-width: 0;
+    table-layout: fixed;
     border-collapse: collapse;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
@@ -191,8 +201,15 @@
     font-size: var(--fs-00);
     color: var(--text-3);
   }
+  thead .name {
+    width: 28.5%;
+  }
   tbody tr {
+    height: 2.9rem;
     border-top: 1px solid var(--line);
+  }
+  .is-on button {
+    border-color: var(--text);
   }
   .is-on {
     background: color-mix(in oklab, var(--c-vector) 14%, var(--surface));

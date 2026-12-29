@@ -1,0 +1,332 @@
+---
+title: Structured output
+summary: How an API can promise JSON that always parses. Between the model's scores and the choice of a token, a grammar strikes out everything that would break the format.
+module: m06_working_with_llms
+order: 2
+block: B11
+level: core
+prerequisites: [m06_working_with_llms/l01_prompting]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import GrammarMask from '@lessons/m06_working_with_llms/l02_structured_output/GrammarMask.svelte';
+import BeTheMask from '@lessons/m06_working_with_llms/l02_structured_output/BeTheMask.svelte';
+
+A program asked a model for a support ticket in JSON. The answer always parsed. In one ticket, the model ended an English sentence with the Spanish word _país_. The same thing that kept the JSON valid put it there. What was it?
+
+<GrammarMask client:load />
+
+A dot stands for a space, and ↵ for a line break. Underlined tokens were not the model's favorite.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Constrained decoding strikes out, before each choice, every <span class="k-token">token</span> that would break the format, so <span class="k-prob">whatever the model picks</span> next is still valid.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One token with constrained decoding"
+      steps={[
+        { label: 'Score', note: 'the model, every token', kind: 'prob' },
+        { label: 'Mask', note: 'the grammar, yes or no', kind: 'grad' },
+        { label: 'Choose', note: 'the best one left', kind: 'prob' },
+        { label: 'Write', note: 'one token', kind: 'token' },
+      ]}
+      loop="until the format is complete"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+A <Term id="llm">language model</Term> writes one <Term id="token">token</Term> at a time. For each position it gives a score, a **logit**, to every token it knows, and <Term id="softmax">softmax</Term> turns the scores into probabilities. Your JSON parser needs every one of those choices to go well. One stray "Sure!" at the start and it fails.
+
+You can ask for JSON in the prompt, and that often works. To have a guarantee, you act on the choice itself.
+
+Take a toy model with 12 tokens. It has to write `{"urgent": true}` or `{"urgent": false}`, and it is chatty: its favorite first token is `Sure`, with 62%. The token `{` has 22.8%. A valid answer can only start with `{`, so you strike out the other eleven and scale up what is left. `{` now has 100%, and the model has no way to be chatty.
+
+Do it yourself for four positions:
+
+<BeTheMask client:visible />
+
+At the last position two tokens survive, `true` and `false`. The format is settled there, and the answer is not: the model prefers `true`, 62% to 38%. That division of labor is the whole idea. The grammar decides what is _possible_, and the model decides what is _likely_.
+
+## Inside
+
+### From a schema to a machine
+
+The format comes as a **JSON Schema**: which keys, which types, which allowed values.
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l02_structured_output/grammar.py"
+  region="schema"
+/>
+
+The code compiles it into a **state machine**. Each state is a place in the document, and each arrow leaving it is a character that may come next. After `{"queue": "` the only arrows are `b`, `s`, `t` and `a`, the first letters of the four queue names.
+
+This schema becomes 170 states. Sixty-two of them belong to the summary, because the machine has to count: at most 60 characters, then the closing quote. It is a small machine, stricter than the schema. It accepts all four keys in this order, one layout without line breaks, no quotes inside the summary, and numbers of up to nine digits without a sign.
+
+### Four moves per token
+
+<Walkthrough label="What happens for every token">
+<WalkStep title="The model scores">
+It reads the prompt and everything written so far, and gives a logit $z_i$ to every token. It knows nothing about the machine. Its first wish in the first piece is a brace with a line break, `{↵`, at 97.7%.
+
+<Fragment slot="visual">
+<Formula tex={String.raw`\kprob{p_i} = \frac{e^{\kprob{z_i}}}{\sum_{j} e^{\kprob{z_j}}}`} legend={[{ kind: 'prob', symbol: 'z_i, p_i', text: 'score and probability of token i' }]} alt="Softmax over every token of the vocabulary" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The grammar tests every token">
+From the current state, walk each token through the machine, character by character. A token passes only if all its characters have an arrow. Qwen3 has 150,198 tokens that are text, and at the first position two of them pass: `{` and `{"`.
+
+<Fragment slot="visual">
+<CodeFromRepo file="lessons/m06_working_with_llms/l02_structured_output/constrain.py" region="mask" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The mask changes the choice">
+The logits of the tokens that failed become minus infinity, and softmax runs over the set $A$ of those that passed. The survivors keep their proportions, and share out what the struck ones had.
+
+<Fragment slot="visual">
+<Formula tex={String.raw`\kprob{p'_i} = \begin{cases} \dfrac{e^{\kprob{z_i}}}{\sum_{j \in \ktoken{A}} e^{\kprob{z_j}}} & i \in \ktoken{A} \\[1.2em] 0 & \text{otherwise} \end{cases}`} legend={[{ kind: 'token', symbol: 'A', text: 'the tokens the grammar allows' }, { kind: 'prob', symbol: "p'_i", text: 'probability after the mask' }]} alt="Softmax over the allowed tokens only; the others get probability zero" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The machine moves on">
+The chosen token takes the machine to its next state, and the text goes back to the model for the next round. When the machine reaches its last state, the answer is complete.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 110" alt="Three states in a row; reading the token billing moves the machine from one state to the next">
+    <circle class="ink" cx="26" cy="56" r="18" />
+    <circle class="ink" cx="160" cy="56" r="20" />
+    <circle class="ink" cx="280" cy="56" r="20" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M46 56H138M129 49l9 7-9 7" />
+    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M182 56H256M248 49l9 7-9 7" />
+    <text x="88" y="44" text-anchor="middle">billing</text>
+    <text x="219" y="44" text-anchor="middle">",</text>
+    <text x="160" y="100" text-anchor="middle">only a quote may follow</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m06-l02-mask-math"
+  question="Four tokens have probabilities 50%, 30%, 15% and 5%. The grammar strikes out the first and the third. What is the probability of the second now?"
+  answer={0.857}
+  tolerance={0.02}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="What is left is 30% + 5% = 35%. Scaled up to 100%, the second gets 30 / 35, or about 86%."
+/>
+
+### Where "país" came from
+
+In the first piece the model has written "Profile locked due to unauthorized access from another". It wants ` country`, with almost 100%. That takes 8 characters, and the summary has room for 6. So ` country` is struck out, along with ` location` and ` region`. The most likely token that still fits is number 15 on its list: ` país`.
+
+Every rule did its job, and the ticket is valid. The mask looks one token ahead. It can't tell the model "you are running out of space, wrap up".
+
+### What the guarantee covers
+
+The model in the first piece is Qwen3-1.7B, small and open source, always taking the most likely token. It wrote a ticket for each of 24 messages, in four ways. "Valid" means it parses and fits the schema. The other columns count the fields that match labels written by hand. An answer that does not parse scores 0 in all of them, whatever its prose says:
+
+| Prompt, decoding             | Valid | Queue | Urgent | Order |
+| ---------------------------- | ----- | ----- | ------ | ----- |
+| asks for JSON, free          | 21    | 24    | 7      | 24    |
+| asks for JSON, constrained   | 24    | 24    | 7      | 24    |
+| never says JSON, free        | 0     | 0     | 0      | 0     |
+| never says JSON, constrained | 24    | 19    | 15     | 20    |
+
+Read it row by row:
+
+- **Asking nicely was enough to parse.** All 24 free answers in the first row are JSON. Three summaries ran past 60 characters, a rule the prompt had not mentioned. The grammar keeps those within the limit, one of them by stopping in the middle of a sentence.
+- **Valid is not right.** When asked for JSON, the model answers `"urgent": true` 23 times out of 24, with or without the grammar. No format can repair that. (With the other prompt it is right more often on this field. We did not test why.)
+- **A grammar can push a model into inventing.** In the last row the model did not know that JSON was coming. Four messages without an order number got the same one: `12345`. The model wanted to open a quote there, which the schema forbids. `null` was allowed, but nobody had said what it was for, and a number won.
+
+So use both. The prompt tells the model what you want, and the grammar makes sure that is what you get.
+
+### What it costs
+
+Testing 150,198 tokens takes this Python code between 0.03 and 0.12 seconds per position, timed by hand on one cloud CPU. For one ticket that is fine. Production engines serve many requests at once and write hundreds of tokens per second, so they do that work once per state and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). XGrammar (Dong et al., 2024) extends it to nested formats, where a machine also needs a stack to remember which brackets are open.
+
+## Code
+
+You have read the mask. The decoding loop is ordinary generation with a few extra lines. The one that matters puts $-\infty$ in place of the forbidden logits:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l02_structured_output/constrain.py"
+  region="decode"
+/>
+
+And this is how a list of allowed values and a number become states:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l02_structured_output/grammar.py"
+  region="choices"
+/>
+
+### With real libraries
+
+Hosted models do this on the server: you send the schema with the request. With the Claude API (here `claude-opus-5-6`) and a Pydantic class, as documented in December 2026:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l02_structured_output/with_libraries.py"
+  region="claude"
+/>
+
+Check why the model stopped before you use the ticket. A refusal, or an answer cut by the token limit, may not fit the schema. Claude's API also does not enforce string lengths, so a limit of 60 characters belongs in the description and in your own check. OpenAI's Responses API takes a schema in `text.format`, with `strict` set to true, and reports refusals and cut answers separately too.
+
+For a model on your own machine, the open-source libraries Outlines and XGrammar do the masking.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Trusting an answer because it is valid">
+  The grammar checks the form. It can't see that a parcel is not urgent, or that order 12345 does
+  not exist. Measure the fields against labels, as you would for any answer, and check identifiers
+  against your database.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="No way out">
+If a field can be unknown, allow `null` or `"other"`. Otherwise the model has to invent something, because you struck out every honest answer. And tell the model when to use it: in the last row above, `null` was allowed and that was not enough.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A document without a date enters a form that demands one; out comes an invented date">
+    <rect class="ink-3" x="12" y="36" width="130" height="38" rx="4" /><text x="24" y="60">no date</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M146 55H214M205 48l10 7-10 7" />
+    <rect class="s-grad" x="224" y="36" width="160" height="38" rx="4" /><text class="strong" x="236" y="60">date: 01-01</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Limits the model has not been told about">
+Put them in the prompt or the description too. A mask that surprises the model gives you cut sentences and _país_.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A line of text runs into a wall at 60 characters and is cut">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M16 40H330M16 62H290" />
+    <path class="s-grad" d="M336 18V88" />
+    <path class="ink-3 dashed" d="M346 40H390" />
+    <text x="330" y="106" text-anchor="middle">60 characters</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="An answer before its reasons">
+Fields are written in order. If the first is `"verdict"`, the model decides before it has written a word of analysis. Tam et al. (2024) measured worse reasoning under strict formats. Let the model think first, or put a reasoning field ahead of the verdict.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="Two stacks of fields: verdict above reasons, crossed out, and reasons above verdict, ticked">
+    <rect class="s-grad" x="16" y="14" width="130" height="30" rx="4" /><text x="30" y="34">verdict</text>
+    <rect class="ink-3" x="16" y="52" width="130" height="30" rx="4" /><text x="30" y="72">reasons</text>
+    <rect class="ink-3" x="226" y="14" width="130" height="30" rx="4" /><text x="240" y="34">reasons</text>
+    <rect class="s-prob" x="226" y="52" width="130" height="30" rx="4" /><text x="240" y="72">verdict</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M164 48H206M198 41l9 7-9 7" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A schema the prompt contradicts">
+If the prompt describes other keys than the schema, the mask fights the model again and again. The third recording above, where the prompt names no keys at all, shows a similar fight: 12 of its 48 tokens were not the model's favorite.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="The prompt pulls towards subject, the grammar towards queue">
+    <rect class="ink" x="150" y="38" width="100" height="34" rx="4" /><text x="168" y="60">next key</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M146 55H64M72 48l-9 7 9 7" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M254 55H336M328 48l9 7-9 7" />
+    <text x="12" y="34">model: subject</text><text x="254" y="34">grammar: queue</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Explain how a schema becomes a rule for every single token.
+- Compute what a mask does to a list of probabilities.
+- Say which promises a valid answer makes, and which it does not.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m06-l02-prob-kept"
+  question={
+    "In the first piece, choose 'Charged twice' and step once, to the first token. How much of the model's probability did the grammar keep, and what did the model want?"
+  }
+  options={[
+    'About 2%. It wanted a brace followed by a line break',
+    'About 98%. It wanted the token that was written',
+    '0%. It wanted to greet the customer',
+  ]}
+  answer={0}
+  explain="The model was about to write valid JSON with line breaks. This small grammar has one fixed layout, with no line breaks, so the favorite was struck out."
+  explanations={[
+    '',
+    '98% is what the struck token had. Look at the readout after the mask.',
+    'That is closer to the third recording, where the prompt never mentions JSON.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l02-null"
+  question="You extract invoice dates. Some documents have no date, and your schema only accepts a date written as YYYY-MM-DD. What will you get for those documents?"
+  options={[
+    'An error from the API',
+    'An empty field',
+    'A date that looks fine and is not in the document',
+  ]}
+  answer={2}
+  explain="Everything except a date has been struck out, so the most plausible date wins. Allow null, and tell the model when to use it."
+  explanations={[
+    'The output is valid, so nothing complains.',
+    'An empty string is not a date, so the mask rules it out.',
+    '',
+  ]}
+/>
+
+<Exercise title="Teach the grammar a list" difficulty="stretch">
+  `grammar.py` has no arrays. Add support for `{"type": "array", "items": …, "maxItems": 3}`,
+  for example a list of up to three tags from an enum. The test to write first:
+  `{"tags": ["fragile", "gift"]}` is accepted, and `{"tags": ["fragile", ]}` is not.
+
+<Fragment slot="hint">
+
+The machine is built back to front, and a list has a maximum length, so you don't need a stack. Build the last item first: after it, only `]` may follow. After the item before it, either `]` or `, ` and another item.
+
+</Fragment>
+
+<Fragment slot="solution">
+
+Start with `close`, a state whose only edge is `]` to `then`. Loop `maxItems` times. In each round, build the item with `_value(machine, items, after, name)`, where `after` is a state with two edges: `]` to `then`, and `,` to the start of the item built in the round before (with the space in between, through `_literal`). The state that opens the list has an edge `[` to a state that offers both `]` and the first characters of an item, as the union does. Without `maxItems`, the edge after `, ` would lead back to the same item, and the machine would have a loop.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Efficient Guided Generation for Large Language Models](https://arxiv.org/abs/2307.09702), Willard and Louf (2023). State machines and the index over the vocabulary, the paper behind Outlines.
+- [XGrammar](https://arxiv.org/abs/2411.15100), Dong et al. (2024). How to make the mask cheap enough for nested formats.
+- [Let Me Speak Freely?](https://arxiv.org/abs/2408.02442), Tam et al. (2024). When strict formats make reasoning worse.
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), Claude API documentation. Which parts of JSON Schema are supported, and what to check in the response.

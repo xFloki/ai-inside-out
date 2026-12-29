@@ -10,7 +10,22 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import SizeTradeoff from '@lessons/m03_text_to_numbers/l04_embeddings_in_practice/SizeTradeoff.svelte';
 import OneNumber from '@lessons/m03_text_to_numbers/l04_embeddings_in_practice/OneNumber.svelte';
@@ -25,18 +40,65 @@ the controls and watch what each saving costs.
 
 ## The idea in one sentence
 
-An embedding can be stored with fewer dimensions and fewer bits per number, and only a measurement
-on your own kind of question tells you what that costs.
+<KeyIdea>
+An embedding can be stored with <span class="k-vector">fewer dimensions</span> and fewer bits per number, and only a measurement on your own kind of question tells you what that costs.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 170" alt="One vector drawn as a row of boxes, then with fewer boxes, then with shorter boxes">
+<text x="4" y="14">the full vector</text>
+<rect class="t-vector s-vector thin" x="4" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="20" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="36" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="52" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="68" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="84" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="100" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="116" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="132" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="148" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="164" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="180" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="196" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="212" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="228" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="244" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="260" y="22" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="276" y="22" width="14" height="26" />
+<text x="4" y="72">fewer dimensions</text>
+<rect class="t-vector s-vector thin" x="4" y="80" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="20" y="80" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="36" y="80" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="52" y="80" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="68" y="80" width="14" height="26" />
+<rect class="t-vector s-vector thin" x="84" y="80" width="14" height="26" />
+<text x="4" y="130">fewer bits per number</text>
+<rect class="t-vector s-vector thin" x="4" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="20" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="36" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="52" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="68" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="84" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="100" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="116" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="132" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="148" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="164" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="180" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="196" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="212" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="228" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="244" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="260" y="138" width="14" height="7" />
+<rect class="t-vector s-vector thin" x="276" y="138" width="14" height="7" />
+</Sketch>
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
 A sentence vector is more precise than search needs. Search only asks which stored vectors lie
 nearest to the query. If every number is off by a tiny amount, the order of the nearest neighbors
-barely moves. So there is room to save, in two directions:
-
-- **Fewer numbers per vector.** Keep the first 256 of 384 and drop the rest.
-- **Fewer bits per number.** Store each number in 1 byte (int8) instead of 4 (float32, the usual
-  format), or in a single bit (binary).
+barely moves. So there is room to save, in two directions. You can keep fewer numbers per vector, for example the first 256 of 384. Or you can spend fewer bits on each number: 1 byte (int8) instead of 4 (float32, the usual format), or a single bit (binary).
 
 To know what a saving costs, you need a test with known answers. This one takes 2,067 paragraphs
 from Wikipedia and 2,000 questions that people wrote about them (the SQuAD dataset). For each
@@ -44,43 +106,114 @@ question we know which paragraph holds the answer. **Recall@10** is the share of
 paragraph shows up among the ten best results. With MiniLM, the model of the last lesson, at full
 size, it is 0.916.
 
-Now move one control at a time in the piece above:
+<Predict
+  client:visible
+  id="m03-l04-binary"
+  question="Now keep only the sign of each of MiniLM's 384 numbers: 1 bit instead of 32. Recall@10 was 0.916. What is it now?"
+  answer={0.883}
+  min={0}
+  max={1}
+  step={0.01}
+  tolerance={0.02}
+  explain="It is 0.883. Vectors 32 times smaller lose about 3 points of recall on this test. Switch the precision to binary in the piece above to see it."
+/>
 
-- Switch the precision to int8. Storage falls to a quarter, and the recall stays at 0.916.
-- Switch to binary. Each vector shrinks from 1,536 bytes to 48, and the recall drops to 0.883.
-- Go back to float32 and cut the dimensions to 64. The vector is still 256 bytes, more than five
-  times the binary one, and the recall is down to 0.792.
+Set the piece above to each of these four settings:
 
-The last two lines are the surprise. 384 rough numbers beat 64 exact ones.
+| Setting of MiniLM       | Bytes per vector | Recall@10 |
+| ----------------------- | ---------------- | --------- |
+| 384 dimensions, float32 | 1,536            | 0.916     |
+| 384 dimensions, int8    | 384              | 0.916     |
+| 384 dimensions, binary  | 48               | 0.883     |
+| 64 dimensions, float32  | 256              | 0.792     |
+
+The last two rows are the surprise. 384 rough numbers beat 64 exact ones, in a fifth of the space.
+
+These figures belong to a search among 2,067 paragraphs. A larger collection holds more near misses,
+so every recall falls and saving costs more. We measured it on smaller samples of the same
+paragraphs: among 200, binary costs MiniLM 0.002 of recall, and among all 2,067 it costs about 0.03.
+Cutting to 64 dimensions costs 0.03 and 0.12. Among a hundred million texts, expect a higher
+price than this chart shows.
 
 ## Inside
 
-**int8.** For each dimension, find the smallest and the largest value over the whole collection,
-and cut that range into 255 equal steps. Store the number of the nearest step, which fits in one
-byte. With range $[l, h]$, the code of a value $x$ is
+### One byte per number
 
-$$
-q = \operatorname{round}\!\left(\frac{x - l}{h - l} \cdot 255\right) - 128
-$$
+<Spread>
+For each dimension, find the smallest and the largest value over the whole collection, and cut that range into 255 equal steps. Store the number of the nearest step, which fits in one byte.
 
-**Binary.** Keep only the sign: 1 if the number is positive, 0 if not. Eight dimensions fit in one
-byte. Storing numbers with less precision like this
-is called <Term id="quantization">quantization</Term>. Take a real vector and see what survives.
+The piece below opens on one such number: the range runs from −0.156 to 0.159 and the value is −0.088. That is $(-0.088 + 0.156) / 0.315 \times 255 \approx 55$, and $55 - 128 = -73$.
+
+<Fragment slot="visual">
+<Formula size="normal" tex={String.raw`\kvector{q} = \operatorname{round}\!\left(\frac{\kvector{x} - \kparam{l}}{\kparam{h} - \kparam{l}} \cdot 255\right) - 128`} legend={[
+{ kind: 'vector', symbol: String.raw`x, q`, text: 'the number and its code' }, { kind: 'param', symbol: 'l, h', text: 'smallest and largest value' }]} />
+<Sketch viewBox="0 0 320 130" alt="A scale from low to high cut into 255 equal steps, with the value x near the left">
+<path class="ink-2" d="M20 60H300" />
+<path class="ink-3 thin" d="M20 54V66M40 54V66M60 54V66M80 54V66M100 54V66M120 54V66M140 54V66M160 54V66M180 54V66M200 54V66M220 54V66M240 54V66M260 54V66M280 54V66M300 54V66" />
+<circle class="f-vector" data-draw="fade" style="--i: 2" cx="80" cy="60" r="6" />
+<text class="strong" x="80" y="40" text-anchor="middle">x = −0.088</text>
+<text x="20" y="86">−0.156</text>
+<text x="300" y="86" text-anchor="end">0.159</text>
+<text class="strong" x="20" y="116">step 55 of 255, saved as −73</text>
+</Sketch>
+</Fragment>
+</Spread>
+
+### One bit per number
+
+Keep only the sign: 1 if the number is positive, 0 if not. Eight dimensions fit in one byte. Storing numbers with less precision like this is called <Term id="quantization">quantization</Term>. Take a real vector and see what survives.
 
 <OneNumber client:visible />
 
 Two binary vectors are compared by counting the bits in which they differ, the Hamming distance. A
 processor does that with two of its simplest operations.
 
-**Rescoring.** Binary search is coarse, but the right paragraph is usually near the top. So use it
-to pick 40 candidates, then sort only those more carefully: read each stored bit as +1 or −1 and
-multiply it with the real numbers of the query. Nothing else has to be stored. For MiniLM this lifts the recall from 0.883 to 0.898, about half of what was
-lost.
+Binary search is coarse, but the right paragraph is usually near the top. So a second pass sorts only the best candidates more carefully. This is called rescoring:
 
-**Truncation.** Dropping the tail of a vector works for any model a little, and well for a model
-trained for it. In Matryoshka training, named after the nested Russian dolls, the loss is computed
-several times, on the first 64 numbers, the first 128, and so on up to all of them. The model
-learns to put what matters most at the front. After cutting, scale the vector to length 1 again.
+<Pipeline
+  label="Binary search with rescoring"
+  steps={[
+    { label: 'Search in bits', note: 'all 2,067 paragraphs', kind: 'vector' },
+    { label: 'Keep 40', note: 'the closest ones' },
+    { label: 'Rescore', note: 'bits × real query numbers', kind: 'prob' },
+    { label: 'Return 10', note: 'recall 0.898, not 0.883', kind: 'prob' },
+  ]}
+/>
+
+In the second pass each stored bit is read as +1 or −1 and multiplied with the real numbers of the query. Nothing else has to be stored. For MiniLM this wins back about half of what was lost.
+
+### Fewer dimensions
+
+<Spread>
+Dropping the tail of a vector works for any model a little, and well for a model trained for it. In Matryoshka training, named after the nested Russian dolls, the loss is computed several times, on the first 64 numbers, the first 128, and so on up to all of them. The model learns to put what matters most at the front.
+
+After cutting, scale the vector to length 1 again.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 160" alt="One row of numbers with nested brackets: the first 64, the first 128, the first 256, and all of them">
+<rect class="t-vector s-vector thin" x="4" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="28" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="52" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="76" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="100" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="124" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="148" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="172" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="196" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="220" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="244" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="268" y="14" width="22" height="22" />
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 0" d="M4 46V52H50V46" />
+<text x="58" y="56">loss on the first 64</text>
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M4 72V78H98V72" />
+<text x="106" y="82">loss on 128</text>
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 2" d="M4 98V104H194V98" />
+<text x="202" y="108">loss on 256</text>
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 3" d="M4 124V130H290V124" />
+<text x="4" y="148">loss on all 384</text>
+</Sketch>
+</Fragment>
+</Spread>
 
 Select arctic-m in the first piece. It is described by its makers as trained to be cut to 256
 dimensions, and the data agrees: 768 dimensions give 0.964, 256 give 0.960. Then the curve falls:
@@ -91,9 +224,12 @@ dimensions, and the data agrees: 768 dimensions give 0.964, 256 give 0.960. Then
 arctic-m cut to 256 dimensions in int8 takes 256 bytes and reaches 0.960. MiniLM at full size takes
 1,536 bytes and reaches 0.916. No setting of MiniLM reaches 0.960. The
 price is paid elsewhere: arctic-m has 109 million parameters and embedded 12 paragraphs per second
-on our 4 CPU cores, against 58 for MiniLM.
+on our 4 CPU cores, against 58 for MiniLM and 72 for mxbai-xsmall.
 
 </Callout>
+
+Back to the 154 GB. int8 throws away three quarters of it: 38 GB are left, at no measurable cost on
+this test. Binary with rescoring leaves 4.8 GB and costs about 2 points of recall.
 
 ### Not only text
 
@@ -110,8 +246,29 @@ tomato" goes to the green circle.
 
 ## Code
 
-Each way to save is a few lines of NumPy. Truncation is a slice, then a division by the length of
-what is left.
+Each way to save is a few lines of NumPy. Start with the shortest, and its one trap.
+
+<FillCode
+  client:visible
+  id="m03-l04-truncate"
+  question="Keep the first `dim` numbers of every row of `vectors`, then make every row a unit vector again."
+  code={`
+    cut = vectors[:, {{1}}]
+    lengths = np.linalg.norm({{2}}, axis=1, keepdims=True)
+    result = cut / lengths
+  `}
+  blanks={[
+    { accept: [':dim', '0:dim'], hint: 'A slice from the start up to `dim`.', width: 7 },
+    {
+      accept: ['cut'],
+      hint: 'The lengths changed when you cut. Measure the vectors you have now.',
+      width: 9,
+    },
+  ]}
+  explain="The full vectors had length 1, the cut ones do not. Dividing by the length of the full vectors would change nothing."
+/>
+
+The version in the repository does the same in one line.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l04_embeddings_in_practice/compress.py"
@@ -162,21 +319,106 @@ databases offer the same options as settings.
 
 ## Pitfalls
 
-- **Choosing by a description.** mxbai-xsmall is described as trained for truncation and MiniLM is
-  not. On this task they are level: 0.800 against 0.792 at 64 dimensions. (mxbai-xsmall was built by
-  training MiniLM further.) Test the claim on your
-  own questions.
-- **Forgetting to scale again after cutting.** The first 64 numbers of a unit vector have a length
-  below 1, and a different one for each vector. Dot products are then no longer cosines.
-- **Comparing vectors from two models.** Dimension 7 of one model has nothing to do with dimension
-  7 of another. Changing the model means embedding every document again.
-- **Ignoring the instructions of a model.** Several models expect a fixed prefix before each query,
-  arctic-m among them. Leaving it out raises no error, but here it drops the recall@10 of
-  arctic-m from 0.964 to 0.667, far below MiniLM.
-- **Counting only the numbers.** The sizes in the piece are the vectors alone. A database also
-  stores an index, ids and the texts themselves.
+<Callout kind="pitfall" title="Counting only the numbers">
+
+The sizes in the piece are the vectors alone. A database also stores an index, ids and the texts themselves.
+
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Choosing by a description">
+mxbai-xsmall is described as trained for truncation and MiniLM is not. On this task they are level. (mxbai-xsmall was built by training MiniLM further.) Test the claim on your own questions.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="At 64 dimensions mxbai-xsmall reaches 0.800 and MiniLM 0.792">
+<text class="strong" x="100" y="25" text-anchor="end">mxbai</text>
+<rect class="f-vector" x="110" y="12" width="120" height="16" />
+<text x="238" y="25">0.800</text>
+<text class="strong" x="100" y="55" text-anchor="end">MiniLM</text>
+<rect class="f-vector" x="110" y="42" width="118.8" height="16" />
+<text x="236.8" y="55">0.792</text>
+<text x="6" y="88">recall@10 at 64 dimensions</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting to scale again after cutting">
+The first 64 numbers of a unit vector have a length below 1, and a different one for each vector. Dot products are then no longer cosines.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="Two cut vectors of different lengths, both inside the circle of radius 1">
+<path class="ink-3 thin dashed" d="M150 92A90 90 0 0 0 60 6" />
+<path class="hair" d="M40 92H200M60 98V4" />
+<path class="s-vector" data-draw="stroke" pathLength="1" d="M60 92 122 58" />
+<circle class="f-vector" cx="122" cy="58" r="4.5" />
+<path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M60 92 78 52" />
+<circle class="f-vector" cx="78" cy="52" r="4.5" />
+<text x="162" y="40">length 1</text>
+<text class="strong" x="162" y="70">cut: shorter</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Comparing vectors from two models">
+Dimension 7 of one model has nothing to do with dimension 7 of another. Changing the model means embedding every document again.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="The same position in two models holds unrelated numbers">
+<text x="4" y="27">model A</text>
+<rect class="t-vector s-vector thin" x="88" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="104" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="120" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="136" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="152" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="168" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="184" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="200" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="216" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="232" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="248" y="12" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="264" y="12" width="14" height="18" />
+<text x="4" y="77">model B</text>
+<rect class="t-vector s-vector thin" x="88" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="104" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="120" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="136" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="152" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="168" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="184" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="200" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="216" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="232" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="248" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="264" y="62" width="14" height="18" />
+<path class="s-grad thin dashed" data-draw="stroke" pathLength="1" d="M191 32V60" />
+<text x="200" y="50">unrelated</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Ignoring the instructions of a model">
+Several models expect a fixed prefix before each query, arctic-m among them. Leaving it out raises no error, but here it drops the recall@10 far below MiniLM.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="arctic-m reaches 0.964 with its query prefix and 0.667 without it">
+<text class="strong" x="100" y="25" text-anchor="end">with</text>
+<rect class="f-vector" x="110" y="12" width="144.6" height="16" />
+<text x="262.6" y="25">0.964</text>
+<text class="strong" x="100" y="55" text-anchor="end">without</text>
+<rect class="f-vector" x="110" y="42" width="100.05" height="16" />
+<text x="218.05" y="55">0.667</text>
+<text x="6" y="88">arctic-m recall@10, prefix</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Work out how many bytes a collection takes at any number of dimensions and any precision.
+- Say what int8, binary, rescoring and truncation each throw away.
+- Measure recall@k, and explain why a figure from a small collection is optimistic.
+
+</Recap>
 
 <Quiz
   client:visible

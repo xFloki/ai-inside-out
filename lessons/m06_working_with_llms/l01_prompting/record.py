@@ -1,4 +1,4 @@
-"""Record the lesson's experiment on a real model. Slow: about 25 minutes on 4 CPU cores.
+"""Record the lesson's experiment on a real model. Slow: about 40 minutes on 4 CPU cores.
 
     uv run python -m lessons.m06_working_with_llms.l01_prompting.record
 
@@ -7,7 +7,7 @@ messages with Qwen3-1.7B, greedy decoding, thinking off. For every answer it sav
 the text and the five most likely first tokens with their probabilities, which is
 the model's view of the prompt before it has written anything.
 
-It then runs one more experiment: the instruction and format parts with the four
+It then runs two smaller experiments: the four control prompts of ``controls.py``, and the instruction and format parts with the four
 queue names listed in each of their four rotations, to measure how much the order
 of the names decides the answer.
 
@@ -23,6 +23,7 @@ import time
 
 from lessons.common.llm import LocalLLM
 from lessons.common.seeds import seed_everything
+from lessons.m06_working_with_llms.l01_prompting.controls import CONTROLS, build_control
 from lessons.m06_working_with_llms.l01_prompting.experiment import MAX_TOKENS, RECORDED
 from lessons.m06_working_with_llms.l01_prompting.prompts import (
     QUEUES,
@@ -111,6 +112,14 @@ def main() -> None:
         data["label_order"][key] = {"rows": rows}
         save()
         print(f"label order {key}", flush=True)
+
+    for name in CONTROLS:
+        if name in data.setdefault("controls", {}):
+            continue
+        rows = [recorder.answer(build_control(name, t.text)) for t in TICKETS]
+        data["controls"][name] = {"rows": rows}
+        save()
+        print(f"control: {name}", flush=True)
 
 
 if __name__ == "__main__":

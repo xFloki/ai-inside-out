@@ -10,7 +10,26 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import EmbeddingMap from '@lessons/m03_text_to_numbers/l02_word_embeddings/EmbeddingMap.svelte';
 import AnalogyCalculator from '@lessons/m03_text_to_numbers/l02_word_embeddings/AnalogyCalculator.svelte';
@@ -26,27 +45,44 @@ How did the kings end up next to the queens?
 
 ## The idea in one sentence
 
-A word embedding is a vector learned from which words appear near which, so that words used alike
-end up close together and a shared difference in meaning becomes a shared direction.
+<KeyIdea>
+A word embedding is a <span class="k-vector">vector</span> learned from which words appear near which, so that words used alike end up close together and a shared difference in meaning becomes a shared direction.
+
+<Fragment slot="visual">
+<Pipeline label="How word vectors are learned" steps={[
+{ label: 'Read', note: 'two words that are neighbors', kind: 'token' },
+{ label: 'Score', note: 'do their vectors agree?', kind: 'prob' },
+{ label: 'Nudge', note: 'make them agree a bit more', kind: 'vector' },
+]} loop="millions of times" />
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
-An <Term id="embedding" /> is a <Term id="vector" />, a fixed-length list of numbers, that stands
-for a word. To compare two words you compare their directions. Take three made-up vectors with 2
-numbers each:
+An <Term id="embedding" /> is a <Term id="vector" />, a fixed-length list of numbers, that stands for a word. To compare two words you compare their directions.
 
-| Word | Vector    |
-| ---- | --------- |
-| cat  | $[2, 1]$  |
-| dog  | $[1, 2]$  |
-| car  | $[-1, 2]$ |
+<Spread>
+Take three made-up vectors with 2 numbers each: cat $[2, 1]$, dog $[1, 2]$ and car $[-1, 2]$.
 
-Multiply matching entries and add them up. That is the <Term id="dot-product" />: cat · dog is
-$2 \times 1 + 1 \times 2 = 4$, and cat · car is $2 \times (-1) + 1 \times 2 = 0$. Divide by the
-lengths of the two vectors, here $\sqrt{5}$ each. The result is
-the <Term id="cosine-similarity" />: 0.80 for cat and dog, 0 for cat and car. It is 1 when two
-vectors point the same way, 0 when they are at a right angle, and −1 when they point in opposite
-directions.
+Multiply matching entries and add them up. That is the <Term id="dot-product" />: cat · dog is $2 \times 1 + 1 \times 2 = 4$, and cat · car is $2 \times (-1) + 1 \times 2 = 0$.
+
+Divide by the lengths of the two vectors, here $\sqrt{5}$ each. The result is the <Term id="cosine-similarity" />: 0.80 for cat and dog, 0 for cat and car. It is 1 when two vectors point the same way, 0 when they are at a right angle, and −1 when they point in opposite directions.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 260 150" alt="Three arrows from one point: cat and dog are close in direction, car is at a right angle to cat">
+<path class="hair" d="M20 110H260M140 130V14" />
+<path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 0" d="M140 110 220 70" />
+<circle class="f-vector" cx="220" cy="70" r="4.5" />
+<text class="strong" x="230" y="75" text-anchor="start">cat</text>
+<path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M140 110 180 30" />
+<circle class="f-vector" cx="180" cy="30" r="4.5" />
+<text class="strong" x="190" y="34" text-anchor="start">dog</text>
+<path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M140 110 100 30" />
+<circle class="f-vector" cx="100" cy="30" r="4.5" />
+<text class="strong" x="90" y="34" text-anchor="end">car</text>
+</Sketch>
+</Fragment>
+</Spread>
 
 The real vectors on the map have 300 numbers instead of 2, and the same recipe gives:
 
@@ -60,13 +96,21 @@ The real vectors on the map have 300 numbers instead of 2, and the same recipe g
 
 Closeness is half of the story. The other half is direction. The step from "france" to "paris"
 and the step from "japan" to "tokyo" point in similar directions: the two steps have a cosine
-similarity of 0.68. They are not the same step, but they are far more alike than two random
-directions in 300 dimensions, which would score close to 0.
+similarity of 0.68. Two random directions in 300 dimensions would score close to 0.
 
 <OffsetArrows client:visible />
 
 If a relation is a direction, you can borrow it: start at "king", take the step that leads from
 "man" to "woman", and look at which word is closest to where you land.
+
+<Predict
+  client:visible
+  id="m03-l02-king-itself"
+  question="Compute king − man + woman and look for the closest of the 10,000 words. No word is left out of the search. Which one wins?"
+  options={['queen', 'king', 'woman', 'princess']}
+  answer={1}
+  explain="king itself wins with 0.76, ahead of queen with 0.67. After the step, the landing point is still closer to king than to any other word. The usual recipe leaves the three input words out, and then queen is first."
+/>
 
 <AnalogyCalculator client:visible />
 
@@ -80,48 +124,153 @@ researchers on 6 billion words. The lesson trains its own with word2vec, an earl
 is easier to take apart. Both rest on one observation: words that mean similar things appear
 next to the same words.
 
-**1. Make pairs.** Slide over the text and pair every word with its neighbors up to 5 positions
-away. From "the cat sat on the mat", the word "sat" gives the pairs (sat, the), (sat, cat),
-(sat, on), (sat, the), (sat, mat). The real run first drops rare words and thins out very frequent
-ones such as "the": about half of the text survives.
+<Walkthrough label="One training step of word2vec">
+<WalkStep title="Make pairs">
+Slide over the text and pair every word with its neighbors up to 5 positions away. From "the cat sat on the mat", the word "sat" gives five pairs, one per arc.
 
-**2. Give every word two vectors.** One table, $W_\text{in}$, holds the vector $\mathbf{v}$ a word
-uses as the center of a pair. A second table, $W_\text{out}$, holds the vector $\mathbf{u}$ it uses
-as a neighbor. Our model has 19,407 words and 64 numbers per vector, which makes
-2,484,096 <Term id="parameter">parameters</Term> in all. $W_\text{in}$ starts as small random
-numbers and $W_\text{out}$ as zeros.
+The real run first drops rare words and thins out very frequent ones such as "the": about half of the text survives.
 
-**3. Score a pair with a dot product.** The model's belief that word $o$ really appeared next to
-word $c$ is
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 96" alt="The center word sat joined by arcs to its five neighbors: the, cat, on, the, mat">
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" style="--i: 0" d="M116.5 42Q70.5 0.6 24.5 42" />
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M116.5 42Q93.5 21.3 70.5 42" />
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" style="--i: 2" d="M116.5 42Q137 23.55 157.5 42" />
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" style="--i: 3" d="M116.5 42Q157.5 5.1 198.5 42" />
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" style="--i: 4" d="M116.5 42Q180.5 -15.6 244.5 42" />
+<rect class="t-token s-token thin" x="4" y="44" width="41" height="26" rx="3" />
+<text class="strong" x="24.5" y="61" text-anchor="middle">the</text>
+<rect class="t-token s-token thin" x="50" y="44" width="41" height="26" rx="3" />
+<text class="strong" x="70.5" y="61" text-anchor="middle">cat</text>
+<rect class="t-vector s-vector thin" x="96" y="44" width="41" height="26" rx="3" />
+<text class="strong" x="116.5" y="61" text-anchor="middle">sat</text>
+<rect class="t-token s-token thin" x="142" y="44" width="31" height="26" rx="3" />
+<text class="strong" x="157.5" y="61" text-anchor="middle">on</text>
+<rect class="t-token s-token thin" x="178" y="44" width="41" height="26" rx="3" />
+<text class="strong" x="198.5" y="61" text-anchor="middle">the</text>
+<rect class="t-token s-token thin" x="224" y="44" width="41" height="26" rx="3" />
+<text class="strong" x="244.5" y="61" text-anchor="middle">mat</text>
+<text x="116.5" y="90" text-anchor="middle">center</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Give every word two vectors">
+One table, $W_\text{in}$, holds the vector $\mathbf{v}$ a word uses as the center of a pair. A second table, $W_\text{out}$, holds the vector $\mathbf{u}$ it uses as a neighbor. Our model has 19,407 words and 64 numbers per vector, which makes 2,484,096 <Term id="parameter">parameters</Term> in all.
 
-$$
-p = \sigma(\mathbf{v}_c \cdot \mathbf{u}_o), \qquad \sigma(s) = \frac{1}{1 + e^{-s}}
-$$
+$W_\text{in}$ starts as small random numbers and $W_\text{out}$ as zeros.
 
-$\sigma$ is the sigmoid, the same function logistic regression uses in module 1. It squashes any
-score into a belief between 0 and 1.
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 150" alt="Two tables with one row per word: W in holds the center vectors and W out the neighbor vectors">
+<text x="4" y="42">cat</text>
+<rect class="t-vector s-vector thin" x="60" y="28" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="76" y="28" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="92" y="28" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="108" y="28" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="124" y="28" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="140" y="28" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="156" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="200" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="216" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="232" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="248" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="264" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="280" y="28" width="14" height="18" />
+<rect class="t-param s-param thin" x="296" y="28" width="14" height="18" />
+<text x="4" y="66">sat</text>
+<rect class="t-vector s-vector thin" x="60" y="52" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="76" y="52" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="92" y="52" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="108" y="52" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="124" y="52" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="140" y="52" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="156" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="200" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="216" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="232" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="248" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="264" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="280" y="52" width="14" height="18" />
+<rect class="t-param s-param thin" x="296" y="52" width="14" height="18" />
+<text x="4" y="90">mat</text>
+<rect class="t-vector s-vector thin" x="60" y="76" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="76" y="76" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="92" y="76" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="108" y="76" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="124" y="76" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="140" y="76" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="156" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="200" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="216" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="232" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="248" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="264" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="280" y="76" width="14" height="18" />
+<rect class="t-param s-param thin" x="296" y="76" width="14" height="18" />
+<text x="4" y="114">…</text>
+<rect class="t-vector s-vector thin" x="60" y="100" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="76" y="100" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="92" y="100" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="108" y="100" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="124" y="100" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="140" y="100" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="156" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="200" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="216" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="232" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="248" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="264" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="280" y="100" width="14" height="18" />
+<rect class="t-param s-param thin" x="296" y="100" width="14" height="18" />
+<text class="strong" x="60" y="16">W_in</text>
+<text class="strong" x="200" y="16">W_out</text>
+<text x="60" y="142">19,407 words × 64 numbers</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Score a pair with a dot product">
+This is the probability the model gives that word $o$ really appeared next to word $c$. The function $\sigma$ is the sigmoid, the same one <LessonLink id="m01_learning_from_data/l02_classification">logistic regression</LessonLink> uses. It squashes any score into a probability between 0 and 1.
 
-**4. Mix in fake pairs.** For every real pair the model also gets $K = 5$ made-up neighbors, drawn
-at random. It should say "real" to the first and "fake" to the others. For one real pair,
-the <Term id="loss" /> is
+<Fragment slot="visual">
+<Formula size="normal" tex={String.raw`\begin{gathered} \kprob{p} = \sigma(\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_o}) \\[0.5em] \sigma(s) = \frac{1}{1 + e^{-s}} \end{gathered}`} legend={[
+{ kind: 'prob', symbol: String.raw`p`, text: 'the pair is real' },
+{ kind: 'vector', symbol: String.raw`\mathbf{v}_c`, text: 'the center word' },
+{ kind: 'param', symbol: String.raw`\mathbf{u}_o`, text: 'the neighbor' }
+]} />
+</Fragment>
+</WalkStep>
+<WalkStep title="Mix in fake pairs">
+For every real pair the model also gets $K = 5$ made-up neighbors, drawn at random. It should say "real" to the first and "fake" to the others. Since $\sigma(-s) = 1 - \sigma(s)$ is the probability that a pair is fake, the <Term id="loss" /> is small when the real pair gets a high probability and the fake ones a low one.
 
-$$
-\begin{aligned}
-\mathcal{L} = {} & -\log \sigma(\mathbf{v}_c \cdot \mathbf{u}_o) \\
-& - \sum_{k=1}^{K} \log \sigma(-\mathbf{v}_c \cdot \mathbf{u}_k)
-\end{aligned}
-$$
+The trick is called negative sampling, and this variant of word2vec is called skip-gram. Because $W_\text{out}$ starts at zero, every score is 0 and every probability is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
 
-$\sigma(-s)$ equals $1 - \sigma(s)$, the belief that a pair is fake. So the loss is small when the
-real pair gets a high belief and the fake ones a low one. The trick is called negative sampling,
-and this variant of word2vec is called skip-gram. Because $W_\text{out}$ starts at zero, every
-score is 0 and every belief is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
+<Fragment slot="visual">
+<Formula size="normal" tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}} = {} & -\log \sigma(\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_o}) \\ & - \sum_{k=1}^{K} \log \sigma(-\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_k}) \end{aligned}`} legend={[
+{ kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss of one real pair' },
+{ kind: 'param', symbol: String.raw`\mathbf{u}_k`, text: 'a fake neighbor' }
+]} />
+</Fragment>
+</WalkStep>
+<WalkStep title="Nudge the vectors">
+<Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$ toward the vector of the real neighbor and away from the fake ones, by an amount proportional to how wrong the probability was. The neighbors' vectors get the same nudge: the real one moves toward $\mathbf{v}_c$, the fake ones away from it.
 
-**5. Nudge the vectors.** <Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$
-toward the vector of the real neighbor and away from the fake ones, by an amount proportional to
-how wrong the belief was. That is the whole rule. Two words that keep getting the same neighbors
-keep getting pulled toward the same places, and so they end up near each other. That is how the
-kings found the queens: both sit next to "throne", "crown" and "reign".
+Two words that keep getting the same neighbors keep getting pulled toward the same places, and so they end up near each other.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 170" alt="The center vector is pulled toward the vector of the real neighbor and pushed away from a fake one">
+<path class="s-vector" d="M40 140 150 70" />
+<circle class="f-vector" cx="150" cy="70" r="5" />
+<text class="strong" x="126" y="56" text-anchor="middle">center</text>
+<path class="s-param thin" d="M40 140 250 34" />
+<circle class="f-param" cx="250" cy="34" r="5" />
+<text x="250" y="20" text-anchor="middle">real neighbor</text>
+<path class="s-param thin dashed" d="M40 140 220 146" />
+<circle class="f-param" cx="220" cy="146" r="5" />
+<text x="220" y="166" text-anchor="middle">fake neighbor</text>
+<path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 1" d="M158 66 206 46" />
+<path class="s-grad" d="M197 45 207 46 201 54" />
+</Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 <Word2vecTraining client:visible />
 
@@ -129,20 +278,49 @@ The run above is real: 23,679 updates of 1,024 pairs each, 3 passes over WikiTex
 words of Wikipedia), about 3 minutes on a 4-core CPU with no GPU. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
 "eight", "four" and "six".
 
-It is also a small model, and it shows. On the same 336 analogy questions it gets 20 right, where
-GloVe gets 290. GloVe saw about 3,700 times more text. Closeness is learned quickly. Consistent
-directions need much more data.
+Watch the cloud shrink to a dot before it spreads. The model learns the easy part first: about 1
+pair in 6 is real, whatever the word, and one shared direction is enough to say that. Always
+answering 1/6 costs 2.70, and the loss is 2.72 when the dot begins to open. From there, only telling
+words apart can lower it.
+
+The kings and queens of the map come from GloVe, which reaches the same kind of space by another
+route: it counts how often words appear near each other in all the text, and fits the vectors to those counts. That is how the kings ended up next to the queens: the two words appear near many of the same words, and both methods give such words similar vectors. Our model is much smaller, and it shows. "queen" is not among the words closest to
+"king", and on the same 336 analogy questions it gets 20 right, where GloVe gets 290. GloVe saw about 3,700 times more text, uses 300 numbers per word instead of 64, and is a different method.
 
 ## Code
 
-Three steps of the list above are code you can read in a minute. The pairs are made with array
-slices instead of a loop over words. Look at how `offset` shifts the
-text against itself.
+The pairs are made with array slices instead of a loop over words. Look at how `offset` shifts the text against itself.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/word2vec.py"
   region="pairs"
   title="Pairs of neighbors, and where fake neighbors come from"
+/>
+
+The error of the model fits in one line. Write it first.
+
+<FillCode
+  client:visible
+  id="m03-l02-error"
+  question="`p` holds the probability of each pair being real, and `labels` the right answer: 1 for real, 0 for fake. Complete the error and the update of the center vector."
+  code={`
+    error = {{1}}
+    grad_v = np.einsum("bk,bkd->bd", error, u)
+    np.add.at(W_in, center, {{2}} * grad_v)  # adds up the updates of repeated words
+  `}
+  blanks={[
+    {
+      accept: ['p - labels'],
+      hint: 'Zero when the probability equals the label, positive when it is too high.',
+      width: 12,
+    },
+    {
+      accept: ['-lr', '-1 * lr', '(-lr)'],
+      hint: 'Downhill: against the gradient, scaled by the learning rate `lr`.',
+      width: 6,
+    },
+  ]}
+  explain="For a real pair the error is negative, so subtracting the gradient moves the center vector toward that neighbor. For a fake pair it is positive, and the center moves away."
 />
 
 The model is the two tables and one function. In `loss_and_gradients`, find `error = p - labels`:
@@ -157,9 +335,7 @@ every update in this lesson is that number times a vector.
 ### With real libraries
 
 In practice you rarely train word vectors yourself. You download a table that someone trained on
-far more text and look words up in it. The library part is the download: `hf_hub_download` fetches
-the file once and caches it, and `get_slice` reads only the rows you ask for from the 480 MB
-table.
+far more text and look words up in it. `hf_hub_download` fetches the file once, and `get_slice` reads only the rows you ask for.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
@@ -167,8 +343,19 @@ table.
   title="Load pretrained GloVe vectors from the Hugging Face Hub"
 />
 
-Looking words up reuses `nearest` and `analogy` from `word2vec.py`. A table of vectors is a table
-of vectors, whoever trained it.
+Looking words up uses two short functions, which work for GloVe and for our own model.
+
+<Tabs label="Looking words up">
+<Tab label="The two functions">
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l02_word_embeddings/word2vec.py"
+  region="neighbors"
+  title="Nearest words and analogies"
+/>
+
+</Tab>
+<Tab label="With GloVe">
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
@@ -176,23 +363,87 @@ of vectors, whoever trained it.
   title="Pretrained GloVe vectors: neighbors and analogies"
 />
 
+</Tab>
+</Tabs>
+
 ## Pitfalls
 
-- **Reading distances off the map.** The map squeezes 300 dimensions into 2, and something has to
-  give. Neighbors are measured in 300 dimensions, which is why some links cross half the picture.
-- **Taking similar to mean the same.** "good" and "bad" have a cosine of 0.64, "hot" and "cold"
-  0.51. Opposites appear in the same sentences, so they get similar vectors. Similarity here
-  means "used alike", not "means the same".
-- **Forgetting that the analogy trick leaves words out.** The word closest to king − man + woman
-  is "king" itself (0.76). "queen" (0.67) wins only because the three input words are excluded.
-- **Expecting one meaning per word.** Each word has a single vector, whatever the sentence. The
-  neighbors of "mouse" are "mice", "keyboard", "cat" and "cartoon": three meanings averaged into
-  one point. Models that read the whole sentence fix this. The next lesson uses one.
-- **Assuming the vectors are neutral.** They record how words are used in the training text,
-  including its stereotypes. With these vectors, `man → woman, doctor → ?` puts "nurse" (0.60)
-  right behind "physician" (0.61).
+<Callout kind="pitfall" title="Taking similar to mean the same">
+
+"good" and "bad" have a cosine of 0.64, "hot" and "cold" 0.51. Opposites appear next to the same words ("a good idea", "a bad idea"), so they get similar vectors. Similarity here means "used alike", not "means the same".
+
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Reading distances off the map">
+The map squeezes 300 dimensions into 2, and something has to give. Neighbors are measured in 300 dimensions, which is why some links cross half the picture.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 120" alt="Two points that look close on a flat map while a third, farther away on the map, is the real neighbor">
+<circle class="f-vector" cx="90" cy="60" r="6" />
+<circle class="t-vector s-vector thin" cx="122" cy="74" r="6" />
+<circle class="f-vector" cx="270" cy="34" r="6" />
+<path class="s-attention thin" data-draw="stroke" pathLength="1" d="M97 59 263 35" />
+<text x="170" y="26" text-anchor="middle">real neighbor</text>
+<text x="132" y="96">only looks close</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting that the analogy trick leaves words out">
+The word closest to king − man + woman is "king" itself. "queen" wins only because the three input words are excluded.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 120" alt="king scores 0.76 and queen 0.67">
+<text class="strong" x="96" y="29" text-anchor="end">king</text>
+<rect class="f-vector" x="106" y="16" width="114" height="16" />
+<text x="228" y="29">0.76</text>
+<text class="strong" x="96" y="61" text-anchor="end">queen</text>
+<rect class="f-vector" x="106" y="48" width="100.5" height="16" />
+<text x="214.5" y="61">0.67</text>
+<text x="100" y="100">king is an input</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting one meaning per word">
+Each word has a single vector, whatever the sentence. The neighbors of "mouse" are "mice", "keyboard", "cat" and "cartoon": three meanings averaged into one point. Models that read the whole sentence fix this. <LessonLink id="m03_text_to_numbers/l03_sentence_embeddings">The next lesson</LessonLink> uses one.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 120" alt="One point for the word mouse, between mice, cat, cartoon and keyboard">
+<path class="ink-3 thin" d="M66 30 153 56M66 90 153 62M167 56 228 30M167 62 228 90" />
+<circle class="f-vector" cx="160" cy="59" r="6" />
+<text class="strong" x="160" y="40" text-anchor="middle">mouse</text>
+<text x="60" y="34" text-anchor="end">mice</text>
+<text x="60" y="95" text-anchor="end">cat</text>
+<text x="234" y="34">keyboard</text>
+<text x="234" y="95">cartoon</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Assuming the vectors are neutral">
+They record how words are used in the training text, including its stereotypes. Ask `man → woman, doctor → ?` and "nurse" comes 2nd. Ask `woman → man, doctor → ?` and it drops to 87th.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 120" alt="Rank of nurse for doctor: 2nd after the step from man to woman, 87th after the opposite step">
+<text x="6" y="22">rank of nurse, starting at doctor</text>
+<text class="strong" x="170" y="56" text-anchor="end">man → woman</text>
+<text class="strong" x="190" y="56">2nd</text>
+<text class="strong" x="170" y="88" text-anchor="end">woman → man</text>
+<text class="strong" x="190" y="88">87th</text>
+<path class="hair" d="M6 68H300" />
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Compute a cosine similarity by hand and say what 1, 0 and −1 mean.
+- Explain how guessing which words are neighbors ends up placing words by use.
+- Say what an analogy on word vectors does, and which words it quietly leaves out.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -240,12 +491,12 @@ of vectors, whoever trained it.
   question="“good” and “bad” have a cosine similarity of 0.64, higher than king and queen. Why?"
   options={[
     'The vectors are broken for adjectives',
-    'They appear next to the same words, and that is all the training rule can see',
+    'They appear next to the same words, and that is all the training can see',
     'Cosine similarity cannot be negative',
     'GloVe was trained on too little text',
   ]}
   answer={1}
-  explain="“a good idea”, “a bad idea”, “really good”, “really bad”: the two words keep the same company, so they are pulled toward the same places. The training rule never sees what a word means, only what stands next to it."
+  explain="“a good idea”, “a bad idea”, “really good”, “really bad”: the two words keep the same company, so they are pulled toward the same places. The training never sees what a word means, only what stands next to it."
   explanations={[
     'They work as designed. The design measures use, not meaning.',
     '',
@@ -260,14 +511,30 @@ On the map, look up "apple". Do its neighbors come from the fruit or from the co
 another word whose neighbors mix two meanings. What does that tell you about the text the vectors
 were trained on?
 
+<Fragment slot="solution">
+
+All eight neighbors of "apple" come from computing, among them "microsoft", "intel" and "software". The fruit is nowhere, which says a lot about how often each apple was written about. "java" does mix: its neighbors include "indonesia" and "jakarta" next to "server" and "windows".
+
+</Fragment>
+
 </Exercise>
 
 <Exercise title="Change the window" difficulty="stretch">
 
 In `train.py`, set `WINDOW` to 2, train, then set it to 10 and train again. The script prints the
-nearest words of "two" and "france" when it ends. Expect about 1.5 minutes with a window of 2
-and about 7 with 10, because the number of pairs grows with the window. Compare the neighbors of "two" and of "france". Which window gives neighbors that could
-replace the word in a sentence, and which gives neighbors from the same topic? Why?
+nearest words of "two" and "france" when it ends. Expect about 1.5 minutes with a window of 2 and
+about 7 with 10, because the number of pairs grows with the window. Which window gives cleaner
+neighbors for "two"? Why might more pairs help on a small text? Each run replaces the saved model
+that `export.py` reads, so set `WINDOW` back to 5 and train once more at the end.
+
+<Fragment slot="solution">
+
+With 10, all four nearest words of "two" are numbers. With 2, "seconds" and "remaining" slip in. A
+wide window makes several times more pairs from the same text, and this text is small. On large
+collections the choice also changes the kind of neighbor: Levy and Goldberg (2014) report that wide
+windows favor words of the same topic.
+
+</Fragment>
 
 </Exercise>
 
@@ -280,4 +547,7 @@ replace the word in a sentence, and which gives neighbors from the same topic? W
   [ACL Anthology D14-1162](https://aclanthology.org/D14-1162/). The vectors on the map, and a
   different route to the same kind of space.
 - Bolukbasi et al., _Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word
-  Embeddings_ (2016). What else the vectors pick up from text, measured.
+  Embeddings_ (2016), [arXiv:1607.06520](https://arxiv.org/abs/1607.06520). What else the vectors pick up from text, measured.
+- Levy and Goldberg, _Dependency-Based Word Embeddings_ (2014),
+  [ACL Anthology P14-2050](https://aclanthology.org/P14-2050/). How the choice of context changes
+  what "similar" means.

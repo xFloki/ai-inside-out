@@ -45,7 +45,6 @@
   let cell = $state<Cell>('rnn');
   let line = $state(0);
   let showSpaceUnit = $state(false);
-  let memoryWidth = $state(700);
 
   onMount(() => {
     Promise.all([
@@ -157,15 +156,17 @@
               </div>
             </section>
             <div class="split">
-              <section class="memory" bind:clientWidth={memoryWidth}>
+              <section class="memory">
                 <p class="caption">
-                  its memory · {hiddenSize} hidden units (rows) after each character (columns), blue below
-                  zero, orange above
+                  {cell === 'lstm'
+                    ? 'its hidden state h (its cell state c, 64 more numbers, is not shown)'
+                    : 'its memory'} · {hiddenSize} hidden units (rows) after each character (columns),
+                  blue below zero, orange above
                 </p>
                 <Heatmap
                   label={`Hidden state of the ${info?.name} after each character of the line`}
                   values={states}
-                  colLabels={memoryWidth > 560 ? chars.map(showWhitespace) : undefined}
+                  colLabels={chars.map(showWhitespace)}
                   diverging
                   domain={[-1, 1]}
                   showValues={false}

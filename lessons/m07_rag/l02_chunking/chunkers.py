@@ -81,7 +81,7 @@ def spans(text: str, gap: str, start: int = 0, end: int | None = None) -> list[S
 
 # region: fixed_size
 def fixed_size(text: str, size: int = 60, overlap: int = 0) -> list[Chunk]:
-    """Windows of ``size`` words. Each window starts ``size - overlap`` words after the last."""
+    """Windows of ``size`` words, one every ``size - overlap`` words."""
     if not 0 <= overlap < size:
         raise ValueError("overlap must be at least 0 and smaller than size")
     words = spans(text, WORDS)

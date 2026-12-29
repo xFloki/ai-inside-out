@@ -53,12 +53,17 @@
   // Whole numbers with separators, the way the text of the lesson quotes them.
   const count = (n: number) => n.toLocaleString('en-US');
 
-  const zeros = $derived(Array.from({ length: d }, () => new Array<number>(d).fill(0)));
-  const delta = $derived(run?.delta ?? zeros);
-  // One color scale for the change in every run of this set, so that a larger change looks larger.
+  const delta = $derived(run?.delta ?? []);
+  // One color scale for the change in every run of both sets, so that a larger change looks larger
+  // and nothing changes color when the learner switches sets.
   // It is full at half of the largest entry; otherwise a few outliers leave the rest too faint.
   const reach = $derived(
-    data ? maxAbs(...data.lora[where].map((r) => r.delta), data.full.delta) : 1,
+    data
+      ? maxAbs(
+          ...Object.values(data.lora).flatMap((runs) => runs.map((r) => r.delta)),
+          data.full.delta,
+        )
+      : 1,
   );
 
   // A dot is a run that was really trained: full fine-tuning is one dot, not a line.
@@ -76,7 +81,12 @@
     if (!data || !run) return [];
     const full = data.full;
     const out: LineMarker[] = [
-      { x: full.trainable_params, y: full.loss_new, label: 'full fine-tuning', kind: 'neutral' },
+      {
+        x: full.trainable_params,
+        y: full.loss_new,
+        label: 'full',
+        kind: stop.kind === 'full' ? 'param' : 'neutral',
+      },
     ];
     if (stop.kind === 'lora')
       out.push({
@@ -117,16 +127,12 @@
           {#if data && run}
             <div class="product" style:--b-width={span(maxRank)}>
               <div class="corner">
-                {#if stop.kind === 'lora'}
-                  <span>B: {d} × {run.rank}</span>
-                  <span>A: {run.rank} × {d}</span>
-                {:else if stop.kind === 'full'}
-                  <span>no B, no A</span>
-                {:else}
-                  <span>B and A go here</span>
+                {#if stop.kind !== 'full'}
+                  <span>A →</span>
+                  <span>B ↓</span>
                 {/if}
               </div>
-              <div class="a" style:width={span(d)}>
+              <div class="a" class:slot={stop.kind === 'base'} style:width={span(d)}>
                 {#if run.A}
                   <Heatmap
                     label={`A, ${run.rank} rows of ${d} trained numbers`}
@@ -140,7 +146,7 @@
                   />
                 {/if}
               </div>
-              <div class="b">
+              <div class="b" class:slot={stop.kind === 'base'}>
                 {#if run.B}
                   <div style:width={span(run.rank ?? 0)}>
                     <Heatmap
@@ -159,30 +165,33 @@
               <div class="delta" style:width={span(d)}>
                 {#if stop.kind === 'base'}
                   <p class="empty">no change yet: all {count(d * d)} entries are 0</p>
+                {:else}
+                  <Heatmap
+                    label={stop.kind === 'full'
+                      ? 'The change full fine-tuning made to this matrix'
+                      : `The change to the matrix, B times A times a fixed scale, at rank ${run.rank ?? 0}`}
+                    values={delta}
+                    diverging
+                    domain={[-reach / 2, reach / 2]}
+                    cellSize={cell}
+                    minCellSize={cell}
+                    legend={false}
+                    align="start"
+                    showValues={false}
+                  />
                 {/if}
-                <Heatmap
-                  label={stop.kind === 'full'
-                    ? 'The change full fine-tuning made to this matrix'
-                    : `The change to the matrix, B times A times a fixed scale, at rank ${run.rank ?? 0}`}
-                  values={delta}
-                  diverging
-                  domain={[-reach / 2, reach / 2]}
-                  cellSize={cell}
-                  minCellSize={cell}
-                  legend={false}
-                  align="start"
-                  showValues={false}
-                />
               </div>
             </div>
             <p class="count">
               {#if stop.kind === 'lora'}
-                {count((run.rank ?? 0) * 2 * d)} trained numbers stand for a change to all
-                {count(d * d)} numbers of this matrix.
+                B is {d} × {run.rank} and A is {run.rank} × {d}: {count((run.rank ?? 0) * 2 * d)} trained
+                numbers stand for a change to all {count(d * d)}.
               {:else if stop.kind === 'full'}
-                All {count(d * d)} numbers of this matrix moved freely.
+                All {count(d * d)} numbers of this matrix moved, on average by less than with LoRA. The
+                color scale is the same at every stop.
               {:else}
-                The {count(d * d)} pretrained numbers of this matrix, untouched.
+                The {count(d * d)} pretrained numbers of this matrix, untouched. A and B will go in the
+                dashed strips.
               {/if}
               Blue is negative, red positive.
             </p>
@@ -209,8 +218,8 @@
               xFormat={(v) => fmtCount(v)}
               yFormat={(v) => fmt(v, 2)}
               {markers}
-              xDomain={[800, 330000]}
-              yDomain={[1.6, 2.45]}
+              xDomain={[800, 700000]}
+              yDomain={[1.6, 2.5]}
               legend="legend"
             />
             <p class="sample" aria-label="Text the model writes after the prompt ROMEO:">
@@ -223,19 +232,22 @@
     {/snippet}
 
     {#snippet caption()}
-      {#if !data || !run}
-        Loading…
-      {:else if stop.kind === 'base'}
-        No fine-tuning. The pretrained model has hardly seen words in capitals: its loss on them is
-        {fmt(run.loss_new, 2)}, worse than guessing uniformly (4.17).
-      {:else if stop.kind === 'lora'}
-        LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
-        {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of the
-        model. Loss on the new task: {fmt(run.loss_new, 2)}.
-      {:else}
-        Full fine-tuning. All {count(total)} parameters moved. Best loss on the new task, but the old
-        one went from {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}, for good.
-      {/if}
+      <span class="cap">
+        {#if !data || !run}
+          Loading…
+        {:else if stop.kind === 'base'}
+          No fine-tuning. The pretrained model has hardly seen words in capitals: its loss on them
+          is
+          {fmt(run.loss_new, 2)}, worse than guessing every character uniformly.
+        {:else if stop.kind === 'lora'}
+          LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
+          {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of
+          the model. Loss on the new task: {fmt(run.loss_new, 2)}.
+        {:else}
+          Full fine-tuning. All {count(total)} parameters moved. Best loss on the new task, but the old
+          one went from {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}, for good.
+        {/if}
+      </span>
     {/snippet}
 
     {#snippet position()}
@@ -251,11 +263,7 @@
 
   {#snippet readout()}
     {#if data && run}
-      <Readout
-        label="numbers trained"
-        value={`${count(run.trainable_params)} of ${count(total)}`}
-        kind="param"
-      />
+      <Readout label="numbers trained" value={count(run.trainable_params)} kind="param" />
       <Readout label="loss, new task" value={fmt(run.loss_new, 2)} kind="grad" />
       <Readout label="loss, old task" value={fmt(run.loss_old, 2)} />
       <Readout
@@ -309,6 +317,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    align-items: flex-end;
     gap: 2px;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
@@ -321,14 +330,19 @@
   .a {
     align-self: end;
   }
+  .slot {
+    border: 1px dashed var(--line-strong);
+  }
+  .a.slot {
+    align-self: stretch;
+  }
   .delta {
     position: relative;
   }
   .empty {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
     margin: 0;
+    aspect-ratio: 1;
+    border: 1px solid var(--line-strong);
     display: grid;
     place-items: center;
     text-align: center;
@@ -343,6 +357,8 @@
   }
   .count {
     margin: var(--sp-2) 0 0;
+    min-height: 3em;
+    line-height: 1.5;
     font-family: var(--font-body);
     font-size: var(--fs-0);
     color: var(--text-2);
@@ -364,6 +380,9 @@
     display: block;
     color: var(--text-2);
   }
+  .cap {
+    display: block;
+  }
   .loading {
     margin: 0;
     min-height: 16rem;
@@ -374,7 +393,10 @@
   /* On a phone the texts wrap differently in each run: keep the play button where it is. */
   @media (max-width: 40rem) {
     .sample {
-      min-height: 11.6em;
+      min-height: 13.1em;
+    }
+    .cap {
+      min-height: 5.8em;
     }
     .count {
       min-height: 4.2em;
