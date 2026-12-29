@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 
 import numpy as np
 import pytest
@@ -276,3 +277,10 @@ def test_committed_truncation_has_the_documented_shape():
         assert result["seen"]["n"] + result["unseen"]["n"] == 46
     # every page of the handbook is longer than half the limit and some exceed it
     assert max(page["tokens"] for page in truncation["pages"]) > 256
+
+
+def test_recursive_splitting_leaves_orphan_headings():
+    """The count the page quotes: chunks of 60 words that are nothing but a heading line."""
+    chunks = [c for doc in load_documents() for c in recursive(doc.text, 60, 0)]
+    orphans = [c for c in chunks if re.fullmatch(r"#{1,6} [^\n]*", c.text.strip())]
+    assert (len(chunks), len(orphans)) == (168, 31)

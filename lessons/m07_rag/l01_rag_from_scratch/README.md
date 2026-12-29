@@ -10,7 +10,7 @@ Chunk, embed, retrieve, generate.
 
 | File                    | What it does                                                                                       |
 | ----------------------- | -------------------------------------------------------------------------------------------------- |
-| `rag.py`                | The whole pipeline in about 100 lines: chunk, retrieve by cosine similarity, build the prompt, ask |
+| `rag.py`                | The whole pipeline in about 140 lines: chunk, retrieve by cosine similarity, build the prompt, ask |
 | `embedder.py`           | `embed` (all-MiniLM-L6-v2, cached) and `toy_embed` (word counting, no model, for tests)            |
 | `corpus.py`, `corpus/`  | The Skerra Station handbook (24 Markdown pages) and 48 questions with evidence quotes              |
 | `evaluate.py`           | Hit rate at k: how often a chunk that contains the evidence is among the k retrieved               |
@@ -47,9 +47,9 @@ uv run python -m lessons.m07_rag.l01_rag_from_scratch.export               # reg
 uv run pytest lessons/m07_rag/l01_rag_from_scratch                         # tests
 ```
 
-The first run downloads the embedding model (about 90 MB). `AIO_LLM=local` also downloads a
+The first run downloads the embedding model, `all-MiniLM-L6-v2` (about 90 MB, Apache-2.0). `AIO_LLM=local` also downloads a
 language model (`Qwen/Qwen3-0.6B` unless `AIO_LOCAL_MODEL` says otherwise; see
-`lessons/common/llm.py`).
+`lessons/common/llm.py`). The recorded answers come from `Qwen/Qwen3-1.7B` (Apache-2.0).
 
 Expected output of the demo (three of the four excerpts shortened here):
 
@@ -90,8 +90,8 @@ Retrieval over the 46 answerable questions of the question set:
 ## How it works
 
 **Index, once.** `chunk_corpus` cuts every document into windows of 80 words in which
-neighbors share 20, so a sentence that falls on a boundary is whole in at least one chunk. The
-24 pages become 100 chunks. The embedding model turns each chunk into a vector of 384 numbers
+neighbors share 20, so a sentence of up to 20 words that falls on a boundary is whole in at
+least one chunk (a longer one can still be cut). The 24 pages become 100 chunks. The embedding model turns each chunk into a vector of 384 numbers
 with length 1. Those 100 vectors, stacked into a matrix, are the entire index.
 
 **Retrieve, per question.** The question is embedded with the same model. Because every vector
@@ -103,7 +103,7 @@ $$\text{score}_i = \cos(q, c_i) = \frac{q \cdot c_i}{\lVert q \rVert \, \lVert c
 `top_k` keeps the 4 highest scores.
 
 **Generate.** `build_prompt` writes the 4 chunks, numbered and labeled with their document
-title, above the question, and a system message tells the model to answer only from those
+title, above the question, and a system prompt tells the model to answer only from those
 excerpts and to say so when they do not contain the answer. The model never sees the rest of
 the handbook.
 
@@ -114,9 +114,9 @@ PN 71-0193?" (rank 36) hinge on one rare word that a sentence embedding blurs. L
 attack those failures with better chunking, faster search, and keyword search with reranking.
 
 **Recorded answers.** `record.py` asked `Qwen/Qwen3-1.7B` (temperature 0) each of the 12
-preset questions twice. Closed-book, it
-answered all 12 with confident inventions: the crossing takes "1.5 to 2 hours", E-417 is "a
-communication error", the wireless password is "Reef123". With retrieval it answered all 8
+preset questions twice. Closed-book, told only that it answers questions about the station, it
+got none of the 12 right: it invented a crossing time ("1.5 to 2 hours"), a dinner hour, a fault
+("a communication error") and a password ("Reef123"), and was vague elsewhere. With retrieval it answered all 8
 questions whose evidence was retrieved correctly, and for the other 4 (two retrieval misses and
 the two questions the handbook cannot answer) it said that the handbook does not say. Twelve
 questions and one small model are an illustration, not a benchmark.

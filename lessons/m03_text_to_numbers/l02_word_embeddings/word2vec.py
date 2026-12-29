@@ -6,8 +6,8 @@ do the job it has to put words that keep the same company close together.
 
 The model is two tables of vectors and nothing else:
 
-    W_in[w]    the vector of word w when it is the center of the window   (V, d)
-    W_out[w]   the vector of word w when it is a neighbor, or "context"  (V, d)
+    W_in[w]    the vector of word w when it is the center of the window   (vocab, dim)
+    W_out[w]   the vector of word w when it is a neighbor, or "context"  (vocab, dim)
 
 The score of a pair is a dot product, ``W_in[center] · W_out[context]``, squashed to a
 probability with a sigmoid. After training, ``W_in`` is what people call the word vectors.
@@ -85,17 +85,17 @@ class SkipGram:
     def __init__(self, vocab_size: int, dim: int, rng: np.random.Generator):
         # float32 halves the memory and is plenty of precision for this.
         self.W_in = rng.uniform(-0.5 / dim, 0.5 / dim, size=(vocab_size, dim)).astype(np.float32)
-        self.W_out = np.zeros((vocab_size, dim), dtype=np.float32)  # both tables are (V, d)
+        self.W_out = np.zeros((vocab_size, dim), dtype=np.float32)  # both tables are (vocab, dim)
 
     def loss_and_gradients(self, center: np.ndarray, targets: np.ndarray):
         """Loss of a batch, and its gradient with respect to the vectors involved.
 
-        ``center`` (B,) holds word ids. ``targets`` (B, 1 + K) holds, for each center,
+        ``center`` (batch,) holds word ids. ``targets`` (batch, 1 + K) holds, for each center,
         the real neighbor in column 0 and K made-up ("negative") words after it.
         """
-        v = self.W_in[center]  # (B, d)
-        u = self.W_out[targets]  # (B, 1 + K, d)
-        scores = np.einsum("bd,bkd->bk", v, u)  # (B, 1 + K) dot product of each pair
+        v = self.W_in[center]  # (batch, dim)
+        u = self.W_out[targets]  # (batch, 1 + K, dim)
+        scores = np.einsum("bd,bkd->bk", v, u)  # (batch, 1 + K) dot product of each pair
         p = sigmoid(scores)  # probability that each pair is real
         labels = np.zeros_like(p)
         labels[:, 0] = 1.0  # only column 0 is a real pair
@@ -103,9 +103,9 @@ class SkipGram:
         # Binary cross-entropy: -log p for the real pair, -log(1 - p) for the made-up ones.
         loss = -(np.log(p[:, 0] + 1e-10) + np.log(1.0 - p[:, 1:] + 1e-10).sum(axis=1)).mean()
 
-        error = p - labels  # (B, 1 + K) the gradient of the loss with respect to each score
-        grad_v = np.einsum("bk,bkd->bd", error, u)  # (B, d)
-        grad_u = error[:, :, None] * v[:, None, :]  # (B, 1 + K, d)
+        error = p - labels  # (batch, 1 + K) the gradient of the loss with respect to each score
+        grad_v = np.einsum("bk,bkd->bd", error, u)  # (batch, dim)
+        grad_u = error[:, :, None] * v[:, None, :]  # (batch, 1 + K, dim)
         return loss, grad_v, grad_u
 
     def train_step(self, center: np.ndarray, targets: np.ndarray, lr: float) -> float:
@@ -154,7 +154,7 @@ def train(
         start = (step % steps_per_epoch) * batch_size
         batch = order[start : start + batch_size]
         made_up = rng.choice(len(counts), size=(batch_size, negatives), p=noise)
-        targets = np.concatenate([contexts[batch][:, None], made_up], axis=1)  # (B, 1 + K)
+        targets = np.concatenate([contexts[batch][:, None], made_up], axis=1)  # (batch, 1 + K)
         step_lr = lr * (1.0 - step / total_steps)  # the learning rate decays linearly to zero
         losses.append(model.train_step(centers[batch], targets, step_lr))
     if on_step is not None:
@@ -175,7 +175,7 @@ def nearest(
     query: np.ndarray, unit_vectors: np.ndarray, k: int = 10, exclude: tuple[int, ...] = ()
 ):
     """Indices and cosine similarities of the ``k`` rows most similar to ``query``."""
-    similarity = unit_vectors @ (query / np.linalg.norm(query))  # (V,)
+    similarity = unit_vectors @ (query / np.linalg.norm(query))  # (vocab,)
     similarity[list(exclude)] = -np.inf
     top = np.argsort(-similarity)[:k]
     return top, similarity[top]

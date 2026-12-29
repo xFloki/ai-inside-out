@@ -3,13 +3,13 @@
 Giving a model knowledge it was not trained on. Each lesson has runnable code here and an
 interactive page on the site.
 
-| Lesson                                             | What you build                                                                                   | Page                                                                                             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| [l01_rag_from_scratch](l01_rag_from_scratch/)      | A complete RAG pipeline in about 100 lines: chunk, embed, retrieve, build the prompt, generate   | [RAG from scratch](https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/)                 |
-| [l02_chunking](l02_chunking/)                      | Four chunkers and a sweep that measures what size, overlap and structure do to retrieval         | [Chunking](https://xfloki.github.io/ai-inside-out/rag/chunking/)                                 |
-| [l03_vector_search](l03_vector_search/)            | Exact search, IVF, HNSW and product quantization in NumPy, measured on 10,000 real embeddings    | [Vector search](https://xfloki.github.io/ai-inside-out/rag/vector-search/)                       |
-| [l04_hybrid_and_rerank](l04_hybrid_and_rerank/)    | BM25, reciprocal rank fusion, a cross-encoder reranker and ColBERT-style late interaction        | [Hybrid search and reranking](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/)     |
-| l05_advanced_rag, l06_evaluating_rag               | Query rewriting, multi-hop and agentic retrieval; evaluation of the whole pipeline               | see the course map                                                                               |
+| Lesson                                          | What you build                                                                                 | Page                                                                                         |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [l01_rag_from_scratch](l01_rag_from_scratch/)   | A complete RAG pipeline in about 100 lines: chunk, embed, retrieve, build the prompt, generate | [RAG from scratch](https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/)             |
+| [l02_chunking](l02_chunking/)                   | Four chunkers and a sweep that measures what size, overlap and structure do to retrieval       | [Chunking](https://xfloki.github.io/ai-inside-out/rag/chunking/)                             |
+| [l03_vector_search](l03_vector_search/)         | Exact search, IVF, HNSW and product quantization in NumPy, measured on 10,000 real embeddings  | [Vector search](https://xfloki.github.io/ai-inside-out/rag/vector-search/)                   |
+| [l04_hybrid_and_rerank](l04_hybrid_and_rerank/) | BM25, reciprocal rank fusion, a cross-encoder reranker and ColBERT-style late interaction      | [Hybrid search and reranking](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) |
+| l05_advanced_rag, l06_evaluating_rag            | Query rewriting, multi-hop and agentic retrieval; evaluation of the whole pipeline             | see the course map                                                                           |
 
 The lessons tell one story. A language model answers from its parameters, so it cannot know what
 it never saw. Retrieval-augmented generation looks the answer up first and pastes what it found

@@ -4,7 +4,7 @@
 
 Corpus: the training split of WikiText-2 (Merity et al., 2016), about 600 Wikipedia
 articles, 1.6 million words after clean-up (10 MB download, cached; text under CC BY-SA).
-Takes about 4 minutes on 4 CPU cores. The checkpoint goes to ``.cache/`` and holds the
+Takes about 3 minutes on 4 CPU cores, no GPU. The checkpoint goes to ``.cache/`` and holds the
 final vectors plus snapshots taken along the way, so the page can replay the training.
 """
 
@@ -18,7 +18,12 @@ import numpy as np
 
 from lessons.common.data import cache_dir, fetch
 from lessons.common.seeds import seed_everything
-from lessons.m03_text_to_numbers.l02_word_embeddings.word2vec import build_vocab, train
+from lessons.m03_text_to_numbers.l02_word_embeddings.word2vec import (
+    build_vocab,
+    nearest,
+    normalize,
+    train,
+)
 
 WIKITEXT2_URL = (
     "https://raw.githubusercontent.com/pytorch/examples/main/"
@@ -70,13 +75,15 @@ def main() -> None:
         if not snapshot_steps:
             wanted.update(round(fraction * total_steps) for fraction in SNAPSHOT_AT)
         if step in wanted:
-            snapshots.append(model.W_in.astype(np.float16))  # (V, d), half precision to save disk
+            snapshots.append(
+                model.W_in.astype(np.float16)
+            )  # (vocab, dim), half precision to save disk
             snapshot_steps.append(step)
         if step % 2000 == 0:
             print(f"step {step:6,} / {total_steps:,}  {time.time() - started:4.0f} s", flush=True)
 
     wanted: set[int] = set()
-    _model, losses = train(
+    model, losses = train(
         ids,
         counts,
         dim=DIM,
@@ -96,7 +103,7 @@ def main() -> None:
         checkpoint_path(),
         words=np.array(words),
         counts=counts,
-        snapshots=np.stack(snapshots),  # (S, V, d)
+        snapshots=np.stack(snapshots),  # (snapshots, vocab, dim)
         snapshot_steps=np.array(snapshot_steps),
         total_steps=np.array(len(losses)),
         loss_curve=loss_curve.astype(np.float32),
@@ -104,6 +111,11 @@ def main() -> None:
         corpus_words=np.array(len(tokens)),
     )
     print(f"Saved {checkpoint_path()} after {time.time() - started:.0f} s")
+
+    unit = normalize(model.W_in)
+    for probe in ("two", "france"):
+        top, _ = nearest(unit[word_to_id[probe]], unit, k=4, exclude=(word_to_id[probe],))
+        print(f"nearest to {probe}: {[words[i] for i in top]}")
 
 
 if __name__ == "__main__":

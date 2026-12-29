@@ -6,7 +6,7 @@ order: 3
 block: B07
 level: intro
 prerequisites: [m01_learning_from_data/l01_linear_regression]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -20,13 +20,19 @@ A model that scores perfectly on the data it studied can be useless on anything 
 
 ## The idea in one sentence
 
-A model is judged by its error on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
+A model is judged by how well it does on data it has not seen, which is called <Term id="generalization">generalization</Term>, so you hold data back and pick the model that does best there, not the one that fits the training data best.
 
 ## Intuition
 
 The dataset has 45 points, and the piece above shows 30 of them. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
 
-The model is a polynomial. Degree 1 is a straight line with 2 weights, counting the intercept $w_0$. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
+The model is a polynomial of degree $d$:
+
+$$
+\hat{y} = w_0 + w_1 x + w_2 x^2 + \dots + w_d x^d
+$$
+
+Degree 1 is the line of the first lesson, where $w_1$ was called $w$ and the intercept $w_0$ was called $b$. This lesson counts $w_0$ as one of the weights, so degree 1 has 2 weights and degree 14 has 15, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
 
 | Degree | Weights | Training error | Validation error |
 | ------ | ------- | -------------- | ---------------- |
@@ -37,13 +43,13 @@ The model is a polynomial. Degree 1 is a straight line with 2 weights, counting 
 
 The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly, and its validation error is 625. Two points do most of that: the curve misses them by 92 and by 27, while half of the validation points are missed by less than 1. It spent its freedom on reproducing the noise. That is <Term id="overfitting">overfitting</Term>.
 
-Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises. Nothing in the training column warns you: the gap between the two columns is the only signal you get.
+Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises. Nothing in the training column warns you. Only the validation column does, so you pick the degree where it is lowest. A large gap between the two columns is the sign of overfitting.
 
 ## Inside
 
-**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
+**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree, and the strength of a penalty you will meet below. These are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
 
-The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. These 15 validation points happen to be a quiet draw: the true curve itself scores 0.036 on them. Picking the best of 150 candidates on the same points adds to the optimism. The test number is the one to report.
+The third set is not a formality. Choosing the best of 150 candidates (15 degrees times 10 penalty strengths) on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. These 15 validation points happen to be a quiet draw: the true curve itself scores 0.036 on them. Picking the best of 150 candidates on the same points adds to the optimism. The test number is the one to report.
 
 **Error has three sources.** Suppose you could repeat the experiment: new noisy measurements at the same 15 positions, the same kind of model fitted again. The piece below does it.
 
@@ -55,7 +61,7 @@ $$
 \mathbb{E}\bigl[(\hat{y} - y)^2\bigr] = \text{bias}^2 + \text{variance} + \sigma^2
 $$
 
-In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. Over 200 repetitions of this experiment:
+In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. For this experiment, with the variance estimated from 200 repetitions:
 
 | Degree | Bias² | Variance | Noise  | Expected error |
 | ------ | ----- | -------- | ------ | -------------- |
@@ -63,7 +69,7 @@ In words: the error you expect is how wrong the model is on average, plus how mu
 | 3      | 0.006 | 0.016    | 0.0625 | 0.085          |
 | 12     | 0.000 | 18.0     | 0.0625 | 18.0           |
 
-The line gives almost the same wrong answer every time. Degree 12 is right on average and far off every single time. The best model is in between, where the sum is smallest. That is the bias-variance tradeoff, and it is the reason the validation curve has the shape of a U.
+The line gives almost the same wrong answer every time. Degree 12 is right on average, and almost every single fit is far off somewhere. The best model is in between, where the sum is smallest. That is the bias-variance tradeoff, and it is the reason the validation curve has the shape of a U.
 
 **<Term id="regularization">Regularization</Term> keeps the freedom and charges for using it.** Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive and negative terms cancel to thread the curve through 15 points. Ridge regression adds a penalty on large weights to the loss:
 
@@ -71,7 +77,7 @@ $$
 \mathcal{L} = \sum_{i=1}^{N} (\hat{y}_i - y_i)^2 + \lambda \sum_{j \ge 1} w_j^2
 $$
 
-The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. (Earlier lessons call this parameter the bias. It is a different thing from the bias of a model family in the section above.)
+The loss is a sum and not a mean, so the same $\lambda$ weighs less when there are more points. The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. ($w_0$ is also called the bias, which is a different thing from the bias of a model family in the section above.) The errors in the tables and in the piece never include the penalty.
 
 Set the degree to 14 in the first piece and raise $\lambda$:
 
@@ -105,7 +111,7 @@ Model selection. The test set appears in exactly one line, after the choice is m
 
 <CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="select" />
 
-`bias_variance.py` repeats the experiment 200 times and measures the two kinds of error directly.
+`bias_variance.py` repeats the experiment 200 times to estimate the variance, and gets the bias from one fit to targets without noise.
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l03_generalization/bias_variance.py"
@@ -126,10 +132,10 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
 ## Pitfalls
 
 - **Choosing on the test set.** The moment you pick a model because of its test error, the test set has become a second validation set and you have no honest number left. Look at it once.
-- **Trusting one small split.** Validation said 0.045 and test said 0.097 for the same model, because 15 points are few. With little data, use cross-validation: rotate which part is held out and average the results.
+- **Trusting one small split.** Validation said 0.045 and test said 0.097 for the same model, because 15 points are few. With little data, use cross-validation: rotate which part is held out and average the results. (The points on this page were drawn with a seed picked for its clean U. Other draws are bumpier and often choose another degree, but degree 14 always loses.)
 - **Leaking.** Anything computed from all the data before splitting carries information from validation into training: a mean used to normalize, a duplicate that lands on both sides, a feature that would not exist at prediction time. Split first, then prepare each part using the training set only.
 - **Reading a low training error as progress.** With enough freedom it always reaches 0. Degree 14 has a training error of 0.000 and is the worst model on the page.
-- **Taking the U as a law for every model.** It is the classical picture and it holds for these polynomials. Large neural networks have far more parameters than training examples and still generalize, and their test error can fall a second time as they grow, which is called double descent (Belkin et al., 2019). Why is not fully understood. What holds everywhere is the method: measure on data you held back.
+- **Taking the U as a law for every model.** It is the classical picture and it holds for these polynomials. Large neural networks can have far more parameters than training examples and still generalize, and their test error can fall a second time as they grow, which is called double descent (Belkin et al., 2019). Why is not fully understood. What holds everywhere is the method: measure on data you held back.
 
 ## Check yourself
 
@@ -183,7 +189,7 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
     'They should have tried more than 50 settings',
   ]}
   answer={1}
-  explain="The reported number is the best of 50 noisy measurements. On this page, the model that scored 0.045 on the 15 points used to choose it scored 0.097 on the test set. Choose on a validation set and measure on the test set once."
+  explain="The reported number is the best of 50 noisy measurements. On this page the chosen model scored 0.045 on validation and 0.097 on the test set. Part of that gap comes from choosing, and most of it from a lucky draw of 15 points. Choose on a validation set and measure on the test set once."
   explanations={[
     'Fitting weights is not the only way to use data. Choosing between models with it is training too, one level up.',
     '',
@@ -193,6 +199,6 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
 
 ## Go deeper
 
-- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009), chapter 7: model assessment and selection, with the bias-variance decomposition and cross-validation in full.
+- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009), [doi:10.1007/978-0-387-84858-7](https://doi.org/10.1007/978-0-387-84858-7), chapter 7: model assessment and selection, with the bias-variance decomposition and cross-validation in full.
 - Hoerl and Kennard, _Ridge Regression: Biased Estimation for Nonorthogonal Problems_ (1970): the penalty used on this page, from the paper that named it.
-- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off_ (2019): where the U stops being the whole story.
+- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off_ (2019), [arXiv:1812.11118](https://arxiv.org/abs/1812.11118): where the U stops being the whole story.

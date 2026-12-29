@@ -25,7 +25,20 @@ export interface AnalogyFamily {
 export interface AnalogiesFile {
   similarities: { a: string; b: string; cosine: number }[];
   king_neighbors: Neighbor[];
-  offset_figures: Record<string, { words: string[]; xy: [number, number][] }>;
+  offset_figures: Record<
+    string,
+    {
+      /** Consecutive words form a pair. */
+      words: string[];
+      xy: [number, number][];
+      /** Share of the 16 vectors' variance that the two drawn axes keep. */
+      explained: number;
+      /** Mean cosine similarity between two of the eight steps, in 300 dimensions. */
+      offset_cosine_mean: number;
+      /** Cosine similarity between the first two steps, in 300 dimensions. */
+      offset_cosine_first: number;
+    }
+  >;
   glove: Record<string, AnalogyFamily>;
   ours: Record<string, AnalogyFamily>;
   our_neighbors: Record<string, Neighbor[]>;

@@ -94,22 +94,25 @@ export function milestoneAt(pos: number, count: number): number {
 
 /**
  * Vertical offsets that keep neighbors in the same lane from sitting on top of each other.
- * Marks closer than `minGap` to the previous mark of their lane alternate above and below
- * the lane line.
+ * Marks closer than `minGap` to the previous mark of their lane form a run, and a run walks
+ * through `levels` (multiples of `offset`): by default above, below, above…
  */
 export function staggerOffsets(
   xs: readonly number[],
   lanes: readonly string[],
   minGap: number,
   offset: number,
+  levels: readonly number[] = [-1, 1],
 ): number[] {
   const out = xs.map(() => 0);
   const last = new Map<string, number>();
+  const place = xs.map(() => 0); // position of each mark in its run
   xs.forEach((x, i) => {
     const previous = last.get(lanes[i]);
     if (previous !== undefined && x - xs[previous] < minGap) {
-      if (out[previous] === 0) out[previous] = -offset;
-      out[i] = -out[previous];
+      if (place[previous] === 0) out[previous] = levels[0] * offset;
+      place[i] = place[previous] + 1;
+      out[i] = levels[place[i] % levels.length] * offset;
     }
     last.set(lanes[i], i);
   });

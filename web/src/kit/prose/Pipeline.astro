@@ -1,0 +1,248 @@
+---
+/**
+ * Pipeline: a process drawn as boxes and arrows on paper, with an optional
+ * arrow back to the start for a loop. It is the light way to show a flow in
+ * the prose: the stages of RAG, a training step, one turn of an agent.
+ *
+ *   import { Pipeline } from '@kit/prose';
+ *
+ *   <Pipeline
+ *     label="One step of training"
+ *     steps={[
+ *       { label: 'Predict', note: 'ŷ = wx + b', kind: 'prob' },
+ *       { label: 'Measure', note: 'the loss', kind: 'grad' },
+ *       { label: 'Find downhill', note: 'the gradient', kind: 'grad' },
+ *       { label: 'Step', note: 'update w and b', kind: 'param' },
+ *     ]}
+ *     loop="repeat until the loss stops falling"
+ *   />
+ *
+ * The boxes appear in order the first time the reader reaches them. On a
+ * phone the row becomes a column. For a flow with messages moving through it,
+ * branches, or anything the learner can play, use `FlowDiagram` from `@kit`
+ * inside a `Piece` instead.
+ */
+import DrawOnce from './DrawOnce.astro';
+import { DATA_KINDS, type DataKind } from '../kinds';
+
+interface PipelineStep {
+  /** The stage, in one to three words. */
+  label: string;
+  /** A second line: what goes in or comes out, a formula in plain text, a number. */
+  note?: string;
+  /** What kind of thing this stage produces; it sets the color of its mark. */
+  kind?: DataKind;
+}
+
+interface Props {
+  /** The stages, in order. Two to six read well in a row. */
+  steps: PipelineStep[];
+  /** Draw an arrow from the last stage back to the first, with this text on it. */
+  loop?: string;
+  /** What the diagram shows, for screen readers. */
+  label: string;
+  /** A sentence under the diagram. */
+  caption?: string;
+}
+
+const { steps, loop, label, caption } = Astro.props;
+
+for (const step of steps) {
+  if (step.kind && !DATA_KINDS.includes(step.kind)) {
+    throw new Error(
+      `Pipeline: unknown kind "${step.kind}" on the step "${step.label}". Use one of: ${DATA_KINDS.join(', ')}.`,
+    );
+  }
+}
+const spoken = `${label}: ${steps.map((s) => s.label).join(', then ')}${loop ? `, then back to the start (${loop})` : ''}.`;
+---
+
+<figure class:list={['pipeline', { 'has-loop': Boolean(loop) }]} style={`--n: ${steps.length}`}>
+  <div class="diagram" role="img" aria-label={spoken}>
+    <ol class="row" aria-hidden="true">
+      {steps.map((step, i) => (
+        <>
+          {i > 0 && (
+            <li class="arrow" data-draw="fade" style={`--i: ${i * 2 - 1}`}>
+              <svg viewBox="0 0 32 12" width="32" height="12">
+                <path d="M1 6h28M24 1.5 29.5 6 24 10.5" />
+              </svg>
+            </li>
+          )}
+          <li class="node" data-draw="fade" style={`--i: ${i * 2}`}>
+            <span class="swatch" style={step.kind ? `--k: var(--c-${step.kind})` : undefined} />
+            <span class="name">{step.label}</span>
+            {step.note && <span class="note">{step.note}</span>}
+          </li>
+        </>
+      ))}
+    </ol>
+    {loop && (
+      <div class="loop" aria-hidden="true" data-draw="fade" style={`--i: ${steps.length * 2}`}>
+        <span class="loop-line" />
+        <span class="loop-text">{loop}</span>
+      </div>
+    )}
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<DrawOnce />
+
+<style>
+  .pipeline {
+    --arrow: 2rem;
+    margin-block: var(--sp-6);
+    margin-inline: auto;
+    padding: 0;
+  }
+  .row {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(calc(var(--n) - 1), minmax(0, 1fr) var(--arrow)) minmax(0, 1fr);
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+  }
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.15rem;
+    margin: 0;
+    padding: var(--sp-3) var(--sp-3) var(--sp-3) calc(var(--sp-3) + 5px);
+    border: 1.5px solid var(--text);
+    border-radius: var(--r-page);
+    background: var(--surface);
+    min-width: 0;
+  }
+  .swatch {
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: 4px;
+    border-radius: 1px;
+    background: var(--k, var(--c-neutral));
+  }
+  .name {
+    font-size: var(--fs-1);
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .note {
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.35;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+  .arrow {
+    display: grid;
+    place-items: center;
+    margin: 0;
+  }
+  .arrow svg {
+    width: 100%;
+    height: auto;
+    max-width: 2rem;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  /* The way back: a bracket under the row, from the middle of the last box to
+     the middle of the first, with an arrowhead pointing up into the first. */
+  .loop {
+    --half: calc((100% - (var(--n) - 1) * var(--arrow)) / var(--n) / 2);
+    position: relative;
+    margin-inline: var(--half);
+    padding-top: var(--sp-4);
+    text-align: center;
+  }
+  .loop-line {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--sp-4);
+    border: 1.5px solid var(--text);
+    border-top: 0;
+    border-radius: 0 0 var(--r-ctl) var(--r-ctl);
+  }
+  .loop-line::before {
+    content: '';
+    position: absolute;
+    left: -5.25px;
+    top: 1px;
+    width: 9px;
+    height: 9px;
+    border-left: 1.5px solid var(--text);
+    border-top: 1.5px solid var(--text);
+    transform: rotate(45deg);
+  }
+  .loop-text {
+    position: relative;
+    top: -0.7em;
+    display: inline-block;
+    padding-inline: var(--sp-3);
+    background: var(--surface);
+    font-size: var(--fs-0);
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+  figcaption {
+    margin-top: var(--sp-3);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+    color: var(--text-2);
+    text-wrap: pretty;
+  }
+
+  /* Narrow: a column, arrows pointing down, the way back along the left edge. */
+  @container (max-width: 30rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .arrow {
+      height: 1.75rem;
+    }
+    .arrow svg {
+      width: 2rem;
+      transform: rotate(90deg);
+    }
+    .has-loop .row {
+      padding-left: var(--sp-6);
+    }
+    .loop {
+      position: static;
+      margin: var(--sp-3) 0 0;
+      padding: 0 0 0 var(--sp-6);
+      text-align: left;
+    }
+    .loop-line {
+      inset: 1.4rem auto 2.1rem 0.5rem;
+      width: var(--sp-5);
+      height: auto;
+      border: 1.5px solid var(--text);
+      border-right: 0;
+      border-radius: var(--r-ctl) 0 0 var(--r-ctl);
+    }
+    .loop-line::before {
+      left: auto;
+      right: 0;
+      top: -5.25px;
+      transform: rotate(135deg);
+    }
+    .loop-text {
+      top: 0;
+      padding: 0;
+    }
+  }
+  .diagram {
+    position: relative;
+  }
+  .pipeline {
+    container-type: inline-size;
+  }
+</style>
