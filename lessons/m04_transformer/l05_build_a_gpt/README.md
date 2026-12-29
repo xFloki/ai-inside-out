@@ -83,12 +83,12 @@ block 4 attention  loss 1.65   right 51%
 block 4 MLP        loss 1.45   right 57%
 ```
 
-`with_transformers` copies the weights into `GPT2LMHeadModel`:
+`with_transformers` copies the trained weights into `GPT2LMHeadModel`:
 
 ```text
 our GPT:           826,368 parameters
 GPT2LMHeadModel:   818,048 parameters (lm_head shares the embedding)
-largest difference between their logits on the same input: 4.8e-07
+largest difference between their logits on the same input: 4.8e-06
 ```
 
 ## Files
@@ -124,15 +124,15 @@ predictions at once, because the causal mask lets position $t$ see only position
 ![The same prompt written at 9 moments of training, next to the loss curve](../../../web/public/media/m04_transformer/l05_build_a_gpt/noise-to-language.gif)
 
 - **The order in which it learns.** Step 25 has the right share of spaces and line breaks. Step
-  100 writes capitals and colons at the start of lines, before any real word. Step 500 writes
+  100 writes capitals and colons at the start of lines, with a few very short words. Step 500 writes
   pronounceable syllables, step 1,000 mostly real words and names. `model.json` holds a sample
   for each checkpoint.
 - **It built its own n-gram window.** In block 1, head 3 puts 100% of its attention on the
   character before and head 4 puts 99% on the one before that. Nobody designed that.
 - **One head tracks line breaks.** Block 2, head 4 spends 66% of its attention on a character
   that makes up 4.2% of the text: a line break says whether a name or a speech comes next.
-- **Attention fetches, the MLP decides.** Reading the residual stream early, the guess gains 2
-  or 3 points of accuracy after each attention step and 6 to 15 points after each MLP.
+- **Attention fetches, the MLP decides.** Reading the residual stream early, the guess gains 1
+  to 3 points of accuracy after each attention step and 6 to 15 points after each MLP.
 - **Training loss flatters.** 1.24 on the training text against 1.48 on unseen text at the end.
 - **One byte per parameter is enough here.** The page loads int8 weights (0.8 MB per checkpoint
   instead of 3.3 MB). On the same windows the loss is 1.448 before and after rounding.

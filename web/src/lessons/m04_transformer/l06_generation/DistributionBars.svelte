@@ -4,6 +4,7 @@
   what is left to draw from; the strip underneath is the wheel the die lands on.
 -->
 <script lang="ts">
+  import { ElementSize } from '@kit';
   import { showChar } from '@lessons/m04_transformer/_shared/gpt';
   import { fmtPct } from '@core/format';
   import { ranked } from './sampling';
@@ -17,11 +18,13 @@
     /** The uniform random number of this step, and the token it selects. */
     u: number;
     chosen: number;
-    columns?: number;
   }
 
-  let { vocab, model, final, u, chosen, columns = 16 }: Props = $props();
+  let { vocab, model, final, u, chosen }: Props = $props();
 
+  // As many columns as fit with a readable percentage above each one.
+  const box = new ElementSize(560, 200);
+  const columns = $derived(Math.min(16, Math.max(6, Math.floor(box.width / 33))));
   const order = $derived(ranked(model));
   const shown = $derived.by(() => {
     const ids = order.slice(0, columns);
@@ -45,7 +48,7 @@
   });
 </script>
 
-<div class="dist">
+<div class="dist" use:box.observe>
   <div
     class="columns"
     style:--n={shown.length}
@@ -59,8 +62,8 @@
       >
         <span class="pct">{final[id] > 0 ? fmtPct(final[id], 0) : '–'}</span>
         <span class="bars">
-          <span class="ghost" style:height={`${(model[id] / top) * 100}%`}></span>
           <span class="fill" style:height={`${(final[id] / top) * 100}%`}></span>
+          <span class="ghost" style:height={`${(model[id] / top) * 100}%`}></span>
         </span>
         <span class="ch">{showChar(vocab[id])}</span>
       </div>
@@ -111,6 +114,7 @@
   }
   .col {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 8.5rem auto;
     gap: 3px;
     justify-items: stretch;
@@ -138,7 +142,7 @@
     border-radius: 2px 2px 0 0;
   }
   .ghost {
-    border: 1px dashed var(--text-3);
+    border: 1px dashed var(--text-2);
     border-bottom: 0;
   }
   .fill {
@@ -206,13 +210,6 @@
   @media (max-width: 30rem) {
     .col {
       grid-template-rows: auto 6.5rem auto;
-    }
-    /* Sixteen labels do not fit a narrow screen: keep the four that matter most. */
-    .col:nth-child(n + 5) .pct {
-      visibility: hidden;
-    }
-    .pct {
-      overflow: visible;
     }
   }
 </style>
