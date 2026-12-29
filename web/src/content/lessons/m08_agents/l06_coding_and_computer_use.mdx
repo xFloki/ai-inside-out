@@ -1,6 +1,6 @@
 ---
 title: Coding agents and computer use
-summary: 'Coding agents, computer use and skills.'
+summary: 'How a model that only writes text can fix a bug or click a button: tools, skills, and checks that answer back.'
 module: m08_agents
 order: 6
 block: B14
@@ -36,9 +36,9 @@ The project splits a list into pages. Its function `page_count(n_items, per_page
 
 The original code uses the first formula and is wrong for 7. The agent's first fix is the second formula. It is right for 7, which is the case in the error message, and wrong for 6, which was fine before. Only the last formula, which rounds up, is right for both.
 
-Look at what the agent had to go on. After the first edit nothing in its <Term id="context-window">context</Term> said that anything was wrong. The next test run added one line, `assert 3 == 2`, and that line contains the answer: for 6 items the code now returns 3 and should return 2. A failing test is a short, exact description of a mistake, written by something that cannot be persuaded.
+Look at what the agent had to go on. After the first edit nothing in its <Term id="context-window">context</Term> said that anything was wrong. The next test run added two lines that contain the answer: `assert 3 == 2` and `where 3 = page_count(6, 3)`. For 6 items the code returns 3 and should return 2. A failing test is a short, exact description of a mistake, written by something that cannot be persuaded.
 
-That is why coding is where <Term id="agent">agents</Term> work best so far. The world they act on answers back, quickly and precisely.
+That is one reason <Term id="agent">agents</Term> took hold in coding early. The world they act on answers back, quickly and precisely.
 
 ## Inside
 
@@ -48,9 +48,9 @@ That is why coding is where <Term id="agent">agents</Term> work best so far. The
 
 **3. Edits are exact replacements.** The model does not rewrite the file. It sends the old text and the new text, and the tool refuses unless the old text appears exactly once. A model that misremembers a line gets an error instead of damaging the file, and the error tells it to read again.
 
-**4. The check is outside the model.** The run ends when the tests pass, and the report "5 tests pass, 0 fail" repeats what a program said. An agent without a check stops when its answer sounds finished.
+**4. The check is outside the model.** The model still decides when to stop, but here it stops on evidence: the last run says 5 passed. Nothing in the loop forces that. A stricter setup runs the tests itself before it accepts the answer.
 
-**5. Skills load instructions when they are needed.** A project may have dozens of procedures: how to fix a test, how to write a changelog, how to release. Putting them all in the system <Term id="prompt">prompt</Term> costs tokens on every call. A **skill** is a folder with a `SKILL.md` file: a name and a one-line description on top, the full instructions below. Only names and descriptions go into the prompt. When a task matches, the model loads the rest. In this run:
+**5. Skills load instructions when they are needed.** A project may have dozens of procedures: how to fix a test, how to write a changelog, how to release. Putting them all in the system <Term id="prompt">prompt</Term> costs tokens on every call. A **skill** is a folder with a `SKILL.md` file: a name and a one-line description on top, the full instructions below. Only names and descriptions go into the prompt. When a task matches, the model calls a fifth tool, `load_skill`, as in call 1 of the replay, and the instructions come back as its result. In this run:
 
 | what is in the context    | tokens |
 | ------------------------- | ------ |
@@ -58,7 +58,7 @@ That is why coding is where <Term id="agent">agents</Term> work best so far. The
 | the one skill that loaded | 172    |
 | the skill that did not    | 0      |
 
-With two skills the saving is 130 tokens. With fifty skills it decides whether the approach is possible at all.
+With two skills the saving is 130 tokens. With fifty skills of this size, it is about 1,800 tokens in every call instead of 9,300, and real skills are often much longer.
 
 ### The same loop on a screen
 
@@ -66,7 +66,9 @@ Some programs have no files to edit and no command to call. **Computer use** giv
 
 <ScreenReplay client:visible />
 
-The observation is now a picture and the action is a pair of pixel coordinates. That changes how it fails. The click at (174, 94) lands on the words "Dark mode" instead of the box beside them, the screen ignores it, and the tool still returns "OK". Only the next screenshot shows an empty box. If the agent had gone straight to Save, it would have saved the wrong settings and reported success.
+This model is scripted too, including the miss. The toy screen reports itself as text, with the position of each element. A real screenshot is an image, and the model has to find the box in its pixels.
+
+So the observation is a picture and the action is a pair of pixel coordinates. That changes how it fails. The click at (174, 94) lands on the words "Dark mode" instead of the box beside them, this screen ignores it, and the tool still returns "OK". Many real forms accept a click on the words, and the model cannot tell which kind it faces without looking again. Only the next screenshot shows an empty box. If the agent had gone straight to Save, it would have saved the wrong settings and reported success.
 
 A test run says what is wrong. A screenshot only shows how things are, and the model has to notice. That is one reason to prefer a file, a command or an API whenever the program offers one, and to look again after every action that matters.
 
@@ -109,9 +111,11 @@ What they do not give you is the check. An agent in a project without tests is t
 <Callout kind="pitfall" title="Letting the agent change the test">
   The quickest way to turn a red test green is to edit the test. An agent told only "make the tests
   pass" may do exactly that. The system prompt and the skill here forbid it, which is a request.
-  Real setups also review the diff or make the test files read-only, which is a guarantee.
+  Real setups enforce it outside the model, for example by restoring the original test files before
+  the final run.
 </Callout>
 
+- **Reading green as correct.** Passing tests say that the tested cases work. Without the test for 6 items, the wrong `+ 1` fix would be all green.
 - **Rerunning only the test that failed.** Call 6 found the new failure because the whole suite ran. A narrower run would have shown green.
 - **Treating the working folder as a sandbox.** Tests are code, and code can read any file and open any connection its process can. Run agents in a container or a virtual machine.
 - **Clicking without looking.** On a screen, "OK" means the click was sent, not that it did something.
