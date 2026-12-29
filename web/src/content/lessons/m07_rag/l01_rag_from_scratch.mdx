@@ -5,7 +5,10 @@ module: m07_rag
 order: 1
 block: B05
 level: core
-prerequisites: []
+prerequisites:
+  - m00_start_here/l02_math_you_need
+  - m03_text_to_numbers/l03_sentence_embeddings
+  - m06_working_with_llms/l01_prompting
 status: ready
 updated: 2026-12-29
 ---
@@ -33,11 +36,11 @@ Ask the model what fault code E-417 means, and it says: "a communication error b
 
 So make it an open-book exam. Put the right page in front of the model, and it reads the answer off the page. The hard part is finding the right page, and you cannot do it by matching words. The question "How long does the boat trip from the mainland take?" shares no important word with the sentence that answers it: "The crossing takes 2 hours and 15 minutes in normal conditions."
 
-Embeddings solve this. An <Term id="embedding">embedding</Term> model turns a text into a vector, and texts with similar meanings get vectors that point in similar directions. Take three chunks with made-up vectors of two numbers: $[1, 0]$, $[0, 1]$ and $[0.6, 0.8]$. A question with the vector $[1, 0]$ scores each chunk by the <Term id="dot-product">dot product</Term>: $1.0$, $0.0$ and $0.6$. The first and the third chunk are retrieved, in that order. The real pipeline does the same with 100 chunks and 384 numbers each: for the boat question, the chunk about the crossing scores 0.630 and the runner-up 0.475.
+Embeddings solve this. An <Term id="embedding">embedding</Term> model turns a text into a vector, and texts with similar meanings get vectors that point in similar directions. Take three chunks with made-up vectors of two numbers: $[1, 0]$, $[0, 1]$ and $[0.6, 0.8]$. A question with the vector $[1, 0]$ scores each chunk by the <Term id="dot-product">dot product</Term>: $1.0$, $0.0$ and $0.6$. Keep the best two: the first and the third chunk, in that order. The real pipeline does the same with 100 chunks and 384 numbers each: for the boat question, the chunk about the crossing scores 0.630 and the runner-up 0.475.
 
 ## Inside: four steps
 
-**1. Chunk.** A whole page is too coarse to retrieve: most of it is about something else. So you cut every document into <Term id="chunk">chunks</Term>, here windows of 80 words in which neighbors share 20. The overlap keeps a sentence that falls on a boundary whole in at least one chunk. The 24 pages become 100 chunks. This happens once, before any question.
+**1. Chunk.** A whole page is too coarse to retrieve: most of it is about something else. So you cut every document into <Term id="chunk">chunks</Term>, here windows of 80 words in which neighbors share 20. The overlap keeps a sentence of up to 20 words that falls on a boundary whole in at least one chunk; a longer one can still be cut. The 24 pages become 100 chunks. This happens once, before any question.
 
 **2. Embed.** The model `all-MiniLM-L6-v2` turns each chunk into a vector $\mathbf{e}_i$ of 384 numbers, scaled to length 1. The 100 vectors, stacked into a matrix $E$ of shape `(100, 384)`, are the entire index. When a question arrives, the same model turns it into a vector $\mathbf{q}$. That is the Embed stage of the scene above.
 
@@ -57,7 +60,7 @@ With $k = 4$ the evidence is retrieved for 89% of the questions; the best chunk 
 
 **4. Augment and generate.** The four chunks are written into the <Term id="prompt">prompt</Term>, numbered, above the question. A system prompt tells the model to use only these excerpts and to say so when they do not contain the answer. The prompt is about 330 words; the handbook is about 5,900. The model sees nothing else of it.
 
-The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, running on a CPU at temperature 0. They are shown unedited. Of the 12 recorded questions, the evidence was retrieved for 8, and the model answered all 8 correctly. For the other 4 (two retrieval misses and two questions the handbook cannot answer) it said the handbook does not say. Asked the same 12 questions without the excerpts, it got none right. It invented a crossing time, a dinner hour, a fault and a password, and where it did not invent, it stayed vague.
+The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited. Of the 12 recorded questions, the evidence was retrieved for 8, and the model answered all 8 correctly. For the other 4 (two retrieval misses and two questions the handbook cannot answer) it said the handbook does not say. Then it got the same 12 questions without the excerpts, told only that it answers questions about Skerra Station, a marine research station. It got none right. It invented a crossing time, a dinner hour, a fault and a password, and where it did not invent, it stayed vague.
 
 That is the answer to the opening question. You do not change the model. You change what it is reading when it answers.
 
@@ -115,7 +118,7 @@ With millions of chunks, comparing the question with every vector becomes the sl
 ## Pitfalls
 
 - **Blaming the model for a retrieval miss.** For "What is Barnacle?" the model says the handbook does not mention it. The handbook does: the chunk is ranked 18, so it never reached the prompt. When an answer is wrong or missing, look at what was retrieved first.
-- **Expecting retrieval to say "nothing found".** It ranks; it does not judge. Ask for a wireless password that the handbook does not contain and you still get four chunks. Only the instruction in the prompt keeps the model from using them to invent one. Without it, the same model answered "Reef123".
+- **Expecting retrieval to say "nothing found".** It ranks; it does not judge. Ask for a wireless password that the handbook does not contain and you still get four chunks. The model has to notice that they do not contain the answer. Here it did, and said so. Without any excerpts, the same model answered "Reef123".
 - **Embedding the question with a different model.** Vectors from two models live in unrelated spaces, and their dot products mean nothing. If you change the embedding model, you embed every chunk again.
 - **Raising k until it works.** At $k = 10$ the evidence is retrieved for 96% of the questions, but the prompt grows to about 800 words, most of them irrelevant, and every one is paid for and read on each question.
 - **Cutting text blindly.** Windows of 80 words start and end mid-sentence and drag headings along. It works here; the next lesson measures what better chunking buys.
@@ -169,14 +172,21 @@ With millions of chunks, comparing the question with every vector becomes the sl
   ]}
 />
 
-<Exercise title="Break the index, then repair it" difficulty="practice">
+<Exercise title="Halve the chunks" difficulty="practice">
   Run `uv run python -m lessons.m07_rag.l01_rag_from_scratch.demo "What is Barnacle?"` and read the four
   retrieved chunks. Then change `CHUNK_SIZE` in `rag.py` to 40 and `CHUNK_OVERLAP` to 10 and run it again. Does
   the right chunk come up? What happens to the hit rates printed at the end?
 
   <Fragment slot="hint">
-    A smaller chunk is about fewer things, so one rare word weighs more in its vector. But a smaller chunk can
-    also cut the evidence in two.
+    Two effects pull against each other. In a smaller chunk one rare word weighs more in the vector. But a
+    smaller chunk also cuts more sentences in two, and carries less context.
+  </Fragment>
+  <Fragment slot="solution">
+    The index grows from 100 to 200 chunks, and everything gets worse. The Barnacle chunk moves up only from
+    rank 18 to rank 15, so it is still missed. The hit rates at 1, 4 and 10 fall from 70%, 89% and 96% to 50%,
+    74% and 87%, and four questions lose their evidence completely, because a boundary cuts the sentence that
+    answers them. Set the constants back to 80 and 20 when you are done: `export.py` refuses to run with any
+    other prompt than the recorded ones.
   </Fragment>
 </Exercise>
 
