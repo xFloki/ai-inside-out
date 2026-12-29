@@ -10,6 +10,7 @@
   import {
     BarList,
     Button,
+    Goal,
     Piece,
     Scene,
     Segmented,
@@ -185,6 +186,10 @@
   const results = $derived(
     Object.entries(record).filter(([id]) => Number(id) !== seed || tl.step >= ENDING),
   );
+  /** You were the unlit, and the ending on screen is yours. */
+  const bluffed = $derived(
+    game !== null && !iAmLit && tl.step >= ENDING && need === null && iWon(game),
+  );
   const wins = $derived(results.filter(([, won]) => won).length);
   const played = $derived(results.length);
   const label = $derived(
@@ -326,6 +331,14 @@
     </section>
   </div>
 
+  {#snippet readout()}
+    <Goal
+      id="win-as-the-unlit"
+      label="Switch your lantern to Unlit and win a match."
+      met={bluffed}
+      success="You bluffed three players with nothing but their own clues."
+    />
+  {/snippet}
   {#snippet controls()}
     <Segmented
       label="Your lantern"

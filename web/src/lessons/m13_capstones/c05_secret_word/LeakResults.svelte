@@ -50,20 +50,22 @@
   grid={false}
   onreset={() => (wiring = 'isolated')}
 >
-  <BarList
-    label="Recorded matches with {wiring === 'isolated'
-      ? 'only the clue'
-      : 'the whole reply'} passed on"
-    items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
-    kind="prob"
-    max={1}
-    compare={other}
-    compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
-    format={(value) => fmtPct(value, 0)}
-  />
+  {#if leak}
+    <BarList
+      label="Recorded matches with {wiring === 'isolated'
+        ? 'only the clue'
+        : 'the whole reply'} passed on"
+      items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
+      kind="prob"
+      max={1}
+      compare={other}
+      compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
+      format={(value) => fmtPct(value, 0)}
+    />
+  {/if}
   <p class="what">
-    <b>Unlit names it</b>: at its second clue, its private guess is the secret word. <b>Votes on unlit</b>:
-    how many of the lit players’ votes hit the right player.
+    <b>Unlit names it</b>: at its second clue, its private guess is the secret word.
+    <b>Votes on unlit</b>: how many of the lit players’ votes hit the right player.
   </p>
   {#snippet readout()}
     <Readout label="matches per setting" value={String(leak?.[wiring].matches ?? 0)} />
