@@ -24,9 +24,13 @@ from lessons.m04_transformer.l02_self_attention.self_attention import (
 
 # region: pytorch
 def self_attention_torch(
-    x: np.ndarray, w_q: np.ndarray, w_k: np.ndarray, w_v: np.ndarray, causal: bool = False
+    x: np.ndarray,
+    w_q: np.ndarray,
+    w_k: np.ndarray,
+    w_v: np.ndarray,
+    causal: bool = False,
 ) -> np.ndarray:
-    """One attention head. Score, mask, softmax and blend happen inside one PyTorch call."""
+    """One head. Score, mask, softmax and blend happen inside one PyTorch call."""
     x = torch.from_numpy(x)
     q, k, v = (x @ torch.from_numpy(w) for w in (w_q, w_k, w_v))  # each (T, d_head)
     return F.scaled_dot_product_attention(q, k, v, is_causal=causal).numpy()

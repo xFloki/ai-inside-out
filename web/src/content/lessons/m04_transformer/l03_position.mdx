@@ -56,7 +56,10 @@ half a day, and no hand ever leaves the dial. The scene at the top uses 16 hands
 only 4 hands the stamp for position 1 is
 
 $$
-[\,0.84,\ 0.54,\ \ 0.10,\ 1.00,\ \ 0.01,\ 1.00,\ \ 0.001,\ 1.00\,]
+\begin{aligned}
+[\,&0.84,\ 0.54,\ \ 0.10,\ 1.00, \\
+&0.01,\ 1.00,\ \ 0.001,\ 1.00\,]
+\end{aligned}
 $$
 
 Each pair is a hand: how far it reaches sideways and how far up. The first hand has turned by 1
@@ -71,7 +74,11 @@ There are three ways to do it in use. They differ in what is stored and where th
 For position $t$ and pair $i$, the original transformer computes two numbers:
 
 $$
-p_{t,\,2i} = \sin(t\,\omega_i) \qquad p_{t,\,2i+1} = \cos(t\,\omega_i) \qquad \omega_i = 10000^{-2i/d_\text{model}}
+\begin{aligned}
+p_{t,\,2i} &= \sin(t\,\omega_i) \\
+p_{t,\,2i+1} &= \cos(t\,\omega_i) \\
+\omega_i &= 10000^{-2i/d_\text{model}}
+\end{aligned}
 $$
 
 $\omega_i$ is the speed of hand $i$ in radians per position. The first hand turns once every 6.28
@@ -96,7 +103,8 @@ position 21. This is what it looked like after training:
 
 <LearnedPositions client:visible />
 
-Neighbors ended up nearly identical: positions 20 and 21 have a cosine similarity of 0.999.
+Neighbors ended up nearly identical: positions 20 and 21 have a <Term id="cosine-similarity">cosine similarity</Term> of 0.999, where 1 means that
+they point the same way.
 Positions 20 and 60 are down to 0.60. The model has learned a smooth notion of distance from text
 alone. Position 0 is an outlier, unlike any other row, probably because the first token of a text
 is a special place. The price of a table is its last row: this model has no vector for position 1,024,
@@ -110,6 +118,19 @@ nothing to the embeddings. Inside every head, it takes the query of the token at
 splits it into pairs of numbers, and rotates pair $i$ by the angle $m\,\omega_i$. Keys get the same
 treatment with their own position $n$. Values are left alone. ($m$ and $n$ are the letters of the
 RoPE paper for two positions. They play the role of $t$ above.)
+
+Rotating a pair $(a, b)$ by an angle $\theta$ is the formula from school geometry:
+
+$$
+\begin{aligned}
+a' &= a\cos\theta - b\sin\theta \\
+b' &= a\sin\theta + b\cos\theta
+\end{aligned}
+$$
+
+Take the pair $(1, 0)$ of a token at position 2, with speed $\omega_i = 1$. The angle is
+$\theta = 2$ radians, and the pair becomes $(-0.42,\ 0.91)$. Its length is still 1. Only the
+direction changed.
 
 The dot product of two arrows depends on their lengths and on the angle between them. Rotating
 both by the same amount changes neither. So after the rotation, pair $i$ contributes a term that
@@ -219,7 +240,7 @@ the attention. `rope_torch` is the function `rope` from above, written for PyTor
     'It stays the same, because both arrows of every pair turn by the same angle',
     'It grows with the position',
     'It drops to 0',
-    'It flips sign every few positions',
+    'It rises and falls as you drag',
   ]}
   answer={0}
   explain="A dot product depends on the lengths of two arrows and the angle between them. Moving query and key by the same number of positions rotates both by the same amount, so the angle between them is unchanged."
@@ -227,7 +248,7 @@ the attention. `rope_torch` is the function `rope` from above, written for PyTor
     '',
     'RoPE has no notion of absolute position in the score. Only the distance matters.',
     'Both arrows of a pair turn by the same angle, so the angle between them and the score stay as they were. The score could only pass through 0 if one of the two moved alone.',
-    'That is what you see when you move only one of the two, so that their distance changes.',
+    'That is what you see when you move only one of the two, because their distance changes. Moving both keeps the distance.',
   ]}
 />
 
@@ -242,11 +263,11 @@ the attention. `rope_torch` is the function `rope` from above, written for PyTor
     'None of them',
   ]}
   answer={0}
-  explain="RoPE gets there first: the task is about a relative distance, one step back, and RoPE gives that to the score directly. The learned table is last, because it has to discover from scratch which rows are neighbors."
+  explain="The task is about a relative distance, one step back, and RoPE gives that to the score directly. The learned table is last because of how it starts: with numbers around 0.02, next to token embeddings around 1, so at first the positions are almost invisible. Started 50 times larger, the same table is the fastest of all. The order says something about this setup, not about which scheme is best."
   explanations={[
     '',
     'The learned table is still near 23% at step 100. It takes about 200 steps.',
-    'It is the slowest of the three. It starts as random numbers.',
+    'It is the slowest of the three here. Its rows start so small that the model barely sees them at first.',
     'Read the values under the chart: one of them is already at 100%.',
   ]}
 />
