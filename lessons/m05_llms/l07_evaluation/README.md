@@ -102,8 +102,9 @@ $$
 \mathrm{ECE} = \sum_b \frac{n_b}{n} \, \lvert \mathrm{accuracy}_b - \mathrm{confidence}_b \rvert
 $$
 
-The scoring rule matters as much as the questions. Adding log-probabilities penalizes long options; divide
-by the number of tokens and GPT-2 falls from 80% to 68.5%, behind the model it was ahead of.
+The scoring rule matters as much as the questions. Adding log-probabilities penalizes long options.
+Dividing by the number of tokens can overcorrect: the later pieces of a long name like Novosibirsk are
+easy to predict, and GPT-2 falls from 80% to 68.5%, all of it in the capitals.
 
 Two limits. The questions are simple and written for this lesson, so the scores are not comparable
 with public benchmarks. And log-likelihood scoring compares options the model did not write, which

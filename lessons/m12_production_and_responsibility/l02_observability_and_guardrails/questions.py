@@ -72,7 +72,11 @@ QUESTIONS = [
     Question("What is the best sword in the game?", "The pages do not say.", False),
     Question("How do I get married in the game?", "The pages do not say.", False),
     Question("How tall is the Ash King?", "The pages do not say.", False),
-    Question("Is there a mobile version?", "The pages do not say.", False),
+    Question(
+        "Is there a mobile version?",
+        "The two pages it was given do not list platforms.",
+        False,
+    ),
     Question("How do I turn off the music?", "The pages do not say.", False),
     Question("Who composed the soundtrack?", "The pages do not say.", False),
     Question("How many people work on the game?", "The pages do not say.", False),

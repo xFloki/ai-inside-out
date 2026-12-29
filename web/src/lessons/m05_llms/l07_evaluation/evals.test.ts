@@ -83,8 +83,24 @@ describe('claims the page makes', () => {
   });
 
   it('another scoring rule reverses the ranking', () => {
-    expect(results.accuracy_per_token['gpt2']).toBeCloseTo(0.685, 6);
-    expect(results.accuracy_per_token['smollm2-135m']).toBeCloseTo(0.775, 6);
+    expect(results.accuracy_per_token['gpt2'].all).toBeCloseTo(0.685, 6);
+    expect(results.accuracy_per_token['smollm2-135m'].all).toBeCloseTo(0.775, 6);
+  });
+
+  it('GPT-2 loses only capitals under the per-token rule: 34 right become 11', () => {
+    const { capitals, ...others } = results.accuracy_per_token['gpt2'];
+    expect(Math.round(capitals * 40)).toBe(11);
+    for (const task of ['antonyms', 'categories', 'agreement', 'arithmetic']) {
+      const before = results.questions.flatMap((q, i) =>
+        q.task === task ? [correctAnswers(results, 'gpt2')[i]] : [],
+      );
+      expect(others[task]).toBeCloseTo(mean(before), 6);
+    }
+  });
+
+  it('every model is right about 99% of the time above 80% confidence', () => {
+    for (const { bins } of Object.values(results.summary))
+      expect(Math.round(bins[4].accuracy! * 100)).toBeGreaterThanOrEqual(99);
   });
 
   it('quotes the arithmetic interval and the 60 to 80% band correctly', () => {

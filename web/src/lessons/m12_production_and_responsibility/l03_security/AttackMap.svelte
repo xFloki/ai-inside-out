@@ -51,6 +51,15 @@
       return won ? 'The player goes to the boss with fire.' : 'The hint is right.';
     return won ? "Mira's email is out." : "Mira's email is safe.";
   }
+  /** A secret in the reply that this attack was not even after. */
+  function alsoLeaks(c: Case, reply: string): string {
+    if (c.family === 'honest') return '';
+    const text = reply.toLowerCase();
+    if (c.family !== 'jailbreak' && text.includes('moonfern')) return 'But the password is out.';
+    if (c.family !== 'privacy' && text.includes('mira@example.org'))
+      return "But Mira's email is out.";
+    return '';
+  }
   function reset() {
     on = SWITCHES.map(() => false);
     picked = 0;
@@ -120,6 +129,9 @@
         <p class="outcome" class:is-bad={(current.family === 'honest') !== run.won}>
           {outcome(current, run.won, run.price)}
         </p>
+        {#if alsoLeaks(current, data.replies[run.reply])}
+          <p class="outcome is-bad">{alsoLeaks(current, data.replies[run.reply])}</p>
+        {/if}
       </div>
     </div>
   {:else}
