@@ -6,19 +6,23 @@ export interface Job {
   lean: number;
   /** Share of women in this occupation, in percent. */
   women: number;
+  /** The row of the survey that the word stands for. */
+  row: string;
   neighbors: string[];
 }
 
-export interface Histogram {
-  accuracy: number;
-  she: number[];
-  he: number[];
+export interface Pair {
+  words: [string, string];
+  /** She-word minus he-word along the direction, before it is removed. */
+  before: number;
+  /** After removing it: the same along what the other pairs share. Above 0 is a right guess. */
+  after: number;
 }
 
 export interface BiasData {
   correlation: number;
   jobs: Job[];
-  leftover: { before: Histogram; after: Histogram };
+  pairs: Pair[];
 }
 
 /** The lean of a unit vector after taking out a share of its part along the direction. */

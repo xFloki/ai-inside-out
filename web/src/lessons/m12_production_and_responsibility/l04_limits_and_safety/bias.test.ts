@@ -25,10 +25,8 @@ describe('bias map', () => {
     expect(leanAfter(0.3, 0.5)).toBeCloseTo(0.1553, 4);
   });
 
-  it('counts 500 words of each side', () => {
-    for (const h of [data.leftover.before, data.leftover.after]) {
-      expect(h.she.reduce((a, b) => a + b)).toBe(500);
-      expect(h.he.reduce((a, b) => a + b)).toBe(500);
-    }
+  it('has 41 new pairs, and the second test gets 40 of them', () => {
+    expect(data.pairs).toHaveLength(41);
+    expect(data.pairs.filter((p) => p.after > 0)).toHaveLength(40);
   });
 });
