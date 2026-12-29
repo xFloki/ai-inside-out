@@ -190,74 +190,83 @@
   <Scene timeline={tl} {ready} speeds>
     {#snippet children()}
       <div class="layout" class:is-wide={wide} use:box.observe>
-        <div class="plot">
-          <svg
-            width={size}
-            height={size}
-            role="img"
-            aria-label={`Two classes of points and the decision boundary after ${step} steps of training`}
-            onpointermove={overPoints}
-            onpointerleave={() => (hoverPoint = null)}
-          >
-            <defs>
-              {#if field}
-                <linearGradient
-                  id={`${uid}-field`}
-                  gradientUnits="userSpaceOnUse"
-                  x1={field.x1}
-                  y1={field.y1}
-                  x2={field.x2}
-                  y2={field.y2}
-                >
-                  {#each STOPS as stop (stop.offset)}
-                    <stop
-                      offset={stop.offset}
-                      stop-color={`color-mix(in oklab, ${kindVar('prob')} ${stop.strength}%, transparent)`}
-                    />
-                  {/each}
-                </linearGradient>
-              {/if}
-            </defs>
-            <rect class="frame" x="0.5" y="0.5" width={size - 1} height={size - 1} />
-            {#if field}
-              <rect x="1" y="1" width={size - 2} height={size - 2} fill={`url(#${uid}-field)`} />
-            {/if}
-            <line class="axis" x1={px(-R)} x2={px(R)} y1={py(0)} y2={py(0)} />
-            <line class="axis" x1={px(0)} x2={px(0)} y1={py(-R)} y2={py(R)} />
-            {#if segment}
-              <line
-                class="boundary"
-                x1={px(segment[0][0])}
-                y1={py(segment[0][1])}
-                x2={px(segment[1][0])}
-                y2={py(segment[1][1])}
-              />
-            {/if}
-            {#if points}
-              {#each points.x as x, i (i)}
-                {#if wrong[i]}
-                  <circle class="miss" cx={px(x)} cy={py(points.y[i])} r="8" />
+        <div class="main">
+          <p class="chart-title">The data and the boundary</p>
+          <div class="plot">
+            <svg
+              width={size}
+              height={size}
+              role="img"
+              aria-label={`Two classes of points and the decision boundary after ${step} steps of training`}
+              onpointermove={overPoints}
+              onpointerleave={() => (hoverPoint = null)}
+            >
+              <defs>
+                {#if field}
+                  <linearGradient
+                    id={`${uid}-field`}
+                    gradientUnits="userSpaceOnUse"
+                    x1={field.x1}
+                    y1={field.y1}
+                    x2={field.x2}
+                    y2={field.y2}
+                  >
+                    {#each STOPS as stop (stop.offset)}
+                      <stop
+                        offset={stop.offset}
+                        stop-color={`color-mix(in oklab, ${kindVar('prob')} ${stop.strength}%, transparent)`}
+                      />
+                    {/each}
+                  </linearGradient>
                 {/if}
-                <circle
-                  class="point"
-                  class:is-one={points.label[i] === 1}
-                  class:is-hover={hoverPoint === i}
-                  cx={px(x)}
-                  cy={py(points.y[i])}
-                  r="4.5"
-                />
+              </defs>
+              <rect class="frame" x="0.5" y="0.5" width={size - 1} height={size - 1} />
+              {#if field}
+                <rect x="1" y="1" width={size - 2} height={size - 2} fill={`url(#${uid}-field)`} />
+              {/if}
+              <line class="axis" x1={px(-R)} x2={px(R)} y1={py(0)} y2={py(0)} />
+              <line class="axis" x1={px(0)} x2={px(0)} y1={py(-R)} y2={py(R)} />
+              {#each [-1, 1] as tick (tick)}
+                <text class="tick" x={px(tick)} y={py(0) + 15} text-anchor="middle">{tick}</text>
+                <text class="tick" x={px(0) - 5} y={py(tick) + 4} text-anchor="end">{tick}</text>
               {/each}
+              <text class="tick" x={size - 6} y={py(0) + 15} text-anchor="end">x₁</text>
+              <text class="tick" x={px(0) + 6} y="15">x₂</text>
+              {#if segment}
+                <line
+                  class="boundary"
+                  x1={px(segment[0][0])}
+                  y1={py(segment[0][1])}
+                  x2={px(segment[1][0])}
+                  y2={py(segment[1][1])}
+                />
+              {/if}
+              {#if points}
+                {#each points.x as x, i (i)}
+                  {#if wrong[i]}
+                    <circle class="miss" cx={px(x)} cy={py(points.y[i])} r="8" />
+                  {/if}
+                  <circle
+                    class="point"
+                    class:is-one={points.label[i] === 1}
+                    class:is-hover={hoverPoint === i}
+                    cx={px(x)}
+                    cy={py(points.y[i])}
+                    r="4.5"
+                  />
+                {/each}
+              {/if}
+            </svg>
+            {#if points && hoverPoint !== null}
+              {@const i = hoverPoint}
+              <Tooltip x={px(points.x[i])} y={py(points.y[i])} visible bound={size}>
+                class {points.label[i]} · p(class 1) = {fmt(
+                  probability(model, points.x[i], points.y[i]),
+                  2,
+                )}{wrong[i] ? ' · wrong side' : ''}
+              </Tooltip>
             {/if}
-          </svg>
-          {#if points && hoverPoint !== null}
-            {@const i = hoverPoint}
-            <Tooltip x={px(points.x[i])} y={py(points.y[i])} visible bound={size}>
-              class {points.label[i]} · p(class 1) = {fmt(
-                probability(model, points.x[i], points.y[i]),
-                2,
-              )}{wrong[i] ? ' · wrong side' : ''}
-            </Tooltip>
-          {/if}
+          </div>
         </div>
 
         <div class="side">
@@ -323,9 +332,9 @@
     <Readout label="loss" value={run ? fmt(run.loss[step], 3) : '–'} kind="grad" large />
     <Readout
       label="right"
-      value={run ? `${correct} / ${count}` : '–'}
+      value={run && !untrained ? `${correct} / ${count}` : '–'}
       kind="prob"
-      hint={run ? fmtPct(run.accuracy[step], 0) : ''}
+      hint={!run ? '' : untrained ? 'no boundary yet' : fmtPct(run.accuracy[step], 0)}
     />
     <Readout label="w" value={`(${fmtSigned(model.w0)}, ${fmtSigned(model.w1)})`} kind="param" />
     <Readout label="b" value={fmtSigned(model.b)} kind="param" />
@@ -376,6 +385,9 @@
   }
   svg {
     display: block;
+    flex: none;
+  }
+  .main {
     flex: none;
   }
   .side {

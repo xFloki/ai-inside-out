@@ -58,7 +58,7 @@
   let custom = $state<{ m: Mat2; t: number } | null>(null);
 
   // One step per preset after the identity: fold back, then apply the next matrix.
-  const tl = new Timeline({ duration: 10, steps: NAMES.length - 1 });
+  const tl = new Timeline({ duration: 12, steps: NAMES.length - 1 });
   const uid = $props.id();
 
   onMount(async () => {
@@ -82,16 +82,18 @@
     if (live) return live;
     const from = matrixOf(tl.step);
     const to = matrixOf(tl.step + 1);
-    if (tl.step === 0) return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.08, 0.9)));
-    if (tl.stepT <= 0.32) return blendFromIdentity(from, 1 - easeInOut(phase(tl.stepT, 0, 0.3)));
-    return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.36, 0.92)));
+    if (tl.step === 0) return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.06, 0.6)));
+    if (tl.stepT <= 0.24) return blendFromIdentity(from, 1 - easeInOut(phase(tl.stepT, 0, 0.22)));
+    return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.26, 0.62)));
   });
 
   // Which preset the picture is showing (or heading to), for the keys and the description.
   const boundary = $derived(Math.round(tl.t / tl.stepDuration));
   const atRest = $derived(Math.abs(tl.t / tl.stepDuration - boundary) < 1e-6);
-  // In the first third of a step the previous matrix is being undone.
-  const folding = $derived(!atRest && tl.step > 0 && tl.stepT <= 0.34);
+  // In the first quarter of a step the previous matrix is being undone.
+  const folding = $derived(!atRest && tl.step > 0 && tl.stepT <= 0.25);
+  // The last third of a step holds still, so the description can be read next to the result.
+  const arrived = $derived(atRest || (!folding && tl.stepT >= 0.62));
   const presetIndex = $derived(atRest ? boundary : folding ? tl.step : tl.step + 1);
   const selected = $derived<Name | 'Custom'>(live ? 'Custom' : NAMES[presetIndex]);
   const description = $derived(
@@ -99,11 +101,17 @@
       ? 'Your own matrix. Its two columns are the two arrows you can drag.'
       : folding
         ? 'Undoing it: every point slides back to where it started.'
-        : (presets[presetIndex]?.description ?? ''),
+        : arrived
+          ? (presets[presetIndex]?.description ?? '')
+          : `Applying ${NAMES[presetIndex]}: watch the two blue arrows.`,
   );
 
   const det = $derived(determinant(shown));
   const image = $derived(apply(shown, probe));
+  // v and Mv share a tip near the identity: one label is enough there.
+  const apart = $derived(Math.hypot(image[0] - probe[0], image[1] - probe[1]));
+  // After a flip the columns swap sides, and so do their labels.
+  const side = $derived(det < 0 ? -1 : 1);
   const c1 = $derived(columnOf(shown, 0));
   const c2 = $derived(columnOf(shown, 1));
 
@@ -208,7 +216,7 @@
                 color="var(--text-3)"
                 width={1.75}
                 dashed
-                label="v"
+                label={apart > 0.5 ? 'v' : undefined}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -216,7 +224,7 @@
                 x2={scale.x(image[0])}
                 y2={scale.y(image[1])}
                 color={kindVar('vector')}
-                label="Mv"
+                label={apart < 0.01 ? 'v = Mv' : 'Mv'}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -226,7 +234,7 @@
                 color={colorJ}
                 width={3}
                 label="col 2"
-                labelSide={-1}
+                labelSide={side === 1 ? -1 : 1}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -236,7 +244,7 @@
                 color={colorI}
                 width={3}
                 label="col 1"
-                labelSide={1}
+                labelSide={side}
               />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />
@@ -278,8 +286,10 @@
           <p class="eq">
             M<b>v</b> = {num(probe[0])} ·
             <span class="entry" style:--mark={colorI}>{vecLabel(c1)}</span>
-            + {num(probe[1])} ·
-            <span class="entry" style:--mark={colorJ}>{vecLabel(c2)}</span>
+            <span class="term">
+              + {num(probe[1])} ·
+              <span class="entry" style:--mark={colorJ}>{vecLabel(c2)}</span>
+            </span>
           </p>
           <p class="eq">= <strong>{vecLabel(image)}</strong></p>
           <p class="note">{description}</p>
@@ -390,6 +400,9 @@
   .eq {
     margin: var(--sp-3) 0 0;
     line-height: 1.5;
+  }
+  .term {
+    white-space: nowrap;
   }
   .eq + .eq {
     margin-top: 0;

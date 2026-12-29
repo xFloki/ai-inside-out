@@ -5,8 +5,8 @@ module: m01_learning_from_data
 order: 2
 block: B07
 level: intro
-prerequisites: [m01_learning_from_data/l01_linear_regression]
-status: ready
+prerequisites: [m00_start_here/l02_math_you_need, m01_learning_from_data/l01_linear_regression]
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -91,13 +91,13 @@ Each point pulls on the weights with a strength equal to its error, $p_i - y_i$.
 
 **<Term id="gradient-descent">Gradient descent</Term> does the rest.** Start at $\mathbf{w} = (0, 0)$, $b = 0$. Every probability is 0.5, so the loss starts at 0.69 on any dataset. Then repeat $\mathbf{w} \leftarrow \mathbf{w} - \eta\, \partial \mathcal{L} / \partial \mathbf{w}$, and the same for $b$, where $\eta$ is the <Term id="learning-rate">learning rate</Term>. On Blobs with $\eta = 1$, 200 steps bring the loss to 0.07 with 117 of 120 points on the correct side.
 
-**More than two classes need one more idea.** With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function you met in the same lesson, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
+**More than two classes need one more idea.** With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
 
 **And that is the limit of this model.** Whatever the weights, the boundary is a straight line. Switch the piece to Moons and it stops at 101 of 120 (102 with more training). No straight line gets more than 106. On Circles, where one class surrounds the other, it gets 71 of 120 and a loss of 0.68, hardly better than the 0.69 of knowing nothing. More steps do not help, because no straight line separates a ring from its center. Bending the boundary takes a model that can bend, and that is the neural network of module 2.
 
 ## Code
 
-The whole model is six short functions in `logistic.py`, shown below. The sigmoid, and the two functions that use it. Look for the single `@`: it computes the logits of every point at once.
+The whole model is six short functions in `logistic.py`, shown below. The sigmoid, then the logit of every point, then the two combined into a probability. Look for the single `@`: it computes the logits of every point at once.
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l02_classification/logistic.py"
@@ -138,8 +138,8 @@ On Moons, 3,000 steps of the from-scratch version and scikit-learn land on the s
 ## Pitfalls
 
 - **Watching accuracy and not the loss.** Accuracy only counts sides. On Blobs it reaches 117 of 120 after one step and stays there, while the loss goes on falling from 0.59 to 0.07 as the model grows more confident where it is right. Train on the loss and report both.
-- **Using squared error on a probability.** With squared error, the gradient through the sigmoid is multiplied by $p(1 - p)$. For a point of class 0 with a logit of 6, that factor is 0.0025, so the model learns slowest where it is most wrong. With cross-entropy the same point has a gradient of 0.9975.
-- **Reading the probability as a measured frequency.** A value of 0.98 says the point is far from the line. It matches "98 of 100 such points are class 1" only if the model is calibrated, and you find that out by checking on data the model did not train on.
+- **Using squared error on a probability.** With squared error, the gradient through the sigmoid is multiplied by $p(1 - p)$. For a point of class 0 with a logit of 6, that factor is 0.0025, so the model learns slowest where it is most wrong. With cross-entropy that factor is gone, and the gradient with respect to the logit is the error itself, 0.9975.
+- **Reading the probability as a measured frequency.** A value of 0.98 says the logit is large: the point is far from the line, or the weights are large. It matches "98 of 100 such points are class 1" only if the model is calibrated, and you find that out by checking on data the model did not train on.
 - **Turning the learning rate up to go faster.** On Blobs and Moons, $\eta = 10$ is the fastest of the three rates. On Circles the same rate overshoots: the loss ends at 0.93, above the 0.69 it started from, and the accuracy is back at 50%. Whether a rate is too large depends on the data.
 - **Expecting more training to fix the wrong model.** On Circles no straight line gets more than 91 of 120, however long you train. Check whether the model can represent the answer at all before tuning anything.
 
@@ -197,5 +197,5 @@ On Moons, 3,000 steps of the from-scratch version and scikit-learn land on the s
 ## Go deeper
 
 - Cox, _The Regression Analysis of Binary Sequences_ (1958): an early and influential statistical treatment of this model. Berkson had introduced the logit model in 1944.
-- Murphy, _Probabilistic Machine Learning: An Introduction_ (2022), chapter 10: the full treatment, including more than two classes, where the sigmoid becomes the softmax.
-- Guo et al., _On Calibration of Modern Neural Networks_ (2017): what it means for a predicted probability to be trustworthy, and how to measure it.
+- Murphy, _Probabilistic Machine Learning: An Introduction_ (2022), free at [probml.github.io](https://probml.github.io/pml-book/), chapter 10: the full treatment, including more than two classes, where the sigmoid becomes the softmax.
+- Guo et al., _On Calibration of Modern Neural Networks_ (2017), [arXiv:1706.04599](https://arxiv.org/abs/1706.04599): what it means for a predicted probability to be trustworthy, and how to measure it.

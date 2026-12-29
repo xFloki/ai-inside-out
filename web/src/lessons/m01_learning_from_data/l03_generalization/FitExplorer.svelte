@@ -91,7 +91,7 @@
   const wide = $derived(box.width >= 700);
   const plotW = $derived(wide ? Math.round(box.width * 0.58) : box.width);
   const chartW = $derived(wide ? box.width - plotW - 20 : box.width);
-  const plotH = $derived(wide ? 340 : 220);
+  const plotH = $derived(wide ? 325 : 220);
   const chartH = $derived(wide ? 290 : 200);
 
   // ------------------------------------------------------------ the fit plot
@@ -237,10 +237,10 @@
     // Judged against the best of every degree and every λ, not against this λ alone.
     const rowBest = fits.val_mse[lamIndex][bestDegree];
     if (valError <= 1.6 * globalBest)
-      return `A good fit: the validation error is at or near ${fmtError(globalBest)}, the lowest any setting reaches.`;
+      return `A good fit: the validation error is close to ${fmtError(globalBest)}, the lowest any setting reaches.`;
     if (degree > bestDegree)
       return 'Overfitting: the training error keeps falling while the validation error climbs. The curve is fitting the noise.';
-    if (rowBest > 1.6 * globalBest && valError <= 1.1 * rowBest)
+    if (degree > 0 && rowBest > 1.6 * globalBest && valError <= 1.1 * rowBest)
       return `Underfitting: the penalty is too strong. No degree does much better at this λ, and the validation error is ${(valError / globalBest).toFixed(1)} times the best fit's.`;
     return 'Underfitting: the curve is too stiff to follow the pattern. Both errors are high.';
   });
@@ -268,65 +268,80 @@
   source={view === 'validation'
     ? 'lessons/m01_learning_from_data/l03_generalization/polyfit.py'
     : 'lessons/m01_learning_from_data/l03_generalization/bias_variance.py'}
+  grid={false}
   onreset={reset}
 >
   <Scene timeline={tl} {ready}>
     {#snippet children()}
       <div class="layout" class:is-wide={wide} use:box.observe>
-        <div class="plot">
-          <svg
-            width={plotW}
-            height={plotH}
-            role="img"
-            aria-label={`A polynomial of degree ${degree} fitted to 15 training points`}
-            onpointermove={overPlot}
-            onpointerleave={() => (hoverPoint = null)}
-          >
-            <defs>
-              <clipPath id={`${uid}-plot`}>
-                <rect
-                  x={P.left}
-                  y={P.top}
-                  width={Math.max(0, plotW - P.left - P.right)}
-                  height={plotH - P.top - P.bottom}
-                />
-              </clipPath>
-            </defs>
-            <line class="axis" x1={px(-1)} x2={px(1)} y1={py(0)} y2={py(0)} />
-            {#each [-1, -0.5, 0.5, 1] as tick (tick)}
-              <text class="tick" x={px(tick)} y={plotH - 6} text-anchor="middle">{tick}</text>
-            {/each}
-            {#each [-2, -1, 0, 1, 2] as tick (tick)}
-              <text class="tick" x={P.left - 6} y={py(tick) + 4} text-anchor="end">{tick}</text>
-            {/each}
-            {#if dataset && fits}
-              <g clip-path={`url(#${uid}-plot)`}>
-                {#if showTruth || view === 'bias-variance'}
-                  <path class="truth" d={truthPath} />
-                {/if}
-                {#if view === 'bias-variance'}
-                  {#each replayPaths as d, r (r)}
-                    <path class="replay" {d} />
-                  {/each}
-                  <path class="fit" d={averagePath} />
-                {:else}
-                  <path class="fit" d={fitPath} />
-                  {#each dataset.val.x as x, i (i)}
-                    <circle class="val" cx={px(x)} cy={py(dataset.val.y[i])} r="4" />
-                  {/each}
-                  <!-- Only this view: the replays in the other view each have their own points. -->
-                  {#each dataset.train.x as x, i (i)}
-                    <circle class="train" cx={px(x)} cy={py(dataset.train.y[i])} r="4.5" />
-                  {/each}
-                {/if}
-              </g>
+        <div class="main">
+          <p class="chart-title">
+            {view === 'validation'
+              ? 'The points and the fitted curve'
+              : 'Eight fits and their average'}
+          </p>
+          <div class="plot">
+            <svg
+              width={plotW}
+              height={plotH}
+              role="img"
+              aria-label={`A polynomial of degree ${degree} fitted to 15 training points`}
+              onpointermove={overPlot}
+              onpointerleave={() => (hoverPoint = null)}
+            >
+              <defs>
+                <clipPath id={`${uid}-plot`}>
+                  <rect
+                    x={P.left}
+                    y={P.top}
+                    width={Math.max(0, plotW - P.left - P.right)}
+                    height={plotH - P.top - P.bottom}
+                  />
+                </clipPath>
+              </defs>
+              {#each [-2, -1, 1, 2] as tick (tick)}
+                <line class="grid" x1={px(-1)} x2={px(1)} y1={py(tick)} y2={py(tick)} />
+              {/each}
+              <line class="axis" x1={px(-1)} x2={px(1)} y1={py(0)} y2={py(0)} />
+              {#each [-1, -0.5, 0, 0.5, 1] as tick (tick)}
+                <text class="tick" x={px(tick)} y={plotH - 6} text-anchor="middle">{tick}</text>
+              {/each}
+              {#each [-2, -1, 0, 1, 2] as tick (tick)}
+                <text class="tick" x={P.left - 6} y={py(tick) + 4} text-anchor="end">{tick}</text>
+              {/each}
+              <text class="tick" x={px(0.75)} y={plotH - 6} text-anchor="middle">x</text>
+              <text class="tick" x={P.left - 6} y={py(1.5) + 4} text-anchor="end">y</text>
+              {#if dataset && fits}
+                <g clip-path={`url(#${uid}-plot)`}>
+                  {#if showTruth && view === 'validation'}
+                    <path class="truth" d={truthPath} />
+                  {/if}
+                  {#if view === 'bias-variance'}
+                    {#each replayPaths as d, r (r)}
+                      <path class="replay" {d} />
+                    {/each}
+                    <path class="fit" d={averagePath} />
+                    <!-- On top: at a high degree the average covers the pattern exactly. -->
+                    <path class="truth is-over" d={truthPath} />
+                  {:else}
+                    <path class="fit" d={fitPath} />
+                    {#each dataset.val.x as x, i (i)}
+                      <circle class="val" cx={px(x)} cy={py(dataset.val.y[i])} r="4" />
+                    {/each}
+                    <!-- Only this view: the replays in the other view each have their own points. -->
+                    {#each dataset.train.x as x, i (i)}
+                      <circle class="train" cx={px(x)} cy={py(dataset.train.y[i])} r="4.5" />
+                    {/each}
+                  {/if}
+                </g>
+              {/if}
+            </svg>
+            {#if hoverPoint}
+              <Tooltip x={px(hoverPoint.x)} y={py(hoverPoint.y)} visible bound={plotW}>
+                {hoverPoint.set} · x = {hoverPoint.x.toFixed(2)}, y = {hoverPoint.y.toFixed(2)}
+              </Tooltip>
             {/if}
-          </svg>
-          {#if hoverPoint}
-            <Tooltip x={px(hoverPoint.x)} y={py(hoverPoint.y)} visible bound={plotW}>
-              {hoverPoint.set} · x = {hoverPoint.x.toFixed(2)}, y = {hoverPoint.y.toFixed(2)}
-            </Tooltip>
-          {/if}
+          </div>
         </div>
 
         <div class="side">
@@ -490,13 +505,16 @@
         kind="grad"
         large
       />
-      <Legend
-        items={[
-          { kind: 'prob', label: 'average of all fits (thick)', mark: 'line' },
-          { kind: 'prob', label: '8 single fits (thin)', mark: 'line' },
-          { kind: 'neutral', label: 'hidden pattern', mark: 'dash' },
-        ]}
-      />
+      <ul class="key" aria-label="Legend of the curves">
+        {#each [['fit', 'average of all fits'], ['replay', '8 single fits'], ['truth is-over', 'hidden pattern']] as [mark, label] (mark)}
+          <li>
+            <svg width="26" height="8" aria-hidden="true">
+              <line class={mark} x1="1" x2="25" y1="4" y2="4" />
+            </svg>
+            {label}
+          </li>
+        {/each}
+      </ul>
     {/if}
   {/snippet}
 
@@ -541,6 +559,13 @@
     display: block;
     flex: none;
   }
+  .grid {
+    stroke: var(--grid);
+    stroke-width: 1;
+  }
+  .truth.is-over {
+    stroke: var(--text);
+  }
   .axis {
     stroke: var(--text-3);
     stroke-width: 1;
@@ -558,12 +583,15 @@
     position: relative;
     flex: none;
   }
+  .main {
+    flex: none;
+  }
   .side {
     min-width: 0;
   }
   .chart {
     cursor: pointer;
-    touch-action: none;
+    touch-action: pan-y;
   }
   .chart-title {
     margin: 0 0 var(--sp-2);
@@ -617,9 +645,8 @@
     stroke-width: 1.5;
   }
   .noise {
-    stroke: var(--text-3);
+    stroke: var(--text-2);
     stroke-width: 1;
-    stroke-dasharray: 2 4;
   }
   .cursor {
     stroke: var(--text-2);
@@ -636,12 +663,12 @@
   }
   .series.is-train,
   .series.is-bias {
-    stroke: color-mix(in oklab, var(--c-grad) 62%, var(--surface));
+    stroke: color-mix(in oklab, var(--c-grad) 85%, var(--surface));
     stroke-width: 2;
     stroke-dasharray: 6 4;
   }
   .series.is-variance {
-    stroke: color-mix(in oklab, var(--c-grad) 62%, var(--surface));
+    stroke: color-mix(in oklab, var(--c-grad) 85%, var(--surface));
     stroke-width: 2;
     stroke-dasharray: 2 4;
   }

@@ -14,7 +14,7 @@ Vectors, the dot product, matrices as transformations, derivatives as slopes, an
 | `matrices.py`       | A matrix as a transformation: columns, determinant, rotation, scaling, shear, composition |
 | `derivatives.py`    | Slope of a secant line, numerical derivative, gradient of a function of two inputs        |
 | `probability.py`    | Softmax, sampling, frequencies, expected value, surprise                                  |
-| `with_libraries.py` | The same operations in one line of NumPy each, and derivatives from PyTorch autograd      |
+| `with_libraries.py` | The linear algebra in one line of NumPy each; softmax and derivatives from PyTorch      |
 | `export.py`         | Writes the data the page shows to `web/public/data/m00_start_here/l02_math_you_need/`     |
 | `test_math.py`      | Every function checked against a value you can compute by hand                            |
 
@@ -53,7 +53,7 @@ Four ideas carry almost all of the math in this course, and each one is a few li
 - **Matrices.** A matrix moves every point of space at once. Its columns are where the basis
   arrows `(1, 0)` and `(0, 1)` land, and `M @ v` is "`v[0]` of the first column plus `v[1]` of the
   second". The determinant is the factor by which areas grow. A layer of a neural network is one
-  such transformation followed by a bend.
+  such transformation plus a shift, followed by a nonlinear function.
 - **Derivatives.** The derivative is the slope of a curve at a point. `derivatives.py` measures it
   by taking two nearby points and dividing rise by run, then does the same for each input of a
   function of two inputs to get the gradient. Training walks against the gradient of the loss.
