@@ -5,7 +5,7 @@ export default defineQuestions([
     type: 'choice',
     id: 'which-pattern',
     question:
-      'A tool must answer "which of our 300 files use the old payment function, and what does each need?" You cannot know the subtasks before reading the request. Which pattern fits?',
+      'A tool writes a guide for whatever a customer asks for. Some requests need two sections, others four, and you only know after reading the request. Which pattern fits?',
     options: [
       'Orchestrator-workers: one call writes the list of subtasks, workers do them',
       'Prompt chaining: a fixed list of steps, each with its own prompt',

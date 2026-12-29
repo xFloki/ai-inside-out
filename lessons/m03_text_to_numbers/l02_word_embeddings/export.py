@@ -228,6 +228,13 @@ def answer_analogies(words: list[str], unit: np.ndarray) -> dict:
     return families
 
 
+def analogy_rank(a: str, b: str, c: str, answer: str, words: list[str], unit: np.ndarray) -> int:
+    """Place of ``answer`` (1 = first) among the replies to "a is to b as c is to ?"."""
+    index = {word: i for i, word in enumerate(words)}
+    ranking, _ = analogy(index[a], index[b], index[c], unit, k=len(words))
+    return int(np.flatnonzero(ranking == index[answer])[0]) + 1
+
+
 def export_analogies(
     ours: tuple[list[str], np.ndarray], glove: tuple[list[str], np.ndarray]
 ) -> None:
@@ -256,6 +263,10 @@ def export_analogies(
         "similarities": similarities,
         "king_neighbors": king,
         "offset_figures": figures,
+        "nurse_rank": {
+            "man_to_woman": analogy_rank("man", "woman", "doctor", "nurse", words, unit),
+            "woman_to_man": analogy_rank("woman", "man", "doctor", "nurse", words, unit),
+        },
         "glove": answer_analogies(words, unit),
         "ours": answer_analogies(*ours),
         "our_neighbors": {w: neighbor_list(w, ours[0], ours[1], k=6) for w in PROBES},

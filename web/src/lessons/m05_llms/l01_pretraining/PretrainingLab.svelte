@@ -216,7 +216,7 @@
         kind="token"
       />
       <Readout label="loss on unseen text" value={fmt(now.val_loss)} kind="grad" />
-      <Readout label="real words" value={fmtPct(now.word_rate, 0)} />
+      <Readout label="real words, 40 samples" value={fmtPct(now.word_rate, 0)} />
       <Readout
         label={`p(“${data.context_next}”)`}
         value={fmtPct(now.probs[right], now.probs[right] > 0.995 ? 1 : 0)}

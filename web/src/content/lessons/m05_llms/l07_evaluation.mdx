@@ -33,7 +33,7 @@ import EvalExplorer from '@lessons/m05_llms/l07_evaluation/EvalExplorer.svelte';
 import QuestionBrowser from '@lessons/m05_llms/l07_evaluation/QuestionBrowser.svelte';
 import Reliability from '@lessons/m05_llms/l07_evaluation/Reliability.svelte';
 
-Two small models sit the same exam of 200 questions. SmolLM2 135M gets 81.5% right and GPT-2 gets 79.5%. Is SmolLM2 the better model, or did it get lucky with these questions?
+Two small models sit the same exam of 200 questions. GPT-2, from 2019, gets 80% right. SmolLM2 135M, from 2024, gets 78%. Is GPT-2 the better model, or did it get lucky with these questions?
 
 <EvalExplorer client:load />
 
@@ -73,16 +73,16 @@ Repeat this a thousand times and look at where the middle 95% of the scores fall
 
 <Walkthrough label="The four parts of an evaluation">
 <WalkStep title="Get an answer out of the model">
-A <Term id="llm">language model</Term> does not tick boxes, but it gives a probability to any text. So put each option after the question and ask how likely the model finds it. The most likely option is its answer.
+A <Term id="llm">language model</Term> does not tick boxes, but it gives a probability to any text. So put each option after the question and ask how likely the model finds it. The most likely option is its answer. The models simply continue the text, without a chat template, so these scores hold only for this exam.
 
 The probability of a whole option is the product of the probabilities of its tokens. Products of many small numbers are awkward, so the code adds logarithms.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\log \kprob{P(\text{option})} = \sum_{t} \log \kprob{P(}\ktoken{\text{token}_t}\kprob{\mid \text{question, tokens before})}`}
+    tex={String.raw`\begin{aligned} &\log \kprob{P(\text{option})} \\ &= \sum_{t} \log \kprob{P(}\ktoken{w_t}\kprob{\mid \text{before})} \end{aligned}`}
     legend={[
       { kind: 'prob', symbol: 'P', text: 'probability from the model' },
-      { kind: 'token', symbol: String.raw`\text{token}_t`, text: 'the tokens of the option' },
+      { kind: 'token', symbol: 'w_t', text: 'token t of the option, given all the text before it' },
     ]}
   />
 </Fragment>
@@ -97,8 +97,8 @@ A 1 when the chosen option is the right one, a 0 when it is not. The average is 
 | Capitals   | 25%            | 85%   |
 | Opposites  | 25%            | 92.5% |
 | Categories | 25%            | 97.5% |
-| Grammar    | 50%            | 100%  |
-| Arithmetic | 25%            | 22.5% |
+| Grammar    | 50%            | 97.5% |
+| Arithmetic | 25%            | 27.5% |
 
 </Fragment>
 </WalkStep>
@@ -118,7 +118,7 @@ Resample the questions with replacement, as you did with five. A useful rule of 
 <WalkStep title="Compare two models on the same questions">
 Overlapping bands do not settle a comparison, because both models met the same hard questions. Resample the questions and look at the **difference** each time.
 
-SmolLM2 135M leads GPT-2 by 2.0 points, with an interval from −3.0 to +7.5. Zero is inside, so this exam cannot tell them apart. SmolLM2 360M leads its small sibling by 7.0 points, from +2.5 to +11.5. That lead is unlikely to be luck.
+GPT-2 leads SmolLM2 135M by 2.0 points, with an interval from −3.0 to +7.0. Zero is inside, so this exam cannot tell them apart. SmolLM2 360M leads its small sibling by 8.0 points, from +4.0 to +12.5. That lead is unlikely to be luck.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m05_llms/l07_evaluation/evaluation.py" region="statistics" />
@@ -144,15 +144,17 @@ An average hides what a model is bad at. Qwen3 has the best total, and still los
 
 <QuestionBrowser client:visible />
 
-GPT-2 completes grammar perfectly and scores 22.5% on arithmetic, where blind guessing scores 25%. Qwen3 gets every sum right and fails 6 of 40 grammar questions, such as "The manager near the farmers …", where it picks "are". The total depends on how many questions of each kind you put in the exam. Change the mix and you change the winner's margin.
+GPT-2 misses one grammar question in 40 and scores 27.5% on arithmetic, where blind guessing scores 25%. Qwen3 misses one sum and fails 7 of 40 grammar questions, such as "The manager near the farmers …", where it picks "are". The total depends on how many questions of each kind you put in the exam. Change the mix and you change the winner's margin.
 
 ### Does the model know when it does not know?
 
-The probability of the chosen option is the model's confidence. A model is **calibrated** when, of all the answers it gives with 80% confidence, 80% are right.
+Take the probabilities of the four options and divide each by their sum. The largest share is the model's confidence in its answer. For the capital of Switzerland, GPT-2 gives "Zurich" a probability of 0.55%, but the other three options get even less, so the share of Zurich is 88%.
+
+A model is **calibrated** when, of all the answers it gives with 80% confidence, 80% are right. The calibration error is the average gap between the two, weighted by the number of answers.
 
 <Reliability client:visible />
 
-This matters for <Term id="hallucination">hallucination</Term>: a false statement produced with the same fluent confidence as a true one. GPT-2 gives "Zurich" 88% as the capital of Switzerland. Ordinary exams make this worse. If a wrong answer and "I don't know" both score 0, guessing is never punished, and a model tuned on such scores learns to guess. An eval for hallucination has to score a confident mistake below an honest "I don't know".
+This matters for <Term id="hallucination">hallucination</Term>: a false statement produced with the same fluent confidence as a true one. Here the model only ranks options it is handed, but the same gap between sure and right appears when it writes freely. Ordinary exams make this worse. If a wrong answer and "I don't know" both score 0, guessing is never punished, and a model tuned on such scores learns to guess. An eval for hallucination has to score a confident mistake below an honest "I don't know".
 
 ## Code
 
@@ -167,19 +169,22 @@ Now write the heart of the bootstrap:
   id="m05-l07-bootstrap"
   question="Complete the bootstrap. `correct` holds one 0 or 1 per question."
   code={`
-    n = len(correct)
-    scores = []
+    n, means = len(correct), []
     for _ in range(2000):
-        picks = rng.integers(0, n, size={{1}})
-        scores.append(correct[{{2}}].mean())
-    low, high = np.quantile(scores, [0.025, {{3}}])
+        i = rng.integers(
+            0, n, size={{1}})
+        m = correct[{{2}}].mean()
+        means.append(m)
+    low = np.quantile(means, 0.025)
+    high = np.quantile(
+        means, {{3}})
   `}
   blanks={[
     {
       accept: ['n', 'len(correct)', '(n,)'],
       hint: 'Each imitation exam is as long as the real one.',
     },
-    { accept: ['picks'], hint: 'The questions you just drew, repeats included.' },
+    { accept: ['i'], hint: 'The questions you just drew, repeats included.' },
     { accept: ['0.975', '.975', '1 - 0.025'], hint: 'The middle 95% leaves 2.5% out at each end.' },
   ]}
   explain="Every resample has the same length as the exam, so its scores vary as much as the scores of exams that long."
@@ -204,7 +209,7 @@ Run `uv run python -m lessons.m05_llms.l07_evaluation.evaluation` to give all fo
 
 ### With real libraries
 
-EleutherAI's `lm-evaluation-harness` scores multiple choice the same way, by log-likelihood, for hundreds of public benchmarks. One command replaces our harness:
+EleutherAI's `lm-evaluation-harness` scores multiple choice by log-likelihood too, for hundreds of public benchmarks. For this task it reports `acc`, our rule, and `acc_norm`, which corrects for the length of the option. One command replaces our harness:
 
 ```bash
 pip install "lm-eval[hf]"
@@ -238,23 +243,27 @@ Public benchmarks end up in training data. A model can then remember the answer 
   <Sketch viewBox="0 0 320 110" alt="Two overlapping circles, training data and the exam; the overlap is marked">
     <circle class="s-param t-param" cx="130" cy="54" r="44" />
     <circle class="s-token t-token" cx="200" cy="54" r="36" />
-    <text x="96" y="58" text-anchor="middle">training</text>
+    <text x="122" y="58" text-anchor="middle">training</text>
     <text x="212" y="58" text-anchor="middle">exam</text>
     <text class="strong" x="169" y="58" text-anchor="middle">!</text>
   </Sketch>
 </Fragment>
 </Tile>
-<Tile mark="pitfall" title="An exam that is too easy">
-When every model scores 99%, the exam says nothing about which is better. Our four models all pass the category questions: 92.5% or more.
+<Tile mark="pitfall" title="Mixing scoring rules">
+Adding logarithms puts long options at a disadvantage. Divide by the number of tokens instead, and GPT-2 falls from 80% to 68.5% while SmolLM2 135M stays at 77.5%. Compare scores only under the same rule.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 110" alt="Four bars that all reach the ceiling line">
-    <path class="ink-3 dashed" d="M30 20H290" />
-    <path class="hair" d="M30 96H290" />
-    <rect class="t-prob s-prob thin" x="50" y="24" width="36" height="72" />
-    <rect class="t-prob s-prob thin" x="112" y="23" width="36" height="73" />
-    <rect class="t-prob s-prob thin" x="174" y="24" width="36" height="72" />
-    <rect class="t-prob s-prob thin" x="236" y="22" width="36" height="74" />
+  <Sketch viewBox="0 0 320 110" alt="Under one scoring rule GPT-2 is just ahead; under the other it is far behind">
+    <path class="s-prob" d="M90 34 230 74" />
+    <path class="s-param" d="M90 42 230 43" />
+    <circle class="f-prob" cx="90" cy="34" r="5" />
+    <circle class="f-prob" cx="230" cy="74" r="5" />
+    <circle class="f-param" cx="90" cy="42" r="5" />
+    <circle class="f-param" cx="230" cy="43" r="5" />
+    <text x="240" y="78">GPT-2</text>
+    <text x="240" y="47">SmolLM2</text>
+    <text x="90" y="102" text-anchor="middle">sum</text>
+    <text x="230" y="102" text-anchor="middle">per token</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -287,16 +296,16 @@ If you change the prompt 50 times and keep the best score, you have fitted the e
 <Quiz
   client:visible
   id="m05-l07-below-chance"
-  question="GPT-2 scores 22.5% on 40 arithmetic questions with 4 options. Its interval runs from 10% to 35%. What can you conclude?"
+  question="GPT-2 scores 27.5% on 40 arithmetic questions with 4 options. Its interval runs from 12.5% to 42.5%. What can you conclude?"
   options={[
-    'It is worse than guessing: it has learned wrong arithmetic',
+    'It has learned a little arithmetic: it beats guessing',
     'These questions give no evidence that it can add',
-    'It can do about one sum in five',
+    'It can do about one sum in four',
   ]}
   answer={1}
   explain="Blind guessing scores 25%, which is well inside the interval. The result looks just like guessing."
   explanations={[
-    'The interval includes 25% and values above it, so the exam does not show that it is worse than guessing.',
+    'The lead over guessing is 2.5 points, and the interval reaches from far below 25% to far above it.',
     '',
     'With four options, a model that knows nothing also gets about one in four right.',
   ]}
@@ -309,10 +318,10 @@ If you change the prompt 50 times and keep the best score, you have fitted the e
   options={[
     'In that band it was right less often than it claimed',
     'In that band it was right more often than it claimed',
-    'It was right 73% of the time in that band',
+    'It was right 72% of the time in that band',
   ]}
   answer={0}
-  explain="The dashed line sits at 73% and the bar ends at 58%. It is only 12 answers, though, so the gap itself has a wide error bar."
+  explain="The dashed line sits at 72% and the bar ends at 55%. It is only 11 answers, though, so the gap itself has a wide error bar."
   explanations={[
     '',
     'The bar ends below the dashed line, not above it.',

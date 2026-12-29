@@ -69,6 +69,9 @@
     summary: kindMix('prob', 0.55),
   };
 
+  /** The two blocks at the start of every prompt say what they are. */
+  const PINNED: Partial<Record<BlockKind, string>> = { system: 'system', tools: 'tools' };
+
   // Kinds drawn with a muted fill, where a label needs light ink instead of dark.
   const DIM = new Set<BlockKind>(['system', 'tools', 'tool_call', 'summary']);
 
@@ -153,12 +156,11 @@
       : part.width;
 
   const kindOf = (id: string): BlockKind => replay?.blocks[id]?.kind ?? 'user';
-  // The verdict waits for the picture: it is given once the growing bar passes the limit.
-  const tooLong = $derived(Math.round(promptNow) > limit);
-  const rejected = $derived(call !== null && !call.fits && tooLong);
+  // Numbers and words belong to the call; only the bar moves between two calls.
+  const promptSize = $derived(call?.prompt ?? promptNow);
+  const rejected = $derived(call !== null && !call.fits);
   // The first call that could not be made. Everything after it is what would have happened.
   const stoppedAt = $derived(calls.findIndex((c) => !c.fits) + 1);
-  const pending = $derived(call !== null && !call.fits && !tooLong);
 
   // ── The bill ──
   const cents = (dollars: number) => `${fmt(dollars * 100, 2)}¢`;
@@ -192,7 +194,7 @@
     },
     {
       name: replay?.strategies[strategy]?.label ?? '',
-      kind: 'token',
+      kind: 'neutral',
       points: billed.map((value, i) => [i + 1, value * 100] as [number, number]),
     },
   ]);
@@ -253,6 +255,26 @@
   );
 </script>
 
+{#snippet costs(place: string)}
+  {#if ready && prices}
+    <div class={`chart ${place}`}>
+      <LineChart
+        label={`Cents billed so far after each call, for ${replay?.strategies[strategy].label} and for keeping everything in a window with no limit`}
+        {series}
+        xLabel="call"
+        yLabel="cents billed so far"
+        xDomain={[1, CALLS]}
+        height={150}
+        cursor={state_ > 0 ? state_ : null}
+        {markers}
+        xFormat={(value) => String(Math.round(value))}
+        yFormat={(value) => `${fmt(value, 1)}¢`}
+        legend="legend"
+      />
+    </div>
+  {/if}
+{/snippet}
+
 <Piece
   id="context-window"
   title="The context window, call by call"
@@ -268,8 +290,8 @@
         <header class="head">
           <h4>{state_ === 0 ? 'Before the first message' : `The prompt of call ${state_}`}</h4>
           <p class="sum" class:is-rejected={rejected}>
-            <b>{tokenCount(promptNow)}</b> prompt + {reserve} reserved
-            {tooLong ? '>' : '≤'}
+            <b>{tokenCount(promptSize)}</b> prompt + {reserve} reserved
+            {rejected ? '>' : '≤'}
             {tokenCount(window_)}
             {#if rejected}<span class="verdict">too long</span>{/if}
           </p>
@@ -320,6 +342,9 @@
                   x={part.x + labelRoom(part) / 2}
                   y={part.y + ROW_H / 2 + 4}
                 >
+                  {PINNED[kindOf(part.segment.id)] && labelRoom(part) >= 92
+                    ? PINNED[kindOf(part.segment.id)]
+                    : ''}
                   {tokenCount(Math.round(part.segment.tokens))}
                 </text>
               {/if}
@@ -329,7 +354,7 @@
                 class="excess"
                 x={limit * tokenPx}
                 y={TOP + 1}
-                width={(Math.min(promptNow, window_) - limit) * tokenPx}
+                width={Math.max(0, Math.min(promptNow, window_) - limit) * tokenPx}
                 height={ROW_H - 2}
               />
             {/if}
@@ -387,7 +412,7 @@
                   <span class="said">{trigger.text}</span>
                 </p>
               {/if}
-              <p class="line is-answer" class:is-pending={pending}>
+              <p class="line is-answer">
                 <span class="who">
                   {rejected ? 'no answer' : KIND_LABEL[answer.kind as BlockKind]}
                 </span>
@@ -438,23 +463,7 @@
           </section>
         </div>
 
-        {#if ready && prices}
-          <div class="chart">
-            <LineChart
-              label={`Cents billed so far after each call, for ${replay?.strategies[strategy].label} and for keeping everything in a window with no limit`}
-              {series}
-              xLabel="call"
-              yLabel="cents billed so far"
-              xDomain={[1, CALLS]}
-              height={150}
-              cursor={state_ > 0 ? state_ : null}
-              {markers}
-              xFormat={(value) => String(Math.round(value))}
-              yFormat={(value) => `${fmt(value, 1)}¢`}
-              legend="legend"
-            />
-          </div>
-        {/if}
+        {@render costs('in-stage')}
       </div>
     {/snippet}
 
@@ -464,8 +473,6 @@
       {:else if !call}
         Before anyone has written, {tokenCount(Math.round(promptNow))} tokens are already taken: the system
         prompt and the definitions of three tools. They are sent again with every call.
-      {:else if pending}
-        Call {state_}. The next message joins the context, and nothing is removed.
       {:else if rejected && state_ === stoppedAt}
         Call {state_}. The prompt is {tokenCount(call.prompt)} tokens. With {reserve} reserved for the
         answer it no longer fits in {tokenCount(window_)}, and nothing is ever removed, so the
@@ -501,9 +508,10 @@
       call {state_}/{CALLS}
     {/snippet}
   </Scene>
+  {@render costs('after-stage')}
 
   {#snippet readout()}
-    <Readout label="this prompt" value={tokenCount(promptNow)} />
+    <Readout label="this prompt" value={tokenCount(promptSize)} />
     <Readout label="said so far" hint="tokens" value={tokenCount(saidNow)} />
     <Readout label="sent so far" hint="tokens" value={tokenCount(sentNow)} />
     <Readout
@@ -681,9 +689,6 @@
   .is-answer .said {
     color: var(--text);
   }
-  .is-answer.is-pending {
-    visibility: hidden;
-  }
   .blind {
     margin: 0;
     display: grid;
@@ -755,6 +760,9 @@
   .chart {
     min-width: 0;
   }
+  .after-stage {
+    display: none;
+  }
 
   @media (max-width: 640px) {
     .below {
@@ -768,8 +776,12 @@
       min-height: 7rem;
     }
     /* On a phone the bar and the play controls must be on screen together. */
-    .chart {
+    .in-stage {
       display: none;
+    }
+    .after-stage {
+      display: block;
+      margin-top: var(--sp-5);
     }
   }
   /* The film is about the window. Without the chart, the readouts and the legend fit the frame. */

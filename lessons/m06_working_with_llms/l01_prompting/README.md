@@ -14,6 +14,7 @@ From the repository root:
 ```bash
 uv run python -m lessons.m06_working_with_llms.l01_prompting.prompts      # the smallest and the largest prompt
 uv run python -m lessons.m06_working_with_llms.l01_prompting.experiment   # the recorded scores
+uv run python -m lessons.m06_working_with_llms.l01_prompting.controls     # why the definitions helped
 uv run python -m lessons.m06_working_with_llms.l01_prompting.export       # regenerate the page's data
 uv run pytest lessons/m06_working_with_llms/l01_prompting                # the tests
 ```
@@ -56,6 +57,7 @@ Set AIO_LLM=local to run three of the prompts live on your machine.
 | `prompts.py`        | The five parts, and the function that assembles them. Start here.                |
 | `tickets.py`        | 40 messages with the right queue, and 4 more that serve as examples.             |
 | `experiment.py`     | Strict scoring, running a prompt over all messages, and the recorded results.    |
+| `controls.py` | Four control prompts: is it the facts, or only the list? |
 | `with_libraries.py` | The chat template that turns messages into text, and a router for any model.     |
 | `record.py`         | Runs the 32 prompts, and 4 orders of the queue names, on Qwen3-1.7B.             |
 | `export.py`         | Writes `grid.json` and `label_order.json`, the data the interactive page shows.  |
@@ -65,8 +67,7 @@ Set AIO_LLM=local to run three of the prompts live on your machine.
 
 - **Well formed is not right.** An instruction with a format rule gives 40 usable answers out of 40,
   and 27 are wrong: the model says `billing` to almost everything.
-- **Context beats commands.** Four lines that define the queues take the score from 13 to 37. The
-  role adds one more answer, which 40 messages are too few to call an improvement.
+- **Check why something helped.** Four lines that define the queues take the score from 13 to 37. Four lines that say nothing get 34, until the order changes: with `billing` last they fall to 21, and the real definitions get 40 (`controls.py`).
 - **Order matters when information is missing.** Listing the same four names in another order moves
   the score between 13 and 25.
 

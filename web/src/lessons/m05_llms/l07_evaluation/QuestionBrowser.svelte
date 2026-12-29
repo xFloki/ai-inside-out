@@ -88,16 +88,19 @@
       <div class="detail">
         <p class="prompt">{question.prompt} <span class="blank">…</span></p>
         <BarList
-          label="Probability the model gives to each option"
+          label="Share of probability among the options"
           max={1}
           labelWidth="8rem"
           format={(v) => fmtPct(v, 1)}
           items={question.options.map((o, k) => ({
-            label: `${o.trim()}${k === question.answer ? ' ✓' : ''}`,
+            label: `${o.trim()}${k === question.answer ? ' ✓' : k === picked ? ' ×' : ''}`,
             value: probs[k],
             kind: k === question.answer ? 'prob' : 'neutral',
           }))}
         />
+        <p class="hint">
+          Share of probability among the options. ✓ right answer, × chosen by mistake.
+        </p>
         <p class="verdict" aria-live="polite">
           {#if picked === question.answer}
             Right: it chose “{question.options[picked].trim()}”.
@@ -178,6 +181,20 @@
   button:focus-visible {
     outline: var(--focus);
     outline-offset: 2px;
+  }
+  .hint {
+    margin: var(--sp-2) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-3);
+  }
+  .groups {
+    container-type: inline-size;
+  }
+  @container (max-width: 24rem) {
+    .cells {
+      grid-template-columns: repeat(10, 1fr);
+    }
   }
   .detail {
     min-width: 0;

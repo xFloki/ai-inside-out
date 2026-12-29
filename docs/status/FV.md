@@ -1,6 +1,6 @@
 # FV status (visual layer: prose patterns, lesson shell, landing page)
 
-Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 06:05 Europe/Madrid
+Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 05:30 Europe/Madrid
 
 Started on alejandro's request of 02:42: the site should have life and movement and not read as a
 long column of markdown. FV shares `web/` with FW; the split is below.
@@ -16,7 +16,7 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 | Reference lesson page rebuilt with the patterns, FW exercises placed, two reviews applied  | done        |
 | Module pages with captured pieces (`lib/films.ts`, `components/FilmThumb.astro`)           | done        |
 | Patterns into the lesson template, conventions and doctor (with FH)                        | done by FH  |
-| Module 0 (2 lessons), module 1 (l02, l03), module 4 (l01 to l04) on the patterns           | done        |
+| Modules 0, 1 (l02, l03), 2 (l01 to l03) and 4 (l01 to l04) on the patterns                 | done        |
 | Other finished lessons brought to the new level (with their blocks)                        | in progress |
 
 ## Who edits what in `web/` (agreed with FW, 02:45)
@@ -62,8 +62,8 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 - `web/src/layouts/Lesson.astro`: header, progress line, section rail, next-lesson summary.
 - `web/src/styles/tokens.css`: light `--ink-3` darkened to `#616b77` (4.6:1 on paper; it was 3.7:1).
 - `web/src/styles/base.css`: `pre > code` no longer shrinks twice, so listings are 12 to 14px.
-- `web/src/styles/base.css`: soft edge on listings that scroll sideways; sketch labels are 16px on
-  phones.
+- `web/src/styles/base.css`: soft edge on listings that scroll sideways; sketch labels grow on
+  phones by as much as the drawing shrinks (12 to 16 units, set by `Sketch` from its viewBox).
 - `web/src/layouts/Lesson.astro`: the section rail no longer covers pieces; the question count
   includes goals inside pieces and leaves out open exercises.
 - `web/src/kit/LineChart.svelte`: no end dot when the chart has a cursor and no line names (it
@@ -90,3 +90,5 @@ second round was run, so the fixes themselves were checked only by `pnpm verify`
 - The progress line needs CSS scroll-driven animations (Chrome 115, Safari 26, Firefox 159);
   older browsers do not show it.
 - `Pipeline` has no branches. A flow with a decision in it needs `FlowDiagram`.
+- Module 2, l01 to l03: one round with both reviewers per page; every must-fix (5 in total) and almost
+  every should-fix applied, checked with `pnpm verify` and by eye. No second round.

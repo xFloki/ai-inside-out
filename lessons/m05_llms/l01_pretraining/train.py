@@ -3,9 +3,10 @@
     uv run python -m lessons.m05_llms.l01_pretraining.train
 
 About 2.5 minutes on 4 CPU cores, no GPU. At 16 checkpoints the run stops to look at the model:
-its loss on fixed windows, the text it writes from the same prompt with the same dice rolls, and
-the probabilities it gives to the next character of one fixed context. The result is cached in
-``.cache/m05_llms/l01_pretraining/run.json``; ``export.py`` turns it into the page's data.
+its loss on fixed windows, the text it writes from the same prompt with the same dice rolls, the
+share of real words over 40 such texts, and the probabilities it gives to the next character of
+one fixed context. The result is cached in ``.cache/m05_llms/l01_pretraining/run.json``;
+``export.py`` turns it into the page's data.
 """
 
 from __future__ import annotations
@@ -37,6 +38,7 @@ SEED = 0
 CHECKPOINTS = (0, 10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 2500, 3000)
 PROMPT = "ROMEO:"
 SAMPLE_CHARS = 240
+WORD_RATE_SAMPLES = 40  # one sample holds about 50 words, too few to measure a share with
 TEMPERATURE = 0.8
 # A context whose next character a reader can guess. "I pray yo" occurs 9 times in the
 # validation text, which the model never trains on, and "u" follows every time.
@@ -66,6 +68,25 @@ def word_rate(sample: str, known_words: set[str]) -> float:
     if not words:
         return 0.0
     return sum(word in known_words for word in words) / len(words)
+
+
+@torch.no_grad()
+def pooled_word_rate(
+    model: GPT,
+    tokenizer: CharTokenizer,
+    prompt: str,
+    n_chars: int,
+    known_words: set[str],
+    seed: int,
+) -> float:
+    """Share of real words over ``WORD_RATE_SAMPLES`` samples, written side by side in one batch."""
+    generator = torch.Generator().manual_seed(seed)
+    model.eval()
+    idx = torch.tensor([tokenizer.encode(prompt)] * WORD_RATE_SAMPLES, dtype=torch.long)
+    out = model.generate(idx, n_chars, temperature=TEMPERATURE, generator=generator)
+    model.train()
+    texts = [tokenizer.decode(row[len(prompt) :]) for row in out.tolist()]
+    return word_rate("\n".join(texts), known_words)
 
 
 def chance_word_rate(text: str, *, n_chars: int = 60_000, seed: int = 0) -> float:
@@ -140,15 +161,21 @@ def run(
 
     snapshots: list[dict] = []
 
+    measuring = 0.0  # seconds spent counting words, which is not training
+
     def look(step: int, model: GPT) -> None:
+        nonlocal measuring
         sample = sample_text(
             model, tokenizer, prompt, sample_chars, temperature=TEMPERATURE, seed=config.seed
         )
+        began = time.perf_counter()
+        rate = pooled_word_rate(model, tokenizer, prompt, sample_chars, known_words, config.seed)
+        measuring += time.perf_counter() - began
         snapshots.append(
             {
                 "step": step,
                 "sample": sample,
-                "word_rate": word_rate(sample[len(prompt) :], known_words),
+                "word_rate": rate,
                 "known_spans": known_spans(sample, known_words),
                 "window_probs": window_probs(model, tokenizer, window),
                 "probs": next_token_probs(model, tokenizer, context),
@@ -159,7 +186,7 @@ def run(
     history = train(
         model, train_data, val_data, config, checkpoints=checkpoints, on_checkpoint=look
     )
-    seconds = time.perf_counter() - started
+    seconds = time.perf_counter() - started - measuring
 
     for snapshot in snapshots:
         at = history["eval_steps"].index(snapshot["step"])
