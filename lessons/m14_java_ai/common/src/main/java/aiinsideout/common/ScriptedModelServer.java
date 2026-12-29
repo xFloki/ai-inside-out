@@ -240,10 +240,6 @@ public final class ScriptedModelServer implements AutoCloseable {
       return new QueuedError(
           400, "invalid_request_error", "messages: at least one message is required");
     }
-    if (!messages.get(0).path("role").asText().equals("user")) {
-      return new QueuedError(
-          400, "invalid_request_error", "messages: first message must use the \"user\" role");
-    }
     return null;
   }
 
