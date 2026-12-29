@@ -17,7 +17,7 @@ export type RunName =
   | 'shuffled_labels'
   | 'sorted_batches';
 
-/** The curves of one training run, written by lessons/final_tests/export.py. */
+/** The curves of one training run, written by lessons/common/final_tests/export.py. */
 export interface RunLog {
   step: number[];
   train: number[];

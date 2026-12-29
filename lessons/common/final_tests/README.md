@@ -6,9 +6,9 @@ pictures of digits. Each broken run differs from the healthy one by one thing, a
 for more steps, so that the effect has time to show.
 
 ```bash
-uv run python -m lessons.final_tests.runs     # train all seven and print their numbers
-uv run python -m lessons.final_tests.export   # write web/src/final-tests/runs.json
-uv run pytest lessons/final_tests             # check what the test page says about them
+uv run python -m lessons.common.final_tests.runs     # train all seven and print their numbers
+uv run python -m lessons.common.final_tests.export   # write web/src/final-tests/runs.json
+uv run pytest lessons/common/final_tests             # check what the test page says about them
 ```
 
 Try it: add a `Setup` of your own to `runs.py`, with something else broken, and see whether a friend

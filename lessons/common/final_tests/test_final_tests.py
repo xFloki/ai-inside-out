@@ -11,8 +11,16 @@ import numpy as np
 import pytest
 
 from lessons.common.data import repo_root
-from lessons.final_tests import export
-from lessons.final_tests.runs import HEALTHY, SETUPS, digits, evaluate, forward, gradients, run
+from lessons.common.final_tests import export
+from lessons.common.final_tests.runs import (
+    HEALTHY,
+    SETUPS,
+    digits,
+    evaluate,
+    forward,
+    gradients,
+    run,
+)
 
 CHANCE = math.log(10)
 

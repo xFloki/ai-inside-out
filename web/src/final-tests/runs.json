@@ -1,5 +1,5 @@
 {
-  "meta": { "generator": "lessons.final_tests.export", "seed": 0 },
+  "meta": { "generator": "lessons.common.final_tests.export", "seed": 0 },
   "runs": {
     "healthy": {
       "setup": {

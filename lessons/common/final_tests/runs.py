@@ -4,7 +4,7 @@ Every run trains the same small network on the same 8 x 8 pictures of handwritte
 Between the healthy run and a broken one, only the lines of its `Setup` differ, so whatever
 looks wrong in its curve comes from that change.
 
-    uv run python -m lessons.final_tests.runs
+    uv run python -m lessons.common.final_tests.runs
 """
 
 from __future__ import annotations

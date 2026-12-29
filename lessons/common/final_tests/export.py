@@ -1,6 +1,6 @@
 """Write the curves that the test "Training models" shows.
 
-    uv run python -m lessons.final_tests.export
+    uv run python -m lessons.common.final_tests.export
 
 Writes web/src/final-tests/runs.json. The final tests are not a lesson, so they have no folder in
 web/public/data: the page reads this file at build time. Running it twice gives the same file.
@@ -13,7 +13,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from lessons.common.data import repo_root
-from lessons.final_tests.runs import SEED, SETUPS, train
+from lessons.common.final_tests.runs import SEED, SETUPS, train
 
 OUT = Path("web/src/final-tests/runs.json")
 
@@ -27,7 +27,7 @@ def payload() -> dict:
             **{key: [round(value, 4) for value in values] for key, values in log.items()},
         }
     return {
-        "meta": {"generator": "lessons.final_tests.export", "seed": SEED},
+        "meta": {"generator": "lessons.common.final_tests.export", "seed": SEED},
         "runs": runs,
     }
 

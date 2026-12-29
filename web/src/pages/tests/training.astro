@@ -1,7 +1,7 @@
 ---
 /**
  * Final test 2: /tests/training/. Its questions are in src/final-tests/training.ts, and the runs
- * they show are recorded by lessons/final_tests/export.py.
+ * they show are recorded by lessons/common/final_tests/export.py.
  */
 import FinalTest from '@/final-tests/FinalTest.svelte';
 import RunChart from '@/final-tests/RunChart.svelte';
@@ -45,8 +45,8 @@ const count = questions.length;
     <p class="note">
       Every broken run below is this one with a single thing changed. Some run for more steps. The
       code is in{' '}
-      <a href={repoUrl('lessons/final_tests')}>
-        <code>lessons/final_tests</code>
+      <a href={repoUrl('lessons/common/final_tests')}>
+        <code>lessons/common/final_tests</code>
       </a>
       .
     </p>

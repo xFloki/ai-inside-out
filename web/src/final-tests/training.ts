@@ -1,8 +1,8 @@
 /**
  * The final test "Training models": reading the curves of real runs that went wrong, then the
  * decisions around a training run. Questions with a `run` show that run of runs.json, recorded by
- * lessons/final_tests/export.py. What their texts claim is checked in
- * lessons/final_tests/test_final_tests.py, and the other numbers in final-tests.test.ts.
+ * lessons/common/final_tests/export.py. What their texts claim is checked in
+ * lessons/common/final_tests/test_final_tests.py, and the other numbers in final-tests.test.ts.
  */
 import type { FinalQuestion } from './types';
 
