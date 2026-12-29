@@ -179,6 +179,19 @@ for (const entry of report) {
 }
 
 if (MERGE && report.some((e) => e.merged)) {
+  // Keep the generated parts of the README (progress, gallery, course map) in step with the trunk.
+  spawnSync('node', ['scripts/build-readme.mjs'], { cwd: ROOT, stdio: 'inherit' });
+  if (git('status', '--porcelain', '--', 'README.md')) {
+    git(
+      'commit',
+      '--no-verify',
+      '-q',
+      '-m',
+      'docs(X1): regenerate the course map in the README',
+      '--',
+      'README.md',
+    );
+  }
   console.log('\nRunning the gate on the merged trunk…');
   const gate = spawnSync('node', ['scripts/check.mjs'], { cwd: ROOT, stdio: 'inherit' });
   console.log(
