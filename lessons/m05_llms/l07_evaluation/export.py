@@ -80,8 +80,12 @@ def build(scorers: dict[str, Scorer], per_token: dict[str, Scorer] | None = None
         "comparisons": comparisons,
         # The same exam with another scoring rule: log-probability per token.
         "accuracy_per_token": {
-            key: float(correct_answers(evaluate(scorer, questions), questions).mean())
+            key: {
+                "all": float(after.mean()),
+                **{task: float(after[task_of == task].mean()) for task in TASKS},
+            }
             for key, scorer in (per_token or {}).items()
+            for after in [correct_answers(evaluate(scorer, questions), questions)]
         },
     }
 
