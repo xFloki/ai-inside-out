@@ -6,7 +6,7 @@ order: 2
 block: B05
 level: core
 prerequisites: ['m07_rag/l01_rag_from_scratch']
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -38,7 +38,7 @@ The handbook says how the station stores electricity for the night. The retrieve
 ## The idea in one sentence
 
 <KeyIdea>
-Retrieval can only return what a <span class="k-token">single chunk</span> holds, so cut the text at its own boundaries, into pieces large enough to carry <span class="k-prob">one complete answer</span> and small enough to be about <span class="k-vector">one thing</span>.
+Retrieval can only return what a <span class="k-token">single chunk</span> holds, so cut the text at its own boundaries, into pieces large enough to carry <span class="k-attention">one complete answer</span> and small enough to be about <span class="k-vector">one thing</span>.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 170" alt="The same line of text cut twice: once through the middle of the answer, once around it">
@@ -48,7 +48,7 @@ Retrieval can only return what a <span class="k-token">single chunk</span> holds
     <text x="160" y="78" text-anchor="middle">half an answer in each</text>
     <text x="16" y="110">cut at a boundary</text>
     <path class="t-token s-token" data-draw="fade" d="M16 120h84v26h-84zM108 120h106v26h-106zM222 120h82v26h-82z" />
-    <path class="f-prob" data-draw="fade" style="--i: 1" d="M116 129h90v8h-90z" />
+    <path class="f-attention" data-draw="fade" style="--i: 1" d="M116 129h90v8h-90z" />
     <text x="160" y="166" text-anchor="middle">the whole answer in one</text>
   </Sketch>
 </Fragment>
@@ -119,7 +119,7 @@ It packs whole sentences until the next one would not fit. Only a sentence longe
 </Fragment>
 </Tile>
 <Tile title="Recursive protects the largest unit that fits">
-It splits at headings; a piece that is still too big is split at paragraphs, then at sentences, then at words.
+It splits at headings; a piece that is still too big is split at paragraphs, then at sentences, then at words. Small neighbors are then packed together, even across a heading.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A page splits into two sections, and only the section that is too big splits again">
@@ -130,11 +130,11 @@ It splits at headings; a piece that is still too big is split at paragraphs, the
 </Fragment>
 </Tile>
 <Tile title="Structure-aware protects sections">
-It chunks each Markdown section on its own and gives every chunk the path of its headings. The path is embedded with the chunk, so "E-417 means the generator failed to start" still knows it is about the power system.
+It chunks each Markdown section on its own and gives every chunk the path of its headings. The path is embedded with the chunk, so "E‑417 means the generator failed to start" still knows it is about the power system.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A chunk with a label on top that says Power system, Fault codes">
-    <path class="f-vector" d="M40 14h240v20h-240z" /><path class="t-token s-token" d="M40 34h240v40h-240z" />
+    <path class="t-vector s-vector" d="M40 12h240v22h-240z" /><text x="50" y="27">Power system › Fault codes</text><path class="t-token s-token" d="M40 34h240v40h-240z" />
     <text x="50" y="58">E-417 means the generator…</text><text x="160" y="88" text-anchor="middle">heading path + text</text>
   </Sketch>
 </Fragment>
@@ -150,7 +150,7 @@ Each of the 46 answerable questions about the handbook quotes the sentence that 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Four chunks sorted by similarity; the second one contains the evidence, so the rank is 2">
     <path class="t-token s-token" d="M50 10h180v18h-180zM50 36h180v18h-180zM50 62h180v18h-180zM50 88h180v18h-180z" />
-    <path class="f-prob" data-draw="fade" d="M110 41h80v8h-80z" />
+    <path class="f-attention" data-draw="fade" d="M110 41h80v8h-80z" />
     <text x="34" y="24">1</text><text x="34" y="50" class="strong">2</text><text x="34" y="76">3</text><text x="34" y="102">4</text>
     <text x="240" y="50" class="strong">rank 2</text>
   </Sketch>
@@ -163,10 +163,9 @@ The piece above starts on fixed windows of 60 words, and the four questions of t
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\begin{aligned} \kattention{\text{recall@}k} &= \frac{1}{|Q|}\sum_{q \in Q} [\kprob{\text{rank}_q} \le k] \\[0.6em] \kattention{\text{MRR}} &= \frac{1}{|Q|}\sum_{q \in Q} \frac{1}{\kprob{\text{rank}_q}} \end{aligned}`}
+    tex={String.raw`\begin{aligned} \text{recall@}k &= \frac{1}{|Q|}\sum_{q \in Q} [\kattention{\text{rank}_q} \le k] \\[0.6em] \text{MRR} &= \frac{1}{|Q|}\sum_{q \in Q} \frac{1}{\kattention{\text{rank}_q}} \end{aligned}`}
     legend={[
-      { kind: 'attention', symbol: String.raw`\text{MRR}`, text: 'retrieval quality' },
-      { kind: 'prob', symbol: String.raw`\text{rank}_q`, text: 'where the evidence is' },
+      { kind: 'attention', symbol: String.raw`\text{rank}_q`, text: 'where the evidence is' },
     ]}
   />
 </Fragment>
@@ -174,7 +173,9 @@ The piece above starts on fixed windows of 60 words, and the four questions of t
 <WalkStep title="Sweep every setting">
 The heatmap in the piece repeats this measurement for every chunker, nine sizes and four overlaps, over all 24 pages, with the same embedding model as before (all-MiniLM-L6-v2).
 
-One question is 2.2 points. Read differences smaller than about 10 points as noise: going from 0% to 10% overlap at 60 words moves recall@1 of fixed windows from 0.59 to 0.46, only because the boundaries moved.
+One question is 2.2 points. Even 13 points can come from boundaries that moved: going from 0% to 10% overlap at 60 words takes recall@1 of fixed windows from 0.59 to 0.46. So treat differences under about 10 points as noise, and slightly larger ones with suspicion.
+
+The one question Sentences still cuts has an answer that spans two sentences.
 
 <Fragment slot="visual">
 
@@ -194,11 +195,11 @@ What the sweep shows:
 - Fixed windows of 20 words cut the evidence of 59% of the questions, and recall@3 is 0.33.
 - Enough overlap repairs cuts. Fixed windows of 60 words with 25% overlap cut nothing, and recall@3 rises from 0.65 to 0.83. The price is an index 1.28 times larger. A 10% overlap is only 6 words, shorter than most of the evidence, so it repairs 6 cuts and makes 7 new ones.
 - Keeping the structure gives good chunks with no overlap. The top 3 chunks hand 124 (recursive) and 142 words (structure-aware) to the language model. Sentence packing catches up with 50% overlap: 0.74 and 0.87, for an index 1.5 times larger.
-- One chunk per page costs the most and finds less: recall@1 0.57, and the top 3 are 740 words. One <Term id="embedding">embedding</Term> has to stand for many topics. That is about half of the loss.
+- One chunk per page costs the most: the top 3 are 740 words. Recall@3 holds at 0.85, but recall@1 is 0.57, because one <Term id="embedding">embedding</Term> has to stand for many topics.
 
 ### Mind the upper limit
 
-The other half: a chunk can be too long for the model that embeds it. This one reads 256 <Term id="token">tokens</Term>, two of them a start and an end marker it adds itself, which is about 209 words of this handbook. It ignores the rest without a warning.
+There is a second reason: a chunk can be too long for the model that embeds it. This one reads 256 <Term id="token">tokens</Term>, two of them a start and an end marker it adds itself, which is about 209 words of this handbook. It ignores the rest without a warning.
 
 <Predict
   client:visible
@@ -216,7 +217,7 @@ The other half: a chunk can be too long for the model that embeds it. This one r
 
 <Truncation client:visible />
 
-Follow the 7 ringed dots, whose evidence lies past the default limit. At 256 tokens the right page is the top result for 2 of those 7; at 512 it is 4 of 7. Over all 46 questions, recall@1 for whole pages rises from 0.57 to 0.65 and recall@3 from 0.85 to 0.89. That closes 4 of the 7 questions that separate whole pages from structure-aware chunks (0.72), so about half of the gap was text the model never read.
+Follow the 7 ringed dots, whose evidence lies past the default limit. At 256 tokens the right page is the top result for 2 of those 7; at 512 it is 4 of 7. Over all 46 questions, recall@1 for whole pages rises from 0.57 to 0.65 and recall@3 from 0.85 to 0.89. Whole pages gain 4 questions at rank 1, out of a net gap of 7 to structure-aware chunks (0.72). With 46 questions that is only a hint that unread text explains part of the gap.
 
 ## Code
 
@@ -297,7 +298,7 @@ One question moves a metric by 2.2 points. The best cell of the grid by MRR (str
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="Three bars of nearly the same height with wide ranges of uncertainty that overlap">
     <path class="hair" d="M40 80H280" /><path class="f-attention" d="M70 36h36v44h-36zM142 32h36v48h-36zM214 38h36v42h-36z" />
-    <path class="ink" d="M88 18V56M160 14V52M232 20V58M80 18H96M80 56H96M152 14H168M152 52H168M224 20H240M224 58H240" />
+    <text x="160" y="8" text-anchor="middle">MRR of three settings</text><path class="ink" d="M88 18V56M160 14V52M232 20V58M80 18H96M80 56H96M152 14H168M152 52H168M224 20H240M224 58H240" />
   </Sketch>
 </Fragment>
 </Tile>
