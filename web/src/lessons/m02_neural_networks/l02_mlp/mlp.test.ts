@@ -14,9 +14,12 @@ import {
   type LayerJson,
 } from './mlp';
 
-const DATA = new URL('../../../../public/data/m02_neural_networks/l02_mlp/', import.meta.url);
-const read = <T>(name: string): T =>
-  JSON.parse(readFileSync(new URL(name, DATA), 'utf8')).data as T;
+// The real exported files, so these tests fail if the export and the page drift apart.
+const dataDir = new URL('../../../../public/data/m02_neural_networks/l02_mlp/', import.meta.url);
+const loadJson = (name: string) =>
+  JSON.parse(readFileSync(new URL(name, dataDir), 'utf8')) as { data: unknown };
+const datasetsFile = loadJson('datasets.json');
+const runsFile = loadJson('reference_runs.json');
 
 interface Run {
   dataset: string;
@@ -29,10 +32,9 @@ interface Run {
   final: { loss: number; accuracy: number };
 }
 
-const runs = read<{ runs: Record<string, Run> }>('reference_runs.json').runs;
-const datasets = read<{ datasets: Record<string, { x: number[][]; y: number[] }> }>(
-  'datasets.json',
-).datasets;
+const runs = (runsFile.data as { runs: Record<string, Run> }).runs;
+const datasets = (datasetsFile.data as { datasets: Record<string, { x: number[][]; y: number[] }> })
+  .datasets;
 
 function load(name: string) {
   const d = datasets[name];

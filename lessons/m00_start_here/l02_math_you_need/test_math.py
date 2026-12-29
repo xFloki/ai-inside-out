@@ -25,7 +25,7 @@ from lessons.m00_start_here.l02_math_you_need.matrices import (
     shear,
 )
 from lessons.m00_start_here.l02_math_you_need.probability import (
-    SCORES,
+    LOGITS,
     expected_value,
     frequencies,
     sample,
@@ -113,17 +113,18 @@ def test_rotation_keeps_lengths_and_composition_order_matters():
 
 
 def test_secant_slopes_approach_the_exact_derivative():
-    exact = curve_derivative(2.0)
-    assert exact == 9.0
-    assert secant_slope(curve, 2.0, 1.0) == pytest.approx(16.0)  # (18 - 2) / 1
-    errors = [abs(secant_slope(curve, 2.0, h) - exact) for h in (1.0, 0.1, 0.01, 0.001)]
+    exact = curve_derivative(1.0)
+    assert exact == 2.0
+    assert secant_slope(curve, 1.0, 1.0) == pytest.approx(3.0)  # (4 - 1) / 1
+    assert secant_slope(curve, 1.0, 0.1) == pytest.approx(2.1)  # (1.21 - 1) / 0.1
+    errors = [abs(secant_slope(curve, 1.0, h) - exact) for h in (1.0, 0.1, 0.01, 0.001)]
     assert errors == sorted(errors, reverse=True)
-    assert numerical_derivative(curve, 2.0) == pytest.approx(exact, abs=1e-6)
+    assert numerical_derivative(curve, 1.0) == pytest.approx(exact, abs=1e-6)
 
 
-def test_slope_is_zero_at_the_top_and_bottom_of_the_curve():
-    assert numerical_derivative(curve, 1.0) == pytest.approx(0.0, abs=1e-6)
-    assert numerical_derivative(curve, -1.0) == pytest.approx(0.0, abs=1e-6)
+def test_slope_sign_says_which_way_is_downhill():
+    assert numerical_derivative(curve, 0.0) == pytest.approx(0.0, abs=1e-6)  # the bottom
+    assert numerical_derivative(curve, -2.0) < 0 < numerical_derivative(curve, 2.0)
 
 
 def test_gradient_points_uphill_and_vanishes_at_the_bottom():
@@ -138,18 +139,18 @@ def test_gradient_points_uphill_and_vanishes_at_the_bottom():
 
 
 def test_softmax_is_a_distribution():
-    probs = softmax(SCORES)
+    probs = softmax(LOGITS)
     assert probs.sum() == pytest.approx(1.0)
     assert np.all(probs > 0)
-    assert np.argmax(probs) == np.argmax(SCORES)
+    assert np.argmax(probs) == np.argmax(LOGITS)
     assert np.allclose(softmax(np.zeros(4)), 0.25)
-    assert np.allclose(softmax(SCORES + 100.0), probs)  # only differences between scores matter
+    assert np.allclose(softmax(LOGITS + 100.0), probs)  # only differences between logits matter
     assert np.allclose(softmax(np.array([0.0, np.log(3.0)])), [0.25, 0.75])
     assert np.all(np.isfinite(softmax(np.array([1000.0, 0.0]))))
 
 
 def test_sampled_frequencies_approach_the_probabilities():
-    probs = softmax(SCORES)
+    probs = softmax(LOGITS)
     draws = sample(np.random.default_rng(0), probs, 10_000)
     few = np.abs(frequencies(draws[:10], 4) - probs).max()
     many = np.abs(frequencies(draws, 4) - probs).max()
@@ -175,9 +176,27 @@ def test_export_writes_reproducible_files(tmp_data_dir):
     assert set(first) == {"playground.json", "derivative.json", "distribution.json"}
 
     playground = read_json(export.LESSON, "playground")
-    assert playground["vectors"]["dot"] == 8.0
+    assert playground["vectors"]["dot"] == 6.0  # (3, 1) · (1, 3)
     assert [p["id"] for p in playground["presets"]] == list(PRESETS)
 
     distribution = read_json(export.LESSON, "distribution")
     assert sum(distribution["probs"]) == pytest.approx(1.0, abs=1e-5)
     assert len(distribution["frequencies"]) == len(export.DRAW_COUNTS)
+
+
+def test_libraries_agree_with_the_from_scratch_versions():
+    from lessons.m00_start_here.l02_math_you_need.with_libraries import (
+        derivatives_in_pytorch,
+        linear_algebra_in_numpy,
+    )
+
+    a, b = np.array([3.0, 1.0]), np.array([1.0, 3.0])
+    results = linear_algebra_in_numpy()
+    assert np.isclose(results["dot"], dot_by_hand(a, b))
+    assert np.isclose(results["cosine"], cosine_similarity(a, b))
+    assert np.allclose(results["transformed"], apply(shear(1.0), np.array([1.0, 2.0])))
+    assert np.allclose(results["probs"], softmax(LOGITS))
+
+    slope, gradient = derivatives_in_pytorch()
+    assert np.isclose(slope, numerical_derivative(curve, 1.0))
+    assert np.allclose(gradient, numerical_gradient(bowl, np.array([3.0, 0.0])), atol=1e-4)

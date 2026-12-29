@@ -5,9 +5,7 @@
 A language model never sees letters. It sees token ids. This lesson builds the algorithm that
 makes them, byte-pair encoding (BPE), from scratch, and then runs GPT-2's real vocabulary through it.
 
-<!-- TODO(scaffold): once `pnpm capture m03_text_to_numbers/l01_tokenization` has run, embed the GIF here:
-![Tokenization](../../../web/public/media/m03_text_to_numbers/l01_tokenization/PIECE.gif)
--->
+![Byte-pair encoding merging the most frequent pair of tokens in a four-word text, five merges in a row, until "low" is a single token](../../../web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif)
 
 ## What is here
 
