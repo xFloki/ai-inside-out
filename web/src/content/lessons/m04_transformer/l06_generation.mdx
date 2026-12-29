@@ -82,28 +82,35 @@ nucleus sampling, keeps the smallest set of top tokens whose probabilities add u
 $p$. The survivors are rescaled to sum to 1.
 
 The difference shows when you compare two situations. At the start of Romeo's speech the model
-is unsure. In the middle of a word, after `the p`, it is fairly sure: `r`, `e`, `o`, `a` and `l`
-hold 91% between them. Top-k with $k = 5$ keeps 5 characters both times. Top-p with $p = 0.9$
+is unsure. In the middle of a word it can be fairly sure. Take this text, which stops one letter
+into a word:
+
+```text
+First Citizen:
+We are accounted poor citizens, the p
+```
+
+Here `r`, `e`, `o`, `a` and `l` hold 91% between them. Top-k with $k = 5$ keeps 5 characters both times. Top-p with $p = 0.9$
 keeps 15 in the first case and 5 in the second. It cuts deep when the model is sure and gently
 when it is not, which is the argument Holtzman et al. made for it.
 
-**The repetition penalty** $\theta$ lowers the logit of every token that appeared in the recent
-text, by dividing it by $\theta$ if it is positive and multiplying it by $\theta$ if it is
-negative. It is a patch for loops, and a blunt one, as you will see in the pitfalls.
+**The repetition penalty** lowers the logit of every token that appeared in the recent
+text, by dividing it by the penalty if it is positive and multiplying it by the penalty if it
+is negative. It is a patch for loops, and a blunt one, as you will see in the pitfalls.
 
 When several settings are on, the order matters: penalty, temperature, top-k, top-p, then roll.
 
 ### Searching instead of rolling
 
 Greedy decoding picks the best next character, which is not the same as the best text. **Beam
-search** keeps the $B$ most probable beginnings instead of one. At each step every beam proposes
+search** keeps several beginnings instead of one, say the 3 most probable. That number is the beam width. At each step every beam proposes
 its continuations, all candidates are ranked by the log-probability of the whole text so far,
 
 $$
 \log P(c_1 \dots c_n) = \sum_{t=1}^{n} \log p(c_t \mid c_1 \dots c_{t-1})
 $$
 
-and only the best $B$ survive.
+and only the best 3 survive.
 
 <BeamTree client:visible />
 
@@ -152,8 +159,10 @@ Beam search is a loop over steps: extend every beam, sort all candidates, keep t
 />
 
 With real libraries you pass these settings as arguments. In Hugging Face Transformers,
-`model.generate(do_sample=True, temperature=0.8, top_p=0.95)` builds a list of small objects
-that each edit the logits, in the same order as above. A test in this lesson checks that the
+`model.generate(do_sample=True, temperature=0.8, top_k=0, top_p=0.95)` builds a list of small objects
+that each edit the logits, in the same order as above. Mind the `top_k=0`: `generate()` keeps the top 50
+tokens unless you turn that off. Its repetition penalty also looks at the whole text, while ours
+looks at the last 64 characters. A test in this lesson checks that the
 list below and our functions produce the same distribution.
 
 <CodeFromRepo
@@ -170,9 +179,10 @@ list below and our functions produce the same distribution.
 </Callout>
 
 <Callout kind="pitfall" title="A repetition penalty on a character model">
-  After `the p` the penalty at 1.5 makes `l` the favorite with 48%, up from 7%, because `r`, `e`,
-  `o` and `a` all occurred in the last 64 characters and `l` did not. Words reuse letters. The
-  penalty was designed for models whose tokens are words or pieces of words.
+  After the First Citizen's `the p` above, the penalty at 1.5 makes `l` the favorite with 48%, up
+  from 7%, because `r`, `e`, `o` and `a` all occurred in the last 64 characters and `l` did not.
+  Words reuse letters. The penalty was designed for models whose tokens are words or pieces of
+  words.
 </Callout>
 
 <Callout kind="pitfall" title="Same settings, same text">
@@ -208,7 +218,7 @@ list below and our functions produce the same distribution.
 <Quiz
   client:visible
   id="generation-top-p-count"
-  question="In the playground, press Reset, then set top-p to 0.5. How many characters are still in play?"
+  question="In the playground, press Reset, then set top‑p to 0.5. How many characters are still in play?"
   options={['1', '5', '15', '33']}
   answer={1}
   explain="The five most likely characters, `I`, `T`, `W`, `A` and `S`, are the smallest set that holds at least half of the probability. Set top-p to 0.9 and 15 remain."
@@ -231,6 +241,11 @@ list below and our functions produce the same distribution.
   ]}
   answer={1}
   explain="The best first step does not have to lead to the best text. A beam keeps several beginnings alive, so one that starts slightly worse can win later, as 'Wha' did in the scene."
+  explanations={[
+    'Both searches ask the same model for the same probabilities. Only the way of choosing differs.',
+    '',
+    'Greedy decoding rolls no die, so it has no randomness to turn down. It is what temperature 0 means.',
+  ]}
 />
 
 <Exercise title="Add a min-p filter" difficulty="practice">
@@ -276,6 +291,6 @@ list below and our functions produce the same distribution.
 - Fan, Lewis and Dauphin, [_Hierarchical Neural Story Generation_](https://arxiv.org/abs/1805.04833)
   (2018). The paper that made top-k sampling common.
 - Keskar et al., [_CTRL: A Conditional Transformer Language Model for Controllable Generation_](https://arxiv.org/abs/1909.05858)
-  (2019). The repetition penalty used here.
+  (2019). The origin of the repetition penalty.
 - Hugging Face, [_Generation strategies_](https://huggingface.co/docs/transformers/generation_strategies).
   The same settings as arguments of `generate()`, with a few more.
