@@ -13,6 +13,7 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm01_learning_from_data/l02_classification': ['prob', 'grad'],
   'm01_learning_from_data/l03_generalization': ['param', 'grad'],
   'm01_learning_from_data/l04_classic_algorithms': ['param', 'prob'],
+  'm01_learning_from_data/l05_judging_a_detector': ['prob'],
   'm02_neural_networks/l01_neuron': ['param'],
   'm02_neural_networks/l02_mlp': ['vector', 'param'],
   'm02_neural_networks/l03_backprop': ['param', 'grad'],
@@ -37,6 +38,7 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm05_llms/l06_efficient_inference': ['attention', 'param'],
   'm05_llms/l07_evaluation': ['prob'],
   'm05_llms/l08_interpretability': ['vector'],
+  'm05_llms/l09_scaling': ['grad', 'param'],
   'm06_working_with_llms/l01_prompting': ['token', 'prob'],
   'm06_working_with_llms/l02_structured_output': ['token', 'prob'],
   'm06_working_with_llms/l03_context_engineering': ['token'],
@@ -48,6 +50,7 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm07_rag/l04_hybrid_and_rerank': ['token', 'vector'],
   'm07_rag/l05_advanced_rag': ['vector', 'tool'],
   'm07_rag/l06_evaluating_rag': ['prob'],
+  'm07_rag/l07_text_from_files': ['token'],
   'm08_agents/l01_agent_loop': ['tool'],
   'm08_agents/l02_mcp': ['tool'],
   'm08_agents/l03_memory': ['token', 'tool'],
@@ -83,6 +86,9 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm14_java_ai/l03_tools_and_agents': ['tool'],
   'm14_java_ai/l04_mcp_server': ['tool'],
   'm14_java_ai/l05_local_inference': ['param', 'prob'],
+  'm15_ai_engineering/l01_choosing_a_model': ['prob'],
+  'm15_ai_engineering/l02_prompt_rag_or_fine_tune': ['param', 'token', 'vector'],
+  'm15_ai_engineering/l03_changing_without_breaking': ['prob'],
 };
 
 const ALL = Object.keys(PLATE_NAMES) as FlatKind[];
