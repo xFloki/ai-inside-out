@@ -16,7 +16,7 @@
 
   let file = $state<SinusoidalFile | null>(null);
   let failed = $state('');
-  const tl = new Timeline({ duration: 16 });
+  const tl = new Timeline({ duration: 16, steps: 64 });
 
   onMount(() => {
     loadData<SinusoidalFile>(LESSON, 'sinusoidal')
@@ -25,12 +25,11 @@
   });
 
   const last = $derived(file ? file.n_positions - 1 : 63);
-  const position = $derived(Math.round(tl.progress * last));
+  const position = $derived(Math.min(last, tl.step));
   const row = $derived(file ? file.encoding[position] : []);
 
   function goTo(p: number) {
-    tl.pause();
-    tl.seek((p / last) * tl.duration);
+    tl.goToStep(p);
   }
 
   function turns(frequency: number): string {

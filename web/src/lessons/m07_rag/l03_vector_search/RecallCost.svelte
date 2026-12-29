@@ -32,7 +32,7 @@
     return [
       {
         name: 'IVF',
-        kind: 'param',
+        kind: 'neutral',
         points: bench.ivf.curve.map((p) => [p.distance_computations, p.recall] as const),
       },
       ...hnsw.map((index, i): LineSeries => ({
@@ -108,6 +108,7 @@
   id="recall-vs-cost"
   title="What each index gives up, on 10,000 real embeddings"
   data="real"
+  grid={false}
   width="text"
   prompt="Find where each curve crosses a recall of 0.90, then switch to Memory and Growth."
   source={`${SOURCE_DIR}/benchmark.py`}
@@ -176,7 +177,7 @@
           label="IVF at recall {fmt(best.ivf.recall, 2)}"
           value={fmtCount(best.ivf.distance_computations)}
           hint={`nprobe = ${best.ivf.nprobe}`}
-          kind="param"
+          kind="neutral"
         />
         <Readout
           label="brute force"

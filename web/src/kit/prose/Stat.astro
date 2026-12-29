@@ -31,6 +31,7 @@ if (kind && !DATA_KINDS.includes(kind)) {
   .stat {
     display: flex;
     flex-direction: column-reverse;
+    justify-content: flex-end; /* numbers line up when the labels wrap differently */
     gap: var(--sp-1);
     min-width: 0;
   }

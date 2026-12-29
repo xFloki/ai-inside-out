@@ -139,6 +139,28 @@
   {:else if !corpus || !query}
     <p class="status">Loading 144 sentences…</p>
   {:else}
+    <div class="controls">
+      <label class="pick">
+        <span>Prepared queries</span>
+        <select
+          value={sentence === null ? preset : ''}
+          onchange={(event) => usePreset(Number(event.currentTarget.value))}
+        >
+          {#if sentence !== null}
+            <option value="" disabled>a sentence of the collection</option>
+          {/if}
+          {#each prepared as q, i (q.text)}
+            <option value={i}>{i + 1}. {q.text}</option>
+          {/each}
+        </select>
+      </label>
+      <Button
+        variant="quiet"
+        onclick={() => usePreset(sentence === null ? (preset + 1) % prepared.length : 0)}
+      >
+        Next query
+      </Button>
+    </div>
     <div class="query">
       <span class="query-label">query</span>
       <p class="query-text">{query.text}</p>
@@ -173,9 +195,13 @@
         />
         <Legend
           items={[
-            { kind: 'vector', label: 'a sentence', mark: 'dot' },
+            {
+              kind: 'vector',
+              label: 'a sentence (bright: a match)',
+              mark: 'dot',
+            },
             { kind: 'token', label: 'the query', mark: 'dot' },
-            { kind: 'attention', label: 'its 5 best matches by meaning', mark: 'line' },
+            { kind: 'attention', label: 'from the query to its matches', mark: 'line' },
           ]}
         />
         <p class="hint">
@@ -201,33 +227,6 @@
       />
       <Readout label="sentences searched" value={String(corpus.sentences.length)} />
       <Readout label="numbers per sentence" value={String(corpus.dim)} />
-    {/if}
-  {/snippet}
-
-  {#snippet controls()}
-    {#if prepared.length > 0}
-      <div class="controls">
-        <label class="pick">
-          <span>Prepared queries</span>
-          <select
-            value={sentence === null ? preset : ''}
-            onchange={(event) => usePreset(Number(event.currentTarget.value))}
-          >
-            {#if sentence !== null}
-              <option value="" disabled>a sentence of the collection</option>
-            {/if}
-            {#each prepared as q, i (q.text)}
-              <option value={i}>{i + 1}. {q.text}</option>
-            {/each}
-          </select>
-        </label>
-        <Button
-          variant="quiet"
-          onclick={() => usePreset(sentence === null ? (preset + 1) % prepared.length : 0)}
-        >
-          Next query
-        </Button>
-      </div>
     {/if}
   {/snippet}
 </Piece>
@@ -352,7 +351,7 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--sp-3);
-    width: 100%;
+    margin-bottom: var(--sp-4);
   }
   .pick {
     display: flex;
@@ -378,5 +377,11 @@
   select:focus-visible {
     outline: var(--focus);
     outline-offset: 2px;
+  }
+  @media (max-width: 40rem) {
+    /* Three results per list on a phone, so that a new query and its answers fit on one screen. */
+    .hits li:nth-child(n + 4) {
+      display: none;
+    }
   }
 </style>

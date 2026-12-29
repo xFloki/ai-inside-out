@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Segmented, Readout } from '@kit';
+  import { Piece, Segmented, Readout, Legend } from '@kit';
   import { loadData } from '@core/data';
   import { LESSON, type BaseVsChat } from '@lessons/m05_llms/l02_base_to_chat/stream';
 
@@ -57,6 +57,12 @@
     <Readout
       label="stopped by itself"
       value={run?.stopped ? 'yes' : `no, cut at ${data?.max_new_tokens ?? 40} tokens`}
+    />
+    <Legend
+      items={[
+        { kind: 'neutral', label: 'input' },
+        { kind: 'prob', label: 'written by the model' },
+      ]}
     />
   {/snippet}
 
