@@ -24,7 +24,7 @@ The curve and the text are one real run: a transformer with 354,336 parameters, 
 
 ## The idea in one sentence
 
-Pretraining repeats one step millions of times: take a window of text, let the model predict the token after every position, and nudge the parameters so that the tokens that really came next become more likely.
+Pretraining repeats one step many times: take a window of text, let the model predict the token after every position, and nudge the parameters so that the tokens that really came next become more likely.
 
 ## Intuition
 
@@ -32,9 +32,9 @@ Take ten characters from the plays: `I pray you`. Hide everything after the `I` 
 
 <WindowQuestions client:visible />
 
-For each question the model outputs a probability for every one of the 65 characters it knows. What matters is the probability it gave to the true answer, $p$. The cost of a question is $-\ln p$: it is 0 when the model was certain and right, and it grows without limit as $p$ goes to 0.
+For each question the model outputs a probability for every one of the 65 characters it knows. What matters is the probability it gave to the true answer, $p$. The cost of a question is $-\ln p$, measured in **nats**, the unit that goes with the natural logarithm: it is 0 when the model was certain and right, and it grows without limit as $p$ goes to 0.
 
-At step 0 the model spreads its bets evenly, so each answer gets about $1/65 = 1.5\%$ and costs about $-\ln(1/65) = 4.17$. Move the slider to step 3,000. After `I pray yo` the model now gives `u` a probability of 98.7%, which costs $-\ln 0.987 = 0.01$. The second question stays expensive at every step: after `I` and a space, dozens of verbs can follow, so `p` still gets only 2.7% and costs 3.61. No amount of training fixes that, because the text itself is not predictable there.
+At step 0 the model spreads its bets evenly, so each answer gets about $1/65 = 1.5\%$ and costs about $-\ln(1/65) = 4.17$. Move the slider to step 3,000. After `I pray yo` the model now gives `u` a probability of 98.7%, which costs $-\ln 0.987 = 0.01$. The second question stays expensive at every step: after `I` and a space, dozens of verbs can follow, so `p` still gets only 2.7% and costs 3.60. No amount of training fixes that, because the text itself is not predictable there.
 
 The average cost over the nine questions is the <Term id="loss">loss</Term> of this window. <Term id="pretraining">Pretraining</Term> is the search for parameters that make this average small, over every window of a very large text. No person labels anything, which is why it scales to all the text you can collect.
 
@@ -60,9 +60,9 @@ $$
 
 This is the average of the last column in the table above, taken over 2,048 rows instead of 9. The loss has landmarks that need no network, and they are the dashed lines in the first piece. A uniform guess costs $\ln 65 = 4.17$. A model that only knows how common each character is reaches 3.35. A table of which character follows which reaches 2.48.
 
-**4. The parameters move.** Backpropagation gives the gradient of the loss with respect to all 354,336 parameters, and the optimizer, AdamW, moves each one a little against its gradient. The <Term id="learning-rate">learning rate</Term> $\eta$ is not constant: it climbs to 0.003 during the first 100 steps, so that the random start does not cause wild updates, and then decays along a cosine to a tenth of that.
+**4. The parameters move.** Backpropagation gives the gradient of the loss with respect to all 354,336 parameters, and the optimizer, AdamW, a version of gradient descent that adapts the step size for each parameter, moves each one a little against its gradient. The <Term id="learning-rate">learning rate</Term> $\eta$ is not constant: it climbs to 0.003 during the first 100 steps, so that the random start does not cause wild updates, and then decays along a cosine to a tenth of that.
 
-Now the opening question has an answer. The run passes the letter-frequency line within 25 steps and the character-pair line by step 150, when a third of what it writes are real words. To go lower, the model has to use several characters of context, and a few characters of context is what a word is. By step 1,000 the loss on unseen text is 1.83 and 85% of the words are real. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
+Now the opening question has an answer. The run passes the letter-frequency line within 25 steps and the character-pair line by step 150, when a quarter of what it writes are real words, most of them short ones it could hit by chance. To go lower, the model has to use several characters of context, and a few characters of context is what a word is. By step 1,000 the loss on unseen text is 1.83 and 85% of the words are real. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
 
 ### What scale changes
 
@@ -86,7 +86,7 @@ The loss is one call, applied to every position of every window at once:
 
 <CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="objective" />
 
-One training step is five lines. A pretraining run of any size is these lines in a loop:
+After it sets the learning rate, one training step is five lines, one of which clips very large gradients. A pretraining run of any size is these lines in a loop:
 
 <CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="step" />
 
@@ -107,8 +107,8 @@ The `transformers` library computes the same loss when you pass the tokens as th
 </Callout>
 
 - **Comparing losses across tokenizers.** 1.62 is nats per character. A model with subword tokens reports nats per token, and one token covers several characters. The two numbers measure different things.
-- **Expecting the text to improve when the loss does.** The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. Most words appear between steps 300 and 1,000, while the loss moves only from 2.17 to 1.83.
-- **Forgetting the shift.** If the targets are the inputs themselves, the model learns to copy its input. The loss drops to almost zero within a few steps and the model has learned nothing about what comes next.
+- **Expecting the text to improve when the loss does.** The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. The share of real words doubles between steps 300 and 1,000, from 43% to 85%, while the loss moves only from 2.17 to 1.83.
+- **Forgetting the shift.** If the targets are the inputs themselves, the model learns to copy its input. Within about 100 steps the loss is almost zero (0.01) and the model has learned nothing about what comes next.
 - **Taking a pretrained model for an assistant.** This model continues text. Give it a question and it writes more play. Turning a text continuer into something that answers is the subject of the next lesson.
 
 ## Check yourself
@@ -116,12 +116,12 @@ The `transformers` library computes the same loss when you pass the tokens as th
 <Quiz
   client:visible
   id="m05-l01-pairs-line"
-  question="In the first piece, step to the first checkpoint where the loss on unseen text is below the “previous character” line. About what share of the words it writes there are real?"
-  options={['About 5%', 'About a third', 'About 85%']}
+  question="In the first piece, step to the first checkpoint where the loss on unseen text is clearly below the “previous character” line. About what share of the words it writes there are real?"
+  options={['None', 'About a quarter', 'About 85%']}
   answer={1}
-  explain="That checkpoint is step 150, with a loss of 2.42 and 33% real words. The model has caught up with a table of character pairs, and such a table produces short real words by chance: “the”, “I”, “to”."
+  explain="That checkpoint is step 150, with a loss of 2.42 and 25% real words. The model has caught up with a table of character pairs, and such a table produces short real words by chance: “the”, “I”, “to”."
   explanations={[
-    'That is step 0, where every character is equally likely.',
+    'That is step 0, where every character is equally likely and no real word comes out.',
     '',
     'That is step 1,000. By then the loss is 1.83, far below the 2.48 of the character-pair table.',
   ]}

@@ -13,7 +13,7 @@ change from step 0 to step 3,000.
 | `pretraining.py`      | The anatomy of the loop: tokenizer, batches, the next-token loss, the learning-rate schedule, one step, the loop, and three baselines without a network |
 | `gpt.py`              | The model being trained: a small decoder-only transformer (the one `m04_transformer/l05_build_a_gpt` builds) |
 | `train.py`            | The full run: 3,000 steps, stopping at 16 checkpoints to sample text and record one prediction             |
-| `with_transformers.py` | The same loss from the `transformers` library on SmolLM2-135M (downloads 270 MB on the first run) |
+| `with_transformers.py` | The same loss from the `transformers` library on SmolLM2-135M (Apache-2.0, downloads 270 MB on the first run) |
 | `export.py`           | Writes the data the page shows to `web/public/data/m05_llms/l01_pretraining/`                              |
 | `test_pretraining.py` | Hand-computed losses and baselines, the shifted targets, a tiny run that learns, the committed export      |
 
@@ -56,8 +56,8 @@ The full run ends at a validation loss of 1.62, and by then 87% of the words it 
 words that occur in the plays:
 
 ```text
-step     0  train 4.166  val 4.164  real words 5%
-step   100  train 2.477  val 2.483  real words 28%
+step     0  train 4.166  val 4.164  real words 0%
+step   100  train 2.477  val 2.483  real words 16%
 step   500  train 1.902  val 2.010  real words 66%
 step  1000  train 1.670  val 1.834  real words 85%
 step  3000  train 1.424  val 1.622  real words 87%

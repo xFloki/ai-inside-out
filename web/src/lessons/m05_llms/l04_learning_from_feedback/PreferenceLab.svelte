@@ -224,7 +224,7 @@
       {:else if conflict}
         Step {step}. Two pairs ask for opposite things, so neither can be satisfied and the loss
         ends at {fmt(history.loss[STEPS])}. Their two replies are tied together, and the other pairs
-        decide where both end up.
+        decide where both end up. Most likely reply now: “{name(top)}” at {fmtPct(probs[top], 0)}.
       {:else}
         Step {step}. Each pair pushes its winner's logit up and its loser's down. The push fades as
         β·h grows, so the policy moves more and more slowly.
@@ -333,9 +333,6 @@
     }
     .pairs li {
       padding-bottom: var(--sp-2);
-    }
-    .margin {
-      display: none;
     }
   }
 </style>

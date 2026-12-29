@@ -1,0 +1,342 @@
+<!--
+  The star piece of the lesson: the same pretrained model fine-tuned on the same new task, from
+  no numbers trained to all of them.
+
+  The scene walks through seven real runs: no fine-tuning, LoRA at ranks 1, 2, 4, 8 and 16, and
+  full fine-tuning. On the left, one weight matrix of the model: the thin matrices B and A and
+  the full-size change they stand for. On the right, what each run costs (numbers trained) and
+  what it buys (loss on the new task, and the text the model writes).
+  Everything comes from lora.json, written by export.py from the results of train.py.
+-->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { Piece, Scene, Segmented, Readout, LineChart, Heatmap, Timeline } from '@kit';
+  import type { LineSeries } from '@kit';
+  import { loadData } from '@core/data';
+  import { fmt, fmtCount } from '@core/format';
+  import {
+    LESSON,
+    stopsFor,
+    maxAbs,
+    type LoraData,
+  } from '@lessons/m05_llms/l03_fine_tuning_lora/lora';
+
+  const WHERE_LABELS: Record<string, string> = {
+    attention: 'query and value only',
+    all: 'every linear layer',
+  };
+  const STOPS = 7;
+
+  let data = $state<LoraData | null>(null);
+  let where = $state('attention');
+  let width = $state(0);
+
+  const tl = new Timeline({ duration: STOPS, steps: STOPS });
+
+  onMount(async () => {
+    data = await loadData<LoraData>(LESSON, 'lora');
+  });
+
+  const stops = $derived(data ? stopsFor(data, where) : []);
+  const index = $derived(Math.min(tl.step, STOPS - 1));
+  const stop = $derived(stops[index]);
+  const run = $derived(stop?.run);
+  const d = $derived(data?.config.d_model ?? 64);
+  const total = $derived(data?.config.n_params ?? 0);
+  const maxRank = $derived(Math.max(...(data?.config.ranks ?? [16])));
+
+  // Cells of 4 px with a 1 px gap where there is room, cells of 3 px without a gap on a phone.
+  const cell = $derived(width >= d * 5 + maxRank * 5 + 24 ? 4 : 3);
+  const pitch = $derived(cell >= 4 ? cell + 1 : cell);
+  const span = (n: number) => `${n * pitch + 6}px`;
+
+  // Whole numbers with separators, the way the text of the lesson quotes them.
+  const count = (n: number) => n.toLocaleString('en-US');
+
+  const zeros = $derived(Array.from({ length: d }, () => new Array<number>(d).fill(0)));
+  const delta = $derived(run?.delta ?? zeros);
+  // One color scale for the change in every run of this set, so that a larger change looks larger.
+  // It is full at half of the largest entry; otherwise a few outliers leave the rest too faint.
+  const reach = $derived(
+    data ? maxAbs(...data.lora[where].map((r) => r.delta), data.full.delta) : 1,
+  );
+
+  const series = $derived.by<LineSeries[]>(() => {
+    if (!data) return [];
+    const full = data.full;
+    const line = (name: string): [number, number][] =>
+      data!.lora[name].map((r) => [r.trainable_params, r.loss_new]);
+    const other = where === 'attention' ? 'all' : 'attention';
+    const lo = data.lora.attention[0].trainable_params;
+    return [
+      {
+        name: 'full fine-tuning',
+        kind: 'neutral',
+        dashed: true,
+        points: [
+          [lo, full.loss_new],
+          [full.trainable_params, full.loss_new],
+        ],
+      },
+      { name: `LoRA on ${WHERE_LABELS[other]}`, kind: 'neutral', points: line(other) },
+      { name: `LoRA on ${WHERE_LABELS[where]}`, kind: 'param', points: line(where) },
+    ];
+  });
+  const cursor = $derived(run && run.trainable_params > 0 ? run.trainable_params : null);
+
+  const shownSample = $derived(run ? run.sample.slice(0, 150) : '');
+
+  function reset() {
+    where = 'attention';
+    tl.reset();
+  }
+</script>
+
+<Piece
+  id="lora-ranks"
+  title="How many numbers do you have to train?"
+  data="real"
+  prompt="Step from rank 1 to rank 16. Then switch to “every linear layer” and compare what rank 1 reaches there."
+  source="lessons/m05_llms/l03_fine_tuning_lora/train.py"
+  grid={false}
+  onreset={reset}
+>
+  <Scene timeline={tl} ready={data !== null} speeds>
+    {#snippet children()}
+      <div class="panels">
+        <section class="panel" bind:clientWidth={width} aria-label="One weight matrix of the model">
+          <header>
+            <h4>
+              The change to one {d} × {d} matrix (the value projection of the first block)
+            </h4>
+          </header>
+          {#if data && run}
+            <div class="product" style:--b-width={span(maxRank)}>
+              <div class="corner">
+                {#if stop.kind === 'lora'}
+                  <span>B: {d} × {run.rank}</span>
+                  <span>A: {run.rank} × {d}</span>
+                {:else if stop.kind === 'full'}
+                  <span>no B, no A</span>
+                {:else}
+                  <span>no change</span>
+                {/if}
+              </div>
+              <div class="a" style:width={span(d)}>
+                {#if run.A}
+                  <Heatmap
+                    label={`A, ${run.rank} rows of ${d} trained numbers`}
+                    values={run.A}
+                    diverging
+                    cellSize={cell}
+                    minCellSize={cell}
+                    legend={false}
+                    align="start"
+                    showValues={false}
+                  />
+                {/if}
+              </div>
+              <div class="b">
+                {#if run.B}
+                  <div style:width={span(run.rank ?? 0)}>
+                    <Heatmap
+                      label={`B, ${d} rows of ${run.rank} trained numbers`}
+                      values={run.B}
+                      diverging
+                      cellSize={cell}
+                      minCellSize={cell}
+                      legend={false}
+                      align="start"
+                      showValues={false}
+                    />
+                  </div>
+                {/if}
+              </div>
+              <div class="delta" style:width={span(d)}>
+                <Heatmap
+                  label={stop.kind === 'full'
+                    ? 'The change full fine-tuning made to this matrix'
+                    : `The change to the matrix, B times A, at rank ${run.rank ?? 0}`}
+                  values={delta}
+                  diverging
+                  domain={[-reach / 2, reach / 2]}
+                  cellSize={cell}
+                  minCellSize={cell}
+                  legend={false}
+                  align="start"
+                  showValues={false}
+                />
+              </div>
+            </div>
+            <p class="count">
+              {#if stop.kind === 'lora'}
+                {count((run.rank ?? 0) * 2 * d)} trained numbers stand for a change to all
+                {count(d * d)} numbers of this matrix.
+              {:else if stop.kind === 'full'}
+                All {count(d * d)} numbers of this matrix moved freely.
+              {:else}
+                The {count(d * d)} pretrained numbers of this matrix, untouched.
+              {/if}
+            </p>
+          {:else}
+            <p class="loading">Loading…</p>
+          {/if}
+        </section>
+
+        <section class="panel" aria-label="What each run costs and what it reaches">
+          <header>
+            <h4>Loss on the new task against numbers trained</h4>
+          </header>
+          {#if data && run}
+            <LineChart
+              label="Loss on held-out text in capitals for each LoRA run, against the number of trained parameters, with full fine-tuning as a dashed line"
+              {series}
+              xLabel="numbers trained"
+              logX
+              showPoints
+              height={190}
+              xFormat={(v) => fmtCount(v)}
+              yFormat={(v) => fmt(v, 2)}
+              {cursor}
+              legend="legend"
+            />
+            <p class="sample" aria-label="Text the model writes after the prompt ROMEO:">
+              <span class="who">{data.config.prompt.trim()}</span>
+              <span class="text">{shownSample}…</span>
+            </p>
+          {/if}
+        </section>
+      </div>
+    {/snippet}
+
+    {#snippet caption()}
+      {#if !data || !run}
+        Loading…
+      {:else if stop.kind === 'base'}
+        No fine-tuning. The pretrained model has seen capitals only in names: its loss on the new
+        task is {fmt(run.loss_new, 2)}, worse than guessing uniformly (4.17), and it keeps writing
+        lowercase.
+      {:else if stop.kind === 'lora'}
+        LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
+        {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of the
+        model. Loss on the new task: {fmt(run.loss_new, 2)}.
+      {:else}
+        Full fine-tuning. All {count(total)} parameters moved. The loss on the new task is
+        {fmt(run.loss_new, 2)}, and the loss on the old task went from
+        {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}: the pretrained model is gone unless
+        you kept a copy.
+      {/if}
+    {/snippet}
+
+    {#snippet position()}
+      {#if stop}
+        {stop.kind === 'base'
+          ? 'no fine-tuning'
+          : stop.kind === 'full'
+            ? 'full fine-tuning'
+            : `rank ${run?.rank}`}
+      {/if}
+    {/snippet}
+  </Scene>
+
+  {#snippet readout()}
+    {#if data && run}
+      <Readout
+        label="numbers trained"
+        value={`${count(run.trainable_params)} of ${count(total)}`}
+        kind="param"
+      />
+      <Readout label="loss, new task" value={fmt(run.loss_new, 2)} kind="grad" />
+      <Readout label="loss, old task" value={fmt(run.loss_old, 2)} />
+      {#if run.loss_old_without_adapter !== undefined}
+        <Readout label="old task, adapter removed" value={fmt(run.loss_old_without_adapter, 2)} />
+      {/if}
+    {/if}
+  {/snippet}
+
+  {#snippet controls()}
+    <Segmented
+      label="Matrices that get an adapter"
+      bind:value={where}
+      options={Object.keys(WHERE_LABELS).map((value) => ({ value, label: WHERE_LABELS[value] }))}
+    />
+  {/snippet}
+</Piece>
+
+<style>
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--sp-4) var(--sp-6);
+  }
+  .panel {
+    min-width: 0;
+  }
+  header {
+    margin-bottom: var(--sp-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+  }
+  h4 {
+    margin: 0;
+    font: inherit;
+    letter-spacing: 0;
+    color: var(--text-2);
+    font-variation-settings: normal;
+  }
+  /* B on the left, A on top, their product where the row and the column meet. */
+  .product {
+    display: grid;
+    grid-template-columns: var(--b-width) auto;
+    grid-template-rows: var(--b-width) auto;
+    gap: var(--sp-1);
+    justify-content: start;
+  }
+  .corner {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.2;
+    color: var(--text-2);
+  }
+  .a {
+    align-self: end;
+  }
+  .b {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .count {
+    margin: var(--sp-2) 0 0;
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
+  }
+  .sample {
+    margin: var(--sp-3) 0 0;
+    min-height: 6.5em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+  .text {
+    display: block;
+  }
+  .who {
+    display: block;
+    color: var(--text-2);
+  }
+  .loading {
+    margin: 0;
+    min-height: 16rem;
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+  }
+</style>

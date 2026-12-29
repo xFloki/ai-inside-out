@@ -49,6 +49,16 @@ def run_path() -> Path:
     return cache_dir() / "m05_llms" / "l01_pretraining" / "run.json"
 
 
+def words_of(text: str) -> set[str]:
+    """Every distinct word of the corpus. One letter is a word only if it is a, I or O.
+
+    The corpus is full of lone letters that are not words, like the "s" of "that's". Counting
+    them would call half of an untrained model's noise real words.
+    """
+    found = set(re.findall(r"[a-z]+", text.lower()))
+    return {word for word in found if len(word) > 1 or word in {"a", "i", "o"}}
+
+
 def word_rate(sample: str, known_words: set[str]) -> float:
     """Share of the words in ``sample`` that occur somewhere in the corpus."""
     words = re.findall(r"[a-z]+", sample.lower())
@@ -106,7 +116,7 @@ def run(
     train_data, val_data = split_data(ids)
     n_train = len(train_data)
     model = GPT(GPTConfig(vocab_size=tokenizer.vocab_size, **(gpt or {})))
-    known_words = set(re.findall(r"[a-z]+", text.lower()))
+    known_words = words_of(text)
 
     snapshots: list[dict] = []
 

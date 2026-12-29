@@ -63,8 +63,10 @@
             <td class="context">{showWhitespace(row.context)}</td>
             <td><span class="target">{showWhitespace(row.target)}</span></td>
             <td class="num bar">
-              <span class="fill" style:width={`${Math.max(1, row.p * 100)}%`}></span>
-              <span class="value">{fmtPct(row.p, row.p < 0.1 ? 1 : 0)}</span>
+              <span class="track">
+                <span class="fill" style:width={`${Math.max(1, row.p * 100)}%`}></span>
+              </span>
+              <span class="value">{fmtPct(row.p, 1)}</span>
             </td>
             <td class="num">{fmt(row.cost)}</td>
           </tr>
@@ -97,7 +99,7 @@
       max={Math.max(1, checkpoints.length - 1)}
       step={1}
       format={(i) => (checkpoints[i]?.step ?? 0).toLocaleString('en-US')}
-      kind="param"
+      kind="neutral"
       width="16rem"
     />
   {/snippet}
@@ -139,20 +141,25 @@
     border-radius: var(--r-chip);
   }
   .bar {
-    position: relative;
     width: 34%;
-    min-width: 5.5rem;
+  }
+  /* The bar and its number sit side by side, so a long bar never runs under the number. */
+  .track {
+    display: inline-block;
+    width: calc(100% - 6ch);
+    height: 0.9em;
+    vertical-align: middle;
+    text-align: left;
   }
   .fill {
-    position: absolute;
-    left: 0;
-    top: 22%;
-    bottom: 22%;
+    display: block;
+    height: 100%;
     border-radius: 0 3px 3px 0;
     background: color-mix(in oklab, var(--c-prob) 45%, var(--surface));
   }
   .value {
-    position: relative;
+    display: inline-block;
+    width: 6ch;
   }
   tfoot th,
   tfoot td {
@@ -163,6 +170,21 @@
   }
   .total {
     font-weight: 600;
+  }
+  @media (max-width: 40rem) {
+    th,
+    td {
+      padding: var(--sp-1);
+    }
+    th {
+      white-space: normal;
+    }
+    .track {
+      display: none;
+    }
+    .bar {
+      width: auto;
+    }
   }
   .visually-hidden {
     position: absolute;

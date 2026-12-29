@@ -71,6 +71,17 @@
       : [],
   );
 
+  // Each dashed line carries its own name: three gray dashes in a legend would look the same.
+  const baselineLabels = $derived(
+    data
+      ? [
+          { x: maxSteps * 0.45, y: data.baselines.uniform, label: 'uniform guess' },
+          { x: maxSteps * 0.45, y: data.baselines.unigram, label: 'letter frequencies' },
+          { x: maxSteps * 0.45, y: data.baselines.bigram, label: 'previous character' },
+        ]
+      : [],
+  );
+
   const sample = $derived(
     now && data
       ? splitKnown(now.sample.slice(data.prompt.length), shift(now.known_spans, data.prompt.length))
@@ -103,7 +114,7 @@
   id="pretraining-run"
   title="One pretraining run, from noise to words"
   data="real"
-  prompt="Press play, or step with the arrow keys, and watch at which step the text on the right starts to contain words."
+  prompt="Press play, or step with the arrow keys, and watch at which step the model's text starts to contain words."
   source="lessons/m05_llms/l01_pretraining/train.py"
   grid={false}
   onreset={() => tl.reset()}
@@ -115,6 +126,12 @@
           <header>
             <h4>Loss, in nats per character</h4>
           </header>
+          <Legend
+            items={[
+              { kind: 'grad', label: 'unseen text', mark: 'line' },
+              { kind: 'neutral', label: 'training text', mark: 'line' },
+            ]}
+          />
           {#if data && now}
             <LineChart
               label={`Loss on training text and on unseen text over ${maxSteps} training steps, with the loss of three simple baselines as dashed lines`}
@@ -125,6 +142,8 @@
               yDomain={[1.2, 4.4]}
               height={320}
               cursor={now.step}
+              markers={baselineLabels}
+              legend="none"
               dimAfterCursor
               oncursor={scrub}
             />
@@ -152,7 +171,7 @@
               max={1}
               sorted
               limit={5}
-              labelWidth="4.5rem"
+              labelWidth="6.5rem"
             />
           {/if}
         </section>
@@ -166,24 +185,26 @@
         Step 0. The parameters are random, so all {data.config.vocab_size} characters are about equally
         likely and the loss is {fmt(now.val_loss)}, the cost of a uniform guess.
       {:else if stage === 'frequencies'}
-        Step {now.step}. The first thing the model learns is which characters are common. Spaces and
-        the letters e, t and o show up; words do not.
+        Step {now.step.toLocaleString('en-US')}. The first thing the model learns is which
+        characters are common. Spaces and the letters e, t and o show up; words do not.
       {:else if stage === 'pairs'}
-        Step {now.step}. The loss is past what letter frequencies alone give ({fmt(
-          data.baselines.unigram,
-        )}). The model is learning which character tends to follow which.
+        Step {now.step.toLocaleString('en-US')}. The loss is past what letter frequencies alone give
+        ({fmt(data.baselines.unigram)}). The model is learning which character tends to follow
+        which.
       {:else if stage === 'words'}
-        Step {now.step}. The loss is below {fmt(data.baselines.bigram)}, the best a table of
-        character pairs can do, so the model must be using more than one character of context.
+        Step {now.step.toLocaleString('en-US')}. The loss is below {fmt(data.baselines.bigram)}, the
+        best a table of character pairs can do, so the model must be using more than one character
+        of context.
         {fmtPct(now.word_rate, 0)} of what it writes are real words.
       {:else}
-        Step {now.step}. {fmtPct(now.word_rate, 0)} of the words are real, and speaker names and line
-        breaks fall where a play puts them. Nobody told the model what a word is.
+        Step {now.step.toLocaleString('en-US')}. {fmtPct(now.word_rate, 0)} of the words are real. Line
+        breaks, and often speaker names, fall where a play puts them. Nobody told the model what a word
+        is.
       {/if}
     {/snippet}
 
     {#snippet position()}
-      step {now ? now.step.toLocaleString('en-US') : 0} of {maxSteps.toLocaleString('en-US')}
+      step {now ? now.step.toLocaleString('en-US') : 0}
     {/snippet}
   </Scene>
 
@@ -201,13 +222,7 @@
         value={fmtPct(now.probs[right], now.probs[right] > 0.995 ? 1 : 0)}
         kind="prob"
       />
-      <Legend
-        items={[
-          { kind: 'grad', label: 'loss', mark: 'line' },
-          { kind: 'neutral', label: 'baselines without a network', mark: 'dash' },
-          { kind: 'prob', label: 'real words, right character', mark: 'line' },
-        ]}
-      />
+      <Legend items={[{ kind: 'prob', label: 'real words, right character', mark: 'line' }]} />
     {/if}
   {/snippet}
 </Piece>

@@ -61,7 +61,7 @@
           ...(run.target_probs
             ? [
                 {
-                  name: 'where the penalty and the reward balance',
+                  name: 'balance point',
                   kind: 'neutral' as const,
                   dashed: true,
                   points: [
@@ -130,6 +130,7 @@
         note: i === right ? 'the checker accepts this one' : undefined,
       }))}
       max={1}
+      format={(v) => fmtPct(v, v < 0.001 ? 4 : 1)}
       compare={run.probs[0]}
       compareLabel="at step 0"
       labelWidth="9rem"
