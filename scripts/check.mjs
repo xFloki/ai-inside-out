@@ -215,6 +215,7 @@ if (wanted('doctor')) {
 // `web check` is astro check plus svelte-check. For one lesson, the browser check builds the
 // site itself (with drafts), so there is no separate build step. The full gate builds what gets
 // deployed (no drafts) and then lets the browser check look at every page.
+let builtForProduction = false;
 if (wanted('web') && !(lesson && args.fast)) {
   if (lesson && !hasLessonPage) {
     skip(
@@ -224,7 +225,7 @@ if (wanted('web') && !(lesson && args.fast)) {
   } else {
     web('astro check + svelte-check', 'check');
     web('vitest', 'test');
-    if (!lesson) web('astro build', 'build');
+    if (!lesson) builtForProduction = web('astro build', 'build') !== false;
   }
 }
 
@@ -232,7 +233,13 @@ if (wanted('web') && !(lesson && args.fast)) {
 if (wanted('verify') && !args.fast) {
   if (lesson && !hasLessonPage) skip('verify (browser)', 'the lesson page does not exist yet');
   else if (lesson) web('verify (browser)', 'verify', [lesson]);
-  else web('verify (browser, every page)', 'verify', ['--all']);
+  // The full gate checks what gets deployed: the production build made just above, which leaves
+  // drafts out. A draft is checked by its own `pnpm check:lesson`, and joins this check the moment
+  // its status becomes "ready".
+  else {
+    if (!builtForProduction) web('astro build', 'build');
+    web('verify (browser, every published page)', 'verify', ['--all', '--no-build']);
+  }
 }
 
 // ------------------------------------------------------------------------- summary
