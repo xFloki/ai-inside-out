@@ -80,6 +80,7 @@ export const LAMP_Y = 0.3;
 export const LANE = 28;
 export const LINE = 48;
 
+/** The line of a link inside a module. Links between modules have no line: it would cross the names. */
 export function widePath(edge: Edge, { places }: Layout): string {
   const from = places[edge.from];
   const to = places[edge.to];
@@ -87,16 +88,6 @@ export function widePath(edge: Edge, { places }: Layout): string {
   const y1 = (from.row + LAMP_Y) * UNIT;
   const x2 = (to.col + 0.5) * UNIT;
   const y2 = (to.row + LAMP_Y) * UNIT;
-  if (!edge.inside) {
-    // Between modules: a loose curve that leaves to the right and arrives from the left.
-    const pull = Math.max(UNIT, Math.abs(x2 - x1) / 2);
-    if (y1 === y2) {
-      // Over the lamps in between, which have nothing to do with it.
-      const over = y1 - 0.5 * UNIT;
-      return `M${x1} ${y1}C${x1 + UNIT} ${over} ${x2 - UNIT} ${over} ${x2} ${y2}`;
-    }
-    return `M${x1} ${y1}C${x1 + pull} ${y1} ${x2 - pull} ${y2} ${x2} ${y2}`;
-  }
   if (y1 === y2) return `M${x1} ${y1}H${x2}`;
   const turn = y2 > y1 ? 14 : -14;
   // Siblings share a trunk just after their parent, then run along their own row.

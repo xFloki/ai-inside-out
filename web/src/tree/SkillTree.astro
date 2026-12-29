@@ -106,14 +106,11 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      {tree.edges.map((edge) => (
-        <path
-          d={widePath(edge, tree)}
-          class={edge.inside ? undefined : 'far'}
-          data-from={edge.from}
-          data-to={edge.to}
-        />
-      ))}
+      {tree.edges
+        .filter((edge) => edge.inside)
+        .map((edge) => (
+          <path d={widePath(edge, tree)} data-from={edge.from} data-to={edge.to} />
+        ))}
     </svg>
     {stages.map((stage, i) => (
       <div
@@ -289,7 +286,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
       know.hidden = state.glow === 'done';
       know.setAttribute('aria-pressed', String(state.glow === 'known'));
     };
-    /** The lines to everything the picked lesson builds on. */
+    /** The lines to everything the picked lesson builds on. Rings mark what is in other modules. */
     const paintPath = () => {
       const on = (id = '') => ['picked', 'needs'].includes(byId.get(id)?.dataset.role ?? '');
       for (const link of links) {
@@ -546,10 +543,6 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     vector-effect: non-scaling-stroke;
     transition: stroke var(--t-med) var(--ease);
   }
-  .links .far {
-    stroke-dasharray: 2 6;
-    stroke-linecap: round;
-  }
   .links [data-glow='open'] {
     stroke: var(--ink-2);
   }
@@ -559,14 +552,6 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
   .links [data-path] {
     stroke: var(--ink);
     stroke-width: 4;
-  }
-  /* Lines between modules appear with the lesson that needs them. */
-  .links .far {
-    opacity: 0;
-    transition: opacity var(--t-med) var(--ease);
-  }
-  .links .far[data-path] {
-    opacity: 1;
   }
   .wide {
     display: none;
@@ -749,6 +734,9 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     left: calc(50% - 1px);
     height: 0.7rem;
     border-left: 2px dotted var(--ink-3);
+  }
+  .node[data-outer]:is([data-role='picked'], [data-role='needs']) .orb::before {
+    border-color: var(--ink);
   }
   .news {
     padding-bottom: var(--sp-5);
