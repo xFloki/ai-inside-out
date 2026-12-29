@@ -40,7 +40,7 @@ Scaffold it with `pnpm new:lesson <lessonId>` instead of creating files by hand.
 - **Regions.** Code shown on the page is pulled from the real file by the `CodeFromRepo` component.
   Mark it with `# region: name` and `# endregion`, keep a region under about 40 lines, and remember
   that renaming a region breaks the page (the doctor will tell you).
-- **Tests** assert behaviour a learner could check: shapes, a hand-computed value, a loss that goes
+- **Tests** assert behavior a learner could check: shapes, a hand-computed value, a loss that goes
   down, agreement with the library version (`np.allclose` with PyTorch or scikit-learn). Whole
   lesson under 60 s; mark longer tests `@pytest.mark.slow`. Tests that write exports use the
   `tmp_data_dir` fixture.
