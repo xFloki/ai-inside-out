@@ -19,9 +19,10 @@ against Hugging Face Transformers.
 | `beam_search.py`       | Beam search with a trace of every candidate, and the log-probability of a text.             |
 | `tiny_gpt.py`          | The trained character GPT as one small NumPy class, to have real logits to sample from.     |
 | `examples.py`          | Two prompts and what every setting leaves of the distribution: the numbers the page quotes. |
+| `tail.py`              | What an unlikely character does to the word it lands in, counted on 12,000 characters.      |
 | `with_transformers.py` | The same pipeline built from the logits processors of Hugging Face Transformers.            |
 | `demo.py`              | Prints the run above.                                                                       |
-| `export.py`            | Writes the weights copy, `reference.json`, `examples.json`, `sweep.json` and `beam.json`.   |
+| `export.py`            | Writes the weights, `reference.json`, `examples.json`, `sweep.json`, `tail.json`, `beam.json`. |
 | `test_*.py`            | Hand-computed cases, agreement with Transformers, the greedy trap, the claims of the page.  |
 
 ## Run it
@@ -32,7 +33,7 @@ From the repository root. The trained weights are in the repository; nothing is 
 uv run python -m lessons.m04_transformer.l06_generation.demo                # every rule on the same model
 uv run python -m lessons.m04_transformer.l06_generation.with_transformers   # the same pipeline in Transformers
 uv run pytest lessons/m04_transformer/l06_generation                        # the tests
-uv run python -m lessons.m04_transformer.l06_generation.export              # regenerate the page's data (7 minutes)
+uv run python -m lessons.m04_transformer.l06_generation.export              # regenerate the page's data (12 minutes)
 ```
 
 `export` also needs Tiny Shakespeare (1.1 MB of public-domain text, downloaded once by
@@ -100,6 +101,9 @@ ranks all candidates by the log-probability of the whole text, and keeps the bes
 
 - **Top-k counts, top-p adapts.** `top-k 5` leaves 5 characters whether the model is unsure or
   fairly sure. `top-p 0.9` leaves 15 in the first case and 5 in the second.
+- **The tail breaks words, one at a time.** Drawing at temperature 1, 5.6% of the characters come
+  from the tail that top-p 0.9 would cut. Of the words that hold one, 75% exist in Shakespeare,
+  against 98% of the rest. The words right after are fine (99%), so the damage does not spread.
 - **Greedy loops.** The `greedy` line of the third block: "the sea of the sea of the sea". On 600
   characters, 89% of the greedy text repeats something it already wrote.
 - **Greedy is not even the most probable text.** With 3 beams the model finds "What is this?",

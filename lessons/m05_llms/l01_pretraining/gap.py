@@ -3,9 +3,10 @@
     uv run python -m lessons.m05_llms.l01_pretraining.gap
 
 About 2.5 minutes on 4 CPU cores. The last 10% of the corpus differs from the training text in
-two ways: the model never read it, and it comes from other plays. This run also holds back every
-tenth block of 5,000 characters from the first 90%. That text is unseen too, but it comes from
-the same plays, so its loss separates memorization from a change of play.
+two ways: the model never read it, and it is a different part of the corpus (the rest of The Taming
+of the Shrew, then The Tempest, a play it never met). This run also holds back every
+tenth block of 5,000 characters from the first 90%. That text is unseen too, but it is
+mixed in with the training text, so its loss separates memorization from a change of text.
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ def main() -> None:
     first_plays, last_plays = split_data(tokenizer.encode(text))
     trained, same_plays = hold_back_blocks(first_plays)
     model = GPT(GPTConfig(vocab_size=tokenizer.vocab_size))
-    print("step   trained on   unseen, same plays   unseen, other plays")
+    print("step   trained on   unseen, mixed in     unseen, last 10%   ")
 
     def look(step: int, model: GPT) -> None:
         losses = [estimate_loss(model, d, n_batches=48) for d in (trained, same_plays, last_plays)]

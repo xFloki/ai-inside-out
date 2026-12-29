@@ -87,9 +87,9 @@ $\ln 65 = 4.17$ nats per character, which is where the untrained model starts. K
 letter frequencies gives 3.35; knowing the previous character gives 2.48. The GPT passes the
 bigram table by step 150 and ends at 1.62 on text it never trained on. The gap
 between the training loss (1.42) and the validation loss (1.62) has two causes, and `gap.py` measures
-them apart by also holding back blocks from the training plays. In that run, unseen text from the
-same plays costs 0.06 more than the training text (1.48 against 1.42), and text from other plays
-costs another 0.15 (1.62). Most of the gap is a change of play; the smaller part is memorization.
+them apart by also holding back blocks from the first 90%. In that run, those unseen blocks
+cost 0.06 more than the training text (1.48 against 1.42), and the last 10% of the
+corpus, the rest of The Taming of the Shrew and then The Tempest, costs another 0.15 (1.62). Most of the gap is a change of text; the smaller part is memorization.
 
 Large models run this same loop. What changes is scale: subword tokens instead of characters,
 trillions of tokens instead of a million, billions of parameters, and thousands of GPUs for
