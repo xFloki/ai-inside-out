@@ -14,17 +14,17 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/mlp/"><img src="web/public/media/m02_neural_networks/l02_mlp/mlp-playground.gif" alt="Multilayer perceptrons: animated capture of the interactive piece" width="100%"></a><br><sub><b>Multilayer perceptrons</b><br>Layers compose simple features into complex ones.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/backprop/"><img src="web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif" alt="Backpropagation: animated capture of the interactive piece" width="100%"></a><br><sub><b>Backpropagation</b><br>The chain rule on a computation graph, and how autograd automates it.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/training-in-practice/"><img src="web/public/media/m02_neural_networks/l04_training_in_practice/optimizer-race.gif" alt="Training in practice: animated capture of the interactive piece" width="100%"></a><br><sub><b>Training in practice</b><br>SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size.</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/cnn/"><img src="web/public/media/m02_neural_networks/l05_cnn/digit-lab.gif" alt="Convolutional networks: animated capture of the interactive piece" width="100%"></a><br><sub><b>Convolutional networks</b><br>Convolution, filters, pooling and feature hierarchies.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/"><img src="web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif" alt="Word embeddings: animated capture of the interactive piece" width="100%"></a><br><sub><b>Word embeddings</b><br>Meaning as direction and distance; word2vec.</sub></td>
+</tr>
+<tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
-</tr>
-<tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/"><img src="web/public/media/m07_rag/l01_rag_from_scratch/rag-pipeline.gif" alt="RAG from scratch: animated capture of the interactive piece" width="100%"></a><br><sub><b>RAG from scratch</b><br>Chunk, embed, retrieve, generate.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l03_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/agents/agent-safety/"><img src="web/public/media/m08_agents/l07_agent_safety/injection-lab.gif" alt="Agent safety: animated capture of the interactive piece" width="100%"></a><br><sub><b>Agent safety</b><br>Prompt injection, sandboxing, permissions, human approval and evaluating agents.</sub></td>
 </tr>
 </table>
 
@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**19 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
+**24 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -104,15 +104,15 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(3/6)</sub></summary>
+<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(5/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | The neuron | A weighted sum plus an activation, and why non-linearity matters. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/neuron/) | [code](lessons/m02_neural_networks/l01_neuron/) |
 | ● | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/mlp/) | [code](lessons/m02_neural_networks/l02_mlp/) |
 | ● | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/backprop/) | [code](lessons/m02_neural_networks/l03_backprop/) |
-| ◐ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | [code](lessons/m02_neural_networks/l04_training_in_practice/) |
-| ◐ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | [code](lessons/m02_neural_networks/l05_cnn/) |
+| ● | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/training-in-practice/) | [code](lessons/m02_neural_networks/l04_training_in_practice/) |
+| ● | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/cnn/) | [code](lessons/m02_neural_networks/l05_cnn/) |
 | ◐ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | [code](lessons/m02_neural_networks/l06_sequences/) |
 
 </details>
@@ -160,15 +160,15 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(0/5)</sub></summary>
+<details open>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(1/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ○ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | planned |
 | ○ | ★ Structured output | JSON schemas and constrained decoding. | planned | planned |
 | ○ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | planned | planned |
-| ◐ | Tool use | Function calling as a loop of structured messages. | planned | [code](lessons/m06_working_with_llms/l04_tool_use/) |
+| ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l04_tool_use/) |
 | ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
 
 </details>
@@ -188,13 +188,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(1/9)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(3/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ◐ | ★ The agent loop | An agent is a model, tools and a loop. | planned | [code](lessons/m08_agents/l01_agent_loop/) |
-| ◐ | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | planned | [code](lessons/m08_agents/l02_mcp/) |
-| ◐ | Memory | Short and long-term memory, memory files and compaction. | planned | [code](lessons/m08_agents/l03_memory/) |
+| ● | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | [open](https://xfloki.github.io/ai-inside-out/agents/mcp/) | [code](lessons/m08_agents/l02_mcp/) |
+| ● | Memory | Short and long-term memory, memory files and compaction. | [open](https://xfloki.github.io/ai-inside-out/agents/memory/) | [code](lessons/m08_agents/l03_memory/) |
 | ◐ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | [code](lessons/m08_agents/l04_patterns/) |
 | ◐ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | [code](lessons/m08_agents/l05_multi_agent/) |
 | ◐ | Coding agents and computer use | Coding agents, computer use and skills. | planned | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
