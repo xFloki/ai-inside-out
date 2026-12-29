@@ -1703,7 +1703,8 @@ function ownedBy(block) {
     );
   }
   if (block === 'FW') {
-    patterns.push(/^docs\/DESIGN\.md$/, /^web\//);
+    // FW and FV share the site and its docs (docs/CONVENTIONS.md, section 3).
+    patterns.push(...EXTRA_OWNERSHIP.FV);
   }
   return patterns;
 }
