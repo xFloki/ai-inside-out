@@ -153,7 +153,7 @@ Say a message has probability $p$ of being spam. Letting it through costs the pr
 
 With equal prices this gives 50%. If missing is what hurts, as with a tumor, the threshold falls: at 100 to 1 you act above 1%.
 
-"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects for the rarity. It works on the **odds**, $p / (1 - p)$: how many spam for each real message. Spam about 145 times rarer means odds 145 times smaller, so a $p$ of 99% becomes 41%.
+"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects for the rarity. It works on the **odds**, $p / (1 - p)$: how many spam for each real message. From 12.6% spam to 0.1%, the odds become about 145 times smaller, so a $p$ of 99% becomes 41%.
 
 ### Choose on one set, pay on another
 
@@ -171,7 +171,7 @@ That was one shuffle of the data. Here are the averages of 20, with prices 1 and
 
 With plenty of spam, searching works. With rare spam, one unlucky message sinks it: it lost to doing nothing in 8 of the 20 shuffles.
 
-The rule never lost, but at 1 in 1,000 it saves almost nothing, because this model's $p$ is not honest. It is too cautious: of the messages it scores between 70% and 80%, 95% are spam. So the rule hardly ever raises an alarm, and catches 5% of the spam.
+The rule never lost, but at 1 in 1,000 it saves almost nothing, because this model's $p$ is not honest. It is too cautious: over the 20 shuffles, of the messages it scores between 70% and 80%, 95% are spam. So the rule hardly ever raises an alarm, and catches 5% of the spam.
 
 The last row first learns, on the messages to choose on, how far to stretch $p$ so that it means what it says. This is **calibration**. The same model then catches 33%, although it lost to doing nothing once, at 1 in 100.
 
