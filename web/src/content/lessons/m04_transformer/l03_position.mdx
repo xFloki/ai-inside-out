@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { OrderSteps, Predict } from '@kit';
+import { OrderSteps, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -29,6 +29,7 @@ import {
 } from '@kit/prose';
 import ClockHands from '@lessons/m04_transformer/l03_position/ClockHands.astro';
 import Quiz from '@kit/Quiz.svelte';
+import { rotate } from '@lessons/m04_transformer/l03_position/write';
 import SinusoidalClocks from '@lessons/m04_transformer/l03_position/SinusoidalClocks.svelte';
 import PositionExperiment from '@lessons/m04_transformer/l03_position/PositionExperiment.svelte';
 import LearnedPositions from '@lessons/m04_transformer/l03_position/LearnedPositions.svelte';
@@ -411,6 +412,8 @@ Position vectors are usually added to the token, not glued on. Gluing can work t
     'Read the values under the chart: one of them is already at 100%.',
   ]}
 />
+
+<WriteCode client:visible {...rotate} />
 
 <Exercise title="See the bag of tokens for yourself" difficulty="warm-up">
   Run the demo of this lesson and find the two numbers that say how much the first token's output

@@ -6,20 +6,21 @@ the code did.
 
 `/build/ghost-driver/` is a game: you drive a lap, your Python learns from it, and a ghost drives.
 
-| File                                 | What it does                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `exercise.ts`                        | What a step is made of: task, starter, solution, hints, questions, the calls to check            |
-| `line-fit.ts`                        | The exercise itself: five steps, and the known mistakes each one recognizes                      |
-| `teacher.ts`                         | Explains Python errors, and says in a sentence what a line did                                   |
-| `python/harness.py`                  | Runs the code inside Pyodide, records every line with its values, stops endless loops            |
-| `python/worker.js`, `python.ts`      | The worker Python runs in, and the page's side of it                                             |
-| `Workbench.svelte`                   | The page of any exercise: steps, editor, teacher, "Watch it run". The picture comes from outside |
-| `LineFit.svelte`, `LineStage.svelte` | This exercise put together, and its picture: it reads `Bench` and asks `python.draw`             |
-| `Editor.svelte`, `Picture.svelte`    | CodeMirror with the data colors, and the drawing                                                 |
-| `view.ts`, `store.ts`                | Ranges, loss map and rings; the code saved in this browser (`aio:build:<exerciseId>:v1`)         |
-| `line-fit.test.ts`                   | Runs starters, solutions and about 40 known mistakes in real Python                              |
-| `Code.svelte`                        | Code to read, with long lines wrapped to the right of where they start                           |
-| `statement/`                         | Another exercise, a tool for a bank statement. See below                                         |
+| File                                     | What it does                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `exercise.ts`                            | What a step is made of: task, starter, solution, hints, questions, the calls to check            |
+| `line-fit.ts`                            | The exercise itself: five steps, and the known mistakes each one recognizes                      |
+| `teacher.ts`                             | Explains Python errors, and says in a sentence what a line did                                   |
+| `python/harness.py`                      | Runs the code inside Pyodide, records every line with its values, stops endless loops            |
+| `python/worker.js`, `python.ts`          | The worker Python runs in, and the page's side of it                                             |
+| `Workbench.svelte`                       | The page of any exercise: steps, editor, teacher, "Watch it run". The picture comes from outside |
+| `LineFit.svelte`, `LineStage.svelte`     | This exercise put together, and its picture: it reads `Bench` and asks `python.draw`             |
+| `Editor.svelte`, `Picture.svelte`        | CodeMirror with the data colors, and the drawing                                                 |
+| `view.ts`, `store.ts`                    | Ranges, loss map and rings; the code saved in this browser (`aio:build:<exerciseId>:v1`)         |
+| `line-fit.test.ts`                       | Runs starters, solutions and about 40 known mistakes in real Python                              |
+| `python/shared.ts`, `write-code.test.ts` | One Python per page for `WriteCode`, the short exercise inside lessons (see `src/kit/README.md`) |
+| `Code.svelte`                            | Code to read, with long lines wrapped to the right of where they start                           |
+| `statement/`                             | Another exercise, a tool for a bank statement. See below                                         |
 
 `/build/grpo/` is the second one, for m10 l04. `grpo.ts` has its steps, `GrpoStage.svelte` its picture
 and `grpo-run.ts` the training: the learner's `pushes` and `leash` drive the lesson's own small language

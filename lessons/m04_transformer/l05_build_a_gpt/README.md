@@ -30,7 +30,7 @@ the GPT-2 class of Hugging Face Transformers and gets the same logits.
 ## Run it
 
 From the repository root. The trained weights are in the repository, so everything except
-`train` runs right away:
+`train` and `export` runs right away. `export` needs the checkpoints of a full `train` run:
 
 ```bash
 uv run python -m lessons.m04_transformer.l05_build_a_gpt.inference "KING:" 200   # make it write

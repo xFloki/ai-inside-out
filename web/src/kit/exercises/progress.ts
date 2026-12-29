@@ -246,6 +246,7 @@ export function resetProgress(): void {
     store.removeItem(PROGRESS_KEY);
     // What other pages remember about the learner: known lessons, the lit tree, the route.
     for (const key of COMPANION_KEYS) store.removeItem(key);
+    for (const key of Object.keys(store)) if (key.startsWith('aio:code:')) store.removeItem(key);
     // The answers kept for this tab go too, or a reset lesson would still look solved.
     for (const key of Object.keys(sessionStorage)) {
       if (/^aio-(quiz|predict|order|fill):/.test(key)) sessionStorage.removeItem(key);

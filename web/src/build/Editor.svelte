@@ -41,6 +41,8 @@
     /** A line to point at: one with an error, or the one that is running. */
     mark?: { line: number; tone: 'error' | 'now' } | null;
     readonly?: boolean;
+    /** Id of the text that says which keys do what. */
+    describedby?: string;
     /** Ctrl+Enter or Cmd+Enter. */
     onrun?: () => void;
     onchange?: (value: string) => void;
@@ -51,6 +53,7 @@
     inks = {},
     mark = null,
     readonly = false,
+    describedby = 'editor-keys',
     onrun,
     onchange,
   }: Props = $props();
@@ -155,7 +158,7 @@
           wrapped,
           EditorView.contentAttributes.of({
             'aria-label': label,
-            'aria-describedby': 'editor-keys',
+            'aria-describedby': describedby,
             autocapitalize: 'off',
             autocorrect: 'off',
             spellcheck: 'false',

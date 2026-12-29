@@ -10,8 +10,9 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { FillCode, Predict } from '@kit';
+import { FillCode, Predict, WriteCode } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
+import { minP } from '@lessons/m04_transformer/l06_generation/write';
 import {
   CodeFromRepo,
   Exercise,
@@ -481,29 +482,7 @@ It makes unlikely tokens more likely, whether they are fresh ideas or spelling m
   ]}
 />
 
-<Exercise title="Add a min-p filter" difficulty="practice">
-  A newer rule than top-p: keep every token whose probability is at least `min_p` times the
-  probability of the favorite. Write `min_p_filter(logits, min_p)` next to the other filters in
-  `sampling.py`. With `min_p = 0.5`, how many characters stay in play at the start of Romeo's
-  speech, where the favorite has 12.4%?
-
-  <Fragment slot="hint">
-    Turn the logits into probabilities with `softmax`, compare them with `min_p * probs.max()`,
-    and set the logits that fail to `-np.inf`.
-  </Fragment>
-  <Fragment slot="solution">
-
-    ```python
-    def min_p_filter(logits, min_p):
-        probs = softmax(logits)
-        return np.where(probs >= min_p * probs.max(), logits, -np.inf)
-    ```
-
-    The threshold is 0.5 × 12.4% = 6.2%. Five characters are above it: `I`, `T`, `W`, `A` and
-    `S` (7.6%). The next one, `M`, has 5.7%.
-
-  </Fragment>
-</Exercise>
+<WriteCode client:visible {...minP} />
 
 <Exercise title="Make beam search stop favoring short texts" difficulty="stretch">
   Every extra character multiplies the probability by a number below 1, so a model that can end

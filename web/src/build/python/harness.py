@@ -387,3 +387,115 @@ def draw(request):
             finally:
                 sys.settrace(None)
     return json.dumps(out)
+
+
+def same(a, b):
+    """Whether two results agree. Lists and tuples count as equal, and so do 1 and 1.0."""
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(map(same, a, b))
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        both_nan = math.isnan(a) and math.isnan(b)
+        return both_nan or math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-9)
+    return type(a) is type(b) and a == b
+
+
+def written(value):
+    """A result as the page shows it: like Python prints it, with four decimals at most."""
+    if isinstance(value, float) and math.isfinite(value):
+        return str(round(value, 4) + 0.0)  # + 0.0 turns -0.0 into 0.0
+    if isinstance(value, (list, tuple)):
+        inside = ", ".join(map(written, value))
+        if isinstance(value, list):
+            return f"[{inside}]"
+        return f"({inside},)" if len(value) == 1 else f"({inside})"
+    text = repr(value)
+    return text if len(text) <= 400 else text[:400] + "..."
+
+
+def results(names, request):
+    """What each call gives with the functions in `names`: a value, or the error it raised."""
+    out = []
+    for call in request["calls"]:
+        # A fresh copy every time: code that changes its arguments cannot spoil the next call.
+        guard = Recorder("", None, False)
+        sys.settrace(guard.trace)
+        try:
+            scope = {**names, **copy.deepcopy(request.get("data", {}))}
+            out.append((eval(call, scope), None, guard))
+        except (Exception, TooLong) as error:
+            out.append((None, error, guard))
+        finally:
+            sys.settrace(None)
+    return out
+
+
+def defined_by(code, filename, request):
+    """The names that exist after running `given` and then `code`."""
+    names = {"__name__": "__main__"}
+    guard = Recorder("", None, False)
+    try:
+        exec(compile(request.get("given") or "", "given", "exec"), names)
+        sys.settrace(guard.trace)
+        exec(compile(code, filename, "exec"), names)
+    except (Exception, TooLong) as error:
+        return names, error, guard
+    finally:
+        sys.settrace(None)
+    return names, None, guard
+
+
+def grade(request):
+    """
+    Compares the learner's `code` with `solution` on every expression in `calls`.
+    `given`: Python that runs first. `data`: names the calls may use.
+    `mistakes`: wrong programs. The first one that gives the learner's results is reported.
+    `after`: Python that uses the learner's function once it is right, for what it prints.
+    """
+    request = json.loads(request)
+    code = request["code"]
+    out = {"ok": False, "error": None, "cases": [], "mistake": None, "nothing": False}
+    out |= {"printed": "", "after": None}
+    printed = io.StringIO()
+    source_of = {"1": code}
+    with contextlib.redirect_stdout(printed):
+        names, error, guard = defined_by(code, name_of("1"), request)
+        got = [] if error else results(names, request)
+    out["printed"] = printed.getvalue()[:MAX_PRINT]
+    failed = next(((e, g) for _, e, g in got if e), None) or (error and (error, guard))
+    if failed:
+        out["error"] = explain(failed[0], source_of, failed[1])
+        return json.dumps(out)
+    with contextlib.redirect_stdout(io.StringIO()):
+        want = results(defined_by(request["solution"], "solution", request)[0], request)
+    for call, (mine, *_), (theirs, *_) in zip(request["calls"], got, want, strict=True):
+        right = same(mine, theirs)
+        case = {"call": call, "got": written(mine), "want": written(theirs), "right": right}
+        out["cases"].append(case)
+    out["ok"] = all(case["right"] for case in out["cases"])
+    out["nothing"] = all(mine is None for mine, *_ in got)
+    if not out["ok"]:
+        for i, mistake in enumerate(request.get("mistakes", [])):
+            with contextlib.redirect_stdout(io.StringIO()):
+                wrong = results(defined_by(mistake, "mistake", request)[0], request)
+            if all(
+                e is None and same(v, mine)
+                for (v, e, _), (mine, *_) in zip(wrong, got, strict=True)
+            ):
+                out["mistake"] = i
+                break
+    elif request.get("after"):
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            guard = Recorder("", None, False)
+            scope = {**names, **copy.deepcopy(request.get("data", {}))}
+            sys.settrace(guard.trace)
+            try:
+                exec(compile(request["after"], "after", "exec"), scope)
+            except (Exception, TooLong):
+                shown = io.StringIO()  # the learner's function is right: this part is a bonus
+            finally:
+                sys.settrace(None)
+        out["after"] = shown.getvalue()[:MAX_PRINT].rstrip() or None
+    return json.dumps(out)

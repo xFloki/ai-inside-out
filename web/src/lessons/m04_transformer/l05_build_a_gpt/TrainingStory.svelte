@@ -45,7 +45,7 @@
   title="From noise to language"
   data="real"
   grid={false}
-  prompt="Step through the checkpoints. At which step are about three of every four words real?"
+  prompt="Step through the checkpoints. At which step are about four of every five words real?"
   source="lessons/m04_transformer/l05_build_a_gpt/train.py"
   onreset={() => tl.reset()}
 >
