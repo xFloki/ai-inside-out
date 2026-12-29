@@ -56,6 +56,8 @@
   let training = $state(false);
   let failure = $state('');
   let runId = 0;
+  let innerWidth = $state(1280);
+  const phone = $derived(innerWidth < 640);
 
   const tl = new Timeline({ duration: 10, steps: 10 });
   const trained = $derived(log.length > STEPS);
@@ -176,16 +178,23 @@
     kind: 'prob' | 'vector',
     points: [number, number][],
   ): LineSeries[] => [{ name, kind, points }];
-  /** The replies change twenty times slower than the lines, so they can be read. */
-  const shownAt = $derived(Math.floor(now / 20) * 20);
+  /** The replies change ten times slower than the lines, so they can be read. */
+  const shownAt = $derived(Math.floor(now / 10) * 10);
   const replies = $derived(log[shownAt]?.shown ?? []);
   const paidDomain = $derived.by((): [number, number] => {
     const all = paid.map((p) => p[1]);
     return [Math.min(0, ...all), Math.max(1, ...all)];
   });
+  function trend(line: [number, number][]): string {
+    const change = line[now][1] - line[0][1];
+    if (Math.abs(change) < 0.02) return 'About as many';
+    return change > 0 ? 'More' : 'Fewer';
+  }
   const share = (v: number | undefined) => (v === undefined ? '…' : `${fmt(100 * v, 0)}%`);
   const ending = $derived(trained ? good[STEPS][1] : 0);
 </script>
+
+<svelte:window bind:innerWidth />
 
 <Piece
   id="reward-lab"
@@ -222,7 +231,7 @@
       </Button>
       <p id="reward-problem" class:failure aria-live="polite">
         {#if failure}
-          {failure}
+          <b>Error:</b> {failure}
         {:else if training}
           Training on this line…
         {:else if !trained && start}
@@ -245,7 +254,7 @@
             xLabel="update"
             xDomain={[0, STEPS]}
             yDomain={paidDomain}
-            height={190}
+            height={phone ? 130 : 190}
             legend="none"
             cursor={trained ? now : null}
             dimAfterCursor
@@ -260,7 +269,7 @@
             xLabel="update"
             xDomain={[0, STEPS]}
             yDomain={[0, 1]}
-            height={190}
+            height={phone ? 130 : 190}
             legend="none"
             cursor={trained ? now : null}
             dimAfterCursor
@@ -293,8 +302,10 @@
     {#snippet caption()}
       {#if !trained}
         The blacksmith before any training on your reward.
-      {:else if now < STEPS}
+      {:else if now < 10}
         Each update writes 64 replies, 16 per customer, and learns from the points they got.
+      {:else if now < STEPS}
+        {trend(paid)} points and {trend(good).toLowerCase()} good replies than before training.
       {:else}
         After 200 updates: {fmt(paid[STEPS][1], 2)} points per reply, and {share(ending)} of the replies
         are what we wanted.
@@ -380,7 +391,7 @@
     color: var(--text-2);
   }
   .editor p.failure {
-    color: var(--c-param);
+    color: var(--text);
   }
   .charts {
     display: grid;
@@ -406,7 +417,7 @@
   }
   th,
   td {
-    padding: var(--sp-1) var(--sp-2) var(--sp-1) 0;
+    padding: var(--sp-1) var(--sp-3) var(--sp-1) 0;
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;

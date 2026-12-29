@@ -53,7 +53,7 @@
   <p class="head" aria-hidden="true">
     <span class="reply">reply</span>
     <span class="points">pay</span>
-    <span class="sides"><span>less likely</span><span>more likely</span></span>
+    <span class="sides"><span>less</span><span>more likely</span></span>
     <b>push</b>
   </p>
   <ol>
@@ -123,15 +123,17 @@
   }
   .track {
     position: relative;
-    height: 0.75rem;
+    height: 1.15rem;
     background: linear-gradient(var(--line-strong) 0 0) center / 1px 100% no-repeat;
   }
   .track span {
     position: absolute;
-    inset-block: 0;
+    inset-block: 0.2rem;
+    border-radius: 3px 0 0 3px;
     background: var(--c-neg);
   }
   .track .up {
+    border-radius: 0 3px 3px 0;
     background: var(--c-pos);
   }
   @media (max-width: 45rem) {
