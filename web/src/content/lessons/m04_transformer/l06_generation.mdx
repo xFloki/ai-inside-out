@@ -275,12 +275,12 @@ open-ended writing, sampling with the tail cut off is the usual choice.
 
 ## Code
 
-Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try its key lines yourself.
+Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try its key lines yourself. `np.cumsum` is a running total: `[0.5, 0.3, 0.2]` becomes `[0.5, 0.8, 1.0]`. An array indexed with a condition keeps the entries where it is true, like `filter` on a Java stream.
 
 <FillCode
   client:visible
   id="generation-top-p-line"
-  question="`probs` is sorted, most likely first. Keep a token if the tokens ranked above it have not reached `p` yet."
+  question="`probs` is sorted, most likely first, and `order` holds the token ids in the same order. Keep a token if the tokens ranked above it have not reached `p` yet."
   code={`
     above = np.cumsum(probs) - {{1}}
     keep = order[above {{2}} p]
