@@ -1,7 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import datasetFile from '../../../../public/data/m01_learning_from_data/l03_generalization/dataset.json';
-import fitsFile from '../../../../public/data/m01_learning_from_data/l03_generalization/fits.json';
 import { evalPoly, lamLabel, mse } from './poly';
+
+// The data Python exported for this lesson (web/public/data/m01_learning_from_data/l03_generalization/).
+const load = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(
+        `../../../../public/data/m01_learning_from_data/l03_generalization/${name}.json`,
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  ).data;
 
 describe('evalPoly', () => {
   it('evaluates by hand-checked values', () => {
@@ -12,8 +23,8 @@ describe('evalPoly', () => {
 });
 
 describe('errors recomputed in the browser match the Python export', () => {
-  const dataset = datasetFile.data;
-  const fits = fitsFile.data;
+  const dataset = load('dataset');
+  const fits = load('fits');
 
   it('train and validation error for every degree and strength', () => {
     fits.lams.forEach((_: number, i: number) => {
@@ -22,7 +33,9 @@ describe('errors recomputed in the browser match the Python export', () => {
         const train = mse(w, dataset.train.x, dataset.train.y);
         const val = mse(w, dataset.val.x, dataset.val.y);
         // The points are exported with 5 digits, so allow a small relative difference.
-        expect(Math.abs(train - fits.train_mse[i][d])).toBeLessThan(1e-3 + 2e-3 * fits.train_mse[i][d]);
+        expect(Math.abs(train - fits.train_mse[i][d])).toBeLessThan(
+          1e-3 + 2e-3 * fits.train_mse[i][d],
+        );
         expect(Math.abs(val - fits.val_mse[i][d])).toBeLessThan(1e-3 + 2e-2 * fits.val_mse[i][d]);
       });
     });

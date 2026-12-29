@@ -1,12 +1,31 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import worked_exampleFile from '../../../../public/data/m01_learning_from_data/l02_classification/worked_example.json';
-import datasetsFile from '../../../../public/data/m01_learning_from_data/l02_classification/datasets.json';
-import runsFile from '../../../../public/data/m01_learning_from_data/l02_classification/runs.json';
-import { accuracy, boundarySegment, logit, meanLoss, pointLoss, probability, sigmoid, type Model } from './logistic';
+import {
+  accuracy,
+  boundarySegment,
+  logit,
+  meanLoss,
+  pointLoss,
+  probability,
+  sigmoid,
+  type Model,
+} from './logistic';
+
+// The data Python exported for this lesson (web/public/data/m01_learning_from_data/l02_classification/).
+const load = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(
+        `../../../../public/data/m01_learning_from_data/l02_classification/${name}.json`,
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  ).data;
 
 describe('the page arithmetic matches the Python export', () => {
   it('worked example: logit, probability and loss of each point', () => {
-    const example = worked_exampleFile.data;
+    const example = load('worked_example');
     const m: Model = { w0: example.w[0], w1: example.w[1], b: example.b };
     for (const point of example.points) {
       const p = probability(m, point.x[0], point.x[1]);
@@ -17,8 +36,8 @@ describe('the page arithmetic matches the Python export', () => {
   });
 
   it('loss and accuracy recomputed from the exported weights match the exported curves', () => {
-    const datasets = datasetsFile.data;
-    const runs = runsFile.data;
+    const datasets = load('datasets');
+    const runs = load('runs');
     for (const name of ['blobs', 'moons', 'circles'] as const) {
       const { x, y, label } = datasets[name];
       const run = runs[name]['1'];

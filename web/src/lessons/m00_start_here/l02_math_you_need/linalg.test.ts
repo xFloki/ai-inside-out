@@ -1,13 +1,34 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import playgroundFile from '../../../../public/data/m00_start_here/l02_math_you_need/playground.json';
-import derivativeFile from '../../../../public/data/m00_start_here/l02_math_you_need/derivative.json';
-import distributionFile from '../../../../public/data/m00_start_here/l02_math_you_need/distribution.json';
 import { cosine, dot, norm, softmax } from '@core/math';
 import { curve, curveDerivative, secantSlope } from './calculus';
-import { angleDegrees, apply, blendFromIdentity, determinant, fromColumns, IDENTITY, project, snap, type Mat2, type Vec2 } from './linalg';
+import {
+  angleDegrees,
+  apply,
+  blendFromIdentity,
+  determinant,
+  fromColumns,
+  IDENTITY,
+  project,
+  snap,
+  type Mat2,
+  type Vec2,
+} from './linalg';
+
+// The data Python exported for this lesson (web/public/data/m00_start_here/l02_math_you_need/).
+const load = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      new URL(
+        `../../../../public/data/m00_start_here/l02_math_you_need/${name}.json`,
+        import.meta.url,
+      ),
+      'utf8',
+    ),
+  ).data;
 
 describe('the playground arithmetic matches the Python export', () => {
-  const playground = playgroundFile.data;
+  const playground = load('playground');
   const a = playground.vectors.a as Vec2;
   const b = playground.vectors.b as Vec2;
 
@@ -66,7 +87,7 @@ describe('matrix helpers', () => {
 });
 
 describe('the derivative figure matches the Python export', () => {
-  const derivative = derivativeFile.data;
+  const derivative = load('derivative');
   it('curve and exact slope on the exported grid', () => {
     derivative.x.forEach((x: number, i: number) => {
       expect(curve(x)).toBeCloseTo(derivative.f[i], 4);
@@ -81,7 +102,7 @@ describe('the derivative figure matches the Python export', () => {
 });
 
 describe('the distribution figure matches the Python export', () => {
-  const distribution = distributionFile.data;
+  const distribution = load('distribution');
   it('softmax of the exported scores gives the exported probabilities', () => {
     softmax(distribution.scores).forEach((p, i) => expect(p).toBeCloseTo(distribution.probs[i], 5));
   });
