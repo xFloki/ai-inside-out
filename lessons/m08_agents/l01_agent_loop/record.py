@@ -18,9 +18,9 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from lessons.common.llm import LocalLLM
+from lessons.common.llm import LocalLLM, Message
 from lessons.common.seeds import seed_everything
-from lessons.m08_agents.l01_agent_loop.agent_loop import SHOP_TOOLS, run_agent
+from lessons.m08_agents.l01_agent_loop.agent_loop import SHOP_TOOLS, run_agent, system_prompt
 
 MODEL = "Qwen/Qwen3-1.7B"
 RECORDINGS = Path(__file__).with_name("recordings.json")
@@ -46,11 +46,17 @@ def main() -> None:
         seconds = round(time.perf_counter() - started, 1)
         runs.append({"id": task_id, "expected": expected, "seconds": seconds, **asdict(run)})
         print(f"  {run.outcome}: {run.answer!r} ({seconds} s)", flush=True)
+    # The same first call as the phone run, without the stop sequence: what the loop prevents.
+    task = TASKS[-1][1]
+    messages = [Message.system(system_prompt(SHOP_TOOLS)), Message.user(f"Task: {task}")]
+    unstopped = llm.chat(messages, max_tokens=300).text.strip()
+    print(f"without the stop sequence:\n{unstopped}", flush=True)
     recording = {
         "model": MODEL,
         "hardware": "4 CPU cores, no GPU",
         "decoding": "greedy (temperature 0)",
         "runs": runs,
+        "without_stop": {"task": task, "raw": unstopped},
     }
     RECORDINGS.write_text(json.dumps(recording, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {RECORDINGS}")

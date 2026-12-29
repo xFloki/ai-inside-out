@@ -166,3 +166,10 @@ def test_export_is_reproducible(tmp_data_dir):
     assert [tool["name"] for tool in data["tools"]] == ["list_files", "read_file", "calculate"]
     assert all(run["steps"] for run in data["runs"])
     assert {run["verdict"] for run in data["runs"]} <= {"correct", "wrong", "gave_up"}
+
+
+def test_without_the_stop_sequence_the_model_invented_its_observations():
+    invented = export.load_recording()["without_stop"]["raw"]
+    assert "Observation:" in invented
+    assert "555-1234" in invented
+    assert not any("555-1234" in content for content in FILES.values())

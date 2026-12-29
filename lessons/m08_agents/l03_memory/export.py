@@ -5,8 +5,8 @@
 Writes to web/public/data/m08_agents/l03_memory/. Running it twice gives identical files.
 
 The runs come from ``recordings.json`` (see ``record.py``). This script does not load a
-model. It checks the recording against today's code (every tool result, every block of
-every context) and refuses to export if they disagree.
+model. It checks the recording against today's code (tool results, block sizes and
+roles, the limit) and refuses to export if they disagree.
 """
 
 from __future__ import annotations
