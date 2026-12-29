@@ -28,9 +28,9 @@ M, EF_CONSTRUCTION, EF, K = 16, 100, 50, 10
 
 
 def clustered_vectors(rng: np.random.Generator, n: int, dim: int = 32) -> np.ndarray:
-    """Unit vectors around 20 random centres: easier than pure noise, like real embeddings."""
-    centres = rng.normal(size=(20, dim))
-    vectors = centres[rng.integers(0, 20, size=n)] + 0.6 * rng.normal(size=(n, dim))
+    """Unit vectors around 20 random centers: easier than pure noise, like real embeddings."""
+    centers = rng.normal(size=(20, dim))
+    vectors = centers[rng.integers(0, 20, size=n)] + 0.6 * rng.normal(size=(n, dim))
     vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
     return vectors.astype(np.float32)
 

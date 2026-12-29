@@ -6,9 +6,7 @@ A token id is an arbitrary number. An embedding gives each word a vector so that
 similarity and direction means relationship. This lesson trains word2vec from scratch in NumPy,
 then explores real GloVe vectors.
 
-<!-- TODO(scaffold): once `pnpm capture m03_text_to_numbers/l02_word_embeddings` has run, embed the GIF here:
-![Word embeddings](../../../web/public/media/m03_text_to_numbers/l02_word_embeddings/PIECE.gif)
--->
+![71 word vectors during training: a random cloud collapses to a point, then spreads out again with the numbers gathered in one corner, while the loss falls from 4.16 to 2.43](../../../web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif)
 
 ## What is here
 

@@ -93,14 +93,24 @@ export const STEP_LABELS = [
   'Combine heads',
 ];
 
-/** Short number for formulas: whole numbers and halves stay short, the rest get two decimals. */
+/**
+ * Short number for formulas: whole numbers and halves stay short, the rest get two decimals.
+ * A number that only rounds to zero is printed as "0.00", so that "0" always means exactly zero
+ * (a masked weight) and never "too small to show".
+ */
 export function short(x: Cell): string {
   if (x === null) return '−∞';
   const rounded = Math.round(x * 100) / 100;
+  if (rounded === 0) return x === 0 ? '0' : '0.00';
   const text = Number.isInteger(rounded * 2)
     ? String(Math.abs(rounded))
     : Math.abs(rounded).toFixed(2);
   return rounded < 0 ? `−${text}` : text;
+}
+
+/** "=" when the printed number is the exact result, "≈" when it was rounded for display. */
+export function equals(x: number): string {
+  return Math.abs(Math.round(x * 100) / 100 - x) < 1e-9 ? '=' : '≈';
 }
 
 /** A factor inside a product: negative numbers get parentheses. */
@@ -161,7 +171,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
       ],
       explain(id, i, j) {
         const p = projections.find((item) => item.id === id)!;
-        return `${p.name}[${T(i)}, ${j + 1}] = row ${T(i)} of X · column ${j + 1} of ${p.weightsName} = ${dotTerms(x[i], column(p.weights, j))} = ${short(p.values[i][j])}`;
+        return `${p.name}[${T(i)}, ${j + 1}] = row ${T(i)} of X · column ${j + 1} of ${p.weightsName} = ${dotTerms(x[i], column(p.weights, j))} ${equals(p.values[i][j])} ${short(p.values[i][j])}`;
       },
       highlight(id, i, j) {
         const p = projections.find((item) => item.id === id)!;
@@ -186,7 +196,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
         },
       ],
       explain: (_id, i, j) =>
-        `How well the key of ${T(j)} answers the query of ${T(i)}: (${dotTerms(h.q[i], h.k[j])}) ÷ ${root} = ${short(unmasked[i][j])}`,
+        `How well the key of ${T(j)} answers the query of ${T(i)}: (${dotTerms(h.q[i], h.k[j])}) ÷ ${root} ${equals(unmasked[i][j])} ${short(unmasked[i][j])}`,
       highlight: (_id, i, j) => ({ q: { rows: [i] }, kt: { cols: [j] } }),
     },
     {
@@ -238,7 +248,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
         if (row[j] === null) return `e^−∞ = 0: ${T(i)} puts no weight on ${T(j)}.`;
         const allowed = row.filter((s): s is number => s !== null);
         const sum = allowed.map((s) => `e^${short(s)}`).join(' + ');
-        return `e^${short(row[j])} ÷ (${sum}) = ${short(h.weights[i][j])}. The row of ${T(i)} sums to 1.`;
+        return `e^${short(row[j])} ÷ (${sum}) ≈ ${short(h.weights[i][j])}. The row of ${T(i)} sums to 1.`;
       },
       highlight: (_id, i) => ({ scores: { rows: [i] } }),
     },
@@ -266,7 +276,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
         },
       ],
       explain: (_id, i, j) =>
-        `${T(i)} blends the values with its weights: ${dotTerms(h.weights[i], column(h.v, j))} = ${short(h.output[i][j])}`,
+        `${T(i)} blends the values with its weights: ${dotTerms(h.weights[i], column(h.v, j))} ≈ ${short(h.output[i][j])}`,
       highlight: (_id, i, j) => ({ weights: { rows: [i] }, v: { cols: [j] } }),
     },
     {
@@ -292,7 +302,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
         },
       ],
       explain: (_id, i, j) =>
-        `Both heads side by side, mixed by W_O: ${dotTerms(run.concat[i], column(wO, j))} = ${short(run.output[i][j])}`,
+        `Both heads side by side, mixed by W_O: ${dotTerms(run.concat[i], column(wO, j))} ≈ ${short(run.output[i][j])}`,
       highlight: (_id, i, j) => ({ concat: { rows: [i] }, w_o: { cols: [j] } }),
     },
   ];

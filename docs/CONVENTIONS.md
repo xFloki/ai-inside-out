@@ -37,7 +37,7 @@ ai-inside-out/
 ├── .claude/                   settings.json (hooks), skills/, agents/
 ├── docs/                      PLAN, CONVENTIONS, DESIGN, WRITING, decisions/, status/
 ├── scripts/                   check.mjs, check-lessons.mjs (lesson doctor), new-lesson.mjs, templates/
-├── lessons/                   the Python package
+├── lessons/                   the Python package (module 14 is Java: a Maven reactor)
 │   ├── common/                seeds.py, data.py, export.py, llm.py
 │   └── m04_transformer/
 │       ├── __init__.py  README.md
@@ -50,7 +50,7 @@ ai-inside-out/
 
 ## 3. Ownership
 
-Work is split into blocks (`FH`, `FW`, `B01` … `B20`, `X1`); one thread owns one block.
+Work is split into blocks (`FH`, `FW`, `FV`, `B01` … `B22`, `X1`); one thread owns one block.
 `curriculum.json` says which block owns which lesson.
 
 - **A block owns exactly these paths** for each of its lesson ids: `lessons/<lessonId>/**`,
@@ -58,6 +58,10 @@ Work is split into blocks (`FH`, `FW`, `B01` … `B20`, `X1`); one thread owns o
   `web/public/data/<lessonId>/**`, `web/public/media/<lessonId>/**`, plus its own
   `docs/status/<block>.md`. The first block listed for a module in `curriculum.json` also owns
   that module's `lessons/<module>/README.md` and `web/src/lessons/<module>/_shared/`.
+- **Three blocks own more than lessons.** B22 owns all of `lessons/m14_java_ai/` (the Maven parent
+  and its `common` module). FV, the visual layer, shares `web/` with FW: prose patterns, the lesson
+  shell, the landing page, `docs/PATTERNS.md`. FW keeps pieces, scenes, data views, controls and
+  exercises. The two agree changes to a shared file between themselves.
 - **Everything else is shared.** `web/` outside lesson paths belongs to block FW; the rest of the
   repository belongs to block FH (later the integrator, X1). A section thread does not edit shared files.
 - **There is no registry to edit.** Navigation, the course map and "next lesson" links are
