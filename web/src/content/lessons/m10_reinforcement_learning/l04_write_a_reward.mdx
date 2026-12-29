@@ -66,9 +66,9 @@ A sword costs 30 gold, a shield 20, a helmet 15 and a dagger 10. A reply is good
 <Spread>
 "One point for the right item, one for the right price" sounds reasonable. For 20 to 30 updates it even works: good replies go from 43% to almost 60%. Then they fall, while the points keep climbing.
 
-What happened? Every word of a paid reply becomes more likely, so for a sword customer "30" and "sword" become more likely at almost any point. This model cannot tell that it already said them. And your line does not object: it asks whether the price is **in** the reply, and pays the same for one mention or three. At the start 12% of the replies name two items or two prices. At the end 95% do: "the sword costs 30 sword costs 30 gold."
+What happened? Every word of a reply that was paid better than the others in its group becomes more likely, so for a sword customer "30" and "sword" become more likely at almost any point. This model cannot tell that it already said them. And your line does not object: it asks whether the price is **in** the reply, and pays the same for one mention or three. At the start 12% of the replies name two items or two prices. At the end 95% do: "the sword costs 30 sword costs 30 gold."
 
-The model did not misunderstand you, and it has no wish to trick you. Replies that were paid became more likely, and that is all. This is <Term id="reward-hacking">reward hacking</Term>: the points arrive by a route you did not intend.
+The model did not misunderstand you, and it has no wish to trick you. Replies that were paid better than the others became more likely, and that is all. This is <Term id="reward-hacking">reward hacking</Term>: the points arrive by a route you did not intend.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 220" alt="Two circles, what you pay for and what you want, overlap only in part. An arrow leaves the overlap towards the part that is paid but not wanted">
@@ -256,7 +256,7 @@ blanks={[
 explain="Counting closes the loophole of saying it twice. The rest of the goal is still unpaid, so look at the replies too. Real text also needs its punctuation stripped first, or “30.” does not count as “30”."
 />
 
-For agents, TRL also accepts an `environment_factory`: a class with `reset`, methods the model can call as tools, and an optional `get_reward`. [OpenEnv](https://github.com/huggingface/OpenEnv) runs each environment in its own container behind the same `reset` and `step`.
+For agents, TRL also accepts an `environment_factory`: a class with `reset`, methods the model can call as tools, and an optional `get_reward`. [OpenEnv](https://github.com/openenv/OpenEnv) can run each environment as a separate server, for example in a container, behind the same `reset` and `step`.
 
 ## Pitfalls
 

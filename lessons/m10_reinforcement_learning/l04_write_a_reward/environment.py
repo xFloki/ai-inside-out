@@ -30,7 +30,7 @@ print("all tests passed")
 # Orders the agent never gets to see.
 HIDDEN = """from shop import total
 
-assert total(["sword", "shield"]) == 50
+assert total(["shield", "sword", "helmet"]) == 65
 assert total(["helmet", "dagger", "dagger"]) == 35
 assert total([]) == 0
 print("all tests passed")
