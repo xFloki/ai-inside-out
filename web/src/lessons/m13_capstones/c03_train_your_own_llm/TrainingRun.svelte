@@ -21,6 +21,9 @@
   });
 
   const sample = $derived(run?.samples[index]);
+  const markers = $derived(
+    run?.samples.map((s) => ({ x: s.step, y: s.val_loss, label: '', kind: 'grad' as const })) ?? [],
+  );
   const thousands = (v: number) => v.toLocaleString('en-US');
   const series = $derived(
     run
@@ -59,6 +62,7 @@
         yLabel="loss"
         height={270}
         cursor={sample.step}
+        {markers}
         xFormat={thousands}
         yFormat={(v) => fmt(v, 1)}
       />
