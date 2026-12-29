@@ -6,7 +6,6 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { onMount } from 'svelte';
   import { Piece, Scene, Segmented, BarList, Readout, TokenStrip, Timeline, phase } from '@kit';
   import { kindMix } from '@kit';
   import { loadData } from '@core/data';
@@ -22,9 +21,6 @@
   let shownLimit = $state(230);
   /** How many of the new tokens are listed. */
   const LATEST = 12;
-  onMount(() => {
-    if (window.matchMedia('(max-width: 30rem)').matches) shownLimit = 110;
-  });
   const CUSTOM_MERGES = 40;
   const CUSTOM_START =
     'she sells sea shells by the sea shore. the shells she sells are sea shells for sure.';
