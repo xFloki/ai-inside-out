@@ -42,7 +42,7 @@
   title="Evidence in the top k, by way of ranking"
   data="real"
   width="text"
-  prompt="Compare the three at k = 1 and at k = 5."
+  prompt="Compare the three at k = 1 and at k = 5."
   source="lessons/m13_capstones/c01_chat_with_your_documents/retrieve.py"
   onreset={() => (k = FIRST_K)}
 >

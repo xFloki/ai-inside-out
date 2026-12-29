@@ -102,10 +102,9 @@ def write_context(chunk: Chunk, page: Document, llm: LLM) -> str:
     return llm.complete(CONTEXT_PROMPT.format(page=page.text, chunk=chunk.text), max_tokens=45)
 
 
-def contextual_texts(chunks: list[Chunk], documents: list[Document], llm: LLM) -> list[str]:
+def contextual_texts(chunks: list[Chunk], contexts: list[str]) -> list[str]:
     """The text to embed for every chunk: its context sentence, then the chunk itself."""
-    pages = {d.id: d for d in documents}
-    return [f"{write_context(c, pages[c.doc], llm)} {c.text}" for c in chunks]
+    return [f"{context} {chunk.text}" for context, chunk in zip(contexts, chunks)]
 
 
 # endregion
@@ -193,7 +192,7 @@ def build_experiment(embed: Embedder, llm: LLM) -> Experiment:
     pages = {d.id: d for d in documents}
     contexts = [write_context(c, pages[c.doc], llm) for c in chunks]
     plain = Index(chunks, [c.text for c in chunks], embed)
-    contextual = Index(chunks, [f"{ctx} {c.text}" for ctx, c in zip(contexts, chunks)], embed)
+    contextual = Index(chunks, contextual_texts(chunks, contexts), embed)
     return Experiment(documents, chunks, contexts, plain, contextual, llm)
 
 
