@@ -10,17 +10,18 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import SinusoidalClocks from '@lessons/m04_transformer/l03_position/SinusoidalClocks.svelte';
 import PositionExperiment from '@lessons/m04_transformer/l03_position/PositionExperiment.svelte';
 import LearnedPositions from '@lessons/m04_transformer/l03_position/LearnedPositions.svelte';
 import RopeRotation from '@lessons/m04_transformer/l03_position/RopeRotation.svelte';
 
-"Dog bites man" and "man bites dog" are made of the same three tokens. To the attention layer of
-the [last lesson](../self-attention/) they are the same input, because nothing in it looks at where
-a token stands. So how does a transformer know which one bit the other? It stamps every token with
-its position. Below is the stamp that the first transformer used. Press play.
+"Dog bites man" and "man bites dog" are made of the same three tokens. An attention head from the
+[last lesson](../self-attention/), with its mask off, blends the same three vectors in both cases:
+nothing in it looks at where a token stands. So how does a transformer know which one bit the
+other? It stamps every token with its position. Below is the stamp that the first transformer
+used, called a positional encoding. Press play.
 
 <SinusoidalClocks client:visible />
 
@@ -34,7 +35,9 @@ stands, by adding a position vector to the token or by rotating its queries and 
 First, check the claim. Run one attention head on a few tokens, then shuffle all the tokens except
 the first and run it again. The output for the first token changes by exactly 0.000000. Each score
 depends on one query and one key, and softmax and the weighted sum do not care about the order of
-their terms. Attention sees a bag of tokens.
+their terms. Attention sees a bag of tokens. The causal mask does not repair this. It leaks a
+little order, because a token sees only what came before it, but among the tokens it can see, a
+head still cannot tell which came first.
 
 Does that matter? Train four copies of a small attention model on a task that is all about order:
 for every token, output the token just before it.
@@ -72,9 +75,7 @@ p_{t,\,2i} = \sin(t\,\omega_i) \qquad p_{t,\,2i+1} = \cos(t\,\omega_i) \qquad \o
 $$
 
 $\omega_i$ is the speed of hand $i$ in radians per position. The first hand turns once every 6.28
-positions and each next one is slower. Row $t$ of this table is added to the
-
-<Term id="embedding">embedding</Term> of the token at position $t$, before the first layer:
+positions and each next one is slower. Row $t$ of this table is added to the token's <Term id="embedding">embedding</Term> at position $t$, before the first layer:
 
 $$
 \mathbf{x}_t = \mathbf{e}_t + \mathbf{p}_t
@@ -97,8 +98,8 @@ position 21. This is what it looked like after training:
 
 Neighbors ended up nearly identical: positions 20 and 21 have a cosine similarity of 0.999.
 Positions 20 and 60 are down to 0.60. The model has learned a smooth notion of distance from text
-alone. Position 0 is an outlier, unlike any other row, because the first token of a text is a
-special place. The price of a table is its last row: this model has no vector for position 1,024,
+alone. Position 0 is an outlier, unlike any other row, probably because the first token of a text
+is a special place. The price of a table is its last row: this model has no vector for position 1,024,
 so it cannot read longer inputs.
 
 ### RoPE: rotate the queries and keys
@@ -107,7 +108,8 @@ Both tables give each token an absolute address. What attention usually needs is
 apart are these two tokens? Rotary position embedding (RoPE) builds that into the score. It adds
 nothing to the embeddings. Inside every head, it takes the query of the token at position $m$,
 splits it into pairs of numbers, and rotates pair $i$ by the angle $m\,\omega_i$. Keys get the same
-treatment with their own position $n$. Values are left alone.
+treatment with their own position $n$. Values are left alone. ($m$ and $n$ are the letters of the
+RoPE paper for two positions. They play the role of $t$ above.)
 
 The dot product of two arrows depends on their lengths and on the angle between them. Rotating
 both by the same amount changes neither. So after the rotation, pair $i$ contributes a term that
@@ -118,12 +120,21 @@ their distance $m - n$.
 
 In the code of this lesson, a query at position 3 and a key at position 1 score −7.8627. Move them
 to positions 10 and 8, or 100 and 98, and the score is −7.8627 again. RoPE has no parameters and no
-last row, and it is applied in every layer instead of once at the input. Llama models, among many
-others, use it.
+last row, and it is applied in every layer instead of once at the input. The first Llama (2023)
+dropped its position table for RoPE, and a paper from December 2025 calls RoPE "a standard for
+encoding sequence order" in LLMs (both are under "Go deeper").
 
 ## Code
 
-The sinusoidal table is five lines. Look for the two slices that fill even and odd columns: they
+Everything starts from the speeds of the hands, one per pair of dimensions. This is $\omega_i$:
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l03_position/position.py"
+  region="frequencies"
+  title="One speed per pair"
+/>
+
+The sinusoidal table is six lines. Look for the two slices that fill even and odd columns: they
 are the two coordinates of each hand.
 
 <CodeFromRepo
@@ -140,9 +151,20 @@ RoPE is a plain 2D rotation, pair by pair. It takes queries or keys and returns 
   title="RoPE from scratch"
 />
 
-**With real libraries.** This is the PyTorch model from the experiment above. Read `forward` for
-the difference that matters: sinusoidal and learned positions are added to `x` once, and RoPE is
-applied to `q` and `k` inside the attention.
+### With real libraries
+
+A learned table needs no code of its own: it is one more matrix of the model. This is where GPT-2
+keeps its 1,024 rows, the table behind the right-hand map above:
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l03_position/gpt2_positions.py"
+  region="table"
+  title="GPT-2's learned positions"
+/>
+
+And this is the PyTorch model from the experiment. Read `forward` for the difference that matters:
+sinusoidal and learned positions are added to `x` once, and RoPE is applied to `q` and `k` inside
+the attention. `rope_torch` is the function `rope` from above, written for PyTorch tensors.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l03_position/experiment.py"
@@ -152,9 +174,11 @@ applied to `q` and `k` inside the attention.
 
 ## Pitfalls
 
-- **Reading 23% as chance.** Chance is 1 in 16, about 6%. The model without positions does better
-  because it sees which tokens are present. What it lacks is their order, and no amount of training
-  fixes that.
+<Callout kind="pitfall" title="Reading 23% as chance">
+  Chance is 1 in 16, about 6%. The model without positions does better because it sees which tokens
+  are present. What it lacks is their order, and no amount of training fixes that.
+</Callout>
+
 - **Rotating the values.** RoPE turns queries and keys, the two vectors that are compared. Rotating
   values as well would scramble what a token hands over.
 - **Giving sine and cosine different speeds.** The two numbers of a pair must share one $\omega_i$,
@@ -202,7 +226,7 @@ applied to `q` and `k` inside the attention.
   explanations={[
     '',
     'RoPE has no notion of absolute position in the score. Only the distance matters.',
-    'The arrows keep their lengths, so the score cannot vanish by rotation alone.',
+    'Both arrows of a pair turn by the same angle, so the angle between them and the score stay as they were. The score could only pass through 0 if one of the two moved alone.',
     'That is what you see when you move only one of the two, so that their distance changes.',
   ]}
 />
@@ -247,3 +271,10 @@ applied to `q` and `k` inside the attention.
 - Su et al., _RoFormer: Enhanced Transformer with Rotary Position Embedding_ (2021),
   [arXiv:2104.09864](https://arxiv.org/abs/2104.09864). The paper that introduced RoPE. It derives
   the rotation from the requirement that the score depend only on the distance.
+- Touvron et al., _LLaMA: Open and Efficient Foundation Language Models_ (2023),
+  [arXiv:2302.13971](https://arxiv.org/abs/2302.13971). Section 2.1: "We remove the absolute
+  positional embeddings, and instead, add rotary positional embeddings (RoPE) [...] at each layer
+  of the network."
+- Liu et al., _Beyond Real: Imaginary Extension of Rotary Position Embeddings for Long-Context
+  LLMs_ (December 2025), [arXiv:2512.07525](https://arxiv.org/abs/2512.07525). Its first sentence
+  is the source for how common RoPE has become. Checked on December 29, 2026.
