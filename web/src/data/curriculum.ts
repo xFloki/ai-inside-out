@@ -301,6 +301,15 @@ export const curriculum: ModuleSpec[] = [
         'A KV cache added to the mini GPT, with a speed measurement.',
         'The cache filling up next to full recomputation.',
       ],
+      [
+        'l08_kv_cache',
+        'The KV cache',
+        'B10',
+        0,
+        'Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read.',
+        'A cache for the trained mini GPT, and a real chat timed with and without one.',
+        'Edit a text and see which stored keys and values survive.',
+      ],
     ],
   ),
 
