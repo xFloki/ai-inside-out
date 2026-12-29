@@ -10,7 +10,24 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import GrammarMask from '@lessons/m06_working_with_llms/l02_structured_output/GrammarMask.svelte';
 import BeTheMask from '@lessons/m06_working_with_llms/l02_structured_output/BeTheMask.svelte';
@@ -23,7 +40,22 @@ A dot stands for a space, and ↵ for a line break. Underlined tokens were not t
 
 ## The idea in one sentence
 
-Constrained decoding strikes out, before each choice, every token that would break the format, so whatever the model picks next is still valid.
+<KeyIdea>
+  Constrained decoding strikes out, before each choice, every <span class="k-token">token</span> that would break the format, so <span class="k-prob">whatever the model picks</span> next is still valid.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One token with constrained decoding"
+      steps={[
+        { label: 'Score', note: 'the model, every token', kind: 'prob' },
+        { label: 'Mask', note: 'the grammar, yes or no', kind: 'grad' },
+        { label: 'Choose', note: 'the best one left', kind: 'prob' },
+        { label: 'Write', note: 'one token', kind: 'token' },
+      ]}
+      loop="until the format is complete"
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -47,23 +79,60 @@ The format comes as a **JSON Schema**: which keys, which types, which allowed va
 
 The ticket schema of this lesson becomes 170 states. Sixty-two of them belong to the summary, because the machine has to count: at most 60 characters, then the closing quote.
 
-### Each token, five moves
+### Four moves per token
 
-**1. Score.** The model reads the prompt and everything written so far, and produces its logits. It knows nothing about the machine.
+<Walkthrough label="What happens for every token">
+<WalkStep title="The model scores">
+It reads the prompt and everything written so far, and gives a logit $z_i$ to every token. It knows nothing about the machine. Its first wish in the first piece is a brace with a line break, `{↵`, at 97.7%.
 
-**2. Test.** From the current state, walk every token of the vocabulary through the machine, character by character. A token passes only if all its characters have an arrow. Qwen3 has 150,198 tokens that are text, and at the first position two of them pass: `{` and `{"`.
+<Fragment slot="visual">
+<Formula tex={String.raw`\kprob{p_i} = \frac{e^{\kprob{z_i}}}{\sum_{j} e^{\kprob{z_j}}}`} legend={[{ kind: 'prob', symbol: 'z_i, p_i', text: 'score and probability of token i' }]} alt="Softmax over every token of the vocabulary" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The grammar tests every token">
+From the current state, walk each token through the machine, character by character. A token passes only if all its characters have an arrow. Qwen3 has 150,198 tokens that are text, and at the first position two of them pass: `{` and `{"`.
 
-**3. Mask.** The logit $z_i$ of every token that failed becomes minus infinity.
+<Fragment slot="visual">
+<CodeFromRepo file="lessons/m06_working_with_llms/l02_structured_output/constrain.py" region="mask" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The mask changes the choice">
+The logits of the tokens that failed become minus infinity, and softmax runs over the set $A$ of those that passed. The survivors keep their proportions, and share out what the struck ones had.
 
-**4. Choose.** Softmax over the rest. With $A$ as the set of allowed tokens:
+<Fragment slot="visual">
+<Formula tex={String.raw`\kprob{p'_i} = \begin{cases} \dfrac{e^{\kprob{z_i}}}{\sum_{j \in \ktoken{A}} e^{\kprob{z_j}}} & i \in \ktoken{A} \\[1.2em] 0 & \text{otherwise} \end{cases}`} legend={[{ kind: 'token', symbol: 'A', text: 'the tokens the grammar allows' }, { kind: 'prob', symbol: "p'_i", text: 'probability after the mask' }]} alt="Softmax over the allowed tokens only; the others get probability zero" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The machine moves on">
+The chosen token takes the machine to its next state, and the text goes back to the model for the next round. When the machine reaches its last state, the answer is complete.
 
-$$
-p'_i = \frac{e^{z_i}}{\sum_{j \in A} e^{z_j}} \quad \text{for } i \in A, \qquad p'_i = 0 \text{ otherwise}
-$$
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 110" alt="Three states in a row; reading the token billing moves the machine from one state to the next">
+    <circle class="ink" cx="40" cy="56" r="20" />
+    <circle class="ink" cx="160" cy="56" r="20" />
+    <circle class="ink" cx="280" cy="56" r="20" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M62 56H136M128 49l9 7-9 7" />
+    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M182 56H256M248 49l9 7-9 7" />
+    <text x="99" y="44" text-anchor="middle">billing</text>
+    <text x="219" y="44" text-anchor="middle">",</text>
+    <text x="160" y="100" text-anchor="middle">only a quote may follow</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-The allowed tokens keep their proportions. They only share out what the struck ones had.
-
-**5. Advance.** The chosen token moves the machine to its next state, and the text goes back to the model.
+<Predict
+  client:visible
+  id="m06-l02-mask-math"
+  question="Four tokens have probabilities 50%, 30%, 15% and 5%. The grammar strikes out the first and the third. What is the probability of the second now?"
+  answer={0.857}
+  tolerance={0.02}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="What is left is 30% + 5% = 35%. Scaled up to 100%, the second gets 30 / 35, or about 86%."
+/>
 
 ### Where "país" came from
 
@@ -73,18 +142,18 @@ Every rule did its job, and the ticket is valid. The mask looks one token ahead.
 
 ### What the guarantee covers
 
-The same model wrote a ticket for each of 24 messages, in four ways. "Right" compares with labels written by hand:
+The same model wrote a ticket for each of 24 messages, in four ways. "Valid" means it parses and fits the schema. The other columns count the fields that match labels written by hand:
 
-| Prompt            | Decoding    | Parses | Fits the schema | Queue right | Urgency right | Order number right |
-| ----------------- | ----------- | ------ | --------------- | ----------- | ------------- | ------------------ |
-| asks for JSON     | free        | 24     | 21              | 24          | 7             | 24                 |
-| asks for JSON     | constrained | 24     | 24              | 24          | 7             | 24                 |
-| never mentions it | free        | 0      | 0               | 0           | 0             | 0                  |
-| never mentions it | constrained | 24     | 24              | 19          | 15            | 20                 |
+| Prompt, decoding             | Valid | Queue | Urgent | Order |
+| ---------------------------- | ----- | ----- | ------ | ----- |
+| asks for JSON, free          | 21    | 24    | 7      | 24    |
+| asks for JSON, constrained   | 24    | 24    | 7      | 24    |
+| never says JSON, free        | 0     | 0     | 0      | 0     |
+| never says JSON, constrained | 24    | 19    | 15     | 20    |
 
 Read it row by row:
 
-- **Asking nicely was enough to parse.** Three summaries ran past 60 characters, a rule the prompt had not mentioned. The grammar fixes those.
+- **Asking nicely was enough to parse.** All 24 free answers in the first row are JSON. Three summaries ran past 60 characters, a rule the prompt had not mentioned. The grammar fixes those.
 - **Valid is not right.** The model says `"urgent": true` to almost everything, with or without the grammar. No format can repair that. A better definition in the prompt might.
 - **A grammar can force a lie.** In the last row the model did not know that JSON was coming. Four messages without an order number got the same one: `12345`. The model wanted to open a quote there, the schema allowed only a number or `null`, and the digits won.
 
@@ -96,14 +165,7 @@ Walking 150,198 tokens at each step in Python takes about as long as you fear. P
 
 ## Code
 
-The mask is a loop over the vocabulary:
-
-<CodeFromRepo
-  file="lessons/m06_working_with_llms/l02_structured_output/constrain.py"
-  region="mask"
-/>
-
-The decoding loop is ordinary generation with one extra line, the one that puts $-\infty$ in place of the forbidden logits:
+You have read the mask. The decoding loop is ordinary generation with one extra line, the one that puts $-\infty$ in place of the forbidden logits:
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l02_structured_output/constrain.py"
@@ -138,12 +200,66 @@ For a model on your own machine, the open-source libraries Outlines and XGrammar
   against your database.
 </Callout>
 
-- **No way out.** If a field can be unknown, allow `null` or `"other"`. Otherwise the model has to invent something, because you struck out every honest answer.
-- **Limits the model has not been told about.** Put them in the prompt or the description too. A mask that surprises the model gives you cut sentences and _país_.
-- **An answer before its reasons.** Fields are written in order. If the first is `"verdict"`, the model decides before it has written a word of analysis. Tam et al. (2024) measured worse reasoning under strict formats. Let the model think first, or put a reasoning field ahead of the verdict.
-- **A different format from the one asked for.** If the prompt describes other keys than the schema, the mask fights the model at every step. The third recording above shows how that looks.
+<Tiles>
+<Tile mark="pitfall" title="No way out">
+If a field can be unknown, allow `null` or `"other"`. Otherwise the model has to invent something, because you struck out every honest answer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A message without an order number enters a form whose only field demands a number; out comes 12345">
+    <rect class="ink-3" x="12" y="36" width="130" height="38" rx="4" /><text x="24" y="60">no number</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M146 55H214M205 48l10 7-10 7" />
+    <rect class="s-grad" x="224" y="36" width="160" height="38" rx="4" /><text class="strong" x="238" y="60">order_id: 12345</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Limits the model has not been told about">
+Put them in the prompt or the description too. A mask that surprises the model gives you cut sentences and _país_.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A line of text runs into a wall at 60 characters and is cut">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M16 40H330M16 62H290" />
+    <path class="s-grad" d="M336 18V88" />
+    <path class="ink-3 dashed" d="M346 40H390" />
+    <text x="330" y="106" text-anchor="middle">60 characters</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="An answer before its reasons">
+Fields are written in order. If the first is `"verdict"`, the model decides before it has written a word of analysis. Tam et al. (2024) measured worse reasoning under strict formats. Let the model think first, or put a reasoning field ahead of the verdict.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="Two stacks of fields: verdict above reasons, crossed out, and reasons above verdict, ticked">
+    <rect class="s-grad" x="16" y="14" width="130" height="30" rx="4" /><text x="30" y="34">verdict</text>
+    <rect class="ink-3" x="16" y="52" width="130" height="30" rx="4" /><text x="30" y="72">reasons</text>
+    <rect class="ink-3" x="226" y="14" width="130" height="30" rx="4" /><text x="240" y="34">reasons</text>
+    <rect class="s-prob" x="226" y="52" width="130" height="30" rx="4" /><text x="240" y="72">verdict</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M164 48H206M198 41l9 7-9 7" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A schema the prompt contradicts">
+If the prompt describes other keys than the schema, the mask fights the model again and again. The third recording above shows how that looks: 12 of its 48 tokens were not the model's favorite.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="The prompt pulls towards subject, the grammar towards queue">
+    <rect class="ink" x="150" y="38" width="100" height="34" rx="4" /><text x="168" y="60">next key</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M146 55H64M72 48l-9 7 9 7" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M254 55H336M328 48l9 7-9 7" />
+    <text x="12" y="34">model: subject</text><text x="278" y="34">grammar: queue</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Explain how a schema becomes a rule for every single token.
+- Compute what a mask does to a list of probabilities.
+- Say which promises a valid answer makes, and which it does not.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -162,20 +278,6 @@ For a model on your own machine, the open-source libraries Outlines and XGrammar
     '',
     '98% is what the struck token had. Look at the readout after the mask.',
     'That is closer to the third recording, where the prompt never mentions JSON.',
-  ]}
-/>
-
-<Quiz
-  client:visible
-  id="m06-l02-mask-math"
-  question="Four tokens have probabilities 50%, 30%, 15% and 5%. The grammar strikes out the first and the third. What is the probability of the second now?"
-  options={['30%', 'About 86%', '65%']}
-  answer={1}
-  explain="What is left is 30% + 5% = 35%. Scaled up to 100%, the second gets 30 / 35, or about 86%."
-  explanations={[
-    'The probabilities have to add up to 100% again after the mask.',
-    '',
-    'The struck probability is shared out in proportion, not divided equally.',
   ]}
 />
 

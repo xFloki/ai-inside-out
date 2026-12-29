@@ -39,6 +39,12 @@ describe('recorded scenes', () => {
     }
   });
 
+  it('are overruled as often as the page says', () => {
+    const count = (id: string) =>
+      decoding.scenes.find((s) => s.id === id)!.steps.filter((s) => s.rank > 1).length;
+    expect([count('country'), count('charged'), count('untold')]).toEqual([2, 1, 12]);
+  });
+
   it('run out of room for " country"', () => {
     const scene = decoding.scenes.find((s) => s.id === 'country')!;
     const index = scene.steps.findIndex((s) => s.picked === ' país');

@@ -13,7 +13,7 @@
   import { Button, Piece, Readout, Scene, Segmented, Timeline, phase } from '@kit';
   import { loadData } from '@core/data';
   import { easeInOut } from '@core/math';
-  import { pct, roomLeft, SCENE_STEPS, show, type Decoding } from './decode';
+  import { recordedPct as pct, roomLeft, SCENE_STEPS, show, type Decoding } from './decode';
 
   const SECONDS_PER_TOKEN = 1.6;
   const MASK_FROM = 0.3;
@@ -306,7 +306,7 @@
   }
   li {
     height: 2.1rem;
-    margin: 0;
+    margin: 0 !important;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     color: var(--text);

@@ -22,8 +22,11 @@ from itertools import product
 from lessons.common.llm import Message
 from lessons.m06_working_with_llms.l01_prompting.tickets import EXAMPLES, TICKETS, Ticket
 
-# region: parts
+# region: role
 ROLE = "You are a support triage assistant for an online store."
+# endregion
+
+# region: instruction
 QUEUES = ("billing", "shipping", "technical", "account")
 
 
@@ -33,13 +36,21 @@ def instruction(queues: tuple[str, ...] = QUEUES) -> str:
     return f"Decide which support queue should handle the customer message: {names}."
 
 
+# endregion
+
 INSTRUCTION = instruction()
+
+# region: definitions
 DEFINITIONS = """\
 - billing: charges, refunds, invoices, prices, payment methods
 - shipping: delivery, tracking, parcels that are late, damaged or wrong
 - technical: the website, the app or a product not working
 - account: sign-in, passwords, profile and personal data"""
+# endregion
+
+# region: format
 FORMAT = "Answer with one word: the queue name in lowercase. No punctuation, no explanation."
+# endregion
 
 
 @dataclass(frozen=True)
@@ -57,9 +68,6 @@ class PromptParts:
         """Short id such as ``"instruction+format"``; ``"bare"`` when every part is off."""
         on = [f.name for f in fields(self) if getattr(self, f.name)]
         return "+".join(on) or "bare"
-
-
-# endregion
 
 
 # region: build

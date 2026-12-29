@@ -140,12 +140,12 @@
     padding: 0;
     list-style: none;
   }
-  li {
+  ul > li {
     display: grid;
     grid-template-columns: 5.2rem minmax(0, 1fr) 3.2rem;
     gap: var(--sp-2);
     align-items: center;
-    margin: 0;
+    margin: 0 !important;
   }
   button {
     min-height: 2rem;

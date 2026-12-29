@@ -150,3 +150,12 @@ def test_the_readme_shows_the_real_output_of_the_demo(capsys, monkeypatch):
     experiment.main()
     readme = (Path(__file__).parent / "README.md").read_text(encoding="utf-8")
     assert capsys.readouterr().out.strip() in readme
+
+
+def test_the_model_is_sure_of_its_wrong_answers():
+    rows = load_recorded()["variants"]["instruction+format"]["rows"]
+    wrong = [
+        row for row, t in zip(rows, TICKETS, strict=True) if parse_label(row["output"]) != t.label
+    ]
+    assert len(wrong) == 27
+    assert sum(row["first_tokens"][0]["p"] > 0.9 for row in wrong) == 25

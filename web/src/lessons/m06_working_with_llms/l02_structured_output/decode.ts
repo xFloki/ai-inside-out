@@ -79,6 +79,11 @@ export function pct(p: number): string {
   return `${(p * 100).toFixed(p === 1 ? 0 : 1)}%`;
 }
 
+/** The same for recorded values, which were rounded to four decimals: a softmax never gives 0 or 1. */
+export function recordedPct(p: number): string {
+  return pct(Math.min(0.99995, Math.max(0.00001, p)));
+}
+
 /** A token with its invisible characters drawn: a space as ·, a line break as ↵. */
 export function show(token: string): string {
   return token.replaceAll(' ', '·').replaceAll('\n', '↵').replaceAll('\t', '⇥');
