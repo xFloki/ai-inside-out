@@ -41,13 +41,14 @@ uv run python -m lessons.m13_capstones.c01_chat_with_your_documents.with_librari
 uv run pytest lessons/m13_capstones/c01_chat_with_your_documents                    # the tests
 ```
 
-The demo downloads the embedding model `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB) on
+The demo downloads the embedding model `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB, license Apache-2.0) on
 first use and then takes a few seconds. A live chat also downloads the language model (about 4 GB
-for Qwen3-1.7B) and needs a few seconds per answer on 4 CPU cores. `AIO_LLM=openai` talks to any
+for Qwen3-1.7B, license Apache-2.0) and needs a few seconds per answer on 4 CPU cores. `AIO_LLM=openai` talks to any
 compatible server, such as Ollama, and `AIO_LLM=anthropic` to Claude; with a hosted model, the
 chunks of every question leave your computer. See `lessons/common/llm.py`.
 
-The index is saved under `.cache/c01_chat/` and rebuilt when a file in the folder changes.
+The index is saved under `.cache/c01_chat/` and rebuilt when a file in the folder or the chunking code
+changes. After changing the embedding model, delete that folder.
 
 ## Expected output
 

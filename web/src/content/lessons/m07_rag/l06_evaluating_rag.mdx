@@ -6,7 +6,7 @@ order: 6
 block: B13
 level: core
 prerequisites: [m07_rag/l01_rag_from_scratch]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -56,7 +56,9 @@ These two numbers need no language model. They compare positions with a list tha
 
 ### Four scores
 
-**Recall@k** is the share of questions whose evidence is in the top $k$ chunks. It is a ceiling: evidence that never reaches the prompt cannot be used.
+**Recall@k** is the share of questions whose evidence is in the top $k$ chunks. It is a ceiling: evidence that never reaches the prompt cannot be used. Each question here has one evidence chunk; with several, recall@k is the share of them that was found.
+
+The curve compares two searches: MiniLM, the embedding model from lesson 1, and a weak one, word match, that counts shared words.
 
 <RecallCurve client:visible />
 
@@ -70,13 +72,13 @@ $$
 
 It reads the first 10 results, not only the $k$ that fit in the prompt, so it does not change with $k$.
 
-**Faithfulness** is the share of the answer's sentences that the prompt supports. It never looks at the right answer. Its opposite is <Term id="hallucination">hallucination</Term>: a sentence with nothing behind it. **Groundedness** often names the same idea. Here it is the cheap version, the share of the answer's words that also occur in the prompt.
+**Faithfulness** is the share of the answer's sentences that the prompt supports. It never looks at the right answer. Its opposite is <Term id="hallucination">hallucination</Term>: a sentence with nothing behind it. The model here is asked for one short sentence, so each answer scores 0 or 1. **Groundedness** often names the same idea. Here it is the cheap version, the share of the answer's words that also occur in the prompt.
 
 **Correctness** compares the answer with a reference written by a person. For this test set the check is a list of key facts per question: the answer about dinner must contain "19:00" or "7 pm".
 
 ### Five systems, 48 questions
 
-The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them: some use its own rare words (keyword), some use other words (paraphrase), and the rest are plain. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once. MiniLM is the embedding search from lesson 1. Word match counts shared words, squeezed into 256 slots, so some different words collide. It is weak on purpose.
+The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them: some use its own rare words (keyword), some use other words (paraphrase), and the rest are plain. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once. Lesson 1 used 100 larger, overlapping chunks and found the boat trip first; these smaller chunks lose it. Word match counts shared words squeezed into 256 slots, so some different words collide. It is weak on purpose.
 
 | System            | recall@k | MRR  | faithful | correct |
 | ----------------- | -------- | ---- | -------- | ------- |
@@ -236,4 +238,4 @@ scikit-learn has both retrieval metrics under other names. With one relevant chu
 
 - Shahul Es, Jithin James, Luis Espinosa-Anke and Steven Schockaert, _RAGAS: Automated Evaluation of Retrieval Augmented Generation_ (2023), [arXiv:2309.15217](https://arxiv.org/abs/2309.15217). The paper behind the most used definition of faithfulness for RAG, with a judge that checks one statement at a time.
 - Lianmin Zheng and others, _Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena_ (2023), [arXiv:2306.05685](https://arxiv.org/abs/2306.05685). How far model judges agree with people, and their systematic biases.
-- Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, _Introduction to Information Retrieval_ (2008), [chapter 8](https://nlp.stanford.edu/IR-book/), free online. Precision, recall and ranked evaluation, long before RAG.
+- Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, _Introduction to Information Retrieval_ (2008), chapter 8, [free online](https://nlp.stanford.edu/IR-book/). Precision, recall and ranked evaluation, long before RAG.
