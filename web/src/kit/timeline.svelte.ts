@@ -153,8 +153,9 @@ export class Timeline {
     this.#last = performance.now();
     const tick = (now: number) => {
       if (!this.playing) return;
-      // Clamp the frame time so a background tab does not jump ahead.
-      const dt = Math.min(0.1, (now - this.#last) / 1000);
+      // Clamp the frame time so a background tab does not jump ahead. The first frame's
+      // timestamp can be older than #last, and time must not go below 0 (step would be -1).
+      const dt = clamp((now - this.#last) / 1000, 0, 0.1);
       this.#last = now;
       let t = this.t + dt * this.rate;
       const end = this.#stopAt ?? this.duration;
