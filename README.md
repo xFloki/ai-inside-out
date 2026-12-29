@@ -12,7 +12,11 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/"><img src="web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif" alt="Generalization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Generalization</b><br>Overfitting, train/validation/test splits, bias and variance, and regularization.</sub></td>
 </tr>
 <tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/mlp/"><img src="web/public/media/m02_neural_networks/l02_mlp/mlp-playground.gif" alt="Multilayer perceptrons: animated capture of the interactive piece" width="100%"></a><br><sub><b>Multilayer perceptrons</b><br>Layers compose simple features into complex ones.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/backprop/"><img src="web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif" alt="Backpropagation: animated capture of the interactive piece" width="100%"></a><br><sub><b>Backpropagation</b><br>The chain rule on a computation graph, and how autograd automates it.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
+</tr>
+<tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
 </tr>
@@ -65,7 +69,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**10 of 72 lessons** have their interactive page (0 of them passed the full review loop), and 23 have runnable code and tests. Lessons not built yet are listed as planned.
+**13 of 72 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -93,14 +97,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(0/6)</sub></summary>
+<details open>
+<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(3/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | The neuron | A weighted sum plus an activation, and why non-linearity matters. | draft | [code](lessons/m02_neural_networks/l01_neuron/) |
-| ◐ | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | draft | [code](lessons/m02_neural_networks/l02_mlp/) |
-| ◐ | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | draft | [code](lessons/m02_neural_networks/l03_backprop/) |
+| ● | The neuron | A weighted sum plus an activation, and why non-linearity matters. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/neuron/) | [code](lessons/m02_neural_networks/l01_neuron/) |
+| ● | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/mlp/) | [code](lessons/m02_neural_networks/l02_mlp/) |
+| ● | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/backprop/) | [code](lessons/m02_neural_networks/l03_backprop/) |
 | ◐ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | [code](lessons/m02_neural_networks/l04_training_in_practice/) |
 | ◐ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | [code](lessons/m02_neural_networks/l05_cnn/) |
 | ◐ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | [code](lessons/m02_neural_networks/l06_sequences/) |
@@ -158,7 +162,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | planned |
 | ○ | ★ Structured output | JSON schemas and constrained decoding. | planned | planned |
 | ○ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | planned | planned |
-| ○ | Tool use | Function calling as a loop of structured messages. | planned | planned |
+| ◐ | Tool use | Function calling as a loop of structured messages. | planned | [code](lessons/m06_working_with_llms/l04_tool_use/) |
 | ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
 
 </details>
@@ -182,13 +186,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | ★ The agent loop | An agent is a model, tools and a loop. | planned | planned |
-| ○ | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | planned | planned |
-| ○ | Memory | Short and long-term memory, memory files and compaction. | planned | planned |
-| ○ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | planned |
-| ○ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | planned |
-| ○ | Coding agents and computer use | Coding agents, computer use and skills. | planned | planned |
-| ○ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | planned |
+| ◐ | ★ The agent loop | An agent is a model, tools and a loop. | planned | [code](lessons/m08_agents/l01_agent_loop/) |
+| ◐ | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | planned | [code](lessons/m08_agents/l02_mcp/) |
+| ◐ | Memory | Short and long-term memory, memory files and compaction. | planned | [code](lessons/m08_agents/l03_memory/) |
+| ◐ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | [code](lessons/m08_agents/l04_patterns/) |
+| ◐ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | [code](lessons/m08_agents/l05_multi_agent/) |
+| ◐ | Coding agents and computer use | Coding agents, computer use and skills. | planned | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
+| ◐ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | [code](lessons/m08_agents/l07_agent_safety/) |
 | ○ | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | planned | planned |
 | ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
 
