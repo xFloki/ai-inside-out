@@ -179,3 +179,23 @@ def load_exported(name: str = "final") -> tuple[Params, dict]:
     scales = manifest["meta"]["scales"]
     arrays = read_tensors(LESSON, name)
     return {key: dequantize(arrays[key], scales[key]) for key in arrays}, info
+
+
+def main() -> None:
+    """Write some text with the exported weights: ``python -m ...inference "KING:" 300``."""
+    import sys
+
+    from lessons.common.seeds import seed_everything
+
+    prompt = sys.argv[1].replace("\\n", "\n") if len(sys.argv) > 1 else "ROMEO:\n"
+    length = int(sys.argv[2]) if len(sys.argv) > 2 else 300
+    rng = seed_everything(0)
+    params, info = load_exported("final")
+    vocab = info["vocab"]
+    ids = [vocab.index(ch) for ch in prompt]
+    out = generate(params, ids, length, info["config"]["n_head"], rng=rng, temperature=0.8)
+    print("".join(vocab[i] for i in out))
+
+
+if __name__ == "__main__":
+    main()

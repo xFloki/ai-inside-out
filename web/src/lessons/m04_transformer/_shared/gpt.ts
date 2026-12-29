@@ -17,6 +17,9 @@
  * `@lessons/m04_transformer/_shared/gpt`.
  */
 
+import { loadData, loadTensors } from '@core/data';
+import { createRng } from '@core/rng';
+
 export interface GPTConfig {
   vocab_size: number;
   block_size: number;
@@ -35,15 +38,37 @@ export interface WeightsManifest {
 
 export type Weights = Record<string, Float32Array>;
 
-/** int8 values times one scale per array give back the float weights. */
+/** int8 values times one scale give back the float weights. */
+function scaled(ints: ArrayLike<number>, scale: number): Float32Array {
+  const s = Math.fround(scale);
+  const out = new Float32Array(ints.length);
+  for (let i = 0; i < out.length; i++) out[i] = ints[i] * s;
+  return out;
+}
+
+/** Turns an exported weights file (manifest + raw bytes) into float arrays. */
 export function dequantize(manifest: WeightsManifest, bytes: Int8Array): Weights {
   const weights: Weights = {};
   for (const [name, entry] of Object.entries(manifest.tensors)) {
     if (entry.dtype !== 'int8') throw new Error(`${name}: expected int8 weights, got ${entry.dtype}`);
-    const scale = Math.fround(manifest.meta.scales[name]);
-    const out = new Float32Array(entry.byteLength);
-    for (let i = 0; i < out.length; i++) out[i] = bytes[entry.offset + i] * scale;
-    weights[name] = out;
+    const ints = bytes.subarray(entry.offset, entry.offset + entry.byteLength);
+    weights[name] = scaled(ints, manifest.meta.scales[name]);
+  }
+  return weights;
+}
+
+/**
+ * Fetches one set of exported weights, e.g. loadWeights('m04_transformer/l05_build_a_gpt', 'step_08000').
+ * About 0.8 MB per checkpoint.
+ */
+export async function loadWeights(lessonId: string, name: string): Promise<Weights> {
+  const [manifest, tensors] = await Promise.all([
+    loadData<WeightsManifest>(lessonId, `${name}.tensors.json`),
+    loadTensors(lessonId, name),
+  ]);
+  const weights: Weights = {};
+  for (const [key, tensor] of Object.entries(tensors)) {
+    weights[key] = scaled(tensor.data, manifest.meta.scales[key]);
   }
   return weights;
 }
@@ -316,6 +341,85 @@ export class GPT {
     softmaxInto(logits, V, logits);
     return logits;
   }
+}
+
+// ------------------------------------------------------------------- choosing a token
+
+/** Next-token probabilities from logits. Temperature 0 puts everything on the top token. */
+export function probsFromLogits(logits: ArrayLike<number>, temperature = 1): Float64Array {
+  const out = new Float64Array(logits.length);
+  let best = 0;
+  for (let i = 1; i < logits.length; i++) if (logits[i] > logits[best]) best = i;
+  if (temperature <= 0) {
+    out[best] = 1;
+    return out;
+  }
+  let total = 0;
+  for (let i = 0; i < out.length; i++) {
+    out[i] = Math.exp((logits[i] - logits[best]) / temperature);
+    total += out[i];
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= total;
+  return out;
+}
+
+/** Pick an index given a uniform number u in [0, 1): walk the cumulative distribution until it passes u. */
+export function pick(probs: ArrayLike<number>, u: number): number {
+  let cumulative = 0;
+  let last = 0;
+  for (let i = 0; i < probs.length; i++) {
+    if (probs[i] <= 0) continue;
+    cumulative += probs[i];
+    last = i;
+    if (u < cumulative) return i;
+  }
+  return last;
+}
+
+/**
+ * The uniform number used for the n-th generated token under a seed. A pure function
+ * of (seed, n), so a text can be regenerated up to any length, in any order, and a
+ * captured frame always shows the same characters.
+ */
+export function uniformAt(seed: number, n: number): number {
+  return createRng((Math.imul(seed + 1, 0x9e3779b1) ^ Math.imul(n + 1, 0x85ebca6b)) >>> 0)();
+}
+
+/**
+ * Make the model's context `promptIds` followed by `n` generated tokens. `choose` turns
+ * the logits for generated token i into a token id; it must be deterministic. Positions
+ * the model already computed are reused whenever they still hold the right token, so
+ * asking for one more token costs one step and changing a setting recomputes only what changed.
+ * Stops early when the context is full. Returns how many tokens were generated.
+ */
+export function generateTo(
+  gpt: GPT,
+  promptIds: readonly number[],
+  n: number,
+  choose: (logits: Float32Array, i: number, context: readonly number[]) => number,
+): number {
+  const prompt = promptIds.slice(-gpt.config.block_size);
+  if (prompt.length === 0) {
+    gpt.reset();
+    return 0;
+  }
+  let shared = 0;
+  while (shared < prompt.length && shared < gpt.length && gpt.tokens[shared] === prompt[shared]) shared++;
+  if (shared < prompt.length) {
+    gpt.truncate(shared);
+    for (let i = shared; i < prompt.length; i++) gpt.append(prompt[i]);
+  }
+  const room = gpt.config.block_size - prompt.length;
+  const count = Math.max(0, Math.min(n, room));
+  for (let i = 0; i < count; i++) {
+    const t = prompt.length + i;
+    const next = choose(gpt.logits(t - 1), i, gpt.tokens.slice(0, t));
+    if (gpt.length > t && gpt.tokens[t] === next) continue; // already computed
+    gpt.truncate(t);
+    gpt.append(next);
+  }
+  gpt.truncate(prompt.length + count);
+  return count;
 }
 
 /** Human-readable name of a residual-stream stop, e.g. "block 2 · attention". */
