@@ -213,6 +213,9 @@
     outline: 1px dashed var(--inst-ink-3);
     outline-offset: -1px;
   }
+  .is-new.head span {
+    outline-offset: 2px;
+  }
   .head.is-on {
     color: var(--inst-ink);
     font-weight: 600;
@@ -239,7 +242,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--sp-2);
+    gap: var(--sp-2) var(--sp-4);
     margin: 0;
     font-size: var(--fs-00);
     color: var(--inst-ink-2);

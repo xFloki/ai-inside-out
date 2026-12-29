@@ -120,7 +120,7 @@
     <Readout label="SmolVLM answers" value={sentence || '…'} kind="prob" />
     <Readout
       label="least sure of"
-      value={shaky ? `${showWhitespace(shaky.text)} at ${fmtPct(shaky.p, 0)}` : '…'}
+      value={shaky ? `“${shaky.text.trim()}”,  ${fmtPct(shaky.p, 0)}` : '…'}
       kind="prob"
     />
     <Legend

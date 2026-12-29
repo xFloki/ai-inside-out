@@ -67,6 +67,15 @@
       : 0,
   );
 
+  let stage = $state<HTMLElement>();
+  /** Whether the paddle is held by a key, and not by an on-screen button. */
+  let keyHeld = false;
+  /** Give the arrow keys to the game. Otherwise the control pressed last keeps them. */
+  const takeKeys = () => requestAnimationFrame(() => stage?.focus({ preventScroll: true }));
+  const ballLost = $derived(
+    view !== null && !view.dream.subarray(0, 15 * 16).some((lit) => lit > 0.5),
+  );
+
   function restart() {
     if (!tensors) return;
     rollout = new Rollout(START, pickNetwork(tensors, model));
@@ -93,6 +102,7 @@
     if (action === undefined) return;
     event.preventDefault();
     event.stopPropagation();
+    keyHeld = down;
     if (down) press(action);
     else if (held === action) press(0);
   }
@@ -102,7 +112,7 @@
   id="dream-game"
   title="A game, and a neural network dreaming it"
   data="real"
-  prompt="Press play. Then take the paddle, cover the real game, and keep playing in the dream."
+  prompt="Watch the dream follow the game. Then take the paddle, cover the real game, and keep playing in the dream."
   source="lessons/m09_generative_media/l07_video_and_world_models/model.py"
   onreset={() => {
     model = 'long';
@@ -110,18 +120,24 @@
     held = 0;
     covered = false;
     restart();
+    takeKeys();
   }}
 >
   <Scene timeline={tl} ready={view !== null} autoplay>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
       class="stage"
+      bind:this={stage}
       role="application"
       tabindex="0"
       aria-label="The game. Hold the left and right arrow keys to move the paddle."
       onkeydown={(e) => key(e, true)}
       onkeyup={(e) => key(e, false)}
-      onblur={() => held !== 0 && press(0)}
+      onblur={() => {
+        // Pressing an on-screen button also takes the focus. That hold must go on.
+        if (keyHeld) press(0);
+        keyHeld = false;
+      }}
     >
       <figure>
         <figcaption>The real game</figcaption>
@@ -150,6 +166,16 @@
         </div>
       </div>
     </div>
+    {#snippet caption()}
+      {#if lastRight === frame}
+        The dream matches the game. Hold ← or → on the keyboard, or the buttons below.
+      {:else if ballLost}
+        The network has lost the ball. The dream went wrong at frame {lastRight + 1}. Reset to try
+        again.
+      {:else}
+        The dream went its own way at frame {lastRight + 1}.
+      {/if}
+    {/snippet}
     {#snippet position()}frame {frame}{/snippet}
   </Scene>
 
@@ -197,6 +223,7 @@
         blindSince = frame;
         rollout?.rewind(frame);
         version++;
+        if (player === 'you') takeKeys();
       }}
     />
     <Segmented
@@ -215,7 +242,10 @@
     <Toggle
       label="Cover the real game"
       bind:checked={covered}
-      onchange={() => (blindSince = frame)}
+      onchange={() => {
+        blindSince = frame;
+        takeKeys();
+      }}
     />
   {/snippet}
 </Piece>

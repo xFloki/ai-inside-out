@@ -86,7 +86,7 @@
         items={matches.map((m) => ({ label: m.label, value: m[view] }))}
         kind={view === 'prob' ? 'prob' : 'attention'}
         max={view === 'prob' ? 1 : 0.4}
-        format={view === 'prob' ? (v) => fmtPct(v, 0) : (v) => fmt(v, 3)}
+        format={view === 'prob' ? (v) => (v < 0.005 ? '<1%' : fmtPct(v, 0)) : (v) => fmt(v, 3)}
         labelWidth="min(13rem, 48%)"
       />
     </div>

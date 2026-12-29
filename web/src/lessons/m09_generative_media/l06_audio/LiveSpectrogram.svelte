@@ -180,7 +180,7 @@
     <Readout label="each slice lasts" value="{(window_ / SAMPLE_RATE) * 1000} ms" kind="param" />
     <Readout
       label="pitches closer than this blur together"
-      value="≈ {Math.round((4 * SAMPLE_RATE) / window_)} Hz"
+      value="≈ {Math.round((2 * SAMPLE_RATE) / window_)} Hz"
       kind="vector"
     />
     <Goal

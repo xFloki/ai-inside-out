@@ -6,7 +6,7 @@ order: 6
 block: B15
 level: core
 prerequisites: [m04_transformer/l04_transformer_block]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -110,7 +110,7 @@ In the formula, $N$ is the slice length, 400 samples, and $H$ the step to the ne
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kvector{X[t, f]} = \sum_{n} \ktoken{x[n + tH]}\; \kparam{w[n]}\; e^{-2\pi i f n / N}`}
+    tex={String.raw`\begin{aligned} \kvector{X[t, f]} = \sum_{n}\; & \ktoken{x[n + tH]}\; \kparam{w[n]} \\ & \cdot e^{-2\pi i f n / N} \end{aligned}`}
     legend={[
       { kind: 'token', symbol: 'x', text: 'the sound' },
       { kind: 'param', symbol: 'w', text: 'the fade' },
@@ -121,7 +121,7 @@ In the formula, $N$ is the slice length, 400 samples, and $H$ the step to the ne
 </Fragment>
 </WalkStep>
 <WalkStep title="Bend the pitch axis">
-You easily hear the step from 200 to 300 Hz. From 7,000 to 7,100 Hz you hear almost nothing. The **mel scale** follows the ear: narrow bands for low pitches, wide ones for high pitches. Whisper's 201 frequencies become 80 rows.
+You easily hear the step from 200 to 300 Hz. The same 100 Hz from 7,000 to 7,100 Hz sound like a far smaller step. The **mel scale** follows the ear: narrow bands for low pitches, wide ones for high pitches. Whisper's 201 frequencies become 80 rows.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Triangular filters along the frequency axis, narrow on the left and wider to the right">
@@ -149,7 +149,7 @@ A voice across the room carries a hundredth of the power of one next to you, yet
 
 ### Reading the picture
 
-Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. On the way in, a small convolution that moves two columns at a time halves the 3,000 columns to 1,500 positions. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right. For the final period there is no sound to look at, and it falls back to the start.
+Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. On the way in, a small convolution that moves two columns at a time halves the 3,000 columns to 1,500 positions. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right. For the final period it looks mostly at the quiet end of the clip, with one spike at the very start.
 
 <Predict
   client:visible
@@ -186,8 +186,12 @@ The heart of the Fourier transform is two sums. Fill them in.
   question="Measure how strongly `frequency` is present in `samples`, at times `t` in seconds."
   code={`
     angle = 2 * np.pi * frequency * t
-    in_step = np.sum(samples * {{1}})
-    quarter_turn_late = np.sum(samples * {{2}})
+    in_step = np.sum(
+        samples * {{1}}
+    )
+    quarter_turn_late = np.sum(
+        samples * {{2}}
+    )
     strength = 2 * np.hypot(in_step, quarter_turn_late) / len(samples)
   `}
   blanks={[
