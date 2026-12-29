@@ -16,13 +16,13 @@ import HnswSearch from '@lessons/m07_rag/l03_vector_search/HnswSearch.svelte';
 import IvfCells from '@lessons/m07_rag/l03_vector_search/IvfCells.svelte';
 import RecallCost from '@lessons/m07_rag/l03_vector_search/RecallCost.svelte';
 
-A <Term id="vector-database">vector database</Term> answers one question: which stored <Term id="vector">vectors</Term> are nearest to this one? With 300 vectors you can measure all 300 distances. With 300 million you cannot, and the answer still comes back in milliseconds. What does the index skip, and how does it know that skipping is safe?
+A <Term id="vector-database">vector database</Term> answers one question: which stored <Term id="vector">vectors</Term> are nearest to this one? With 300 vectors you can measure all 300 distances. With 300 million you cannot, and the answer still comes back in milliseconds. What does the index skip, and how can it tell that skipping is safe? The honest answer is that it cannot: it places a good bet, and you measure how often the bet fails.
 
 <HnswSearch client:visible />
 
 ## The idea in one sentence
 
-An approximate nearest neighbor index arranges the vectors ahead of time, into cells, a layered graph or short codes, so that a query measures a small fraction of them and still finds almost all of its true nearest neighbors.
+An approximate nearest neighbor index arranges the vectors ahead of time, into cells or a layered graph, so a query measures a small fraction of them and still finds almost all of its true nearest neighbors.
 
 ## Intuition: 39 distances instead of 300
 
@@ -30,39 +30,39 @@ Take the first preset in the scene above. The query sits at (0.21, 0.24) among 3
 
 The graph search returns the same three points after 39 distance computations. Step through it:
 
-- **Layer 2 holds 8 of the 300 points.** Every search enters at node 51, which is 0.618 away from the query. The search measures the neighbors of 51, moves to the closest one, and repeats: 165, then 177, then 200, at distance 0.126. No neighbor of 200 on this layer is closer, so the search drops one layer. It has computed 8 distances.
+- **Layer 2 holds 8 of the 300 points.** Every search enters at node 51, which is 0.618 away from the query. The search is greedy: it measures the neighbors of 51, moves to the closest one, and repeats: 165, then 177, then 200, at distance 0.126. No neighbor of 200 on this layer is closer, so the search drops one layer. It has computed 8 distances.
 - **Layer 1 holds 62 points.** From 200 the same walk continues to 145 and then 137, at distance 0.089. That makes 16 distances.
-- **Layer 0 holds all 300.** Here the search stops being greedy. It keeps the 6 nearest points found so far (that number is `ef`) and keeps expanding the nearest one it has not expanded yet. After 7 expansions the nearest candidate left is farther than the worst of the 6 kept points, so nothing reachable can improve the set. The answer is the nearest 3 of the 6: 182, 128 and 125, at distances 0.049, 0.064 and 0.068.
+- **Layer 0 holds all 300.** Here the search keeps more than one option open. It holds the 6 nearest points found so far (that number is `ef`) and always expands the nearest one it has not expanded yet, which means it measures that point's neighbors. After 7 expansions the nearest candidate left is farther than the worst of the 6 kept points, so the search stops. It bets that nothing beyond that candidate is closer. The answer is the nearest 3 of the 6: 182, 128 and 125, at distances 0.049, 0.064 and 0.068.
 
 A road map is a fair picture of this: highways first, local streets last. The picture is wrong in one place. Highways connect important towns, but the upper layers of this graph are not important points. Each point is promoted by a coin flip.
 
-The search is also not guaranteed to be right. Choose preset 7 and drag `ef` down to 3. The search returns 191, 56 and 97, but the true neighbors are 191, 274 and 223: two of three are missed. That is the trade this whole lesson is about.
+The bet is usually right, not always. Choose preset 7 and drag `ef` down to 3. The search returns 191, 56 and 97, but the true neighbors are 191, 274 and 223: two of three are missed. That is the trade this whole lesson is about.
 
-The points on screen are two-dimensional so that what you see is the real geometry, not a projection. The code is the same code that the benchmark below runs on 10,000 real 384-dimensional sentence <Term id="embedding">embeddings</Term>.
+The points on screen are two-dimensional so that what you see is the real geometry, not a projection. The benchmark below runs the same code on 10,000 real 384-dimensional sentence <Term id="embedding">embeddings</Term>.
 
 ## Inside: three ways to avoid measuring everything
 
 Two measures are used throughout. **Cost** is the number of distance computations per query, which is the same on every machine. **Recall@k** is the fraction of the true $k$ nearest neighbors that the index returned: 1 means nothing was missed.
 
-Distance means squared Euclidean distance. The embeddings of the earlier lessons have length 1, and for such vectors
+In the scene, distance is the plain straight-line distance. The code compares _squared_ distances, which puts the points in the same order and saves a square root per comparison. The embeddings of the earlier lessons have length 1, and for such vectors
 
 $$
 \lVert \mathbf{a} - \mathbf{b} \rVert^2 = 2 - 2\,\mathbf{a} \cdot \mathbf{b}
 $$
 
-so the nearest vector by distance is the one with the highest <Term id="cosine-similarity">cosine similarity</Term>. A cosine of 0.6 is a squared distance of 0.8.
+so the nearest vector by distance is the one with the highest <Term id="cosine-similarity">cosine similarity</Term>.
 
-**Brute force** compares the query with every stored vector. It is always right, it costs $N$ distances for $N$ vectors, and it is what recall is measured against.
+**Brute force** compares the query with every stored vector. It is always right, it costs $N$ distances for $N$ vectors.
 
 ### IVF: split the space into cells
 
-An inverted file index (IVF) runs k-means once, which groups the vectors around a set of centroids. Each vector belongs to the cell of its nearest centroid. A query is compared with the centroids, then only with the vectors inside the `nprobe` nearest cells.
+An inverted file index (IVF) runs k-means once. K-means is a clustering algorithm: it places a chosen number of **centroids**, each one the average of the vectors closest to it. Each vector belongs to the cell of its nearest centroid. A query is compared with the centroids, then only with the vectors inside the `nprobe` nearest cells.
 
 <IvfCells client:visible />
 
 With `nprobe` at 1 the piece computes 40 distances (12 centroids and 28 points) and misses point 274, which lies just across a cell border. With `nprobe` at 3 it finds all three neighbors for 80 distances.
 
-In two dimensions a neighbor can hide behind one or two borders. In 384 dimensions a cell has many more borders, and the neighbors of a query are spread over many cells. On the real embeddings, with 100 cells, `nprobe` 1 reaches a recall of 0.338. A recall of 0.907 needs 35 cells and 3,922 distances, which is 39% of brute force.
+In 384 dimensions a cell has many more borders, and the neighbors of a query are spread over many cells. On the real embeddings, with 100 cells, `nprobe` 1 reaches a recall of 0.338. A recall of 0.907 needs 35 cells and 3,922 distances, which is 39% of brute force.
 
 ### HNSW: a graph with express layers
 
@@ -72,27 +72,29 @@ $$
 \ell = \left\lfloor \frac{-\ln u}{\ln M} \right\rfloor, \qquad u \text{ uniform in } (0, 1)
 $$
 
-Here $M$ is the number of links per point. The formula makes each layer about $M$ times smaller than the one below it. With $M = 5$ and 300 points you expect 300, 60 and 12 points per layer; the graph in the scene has 300, 62 and 8.
+Here $M$ is the number of links a new point gets on each layer. On layer 0, where the final search happens, a point may collect up to $2M$ links. The formula makes each layer about $M$ times smaller than the one below it. With $M = 5$ and 300 points you expect 300, 60 and 12 points per layer; the graph in the scene has 300, 62 and 8.
 
-A search does what you stepped through: a greedy walk that keeps 1 point on each upper layer, then a wider search that keeps `ef` points on layer 0. It stops when the nearest unexpanded candidate is farther than the worst kept point. `ef` is the dial you turn at query time: more kept points, more distances, fewer misses.
+A search does what you stepped through. `ef` is the dial you turn at query time: more kept points, more distances, fewer misses.
 
-The graph is built with the same search. To insert a vector, you search for it, then link it to up to $M$ of the points found. The points are not simply the $M$ nearest: a candidate is kept only if it is closer to the new vector than to every neighbor already kept. That rule keeps links that point in different directions, which is what lets a walk cross from one cluster to the next.
+The graph is built with the same search. To insert a vector, you search for it with a wide setting (`ef_construction`, 100 in the benchmark below), then link it to up to $M$ of the points found. Those are not always the $M$ nearest: a candidate is kept only if it is closer to the new vector than to every neighbor already kept. That rule keeps links that point in different directions, which is what lets a walk cross from one cluster to the next.
 
 On the real embeddings, HNSW with $M = 16$ reaches a recall of 0.960 with 947 distances per query and 0.985 with 1,362.
 
 ### Product quantization: store codes, not vectors
 
-The first two indexes save time. Product quantization (PQ) saves memory. A 384-dimensional `float32` vector takes 1,536 bytes. PQ cuts it into $m$ pieces and replaces each piece with the number of the nearest of 256 centroids learned for that piece, which fits in 1 byte. With $m = 32$ a vector takes 32 bytes, 48 times less.
+Product quantization (PQ) saves memory instead of time. A 384-dimensional `float32` vector takes 1,536 bytes. PQ cuts it into $m$ pieces and replaces each piece with the number of the nearest of 256 centroids learned for that piece, which fits in 1 byte. With $m = 32$ a vector takes 32 bytes, 48 times less.
 
 At query time you build one table: the distance from each piece of the query to each of the 256 centroids of that piece. The distance to any stored vector is then the sum of $m$ table lookups, with no arithmetic on the vector itself.
 
-Codes are blurry. At 32 bytes the recall is 0.601. The standard repair is to **re-rank**: take the 100 best candidates by code distance, fetch their original vectors, and sort those by exact distance. Recall rises to 0.978.
+Codes are blurry. At 32 bytes the recall is 0.601. The standard repair is to **rerank**: take the 100 best candidates by code distance, fetch their original vectors, and sort those by exact distance. Recall rises to 0.978.
 
 <RecallCost client:visible />
 
+The Growth view shows why the graph is worth the trouble. From 500 to 10,000 vectors, 20 times more, brute force costs 20 times more and HNSW 2.3 times more: 406 distances become 947.
+
 ## Code
 
-The heart of HNSW is the search of one layer. Look for the two heaps: `candidates` hands over the nearest unexpanded node, `results` exposes the worst kept one. The `if` right after the pop is the stopping rule.
+The heart of HNSW is the search of one layer. Look for the two heaps: `candidates` hands over the nearest unexpanded node, `results` exposes the worst kept one. The `if` right after the pop is the stopping rule. `on_step` does nothing during a normal search; the export script overrides it to record the steps you saw in the scene.
 
 <CodeFromRepo
   file="lessons/m07_rag/l03_vector_search/hnsw.py"
@@ -108,7 +110,7 @@ The whole search is that function called once per layer: with a width of 1 on th
   title="From the top layer down"
 />
 
-IVF fits in one small class. Notice that `probe_order` already costs one distance per centroid before any vector is scanned.
+Notice that `probe_order` already costs one distance per centroid before any vector is scanned.
 
 <CodeFromRepo
   file="lessons/m07_rag/l03_vector_search/ivf.py"
@@ -126,7 +128,7 @@ In the PQ search, `table[np.arange(self.m), self.codes]` is the sum of lookups f
 
 ### With real libraries
 
-In practice you use a library. FAISS and hnswlib are two widely used open-source ones, and both take the parameters you now know: `M`, `efConstruction` and `efSearch`.
+FAISS and hnswlib are two widely used open-source libraries. Both take the parameters you now know under almost the same names: `M`, `efConstruction` (our `ef_construction`) and `efSearch` (our `ef`; hnswlib calls it `ef` too).
 
 <CodeFromRepo
   file="lessons/m07_rag/l03_vector_search/with_libraries.py"
@@ -134,7 +136,7 @@ In practice you use a library. FAISS and hnswlib are two widely used open-source
   title="HNSW, and IVF combined with PQ, in FAISS"
 />
 
-On 3,000 clustered test vectors with $M = 16$ and `ef` 50, the from-scratch index reaches a recall@10 of 0.941, FAISS 0.937 and hnswlib about 0.945. The libraries are not more accurate. They are much faster per distance, because they are written in C++ and use SIMD instructions. Neither is a dependency of this repository: install them with `uv pip install faiss-cpu hnswlib` to run `with_libraries.py` in full.
+On 3,000 clustered test vectors with $M = 16$ and `ef` 50, the from-scratch index reaches a recall@10 of 0.941, FAISS 0.937 and hnswlib about 0.945. The libraries are not more accurate, only much faster per distance. Neither is a dependency of this repository: install them with `uv pip install faiss-cpu hnswlib` to run `with_libraries.py` in full.
 
 ## Pitfalls
 
@@ -151,13 +153,12 @@ On 3,000 clustered test vectors with $M = 16$ and `ef` 50, the from-scratch inde
 
 <Callout kind="pitfall" title="Turning the wrong dial">
   `ef` and `nprobe` are query-time settings: you can change them for every search. `M` and the
-  number of cells are fixed when the index is built. Tune the query-time dial first. An `ef` smaller
-  than $k$ makes no sense, so the code raises it to $k$.
+  number of cells are fixed when the index is built. Tune the query-time dial first.
 </Callout>
 
 <Callout kind="pitfall" title="Searching on codes alone">
-  Product quantization without re-ranking loses 4 of every 10 true neighbors at 32 bytes per vector
-  (recall 0.601). Keep the original vectors somewhere, even on disk, and re-rank the short list.
+  Product quantization without reranking loses 4 of every 10 true neighbors at 32 bytes per vector
+  (recall 0.601). Keep the original vectors somewhere, even on disk, and rerank the short list.
 </Callout>
 
 <Callout kind="pitfall" title="Forgetting what the graph costs to build">

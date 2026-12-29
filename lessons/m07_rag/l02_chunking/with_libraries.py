@@ -2,8 +2,9 @@
 
 The from-scratch chunkers count words. A model counts tokens, and it stops reading at its
 limit: all-MiniLM-L6-v2 reads 256 tokens (254 of your text plus two special tokens) and
-ignores the rest without a warning. Library splitters therefore measure length with the
-tokenizer of the model you will embed with. ``by_tokens`` does the same in a dozen lines:
+ignores the rest without a warning. So measure length with the tokenizer of the model you will
+embed with. Library splitters can do that, but only if you hand them that tokenizer (their
+defaults count characters or another model's tokens). ``by_tokens`` does it in a dozen lines:
 the tokenizer reports the character offsets of every token, so windows of tokens map
 straight back to slices of the original text.
 

@@ -73,6 +73,13 @@
   const edge = $derived(Math.min(x(limit - 2), x.range()[1]));
   const allRead = $derived(limit - 2 >= longest);
 
+  /** Questions whose evidence lies past the default limit: the same dots at every setting. */
+  const late = $derived(
+    file ? truncationPoints(file, file.limits.indexOf(file.max_tokens)).filter((p) => !p.seen) : [],
+  );
+  const lateIds = $derived(new Set(late.map((p) => p.id)));
+  const lateFirst = $derived(points.filter((p) => lateIds.has(p.id) && p.rank === 1).length);
+
   /** The hover box: as wide as fits, centered on the dot, kept inside the plot. */
   const tip = $derived.by(() => {
     if (!hovered) return null;
@@ -101,6 +108,7 @@
   title="The model stops reading"
   data="real"
   width="text"
+  grid={false}
   prompt="Each page is one chunk. Lower the limit to 64 tokens and watch the dots right of the line sink, then raise it to 512."
   source="lessons/m07_rag/l02_chunking/evaluate.py"
   onreset={reset}
@@ -155,6 +163,9 @@
             onpointerleave={() => (hovered = null)}
           >
             <circle class="hit" cx={x(p.token)} cy={y(p.rank)} r="11" />
+            {#if lateIds.has(p.id)}
+              <circle class="late" cx={x(p.token)} cy={y(p.rank)} r="8.5" />
+            {/if}
             <circle class="disc" cx={x(p.token)} cy={y(p.rank)} r="5" />
           </g>
         {/each}
@@ -184,17 +195,18 @@
     {#if result}
       <Readout label="recall@1, all 46" value={recall(result.recall_at_1)} kind="attention" />
       <Readout
-        label="evidence read"
+        label="recall@1, evidence read"
         value={recall(result.seen.recall_at_1)}
         kind="token"
         hint={`${result.seen.n} questions`}
       />
       <Readout
-        label="evidence not read"
+        label="recall@1, evidence not read"
         value={recall(result.unseen.recall_at_1)}
         kind="grad"
         hint={`${result.unseen.n} questions`}
       />
+      <Readout label="ringed dots at rank 1" value={`${lateFirst} of ${late.length}`} />
       <Legend
         items={[
           { kind: 'token', label: 'evidence inside what the model read', mark: 'dot' },
@@ -248,6 +260,11 @@
   }
   .hit {
     fill: transparent;
+  }
+  .late {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
   }
   .disc {
     fill: var(--c-token);

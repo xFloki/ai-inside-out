@@ -237,6 +237,12 @@
           The handbook does not say. Every method still returns its ten best chunks.
         {/if}
       </p>
+      {#if narrow}
+        <div class="stepper">
+          <Button variant="quiet" onclick={() => move(-1)}>Previous question</Button>
+          <Button variant="quiet" onclick={() => move(1)}>Next question</Button>
+        </div>
+      {/if}
     </div>
 
     <div class="board" bind:this={board} use:box.observe style:height={`${height}px`}>
@@ -307,8 +313,8 @@
     </div>
 
     <p class="scale-note">
-      {#if narrow}Cells read page·paragraph: 06·2 is paragraph 2 of handbook page 6.{:else}¶2 is
-        paragraph 2 of that handbook page, counted from 0.{/if}
+      {#if narrow}Rows are ranks, 1 at the top. Cells read page·paragraph: 06·2 is paragraph 2 of
+        handbook page 6.{:else}¶2 is paragraph 2 of that handbook page, counted from 0.{/if}
       Below the dotted line: where the gold chunk is when a column's top {ROWS} does not show it. Scores
       in different columns are on different scales; only the order compares.
     </p>
@@ -417,8 +423,10 @@
           {/each}
         </select>
       </label>
-      <Button variant="quiet" onclick={() => move(-1)}>Previous</Button>
-      <Button variant="quiet" onclick={() => move(1)}>Next</Button>
+      {#if !narrow}
+        <Button variant="quiet" onclick={() => move(-1)}>Previous</Button>
+        <Button variant="quiet" onclick={() => move(1)}>Next</Button>
+      {/if}
     {/if}
   {/snippet}
 </Piece>
@@ -522,7 +530,7 @@
   .rank {
     flex: none;
     min-width: 1.3em;
-    color: var(--text-3);
+    color: var(--text-2);
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -547,8 +555,18 @@
   .score {
     flex: none;
     margin-left: auto;
-    color: var(--text-3);
+    color: var(--text-2);
     font-variant-numeric: tabular-nums;
+  }
+  .cell.is-on .rank,
+  .cell.is-on .score,
+  .cell.is-on .para {
+    color: var(--text);
+  }
+  .stepper {
+    display: flex;
+    gap: var(--sp-2);
+    margin-top: var(--sp-3);
   }
   .scale-note {
     margin: var(--sp-3) 0 0;

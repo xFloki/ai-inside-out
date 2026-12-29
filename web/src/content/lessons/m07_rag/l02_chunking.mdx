@@ -15,7 +15,7 @@ import Truncation from '@lessons/m07_rag/l02_chunking/Truncation.svelte';
 import Quiz from '@kit/Quiz.svelte';
 import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
 
-The handbook says how the station stores electricity for the night. The retriever cannot find it. The sentence is there, but the splitter cut it in two, and half a sentence answers nothing. How should you cut a document so that every answer survives?
+The handbook says how the station stores electricity for the night. The retriever cannot find it. The sentence is there, but the chunker cut it in two, and half a sentence answers nothing. How should you cut a document so that every answer survives?
 
 <ChunkSliders client:visible />
 
@@ -62,25 +62,27 @@ Four chunks again, of about the same size, and every sentence is whole. Nothing 
 
 $$
 \text{recall@}k = \frac{1}{|Q|}\sum_{q \in Q} [\text{rank}_q \le k]
-\qquad
+$$
+
+$$
 \text{MRR} = \frac{1}{|Q|}\sum_{q \in Q} \frac{1}{\text{rank}_q}
 $$
 
-Recall@$k$ is the share of questions whose evidence is among the first $k$ results. Mean reciprocal rank (MRR) gives 1 for rank 1, one half for rank 2, and 0 for a miss. The piece above starts on fixed windows of 60 words, and the four questions of the power page read rank 1, rank 1, cut, rank 2. That is recall@1 $= 2/4$ and MRR $= (1 + 1 + 0 + \tfrac{1}{2})/4 = 0.625$.
+The bracket counts 1 when the condition holds and 0 otherwise, so recall@$k$ is the share of questions whose evidence is among the first $k$ results. Mean reciprocal rank (MRR) gives 1 for rank 1, one half for rank 2, and 0 for a miss. The piece above starts on fixed windows of 60 words, and the four questions of the power page read rank 1, rank 1, cut, rank 2. That is recall@1 $= 2/4$ and MRR $= (1 + 1 + 0 + \tfrac{1}{2})/4 = 0.625$.
 
 **Step 4: sweep.** The heatmap in the piece is this measurement repeated for every chunker, nine sizes and four overlaps, over all 24 pages, with the same embedding model as before (all-MiniLM-L6-v2). There are 46 questions, so one question is 2.2 points. Read differences smaller than about 5 points as noise. What stands well above the noise:
 
 - Fixed windows of 20 words cut the evidence of 59% of the questions, and recall@3 is 0.33. At 60 words, 20% is still cut.
-- Overlap repairs cuts. Fixed windows of 60 words with 25% overlap cut nothing, and recall@3 rises from 0.65 to 0.83. The price is an index 1.28 times larger.
+- Enough overlap repairs cuts. Fixed windows of 60 words with 25% overlap cut nothing, and recall@3 rises from 0.65 to 0.83. The price is an index 1.28 times larger. A small overlap mostly moves the boundaries: 10% repairs 6 cuts and makes 7 new ones.
 - Respecting sentences repairs cuts without growing the index. Sentence packing at 60 words, with no overlap, loses one question of 46 (the one whose evidence spans two sentences), and recall@3 is 0.78.
-- Small chunks that keep the structure do best. Recursive and structure-aware chunks of 60 words both reach recall@1 0.72 and recall@3 0.87, and their top 3 chunks hand about 125 words to the language model.
-- One chunk per page does worse and costs more: recall@1 0.57, and the top 3 are 740 words. A page is about many things, so its <Term id="embedding">embedding</Term> is an average that matches no question well.
+- Chunks that keep the structure do best at any size from 40 to 120 words. At 60 words, recursive and structure-aware chunks both reach recall@1 0.72 and recall@3 0.87, and their top 3 chunks hand about 125 words to the language model. Recursive chunks of 120 words reach recall@1 0.80, with twice as many words.
+- One chunk per page costs the most and finds less: recall@1 0.57, and the top 3 are 740 words. One <Term id="embedding">embedding</Term> has to stand for many topics, but that is the smaller part of the loss. The larger part is step 5.
 
-**Step 5: mind the upper limit.** A chunk can also be too long for the model that embeds it. This one reads 256 <Term id="token">tokens</Term>, two of them special, which is about 209 words of this handbook. It ignores the rest without a warning. Here every page is one chunk, and 23 of the 24 pages are longer than the limit:
+**Step 5: mind the upper limit.** A chunk can also be too long for the model that embeds it. This one reads 256 <Term id="token">tokens</Term>, two of them a start and an end marker it adds itself, which is about 209 words of this handbook. It ignores the rest without a warning. Here every page is one chunk, and 23 of the 24 pages are longer than the limit:
 
 <Truncation client:visible />
 
-At the default limit, 7 questions have evidence the model never read. The right page is the top result for 2 of those 7. Let the model read 512 tokens and it is 4 of 7.
+Follow the 7 ringed dots, whose evidence lies past the default limit. At 256 tokens the right page is the top result for 2 of those 7; at 512 it is 4 of 7. Over all 46 questions, recall@1 for whole pages rises from 0.57 to 0.65 and recall@3 from 0.85 to 0.89. So more than half of the gap to the 0.72 of structure-aware chunks was text the model never read.
 
 ## Code
 
@@ -118,7 +120,7 @@ Scoring is two short functions over the list of ranks:
 
 ### With real libraries
 
-Libraries measure chunks in tokens, using the tokenizer of the model you will embed with. The <Term id="tokenizer">tokenizer</Term> reports the character offsets of every token, so a window of tokens maps straight back to a slice of the text:
+A chunk size that respects the model's limit has to be counted in tokens, with the tokenizer of the model you will embed with. The <Term id="tokenizer">tokenizer</Term> reports the character offsets of every token, so a window of tokens maps straight back to a slice of the text:
 
 <CodeFromRepo
   file="lessons/m07_rag/l02_chunking/with_libraries.py"
@@ -126,7 +128,7 @@ Libraries measure chunks in tokens, using the tokenizer of the model you will em
   title="Windows of tokens with the model's own tokenizer"
 />
 
-As of December 2026, the ready-made versions of this lesson's chunkers are `RecursiveCharacterTextSplitter` and `MarkdownHeaderTextSplitter` in the `langchain-text-splitters` package, and `SentenceSplitter`, `TokenTextSplitter` and `MarkdownNodeParser` in LlamaIndex.
+As of December 2026, the ready-made versions of this lesson's chunkers are `RecursiveCharacterTextSplitter` and `MarkdownHeaderTextSplitter` in the `langchain-text-splitters` package, and `SentenceSplitter`, `TokenTextSplitter` and `MarkdownNodeParser` in LlamaIndex. Check what they count: LangChain's splitters count characters unless you build them with `from_huggingface_tokenizer`, and LlamaIndex counts the tokens of an OpenAI model unless you pass your own tokenizer.
 
 ## Pitfalls
 
@@ -137,21 +139,22 @@ As of December 2026, the ready-made versions of this lesson's chunkers are `Recu
 </Callout>
 
 <Callout kind="pitfall" title="Treating overlap as the cure">
-  Overlap only saves a sentence that fits inside it. At 20 words, 50% overlap makes the index 1.94
-  times larger and still leaves 28% of the evidence cut. Cutting at sentence ends cuts 13% at the
-  same size with no overlap at all.
+  Overlap is only sure to save a sentence about as long as the shared part. At 20 words, 50% overlap
+  makes the index 1.94 times larger and still leaves 28% of the evidence cut. Cutting at sentence
+  ends cuts 13% at the same size with no overlap at all.
 </Callout>
 
 <Callout kind="pitfall" title="Orphan headings">
   A recursive splitter that meets a heading followed by a long paragraph emits the heading alone. At
-  60 words, 30 of its 168 chunks are a lone line such as `## History`. Such a chunk holds no answer,
+  60 words, 31 of its 168 chunks are a lone line such as `## History`. Such a chunk holds no answer,
   yet it sits in the index and can be retrieved. Attach the heading to what follows, as the
   structure-aware chunker does.
 </Callout>
 
 <Callout kind="pitfall" title="Bigger chunks to be safe">
-  Whole pages never cut evidence, and they still retrieve worse: recall@1 0.57 against 0.72 for
-  structure-aware chunks of 60 words. They also put 740 words in the prompt where 127 would do.
+  With whole pages the chunker cuts nothing, but the model's limit does: recall@1 is 0.57 against
+  0.72 for structure-aware chunks of 60 words. A model that reads the whole page closes about half
+  of that gap. The cost stays: 740 words in the prompt where 127 would do.
 </Callout>
 
 <Callout kind="pitfall" title="Reading small differences">
@@ -168,13 +171,13 @@ As of December 2026, the ready-made versions of this lesson's chunkers are `Recu
   question="In the piece, choose Fixed size, 20 words, and raise the overlap to 50%. How much of the evidence is still cut, and why?"
   options={[
     'None: half of every chunk is repeated, so every sentence is whole somewhere',
-    '28%: a sentence longer than the 10 shared words can still straddle a boundary',
+    '28%: a sentence clearly longer than the 10 shared words can fall between two windows',
     '59%: overlap does not change where the boundaries fall',
   ]}
   answer={1}
-  explain="Overlap saves a sentence only if the sentence fits inside the shared part plus what follows in one window. Many evidence sentences are longer than that, so 28% remain cut, in an index 1.94 times larger."
+  explain="Windows of 20 words start every 10 words, so only a quote of 11 words or fewer is sure to sit whole in one of them. All 13 quotes that are still cut have 12 words or more. The index is 1.94 times larger."
   explanations={[
-    'Repeating 10 words protects only quotes that fit in a 20-word window to begin with. Look at the readout: 28% are still cut.',
+    'That holds only for quotes of 11 words or fewer. Look at the readout: 28% are still cut.',
     '',
     '59% is the value with no overlap. Overlap adds boundaries in new places, and some of the new windows hold the whole quote.',
   ]}

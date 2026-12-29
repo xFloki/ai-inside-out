@@ -131,13 +131,7 @@
           {/each}
 
           {#each points as p, i (i)}
-            <circle
-              class="point"
-              cx={sx(p)}
-              cy={sy(p)}
-              r={size < 360 ? 3.2 : 3.8}
-              fill={pointFill(i)}
-            >
+            <circle class="point" cx={sx(p)} cy={sy(p)} r="4" fill={pointFill(i)}>
               <title>point {i} · cell {cells.assignment[i]}</title>
             </circle>
           {/each}
@@ -222,7 +216,8 @@
       <Readout
         label="distance computations"
         value={`${run.nDist} of ${points.length}`}
-        kind="attention"
+        hint="centroids + points"
+        kind="neutral"
       />
       <Readout
         label="true neighbors found"
@@ -232,10 +227,12 @@
       <Legend
         items={[
           { kind: 'token', label: 'query', mark: 'dot' },
+          { kind: 'neutral', label: 'centroid (diamond)', mark: 'box' },
           { kind: 'attention', label: 'probed cell', mark: 'box' },
           { kind: 'vector', label: 'scanned', mark: 'dot' },
           { kind: 'prob', label: 'returned', mark: 'dot' },
-          { kind: 'grad', label: 'missed (ring)', mark: 'dot' },
+          { kind: 'prob', label: 'true neighbor (ring)', mark: 'line' },
+          { kind: 'grad', label: 'missed (ring)', mark: 'line' },
         ]}
       />
     {/if}
@@ -339,7 +336,8 @@
   }
   .rank {
     font-family: var(--font-mono);
-    font-size: var(--fs-00);
+    font-size: var(--fs-0);
+    font-weight: 600;
     fill: var(--text);
     paint-order: stroke;
     stroke: var(--surface-sunk);

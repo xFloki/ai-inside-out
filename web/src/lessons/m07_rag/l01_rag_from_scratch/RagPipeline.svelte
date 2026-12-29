@@ -16,7 +16,6 @@
     Button,
     Readout,
     Legend,
-    Timeline,
     ElementSize,
     kindMix,
     signMix,
@@ -25,12 +24,14 @@
   import { loadData, loadTensors, type Tensor } from '@core/data';
   import { clamp, easeInOut, easeOut } from '@core/math';
   import { fmt } from '@core/format';
+  import { ArrivalTimeline } from './arrival-timeline';
   import {
     LESSON,
     VIEWS,
     OUTCOME_LABEL,
     excerpt,
     outcome,
+    placeLabels,
     ranks,
     sceneState,
     splitPrompt,
@@ -55,7 +56,7 @@
   let hovered = $state<number | null>(null);
   let tip = $state<{ x: number; y: number } | null>(null);
 
-  const tl = new Timeline({ duration: VIEWS.length * STEP_SECONDS, steps: VIEWS });
+  const tl = new ArrivalTimeline({ duration: VIEWS.length * STEP_SECONDS, steps: VIEWS });
   const box = new ElementSize(900, 420);
 
   onMount(() => {
@@ -74,7 +75,7 @@
 
   const ready = $derived(index !== null && file !== null && tensors !== null);
   const wide = $derived(box.width >= 700);
-  const scene = $derived(sceneState(tl.step, tl.stepT));
+  const scene = $derived(sceneState(tl.position));
   const view = $derived(scene.view);
   const p = $derived(scene.progress);
 
@@ -116,7 +117,7 @@
   // ── Retrieve: the map ────────────────────────────────────────────────
   const PAD = 18;
   const mapW = $derived(wide ? Math.min(480, Math.floor(box.width * 0.5)) : box.width);
-  const mapH = $derived(wide ? 320 : 250);
+  const mapH = $derived(wide ? 300 : 210);
   const px = (x: number) => PAD + ((x + 1) / 2) * (mapW - 2 * PAD);
   const py = (y: number) => PAD + ((1 - y) / 2) * (mapH - 2 * PAD);
   const scoreRange = $derived.by(() => {
@@ -137,6 +138,15 @@
     const pull = top.reduce((sum, id) => sum + (chunks[id].x - trace.x), 0);
     return trace.x > 0.6 || (pull > 0 && trace.x > -0.6);
   });
+  const labels = $derived(
+    trace && index
+      ? placeLabels(
+          top.map((id) => ({ x: px(index!.chunks[id].x), y: py(index!.chunks[id].y) })),
+          { x: px(trace.x), y: py(trace.y) },
+          { width: mapW, height: mapH },
+        )
+      : [],
+  );
   const shown = $derived(picked ?? hovered ?? top[0] ?? null);
   const shownChunk = $derived(index && shown !== null ? index.chunks[shown] : null);
   const hoverDoc = $derived(index && hovered !== null ? index.chunks[hovered].doc : null);
@@ -213,9 +223,25 @@
             <span class="question-text">{trace.question}</span>
           </p>
 
-          <div class="view" style:min-height={wide ? '340px' : '300px'}>
+          <div class="view" style:min-height={wide ? '352px' : '670px'}>
             {#if view === 0}
               <div class="index">
+                <svg
+                  class="index-map"
+                  width={box.width}
+                  height={wide ? 120 : 150}
+                  role="img"
+                  aria-label={`The ${index.chunks.length} chunks of the handbook as dots, before any question`}
+                >
+                  {#each index.chunks as c (c.id)}
+                    <circle
+                      cx={PAD + ((c.x + 1) / 2) * (box.width - 2 * PAD)}
+                      cy={PAD + ((1 - c.y) / 2) * ((wide ? 120 : 150) - 2 * PAD)}
+                      r="4"
+                      fill={kindMix('vector', 0.55)}
+                    />
+                  {/each}
+                </svg>
                 <p class="lead">Before any question was asked, the handbook was indexed once:</p>
                 <ol class="index-steps">
                   <li>
@@ -333,7 +359,6 @@
                           r="7.5"
                           stroke="var(--c-attention)"
                         />
-                        <text class="badge-n" x={px(c.x) + 10} y={py(c.y) - 7}>{i + 1}</text>
                       {/if}
                     {/each}
                     {#each trace.relevant as id (id)}
@@ -358,6 +383,19 @@
                         stroke-width="2"
                       />
                     </g>
+                    {#each top as id, i (id)}
+                      {#if linkAt(i) >= 1}
+                        <text
+                          class="badge-n"
+                          x={labels[i].x}
+                          y={labels[i].y}
+                          text-anchor="middle"
+                          dominant-baseline="central"
+                        >
+                          {i + 1}
+                        </text>
+                      {/if}
+                    {/each}
                     <text
                       class="q-label"
                       x={px(trace.x) + (labelLeft ? -13 : 13)}
@@ -371,6 +409,10 @@
                   <p class="fine map-key">
                     <span class="key-ring"></span>retrieved
                     <span class="key-ring is-gold"></span>contains the answer
+                  </p>
+                  <p class="fine">
+                    The map squeezes 384 numbers into 2, so distances on it are approximate. The
+                    ranking uses all 384.
                   </p>
                   {#if tip && hovered !== null}
                     {@const c = index.chunks[hovered]}
@@ -446,7 +488,7 @@
                     </p>
                   {/if}
                   {#if shownChunk}
-                    {@const ex = excerpt(shownChunk.text, trace.evidence, wide ? 230 : 150)}
+                    {@const ex = excerpt(shownChunk.text, trace.evidence, wide ? 200 : 110)}
                     <p class="chunk-text" style:opacity={rowAt(0)}>
                       <span class="tag">chunk {shownChunk.id} · rank {rankOf[shownChunk.id]}</span>
                       {ex.clippedStart ? '… ' : ''}{ex.before}{#if ex.hit}<mark>
@@ -461,7 +503,7 @@
                 <p class="sys"><span class="tag">system</span> {file.generator.system}</p>
                 <p class="line">{parts.header}</p>
                 {#each parts.excerpts as part, i (part.number)}
-                  {@const ex = excerpt(part.text, trace.evidence, wide ? 200 : 110)}
+                  {@const ex = excerpt(part.text, trace.evidence, wide ? 200 : 80)}
                   {@const t = excerptAt(i)}
                   <p
                     class="slot"
@@ -486,7 +528,10 @@
               <div class="answers" class:is-wide={wide}>
                 <section class="card">
                   <h4><span class="sw sw-prob"></span>Without retrieval</h4>
-                  <p class="how">the same model, asked the bare question</p>
+                  <p class="how">
+                    the same model, no excerpts. Its system prompt: “{file.generator
+                      .closed_book_system}”
+                  </p>
                   <p class="said">{typed(trace.answer_closed_book, 0.04, 0.5)}</p>
                 </section>
                 <section class="card">
@@ -561,15 +606,21 @@
     {#if trace}
       <Readout
         label="evidence"
-        value={result === 'unanswerable'
-          ? 'none exists'
-          : result === 'missed'
-            ? `rank ${trace.gold_rank}, missed`
-            : `rank ${trace.gold_rank}`}
+        value={view < 2
+          ? '–'
+          : result === 'unanswerable'
+            ? 'none exists'
+            : result === 'missed'
+              ? `rank ${trace.gold_rank}, missed`
+              : `rank ${trace.gold_rank}`}
         kind="attention"
       />
-      <Readout label="top score" value={fmt(trace.scores[top[0]], 3)} kind="attention" />
-      <Readout label="prompt" value={`${promptWords} words`} kind="token" />
+      <Readout
+        label="top score"
+        value={view < 2 ? '–' : fmt(trace.scores[top[0]], 3)}
+        kind="attention"
+      />
+      <Readout label="prompt" value={view < 3 ? '–' : `${promptWords} words`} kind="token" />
       <Legend
         items={[
           { kind: 'token', label: 'text' },
@@ -692,7 +743,6 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
   }
   .lead {
     font-family: var(--font-body);
@@ -703,7 +753,7 @@
   .fine {
     font-family: var(--font-body);
     font-size: var(--fs-0);
-    color: var(--text-3);
+    color: var(--text-2);
     line-height: 1.45;
   }
   .sw {
@@ -1022,7 +1072,7 @@
     color: var(--text);
   }
   .sys {
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .slot {
     display: grid;
@@ -1082,7 +1132,7 @@
   }
   .how {
     font-size: var(--fs-00);
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .said {
     font-family: var(--font-body);
@@ -1130,8 +1180,20 @@
       justify-content: center;
       padding: var(--sp-1);
     }
-    .stage-name {
+    .trail {
+      display: flex;
+    }
+    .trail li {
+      flex: 1 1 2rem;
+    }
+    .trail li:has(.is-current) {
+      flex: 1 0 auto;
+    }
+    .stage-key:not(.is-current) .stage-name {
       display: none;
+    }
+    .row-head {
+      flex-wrap: wrap;
     }
     .question-text {
       font-size: var(--fs-1);

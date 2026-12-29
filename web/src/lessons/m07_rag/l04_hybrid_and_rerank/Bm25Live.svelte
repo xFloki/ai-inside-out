@@ -136,7 +136,7 @@
                       class="part"
                       style:background={kindMix(
                         'token',
-                        0.12 + (0.5 * hit.contributions[j]) / strongest,
+                        0.1 + (0.25 * hit.contributions[j]) / strongest,
                       )}
                     >
                       {term.term}
@@ -308,7 +308,7 @@
     white-space: nowrap;
   }
   .plus {
-    color: var(--text-2);
+    color: var(--text);
     font-variant-numeric: tabular-nums;
   }
   .snippet {

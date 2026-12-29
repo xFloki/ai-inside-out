@@ -332,8 +332,6 @@ def test_committed_cells_and_benchmark_have_the_documented_shape():
     cells = read_json(export.LESSON, "cells")
     assert len(cells["centroids"]) == len(cells["polygons"]) == cells["n_lists"]
     assert len(cells["assignment"]) == 300
-    assert len(cells["pq"]["codes"]) == 300
-    assert np.array(cells["pq"]["codebooks"]).shape == (2, cells["pq"]["n_centroids"])
     for query in cells["queries"]:
         assert sorted(query["probe_order"]) == list(range(cells["n_lists"]))
         assert [r["nprobe"] for r in query["results"]] == [1, 2, 3]

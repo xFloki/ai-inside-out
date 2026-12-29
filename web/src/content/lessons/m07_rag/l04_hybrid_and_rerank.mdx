@@ -12,15 +12,19 @@ updated: 2026-12-29
 
 import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { lessonHref } from '@core/paths';
 import RankingAcrossMethods from '@lessons/m07_rag/l04_hybrid_and_rerank/RankingAcrossMethods.svelte';
 import MethodMetrics from '@lessons/m07_rag/l04_hybrid_and_rerank/MethodMetrics.svelte';
 import Bm25Live from '@lessons/m07_rag/l04_hybrid_and_rerank/Bm25Live.svelte';
 
 Ask the handbook _Who prepares the food?_ and the answer is a paragraph about Matteo Ferrant, the
-cook. It shares no meaningful word with your question. Ask _What does fault code E-417 mean?_ and
-one exact string matters more than any meaning. Can a single retriever get both right?
+cook. It shares no meaningful word with your question. Ask _What is Barnacle?_, the made-up name of a
+server, and one exact string matters more than any meaning. Can a single retriever get both right?
 
 <RankingAcrossMethods client:visible />
+
+Not reliably. In the piece above, keyword search (BM25) never finds the cook, and vector search (dense)
+puts another chunk above the server. Each fails where the other works.
 
 ## The idea in one sentence
 
@@ -30,10 +34,13 @@ list.
 
 ## Intuition: three sentences and two words
 
-The corpus is the Skerra Station handbook from lesson 1 of this module: a fictional station,
+The corpus is the Skerra Station handbook from the <a href={lessonHref('m07_rag/l01_rag_from_scratch')}>first lesson</a>: a fictional station,
 written for this course, so no model has seen it. Here it is cut into its 114 paragraphs. Each
-paragraph is one <Term id="chunk">chunk</Term>, and each of the 46 answerable questions has
-exactly one **gold chunk**, the paragraph that contains its answer.
+paragraph is one <Term id="chunk">chunk</Term>, indexed together with its page title and section
+heading. Each of the 46 answerable questions has exactly one **gold chunk**, the paragraph that
+contains its answer. The questions come in three kinds: 12 **keyword** questions name a code or a
+proper name, 22 **paraphrase** questions avoid the words of the handbook, and 12 **plain** questions
+ask in ordinary words that partly match.
 
 Keyword search first, on something small enough to check by hand. Three documents:
 
@@ -47,27 +54,28 @@ is it, and does this document contain it?
 - "generator" is in 1 of 3 documents. That is rare, so it weighs 0.98.
 - "start" is in 2 of 3 documents. That is common, so it weighs 0.47.
 
-Document 1 contains both words and scores 1.56. Document 2 contains only "start" and scores 0.44.
+Each weight is then adjusted for the length of the document. Document 1 is a little shorter than
+average, so its two words add 1.05 and 0.50: it scores 1.56 (rounded at the end). Document 2 contains
+only "start" and scores 0.44.
 Document 3 scores exactly 0: it says "starts", and to a keyword scorer "starts" and "start" are
 different strings.
 
 That zero is the weakness. The strength shows on _What does fault code E-417 mean?_: only one
-chunk of the handbook contains "417", so the scorer puts that chunk first with a score of 15.2,
-almost twice the 7.8 of the runner-up.
+chunk of the handbook contains the code. Its two halves, "e" and "417", add 8.9 of that chunk's
+15.2 points, and the runner-up has 7.8 in total.
 
-Dense retrieval, the vector search of lesson 1, is the mirror image. It compares
-
-<Term id="embedding">embeddings</Term> by <Term id="cosine-similarity">cosine similarity</Term>, so
-"prepares the food" lands near "cook". But a code like `W-12` is just an odd token to an embedding
-model: on three of the 12 keyword questions the dense retriever puts the gold chunk second, not
-first.
+Dense retrieval, the vector search of lesson 1, is the mirror image. It compares <Term id="embedding">embeddings</Term> by <Term id="cosine-similarity">cosine similarity</Term>, so "prepares the food" lands near "cook". But a code like `W-12` or a name like Barnacle means little to an embedding model. The dense retriever still ranks E-417 first, yet on three of the 12 keyword questions it puts the gold chunk second.
 
 ## Inside: two retrievers, a fusion and a second opinion
 
 **Step 1: BM25, the keyword scorer.** For a query $q$ and a chunk $d$:
 
 $$
-\text{score}(q, d) = \sum_{t \in q} \text{idf}(t) \cdot \frac{\text{tf}(t, d)\,(k_1 + 1)}{\text{tf}(t, d) + k_1 \left(1 - b + b\,\frac{|d|}{\text{avgdl}}\right)}
+\text{score}(q, d) = \sum_{t \in q} \text{idf}(t) \cdot \frac{\text{tf}(t, d)\,(k_1 + 1)}{\text{tf}(t, d) + k_1 \cdot L(d)}
+$$
+
+$$
+L(d) = 1 - b + b\,\frac{|d|}{\text{avgdl}}
 $$
 
 $$
@@ -89,17 +97,19 @@ and "generator" adds $0.98 \cdot 2.2 / 2.05 = 1.05$. Try the real index:
 dimensions) and rank by cosine similarity. Nothing new since lesson 1.
 
 **Step 3: reciprocal rank fusion (RRF).** BM25 scores are unbounded sums and cosines stay below 1,
-so you cannot add them. RRF ignores scores and uses positions only. Each retriever hands over its
+so you cannot add them as they are. One repair is **weighted fusion**: rescale each retriever's scores
+so that its best candidate gets 1 and its worst 0, then add them with weights, here 0.5 and 0.5. It
+works, but the weights need tuning and one outlier score squeezes all the others. RRF ignores scores and uses positions only. Each retriever hands over its
 top 20, and a chunk earns
 
 $$
 \text{RRF}(d) = \sum_{\text{lists}} \frac{1}{k + \text{rank}(d)}, \qquad k = 60
 $$
 
-from every list that contains it. For _Who prepares the food?_, the chunk about food deliveries is
+from every list that contains it. For _Who prepares the food?_, the chunk about food deliveries (Kitchen and meals ¶3) is
 rank 2 for BM25 and rank 3 for dense: $1/62 + 1/63 = 0.0320$, the best fused score. The gold chunk
 is rank 2 for dense and absent from BM25's list: $1/62 = 0.0161$, fused rank 10. Eight chunks that
-both lists agree on, at mediocre positions, outrank it. Select them in the piece above to see the
+both lists contain, some at mediocre positions, outrank it. Select them in the piece above to see the
 sums.
 
 **Step 4: the cross-encoder reranker.** The dense retriever is a _bi-encoder_: it embeds question
@@ -120,15 +130,19 @@ Each question token $\mathbf{q}_i$ takes its best match among the chunk's tokens
 and the matches are added up. Chunk vectors are still computed offline, but there are many more of
 them: 60 vectors of 96 numbers per chunk here, 15 times the storage of one 384-number embedding.
 
-**What the numbers say.**
+**What the numbers say.** The chart reads recall@$k$, the share of questions whose gold chunk is among
+the first $k$ results, and MRR@10, the mean of 1/rank, as defined
+in <a href={lessonHref('m07_rag/l02_chunking')}>the chunking lesson</a>.
 
 <MethodMetrics client:visible />
 
 BM25 puts the gold chunk first for all 12 keyword questions and for only 4 of the 22 paraphrases.
 Dense is first on 33 of 46 questions overall. RRF fixes every keyword question, yet overall it is
-first on 34 of 46: one question more than dense, which is noise, and its recall@10 is lower (0.957
-against 1.000). Fusion alone does not beat dense here. The reranker is what lifts the pipeline, to
-39 of 46, and the late-interaction model reaches the same 39 in one scoring step.
+first on 34 of 46 and weighted fusion on 35. One or two questions more than dense is noise, and the
+recall@10 of both is lower (0.957 against 1.000). Fusion alone does not beat dense here. The reranker is what lifts the pipeline, to
+39 of 46. The late-interaction model reaches the same 39 in one scoring step, but it is also a different
+and larger model (`answerdotai/answerai-colbert-small-v1`, 33 million parameters against 23 million for
+MiniLM), so this is not a clean comparison of the two designs.
 
 ## Code
 
@@ -196,7 +210,7 @@ the same $k_1 = 1.2$ and $b = 0.75$, and its RRF retriever defaults to a rank co
 
 <Callout kind="pitfall" title="Comparing scores across methods">
   For _Who prepares the food?_ the first chunk of each list scores 4.36 with BM25, 0.469 with the
-  dense retriever and -3.26 with the reranker. Negative logits are normal. Compare ranks, or
+  dense retriever and −3.26 with the reranker. Negative logits are normal. Compare ranks, or
   normalize per retriever and accept that the weights then need tuning.
 </Callout>
 
@@ -282,8 +296,8 @@ the same $k_1 = 1.2$ and $b = 0.75$, and its RRF retriever defaults to a rank co
   chunk first, before and after.
 
 <Fragment slot="hint">
-  `evaluate.py` has `rank_of`, `summarize` and the question loader. Keep words that end in "ss" as
-  they are.
+  `evaluate.py` has `rank_of` and `summarize`, and `corpus.py` has `load_questions`. Keep words that
+  end in "ss" as they are.
 </Fragment>
 
   <Fragment slot="solution">
