@@ -11,6 +11,19 @@ against Hugging Face Transformers.
 
 **Interactive lesson:** <https://xfloki.github.io/ai-inside-out/transformer/generation/>
 
+## What is here
+
+| File                   | What it is                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `sampling.py`          | Temperature, top-k, top-p, repetition penalty, the pipeline and `generate`. Start here.     |
+| `beam_search.py`       | Beam search with a trace of every candidate, and the log-probability of a text.             |
+| `tiny_gpt.py`          | The trained character GPT as one small NumPy class, to have real logits to sample from.     |
+| `examples.py`          | Two prompts and what every setting leaves of the distribution: the numbers the page quotes. |
+| `with_transformers.py` | The same pipeline built from the logits processors of Hugging Face Transformers.            |
+| `demo.py`              | Prints the run above.                                                                       |
+| `export.py`            | Writes the weights copy, `reference.json`, `examples.json`, `sweep.json` and `beam.json`.   |
+| `test_*.py`            | Hand-computed cases, agreement with Transformers, the greedy trap, the claims of the page.  |
+
 ## Run it
 
 From the repository root. The trained weights are in the repository; nothing is downloaded:
@@ -65,19 +78,6 @@ greedy (1 beam)         -23.93   Why, then I will be so much a
 beam search, 3 beams    -12.21   What is this?↵↵KING RICHARD II
 sampled at 0.8          -30.63   Shall every tell me a princely
 ```
-
-## Files
-
-| File                   | What it is                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| `sampling.py`          | Temperature, top-k, top-p, repetition penalty, the pipeline and `generate`. Start here.     |
-| `beam_search.py`       | Beam search with a trace of every candidate, and the log-probability of a text.             |
-| `tiny_gpt.py`          | The trained character GPT as one small NumPy class, to have real logits to sample from.     |
-| `examples.py`          | Two prompts and what every setting leaves of the distribution: the numbers the page quotes. |
-| `with_transformers.py` | The same pipeline built from the logits processors of Hugging Face Transformers.            |
-| `demo.py`              | Prints the run above.                                                                       |
-| `export.py`            | Writes the weights copy, `reference.json`, `examples.json`, `sweep.json` and `beam.json`.   |
-| `test_*.py`            | Hand-computed cases, agreement with Transformers, the greedy trap, the claims of the page.  |
 
 ## How it works
 
