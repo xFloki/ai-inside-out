@@ -613,3 +613,10 @@ test('readme: a Java lesson documents mvn commands', () => {
 test('python-structure: a folder with only __pycache__ is a leftover, not a lesson', () => {
   expectClean({ [`lessons/${OTHER}/__pycache__/second.cpython-313.pyc`]: 'x' });
 });
+
+test('lesson-links: a direct link to another lesson warns, LessonLink does not', () => {
+  const direct = `See <a href={lessonHref('${OTHER}')}>the next one</a>.`;
+  expectClean({ [PAGE]: page({ extra: direct }) }, { warns: 'lesson-links' });
+  expectClean({ [PAGE]: page({ extra: 'See [it](../second/).' }) }, { warns: 'lesson-links' });
+  expectClean({ [PAGE]: page({ extra: `See <LessonLink id="${OTHER}" />.` }) });
+});

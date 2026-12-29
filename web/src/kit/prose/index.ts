@@ -16,6 +16,7 @@ export { default as Term } from './Term.astro';
 export { default as Figure } from './Figure.astro';
 export { default as Exercise } from './Exercise.astro';
 export { default as CodeFromRepo } from './CodeFromRepo.astro';
+export { default as LessonLink } from './LessonLink.astro';
 
 // Paper patterns (block FV): the rhythm of a lesson page between the pieces.
 // Guide: docs/PATTERNS.md. Gallery: /kit/patterns/ on the site.
