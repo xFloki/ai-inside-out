@@ -6,7 +6,7 @@ order: 2
 block: B07
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -66,9 +66,9 @@ The same matrix moves every point of the plane by the same rule, so you can watc
 
 Read a matrix by its columns: they are where the two unit arrows $(1, 0)$ and $(0, 1)$ land. Take the matrix of the example, called a shear, and choose Shear in the piece: the first arrow stays put and the second leans over to $(1, 1)$. The **determinant** says what happens to areas. For a matrix with rows $(a, b)$ and $(c, d)$ it is $ad - bc$. Scale has a determinant of 1, because it stretches by 2 one way and squeezes by half the other. Flip has −1, because it mirrors the plane. Squash has 0: both columns point the same way, the plane collapses onto a line, and the information about where a point was is gone.
 
-Doing one transformation after another is again a single matrix, called their **product**. Rotate by 90° and then stretch x by 2, and the product has rows $(0, -2)$ and $(1, 0)$. Stretch first and then rotate, and it has rows $(0, -1)$ and $(2, 0)$. The order matters. A product is written with the first step on the right: in $AB$, $B$ acts first.
+Doing one transformation after another is again a single matrix, called their **product**. Follow the two unit arrows to find it. Rotating by 90° sends $(1, 0)$ to $(0, 1)$, and stretching x by 2 leaves it there. $(0, 1)$ goes to $(-1, 0)$ and then to $(-2, 0)$. Those are the two columns, so the product has rows $(0, -2)$ and $(1, 0)$. Stretch first and then rotate, and it has rows $(0, -1)$ and $(2, 0)$. The order matters. A product is written with the first step on the right: in $AB$, $B$ acts first.
 
-A layer of a neural network is this operation, a matrix times a vector, with a bend applied afterwards.
+A layer of a neural network is this operation, a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
 
 **A derivative is a slope.** Take $f(x) = x^2$ and stand at $x = 1$. Draw a straight line through the curve at $x$ and at $x + h$, and measure its slope: rise over run.
 
@@ -84,9 +84,11 @@ $$
 f'(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
 $$
 
+For $f(x) = x^2$ the fraction is $((x + h)^2 - x^2) / h = 2x + h$, which goes to $2x$. At $x = 1$ that is the 2 in the table.
+
 It says how fast the output changes when you nudge the input: near $x = 1$, moving $x$ by 0.01 moves $f$ by about 0.02.
 
-A function of several inputs has one derivative per input, each measured while the others stay still. Collected in a vector, they are the <Term id="gradient">gradient</Term>, and it points in the direction in which the function grows fastest. Take the bowl $g(x, y) = (x - 1)^2 + 2(y + 2)^2$ at the point $(3, 0)$, where $g = 12$. The slope along $x$ is $2(x - 1) = 4$ and the slope along $y$ is $4(y + 2) = 8$, so its gradient there is $(4, 8)$. Subtract a tenth of the gradient (that tenth is called the <Term id="learning-rate">learning rate</Term>) from the point and you reach $(2.6, -0.8)$, where $g = 5.44$. Repeat, and you walk down to the bottom. This walk has a name, <Term id="gradient-descent">gradient descent</Term>. Put a <Term id="loss">loss</Term>, a number that says how wrong a model is, in place of the bowl, and millions of parameters in place of two inputs, and this is how every neural network in the course is trained.
+A function of several inputs has one derivative per input, each measured while the others stay still. Collected in a vector, they are the <Term id="gradient">gradient</Term>, and it points in the direction in which the function grows fastest. Take the bowl $g(x, y) = (x - 1)^2 + 2(y + 2)^2$ at the point $(3, 0)$, where $g = 12$. The rule $2x$ gives both slopes, holding the other input still: $2(x - 1) = 4$ along $x$ and $2 \cdot 2(y + 2) = 8$ along $y$. So its gradient there is $(4, 8)$. Subtract a tenth of the gradient (that tenth is called the <Term id="learning-rate">learning rate</Term>) from the point and you reach $(2.6, -0.8)$, where $g = 5.44$. Repeat, and you walk down to the bottom. This walk has a name, <Term id="gradient-descent">gradient descent</Term>. Put a <Term id="loss">loss</Term>, a number that says how wrong a model is, in place of the bowl, and millions of parameters in place of two inputs, and this is how every neural network in the course is trained.
 
 **A probability distribution spreads one unit of belief.** A model that predicts does not answer with one thing. It gives a number to every option, positive and adding up to 1. Suppose the text so far is "The cat sat on the", and a model gives these raw numbers, called <Term id="logit">logits</Term>, to four candidate words: mat 2, sofa 1, roof 0.5, moon −1. The <Term id="softmax">softmax</Term> function turns them into probabilities by exponentiating each and dividing by the total:
 
