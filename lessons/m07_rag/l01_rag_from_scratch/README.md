@@ -119,7 +119,9 @@ got none of the 12 right: it invented a crossing time ("1.5 to 2 hours"), a dinn
 ("a communication error"), a wind speed, a meeting point, a rescue time and a password ("Reef123"),
 and it allowed a drone flight that the handbook forbids. With retrieval it answered all 8 questions whose evidence was retrieved correctly, and for the other 4 (two retrieval misses and
 the two questions the handbook cannot answer) it said that the handbook
-does not say, which is false for the two misses. Twelve
+does not say, which is false for the two misses. `permission.py` is a control: with that
+permission but no excerpts, the model declines both unanswerable questions, and still invents
+other answers. Twelve
 questions and one small model are an illustration, not a benchmark.
 
 ## Exported data

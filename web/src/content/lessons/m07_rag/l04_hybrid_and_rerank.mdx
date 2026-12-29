@@ -51,12 +51,12 @@ puts another chunk above the server. Each fails where the other works.
   <Sketch viewBox="0 0 320 190" alt="A question goes to BM25 and to dense search; their two lists are fused, and a reranker orders the result">
     <text x="160" y="16" text-anchor="middle" class="strong">question</text>
     <path class="ink-2" data-draw="stroke" pathLength="1" d="M140 22 88 40M180 22 232 40" />
-    <path class="t-token s-token" d="M34 42h100v28h-100z" /><text x="84" y="60" text-anchor="middle">BM25: words</text>
-    <path class="t-vector s-vector" d="M180 42h120v28h-120z" /><text x="240" y="60" text-anchor="middle">dense: meaning</text>
+    <path class="t-token s-token" d="M22 42h124v28h-124z" /><text x="84" y="60" text-anchor="middle">BM25: words</text>
+    <path class="t-vector s-vector" d="M166 42h148v28h-148z" /><text x="240" y="60" text-anchor="middle">dense: meaning</text>
     <path class="ink-2" data-draw="stroke" pathLength="1" style="--i: 1" d="M88 72 140 90M232 72 180 90" />
-    <path class="t-attention s-attention" d="M96 92h128v28h-128z" /><text x="160" y="110" text-anchor="middle">fuse the ranks</text>
+    <path class="t-attention s-attention" d="M84 92h152v28h-152z" /><text x="160" y="110" text-anchor="middle">fuse the ranks</text>
     <path class="ink-2" data-draw="stroke" pathLength="1" style="--i: 2" d="M160 122V140" />
-    <path class="t-prob s-prob" d="M88 142h144v28h-144z" /><text x="160" y="160" text-anchor="middle">rerank the top 20</text>
+    <path class="t-prob s-prob" d="M70 142h180v28h-180z" /><text x="160" y="160" text-anchor="middle">rerank the top 20</text>
   </Sketch>
 </Fragment>
 </KeyIdea>
@@ -85,13 +85,13 @@ Document 3 scores exactly 0: it says "starts", and to a keyword scorer "starts" 
 
 That zero is the weakness. The strength shows on _What does fault code E-417 mean?_: only one chunk of the handbook contains the code. Its two halves, "e" and "417", add 8.9 of that chunk's 15.2 points, and the runner-up has 7.8 in total, all of it from "what" and "does".
 
-Dense retrieval, the vector search of lesson 1, is the mirror image. It compares <Term id="embedding">embeddings</Term> by <Term id="cosine-similarity">cosine similarity</Term>, so "prepares the food" lands near "cook". But a code like `W-12` or a name like Barnacle means little to an embedding model. The dense retriever still ranks E-417 first, yet on three of the 12 keyword questions it puts the gold chunk second.
+Dense retrieval, the vector search of lesson 1, fails elsewhere. It compares <Term id="embedding">embeddings</Term> by <Term id="cosine-similarity">cosine similarity</Term>, so "prepares the food" lands near "cook". But a code like `W-12` or a name like Barnacle means little to an embedding model. The dense retriever still ranks E-417 first, yet on three of the 12 keyword questions it puts the gold chunk second, where BM25 has it first.
 
 ## Inside: two retrievers, a fusion and a second opinion
 
 <Walkthrough label="The hybrid pipeline">
 <WalkStep title="BM25 scores the shared words">
-Add up, over the query terms, a rarity weight times a count that saturates. $\text{tf}(t, d)$ is how often term $t$ occurs in chunk $d$. $k_1 = 1.2$ sets how fast repeats stop helping. $L$ is the length penalty: $b = 0.75$ sets how much a chunk of $|d|$ tokens is discounted against the mean length.
+Add up, over the query terms, a rarity weight times a count that saturates. $\text{tf}(t, d)$ is how often term $t$ occurs in chunk $d$. $k_1 = 1.2$ sets how fast repeats stop helping: in a chunk of average length, 1, 2 and 10 occurrences count 1, 1.38 and 1.96 times the weight, and never more than 2.2. $L$ is the length penalty: $b = 0.75$ sets how much a chunk of $|d|$ tokens is discounted against the mean length.
 
 The rarity weight is the inverse document frequency (IDF). It counts how many of the $N$ chunks contain the term, $\text{df}(t)$. For "generator" it is $\ln(1 + 2.5 / 1.5) = 0.98$. Document 1 has 5 tokens against a mean of 6, so its denominator is $1 + 1.2 \cdot (0.25 + 0.75 \cdot 5/6) = 2.05$, and "generator" adds $0.98 \cdot 2.2 / 2.05 = 1.05$.
 
@@ -184,13 +184,13 @@ Chunk vectors are still computed offline, but there are many more of them: 60 ve
 
 ### What the numbers say
 
-The chart reads recall@$k$, the share of questions whose gold chunk is among the first $k$ results, and MRR@10, the mean of 1/rank, both from <LessonLink id="m07_rag/l02_chunking" />.
+The chart reads recall@$k$, the share of questions whose gold chunk is among the first $k$ results, and MRR@10, the mean of 1/rank. Both are from <LessonLink id="m07_rag/l02_chunking" />, except that MRR@10 counts only the first 10 results.
 
 <MethodMetrics client:visible />
 
 BM25 puts the gold chunk first for all 12 keyword questions and for only 4 of the 22 paraphrases. Dense is first on 33 of 46 questions overall. RRF fixes every keyword question, yet overall it is first on 34 of 46 and weighted fusion on 35. One or two questions more than dense is noise, and so is their recall@10, two questions lower. Fusion alone does not beat dense here.
 
-The reranker is what lifts the pipeline, to 39 of 46. The late-interaction model reaches the same 39 in one scoring step, but with a different model (`answerdotai/answerai-colbert-small-v1`, 33 million parameters; the pipeline runs two MiniLM models of 23 million each), so this is not a clean comparison of the two designs.
+The reranker is what lifts the pipeline, to 39 of 46. As a control, `evaluate.py` also gives it the dense top 10 alone: 39 again. On this small corpus the fusion adds nothing to it. It pays when dense misses chunks altogether, which never happens here. The late-interaction model reaches the same 39 in one scoring step, but with a different model (`answerdotai/answerai-colbert-small-v1`, 33 million parameters; the pipeline runs two MiniLM models of 23 million each), so this is not a clean comparison of the two designs.
 
 ## Code
 
@@ -229,12 +229,12 @@ A matrix product, a row-wise maximum and a sum.
 
 <Tiles>
 <Tile mark="pitfall" title="Expecting fusion to always help">
-RRF rewards agreement. A chunk that one retriever ranks second and the other misses loses to chunks both rank fifteenth. On this corpus RRF equals dense on MRR@10 (0.807 for both). Fusion buys robustness across kinds of question, not a guaranteed gain.
+RRF rewards agreement. A chunk that one retriever ranks second and the other misses loses to chunks both rank fifteenth. On this corpus RRF equals dense on MRR@10 (0.807 for both). Against dense, it gains three keyword questions at rank 1 and loses one paraphrase, on balance, and one plain question.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="One share from rank 2 is shorter than two shares from rank 15">
     <path class="f-attention" d="M112 18h97v14h-97z" /><path class="f-attention" d="M112 50h80v14h-80zM196 50h80v14h-80z" />
-    <text x="16" y="30">rank 2, once</text><text x="16" y="62">15th, twice</text><text x="216" y="30">1/62</text><text x="194" y="82" text-anchor="middle">1/75 + 1/75</text>
+    <text x="8" y="30">2nd, once</text><text x="8" y="62">15th, x2</text><text x="216" y="30">1/62</text><text x="194" y="82" text-anchor="middle">1/75 + 1/75</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -249,7 +249,7 @@ A reranker only reorders its pool. When each retriever hands over 50 results ins
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Comparing scores across methods">
-For _Who prepares the food?_ the first chunk of each list scores 4.36 with BM25, 0.469 with the dense retriever and −3.26 with the reranker. The reranker's score is a raw logit, so negative values are normal. Compare ranks, not scores.
+For _Who prepares the food?_ the first chunk of each list scores 4.36 with BM25, 0.469 with the dense retriever and −3.26 with the reranker. The reranker's score is a raw logit (the output before a sigmoid would turn it into a probability), so negative values are normal. Compare ranks, not scores.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="Three scales with different units; the first result sits at 4.36, 0.469 and minus 3.26">
