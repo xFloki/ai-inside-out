@@ -723,14 +723,17 @@
       {/each}
 
       {#each endMarks as e (e.i)}
-        <circle
-          class="dot"
-          class:is-ahead={dim && cursor !== null && e.x > cursor}
-          cx={e.px}
-          cy={e.py}
-          r="4"
-          fill={e.color}
-        />
+        <!-- With a cursor, only the dot at the cursor is drawn: it marks "now". -->
+        {#if cursor === null}
+          <circle
+            class="dot"
+            class:is-ahead={dim && cursor !== null && e.x > cursor}
+            cx={e.px}
+            cy={e.py}
+            r="4"
+            fill={e.color}
+          />
+        {/if}
         {#if naming === 'direct'}
           <text class="name" x={e.px + 10} y={e.py} dy="0.34em">{e.name}</text>
         {/if}

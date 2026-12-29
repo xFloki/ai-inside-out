@@ -39,7 +39,7 @@
 >
   <Readout
     label="length"
-    value={count}
+    value={String(count)}
     hint={unit === 'letters' ? 'characters' : unit}
     kind="token"
     large

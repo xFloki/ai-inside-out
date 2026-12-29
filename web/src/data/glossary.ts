@@ -10,7 +10,7 @@
  * the key is the id used in `<Term id="…">` and in the page anchor
  * (kebab-case, standard ML spelling), `short` is one sentence a beginner can
  * read on its own, and `lesson` is the id of the lesson that introduces it.
- * Prose follows the curriculum's British spelling ("generalization").
+ * American spelling ("generalization"), like the rest of the course.
  */
 
 export interface GlossaryEntry {
@@ -122,7 +122,7 @@ const entries = {
     term: 'Softmax',
     short:
       'A function that turns a list of scores into positive numbers that sum to 1, by exponentiating each score and dividing by the total.',
-    lesson: `${M01}/l02_classification`,
+    lesson: `${M00}/l02_math_you_need`,
   },
   'cross-entropy': {
     term: 'Cross-entropy',
@@ -142,14 +142,12 @@ const entries = {
     term: 'Generalization',
     short: 'How well a model performs on new data that was not used to train it.',
     lesson: `${M01}/l03_generalization`,
-    aka: ['generalization'],
   },
   regularization: {
     term: 'Regularization',
     short:
-      'Any technique that discourages a model from fitting noise, such as penalising large weights or using dropout.',
+      'Any technique that discourages a model from fitting noise, such as penalizing large weights or using dropout.',
     lesson: `${M01}/l03_generalization`,
-    aka: ['regularization'],
   },
   'training-set': {
     term: 'Training set',
@@ -360,7 +358,6 @@ const entries = {
     short:
       'Storing each weight of a model with fewer bits (for example 4 instead of 16), which makes the model smaller and faster at a small cost in accuracy.',
     lesson: `${M05}/l06_efficient_inference`,
-    aka: ['quantization'],
   },
   hallucination: {
     term: 'Hallucination',
@@ -422,6 +419,405 @@ const entries = {
       'Generating data by starting from pure noise and removing a little of it at each step, using a network trained to predict the noise.',
     lesson: `${M09}/l03_diffusion`,
     aka: ['diffusion model'],
+  },
+
+  // ── Training and network types ──
+  optimizer: {
+    term: 'Optimizer',
+    short:
+      'The rule that turns gradients into parameter updates, such as plain gradient descent, momentum or Adam.',
+    lesson: `${M02}/l04_training_in_practice`,
+  },
+  momentum: {
+    term: 'Momentum',
+    short:
+      'An update rule that keeps a running average of past gradients, so steps speed up in a steady direction and zigzags cancel out.',
+    lesson: `${M02}/l04_training_in_practice`,
+  },
+  adam: {
+    term: 'Adam',
+    short:
+      'An optimizer that combines momentum with a separate step size for every parameter, scaled by how large its recent gradients were.',
+    lesson: `${M02}/l04_training_in_practice`,
+    aka: ['AdamW'],
+  },
+  dropout: {
+    term: 'Dropout',
+    short:
+      'Switching off a random share of activations at every training step, so that the network cannot lean on any single one.',
+    lesson: `${M02}/l04_training_in_practice`,
+  },
+  initialization: {
+    term: 'Initialization',
+    short:
+      'How the weights are set before training starts, scaled so that signals neither die out nor blow up from layer to layer.',
+    lesson: `${M02}/l04_training_in_practice`,
+  },
+  'vanishing-gradient': {
+    term: 'Vanishing gradient',
+    short:
+      'Gradients that shrink as they pass back through many layers or time steps, until the early ones barely learn.',
+    lesson: `${M02}/l06_sequences`,
+  },
+  convolution: {
+    term: 'Convolution',
+    short:
+      'Sliding one small set of weights over an image and taking a dot product at every position, so the same pattern is found anywhere.',
+    lesson: `${M02}/l05_cnn`,
+  },
+  filter: {
+    term: 'Filter',
+    short:
+      'The small grid of weights that a convolution slides over its input; each one learns to respond to one pattern.',
+    lesson: `${M02}/l05_cnn`,
+    aka: ['kernel'],
+  },
+  'feature-map': {
+    term: 'Feature map',
+    short:
+      'The grid of responses that one filter gives across an image: high where its pattern is present.',
+    lesson: `${M02}/l05_cnn`,
+  },
+  pooling: {
+    term: 'Pooling',
+    short:
+      'Shrinking a feature map by keeping one number, often the largest, from each small patch.',
+    lesson: `${M02}/l05_cnn`,
+  },
+  cnn: {
+    term: 'CNN',
+    short:
+      'A convolutional neural network: layers of learned filters that turn pixels into edges, then shapes, then objects.',
+    lesson: `${M02}/l05_cnn`,
+    aka: ['convolutional neural network'],
+  },
+  rnn: {
+    term: 'RNN',
+    short:
+      'A recurrent neural network: it reads a sequence one element at a time and carries a hidden state from each step to the next.',
+    lesson: `${M02}/l06_sequences`,
+    aka: ['recurrent neural network'],
+  },
+  'hidden-state': {
+    term: 'Hidden state',
+    short: 'The vector that a network keeps as its running summary of what it has read so far.',
+    lesson: `${M02}/l06_sequences`,
+  },
+  lstm: {
+    term: 'LSTM',
+    short:
+      'A recurrent network with gates that decide what to keep, forget and output, so it can remember over longer stretches than a plain RNN.',
+    lesson: `${M02}/l06_sequences`,
+    aka: ['long short-term memory'],
+  },
+  gru: {
+    term: 'GRU',
+    short: 'A simpler relative of the LSTM with two gates and a single state.',
+    lesson: `${M02}/l06_sequences`,
+    aka: ['gated recurrent unit'],
+  },
+
+  // ── Transformers and models ──
+  'causal-mask': {
+    term: 'Causal mask',
+    short:
+      'The rule that lets each position attend only to itself and earlier positions, so a model cannot look at the answer it has to predict.',
+    lesson: `${M04}/l02_self_attention`,
+  },
+  'attention-head': {
+    term: 'Attention head',
+    short:
+      'One independent attention calculation with its own weights; a layer runs several side by side, and each can look for something different.',
+    lesson: `${M04}/l02_self_attention`,
+    aka: ['multi-head attention'],
+  },
+  'positional-encoding': {
+    term: 'Positional encoding',
+    short:
+      'Information added to a model so that it knows the order of tokens, which attention alone ignores.',
+    lesson: `${M04}/l03_position`,
+  },
+  rope: {
+    term: 'RoPE',
+    short:
+      'Rotary position embedding: turning query and key vectors by an angle that depends on position, so their dot product depends on how far apart two tokens are.',
+    lesson: `${M04}/l03_position`,
+    aka: ['rotary position embedding'],
+  },
+  'layer-norm': {
+    term: 'Layer normalization',
+    short:
+      'Rescaling each vector to a standard size before a layer uses it, which keeps deep networks trainable.',
+    lesson: `${M04}/l04_transformer_block`,
+    aka: ['LayerNorm'],
+  },
+  'kv-cache': {
+    term: 'KV cache',
+    short:
+      'The stored keys and values of tokens already read, so that generating the next token does not process the whole text again.',
+    lesson: `${M04}/l06_generation`,
+  },
+  'mixture-of-experts': {
+    term: 'Mixture of experts',
+    short:
+      'A layer split into several sub-networks of which only a few run for each token, so a model can be large without every token paying for all of it.',
+    lesson: `${M04}/l07_modern_variants`,
+    aka: ['MoE'],
+  },
+  'instruction-tuning': {
+    term: 'Instruction tuning',
+    short:
+      'Training a pretrained model on examples of requests with good answers, so that it responds instead of only continuing the text.',
+    lesson: `${M05}/l02_base_to_chat`,
+    aka: ['supervised fine-tuning', 'SFT'],
+  },
+  rlhf: {
+    term: 'RLHF',
+    short:
+      'Reinforcement learning from human feedback: training a model towards the answers people prefer, usually through a reward model that learned those preferences.',
+    lesson: `${M05}/l04_learning_from_feedback`,
+    aka: ['reinforcement learning from human feedback'],
+  },
+  dpo: {
+    term: 'DPO',
+    short:
+      'Direct preference optimization: learning from pairs of better and worse answers directly, without a separate reward model.',
+    lesson: `${M05}/l04_learning_from_feedback`,
+    aka: ['direct preference optimization'],
+  },
+  perplexity: {
+    term: 'Perplexity',
+    short:
+      'The exponential of the average cross-entropy: roughly, how many tokens the model is hesitating between at each step.',
+    lesson: `${M05}/l01_pretraining`,
+  },
+  distillation: {
+    term: 'Distillation',
+    short: 'Training a small model to imitate the outputs of a larger one.',
+    lesson: `${M05}/l06_efficient_inference`,
+  },
+  'speculative-decoding': {
+    term: 'Speculative decoding',
+    short:
+      'Letting a small model draft several tokens that the large model then checks in one pass, which gives the same output faster.',
+    lesson: `${M05}/l06_efficient_inference`,
+  },
+  eval: {
+    term: 'Eval',
+    short:
+      'A repeatable test of a model or an application: a set of inputs, a way to score the outputs, and a number to compare over time.',
+    lesson: `${M05}/l07_evaluation`,
+    aka: ['evaluation'],
+  },
+  benchmark: {
+    term: 'Benchmark',
+    short: 'A public set of tasks with an agreed score, used to compare models with each other.',
+    lesson: `${M05}/l07_evaluation`,
+  },
+
+  // ── Prompting and context ──
+  'system-prompt': {
+    term: 'System prompt',
+    short:
+      'The instructions an application gives a model before the conversation starts: its role, its rules and its tone.',
+    lesson: `${M06}/l01_prompting`,
+  },
+  'few-shot': {
+    term: 'Few-shot prompting',
+    short: 'Showing the model a few worked examples inside the prompt, so it copies the pattern.',
+    lesson: `${M06}/l01_prompting`,
+    aka: ['in-context learning'],
+  },
+  'chain-of-thought': {
+    term: 'Chain of thought',
+    short:
+      'Intermediate steps written before the final answer, which often makes a multi-step answer more accurate.',
+    lesson: `${M05}/l05_reasoning`,
+    aka: ['CoT'],
+  },
+  'structured-output': {
+    term: 'Structured output',
+    short:
+      'An answer that follows a fixed format, such as JSON that matches a schema, so that a program can read it.',
+    lesson: `${M06}/l02_structured_output`,
+  },
+  'context-engineering': {
+    term: 'Context engineering',
+    short: 'Choosing what goes into the context window at each step, and what stays out.',
+    lesson: `${M06}/l03_context_engineering`,
+  },
+  'prompt-caching': {
+    term: 'Prompt caching',
+    short:
+      'Reusing the work done on an unchanged beginning of a prompt, which makes repeated calls cheaper and faster.',
+    lesson: `${M06}/l03_context_engineering`,
+  },
+
+  // ── Retrieval ──
+  'sentence-embedding': {
+    term: 'Sentence embedding',
+    short:
+      'One vector for a whole sentence or passage, placed so that texts with similar meanings are close together.',
+    lesson: `${M03}/l03_sentence_embeddings`,
+  },
+  'nearest-neighbors': {
+    term: 'Nearest neighbors',
+    short:
+      'The stored vectors closest to a query vector. An exact search compares them all; an approximate one checks only a promising part.',
+    lesson: `${M07}/l03_vector_search`,
+    aka: ['k-NN', 'ANN'],
+  },
+  'dense-retrieval': {
+    term: 'Dense retrieval',
+    short:
+      'Finding passages by comparing embeddings, so a match can share the meaning of the query without sharing its words.',
+    lesson: `${M07}/l01_rag_from_scratch`,
+    aka: ['semantic search'],
+  },
+  bm25: {
+    term: 'BM25',
+    short:
+      'A keyword score that rewards passages containing the query words, more so when a word is rare, with a correction for length.',
+    lesson: `${M07}/l04_hybrid_and_rerank`,
+  },
+  idf: {
+    term: 'IDF',
+    short:
+      'Inverse document frequency: a weight that is high for words found in few documents and low for words found in most.',
+    lesson: `${M07}/l04_hybrid_and_rerank`,
+    aka: ['inverse document frequency'],
+  },
+  'hybrid-search': {
+    term: 'Hybrid search',
+    short: 'Running a keyword search and an embedding search together and merging their rankings.',
+    lesson: `${M07}/l04_hybrid_and_rerank`,
+  },
+  rrf: {
+    term: 'Reciprocal rank fusion',
+    short:
+      'Merging several rankings by giving each result points for its position in every list, whatever the original scores were.',
+    lesson: `${M07}/l04_hybrid_and_rerank`,
+    aka: ['RRF'],
+  },
+  reranker: {
+    term: 'Reranker',
+    short:
+      'A slower, more careful model that reads the query and each candidate passage together and puts a short list in a better order.',
+    lesson: `${M07}/l04_hybrid_and_rerank`,
+    aka: ['cross-encoder'],
+  },
+  'late-interaction': {
+    term: 'Late interaction',
+    short:
+      'Keeping one vector per token and matching query tokens to passage tokens at search time, a middle ground between embeddings and a reranker.',
+    lesson: `${M07}/l04_hybrid_and_rerank`,
+    aka: ['ColBERT'],
+  },
+  'recall-at-k': {
+    term: 'Recall@k',
+    short: 'The share of the relevant passages that appear among the first k results.',
+    lesson: `${M07}/l06_evaluating_rag`,
+  },
+  mrr: {
+    term: 'Mean reciprocal rank',
+    short:
+      'The average, over many queries, of one divided by the position of the first right result.',
+    lesson: `${M07}/l06_evaluating_rag`,
+    aka: ['MRR'],
+  },
+  hnsw: {
+    term: 'HNSW',
+    short:
+      'A vector index built as layers of linked neighbors: the search takes long hops on top and short ones below.',
+    lesson: `${M07}/l03_vector_search`,
+    aka: ['hierarchical navigable small world'],
+  },
+  ivf: {
+    term: 'IVF',
+    short:
+      'A vector index that groups vectors into clusters and searches only the few clusters nearest to the query.',
+    lesson: `${M07}/l03_vector_search`,
+    aka: ['inverted file index'],
+  },
+  'product-quantization': {
+    term: 'Product quantization',
+    short:
+      'Compressing vectors by cutting each into pieces and storing, for every piece, only the number of its nearest pattern.',
+    lesson: `${M07}/l03_vector_search`,
+    aka: ['PQ'],
+  },
+  'k-means': {
+    term: 'k-means',
+    short:
+      'Grouping points into k clusters by repeating two steps: assign each point to its nearest center, then move each center to the mean of its points.',
+    lesson: `${M01}/l04_classic_algorithms`,
+  },
+
+  // ── Agents ──
+  harness: {
+    term: 'Harness',
+    short:
+      'The program around a model that turns it into an agent: it runs the loop and the tools, manages the context and enforces the limits.',
+    lesson: `${M08}/l09_harness_and_loops`,
+    aka: ['agent harness', 'scaffold'],
+  },
+  'agent-loop': {
+    term: 'Agent loop',
+    short:
+      'The cycle an agent repeats: the model picks an action, the program runs it, and the result goes back into the context.',
+    lesson: `${M08}/l01_agent_loop`,
+  },
+  'agent-graph': {
+    term: 'Agent graph',
+    short:
+      'An agent program drawn as nodes that do work and edges that say what may run next, with a shared state passed along.',
+    lesson: `${M08}/l08_agent_graphs`,
+  },
+  subagent: {
+    term: 'Subagent',
+    short:
+      'An agent started by another agent for one part of the work, with its own context window; it hands back only its result.',
+    lesson: `${M08}/l05_multi_agent`,
+  },
+  'prompt-injection': {
+    term: 'Prompt injection',
+    short:
+      "Text in a web page, a document or a message that tries to make a model follow the attacker's instructions instead of the user's.",
+    lesson: `${M08}/l07_agent_safety`,
+  },
+  guardrail: {
+    term: 'Guardrail',
+    short: 'A check outside the model that blocks or corrects an input, an output or an action.',
+    lesson: `${M08}/l07_agent_safety`,
+  },
+
+  // ── Generative media ──
+  'latent-space': {
+    term: 'Latent space',
+    short:
+      'The space of compressed vectors a model works in, where nearby points stand for similar things.',
+    lesson: `${M09}/l01_autoencoders_vae`,
+  },
+  autoencoder: {
+    term: 'Autoencoder',
+    short:
+      'A network that squeezes its input into a small vector and learns to rebuild the input from it.',
+    lesson: `${M09}/l01_autoencoders_vae`,
+    aka: ['VAE'],
+  },
+  gan: {
+    term: 'GAN',
+    short:
+      'Two networks trained against each other: one makes fakes, the other tries to tell them from real data.',
+    lesson: `${M09}/l02_gans`,
+    aka: ['generative adversarial network'],
+  },
+  'classifier-free-guidance': {
+    term: 'Classifier-free guidance',
+    short:
+      'Making an image follow its prompt more closely by exaggerating the difference between the prediction with the prompt and the one without it.',
+    lesson: `${M09}/l04_latent_diffusion`,
+    aka: ['CFG'],
   },
 } satisfies Record<string, GlossaryEntry>;
 
