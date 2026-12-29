@@ -76,7 +76,7 @@
       </p>
     {:else}
       <p class="quiet">
-        Not covered by a lesson: it is here because it is where the field started.
+        Not covered by a lesson. It is on the map because it was AI long before learning took over.
       </p>
     {/if}
   {:else if focusRing && field}

@@ -117,7 +117,8 @@
 
   const areaNote = $derived.by(() => {
     if (Math.abs(det) < 0.005) return 'Determinant 0: no matrix can undo this.';
-    const flipped = det < 0 ? ' The sign is negative because the plane has been flipped over.' : '';
+    const flipped =
+      det < 0 ? ' The determinant is negative because the plane has been flipped over.' : '';
     return `Every area is multiplied by ${fmt(Math.abs(det))}.${flipped}`;
   });
 

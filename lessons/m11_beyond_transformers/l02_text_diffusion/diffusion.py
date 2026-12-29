@@ -7,6 +7,8 @@ Loads the trained weights that `train.py` wrote and generates a few sentences bo
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 import torch
 import torch.nn.functional as F
 
@@ -19,6 +21,7 @@ from lessons.m11_beyond_transformers.l02_text_diffusion.sentences import (
     all_sentences,
     decode,
     encode,
+    patterns,
 )
 
 LESSON = "m11_beyond_transformers/l02_text_diffusion"
@@ -50,21 +53,36 @@ def visible_probs(logits: torch.Tensor) -> torch.Tensor:
     return logits[..., :MASK].softmax(-1)
 
 
+def even_plan(n_hidden: int, steps: int) -> list[int]:
+    """Split n_hidden characters over the rounds as evenly as whole numbers allow."""
+    left = [n_hidden * (steps - step) // steps for step in range(steps + 1)]
+    return [before - after for before, after in pairwise(left)]
+
+
 # region: sampler
 @torch.no_grad()
-def unmask(model: TinyTransformer, canvas: torch.Tensor, steps: int) -> list[torch.Tensor]:
-    """Fill every MASK in a (B, T) canvas in `steps` rounds. Returns the canvas after each one."""
+def unmask(
+    model: TinyTransformer,
+    canvas: torch.Tensor,
+    steps: int,
+    plan: list[int] | None = None,
+    surest_first: bool = True,
+) -> list[torch.Tensor]:
+    """Fill every MASK in a (B, T) canvas in `steps` rounds. Returns the canvas after each one.
+
+    `plan` says how many characters each round writes; without it, all rounds write the same.
+    """
     canvas = canvas.clone()
     n_hidden = int((canvas[0] == MASK).sum())  # the same number in every row
+    plan = plan or even_plan(n_hidden, steps)
     history = [canvas.clone()]
-    for step in range(1, steps + 1):
+    for n_write in plan:
         probs = visible_probs(model(canvas))  # (B, T, chars): one guess per position, all at once
         guess = torch.multinomial(probs.flatten(0, 1), 1).view(canvas.shape)
         sure = probs.gather(-1, guess[..., None])[..., 0]  # probability of its own guess
+        if not surest_first:
+            sure = torch.rand_like(sure)  # write at random places instead
         sure = sure.masked_fill(canvas != MASK, -1)  # finished characters stay as they are
-
-        still_hidden = n_hidden * (steps - step) // steps
-        n_write = int((canvas[0] == MASK).sum()) - still_hidden
         keep = sure.topk(n_write, dim=-1).indices  # write only the surest guesses
         canvas.scatter_(1, keep, guess.gather(1, keep))
         history.append(canvas.clone())
@@ -92,6 +110,15 @@ def share_correct(lines: torch.Tensor) -> float:
     """How many of the lines are sentences of the toy language?"""
     correct = {s.ljust(LENGTH) for s in all_sentences()}
     return sum(decode(line) in correct for line in lines.tolist()) / len(lines)
+
+
+def variety(lines: torch.Tensor) -> dict:
+    """How many different correct sentences there are, and how the lines spread over the patterns."""
+    texts = [decode(line).rstrip() for line in lines.tolist()]
+    return {
+        "distinct": len(set(texts) & set(all_sentences())),
+        "patterns": [sum(t in set(group) for t in texts) / len(texts) for group in patterns()],
+    }
 
 
 def load_model(name: str) -> TinyTransformer:

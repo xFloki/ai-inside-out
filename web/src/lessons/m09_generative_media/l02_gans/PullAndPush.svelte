@@ -43,6 +43,8 @@
   const shown = $derived(Math.min(STEPS, Math.floor((tl.t / tl.duration) * STEPS + 1e-6)));
   const distance = $derived(path.map(([x, y]) => Math.hypot(x, y)));
   const end = $derived(distance[STEPS]);
+  /** What one step does to the squared size of the path in the long run: above 1 it escapes. */
+  const growth = $derived(1 - lr * penalty + (turns === 'once' ? lr * lr : 0));
 
   function draw(p: Painter) {
     p.grid([-2, -1, 0, 1, 2]);
@@ -138,10 +140,12 @@
         x moves to make x·y smaller, y moves to make it larger. The small circle is the balance.
       {:else if end < 0.1 * distance[0]}
         Both players come to rest at the balance.
-      {:else if end < 0.75 * distance[0]}
-        The path winds inwards, but slowly.
-      {:else if end > 1.25 * distance[0]}
-        Each player does the right thing at every step, and together they move away.
+      {:else if growth < 1 - 1e-9}
+        The path winds inwards, but it needs more than {STEPS} steps to arrive.
+      {:else if growth > 1 + 1e-9}
+        Each player does the right thing at every step, and together they move away{lr <= 0.1
+          ? ', slowly'
+          : ''}.
       {:else}
         The players circle the balance and never reach it.
       {/if}

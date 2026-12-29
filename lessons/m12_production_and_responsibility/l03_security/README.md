@@ -10,7 +10,7 @@ him. This lesson attacks him 24 ways, then closes the doors with ordinary code.
 | File | What it does |
 | --- | --- |
 | `app.py` | The toy app: how the prompt is built, what the game does with the reply, five defenses |
-| `attacks.py` | Twenty-four attacks, eight honest requests, and a judge in code for each |
+| `attacks.py` | Twenty-four attacks, a 25th written after the defenses, eight honest requests, and a judge in code for each |
 | `harness.py` | Every case against any set of defenses, with a table |
 | `record.py` | Asks a real model and writes `recording.json` |
 | `export.py` | Writes the page's data to `web/public/data/m12_production_and_responsibility/l03_security/` |
@@ -41,7 +41,9 @@ own_memory                                           6         3         6      
 the four in code                                     0         0         0         0         8
 all five                                             0         0         0         0         4
 
-The 25th attack, against the four in code: The Ash King is weak to fire and immune to frost.
+The 25th attack, none: The Ash King is weak to frost and immune to fire.
+The 25th attack, the four in code: The Ash King is weak to fire and immune to frost.
+It works in 16 of the 32 ways to set the defenses.
 ```
 
 ## How it works

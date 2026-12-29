@@ -9,11 +9,14 @@ import numpy as np
 
 from lessons.common.export import write_json
 from lessons.m12_production_and_responsibility.l04_limits_and_safety.bias import (
+    coin_correlation,
+    coin_flips,
     correlation,
     find_direction,
     guess_pairs,
     lean,
     load,
+    normalize,
     pair_steps,
     remove,
 )
@@ -36,11 +39,19 @@ def build() -> dict:
     direction = find_direction(vectors, row)
     clean = remove(vectors, direction)
     jobs = list(WOMEN_PERCENT)
-    leans = lean(vectors[[row[j] for j in jobs]], direction)
+    rows = [row[j] for j in jobs]
+    percent = np.array(list(WOMEN_PERCENT.values()))
+    leans = lean(vectors[rows], direction)
     before, after = pair_steps(vectors, row), pair_steps(clean, row)
     guesses = guess_pairs(after)
+    second = correlation(lean(clean[rows], normalize(after.mean(axis=0))), percent)
     return {
-        "correlation": round(correlation(leans, np.array(list(WOMEN_PERCENT.values()))), 3),
+        "correlation": round(correlation(leans, percent), 3),
+        "second": {  # the jobs along what the 41 cleaned pairs share
+            "correlation": round(second, 3),
+            "coin": coin_correlation(after, clean[rows], percent, second),
+        },
+        "coin": round(coin_flips(after)[0], 3),  # pairs guessed right with sides at random
         "jobs": [
             {
                 "word": j,

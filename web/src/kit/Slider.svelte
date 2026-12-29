@@ -108,6 +108,7 @@
     {disabled}
     oninput={handle}
     {onkeydown}
+    aria-label={label}
     aria-valuetext={format(value)}
   />
 </label>

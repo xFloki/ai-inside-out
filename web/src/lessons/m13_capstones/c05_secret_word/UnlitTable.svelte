@@ -51,7 +51,11 @@
 
   const match = $derived<Match | null>(file?.matches[matchIndex] ?? null);
   const players = $derived(match?.setup.players ?? file?.players ?? []);
-  const stepT = $derived(tl.atEnd ? 1 : tl.stepT);
+  // With reduced motion the scene jumps from step to step, so a step is drawn finished.
+  const settled = $derived(
+    prefersReducedMotion() && !isCapturing() && !tl.playing && tl.step > 0 && tl.stepT < 1e-6,
+  );
+  const stepT = $derived(tl.atEnd || settled ? 1 : tl.stepT);
   const frame = $derived(match ? frameAt(match, tl.step, stepT) : null);
   const opened = $derived(xray || (frame?.revealed ?? false));
   // Follow whoever is speaking until the viewer picks someone.
@@ -81,8 +85,9 @@
 
   // ── The guess: pause before the vote and ask the viewer ──
   $effect(() => {
-    if (!match || !tl.playing || xray || myGuess || isCapturing()) return;
-    if (tl.step === VOTE) {
+    if (!match || xray || myGuess || isCapturing()) return;
+    // Reached by playing, or by stepping, which lands on the first instant of the vote.
+    if (tl.step === VOTE && (tl.playing || tl.stepT < 1e-6)) {
       tl.pause();
       tl.seek(VOTE * SECONDS_PER_STEP - 0.001);
       asking = true;
@@ -128,7 +133,8 @@
       : `You said ${guessed}. The agents missed it too.`;
   });
   const score = $derived.by(() => {
-    const played = (file?.matches ?? []).filter((m) => (guesses[m.id] ?? '-') !== '-' && (m.id !== match?.id || frame?.revealed),
+    const played = (file?.matches ?? []).filter(
+      (m) => (guesses[m.id] ?? '-') !== '-' && (m.id !== match?.id || frame?.revealed),
     );
     if (played.length === 0) return null;
     return {
@@ -257,9 +263,9 @@
               {@const own = frame.clues.filter((clue) => clue.player === name)}
               <tr>
                 <th scope="row">{name}</th>
-                <td class="clue">{own[0]?.word ?? '–'}</td>
-                <td class="clue">{own[1]?.word ?? '–'}</td>
-                <td class="ballot">{frame.votes[name] ?? '–'}</td>
+                <td class:is-said={own[0]}>{own[0]?.word ?? '–'}</td>
+                <td class:is-said={own[1]}>{own[1]?.word ?? '–'}</td>
+                <td class="ballot" class:is-said={frame.votes[name]}>{frame.votes[name] ?? '–'}</td>
               </tr>
             {/each}
           </tbody>
@@ -400,8 +406,7 @@
     color: var(--text);
     font-weight: 600;
   }
-  .clue:not(:empty)::before,
-  .ballot:not(:empty)::before {
+  .is-said::before {
     content: '';
     display: inline-block;
     width: 0.5rem;
@@ -410,7 +415,7 @@
     border-radius: 2px;
     background: var(--c-token);
   }
-  .ballot:not(:empty)::before {
+  .ballot.is-said::before {
     border-radius: 50%;
     background: var(--c-prob);
   }

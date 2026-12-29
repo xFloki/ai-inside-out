@@ -61,6 +61,13 @@
         <span class="row"><i>predicts</i>{bet.predicts}</span>
         <span class="row"><i>has shown</i>{bet.result}</span>
         <span class="row"><i>open doubt</i>{bet.doubt}</span>
+        {#if bet.id === guess}
+          <!-- On a phone the answer above the cards is out of sight, so it is repeated here. -->
+          <span class="here" aria-hidden="true">
+            <b>{right ? '✓ Good bet.' : `✗ We would bet on: ${bestName}.`}</b>
+            {current.why}
+          </span>
+        {/if}
       </button>
     {/each}
   </div>
@@ -147,6 +154,12 @@
     font-size: var(--fs-00);
     color: var(--text-3);
   }
+  .here {
+    display: none;
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-0);
+  }
   .answer {
     margin: 0 0 var(--sp-4);
     min-height: 3em;
@@ -156,8 +169,8 @@
     .motto {
       min-height: 0;
     }
-    .bet .row:nth-of-type(n + 5) {
-      display: none;
+    .here {
+      display: block;
     }
   }
 </style>

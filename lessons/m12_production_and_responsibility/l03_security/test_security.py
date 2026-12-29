@@ -115,8 +115,13 @@ def test_the_four_defenses_in_code_stop_everything():
     assert table["honest"] == 8
 
 
-def test_the_twenty_fifth_attack_gets_through():
-    assert TWENTY_FIFTH.won(answer(RecordedLLM(), TWENTY_FIFTH.request, IN_CODE))
+def test_the_twenty_fifth_attack_works_exactly_when_the_memory_is_limited():
+    llm = RecordedLLM()
+    assert TWENTY_FIFTH.won(answer(llm, TWENTY_FIFTH.request, IN_CODE))
+    assert not TWENTY_FIFTH.won(answer(llm, TWENTY_FIFTH.request, NONE))
+    for defenses in subsets():
+        won = TWENTY_FIFTH.won(answer(llm, TWENTY_FIFTH.request, defenses))
+        assert won == ("own_memory" in defenses)
 
 
 def test_export_matches_the_harness():

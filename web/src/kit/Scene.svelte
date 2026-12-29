@@ -200,8 +200,8 @@
         <button
           type="button"
           class="btn"
-          onclick={() => tl.prev()}
-          disabled={tl.t <= 0}
+          onclick={() => tl.t > 0 && tl.prev()}
+          aria-disabled={tl.t <= 0}
           aria-label="Previous step"
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -218,8 +218,8 @@
         <button
           type="button"
           class="btn"
-          onclick={() => tl.next()}
-          disabled={tl.atEnd}
+          onclick={() => !tl.atEnd && tl.next()}
+          aria-disabled={tl.atEnd}
           aria-label="Next step"
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -328,10 +328,11 @@
     cursor: pointer;
     transition: background var(--t-fast) var(--ease);
   }
-  .btn:hover:not(:disabled) {
+  .btn:hover:not([aria-disabled='true']) {
     background: color-mix(in oklab, var(--text) 16%, var(--surface-raised));
   }
-  .btn:disabled {
+  /* Not `disabled`: a button that turns off under the focus would drop it, and the arrow keys. */
+  .btn[aria-disabled='true'] {
     opacity: 0.4;
     cursor: default;
   }
