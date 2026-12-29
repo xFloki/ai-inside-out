@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { evalPoly, lamLabel, mse } from './poly';
+import { decadeLabel, evalPoly, lamLabel, mse } from './poly';
 
 // The data Python exported for this lesson (web/public/data/m01_learning_from_data/l03_generalization/).
 const load = (name: string) =>
@@ -56,5 +56,15 @@ describe('lamLabel', () => {
     expect(lamLabel(1)).toBe('1');
     expect(lamLabel(10)).toBe('10');
     expect(lamLabel(100)).toBe('10²');
+  });
+});
+
+describe('decadeLabel', () => {
+  it('writes powers of ten as plain numbers', () => {
+    expect(decadeLabel(-3)).toBe('0.001');
+    expect(decadeLabel(-1)).toBe('0.1');
+    expect(decadeLabel(0)).toBe('1');
+    expect(decadeLabel(2)).toBe('100');
+    expect(decadeLabel(4)).toBe('10,000');
   });
 });

@@ -530,3 +530,82 @@ test('ownership: changes inside the block pass, outside fail, declared fixes war
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// ------------------------------------------------------------------ Java lessons
+const JAVA_ID = 'm02_java/l01_hello';
+const JAVA_DIR = `lessons/${JAVA_ID}`;
+const JAVA_SRC = `${JAVA_DIR}/src/main/java/aiinsideout/m02_java/l01_hello`;
+const JAVA_TEST = `${JAVA_DIR}/src/test/java/aiinsideout/m02_java/l01_hello/HelloTest.java`;
+const javaLesson = (overrides = {}) => {
+  const curriculum = JSON.parse(files()['curriculum.json']);
+  curriculum.modules.push({
+    id: 'm02_java',
+    title: 'Java',
+    summary: '',
+    lessons: [
+      {
+        id: JAVA_ID,
+        title: 'Hello',
+        order: 1,
+        block: 'B03',
+        star: false,
+        language: 'java',
+        summary: '',
+      },
+    ],
+  });
+  return {
+    'curriculum.json': JSON.stringify(curriculum),
+    'lessons/m02_java/pom.xml':
+      '<project><modules><module>l01_hello</module></modules></project>\n',
+    [`${JAVA_DIR}/pom.xml`]: '<project></project>\n',
+    [`${JAVA_DIR}/README.md`]:
+      '# Hello\n\n[page](https://xfloki.github.io/ai-inside-out/java/hello/)\n\n## Run it\n\n```bash\nmvn -q -f lessons/m02_java/pom.xml -pl l01_hello -am test\n```\n',
+    [`${JAVA_SRC}/Hello.java`]:
+      'class Hello {\n  // region: core\n  int f() { return 1; }\n  // endregion\n}\n',
+    [`${JAVA_SRC}/Export.java`]: 'class Export {}\n',
+    [JAVA_TEST]: 'class HelloTest {}\n',
+    [`web/public/data/${JAVA_ID}/example.json`]: JSON.stringify({
+      meta: { format: 'aio-data/1', lesson: JAVA_ID },
+      data: [1],
+    }),
+    ...overrides,
+  };
+};
+
+test('java-structure: a Maven lesson with code, tests and an Export class passes', () => {
+  expectClean(javaLesson());
+});
+
+test('java-structure: code without a *Test.java', () => {
+  expectError('java-structure', javaLesson({ [JAVA_TEST]: null }), { mentions: /JUnit/ });
+});
+
+test('java-structure: the parent pom does not list the lesson', () => {
+  expectError(
+    'java-structure',
+    javaLesson({ 'lessons/m02_java/pom.xml': '<project><modules></modules></project>\n' }),
+    { mentions: /<module>l01_hello<\/module>/ },
+  );
+});
+
+test('java-structure: Python files do not belong in a Java lesson', () => {
+  expectError('java-structure', javaLesson({ [`${JAVA_DIR}/export.py`]: 'x = 1\n' }));
+});
+
+test('export-data: a Java lesson needs an Export class for its data', () => {
+  expectError('export-data', javaLesson({ [`${JAVA_SRC}/Export.java`]: null }), {
+    mentions: /Export class/,
+  });
+});
+
+test('readme: a Java lesson documents mvn commands', () => {
+  expectError(
+    'readme',
+    javaLesson({
+      [`${JAVA_DIR}/README.md`]:
+        '# Hello\n\n[page](https://xfloki.github.io/ai-inside-out/java/hello/)\n\n## Run it\n\nuv run x\n',
+    }),
+    { mentions: /mvn/ },
+  );
+});

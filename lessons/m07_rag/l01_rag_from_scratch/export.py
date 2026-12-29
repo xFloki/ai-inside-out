@@ -54,7 +54,7 @@ def build_corpus() -> dict:
 
 
 def layout_2d(vectors: np.ndarray) -> np.ndarray:
-    """Place high-dimensional vectors on a plane so that near neighbours stay near.
+    """Place high-dimensional vectors on a plane so that near neighbors stay near.
 
     Returns (n, 2) coordinates scaled into [-1, 1]. The map is for looking at: retrieval
     itself always uses the full vectors.

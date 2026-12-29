@@ -4,7 +4,7 @@
 
 Writes four files to web/public/data/m07_rag/l04_hybrid_and_rerank/ (schemas in the README):
 
-    passages.json     the 114 handbook paragraphs that are searched
+    chunks.json     the 114 handbook paragraphs that are searched
     rankings.json     for each of the 48 questions, the top 10 of every method, with scores
     metrics.json      recall@k, MRR@10 and nDCG@10 by method and by kind of question
     bm25_index.json   everything the browser needs to run BM25 on a query the learner types
@@ -20,7 +20,7 @@ from dataclasses import asdict
 from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
 from lessons.m07_rag.l04_hybrid_and_rerank.bm25 import BM25, tokenize
-from lessons.m07_rag.l04_hybrid_and_rerank.corpus import load_passages, load_questions
+from lessons.m07_rag.l04_hybrid_and_rerank.corpus import load_chunks, load_questions
 from lessons.m07_rag.l04_hybrid_and_rerank.evaluate import (
     KINDS,
     METHOD_LABELS,
@@ -30,6 +30,7 @@ from lessons.m07_rag.l04_hybrid_and_rerank.evaluate import (
     depth_sweep,
     metrics_table,
     run_all,
+    tokenizer_experiment,
 )
 from lessons.m07_rag.l04_hybrid_and_rerank.hybrid import DEPTH, POOL, Embedder
 from lessons.m07_rag.l04_hybrid_and_rerank.rerank import PairScorer
@@ -87,13 +88,15 @@ def build_question(run: dict, index: BM25) -> dict:
 def build(embed: Embedder, score_pairs: PairScorer, token_encoder: TokenEncoder) -> dict[str, dict]:
     """Compute every file's payload. The models are passed in, so tests can use toy ones."""
     seed_everything(SEED)
-    passages = load_passages()
+    chunks = load_chunks()
     questions = load_questions()
-    runs = run_all(passages, questions, embed, score_pairs, token_encoder)
-    index = BM25([p.search_text for p in passages])
+    runs = run_all(chunks, questions, embed, score_pairs, token_encoder)
+    index = BM25([p.search_text for p in chunks])
     answerable = [q for q in questions if q.evidence is not None]
+    texts = [c.search_text for c in chunks]
+    token_vectors = token_encoder.encode(texts, is_query=False)  # one (n_tokens, dim) array each
     return {
-        "passages": {"passages": [asdict(p) for p in passages]},
+        "chunks": {"chunks": [asdict(p) for p in chunks]},
         "rankings": {
             "methods": [{"id": m, "label": METHOD_LABELS[m]} for m in METHODS],
             "top": TOP,
@@ -110,10 +113,18 @@ def build(embed: Embedder, score_pairs: PairScorer, token_encoder: TokenEncoder)
                 kind: sum(1 for q in answerable if kind in ("all", q.kind))
                 for kind in ("all", *KINDS)
             },
-            "n_passages": len(passages),
+            "n_chunks": len(chunks),
+            # what each kind of index stores per chunk: one vector, or one vector per token
+            "storage": {
+                "dense_dim": int(embed(texts).shape[1]),  # same call as the search, so it is cached
+                "late_dim": int(token_vectors[0].shape[1]),
+                "late_vectors_per_chunk": sum(len(v) for v in token_vectors) / len(chunks),
+            },
             "table": metrics_table(runs),
             # RRF without reranking, as the number of results per retriever changes
-            "depth_sweep": depth_sweep(passages, questions, embed),
+            "depth_sweep": depth_sweep(chunks, questions, embed),
+            # BM25 alone, with the plain tokenizer and with a final "s" stripped from every token
+            "tokenizer_experiment": tokenizer_experiment(chunks, questions),
         },
         "bm25_index": build_bm25_index(index),
     }
