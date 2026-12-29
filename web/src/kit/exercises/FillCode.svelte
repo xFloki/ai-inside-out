@@ -416,6 +416,12 @@
   /* Long lines scroll inside the block; the page never does. */
   .code {
     overflow-x: auto;
+    /* A soft edge shows where a long line goes on, as in the code blocks of base.css. */
+    background:
+      linear-gradient(to left, var(--surface-raised) 40%, transparent) right / 2.5rem 100% no-repeat
+        local,
+      linear-gradient(to left, color-mix(in oklab, var(--text) 22%, transparent), transparent)
+        right / 0.75rem 100% no-repeat scroll;
     padding: var(--sp-3) var(--sp-4);
     font-family: var(--font-mono);
     font-size: 0.875rem;
