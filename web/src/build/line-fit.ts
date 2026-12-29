@@ -21,6 +21,21 @@ export const THREE: Point[] = [
   [1, 3],
   [2, 2],
 ];
+/** What a step tells LineStage.svelte. */
+export interface LineStageSpec {
+  points: readonly Point[];
+  /** Which ranges of view.ts the plots use. */
+  view: 'three' | 'twenty';
+  /** The knobs when the step opens. */
+  knobs: { w: number; b: number };
+  map: boolean;
+  squares: boolean;
+}
+const lists = (points: readonly Point[]) => ({
+  xs: points.map((p) => p[0]),
+  ys: points.map((p) => p[1]),
+});
+
 const START = { w: -2, b: 2 };
 const STEPS = 40;
 const n = (x: number) => fmt(x, 2);
@@ -33,7 +48,7 @@ const LINES: [x: number, w: number, b: number][] = [
   [3, 0, 4],
 ];
 
-const predict: BuildStep = {
+const predict: BuildStep<LineStageSpec> = {
   id: '1',
   short: 'Predict',
   title: 'Make the line',
@@ -63,11 +78,10 @@ const predict: BuildStep = {
       a: 'It ends the function and hands a value back to whoever called it. Without it, a Python function gives back `None`, which means nothing.',
     },
   ],
-  data: 'three',
+  data: lists(THREE),
   calls: LINES.map((a) => `predict(${a.join(', ')})`),
   watch: 'predict(2, 1, 0)',
-  knobs: { w: 1, b: 0 },
-  map: false,
+  stage: { points: THREE, view: 'three', knobs: { w: 1, b: 0 }, map: false, squares: false },
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
     if (LINES.every(([x, w, b], i) => got[i] !== null && near(got[i]!, w * x + b)))
@@ -128,7 +142,7 @@ const KNOBS: [w: number, b: number][] = [
 const errors = (w: number, b: number) => THREE.map(([x, y]) => w * x + b - y);
 const sum = (values: number[]) => values.reduce((a, v) => a + v, 0);
 
-const loss: BuildStep = {
+const loss: BuildStep<LineStageSpec> = {
   id: '2',
   short: 'Score',
   title: 'Say how wrong the line is',
@@ -169,11 +183,10 @@ const loss: BuildStep = {
       a: 'It makes the score comparable. A total grows just because you have more points; an average does not.',
     },
   ],
-  data: 'three',
+  data: lists(THREE),
   calls: KNOBS.map((k) => `loss(${k.join(', ')})`),
   watch: 'loss(1, 0)',
-  knobs: { w: 1, b: 0 },
-  map: false,
+  stage: { points: THREE, view: 'three', knobs: { w: 1, b: 0 }, map: false, squares: true },
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
     if (KNOBS.every(([w, b], i) => got[i] !== null && near(got[i]!, mseLoss(THREE, w, b))))
@@ -246,7 +259,7 @@ const loss: BuildStep = {
   },
 };
 
-const slope: BuildStep = {
+const slope: BuildStep<LineStageSpec> = {
   id: '3',
   short: 'Find downhill',
   title: 'Find which way is downhill',
@@ -291,11 +304,10 @@ const slope: BuildStep = {
       a: 'Yes. Raise `b` by 0.001 and see how much your `loss` changes: from 1.66667 to 1.66467. That is −0.002 for a push of 0.001, so the slope is −2. Every deep learning library is tested in this way.',
     },
   ],
-  data: 'three',
+  data: lists(THREE),
   calls: KNOBS.map((k) => `gradient(${k.join(', ')})`),
   watch: 'gradient(1, 0)',
-  knobs: { w: 1, b: 0 },
-  map: true,
+  stage: { points: THREE, view: 'three', knobs: { w: 1, b: 0 }, map: true, squares: true },
   check(result, code) {
     const got = this.calls.map((c) => pair(result, c));
     const want = KNOBS.map(([w, b]) => gradients(THREE, w, b));
@@ -396,7 +408,7 @@ function wrongLoop(
   return [w, b];
 }
 
-export function lineFit(twenty: Point[]): BuildExercise {
+export function lineFit(twenty: Point[]): BuildExercise<LineStageSpec> {
   const run = (lr: number, steps: number): [number, number] => {
     const h = gradientDescent(twenty, START, lr, steps);
     return [h.w[steps], h.b[steps]];
@@ -404,7 +416,7 @@ export function lineFit(twenty: Point[]): BuildExercise {
   const startLoss = mseLoss(twenty, START.w, START.b);
   const limit = stableLearningRateLimit(twenty);
 
-  const train: BuildStep = {
+  const train: BuildStep<LineStageSpec> = {
     id: '4',
     short: 'Train',
     title: 'Let it find the line',
@@ -441,12 +453,11 @@ export function lineFit(twenty: Point[]): BuildExercise {
         a: 'The loop is the same: predict, score, find the slopes, take a small step. They have billions of knobs in place of two, look at a handful of examples per step, and use a refined version of the update.',
       },
     ],
-    data: 'twenty',
+    data: lists(twenty),
     calls: ['train(-2.0, 2.0, 0.1, 1)', `train(-2.0, 2.0, 0.1, ${STEPS})`],
     watch: `train(-2.0, 2.0, 0.1, ${STEPS})`,
     spy: ['gradient'],
-    knobs: START,
-    map: true,
+    stage: { points: twenty, view: 'twenty', knobs: START, map: true, squares: false },
     check(result, code) {
       const [one, all] = this.calls.map((c) => pair(result, c));
       if (!one || !all) {
@@ -543,7 +554,7 @@ export function lineFit(twenty: Point[]): BuildExercise {
     },
   };
 
-  const breakIt: BuildStep = {
+  const breakIt: BuildStep<LineStageSpec> = {
     id: '5',
     short: 'Break it',
     title: 'Find the speed that breaks it',
@@ -577,12 +588,11 @@ print("loss", loss(w, b))
         a: 'Mostly by trying several, each some times larger than the last, and keeping a large one that still goes down steadily. Many training runs also make it smaller toward the end.',
       },
     ],
-    data: 'twenty',
+    data: lists(twenty),
     calls: ['lr', 'loss(w, b)'],
     watch: `train(-2.0, 2.0, lr, ${STEPS})`,
     spy: ['gradient'],
-    knobs: START,
-    map: true,
+    stage: { points: twenty, view: 'twenty', knobs: START, map: true, squares: false },
     check(result) {
       const lr = num(result, 'lr');
       const end = num(result, 'loss(w, b)');
@@ -644,5 +654,10 @@ print("loss", loss(w, b))
       grad_b: 'grad',
     },
     steps: [predict, loss, slope, train, breakIt],
+    end: {
+      title: 'You wrote a training loop',
+      text: 'These are your five steps in one program. The loop inside it is the one that trains neural networks: predict, score, find the slopes, take a small step. Copied, it comes with the three points of the first steps.',
+      setup: 'xs = [0, 1, 2]\nys = [1, 3, 2]',
+    },
   };
 }

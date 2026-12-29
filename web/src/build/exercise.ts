@@ -4,7 +4,7 @@
  * All text may hold `backticks`, which the page sets as code.
  */
 import type { DataKind } from '@kit/kinds';
-import type { RunResult } from './python/python';
+import type { Frame, PythonRunner, RunResult } from './python/python';
 
 export interface Verdict {
   right: boolean;
@@ -12,7 +12,7 @@ export interface Verdict {
   say: string;
 }
 
-export interface BuildStep {
+export interface BuildStep<S = unknown> {
   id: string;
   /** Short name for the row of steps. */
   short: string;
@@ -24,8 +24,8 @@ export interface BuildStep {
   /** From a push in the right direction to nearly the answer. The solution comes after the last. */
   hints: string[];
   questions: { q: string; a: string }[];
-  /** Which data xs and ys hold: the three points you can check by hand, or the lesson's 20. */
-  data: 'three' | 'twenty';
+  /** Names the code finds ready, such as `xs` and `ys`. Anything JSON can carry. */
+  data: Record<string, unknown>;
   /** Expressions the check reads. */
   calls: string[];
   /** The call that "Watch it run" shows line by line. */
@@ -36,17 +36,29 @@ export interface BuildStep {
   check: (result: RunResult, code: string) => Verdict;
   /** A step where some error is the goal, such as training that blows up. */
   checkError?: (type: string) => Verdict | null;
-  /** The knobs of the picture when the step opens. */
-  knobs: { w: number; b: number };
-  /** Shows the loss map beside the points. */
-  map: boolean;
+  /** What this step tells its picture. The workbench does not look inside. */
+  stage: S;
 }
 
-export interface BuildExercise {
+export interface BuildExercise<S = unknown> {
   id: string;
   /** Names that get a color in the editor: the color of the same thing in the picture. */
   inks: Partial<Record<string, DataKind>>;
-  steps: BuildStep[];
+  steps: BuildStep<S>[];
+  /** Shown when every step is done. `setup` goes above the program when it is copied. */
+  end: { title: string; text: string; setup: string };
+}
+
+/** What the picture of an exercise sees. Every field is reactive. */
+export interface Bench<S = unknown> {
+  readonly step: BuildStep<S>;
+  /** The last run of this step, or null once the code has changed. */
+  readonly result: RunResult | null;
+  /** The line on screen in "Watch it run". */
+  readonly frame: Frame | null | undefined;
+  /** Grows when Python holds new functions. Ask them again with `python.draw`. 0: not ready yet. */
+  readonly version: number;
+  readonly python: PythonRunner;
 }
 
 /** The number a call gave, or null if it gave anything else. */

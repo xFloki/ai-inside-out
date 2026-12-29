@@ -5,7 +5,7 @@ import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { RunRequest, RunResult } from './python/python';
 import type { Point } from '@lessons/m01_learning_from_data/l01_linear_regression/gd';
-import { lineFit, THREE } from './line-fit';
+import { lineFit } from './line-fit';
 import { explainError, tellFrame } from './teacher';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -30,10 +30,9 @@ beforeAll(async () => {
 function attempt(id: string, code: string) {
   const i = steps.findIndex((s) => s.id === id);
   const step = steps[i];
-  const points = step.data === 'three' ? THREE : twenty;
   const result = run({
     pieces: [...steps.slice(0, i).map((s) => [s.id, s.solution] as [string, string]), [id, code]],
-    data: { xs: points.map((p) => p[0]), ys: points.map((p) => p[1]) },
+    data: step.data,
     calls: step.calls,
     watch: step.watch,
     spy: step.spy,

@@ -68,7 +68,7 @@ export interface RunResult {
 }
 
 export interface DrawRequest {
-  ask: Record<string, [fn: string, rows: number[][]]>;
+  ask: Record<string, [fn: string, rows: unknown[][]]>;
 }
 export type DrawResult = Record<string, Value[]>;
 

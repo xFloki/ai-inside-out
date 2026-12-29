@@ -1,39 +1,42 @@
 <!--
-  Workbench: an exercise you program step by step. On the left the task, the editor and the
-  teacher; on the right a picture drawn by the learner's own code.
+  Workbench: an exercise you program step by step. On the left the task and the editor; on the
+  right the picture and the teacher. The exercise and the picture come from outside:
 
-    <Workbench client:only="svelte" twenty={points} lesson="m01_…/l01_…" next="m02_…/l01_…" />
+    <Workbench exercise={lineFit(points)} lesson="m01_…/l01_…" next="m02_…/l01_…" nextLabel="…">
+      {#snippet stage(bench)}<LineStage {bench} />{/snippet}
+    </Workbench>
+
+  LineFit.svelte is the example to copy. An exercise holds functions, which Astro cannot pass to an
+  island, so each one has a small component like it.
 -->
-<script lang="ts">
-  import { onMount, tick } from 'svelte';
-  import { Button, Slider, prefersReducedMotion } from '@kit';
-  import { fmt, fmtAuto } from '@core/format';
+<script lang="ts" generics="S">
+  import { onMount, tick, type Snippet } from 'svelte';
+  import { Button } from '@kit';
   import { REPO_URL, lessonHref } from '@core/paths';
-  import type { Point } from '@lessons/m01_learning_from_data/l01_linear_regression/gd';
   import Editor from './Editor.svelte';
-  import Picture from './Picture.svelte';
+  import type { Bench, BuildExercise } from './exercise';
   import Rich from './Rich.svelte';
-  import { THREE, lineFit } from './line-fit';
   import { PythonRunner, type Frame, type RunnerState, type RunResult } from './python/python';
   import { load, save, type Saved } from './store';
   import { explainError, tellFrame } from './teacher';
-  import { VIEWS, askFor, mapRows, numbers, readDrawing } from './view';
 
   interface Props {
-    /** The lesson's 20 points, for training. */
-    twenty: Point[];
+    exercise: BuildExercise<S>;
+    /** The picture. It gets the step, the last run and Python itself: see Bench in exercise.ts. */
+    stage: Snippet<[Bench<S>]>;
     /** The lesson this exercise belongs to, and the one to read after it. */
     lesson: string;
     next: string;
+    nextLabel: string;
   }
-  let { twenty, lesson, next }: Props = $props();
+  let { exercise, stage, lesson, next, nextLabel }: Props = $props();
 
   // svelte-ignore state_referenced_locally
-  const exercise = lineFit(twenty);
   const { steps } = exercise;
   const ids = steps.map((s) => s.id);
 
   // ── The learner's work ──
+  // svelte-ignore state_referenced_locally
   const stored = load(exercise.id, ids);
   let text = $state<Record<string, string>>(
     Object.fromEntries(steps.map((s) => [s.id, stored.text[s.id] ?? s.starter.trimEnd()])),
@@ -59,14 +62,12 @@
   let printed = $state('');
   let error = $state<{ line: number } | null>(null);
 
-  const points = $derived(step.data === 'three' ? THREE : twenty);
-  const view = $derived(VIEWS[step.data]);
   const request = (upTo: number) => ({
     pieces: [['0', ''], ...steps.slice(0, upTo).map((s) => [s.id, text[s.id]])] as [
       string,
       string,
     ][],
-    data: { xs: points.map((p) => p[0]), ys: points.map((p) => p[1]) },
+    data: step.data,
   });
 
   // ── The teacher ──
@@ -91,83 +92,33 @@
       });
   }
 
-  // ── The picture ──
-  let knobs = $state({ w: 1, b: 0 });
-  let map = $state.raw<(number | null)[] | null>(null);
-  let drawing = $state.raw<ReturnType<typeof readDrawing>>({
-    curve: null,
-    heights: null,
-    loss: null,
-    slope: null,
-  });
-  let path = $state.raw<[number, number][]>([]);
-  let walked = $state(0);
-  let walking = $state(false);
-
-  let drawBusy = false;
-  let drawAgain = false;
-  /** Asks the learner's functions for the current knobs. While one answer is on its way, only the newest question waits. */
-  async function redraw() {
-    if (drawBusy) return void (drawAgain = true);
-    drawBusy = true;
-    try {
-      const { w, b } = knobs;
-      const xs = points.map((p) => p[0]);
-      drawing = readDrawing(await python.draw({ ask: askFor(view, xs, w, b) }));
-    } catch {
-      // The worker was stopped; the next run draws again.
-    }
-    drawBusy = false;
-    if (drawAgain) {
-      drawAgain = false;
-      redraw();
-    }
-  }
-  async function repaint() {
-    redraw();
-    if (!step.map) return;
-    const { id } = step;
-    const got = await python.draw({ ask: { map: ['loss', mapRows(view)] } }).catch(() => null);
-    if (got && id === step.id) map = numbers(got.map);
-  }
-  function turn(next: Partial<typeof knobs>) {
-    knobs = { ...knobs, ...next };
-    redraw();
-  }
-
-  function walkTo(k: number) {
-    walked = Math.min(path.length - 1, Math.max(0, Math.round(k)));
-    const [w, b] = path[walked];
-    turn({ w, b });
-  }
-  let timer: ReturnType<typeof setInterval> | undefined;
-  function stopWalking() {
-    clearInterval(timer);
-    walking = false;
-  }
-  function walk() {
-    if (prefersReducedMotion()) return walkTo(path.length - 1);
-    if (walked >= path.length - 1) walkTo(0);
-    walking = true;
-    clearInterval(timer);
-    timer = setInterval(() => {
-      if (walked >= path.length - 1) stopWalking();
-      else walkTo(walked + 1);
-    }, 110);
-  }
+  // ── What the picture sees ──
+  let result = $state.raw<RunResult | null>(null);
+  /** Grows every time Python holds new functions, so that the picture asks them again. */
+  let version = $state(0);
+  const bench: Bench<S> = {
+    get step() {
+      return step;
+    },
+    get result() {
+      return result;
+    },
+    get frame() {
+      return frame;
+    },
+    get version() {
+      return version;
+    },
+    get python() {
+      return python;
+    },
+  };
 
   // ── Watching the code run ──
   let frames = $state.raw<Frame[]>([]);
   let cut = $state(false);
   let watching = $state<number | null>(null);
   const frame = $derived(watching === null ? null : frames[watching]);
-  const focus = $derived.by(() => {
-    const l = frame?.locals;
-    if (!l) return null;
-    const hit = points.findIndex(([x, y]) => l.x === x && l.y === y);
-    if (hit >= 0) return hit;
-    return typeof l.i === 'number' && points[l.i] ? l.i : null;
-  });
   const mark = $derived(
     frame
       ? { line: frame.line, tone: 'now' as const }
@@ -176,20 +127,14 @@
         : null,
   );
   function watchAt(i: number) {
-    stopWalking();
-    path = [];
     watching = Math.min(frames.length - 1, Math.max(0, i));
-    const { w, b } = frames[watching].locals ?? {};
-    if (typeof w === 'number' && typeof b === 'number' && (w !== knobs.w || b !== knobs.b))
-      turn({ w, b });
   }
   function clearRun() {
-    stopWalking();
     frames = [];
+    result = null;
     watching = null;
     error = null;
     printed = '';
-    path = [];
   }
 
   // ── Actions ──
@@ -199,9 +144,9 @@
     const code = text[id];
     clearRun();
     busy = true;
-    let result: RunResult;
+    let got: RunResult;
     try {
-      result = await python.run({ ...request(at + 1), calls, watch, spy });
+      got = await python.run({ ...request(at + 1), calls, watch, spy });
     } catch {
       busy = false;
       add({
@@ -212,17 +157,17 @@
     }
     busy = false;
     if (id !== step.id) return;
-    printed = result.printed;
-    frames = result.frames;
-    cut = result.cut;
-    const failed = result.error;
+    printed = got.printed;
+    frames = got.frames;
+    cut = got.cut;
+    const failed = got.error;
     if (failed?.line && failed.step === id) error = { line: failed.line };
     const verdict = failed
       ? (step.checkError?.(failed.type) ?? {
           right: false,
           say: explainError(failed, code, id),
         })
-      : step.check(result, code);
+      : step.check(got, code);
     if (verdict.right && !done.includes(id)) done = [...done, id];
     remember();
     add({
@@ -230,18 +175,8 @@
       text: (failed?.step === id && failed.line ? `Line ${failed.line}. ` : '') + verdict.say,
       tone: verdict.right ? 'right' : undefined,
     });
-    if (spy && !failed) {
-      const visited = result.spied.map(([, w, b]) => [w, b]);
-      const whole = [...visited, result.watched].filter(
-        (p): p is [number, number] => Array.isArray(p) && p.every((v) => typeof v === 'number'),
-      );
-      path = whole.length > 1 ? whole : [];
-      if (whole.length > 1) {
-        walkTo(0);
-        walk();
-      }
-    }
-    repaint();
+    result = got;
+    if (!failed) version += 1;
   }
 
   let heading = $state<HTMLElement>();
@@ -251,9 +186,6 @@
     at = index;
     notes = [];
     hinted = 0;
-    map = null;
-    drawing = { curve: null, heights: null, loss: null, slope: null };
-    knobs = { ...step.knobs };
     remember();
     await tick();
     const tab = tabs?.querySelector<HTMLElement>('[aria-current]');
@@ -265,7 +197,7 @@
   async function prepare() {
     try {
       await python.run(request(at + (done.includes(step.id) ? 1 : 0)));
-      repaint();
+      version += 1;
     } catch {
       // Python did not start, or was stopped: the page says so.
     }
@@ -280,17 +212,14 @@
   onMount(() => {
     python = new PythonRunner((state) => (runner = state));
     open(at, false);
-    return () => {
-      stopWalking();
-      python.close();
-    };
+    return () => python.close();
   });
 
   const program = $derived(steps.map((s) => text[s.id].trim()).join('\n\n\n'));
   let copied = $state(false);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`xs = [0, 1, 2]\nys = [1, 3, 2]\n\n\n${program}\n`);
+      await navigator.clipboard.writeText(`${exercise.end.setup}\n\n\n${program}\n`);
       copied = true;
     } catch {
       copied = false;
@@ -471,82 +400,20 @@
     </section>
 
     <section class="on-instrument see" aria-label="What your code does">
-      <Picture
-        {points}
-        {view}
-        {knobs}
-        {map}
-        {...drawing}
-        {path}
-        {walked}
-        {focus}
-        showMap={step.map}
-        showSquares={at === 1 || at === 2}
-      />
-      <div class="readouts">
-        {#if path.length > 1}
-          <Button variant="quiet" onclick={() => (walking ? stopWalking() : walk())}>
-            {walking ? 'Pause' : 'Play'}
-          </Button>
-          <Slider
-            label="Training step"
-            value={walked}
-            min={0}
-            max={path.length - 1}
-            step={1}
-            format={(v) => `${v} of ${path.length - 1}`}
-            oninput={(v) => {
-              stopWalking();
-              walkTo(v);
-            }}
-          />
-          <p class="now">
-            w {fmtAuto(knobs.w)}, b {fmtAuto(knobs.b)}{drawing.loss === null
-              ? ''
-              : `, loss ${fmtAuto(drawing.loss)}`}
-          </p>
-        {:else}
-          <Slider
-            label="w"
-            kind="param"
-            value={knobs.w}
-            min={view.w[0]}
-            max={view.w[1]}
-            step={0.05}
-            format={(v) => fmt(v, 2)}
-            oninput={(w) => turn({ w })}
-          />
-          <Slider
-            label="b"
-            kind="param"
-            value={knobs.b}
-            min={view.b[0]}
-            max={view.b[1]}
-            step={0.05}
-            format={(v) => fmt(v, 2)}
-            oninput={(b) => turn({ b })}
-          />
-          {#if drawing.loss !== null && at > 0}
-            <p class="now">loss {fmt(drawing.loss, 2)}</p>
-          {/if}
-        {/if}
-      </div>
+      {@render stage(bench)}
     </section>
   </div>
 
   {#if finished}
     <section class="end">
-      <h2>You wrote a training loop</h2>
-      <p>
-        These are your five steps in one program. The loop inside it is the one that trains neural
-        networks: predict, score, find the slopes, take a small step.
-      </p>
+      <h2>{exercise.end.title}</h2>
+      <p><Rich text={exercise.end.text} /></p>
       <pre>{program}</pre>
       <div class="next">
-        <Button onclick={copy}>{copied ? 'Copied' : 'Copy it with three points'}</Button>
+        <Button onclick={copy}>{copied ? 'Copied' : 'Copy the program'}</Button>
         <a href={lessonHref(lesson)}>The lesson behind it</a>
         <a href={`${REPO_URL}/tree/main/lessons/${lesson}`}>The same functions in the repository</a>
-        <a href={lessonHref(next)}>Next lesson: the neuron</a>
+        <a href={lessonHref(next)}>{nextLabel}</a>
       </div>
     </section>
   {/if}
@@ -816,20 +683,6 @@
   }
   .see {
     padding: var(--sp-4);
-  }
-  .readouts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sp-3) var(--sp-5);
-    margin-top: var(--sp-4);
-    padding-top: var(--sp-3);
-    border-top: 1px solid var(--line);
-  }
-  .now {
-    font-family: var(--font-mono);
-    font-size: var(--fs-0);
-    font-variant-numeric: tabular-nums;
   }
   .end {
     padding-top: var(--sp-5);
