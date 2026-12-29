@@ -243,6 +243,53 @@ async function openForCapture(context, server, target, pieceId, theme) {
   return { page, meta };
 }
 
+/**
+ * A scene that is taller than the frame would lose its bottom, usually the readouts. The smallest
+ * window of the same shape that shows all of it is used instead, and the film is scaled back to
+ * 1280×720. Returns the size of that window.
+ */
+async function fitWindow(page, pieceId, timeOf, frameCount) {
+  const missing = async () => {
+    let worst = 0;
+    for (let k = 0; k <= 12; k++) {
+      await seek(page, pieceId, timeOf(Math.round((k / 12) * (frameCount - 1))));
+      worst = Math.max(
+        worst,
+        await page.evaluate((id) => {
+          const el = document.querySelector(`[data-piece=${JSON.stringify(id)}]`);
+          const bottoms = [...el.children]
+            .map((child) => child.getBoundingClientRect())
+            .filter((box) => box.height > 0)
+            .map((box) => box.bottom);
+          return Math.max(0, ...bottoms) - window.innerHeight;
+        }, pieceId),
+      );
+    }
+    return worst;
+  };
+  let size = VIEWPORT;
+  let hidden = 0;
+  for (const zoom of [1, 1.1, 1.2, 1.3, 1.4, 1.5]) {
+    size = { width: Math.round(1280 * zoom), height: Math.round(720 * zoom) };
+    if (zoom > 1) await page.setViewportSize(size);
+    hidden = await missing();
+    if (hidden <= 1) {
+      if (zoom > 1)
+        console.log(
+          dim(`  the scene needs a ${size.width}×${size.height} window; scaled to 1280×720`),
+        );
+      return size;
+    }
+  }
+  console.log(
+    yellow(
+      `  warning: ${Math.round(hidden)}px at the bottom of the scene do not fit even in a ${size.width}×${size.height} window. ` +
+        'Make the scene shorter in capture layout.',
+    ),
+  );
+  return size;
+}
+
 /** seek(t), then two animation frames so observers and layout have settled. */
 async function seek(page, pieceId, t) {
   const done = page.evaluate(
@@ -329,15 +376,22 @@ async function capturePiece({ context, server, target, pieceId, opts, outDir }) 
       );
     }
 
+    const frame = await fitWindow(page, pieceId, timeOf, frameCount);
+
     // The clip is the piece element, cut to the viewport. In capture layout that is all of it.
-    const r = meta.rect;
+    const r = await page.evaluate((id) => {
+      const box = document
+        .querySelector(`[data-piece=${JSON.stringify(id)}]`)
+        .getBoundingClientRect();
+      return { x: box.x, y: box.y, width: box.width, height: box.height };
+    }, pieceId);
     const x = Math.max(0, Math.floor(r.x));
     const y = Math.max(0, Math.floor(r.y));
     const clip = {
       x,
       y,
-      width: Math.min(VIEWPORT.width, Math.ceil(r.x + r.width)) - x,
-      height: Math.min(VIEWPORT.height, Math.ceil(r.y + r.height)) - y,
+      width: Math.min(frame.width, Math.ceil(r.x + r.width)) - x,
+      height: Math.min(frame.height, Math.ceil(r.y + r.height)) - y,
     };
     if (clip.width < 16 || clip.height < 16) {
       throw new Failure(
@@ -390,12 +444,15 @@ async function capturePiece({ context, server, target, pieceId, opts, outDir }) 
     const input = ['-framerate', String(captureFps), '-i', path.join(framesDir, '%05d.png')];
     const hold = `tpad=stop_mode=clone:stop_duration=${opts.hold}`;
 
+    // Back to 1280 px wide when the window had to be larger.
+    const shrink = frame.width > VIEWPORT.width ? `,scale=${VIEWPORT.width}:-2:flags=lanczos` : '';
+
     const mp4 = `${base}.mp4`;
     await ffmpeg(
       [
         ...input,
         '-vf',
-        `${hold},pad=ceil(iw/2)*2:ceil(ih/2)*2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`,
+        `${hold}${shrink},pad=ceil(iw/2)*2:ceil(ih/2)*2,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`,
         '-c:v',
         'libx264',
         '-preset',
@@ -486,7 +543,10 @@ async function capturePiece({ context, server, target, pieceId, opts, outDir }) 
 
     const posterIndex = Math.round(((posterTime - from) / span) * (frameCount - 1));
     const png = `${base}.png`;
-    fs.copyFileSync(framePath(posterIndex), png);
+    if (shrink) {
+      const still = ['-i', framePath(posterIndex), '-vf', shrink.slice(1), '-frames:v', '1'];
+      await ffmpeg([...still, png], 'poster');
+    } else fs.copyFileSync(framePath(posterIndex), png);
 
     fs.mkdirSync(outDir, { recursive: true });
     const final = {};
@@ -497,7 +557,7 @@ async function capturePiece({ context, server, target, pieceId, opts, outDir }) 
 
     const mp4Seconds = frameCount / captureFps + opts.hold;
     console.log(
-      `  ${green('✔')} ${final.mp4}  ${dim(`${fileSize(fs.statSync(mp4).size)}, ${clip.width}×${clip.height}, ${captureFps} fps, ${mp4Seconds.toFixed(1)} s`)}`,
+      `  ${green('✔')} ${final.mp4}  ${dim(`${fileSize(fs.statSync(mp4).size)}, ${shrink ? `${VIEWPORT.width}×${VIEWPORT.height}` : `${clip.width}×${clip.height}`}, ${captureFps} fps, ${mp4Seconds.toFixed(1)} s`)}`,
     );
     console.log(
       `  ${green('✔')} ${final.gif}  ${dim(`${fileSize(gifBytes)}, ${used.width}px wide, ${used.fps} fps, ${used.colors} colors, last frame held ${opts.hold} s`)}`,
