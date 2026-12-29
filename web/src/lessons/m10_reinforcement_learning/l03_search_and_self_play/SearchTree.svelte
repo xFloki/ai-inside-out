@@ -75,7 +75,14 @@
     const gap = (HEIGHT - 44) / Math.max(1, growth?.maxDepth ?? 6);
     return (depth: number) => 16 + depth * gap;
   });
-  const radius = (visits: number) => 1.8 + Math.sqrt(visits) * 0.62;
+  /** Dots start large, while there are few, and shrink as the tree fills up. */
+  const small = $derived(clamp(4.5 - Math.log2(Math.max(1, counted / SLOW)) * 0.7, 1.8, 4.5));
+  const radius = (visits: number) => small + Math.sqrt(visits) * 0.62;
+  const cornersSeen = $derived(
+    (stats?.moves ?? [])
+      .filter((m) => m.move === 2 || m.move === 6)
+      .reduce((sum, m) => sum + m.visits, 0),
+  );
 
   const shares = $derived.by(() => {
     const out: Record<number, number> = {};
@@ -158,6 +165,16 @@
                   />
                 {/if}
               {/each}
+              {#if counted < SLOW}
+                <text class="root" x={px(growth.nodes[0].x) + 14} y={py(0) + 4}>
+                  the position on the board
+                </text>
+              {/if}
+              {#each growth.nodes as node (node.id)}
+                {#if node.parent === 0 && !alive(node.born)}
+                  <circle class="ghost" cx={px(node.x)} cy={py(1)} r="5" />
+                {/if}
+              {/each}
               {#each shownRoute.slice(1) as id, i (i)}
                 {@const node = growth.nodes[id]}
                 {@const up = growth.nodes[shownRoute[i]]}
@@ -229,7 +246,9 @@
       {:else}
         500 simulations. The most visited move is {isCorner ? 'still a corner' : 'an edge'}. {isCorner
           ? 'With this setting the search has not seen through the trap.'
-          : 'The tree is now deep enough to show how the corners lose.'}
+          : cornersSeen >= 60
+            ? 'The tree is now deep enough to show how the corners lose.'
+            : 'But it hardly looked at the corners, so this is luck more than insight.'}
       {/if}
     {/snippet}
     {#snippet position()}
@@ -241,7 +260,7 @@
     <Readout label="simulations" value={String(counted)} />
     <Legend
       items={[
-        { kind: 'prob', label: 'share of simulations', mark: 'box' },
+        { kind: 'tool', label: 'share of simulations', mark: 'box' },
         { kind: 'tool', label: 'this simulation', mark: 'line' },
       ]}
     />
@@ -294,6 +313,16 @@
     stroke: var(--c-tool);
     stroke-width: 2.5;
     stroke-linecap: round;
+  }
+  .ghost {
+    fill: none;
+    stroke: var(--text-3);
+    stroke-dasharray: 2 3;
+  }
+  .root {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--text-2);
   }
   .dot {
     fill: var(--text-2);

@@ -39,7 +39,7 @@
           },
           {
             name: 'against a perfect player',
-            kind: 'prob',
+            kind: 'grad',
             points: zip(games, data.lost_to_perfect),
           },
         ]
@@ -52,7 +52,7 @@
           },
           {
             name: 'learned values',
-            kind: 'prob',
+            kind: 'grad',
             points: zip(data.budgets, data.search_with_table),
           },
         ];
@@ -77,9 +77,9 @@
     {series}
     logX
     yDomain={[0, 1]}
-    xLabel={view === 'alone' ? 'games of self-play (10 = none)' : 'simulations per move'}
+    xLabel={view === 'alone' ? 'games of self-play' : 'simulations per move'}
     yLabel="games lost"
-    xFormat={(v) => fmtCount(v)}
+    xFormat={(v) => (view === 'alone' && v === 10 ? 'none' : fmtCount(v))}
     yFormat={(v) => fmtPct(v, 0)}
     height={270}
     showPoints
@@ -91,7 +91,7 @@
         <Readout
           label="lost to a perfect player"
           value={`${fmtPct(data.lost_to_perfect[0], 0)} → ${fmtPct(data.lost_to_perfect.at(-1)!, 0)}`}
-          kind="prob"
+          kind="grad"
         />
       {:else}
         <Readout
@@ -101,7 +101,7 @@
         <Readout
           label="30 simulations, learned values"
           value={fmtPct(data.search_with_table[1], 0)}
-          kind="prob"
+          kind="grad"
         />
       {/if}
     {/if}
