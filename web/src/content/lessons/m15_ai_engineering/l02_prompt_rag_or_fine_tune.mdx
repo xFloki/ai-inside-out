@@ -32,9 +32,22 @@ import ScoreBoard from '@lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/
 
 A bike shop wants a chatbot on its help page. The model has never heard of the shop and knows none of its prices or rules. Do you instruct it, hand it the help page, or train the facts into its weights? We tried all three on one small model, Qwen3-0.6B, with 30 facts of an invented shop, Fernhollow Bikes.
 
+<Predict
+  client:visible
+  id="m15-l02-new-wording"
+  question="Fine-tuned on the 30 questions, the model answers all 30 correctly. Asked the same 30 things in other words, how many does it get right?"
+  options={[
+    'About 30: it learned the facts',
+    'About 20: a few slip',
+    'About 10: it learned the sentences more than the facts',
+  ]}
+  answer={2}
+  explain="11 of 30. The model learned to finish those exact questions. Asked “What does a puncture repair cost?” instead of “How much do you charge to fix a flat tire?”, it said 25 dollars, not 12."
+/>
+
 <HelpDesk client:load />
 
-With the prompt alone the model answers almost everything and gets almost nothing right: it invents prices and hours. Given the facts, it answers well. Fine-tuned on the 30 questions, it is perfect in the trained wording. Now try the other wording.
+With the prompt alone the model invents prices and hours. Given the facts, it answers well. Fine-tuned on the 30 questions, it is perfect in the trained wording. Now try the other wording.
 
 ## The idea in one sentence
 
@@ -58,20 +71,7 @@ With the prompt alone the model answers almost everything and gets almost nothin
 
 The shop's help page has 30 facts, such as "A bike returned late costs 5 dollars for every hour it is late." Every fact comes with two questions. The first, "What happens if I bring the bike back late?", is the one the fine-tune trains on. The second, "Is there a fee for returning a rental after the agreed time?", asks the same thing in other words, and no method ever trains on it. Customers do not copy your wording, so that is the real test.
 
-The methods without training get the same <Term id="system-prompt">system prompt</Term>, which names the shop and asks for one JSON object with a topic and a one-sentence reply; the fine-tuned model gets only its first line. The fine-tune trains on the 30 first questions, each with the help-page sentence as its answer, in that JSON. That makes 2.3 million trained numbers, 0.4% of the model, in 159 seconds on four CPU cores.
-
-<Predict
-  client:visible
-  id="m15-l02-new-wording"
-  question="After training, the fine-tuned model answers all 30 trained questions correctly. Asked in the other wording, how many does it get right?"
-  options={[
-    'About 30: it learned the facts',
-    'About 20: a few slip',
-    'About 10: it learned the sentences more than the facts',
-  ]}
-  answer={2}
-  explain="11 of 30. The model learned to finish those exact questions. Asked “What does a puncture repair cost?” instead of “How much do you charge to fix a flat tire?”, it said 25 dollars, not 12."
-/>
+The methods without training get the same <Term id="system-prompt">system prompt</Term>, which names the shop and asks for one JSON object with a topic and a one-sentence reply; the fine-tuned model gets a one-line system prompt that only names the shop. The fine-tune trains on the 30 first questions, each with the help-page sentence as its answer, in that JSON. That makes 2.3 million trained numbers, 0.4% of the model, in 159 seconds on four CPU cores.
 
 ## Inside
 
@@ -97,9 +97,9 @@ The same <Term id="lora">LoRA</Term> as in <LessonLink id="m05_llms/l03_fine_tun
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`h = \kparam{W}x + \tfrac{\alpha}{r}\,\kparam{B}\kparam{A}\,x`}
+    tex={String.raw`h = \kparam{W_0}x + \tfrac{\alpha}{r}\,\kparam{B}\kparam{A}\,x`}
     legend={[
-      { kind: 'param', symbol: 'W', text: 'frozen weights of one projection' },
+      { kind: 'param', symbol: 'W_0', text: 'frozen weights of one projection; α = 16' },
       { kind: 'param', symbol: 'B\\,A', text: 'the two thin matrices, rank r = 8, the only ones trained' },
     ]}
   />
@@ -117,14 +117,14 @@ A reply is right if it contains the answer as whole words: "18" counts in "18 do
 
 Right answers out of 30:
 
-| Method                   | trained wording | new wording | prompt tokens |
-| ------------------------ | --------------: | ----------: | ------------: |
-| Prompt only              |               4 |           3 |            91 |
-| Whole page in the prompt |              29 |          26 |           607 |
-| RAG, 3 facts             |              29 |          25 |           148 |
-| Fine-tune                |              30 |          11 |            39 |
-| Fine-tune + RAG          |              27 |          14 |            96 |
-| Careful fine-tune + RAG  |              30 |          24 |            96 |
+| Method                   | trained wording | new wording | prompt tokens (median) |
+| ------------------------ | --------------: | ----------: | ---------------------: |
+| Prompt only              |               4 |           3 |                     91 |
+| Whole page in the prompt |              29 |          26 |                    607 |
+| RAG, 3 facts             |              29 |          25 |                    148 |
+| Fine-tune                |              30 |          11 |                     39 |
+| Fine-tune + RAG          |              27 |          14 |                     96 |
+| Careful fine-tune + RAG  |              30 |          24 |                     96 |
 
 The careful fine-tune comes further down. The few right answers of the prompt alone are guesses that happened to match, such as a minimum age of 16. The grader only looks for the answer's words, so it is generous: it counted "you will have to pay for a helmet, but it's usually included" as right.
 
@@ -136,7 +136,7 @@ The surprise is fine-tune plus RAG. With the new facts in its prompt, it gave th
 
 ### What the fine-tune broke
 
-Before any fine-tune the model answers all 20 of our questions about the world, such as "What is the capital of France?". After it, 6 of 20. It answers in the shop's JSON and moves the shop into the answers: "The capital of France is Lake Mirren." Thirty examples, eight passes and a loss near zero taught it one thing, which it now does everywhere. Often called catastrophic <Term id="fine-tuning">fine-tuning</Term> forgetting, it is closer to overfitting here: the old knowledge is still in the frozen weights.
+Before any fine-tune the model answers all 20 of our questions about the world, such as "What is the capital of France?". After it, 6 of 20. It answers in the shop's JSON and moves the shop into the answers: "The capital of France is Lake Mirren." Thirty examples, eight passes and a loss near zero taught it one thing, which it now does everywhere. This is often called catastrophic forgetting; here it is closer to <Term id="overfitting">overfitting</Term>, since the old knowledge is still in the frozen weights.
 
 So we trained a careful fine-tune from the base model again. It sees the 30 questions twice, once alone and once with the three retrieved facts in the prompt, plus 30 other questions about the world with the base model's own answers, for four passes, in 367 seconds.
 
@@ -246,7 +246,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
   answer={1}
   explain="Retrieval: change the list and the next answer uses it. After our change RAG gave the new answer 11 times in 12, the fine-tune never."
   explanations={[
-    'Slow and fragile: each retrain is a training run plus the general check our first fine-tune failed (6 of 20), the trained prices hold up in new wordings only 11 times in 30, and between retrains the bot quotes old prices, 9 times in 12 for ours.',
+    'Slow and fragile: each retrain is a training run plus the general check our first fine-tune failed (6 of 20), the trained facts hold up in new wordings only 11 times in 30, and between retrains the bot gives the old answer, 9 times in 12 for ours.',
     '',
     'A prompt cannot add facts: the prompt alone got 3 of 30 right.',
   ]}
@@ -261,7 +261,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
     'Better facts',
   ]}
   answer={1}
-  explain="The fine-tuned model wrote the house format in 60 of 60 replies with a 39-token prompt; with full instructions RAG managed 46 of 60."
+  explain="With retrieval, the fine-tuned model wrote the house format in 60 of 60 replies with 96 prompt tokens; RAG with full instructions managed 46 of 60 with 148. Train it with the retrieved facts in the prompt, or it reads them worse: 14 of 30 in the new wording, against 24."
   explanations={[
     'The small model with full instructions broke the format in 14 of 60 RAG replies.',
     '',
@@ -281,7 +281,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
   answer={1}
   explain="The three retrieved facts were the deposit, cancelling in the rain and theft insurance. With no late fee in front of it, the model said there is no fee."
   explanations={[
-    'It used them: it answered from the three facts it was given, and none of them was the late fee.',
+    'Nothing shows that: none of the three facts was about a late fee, so there was nothing right to use.',
     '',
     'It has one: 5 dollars for every hour, shown under the reply.',
   ]}
