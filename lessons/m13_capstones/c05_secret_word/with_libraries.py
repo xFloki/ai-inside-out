@@ -25,7 +25,7 @@ from lessons.m13_capstones.c05_secret_word.words import PACKS
 
 # region: structured
 class Private(BaseModel):
-    """Goes back into the agent's own context and nowhere else."""
+    """A lit player's thoughts. Goes back into the agent's own context and nowhere else."""
 
     note: str = Field(description="one short sentence about your reasoning")
     suspect: str = Field(description="the player you suspect most right now, or nobody")
@@ -37,11 +37,13 @@ class ClueReply(BaseModel):
 
 
 def ask_for_clue(client: OpenAI, model: str, view: View) -> ClueReply:
+    said = ", ".join(f"{clue.player}: {clue.word}" for clue in view.clues) or "none yet"
+    ask = f"Round {view.round} of 2. Clues so far: {said}. Give your clue as JSON."
     completion = client.chat.completions.parse(
         model=model,
         messages=[
             {"role": "system", "content": system_prompt(view)},
-            {"role": "user", "content": f"Round {view.round} of 2. Give your clue as JSON."},
+            {"role": "user", "content": ask},
         ],
         response_format=ClueReply,  # the schema travels with the request
         max_tokens=150,

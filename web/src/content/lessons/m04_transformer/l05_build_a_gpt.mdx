@@ -293,7 +293,7 @@ So can 826,368 numbers learn to write? They learn the spelling, the layout and t
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Judging the model by its training loss">
-At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. More than half of the gap (measured in `gap.py`) is there because the unseen text comes from other plays, with names it never met, such as PROSPERO. The rest is the model starting to memorize. Only the second number says how well it predicts.
+At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. More than half of the gap (measured in a second run, `gap.py`) comes from different text, such as _The Tempest_, a play it never met. The rest is the start of memorization. Only the second number says how well it predicts.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Two loss curves fall together and then separate: training text ends lower than unseen text">

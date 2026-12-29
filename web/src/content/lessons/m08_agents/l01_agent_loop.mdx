@@ -78,7 +78,7 @@ Nobody told the model which files to open, or which numbers to add. At every ste
 
 A useful picture is a contractor who keeps a notebook. Before each move they read the notebook from the first page, write down what they intend to do, do it, and write down what happened. The picture holds where it matters: the notebook is the only memory there is.
 
-It stops being accurate in two places. The contractor does the work, while the model only writes the request and your code does the work. And the contractor would notice a wrong sum, while the model has no way to check anything it has not been shown.
+It stops being accurate in two places. The contractor does the work, while the model only writes the request and your code does the work. And the contractor might notice a wrong sum. Nothing in this loop makes the model check its work, even when everything it needs is in the notebook.
 
 ## Inside
 
@@ -164,7 +164,7 @@ No tool ran. The file, its contents and the number are a <Term id="hallucination
 ### The transcript is the memory
 
 <Spread align="center">
-The model keeps nothing between calls. Each step sends the system prompt, the task and every thought, action and observation so far. In the first run the five calls read 406, 464, 597, 716 and 783 tokens. That is 2,966 tokens read for an answer of two digits. A long task ends when the <Term id="context-window">context window</Term> is full, which is the subject of the lesson on <LessonLink id="m08_agents/l03_memory">memory</LessonLink>.
+The model keeps nothing between calls. Each step sends the system prompt, the task and every thought, action and observation so far. In the first run the five calls read 406, 464, 597, 716 and 783 tokens. That is 2,966 tokens read for an answer of two digits. Unless something trims it, a long task fails when the <Term id="context-window">context window</Term> is full, which is the subject of the lesson on <LessonLink id="m08_agents/l03_memory">memory</LessonLink>.
 
 <Fragment slot="visual">
 <Sketch
@@ -212,15 +212,15 @@ The loop ends when the model writes a final answer, or when it has used its eigh
 
 ### What the five runs show
 
-The model is Qwen3-1.7B, a 1.7-billion-parameter model running on four CPU cores. Each task ran once, always taking the most likely token, and is kept as it happened.
+The model is Qwen3-1.7B, a 1.7-billion-parameter model running on four CPU cores with its thinking mode turned off. Each task ran once, always taking the most likely token, and is kept as it happened.
 
-| Run           | Model calls | Result                                                                 |
-| ------------- | ----------- | ---------------------------------------------------------------------- |
-| Bells         | 5           | correct: 15                                                            |
-| Helmet price  | 4           | correct: 45, after asking the calculator what 45 is                    |
-| March revenue | 5           | wrong: 174 instead of 200, because one helmet was priced as a pump     |
-| May helmets   | 6           | wrong: it answers for 15 helmets at the old price, and was asked for 2 |
-| Phone number  | 8           | no answer: stopped by the step limit                                   |
+| Run           | Model calls | Result                                                                                     |
+| ------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| Bells         | 5           | correct: 15                                                                                |
+| Helmet price  | 4           | correct: 45, after asking the calculator what 45 is                                        |
+| March revenue | 5           | wrong: 174 instead of 200, because one helmet was priced as a pump (and dollars for euros) |
+| May helmets   | 6           | wrong: it answers for 15 helmets at the old price, and was asked for 2                     |
+| Phone number  | 8           | no answer: stopped by the step limit                                                       |
 
 The March run is the one to study. Every thought reads well, every tool call succeeds, and the final sentence is confident. The calculator received `2 * 45 + 5 * 8 + 1 * 25 + 1 * 19` and returned 174, which is the right result for the wrong expression.
 
@@ -241,6 +241,8 @@ Write the two lines that make the loop safe and give it a memory, before you rea
         completion = llm.chat(messages, stop=[{{1}}])
         messages.append(Message.assistant(completion.text))
         step = parse_step(completion.text)
+        if step.final_answer is not None:
+            return step.final_answer
         observation = act(step, tools)
         messages.append(Message.user("Observation: " + {{2}}))
   `}
@@ -335,42 +337,8 @@ Phone number spent four of its eight calls on the same listing. Nothing else in 
 </Sketch>
 </Fragment>
 </Tile>
-<Tile mark="pitfall" title="No stop sequence">
-Without it the model writes its own observations and then reasons from them, as in the 555-1234 example.
-
-<Fragment slot="visual">
-<Sketch
-  viewBox="0 0 400 110"
-  alt="Without the stop, the model writes the call and the observation. With it, the observation comes from your code."
->
-  <g>
-    <rect class="t-prob" x="10" y="8" width="96" height="34" rx="3" />
-    <rect class="s-prob thin" x="10" y="8" width="96" height="34" rx="3" />
-    <text x="58" y="29" text-anchor="middle">action</text>
-  </g>
-  <g data-draw="fade" style="--i: 1">
-    <rect class="t-prob" x="110" y="8" width="130" height="34" rx="3" />
-    <rect class="s-prob thin" x="110" y="8" width="130" height="34" rx="3" />
-    <text x="175" y="29" text-anchor="middle">observation</text>
-  </g>
-  <text x="252" y="29" data-draw="fade" style="--i: 1">invented</text>
-  <g>
-    <rect class="t-prob" x="10" y="66" width="96" height="34" rx="3" />
-    <rect class="s-prob thin" x="10" y="66" width="96" height="34" rx="3" />
-    <text x="58" y="87" text-anchor="middle">action</text>
-  </g>
-  <path class="ink" data-draw="fade" style="--i: 2" d="M108 58V108" />
-  <g data-draw="fade" style="--i: 2">
-    <rect class="t-tool" x="112" y="66" width="130" height="34" rx="3" />
-    <rect class="s-tool thin" x="112" y="66" width="130" height="34" rx="3" />
-    <text x="177" y="87" text-anchor="middle">observation</text>
-  </g>
-  <text x="254" y="87" data-draw="fade" style="--i: 2">real</text>
-</Sketch>
-</Fragment>
-</Tile>
 <Tile mark="pitfall" title="Errors that crash the loop">
-A missing file or bad JSON is information the model can use. Return it as an observation, as `act` does, and keep the exception for bugs in your own code.
+A missing file or bad JSON is information the model can use. Return it as an observation, as `act` does. But `act` catches every exception, so bugs in your own tools end up there too. Log them.
 
 <Fragment slot="visual">
 <Sketch

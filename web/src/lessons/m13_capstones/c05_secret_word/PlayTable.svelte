@@ -125,6 +125,7 @@
     if (prefersReducedMotion()) tl.seek(stopT);
     else tl.play();
   }
+  /** Always a new seed: the same deal with another lantern would show the unlit the word. */
   function dealAgain() {
     seed += 1;
     deal();
@@ -348,7 +349,7 @@
         { value: 'random', label: 'Random' },
       ]}
       bind:value={lantern}
-      onchange={deal}
+      onchange={dealAgain}
     />
     <Toggle label="Show what a listener believes" bind:checked={showBelief} />
     <Button variant="quiet" onclick={dealAgain}>New deal</Button>
