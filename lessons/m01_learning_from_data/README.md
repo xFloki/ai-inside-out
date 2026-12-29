@@ -11,8 +11,8 @@ Classic machine learning: models, loss, and generalization. Each lesson has runn
 | [l05_judging_a_detector](l05_judging_a_detector/) | When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs. | [Judging a detector](https://xfloki.github.io/ai-inside-out/learning-from-data/judging-a-detector/) |
 
 Everything later in the course is a version of this module: a model with parameters, a loss that
-measures how wrong it is, and a way to lower that loss without fooling yourself. The last lesson shows
-the classic algorithms that still win on tables of data.
+measures how wrong it is, and a way to lower that loss without fooling yourself. Lesson 4 shows
+the classic algorithms that still win on tables of data, and lesson 5 how to judge a detector of rare things.
 
 ```bash
 uv run pytest lessons/m01_learning_from_data      # every test of the module, offline

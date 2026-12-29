@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Button, ElementSize, Goal, Piece, Readout, Segmented, Slider } from '@kit';
+  import { Button, ElementSize, Goal, Piece, Readout, Segmented, Slider, Tooltip } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
   import {
@@ -22,7 +22,6 @@
   } from './judge';
 
   const SHARES = { common: 0.12, rare: 0.01, rarer: 0.001 };
-  const PLOT = 86;
   const LABEL = 20;
   const TICKS = [0.001, 0.1, 0.5, 0.9, 0.999];
 
@@ -32,6 +31,8 @@
   let missed = $state<'1' | '10'>('1');
   let lost = $state<'1' | '10' | '100'>('10');
   let set = $state<'val' | 'test'>('val');
+  /** The bar under the pointer: which group, which bin. */
+  let hover = $state<{ r: number; i: number } | null>(null);
   const size = new ElementSize();
 
   onMount(async () => {
@@ -46,6 +47,7 @@
   const right = $derived(precision(counts));
 
   const width = $derived(Math.max(260, size.width));
+  const PLOT = $derived(width > 480 ? 114 : 86);
   const x = $derived((logit: number) => ((logit + 9) / 18) * width);
   const rows = $derived(
     [
@@ -63,7 +65,11 @@
       i < caught ? 'caught' : i < spam ? 'missed' : i < spam + alarms ? 'false' : 'fine',
     );
   });
+  const lostHere = $derived(groups.real.filter((v) => v > z).length);
   const few = (n: number) => (n > 0 && n < 10 ? fmt(n, 1) : fmt(n, 0));
+  /** Never round a small mistake away: 99.98% is not 100%. */
+  const nearly = (p: number) => fmtPct(p, p > 0.999 && p < 1 ? 2 : 1);
+  const money = (n: number) => fmt(n, n < 10 ? 2 : 1);
   const percent = (p: number) => fmtPct(p, p < 0.01 || p > 0.99 ? 2 : 0);
 
   function choose() {
@@ -100,8 +106,14 @@
         {#each rows as row, r (row.name)}
           {@const base = (r + 1) * (PLOT + LABEL)}
           <text class="row" x="0" y={base - PLOT - 6}>{row.name}</text>
+          {#if !row.isSpam && lostHere > 0}
+            <text class="lost" x={width} y={base - PLOT - 6} text-anchor="end">
+              {fmt(lostHere, 0)} lost
+            </text>
+          {/if}
           {#each row.bins as n, i (i)}
-            {@const height = n ? Math.max(2, (n / row.top) * (PLOT - 6)) : 0}
+            {@const least = !row.isSpam && STOPS[i] >= z ? 8 : 2}
+            {@const height = n ? Math.max(least, (n / row.top) * (PLOT - 6)) : 0}
             <rect
               class="bar"
               class:is-spam={row.isSpam}
@@ -110,6 +122,18 @@
               width={width / 36 - 2}
               y={base - height}
               {height}
+            />
+          {/each}
+          {#each row.bins as n, i (i)}
+            <rect
+              class="hit"
+              role="presentation"
+              x={x(STOPS[i])}
+              width={width / 36}
+              y={base - PLOT}
+              height={PLOT}
+              onpointerenter={() => (hover = n ? { r, i } : null)}
+              onpointerleave={() => (hover = null)}
             />
           {/each}
           <line class="base" x1="0" x2={width} y1={base} y2={base} />
@@ -129,6 +153,19 @@
           p(spam), each group to its own height
         </text>
       </svg>
+      <Tooltip
+        x={hover ? x(STOPS[hover.i]) : 0}
+        y={hover ? (hover.r + 1) * (PLOT + LABEL) - PLOT / 2 : 0}
+        visible={hover !== null}
+        bound={width}
+      >
+        {#if hover}
+          {fmt(rows[hover.r].bins[hover.i], 0)}
+          {rows[hover.r].name}, p from {percent(sigmoid(STOPS[hover.i]))} to {percent(
+            sigmoid(STOPS[hover.i + 1]),
+          )}
+        {/if}
+      </Tooltip>
     </div>
     <div class="side">
       <p class="cap">1,000 messages would become</p>
@@ -157,7 +194,7 @@
   </div>
 
   {#snippet readout()}
-    <Readout label="right" value={fmtPct(accuracy(counts))} hint="accuracy" />
+    <Readout label="right" value={nearly(accuracy(counts))} hint="accuracy" />
     <Readout label="spam caught" value={fmtPct(recall(counts), 0)} hint="recall" kind="prob" />
     <Readout
       label="alarms that are right"
@@ -167,8 +204,8 @@
     />
     <Readout
       label="bill"
-      value={fmt(bill, 1)}
-      hint={`doing nothing: ${fmt(nothing, 0)}`}
+      value={money(bill)}
+      hint={`doing nothing: ${nothing < 10 ? money(nothing) : fmt(nothing, 0)}`}
       kind="grad"
       large
     />
@@ -178,8 +215,8 @@
         set === 'test' &&
         missed === '1' &&
         lost !== '1' &&
-        bill < nothing}
-      label="With rare spam and a dear lost message, beat doing nothing on the new messages"
+        bill < 0.9 * nothing}
+      label="With rare spam and a dear lost message, cut the bill of doing nothing by a tenth or more on the new messages"
     />
   {/snippet}
 
@@ -191,7 +228,7 @@
       max={9}
       step={0.5}
       format={(v) => percent(sigmoid(v))}
-      kind="prob"
+      kind="param"
     />
     <Button onclick={choose} disabled={!data}>Cheapest threshold</Button>
     <Segmented
@@ -203,8 +240,10 @@
         { value: 'rarer', label: '1 in 1,000' },
       ]}
     />
-    <Segmented label="Price: missed spam" bind:value={missed} options={['1', '10']} />
-    <Segmented label="Price: lost real message" bind:value={lost} options={['1', '10', '100']} />
+    <div class="prices">
+      <Segmented label="Price: missed spam" bind:value={missed} options={['1', '10']} />
+      <Segmented label="Price: lost real message" bind:value={lost} options={['1', '10', '100']} />
+    </div>
     <Segmented
       label="Messages"
       bind:value={set}
@@ -222,7 +261,19 @@
     grid-template-columns: minmax(0, 1fr) 17rem;
     gap: var(--sp-5);
   }
+  .prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3) var(--sp-5);
+  }
+  .hit {
+    fill: transparent;
+  }
+  .lost {
+    fill: var(--c-grad);
+  }
   .plot {
+    position: relative;
     min-width: 0;
   }
   svg {

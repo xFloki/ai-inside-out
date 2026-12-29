@@ -15,7 +15,7 @@ import numpy as np
 
 from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
-from lessons.m01_learning_from_data.l05_judging_a_detector.evaluate import many_splits
+from lessons.m01_learning_from_data.l05_judging_a_detector.evaluate import honesty, many_splits
 from lessons.m01_learning_from_data.l05_judging_a_detector.judge import at_rarity, cost, count
 from lessons.m01_learning_from_data.l05_judging_a_detector.messages import (
     SEED,
@@ -75,7 +75,13 @@ def main() -> None:
         seed=SEED,
         digits=6,
     )
-    write_json(LESSON, "choices", {"rows": many_splits(messages)}, seed=SEED, digits=4)
+    write_json(
+        LESSON,
+        "choices",
+        {"rows": many_splits(messages), "honesty": honesty(messages)},
+        seed=SEED,
+        digits=4,
+    )
     print(f"Wrote scores and choices for {LESSON}")
 
 

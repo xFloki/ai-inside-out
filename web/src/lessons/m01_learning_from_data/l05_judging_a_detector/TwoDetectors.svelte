@@ -32,11 +32,19 @@
       name: c.name,
       kind: c.dashed ? ('neutral' as const) : ('prob' as const),
       dashed: c.dashed,
-      points: c.points
-        .map((p): [number, number] => [p.recall, view === 'real' ? p.disturbed : p.precision])
-        .filter(([, y]) => y <= top),
+      points: cut(
+        c.points.map((p) => [p.recall, view === 'real' ? p.disturbed : p.precision]),
+        top,
+      ),
     })),
   );
+  /** The curve up to where it leaves the chart, so that it ends at the top edge. */
+  function cut(points: [number, number][], limit: number): [number, number][] {
+    const out = points.findIndex(([, y]) => y > limit);
+    if (out < 1) return points;
+    const [[x0, y0], [x1, y1]] = [points[out - 1], points[out]];
+    return [...points.slice(0, out), [x0 + ((limit - y0) / (y1 - y0)) * (x1 - x0), limit]];
+  }
   /** Value on the curve at the first threshold that catches 80% of the spam. */
   const at80 = $derived(
     curves.map((c) => {
@@ -64,7 +72,7 @@
     label={`Share of ${what} against the share of spam caught, for two detectors`}
     {series}
     xLabel="spam caught (recall)"
-    yLabel={what}
+    yLabel={view === 'real' ? `${what}, the first 10%` : what}
     xDomain={[0, 1]}
     yDomain={[0, top]}
     height={280}

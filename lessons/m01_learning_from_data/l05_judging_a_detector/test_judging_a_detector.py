@@ -7,6 +7,7 @@ import pytest
 
 from lessons.common.export import read_json
 from lessons.common.seeds import make_rng
+from lessons.m01_learning_from_data.l05_judging_a_detector.evaluate import calibrate
 from lessons.m01_learning_from_data.l05_judging_a_detector.export import LESSON
 from lessons.m01_learning_from_data.l05_judging_a_detector.judge import (
     Counts,
@@ -84,6 +85,16 @@ def test_correcting_for_a_new_rarity_keeps_probabilities_honest():
     assert for_new_rarity(before, 0.5, 0.05) == pytest.approx(now)
 
 
+def test_calibration_repairs_a_timid_model():
+    pytest.importorskip("sklearn")
+    rng = make_rng(0)
+    truth = rng.normal(size=20_000) * 3  # the logit it should give
+    bad = (rng.random(truth.size) < 1 / (1 + np.exp(-truth))).astype(int)
+    timid = 1 / (1 + np.exp(-truth / 2))
+    honest = calibrate(timid, bad)(timid)
+    assert np.abs(honest - 1 / (1 + np.exp(-truth))).max() < 0.03
+
+
 def test_average_miss():
     assert average_miss([11, 22, 39], [10, 20, 30]) == pytest.approx(4)
 
@@ -100,6 +111,12 @@ def test_digits_are_counted():
 
 
 def test_what_the_page_says_about_the_choices():
-    rare = {row["share"]: row for row in read_json(LESSON, "choices")["rows"]}[0.001]
+    choices = read_json(LESSON, "choices")
+    rows = {row["share"]: row for row in choices["rows"]}
+    common, rare = rows[0.12], rows[0.001]
+    assert common["paid"] < common["rule"] < common["nothing"]
+    assert choices["honesty"]["spam"] > 0.9 > choices["honesty"]["said"]
+    for row in rows.values():
+        assert row["calibrated"] < row["rule"]
     assert rare["promised"] < rare["rule"] < rare["nothing"] < rare["paid"]
     assert rare["rule_beats_nothing"] == rare["splits"] > rare["paid_beats_nothing"]

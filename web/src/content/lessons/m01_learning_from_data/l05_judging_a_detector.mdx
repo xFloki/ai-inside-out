@@ -80,9 +80,11 @@ It is right about 9 spam and 970 real messages: 979 of 1,000, or 97.9%. A detect
 9 of 10, so 90%. This is the <Term id="recall">recall</Term>. Doing nothing has a recall of 0%.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 60" alt="Ten spam messages, nine caught and one missed">
+  <Sketch viewBox="0 0 320 76" alt="Ten spam messages, nine caught and one missed">
     <path class="f-prob" d="M20 18h22v22h-22zM48 18h22v22h-22zM76 18h22v22h-22zM104 18h22v22h-22zM132 18h22v22h-22zM160 18h22v22h-22zM188 18h22v22h-22zM216 18h22v22h-22zM244 18h22v22h-22z" />
     <path class="f-grad" d="M272 18h22v22h-22z" />
+    <text x="20" y="62">9 caught</text>
+    <text x="294" y="62" text-anchor="end">1 missed</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -90,9 +92,11 @@ It is right about 9 spam and 970 real messages: 979 of 1,000, or 97.9%. A detect
 There were 29 alarms and 9 were right: 31%. This is the <Term id="precision">precision</Term>. Two of every three messages in the spam folder are real ones.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 60" alt="Twenty-nine alarms: nine right ones, then twenty false ones">
+  <Sketch viewBox="0 0 320 76" alt="Twenty-nine alarms: nine right ones, then twenty false ones">
     <path class="f-prob" d="M15 18h8v22h-8zM25 18h8v22h-8zM35 18h8v22h-8zM45 18h8v22h-8zM55 18h8v22h-8zM65 18h8v22h-8zM75 18h8v22h-8zM85 18h8v22h-8zM95 18h8v22h-8z" />
     <path class="s-grad" d="M105 18h8v22h-8zM115 18h8v22h-8zM125 18h8v22h-8zM135 18h8v22h-8zM145 18h8v22h-8zM155 18h8v22h-8zM165 18h8v22h-8zM175 18h8v22h-8zM185 18h8v22h-8zM195 18h8v22h-8zM205 18h8v22h-8zM215 18h8v22h-8zM225 18h8v22h-8zM235 18h8v22h-8zM245 18h8v22h-8zM255 18h8v22h-8zM265 18h8v22h-8zM275 18h8v22h-8zM285 18h8v22h-8zM295 18h8v22h-8z" />
+    <text x="15" y="62">9 right</text>
+    <text x="303" y="62" text-anchor="end">20 real messages</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -111,7 +115,7 @@ The detector is not careless: it disturbs only 2% of the real messages. But ther
 
 ## Inside
 
-### Rarity bends one number only
+### Rarity bends precision, not recall
 
 The filter in the piece is the logistic regression of <LessonLink id="m01_learning_from_data/l02_classification" />, reading which words appear. It learned from 2,564 real text messages, 12.6% of them spam. On 1,282 new ones, with the usual threshold of 50%, it catches 125 of 152 spam and disturbs 4 of 1,130 real messages. Of its alarms, 96.9% are right.
 
@@ -125,6 +129,8 @@ The filter in the piece is the logistic regression of <LessonLink id="m01_learni
 />
 
 Recall looks only at the spam. The share of real messages lost looks only at the real ones. Neither notices how large the other group is. Precision mixes both groups, so it falls.
+
+That answers the question at the top. At 1 in 1,000 this filter is right 99.6% of the time, but four of every five messages in its spam folder are real, and its bill is 35.5. Doing nothing is right 99.9% of the time and costs 1.
 
 <TwoDetectors client:visible />
 
@@ -147,7 +153,7 @@ Say a message has probability $p$ of being spam. Letting it through costs the pr
 
 With equal prices this gives 50%. If missing is what hurts, as with a tumor, the threshold falls: at 100 to 1 you act above 1%.
 
-"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects that.
+"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects for the rarity. It takes the rest of $p$ on trust.
 
 ### Choose on one set, pay on another
 
@@ -155,18 +161,21 @@ The piece finds the cheapest threshold by trying them all on 1,282 messages. Wit
 
 That was one shuffle of the data. Here are the averages of 20, with prices 1 and 10:
 
-| Bill per 1,000 messages             | Spam 1 in 100 | Spam 1 in 1,000 |
-| ----------------------------------- | ------------- | --------------- |
-| Doing nothing                       | 10.0          | 1.0             |
-| Cheapest threshold, as promised     | 2.6           | 0.3             |
-| Cheapest threshold, on new messages | 9.2           | 6.9             |
-| The 91% rule, with $p$ corrected    | 7.6           | 0.95            |
+| Bill per 1,000 messages              | Spam 12 in 100 | 1 in 100 | 1 in 1,000 |
+| ------------------------------------ | -------------- | -------- | ---------- |
+| Doing nothing                        | 120            | 10.0     | 1.0        |
+| Cheapest threshold, as promised      | 28.3           | 2.6      | 0.26       |
+| Cheapest threshold, on new messages  | 37.1           | 9.2      | 6.9        |
+| The 91% rule, corrected for rarity   | 45.6           | 7.6      | 0.95       |
+| The same rule, $p$ made honest first | 34.8           | 4.6      | 0.67       |
 
-The cheapest threshold lost to doing nothing in 8 of the 20 shuffles. The rule never did, but at 1 in 1,000 it saves almost nothing. That is an answer too: this filter is not good enough for that job.
+With plenty of spam, searching works. With rare spam, one unlucky message sinks it: it lost to doing nothing in 8 of the 20 shuffles.
 
-### When the answer is a number
+The rule never lost, but at 1 in 1,000 it saves almost nothing, because this model's $p$ is not honest. It is too cautious: of the messages it scores between 70% and 80%, 95% are spam. So the rule hardly ever raises an alarm, and catches 5% of the spam.
 
-A detector says yes or no. For a model that predicts a number, start with the **mean absolute error**, the average miss. Misses of 1, 2 and 9 minutes average 4 minutes, a number that anyone can price.
+The last row first learns, on the messages to choose on, how far to stretch $p$ so that it means what it says. This is **calibration**. The same model then catches 33%.
+
+All this judges a yes or a no. For a model that predicts a number, start with the average miss, the **mean absolute error**: misses of 1, 2 and 9 minutes average 4.
 
 ## Code
 
@@ -188,6 +197,14 @@ Four counts, and two shares of them. Look at what each one divides by:
 <CodeFromRepo file="lessons/m01_learning_from_data/l05_judging_a_detector/judge.py" region="rule" />
 
 </Tab>
+<Tab label="Honest p">
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l05_judging_a_detector/evaluate.py"
+  region="calibrate"
+/>
+
+</Tab>
 </Tabs>
 
 ### With real libraries
@@ -205,7 +222,7 @@ It chooses 57%, at the rarity of the training messages.
 
 <Tiles>
 <Tile mark="pitfall" title="Trusting a zero">
-No false alarm in 1,129 real messages does not mean none ever. The true rate can still be as high as 0.27% (with 95% confidence). At 1 spam in 1,000 that is almost three false alarms for each spam.
+No false alarm in 1,129 real messages does not mean none ever. The true rate can still be about 3 divided by the cases seen: 3 / 1,129 = 0.27%. Only above that would a clean run be rarer than 1 in 20. At 1 spam in 1,000, it means almost three false alarms for each spam.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 100" alt="Seen: zero false alarms. Possible: up to 0.27 percent">
@@ -218,7 +235,7 @@ No false alarm in 1,129 real messages does not mean none ever. The true rate can
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Measuring recall on ten cases">
-Rare things leave you few examples. Catching 9 of 10 fits a true recall of anything from 55% to 99.7%. Count the bad cases in your test before you compare two detectors.
+Rare things leave you few examples. Catch 9 of 10, and any true recall from 55% to 99.7% is still believable (a 95% confidence interval). Count the bad cases in your test before you compare two detectors.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 100" alt="Nine of ten caught fits a true recall from 55 to 99.7 percent">
@@ -228,6 +245,7 @@ Rare things leave you few examples. Catching 9 of 10 fits a true recall of anyth
     <text x="30" y="88">0%</text>
     <text x="173" y="88" text-anchor="middle">55%</text>
     <text x="264" y="40" text-anchor="middle">9 of 10</text>
+    <text x="289" y="88" text-anchor="middle">99.7%</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -246,8 +264,10 @@ These messages are from before 2012. Spam changes on purpose to pass the filter,
   id="m01-l05-shares"
   question="Complete the two shares."
   code={`
-    recall = caught / (caught + {{1}})
-    precision = caught / (caught + {{2}})
+    all_spam = caught + {{1}}
+    recall = caught / all_spam
+    alarms = caught + {{2}}
+    precision = caught / alarms
   `}
   blanks={[
     { accept: ['missed'], hint: 'All the spam there was: the caught and the …' },
