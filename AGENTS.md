@@ -27,10 +27,11 @@ names the Python folder, the MDX file, the component folder, the data folder and
 ## Commands (all from the repository root)
 
 ```bash
-pnpm run setup                      # install everything (note: `pnpm run setup`, not `pnpm setup`)
+pnpm run setup                      # install everything and the commit hook (`pnpm run setup`, not `pnpm setup`)
 pnpm new:lesson <lessonId>          # scaffold every file of a lesson from the templates
-pnpm check:lesson <lessonId>        # the gate for one lesson: lint, its tests, doctor, build, browser
-pnpm check:lesson <lessonId> --fast # same without the site build and browser (inner loop)
+pnpm new:lesson --list Bxx          # the lesson ids of a block
+pnpm check:lesson <lessonId> --fast # inner loop: lint, that lesson's tests, lesson doctor
+pnpm check:lesson <lessonId> --block Bxx   # before pushing: adds site build, browser check, ownership
 pnpm check                          # everything, as CI runs it
 pnpm format                         # ruff + prettier
 pnpm dev                            # the site at http://localhost:4321/ai-inside-out/
@@ -38,7 +39,22 @@ pnpm verify <lessonId>              # load the page in headless Chrome, write sc
 pnpm capture <lessonId>             # record a star piece to GIF, MP4 and PNG
 uv run python -m lessons.<module>.<lesson>.export   # regenerate a lesson's data
 uv run pytest lessons/<module>/<lesson>             # one lesson's tests
+node scripts/check-lessons.mjs --rules              # what the lesson doctor checks
 ```
+
+## How work is done here
+
+| To do this                             | Follow                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Build a lesson, start to finish        | skill `build-lesson` (`.claude/skills/build-lesson/SKILL.md`)                                                |
+| Review a lesson                        | skill `review-lesson`, which launches the agents `lesson-reviewer` and `visual-reviewer` (`.claude/agents/`) |
+| Capture GIFs and video of a star piece | skill `capture-media`                                                                                        |
+
+Every lesson goes through the review loop: this repository asks you to launch those two reviewer
+agents for each lesson you finish. If a skill or agent is not registered in your session (for
+example because the session started outside the repository folder), read its file and follow it;
+for an agent, start a general-purpose agent whose whole prompt is "Read
+`.claude/agents/<name>.md` and follow it exactly for lesson `<lessonId>`".
 
 ## Rules that are easy to break
 
