@@ -4,6 +4,7 @@ import svelte from '@astrojs/svelte';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { codeLines } from './src/lib/code-lines';
 import remarkSvgText from './src/lib/remark-svg-text';
 
 // The dev server asks for a final "/" after /py/worker.js, which the built site never has.
@@ -33,6 +34,7 @@ export default defineConfig({
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark-dimmed' },
       defaultColor: false,
+      transformers: [codeLines],
     },
   },
   vite: {

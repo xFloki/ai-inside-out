@@ -19,6 +19,7 @@ import {
   lessonCount,
   lessonState,
   onProgress,
+  lessonProgress,
   readProgress,
   recordVisit,
   resetProgress,
@@ -98,7 +99,7 @@ function lessonLabel(state: LessonState, done: number, total: number): string {
 
 function paintLessons(data: ProgressData): void {
   for (const slot of document.querySelectorAll<HTMLElement>('span[data-lesson-id]')) {
-    const lesson = data.lessons[slot.dataset.lessonId ?? ''];
+    const lesson = lessonProgress(data, slot.dataset.lessonId ?? '');
     const state = lessonState(lesson);
     const { done, total } = lessonCount(lesson);
     paintMark(slot, state, lessonLabel(state, done, total));
@@ -245,7 +246,7 @@ export function initLessonProgress(): void {
       }),
     );
     const paint = () => {
-      const done = readProgress().lessons[lessonId]?.done ?? {};
+      const done = lessonProgress(readProgress(), lessonId)?.done ?? {};
       const count = ids.filter((id) => done[id]).length;
       ids.forEach((id, i) => {
         (pips.children[i] as HTMLElement).dataset.done = String(Boolean(done[id]));

@@ -21,6 +21,7 @@
     background: var(--surface-raised);
     border: 1px solid var(--rule);
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-size: var(--fs-0);
     line-height: 1.6;
   }

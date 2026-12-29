@@ -646,6 +646,10 @@
   h3 {
     margin: 0;
   }
+  .teacher :global(.button) {
+    white-space: normal;
+    text-align: left;
+  }
   .log {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

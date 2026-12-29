@@ -121,7 +121,8 @@
     background: var(--paper-raised);
     border: 1px solid var(--rule);
     border-radius: var(--r-page);
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-size: 0.8125rem;
     line-height: 1.55;
   }
