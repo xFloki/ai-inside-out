@@ -52,7 +52,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 11 have runnable code and tests. Lessons not built yet are listed as planned.
+**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 14 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -99,9 +99,9 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | planned | planned |
-| ○ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | planned |
-| ○ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | planned |
+| ◐ | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | planned | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
+| ◐ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
+| ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
 | ○ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | planned |
 
 </details>
