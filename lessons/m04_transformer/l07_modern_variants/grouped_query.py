@@ -1,9 +1,9 @@
-"""A mini GPT with a KV cache, in NumPy, and what the cache costs in memory.
+"""Grouped-query attention in a mini GPT, and what the cache of each design costs in memory.
 
-The weights are random: the cache changes how fast the model runs, not what it answers, so an
-untrained model shows everything there is to see.
+The GPT has random weights: how much it stores and whether the cache is right do not depend on
+what it has learned.
 
-    uv run python -m lessons.m04_transformer.l07_modern_variants.kv_cache
+    uv run python -m lessons.m04_transformer.l07_modern_variants.grouped_query
 """
 
 from __future__ import annotations
@@ -24,11 +24,10 @@ def normalize(x: np.ndarray) -> np.ndarray:
 
 
 # region: attention
-class CachedAttention:
-    """Causal self-attention that can remember the keys and values of earlier tokens.
+class GroupedQueryAttention:
+    """Causal self-attention with a KV cache, in which query heads share key and value heads.
 
-    With n_kv_head = n_head this is ordinary multi-head attention. With fewer, several query
-    heads share one key head and one value head: grouped-query attention.
+    n_kv_head = n_head is ordinary multi-head attention, n_kv_head = 1 is multi-query.
     """
 
     def __init__(self, d_model: int, n_head: int, n_kv_head: int, rng: np.random.Generator):
@@ -76,7 +75,9 @@ class MiniGPT:
         self.n_layer = n_layer
         self.embed = rng.normal(0, 1, (vocab, d_model))
         self.positions = rng.normal(0, 1, (max_len, d_model))
-        self.attention = [CachedAttention(d_model, n_head, n_kv_head, rng) for _ in range(n_layer)]
+        self.attention = [
+            GroupedQueryAttention(d_model, n_head, n_kv_head, rng) for _ in range(n_layer)
+        ]
         scale = d_model**-0.5
         self.up = [rng.normal(0, scale, (d_model, 4 * d_model)) for _ in range(n_layer)]
         self.down = [rng.normal(0, scale / 2, (4 * d_model, d_model)) for _ in range(n_layer)]
@@ -92,7 +93,6 @@ class MiniGPT:
         return normalize(x) @ self.unembed  # (n_new, vocab)
 
 
-# region: generate
 def generate(model: MiniGPT, prompt: list[int], n_new: int, use_cache: bool) -> list[int]:
     """Greedy generation. The two branches return the same tokens."""
     tokens = list(prompt)
@@ -103,16 +103,6 @@ def generate(model: MiniGPT, prompt: list[int], n_new: int, use_cache: bool) -> 
         tokens.append(int(logits[-1].argmax()))
         unseen = tokens[-1:]  # with a cache, one token per call is enough
     return tokens
-
-
-# endregion
-
-
-def rows_computed(n_prompt: int, n_new: int, use_cache: bool) -> int:
-    """How many token positions go through the network in total."""
-    if use_cache:
-        return n_prompt + (n_new - 1)
-    return sum(n_prompt + i for i in range(n_new))
 
 
 # region: budget
@@ -130,30 +120,42 @@ def cache_gigabytes(per_token: int, n_layer: int, n_tokens: int, bytes_each: int
     return per_token * n_layer * n_tokens * bytes_each / 1e9
 
 
+def tokens_to_match(n_weights: float, per_token: int, n_layer: int) -> float:
+    """The text length at which a cache holds as many numbers as the model has weights."""
+    return n_weights / (per_token * n_layer)
+
+
 # endregion
 
 # The shape of DeepSeek-V3, from sections 2 and 4 of its report (arXiv 2412.19437): the real model
 # uses the "latent" design; the others are what the same shape would need.
 DEEPSEEK_V3 = {"n_layer": 61, "n_head": 128, "d_head": 128, "latent": 512, "rope": 64}
+N_WEIGHTS = 671e9  # all its experts included
 DESIGNS = ("multi-head", "grouped-query", "multi-query", "latent")
 
 
 def main() -> None:
-    rng = seed_everything(0)
-    model = MiniGPT(rng=rng)
     prompt = [5, 17, 42, 8]
-    slow = generate(model, prompt, 60, use_cache=False)
-    fast = generate(model, prompt, 60, use_cache=True)
-    print("the first 12 tokens:", fast[4:16])
-    print("same tokens with and without the cache:", slow == fast)
-    print("positions computed without cache:", rows_computed(4, 60, False))
-    print("positions computed with cache:   ", rows_computed(4, 60, True))
+    for n_kv_head in (8, 2, 1):
+        model = MiniGPT(n_kv_head=n_kv_head, rng=seed_everything(0))
+        same = generate(model, prompt, 30, True) == generate(model, prompt, 30, False)
+        caches = [{} for _ in range(model.n_layer)]
+        model(prompt, caches)
+        stored = sum(cache["k"].size + cache["v"].size for cache in caches)
+        print(
+            f"8 query heads, {n_kv_head} key heads: {stored:5d} numbers in the cache, right: {same}"
+        )
+
     shape = {k: v for k, v in DEEPSEEK_V3.items() if k != "n_layer"}
-    print("\ncache of a DeepSeek-V3-sized model at 128,000 tokens:")
+    print("\ncache of a model shaped like DeepSeek-V3, at 128,000 tokens:")
     for design in DESIGNS:
         per_token = numbers_per_token(design, **shape)
         size = cache_gigabytes(per_token, DEEPSEEK_V3["n_layer"], 128_000)
-        print(f"  {design:14s} {per_token:6d} numbers per token and layer  {size:7.1f} GB")
+        length = tokens_to_match(N_WEIGHTS, per_token, DEEPSEEK_V3["n_layer"])
+        print(
+            f"  {design:14s}{per_token:6d} per token and layer {size:6.1f} GB,"
+            f" as large as the weights at {length:11,.0f} tokens"
+        )
 
 
 if __name__ == "__main__":

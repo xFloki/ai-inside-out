@@ -1,0 +1,91 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "shape": {
+    "n_layer": 32,
+    "n_head": 15,
+    "n_kv_head": 5,
+    "d_head": 64,
+    "bytes_per_number": 4
+  },
+  "machine": "4 CPU cores in the cloud, 32-bit floats",
+  "turns": [
+    {
+      "question": "How many oil tokens do I start with?",
+      "tokens": 453,
+      "new_tokens": 453,
+      "read_all_s": 0.908,
+      "read_new_s": 0.954,
+      "step_s": 0.0507,
+      "same_first_token": true,
+      "reply_tokens": 10,
+      "reply": "You start with 10 oil tokens.",
+      "cached_tokens": 462,
+      "cache_bytes": 37847040
+    },
+    {
+      "question": "What can I do in fog?",
+      "tokens": 480,
+      "new_tokens": 18,
+      "read_all_s": 1.019,
+      "read_new_s": 0.114,
+      "step_s": 0.0483,
+      "same_first_token": true,
+      "reply_tokens": 36,
+      "reply": "In fog, you can't shine your lighthouse, so you can't move any ships. You can't play any rope cards, either, because they don't move ships.",
+      "cached_tokens": 515,
+      "cache_bytes": 42188800
+    },
+    {
+      "question": "What happens if two ships land on the same space?",
+      "tokens": 537,
+      "new_tokens": 22,
+      "read_all_s": 1.055,
+      "read_new_s": 0.117,
+      "step_s": 0.0509,
+      "same_first_token": true,
+      "reply_tokens": 18,
+      "reply": "If two ships land on the same space, they both sink and nobody scores them.",
+      "cached_tokens": 554,
+      "cache_bytes": 45383680
+    },
+    {
+      "question": "Who goes first?",
+      "tokens": 569,
+      "new_tokens": 15,
+      "read_all_s": 1.084,
+      "read_new_s": 0.125,
+      "step_s": 0.0533,
+      "same_first_token": true,
+      "reply_tokens": 11,
+      "reply": "The player who last saw the sea goes first.",
+      "cached_tokens": 579,
+      "cache_bytes": 47431680
+    },
+    {
+      "question": "How does the game end?",
+      "tokens": 596,
+      "new_tokens": 17,
+      "read_all_s": 1.22,
+      "read_new_s": 0.138,
+      "step_s": 0.0479,
+      "same_first_token": true,
+      "reply_tokens": 18,
+      "reply": "The game ends when the last storm card has been drawn and that turn is over.",
+      "cached_tokens": 613,
+      "cache_bytes": 50216960
+    },
+    {
+      "question": "Give me one tip for my first turn.",
+      "tokens": 633,
+      "new_tokens": 20,
+      "read_all_s": 1.179,
+      "read_new_s": 0.126,
+      "step_s": 0.0508,
+      "same_first_token": true,
+      "reply_tokens": 8,
+      "reply": "Don't draw a fog card.",
+      "cached_tokens": 640,
+      "cache_bytes": 52428800
+    }
+  ]
+}

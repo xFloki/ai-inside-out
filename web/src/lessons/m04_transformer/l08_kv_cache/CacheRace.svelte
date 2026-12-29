@@ -1,8 +1,8 @@
 <!--
   CacheRace: which token positions go through the network at every call, without and with a KV
-  cache. Columns are calls, rows are positions in the text.
+  cache. Columns are calls, rows are the letters of the text.
 
-  Data: race.json, written by lessons/m04_transformer/l07_modern_variants/export.py.
+  Data: race.json, written by lessons/m04_transformer/l08_kv_cache/export.py.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -10,8 +10,8 @@
   import { loadData } from '@core/data';
 
   interface Race {
-    n_prompt: number;
-    n_new: number;
+    prompt: string;
+    written: string;
     calls: { length: number; without_total: number; with_total: number }[];
   }
   const N_CALLS = 8;
@@ -19,11 +19,11 @@
   const tl = new Timeline({ duration: 12, steps: N_CALLS });
   const box = new ElementSize(420, 300);
   onMount(async () => {
-    race = await loadData<Race>('m04_transformer/l07_modern_variants', 'race');
+    race = await loadData<Race>('m04_transformer/l08_kv_cache', 'race');
   });
 
   const call = $derived(tl.step);
-  const rows = $derived((race?.n_prompt ?? 4) + N_CALLS - 1);
+  const rows = $derived((race?.prompt.length ?? 4) + N_CALLS - 1);
   /** Share of the current column that has been computed. */
   const grown = $derived(
     tl.playing || tl.t % tl.stepDuration > 1e-6 ? Math.min(1, tl.stepT * 1.4) : 1,
@@ -36,7 +36,7 @@
 
   type CellState = 'computed' | 'reused' | 'none';
   function stateOf(cached: boolean, row: number, col: number): CellState {
-    const length = (race?.n_prompt ?? 4) + col;
+    const length = (race?.prompt.length ?? 4) + col;
     if (col > call || row >= length) return 'none';
     const first = cached && col > 0 ? length - 1 : 0;
     if (row < first) return 'reused';
@@ -50,6 +50,11 @@
     const lit = Math.floor(grown * size + 1e-9);
     return String((cached ? c.with_total : c.without_total) - size + lit);
   });
+  /** Rows are letters: the prompt first, then what the model wrote. The last one written is never read. */
+  const letters = $derived(
+    race ? Array.from(race.prompt + race.written, (ch) => (ch === ' ' ? '␣' : ch)) : [],
+  );
+  const nPrompt = $derived(race?.prompt.length ?? 4);
   const PANELS = [
     { cached: false, title: 'Without a cache' },
     { cached: true, title: 'With a KV cache' },
@@ -60,8 +65,8 @@
   id="cache-race"
   title="Read it all again, or remember"
   data="real"
-  prompt="Press play. Compare how many positions each version has computed when the eighth token is out."
-  source="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
+  prompt="Press play. Compare how many letters each version has read when the eighth new one is out."
+  source="lessons/m04_transformer/l08_kv_cache/kv_cache.py"
   onreset={() => tl.reset()}
   grid={false}
 >
@@ -72,7 +77,7 @@
           <section>
             <header>
               <h4>{title}</h4>
-              <Readout label="computed so far" value={total(cached)} kind="vector" />
+              <Readout label="letters read" value={total(cached)} kind="token" />
             </header>
             <div class="screen" use:box.observe>
               <svg width="100%" {height} role="img" aria-label={`${title}: call ${call + 1} of 8`}>
@@ -90,7 +95,8 @@
                 {/each}
                 {#each { length: rows } as _, row (row)}
                   <text class="axis" x="0" y={TOP + row * 18 + 13}>
-                    {row < 4 ? 'prompt' : `new ${row - 3}`}
+                    {row < nPrompt ? 'given' : 'new'}
+                    <tspan class="letter" x="42">{letters[row] ?? ''}</tspan>
                   </text>
                   {#each { length: N_CALLS } as _, col (col)}
                     <rect
@@ -111,10 +117,11 @@
       </div>
       <Legend
         items={[
-          { kind: 'vector', label: 'computed (bright: in this call)' },
-          { kind: 'neutral', label: 'read from the cache' },
+          { kind: 'token', label: 'read (bright: in this call)' },
+          { kind: 'vector', label: 'kept in the cache' },
         ]}
       />
+      <p class="note">The eighth new letter is not in the rows: it is written, but never read.</p>
     {/snippet}
     {#snippet position()}
       call {call + 1}/{N_CALLS}
@@ -123,6 +130,12 @@
 </Piece>
 
 <style>
+  .note {
+    font-family: var(--font-body);
+    margin: var(--sp-3) 0 0;
+    color: var(--text-2);
+    font-size: var(--fs-0);
+  }
   .panels {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -151,20 +164,24 @@
     font-size: var(--fs-00);
     fill: var(--text-2);
   }
+  .letter {
+    fill: var(--text);
+    font-weight: 600;
+  }
   .axis.is-now {
     fill: var(--text);
     font-weight: 600;
   }
   .computed {
-    fill: var(--c-vector);
+    fill: var(--c-token);
     opacity: 0.6;
   }
   .computed.is-now {
     opacity: 1;
   }
   .reused {
-    fill: var(--c-neutral);
-    opacity: 0.55;
+    fill: var(--c-vector);
+    opacity: 0.8;
   }
   .none {
     fill: var(--surface-sunk);

@@ -145,7 +145,7 @@ Compaction keeps the day and loses the neighbor. The second summary says "New de
 
 ### What the order of the blocks costs
 
-A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. (It stores a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink>.) At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
+A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. (It stores a <LessonLink id="m04_transformer/l08_kv_cache">KV cache</LessonLink>.) At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
 
 Stay on **Sliding window**, turn on **Prompt caching** and compare the two lines of the chart at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls would come from the cache (`demo.py` prints these totals). With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
 

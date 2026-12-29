@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from lessons.common.seeds import seed_everything
-from lessons.m04_transformer.l07_modern_variants.kv_cache import softmax
+from lessons.m04_transformer.l07_modern_variants.grouped_query import softmax
 
 
 # region: moe

@@ -9,11 +9,14 @@ import torch
 from lessons.common.export import read_json
 from lessons.common.seeds import seed_everything
 from lessons.m04_transformer.l07_modern_variants import export, with_transformers
-from lessons.m04_transformer.l07_modern_variants.kv_cache import (
+from lessons.m04_transformer.l07_modern_variants.grouped_query import (
+    DEEPSEEK_V3,
+    N_WEIGHTS,
     MiniGPT,
     cache_gigabytes,
     generate,
-    rows_computed,
+    numbers_per_token,
+    tokens_to_match,
 )
 from lessons.m04_transformer.l07_modern_variants.variants import (
     MixtureOfExperts,
@@ -36,34 +39,6 @@ def test_the_cache_changes_nothing_but_the_work(n_kv_head):
     assert np.allclose(one_by_one, model(text))
 
 
-def test_the_comparison_can_fail():
-    """The two bugs the page warns about do change the tokens of this model."""
-    model = MiniGPT(rng=seed_everything(0))
-    prompt = [5, 17, 42, 8]
-    right = generate(model, prompt, 20, True)
-    assert len(set(right[4:])) > 5  # not one token repeated
-
-    def generate_with(step):
-        tokens, caches = list(prompt), [{} for _ in range(model.n_layer)]
-        logits = model(tokens, caches)
-        for _ in range(20):
-            tokens.append(int(logits[-1].argmax()))
-            logits = step(tokens[-1:], caches)
-        return tokens
-
-    positions = model.positions.copy()
-
-    def restart_positions(new, caches):
-        model.positions = np.broadcast_to(positions[0], positions.shape)
-        logits = model(new, caches)
-        model.positions = positions
-        return logits
-
-    assert generate_with(model) == right
-    assert generate_with(restart_positions) != right
-    assert generate_with(lambda new, caches: model(new)) != right  # no memory at all
-
-
 def test_fewer_key_heads_make_a_smaller_cache():
     sizes = {}
     for n_kv_head in (8, 2, 1):
@@ -74,9 +49,19 @@ def test_fewer_key_heads_make_a_smaller_cache():
     assert sizes == {8: 2 * 3 * 128, 2: 2 * 3 * 32, 1: 2 * 3 * 16}
 
 
-def test_rows_computed_by_hand():
-    assert rows_computed(4, 3, use_cache=False) == 4 + 5 + 6
-    assert rows_computed(4, 3, use_cache=True) == 4 + 1 + 1
+def test_when_the_cache_outgrows_the_weights():
+    shape = {k: v for k, v in DEEPSEEK_V3.items() if k != "n_layer"}
+    lengths = {
+        design: tokens_to_match(N_WEIGHTS, numbers_per_token(design, **shape), 61)
+        for design in ("multi-head", "latent")
+    }
+    assert round(lengths["multi-head"], -4) == 340_000
+    assert round(lengths["latent"], -6) == 19_000_000
+
+
+def test_the_exercise():
+    per_user = {n: 2 * n * 128 * 32 * 2 * 32_000 / 1e9 for n in (32, 8)}
+    assert {n: int(80 // gb) for n, gb in per_user.items()} == {32: 4, 8: 19}
 
 
 def test_budget_matches_the_page():
@@ -96,6 +81,25 @@ def test_budget_matches_the_page():
         "latent": 9.0,
     }
     assert np.isclose(cache_gigabytes(576, 61, 128_000), 576 * 61 * 128_000 * 2 / 1e9)
+
+
+def test_what_fits_on_one_card():
+    data = read_json(export.LESSON, "budget")
+    per_token = {
+        d["name"]: d["per_token"] * data["shape"]["n_layer"] * data["bytes_each"]
+        for d in data["designs"]
+    }
+    longest = {name: 80e9 / size for name, size in per_token.items()}
+    assert longest["grouped-query"] == pytest.approx(160_000, rel=0.01)
+    assert longest["multi-head"] == pytest.approx(20_000, rel=0.01)
+    assert min(longest["multi-query"], longest["latent"]) > 1_000_000
+
+
+def test_every_expert_is_soon_needed():
+    experts = read_json(export.LESSON, "experts")
+    called = [len({e for pair in experts["chosen"][:n] for e in pair}) for n in range(1, 25)]
+    assert called[0] == experts["top_k"] == 2
+    assert called.index(experts["n_expert"]) + 1 == 9  # all eight, after nine tokens
 
 
 def test_transformers_agrees_about_the_cache():
@@ -131,15 +135,9 @@ def test_linear_attention_equals_its_slow_form():
     assert np.allclose(linear_attention(q, k, v), weights @ v)
 
 
-def test_the_cached_version_was_measured_faster():
-    rows = {r["length"]: r for r in read_json(export.LESSON, "measured")["rows"]}
-    assert rows[512]["without_ms"] > 10 * rows[512]["with_ms"]
-
-
 def test_export_is_reproducible(tmp_data_dir):
     export.main()
     files = sorted((tmp_data_dir / export.LESSON).iterdir())
     first = [file.read_bytes() for file in files]
     export.main()
     assert [file.read_bytes() for file in files] == first
-    assert read_json(export.LESSON, "race")["same_tokens"]

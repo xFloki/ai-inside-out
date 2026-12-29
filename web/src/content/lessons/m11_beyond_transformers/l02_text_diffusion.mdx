@@ -176,7 +176,7 @@ Keeping the surest guesses does that. It favors what is easy to say. Let the sam
 </Fragment>
 </Spread>
 
-So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> each call is cheap. On this small language diffusion does not pay off: with as many calls as its twin it is still correct a little less often. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
+So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a <LessonLink id="m04_transformer/l08_kv_cache">KV cache</LessonLink> each call is cheap. On this small language diffusion does not pay off: with as many calls as its twin it is still correct a little less often. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
 
 <FillGaps client:visible />
 
@@ -212,7 +212,7 @@ Hiding words and asking for them back is older than text diffusion: it is how BE
 
 <Tiles>
 <Tile mark="pitfall" title="Counting rounds as if they were tokens">
-A round reads the whole line, not one new token. A GPT with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> only computes the newest position. Fewer calls is not the same as less work.
+A round reads the whole line, not one new token. A GPT with a <LessonLink id="m04_transformer/l08_kv_cache">KV cache</LessonLink> only computes the newest position. Fewer calls is not the same as less work.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 340 110" alt="A GPT call computes one cell of a row. A diffusion round computes every cell of the row.">

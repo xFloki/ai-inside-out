@@ -1,0 +1,348 @@
+---
+title: The KV cache
+summary: Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read.
+module: m04_transformer
+order: 8
+block: B10
+level: core
+prerequisites: [m04_transformer/l06_generation]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import CacheRace from '@lessons/m04_transformer/l08_kv_cache/CacheRace.svelte';
+import SurvivingKeys from '@lessons/m04_transformer/l08_kv_cache/SurvivingKeys.svelte';
+import ChatWait from '@lessons/m04_transformer/l08_kv_cache/ChatWait.svelte';
+
+Paste a long text into a chat and ask something about it. For a moment nothing happens. Then the answer pours out, word after word. The same model computes every one of those words, so why is the first so slow?
+
+<CacheRace client:load />
+
+Four letters to read, eight to write. Both versions write "e so muc". One reads 60 letters to do it, the other 11.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A token never sees what comes after it, so its <span class="k-vector">key and value</span> are final once it has been read, and a model that keeps them has to read each <span class="k-token">token</span> only once.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Writing with a cache"
+      steps={[
+        { label: 'New token', note: 'only this one', kind: 'token' },
+        { label: 'Its key and value', note: 'join the cache', kind: 'vector' },
+        { label: 'Attention', note: 'over the whole cache', kind: 'attention' },
+        { label: 'Next token', note: 'a prediction', kind: 'prob' },
+      ]}
+      loop="one token at a time"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Imagine that you write a letter, and before every word you read the letter again from the top. Your tenth word is no problem. Your thousandth is.
+
+<Spread>
+The loop in <LessonLink id="m04_transformer/l06_generation" /> works that way: add a token to the text and ask again. To write three tokens after a prompt of four, it reads 4, then 5, then 6 tokens. Most of them it has read before.
+
+What does the model need from an old token? Think back to <LessonLink id="m04_transformer/l02_self_attention" />. The new token brings a query. It compares the query with the key of every earlier token, and mixes their values. So a key and a value per token are all it takes. The old queries are not needed: each did its work when its own token was the newest.
+
+Keep the keys and values in a list, and only the new token has to go through the network. That list is the <Term id="kv-cache">KV cache</Term>: K for keys, V for values.
+
+<Fragment slot="visual">
+
+| Call      | Reads without a cache | Reads with a cache |
+| --------- | --------------------- | ------------------ |
+| 1         | 4                     | 4                  |
+| 2         | 5                     | 1                  |
+| 3         | 6                     | 1                  |
+| **Total** | **15**                | **6**              |
+
+</Fragment>
+</Spread>
+
+That works only if an old key is still right after the text has grown. Is it? Edit a text and look.
+
+## Inside
+
+The GPT from <LessonLink id="m04_transformer/l05_build_a_gpt" /> has read "To be, or not to be". It has 4 blocks, and each block keeps its own key and value for every letter.
+
+<SurvivingKeys client:visible />
+
+<Walkthrough label="Three edits, three answers">
+<WalkStep title="Add a letter: everything survives">
+Each letter looks only at itself and at the letters before it. That is the causal mask. A comma at the end is invisible to all of them, so nothing they computed changes. One letter is new, and one letter is read.
+
+Without the mask this would not hold. A test in this lesson removes it from the trained model and adds the same comma: from block 2 on, every key and value changes.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Five old tokens and a new one. Arrows go from the new token back to the old ones, never forward.">
+    <rect class="t-vector" x="8" y="64" width="40" height="30" rx="4" />
+    <rect class="t-vector" x="56" y="64" width="40" height="30" rx="4" />
+    <rect class="t-vector" x="104" y="64" width="40" height="30" rx="4" />
+    <rect class="t-vector" x="152" y="64" width="40" height="30" rx="4" />
+    <rect class="t-vector" x="200" y="64" width="40" height="30" rx="4" />
+    <rect class="f-token" x="264" y="64" width="40" height="30" rx="4" />
+    <path class="s-attention thin" d="M284 60C260 14 60 14 28 60M284 60C264 26 100 26 76 60M284 60C268 36 150 36 124 60M284 60C272 44 196 44 172 60M284 60C276 50 236 50 220 60" />
+    <text x="124" y="114" text-anchor="middle">final</text>
+    <text x="284" y="114" text-anchor="middle">new</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Change a letter: all that follows is lost">
+"To me" instead of "To be". The three letters before the change are safe. The changed letter is not, and from block 2 on, neither is anything after it: those letters have looked at the change and mixed it into their own vectors.
+
+Block 1 is the exception. Its keys come straight from the embeddings, and those know only the letter and its place. It doesn't help. The later blocks need everything again, so the cache is cut at the first difference: 16 of the 19 letters have to be read.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/kv_cache.py" region="reuse" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Drop the first letter: nothing is left">
+The remaining letters are the same, but each has moved one place, and a different letter stands at every position. The first difference is at the very start.
+
+This is what happens when a text outgrows the <Term id="context-window">context window</Term> and the oldest token has to go. It is also why a program that puts the current time at the top of its prompt gets no help from its cache.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two rows of letters. The second row is shifted by one place, so no column matches.">
+    <rect class="t-vector" x="70" y="14" width="34" height="28" rx="3" />
+    <rect class="t-vector" x="110" y="14" width="34" height="28" rx="3" />
+    <rect class="t-vector" x="150" y="14" width="34" height="28" rx="3" />
+    <rect class="t-vector" x="190" y="14" width="34" height="28" rx="3" />
+    <rect class="ink-3 dashed" x="70" y="62" width="34" height="28" rx="3" />
+    <rect class="ink-3 dashed" x="110" y="62" width="34" height="28" rx="3" />
+    <rect class="ink-3 dashed" x="150" y="62" width="34" height="28" rx="3" />
+    <text x="4" y="33">before</text>
+    <text x="4" y="81">now</text>
+    <text class="strong" x="87" y="33" text-anchor="middle">T</text>
+    <text class="strong" x="127" y="33" text-anchor="middle">o</text>
+    <text class="strong" x="167" y="33" text-anchor="middle">␣</text>
+    <text class="strong" x="207" y="33" text-anchor="middle">b</text>
+    <text class="strong" x="87" y="81" text-anchor="middle">o</text>
+    <text class="strong" x="127" y="81" text-anchor="middle">␣</text>
+    <text class="strong" x="167" y="81" text-anchor="middle">b</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### The first word and the others
+
+Now the question from the start. Before the first word, the model has to read the whole prompt. That pass is called the <Term id="prefill">prefill</Term>. After it, each call reads a single token.
+
+We timed it with a real chat model, SmolLM2 with 360 million parameters, on four processor cores. The prompt is the rules of a small board game and a first question, 453 tokens. The first token of the answer took 0.95 seconds, each one after it 0.05. Per token the prompt was the cheaper part, about 2 milliseconds. Its tokens are all known, so they go through the network together, in one pass. The answer needs a pass for every token.
+
+Five more questions follow.
+
+<Predict
+  client:visible
+  id="m04-l08-sixth-question"
+  question="By the sixth question the chat is 633 tokens long. The cache was kept. How many tokens does the model have to read before it can answer?"
+  options={['1', '20', '633']}
+  answer={1}
+  explain="The rules, the earlier questions and the earlier answers are all in the cache. What is new is the sixth question and the few tokens that mark whose turn it is."
+/>
+
+<ChatWait client:visible />
+
+Stop keeping the cache between questions, and at every question the model reads the rules again, with all that was said since. (Within an answer it still uses a cache.) The wait grows with the chat, to over a second here. The first token of every answer is the same either way. (The answers are not all right, by the way. Asked how much oil you start with, this small model says 10. The rules say five.)
+
+### What it costs
+
+The cache has to live in fast memory, and it grows with every token. Its size:
+
+<Formula
+  tex={String.raw`\begin{aligned} \kvector{\text{bytes}} = {} & 2 \cdot \kparam{\text{blocks}} \cdot \kparam{\text{heads}} \\ & \cdot \kparam{\text{head size}} \cdot \ktoken{\text{tokens}} \\ & \cdot \text{bytes per number} \end{aligned}`}
+  legend={[
+    { kind: 'param', symbol: String.raw`\text{heads}`, text: 'those that make keys and values' },
+    { kind: 'token', symbol: String.raw`\text{tokens}`, text: 'everything read so far' },
+  ]}
+/>
+
+The 2 is there because a key and a value are stored. SmolLM2 has 32 blocks with 5 such heads of 64 numbers, and we ran it with 4 bytes per number: 81,920 bytes per token. After the sixth answer the cache holds 640 tokens, 52 MB. How large models make this smaller is the subject of <LessonLink id="m04_transformer/l07_modern_variants" />.
+
+### Where you will meet it again
+
+<Tiles>
+  <Tile title="In a chat">
+    The program sends the whole conversation every time. If the cache of the last turn is still
+    there, only the new message is read. See <LessonLink id="m05_llms/l02_base_to_chat" />.
+  </Tile>
+  <Tile title="On a provider's bill">
+    Prompt caching is this cache, kept between requests: tokens at the start of a prompt that were
+    read before cost less. See <LessonLink id="m06_working_with_llms/l03_context_engineering" />.
+  </Tile>
+  <Tile title="On a server">
+    Every conversation adds a cache of its own, apart from a beginning it shares with others, so
+    memory limits how many people a machine can serve. See{' '}
+    <LessonLink id="m12_production_and_responsibility/l01_serving" />.
+  </Tile>
+  <Tile title="In plain Java">
+    The same list, written by hand, with the multiplications counted. See{' '}
+    <LessonLink id="m14_java_ai/l05_local_inference" />.
+  </Tile>
+</Tiles>
+
+## Code
+
+In the attention, two lines are new, the ones that append. Note that `x` holds only the new tokens, while the mask covers the stored ones too:
+
+<CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/kv_cache.py" region="attention" />
+
+Around it, one thing changes. The first new token does not stand at position 0. It continues where the cache ends:
+
+<CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/kv_cache.py" region="read" />
+
+The loop then has one slow call and many fast ones:
+
+<CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/kv_cache.py" region="generate" />
+
+<FillCode
+  client:visible
+  id="m04-l08-cached-loop"
+  question="The same loop, written with a list of unread tokens. Fill in what is read, and what is left to read after that."
+  code={`
+    unread = list(prompt)
+    for _ in range(n_new):
+        logits = read(p, {{1}}, cache, n_head)
+        token = int(logits.argmax())
+        written.append(token)
+        unread = {{2}}
+  `}
+  blanks={[
+    { accept: ['unread'], hint: 'The cache already knows the rest.', width: 9 },
+    {
+      accept: ['[token]', 'written[-1:]', '[written[-1]]'],
+      hint: 'A list with only the newest token.',
+      width: 14,
+    },
+  ]}
+  explain="The first call reads the whole prompt. After that there is one new token per call."
+/>
+
+### With real libraries
+
+In Hugging Face Transformers the cache is an object that you pass along. `generate` does it for you. By hand it looks like this. `next_token` is the function behind the measurements above:
+
+<CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/chat.py" region="real" />
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Expecting other answers">
+  The cache saves work and changes nothing else. If your cached model gives other logits than the
+  plain one, beyond rounding, look for a bug. The usual one: positions that start at 0 again for
+  every new token.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Taking it for a memory">
+The cache holds nothing that is not in the text. Delete it and the model gives the same answer, later. What the model can know about your chat is decided by the text you send.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 90" alt="The text can rebuild the cache. The cache adds nothing to the text.">
+    <rect class="t-token" x="10" y="24" width="120" height="36" rx="4" />
+    <rect class="t-vector" x="210" y="24" width="120" height="36" rx="4" />
+    <path class="ink thin" d="M136 42H202M195 36 202 42 195 48" />
+    <text class="strong" x="70" y="46" text-anchor="middle">text</text>
+    <text class="strong" x="270" y="46" text-anchor="middle">cache</text>
+    <text x="169" y="80" text-anchor="middle">can be computed again</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Editing near the top">
+A small change early in a long prompt costs a full read of everything after it. Put what stays the same first, and what changes last.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 90" alt="Two prompts. With the change at the start almost all is read again, with the change at the end almost nothing.">
+    <rect class="t-vector" x="0" y="14" width="24" height="22" />
+    <rect class="ink-3 dashed" x="26" y="14" width="300" height="22" />
+    <rect class="t-vector" x="0" y="54" width="300" height="22" />
+    <rect class="ink-3 dashed" x="302" y="54" width="24" height="22" />
+    <text x="176" y="30" text-anchor="middle">read again</text>
+    <text x="150" y="70" text-anchor="middle">kept</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what the cache stores, and why old queries are not in it.
+- Given an edit, say which tokens have to be read again.
+- Explain why the first word takes longer than the others.
+- Compute the size of a cache.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m04-l08-last-column"
+  question="In the first piece, stop at call 8. How many letters does each version read in that one call?"
+  options={['60 and 11', '11 and 1', '8 and 8']}
+  answer={1}
+  explain="The text has 11 letters by then. Without a cache all 11 go through the network again, with a cache only the newest."
+  explanations={[
+    'Those are the totals of all eight calls together.',
+    '',
+    'The call number is not the text length: the prompt had 4 letters.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m04-l08-block-one"
+  question="In the second piece, choose “change one”. In block 1, only the changed letter loses its key. Why do the letters after it keep theirs there, and only there?"
+  options={[
+    'The keys of block 1 are made before any letter has looked at another',
+    'Block 1 has no causal mask',
+    'Block 1 is less important, so its changes are too small to see',
+  ]}
+  answer={0}
+  explain="What enters block 1 is the embedding: the letter and its place. After the attention of block 1, each letter also carries something of the ones before it, and block 2 makes its keys from that."
+  explanations={[
+    '',
+    'Every block has the mask. It stops letters from looking ahead, and here they look back.',
+    'The keys there are not almost the same, they are the same.',
+  ]}
+/>
+
+<Exercise title="A cache for a long document" difficulty="practice">
+  A model has 32 blocks, with 8 heads of 128 numbers for keys and values, and stores 2 bytes per
+  number. How large is the cache for a document of 100,000 tokens? Two people ask about the same
+  document. What could they share?
+
+<Fragment slot="hint">Start with one token: 2 × 32 × 8 × 128 numbers.</Fragment>
+
+<Fragment slot="solution">
+  65,536 numbers per token, or 131,072 bytes. For 100,000 tokens that is 13.1 GB. If both prompts
+  start with the document and end with the question, they can share the keys and values of the whole
+  document. If the question comes first, they can share only what stands before it.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Reiner Pope and others, _Efficiently Scaling Transformer Inference_ (2022), [arXiv:2211.05102](https://arxiv.org/abs/2211.05102). Reading the prompt and writing the answer, treated as two different jobs.
+- Hugging Face, [_How caching works_](https://huggingface.co/docs/transformers/cache_explanation). How the library stores keys and values, with the shapes.

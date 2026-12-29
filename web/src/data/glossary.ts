@@ -572,7 +572,7 @@ const entries = {
     term: 'KV cache',
     short:
       'The stored keys and values of tokens already read, so that generating the next token does not process the whole text again.',
-    lesson: `${M04}/l07_modern_variants`,
+    lesson: `${M04}/l08_kv_cache`,
   },
   'mixture-of-experts': {
     term: 'Mixture of experts',

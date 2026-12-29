@@ -2,49 +2,46 @@
 
 > Module 4, Transformers · lesson 7 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/)
 
-What changed between the first GPTs and the models of 2026, each part in a few lines of NumPy: a KV
-cache, grouped-query and latent attention, a mixture of experts, tiled (flash) attention and
-linear attention.
+The [KV cache](../l08_kv_cache/) saves work and costs memory. This lesson shows how large models
+make that memory, or the work around it, smaller: grouped-query and latent attention, a mixture of
+experts, tiled (flash) attention and linear attention, each in a few lines of NumPy.
 
 ## What is here
 
-| File | What it does |
-| --- | --- |
-| `kv_cache.py` | A mini GPT with a KV cache and grouped-query attention, and the memory a cache needs. Start here. |
-| `variants.py` | Mixture of experts, tiled attention and linear attention. |
-| `with_transformers.py` | The same cache in Hugging Face Transformers, on a tiny random model. |
-| `measure.py` | Times one token with and without the cache and records `measured.json`. |
-| `export.py` | Writes `race.json`, `budget.json` and `measured.json`, the data of the page. |
-| `test_modern_variants.py` | Cached and plain models agree, tiled attention is exact, idle experts do no work. |
+| File                      | What it does                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| `grouped_query.py`        | A mini GPT with grouped-query attention, and the memory each design needs. Start here. |
+| `variants.py`             | Mixture of experts, tiled attention and linear attention.                              |
+| `with_transformers.py`    | Grouped-query attention in Hugging Face Transformers, on a tiny random model.          |
+| `export.py`               | Writes `budget.json` and `experts.json`, the data of the page.                         |
+| `test_modern_variants.py` | Cached and plain models agree, tiled attention is exact, idle experts do no work.      |
 
 ## Run it
 
 From the repository root:
 
 ```bash
-uv run python -m lessons.m04_transformer.l07_modern_variants.kv_cache   # the cache, and its size
+uv run python -m lessons.m04_transformer.l07_modern_variants.grouped_query   # shared keys, and four cache sizes
 uv run python -m lessons.m04_transformer.l07_modern_variants.variants   # the other three
 uv run python -m lessons.m04_transformer.l07_modern_variants.with_transformers   # the same with a library
-uv run python -m lessons.m04_transformer.l07_modern_variants.measure   # time it on your machine
 uv run python -m lessons.m04_transformer.l07_modern_variants.export   # regenerate the page's data
 uv run pytest lessons/m04_transformer/l07_modern_variants   # tests
 ```
 
-Each command takes a few seconds, `measure` about a minute. Nothing is downloaded.
+Each command takes a few seconds. Nothing is downloaded.
 
-Expected output of `kv_cache`:
+Expected output of `grouped_query`:
 
 ```text
-the first 12 tokens: [63, 52, 55, 52, 0, 3, 45, 38, 55, 52, 0, 38]
-same tokens with and without the cache: True
-positions computed without cache: 2010
-positions computed with cache:    63
+8 query heads, 8 key heads:  4096 numbers in the cache, right: True
+8 query heads, 2 key heads:  1024 numbers in the cache, right: True
+8 query heads, 1 key heads:   512 numbers in the cache, right: True
 
-cache of a DeepSeek-V3-sized model at 128,000 tokens:
-  multi-head      32768 numbers per token and layer    511.7 GB
-  grouped-query    4096 numbers per token and layer     64.0 GB
-  multi-query       256 numbers per token and layer      4.0 GB
-  latent            576 numbers per token and layer      9.0 GB
+cache of a model shaped like DeepSeek-V3, at 128,000 tokens:
+  multi-head     32768 per token and layer  511.7 GB, as large as the weights at     335,693 tokens
+  grouped-query   4096 per token and layer   64.0 GB, as large as the weights at   2,685,547 tokens
+  multi-query      256 per token and layer    4.0 GB, as large as the weights at  42,968,750 tokens
+  latent           576 per token and layer    9.0 GB, as large as the weights at  19,097,222 tokens
 ```
 
 And of `variants`:
@@ -61,17 +58,14 @@ token 4 goes to experts [1, 2] of 8
 
 ## How it works
 
-A causal mask means that a token never sees what comes after it, so its key and its value are
-final once it has been read. `CachedAttention` keeps them and lets only new tokens through the
-network. Over 60 generated tokens that is 63 positions of work instead of 2,010, with the same
-result. At a length of 512 tokens the recorded run took 465 ms per token without the cache and
-2.9 ms with it (NumPy on a cloud CPU; clock times differ on every machine, so the page shows the
-recorded file).
+The cache costs `2 · n_kv_head · d_head` numbers per token and layer. Queries are never stored, so
+`GroupedQueryAttention` keeps all its query heads and lets several of them share one key head and
+one value head. "right" in the output means that the model writes the same tokens with and without
+its cache.
 
-The cache costs `2 · n_kv_head · d_head` numbers per token and layer. Sharing key heads makes
-`n_kv_head` smaller. Latent attention stores one short vector per token and rebuilds keys and
-values from it. The sizes above use the shape in the DeepSeek-V3 report: 61 layers, 128 heads of
-128, a latent of 512 plus 64 numbers for the position, at 2 bytes per number. Only the "latent"
+Latent attention stores one short vector per token, from which keys and values can be made. The
+sizes above use the shape in the DeepSeek-V3 report: 61 layers, 128 heads of 128, a latent of 512
+plus 64 numbers for the position, at 2 bytes per number, and 671 billion weights. Only the "latent"
 row is the real model.
 
 `MixtureOfExperts` sends each token to its two best-scoring experts. `tiled_attention` returns
