@@ -4,9 +4,7 @@
 
 Each token asks a question and collects answers from the others: query, key and value.
 
-<!-- TODO(scaffold): once `pnpm capture m04_transformer/l01_attention_intuition` has run, embed the GIF here:
-![Attention, intuitively](../../../web/public/media/m04_transformer/l01_attention_intuition/PIECE.gif)
--->
+![A tour of six attention heads of GPT-2: a line runs from the token that asks to the token it looks at, from "it" to "animal", from "to" to "Mary"](../../../web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif)
 
 ## What is here
 

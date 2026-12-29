@@ -17,6 +17,7 @@ from lessons.m04_transformer.l02_self_attention.self_attention import (
     small_example,
     stack_heads,
 )
+from lessons.m04_transformer.l02_self_attention.with_pytorch import self_attention_torch
 
 
 def random_layer(rng, d_model=8, n_head=2):
@@ -125,6 +126,16 @@ def test_matches_pytorch_multihead_attention():
     assert np.allclose(ours["output"], expected[0].detach().numpy())
     for i, step in enumerate(ours["heads"]):
         assert np.allclose(step["weights"], expected_weights[0, i].detach().numpy())
+
+
+def test_pytorch_built_in_gives_the_same_head():
+    example = small_example()
+    x, head = example["x"], example["heads"][1]
+    for causal in (False, True):
+        mask = causal_mask(len(x)) if causal else None
+        ours = self_attention(x, head["w_q"], head["w_k"], head["w_v"], mask)["output"]
+        theirs = self_attention_torch(x, head["w_q"], head["w_k"], head["w_v"], causal=causal)
+        np.testing.assert_allclose(ours, theirs, atol=1e-6)
 
 
 def test_export_is_reproducible(tmp_data_dir):
