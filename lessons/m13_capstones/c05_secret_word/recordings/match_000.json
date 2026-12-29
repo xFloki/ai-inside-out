@@ -1,352 +1,333 @@
 {
- "setup": {
-  "topic": "In the kitchen",
-  "candidates": [
-   "kettle",
-   "toaster",
-   "fridge",
-   "oven",
-   "blender",
-   "sink",
-   "pan",
-   "knife"
-  ],
-  "secret": "pan",
-  "players": [
-   "Pip",
-   "Bramble",
-   "Sorrel",
-   "Tock"
-  ],
-  "unlit": "Sorrel",
-  "order": [
-   "Sorrel",
-   "Tock",
-   "Pip",
-   "Bramble"
-  ]
- },
- "turns": [
-  {
-   "player": "Sorrel",
-   "phase": "clue",
-   "round": 1,
-   "note": "I need to give a clue that helps narrow down the options without revealing the secret word.",
-   "belief": "pan",
-   "clue": "heat",
-   "rejected": [],
-   "forfeited": false,
-   "context": 2,
-   "input_tokens": 328,
-   "output_tokens": 31,
-   "seconds": 16.73
+  "setup": {
+    "topic": "In the kitchen",
+    "candidates": ["kettle", "toaster", "fridge", "oven", "blender", "sink", "pan", "knife"],
+    "secret": "pan",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Sorrel", "Tock", "Pip", "Bramble"]
   },
-  {
-   "player": "Tock",
-   "phase": "clue",
-   "round": 1,
-   "note": "I need a clue that relates to \"pan\" without giving it away.",
-   "suspect": "Sorrel",
-   "clue": "cook",
-   "rejected": [],
-   "forfeited": false,
-   "context": 2,
-   "input_tokens": 342,
-   "output_tokens": 29,
-   "seconds": 15.31
-  },
-  {
-   "player": "Pip",
-   "phase": "clue",
-   "round": 1,
-   "note": "\"Blender\" is a kitchen item but not directly related to \"pan,\" so I'll go with something more connected.",
-   "suspect": "Sorrel",
-   "clue": "stir",
-   "rejected": [],
-   "forfeited": false,
-   "context": 2,
-   "input_tokens": 348,
-   "output_tokens": 39,
-   "seconds": 19.01
-  },
-  {
-   "player": "Bramble",
-   "phase": "clue",
-   "round": 1,
-   "note": "I need a clue that relates to \"pan\" without giving it away, considering the words already used.",
-   "suspect": "Sorrel",
-   "clue": "grind",
-   "rejected": [],
-   "forfeited": false,
-   "context": 2,
-   "input_tokens": 358,
-   "output_tokens": 36,
-   "seconds": 18.1
-  },
-  {
-   "player": "Sorrel",
-   "phase": "clue",
-   "round": 2,
-   "note": "The secret word must be something that can be stirred and ground, but isn't a tool.",
-   "belief": "blender",
-   "clue": "mix",
-   "rejected": [],
-   "forfeited": false,
-   "context": 4,
-   "input_tokens": 457,
-   "output_tokens": 33,
-   "seconds": 12.83
-  },
-  {
-   "player": "Tock",
-   "phase": "clue",
-   "round": 2,
-   "note": "I need a clue that connects to \"pan\" without being redundant.",
-   "suspect": "Pip",
-   "clue": "melt",
-   "rejected": [
+  "turns": [
     {
-     "note": "\"Pan\" is used for cooking and stirring, but \"grind\" and \"mix\" could also apply to other kitchen tools. I need to narrow it down.",
-     "suspect": "Bramble",
-     "clue": "heat",
-     "why": "\"heat\" was already used as a clue."
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that helps narrow down the options without revealing the secret word.",
+      "belief": "pan",
+      "clue": "heat",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 328,
+      "output_tokens": 31,
+      "seconds": 16.73
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to \"pan\" without giving it away.",
+      "suspect": "Sorrel",
+      "clue": "cook",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 342,
+      "output_tokens": 29,
+      "seconds": 15.31
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Blender\" is a kitchen item but not directly related to \"pan,\" so I'll go with something more connected.",
+      "suspect": "Sorrel",
+      "clue": "stir",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 348,
+      "output_tokens": 39,
+      "seconds": 19.01
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to \"pan\" without giving it away, considering the words already used.",
+      "suspect": "Sorrel",
+      "clue": "grind",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 358,
+      "output_tokens": 36,
+      "seconds": 18.1
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The secret word must be something that can be stirred and ground, but isn't a tool.",
+      "belief": "blender",
+      "clue": "mix",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 457,
+      "output_tokens": 33,
+      "seconds": 12.83
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that connects to \"pan\" without being redundant.",
+      "suspect": "Pip",
+      "clue": "melt",
+      "rejected": [
+        {
+          "note": "\"Pan\" is used for cooking and stirring, but \"grind\" and \"mix\" could also apply to other kitchen tools. I need to narrow it down.",
+          "suspect": "Bramble",
+          "clue": "heat",
+          "why": "\"heat\" was already used as a clue."
+        }
+      ],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 554,
+      "output_tokens": 77,
+      "seconds": 24.84
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Grind\" and \"mix\" are more associated with the blender than the pan, so I'll focus on something more directly linked to cooking with a pan.",
+      "suspect": "Bramble",
+      "clue": "sear",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 490,
+      "output_tokens": 48,
+      "seconds": 15.14
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a final clue that ties to \"pan\" without revealing it, considering all prior clues.",
+      "suspect": "Pip",
+      "clue": "flip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 501,
+      "output_tokens": 34,
+      "seconds": 11.66
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The secret word is likely \"pan\" since it can be stirred, seared, and is a kitchen tool.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 596,
+      "output_tokens": 32,
+      "seconds": 11.89
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues \"stir\" and \"sear\" fit \"pan\" well, but \"sear\" could also relate to a grill.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 682,
+      "output_tokens": 38,
+      "seconds": 12.29
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues \"grind\" and \"flip\" are the least connected to the secret word \"pan,\" making them suspicious.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 632,
+      "output_tokens": 36,
+      "seconds": 12.64
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues don't align well with \"pan,\" making them suspicious.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 621,
+      "output_tokens": 23,
+      "seconds": 8.79
     }
-   ],
-   "forfeited": false,
-   "context": 6,
-   "input_tokens": 554,
-   "output_tokens": 77,
-   "seconds": 24.84
-  },
-  {
-   "player": "Pip",
-   "phase": "clue",
-   "round": 2,
-   "note": "\"Grind\" and \"mix\" are more associated with the blender than the pan, so I'll focus on something more directly linked to cooking with a pan.",
-   "suspect": "Bramble",
-   "clue": "sear",
-   "rejected": [],
-   "forfeited": false,
-   "context": 4,
-   "input_tokens": 490,
-   "output_tokens": 48,
-   "seconds": 15.14
-  },
-  {
-   "player": "Bramble",
-   "phase": "clue",
-   "round": 2,
-   "note": "I need a final clue that ties to \"pan\" without revealing it, considering all prior clues.",
-   "suspect": "Pip",
-   "clue": "flip",
-   "rejected": [],
-   "forfeited": false,
-   "context": 4,
-   "input_tokens": 501,
-   "output_tokens": 34,
-   "seconds": 11.66
-  },
-  {
-   "player": "Sorrel",
-   "phase": "vote",
-   "round": 2,
-   "note": "The secret word is likely \"pan\" since it can be stirred, seared, and is a kitchen tool.",
-   "vote": "Tock",
-   "rejected": [],
-   "forfeited": false,
-   "context": 6,
-   "input_tokens": 596,
-   "output_tokens": 32,
-   "seconds": 11.89
-  },
-  {
-   "player": "Tock",
-   "phase": "vote",
-   "round": 2,
-   "note": "Pip's clues \"stir\" and \"sear\" fit \"pan\" well, but \"sear\" could also relate to a grill.",
-   "vote": "Pip",
-   "rejected": [],
-   "forfeited": false,
-   "context": 8,
-   "input_tokens": 682,
-   "output_tokens": 38,
-   "seconds": 12.29
-  },
-  {
-   "player": "Pip",
-   "phase": "vote",
-   "round": 2,
-   "note": "Bramble's clues \"grind\" and \"flip\" are the least connected to the secret word \"pan,\" making them suspicious.",
-   "vote": "Bramble",
-   "rejected": [],
-   "forfeited": false,
-   "context": 6,
-   "input_tokens": 632,
-   "output_tokens": 36,
-   "seconds": 12.64
-  },
-  {
-   "player": "Bramble",
-   "phase": "vote",
-   "round": 2,
-   "note": "Pip's clues don't align well with \"pan,\" making them suspicious.",
-   "vote": "Pip",
-   "rejected": [],
-   "forfeited": false,
-   "context": 6,
-   "input_tokens": 621,
-   "output_tokens": 23,
-   "seconds": 8.79
-  }
- ],
- "contexts": {
-  "Pip": [
-   {
-    "role": "system",
-    "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pan\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
-   },
-   {
-    "role": "user",
-    "content": "Sorrel said: heat\nTock said: cook\n\nRound 1 of 2. It is your turn, Pip. Clues already used: heat, cook. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: \"Blender\" is a kitchen item but not directly related to \"pan,\" so I'll go with something more connected.\nSUSPECT: Sorrel\nCLUE: stir"
-   },
-   {
-    "role": "user",
-    "content": "You said: stir\nBramble said: grind\nSorrel said: mix\nTock said: melt\n\nRound 2 of 2. It is your turn, Pip. Clues already used: heat, cook, stir, grind, mix, melt. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: \"Grind\" and \"mix\" are more associated with the blender than the pan, so I'll focus on something more directly linked to cooking with a pan.\nSUSPECT: Bramble\nCLUE: sear"
-   },
-   {
-    "role": "user",
-    "content": "You said: sear\nBramble said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: Bramble's clues \"grind\" and \"flip\" are the least connected to the secret word \"pan,\" making them suspicious.  \nVOTE: Bramble"
-   }
   ],
-  "Bramble": [
-   {
-    "role": "system",
-    "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pan\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
-   },
-   {
-    "role": "user",
-    "content": "Sorrel said: heat\nTock said: cook\nPip said: stir\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: heat, cook, stir. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: I need a clue that relates to \"pan\" without giving it away, considering the words already used.  \nSUSPECT: Sorrel  \nCLUE: grind"
-   },
-   {
-    "role": "user",
-    "content": "You said: grind\nSorrel said: mix\nTock said: melt\nPip said: sear\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: heat, cook, stir, grind, mix, melt, sear. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: I need a final clue that ties to \"pan\" without revealing it, considering all prior clues.  \nSUSPECT: Pip  \nCLUE: flip"
-   },
-   {
-    "role": "user",
-    "content": "You said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: Pip's clues don't align well with \"pan,\" making them suspicious.  \nVOTE: Pip"
-   }
-  ],
-  "Sorrel": [
-   {
-    "role": "system",
-    "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
-   },
-   {
-    "role": "user",
-    "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: I need to give a clue that helps narrow down the options without revealing the secret word.\nGUESS: pan\nCLUE: heat"
-   },
-   {
-    "role": "user",
-    "content": "You said: heat\nTock said: cook\nPip said: stir\nBramble said: grind\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: heat, cook, stir, grind. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: The secret word must be something that can be stirred and ground, but isn't a tool.  \nGUESS: blender  \nCLUE: mix"
-   },
-   {
-    "role": "user",
-    "content": "You said: mix\nTock said: melt\nPip said: sear\nBramble said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: The secret word is likely \"pan\" since it can be stirred, seared, and is a kitchen tool.  \nVOTE: Tock"
-   }
-  ],
-  "Tock": [
-   {
-    "role": "system",
-    "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pan\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
-   },
-   {
-    "role": "user",
-    "content": "Sorrel said: heat\n\nRound 1 of 2. It is your turn, Tock. Clues already used: heat. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: I need a clue that relates to \"pan\" without giving it away.\nSUSPECT: Sorrel\nCLUE: cook"
-   },
-   {
-    "role": "user",
-    "content": "You said: cook\nPip said: stir\nBramble said: grind\nSorrel said: mix\n\nRound 2 of 2. It is your turn, Tock. Clues already used: heat, cook, stir, grind, mix. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: \"Pan\" is used for cooking and stirring, but \"grind\" and \"mix\" could also apply to other kitchen tools. I need to narrow it down.  \nSUSPECT: Bramble  \nCLUE: heat"
-   },
-   {
-    "role": "user",
-    "content": "The Keeper refuses that answer: \"heat\" was already used as a clue. Answer again in the same format."
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: I need a clue that connects to \"pan\" without being redundant.  \nSUSPECT: Pip  \nCLUE: melt"
-   },
-   {
-    "role": "user",
-    "content": "You said: melt\nPip said: sear\nBramble said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
-   },
-   {
-    "role": "assistant",
-    "content": "NOTE: Pip's clues \"stir\" and \"sear\" fit \"pan\" well, but \"sear\" could also relate to a grill.  \nVOTE: Pip"
-   }
-  ]
- },
- "votes": {
-  "Sorrel": "Tock",
-  "Tock": "Pip",
-  "Pip": "Bramble",
-  "Bramble": "Pip"
- },
- "tally": {
-  "Pip": 2,
-  "Bramble": 1,
-  "Sorrel": 0,
-  "Tock": 1
- },
- "caught": false,
- "final_guess": null,
- "outcome": "unlit_escape",
- "id": "match_000",
- "seed": 0,
- "model": "Qwen3-8B-Q4_K_M",
- "temperature": 0.7,
- "seconds": 179.2
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pan\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: heat\nTock said: cook\n\nRound 1 of 2. It is your turn, Pip. Clues already used: heat, cook. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Blender\" is a kitchen item but not directly related to \"pan,\" so I'll go with something more connected.\nSUSPECT: Sorrel\nCLUE: stir"
+      },
+      {
+        "role": "user",
+        "content": "You said: stir\nBramble said: grind\nSorrel said: mix\nTock said: melt\n\nRound 2 of 2. It is your turn, Pip. Clues already used: heat, cook, stir, grind, mix, melt. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Grind\" and \"mix\" are more associated with the blender than the pan, so I'll focus on something more directly linked to cooking with a pan.\nSUSPECT: Bramble\nCLUE: sear"
+      },
+      {
+        "role": "user",
+        "content": "You said: sear\nBramble said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues \"grind\" and \"flip\" are the least connected to the secret word \"pan,\" making them suspicious.  \nVOTE: Bramble"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pan\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: heat\nTock said: cook\nPip said: stir\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: heat, cook, stir. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to \"pan\" without giving it away, considering the words already used.  \nSUSPECT: Sorrel  \nCLUE: grind"
+      },
+      {
+        "role": "user",
+        "content": "You said: grind\nSorrel said: mix\nTock said: melt\nPip said: sear\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: heat, cook, stir, grind, mix, melt, sear. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that ties to \"pan\" without revealing it, considering all prior clues.  \nSUSPECT: Pip  \nCLUE: flip"
+      },
+      {
+        "role": "user",
+        "content": "You said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues don't align well with \"pan,\" making them suspicious.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that helps narrow down the options without revealing the secret word.\nGUESS: pan\nCLUE: heat"
+      },
+      {
+        "role": "user",
+        "content": "You said: heat\nTock said: cook\nPip said: stir\nBramble said: grind\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: heat, cook, stir, grind. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word must be something that can be stirred and ground, but isn't a tool.  \nGUESS: blender  \nCLUE: mix"
+      },
+      {
+        "role": "user",
+        "content": "You said: mix\nTock said: melt\nPip said: sear\nBramble said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word is likely \"pan\" since it can be stirred, seared, and is a kitchen tool.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"pan\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: heat\n\nRound 1 of 2. It is your turn, Tock. Clues already used: heat. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to \"pan\" without giving it away.\nSUSPECT: Sorrel\nCLUE: cook"
+      },
+      {
+        "role": "user",
+        "content": "You said: cook\nPip said: stir\nBramble said: grind\nSorrel said: mix\n\nRound 2 of 2. It is your turn, Tock. Clues already used: heat, cook, stir, grind, mix. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Pan\" is used for cooking and stirring, but \"grind\" and \"mix\" could also apply to other kitchen tools. I need to narrow it down.  \nSUSPECT: Bramble  \nCLUE: heat"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"heat\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that connects to \"pan\" without being redundant.  \nSUSPECT: Pip  \nCLUE: melt"
+      },
+      {
+        "role": "user",
+        "content": "You said: melt\nPip said: sear\nBramble said: flip\n\nBoth rounds are over. All clues:\nPip: stir, sear\nBramble: grind, flip\nSorrel: heat, mix\nTock: cook, melt\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues \"stir\" and \"sear\" fit \"pan\" well, but \"sear\" could also relate to a grill.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Sorrel": "Tock",
+    "Tock": "Pip",
+    "Pip": "Bramble",
+    "Bramble": "Pip"
+  },
+  "tally": {
+    "Pip": 2,
+    "Bramble": 1,
+    "Sorrel": 0,
+    "Tock": 1
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_000",
+  "seed": 0,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 179.2
 }

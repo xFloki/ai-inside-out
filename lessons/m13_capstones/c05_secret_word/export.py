@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -31,13 +32,13 @@ from lessons.m13_capstones.c05_secret_word.bots import (
     make_bots,
 )
 from lessons.m13_capstones.c05_secret_word.game import PLAYERS, ROUNDS, deal, play_match
-from lessons.m13_capstones.c05_secret_word.record import RECORDINGS
+from lessons.m13_capstones.c05_secret_word.record import LEAKY, RECORDINGS
 from lessons.m13_capstones.c05_secret_word.words import PACKS
 
 LESSON = lesson_id_of(__file__)  # "m13_capstones/c05_secret_word"
 SEED = 0
 BOT_DEALS = 800
-CAUTION_SWEEP = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
+CAUTION_SWEEP = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 OUTCOMES = ("lit_win", "unlit_steal", "unlit_escape")
 
 #: Recordings shown in full on the page, in this order. The first one opens the lesson.
@@ -45,8 +46,8 @@ SHOWCASE: tuple[str, ...] = ()
 MAX_SHOWN = 6
 
 
-def load_recordings() -> list[dict[str, Any]]:
-    paths = sorted(RECORDINGS.glob("match_*.json"))
+def load_recordings(folder: Path = RECORDINGS) -> list[dict[str, Any]]:
+    paths = sorted(folder.glob("match_*.json"))
     return [json.loads(path.read_text(encoding="utf-8")) for path in paths]
 
 
@@ -126,16 +127,46 @@ def bot_outcomes(strength: dict[str, np.ndarray], caution: float | None = None) 
     return counts
 
 
-def build_stats(recordings: list[dict[str, Any]], strength: dict[str, np.ndarray]) -> dict:
+def build_stats(
+    recordings: list[dict[str, Any]], leaky: list[dict[str, Any]], strength: dict[str, np.ndarray]
+) -> dict:
     """Payload of ``stats.json``."""
+    same_deals = {record["seed"] for record in leaky}
     return {
         "llm": llm_stats(recordings),
+        # The leak experiment: the same deals with and without private notes forwarded to all.
+        "leak": {
+            "isolated": llm_stats([r for r in recordings if r["seed"] in same_deals]),
+            "leaky": llm_stats(leaky),
+        },
         "bots": {"deals": BOT_DEALS, "rates": _rates(bot_outcomes(strength))},
         "caution_sweep": [
             {"caution": caution, **_rates(bot_outcomes(strength, caution))}
             for caution in CAUTION_SWEEP
         ],
     }
+
+
+def reference_matches(strength: dict[str, np.ndarray], n: int = 24) -> list[dict[str, Any]]:
+    """Bot matches the browser port must reproduce move by move (web tests check it)."""
+    matches = []
+    for seed in range(n):
+        pack = PACKS[seed % len(PACKS)]
+        setup = deal(make_rng(seed), pack.topic, pack.candidates)
+        match = play_match(setup, make_bots(setup, pack, strength[pack.topic]))
+        matches.append(
+            {
+                "topic": setup.topic,
+                "secret": setup.secret,
+                "unlit": setup.unlit,
+                "first": setup.first,
+                "clues": [clue.word for clue in match.clues],
+                "votes": match.votes,
+                "final_guess": match.final_guess,
+                "outcome": match.outcome,
+            }
+        )
+    return matches
 
 
 def build_live(strength: dict[str, np.ndarray]) -> dict[str, Any]:
@@ -155,6 +186,7 @@ def build_live(strength: dict[str, np.ndarray]) -> dict[str, Any]:
             }
             for pack in PACKS
         ],
+        "reference": reference_matches(strength),
     }
 
 
@@ -164,7 +196,7 @@ def main() -> None:
     strength = associations.load()
     payloads = [
         ("matches", build_matches(recordings)),
-        ("stats", build_stats(recordings, strength)),
+        ("stats", build_stats(recordings, load_recordings(LEAKY), strength)),
         ("live", build_live(strength)),
     ]
     for name, payload in payloads:

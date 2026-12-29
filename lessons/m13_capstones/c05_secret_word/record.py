@@ -21,11 +21,12 @@ from typing import Any
 
 from lessons.common.llm import LLM, get_llm
 from lessons.common.seeds import make_rng
-from lessons.m13_capstones.c05_secret_word.agents import LLMPlayer
+from lessons.m13_capstones.c05_secret_word.agents import LLMPlayer, leak
 from lessons.m13_capstones.c05_secret_word.game import Match, Move, deal, play_match
 from lessons.m13_capstones.c05_secret_word.words import PACKS
 
 RECORDINGS = Path(__file__).parent / "recordings"
+LEAKY = Path(__file__).parent / "recordings_leaky"  # same deals, private notes forwarded to all
 
 
 def _move(move: Move) -> dict[str, Any]:
@@ -91,7 +92,7 @@ def to_record(match: Match, players: dict[str, LLMPlayer]) -> dict[str, Any]:
 # endregion
 
 
-def record_match(llm: LLM, seed: int, temperature: float) -> dict[str, Any]:
+def record_match(llm: LLM, seed: int, temperature: float, *, leaky: bool = False) -> dict[str, Any]:
     """Deal and play one match. The seed fixes the deal and, where the backend allows, the sampling."""
     rng = make_rng(seed)
     pack = PACKS[seed % len(PACKS)]
@@ -100,11 +101,14 @@ def record_match(llm: LLM, seed: int, temperature: float) -> dict[str, Any]:
         name: LLMPlayer(name, llm, temperature=temperature, seed=1000 * seed + 100 * seat)
         for seat, name in enumerate(setup.players)
     }
+    if leaky:
+        leak(players)
     started = time.perf_counter()
     match = play_match(setup, players)
     record = to_record(match, players)
     record["id"] = f"match_{seed:03d}"
     record["seed"] = seed
+    record["leaky"] = leaky
     record["model"] = llm.model
     record["temperature"] = temperature
     record["seconds"] = round(time.perf_counter() - started, 1)
@@ -116,17 +120,19 @@ def main() -> None:
     parser.add_argument("--matches", type=int, default=8, help="how many matches to play")
     parser.add_argument("--start", type=int, default=0, help="seed of the first match")
     parser.add_argument("--temperature", type=float, default=0.7)
-    parser.add_argument("--out", type=Path, default=RECORDINGS)
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--leaky", action="store_true", help="forward private notes to everyone")
     args = parser.parse_args()
 
     llm = get_llm()
+    args.out = args.out or (LEAKY if args.leaky else RECORDINGS)
     args.out.mkdir(parents=True, exist_ok=True)
     for seed in range(args.start, args.start + args.matches):
         path = args.out / f"match_{seed:03d}.json"
         if path.exists():
             print(f"{path.name}: already recorded, skipping")
             continue
-        record = record_match(llm, seed, args.temperature)
+        record = record_match(llm, seed, args.temperature, leaky=args.leaky)
         path.write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         setup = record["setup"]
         print(

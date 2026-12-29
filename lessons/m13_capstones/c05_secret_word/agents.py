@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass, field
 
 from lessons.common.llm import LLM, Message
-from lessons.m13_capstones.c05_secret_word.game import Move, View
+from lessons.m13_capstones.c05_secret_word.game import Clue, Move, View
 
 RULES = """\
 You are {me}, one of four lantern keepers playing a word game around a fire. The players, in seat order: {players}.
@@ -123,17 +123,22 @@ class LLMPlayer:
     max_tokens: int = 90
     messages: list[Message] = field(default_factory=list)
     calls: list[Call] = field(default_factory=list)
+    overhears: dict[str, LLMPlayer] | None = None  # the leak experiment, see `leak`
+    clue_replies: dict[int, str] = field(default_factory=dict)  # round -> full reply
     _heard: int = 0  # how many public clues are already in this player's context
 
     # region: tell
     def _news(self, view: View) -> str:
         """Public clues this player has not been told yet, as one sentence each."""
         new, self._heard = view.clues[self._heard :], len(view.clues)
-        lines = [
-            f"{'You' if clue.player == self.name else clue.player} said: {clue.word}"
-            for clue in new
-        ]
-        return "\n".join(lines)
+        return "\n".join(self._heard_as(clue) for clue in new)
+
+    def _heard_as(self, clue: Clue) -> str:
+        if clue.player == self.name:
+            return f"You said: {clue.word}"
+        if self.overhears:  # the bug: pass on the whole reply instead of the public clue
+            return f"{clue.player} said: {self.overhears[clue.player].clue_replies[clue.round]}"
+        return f"{clue.player} said: {clue.word}"
 
     def _user_turn(self, view: View, error: str | None) -> str:
         if error:
@@ -172,6 +177,8 @@ class LLMPlayer:
         )
         # The whole reply, private note included, goes back into this player's context only.
         self.messages.append(Message.assistant(reply.text))
+        if view.phase == "clue":
+            self.clue_replies[view.round] = reply.text
         return parse_reply(reply.text, view)
 
     # endregion
@@ -184,3 +191,13 @@ class LLMPlayer:
 
     def guess_secret(self, view: View, error: str | None = None) -> Move:
         return self._act(view, error)
+
+
+def leak(players: dict[str, LLMPlayer]) -> None:
+    """Break the isolation on purpose: everyone now hears each other's full replies.
+
+    This is the bug of an orchestrator that forwards whole messages between agents instead
+    of the one field that was meant to be public.
+    """
+    for player in players.values():
+        player.overhears = players

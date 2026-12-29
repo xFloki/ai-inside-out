@@ -10,7 +10,12 @@ import pytest
 from lessons.common.llm import ScriptedLLM
 from lessons.common.seeds import make_rng
 from lessons.m13_capstones.c05_secret_word import associations, export
-from lessons.m13_capstones.c05_secret_word.agents import LLMPlayer, parse_reply, system_prompt
+from lessons.m13_capstones.c05_secret_word.agents import (
+    LLMPlayer,
+    leak,
+    parse_reply,
+    system_prompt,
+)
 from lessons.m13_capstones.c05_secret_word.bots import AssociationBot, belief, make_bots
 from lessons.m13_capstones.c05_secret_word.game import (
     PASS,
@@ -85,6 +90,14 @@ def test_private_notes_stay_in_their_own_context():
         told = "\n".join(m.content for m in players[other].messages if m.role == "user")
         assert pips_note not in told
         assert "Pip said: steam" in told  # the clue itself is public
+
+
+def test_forwarding_whole_replies_leaks_the_secret():
+    players = scripted_players(SCRIPT)
+    leak(players)
+    play_match(SETUP, players)
+    told = "\n".join(m.content for m in players["Sorrel"].messages if m.role == "user")
+    assert "it is the kettle" in told  # Pip's private note, now in the unlit's context
 
 
 def test_system_prompts_differ_only_in_the_role_paragraph():

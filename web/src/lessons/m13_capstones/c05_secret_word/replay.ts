@@ -141,7 +141,8 @@ export function frameAt(match: Match, step: number, stepT = 1): Frame {
   const clues = clueTurns(match);
   const votes = voteTurns(match);
   const speakingIndex = step >= FIRST_CLUE && step < VOTE ? step - FIRST_CLUE : -1;
-  const heard = step < FIRST_CLUE ? 0 : Math.min(N_CLUES, step - FIRST_CLUE + (stepT >= CLUE_AT ? 1 : 0));
+  const heard =
+    step < FIRST_CLUE ? 0 : Math.min(N_CLUES, step - FIRST_CLUE + (stepT >= CLUE_AT ? 1 : 0));
 
   const cast = step < VOTE ? 0 : step > VOTE ? votes.length : votesCastAt(stepT, votes.length);
   const shownVotes: Record<string, string> = {};
@@ -181,7 +182,10 @@ export function votesCastAt(stepT: number, n: number): number {
 }
 
 /** The messages a player's model had read when it produced turn `index`, and its answer. */
-export function contextOf(match: Match, index: number): { read: ContextMessage[]; answer: ContextMessage | null } {
+export function contextOf(
+  match: Match,
+  index: number,
+): { read: ContextMessage[]; answer: ContextMessage | null } {
   const turn = match.turns[index];
   const all = match.contexts[turn.player] ?? [];
   return { read: all.slice(0, turn.context), answer: all[turn.context] ?? null };
@@ -235,4 +239,9 @@ export function isPublicLine(label: string, phase: Phase): boolean {
     (label === 'VOTE' && phase === 'vote') ||
     (label === 'GUESS' && phase === 'guess')
   );
+}
+
+/** The Keeper's message without its reminder of the answer format, which is the same every time. */
+export function trimFormat(content: string): string {
+  return content.replace(/\s*Answer in exactly this format:[\s\S]*$/, '');
 }
