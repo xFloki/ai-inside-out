@@ -10,7 +10,27 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { CodeFromRepo, Exercise, Term } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import BoundarySketch from '@lessons/m01_learning_from_data/l02_classification/BoundarySketch.astro';
+import SigmoidSketch from '@lessons/m01_learning_from_data/l02_classification/SigmoidSketch.astro';
 import Quiz from '@kit/Quiz.svelte';
 import { lessonHref } from '@core/paths';
 import BoundaryTrainer from '@lessons/m01_learning_from_data/l02_classification/BoundaryTrainer.svelte';
@@ -22,107 +42,195 @@ Linear regression answers "how much?". Most questions people put to a model are 
 
 ## The idea in one sentence
 
-A classifier turns a weighted sum of its inputs into a probability with the sigmoid, and it learns by paying minus the logarithm of the probability it gave to the right answer.
+<KeyIdea>
+  A classifier turns a <span class="k-param">weighted sum</span> of its inputs into a <span class="k-prob">probability</span> with the sigmoid, and it learns by paying a <span class="k-grad">loss</span>: minus the logarithm of the probability it gave to the right answer.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From a point to a loss"
+      steps={[
+        { label: 'Weigh', note: 'z = w · x + b = 1.5', kind: 'param' },
+        { label: 'Squash', note: 'p = σ(1.5) = 0.82', kind: 'prob' },
+        { label: 'Charge', note: '−ln 0.82 = 0.20', kind: 'grad' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
 Every point in the piece above has two coordinates, $x_1$ and $x_2$, and a class: 0 or 1. The model has three parameters: two weights and a bias. Freeze them at $\mathbf{w} = (2, -1)$ and $b = 0.5$, and follow the point $(1, 1)$, whose class is 1.
 
-1. **Weigh the inputs.** $z = 2 \cdot 1 + (-1) \cdot 1 + 0.5 = 1.5$. This number is the <Term id="logit">logit</Term>. Its sign says which class the model leans to, and its size says how strongly.
-2. **Squash it into a probability.** The sigmoid function, $1 / (1 + e^{-z})$, gives $1 / (1 + e^{-1.5}) = 0.82$. The model says: class 1, with probability 82%.
-3. **Charge for the answer.** The true class is 1 and the model gave it 0.82, so the loss is $-\ln 0.82 = 0.20$.
+<Walkthrough label="One point, from its coordinates to its loss">
+<WalkStep title="Weigh the inputs">
+$z = 2 \cdot 1 + (-1) \cdot 1 + 0.5 = 1.5$. This number is the <Term id="logit">logit</Term>. Its sign says which class the model leans to, and its size says how strongly.
 
-The same three steps on four points:
+<Fragment slot="visual">
+  <BoundarySketch alt="A plane split by a slanted line. The point (1, 1) is on the class 1 side, and the weight arrow leaves the line at a right angle towards that side." />
+</Fragment>
+</WalkStep>
+<WalkStep title="Squash it into a probability">
+The sigmoid function, $1 / (1 + e^{-z})$, gives $1 / (1 + e^{-1.5}) = 0.82$. The model says: class 1, with probability 82%.
 
-| Point        | Class | Logit $z$ | p(class 1) | p(true class) | Loss |
-| ------------ | ----- | --------- | ---------- | ------------- | ---- |
-| $(1, 1)$     | 1     | 1.5       | 0.82       | 0.82          | 0.20 |
-| $(2, 0.5)$   | 1     | 4.0       | 0.98       | 0.98          | 0.02 |
-| $(-1, 0.5)$  | 0     | −2.0      | 0.12       | 0.88          | 0.13 |
-| $(0.5, 2.5)$ | 1     | −1.0      | 0.27       | 0.27          | 1.31 |
+<Fragment slot="visual">
+  <SigmoidSketch
+    at={1.5}
+    alt="The sigmoid, an S-shaped curve from 0 to 1. A logit of 1.5 reads as a probability of 0.82."
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Charge for the answer">
+The true class is 1 and the model gave it 0.82, so the loss is $-\ln 0.82 = 0.20$.
+
+For a point of class 0, the probability of the true class is $1 - p$. The third point has $p = 0.12$, so its true class gets 0.88.
+
+<Fragment slot="visual">
+
+| Point        | Class | Logit | p(true class) | Loss |
+| ------------ | ----- | ----- | ------------- | ---- |
+| $(1, 1)$     | 1     | 1.5   | 0.82          | 0.20 |
+| $(2, 0.5)$   | 1     | 4.0   | 0.98          | 0.02 |
+| $(-1, 0.5)$  | 0     | −2.0  | 0.88          | 0.13 |
+| $(0.5, 2.5)$ | 1     | −1.0  | 0.27          | 1.31 |
+
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 The mean loss is 0.41. Three points are on the correct side and cost little. The fourth is on the wrong side and pays 1.31, which is 79% of the total. That is the design: the loss is small when the model is right and sure, and it grows fast when the model is wrong and sure.
 
 ## Inside
 
-**The logit is a dot product.** For inputs $\mathbf{x}$, weights $\mathbf{w}$ and bias $b$:
+The same path as formulas and code, plus the step that makes the model learn. With all four parts it is called **logistic regression**: despite the name, it classifies.
 
-$$
-z = \mathbf{w} \cdot \mathbf{x} + b
-$$
+<Walkthrough label="The four parts of logistic regression">
+<WalkStep title="The logit is a dot product">
+This is linear regression's formula, unchanged: inputs $\mathbf{x}$, weights $\mathbf{w}$ and bias $b$. A positive $z$ leans to class 1, a negative $z$ to class 0.
 
-This is linear regression's formula, unchanged. With the two steps that follow it, the model is called **logistic regression**: despite the name, it classifies. A positive $z$ leans to class 1, a negative $z$ to class 0.
+The sigmoid then maps any number into the range from 0 to 1: $\sigma(0) = 0.5$, $\sigma(4) = 0.98$, $\sigma(-4) = 0.02$. It never reaches 0 or 1, so the model is never completely certain.
 
-**The sigmoid turns it into a probability.**
+In the code, look for the single `@`: it computes the logits of every point at once.
 
-$$
-p = \sigma(z) = \frac{1}{1 + e^{-z}}
-$$
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} z &= \kparam{\mathbf{w}} \cdot \ktoken{\mathbf{x}} + \kparam{b} \\[0.6em] \kprob{p} &= \sigma(z) = \frac{1}{1 + e^{-z}} \end{aligned}`}
+    legend={[
+      { kind: 'token', symbol: String.raw`\mathbf{x}`, text: 'the inputs' },
+      { kind: 'param', symbol: String.raw`\mathbf{w}, b`, text: 'the parameters' },
+      { kind: 'prob', symbol: 'p', text: 'p(class 1)' },
+    ]}
+  />
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l02_classification/logistic.py"
+    region="predict"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The loss is the cross-entropy">
+The <Term id="cross-entropy">cross-entropy</Term> of $N$ points with labels $y_i$ is the average of one loss $\ell_i$ per point.
 
-It maps any number into the range from 0 to 1: $\sigma(0) = 0.5$, $\sigma(4) = 0.98$, $\sigma(-4) = 0.02$. It never reaches 0 or 1, so the model is never completely certain.
+Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class. That is the surprise from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>.
 
-**The decision boundary is where $z = 0$.** There the model says 50%. With two inputs, the points where $2x_1 - x_2 + 0.5 = 0$ form a straight line. The weights set its direction, because $\mathbf{w}$ is perpendicular to the line and points to the class 1 side, and the bias slides it. Multiplying $\mathbf{w}$ and $b$ by 10 leaves the line where it is and makes every probability more extreme. In the piece, that is the band where the green fades in, around the line, getting narrower as training goes on.
+The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 or 1.
 
-**The loss is the <Term id="cross-entropy">cross-entropy</Term>.** For $N$ points with labels $y_i$, it is the average of one loss $\ell_i$ per point:
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}} &= \frac{1}{N} \sum_{i=1}^{N} \kgrad{\ell_i} \\[0.4em] \kgrad{\ell_i} &= -\bigl[ y_i \ln \kprob{p_i} \\ &\qquad + (1 - y_i) \ln(1 - \kprob{p_i}) \bigr] \end{aligned}`}
+  />
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l02_classification/logistic.py"
+    region="loss"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The gradient is the error times the input">
+The slope of one point's loss along its logit is exactly $p_i - y_i$, its error: the logarithm cancels the slope of the sigmoid. Nothing is squared, so there is no factor 2 this time. Each point pulls on the weights with a strength equal to that error. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
 
-$$
-\begin{aligned}
-\mathcal{L} &= \frac{1}{N} \sum_{i=1}^{N} \ell_i \\[6pt]
-\ell_i &= -\bigl[ y_i \ln p_i + (1 - y_i) \ln(1 - p_i) \bigr]
-\end{aligned}
-$$
+In the code, `p - y` is the error of every point, and `X.T @ error` adds up error times input.
 
-Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class, averaged over the points. That is the surprise from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>. Move the logit below and watch that single number.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kgrad{\frac{\partial \mathcal{L}}{\partial \mathbf{w}}} &= \frac{1}{N} \sum_{i=1}^{N} (\kprob{p_i} - y_i)\, \ktoken{\mathbf{x}_i} \\[0.4em] \kgrad{\frac{\partial \mathcal{L}}{\partial b}} &= \frac{1}{N} \sum_{i=1}^{N} (\kprob{p_i} - y_i) \end{aligned}`}
+  />
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l02_classification/logistic.py"
+    region="gradient"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Gradient descent does the rest">
+Start at $\mathbf{w} = (0, 0)$, $b = 0$. Every probability is 0.5, so the loss starts at 0.69 on any dataset. Then <Term id="gradient-descent">gradient descent</Term> repeats the update, where $\eta$ is the <Term id="learning-rate">learning rate</Term>.
 
-<LossExplainer client:visible />
+On Blobs with $\eta = 1$, 200 steps bring the loss to 0.07 with 117 of 120 points on the correct side.
 
-Sure and right costs almost nothing. A shrug ($p = 0.5$) costs $\ln 2 = 0.69$. Sure and wrong has no ceiling: a logit of 6 for a point of class 0 costs 6.0, and the loss keeps growing by about 1 for every extra unit of logit.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kparam{\mathbf{w}} &\leftarrow \kparam{\mathbf{w}} - \eta\, \kgrad{\frac{\partial \mathcal{L}}{\partial \mathbf{w}}} \\[0.4em] \kparam{b} &\leftarrow \kparam{b} - \eta\, \kgrad{\frac{\partial \mathcal{L}}{\partial b}} \end{aligned}`}
+    legend={[
+      { kind: 'param', symbol: String.raw`\mathbf{w}, b`, text: 'the parameters' },
+      { kind: 'grad', symbol: String.raw`\partial \mathcal{L}`, text: 'their slopes' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-**The gradient is the error times the input.**
+### The price of being sure and wrong
 
-$$
-\begin{aligned}
-\frac{\partial \mathcal{L}}{\partial \mathbf{w}} &= \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)\, \mathbf{x}_i \\[6pt]
-\frac{\partial \mathcal{L}}{\partial b} &= \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)
-\end{aligned}
-$$
+<Predict
+  client:visible
+  id="m01-l02-sure-and-wrong"
+  question="A point belongs to class 0, but the model gives it a logit of 6: it is almost certain of class 1. A shrug, with p = 0.5, costs 0.69. What does this one cost?"
+  answer={6}
+  min={0}
+  max={10}
+  step={0.5}
+  tolerance={0.5}
+  explain="The model gave the true class a probability of 0.0025, and −ln 0.0025 is 6.0. Past this point the loss grows by about 1 for every extra unit of logit, with no ceiling."
+/>
 
-Each point pulls on the weights with a strength equal to its error, $p_i - y_i$. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
+<Spread ratio="visual">
+Move the logit and watch that single number.
 
-**<Term id="gradient-descent">Gradient descent</Term> does the rest.** Start at $\mathbf{w} = (0, 0)$, $b = 0$. Every probability is 0.5, so the loss starts at 0.69 on any dataset. Then repeat $\mathbf{w} \leftarrow \mathbf{w} - \eta\, \partial \mathcal{L} / \partial \mathbf{w}$, and the same for $b$, where $\eta$ is the <Term id="learning-rate">learning rate</Term>. On Blobs with $\eta = 1$, 200 steps bring the loss to 0.07 with 117 of 120 points on the correct side.
+Sure and right costs almost nothing. A shrug costs $\ln 2 = 0.69$. Sure and wrong has no ceiling: the loss keeps growing by about 1 for every extra unit of logit.
 
-**More than two classes need one more idea.** With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
+<Fragment slot="visual">
+  <LossExplainer client:visible />
+</Fragment>
+</Spread>
 
-**And that is the limit of this model.** Whatever the weights, the boundary is a straight line. Switch the piece to Moons and it stops at 101 of 120 (102 with more training). No straight line gets more than 106. On Circles, where one class surrounds the other, it gets 71 of 120 and a loss of 0.68, hardly better than the 0.69 of knowing nothing. More steps do not help, because no straight line separates a ring from its center. Bending the boundary takes a model that can bend, and that is the neural network of module 2.
+### The boundary is a straight line
+
+The decision boundary is where $z = 0$. There the model says 50%. With two inputs, the points where $2x_1 - x_2 + 0.5 = 0$ form a straight line. The weights set its direction, because $\mathbf{w}$ is perpendicular to the line and points to the class 1 side, and the bias slides it.
+
+Multiplying $\mathbf{w}$ and $b$ by 10 leaves the line where it is and makes every probability more extreme. In the first piece, that is the band where the green fades in, around the line, getting narrower as training goes on.
+
+**That is also the limit of this model.** Whatever the weights, the boundary is a straight line. With the learning rate at 1, switch the piece to each dataset and train to the end:
+
+<Stats>
+  <Stat value="117 of 120" label="Blobs: two groups that a line can separate, almost" />
+  <Stat value="101 of 120" label="Moons: 102 with more training; no line gets more than 106" />
+  <Stat value="71 of 120" label="Circles: a loss of 0.68, against 0.69 for knowing nothing" />
+</Stats>
+
+On Circles one class surrounds the other. More steps do not help, because no straight line separates a ring from its center. Bending the boundary takes a model that can bend, and that is the neural network of module 2.
+
+### More than two classes
+
+With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
 
 ## Code
 
-The whole model is six short functions in `logistic.py`, shown below. The sigmoid, then the logit of every point, then the two combined into a probability. Look for the single `@`: it computes the logits of every point at once.
+You have read the logits, the loss and the gradient. Training is the loop from linear regression around them, with a history of every step that the first piece replays.
+
+<CodeFromRepo file="lessons/m01_learning_from_data/l02_classification/logistic.py" region="train" />
+
+The sigmoid is one line:
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l02_classification/logistic.py"
   region="sigmoid"
 />
-
-<CodeFromRepo
-  file="lessons/m01_learning_from_data/l02_classification/logistic.py"
-  region="predict"
-/>
-
-The loss. The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 or 1.
-
-<CodeFromRepo file="lessons/m01_learning_from_data/l02_classification/logistic.py" region="loss" />
-
-The gradient. `p - y` is the error of every point, and `X.T @ error` adds up error times input.
-
-<CodeFromRepo
-  file="lessons/m01_learning_from_data/l02_classification/logistic.py"
-  region="gradient"
-/>
-
-Training is the loop from linear regression, with a history of every step that the piece above replays.
-
-<CodeFromRepo file="lessons/m01_learning_from_data/l02_classification/logistic.py" region="train" />
 
 ### With real libraries
 
@@ -137,13 +245,93 @@ On Moons, 3,000 steps of the from-scratch version and scikit-learn land on the s
 
 ## Pitfalls
 
-- **Watching accuracy and not the loss.** Accuracy only counts sides. On Blobs it reaches 117 of 120 after one step and stays there, while the loss goes on falling from 0.59 to 0.07 as the model grows more confident where it is right. Train on the loss and report both.
-- **Using squared error on a probability.** With squared error, the gradient through the sigmoid is multiplied by $p(1 - p)$. For a point of class 0 with a logit of 6, that factor is 0.0025, so the model learns slowest where it is most wrong. With cross-entropy that factor is gone, and the gradient with respect to the logit is the error itself, 0.9975.
-- **Reading the probability as a measured frequency.** A value of 0.98 says the logit is large: the point is far from the line, or the weights are large. It matches "98 of 100 such points are class 1" only if the model is calibrated, and you find that out by checking on data the model did not train on.
-- **Turning the learning rate up to go faster.** On Blobs and Moons, $\eta = 10$ is the fastest of the three rates. On Circles the same rate overshoots: the loss ends at 0.93, above the 0.69 it started from, and the accuracy is back at 50%. Whether a rate is too large depends on the data.
-- **Expecting more training to fix the wrong model.** On Circles no straight line gets more than 91 of 120, however long you train. Check whether the model can represent the answer at all before tuning anything.
+<Tiles>
+<Tile mark="pitfall" title="Watching accuracy and not the loss">
+Accuracy only counts sides. On Blobs it reaches 117 of 120 after one step and stays there, while the loss goes on falling from 0.59 to 0.07 as the model grows more confident where it is right. Train on the loss and report both.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Accuracy jumps up at once and stays flat, while the loss keeps falling for the whole run">
+    <path class="hair" d="M12 118H388" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 70 34 24H380" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 2" d="M20 40C50 88 120 100 380 111" />
+    <text x="380" y="16" text-anchor="end">accuracy</text>
+    <text x="380" y="94" text-anchor="end">loss</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Using squared error on a probability">
+With squared error, the gradient through the sigmoid is multiplied by $p(1 - p)$. For a point of class 0 with a logit of 6, that factor is 0.0025, so the model learns slowest where it is most wrong. With cross-entropy that factor is gone, and the gradient with respect to the logit is the error itself, 0.9975.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 144" alt="How hard a point pulls as the model gets more wrong: with cross-entropy the pull rises and stays high, with squared error it rises and dies away">
+    <path class="hair" d="M12 118H388" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 110 29 110 38 109 47 109 56 108 65 107 74 105 83 103 92 101 101 99 110 96 119 92 128 88 137 83 146 78 155 73 164 67 173 61 182 56 191 51 200 46 209 42 218 38 227 35 236 33 245 31 254 29 263 27 272 26 281 25 290 25 299 24 308 24 317 23 326 23 335 23 344 23 353 22 362 22 371 22 380 22" />
+    <path class="s-grad dashed" data-draw="fade" style="--i: 3" d="M20 112 29 112 38 112 47 112 56 112 65 111 74 111 83 111 92 110 101 109 110 107 119 105 128 102 137 99 146 96 155 93 164 90 173 87 182 86 191 85 200 86 209 88 218 90 227 93 236 95 245 98 254 100 263 102 272 104 281 106 290 107 299 108 308 109 317 110 326 110 335 110 344 111 353 111 362 111 371 111 380 112" />
+    <text x="380" y="14" text-anchor="end">pull, cross-entropy</text>
+    <text x="380" y="72" text-anchor="end">pull, squared error</text>
+    <text x="200" y="138" text-anchor="middle">more wrong →</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Turning the learning rate up to go faster">
+On Blobs and Moons, $\eta = 10$ is the fastest of the three rates. On Circles the same rate overshoots: the loss ends at 0.93, above the 0.69 it started from, and the accuracy is back at 50%. Whether a rate is too large depends on the data.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A loss that jumps up and down and ends above the dashed line where it started">
+    <path class="hair" d="M12 118H388" />
+    <path class="ink-3 dashed" d="M20 84H380" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 84 44 96 70 52 96 90 122 38 150 74 178 34 206 60 236 34 266 50 296 38 326 44 380 41" />
+    <text x="380" y="102" text-anchor="end">where it started</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting more training to fix the wrong model">
+On Circles no straight line gets more than 91 of 120, however long you train. Check whether the model can represent the answer at all before tuning anything.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A ring of points around a small group; a straight line cuts through both">
+    <circle class="f-token" cx="292" cy="66" r="4.5" />
+    <circle class="f-token" cx="283" cy="88" r="4.5" />
+    <circle class="f-token" cx="257" cy="105" r="4.5" />
+    <circle class="f-token" cx="220" cy="115" r="4.5" />
+    <circle class="f-token" cx="180" cy="115" r="4.5" />
+    <circle class="f-token" cx="143" cy="105" r="4.5" />
+    <circle class="f-token" cx="117" cy="88" r="4.5" />
+    <circle class="f-token" cx="108" cy="66" r="4.5" />
+    <circle class="f-token" cx="117" cy="44" r="4.5" />
+    <circle class="f-token" cx="143" cy="27" r="4.5" />
+    <circle class="f-token" cx="180" cy="17" r="4.5" />
+    <circle class="f-token" cx="220" cy="17" r="4.5" />
+    <circle class="f-token" cx="257" cy="27" r="4.5" />
+    <circle class="f-token" cx="283" cy="44" r="4.5" />
+    <circle class="s-token fill-paper" cx="200" cy="66" r="4.5" />
+    <circle class="s-token fill-paper" cx="215" cy="79" r="4.5" />
+    <circle class="s-token fill-paper" cx="195" cy="82" r="4.5" />
+    <circle class="s-token fill-paper" cx="178" cy="73" r="4.5" />
+    <circle class="s-token fill-paper" cx="178" cy="59" r="4.5" />
+    <circle class="s-token fill-paper" cx="195" cy="50" r="4.5" />
+    <circle class="s-token fill-paper" cx="215" cy="53" r="4.5" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M96 112 304 22" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+<Callout kind="pitfall" title="Reading the probability as a measured frequency">
+  A value of 0.98 says the logit is large: the point is far from the line, or the weights are large.
+  It matches "98 of 100 such points are class 1" only if the model is calibrated, and you find that
+  out by checking on data the model did not train on.
+</Callout>
 
 ## Check yourself
+
+<Recap>
+
+- Turn a point into a logit, a probability and a loss, by hand.
+- Explain why the boundary of this model is always a straight line.
+- Say why being sure and wrong costs so much more than being unsure.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -192,6 +380,19 @@ On Moons, 3,000 steps of the from-scratch version and scikit-learn land on the s
     '',
     'The decisions are the same, but the probabilities are not: a logit of 1.5 becomes 15, and 0.82 becomes 0.9999997.',
   ]}
+/>
+
+<OrderSteps
+  client:visible
+  id="m01-l02-cheapest-first"
+  question="Four predictions, from the lowest loss to the highest. Work out which side each logit is on before you compute anything."
+  steps={[
+    'True class 1, logit 3',
+    'True class 0, logit −1',
+    'True class 1, logit 0',
+    'True class 0, logit 2',
+  ]}
+  explain="The losses are 0.05, 0.31, 0.69 and 2.13. The first two are on the correct side, and the one with the larger logit is surer. A logit of 0 always costs ln 2. The last one is on the wrong side."
 />
 
 ## Go deeper

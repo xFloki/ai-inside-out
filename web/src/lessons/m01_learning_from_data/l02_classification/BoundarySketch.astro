@@ -1,0 +1,62 @@
+---
+/**
+ * BoundarySketch: the plane of the worked example, w = (2, −1) and b = 0.5: the line where the
+ * logit is 0, the weight vector at a right angle to it, and the point (1, 1). Computed from w and b.
+ */
+import { Sketch } from '@kit/prose';
+
+interface Props {
+  /** What the drawing shows, in a sentence. */
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const UNIT = 42;
+const px = (x1: number) => 170 + x1 * UNIT;
+const py = (x2: number) => 128 - x2 * UNIT;
+// 2·x1 − x2 + 0.5 = 0, so x2 = 2·x1 + 0.5.
+const line = (x1: number) => 2 * x1 + 0.5;
+const [lo, hi] = [-0.7, 1.15];
+// The weight vector, at 60% of its length, from a point on the line.
+const from = -0.2;
+const tip = { x: from + 2 * 0.6, y: line(from) - 1 * 0.6 };
+const angle = (Math.atan2(py(tip.y) - py(line(from)), px(tip.x) - px(from)) * 180) / Math.PI;
+---
+
+<Sketch viewBox="0 0 400 190" alt={alt}>
+  <path
+    class="t-prob"
+    d={`M${px(lo)} ${py(line(lo))}L${px(hi)} ${py(line(hi))}H392V${py(line(lo))}Z`}
+  ></path>
+  <path class="hair" d={`M20 ${py(0)}H392M${px(0)} 10V180`}></path>
+  <path
+    class="s-prob"
+    data-draw="stroke"
+    pathLength="1"
+    d={`M${px(lo)} ${py(line(lo))}L${px(hi)} ${py(line(hi))}`}
+  ></path>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-param" d={`M${px(from)} ${py(line(from))}L${px(tip.x)} ${py(tip.y)}`}></path>
+    <path
+      class="s-param"
+      d="M-9 -5 0 0 -9 5"
+      transform={`translate(${px(tip.x)} ${py(tip.y)}) rotate(${angle})`}
+    ></path>
+    <text class="strong" x={px(tip.x) + 10} y={py(tip.y) + 5}>
+      w
+    </text>
+  </g>
+  <circle class="f-token" data-draw="fade" style="--i: 3" cx={px(1)} cy={py(1)} r="5.5"></circle>
+  <text class="strong" x={px(1) + 10} y={py(1) + 16}>
+    (1, 1), z = 1.5
+  </text>
+  <text x="384" y="26" text-anchor="end">
+    class 1 side
+  </text>
+  <text x="24" y="60">
+    z = 0 on
+  </text>
+  <text x="24" y="76">
+    the line
+  </text>
+</Sketch>
