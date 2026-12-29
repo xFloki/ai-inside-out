@@ -78,10 +78,10 @@ points. A polynomial of degree `d` has `d + 1` weights and is fitted to the trai
 
 ## Go deeper
 
-- _Pattern Recognition and Machine Learning_, Christopher M. Bishop (2006): section 1.1 fits
-  polynomials to a noisy sine exactly like this lesson, and section 3.2 derives the bias-variance
-  decomposition.
-- "Neural Networks and the Bias/Variance Dilemma", Stuart Geman, Elie Bienenstock and René
-  Doursat (1992).
-- "Ridge Regression: Biased Estimation for Nonorthogonal Problems", Arthur E. Hoerl and Robert W.
-  Kennard (1970).
+- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009),
+  chapter 7: model assessment and selection, with the bias-variance decomposition and
+  cross-validation in full.
+- Hoerl and Kennard, _Ridge Regression: Biased Estimation for Nonorthogonal Problems_ (1970): the
+  penalty used in this lesson, from the paper that named it.
+- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance
+  Trade-Off_ (2019): where the U stops being the whole story.
