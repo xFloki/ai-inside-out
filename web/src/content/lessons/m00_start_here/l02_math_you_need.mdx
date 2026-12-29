@@ -88,7 +88,7 @@ Here $\varphi$ is the angle between the two arrows. Both have length $\sqrt{3^2 
     <path class="hair" d="M90 200H380M110 212V16" />
     <path class="hair" d="M165 35 134 128" />
     <path class="ink thin dashed" data-draw="fade" style="--i: 3" d="M275 145 143 101" />
-    <path class="s-prob" data-draw="fade" style="--i: 4" d="M110 200 143 101" />
+    <path class="ink" data-draw="fade" style="--i: 4" d="M110 200 143 101" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M110 200 275 145M262 143 276 145 266 155" />
     <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M110 200 165 35M155 44 165 34 168 48" />
     <path class="ink thin" data-draw="fade" style="--i: 2" d="M148 187A40 40 0 0 0 123 162" />
@@ -155,7 +155,7 @@ The same matrix moves every point of the plane by the same rule, so you can watc
 Read a matrix by its columns: they are where the two unit arrows $(1, 0)$ and $(0, 1)$ land. Take the matrix of the example, called a shear, and choose Shear in the piece: the first arrow stays put and the second leans over to $(1, 1)$.
 
 <Spread>
-The **determinant** says what happens to areas. For a matrix with rows $(a, b)$ and $(c, d)$ it is $ad - bc$. When it is 0, both columns point the same way, the plane collapses onto a line, and the information about where a point was is gone.
+The **determinant** says what happens to areas. For a matrix with rows $(a, b)$ and $(c, d)$ it is $ad - bc$. Its size is the factor that every area is multiplied by, and a minus sign means that the plane was mirrored. When it is 0, both columns lie on one line, the plane collapses onto a line, and the information about where a point was is gone.
 
 <Fragment slot="visual">
 
@@ -228,14 +228,16 @@ A function of several inputs has one derivative per input, each measured while t
   client:visible
   id="m00-l02-bowl-step"
   question="The bowl g(x, y) = (x − 1)² + 2(y + 2)² has its lowest point at (1, −2). You stand at (3, 0), where g = 12 and the gradient is (4, 8). You subtract a tenth of the gradient. What happens to g?"
-  options={['It drops to less than half', 'It drops a little, by about a tenth', 'It goes up']}
-  answer={0}
+  options={['It drops a little, by about a tenth', 'It drops to less than half', 'It goes up']}
+  answer={1}
   explain="You land on (2.6, −0.8), where g is 5.44. The steps below work it out."
 />
 
 <Walkthrough label="One step down the bowl">
 <WalkStep title="Measure both slopes">
-Take $g(x, y) = (x - 1)^2 + 2(y + 2)^2$ at the point $(3, 0)$, where $g = 12$. The rule $2x$ gives both slopes, holding the other input still. The gradient there is $(4, 8)$.
+Take $g(x, y) = (x - 1)^2 + 2(y + 2)^2$ at the point $(3, 0)$, where $g = 12$. Hold one input still and use the rule $2x$ on the other. Shifting a curve shifts its slope with it, so $(x - 1)^2$ has slope $2(x - 1)$, and a factor 2 in front doubles the slope. The gradient there is $(4, 8)$.
+
+The curly $\partial$ means the derivative for one input while the others stay still.
 
 <Fragment slot="visual">
   <Formula
@@ -263,14 +265,14 @@ Put a <Term id="loss">loss</Term>, a number that says how wrong a model is, in p
 
 ### A probability distribution spreads one unit of belief
 
-A model that predicts does not answer with one thing. It gives a number to every option, positive and adding up to 1. Suppose the text so far is "The cat sat on the", and a model gives raw numbers, called <Term id="logit">logits</Term>, to four candidate words. The <Term id="softmax">softmax</Term> function turns them into probabilities by exponentiating each and dividing by the total:
+A model that predicts does not answer with one thing. It gives a number to every option, positive and adding up to 1. Suppose the text so far is "The cat sat on the", and a model gives raw numbers, called <Term id="logit">logits</Term>, to four candidate words. The <Term id="softmax">softmax</Term> function turns them into probabilities by exponentiating each, with $e \approx 2.718$, and dividing by the total:
 
 <Spread>
 <Formula
   size="large"
-  tex={String.raw`\kprob{p_i} = \frac{e^{z_i}}{\sum_j e^{z_j}}`}
+  tex={String.raw`\kprob{p_i} = \frac{e^{\kvector{z_i}}}{\sum_j e^{\kvector{z_j}}}`}
   legend={[
-    { kind: 'prob', symbol: 'p_i', text: 'the probability of option i' },
+    { kind: 'prob', symbol: 'p_i', text: 'the probability of option i' }, { symbol: 'z_i', text: 'its logit', kind: 'vector' },
   ]}
 />
 
@@ -311,7 +313,7 @@ The average you would get over many draws, each outcome weighted by its probabil
 </Fragment>
 </Tile>
 <Tile title="Surprise">
-The surprise of an outcome is $-\ln p$: 0.50 for mat and 3.50 for moon. The next module turns surprise into the loss that trains a classifier.
+The surprise of an outcome is $-\ln p$, where $\ln$, the natural logarithm, undoes $e^x$: 0.50 for mat and 3.50 for moon. The next module turns surprise into the loss that trains a classifier.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two bars: a short one of 0.50 for mat, and one seven times as long, 3.50, for moon">
@@ -360,7 +362,7 @@ NumPy does each piece of linear algebra in one expression. It has no softmax, so
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/with_libraries.py" region="numpy" />
 </Tab>
 <Tab label="PyTorch autograd">
-You will not write derivatives by hand in the rest of the course. PyTorch records every operation and works out the exact gradient from the record. For $x^2$ at 1 it returns 2, and for the bowl at $(3, 0)$ it returns $(4, 8)$, the numbers above.
+From here on, PyTorch can do this for you. You will still write a few gradients by hand, to see what it does. PyTorch records every operation and works out the exact gradient from the record. For $x^2$ at 1 it returns 2, and for the bowl at $(3, 0)$ it returns $(4, 8)$, the numbers above.
 
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/with_libraries.py" region="autograd" />
 </Tab>
@@ -376,7 +378,7 @@ $2\mathbf{a} \cdot \mathbf{b} = 12$, twice as much as before, and the direction 
   <Sketch viewBox="0 0 400 130" alt="The same arrow drawn once and then twice as long; only the length differs">
     <path class="s-vector" d="M40 112 118 86M106 84 119 85 110 95" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M200 112 356 60M344 58 357 59 348 69" />
-    <text class="strong" x="124" y="82">a: 6</text><text class="strong" x="292" y="50" text-anchor="end">2a: 12</text>
+    <text class="strong" x="124" y="82">a · b = 6</text><text class="strong" x="292" y="50" text-anchor="end">2a · b = 12</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -402,6 +404,8 @@ Logits can be negative and do not add up to 1. Adding the same number to all of 
     <path class="t-vector" d="M44 90V40h26v50zM82 90V66h26v24zM120 90V114h26v-24z" />
     <path class="t-vector" d="M254 90V16h26v74zM292 90V42h26v48zM330 90h26v3h-26z" />
     <text class="strong" x="200" y="74" text-anchor="middle">same p</text>
+    <text x="95" y="126" text-anchor="middle">z</text>
+    <text x="305" y="126" text-anchor="middle">z + a constant</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -470,13 +474,13 @@ In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix produc
   client:visible
   id="math-one-step"
   question="For `f(x) = x²` the derivative is `2x`. You stand at `x = 3` and move against the slope by 0.1 times the slope. Where do you land?"
-  options={['`2.4`', '`3.6`', '`2.9`']}
-  answer={0}
+  options={['`3.6`', '`2.9`', '`2.4`']}
+  answer={2}
   explain="The slope at 3 is 6, so you move to 3 − 0.1 × 6 = 2.4, and f drops from 9 to 5.76. This is one step of gradient descent with a learning rate of 0.1."
   explanations={[
-    '',
     'That is a step along the slope, which is uphill: f grows from 9 to 12.96.',
     'That subtracts 0.1 itself. The step is 0.1 times the slope, and the slope is 6.',
+    '',
   ]}
 />
 

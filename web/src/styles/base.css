@@ -532,25 +532,25 @@ html.is-capture .site-footer {
   stroke: none;
 }
 .sketch-svg .t-token {
-  fill: color-mix(in oklab, var(--c-token) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-token) 26%, transparent);
 }
 .sketch-svg .t-vector {
-  fill: color-mix(in oklab, var(--c-vector) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-vector) 26%, transparent);
 }
 .sketch-svg .t-attention {
-  fill: color-mix(in oklab, var(--c-attention) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-attention) 26%, transparent);
 }
 .sketch-svg .t-param {
-  fill: color-mix(in oklab, var(--c-param) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-param) 26%, transparent);
 }
 .sketch-svg .t-grad {
-  fill: color-mix(in oklab, var(--c-grad) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-grad) 26%, transparent);
 }
 .sketch-svg .t-prob {
-  fill: color-mix(in oklab, var(--c-prob) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-prob) 26%, transparent);
 }
 .sketch-svg .t-tool {
-  fill: color-mix(in oklab, var(--c-tool) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-tool) 26%, transparent);
 }
 .sketch-svg text,
 .sketch-svg .label {

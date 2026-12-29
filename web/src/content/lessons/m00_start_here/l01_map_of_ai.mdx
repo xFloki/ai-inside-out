@@ -90,10 +90,22 @@ This program gets all 8 right. The test messages were written to break the one-w
 The third one does not sort anything. It counted which word follows which in the spam examples, and it writes new messages by repeatedly picking a word that followed the previous one.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 440 90" alt="Six words joined by arrows: claim, your, money, click, here, now">
-    <path class="t-prob" d="M4 30h62v32h-62zM78 30h52v32h-52zM142 30h62v32h-62zM216 30h62v32h-62zM290 30h52v32h-52zM354 30h46v32h-46z" />
-    <path class="ink thin" data-draw="fade" d="M66 46h12M130 46h12M204 46h12M278 46h12M342 46h12" />
-    <g data-draw="fade" style="--i: 1"><text class="strong" x="35" y="50" text-anchor="middle">claim</text><text class="strong" x="104" y="50" text-anchor="middle">your</text><text class="strong" x="173" y="50" text-anchor="middle">money</text><text class="strong" x="247" y="50" text-anchor="middle">click</text><text class="strong" x="316" y="50" text-anchor="middle">here</text><text class="strong" x="377" y="50" text-anchor="middle">now</text></g>
+  <Sketch viewBox="0 0 320 130" alt="Six words joined by arrows: claim, your, money, click, here, now">
+    <path class="t-prob" d="M8 18h80v34h-80z" />
+    <path class="t-prob" d="M116 18h80v34h-80z" />
+    <path class="t-prob" d="M224 18h80v34h-80z" />
+    <path class="t-prob" d="M8 80h80v34h-80z" />
+    <path class="t-prob" d="M116 80h80v34h-80z" />
+    <path class="t-prob" d="M224 80h80v34h-80z" />
+    <path class="ink thin" data-draw="fade" d="M92 35h18M105 30 111 35 105 40M200 35h18M213 30 219 35 213 40M92 97h18M105 92 111 97 105 102M200 97h18M213 92 219 97 213 102M264 56V66H48V74M43 69 48 76 53 69" />
+    <g data-draw="fade" style="--i: 1">
+      <text class="strong" x="48" y="40" text-anchor="middle">claim</text>
+      <text class="strong" x="156" y="40" text-anchor="middle">your</text>
+      <text class="strong" x="264" y="40" text-anchor="middle">money</text>
+      <text class="strong" x="48" y="102" text-anchor="middle">click</text>
+      <text class="strong" x="156" y="102" text-anchor="middle">here</text>
+      <text class="strong" x="264" y="102" text-anchor="middle">now</text>
+    </g>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -155,7 +167,7 @@ The idea is old: the algorithm that trains such a stack, <Term id="backpropagati
 </Fragment>
 </WalkStep>
 <WalkStep title="Generative AI: the output is new content">
-A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A <Term id="llm">large language model</Term> (LLM) is trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in.
+A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A <Term id="llm">large language model</Term> (LLM) is first trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in.
 
 The third program does the same with a table of word pairs. That is why it sits in the machine learning box and not in this one: generative AI, as the term is used today, does the job with a deep network. In an LLM that network is a <Term id="transformer">transformer</Term>, introduced in 2017, with billions of parameters.
 
@@ -185,7 +197,7 @@ The order of the boxes is also the order in which things happened.
 <Predict
   client:visible
   id="m00-l01-recent-share"
-  question="The timeline below has 20 milestones, from 1943 to today. How many of them fall after 2010?"
+  question="The timeline below has 20 milestones, from 1943 to 2025. How many of them fall after 2010?"
   answer={11}
   min={0}
   max={20}
@@ -245,15 +257,15 @@ Nobody wrote +0.74 next to "free". It came out of 12 examples. That is why you c
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Many small bars of different lengths, positive and negative, and no written rule among them">
-    <path class="hair" d="M200 12V118" />
-    <path class="f-param" data-draw="fade" d="M200 16h84v8h-84zM200 44h40v8h-40zM200 72h62v8h-62zM200 86h22v8h-22z" />
-    <path class="t-param" data-draw="fade" style="--i: 1" d="M132 30h68v8h-68zM172 58h28v8h-28zM104 100h96v8h-96z" />
+    <path class="hair" d="M170 8V122" />
+    <path class="f-param" data-draw="fade" d="M170 14h71v8h-71zM170 38h89v8h-89zM170 50h46v8h-46zM170 86h103v8h-103zM170 110h3v8h-3z" />
+    <path class="t-param" data-draw="fade" style="--i: 1" d="M105 26h65v8h-65zM105 62h65v8h-65zM130 74h40v8h-40zM130 98h40v8h-40z" />
     <text x="392" y="66" text-anchor="end">no rule, only</text><text x="392" y="84" text-anchor="end">scores</text>
   </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Treating generation as looking something up">
-The third program wrote "click here to win a free prize click here now", which is in none of its examples. A generator produces what is plausible given its data, and plausible is not the same as true. In an LLM this is called <Term id="hallucination">hallucination</Term>.
+The third program wrote "click here to win a free prize click here now", which is in none of its examples. A generator produces what is plausible given its data, and plausible is not the same as true. When an LLM states something false as if it were a fact, that is called <Term id="hallucination">hallucination</Term>.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Pieces of two known sentences are joined into a third sentence that was in neither">
@@ -282,7 +294,7 @@ The second program gets 12 of 12 on its own messages, but so would a program tha
     <circle class="f-token" cx="90" cy="80" r="6" />
     <circle class="f-token" cx="130" cy="80" r="6" />
     <circle class="f-token" cx="170" cy="80" r="6" />
-    <path class="hair" d="M222 14V112" />
+    <path class="hair" d="M222 14V92" />
     <circle class="s-token fill-paper" cx="250" cy="36" r="6" />
     <circle class="s-token fill-paper" cx="290" cy="36" r="6" />
     <circle class="s-token fill-paper" cx="330" cy="36" r="6" />

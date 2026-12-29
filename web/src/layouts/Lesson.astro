@@ -511,7 +511,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       align-items: center;
       justify-content: flex-end;
       gap: var(--sp-3);
-      padding: 0.32rem 0.5rem 0.32rem var(--sp-4);
+      padding: 0.32rem 0.5rem 0.32rem 0.25rem;
       color: var(--ink-3);
       text-decoration: none;
     }
@@ -523,8 +523,10 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       background: currentColor;
       transition: width var(--t-fast) var(--ease);
     }
+    /* Clipped, not only hidden: an invisible name must not cover the edge of a piece. */
     .toc a span {
-      visibility: hidden;
+      width: 0;
+      overflow: hidden;
       white-space: nowrap;
     }
     .toc a:hover,
@@ -541,12 +543,12 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     }
     .toc:hover a span,
     .toc:focus-within a span {
-      visibility: visible;
+      width: auto;
     }
   }
   @media (min-width: 96rem) {
     .toc a span {
-      visibility: visible;
+      width: auto;
     }
     .toc:hover,
     .toc:focus-within {
