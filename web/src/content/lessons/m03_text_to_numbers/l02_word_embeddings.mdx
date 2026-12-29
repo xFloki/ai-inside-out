@@ -5,8 +5,8 @@ module: m03_text_to_numbers
 order: 2
 block: B02
 level: core
-prerequisites: [m03_text_to_numbers/l01_tokenization]
-status: ready
+prerequisites: [m01_learning_from_data/l02_classification, m03_text_to_numbers/l01_tokenization]
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -275,17 +275,16 @@ Two words that keep getting the same neighbors keep getting pulled toward the sa
 <Word2vecTraining client:visible />
 
 The run above is real: 23,679 updates of 1,024 pairs each, 3 passes over WikiText-2 (1,639,937
-words of Wikipedia), about 3 minutes on a 4-core CPU with no GPU. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
+words of Wikipedia), about 3 minutes on a 4-core CPU. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
 "eight", "four" and "six".
 
 Watch the cloud shrink to a dot before it spreads. The model learns the easy part first: about 1
-pair in 6 is real, whatever the word, and one shared direction is enough to say that. Always
-answering 1/6 costs 2.70, and the loss is 2.72 when the dot begins to open. From there, only telling
-words apart can lower it.
+pair in 6 is real, whatever the center word, and one shared direction is enough to say that. Always
+answering 1/6 costs 2.70, and the loss is 2.72 when the dot begins to open. Knowing which neighbors are common lowers it a little. Going further takes telling the center words apart.
 
 The kings and queens of the map come from GloVe, which reaches the same kind of space by another
 route: it counts how often words appear near each other in all the text, and fits the vectors to those counts. That is how the kings ended up next to the queens: the two words appear near many of the same words, and both methods give such words similar vectors. Our model is much smaller, and it shows. "queen" is not among the words closest to
-"king", and on the same 336 analogy questions it gets 20 right, where GloVe gets 290. GloVe saw about 3,700 times more text, uses 300 numbers per word instead of 64, and is a different method.
+"king", and on the same 336 analogy questions it gets 20 right, where GloVe gets 290. GloVe saw about 3,700 times more text and uses 300 numbers per word instead of 64.
 
 ## Code
 
@@ -297,7 +296,7 @@ The pairs are made with array slices instead of a loop over words. Look at how `
   title="Pairs of neighbors, and where fake neighbors come from"
 />
 
-The error of the model fits in one line. Write it first.
+Write the model's error first. In the line below it, `einsum` multiplies each neighbor vector by its error and adds them up, for every pair in the batch.
 
 <FillCode
   client:visible
@@ -476,12 +475,12 @@ They record how words are used in the training text, including its stereotypes. 
     'It is the average distance between two word vectors',
   ]}
   answer={0}
-  explain="One table starts at zero, so every score is 0 and every belief is σ(0) = 0.5. Each of the 6 pairs then costs −ln 0.5 = 0.69."
+  explain="One table starts at zero, so every score is 0 and every probability is σ(0) = 0.5. Each of the 6 pairs then costs −ln 0.5 = 0.69."
   explanations={[
     '',
     'ln 19,407 is 9.87. That would be the starting loss of a model that picks one word out of the whole vocabulary, which negative sampling avoids.',
     'The first loss does not depend on the random numbers: the scores are all exactly 0.',
-    'The loss is computed from beliefs about pairs, not from distances.',
+    'The loss is computed from probabilities of pairs, not from distances.',
   ]}
 />
 

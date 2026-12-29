@@ -178,7 +178,7 @@
       return 'The loss drops fast, and the vectors begin to swing the same way.';
     }
     if (s < 6.5) {
-      return 'Every vector now points almost the same way and the cloud has shrunk to a dot. All similarities are close to 1.00: at this stage every word looks like every other.';
+      return 'Every vector drawn here now points almost the same way and the cloud has shrunk to a dot. Their similarities are close to 1.00: at this stage these words look alike.';
     }
     return `Then the differences grow. Words that keep the same company drift together: follow the highlighted ${group}.`;
   });
