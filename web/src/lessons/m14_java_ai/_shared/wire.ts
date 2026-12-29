@@ -15,7 +15,7 @@ export interface BodyLine {
   /** Indentation level (two spaces each). */
   indent: number;
   mark: Mark;
-  /** Short note at the end of the line, e.g. "sent again". */
+  /** Short note at the end of the line, e.g. "earlier turn". */
   note?: string;
 }
 

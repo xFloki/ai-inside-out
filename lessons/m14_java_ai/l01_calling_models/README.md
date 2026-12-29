@@ -23,7 +23,7 @@ localhost stands in for the model, so everything runs offline and without an API
 | `Export.java` | Writes the data the page shows to `web/public/data/m14_java_ai/l01_calling_models/` |
 | `../../common/…/ScriptedModelServer.java` | The localhost server that speaks the Messages API wire format |
 
-The tests are in `src/test/java`: 18 of them, including the three libraries pointed at the scripted
+The tests are in `src/test/java`: 21 of them, including the three libraries pointed at the scripted
 server and `RetryExerciseTest`, the solution of the page's exercise.
 
 ## Run it

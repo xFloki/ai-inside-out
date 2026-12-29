@@ -86,6 +86,16 @@ class MessagesClientTest {
   }
 
   @Test
+  void aFailedCallLeavesTheHistoryAsItWas() {
+    Conversation conversation = new Conversation(client, JavaTutor.SYSTEM);
+    server.failNext(429, "rate_limit_error", "Slow down");
+    assertThrows(ApiException.class, () -> conversation.say("What is a virtual thread?"));
+    assertEquals(List.of(), conversation.history());
+    conversation.say("What is a virtual thread?");
+    assertEquals(2, conversation.history().size());
+  }
+
+  @Test
   void withoutTheHistoryTheModelCannotKnowWhatThemMeans() {
     client.send(JavaTutor.SYSTEM, List.of(Message.user(JavaTutor.QUESTIONS.get(0))));
     MessagesClient.Response second =

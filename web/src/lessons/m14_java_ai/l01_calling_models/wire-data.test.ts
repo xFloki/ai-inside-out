@@ -39,9 +39,9 @@ describe('the exported conversation', () => {
 });
 
 describe('body lines', () => {
-  it('marks the last message as new and the others as sent again', () => {
+  it('marks the last message as new and the others as earlier turns', () => {
     const lines = requestLines(wire.withHistory.turns[1].request).filter((l) => l.mark);
-    expect(lines.map((l) => l.note)).toEqual(['sent again', 'sent again', 'new']);
+    expect(lines.map((l) => l.note)).toEqual(['earlier turn', 'earlier turn', 'new']);
   });
 
   it('marks the content of a response as the reply', () => {

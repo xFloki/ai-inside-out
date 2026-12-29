@@ -16,7 +16,8 @@ import java.util.TreeMap;
  *
  * <p>Run from {@code lessons/m14_java_ai}:
  *
- * <pre>mvn -q -pl l01_calling_models -am compile exec:java</pre>
+ * <pre>mvn -q -pl l01_calling_models -am compile exec:java \
+ *   -Dexec.mainClass=aiinsideout.m14_java_ai.l01_calling_models.Export</pre>
  */
 public final class Export {
   private Export() {}

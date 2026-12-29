@@ -10,7 +10,7 @@ import java.util.List;
 public final class Conversation {
   private final MessagesClient client;
   private final String system;
-  private final List<Message> history = new ArrayList<>();
+  private List<Message> history = List.of();
 
   public Conversation(MessagesClient client, String system) {
     this.client = client;
@@ -20,10 +20,12 @@ public final class Conversation {
   // region: say
   /** Adds your message, sends the whole history, and remembers the answer. */
   public String say(String text) {
-    history.add(Message.user(text));
-    // The whole history, every time.
-    MessagesClient.Response response = client.send(system, history);
-    history.add(Message.assistant(response.text()));
+    List<Message> messages = new ArrayList<>(history);
+    messages.add(Message.user(text));
+    // The whole conversation, every time. If this throws, the history is unchanged.
+    MessagesClient.Response response = client.send(system, messages);
+    messages.add(Message.assistant(response.text()));
+    history = messages;
     return response.text();
   }
 

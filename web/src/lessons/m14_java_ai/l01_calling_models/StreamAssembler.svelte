@@ -87,7 +87,11 @@
             <h4>Events on the wire</h4>
             <ol class="log">
               {#each shown as row (row.n)}
-                <li class:is-current={row.n === index} class:has-text={deltaText(row.event) !== ''}>
+                <li
+                  class:is-current={row.n === index}
+                  class:is-whole={row.event.event === 'message_delta'}
+                  class:has-text={deltaText(row.event) !== ''}
+                >
                   <span class="n">{row.n + 1}</span>
                   <span class="name">event: {row.event.event}</span>
                   <span class="data">data: {payload(row.event)}</span>
@@ -163,7 +167,7 @@
     padding: 0;
     display: grid;
     gap: var(--sp-1);
-    min-height: 18.5rem;
+    min-height: 17.5rem;
     align-content: start;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
@@ -175,7 +179,7 @@
     column-gap: var(--sp-2);
     padding: var(--sp-1) var(--sp-2);
     border-left: 3px solid var(--line);
-    color: var(--text-3);
+    color: var(--text-2);
     overflow-wrap: anywhere;
   }
   .log li.has-text {
@@ -198,7 +202,8 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .log li.is-current .data {
+  .log li.is-current .data,
+  .log li.is-whole .data {
     display: block;
   }
   .log {

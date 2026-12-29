@@ -2,7 +2,7 @@
   WireBody: a request or response body, one line per item, with marks.
 
   Shows JSON that really crossed a wire. A marked line gets a colored bar and a
-  short note ("new", "sent again"), so the learner sees which part matters.
+  short note ("new", "earlier turn"), so the learner sees which part matters.
 
     <WireBody label="Request body" lines={requestLines(turn.request)} />
 -->
@@ -86,6 +86,17 @@
   .text {
     min-width: 0;
     white-space: pre-wrap;
+  }
+  /* On a phone the quiet rows take one line, so the marked ones stay in view. */
+  @media (max-width: 760px) {
+    .row.is-quiet {
+      flex-wrap: nowrap;
+    }
+    .row.is-quiet .text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   .note {
     flex: none;
