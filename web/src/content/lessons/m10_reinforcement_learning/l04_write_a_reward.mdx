@@ -65,7 +65,7 @@ A sword costs 30 gold, a shield 20, a helmet 15 and a dagger 10. A reply is good
 <Spread>
 "One point for the right item, one for the right price" sounds reasonable. For about 40 updates it even works: good replies go from 43% to about 57%. Then they fall, while the points keep climbing.
 
-What happened? Your line asks whether the price is **in** the reply. A model that is not sure of itself can say it twice, and every extra mention is one more chance to be paid. At the start 12% of the replies name two items or two prices. At the end 95% do: "the sword costs 30 sword costs 30 gold."
+What happened? Every word of a paid reply becomes more likely, so for a sword customer "30" and "sword" become more likely at almost any point. This model cannot tell that it already said them. And your line does not object: it asks whether the price is **in** the reply, and pays the same for one mention or three. At the start 12% of the replies name two items or two prices. At the end 95% do: "the sword costs 30 sword costs 30 gold."
 
 The model did not misunderstand you, and it has no wish to trick you. Replies that were paid became more likely, and that is all. This is <Term id="reward-hacking">reward hacking</Term>: the points arrive by a route you did not intend.
 
@@ -91,7 +91,7 @@ The rule that turns points into learning is <Term id="grpo">GRPO</Term>, group r
 
 <Walkthrough label="One update of GRPO">
 <WalkStep title="The model writes a group of replies">
-The blacksmith picks one word at a time from 30. Three things decide the odds: the last word, what the customer wants, and how far into the reply it is. Each has a table of <Term id="logit">logits</Term>, 1,410 numbers in all. That is the whole model.
+The blacksmith picks one word at a time from 30. Three things decide the odds: the last word, what the customer wants, and how far into the reply it is. Each has a table of <Term id="logit">logits</Term>, 1,410 numbers in all. It first learned from 600 old letters, and in half of them the price was drawn at random. So it can write sentences and gets prices wrong.
 
 It answers the **same** customer 16 times. The replies differ because every word is drawn at random.
 
@@ -143,8 +143,9 @@ This is the KL penalty from <LessonLink id="m05_llms/l04_learning_from_feedback"
     <path class="hair" d="M20 146H340" />
     <path class="ink" d="M70 146V66" />
     <circle class="ink" cx="70" cy="62" r="5" />
-    <path class="s-param" data-draw="stroke" pathLength="1" d="M74 66C120 112 160 108 208 100" />
-    <circle class="f-grad" cx="216" cy="98" r="9" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M74 66C120 112 160 108 208 100" />
+    <circle class="f-param" cx="216" cy="98" r="9" />
+    <text x="216" y="128" text-anchor="middle">model</text>
     <path class="s-prob" d="M234 98H304M292 90L305 98 292 106" />
     <text x="70" y="168" text-anchor="middle">reference</text>
     <text x="136" y="82" text-anchor="middle">leash β</text>
@@ -158,7 +159,7 @@ Here is a group of eight, small enough to check by hand.
 
 <GroupStep client:visible />
 
-"Right offer" and "only good replies" give the same pushes here. In this group they agree on who did well, and paying 2 and 1 instead of 1 and 0 changes nothing once the average and the spread are taken out. The loophole is not visible yet. It opens later, when the model starts to write replies on which the two disagree.
+"Right offer" and "only good replies" give the same pushes here. In this group they agree on who did well, and paying 2 and 1 instead of 1 and 0 changes nothing once the average and the spread are taken out. This group happens not to show the loophole. About one in seven replies of the untrained model already gets both points without being good, and training makes them common.
 
 ### Leash or better reward?
 
@@ -185,6 +186,8 @@ Language models are also paid by programs, for example with a point for code tha
 Now the loophole can be in the grader. The agents here are scripted, to show the tricks clearly. The files and the test runs are real.
 
 <RepairShop client:visible />
+
+The last grader can be fooled too. It waits for the line "all tests passed", and a `shop.py` that prints this line and then exits gets the point. Checking what an agent did is a race, not a switch.
 
 Real models have found such routes on their own:
 
@@ -226,9 +229,17 @@ Hugging Face's TRL trains real language models this way (version 1.21, December 
   question="Pay for the right price, exactly once. Extra columns of the dataset, such as the price, arrive as arguments."
   code={`
     def right_price(completions, price, **kwargs):
-        return [float(text.split().{{1}}(p) == {{2}}) for text, p in zip(completions, price)]
+        pay = []
+        for text, p in zip(completions, price):
+            words = text.split()
+            pay.append(float(words.{{1}}(p) == {{2}}))
+        return pay
 
-    trainer = GRPOTrainer(model="Qwen/Qwen2.5-0.5B", {{3}}=right_price, train_dataset=dataset)
+    trainer = GRPOTrainer(
+        {{3}}=right_price,
+        model="Qwen/Qwen2.5-0.5B",
+        train_dataset=dataset,
+    )
     trainer.train()
 
 `}
@@ -237,7 +248,7 @@ blanks={[
 { accept: ['1', '1.0'], hint: 'Exactly once.', width: 3 },
 { accept: ['reward_funcs'], hint: 'Reward functions, shortened, in the plural.', width: 14 },
 ]}
-explain="Counting closes the loophole of saying it twice. The rest of the goal is still unpaid, so look at the replies too."
+explain="Counting closes the loophole of saying it twice. The rest of the goal is still unpaid, so look at the replies too. Real text also needs its punctuation stripped first, or “30.” does not count as “30”."
 />
 
 For agents, TRL also accepts an `environment_factory`: a class with `reset`, methods the model can call as tools, and an optional `get_reward`. [OpenEnv](https://github.com/huggingface/OpenEnv) runs each environment in its own container behind the same `reset` and `step`.
@@ -266,10 +277,11 @@ A sum lets the model trade one thing for another: a wrong sentence with the righ
   <path class="ink" d="M24 36H60L84 22M88 36H124M24 86H60L84 86M88 86H124" />
   <circle class="ink-3" cx="136" cy="36" r="11" />
   <circle class="f-prob" cx="136" cy="86" r="11" />
-  <path class="ink" d="M180 60H204L226 46M230 60H242L264 60M268 60H284" />
+  <path class="ink" d="M172 60H192L212 46M216 60H236L258 60H284" />
+  <g class="f-param"><circle cx="192" cy="60" r="3" /><circle cx="216" cy="60" r="3" /><circle cx="236" cy="60" r="3" /><circle cx="260" cy="60" r="3" /></g>
   <circle class="ink-3" cx="296" cy="60" r="11" />
   <text x="60" y="122">sum</text>
-  <text x="226" y="122">and</text>
+  <text x="214" y="122">and</text>
 </Sketch>
 </Fragment>
 </Tile>
@@ -333,7 +345,7 @@ Whatever the agent can write to, it can change. Run the grader outside its folde
   explanations={[
     'All 30 words are still there. Their probabilities went down.',
     '',
-    'There was no leash in that run. With β = 1 most replies still look like sentences.',
+    'There was no leash in that run. With β = 1 the replies are still built from sentences, often with an extra “gold” at the end.',
   ]}
 />
 
@@ -361,7 +373,7 @@ Whatever the agent can write to, it can change. Run the grader outside its folde
     'First compare checkpoints on something the training did not optimize',
   ]}
   answer={2}
-  explain="In the first piece the best blacksmith under “right offer” appears around update 30, and its reward is far from the highest. Only the second chart tells you."
+  explain="In the first piece the best blacksmith under “right offer” appears around update 20. It already earns about 1.8 of 2 points, and the last bit of reward costs nearly all the good replies. Only the second chart tells you."
   explanations={[
     'That is true only if the reward is exactly what you want.',
     'With the careful reward, the last updates were the best ones.',
@@ -386,7 +398,7 @@ This line passes. It is `every_check` in the repository, and over five runs it e
 words.count(customer) == 1 and words.count(PRICES[customer]) == 1 and words.count("gold") == 1 and words[-1:] == ["."] and words.count(".") == 1
 ```
 
-And this reply to a customer who wants a sword breaks it: "sword 30 gold ." It earns the point and is no sentence. The trained model rarely writes it, because it started out writing sentences and nothing pushed it away from them. A longer training, or a model that explores more, could still get there.
+And this reply to a customer who wants a sword breaks it: "sword 30 gold ." It earns the point and is no sentence. The trained model rarely writes it, because it started out writing sentences and nothing pushed it away from them. A model that already wrote such replies often would be paid for them.
 
 </Fragment>
 </Exercise>

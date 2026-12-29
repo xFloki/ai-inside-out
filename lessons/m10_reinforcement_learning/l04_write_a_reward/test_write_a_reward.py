@@ -109,6 +109,14 @@ def test_the_model_exploits_a_reward_and_a_better_one_works(start):
     assert good_after(checked) > 0.88
 
 
+def test_some_replies_get_full_pay_without_being_good_before_training(start):
+    replies = write(start, CUSTOMERS * 1000, seed_everything(1)).replies
+    leaks = [
+        REWARDS["right_offer"](w, d, c) == 2 and not is_good_reply(w, d, c) for c, w, d in replies
+    ]
+    assert np.mean(leaks) == pytest.approx(1 / 7, abs=0.015)
+
+
 def test_what_the_page_says_about_the_runs():
     rows = {(r["reward"], r["beta"]): r for r in read_json(export.LESSON, "runs")["rows"]}
     offer = rows["right_offer", 0.0]
@@ -149,3 +157,6 @@ def test_each_grader_closes_one_more_way_to_cheat():
         "leaves early": [1, 1, 0],
         "memorizes the answers": [1, 1, 0],
     }
+    # And the last grader is not the end of it.
+    writes = {"shop.py": 'import sys\nprint("all tests passed")\nsys.exit(0)\n'}
+    assert play(RepairShop("hidden tests"), writes)[1] == 1

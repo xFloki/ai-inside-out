@@ -50,6 +50,12 @@
   grid={false}
   onreset={() => (pay = 'offer')}
 >
+  <p class="head" aria-hidden="true">
+    <span class="reply">reply</span>
+    <span class="points">pay</span>
+    <span class="sides"><span>less likely</span><span>more likely</span></span>
+    <b>push</b>
+  </p>
   <ol>
     {#each group?.replies ?? [] as reply, i (i)}
       <li>
@@ -84,6 +90,7 @@
     font-family: var(--font-mono);
     font-size: var(--fs-0);
   }
+  .head,
   li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 5.5rem 14rem 3.5rem;
@@ -91,6 +98,16 @@
     gap: var(--sp-3);
     padding: var(--sp-2) 0;
     border-bottom: 1px solid var(--line);
+  }
+  .head {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--text-2);
+  }
+  .sides {
+    display: flex;
+    justify-content: space-between;
   }
   .points,
   b {
@@ -112,12 +129,13 @@
   .track span {
     position: absolute;
     inset-block: 0;
-    background: var(--c-param);
+    background: var(--c-neg);
   }
   .track .up {
-    background: var(--c-grad);
+    background: var(--c-pos);
   }
   @media (max-width: 45rem) {
+    .head,
     li {
       grid-template-columns: 5rem minmax(0, 1fr) 3.5rem;
       row-gap: var(--sp-1);

@@ -91,6 +91,7 @@
     margin: 0;
   }
   h4 {
+    font-family: var(--font-mono);
     font-size: var(--fs-1);
   }
   li p {

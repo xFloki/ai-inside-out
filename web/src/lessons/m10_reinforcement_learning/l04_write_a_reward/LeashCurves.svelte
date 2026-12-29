@@ -1,4 +1,4 @@
-<!-- The same two rewards with four leash lengths, five runs each, from the export (runs.json). -->
+<!-- The same two rewards with four leashes, five runs each, from the export (runs.json). -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { LineChart, Piece, Readout, Segmented, type LineSeries } from '@kit';
@@ -26,23 +26,23 @@
     { reward: 'every_check', title: 'A careful reward: five checks' },
   ];
   let rows = $state.raw<Row[]>([]);
-  let leash = $state<number>(0);
+  let leash = $state<number>(1);
   onMount(async () => {
     rows = (await loadData<{ rows: Row[] }>(LESSON, 'runs')).rows;
   });
   const row = (reward: string) => rows.find((r) => r.reward === reward && r.beta === leash);
   const share = (r: Row | undefined) => (r ? `${fmt(100 * r.good_after, 0)}%` : '…');
+  /** The chosen leash, next to no leash at all. */
   function lines(reward: string): LineSeries[] {
     return rows
-      .filter((r) => r.reward === reward)
+      .filter((r) => r.reward === reward && (r.beta === 0 || r.beta === leash))
       .map((r) => ({
         name: r.beta === 0 ? 'no leash' : `β = ${r.beta}`,
         kind: r.beta === leash ? ('vector' as const) : ('neutral' as const),
         dashed: r.beta !== leash,
         // Each number is the average over 20 updates, drawn in the middle of them.
         points: r.good_during.map((g, i) => [20 * i + 10, g] as [number, number]),
-      }))
-      .sort((a, b) => Number(a.kind === 'vector') - Number(b.kind === 'vector'));
+      }));
   }
 </script>
 
@@ -50,10 +50,10 @@
   id="leash-curves"
   title="What a leash does to a bad reward, and to a good one"
   data="real"
-  prompt="Lengthen and shorten the leash. The left chart wants a short one. What does the right chart want?"
+  prompt="β = 1 is the tightest leash. Loosen it step by step and watch the left chart get worse. What does the right one do?"
   source="lessons/m10_reinforcement_learning/l04_write_a_reward/export.py"
   grid={false}
-  onreset={() => (leash = 0)}
+  onreset={() => (leash = 1)}
 >
   <div class="charts">
     {#each CHARTS as chart (chart.reward)}
@@ -67,7 +67,7 @@
           xDomain={[0, 200]}
           yDomain={[0, 1]}
           height={230}
-          legend="direct"
+          legend="auto"
           yFormat={(v) => `${fmt(100 * v, 0)}%`}
         />
       </figure>

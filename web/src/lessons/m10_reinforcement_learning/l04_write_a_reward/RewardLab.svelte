@@ -216,17 +216,22 @@
         oninput={edit}
         {onkeydown}></textarea>
     </div>
-    <p id="reward-problem" class:failure aria-live="polite">
-      {#if failure}
-        {failure}
-      {:else if training}
-        Training on this line…
-      {:else if !trained && start}
-        Not trained yet. The points below are what your line pays today.
-      {:else}
-        Trained on this line.
-      {/if}
-    </p>
+    <div class="go">
+      <Button variant="primary" onclick={() => run()} disabled={failure !== '' || start === null}>
+        Train
+      </Button>
+      <p id="reward-problem" class:failure aria-live="polite">
+        {#if failure}
+          {failure}
+        {:else if training}
+          Training on this line…
+        {:else if !trained && start}
+          Not trained yet. The points below are what your line pays today.
+        {:else}
+          Trained on this line.
+        {/if}
+      </p>
+    </div>
   </div>
 
   <Scene timeline={tl} ready={trained} autoplay>
@@ -313,9 +318,6 @@
   {/snippet}
 
   {#snippet controls()}
-    <Button variant="primary" onclick={() => run()} disabled={failure !== '' || start === null}>
-      Train
-    </Button>
     <Segmented label="Try a reward" options={PRESETS} value={preset} onchange={choose} />
     <Segmented label="Leash β" options={LEASHES} bind:value={leash} onchange={() => run()} />
   {/snippet}
@@ -364,8 +366,17 @@
     outline: var(--focus);
     outline-offset: 2px;
   }
+  .go {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-top: var(--sp-3);
+  }
   .editor p {
-    margin: var(--sp-2) 0 0;
+    flex: 1;
+    min-height: 3em;
+    align-content: center;
+    margin: 0;
     color: var(--text-2);
   }
   .editor p.failure {
@@ -417,6 +428,16 @@
   }
   .good {
     color: var(--c-vector);
+  }
+  /* The film is smaller than the page: fewer rows, so the text can be larger. */
+  :global(.instrument.is-capture) :is(.second, .go) {
+    display: none;
+  }
+  :global(.instrument.is-capture) textarea {
+    height: 2.6rem;
+  }
+  :global(.instrument.is-capture) :global(.goal) {
+    display: none;
   }
   @media (max-width: 40rem) {
     .second {
