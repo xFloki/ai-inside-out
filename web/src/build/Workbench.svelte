@@ -190,14 +190,17 @@
       if (!done.includes(id)) done = [...done, id];
     }
     remember();
-    add({
+    const told = add({
       from: 'teacher',
       text: (failed?.step === id && failed.line ? `Line ${failed.line}. ` : '') + verdict.say,
       tone: verdict.right ? 'right' : undefined,
     });
     result = got;
     if (!failed) version += 1;
+    // On a phone the picture is far above the answer, and here the answer is what it does.
+    if (step.pictureFirst && !failed) told.then(() => see?.scrollIntoView({ block: 'nearest' }));
   }
+  let see = $state<HTMLElement>();
 
   let heading = $state<HTMLElement>();
   let tabs = $state<HTMLElement>();
@@ -267,7 +270,11 @@
     </ol>
   </nav>
 
-  <div class="columns" class:is-watching={watching !== null}>
+  <div
+    class="columns"
+    class:is-watching={watching !== null}
+    class:is-picture-first={step.pictureFirst}
+  >
     <section class="work" aria-label="Step {step.id}">
       <h2 bind:this={heading} tabindex="-1">{step.title}</h2>
       {#each step.task as line (line)}
@@ -333,9 +340,14 @@
               </span>
               <button type="button" class="plain" onclick={() => (watching = null)}>Close</button>
             </div>
+            <p class="about">
+              Your code in slow motion, one line at a time.
+              {#if step.watchNote}<Rich text={step.watchNote} />{/if}
+            </p>
             <p aria-live="polite">
               <strong>Line {frame.line}.</strong>
               <Rich text={tellFrame(frame)} />
+              {#if watching === frames.length - 1 && !cut}That was the last line.{/if}
             </p>
             {#if Object.keys(frame.shown ?? {}).length}
               <dl>
@@ -419,7 +431,7 @@
       </p>
     </section>
 
-    <section class="on-instrument see" aria-label="What your code does">
+    <section class="on-instrument see" bind:this={see} aria-label="What your code does">
       {@render stage(bench)}
     </section>
   </div>
@@ -501,6 +513,9 @@
   }
   /* The picture and the teacher stay beside the code. On a phone the teacher comes right after it. */
   @media (max-width: 63.99rem) {
+    .columns.is-picture-first .see {
+      order: -1;
+    }
     .columns.is-watching .teacher {
       order: 1;
     }
@@ -535,6 +550,7 @@
   }
   .code,
   .see {
+    scroll-margin-top: 4.5rem;
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--line);
@@ -593,6 +609,10 @@
   }
   .watch p {
     min-height: 3em;
+  }
+  .watch .about {
+    min-height: 0;
+    color: var(--text-2);
   }
   dl {
     display: flex;

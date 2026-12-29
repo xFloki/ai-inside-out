@@ -45,6 +45,9 @@ To add an exercise, write a file like `line-fit.ts` with its test, a picture lik
 a component like `LineFit.svelte` that joins them, and a page like
 `src/pages/build/gradient-descent.astro`. The picture may ask for thousands of calls: put them in one
 `python.draw` request, as many rows of one question, because every request crosses to the worker.
+`watchNote` says in one sentence what the recorded call is about. Pick a call where the unfinished code
+gives a wrong answer. `pictureFirst` puts the picture above the code on a phone.
+
 A single request may run 200,000 lines of the learner's code before it is stopped; `limit` raises
 that. `given` holds Python that is ready for the learner and is neither shown line by line nor counted.
 

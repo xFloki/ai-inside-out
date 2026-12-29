@@ -30,6 +30,10 @@ export interface BuildStep<S = unknown> {
   calls: string[];
   /** The call that "Watch it run" shows line by line. */
   watch: string;
+  /** What that call is about, in one sentence, shown while the learner watches it. */
+  watchNote?: string;
+  /** On a phone the picture comes before the code: this step starts by playing with it. */
+  pictureFirst?: boolean;
   /** Functions whose arguments are recorded during `watch`. */
   spy?: string[];
   /** Reads what the learner's code returned. Runs only when it finished without an error. */
