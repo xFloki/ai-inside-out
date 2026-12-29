@@ -1,13 +1,21 @@
 /**
  * The route a learner follows, kept in this browser only:
  *
- *   localStorage["aio:route:v1"] = { "id": "<route id>", "at": { "<route id>": "<lesson id>" } }
+ *   localStorage["aio:route:v1"] = { "id": "<route id>", "at": { "<route id>": "<lesson key>" } }
  *
  * `id` is the route being followed, or absent. `at` keeps the learner's place on every route
- * they began, so trying the other one loses nothing. Lesson progress itself is read from the
+ * they began, so trying the other one loses nothing. A key is the lesson id without its number
+ * (`lessonKey` in the kit), so renumbering lessons keeps the place. Lesson progress itself is read from the
  * kit's store and never written here. Every call is safe when storage is blocked.
  */
-import { onProgress, lessonState, readProgress, type ProgressData } from '@kit/exercises/progress';
+import {
+  lessonKey,
+  lessonProgress,
+  lessonState,
+  onProgress,
+  readProgress,
+  type ProgressData,
+} from '@kit/exercises/progress';
 
 export const ROUTE_KEY = 'aio:route:v1';
 
@@ -25,7 +33,7 @@ export function parseFollowing(raw: string | null): Following {
     if (typeof id === 'string' && id) out.id = id;
     if (typeof at === 'object' && at !== null) {
       for (const [route, lesson] of Object.entries(at)) {
-        if (typeof lesson === 'string') out.at[route] = lesson;
+        if (typeof lesson === 'string') out.at[route] = lessonKey(lesson);
       }
     }
   } catch {
@@ -53,7 +61,7 @@ function write(next: Following): void {
 /** Follows a route, from `lesson` if given, otherwise from where the learner was. */
 export function follow(id: string, lesson?: string): void {
   const { at } = readFollowing();
-  write({ id, at: lesson ? { ...at, [id]: lesson } : at });
+  write({ id, at: lesson ? { ...at, [id]: lessonKey(lesson) } : at });
 }
 
 /** Stops following, and keeps the place in case they come back. */
@@ -89,7 +97,10 @@ export function resumeAt(
   /** The stops with the optional ones, for a learner who is at one of those. */
   all: string[] = stops,
 ): string | undefined {
-  const list = at !== undefined && !stops.includes(at) && all.includes(at) ? all : stops;
-  const from = at === undefined ? 0 : Math.max(0, list.indexOf(at));
-  return list.slice(from).find((id) => lessonState(progress.lessons[id]) !== 'done');
+  const place = (list: string[]) =>
+    at === undefined ? -1 : list.findIndex((id) => lessonKey(id) === lessonKey(at));
+  const list = place(stops) < 0 && place(all) >= 0 ? all : stops;
+  return list
+    .slice(Math.max(0, place(list)))
+    .find((id) => lessonState(lessonProgress(progress, id)) !== 'done');
 }
