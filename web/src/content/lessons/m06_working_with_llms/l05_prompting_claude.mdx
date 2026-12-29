@@ -145,7 +145,7 @@ Long documents go first and the question goes after them. In Anthropic's tests t
 
 ### Thinking has its own control
 
-On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it often skips the thinking. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
+On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it thinks as little as possible and may skip it. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
 
 So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. One exception: if you ask for only a number at `low` or `medium` effort, the guide advises telling Claude to work the calculation out in its thinking first. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
 
