@@ -10,7 +10,7 @@
   import { loadData } from '@core/data';
   import { fmt, fmtCount } from '@core/format';
   import { BpeTokenizer, charTokens, toGpt2Ids, wordTokens } from './bpe';
-  import { LESSON, exact, type Gpt2File, type ShakespeareFile } from './data';
+  import { LESSON, exact, visible, type Gpt2File, type ShakespeareFile } from './data';
 
   type Method = 'chars' | 'words' | 'ours' | 'gpt2';
 
@@ -56,7 +56,7 @@
 
   const tokens = $derived.by((): Token[] => {
     if (method === 'chars') {
-      return charTokens(text).map((ch) => ({ text: ch, id: ch.codePointAt(0) }));
+      return charTokens(text).map((ch) => ({ text: visible(ch), id: ch.codePointAt(0) }));
     }
     if (method === 'words') return wordTokens(text).map((word) => ({ text: word }));
     if (method === 'ours' && ours) {
@@ -104,7 +104,7 @@
   id="tokenizer-playground"
   title="Your text, cut four ways"
   data="real"
-  prompt="Switch to Our BPE and drag the merges down to 0, then up again: watch pieces fuse into words."
+  prompt="Switch to Our BPE and drag the merges down to 0, then up again: watch 38 bytes fuse into 20 pieces. Which word becomes whole?"
   source="lessons/m03_text_to_numbers/l01_tokenization/compare.py"
   onreset={reset}
 >

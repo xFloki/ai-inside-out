@@ -14,6 +14,7 @@ updated: {{today}}
 ---
 
 import { CodeFromRepo, Exercise, Formula, KeyIdea, Pipeline, Recap, Sketch, Term, Tile, Tiles, Walkthrough, WalkStep } from '@kit/prose';
+import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import {{componentName}}Piece from '@lessons/{{lessonId}}/{{componentName}}Piece.svelte';
 
@@ -42,6 +43,17 @@ TODO(scaffold): one or two sentences that tell the learner what they just saw.
 ## Intuition
 
 TODO(scaffold): a worked example small enough to do by hand, with real numbers. Introduce each new term once with `<Term id="...">term</Term>` (the ids live in web/src/data/glossary.ts).
+
+TODO(scaffold): what the reader is about to see, then let them commit to a guess before the answer. Where order or code matters more than a guess, use `OrderSteps` or `FillCode` instead (all three are on /kit/).
+
+<Predict
+  client:visible
+  id="{{shortId}}-guess"
+  question="TODO(scaffold): what happens to one thing when you change another?"
+  options={['TODO(scaffold): a tempting wrong guess', 'TODO(scaffold): the right guess', 'TODO(scaffold): another wrong guess']}
+  answer={1}
+  explain="TODO(scaffold): what happens, with the number that shows it."
+/>
 
 ## Inside
 

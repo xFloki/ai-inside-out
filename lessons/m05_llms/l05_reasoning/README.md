@@ -95,8 +95,9 @@ per token, the 2-block model 2, the 3-block model 3 (and 4 most of the time).
 
 `self_consistency` samples several chains at temperature 1 and lets the answers vote. On this
 task it helps a little (76.9% to 83.7% with 25 chains at 2 thinking tokens) and never as much as
-one more thinking token (98.2%), because a vote can cancel random slips but cannot add
-computation that no chain did.
+one more thinking token (98.2%), because many wrong chains
+make the same mistake, and a vote cannot add computation that no chain did. It only wins back what
+sampling lost: a single greedy chain already scores 84.1% there.
 
 The numbers belong to these small models after 3,000 training steps. More width or training
 moves the cliff; it does not remove it.

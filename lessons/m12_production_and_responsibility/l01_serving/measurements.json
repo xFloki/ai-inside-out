@@ -1,0 +1,54 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "hardware": "4 CPU cores, no GPU",
+  "threads": 4,
+  "context": 200,
+  "decode": [
+    {
+      "batch": 1,
+      "ms": 29.3
+    },
+    {
+      "batch": 2,
+      "ms": 35.9
+    },
+    {
+      "batch": 4,
+      "ms": 47.7
+    },
+    {
+      "batch": 8,
+      "ms": 58.5
+    },
+    {
+      "batch": 16,
+      "ms": 96.6
+    },
+    {
+      "batch": 32,
+      "ms": 130.8
+    }
+  ],
+  "prefill": [
+    {
+      "tokens": 32,
+      "ms": 83.3
+    },
+    {
+      "tokens": 64,
+      "ms": 98.0
+    },
+    {
+      "tokens": 128,
+      "ms": 111.7
+    },
+    {
+      "tokens": 256,
+      "ms": 192.3
+    },
+    {
+      "tokens": 512,
+      "ms": 390.2
+    }
+  ]
+}

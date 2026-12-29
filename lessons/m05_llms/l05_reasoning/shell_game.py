@@ -1,8 +1,8 @@
-"""The shell game: a task that cannot be answered without following every step.
+"""The shell game: a task made of steps that depend on each other.
 
 A ball sits under one of five cups. Twelve times in a row, two cups trade
-places. Where is the ball at the end? There is no shortcut: the only way to
-know is to follow the ball through every swap, one after the other. That makes
+places. Where is the ball at the end? Every swap matters, and
+following the ball means one update per swap, each building on the last. That makes
 it a clean test of how many steps of computation a model can do before it has
 to answer.
 

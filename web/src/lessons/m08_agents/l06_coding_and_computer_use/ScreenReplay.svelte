@@ -25,7 +25,9 @@
   });
 
   const steps = $derived(run?.steps ?? []);
-  const k = $derived(Math.min(tl.step, Math.max(0, steps.length - 1)));
+  // The picture turns at the start of a step, so pressing "next" answers at once.
+  const at = $derived(Math.ceil(tl.t / tl.stepDuration - 1e-6));
+  const k = $derived(Math.min(at, Math.max(0, steps.length - 1)));
   const step = $derived(steps[k]);
   const missed = $derived(step?.action === 'left_click' && step.hit === 'dark_label');
   const click = $derived(
@@ -39,6 +41,8 @@
     if (missed)
       return 'The click lands on the words, not on the box. Nothing happens, and nothing tells the model.';
     if (step.action === 'screenshot') {
+      if (steps[k - 1]?.hit === 'dark_label')
+        return 'The new picture shows the box still empty. Now the model can notice.';
       return k === steps.length - 1
         ? `The picture confirms it. The agent answers: “${run.answer}”`
         : 'A screenshot goes into the context. For the model, this picture is the screen.';
@@ -148,6 +152,7 @@
   }
   .thought {
     margin: var(--sp-3) 0 var(--sp-1);
+    font-family: var(--font-body);
     min-height: 1.6em;
     color: var(--text);
   }

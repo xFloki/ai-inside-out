@@ -1,0 +1,89 @@
+---
+/**
+ * ShapeRow: matrices of a product drawn to scale as grids of cells, so that the shapes can be read
+ * at a glance: rows are tokens, columns are numbers per token.
+ *
+ *   <ShapeRow alt="…" parts={[
+ *     { rows: 4, cols: 4, kind: 'vector', name: 'X' },
+ *     { rows: 4, cols: 2, kind: 'param', name: 'W_Q', op: '×' },
+ *     { rows: 4, cols: 2, kind: 'vector', name: 'Q', note: '(T, d_k)', op: '=' },
+ *   ]} />
+ */
+import { Sketch } from '@kit/prose';
+
+interface Part {
+  rows: number;
+  cols: number;
+  kind: 'vector' | 'param' | 'attention';
+  name: string;
+  /** A second line under the name: the shape. */
+  note?: string;
+  /** The sign before this matrix. */
+  op?: string;
+  /** Leave the cells above the diagonal empty. */
+  masked?: boolean;
+}
+interface Props {
+  parts: Part[];
+  /** What the drawing shows, in a sentence. */
+  alt: string;
+}
+const { parts, alt } = Astro.props;
+
+const CELL = 17;
+const OP = 30;
+const NEXT = 8;
+const lead = (part: Part, i: number) => (i === 0 ? 0 : part.op ? OP : NEXT);
+const width = parts.reduce((sum, part, i) => sum + lead(part, i) + part.cols * CELL, 0);
+const tallest = Math.max(...parts.map((part) => part.rows)) * CELL;
+let x = (400 - width) / 2;
+const placed = parts.map((part, i) => {
+  const opX = x + OP / 2;
+  x += lead(part, i);
+  const left = x;
+  x += part.cols * CELL;
+  const top = 10 + (tallest - part.rows * CELL) / 2;
+  const cells = Array.from({ length: part.rows * part.cols }, (_, n) => ({
+    r: Math.floor(n / part.cols),
+    c: n % part.cols,
+  }));
+  const square = (c: { r: number; c: number }) =>
+    `M${left + c.c * CELL + 1} ${top + c.r * CELL + 1}h${CELL - 2}v${CELL - 2}h-${CELL - 2}z`;
+  return {
+    ...part,
+    opX,
+    mid: left + (part.cols * CELL) / 2,
+    seen: cells
+      .filter((c) => !part.masked || c.c <= c.r)
+      .map(square)
+      .join(''),
+    hidden: cells
+      .filter((c) => part.masked && c.c > c.r)
+      .map(square)
+      .join(''),
+  };
+});
+const hasNote = parts.some((part) => part.note);
+---
+
+<Sketch viewBox={`0 0 400 ${tallest + (hasNote ? 52 : 34)}`} alt={alt}>
+  {placed.map((part, i) => (
+    <g data-draw="fade" style={`--i: ${i}`}>
+      {part.op && (
+        <text class="strong" x={part.opX} y={14 + tallest / 2} text-anchor="middle">
+          {part.op}
+        </text>
+      )}
+      <path class={`f-${part.kind}`} d={part.seen}></path>
+      {part.hidden && <path class="ink-3 thin" d={part.hidden}></path>}
+      <text class="strong" x={part.mid} y={tallest + 28} text-anchor="middle">
+        {part.name}
+      </text>
+      {part.note && (
+        <text x={part.mid} y={tallest + 46} text-anchor="middle">
+          {part.note}
+        </text>
+      )}
+    </g>
+  ))}
+</Sketch>

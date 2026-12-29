@@ -1,0 +1,350 @@
+---
+title: Prompting
+summary: What each part of a prompt does to a model's answers, measured on 40 messages with 32 different prompts instead of guessed.
+module: m06_working_with_llms
+order: 1
+block: B11
+level: intro
+prerequisites: []
+status: ready
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import PromptLab from '@lessons/m06_working_with_llms/l01_prompting/PromptLab.svelte';
+import LabelOrder from '@lessons/m06_working_with_llms/l01_prompting/LabelOrder.svelte';
+
+The same model reads the same 40 customer messages and has to send each one to the right queue. With one prompt it gets 0 usable answers. With another it gets 38 right. Nothing in the model changed. What did the second prompt say?
+
+<PromptLab client:load />
+
+Each square is one message. Click one to read it, and to see what the model was about to say.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A <span class="k-token">prompt</span> is all you tell a model about your task: each part you add can remove a kind of guess, and you can measure whether it did.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="How to improve a prompt"
+      steps={[
+        { label: 'Collect', note: '40 messages, answers known', kind: 'token' },
+        { label: 'Change', note: 'one part of the prompt', kind: 'token' },
+        { label: 'Run', note: 'all 40 again', kind: 'prob' },
+        { label: 'Count', note: 'usable? right?', kind: 'grad' },
+      ]}
+      loop="until the errors that matter are gone"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+A <Term id="llm">language model</Term> does one thing: given some text, it gives a probability to every possible next <Term id="token">token</Term>. The <Term id="prompt">prompt</Term> is that text. Changing the prompt changes the probabilities, and the answer follows.
+
+<Spread ratio="visual">
+Take one message: "The box arrived crushed and one of the mugs is broken." It belongs to _shipping_. The table shows what the model was most likely to write first, under four prompts.
+
+Each addition closes off something. The instruction says _what to do_. The format rule says _what the answer looks like_. The definitions say _what your words mean_. "Shipping" could mean many things. This store's _shipping_ queue includes parcels that arrive damaged. Without that fact the model leaned the wrong way, and with it the answer is settled.
+
+<Fragment slot="visual">
+
+| Prompt                             | Most likely first tokens      | What that leads to             |
+| ---------------------------------- | ----------------------------- | ------------------------------ |
+| the bare message                   | `It` 76%, `I` 22%             | a sympathetic paragraph        |
+| + instruction                      | `The` 96%                     | an explanation, with bold text |
+| + instruction, format              | `billing` 85%, `shipping` 15% | one word, the wrong one        |
+| + instruction, format, definitions | `shipping` 100%               | one word, the right one        |
+
+</Fragment>
+</Spread>
+
+A prompt works like a note you leave for a capable stranger. They can do the job, and they have never heard of your store. The comparison stops there: a stranger can come back with a question, and here the model cannot.
+
+## Inside
+
+### Two different failures
+
+To compare prompts you need numbers. Two are enough here:
+
+- **usable**: the answer is exactly one of the four queue names, so a program can act on it.
+- **right**: usable, and the correct queue.
+
+<Predict
+  client:visible
+  id="m06-l01-usable-not-right"
+  question="With an instruction and a format rule, all 40 answers are usable: one valid queue name each. How many of the 40 are right?"
+  answer={13}
+  tolerance={1}
+  min={0}
+  max={40}
+  step={1}
+  explain="13 of 40, and guessing at random would get about 10. The next section shows where the other 27 went."
+/>
+
+The two measures fail for different reasons, and the switches above show it. These are real answers from Qwen3-1.7B, a small open-source model, always taking the most likely token, with its optional thinking step switched off:
+
+| Parts of the prompt              | Usable | Right |
+| -------------------------------- | ------ | ----- |
+| instruction                      | 0      | 0     |
+| instruction, format              | 40     | 13    |
+| instruction, format, examples    | 39     | 33    |
+| instruction, format, definitions | 40     | 37    |
+| all five parts                   | 40     | 38    |
+
+In the first row the model starts an explanation. The recording stops after 16 tokens, and by then only 6 of the 40 answers have named the right queue. A program that expects one word cannot use any of them.
+
+The second row is the dangerous one. Every answer is well formed, and 37 of the 40 are the word _billing_. If you only checked the format, you would ship it. The model gives no warning either: in 25 of the 27 wrong answers it gave its first token more than 90%. A high probability says that the model is sure, given this prompt. It does not say that the prompt told it enough.
+
+### What each part does
+
+<Walkthrough label="The five parts of the prompt">
+<WalkStep title="The instruction names the task">
+Without it, and with only the format rule, the model answers `invoice`, `box` or `lamp`: one word about the message, and never a queue.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="instruction" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The format rule gives the answer a shape">
+It is what turns a paragraph into something a program can read: from 0 usable answers to 40.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="format" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The definitions say what your words mean">
+This is context, and it is the biggest gain in the table: from 13 right to 37.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="definitions" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The examples show the task">
+This is **few-shot prompting**: a handful of solved cases before the real one. Four of them take the model from 13 to 33. They work even without an instruction: format plus examples alone gets 23 right.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/tickets.py" region="examples" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The role sets a point of view">
+It goes in the **system prompt**, a separate message that comes before the user's and holds what stays the same for every request. Here it adds one right answer to a prompt that already has the instruction, the definitions and the format rule. It helps more when the instruction is missing: with only definitions and format, the role takes the score from 11 to 25.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="role" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+So the prompt that got 38 right says who the model is, what to do, what each queue covers and what an answer looks like, and shows four solved cases. Most of the gain came from the format rule and the definitions.
+
+### Why "billing"?
+
+With an instruction and a format rule, the model overuses _billing_. That name comes first in the list. Keep every word and change only the order:
+
+<LabelOrder client:visible />
+
+Being named first explains part of it: _billing_ falls from 37 answers to between 17 and 23 when another queue goes first. It is still overused in every order, so the model also leans towards that word by itself. The number of right answers moves between 13 and 25, and no information was added. Researchers have measured related effects on larger scales. Zhao et al. (2021) found that GPT-3 leaned the other way, towards answers placed near the end of the prompt. Sclar et al. (2023) changed only the formatting, such as separators and spacing, and saw accuracy move by up to 76 points.
+
+The model has to put its probability somewhere. When the prompt does not say enough to separate the options, details that should not matter decide. The cure is more information, not a lucky order: the best of these four orders gets 25 right, and definitions in the original order get 37.
+
+### Is 38 better than 37?
+
+You cannot tell. With 40 messages, one answer is 2.5 points, and rewording a single message could flip it. Going from 13 to 37 is evidence. Going from 37 to 38 is noise until you test on more messages. The <LessonLink id="m05_llms/l07_evaluation">evaluation lesson</LessonLink> shows how to put a number on that.
+
+## Code
+
+The prompt is assembled from constants, so an experiment can switch each one:
+
+<CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="build" />
+
+Notice the last lines. The message comes last, and with examples it ends in `Queue:`, the same pattern as the solved cases, which cues the model to fill in the label.
+
+Scoring is strict on purpose. `"Billing."` is a fine answer for a person and a bug for a program:
+
+<CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/experiment.py" region="score" />
+
+Run `uv run python -m lessons.m06_working_with_llms.l01_prompting.experiment` to print the recorded scores. With `AIO_LLM=local` it also runs three of the prompts live, on a smaller model unless you choose one.
+
+### With real libraries
+
+"System" and "user" are not special to the network. The model's **chat template** turns the messages into one text, with special tokens that mark where each one begins and ends:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l01_prompting/with_libraries.py"
+  region="template"
+/>
+
+Provider APIs apply that template for you. This function works with a local model or a hosted one:
+
+<CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/with_libraries.py" region="route" />
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Judging a prompt by one good answer">
+  "I was charged twice for the same order" gets the right word from a prompt that is wrong 27 times
+  out of 40, because that prompt says _billing_ to almost everything. Collect 20 to 50 real inputs
+  with the answers you want before you start editing, and run all of them after every change.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Checking the shape and not the content">
+40 usable answers out of 40 looked perfect, and 27 were wrong. Measure both.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="Two bars of the same length labeled usable; inside the second, only a third is filled and labeled right">
+    <text x="12" y="34">usable</text>
+    <rect class="t-prob" x="80" y="18" width="300" height="24" />
+    <text x="12" y="84">right</text>
+    <rect class="ink-3" x="80" y="68" width="300" height="24" />
+    <rect class="f-prob" x="80" y="68" width="98" height="24" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Adding rules when context is missing">
+"Think carefully" and "be accurate" say nothing about what _shipping_ covers. Say what a new colleague would have to ask.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A note that says be accurate, with an empty box beside it; below, a note that says shipping includes damaged parcels, with a ticked box">
+    <rect class="ink-3" x="12" y="14" width="300" height="36" rx="4" />
+    <text x="26" y="37">be accurate</text>
+    <text class="strong" x="340" y="38">?</text>
+    <rect class="ink" x="12" y="66" width="300" height="36" rx="4" />
+    <text x="26" y="89">shipping includes damaged parcels</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M334 84l9 10 18-22" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Examples that all look alike">
+The model copies what they share, including their label. Use one per case, and include a difficult one.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="Three example cards that all say billing lead to an answer that says billing">
+    <rect class="ink-3" x="12" y="12" width="110" height="26" rx="4" /><text x="26" y="30">billing</text>
+    <rect class="ink-3" x="12" y="46" width="110" height="26" rx="4" /><text x="26" y="64">billing</text>
+    <rect class="ink-3" x="12" y="80" width="110" height="26" rx="4" /><text x="26" y="98">billing</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M140 59H238M228 52l10 7-10 7" />
+    <rect class="s-grad" x="258" y="44" width="124" height="30" rx="4" /><text class="strong" x="274" y="64">billing?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Carrying a prompt over untested">
+These numbers belong to one small model. Larger models need less help and break in other places. Keep the 40 messages, and measure again when you change models.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="The same prompt goes to two models; the score of the second is a question mark">
+    <rect class="ink" x="12" y="42" width="90" height="34" rx="4" /><text x="26" y="64">prompt</text>
+    <path class="ink thin" d="M104 54 200 28M104 64 200 92" />
+    <text x="208" y="32">model A</text><text class="strong" x="320" y="32">38 / 40</text>
+    <text x="208" y="97">model B</text><text class="strong" x="320" y="97">? / 40</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Name the five parts of a prompt, and the guess each one can remove.
+- Measure a prompt with two numbers: how many answers are usable, and how many are right.
+- Explain why the order of a list can change an answer.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m06-l01-definitions-only"
+  question="In the first piece, switch on only Definitions and Format rule. Click some of the dashed squares. Why are many answers not usable?"
+  options={[
+    'The definitions are too long for the model',
+    'Nothing tells the model to choose a queue for the message, so it often labels it with a word of its own',
+    'The answers are longer than one word',
+  ]}
+  answer={1}
+  explain="You get answers such as 'invoice', 'payment' and 'tracking'. The queue names and the format are in the prompt, but the instruction to decide between them is missing."
+  explanations={[
+    'With the instruction added, the same definitions give 40 usable answers.',
+    '',
+    'Click a few: almost all are one lowercase word, as the format rule asks. They are the wrong words.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l01-always-billing"
+  question="A colleague's prompt returns valid queue names for 100% of last week's messages. What do you ask first?"
+  options={[
+    'How many are the right queue, and whether one queue is overused',
+    'Which model it is',
+    'Whether the prompt could be shorter',
+  ]}
+  answer={0}
+  explain="Valid answers can all be the same wrong word. Here 40 of 40 were valid and 37 said billing."
+  explanations={[
+    '',
+    'Useful later. First find out whether the answers are right.',
+    'A shorter prompt that is wrong saves nothing.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l01-what-to-add"
+  question="Your prompt sorts invoices from receipts. It confuses 'pro forma' documents, which your company counts as neither. What is the best next change?"
+  options={[
+    'Add "Be very careful with difficult documents"',
+    'Say what a pro forma document is, name the third answer, and show one example',
+    'List the two answers in the other order',
+  ]}
+  answer={1}
+  explain="The model lacks a fact about your company. A definition and an example supply it, and the new option gives it somewhere to put the answer."
+  explanations={[
+    'It adds no information, so the model still has to guess.',
+    '',
+    'Order can move the result, by accident. It does not teach the model your rule.',
+  ]}
+/>
+
+<Exercise title="Stay above 35 with fewer tokens" difficulty="practice">
+  The full prompt takes about 205 tokens and gets 38 right. Write your own `DEFINITIONS` and `FORMAT`
+  in `prompts.py`, and see how short a prompt can get before it falls below 35. To measure, run
+  `experiment.py` with `AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B`. It prints the average prompt tokens next to the score. The first run downloads the model, about 4 GB.
+
+<Fragment slot="hint">
+
+The full prompt still gets "Your website logs me out every few minutes" wrong. In the first piece, select that message (third row) and switch Examples off. What changes, and which of the four examples could be pulling it?
+
+</Fragment>
+
+<Fragment slot="solution">
+
+There is no single answer, but start from what the recorded runs show. Instruction, definitions and format reach 37 with about 119 tokens. The role adds 17 tokens and reaches 38. The examples add 69 more, and the total stays at 38: they fix one message and break another, the one about being logged out. Then change one thing at a time. If you tune on these 40 messages, your score on them stops being a fair test: write ten new ones for the final check.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), Claude API documentation. The same parts, with a provider's advice for current models. <LessonLink id="m06_working_with_llms/l05_prompting_claude">A later lesson</LessonLink> in this module works through it.
+- [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al. (2020). The GPT-3 paper that made examples in the prompt a method.
+- [Calibrate Before Use](https://arxiv.org/abs/2102.09690), Zhao et al. (2021). Why a model prefers some answers before it has read your input, and a way to correct it.
+- [Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design](https://arxiv.org/abs/2310.11324), Sclar et al. (2023). How far formatting alone moves the results.

@@ -44,7 +44,7 @@ def load_folder(folder: Path) -> dict[str, str]:
 
 
 def split_sentences(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Þ¿¡])", text) if s.strip()]
 
 
 # region: chunking
@@ -95,7 +95,7 @@ def chunk_document(
 class Index:
     chunks: list[Chunk]
     vectors: np.ndarray  # (n_chunks, dim), unit length
-    fingerprint: str  # changes when any file in the folder changes
+    fingerprint: str  # changes when the text of any chunk changes
 
     def save(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
@@ -110,32 +110,35 @@ class Index:
         return Index(chunks, np.load(folder / "vectors.npy"), document["fingerprint"])
 
 
-def fingerprint(files: dict[str, str]) -> str:
+def fingerprint(chunks: list[Chunk]) -> str:
     digest = hashlib.sha256()
-    for name, text in files.items():
-        digest.update(name.encode("utf-8") + b"\0" + text.encode("utf-8") + b"\0")
+    for chunk in chunks:
+        digest.update(f"{chunk.source}\0{chunk.indexed_text}\0".encode())
     return digest.hexdigest()[:16]
 
 
 # region: ingest
+def make_chunks(files: dict[str, str]) -> list[Chunk]:
+    pieces = [p for name, text in files.items() for p in chunk_document(name, text, MAX_WORDS)]
+    return [Chunk(i, *piece) for i, piece in enumerate(pieces)]
+
+
 def build_index(files: dict[str, str], embed: Embedder) -> Index:
-    chunks: list[Chunk] = []
-    for source, text in files.items():
-        for piece in chunk_document(source, text):
-            chunks.append(Chunk(len(chunks), *piece))
+    chunks = make_chunks(files)
     vectors = embed([c.indexed_text for c in chunks])  # (n_chunks, dim)
-    return Index(chunks, vectors, fingerprint(files))
+    return Index(chunks, vectors, fingerprint(chunks))
 
 
 def open_index(docs: Path, index_dir: Path, embed: Embedder) -> tuple[Index, bool]:
-    """Load the saved index if the documents have not changed; otherwise build and save it.
+    """Load the saved index if its chunks are still the right ones; otherwise build and save it.
 
-    Returns the index and whether it was rebuilt.
+    Cutting the files is fast and embedding them is slow, so the chunks are made every time and
+    compared. Returns the index and whether it was rebuilt.
     """
     files = load_folder(docs)
     if (index_dir / "chunks.json").exists():
         index = Index.load(index_dir)
-        if index.fingerprint == fingerprint(files):
+        if index.fingerprint == fingerprint(make_chunks(files)):
             return index, False
     index = build_index(files, embed)
     index.save(index_dir)

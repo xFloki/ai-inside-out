@@ -10,26 +10,26 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import { Term, Callout, CodeFromRepo, Exercise, LessonLink } from '@kit/prose';
+import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import ReadingLine from '@lessons/m02_neural_networks/l06_sequences/ReadingLine.svelte';
 import UnrolledSteps from '@lessons/m02_neural_networks/l06_sequences/UnrolledSteps.svelte';
 import FadingReach from '@lessons/m02_neural_networks/l06_sequences/FadingReach.svelte';
 
-A small network reads a line of Shakespeare, one character at a time, and guesses the next one. It cannot look back at the text. All it keeps between two characters is 64 numbers. After 40 characters, how much of the first one is still in there?
+A small network reads a line of Shakespeare, one character at a time, and guesses the next one. It cannot look back at the text. All the simplest version keeps between two characters is 64 numbers. After 40 characters, how much of the first one is still in there?
 
 <ReadingLine client:visible />
 
 ## The idea in one sentence
 
-A recurrent network reads a sequence one step at a time and keeps everything it knows in one <Term id="vector">vector</Term>, the hidden state, so whatever it needs from far back has to survive every step in between.
+A recurrent network reads a sequence one step at a time and keeps everything it knows in one <Term id="vector">vector</Term>, the hidden state, so whatever it needs from far back must survive every step.
 
 ## Intuition
 
 Text has an order, and its length is not fixed. The networks of the earlier lessons take an input of one fixed size, all at once. A **recurrent neural network** (RNN) takes a different route: it reads one character, updates a small memory, and moves on.
 
-Picture reading a sentence through a keyhole that shows one character at a time. You may not look back. You may keep one index card with 64 numbers on it, and at every character you rewrite the whole card from two things: the old card and the character in front of you. That card is the **hidden state**.
+Picture reading through a keyhole that shows one character at a time. You may not look back, only keep one index card with 64 numbers on it, and at every character you rewrite the whole card from two things: the old card and the character in front of you. That card is the **hidden state**.
 
 Here is one step with a card of a single number. The memory is 0.3 and is fed back with a weight of 2.0. The character "b" arrives with a weight of −1.0. The <Term id="bias">bias</Term> is 0.1.
 
@@ -40,7 +40,7 @@ h_{\text{new}} &= \tanh(-1.0 + 2.0 \times 0.3 + 0.1) \\
 \end{aligned}
 $$
 
-The new memory depends on the new character and on the old memory, squeezed between −1 and 1 by tanh. That is the entire mechanism. The next character goes through the same weights, with $-0.29$ as its old memory.
+The new memory depends on the new character and on the old memory, squeezed between −1 and 1 by tanh. The next character goes through the same weights, with $-0.29$ as its old memory.
 
 <UnrolledSteps client:visible />
 
@@ -54,17 +54,17 @@ $$
 \mathbf{h}_t = \tanh(W_{xh}\, \mathbf{x}_t + W_{hh}\, \mathbf{h}_{t-1} + \mathbf{b}_h)
 $$
 
-In words: one matrix reads the character, another reads the old memory, and their sum is squashed. The same $W_{xh}$ and $W_{hh}$ are used at every position, the way a convolution uses the same filter at every pixel.
+In words: one matrix reads the character, another reads the old memory, and their sum is squashed. The same $W_{xh}$ and $W_{hh}$ are used at every position, the way a <LessonLink id="m02_neural_networks/l05_cnn">convolution</LessonLink> uses the same filter at every pixel.
 
 **Step 2: predict.** A linear <Term id="layer">layer</Term> turns $\mathbf{h}_t$ into 65 <Term id="logit">logits</Term>, one per character of the vocabulary, and <Term id="softmax">softmax</Term> turns those into probabilities. The <Term id="loss">loss</Term> is the <Term id="cross-entropy">cross-entropy</Term> of the character that really came next, averaged over all positions.
 
-**Step 3: backpropagation through time.** Unrolled as in the diagram above, the network is a deep network with one layer per character, and <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered for this late guess" has to travel back through every step between them.
+**Step 3: backpropagation through time.** Unrolled as in the diagram above, the network is a deep network with one layer per character, and <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered for this late guess" has to travel back through every step between them.
 
-Each step back multiplies it by $W_{hh}$ and by the slope of tanh, $1 - h^2$, which is at most 1.
+Each step back multiplies it by $W_{hh}$ and by the slope of tanh, $1 - h^2$, which is at most 1. In the one-number example that factor is $2.0 \times (1 - 0.29^2) = 1.83$, so there the gradient would grow.
 
 Multiply by the same kind of factor again and again and the result shrinks or grows exponentially. In the trained RNN of this page the factor is about 0.62 per character. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth. This is the **vanishing gradient**: the network is never told that something far back mattered, so it never learns to keep it.
 
-The chart measures it. **Influence** here is the length of the gradient of one prediction's loss with respect to an earlier character: how strongly that loss reacts to a change there. The chart shows the geometric mean over 200 passages the models did not train on, relative to the character just read. That describes a typical passage; a few reach much further.
+**Influence** here is how strongly the loss of one prediction reacts to a change in an earlier character (the length of that gradient). The chart shows the geometric mean (so a few very large values do not dominate) over 200 passages the models did not train on, relative to the character just read. That describes a typical passage; a few reach much further.
 
 <FadingReach client:visible />
 
@@ -75,15 +75,23 @@ $$
 \mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t)
 $$
 
-In words: $\mathbf{f}_t$, the forget gate, is a vector of numbers between 0 and 1 that says how much of each old value to keep; $\mathbf{i}_t$, the input gate, says how much of the new candidate $\mathbf{g}_t$ to write; $\mathbf{o}_t$, the output gate, says how much of the memory to show in the hidden state, from which the prediction is read; $\odot$ multiplies entry by entry. Where a forget gate is close to 1, the value is copied to the next step, and the gradient travels back through that copy without a weight matrix or a tanh in its way. The gates are computed from the current character and the hidden state, so the network learns what to keep and when. A **gated recurrent unit** (GRU) does the same with two gates and a single state.
+In words: $\mathbf{f}_t$, the forget gate, is a vector of numbers between 0 and 1 that says how much of each old value to keep; $\mathbf{i}_t$, the input gate, says how much of the new candidate $\mathbf{g}_t$ to write; $\mathbf{o}_t$, the output gate, says how much of the memory to show in the hidden state, from which the prediction is read; $\odot$ multiplies entry by entry. Where a forget gate is close to 1, the value is copied to the next step, and the gradient travels back through that copy without a weight matrix or a tanh in its way.
+
+Each gate follows the recipe of the RNN step, with a sigmoid in place of tanh so that it lands between 0 and 1:
+
+$$
+\mathbf{f}_t = \sigma(W_f\, \mathbf{x}_t + U_f\, \mathbf{h}_{t-1} + \mathbf{b}_f)
+$$
+
+In words: the current character and the hidden state decide what to forget, with weights of their own, so the network learns what to keep and when. The candidate $\mathbf{g}_t$ is computed the same way, with tanh. An LSTM therefore hands on two vectors, 128 numbers here; the piece at the top shows only $\mathbf{h}$. A **gated recurrent unit** (GRU) has a single state and two gates: one blends old state and candidate, one limits how much old state the candidate sees.
 
 The chart shows what that buys. Up to about 5 characters back the three models are alike. Further back the LSTM fades more slowly: at 20 characters it keeps 0.2% where the RNN keeps 0.009%, and at 40 the gap is a factor of about 15,000. It still fades.
 
-The GRU's curve is the surprise: it falls almost as fast as the RNN's. Gates make a long memory possible, and training decides whether it is used. Yet the GRU predicts best of the three (the table below), so most of what these small models gain from gates is not long reach.
+The GRU's curve is the surprise: it falls almost as fast as the RNN's. Gates make a long memory possible, and training decides whether it is used. The GRU predicts best of the three (the table below), but it also has more than twice the RNN's parameters, so gates cannot take the credit.
 
-Back to the first question: after 40 characters, about one part in 130 million of the RNN's first character is left, and one part in 8,700 of the LSTM's. Those are typical values. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
+Back to the first question: after 40 characters, about one part in 130 million of the RNN's first character is left, and one part in 8,700 of the LSTM's. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
 
-**Step 5: the bottleneck.** In 2014, translation systems were built from two recurrent networks, a design called **sequence-to-sequence** (seq2seq): an encoder read the source sentence into its last hidden state, and a decoder wrote the translation from that one vector. A sentence of any length had to fit into a fixed number of values, and in several of those systems long sentences came out worse. The fix was to let the decoder look back at _all_ the encoder's hidden states and take a weighted mix of them at every word. That mechanism is <a href={lessonHref('m04_transformer/l01_attention_intuition')}>attention</a>, and three years later the Transformer kept the attention and dropped the recurrence.
+**Step 5: the bottleneck.** In 2014, researchers began to build translation systems from two recurrent networks, a design called **sequence-to-sequence** (seq2seq): an encoder read the source sentence into its last hidden state, and a decoder wrote the translation from that one vector. A sentence of any length had to fit into a fixed number of values, and in several of those systems long sentences came out worse. The fix was to let the decoder look back at _all_ the encoder's hidden states and take a weighted mix of them at every word. That mechanism is <LessonLink id="m04_transformer/l01_attention_intuition">attention</LessonLink>, and three years later the Transformer kept the attention and dropped the recurrence.
 
 ## Code
 
@@ -113,15 +121,14 @@ Each was trained for 5,000 steps on Tiny Shakespeare (two to four minutes for th
 | GRU   | 29,377     | 1.798           |
 | LSTM  | 37,761     | 1.814           |
 
-A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1.8} \approx 6$ equally likely characters, down from 65 before training. Asked to write, the GRU produces: "thou more kiss. Thee, our lord, / And in I to the Melous with fot beer?" It has learned spelling habits, word lengths and line breaks. It has not learned English.
+A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1.8} \approx 6$ equally likely characters, down from 65 before training. Asked to write, the GRU produces: "thou more kiss. Thee, our lord, / And in I to the Melous with fot beer?" It has learned spelling habits and line breaks, not English.
 
 ## Pitfalls
 
-- **An LSTM does not remember forever.** It forgets more slowly. Typically, the influence of a character 40 steps back is about a ten-thousandth of the most recent character's.
 - **Gradients can also explode.** If the factor per step is above 1, the gradient grows exponentially and one update wrecks the weights. The standard fix is **gradient clipping**: when the gradient is longer than a limit (1.0 in `train.py`), scale it down to that limit.
-- **The fill in the top piece is relative.** A character at 100% is the most influential one for that guess, not an important one in absolute terms. When the model is nearly sure of its guess, and right, all influences are small.
-- **A hidden unit rarely has a meaning you can name.** Turn on "Point out the space unit": the RNN's unit 12 averages −0.90 right after a space and +0.43 elsewhere, where it varies a lot. Nobody asked for that. But it is only the clearest of 13 units that react to spaces, so no single row is "the" space detector, and most rows have no such reading at all.
-- **More parameters did not decide this comparison.** The GRU has fewer than the LSTM and a slightly lower loss here. With one training run each, a difference of 0.016 is not evidence for either.
+- **The fill in the top piece is relative.** A character at 100% is the most influential one for that guess, not an important one in absolute terms.
+- **A hidden unit rarely has a meaning you can name.** Turn on "Point out the space unit": the RNN's unit 12 averages −0.90 right after a space and +0.43 elsewhere, where it varies a lot. It is only the clearest of 13 units that react to spaces, so no single row is "the" space detector, and spaces are all we looked for.
+- **This is not a fair test of gates.** All three have 64 hidden units, not equal parameter counts, and part of the RNN's deficit is its smaller size. Between GRU and LSTM, a difference of 0.016 from one training run each is not evidence for either.
 
 ## Check yourself
 
@@ -131,7 +138,7 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
   question="The RNN on this page has 12,609 parameters and was trained on windows of 64 characters. How many parameters does it need to read a text of 1,000 characters?"
   options={['12,609', 'About 197,000', 'It cannot read more than 64 characters']}
   answer={0}
-  explain="The same weights are used at every step, so the count does not depend on the length. Whether it remembers anything from 1,000 characters back is a different question."
+  explain="The same weights are used at every step, so the count does not depend on the length."
   explanations={[
     '',
     'That would be a separate set of weights per position. A recurrent network has one set and reuses it.',
@@ -139,18 +146,17 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
   ]}
 />
 
-<Quiz
+<Predict
   client:visible
   id="sequences-fading"
-  question="A gradient loses 38% at every step back, so 62% is left after one step. About how much is left after three steps?"
-  options={['About 24%', 'About 62%', 'Nothing: 3 × 38% is more than 100%']}
-  answer={0}
-  explain="0.62 × 0.62 × 0.62 ≈ 0.24. The losses multiply. Set the slider of the chart to 3: the measured value for the RNN is 1 in 4.1."
-  explanations={[
-    '',
-    'That is what is left after one step. Each further step takes 38% of what remains.',
-    'The losses multiply, they do not add: each step takes 38% of what is left, so it never reaches zero.',
-  ]}
+  question="A gradient loses 38% at every step back, so 62% is left after one step. How much is left after three steps?"
+  answer={0.238}
+  tolerance={0.01}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="0.62 × 0.62 × 0.62 ≈ 0.24. The losses multiply, they do not add. Set the slider of the chart to 3: the measured value for the RNN is 1 in 4.1."
 />
 
 <Quiz
@@ -163,7 +169,7 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
     'It counts a little in both',
   ]}
   answer={1}
-  explain="In the RNN the “I” is at 0%. In the LSTM it is at 100%, just ahead of the comma (96%), and 14 of the 18 characters count. A plausible reading, not tested here: after a comma the line might end, and to judge that the LSTM keeps track of how long the line has run, which started at the first character."
+  explain="In the RNN the “I” is at 0%. In the LSTM it is at 100%, just ahead of the comma (96%), and 14 of the 18 characters count."
   explanations={[
     'In the RNN it has faded. Switch to the LSTM and look at the fill of the first tile.',
     '',

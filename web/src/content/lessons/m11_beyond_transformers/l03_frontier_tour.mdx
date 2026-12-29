@@ -1,0 +1,305 @@
+---
+title: A tour of the frontier
+summary: 'Small recursive reasoning models, JEPA and graph neural networks: what each one bets on.'
+module: m11_beyond_transformers
+order: 3
+block: B17
+level: advanced
+prerequisites:
+  - m04_transformer/l04_transformer_block
+status: ready
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import MazeRounds from '@lessons/m11_beyond_transformers/l03_frontier_tour/MazeRounds.svelte';
+import RoundsCurve from '@lessons/m11_beyond_transformers/l03_frontier_tour/RoundsCurve.svelte';
+import BetsMap from '@lessons/m11_beyond_transformers/l03_frontier_tour/BetsMap.svelte';
+
+The network below has 5,977 <Term id="parameter">parameters</Term>. A large language model has millions of times more. The small one finds its way out of a maze. What does it do that size cannot buy?
+
+<MazeRounds client:load />
+
+It does not answer once. It answers, looks at its own answer, and answers again.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Every approach at the frontier is a bet on what to build into the model: recursion bets on <span class="k-param">thinking longer</span>, JEPA on <span class="k-vector">predicting meaning</span>, and graph networks on <span class="k-attention">the shape of the problem</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The recursive bet"
+      steps={[
+        { label: 'Puzzle + answer', note: 'both go in', kind: 'token' },
+        { label: 'Small network', note: 'the same one each time', kind: 'param' },
+        { label: 'Better answer', note: 'the whole grid', kind: 'prob' },
+      ]}
+      loop="again, with the new answer"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Large language models make one bet: take one general network, make it very large, and feed it text. It has paid off well. Other groups bet that some of what size buys can be had more cheaply, if you build the right idea into the model.
+
+You make the same kind of choice when you pack for a trip. You can carry everything, or you can know where you are going.
+
+Four approaches, four problems. Match them:
+
+<BetsMap client:visible />
+
+These are our judgments, not measurements. The next section shows where they come from.
+
+## Inside
+
+<Walkthrough label="The three bets, opened">
+<WalkStep title="Recursion: think longer, not bigger">
+The tiny recursive model keeps three things: the puzzle $\mathbf{x}$, its current answer $\mathbf{y}$, and a scratchpad $\mathbf{z}$. One small network updates the scratchpad a few times and then rewrites the answer. That is one round.
+
+In our maze model every cell sees only its neighbors, so one round carries news about three cells far. Dead ends are filled from their tips inward, and what is left is the route. A longer maze needs more rounds, not more parameters.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m11_beyond_transformers/l03_frontier_tour/recursive.py"
+    region="model"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="JEPA: predict the meaning, not the pixels">
+Hide a part of a video and ask a model to fill it in. If it must paint every pixel, it spends its effort on leaves in the wind. A joint-embedding predictive architecture (JEPA) turns both parts into <Term id="embedding">embeddings</Term> first, and predicts the embedding of the hidden part.
+
+There is a trap. If the encoder gives the same vector to everything, the prediction is always perfect and the model has learned nothing. This is called collapse. [V-JEPA 2](https://arxiv.org/abs/2506.09985) avoids it with a second encoder that follows the first one slowly and gets no gradient, and [LeJEPA](https://arxiv.org/abs/2511.08544) with a penalty that keeps the vectors spread out.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = \left\lVert\, \kparam{\text{predict}}\big(\kvector{\mathbf{s}_{\text{seen}}}\big) - \kvector{\mathbf{s}_{\text{hidden}}} \,\right\rVert`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{s}`, text: 'embedding of a part' },
+      { kind: 'param', symbol: String.raw`\text{predict}`, text: 'a small network' },
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'distance between embeddings' },
+    ]}
+  />
+  <Sketch viewBox="0 0 400 130" alt="Healthy embeddings are spread over the plane. Collapsed ones all sit on the same point.">
+    <circle class="f-vector" cx="40" cy="30" r="5" />
+    <circle class="f-vector" cx="86" cy="74" r="5" />
+    <circle class="f-vector" cx="130" cy="28" r="5" />
+    <circle class="f-vector" cx="62" cy="54" r="5" />
+    <circle class="f-vector" cx="150" cy="70" r="5" />
+    <circle class="f-vector" cx="106" cy="46" r="5" />
+    <text x="95" y="112" text-anchor="middle">spread out: useful</text>
+    <circle class="f-grad" cx="300" cy="50" r="8" />
+    <text x="300" y="84" text-anchor="middle">everything here</text>
+    <text x="300" y="112" text-anchor="middle">collapsed: zero loss</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Graph networks: wire the network like the problem">
+Some data comes as things and the links between them: atoms and bonds, places and their neighbors, people and friendships. In a graph neural network every node holds a vector. In each round it receives the vectors of its neighbors, mixes them with its own, and updates itself.
+
+Compare it with <Term id="attention">attention</Term>. There every token may look at every other, and the model has to learn who matters. Here the graph says so from the start.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m11_beyond_transformers/l03_frontier_tour/graph.py"
+    region="messages"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Does thinking longer really help?
+
+<Predict
+  client:visible
+  id="m11-l03-more-rounds"
+  question="We trained on 11 × 11 mazes, with at most 10 rounds. On 21 × 21 mazes the model solves about 1 in 7 with 10 rounds. What happens with 60 rounds?"
+  options={[
+    'Nothing: it never practiced more than 10 rounds',
+    'It solves more than half of them',
+    'It solves all of them',
+  ]}
+  answer={1}
+  explain="About 6 in 10. The weights did not change; only the time to think did. It is no miracle either: the rest stay wrong, however long it runs."
+/>
+
+<RoundsCurve client:visible />
+
+### What each bet has shown
+
+As of December 2026:
+
+- **Recursion.** The [Tiny Recursive Model](https://arxiv.org/abs/2510.04871) solves 87% of a set of extreme sudokus after training on 1,000 of them, and about 45% of the ARC-AGI-1 puzzles, with 5 to 7 million parameters. It is trained for one kind of puzzle at a time.
+- **JEPA.** V-JEPA 2 learned from over a million hours of video. With 62 more hours of robot video, it could plan simple moves for robot arms in labs it had never seen.
+- **Graphs.** [GraphCast](https://arxiv.org/abs/2212.12794) (2022) forecasts ten days of global weather in under a minute, and beat the best physical forecast of its day on 90% of the targets, with 37 million parameters.
+
+None of them can write you an email. And none of them needed to.
+
+## Code
+
+Solve a maze in the terminal and watch it improve:
+
+```bash
+uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.recursive
+```
+
+`train.py` trains the model in a few minutes on a laptop. It grades the last three rounds only, so early answers are allowed to be wrong. The classic, exact way to get the route is also there, as `solve_maze` in `maze.py`: fill dead ends until none is left. The network was never told about it.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Comparing by parameters alone">
+Our maze model is tiny, but it runs its network three times per round. Sixty rounds are 180 passes. Count the work, not only the weights.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 90" alt="One big block used once, next to a small block used many times">
+    <rect class="t-param" x="10" y="8" width="70" height="50" />
+    <text x="45" y="80" text-anchor="middle">large, once</text>
+    <rect class="f-param" x="180" y="28" width="16" height="16" />
+    <rect class="t-param" x="204" y="28" width="16" height="16" />
+    <rect class="t-param" x="228" y="28" width="16" height="16" />
+    <rect class="t-param" x="252" y="28" width="16" height="16" />
+    <rect class="t-param" x="276" y="28" width="16" height="16" />
+    <rect class="t-param" x="300" y="28" width="16" height="16" />
+    <rect class="t-param" x="324" y="28" width="16" height="16" />
+    <text x="260" y="80" text-anchor="middle">small, again and again</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading “beats large models” too broadly">
+A model trained on one kind of puzzle can win at that puzzle against a model that also speaks forty languages. It is a real result, about a narrow task.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 100" alt="A narrow, tall bar for the specialist and a wide, lower band for the generalist">
+    <path class="hair" d="M10 80H390" />
+    <rect class="t-vector" x="20" y="46" width="350" height="34" />
+    <rect class="f-param" x="120" y="10" width="14" height="70" />
+    <text class="strong" x="142" y="22">specialist: one task</text>
+    <text class="strong" x="260" y="68" text-anchor="middle">generalist: many tasks</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Too many rounds in a graph network">
+Averaging with your neighbors again and again makes everybody equal. After many rounds the nodes can no longer be told apart. Most graph networks stay shallow.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 100" alt="Four connected nodes with different shades become the same shade after many rounds">
+    <path class="ink thin" d="M24 40H150M250 40H376" />
+    <circle class="fill-paper" cx="24" cy="40" r="13" />
+    <circle class="f-vector" cx="24" cy="40" r="12" />
+    <circle class="fill-paper" cx="66" cy="40" r="13" />
+    <circle class="t-vector" cx="66" cy="40" r="12" />
+    <circle class="fill-paper" cx="108" cy="40" r="13" />
+    <circle class="f-vector" cx="108" cy="40" r="12" />
+    <circle class="fill-paper" cx="150" cy="40" r="13" />
+    <circle class="t-vector" cx="150" cy="40" r="12" />
+    <path class="ink thin" d="M184 40H216M210 35 216 40 210 45" />
+    <circle class="fill-paper" cx="250" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="250" cy="40" r="12" />
+    <circle class="fill-paper" cx="292" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="292" cy="40" r="12" />
+    <circle class="fill-paper" cx="334" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="334" cy="40" r="12" />
+    <circle class="fill-paper" cx="376" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="376" cy="40" r="12" />
+    <text x="87" y="84" text-anchor="middle">before</text>
+    <text x="313" y="84" text-anchor="middle">after many rounds</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Celebrating a loss of zero">
+In most models a low loss is good news. In a JEPA it can mean collapse. Check that different inputs still get different embeddings.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 100" alt="A loss curve that falls to zero, next to a question mark">
+    <path class="hair" d="M20 80H380M20 80V10" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 16 60 50 100 68 160 77 380 79" />
+    <text class="strong" x="250" y="66">learned, or collapsed?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say in one sentence what recursion, JEPA and graph networks each bet on.
+- Explain why more rounds can solve a bigger maze with the same weights.
+- Recognize collapse, and say why a loss of zero does not rule it out.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m11-l03-reach"
+  question="In the first piece, choose the 21 × 21 mazes and step to round 1. Why can the model not know the route yet, even with perfect weights?"
+  options={[
+    'It has too few parameters for a maze that big',
+    'After one round, each cell has only heard from cells up to three steps away',
+    'It has not been trained on that size',
+  ]}
+  answer={1}
+  explain="Every pass of the network moves news by one cell, and a round has three passes. Whether a corridor is a dead end may be decided twenty cells away. (One normalization step averages over the whole grid, but an average does not say where anything is.)"
+  explanations={[
+    'With more rounds the same parameters solve more than half of these mazes.',
+    '',
+    'True, and yet it solves many of them later. Training size is not what stops it in round 1.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m11-l03-collapse"
+  question="A JEPA reaches a loss of almost zero in the first minutes of training. What do you check first?"
+  options={[
+    'Whether different images still get different embeddings',
+    'Whether the pixels it paints look sharp',
+    'Whether the learning rate is too low',
+  ]}
+  answer={0}
+  explain="If the encoder answers the same vector to everything, predicting it is trivial. Measure how spread out the embeddings are."
+  explanations={[
+    '',
+    'It paints no pixels. That is the point of the design.',
+    'A low learning rate makes training slow. It does not produce a sudden perfect score.',
+  ]}
+/>
+
+<Exercise title="How far does news travel?" difficulty="warm-up">
+  Four nodes sit in a chain: 0 – 1 – 2 – 3. Node 0 holds the value 1, the others 0. After how many
+  rounds of `message_passing` does node 3 hold something other than 0?
+
+<Fragment slot="hint">In one round a node hears from its direct neighbors only.</Fragment>
+
+<Fragment slot="solution">
+  After three, one per link. Run `uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.graph`
+  to see the values. It is the same rule as in the maze: distance costs rounds.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Alexia Jolicoeur-Martineau, _Less is More: Recursive Reasoning with Tiny Networks_ (2025), [arXiv:2510.04871](https://arxiv.org/abs/2510.04871). The model our maze solver is a miniature of. Short and very readable.
+- Mido Assran and others, _V-JEPA 2_ (2025), [arXiv:2506.09985](https://arxiv.org/abs/2506.09985). From watching videos to moving a robot arm.
+- Randall Balestriero and Yann LeCun, _LeJEPA_ (2025), [arXiv:2511.08544](https://arxiv.org/abs/2511.08544). A theory of collapse, and a simple cure for it.
+- Remi Lam and others, _GraphCast_ (2022), [arXiv:2212.12794](https://arxiv.org/abs/2212.12794). The weather model, with drawings of its graph over the globe.

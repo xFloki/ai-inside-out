@@ -108,12 +108,14 @@
           aria-label={`Message ${i + 1}: ${arrowLabel(event)}, from ${PARTY_LABEL[event.from]} to ${PARTY_LABEL[event.to]}`}
           onclick={() => pick(i)}
         >
-          <span
-            class="ghost"
-            class:points-left={b < a}
-            style:left={`${Math.min(a, b)}%`}
-            style:width={`${Math.abs(b - a)}%`}
-          ></span>
+          {#if p < 1}
+            <span
+              class="ghost"
+              class:points-left={b < a}
+              style:left={`${Math.min(tip, b)}%`}
+              style:width={`${Math.abs(b - tip)}%`}
+            ></span>
+          {/if}
           <span class="text" class:is-future={p <= 0} style:left={`${(a + b) / 2}%`}>
             {arrowLabel(event)}
           </span>
@@ -269,6 +271,7 @@
   }
 
   .ghost {
+    opacity: 0.45;
     position: absolute;
     top: 1.5rem;
     height: 0;

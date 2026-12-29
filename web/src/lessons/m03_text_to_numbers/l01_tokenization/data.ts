@@ -3,6 +3,15 @@
  */
 import type { Merge } from './bpe';
 
+/** Characters that draw nothing, such as the variation selector after an emoji, by their code. */
+export function visible(token: string): string {
+  return /^[\u200b-\u200d\ufe00-\ufe0f]+$/.test(token)
+    ? [...token]
+        .map((c) => `U+${c.codePointAt(0)?.toString(16).toUpperCase().padStart(4, '0')}`)
+        .join(' ')
+    : token;
+}
+
 export const LESSON = 'm03_text_to_numbers/l01_tokenization';
 
 /** training_traces.json: three small corpora and the merges Python learned on them. */

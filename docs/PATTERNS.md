@@ -62,6 +62,9 @@ Every component documents its props and shows an example at the top of its file.
 Write markdown inside a component (lists, tables, several paragraphs) without indentation and
 with a blank line before and after it. Prettier joins an indented list into one line.
 
+Inside a `WalkStep`, `Spread` or `Tile`, write the text first and the `visual` slot last. Text after
+the slot has broken a drawing.
+
 ## The shape of a lesson page
 
 The anatomy headings stay as they are (the lesson doctor checks them). What changes is what goes
@@ -87,7 +90,7 @@ explains.
 `Formula` renders with KaTeX when the site is built. Wrap a symbol in `\k<kind>{…}` to color it:
 `\ktoken`, `\kvector`, `\kattention`, `\kparam`, `\kgrad`, `\kprob`, `\ktool`. Choose the kind
 by what the symbol is ([DESIGN.md](DESIGN.md), "The data palette"), and name each colored kind in
-the `legend`. Write the TeX in a raw string so backslashes survive:
+the `legend`. An entry without a `kind` stays in ink. Write the TeX in a raw string so backslashes survive:
 
 ```mdx
 <Formula

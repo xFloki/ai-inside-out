@@ -10,9 +10,24 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import PreferenceLab from '@lessons/m05_llms/l04_learning_from_feedback/PreferenceLab.svelte';
 import CheckedReward from '@lessons/m05_llms/l04_learning_from_feedback/CheckedReward.svelte';
 
@@ -24,14 +39,29 @@ The six replies are hand-written, and the model is the smallest one with the rig
 
 ## The idea in one sentence
 
-Feedback that says "this output is better than that one" or "this output is correct" becomes a <Term id="gradient">gradient</Term> that makes the preferred outputs more likely, and a penalty keeps the model close to the one you started from.
+<KeyIdea>
+  Feedback that says "this output is better than that one" or "this output is correct" becomes a <span class="k-grad">gradient</span> that makes the preferred outputs <span class="k-prob">more likely</span>, and a penalty keeps the model close to the one you started from.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Learning from feedback"
+      steps={[
+        { label: 'Answer', note: 'the model writes replies', kind: 'prob' },
+        { label: 'Judge', note: 'a person or a program' },
+        { label: 'Push', note: 'toward what was preferred', kind: 'grad' },
+        { label: 'Hold back', note: 'stay near the reference', kind: 'param' },
+      ]}
+      loop="many times"
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
 <Term id="fine-tuning">Fine-tuning</Term> on examples, as in
-<a href={lessonHref('m05_llms/l02_base_to_chat')}>From base model to chat</a>, needs someone to
-write the right answer. For "be helpful" or "do not make things up" there is no single right answer
-to write. Comparing two answers is much easier.
+<LessonLink id="m05_llms/l02_base_to_chat" />, needs someone to write the right answer. For "be
+helpful" or "do not make things up" there is no single right answer to write. Comparing two answers
+is much easier.
 
 Take the smallest case. Six replies, all equally likely at 16.7%. One annotator says that "Fixes it" beats "Blames you". The training rule asks one question about this pair: how much more does the model favor the winner over the loser **than it did before training**? Before training the answer is zero, so the pair is unsatisfied and it pushes:
 
@@ -47,22 +77,58 @@ The words "than it did before training" matter. The starting model is kept as a 
 
 ## Inside
 
-**DPO**, direct preference optimization, is the rule the first piece runs. For a winner $y_w$ and a loser $y_l$ it computes a margin $h$ and a <Term id="loss">loss</Term>:
+### DPO: straight from pairs
 
+**DPO**, direct preference optimization, is the rule the first piece runs. Here $\pi$ is the policy, $\pi_\text{ref}$ is the frozen reference, $y_w$ is the winner and $y_l$ the loser.
+
+<Walkthrough label="One DPO update for one pair">
+<WalkStep title="Measure who gained">
+The margin $h$ is how much more the winner gained than the loser since training began. At step 0 the two models are the same, so $h = 0$.
+
+<Fragment slot="visual">
 $$
 \begin{aligned}
 h &= \log \pi(y_w) - \log \pi_\text{ref}(y_w) \\
   &\quad - \big(\log \pi(y_l) - \log \pi_\text{ref}(y_l)\big)
 \end{aligned}
 $$
+</Fragment>
+</WalkStep>
+<WalkStep title="Turn the margin into a loss">
+β is a number you choose, and $\sigma$ is the sigmoid, which squeezes any number into the range from 0 to 1. At step 0 the <Term id="loss">loss</Term> is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β.
 
-$$
-\mathcal{L} = -\log \sigma(\beta h)
-$$
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = -\log \sigma(\kparam{\beta}\, h)`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss of one pair' },
+      { kind: 'param', symbol: String.raw`\beta`, text: 'how soon a pair is satisfied' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Push, and fade">
+The winner's logit goes up and the loser's goes down with strength $\beta\,(1 - \sigma(\beta h))$, which fades toward zero as $\beta h$ grows.
 
-Here $\pi$ is the policy, $\pi_\text{ref}$ is the frozen reference β is a number you choose, and $\sigma$ is the sigmoid, which squeezes any number into the range from 0 to 1. At step 0 the two models are the same, so $h = 0$ and the loss is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β. The gradient pushes the winner's logit up and the loser's down with strength $\beta\,(1 - \sigma(\beta h))$, which fades to zero as $\beta h$ grows.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
+    region="dpo_loss"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 So yes, four comparisons are enough here: with the default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. This toy can only say six things. A real model can say anything, and needs far more pairs to cover it. β sets how soon the push fades. A larger β pushes harder at first ($\beta/2$ at step 0), but it is satisfied with a smaller margin, so by step 200 the policy has moved less. The last column measures how far it went with the KL divergence, $\sum_y \pi(y) \ln \frac{\pi(y)}{\pi_\text{ref}(y)}$: 0 when the two models agree, larger as they part.
+
+<Predict
+  client:visible
+  id="m05-l04-beta"
+  question="With β = 1, 200 steps take “Fixes it” from 12.5% to 71.2%. You raise β to 4. Where does it end?"
+  options={['Higher than 71.2%', 'Lower than 71.2%', 'At the same place']}
+  answer={1}
+  explain="It ends at 36.8%. The first push is stronger, but the pair is satisfied with a much smaller margin."
+/>
 
 | β    | "Fixes it" after 200 steps | Distance from the reference (KL) |
 | ---- | -------------------------- | -------------------------------- |
@@ -74,28 +140,53 @@ In a real <Term id="llm">LLM</Term> there is no logit per reply. The model gives
 
 The push never reaches exactly zero. With β = 1 and 1,000 steps instead of 200, "Fixes it" reaches 79.9%. The number of steps is therefore part of the leash, and training longer moves the policy further.
 
-**RLHF**, reinforcement learning from human feedback, is the older recipe with two stages. First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs, with a small penalty that keeps the scores finite, it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then use **reinforcement learning**: the policy tries replies, each gets a score, and the ones that score high become more likely. What it maximizes is the average reward minus β times its KL divergence from the reference.
+### RLHF: a score, then reinforcement learning
+
+**RLHF**, reinforcement learning from human feedback, is the older recipe.
+
+<Pipeline
+  label="The stages of RLHF"
+  steps={[
+    { label: 'Compare', note: 'people pick the better reply' },
+    { label: 'Fit a reward model', note: 'winners score above losers', kind: 'param' },
+    { label: 'Sample', note: 'the policy writes replies', kind: 'prob' },
+    { label: 'Update', note: 'reward minus β times KL', kind: 'grad' },
+  ]}
+/>
+
+First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs, with a small penalty that keeps the scores finite, it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then use **reinforcement learning**: the policy tries replies, each gets a score, and the ones that score high become more likely. What it maximizes is the average reward minus β times its KL divergence from the reference.
 
 That best policy has a simple form: multiply each reference probability by $e^{r/\beta}$, then rescale so that they sum to 1. In symbols, $\pi \propto \pi_\text{ref}\, e^{r/\beta}$. With the rewards above and β = 1, "Fixes it" goes from 12.5% to 41.8%. Read backwards, the formula says $r = \beta \ln(\pi / \pi_\text{ref})$ plus a constant. Put that $r$ into the loss of the reward model, $-\log \sigma(r_w - r_l)$, and you get the DPO loss. That is why DPO needs no reward model and no sampling: the policy is its own reward model. The two routes end at different numbers here (71.2% against 41.8%) because of that small penalty on the scores.
 
-**A reward that a program checks** removes the annotator. If the task has a verifiable answer (a sum, a unit test that passes, a proof that checks), the model can try answers and a program can score them:
+### A reward that a program checks
+
+A checker removes the annotator. If the task has a verifiable answer (a sum, a unit test that passes, a proof that checks), the model can try answers and a program can score them:
 
 This is the same kind of toy: six hand-written answers with one logit each and starting values chosen by hand. The sampling and the updates are real.
 
 <CheckedReward client:visible />
 
-The rule is called a policy gradient. Sample a batch of answers from the model, score each one, and move the logits so that answers with a reward above the recent average become more likely. The first run tries 9,600 answers, 8,417 of them get the reward, and the probability of "42" goes from 12.5% to 98.9%. With a KL penalty the second run settles near 80%, where the pull of the reward and the pull of the reference balance.
+The rule is called a **policy gradient**.
+
+<OrderSteps
+  client:visible
+  id="m05-l04-policy-gradient"
+  question="Put one step of this training in order."
+  steps={[
+    'Sample a batch of answers from the model',
+    'Let the program score each answer, 1 or 0',
+    'Subtract the recent average reward from each score',
+    'Make the answers above the average more likely, and those below it less likely',
+  ]}
+  explain="No answer is ever shown to the model. It only learns which of its own attempts did better than usual."
+/>
+The first run tries 9,600 answers, 8,417 of them get the reward, and the probability of "42" goes
+from 12.5% to 98.9%. With a KL penalty the second run settles near 80%, where the pull of the reward
+and the pull of the reference balance.
 
 ## Code
 
-The margin and the loss, with one logit per reply:
-
-<CodeFromRepo
-  file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
-  region="dpo_loss"
-/>
-
-The training loop. It records every step, which is what the first piece plays back:
+You have read the loss of one pair. This is the training loop. It records every step, which is what the first piece plays back:
 
 <CodeFromRepo
   file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
@@ -132,12 +223,79 @@ With a real model you need $\log \pi(y)$ of each reply from two models, the poli
   pair, and "Blames you" is now tied with "Fixes it".
 </Callout>
 
-- **Replies nobody compared still move.** "Changes subject" is in no pair, and it falls from 4.6% to 1.1%. Real feedback covers a tiny part of what a model can say, and the rest shifts in ways nobody chose. The reference limits that shift; it does not remove it.
-- **A reward the model never reaches teaches nothing.** In the second piece, pick “Rare right answer”. The right answer starts at 0.0004%, it is not sampled once in 9,600 tries, every reward is 0 and the bars do not move at all.
-- **A checker rewards what it checks.** A program that only reads the final number gives full reward to a lucky guess and to a correct answer reached by wrong steps. The model moves toward whatever earns the reward, including flaws in the checker.
-- **Taking β as a detail.** With β at 0.25 the policy gives "Fixes it" 91.6% and has almost forgotten the other replies. In a real model that is a model that writes one kind of answer to everything.
+<Tiles>
+<Tile mark="pitfall" title="Replies nobody compared still move">
+"Changes subject" is in no pair, and it falls from 4.6% to 1.1%. Real feedback covers a tiny part of what a model can say, and the rest shifts in ways nobody chose. The reference limits that; it does not remove it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Four bars before and after: one was preferred and grew, one that nobody judged shrank">
+    <path class="hair" d="M10 78H310" />
+    <rect class="t-prob" x="40" y="54" width="34" height="24" />
+    <rect class="f-prob" data-draw="fade" x="78" y="14" width="34" height="64" />
+    <rect class="t-prob" x="200" y="58" width="34" height="20" />
+    <rect class="f-prob" data-draw="fade" style="--i: 1" x="238" y="73" width="34" height="5" />
+    <text x="76" y="94" text-anchor="middle">preferred</text>
+    <text x="236" y="94" text-anchor="middle">never judged</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A reward the model never reaches">
+In the second piece, pick “Rare right answer”. It starts at 0.0004% and is not sampled once in 9,600 tries. Every reward is 0 and the bars do not move.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="A row of failed attempts, each with reward zero, and the right answer far away">
+    <text x="20" y="46">0</text>
+    <text x="50" y="46">0</text>
+    <text x="80" y="46">0</text>
+    <text x="110" y="46">0</text>
+    <text x="140" y="46">0</text>
+    <path class="ink-3 dashed" data-draw="fade" d="M160 42H270" />
+    <circle class="s-prob" data-draw="fade" style="--i: 1" cx="288" cy="42" r="12" />
+    <text x="310" y="78" text-anchor="end">never tried</text>
+    <text x="20" y="78">reward</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A checker rewards what it checks">
+A program that reads only the final number gives full reward to a lucky guess. The model moves toward whatever earns the reward, including flaws in the checker.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Two routes to the same final number, one with crossed-out steps; the checker sees only the number">
+    <path class="ink-2" d="M20 28H200" />
+    <path class="ink-2 dashed" d="M20 72H200" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M96 60 120 84M120 60 96 84" />
+    <rect class="s-prob" x="216" y="22" width="60" height="56" />
+    <text class="strong" x="246" y="55" text-anchor="middle">42</text>
+    <text x="246" y="94" text-anchor="middle">all it reads</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking β as a detail">
+With β at 0.25 the policy gives "Fixes it" 91.6% and has almost forgotten the other replies. In a real model that is a model that writes one kind of answer to everything.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="One tall bar and five that are almost gone">
+    <path class="hair" d="M10 84H310" />
+    <rect class="f-prob" data-draw="fade" x="30" y="12" width="34" height="72" />
+    <rect class="f-prob" x="76" y="81" width="34" height="3" />
+    <rect class="f-prob" x="122" y="82" width="34" height="2" />
+    <rect class="f-prob" x="168" y="81" width="34" height="3" />
+    <rect class="f-prob" x="214" y="82" width="34" height="2" />
+    <rect class="f-prob" x="260" y="82" width="34" height="2" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Compute the margin and the loss of one pair by hand.
+- Explain what the reference model is for, and what β changes.
+- Say when a checked reward teaches nothing.
+
+</Recap>
 
 <Quiz
   client:visible
