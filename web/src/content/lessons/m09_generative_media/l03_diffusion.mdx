@@ -11,6 +11,7 @@ updated: 2026-12-29
 ---
 
 import { Callout, Term, CodeFromRepo, Exercise, LessonLink } from '@kit/prose';
+import { OrderSteps } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import DenoisingLab from '@lessons/m09_generative_media/l03_diffusion/DenoisingLab.svelte';
 import NoiseGuess from '@lessons/m09_generative_media/l03_diffusion/NoiseGuess.svelte';
@@ -117,7 +118,21 @@ The training loop has five lines of diffusion in it. The rest is the usual <Term
 
 <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="train" />
 
-And sampling, the loop that runs in your browser:
+Sampling is the loop that runs in your browser. Put it together before you read it:
+
+<OrderSteps
+  client:visible
+  id="m09-l03-sampling-order"
+  question="Put the sampling of one new point in order."
+  steps={[
+    'Draw a point of pure noise',
+    'Ask the network which noise the point contains',
+    'Take out a part of that noise',
+    'Add a little fresh noise, unless this is the last step',
+    'Go down one step and ask the network again',
+  ]}
+  explain="The network never sees a clean example here. It only answers the same question over and over, about a point that gets a little cleaner each time."
+/>
 
 <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="sample" />
 

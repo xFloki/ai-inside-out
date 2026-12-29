@@ -11,6 +11,7 @@ updated: 2026-12-29
 ---
 
 import { Callout, Term, CodeFromRepo, Exercise, LessonLink } from '@kit/prose';
+import { FillCode } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import LatentExplorer from '@lessons/m09_generative_media/l01_autoencoders_vae/LatentExplorer.svelte';
 import EncodeDecode from '@lessons/m09_generative_media/l01_autoencoders_vae/EncodeDecode.svelte';
@@ -84,7 +85,27 @@ The model is an encoder with two output heads and a decoder. Look for `variation
 
 <CodeFromRepo file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py" region="model" />
 
-The reparameterization is one line. The network outputs $\log \sigma^2$ instead of $\boldsymbol{\sigma}$, so that any real number is a valid output:
+The network outputs $\log \sigma^2$ instead of $\boldsymbol{\sigma}$, so that any real number is a valid output. Turn it back into a spread and draw the code:
+
+<FillCode
+  client:visible
+  id="m09-l01-reparameterize"
+  question="Complete the draw. `log_var` is the logarithm of σ², and `eps` comes from a standard normal."
+  code={`
+    sigma = torch.exp({{1}} * log_var)
+    z = mu + {{2}}
+  `}
+  blanks={[
+    {
+      accept: ['0.5', '.5', '1/2', '(1/2)', '1 / 2'],
+      hint: 'log σ² = 2 log σ. You want σ, not σ².',
+    },
+    { accept: ['sigma * eps', 'eps * sigma'], hint: 'Scale the noise by the spread.' },
+  ]}
+  explain="Half of log σ² is log σ, and the exponential undoes the logarithm. The noise is then an input, so gradients reach `mu` and `log_var`."
+/>
+
+The version in the repository does the same:
 
 <CodeFromRepo
   file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py"

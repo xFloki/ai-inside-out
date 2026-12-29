@@ -10,9 +10,9 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Callout, Term, CodeFromRepo, Exercise, LessonLink } from '@kit/prose';
+import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import GuidedPaths from '@lessons/m09_generative_media/l04_latent_diffusion/GuidedPaths.svelte';
 import GuidanceArrows from '@lessons/m09_generative_media/l04_latent_diffusion/GuidanceArrows.svelte';
 import LatentPipeline from '@lessons/m09_generative_media/l04_latent_diffusion/LatentPipeline.svelte';
@@ -29,9 +29,9 @@ Compress images with a VAE, run diffusion on the compressed codes, and steer it 
 
 ## Intuition
 
-Two problems stand between <a href={lessonHref('m09_generative_media/l03_diffusion')}>diffusion</a> on dots and a useful image generator.
+Two problems stand between <LessonLink id="m09_generative_media/l03_diffusion">diffusion</LessonLink> on dots and a useful image generator.
 
-**Pictures are big.** A 512 × 512 color image has 786,432 numbers, and diffusion runs its network dozens of times over all of them. Most of those numbers are fine texture that hardly matters for what the picture shows. So the first Stable Diffusion shrinks the picture first. A <a href={lessonHref('m09_generative_media/l01_autoencoders_vae')}>VAE</a> turns it into a grid of 64 × 64 × 4 = 16,384 numbers, 48 times fewer. Diffusion makes a new grid, and the decoder turns it into pixels once, at the end. That is **latent diffusion**.
+**Pictures are big.** A 512 × 512 color image has 786,432 numbers, and diffusion runs its network dozens of times over all of them. Most of those numbers are fine texture that hardly matters for what the picture shows. So the first Stable Diffusion shrinks the picture first. A <LessonLink id="m09_generative_media/l01_autoencoders_vae">VAE</LessonLink> turns it into a grid of 64 × 64 × 4 = 16,384 numbers, 48 times fewer. Diffusion makes a new grid, and the decoder turns it into pixels once, at the end. That is **latent diffusion**.
 
 <LatentPipeline client:visible />
 
@@ -65,6 +65,15 @@ $$
 $$
 
 Those are rounded; the piece computes with all digits. Sampling moves against the noise, so the code now moves right, to where the 3s are.
+
+<Predict
+  client:visible
+  id="m09-l04-count-runs"
+  question="You make one image with 30 sampling steps and guidance at 7.5. How many predictions does the denoiser make?"
+  answer={60}
+  tolerance={0}
+  explain="Every step needs one prediction with the prompt and one without it: 2 × 30 = 60. The value of the scale does not matter, because it only multiplies their difference. The VAE decoder runs once, at the end."
+/>
 
 **4. What the scale costs.** We asked the diffusion model for each digit 200 times at every scale, with 20 steps, and checked where the codes ended. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
 
