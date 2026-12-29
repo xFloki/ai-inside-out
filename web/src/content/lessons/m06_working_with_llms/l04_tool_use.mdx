@@ -1,0 +1,241 @@
+---
+title: Tool use
+summary: A model can only write text. With tool use it writes a request for a function, your code runs it, and the result goes back in as more text.
+module: m06_working_with_llms
+order: 4
+block: B06
+level: core
+prerequisites: [m06_working_with_llms/l01_prompting, m06_working_with_llms/l02_structured_output]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import ToolCallFlow from '@lessons/m06_working_with_llms/l04_tool_use/ToolCallFlow.svelte';
+
+A language model can only write text. It has no clock, no network and no calculator. So how does an assistant tell you the weather in Tokyo right now? Below are seven real conversations with a small model running on a CPU. Watch who does the work.
+
+<ToolCallFlow client:load />
+
+Nothing in these conversations ran inside the model. Every lookup happened in ordinary code, between two model calls.
+
+## The idea in one sentence
+
+With tool use, the model writes a request for a function as text, your code runs it and sends the result back as text, and the loop repeats until the model answers in words.
+
+## Intuition
+
+Take the first conversation and play the part of the code yourself.
+
+You get a question: "What is the weather in Tokyo?" The <Term id="llm">LLM</Term> cannot know the answer, because its training data ended long before today. You do have a function, `get_weather(city)`. So you send the model two things in one <Term id="prompt">prompt</Term>: the question, and a description of the function (its name, one sentence about what it does, and the arguments it takes).
+
+The model does not answer. It writes 21 tokens that say, in effect: please run `get_weather` with `{"city": "Tokyo"}`.
+
+You run the function. It returns `{"city": "Tokyo", "temperature": 11, "unit": "celsius", "sky": "cloudy"}`. In this lesson the weather comes from a fixed table, so every run gives the same numbers.
+
+You send that result back and call the model a second time. Now it writes: "The current temperature in Tokyo is 11°C, and the sky is cloudy."
+
+That exchange is <Term id="tool-use">tool use</Term>, also known as function calling. A useful picture is a colleague who cannot leave their desk and passes you notes: "look this up for me". The picture is exact in the part that matters. The model only writes the note. You do the walking, and you can refuse.
+
+It stops being true in one place. A colleague remembers the first note. The model remembers nothing between calls. The first call read 277 tokens and the second read 338, because the second prompt contains the whole conversation again plus the result.
+
+## Inside
+
+One round of tool use has six steps. Follow them in the piece with **One call** selected, and keep an eye on the raw text.
+
+**1. You describe the tools.** A tool is a name, a description and a JSON Schema for its arguments. The schema of `get_weather` says that `city` is a required string and `unit` is an optional string that must be `celsius` or `fahrenheit`.
+
+**2. The chat template turns everything into one string.** The model reads text and nothing else. Open the `system` line in the raw text: your instructions come first, then both tool descriptions as JSON between `<tools>` tags, then a short instruction on how to ask for one. Of the 1,164 characters in the first prompt, 29 are the question.
+
+**3. The model writes a tool call.** This model was trained to ask for a tool by writing a JSON object between `<tool_call>` tags. Those are ordinary tokens, produced one at a time like any other text. Nothing has run yet. The reply ends with the stop reason `tool_use`.
+
+**4. Your code checks the call and runs it.** The JSON is parsed, the name is looked up, the arguments are compared with the schema, and only then is the function called. Whatever it returns is turned into text. If it fails, the error message is the text.
+
+**5. The result goes back with the call's id.** In the second prompt the result appears between `<tool_response>` tags. The id matters when one reply holds several calls. Pick **Two calls**: the model asks for `get_weather` and `calculate` in the same reply, and each result is labeled `call_1` or `call_2` so they cannot be mixed up.
+
+**6. You call the model again.** It reads the whole conversation, including the result. If the new reply contains another tool call, you go back to step 4. If it contains none, that reply is the answer and the loop ends.
+
+Each prompt ends with an empty `<think>` block. That is this model's switch for turning its reasoning mode off, and it is one more example of control by plain text.
+
+### The model decides, and it can decide wrong
+
+Tools are offered, not forced. Pick **No tool**: asked for the capital of France, the model answers in 8 tokens and your code runs nothing.
+
+Now pick **Missed call**. The question is "How many degrees warmer is Cairo than Oslo right now?" It needs two lookups. This 1.7-billion-parameter model replies that it cannot know without current weather data, although the tool that provides it is described a few lines above in its own prompt.
+
+**Asked clearly** is the same task with the lookups spelled out. The model writes two calls in one reply, reads 31 and −4, and answers 35.
+
+Whether to call a tool is a prediction, like every other token the model writes. Larger models miss far less often than this one, and none are guaranteed not to. That is also the full answer to the opening question. The assistant does not check the weather. It asks for it in text, and a program you control does the checking.
+
+## Code
+
+The whole lesson is four functions in one file. The first builds a tool from a Python function. Look at what ends up in the description: the name, the docstring and the types. The body of the function is never shown to the model.
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
+  region="schema"
+  title="A tool from a typed function"
+/>
+
+Arguments written by a model are input from outside your program. This function compares them with the schema and returns the problems it finds, as sentences the model can read.
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
+  region="validate"
+  title="Check the arguments"
+/>
+
+Running one call has three ways to go wrong. Notice that none of them raises: each becomes an `{"error": …}` result.
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
+  region="execute"
+  title="Run one call, never raise"
+/>
+
+The loop ties them together. The stop reason decides whether to go around again, and `max_turns` stops a model that never finishes.
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
+  region="loop"
+  title="The tool loop"
+/>
+
+Run `uv run python -m lessons.m06_working_with_llms.l04_tool_use.tool_use` to see a three-call conversation printed message by message.
+
+### With real libraries
+
+For a local model, `transformers` does steps 2 and 3. The chat template that ships with the model renders messages and tool schemas into the prompt, and the model continues it.
+
+<CodeFromRepo
+  file="lessons/common/llm.py"
+  region="local_chat"
+  title="One chat call on a local model"
+/>
+
+Getting a structured call back out of the text takes one regular expression and `json.loads`:
+
+<CodeFromRepo
+  file="lessons/common/llm.py"
+  region="parse_tool_calls"
+  title="From generated text to a tool call"
+/>
+
+A hosted API does the rendering and the parsing on its side and hands you structured data, but the loop is still yours. As of December 2026, the Claude API takes `tools` with an `input_schema` each, replies with `stop_reason: "tool_use"` and `tool_use` blocks, and expects `tool_result` blocks that carry the `tool_use_id`. OpenAI's API takes functions with `parameters`, returns `tool_calls`, and expects each result with its `tool_call_id`. Both offer `strict: true` on a tool. The Claude documentation states the guarantee: the arguments then always match the schema.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Running whatever the model wrote">
+  A tool call is text from a model, and part of that text may come from a web page or a file the
+  model just read. Validate the arguments, give each tool the smallest permissions that work, and
+  ask a person before anything that cannot be undone. The agent safety lesson in module 8 shows an
+  attack through a tool result.
+</Callout>
+
+- **Letting a tool error crash the loop.** An exception ends the conversation. Returned as a result, the same error is something the model can explain or fix. Pick **Tool fails** and read the answer.
+- **No turn limit.** A model can keep asking for tools forever, and every round costs a full read of the conversation. `run_tool_loop` stops after 6 model calls.
+- **Vague descriptions.** The name, the description and the schema are all the model knows about a tool. "Get data" invites wrong calls and missed calls. Say what the tool returns and when to use it.
+- **Assuming the tool was called.** In **Missed call** the model answered without it. If an answer must come from a tool, check in code that the call happened.
+- **Too many tools.** Every description is sent on every call. Two small tools already make up most of the 277 tokens in these prompts.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m06-l04-who-runs"
+  question="In the One call conversation, where does the function `get_weather` actually run?"
+  options={[
+    'Inside the model, while it generates the tool call',
+    'In your code, after it parses the text the model wrote',
+    'On the server of the model provider',
+  ]}
+  answer={1}
+  explain="The model only writes the request. Your code parses it, checks the arguments and calls the function, then sends the result back as text."
+  explanations={[
+    'The model produces tokens and nothing else. When the tool call is written, no function has run.',
+    '',
+    'There is no provider here: the model runs on a CPU, and the function is ordinary Python next to it.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l04-second-read"
+  question="Select Two calls and step to the answer. The first model call read 293 tokens. Why did the second read 409?"
+  options={[
+    'The tool descriptions are sent twice in the second prompt',
+    'The second prompt holds the whole conversation again, plus both calls and both results',
+    'Tool results are counted as output tokens of the first call',
+  ]}
+  answer={1}
+  explain="The model keeps nothing between calls, so the second prompt repeats the system text and the question, then adds the two tool calls and the two results."
+  explanations={[
+    'Open the system line in both prompts: the tool list appears once in each.',
+    '',
+    'Results are written by your code, not by the model. They are input to the second call.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l04-error"
+  question="Select Tool fails. What did your code send to the model after `get_weather` raised an error for Atlantis?"
+  options={[
+    'Nothing: the loop stopped with an exception',
+    'An empty result, so the model had to guess',
+    'A normal tool result whose text is the error message, including the cities that do exist',
+  ]}
+  answer={2}
+  explain="`execute` catches the exception and returns it as the result. The model read the message and used the list of known cities in its answer."
+  explanations={[
+    'The conversation continued for one more model call, which wrote the answer.',
+    'The result is in the second prompt: an object with an `error` field.',
+    '',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l04-missed"
+  question="Missed call and Asked clearly use the same model and the same tools. What changed between them?"
+  options={[
+    'Only the wording of the question, which made the needed lookups explicit',
+    'The second one forces the model to call a tool',
+    'The second one has a better tool description',
+  ]}
+  answer={0}
+  explain="The system text and the tool list are identical. Naming the two lookups was enough for this small model to write both calls."
+  explanations={[
+    '',
+    'Nothing is forced in either conversation. The model chose to write two calls.',
+    'Open the system line in both: the descriptions are the same, character for character.',
+  ]}
+/>
+
+<Exercise title="Add a tool and break it on purpose" difficulty="practice">
+  In `tool_use.py`, write a function `convert(amount: float, unit: Literal["km", "miles"])` that
+  converts between kilometers and miles, and turn it into a tool with `tool()`. Print its schema.
+  Then call `execute` three times: with correct arguments, with `unit="yards"`, and with no
+  `amount`. What does the model get back each time?
+
+<Fragment slot="hint">
+  `tool(convert).spec.parameters` is the schema. Build a call by hand with `ToolCall(id="call_1",
+  name="convert", arguments={...})` from `lessons.common.llm`.
+</Fragment>
+
+  <Fragment slot="solution">
+    The schema lists `amount` as a number and `unit` as a string with the enum `["km", "miles"]`,
+    both required. The correct call returns the JSON of your function's result. `unit="yards"`
+    returns `{"error": "'unit' must be one of ['km', 'miles']"}`, and the call without `amount`
+    returns `{"error": "missing required argument 'amount'"}`. In neither failing case does your
+    function run: `validate_arguments` stops the call first.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Schick et al., _Toolformer: Language Models Can Teach Themselves to Use Tools_ (2023), [arXiv:2302.04761](https://arxiv.org/abs/2302.04761). An early demonstration that a model can learn when to write a call and how to use its result, with calls written inline in the text.
+- Anthropic, _Handle tool calls_, [platform.claude.com/docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls). The same loop on a hosted API: the fields of a tool call and a tool result, and why errors go back as results (read December 2026).
+- OpenAI, _Function calling_, [developers.openai.com](https://developers.openai.com/api/docs/guides/function-calling). The other common wire format, with several calls in one reply and strict mode (read December 2026).
+- Qwen documentation, _Function calling_, [qwen.readthedocs.io](https://qwen.readthedocs.io/en/latest/framework/function_call.html). The tag-based template used by the model in this lesson, which the Qwen team calls Hermes-style tool use.
