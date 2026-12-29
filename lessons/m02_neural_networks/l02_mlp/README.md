@@ -4,6 +4,8 @@
 
 Layers compose simple features into complex ones.
 
+![A 2-4-4-1 network learning the two-moons dataset: the boundary bends into shape while each neuron's response sharpens and the loss falls](../../../web/public/media/m02_neural_networks/l02_mlp/mlp-playground.gif)
+
 ## What is here
 
 | File            | What it does                                                                                    |

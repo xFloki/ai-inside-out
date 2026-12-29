@@ -6,7 +6,7 @@ order: 3
 block: B01
 level: core
 prerequisites: [m02_neural_networks/l02_mlp]
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
@@ -136,7 +136,11 @@ $w \leftarrow w - \eta \, \partial L / \partial w$, with $\eta$ the learning rat
 with $\eta = 0.1$:
 
 $$
-w_1 = 0.5 - 0.1 \cdot (-2.9593) = 0.796, \qquad w_2 = -1 + 0.444 = -0.556, \qquad b = 1 + 0.148 = 1.148
+\begin{aligned}
+w_1 &= 0.5 - 0.1 \cdot (-2.9593) = 0.796 \\
+w_2 &= -1 - 0.1 \cdot (-4.4389) = -0.556 \\
+b &= 1 - 0.1 \cdot (-1.4796) = 1.148
+\end{aligned}
 $$
 
 Run the forward pass again with these numbers and the loss is 0.0441, down from 3.1032. One
