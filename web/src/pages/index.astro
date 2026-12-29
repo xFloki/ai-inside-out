@@ -1,62 +1,450 @@
 ---
+/**
+ * The landing page. It opens with a live piece (one sentence going through
+ * GPT-2, with real numbers from the m04 exports), shows one idea of the course
+ * in its three forms, then the pieces that can be played now, the data
+ * palette, and the course map.
+ */
+import { Code } from 'astro:components';
 import Base from '@/layouts/Base.astro';
 import CourseMap from '@/components/CourseMap.astro';
+import PieceGallery from '@/components/landing/PieceGallery.astro';
+import Palette from '@/components/landing/Palette.astro';
+import HeroPiece from '@/components/landing/HeroPiece.svelte';
+import { CodeFromRepo, Formula } from '@kit/prose';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
+import { href, lessonHref, mediaUrl, REPO_URL, repoUrl } from '@core/paths';
+
+declare const process: { cwd(): string };
+const fs = await import('node:fs');
+const path = await import('node:path');
 
 const course = await getCourse();
 const available = course.reduce((n, m) => n + m.availableCount, 0);
+const first = course.flatMap((m) => m.lessons).find((l) => l.href);
+
+// The hero's numbers: real GPT-2 activations exported by two lessons of module 4.
+function readExport<T>(lessonId: string, file: string): T {
+  for (const root of ['public/data', 'web/public/data']) {
+    const full = path.resolve(process.cwd(), root, lessonId, file);
+    if (fs.existsSync(full)) return JSON.parse(fs.readFileSync(full, 'utf8')).data as T;
+  }
+  throw new Error(
+    `The landing page needs web/public/data/${lessonId}/${file}. Run that lesson's export.py.`,
+  );
+}
+interface Sentences {
+  model: { n_layer: number; n_head: number };
+  sentences: { id: string; tokens: string[]; next: { token: string; prob: number }[] }[];
+  presets: { id: string; sentence: string; layer: number; head: number; source: number }[];
+}
+interface Layer {
+  layer: number;
+  tokens: string[];
+  weights: number[][][];
+}
+const sentences = readExport<Sentences>(
+  'm04_transformer/l01_attention_intuition',
+  'sentences.json',
+);
+const layer = readExport<Layer>('m04_transformer/l02_self_attention', 'gpt2_layer.json');
+const preset = sentences.presets.find((p) => p.id === 'pronoun');
+const sentence = sentences.sentences.find((s) => s.id === preset?.sentence);
+if (
+  !preset ||
+  !sentence ||
+  preset.layer !== layer.layer ||
+  sentence.tokens.join('') !== layer.tokens.join('')
+) {
+  throw new Error(
+    'The landing page expects the "pronoun" preset of m04_transformer/l01_attention_intuition and the layer exported by l02_self_attention to be the same sentence and layer.',
+  );
+}
+// Token 0 is the start-of-text marker GPT-2 needs; the picture shows the words only.
+const hero = {
+  tokens: sentence.tokens.slice(1),
+  attention: layer.weights[preset.head][preset.source].slice(1),
+  source: preset.source - 1,
+  next: sentence.next.slice(0, 5),
+  head: `layer ${preset.layer}, head ${preset.head}`,
+  dModel: 768,
+};
+
+const sample = 'm01_learning_from_data/l01_linear_regression';
+const hasSample = course.some((m) => m.lessons.some((l) => l.spec.id === sample && l.href));
+const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
+const runIt = `git clone ${REPO_URL}.git
+cd ai-inside-out
+pnpm run setup        # Python and site dependencies
+pnpm dev              # the site, at localhost:4321
+uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
 ---
 
 <Base>
   <section class="page hero">
-    <h1>Learn AI by opening it up.</h1>
-    <p class="lead">
-      Every idea in this course comes three ways: explained in plain words, written from scratch in
-      code you can run, and built into an interactive piece that shows what is happening inside the
-      model while you play with it.
-    </p>
-    <p class="count num">
-      {curriculum.length} modules, {lessonCount} lessons, {available} available now
-    </p>
+    <div class="hero-text">
+      <h1>Learn AI by opening it up.</h1>
+      <div class="hero-side">
+        <p class="lead">
+          An open course that takes models apart. Every idea is explained in plain words, written
+          from scratch in code you can run, and built into a piece you can play with.
+        </p>
+        <p class="actions">
+          {first && (
+            <a class="button is-solid" href={first.href}>
+              Start the first lesson
+            </a>
+          )}
+          <a class="button" href="#course">
+            See all {lessonCount} lessons
+          </a>
+        </p>
+      </div>
+    </div>
+    <div class="hero-piece">
+      <HeroPiece client:load {...hero} />
+    </div>
   </section>
 
-  <section class="page">
-    <h2>The course</h2>
+  {hasSample && (
+    <section class="page block">
+      <h2>Every idea comes three ways</h2>
+      <p class="how">
+        This is one idea from <a href={lessonHref(sample)}>the lesson on linear regression</a>: how
+        a program finds out which way to turn its knobs.
+      </p>
+      <div class="ways">
+        <div class="way">
+          <h3>In plain words</h3>
+          <p>
+            Each point pulls on the knob in proportion to its error. Add the pulls up and you know
+            which way is uphill. Step the other way.
+          </p>
+          <Formula
+            tex={String.raw`\kgrad{\frac{\partial \mathcal{L}}{\partial w}} = \frac{2}{N} \sum_{i} \kgrad{(\hat{y}_i - y_i)}\, \ktoken{x_i}`}
+            legend={[
+              { kind: 'grad', symbol: String.raw`\hat{y}_i - y_i`, text: 'the error of one point' },
+              { kind: 'token', symbol: 'x_i', text: 'its input' },
+            ]}
+          />
+        </div>
+        <div class="way">
+          <h3>In code you can run</h3>
+          <p>The same formula in NumPy, tested, in the repository. No framework hides it.</p>
+          <CodeFromRepo file={`lessons/${sample}/linear_regression.py`} region="gradients" />
+        </div>
+        <div class="way">
+          <h3>In a piece you can play</h3>
+          <p>Raise the learning rate past 0.6 and watch the search fall apart.</p>
+          <a class="film" href={lessonHref(sample)}>
+            <video
+              muted
+              loop
+              playsinline
+              preload="none"
+              poster={mediaUrl(sample, 'gradient-descent.png')}
+              data-src={mediaUrl(sample, 'gradient-descent.mp4')}
+              aria-label="A film of the gradient descent piece: a ball rolling down a loss map while a line settles on the data"
+            ></video>
+            <span>Open the lesson</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="page block">
+    <h2>Pieces you can play with now</h2>
     <p class="how">
-      Start at the top and go down, or jump to what you need. A filled lamp means the lesson is
-      ready; ★ marks the pieces that get the most care.
+      Every lesson is built around one. Point at a piece to watch it run, then open the lesson and
+      take the controls.
     </p>
+    <PieceGallery limit={9} />
+  </section>
+
+  <section class="page block">
+    <h2>One color, one kind of thing</h2>
+    <p class="how">
+      Tokens are always amber, vectors cyan, attention magenta. The same seven colors mean the same
+      seven things in every piece, formula and diagram of the course, so after two lessons you read
+      them without a legend.
+    </p>
+    <Palette />
+  </section>
+
+  <section class="page block">
+    <div class="course-head">
+      <div>
+        <h2>The course</h2>
+        <p class="how">
+          Start at the top and go down, or jump to what you need. A filled lamp means the lesson is
+          ready; ★ marks the pieces that get the most care.
+        </p>
+      </div>
+      <dl class="counts">
+        <div>
+          <dd>{curriculum.length}</dd>
+          <dt>modules</dt>
+        </div>
+        <div>
+          <dd>{lessonCount}</dd>
+          <dt>lessons</dt>
+        </div>
+        <div>
+          <dd>{available}</dd>
+          <dt>ready to read</dt>
+        </div>
+      </dl>
+    </div>
     <CourseMap />
+  </section>
+
+  <section class="page block">
+    <div class="split">
+      <div>
+        <h2>Run it yourself</h2>
+        <p class="how">
+          Everything is in one repository: the lessons as Python you can run and test, and this
+          site. Code is MIT-licensed, text and figures are CC BY 4.0.
+        </p>
+        <p class="actions">
+          <a class="button" href={REPO_URL}>
+            The repository on GitHub
+          </a>
+          <a class="button" href={repoUrl('CONTRIBUTING.md')}>
+            How to contribute
+          </a>
+        </p>
+      </div>
+      <Code code={runIt} lang="bash" themes={themes} defaultColor={false} />
+    </div>
   </section>
 </Base>
 
+<script>
+  // The sample film plays while it is pointed at or focused, like the gallery.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a.film')) {
+    const video = link.querySelector('video');
+    if (!video) continue;
+    const play = () => {
+      if (still.matches) return;
+      if (!video.src && video.dataset.src) video.src = video.dataset.src;
+      void video.play().catch(() => {});
+    };
+    const stop = () => video.pause();
+    link.addEventListener('pointerenter', play);
+    link.addEventListener('pointerleave', stop);
+    link.addEventListener('focus', play);
+    link.addEventListener('blur', stop);
+  }
+</script>
+
 <style>
   .hero {
-    padding-block: clamp(var(--sp-7), 9vw, var(--sp-9)) var(--sp-8);
+    padding-block: clamp(var(--sp-6), 6vw, var(--sp-8)) var(--sp-7);
+  }
+  .hero-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: end;
   }
   h1 {
-    font-size: var(--fs-7);
-    max-width: 12ch;
+    font-size: clamp(3rem, 1.2rem + 8.4vw, 7.25rem);
+    font-weight: 500;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    max-width: 9ch;
   }
   .lead {
-    margin-top: var(--sp-5);
-    max-width: 40rem;
+    max-width: 30rem;
     font-size: var(--fs-3);
-    line-height: 1.5;
+    line-height: 1.45;
     color: var(--ink-2);
   }
-  .count {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
     margin-top: var(--sp-5);
-    font-size: var(--fs-0);
-    color: var(--ink-3);
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--sp-2) var(--sp-4);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-ctl);
+    font-size: var(--fs-1);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+  .button:hover,
+  .button.is-solid {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .button.is-solid:hover {
+    background: var(--ink-2);
+    border-color: var(--ink-2);
+  }
+  .hero-piece {
+    margin-top: clamp(var(--sp-6), 5vw, var(--sp-7));
+    /* Room for the piece before it hydrates, so the page does not jump. */
+    min-height: 20rem;
+  }
+  @media (min-width: 60rem) {
+    .hero-text {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+      gap: var(--sp-7);
+    }
+    .hero-side {
+      padding-bottom: var(--sp-3);
+    }
+  }
+  .block {
+    margin-top: clamp(var(--sp-8), 9vw, var(--sp-9));
   }
   h2 {
-    margin-bottom: var(--sp-3);
+    font-size: clamp(1.9rem, 1.3rem + 2.2vw, 2.9rem);
+    letter-spacing: -0.02em;
   }
   .how {
     max-width: var(--w-text);
-    color: var(--ink-2);
+    margin-top: var(--sp-3);
     margin-bottom: var(--sp-6);
+    color: var(--ink-2);
+  }
+
+  .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--rule-strong);
+  }
+  .way {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .way h3 {
+    font-size: var(--fs-4);
+  }
+  .way > p {
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+  .way :global(figure),
+  .way :global(pre) {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+  }
+  .way :global(.formula) {
+    margin-top: var(--sp-3);
+  }
+  .film {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    font-size: var(--fs-1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .film video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--inst-bg);
+    border: 1px solid var(--inst-edge);
+    border-radius: var(--r-ctl);
+  }
+  .film:hover video,
+  .film:focus-visible video {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .film:hover span {
+    text-decoration: underline;
+  }
+  @media (min-width: 64rem) {
+    .ways {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr);
+    }
+    .way {
+      padding-inline: var(--sp-5);
+      border-bottom: 0;
+      border-left: 1px solid var(--rule);
+    }
+    .way:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .way:last-child {
+      padding-right: 0;
+    }
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: center;
+  }
+  .split .how {
+    margin-bottom: 0;
+  }
+  .split :global(pre) {
+    margin: 0;
+  }
+  @media (min-width: 60rem) {
+    .split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--sp-7);
+    }
+  }
+
+  .course-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--sp-4) var(--sp-7);
+    margin-bottom: var(--sp-6);
+  }
+  .course-head .how {
+    margin-bottom: 0;
+  }
+  .counts {
+    display: flex;
+    gap: var(--sp-6);
+    margin: 0;
+  }
+  .counts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+  }
+  .counts dt {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+  .counts > div {
+    display: flex;
+    flex-direction: column;
   }
 </style>
