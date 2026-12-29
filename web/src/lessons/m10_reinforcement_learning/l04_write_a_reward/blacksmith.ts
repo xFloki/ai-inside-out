@@ -39,7 +39,7 @@ export interface Policy {
 }
 
 /** One entry per written word: what the model saw, and what it chose. */
-interface Samples {
+export interface Samples {
   reply: number[];
   last: number[];
   customer: number[];
@@ -66,7 +66,7 @@ export function policyOf(start: Start): Policy {
   };
 }
 
-const copy = (p: Policy): Policy => ({
+export const copy = (p: Policy): Policy => ({
   last: p.last.slice(),
   customer: p.customer.slice(),
   place: p.place.slice(),
@@ -140,7 +140,9 @@ export function groupAdvantages(rewards: number[], group: number): number[] {
   return out;
 }
 
-function chosen(p: Policy, V: number, s: Samples, out: Float64Array): Float64Array {
+/** The log-probability of every word that was written, for this policy. */
+export function logProbs(p: Policy, V: number, s: Samples): Float64Array {
+  const out = new Float64Array(V);
   return Float64Array.from(s.word, (word, i) => {
     next(p, V, s.last[i], s.customer[i], s.place[i], out);
     return Math.log(out[word]);
@@ -154,6 +156,43 @@ export interface UpdateOptions {
   clip?: number;
 }
 
+/**
+ * One step uphill on one batch of replies. `old` is what `logProbs` gave when they were written,
+ * `pulls` what the leash takes away from the push of each word.
+ */
+export function grpoEpoch(
+  policy: Policy,
+  V: number,
+  s: Samples,
+  advantages: number[],
+  old: Float64Array,
+  pulls: ArrayLike<number>,
+  { lr, clip = 0.2 }: { lr: number; clip?: number },
+): void {
+  const out = new Float64Array(V);
+  const grad: Policy = {
+    last: new Float64Array(policy.last.length),
+    customer: new Float64Array(policy.customer.length),
+    place: new Float64Array(policy.place.length),
+  };
+  for (let i = 0; i < s.word.length; i++) {
+    next(policy, V, s.last[i], s.customer[i], s.place[i], out);
+    const ratio = Math.exp(Math.log(out[s.word[i]]) - old[i]);
+    const adv = advantages[s.reply[i]];
+    const far = adv > 0 ? ratio > 1 + clip : ratio < 1 - clip;
+    const weight = ((far ? 0 : adv * ratio) - pulls[i]) / advantages.length;
+    for (let v = 0; v < V; v++) {
+      const g = weight * ((v === s.word[i] ? 1 : 0) - out[v]);
+      grad.last[s.last[i] * V + v] += g;
+      grad.customer[s.customer[i] * V + v] += g;
+      grad.place[s.place[i] * V + v] += g;
+    }
+  }
+  for (const table of ['last', 'customer', 'place'] as const) {
+    for (let i = 0; i < grad[table].length; i++) policy[table][i] += lr * grad[table][i];
+  }
+}
+
 /** Moves `policy` in place on one batch of replies. */
 export function grpoUpdate(
   policy: Policy,
@@ -163,33 +202,12 @@ export function grpoUpdate(
   advantages: number[],
   { beta, lr, epochs = 2, clip = 0.2 }: UpdateOptions,
 ): void {
-  const out = new Float64Array(V);
-  const old = chosen(policy, V, s, out);
-  const ref = chosen(reference, V, s, out);
+  const old = logProbs(policy, V, s);
+  const ref = logProbs(reference, V, s);
   for (let e = 0; e < epochs; e++) {
-    const grad: Policy = {
-      last: new Float64Array(policy.last.length),
-      customer: new Float64Array(policy.customer.length),
-      place: new Float64Array(policy.place.length),
-    };
-    for (let i = 0; i < s.word.length; i++) {
-      next(policy, V, s.last[i], s.customer[i], s.place[i], out);
-      const logp = Math.log(out[s.word[i]]);
-      const ratio = Math.exp(logp - old[i]);
-      const adv = advantages[s.reply[i]];
-      const far = adv > 0 ? ratio > 1 + clip : ratio < 1 - clip;
-      const pull = 1 - Math.exp(ref[i] - logp);
-      const weight = ((far ? 0 : adv * ratio) - beta * pull) / advantages.length;
-      for (let v = 0; v < V; v++) {
-        const g = weight * ((v === s.word[i] ? 1 : 0) - out[v]);
-        grad.last[s.last[i] * V + v] += g;
-        grad.customer[s.customer[i] * V + v] += g;
-        grad.place[s.place[i] * V + v] += g;
-      }
-    }
-    for (const table of ['last', 'customer', 'place'] as const) {
-      for (let i = 0; i < grad[table].length; i++) policy[table][i] += lr * grad[table][i];
-    }
+    const now = logProbs(policy, V, s);
+    const pulls = now.map((logp, i) => beta * (1 - Math.exp(ref[i] - logp)));
+    grpoEpoch(policy, V, s, advantages, old, pulls, { lr, clip });
   }
 }
 

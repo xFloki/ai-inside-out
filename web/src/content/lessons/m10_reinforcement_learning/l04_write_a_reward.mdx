@@ -30,6 +30,7 @@ import {
   WalkStep,
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { href } from '@core/paths';
 import GroupStep from '@lessons/m10_reinforcement_learning/l04_write_a_reward/GroupStep.svelte';
 import LeashCurves from '@lessons/m10_reinforcement_learning/l04_write_a_reward/LeashCurves.svelte';
 import RepairShop from '@lessons/m10_reinforcement_learning/l04_write_a_reward/RepairShop.svelte';
@@ -220,6 +221,8 @@ Try all six rewards at once, in about ten seconds:
 ```bash
 uv run python -m lessons.m10_reinforcement_learning.l04_write_a_reward.write_a_reward
 ```
+
+Better still, write it yourself. In <a href={href('/build/grpo/')}>Write GRPO yourself</a> you program the reward, the comparison and the leash in five steps, and your own Python trains this blacksmith in the browser.
 
 ### With real libraries
 

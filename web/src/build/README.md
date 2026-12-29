@@ -17,6 +17,10 @@ the code did.
 | `view.ts`, `store.ts`                | Ranges, loss map and rings; the code saved in this browser (`aio:build:<exerciseId>:v1`)         |
 | `line-fit.test.ts`                   | Runs starters, solutions and about 40 known mistakes in real Python                              |
 
+`/build/grpo/` is the second one, for m10 l04. `grpo.ts` has its steps, `GrpoStage.svelte` its picture
+and `grpo-run.ts` the training: the learner's `pushes` and `leash` drive the lesson's own small language
+model. `grpo.test.ts` also trains it with the solutions.
+
 Rules that keep it honest:
 
 - **The picture never does the exercise's math.** It shows what the learner's functions return.
