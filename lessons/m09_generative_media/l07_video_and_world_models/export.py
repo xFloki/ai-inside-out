@@ -30,6 +30,7 @@ from lessons.m09_generative_media.l07_video_and_world_models.world import State,
 
 LESSON = "m09_generative_media/l07_video_and_world_models"
 SEED = 0
+GAMES_SEED = 1  # training starts from seed 0; another seed gives games no network has seen
 MODELS = {"one_frame": 1, "short": 2, "long": 2}
 START = State(x=3, y=2, vx=1, vy=1, paddle=6)
 
@@ -57,7 +58,6 @@ def build_check(model: WorldModel) -> dict:
 
 
 def main() -> None:
-    rng = seed_everything(SEED)
     models = load_models()
     weights = {}
     for name, model in models.items():
@@ -66,7 +66,7 @@ def main() -> None:
             weights[f"{name}.{int(index) // 2}.{kind}"] = value
     write_tensors(LESSON, "weights", weights, seed=SEED)
 
-    games = record_games(1000, 151, rng)
+    games = record_games(1000, 151, seed_everything(GAMES_SEED))
     single = {name: one_step_accuracy(model, games) for name, model in models.items()}
     drift = {name: still_correct(model, games) for name, model in models.items()}
     drift["long_rounded"] = still_correct(models["long"], games, rounded=True)

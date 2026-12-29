@@ -179,3 +179,12 @@ def test_what_the_page_says_about_the_run():
     order = [evaluation["losses"][name] for name in ("uniform", "unigram", "bigram", "gpt")]
     assert order == sorted(order, reverse=True)
     assert json.dumps(evaluation)
+
+
+def test_swapped_names_give_a_favorite_word_exactly_half(monkeypatch):
+    likes = {name: rank for rank, name in enumerate(evaluate.NAMES)}
+    monkeypatch.setattr(
+        evaluate, "log_probability", lambda model, tokenizer, beginning, ending: likes[ending[1:]]
+    )
+    for row in evaluate.swap_names(None, None).values():
+        assert (row["right"], row["both"], row["of"]) == (36, 0, 72)

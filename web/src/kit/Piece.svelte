@@ -240,7 +240,7 @@
   .prompt-label {
     font-family: var(--font-mono);
     font-size: var(--fs-00);
-    color: var(--text-3);
+    color: var(--text-2);
     margin-right: 0.8em;
   }
 

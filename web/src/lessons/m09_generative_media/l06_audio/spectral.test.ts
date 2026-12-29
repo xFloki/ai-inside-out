@@ -31,9 +31,10 @@ describe('spectrogram', () => {
     const dip = (window: number) => {
       const { values, bins } = spectrogram(sound, window, 1600, 2048);
       const at = (hz: number) => values[2 * bins + Math.round((hz * 2048) / 16_000)]!;
-      return at(1045) / at(1000);
+      return at(1020) / at(1000); // halfway between the two notes
     };
     expect(dip(2048)).toBeLessThan(0.2);
+    expect(dip(512)).toBeGreaterThan(0.5); // the piece opens here: one band
     expect(dip(128)).toBeGreaterThan(0.5);
   });
 });

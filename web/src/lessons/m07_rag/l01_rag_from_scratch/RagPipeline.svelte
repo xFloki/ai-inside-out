@@ -132,18 +132,6 @@
   const linkAt = (i: number) => easeInOut(phase(p, 0.42 + i * 0.07, 0.62 + i * 0.07));
   const rowAt = (i: number) => phase(p, 0.5 + i * 0.07, 0.6 + i * 0.07);
   const goldIn = $derived(phase(p, 0.82, 0.95));
-  /** The word "question" goes where it covers neither the links nor the evidence ring. */
-  const questionLabel = $derived.by(() => {
-    if (!trace || !index) return { x: 0, y: 0 };
-    const at = (id: number) => ({ x: px(index!.chunks[id].x), y: py(index!.chunks[id].y) });
-    return placeQuestionLabel(
-      { x: px(trace.x), y: py(trace.y) },
-      top.map(at),
-      missedGold !== null ? [at(missedGold)] : [],
-      { width: mapW, height: mapH },
-      index.chunks.map((chunk) => at(chunk.id)),
-    );
-  });
   const labels = $derived(
     trace && index
       ? placeLabels(
@@ -153,6 +141,19 @@
         )
       : [],
   );
+  /** The word "question" goes where it covers no rank, ring or link. */
+  const questionLabel = $derived.by(() => {
+    if (!trace || !index) return { x: 0, y: 0 };
+    const at = (id: number) => ({ x: px(index!.chunks[id].x), y: py(index!.chunks[id].y) });
+    return placeQuestionLabel(
+      { x: px(trace.x), y: py(trace.y) },
+      top.map(at),
+      missedGold !== null ? [at(missedGold)] : [],
+      { width: mapW, height: mapH },
+      index.chunks.map((chunk) => at(chunk.id)),
+      labels,
+    );
+  });
   const shown = $derived(picked ?? hovered ?? top[0] ?? null);
   const shownChunk = $derived(index && shown !== null ? index.chunks[shown] : null);
   const hoverDoc = $derived(index && hovered !== null ? index.chunks[hovered].doc : null);
@@ -237,7 +238,7 @@
             <span class="question-text">{trace.question}</span>
           </p>
 
-          <div class="view" style:min-height={wide ? '352px' : '670px'}>
+          <div class="view" style:min-height={wide ? '396px' : '704px'}>
             {#if view === 0}
               <div class="index">
                 <svg
@@ -422,7 +423,9 @@
                   </svg>
                   <p class="fine map-key">
                     <span class="key-ring"></span>retrieved
-                    <span class="key-ring is-gold"></span>contains the answer
+                    {#if trace.relevant.length > 0}
+                      <span class="key-ring is-gold"></span>contains the answer
+                    {/if}
                   </p>
                   <p class="fine">
                     The map squeezes 384 numbers into 2, so distances on it are approximate. The

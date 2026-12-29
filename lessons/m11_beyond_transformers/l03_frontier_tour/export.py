@@ -14,12 +14,17 @@ from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
 from lessons.m11_beyond_transformers.l03_frontier_tour.maze import make_mazes
 from lessons.m11_beyond_transformers.l03_frontier_tour.recursive import LESSON, load_model, solve
-from lessons.m11_beyond_transformers.l03_frontier_tour.train import SIZE, solved_by_round
+from lessons.m11_beyond_transformers.l03_frontier_tour.train import (
+    SIZE,
+    solved_by_round,
+    solved_by_route,
+)
 
 SEED = 0
 SHOWN = {"small": (5, 12), "medium": (7, 24), "large": (10, 60)}  # size, rounds
 TESTED = (5, 7, 10)
 ROUNDS, COUNT = 60, 300
+ROUTE_ROUNDS = (10, 60, 200)  # to compare short with long routes, on twice as many mazes
 
 
 def build_mazes() -> dict:
@@ -49,6 +54,10 @@ def build_accuracy(count: int = COUNT) -> dict:
         "trained_on": SIZE,
         "n_params": sum(p.numel() for p in model.parameters()),
         "sizes": {str(2 * n + 1): solved_by_round(model, n, ROUNDS, count) for n in TESTED},
+        "by_route": {
+            "rounds": ROUTE_ROUNDS,
+            **solved_by_route(model, TESTED[-1], ROUTE_ROUNDS, 2 * count),
+        },
     }
 
 

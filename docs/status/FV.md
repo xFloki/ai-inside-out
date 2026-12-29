@@ -2,7 +2,7 @@
 
 Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 06:10 Europe/Madrid
 
-Started on alejandro's request of 02:42: the site should have life and movement and not read as a
+Started on the project owner's request of 02:42: the site should have life and movement and not read as a
 long column of markdown. FV shares `web/` with FW; the split is below.
 
 ## Milestones
@@ -32,7 +32,7 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 
 ## Decisions taken without asking
 
-- **One kind of motion on paper.** `docs/DESIGN.md` forbids entrance effects. alejandro asked for
+- **One kind of motion on paper.** `docs/DESIGN.md` forbids entrance effects. The project owner asked for
   movement, so diagrams (and only diagrams) may draw themselves once, in reading order, when
   first seen. Text and layout never animate. Written down in `docs/PATTERNS.md`.
 - **No drawing motion in automated browsers**, so `pnpm verify` screenshots show finished
@@ -90,9 +90,11 @@ nits were left.
 Module 2 (l04, l05) and module 14 (l01, l02): eight reports, one round per page. Must-fix findings on the
 pages are fixed; those in pieces, Python and Java went to Momento and Moka, who report them fixed.
 
+A later fresh review of the reference lesson (Delta) found one false claim in a quiz: that points more
+spread along x always lower the largest learning rate. Fixed and checked, and the clip was recorded again.
+
 ## Known gaps
 
-- m04 l07: one phone label is longer than its whole drawing ("top: query heads…"); it needs shorter text.
 - m04 l03, accuracy chart: colors tell four methods apart, which `docs/DESIGN.md` discourages.
 - m04 l02, scene on phones: its height changes from step to step.
 - The progress line needs CSS scroll-driven animations (Chrome 115, Safari 26, Firefox 159);

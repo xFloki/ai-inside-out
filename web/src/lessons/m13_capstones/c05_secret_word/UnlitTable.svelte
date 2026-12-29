@@ -279,8 +279,8 @@
           <Button onclick={() => ((xray = true), tl.goToStep(1))}>See what each agent knew</Button>
         {:else}
           <p class="muted">
-            This table is all any of them can go on. Each agent also has a private context, which
-            the others never see. “See inside” opens it.
+            This table is all they hear from each other. Each agent also has a private context,
+            which the others never see. “See inside” opens it.
           </p>
         {/if}
       {/if}

@@ -1,7 +1,7 @@
 # A research agent
 
 An agent that searches an archive of documents, saves word-for-word quotes in a notebook, and
-answers only from those quotes. Its tools live in two MCP servers that run as separate programs.
+answers only from those quotes and the paragraphs around them. Its tools live in two MCP servers that run as separate programs.
 The notebook refuses a quote that is not in the document, so every note is real. The archive is
 about _Lanternfall_, a video game that does not exist, so no model can answer from memory.
 
@@ -17,7 +17,7 @@ about _Lanternfall_, a video game that does not exist, so no model can answer fr
 | `archive_server.py`      | Server 1: `search_archive` and `read_document`.                                |
 | `notebook_server.py`     | Server 2: `save_quote`, which checks the quote.                                |
 | `archive.py`, `archive/` | Keyword search, forgiving ids, and the 15 documents.                           |
-| `report.py`              | The answer, written from the notes alone.                                      |
+| `report.py`              | The answer, written from the notes, with the paragraph around each quote.                                      |
 | `evaluate.py`            | Five versions of the system on the 22 questions of `questions.json`.           |
 | `recorded.py`            | `RecordedLLM`: replays recorded replies, or asks a live model and records.     |
 | `record.py`              | Records all five versions again (over an hour on 4 CPU cores).                 |
@@ -75,11 +75,12 @@ The programmer who fixed the Tide Warden bug, Ines Okoro, has a tortoise called 
   [4] team: "Ines Okoro, programmer."
 ```
 
-`evaluate` prints the comparison:
+`evaluate` prints the comparison. A turn is one reply of the model inside the loop; the calls that write or
+try an answer are not counted:
 
 ```text
-                        one doc  two docs  no answer     all  calls
-One search, no agent      10/12       5/7        2/3   17/22    0.0
+                        one doc  two docs  no answer     all  turns
+One search, no agent       9/12       5/7        2/3   16/22    0.0
 Agent, first version       6/12       4/7        3/3   13/22   10.6
 Agent, kinder tools        9/12       5/7        3/3   17/22    7.3
 Agent, stricter loop       6/12       4/7        3/3   13/22    9.8
@@ -101,11 +102,11 @@ Agent, both changes        8/12       6/7        3/3   17/22    8.5
 
 ## What to notice
 
-- **The agent does not beat one search on this archive.** Both get 17 of 22. The agent is better on
-  questions that need two documents and on questions without an answer, and worse on the rest.
-- **Kinder tools were worth more than a stricter loop.** Printing the id on its own line, and accepting
-  an id with extra text around it, took the first version from 13 to 17. Refusing repeated calls and
-  an early end added nothing to the total.
+- **The agent does not clearly beat one search on this archive.** It gets 17 of 22 and one search gets
+  16, which is a tie for a single run on 22 questions. They are right about different questions.
+- **Kinder tools were worth more than a stricter loop.** Three changes together took the first version
+  from 13 to 17: the id on its own line, one matching sentence with each result, and accepting an id
+  with extra text around it. Refusing repeated calls and an early end added nothing to the total.
 - **The notebook is strict.** For the date of the hotfix the model tries to save a true sentence that
   nobody wrote, three times, and ends with nothing.
 - **A checked quote is not a checked answer.** The tortoise answer is right, and it cites note 1. The
@@ -120,3 +121,5 @@ all 22 runs step by step.
   (2021), [arXiv:2112.09332](https://arxiv.org/abs/2112.09332).
 - Jacob Menick and others, _Teaching language models to support answers with verified quotes_ (2022),
   [arXiv:2203.11147](https://arxiv.org/abs/2203.11147).
+- Shunyu Yao and others, _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022),
+  [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).

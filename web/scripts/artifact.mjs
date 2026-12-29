@@ -52,6 +52,17 @@ function bootstrap(up) {
     }
     return new Response(JSON.stringify(file), { headers: { 'content-type': 'application/json' } });
   };
+  // Pictures among the lesson data are in the packs too, where an <img> cannot reach them.
+  addEventListener('error', async (event) => {
+    const img = event.target;
+    if (img?.tagName !== 'IMG' || !img.src.startsWith(__AIO_BASE + '/data/')) return;
+    const wanted = img.src;
+    const reply = await fetch(wanted);
+    if (!reply.ok) return;
+    const reader = new FileReader();
+    reader.onload = () => { if (img.src === wanted) img.src = reader.result; };
+    reader.readAsDataURL(new Blob([await reply.arrayBuffer()], { type: 'image/jpeg' }));
+  }, true);
   addEventListener('click', (event) => {
     const link = event.target.closest?.('a[href]');
     if (!link) return;

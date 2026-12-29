@@ -350,7 +350,7 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 <Exercise title="Write the brief that would have saved it" difficulty="practice">
   In the coupled task, keep the two helpers parallel, with no code passed between them. Change only
   the two briefs, in `_lead_coder` in `tasks.py`, so that the program works. Each scripted
-  helper uses the first field name it finds in quotes or backticks in its own brief. What did you have to decide before delegating?
+  helper uses the first word in quotes or backticks in its own brief that could name the number (it skips `name`, `total` and the function names). What did you have to decide before delegating?
 
 <Fragment slot="hint">Which word did each helper have to invent?</Fragment>
 

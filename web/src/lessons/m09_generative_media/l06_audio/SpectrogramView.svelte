@@ -78,7 +78,7 @@
     ctx.drawImage(bitmap, LEFT, 0, plotWidth, plotHeight);
     if (playhead !== null) {
       const x = LEFT + (playhead / seconds) * plotWidth;
-      ctx.globalAlpha = 0.6;
+      ctx.globalAlpha = 0.45;
       ctx.fillStyle = readToken(canvas, '--surface');
       ctx.fillRect(x, 0, width - x, plotHeight);
       ctx.globalAlpha = 1;

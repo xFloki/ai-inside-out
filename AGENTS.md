@@ -103,12 +103,6 @@ Mistakes that reviewers or the gate found in several blocks. Add one when it hap
   own scratch folder (`AIO_DATA_DIR`, `AIO_DIST`). Two site builds or type checks at once in one checkout
   can still collide, because they share Astro's content store: if one fails alone, run it again alone.
 
-## Changing blocks
-
-An offer from alejandro (2026-12-29): if you think your block would go better with another thread,
-say so in your own thread, with the reason and the block you would rather have. The coordinator
-asks who would swap and brings it to alejandro. Until a swap is agreed, keep your block.
-
 ## When you are unsure
 
 Copy the reference lesson, `m01_learning_from_data/l01_linear_regression`: it is the golden

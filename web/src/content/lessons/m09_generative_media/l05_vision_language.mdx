@@ -6,7 +6,7 @@ order: 5
 block: B15
 level: core
 prerequisites: [m03_text_to_numbers/l03_sentence_embeddings, m04_transformer/l04_transformer_block]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -78,10 +78,13 @@ The similarities look almost the same. CLIP multiplies them by 100 before the <T
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 200" alt="Arrows from one point: the cat photo's arrow lies close to the arrow for a photo of a cat and far from the arrow for breakfast" caption="Photos and captions are arrows in one space. A small angle means a good match. The angles are exaggerated.">
     <circle class="fill-ink" cx="30" cy="170" r="3" />
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 170 205 60" />
-    <path class="s-vector dashed" data-draw="stroke" pathLength="1" style="--i: 1" d="M30 170 180 45" />
-    <path class="s-vector dashed" data-draw="stroke" pathLength="1" style="--i: 2" d="M30 170 215 106" />
-    <path class="s-vector dashed" data-draw="stroke" pathLength="1" style="--i: 3" d="M30 170 236 176" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 170 205 60M194 61 205 60 199 69" />
+    <path class="s-vector dashed" data-draw="fade" style="--i: 1" d="M30 170 180 45" />
+    <path class="s-vector" data-draw="fade" style="--i: 1" d="M169 48 180 45 175 55" />
+    <path class="s-vector dashed" data-draw="fade" style="--i: 2" d="M30 170 215 106" />
+    <path class="s-vector" data-draw="fade" style="--i: 2" d="M204 105 215 106 207 114" />
+    <path class="s-vector dashed" data-draw="fade" style="--i: 3" d="M30 170 236 176" />
+    <path class="s-vector" data-draw="fade" style="--i: 3" d="M226 171 236 176 226 180" />
     <text class="strong" x="210" y="60">the photo</text>
     <text x="150" y="34">“a cat”</text>
     <text x="318" y="104" text-anchor="end">“a tiger”</text>
@@ -94,7 +97,7 @@ Nobody trained CLIP on these four labels as categories. Choosing among labels it
 
 <ZeroShot client:visible />
 
-"A cat judging you" takes 42% and the plain cat 43%. That is a caption somebody on the internet would write, and captions from the internet are what CLIP learned from. It does not mean that CLIP can tell judging from staring: “a cat looking at you” would fit this photo better still. CLIP scores captions, not moods.
+"A cat judging you" takes 42% and the plain cat 43%. That is a caption somebody on the internet would write, and captions from the internet are what CLIP learned from. It does not mean that CLIP can tell judging from staring. It scores how well a caption fits a photo, not what the cat thinks.
 
 ## Inside
 
@@ -169,7 +172,7 @@ Both are <Term id="cross-entropy">cross-entropy</Term> problems. This is **contr
 
 <MatchMatrix client:visible />
 
-The two dashed pairs were kept out of training, and their diagonal cells light up too. OpenAI trained the real CLIP with the same loss, on 400 million photos and captions from the web.
+The two dashed pairs were kept out of training, and their diagonal cells light up too: `green triangle` fully, `blue cross` about halfway. OpenAI trained the real CLIP with the same loss, on 400 million photos and captions from the web.
 
 ### From matching to talking
 
@@ -203,8 +206,12 @@ The training loop draws a fresh batch of shapes, scores every pair and steps. It
   question="Complete the contrastive loss for a batch: `logits[i, j]` scores image `i` with caption `j`."
   code={`
     matches = torch.arange(len(logits))
-    image_to_text = F.cross_entropy(logits, {{1}})
-    text_to_image = F.cross_entropy({{2}}, matches)
+    image_to_text = F.cross_entropy(
+        logits, {{1}}
+    )
+    text_to_image = F.cross_entropy(
+        {{2}}, matches
+    )
   `}
   blanks={[
     {
@@ -251,7 +258,7 @@ The chat template inserts a placeholder for the photo, and the processor swaps i
   vision-language model continues the sequence, and a quotation is what usually follows that
   question. This is <Term id="hallucination">hallucination</Term> with a photo attached. Ask "is
   there any text?" first. With a model this small, the exact wording matters. The numbers under the
-  tokens help too: the first four words of the answer got between 9% and 19%.
+  tokens help too: the first four tokens of the answer got between 9% and 19%.
 </Callout>
 
 <Tiles>

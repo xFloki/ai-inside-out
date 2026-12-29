@@ -6,7 +6,7 @@
     pixels: ArrayLike<number> | null;
     kind: ColorKind;
     label: string;
-    /** Print the value on pixels between 5% and 95%. */
+    /** Print the value on pixels above 5%, except in the paddle's row. */
     numbers?: boolean;
     /** A pixel to outline, for example where the ball was one frame ago. */
     ghost?: number | null;
@@ -40,7 +40,7 @@
       class:is-ghost={i === ghost}
       class:is-bright={v > 0.5}
     >
-      {#if numbers && v > 0.05 && v < 0.95}{Math.round(v * 100)}{/if}
+      {#if numbers && i < 240 && v > 0.05}{Math.round(v * 100)}{/if}
     </i>
   {/each}
 </div>

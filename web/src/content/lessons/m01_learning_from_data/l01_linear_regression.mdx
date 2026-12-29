@@ -6,7 +6,7 @@ order: 1
 block: FW
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -143,6 +143,10 @@ Look for the one difference between the two lines of code: the slope's gradient 
 <Fragment slot="visual">
   <Formula
     tex={String.raw`\begin{aligned} \kgrad{\frac{\partial \mathcal{L}}{\partial w}} &= \frac{2}{N} \sum_{i=1}^{N} \kgrad{(\hat{y}_i - y_i)}\, \ktoken{x_i} \\[0.6em] \kgrad{\frac{\partial \mathcal{L}}{\partial b}} &= \frac{2}{N} \sum_{i=1}^{N} \kgrad{(\hat{y}_i - y_i)} \end{aligned}`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\hat{y}_i - y_i`, text: 'the error' },
+      { kind: 'token', symbol: 'x_i', text: 'the input' },
+    ]}
   />
   <CodeFromRepo
     file="lessons/m01_learning_from_data/l01_linear_regression/linear_regression.py"
@@ -179,7 +183,7 @@ Follow the numbers of that one step, without looking up.
     'The gradient, −1.33 along `w` and −2 along `b`',
     'The new knobs, `w = 1.13` and `b = 0.2`',
   ]}
-  explain="The loss needs the predictions, and the new knobs need the gradient. Then the loop starts again: with the new knobs the loss is 1.21."
+  explain="The loss and the gradient both need the predictions, and the new knobs need the gradient. The program records the loss first, so you can watch it fall. Then the loop starts again: with the new knobs the loss is 1.21."
 />
 
 ### How large can a step be?
@@ -245,7 +249,7 @@ The factor is −1.16. Every jump ends higher up the other side.
 </Tile>
 </Tiles>
 
-Once the factor is below −1, every step ends farther away than it started. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. After the first few steps, every step lands higher than the last, forever.
+Once the factor is below −1, every step ends farther away along the steep direction. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. The first steps can still lower the loss, because the ball also closes in along the flatter direction. After that, every step lands higher than the last, forever.
 
 ## Code
 
@@ -331,7 +335,7 @@ If one input is measured in thousands and another in fractions, the bowl becomes
 The points cover $x$ from −2 to 2. The model will answer for $x = 50$ just as confidently, with nothing to back it.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Points on the left; the line continues far to the right of them, dashed, to a question mark">
+  <Sketch viewBox="0 0 400 140" alt="Points on the left; the line continues far to the right of them, dashed, to a question mark">
     <path class="hair" d="M12 116H388" />
     <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 100 130 72" />
     <path class="s-prob dashed" data-draw="fade" style="--i: 4" d="M130 72 350 16" />
@@ -367,7 +371,7 @@ Squared error makes a miss of 4 cost 16. In the first piece, let the run finish,
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Fitting a line to a curve">
-Gradient descent always finds the best line, even when a line is the wrong shape. A low loss compared with other lines says nothing about whether a line was a good idea.
+With a learning rate that works and enough steps, gradient descent finds the best line, even when a line is the wrong shape. A low loss compared with other lines says nothing about whether a line was a good idea.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Points that rise and fall along an arch, with a flat line through the middle of them">
@@ -394,7 +398,7 @@ Gradient descent always finds the best line, even when a line is the wrong shape
 
 - Say what a model, a parameter and a loss are, with a straight line as the example.
 - Compute one step of gradient descent by hand and check that the loss went down.
-- Explain why a learning rate above $2 / \lambda$ makes every step land farther away.
+- Explain why a learning rate above $2 / \lambda$ makes every step land farther away along the steep direction.
 
 </Recap>
 
@@ -437,16 +441,16 @@ Gradient descent always finds the best line, even when a line is the wrong shape
 <Quiz
   client:visible
   id="m01-l01-stable-limit"
-  question="You press New data and the points come out more spread along x than before. What happens to the largest learning rate that still works?"
+  question="Suppose every x value in the data were doubled. What happens to the largest learning rate that still works?"
   options={[
     'It goes up',
     'It goes down',
     'It stays at 0.60, because it depends on the model, not the data',
   ]}
   answer={1}
-  explain="Points far from x = 0 pull harder on the slope, so the bowl is steeper along w. A steeper bowl has a larger curvature λ, and the limit is 2 / λ."
+  explain="Points farther from x = 0 pull harder on the slope, so the bowl gets steeper along w. A steeper bowl has a larger curvature λ, and the limit is 2 / λ."
   explanations={[
-    'Wider x values make the bowl steeper, and a steeper bowl tolerates smaller steps.',
+    'Points farther from x = 0 make the bowl steeper, and a steeper bowl only tolerates smaller steps.',
     '',
     'The limit comes from the curvature of the loss, and the curvature is computed from the x values.',
   ]}

@@ -196,10 +196,11 @@ The `transformers` library computes the same loss when you pass the tokens as th
 
 <Callout kind="pitfall" title="Reading the training loss as the result">
   At step 3,000 the loss is 1.42 on training text and 1.62 on text the model never saw. Most of the
-  gap is there because the held-back text comes from other plays: in a second run, unseen text from
-  the same plays cost only 0.06 more than the training text. That smaller part is the model starting
-  to memorize what it has read about 6 times. Only the loss on held-out text says how well the model
-  predicts new text.
+  gap is there because the held-back text is a different part of the corpus: the rest of _The Taming
+  of the Shrew_ and then _The Tempest_, a play the model never met. In a second run, unseen blocks
+  mixed in with the training text cost only 0.06 more than it. That smaller part is the model
+  starting to memorize what it has read about 6 times. Only the loss on held-out text says how well
+  the model predicts new text.
 </Callout>
 
 <Tiles>

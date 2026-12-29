@@ -28,6 +28,7 @@
   id="score-board"
   title="Same model, same questions, five ways"
   data="real"
+  grid={false}
   prompt="Compare the rows. Then press a question number and read what each version answered."
   source="lessons/m13_capstones/c02_research_agent/evaluate.py"
   onreset={() => (picked = 'engine')}
@@ -56,11 +57,12 @@
             <tr>
               <th scope="row">{system.label}</th>
               {#each GROUPS as group, g (group.hops)}
-                <td>
+                <td data-label={group.label}>
                   <span class="cells" aria-hidden="true">
                     {#each scores.questions.filter((q) => q.hops === group.hops) as q (q.id)}
                       <span
                         class="cell"
+                        title={`Question ${scores.questions.indexOf(q) + 1}: ${q.question}`}
                         class:is-right={system.results[q.id].correct}
                         class:is-picked={q.id === picked}
                       ></span>
@@ -69,24 +71,42 @@
                   <span class="count">{counts.groups[g].right} of {counts.groups[g].total}</span>
                 </td>
               {/each}
-              <td class="num"><strong>{counts.all.right}</strong> of {counts.all.total}</td>
-              <td class="num">{system.calls ? fmt(system.calls, 1) : 'none'}</td>
+              <td class="num" data-label="all">
+                <strong>{counts.all.right}</strong> of {counts.all.total}
+              </td>
+              <td class="num" data-label="turns in the loop">
+                {system.calls ? fmt(system.calls, 1) : 'none'}
+              </td>
             </tr>
           {/each}
         </tbody>
       </table>
     </div>
+    <p class="key" aria-hidden="true">
+      <span class="cell is-right"></span> right
+      <span class="cell"></span> wrong
+      <span class="cell is-picked"></span> the question below
+    </p>
 
     <div class="pick" role="group" aria-label="Question">
-      {#each scores.questions as q, i (q.id)}
-        <button
-          type="button"
-          aria-pressed={q.id === picked}
-          aria-label={`Question ${i + 1}: ${q.question}`}
-          onclick={() => (picked = q.id)}
-        >
-          {i + 1}
-        </button>
+      {#each GROUPS as group (group.hops)}
+        <div>
+          <span class="count">{group.label}</span>
+          <div class="buttons">
+            {#each scores.questions as q, i (q.id)}
+              {#if q.hops === group.hops}
+                <button
+                  type="button"
+                  aria-pressed={q.id === picked}
+                  aria-label={`Question ${i + 1}: ${q.question}`}
+                  onclick={() => (picked = q.id)}
+                >
+                  {i + 1}
+                </button>
+              {/if}
+            {/each}
+          </div>
+        </div>
       {/each}
     </div>
 
@@ -158,16 +178,32 @@
   }
   .cell.is-picked {
     outline: 2px solid var(--text);
-    outline-offset: 1px;
+    outline-offset: 0;
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0 0;
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key .cell:not(:first-child) {
+    margin-left: var(--sp-3);
   }
   .count {
     font-size: var(--fs-00);
     color: var(--text-2);
   }
-  .pick {
+  .buttons {
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-1);
+  }
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
     margin-top: var(--sp-4);
   }
   .pick button {
@@ -192,7 +228,7 @@
   }
   .answers {
     margin-top: var(--sp-4);
-    min-height: 19rem;
+    min-height: 15rem;
   }
   .question {
     margin: 0 0 var(--sp-2);
@@ -232,12 +268,54 @@
     color: var(--text-2);
   }
   @media (max-width: 40rem) {
+    .board,
+    .board tbody,
+    .board tr {
+      display: block;
+    }
+    .board thead {
+      display: none;
+    }
+    .board tr {
+      padding: var(--sp-3) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .board tbody th {
+      display: block;
+      padding: 0 0 var(--sp-1);
+      border: 0;
+      font-weight: 600;
+    }
+    .board td,
+    .board .num {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 var(--sp-2);
+      padding: 2px 0;
+      border: 0;
+      text-align: left;
+    }
+    .board td::before {
+      content: attr(data-label);
+      flex: 0 0 6.5rem;
+      white-space: normal;
+      font-size: var(--fs-00);
+      line-height: 1.3;
+      color: var(--text-2);
+    }
+    .cells {
+      gap: 2px;
+    }
+    .board .cell {
+      width: 9px;
+    }
     dl > div {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
     .answers {
-      min-height: 34rem;
+      min-height: 26rem;
     }
   }
 </style>

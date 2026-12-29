@@ -14,6 +14,7 @@
     LESSON,
     NODES,
     STEP_SECONDS,
+    aroundQuote,
     documentOf,
     groupOf,
     messagesOf,
@@ -62,6 +63,7 @@
   id="research-run"
   title="A research run, step by step"
   data="real"
+  grid={false}
   prompt="Step through the run and watch the notebook. Then pick “Which instrument does the person who added the goose play?”"
   source="lessons/m13_capstones/c02_research_agent/agent.py"
   onreset={() => {
@@ -117,7 +119,7 @@
                           <span>{hit.match}</span>
                         </li>
                       {:else}
-                        <li><span>{step.result ?? 'No document shares a word with it.'}</span></li>
+                        <li><span>{step.result}</span></li>
                       {/each}
                     </ul>
                   {:else if opened && step.status === 'ok'}
@@ -128,10 +130,7 @@
                   {:else if step.tool === 'done'}
                     {#if step.status === 'back'}
                       <p class="tag">the loop does not accept it</p>
-                      <p class="text is-refused">
-                        A reader who has only these notes cannot answer the question yet. Search for
-                        what is missing.
-                      </p>
+                      <p class="text is-refused">{step.result}</p>
                     {:else}
                       <p class="tag">the loop stops here</p>
                     {/if}
@@ -146,7 +145,9 @@
                     <p class="text" class:is-refused={step.status !== 'ok'}>{step.result}</p>
                   {/if}
                 {:else}
-                  <p class="tag">the answer, written from the notes alone</p>
+                  <p class="tag">
+                    the answer, written from the notes and the paragraphs around them
+                  </p>
                   <p class="text is-answer">
                     {#each splitCitations(run.answer) as part, i (i)}
                       {#if 'cite' in part}<span class="cite">
@@ -169,7 +170,16 @@
                       class:is-cited={!step && run.cited.includes(i + 1)}
                     >
                       <span class="source">[{i + 1}] {docs[note.id].title}</span>
-                      <span class="quote">“{note.quote}”</span>
+                      {#if step}
+                        <span class="quote">“{note.quote}”</span>
+                      {:else}
+                        {@const parts = aroundQuote(note)}
+                        <span class="quote">
+                          {#if parts}{parts[0]}<mark>
+                              {parts[1]}
+                            </mark>{parts[2]}{:else}{note.passage}{/if}
+                        </span>
+                      {/if}
                     </li>
                   {:else}
                     <li class="empty">Nothing saved{step ? ' yet' : ''}.</li>
@@ -185,7 +195,7 @@
 
   {#snippet controls()}
     {#if data}
-      <Select label="Question" bind:value={runId} {options} width="34rem" />
+      <Select label="Question" bind:value={runId} {options} width="38rem" />
     {/if}
   {/snippet}
 </Piece>
@@ -213,9 +223,9 @@
   }
   .panels {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--sp-5);
-    min-height: 21rem;
+    min-height: 25.5rem;
   }
   .panel {
     display: grid;
@@ -300,6 +310,10 @@
     border-style: dashed;
     color: var(--text-2);
   }
+  mark {
+    color: inherit;
+    background: color-mix(in oklab, var(--c-attention) 25%, transparent);
+  }
   .source {
     font-size: var(--fs-00);
     color: var(--text-2);
@@ -322,7 +336,7 @@
   @media (max-width: 40rem) {
     .panels {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 36rem;
+      min-height: 40.5rem;
       align-content: start;
     }
   }

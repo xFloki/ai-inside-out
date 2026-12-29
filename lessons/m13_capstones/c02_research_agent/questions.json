@@ -33,7 +33,8 @@
     "id": "warden-health",
     "question": "How much health did the Tide Warden have by mistake?",
     "keys": [["48,000", "48000"]],
-    "hops": 1
+    "hops": 1,
+    "wrong": ["had 4,800"]
   },
   {
     "id": "skip-record",

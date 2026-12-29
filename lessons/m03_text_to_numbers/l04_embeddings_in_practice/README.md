@@ -57,7 +57,7 @@ bytes per vector
   64 dims: float32 256, int8 64, binary 8
 ```
 
-Of `benchmark` (recall = share of questions whose paragraph is found):
+Of `benchmark` (recall = share of questions whose paragraph is found). The speeds change from run to run. The two small models are equally fast, whatever one run says:
 
 ```text
 all-MiniLM-L6-v2  (23M parameters, 58 paragraphs/s)

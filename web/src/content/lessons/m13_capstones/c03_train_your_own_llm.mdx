@@ -6,7 +6,7 @@ order: 3
 block: B19
 level: advanced
 prerequisites: [m03_text_to_numbers/l01_tokenization, m04_transformer/l05_build_a_gpt]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -91,7 +91,7 @@ Hide the token that comes next and ask for it. Our 20,979 training stories hold 
     <text x="158" y="29" text-anchor="middle">upon</text>
     <text x="222" y="29" text-anchor="middle">a</text>
     <text x="10" y="76">next</text>
-    <path class="s-prob" d="M64 58h60v28h-60zM128 58h60v28h-60zM192 58h60v28h-60z" />
+    <path class="s-token" d="M64 58h60v28h-60zM128 58h60v28h-60zM192 58h60v28h-60z" />
     <text x="94" y="77" text-anchor="middle">upon</text>
     <text x="158" y="77" text-anchor="middle">a</text>
     <text x="222" y="77" text-anchor="middle">time</text>
@@ -162,21 +162,23 @@ Each step reads 16 windows of 192 tokens. After 12,000 steps the model has seen 
 
 <EndingJudge client:visible />
 
-Skills do not arrive together. This is the number of right endings, out of 8:
+Skills do not arrive together. This is the number of right endings, out of 8. The last row is not our GPT: it only counts which token follows which.
 
-| Model after step           | Grammar | Everyday facts | Who is who | One step of thinking |
-| -------------------------- | ------- | -------------- | ---------- | -------------------- |
-| 0                          | 5       | 3              | 4          | 4                    |
-| 300                        | 8       | 2              | 4          | 4                    |
-| 1,000                      | 8       | 5              | 4          | 5                    |
-| 12,000                     | 8       | 7              | 5          | 4                    |
-| Counting what follows what | 8       | 4              | 4          | 4                    |
+| After step     | Grammar | Facts | Who is who | Thinking |
+| -------------- | ------- | ----- | ---------- | -------- |
+| 0              | 5       | 3     | 4          | 4        |
+| 300            | 8       | 2     | 4          | 4        |
+| 1,000          | 8       | 5     | 4          | 5        |
+| 12,000         | 8       | 7     | 5          | 4        |
+| Counting pairs | 8       | 4     | 4          | 4        |
 
-Read it from the bottom. Grammar this simple needs no Transformer: counting pairs is enough. Everyday facts are what an hour of training added. In the last two columns the model is no better than a coin.
+Read it from the bottom. Grammar this simple needs no Transformer: counting pairs is enough. Everyday facts look like what an hour of training added, but most of them are common phrases: shown only the last three words, such as "girl went to", the model still gets 7 of 8. In the last two columns it is no better than a coin.
 
 We nearly missed that. Our first version of this test gave the model 24 of 24 in the first three skills. Then a reviewer swapped the roles: "Sue pushed Tim. Mom was angry with…" and the model still said Tim. It was not following the story. It had a favorite word, and our stories happened to agree with it. Now every story in those two columns appears twice, once per role, so a favorite word wins exactly one of the two.
 
-**Is it copying?** We looked for the longest run of words each new story shares with the training stories. At temperature 0.8 the median is 9 words. For the held-out stories of the dataset it is 11: stories like these share many phrases. So the model does not copy more than its dataset repeats itself.
+Eight stories are few: 4 and 5 right mean the same. So we ran three of them with 36 pairs of names, both ways round. Out of 72, the model got 42 right for "Thank you", 21 for the hug and 22 for the push. In the push it never got both versions of a pair right.
+
+**Is it copying?** We looked for the longest run of words each new story shares with the training stories. At temperature 0.8 the median is 9 words. For the held-out stories of the dataset it is 11: stories like these share many phrases. So at 0.8 the model does not copy more than its dataset repeats itself. At temperature 0 it does: 17 words.
 
 ### Sampling: the last dial
 
@@ -220,7 +222,7 @@ Samples are easy to pick. The model on this page also wrote that "Lily flew away
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A row of story pages, one of them picked out">
     <path class="ink-3" d="M30 20h34v48h-34zM76 20h34v48h-34zM122 20h34v48h-34zM214 20h34v48h-34zM260 20h34v48h-34z" />
-    <path class="s-prob" data-draw="stroke" pathLength="1" d="M168 10h34v48h-34z" />
+    <path data-draw="stroke" pathLength="1" d="M168 10h34v48h-34z" />
     <text x="185" y="82" text-anchor="middle">the one you show</text>
   </Sketch>
 </Fragment>
