@@ -1,0 +1,183 @@
+---
+title: Training in practice
+summary: Gradient descent only knows the slope under its feet. Momentum, Adam, initialization, normalization, batches, schedules and dropout each fix one way that goes wrong.
+module: m02_neural_networks
+order: 4
+block: B08
+level: core
+prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
+status: ready
+updated: 2026-12-29
+---
+
+import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import OptimizerRace from '@lessons/m02_neural_networks/l04_training_in_practice/OptimizerRace.svelte';
+import TrainingLab from '@lessons/m02_neural_networks/l04_training_in_practice/TrainingLab.svelte';
+
+Three optimizers start from the same point on the same <Term id="loss">loss</Term> surface and are handed the same gradients. One crawls, one swings past the bottom, one cuts straight across. Why, and which would you pick?
+
+<OptimizerRace client:visible />
+
+## The idea in one sentence
+
+An optimizer is a rule that turns a <Term id="gradient">gradient</Term> into a step, and every other training habit exists to fix one specific way the plain rule goes wrong.
+
+## Intuition
+
+The first surface in the piece is a ravine: $\mathcal{L}(x, y) = \tfrac{1}{2}(x^2 + 100\,y^2)$. It is 100 times steeper across ($y$) than along ($x$), and its minimum is at $(0, 0)$. Start at $(-2, 0.8)$ and take one step of plain <Term id="gradient-descent">gradient descent</Term> with a <Term id="learning-rate">learning rate</Term> of 0.015.
+
+The gradient is $(x, 100y) = (-2, 80)$. The step is the gradient times the learning rate, subtracted:
+
+$$
+(-2,\ 0.8) - 0.015 \cdot (-2,\ 80) = (-1.97,\ -0.4)
+$$
+
+Look at the two numbers separately. Along the valley you moved 0.03, which is 1.5% of the way to the minimum. Across it you moved 1.2: you jumped over the bottom and landed halfway up the other wall. The next step throws you back to $y = 0.2$, then $-0.1$, while $x$ creeps on by 1.5% each time. After 150 steps $x$ is still at $-0.21$.
+
+So raise the learning rate? Each step multiplies $y$ by $1 - 100 \cdot 0.015 = -0.5$. At a learning rate of 0.02 that factor is $-1$ and you bounce between the walls forever. At 0.021 it is $-1.1$, every bounce is 10% higher than the last, and the loss explodes. The steep direction sets the speed limit, and the flat direction pays for it. That is the crawl in the race, and it is the problem the other two optimizers attack.
+
+## Inside
+
+**SGD.** With <Term id="parameter">parameters</Term> $\theta$, gradient $\mathbf{g}$ and learning rate $\eta$:
+
+$$
+\theta \leftarrow \theta - \eta\,\mathbf{g}
+$$
+
+Subtract the gradient, scaled. The name, stochastic gradient descent, comes from computing $\mathbf{g}$ on a random <Term id="batch">batch</Term> of the data instead of all of it. On a surface whose steepest curvature is $c$, it is stable only while $\eta < 2/c$: here, 0.02.
+
+**Momentum** keeps a velocity $\mathbf{v}$ that remembers a fraction $\beta = 0.9$ of the previous step:
+
+$$
+\mathbf{v} \leftarrow \beta\,\mathbf{v} + \mathbf{g}, \qquad \theta \leftarrow \theta - \eta\,\mathbf{v}
+$$
+
+Along the valley every gradient points the same way, so they add up: the velocity grows until steps are $1/(1-\beta) = 10$ times larger. Across the valley consecutive gradients have opposite signs and largely cancel. On the ravine, momentum settles at the minimum at step 79, where SGD has not arrived after 150. It also survives a learning rate of 0.03 that makes SGD explode. The price is the swing you see in the race: a heavy ball overshoots.
+
+**Adam** adds a second memory. It tracks a running average of the gradient, $\mathbf{m}$ (the direction, as momentum does), and of the squared gradient, $\mathbf{v}$ (how large gradients have been, per parameter), and divides one by the other:
+
+$$
+\theta \leftarrow \theta - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}
+$$
+
+The hats mark a correction for both averages starting at zero. The division is the point: a parameter whose gradients are always 100 times larger gets steps 100 times smaller. Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. On the saddle, where the gradient near the start is almost zero, SGD needs 79 steps to notice the way down and Adam needs 49.
+
+**No rule wins everywhere.** Choose "Line fit" and switch on "Standardize x". The surface becomes a round bowl, and now plain SGD arrives first, at step 28, while momentum (51) and Adam (47) swing around the minimum. Memory helps when the surface is awkward and costs time when it is not.
+
+The remaining habits each remove one obstacle before the optimizer meets it. The second piece measures all of them on a small network.
+
+<TrainingLab client:visible />
+
+- **Initialization.** Weights that start too small shrink the signal at every <Term id="layer">layer</Term> until nothing reaches the output; too large and tanh units saturate. Drawing weights with variance $1/n$ for a layer with $n$ inputs (Xavier), or $2/n$ for ReLU (He), keeps the signal the same size through the network.
+- **Normalization.** An input in units 20 times larger than another makes the loss surface a ravine. Standardizing every input to mean 0 and standard deviation 1 makes it round, as the "Standardize x" switch shows. Batch normalization and layer normalization apply the same idea inside the network, to each layer's inputs.
+- **Batch size.** A gradient from 4 points is a noisy estimate of the gradient from all 256, at one sixty-fourth of the cost. Lower the batch size on the line fit and the trails start to jitter.
+- **Schedule.** A learning rate large enough for fast progress early is too large to settle. Let it glide to zero and the noise dies with it.
+- **Dropout.** Setting a random half of the hidden activations to 0 at every training step keeps a network from relying on any one of them, which slows <Term id="overfitting">overfitting</Term>.
+
+## Code
+
+SGD is the formula and nothing else. `step` changes the parameters in place.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
+  region="sgd"
+/>
+
+Momentum adds one array per parameter, the velocity:
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
+  region="momentum"
+/>
+
+Adam keeps two, and counts its steps for the correction. Read the last three lines against the formula above.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
+  region="adam"
+/>
+
+### With real libraries
+
+In PyTorch every choice of this lesson is one line of the training loop. The tests check that the three classes above trace the same path as `torch.optim` to ten decimal places.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l04_training_in_practice/with_torch.py"
+  region="torch_training"
+/>
+
+## Pitfalls
+
+- **An Adam learning rate is not an SGD learning rate.** For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails.
+- **Comparing optimizers at one learning rate.** Each has its own best value. A fair race tunes each one first, which the piece lets you do with two sliders.
+- **Leaving dropout on at test time.** Dropout belongs to training. In PyTorch, `model.eval()` switches it off; forget it and your predictions are randomly worse.
+- **Normalizing with statistics of the wrong data.** Compute the mean and standard deviation on the <Term id="training-set">training set</Term> and reuse those numbers for validation and test data. Anything else leaks information.
+- **Blaming the model for a bad learning rate.** A loss that explodes, or that does not move at all, is a learning-rate problem far more often than an architecture problem. Try values a factor of 3 apart before changing anything else.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="training-limit"
+  question="On the ravine, set the first learning rate (SGD and momentum) to 0.03 and press play. What happens?"
+  options={[
+    'Both diverge',
+    'SGD diverges, momentum still arrives',
+    'Both arrive, faster than before',
+  ]}
+  answer={1}
+  explain="SGD is stable only below 2 / 100 = 0.02. Momentum's canceling across the valley raises its limit to 2 × (1 + 0.9) / 100 = 0.038, so at 0.03 it still converges."
+  explanations={[
+    'Watch the momentum trail: it swings wide but comes back.',
+    '',
+    'At 0.03 every SGD step multiplies y by 1 - 100 × 0.03 = -2: it doubles at every bounce.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="training-bowl"
+  question="Choose “Line fit” and switch on “Standardize x”. Which optimizer settles at the minimum first?"
+  options={['SGD', 'Momentum', 'Adam']}
+  answer={0}
+  explain="SGD settles at step 28, Adam at 47, momentum at 51. On a round bowl the gradient already points at the minimum, and memory of old gradients only causes overshoot."
+  explanations={[
+    '',
+    'Momentum gets close first, then swings past: look at its loss curve bounce.',
+    'Adam overshoots too, though less than momentum.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="training-adam-step"
+  question="A parameter's gradient is 5,000 at the first step. With Adam and a learning rate of 0.001, about how far does the parameter move?"
+  options={['5', '0.001', '0.000001']}
+  answer={1}
+  explain="At the first step the corrected averages are g and g², so the step is lr × g / |g| = lr. Adam's first step has length lr whatever the gradient."
+  explanations={[
+    'That is the SGD step, lr × g.',
+    '',
+    'Adam divides by the size of the gradient, not by its square.',
+  ]}
+/>
+
+<Exercise title="One step past the limit" difficulty="warm-up">
+  From $(-2, 0.8)$ on the ravine, compute two SGD steps by hand with a learning rate of 0.021. Is $\lvert y \rvert$ growing?
+
+  <Fragment slot="hint">Each step multiplies $y$ by $1 - 100 \cdot 0.021$.</Fragment>
+  <Fragment slot="solution">
+    The factor is $-1.1$. So $y$ goes $0.8 \to -0.88 \to 0.968$, growing by 10% per step, while
+    $x$ shrinks by 2.1% per step: $-2 \to -1.958 \to -1.917$. After 150 steps $y$ is about
+    $0.8 \cdot 1.1^{150} \approx 1.3$ million. Check it in the piece with the slider at 0.021.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Gabriel Goh, _Why Momentum Really Works_ (Distill, 2017). An interactive article on exactly the ravine picture, with the math of why momentum's limit is higher.
+- Diederik Kingma and Jimmy Ba, _Adam: A Method for Stochastic Optimization_ (2014), [arXiv:1412.6980](https://arxiv.org/abs/1412.6980). Eight pages; the algorithm box on page 2 is the code above.
+- Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun, _Delving Deep into Rectifiers_ (2015), [arXiv:1502.01852](https://arxiv.org/abs/1502.01852). Where the $2/n$ rule for ReLU comes from.
+- Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever and Ruslan Salakhutdinov, _Dropout: A Simple Way to Prevent Neural Networks from Overfitting_ (2014).
+- Sergey Ioffe and Christian Szegedy, _Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift_ (2015), [arXiv:1502.03167](https://arxiv.org/abs/1502.03167).
