@@ -1,7 +1,7 @@
 /**
- * The data palette: one colour per kind of thing, the same in every piece.
+ * The data palette: one color per kind of thing, the same in every piece.
  * Components take a `kind` and resolve it to a CSS variable; they never take
- * a raw colour.
+ * a raw color.
  */
 export const DATA_KINDS = [
   'token',
@@ -13,7 +13,7 @@ export const DATA_KINDS = [
   'tool',
 ] as const;
 
-/** A kind of data with a reserved colour. */
+/** A kind of data with a reserved color. */
 export type DataKind = (typeof DATA_KINDS)[number];
 
 /** Kinds plus the helpers: neutral context marks and the sign of a value. */
@@ -29,13 +29,13 @@ export const KIND_MEANING: Record<DataKind, string> = {
   tool: "tools, external systems, agents' actions",
 };
 
-/** CSS colour for a kind: kindVar('vector') -> 'var(--c-vector)'. */
+/** CSS color for a kind: kindVar('vector') -> 'var(--c-vector)'. */
 export function kindVar(kind: ColorKind): string {
   return `var(--c-${kind})`;
 }
 
 /**
- * A kind's colour at a strength between 0 and 1, mixed towards the current
+ * A kind's color at a strength between 0 and 1, mixed towards the current
  * surface. This is the sequential ramp: one hue, more ink for more value.
  */
 export function kindMix(kind: ColorKind, strength: number): string {
@@ -44,7 +44,7 @@ export function kindMix(kind: ColorKind, strength: number): string {
 }
 
 /**
- * Diverging colour for a signed value in [-1, 1]: cool for negative, warm for
+ * Diverging color for a signed value in [-1, 1]: cool for negative, warm for
  * positive, the surface itself at zero.
  */
 export function signMix(value: number): string {
