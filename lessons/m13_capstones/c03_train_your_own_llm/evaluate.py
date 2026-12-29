@@ -26,30 +26,30 @@ from lessons.m13_capstones.c03_train_your_own_llm.train import MAX_STEPS, pack, 
 
 SEED = 0
 
-# (skill, beginning, sensible ending, wrong ending). The endings differ in as little as possible.
+# (skill, beginning, sensible ending, wrong ending). Two rules keep the test fair:
+# 1. Both endings have the same number of tokens. Every extra token costs probability, so a longer
+#    wrong ending would hand out the point for free.
+# 2. In the last two skills every story comes twice, with the roles swapped. A model that only
+#    prefers a word, whatever the story says, gets exactly one of the two.
 PAIRS = [
     ("grammar", "The two dogs", " were happy", " was happy"),
     ("grammar", "The little cat", " was sad", " were sad"),
-    ("grammar", "Yesterday, Tom", " went to the park", " goes to the park"),
+    ("grammar", "Yesterday, the dog", " was tired", " is tired"),
     ("grammar", "She wanted to", " play", " played"),
-    ("grammar", "They have", " a big house", " a bigs house"),
+    ("grammar", "They have many", " friends", " friend"),
     ("grammar", "He was very happy and", " he smiled", " him smiled"),
     ("grammar", "Lily and Ben", " are friends", " is friends"),
-    ("grammar", "The birds can", " fly", " flying"),
-    ("everyday facts", "It started to rain, so Lily opened her", " umbrella", " sandwich"),
-    ("everyday facts", "Tom was hungry, so he ate", " an apple", " a chair"),
+    ("grammar", "The birds can", " see", " saw"),
+    ("everyday facts", "It was raining, so Lily stayed", " inside", " outside"),
+    ("everyday facts", "Tom was hungry, so he ate", " the cake", " the house"),
     ("everyday facts", "The sun was hot, so the ice cream started to", " melt", " sing"),
-    ("everyday facts", "It was night, and the little girl went to", " bed", " school"),
+    ("everyday facts", "It was night, and the little girl went to", " bed", " work"),
     ("everyday facts", "The fish swam in the", " water", " tree"),
     ("everyday facts", "The dog wagged his", " tail", " hat"),
-    ("everyday facts", "She fell down and hurt her", " knee", " cloud"),
-    ("everyday facts", "The bird built a nest in the", " tree", " cup"),
-    (
-        "who is who",
-        'Tom gave Lily a flower. Lily said, "Thank you,',
-        " Tom",
-        " Lily",
-    ),
+    ("everyday facts", "She fell down and hurt her", " knee", " moon"),
+    ("everyday facts", "The bird built a nest in the", " tree", " water"),
+    ("who is who", 'Tom gave Lily a flower. Lily said, "Thank you,', " Tom", " Lily"),
+    ("who is who", 'Lily gave Tom a flower. Tom said, "Thank you,', " Lily", " Tom"),
     (
         "who is who",
         "Ben lost his ball. Mia found it and gave it to Ben. Ben hugged",
@@ -58,9 +58,9 @@ PAIRS = [
     ),
     (
         "who is who",
-        "Anna is a girl. She has a brother. His name is Max. One day, Anna played with",
-        " Max",
-        " Anna",
+        "Mia lost her ball. Ben found it and gave it to Mia. Mia hugged",
+        " Ben",
+        " Mia",
     ),
     (
         "who is who",
@@ -70,53 +70,21 @@ PAIRS = [
     ),
     (
         "who is who",
+        "Tim and Sue were in the park. Sue pushed Tim. Tim fell. Mom was angry with",
+        " Sue",
+        " Tim",
+    ),
+    (
+        "who is who",
         "Sara has a red ball. Jack has a blue ball. Sara threw her",
         " red ball",
         " blue ball",
     ),
     (
         "who is who",
-        "The box was big and the bag was small. Tom put the big toy in the",
-        " box",
-        " bag",
-    ),
-    (
-        "who is who",
-        "Lily put her doll in the box. Then she went out to play. When she came back, the doll was in the",
-        " box",
-        " tree",
-    ),
-    (
-        "who is who",
-        "Max wanted a cookie. Mom said no. Max did not get a",
-        " cookie",
-        " mom",
-    ),
-    # The first three skills came out at 24 of 24, and a test that everything passes measures
-    # nothing. These eight need one step of thinking. They were written before scoring them.
-    (
-        "one step of thinking",
-        "Tom has one apple. Mom gives him one more apple. Now Tom has",
-        " two apples",
-        " three apples",
-    ),
-    (
-        "one step of thinking",
-        "Sam had three cookies. He ate one cookie. Now Sam has",
-        " two cookies",
-        " three cookies",
-    ),
-    (
-        "one step of thinking",
-        "Lily is taller than Ben. Ben is taller than Sue. The tallest one is",
-        " Lily",
-        " Sue",
-    ),
-    (
-        "one step of thinking",
-        "The cup was full of milk. Tom drank all the milk. Now the cup is",
-        " empty",
-        " full",
+        "Sara has a blue ball. Jack has a red ball. Sara threw her",
+        " blue ball",
+        " red ball",
     ),
     (
         "one step of thinking",
@@ -126,21 +94,45 @@ PAIRS = [
     ),
     (
         "one step of thinking",
-        "Tom is at school. Ben is at home. Mom is at home too. Mom is talking to",
-        " Ben",
-        " Tom",
+        "The blue box is empty. The red box has a toy in it. Lily wants the toy, so she opens the",
+        " red",
+        " blue",
     ),
     (
         "one step of thinking",
-        "Ducks can swim, but cats do not like water. The animal in the lake is a",
-        " duck",
-        " cat",
+        "Lily is taller than Ben. Ben is taller than Sue. The tallest one is",
+        " Lily",
+        " Sue",
+    ),
+    (
+        "one step of thinking",
+        "Sue is taller than Ben. Ben is taller than Lily. The tallest one is",
+        " Sue",
+        " Lily",
     ),
     (
         "one step of thinking",
         "The door was open. Anna closed it. Then Ben opened it again. Now the door is",
         " open",
         " closed",
+    ),
+    (
+        "one step of thinking",
+        "The door was closed. Anna opened it. Then Ben closed it again. Now the door is",
+        " closed",
+        " open",
+    ),
+    (
+        "one step of thinking",
+        "Tom is at school. Ben is at home. Mom is at home too. Mom is talking to",
+        " Ben",
+        " Tom",
+    ),
+    (
+        "one step of thinking",
+        "Ben is at school. Tom is at home. Mom is at home too. Mom is talking to",
+        " Tom",
+        " Ben",
     ),
 ]
 
@@ -174,18 +166,29 @@ def story_loss(model: GPT, ids: np.ndarray) -> float:
 # endregion
 
 
-def counting_baselines(train_ids: np.ndarray, val_ids: np.ndarray, vocab: int) -> dict[str, float]:
-    """Loss of two models that only count: how common a token is, and what follows what."""
+def counting_models(train_ids: np.ndarray, vocab: int) -> tuple[np.ndarray, np.ndarray]:
+    """Two models that only count: how common a token is, and what usually follows what."""
     counts = np.bincount(train_ids, minlength=vocab) + 1.0
     unigram = counts / counts.sum()
     pairs = np.zeros((vocab, vocab))
     np.add.at(pairs, (train_ids[:-1], train_ids[1:]), 1)
     # Mix in a little of the first model, so a pair never seen does not get probability zero.
     bigram = (pairs + 5 * unigram) / (pairs.sum(axis=1, keepdims=True) + 5)
-    return {
-        "unigram": float(-np.log(unigram[val_ids[1:]]).mean()),
-        "bigram": float(-np.log(bigram[val_ids[:-1], val_ids[1:]]).mean()),
-    }
+    return unigram, bigram
+
+
+def bigram_pairs(bigram: np.ndarray, tokenizer: Tokenizer) -> dict[str, int]:
+    """The test of paired endings, taken by the counting model: right answers per skill."""
+
+    def score(beginning: str, ending: str) -> float:
+        start = tokenizer.encode(beginning)[-1:]
+        ids = start + tokenizer.encode(ending)
+        return float(np.log(bigram[ids[:-1], ids[1:]]).sum())
+
+    right: dict[str, int] = {}
+    for skill, beginning, good, bad in PAIRS:
+        right[skill] = right.get(skill, 0) + int(score(beginning, good) > score(beginning, bad))
+    return right
 
 
 # region: pairs
@@ -306,7 +309,12 @@ def evaluate(steps: int = MAX_STEPS, n_stories: int = 25) -> dict:
     train_ids, val_ids = pack(corpus.train, tokenizer), pack(corpus.val, tokenizer)
     vocab = len(tokenizer.vocab)
 
-    losses = {"uniform": math.log(vocab), **counting_baselines(train_ids, val_ids, vocab)}
+    unigram, bigram = counting_models(train_ids, vocab)
+    losses = {
+        "uniform": math.log(vocab),
+        "unigram": float(-np.log(unigram[val_ids[1:]]).mean()),
+        "bigram": float(-np.log(bigram[val_ids[:-1], val_ids[1:]]).mean()),
+    }
     losses["gpt"] = story_loss(model, val_ids)
     # The same number of tokens from the training side: a gap would mean memorization.
     losses["gpt_on_training"] = story_loss(model, train_ids[: len(val_ids)])
@@ -334,6 +342,7 @@ def evaluate(steps: int = MAX_STEPS, n_stories: int = 25) -> dict:
     return {
         "losses": losses,
         "pairs": judge_pairs(model, tokenizer),
+        "bigram_right": bigram_pairs(bigram, tokenizer),
         "temperatures": temperatures,
         "held_out": {
             "longest_copy": float(np.median(human)),
@@ -357,7 +366,8 @@ def main() -> None:
     print("\nwhich ending is right?")
     for skill in dict.fromkeys(pair["skill"] for pair in result["pairs"]):
         group = [pair["correct"] for pair in result["pairs"] if pair["skill"] == skill]
-        print(f"  {skill:15s} {sum(group)} of {len(group)}")
+        counted = result["bigram_right"][skill]
+        print(f"  {skill:22s} {sum(group)} of {len(group)}   (counting model: {counted})")
     print("\ntemperature  repeated  longest copy  known words")
     for row in result["temperatures"]:
         print(

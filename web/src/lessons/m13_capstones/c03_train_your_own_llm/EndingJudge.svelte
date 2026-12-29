@@ -18,9 +18,10 @@
     correct: boolean;
   }
   let pairs = $state.raw<Pair[]>([]);
-  let skill = $state('one step of thinking');
+  let skill = $state('who is who');
   let index = $state(0);
-  let isOpen = $state(false);
+  let guess = $state<string | null>(null);
+  const isOpen = $derived(guess !== null);
 
   onMount(async () => {
     pairs = (await loadData<{ pairs: Pair[] }>(LESSON, 'evaluation')).pairs;
@@ -35,9 +36,13 @@
       return { name, right: own.filter((p) => p.correct).length, of: own.length };
     }),
   );
-  /** Alternate which side holds the sensible ending, so its place gives nothing away. */
+  /** The sensible ending changes sides in no obvious order, so its place gives nothing away. */
   const endings = $derived(
-    pair ? (index % 2 ? [pair.right, pair.wrong] : [pair.wrong, pair.right]) : [],
+    pair
+      ? [1, 2, 5, 7].includes(index)
+        ? [pair.right, pair.wrong]
+        : [pair.wrong, pair.right]
+      : [],
   );
   const times = $derived(pair ? Math.exp(Math.abs(pair.margin)) : 1);
   const favorite = $derived(pair ? (pair.correct ? pair.right : pair.wrong) : '');
@@ -47,11 +52,11 @@
   function change(name: string) {
     skill = name;
     index = 0;
-    isOpen = false;
+    guess = null;
   }
   function next() {
     index = (index + 1) % group.length;
-    isOpen = false;
+    guess = null;
   }
 </script>
 
@@ -59,11 +64,11 @@
   id="ending-judge"
   title="Which ending does the model expect?"
   data="real"
-  prompt="Guess which ending the model finds more likely, then look. It is wrong three times out of eight here. Try the other skills too."
+  prompt="Guess which ending the model finds more likely, then look. In “who is who”, every story comes twice, with the roles swapped."
   source="lessons/m13_capstones/c03_train_your_own_llm/evaluate.py"
   width="text"
   grid={false}
-  onreset={() => change('one step of thinking')}
+  onreset={() => change('who is who')}
 >
   {#if pair}
     <p class="beginning">{pair.beginning} <span class="gap">…</span></p>
@@ -73,15 +78,18 @@
           type="button"
           class="ending"
           class:is-favorite={isOpen && ending === favorite}
-          onclick={() => (isOpen = true)}
+          class:is-guess={ending === guess}
+          onclick={() => (guess = ending)}
         >
-          …{ending}
+          …{ending}{#if ending === guess}<small>your guess</small>{/if}
         </button>
       {/each}
     </div>
     <p class="verdict" aria-live="polite">
       {#if isOpen}
-        The model finds “{favorite.trim()}” {factor(times)} times more likely.
+        The model finds “{favorite.trim()}” {factor(times)} times more likely{guess === favorite
+          ? ', as you guessed'
+          : ', not the one you picked'}.
         {pair.correct ? 'That is the sensible ending.' : 'That is the wrong ending.'}
       {:else}
         Pick one to see the model's answer.
@@ -93,7 +101,7 @@
 
   {#snippet readout()}
     {#each tally as t (t.name)}
-      <Readout label={t.name} value={`${t.right} of ${t.of}`} kind="prob" />
+      <Readout label={t.name} value={`${t.right} of ${t.of}`} />
     {/each}
   {/snippet}
 
@@ -101,7 +109,7 @@
     <Segmented
       label="Skill"
       value={skill}
-      options={skills.length ? skills : ['one step of thinking']}
+      options={skills.length ? skills : ['who is who']}
       onchange={change}
     />
     <Button onclick={next} disabled={!pair}>Next pair</Button>
@@ -128,9 +136,9 @@
   .ending {
     min-height: 3rem;
     padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
     border-radius: var(--r-ctl);
-    background: transparent;
+    background: var(--surface-raised);
     color: var(--text);
     font-family: var(--font-body);
     font-size: var(--fs-1);
@@ -138,6 +146,15 @@
   }
   .ending:hover {
     border-color: var(--text-2);
+  }
+  .ending.is-guess {
+    border-color: var(--text);
+  }
+  .ending small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
   }
   .ending.is-favorite {
     border-color: var(--c-prob);

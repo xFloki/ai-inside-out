@@ -4,7 +4,7 @@
 
 The corpus is the 19 MB validation file of TinyStories (Eldan and Li, 2023): about 22,000 short
 stories written by GPT-3.5 and GPT-4 with the vocabulary of a small child. The full training file
-is a hundred times larger; this one is enough for a model a laptop can train in under an hour.
+is a hundred times larger; this one is enough for a model a laptop can train in about an hour.
 """
 
 from __future__ import annotations
@@ -64,6 +64,8 @@ def clean(raw: str) -> tuple[list[str], dict[str, int]]:
 # region: split
 def split(stories: list[str], n_val: int = N_VAL) -> tuple[list[str], list[str]]:
     """Hold back whole stories. Cutting one in half would put its ending in the exam."""
+    if n_val >= len(stories) / 2:
+        raise ValueError(f"{len(stories)} texts are too few to hold back {n_val}: lower N_VAL")
     order = make_rng(SEED).permutation(len(stories))
     return [stories[i] for i in order[n_val:]], [stories[i] for i in order[:n_val]]
 

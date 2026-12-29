@@ -39,8 +39,9 @@ The full run took 61 minutes on 4 CPU cores. What `evaluate` prints about it:
 | What usually follows what | 3.481 |       32.5 |
 | This GPT                  | 1.873 |        6.5 |
 
-It gets 24 of 24 pairs right in grammar, everyday facts and who is who, and 5 of 8 where one step of
-thinking is needed: close to a coin.
+In the test of paired endings it gets 8 of 8 in grammar, 7 in everyday facts, 5 in who is who and 4
+where one step of thinking is needed. The counting model gets 8, 4, 4 and 4: what training added is
+everyday facts, and it does not follow who did what.
 
 ## How it works
 

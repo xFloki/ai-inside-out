@@ -47,6 +47,7 @@
   data="real"
   prompt="Drag through the training. When do words appear? When do sentences? When does a sentence follow from the one before?"
   source="lessons/m13_capstones/c03_train_your_own_llm/train.py"
+  grid={false}
   onreset={() => (index = 1)}
 >
   {#if run && sample}
