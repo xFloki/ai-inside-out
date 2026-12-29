@@ -17,15 +17,19 @@ export function mse(w: readonly number[], xs: readonly number[], ys: readonly nu
   return total / xs.length;
 }
 
+const SUPERSCRIPTS: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+
+/** 10 to the power e, written the short way: "1", "10", "10²", "10⁻³". */
+export function powerOfTenLabel(e: number): string {
+  if (e === 0) return '1';
+  if (e === 1) return '10';
+  return `10${String(e)
+    .split('')
+    .map((ch) => SUPERSCRIPTS[ch])
+    .join('')}`;
+}
+
 /** Label for a regularization strength: "off" for 0, otherwise a power of ten such as "10⁻³". */
 export function lamLabel(lam: number): string {
-  if (lam === 0) return 'off';
-  const exponent = Math.round(Math.log10(lam));
-  if (exponent === 0) return '1';
-  if (exponent === 1) return '10';
-  const superscripts: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-  return `10${String(exponent)
-    .split('')
-    .map((ch) => superscripts[ch])
-    .join('')}`;
+  return lam === 0 ? 'off' : powerOfTenLabel(Math.round(Math.log10(lam)));
 }
