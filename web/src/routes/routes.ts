@@ -42,10 +42,10 @@ export const routes: RouteSpec[] = [
     title: 'Open a GPT',
     question: 'What happens between your prompt and the next word?',
     summary:
-      'Follow one sentence through a language model, from raw text to the next word, and open every part it goes through.',
+      'See what a language model does with text, from raw characters to the next word, and open every part on the way.',
     outcome:
       'You can explain every step a GPT takes to choose a word, find each step in the code, and say which knobs change what it writes.',
-    need: 'School math, and enough Python to read it. Every piece runs in the browser, so there is nothing to install until you want to run the code yourself.',
+    need: 'School math, or the warm-up below, and enough Python to read it. Every piece runs in the browser, so there is nothing to install until you want to run the code yourself.',
     parts: [
       {
         title: 'Warm up',
@@ -55,7 +55,7 @@ export const routes: RouteSpec[] = [
           {
             lesson: 'm00_start_here/l02_math_you_need',
             after: 'read a dot product, a matrix product and a slope',
-            skip: 'you can say what a dot product measures and what a derivative tells you',
+            skip: 'you can multiply two matrices, and say what a dot product, a derivative and a softmax tell you',
           },
           {
             lesson: 'm01_learning_from_data/l01_linear_regression',
@@ -75,7 +75,7 @@ export const routes: RouteSpec[] = [
           {
             lesson: 'm03_text_to_numbers/l01_tokenization',
             after:
-              'predict how a model will cut up a sentence, and why counting letters is hard for it',
+              'predict how a model will cut up a sentence, and say why counting letters is hard for it',
           },
           {
             lesson: 'm03_text_to_numbers/l02_word_embeddings',
@@ -88,7 +88,7 @@ export const routes: RouteSpec[] = [
         stops: [
           {
             lesson: 'm04_transformer/l01_attention_intuition',
-            after: 'explain how “it” finds the noun it stands for',
+            after: 'explain how one word collects information from the others',
           },
           {
             lesson: 'm04_transformer/l02_self_attention',
@@ -124,8 +124,8 @@ export const routes: RouteSpec[] = [
         why: 'Train a small one of your own, from the text to a working model.',
       },
       {
-        lesson: 'm05_llms/l02_base_to_chat',
-        why: 'See how a model that only continues text becomes an assistant.',
+        lesson: 'm05_llms/l01_pretraining',
+        why: 'See what the large ones add: the data, the scale and the computing power.',
       },
     ],
   },
@@ -134,10 +134,10 @@ export const routes: RouteSpec[] = [
     title: 'From Java to an agent',
     question: 'How do you give a language model tools it can use?',
     summary:
-      'Start from the Java you know and end with an agent that calls your own methods, and with a clear idea of what it must never be allowed to do.',
+      'Start from the Java you know and end with an agent that calls your own methods, and with ways to limit what it can do.',
     outcome:
       'You can call a model from Java, let it use your methods as tools, publish them as an MCP server, and limit what a fooled agent can do.',
-    need: 'Everyday Java. The pages play in the browser; to run the code you need JDK 21 and Maven, but no API key: without one, a scripted stand-in plays the model. Four stops show their code in Python: you read it, you do not write it.',
+    need: 'Everyday Java. The Java stops run on JDK 21 and Maven without an API key: a scripted stand-in plays the model. Prompting, Structured output, Tool use and Agent safety use Python. You can follow them by reading; their written exercises need Python, and one downloads a 4 GB model.',
     parts: [
       {
         title: 'Talk to a model',
@@ -152,7 +152,8 @@ export const routes: RouteSpec[] = [
           },
           {
             lesson: 'm06_working_with_llms/l02_structured_output',
-            after: 'get answers your program can parse every time',
+            after:
+              'explain how an API keeps answers in a format your program can parse, and what that does not promise',
           },
         ],
       },
@@ -169,7 +170,7 @@ export const routes: RouteSpec[] = [
           },
           {
             lesson: 'm14_java_ai/l04_mcp_server',
-            after: 'offer your Java code to any client that speaks MCP',
+            after: 'offer your Java methods as tools to an MCP client',
           },
         ],
       },

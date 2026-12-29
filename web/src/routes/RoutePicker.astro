@@ -11,7 +11,7 @@ const built = await getRoutes();
 
 <div class="picker">
   {built.map((route, r) => (
-    <article class="route" data-route-card={route.spec.id}>
+    <article class="route" data-route-card={route.spec.id} data-route-end={`${route.href}#next`}>
       <h3>
         <a href={route.href}>{route.spec.title}</a>
       </h3>

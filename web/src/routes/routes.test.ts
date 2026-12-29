@@ -34,10 +34,8 @@ describe('resumeAt', () => {
     expect(resumeAt(stops, progress({ b: lesson(1) }), 'b')).toBe('b');
     expect(resumeAt(stops, progress({ b: lesson(2) }), 'b')).toBe('c');
   });
-  it('goes back for what was skipped, and ends when all is done', () => {
-    expect(resumeAt(stops, progress({ b: lesson(2), c: lesson(2) }), 'c')).toBe('a');
-    const all = { a: lesson(2), b: lesson(2), c: lesson(2) };
-    expect(resumeAt(stops, progress(all), 'c')).toBeUndefined();
+  it('ends after the last stop, even if something was skipped', () => {
+    expect(resumeAt(stops, progress({ b: lesson(2), c: lesson(2) }), 'c')).toBeUndefined();
   });
   it('finishes the warm-up before the first stop', () => {
     const all = ['w1', 'w2', ...stops];
@@ -53,9 +51,10 @@ describe('resumeAt', () => {
 describe('parseFollowing', () => {
   it('drops anything malformed', () => {
     for (const raw of [null, '', '{', '3', '[]', '{"id":7}']) {
-      expect(parseFollowing(raw)).toBeUndefined();
+      expect(parseFollowing(raw)).toEqual({ at: {} });
     }
-    expect(parseFollowing('{"id":"open-a-gpt","at":4}')).toEqual({ id: 'open-a-gpt' });
+    expect(parseFollowing('{"id":"r","at":4}')).toEqual({ id: 'r', at: {} });
+    expect(parseFollowing('{"id":"r","at":{"r":"a","s":4}}')).toEqual({ id: 'r', at: { r: 'a' } });
   });
 });
 

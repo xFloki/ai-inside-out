@@ -15,14 +15,24 @@ const views = (await getRoutes()).map((route) => {
   const all = route.parts.flatMap((part) => part.stops);
   const here = all.findIndex((stop) => stop.lesson === lessonId);
   const index = route.stops.findIndex((stop) => stop.lesson === lessonId);
-  return { route, extra: all[here], index, next: here < 0 ? undefined : all[here + 1] };
+  const after = route.spec.next.some((item) => item.lesson === lessonId);
+  const order = all.map((stop) => stop.lesson).join(' ');
+  return {
+    route,
+    order,
+    after,
+    extra: all[here],
+    index,
+    next: here < 0 ? undefined : all[here + 1],
+  };
 });
 ---
 
-{views.map(({ route, extra, index, next }) => (
+{views.map(({ route, order, after, extra, index, next }) => (
   <aside
     class="route-next"
     data-route={route.spec.id}
+    data-order={order}
     data-stop={extra ? lessonId : undefined}
     aria-label="Your route"
     data-pagefind-ignore
@@ -34,7 +44,9 @@ const views = (await getRoutes()).map((route) => {
           ? `Stop ${index + 1} of ${route.stops.length} on your route, `
           : extra
             ? 'Warm-up for your route, '
-            : 'You left your route, '}
+            : after
+              ? 'After your route, '
+              : 'Not a stop on your route, '}
         <a href={route.href}>{route.spec.title}</a>
       </span>
       <button type="button" data-route-leave>
@@ -61,24 +73,24 @@ const views = (await getRoutes()).map((route) => {
 ))}
 
 <script>
-  import { follow, readFollowing } from './following';
+  import { follow, onFollowing, readFollowing, unfollow } from './following';
 
+  const boxes = Array.from(document.querySelectorAll<HTMLElement>('.route-next'));
   const paint = () => {
-    const following = readFollowing();
-    for (const el of document.querySelectorAll<HTMLElement>('.route-next')) {
-      el.hidden = el.dataset.route !== following?.id;
-    }
+    const { id } = readFollowing();
+    for (const box of boxes) box.hidden = box.dataset.route !== id;
   };
-  const following = readFollowing();
-  const here = Array.from(document.querySelectorAll<HTMLElement>('.route-next')).find(
-    (el) => el.dataset.route === following?.id,
-  );
-  const stop = here?.dataset.stop;
-  if (following && stop && stop !== following.at) follow({ id: following.id, at: stop });
+  // Opening a later stop moves the learner's place on. Looking back at an earlier one does not.
+  const { id, at } = readFollowing();
+  const box = boxes.find((el) => el.dataset.route === id);
+  const order = box?.dataset.order?.split(' ') ?? [];
+  const here = box?.dataset.stop;
+  if (id && here && order.indexOf(here) > order.indexOf(at[id] ?? '')) follow(id, here);
   paint();
+  onFollowing(paint);
   for (const button of document.querySelectorAll('[data-route-leave]')) {
     button.addEventListener('click', () => {
-      follow(undefined);
+      unfollow();
       paint();
     });
   }

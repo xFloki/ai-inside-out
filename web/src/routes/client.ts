@@ -1,46 +1,62 @@
 /**
  * Browser side of the route pages and the picker. Hooks:
  *
- *   [data-route-cta="<lesson ids>"]  in a link: becomes "Continue: <stop>" once followed
- *   a[data-route-go="<route id>"]    a stop: clicking it starts following that route
- *   [data-route-card="<route id>"]   the holder of both, so the link knows its route
+ *   [data-route-card="<route id>"]   holds one route: its stops, their marks and the button
+ *   [data-route-cta="<lesson ids>"]  in the button's link: becomes "Continue: <stop>"
+ *   a[data-route-go="<route id>"]    a stop: clicking it follows that route from there
  */
 import { initProgressMarks } from '@/components/progress-marks';
-import { onProgress, readProgress } from '@kit/exercises/progress';
-import { follow, readFollowing, resumeAt, ROUTE_EVENT } from './following';
+import { readProgress } from '@kit/exercises/progress';
+import { follow, onFollowing, readFollowing, resumeAt } from './following';
+
+function stopLink(card: HTMLElement, lesson: string): HTMLAnchorElement | null | undefined {
+  return card
+    .querySelector(`[data-lesson-id="${lesson}"]`)
+    ?.parentElement?.querySelector<HTMLAnchorElement>('a[data-route-go]');
+}
 
 function paint(): void {
-  const following = readFollowing();
+  const { at } = readFollowing();
   const progress = readProgress();
   for (const text of document.querySelectorAll<HTMLElement>('[data-route-cta]')) {
     const card = text.closest<HTMLElement>('[data-route-card]');
     const button = text.closest('a');
     if (!card || !button) continue;
-    const id = card.dataset.routeCard ?? '';
-    const stops = (text.dataset.routeCta ?? '').split(' ');
-    if (following?.id !== id) continue;
-    const all = Array.from(card.querySelectorAll<HTMLElement>('[data-lesson-id]'));
-    const ids = all.map((slot) => slot.dataset.lessonId ?? '');
-    const at = resumeAt(stops, progress, following.at, ids);
-    const mark = at && card.querySelector(`[data-lesson-id="${at}"]`);
-    const stop = mark && mark.parentElement?.querySelector<HTMLAnchorElement>('a[data-route-go]');
-    if (at && !stop) continue;
-    text.textContent = stop ? `Continue: ${stop.textContent?.trim()}` : 'Done. See what comes next';
-    if (stop) button.href = stop.href;
-    button.dataset.routeGo = id;
+    // What the server rendered, for a route that is not begun or was reset.
+    text.dataset.start ??= text.textContent?.trim() ?? '';
+    button.dataset.start ??= button.getAttribute('href') ?? '';
+    const place = at[card.dataset.routeCard ?? ''];
+    if (!place) {
+      text.textContent = text.dataset.start;
+      button.href = button.dataset.start;
+      continue;
+    }
+    const slots = Array.from(card.querySelectorAll<HTMLElement>('[data-lesson-id]'));
+    const all = slots.map((slot) => slot.dataset.lessonId ?? '');
+    const next = resumeAt((text.dataset.routeCta ?? '').split(' '), progress, place, all);
+    const link = next && stopLink(card, next);
+    text.textContent = link ? `Continue: ${link.textContent?.trim()}` : 'Done. See what comes next';
+    button.href = link ? link.href : (card.dataset.routeEnd ?? button.dataset.start);
   }
 }
 
 export function initRoutes(): void {
   initProgressMarks();
   paint();
-  onProgress(paint);
-  window.addEventListener(ROUTE_EVENT, paint);
-  // Back from a lesson with the browser's Back button: the page may come from its cache.
-  window.addEventListener('pageshow', (event) => event.persisted && paint());
-  document.addEventListener('click', (event) => {
-    const link = (event.target as Element | null)?.closest<HTMLElement>('[data-route-go]');
-    const id = link?.dataset.routeGo;
-    if (id && readFollowing()?.id !== id) follow({ id });
-  });
+  onFollowing(paint);
+  // `auxclick` too: a stop opened in a new tab follows the route as well.
+  for (const type of ['click', 'auxclick']) {
+    document.addEventListener(type, (event) => {
+      const link = (event.target as Element | null)?.closest('a');
+      const card = link?.closest<HTMLElement>('[data-route-card]');
+      const id = card?.dataset.routeCard;
+      if (!link || !card || !id) return;
+      const slot = Array.from(card.querySelectorAll<HTMLElement>('[data-lesson-id]')).find(
+        (el) => stopLink(card, el.dataset.lessonId ?? '')?.href === link.href,
+      );
+      if (!slot) return;
+      follow(id, slot.dataset.lessonId);
+      paint();
+    });
+  }
 }
