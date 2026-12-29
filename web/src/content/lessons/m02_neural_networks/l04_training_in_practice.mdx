@@ -11,6 +11,7 @@ updated: 2026-12-29
 ---
 
 import {
+  Callout,
   Term,
   CodeFromRepo,
   Exercise,
@@ -43,10 +44,10 @@ Three optimizers start from the same point on the same <Term id="loss">loss</Ter
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 190" alt="A long narrow valley seen from above. One path bounces between its walls and crawls; another goes straight to the minimum">
       <path class="hair" d="M20 95a180 62 0 1 0 360 0a180 62 0 1 0-360 0M90 95a110 36 0 1 0 220 0a110 36 0 1 0-220 0M150 95a50 15 0 1 0 100 0a50 15 0 1 0-100 0" />
-      <path class="s-grad" data-draw="stroke" pathLength="1" d="M52 60 58 122 65 70 72 116 79 76 86 111 93 81 100 107 107 85" />
+      <path class="ink-3" data-draw="stroke" pathLength="1" d="M52 60 58 122 65 70 72 116 79 76 86 111 93 81 100 107 107 85" />
       <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M52 60C90 74 140 92 196 95" />
       <circle class="fill-ink" cx="52" cy="60" r="5" /><circle class="fill-ink" cx="200" cy="95" r="4" />
-      <text x="44" y="22">start</text><text x="200" y="124" text-anchor="middle">minimum</text>
+      <text x="52" y="146">SGD</text><text x="136" y="70">Adam</text><text x="200" y="124" text-anchor="middle">minimum</text>
     </Sketch>
   </Fragment>
 </KeyIdea>
@@ -131,30 +132,37 @@ The hats mark a correction at step $t$ for both averages starting at zero, with 
 </Fragment>
 </WalkStep>
 <WalkStep title="Adam: divide one by the other">
-The square root turns a squared size back into a size. A parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size: about $\eta$ per step while the gradient keeps its sign, and less once it shrinks or starts to flip. On the ravine, Adam's first step is 0.1 in both directions.
+The square root turns a squared size back into a size. A parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size: about $\eta$ per step while the gradient keeps its sign, and less once it shrinks or starts to flip.
 
-This division on its own, without the first average, is an older optimizer called **RMSProp**.
+Try the first step on the ravine, with $\eta = 0.1$. The hats undo the start at zero, so $\hat{\mathbf{m}}$ is the gradient, $(-2, 80)$, and $\hat{\mathbf{v}}$ its square, $(4, 6400)$. Both directions move 0.1.
 
 <Fragment slot="visual">
   <Formula
     size="large"
     tex={String.raw`\kparam{\theta} \leftarrow \kparam{\theta} - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}`}
   />
+  <Formula
+    tex={String.raw`\begin{aligned} x &: \ 0.1 \cdot \frac{\kgrad{-2}}{\sqrt{4}} = -0.1 \\[0.4em] y &: \ 0.1 \cdot \frac{\kgrad{80}}{\sqrt{6400}} = 0.1 \end{aligned}`}
+  />
 </Fragment>
 </WalkStep>
 </Walkthrough>
+
+<Callout kind="note" title="RMSProp">
+  Adam's division on its own, without the first average, is an older optimizer called RMSProp.
+</Callout>
 
 ### Who arrives first
 
 An optimizer settles when the loss gets within 0.01 of the minimum and stays there. These are the steps it takes in the race, at each surface's starting learning rates:
 
-| Surface       | SGD     | Momentum | Adam |
-| ------------- | ------- | -------- | ---- |
-| Ravine        | not 150 | 79       | 69   |
-| Curved valley | not 150 | 70       | 59   |
-| Saddle        | 79      | 53       | 49   |
+| Surface       | SGD      | Momentum | Adam |
+| ------------- | -------- | -------- | ---- |
+| Ravine        | over 150 | 79       | 69   |
+| Curved valley | over 150 | 70       | 59   |
+| Saddle        | 79       | 53       | 49   |
 
-The saddle slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. The curved valley's floor keeps changing direction.
+Choose Saddle in the piece: it is a surface shaped like a mountain pass. It slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. The curved valley's floor keeps changing direction.
 
 <Predict
   client:visible
@@ -206,7 +214,7 @@ A gradient from 4 points is a noisy estimate of the gradient from all 256, at on
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A smooth path and a jittery one lead to the same place">
     <path class="s-param" d="M40 30C130 34 230 70 340 96" />
-    <path class="s-grad thin" data-draw="stroke" pathLength="1" d="M40 30 58 52 80 28 98 60 122 38 146 72 168 46 190 82 214 58 238 92 262 70 286 104 310 82 340 96" />
+    <path class="ink-3 thin" data-draw="stroke" pathLength="1" d="M40 30 58 52 80 28 98 60 122 38 146 72 168 46 190 82 214 58 238 92 262 70 286 104 310 82 340 96" />
     <circle class="fill-ink" cx="340" cy="96" r="4" /><text x="230" y="44">all 256 points</text><text x="96" y="106">4 points</text>
   </Sketch>
 </Fragment>

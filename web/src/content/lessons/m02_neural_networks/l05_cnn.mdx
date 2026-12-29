@@ -32,7 +32,7 @@ import Quiz from '@kit/Quiz.svelte';
 import DigitLab from '@lessons/m02_neural_networks/l05_cnn/DigitLab.svelte';
 import FilterSlide from '@lessons/m02_neural_networks/l05_cnn/FilterSlide.svelte';
 
-Draw a digit. The network below has never seen your handwriting and has only 9,098 <Term id="parameter">parameters</Term>, yet it usually reads what you wrote. It does not look at the image as a whole. So what is each of those small maps looking for?
+Draw a digit. The network below learned from MNIST, a public set of 70,000 handwritten digits. It has never seen your handwriting and has only 9,098 <Term id="parameter">parameters</Term>, yet it usually reads what you wrote. It does not start by looking at the image as a whole. So what is each of those small maps looking for?
 
 <DigitLab client:visible />
 
@@ -53,7 +53,7 @@ Draw a digit. The network below has never seen your handwriting and has only 9,0
 <Spread>
 Take a 5 × 5 image that is dark (0) in its two left columns and bright (1) in the other three. It contains one thing worth noticing: a vertical edge.
 
-Now take a **filter**, a 3 × 3 grid of weights. This one has −1 in its left column, 0 in the middle and 1 on the right. Lay it over the top-left 3 × 3 patch of the image, multiply each pixel by the weight on top of it, and add the nine products. Each of the three rows gives $(0)(-1) + (0)(0) + (1)(1) = 1$, so the sum is 3.
+Now take a <Term id="filter">filter</Term>, a 3 × 3 grid of weights. This one has −1 in its left column, 0 in the middle and 1 on the right. Lay it over the top-left 3 × 3 patch of the image, multiply each pixel by the weight on top of it, and add the nine products. Each of the three rows gives $(0)(-1) + (0)(0) + (1)(1) = 1$, so the sum is 3.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 360 190" alt="The 5 by 5 image, the 3 by 3 filter and the 3 by 3 feature map, whose rows are 3, 3, 0">
@@ -64,7 +64,7 @@ Now take a **filter**, a 3 × 3 grid of weights. This one has −1 in its left c
 
 The patch is dark on the left and bright on the right, exactly what the filter rewards, so the sum is large. Slide the filter one pixel to the right. Each row of the patch is now 0, 1, 1, and the sum is still 3. Slide once more: the patch is bright everywhere, the −1 column cancels the 1 column, and the sum is 0.
 
-Do that at all nine positions and you get a 3 × 3 grid of sums, the **feature map**. It is a map of where the filter's pattern is. Turn the filter a quarter turn so that it looks for horizontal edges, and the same image gives a feature map of nine zeros. There are none to find.
+Do that at all nine positions and you get a 3 × 3 grid of sums, the <Term id="feature-map">feature map</Term>. It is a map of where the filter's pattern is. Turn the filter a quarter turn so that it looks for horizontal edges, and the same image gives a feature map of nine zeros. There are none to find.
 
 That is the whole operation. A filter is a question about a small patch, and the feature map holds the answer for every patch.
 
@@ -113,7 +113,7 @@ Each sum goes through ReLU, the <Term id="activation-function">activation functi
 </Fragment>
 </WalkStep>
 <WalkStep title="Pool">
-**Max pooling** cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer more tolerant to a stroke that moved by a pixel.
+<Term id="pooling">Max pooling</Term> cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer more tolerant to a stroke that moved by a pixel.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 250 124" alt="A 4 by 4 map becomes 2 by 2: the largest value of each block, 3, 1, 0 and 4">
@@ -147,7 +147,7 @@ Those 784 numbers go into one ordinary linear layer that produces 10 <Term id="l
 </WalkStep>
 </Walkthrough>
 
-Nobody designed the 24 filters. They started as random numbers and were shaped by <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful. Map 4 does the opposite: its weights are almost all negative and its bias is +0.48, so it lights up where there is no ink. A positive bias is why some maps glow faintly on an empty background.
+Nobody designed the 24 filters. They started as random numbers and were shaped by <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful. Map 4 is different: its weights are almost all negative and its bias is +0.48, so it glows faintly where there is no ink. That bias is why some maps glow on an empty background.
 
 ## Code
 
@@ -204,7 +204,7 @@ That one flips the filter before sliding it. Deep learning libraries do not flip
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Thinking it is shift-proof">
-The feature maps move with the digit, but the last linear layer has a separate weight for every position. Even the tolerance it has is not all pooling's doing: the training digits were moved at random by up to 2 pixels, so the network practiced for this. That is why the piece centers your drawing first, as MNIST digits are centered.
+The feature maps move with the digit, but the last linear layer has a separate weight for every position. That is why the piece centers your drawing first, as MNIST digits are centered. Even the tolerance it has is not all pooling's doing: the training digits were moved at random by up to 2 pixels, so the network practiced for this.
 
 <Fragment slot="visual">
 
@@ -294,8 +294,7 @@ With padding $p$ and stride $s$ (how far the filter moves per step), this is the
   <Fragment slot="solution">
     Layer 1: 784 positions × 8 filters × 9 weights = 56,448 (a few less at the border, where
     part of the filter lies on zeros). Layer 2: 196 positions × 16 filters × 72 weights =
-    225,792. The second layer costs four times as much although its maps are four times smaller,
-    because each of its filters reads all 8 input maps.
+    225,792. The second layer costs four times as much although its maps are four times smaller, because it has twice as many filters and each one reads 8 input maps instead of 1: 2 × 8 ÷ 4 = 4.
   </Fragment>
 </Exercise>
 
