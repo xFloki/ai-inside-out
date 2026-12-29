@@ -61,7 +61,7 @@ The model answers when the right section is in its prompt, and says so when it i
 
 You know how to search by equality: `text.contains("snapshot")`. It fails here because the author of the runbook wrote "dump". What you want is a search by meaning, and for that you need a distance between texts.
 
-An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that _similar_ strings get _similar_ numbers. You then compare two texts by comparing the directions these arrays point in.
+An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that strings with _similar meanings_ get similar numbers. You then compare two texts by comparing the directions these arrays point in.
 
 <Spread>
 Take arrays of two numbers. The question is $[3, 4]$, and three chunks of text are $[6, 8]$, $[4, 3]$ and $[-4, 3]$. The first points in the same direction as the question, only longer. The second leans a little away. The third is at a right angle. <Term id="cosine-similarity">Cosine similarity</Term> turns that into scores of $1$, $0.96$ and $0$.
@@ -164,7 +164,7 @@ Compare the two embedders in the first piece. This is how often each one puts th
   <Stat value="7 of 7" label="the embedding model" kind="vector" />
 </Stats>
 
-For the RAM question no other word is equal, so with the counter the right chunk scores 0.00.
+For the RAM question no other word is equal, so with the counter the right chunk scores 0.00. The embedding model gives the same chunk 0.39, the highest of the 13. That is how the program finds it: it compares directions, not words.
 
 <Callout kind="note" title="What is real here">
   The runbook, its service and the questions are invented for this lesson. The scores come from
@@ -296,9 +296,9 @@ The jar used here cuts its input at 128 tokens, two of them special, although th
 `LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <LessonLink id="m07_rag/l04_hybrid_and_rerank">hybrid search</LessonLink> combines both.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Many codes that differ in one digit point in nearly the same direction">
+  <Sketch viewBox="0 0 400 130" alt="Many codes that differ in one digit point in similar directions">
     <path class="ink-3" d="M60 112 304 48M60 112 294 28" /><path class="s-vector" style="stroke-width: 4" data-draw="stroke" pathLength="1" d="M60 112 308 66" />
-    <text x="302" y="28">LK-206</text><text class="strong" x="316" y="72">LK-207</text><text x="312" y="50">LK-270</text>
+    <text x="302" y="28">LK-206</text><text class="strong" x="316" y="72">LK-207</text><text x="312" y="50">LK-208</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -388,7 +388,7 @@ The jar used here cuts its input at 128 tokens, two of them special, although th
 </Fragment>
 
   <Fragment slot="solution">
-    The method is one line. The value does not exist, as these two tests show:
+    The method is one line. The value does not exist: it would have to be above 0.28 to reject the Wi-Fi question and at most 0.21 to keep the other. These two tests show one attempt, 0.32:
 
     <CodeFromRepo
       file="lessons/m14_java_ai/l02_embeddings_and_rag/src/test/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MinScoreExerciseTest.java"

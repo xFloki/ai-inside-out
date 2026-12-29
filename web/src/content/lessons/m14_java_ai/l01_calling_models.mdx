@@ -100,7 +100,8 @@ Switch the piece to "Only the new message" to read those answers.
 <Callout kind="note" title="Where these numbers come from">
   Tests cannot call a paid API, so the server here is a scripted stand-in on localhost. It speaks
   the real wire format, and its answers come from a lookup table. It estimates one token per 4
-  characters. A real API counts with the model's tokenizer, so real counts differ a little.
+  characters. A real API counts with the model's tokenizer, so real counts differ, most of all for
+  short messages.
 </Callout>
 
 ## Inside
@@ -243,9 +244,9 @@ Run `mvn -q -f lessons/m14_java_ai/pom.xml -pl l01_calling_models -am compile ex
 You will not write that client at work. As of December 2026, Java teams reach for one of three libraries, and this lesson's tests run all three against the same scripted server, where each one ends in the same POST. Of the three headers above, LangChain4j 1.25.1 differs in two: it still sends the older `x-api-key` and `anthropic-version: 2023-06-01`. The libraries also add headers of their own.
 
 <Tabs label="The same call with three libraries">
-<Tab label="Official SDK 3.27.0">
+<Tab label="SDK">
 
-`com.anthropic:anthropic-java` is a typed client for one provider. It adds builders, typed errors, streaming helpers and retries: in the test, it retried a 429 by itself. Choose it if you need one provider's newest features on the day they ship.
+The official SDK, `com.anthropic:anthropic-java` 3.27.0, is a typed client for one provider. It adds builders, typed errors, streaming helpers and retries: in the test, it retried a 429 by itself. Choose it if you need one provider's newest features on the day they ship.
 
 <CodeFromRepo
   file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithSdk.java"
@@ -253,9 +254,9 @@ You will not write that client at work. As of December 2026, Java teams reach fo
 />
 
 </Tab>
-<Tab label="LangChain4j 1.25.1">
+<Tab label="LangChain4j">
 
-It hides the provider behind a `ChatModel` interface. You declare an interface, and `AiServices` implements it. Its chat memory is the same history list, managed for you. It also retried a 500 by itself. Choose it for Quarkus, plain Java, or if you must switch providers.
+LangChain4j 1.25.1 hides the provider behind a `ChatModel` interface. You declare an interface, and `AiServices` implements it. Its chat memory is the same history list, managed for you. It also retried a 500 by itself. Choose it for Quarkus, plain Java, or if you must switch providers.
 
 <CodeFromRepo
   file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithLangChain4j.java"
@@ -263,9 +264,9 @@ It hides the provider behind a `ChatModel` interface. You declare an interface, 
 />
 
 </Tab>
-<Tab label="Spring AI 2.1.1">
+<Tab label="Spring AI">
 
-Built on Spring Boot 4.2, it brings the same ideas with Spring idioms: starters, configuration properties and a fluent `ChatClient`. Its model class for Claude wraps the official SDK client, in an older version than 3.27.0: without a pin in `dependencyManagement`, this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`. Choose it if your application is a Spring Boot service.
+Spring AI 2.1.1, built on Spring Boot 4.2, brings the same ideas with Spring idioms: starters, configuration properties and a fluent `ChatClient`. Its model class for Claude wraps the official SDK client, in an older version than 3.27.0: without a pin in `dependencyManagement`, this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`. Choose it if your application is a Spring Boot service.
 
 <CodeFromRepo
   file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithSpringAi.java"
@@ -299,8 +300,8 @@ The same request fails the same way. Retry 429 and 5xx responses, with a pause, 
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A 400 sent again is a 400 again; a 429 sent again after a pause becomes a 200">
-    <text class="strong" x="60" y="48">400</text><path class="ink" d="M100 43H190M182 37 190 43 182 49" /><text class="strong" x="204" y="48">400</text>
-    <text class="strong" x="60" y="94">429</text><path class="ink" data-draw="stroke" pathLength="1" d="M100 89H190M182 83 190 89 182 95" /><text class="strong" x="204" y="94">200</text><text x="145" y="76" text-anchor="middle">wait</text>
+    <text class="strong" x="115" y="48">400</text><path class="ink" d="M155 43H245M237 37 245 43 237 49" /><text class="strong" x="259" y="48">400</text>
+    <text class="strong" x="115" y="94">429</text><path class="ink" data-draw="stroke" pathLength="1" d="M155 89H245M237 83 245 89 237 95" /><text class="strong" x="259" y="94">200</text><text x="200" y="76" text-anchor="middle">wait</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -310,7 +311,7 @@ With the API version used here (`2026-10-21`), a request to any Claude model tha
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A request body with a temperature field, crossed out, gets a 400">
     <path class="ink" d="M40 24h190v82h-190z" /><text x="56" y="50">"model": …</text><text x="56" y="70">"temperature": 0.7</text><text x="56" y="90">"messages": …</text>
-    <path class="ink" data-draw="stroke" pathLength="1" d="M52 66H196" /><path class="ink" d="M244 65H290M282 59 290 65 282 71" /><text class="strong" x="304" y="70">400</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M52 66H212" /><path class="ink" d="M244 65H290M282 59 290 65 282 71" /><text class="strong" x="304" y="70">400</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -320,7 +321,7 @@ Read it from the environment or a secret store, and keep request headers out of 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The key comes from the environment; a key written in the code is crossed out">
     <path class="ink" d="M40 20h200v34h-200zM40 76h200v34h-200z" /><text x="54" y="42">key = "sk-…"</text><text x="54" y="98">key = getenv(…)</text>
-    <path class="ink" data-draw="stroke" pathLength="1" d="M50 37H150" /><text x="256" y="42">everyone sees it</text><text class="strong" x="256" y="98">only this process</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M50 37H168" /><text x="256" y="42">in the repo</text><text class="strong" x="256" y="98">stays outside</text>
   </Sketch>
 </Fragment>
 </Tile>
