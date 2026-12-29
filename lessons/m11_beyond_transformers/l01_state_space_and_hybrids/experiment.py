@@ -42,21 +42,21 @@ def dungeon(batch: int, generator: torch.Generator) -> tuple[torch.Tensor, torch
 
 
 class KeyTracker(nn.Module):
-    def __init__(self, selective: bool):
+    def __init__(self, selective: bool, d_model: int = D_MODEL):
         super().__init__()
-        self.embed = nn.Embedding(len(EVENTS), D_MODEL)
-        self.memory = StateSpaceLayer(D_MODEL, N_STATE, selective)
-        self.answer = nn.Linear(D_MODEL, len(KEYS))
+        self.embed = nn.Embedding(len(EVENTS), d_model)
+        self.memory = StateSpaceLayer(d_model, N_STATE, selective)
+        self.answer = nn.Linear(d_model, len(KEYS))
 
     def forward(self, events: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         remembered, keep = self.memory(self.embed(events))
         return self.answer(remembered), keep
 
 
-def train(selective: bool, steps: int = STEPS) -> KeyTracker:
-    seed_everything(0)
+def train(selective: bool, steps: int = STEPS, d_model: int = D_MODEL, seed: int = 0) -> KeyTracker:
+    seed_everything(seed)
     data = torch.Generator().manual_seed(1)
-    model = KeyTracker(selective)
+    model = KeyTracker(selective, d_model)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
     for _ in range(steps):
         events, target = dungeon(BATCH, data)

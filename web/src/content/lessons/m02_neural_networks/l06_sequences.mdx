@@ -6,7 +6,7 @@ order: 6
 block: B08
 level: core
 prerequisites: [m02_neural_networks/l03_backprop, m02_neural_networks/l04_training_in_practice]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -108,7 +108,7 @@ Unrolled as in the diagram above, this is a deep network with one layer per char
 
 Each step back multiplies it by the memory's weights and by the slope of tanh, $1 - h^2$, which is at most 1. In the one-number example the factor is $2.0 \times (1 - 0.29^2) = 1.83$, so there it would grow. In the trained RNN of this page it is about 0.62. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth.
 
-This is the **vanishing gradient**: the network is never told that something far back mattered, so it never learns to keep it.
+This is the **vanishing gradient**: the network is barely told that something far back mattered, so it hardly learns to keep it.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 130" alt="Five boxes in a row; the arrows that go back from the last to the first get thinner and fade">
@@ -121,10 +121,10 @@ This is the **vanishing gradient**: the network is never told that something far
     <path class="s-grad" data-draw="fade" style="--i: 1" opacity="0.65" d="M210 67H184" />
     <path class="s-grad" data-draw="fade" style="--i: 2" opacity="0.4" d="M144 67H118" />
     <path class="s-grad" data-draw="fade" style="--i: 3" opacity="0.2" d="M78 67H52" />
-    <text x="263" y="38" text-anchor="middle">1</text>
-    <text x="197" y="38" text-anchor="middle">0.62</text>
-    <text x="131" y="38" text-anchor="middle">0.38</text>
-    <text x="65" y="38" text-anchor="middle">0.24</text>
+    <text x="263" y="38" text-anchor="middle">0.62</text>
+    <text x="197" y="38" text-anchor="middle">0.38</text>
+    <text x="131" y="38" text-anchor="middle">0.24</text>
+    <text x="65" y="38" text-anchor="middle">0.15</text>
     <text x="295" y="106" text-anchor="middle">loss</text>
     <text x="14" y="106">early character</text>
   </Sketch>
@@ -133,9 +133,9 @@ This is the **vanishing gradient**: the network is never told that something far
 <WalkStep title="Add gates, so memory can be copied">
 A **long short-term memory** (LSTM) adds a second memory, the cell state $\mathbf{c}$. It is updated by keeping and adding, not by rewriting.
 
-The **forget gate** $\mathbf{f}_t$ holds numbers between 0 and 1: how much of each old value to keep. The **input gate** $\mathbf{i}_t$ says how much of the new candidate $\mathbf{g}_t$ to write, and the **output gate** $\mathbf{o}_t$ how much of the memory to show. The sign $\odot$ multiplies entry by entry. Where a forget gate is close to 1 the value is copied, and the gradient travels back through that copy.
+The **forget gate** $\mathbf{f}_t$ holds numbers between 0 and 1: how much of each old value to keep. The **input gate** $\mathbf{i}_t$ says how much of the new candidate $\mathbf{g}_t$ to write, and the **output gate** $\mathbf{o}_t$ how much of the memory to show. The sign $\odot$ multiplies entry by entry. Where the forget gate is close to 1 and the input gate close to 0, the value is copied. The gradient travels back through the forget gate.
 
-Each gate follows the recipe of step 1 with weights of its own, so the network learns what to keep. An LSTM hands on two vectors, 128 numbers here; the piece at the top shows only $\mathbf{h}$. A **gated recurrent unit** (GRU) has a single state and two gates: one blends old state and candidate, one limits how much old state the candidate sees.
+Each gate follows the recipe of step 1 with weights of its own, and with a sigmoid in place of tanh to stay between 0 and 1. So the network learns what to keep. An LSTM hands on two vectors, 128 numbers here; the piece at the top shows only $\mathbf{h}$. A **gated recurrent unit** (GRU) has a single state and two gates: one blends old state and candidate, one limits how much old state the candidate sees.
 
 <Fragment slot="visual">
   <Formula

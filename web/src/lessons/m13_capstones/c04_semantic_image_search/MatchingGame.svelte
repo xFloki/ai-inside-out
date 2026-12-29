@@ -33,8 +33,8 @@
   const cells = $derived(
     view === 'similarity' ? table : table.map((r) => softmax(r.map((v) => v * Number(scale)))),
   );
-  // Similarities all lie between 0.1 and 0.4, so the ink runs over that range.
-  const ink = (v: number) => (view === 'similarity' ? Math.max(0, (v - 0.1) / 0.3) : v);
+  // Similarities all lie between 0.1 and 0.3, so the ink runs over that range.
+  const ink = (v: number) => (view === 'similarity' ? Math.max(0, (v - 0.1) / 0.2) : v);
 </script>
 
 <Piece
@@ -74,7 +74,7 @@
             class:is-pair={i === j}
             style:background={kindMix(
               view === 'similarity' ? 'attention' : 'prob',
-              ink(value) * 0.45,
+              ink(value) * (view === 'similarity' ? 0.6 : 0.45),
             )}
           >
             {view === 'similarity' ? fmt(value, 2) : fmtPct(value, 0)}
