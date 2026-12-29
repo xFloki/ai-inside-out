@@ -36,7 +36,7 @@ Read these files before writing a component, and copy their patterns:
     `--text-3`, `--line`, `--line-strong`, `--grid`, `--grid-strong`. They resolve correctly on
     paper and inside an instrument, so a view works in both.
   - Space `--sp-1…9`, radius `--r-ctl` (controls) and `--r-chip` (cells, chips), type sizes
-    `--fs-00` (12px) and `--fs-0` (13px) inside instruments.
+    `--fs-00` (13px) and `--fs-0` (14px) inside instruments.
 - **Type.** Everything inside an instrument is `var(--font-mono)` with
   `font-variant-numeric: tabular-nums`; sentence text (captions, prompts) is `var(--font-body)`.
   Sentence case. No all-caps labels. Numbers go through `@core/format` (`fmt`, `fmtPct`, …).

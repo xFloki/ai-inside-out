@@ -1,0 +1,173 @@
+---
+/**
+ * The seven plates of OpenModel as a flat drawing: what the page shows before the 3D scene
+ * arrives, and all it shows without WebGL or JavaScript. `lit` fades every other plate, which is
+ * how a lesson's header says which parts of the model it is about.
+ */
+import { PLATE_NAMES, type FlatKind } from './plates';
+
+interface Props {
+  tokens?: readonly string[];
+  lit?: readonly FlatKind[];
+  label: string;
+}
+const { tokens = [], lit, label } = Astro.props;
+const W = 150;
+const H = 300;
+const small = lit !== undefined;
+const s = small ? 0.27 : 1;
+const step = small ? 52 : 172;
+const top = small ? 34 : 60;
+const kinds = Object.keys(PLATE_NAMES) as FlatKind[];
+const rows = Array.from({ length: 12 }, (_, i) => i);
+// A fixed pattern, so that the drawing looks the same in every build.
+const shade = (i: number, j: number) => 0.15 + 0.8 * Math.abs(Math.sin(i * 12.9 + j * 78.2));
+const nodes = [
+  { x: 34, n: 5 },
+  { x: 116, n: 7 },
+].map(({ x, n }) => Array.from({ length: n }, (_, i) => ({ x, y: 150 + (i - (n - 1) / 2) * 36 })));
+---
+
+<svg
+  class:list={['flat', { small }]}
+  viewBox={small ? '0 0 376 122' : '0 0 1172 400'}
+  role="img"
+  aria-label={label}
+>
+  {kinds.map((kind, i) => (
+    <g
+      opacity={lit && !lit.includes(kind) ? 0.28 : 1}
+      transform={`matrix(${0.84 * s} ${-0.3 * s} 0 ${s} ${(small ? 8 : 6) + i * step} ${top})`}
+      style={`--k: var(--c-${kind})`}
+    >
+      <rect class="plate" width={W} height={H} rx={small ? 14 : 9} stroke-width={small ? 5 : 1.5} />
+      {kind === 'token' &&
+        (small
+          ? rows.map((r) => (
+              <rect class="fill" x="16" y={22 + r * 22} width={36 + ((r * 37) % 60)} height="10" />
+            ))
+          : tokens.map((t, r) => (
+              <text x="14" y={30 + r * 22.6}>
+                {t.trim()}
+              </text>
+            )))}
+      {kind === 'vector' &&
+        rows.map((r) =>
+          Array.from({ length: 8 }, (_, j) => (
+            <rect
+              class="fill"
+              x={13 + j * 16}
+              y={17 + r * 22.6}
+              width="12.5"
+              height="15"
+              rx="2"
+              opacity={shade(r, j).toFixed(2)}
+            />
+          )),
+        )}
+      {kind === 'attention' && (
+        <>
+          {rows.map((r) => (
+            <circle class="fill" cx="118" cy={24 + r * 22.6} r={r === 8 ? 6 : 3.5} />
+          ))}
+          {[0, 1, 4, 5, 6, 7].map((r) => {
+            const y = 24 + r * 22.6;
+            const x = 104 - (204.8 - y) * 0.62;
+            return (
+              <path
+                class="line"
+                d={`M118 204.8C${x} 204.8 ${x} ${y} 118 ${y}`}
+                stroke-width={r === 1 ? 5 : 1.4}
+                opacity={r === 1 ? 1 : 0.6}
+              />
+            );
+          })}
+        </>
+      )}
+      {kind === 'param' && (
+        <>
+          {nodes[0].map((a, r) =>
+            nodes[1].map((b, j) => (
+              <path
+                class="line"
+                d={`M${a.x} ${a.y}L${b.x} ${b.y}`}
+                stroke-width={(0.4 + 2 * shade(r, j)).toFixed(1)}
+                opacity="0.55"
+              />
+            )),
+          )}
+          {nodes.flat().map((n) => (
+            <circle class="fill" cx={n.x} cy={n.y} r="7" />
+          ))}
+        </>
+      )}
+      {kind === 'prob' &&
+        [1, 0.99, 0.69, 0.42, 0.24].map((p, r) => (
+          <rect
+            class="fill"
+            x="14"
+            y={52 + r * 42}
+            width={120 * p}
+            height="24"
+            rx="3"
+            opacity={r ? 0.5 : 1}
+          />
+        ))}
+      {kind === 'grad' && (
+        <>
+          {[62, 48, 35, 23, 12].map((q) => (
+            <ellipse class="line" cx="75" cy="150" rx={q} ry={q * 1.75} stroke-width="1.6" />
+          ))}
+          <circle class="ball" cx="75" cy="150" r="7" />
+        </>
+      )}
+      {kind === 'tool' &&
+        ['search', 'read', 'run', 'write'].map((name, r) => (
+          <>
+            <rect
+              class="line"
+              x="16"
+              y={30 + r * 62}
+              width="118"
+              height="46"
+              rx="6"
+              stroke-width={small ? 4 : 1.6}
+            />
+            {!small && (
+              <text x="75" y={58 + r * 62} text-anchor="middle">
+                {name}
+              </text>
+            )}
+          </>
+        ))}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .flat {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .plate {
+    fill: var(--inst-bg);
+    stroke: var(--k);
+  }
+  .fill {
+    fill: var(--k);
+  }
+  .line {
+    fill: none;
+    stroke: var(--k);
+  }
+  .ball {
+    fill: var(--c-param);
+  }
+  text {
+    fill: var(--k);
+    font-family: var(--font-mono);
+    font-size: 15px;
+  }
+</style>

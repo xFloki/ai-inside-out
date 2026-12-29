@@ -109,7 +109,7 @@
   </header>
 
   {#if prompt}
-    <p class="prompt"><span class="prompt-label">Try this</span>{prompt}</p>
+    <p class="prompt"><span class="visually-hidden">Try this: </span>{prompt}</p>
   {/if}
 
   <div class="screen" class:has-grid={grid} class:is-flush={flush}>
@@ -164,6 +164,7 @@
 
 <style>
   .instrument {
+    --pad: clamp(var(--sp-4), 2.2vw, 1.75rem);
     margin: var(--sp-6) auto;
     max-width: var(--w-piece);
     background: var(--inst-panel);
@@ -189,14 +190,13 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-3);
-    padding: var(--sp-3) var(--sp-4);
-    border-bottom: 1px solid var(--inst-edge);
+    padding: var(--sp-5) var(--pad) 0;
   }
   .title {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-0);
-    font-weight: 600;
+    font-family: var(--font-body);
+    font-size: 1.1875rem;
+    font-weight: 640;
     letter-spacing: 0;
     line-height: 1.3;
     color: var(--text);
@@ -229,37 +229,22 @@
 
   .prompt {
     margin: 0;
-    padding: var(--sp-3) var(--sp-4);
+    padding: var(--sp-1) var(--pad) var(--sp-3);
     font-family: var(--font-body);
-    font-size: var(--fs-1);
+    font-size: 1.0625rem;
     line-height: 1.45;
-    color: var(--text);
-    border-bottom: 1px solid var(--inst-edge);
-    background: var(--inst-panel);
-  }
-  .prompt-label {
-    font-family: var(--font-mono);
-    font-size: var(--fs-00);
     color: var(--text-2);
-    margin-right: 0.8em;
   }
 
   .screen {
     position: relative;
     background: var(--inst-bg);
-    padding: var(--sp-4);
+    padding: var(--sp-4) var(--pad);
     min-width: 0;
     flex: 1 1 auto;
   }
   .screen.is-flush {
     padding: 0;
-  }
-  .screen.has-grid {
-    background-image:
-      linear-gradient(var(--inst-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--inst-grid) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: -1px -1px;
   }
 
   .readout {
@@ -267,9 +252,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-3) var(--sp-6);
-    padding: var(--sp-3) var(--sp-4);
-    border-top: 1px solid var(--inst-edge);
-    background: var(--inst-bg);
+    padding: var(--sp-3) var(--pad);
   }
 
   .controls {
@@ -277,8 +260,7 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: var(--sp-4) var(--sp-5);
-    padding: var(--sp-4);
-    border-top: 1px solid var(--inst-edge);
+    padding: var(--sp-3) var(--pad) var(--sp-4);
   }
 
   .foot {
@@ -286,8 +268,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-3);
-    padding: var(--sp-2) var(--sp-4);
-    border-top: 1px solid var(--inst-edge);
+    padding: var(--sp-1) var(--pad) var(--sp-4);
     font-size: var(--fs-00);
     color: var(--text-3);
   }
@@ -335,7 +316,7 @@
       border-inline: 0;
     }
     .screen {
-      padding: var(--sp-3);
+      padding: var(--sp-3) var(--pad);
     }
   }
 
