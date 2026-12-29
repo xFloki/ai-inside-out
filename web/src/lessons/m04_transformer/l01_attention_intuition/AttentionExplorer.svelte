@@ -16,7 +16,7 @@
     Readout,
     Timeline,
     ElementSize,
-    getPieceContext,
+    captureTarget,
     kindMix,
   } from '@kit';
   import { loadData, loadTensors, type Tensor } from '@core/data';
@@ -41,7 +41,10 @@
     dursley: 'Dursley',
   };
 
+  const ID = 'attention-explorer';
+
   let info = $state<SentencesFile | null>(null);
+  let capturing = $state(false);
   let tensors = $state<Record<string, Tensor> | null>(null);
   let failed = $state('');
   let manual = $state<View | null>(null);
@@ -61,6 +64,7 @@
   const box = new ElementSize(220, 300);
 
   onMount(() => {
+    capturing = captureTarget() === ID;
     Promise.all([loadData<SentencesFile>(LESSON, 'sentences'), loadTensors(LESSON, 'attention')])
       .then(([sentences, attention]) => {
         info = sentences;
@@ -110,9 +114,8 @@
   const top = $derived(weights ? weights.indexOf(Math.max(...weights)) : null);
 
   // Lines draw in at the start of each tour step while it plays (and while it is filmed).
-  const piece = getPieceContext();
   const reveal = $derived(
-    manual || !(tl.playing || piece?.capturing) ? 1 : easeOut(clamp(tl.stepT * 2.5, 0, 1)),
+    manual || !(tl.playing || capturing) ? 1 : easeOut(clamp(tl.stepT * 2.5, 0, 1)),
   );
 
   const lines = $derived.by(() => {
@@ -155,7 +158,7 @@
 </script>
 
 <Piece
-  id="attention-explorer"
+  id={ID}
   title="What GPT-2 looks at"
   data="real"
   prompt="Press play for a tour of six attention heads. Then hover the tokens on the left, and pick any of the 144 heads in the grid."
