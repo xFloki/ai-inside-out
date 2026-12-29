@@ -81,6 +81,15 @@ export const curriculum: ModuleSpec[] = [
       'The same operations in NumPy.',
       'A vector and matrix playground: drag vectors, see the dot product and a transformed grid.',
     ],
+    [
+      'l03_python_for_java',
+      'Python for Java readers',
+      'B04',
+      0,
+      'The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward.',
+      'Each idiom next to the loops it replaces.',
+      'Pick an expression, see which cells it takes or pairs, and read the same thing as Java loops.',
+    ],
   ]),
 
   mod(
