@@ -86,8 +86,11 @@ cosine similarities by less than 0.01, which lesson 4 of this module explains.
 ## Go deeper
 
 - Mikolov et al., _Distributed Representations of Words and Phrases and their Compositionality_
-  (2013). Skip-gram with negative sampling, subsampling, and the analogy test.
-- Pennington, Socher and Manning, _GloVe: Global Vectors for Word Representation_ (2014). The
-  vectors used on the page.
+  (2013), [arXiv:1310.4546](https://arxiv.org/abs/1310.4546). Skip-gram with negative sampling, subsampling, and the analogy test.
+- Pennington, Socher and Manning, _GloVe: Global Vectors for Word Representation_ (2014),
+  [ACL Anthology D14-1162](https://aclanthology.org/D14-1162/). The vectors used on the page.
 - Bolukbasi et al., _Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word
-  Embeddings_ (2016). What else the vectors learn from text.
+  Embeddings_ (2016), [arXiv:1607.06520](https://arxiv.org/abs/1607.06520). What else the vectors learn from text.
+- Levy and Goldberg, _Dependency-Based Word Embeddings_ (2014),
+  [ACL Anthology P14-2050](https://aclanthology.org/P14-2050/). How the choice of context changes
+  what "similar" means.

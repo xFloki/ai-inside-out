@@ -4,7 +4,7 @@ Three things happen here:
 
 * the simplest tokenizers there are (characters, words), as a baseline;
 * GPT-2's real merge table loaded into our own ``BPETokenizer``, which then produces
-  exactly the ids the official tokenizer produces;
+  the official tokens, and the official ids once the 256 single bytes are renumbered;
 * the ``tokenizers`` library, which is what you would use in practice.
 
 Needs the tokenizer files of a few models from Hugging Face (a few MB, cached):

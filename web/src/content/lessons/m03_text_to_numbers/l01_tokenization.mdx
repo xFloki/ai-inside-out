@@ -46,6 +46,7 @@ times. Start with one token per character, spaces included (the piece draws a sp
 | `s` `t` | 6 × "newest" and 3 × "widest" | 9     |
 | `w` `e` | 2 × "lower" and 6 × "newest"  | 8     |
 | `l` `o` | 5 × "low" and 2 × "lower"     | 7     |
+| `o` `w` | 5 × "low" and 2 × "lower"     | 7     |
 
 `e` `s` wins (it was seen before `s` `t`), so every `e` `s` becomes one new token, `es`. Count
 again: now `es` `t` is on top with 9, and it becomes `est`. Two more merges give `lo` and then
@@ -66,16 +67,16 @@ pieces, called subwords, sit in between.
 
 ## Inside
 
-The method is called byte-pair encoding, <Term id="bpe">BPE</Term>. It has a training part, which runs
-once, and an encoding part, which runs on every text you send to a model.
+The method is called byte-pair encoding, <Term id="bpe">BPE</Term>. It has a training part, which runs once, and an encoding part, which runs on every text you send to a model.
 
 **1. Start from bytes.** A computer stores text as bytes, numbers from 0 to 255, using the UTF-8
 standard. "a" is 1 byte, "é" is 2, “😀” is 4. Starting from the 256 possible bytes means every
 text can be encoded, in any language, before a single merge is learned.
 
 **2. Cut into chunks.** The text is first split into word-like chunks, each with its leading
-space: "the low tide" becomes `the`, `·low`, `·tide` (the dot stands for a space). Merges never
-cross a chunk border. This is why `low` and `·low` are different tokens.
+space: "the low tide" becomes `the`, `·low`, `·tide` (the dot stands for a space). Because
+the space belongs to the chunk, `low` and `·low` are different tokens. Merges never cross a chunk
+border.
 
 **3. Count pairs and merge the winner.** With $\text{count}(a, b)$ the number of times token $a$
 is directly followed by token $b$ in the training text, merge number $i$, counting from 0, glues
@@ -93,7 +94,8 @@ ordered list of merges.
 
 On Tiny Shakespeare, a 1,115,394-character file of plays, the first merges are `·t`, `he`, `·a`
 and `ou`. After 1,000 merges the text is 435,676 tokens, 2.56 characters per token, and the last
-merges are names such as `·BOLINGBROKE`. Each merge buys less than the one before.
+merges are names such as `·BOLINGBROKE`. No merge buys more than the one before it: the
+first saves 23,837 tokens, the last only 90.
 
 **4. Encode by replaying the merges.** To tokenize new text, split it into chunks and bytes, then
 apply the merges in the order they were learned: the earliest-learned pair that is present goes
@@ -105,7 +107,9 @@ read the result as UTF-8.
 GPT-2's tokenizer is this algorithm with 50,000 merges learned from English web text, plus one
 special end-of-text token: 50,257 ids. The "GPT-2" setting of the playground runs the lesson's own
 encoder on the merge list OpenAI published, and the export script refuses to write the data unless
-the ids match the real tokenizer on every test sentence.
+the ids match the real tokenizer on every test sentence. One detail differs: GPT-2 numbers its 256
+single bytes in another order, so "." is id 46 in our tokenizer and 13 in GPT-2. The export
+renumbers them.
 
 Other models differ in the training text and in details. BERT, a 2018 model from Google, uses a
 related method called WordPiece. The version shown here, `bert-base-uncased`, lowercases the text
@@ -180,7 +184,7 @@ check the lesson's own encoder against the real GPT-2.
 <Quiz
   client:visible
   id="m03-l01-q1"
-  question="In the first piece, choose Four words and step to merge 5. Which token does it create?"
+  question="In the first piece, choose Four words and step until the caption says “Merge 5 of 12”. Which token does it create?"
   options={['`low`', '`·low`', '`lowe`', '`·new`']}
   answer={1}
   explain="Merge 5 glues the space and `low`, because that pair occurs 6 times: every `low` and `lower` except the very first word, which has no space before it."
@@ -237,6 +241,14 @@ check the lesson's own encoder against the real GPT-2.
 In the first piece, choose Your text and type `aaaa aaaa`. Before you press play, write down which
 merges you expect and how many tokens each one removes. Then check. The pair `a` `a` is counted 6
 times, yet the first merge removes only 4 tokens. Why?
+
+<Fragment slot="solution">
+
+In `aaaa` the pair sits at 3 positions that overlap, but once the first two letters are glued they
+are used up. Only 2 pairs per word can be merged. Two words give a count of 6 and 4 merges. The
+text goes from 9 tokens to 5, then 3, then 2.
+
+</Fragment>
 
 </Exercise>
 
