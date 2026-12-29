@@ -96,8 +96,8 @@
   const topicInk = $derived(phase(k + f, 7, 8.5));
 
   /**
-   * Labels of the highlighted words. Each one takes the free spot closest to its dot:
-   * right of it, left of it, then one line up or down, and so on.
+   * Labels of the highlighted words. Each one takes a free spot close to its dot: right
+   * or left of it, some lines up or down, and off the other highlighted dots if it can.
    */
   /** While the highlighted words sit on top of each other, one label stands for all of them. */
   const huddled = $derived.by(() => {
@@ -105,7 +105,7 @@
     const xs = own.map((d) => d.x);
     const ys = own.map((d) => d.y);
     const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-    return own.length > 0 && size < 3.5 * LINE;
+    return own.length > 0 && size < (width < 400 ? 5 : 3.5) * LINE;
   });
   const labels = $derived.by(() => {
     const placed: { word: string; x: number; y: number; w: number; dotX: number; dotY: number }[] =
@@ -113,26 +113,29 @@
     const charWidth = filming ? 10.5 : 7.5;
     const line = filming ? LINE + 6 : LINE;
     const shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+    const highlighted = dots.filter((d) => d.on);
     const named = huddled
       ? [{ ...dots.filter((d) => d.on)[0], word: group }]
       : dots.filter((d) => d.on);
     for (const dot of named.sort((p, q) => p.y - q.y || p.x - q.x)) {
       const w = dot.word.length * charWidth;
-      let spot = { x: dot.x + 9, y: dot.y + 4 };
-      search: for (const shift of shifts) {
+      let spot = { x: dot.x + 9, y: dot.y + 4, cost: Infinity };
+      for (const shift of shifts) {
         for (const x of [dot.x + 9, dot.x - 9 - w]) {
           const y = dot.y + 4 + shift * line;
           const inside = x > 2 && x + w < width - 2 && y > line && y < HEIGHT - 4;
           const free = placed.every(
             (p) => Math.abs(p.y - y) >= line || x > p.x + p.w + 4 || p.x > x + w + 4,
           );
-          if (inside && free) {
-            spot = { x, y };
-            break search;
-          }
+          if (!inside || !free) continue;
+          const covered = highlighted.filter(
+            (d) => d.x > x - 5 && d.x < x + w + 5 && d.y > y - line + 1 && d.y < y + 6,
+          ).length;
+          const cost = Math.abs(shift) * line + covered * 40;
+          if (cost < spot.cost) spot = { x, y, cost };
         }
       }
-      placed.push({ word: dot.word, ...spot, w, dotX: dot.x, dotY: dot.y });
+      placed.push({ word: dot.word, x: spot.x, y: spot.y, w, dotX: dot.x, dotY: dot.y });
     }
     return placed;
   });
@@ -169,7 +172,7 @@
     if (!file) return '';
     const s = k + f;
     if (s < 1.5) {
-      return `Before training every vector is random. The words closest to "${probe}" mean nothing, and the loss is 4.16, the score of a coin flip on each of 6 guesses.`;
+      return `Training starts from random vectors. The words closest to "${probe}" mean nothing yet, and the loss starts at 4.16, the score of a coin flip on each of 6 guesses.`;
     }
     if (s < 2.5) {
       return 'The loss drops fast, and the vectors begin to swing the same way.';
@@ -241,12 +244,14 @@
                 <text class="word" x={label.x} y={label.y}>{label.word}</text>
               {/each}
             </svg>
-            <Legend
-              items={[
-                { kind: 'vector', label: `highlighted: ${group}`, mark: 'dot' },
-                { kind: 'neutral', label: 'the other words', mark: 'dot' },
-              ]}
-            />
+            <div class="key">
+              <Legend
+                items={[
+                  { kind: 'vector', label: `highlighted: ${group}`, mark: 'dot' },
+                  { kind: 'neutral', label: 'the other words', mark: 'dot' },
+                ]}
+              />
+            </div>
           </figure>
 
           <div class="side">
@@ -325,6 +330,9 @@
     gap: var(--sp-4) var(--sp-5);
     align-items: flex-start;
     font-family: var(--font-mono);
+  }
+  .key {
+    margin-top: var(--sp-2);
   }
   figure {
     margin: 0;

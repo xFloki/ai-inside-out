@@ -84,12 +84,10 @@
     {#if file}
       <Readout label="closest picture" value={name(best)} kind="vector" large />
       <Readout label="share after softmax" value={fmtPct(share[best], 0)} kind="prob" />
-      {#if isExact}
-        <Readout
-          label="matches the caption"
-          value={name(best) === caption.slice(2) ? 'yes' : 'no'}
-        />
-      {/if}
+      <Readout
+        label="matches the caption"
+        value={!isExact ? 'no exact answer' : name(best) === caption.slice(2) ? 'yes' : 'no'}
+      />
       <Readout
         label="exact captions right"
         value={`${file.exact_correct} of ${file.exact_captions}`}

@@ -84,7 +84,7 @@ Now give this tiny tokenizer a word it never saw, "lowest". It has no token for 
 but it has `low` and `est`, so the word comes out as 2 tokens. That is the answer to the question
 at the top: a new word is not unknown, it is spelled with pieces of old ones.
 
-The two simpler ways of cutting text both fail somewhere. Try them here.
+The two simpler ways of cutting text both fail somewhere. Choose Characters and then Words here to see how. The other two settings use merged pieces: Our BPE learned 1,000 merges from Tiny Shakespeare, a file of plays, and GPT-2 is the real one.
 
 <TokenizerPlayground client:visible />
 
@@ -127,7 +127,7 @@ The text is first split into word-like chunks, each with its leading space (the 
 </Fragment>
 </WalkStep>
 <WalkStep title="Count pairs and merge the winner">
-Count how often each token $a$ is directly followed by each token $b$. Merge number $i$, counting from 0, glues the most frequent pair into a new token with id $256 + i$. The first merge makes id 256, as in the piece at the top.
+Count how often each token $a$ is directly followed by each token $b$. Each merge glues the most frequent pair into a new token with the next free id. Bytes use 0 to 255, so the first merge makes id 256, as in the piece at the top, and the second makes 257.
 
 Repeat $M$ times and the vocabulary has $256 + M$ tokens. The only thing training produces is the ordered list of merges.
 
@@ -189,7 +189,7 @@ Now replay the list yourself on another new word.
 ### What a merge buys
 
 <Spread ratio="visual">
-Tiny Shakespeare is a file of plays with 1,115,394 characters. Its first merges are `·t`, `he`, `·a` and `ou`. After 1,000 merges the text is 435,676 tokens, 2.56 characters per token, and the last merges are names such as `·BOLINGBROKE`.
+Tiny Shakespeare is a file of plays with 1,115,394 characters. Its first merges are `·t`, `he`, `·a` and `ou`. After 1,000 merges the text is 435,676 tokens, 2.56 characters per token, and the last merges include names such as `·BOLINGBROKE`.
 
 No merge buys more than the one before it: the first saves 23,837 tokens, the last only 90.
 
@@ -210,8 +210,7 @@ renumbers them.
 Other models differ in the training text and in details. BERT, a 2018 model from Google, uses a
 related method called WordPiece. The version shown here, `bert-base-uncased`, lowercases the text
 and strips accents first, marks pieces inside a word with `##`, and falls back to `[UNK]` when it
-has no piece. Qwen3, a 2025 model family, uses BPE learned from text in many languages: 151,669
-tokens, 26 of them special.
+has no piece. Qwen3, a 2025 model family, uses BPE learned from text in many languages: 151,669 tokens, 26 of them added by hand, such as markers for tool calls.
 
 <TokenizerComparison client:visible />
 
@@ -230,7 +229,7 @@ tokens, 26 of them special.
   explain="It takes 172. GPT-2 learned its merges from English web text, so few of them fit Russian letters, and each of those letters is 2 bytes to begin with."
 />
 
-What the merges were learned from decides what is cheap. The same sentence takes 33 tokens in English with both GPT-2 and Qwen3. In Russian it takes 172 tokens with GPT-2 and 49 with Qwen3, which learned from many languages.
+What the merges were learned from decides what is cheap. The same text takes 33 tokens in English with both GPT-2 and Qwen3. In Russian it takes 172 tokens with GPT-2 and 49 with Qwen3, which learned from many languages and has three times as many merges to spend on them.
 
 <LanguageCost client:visible />
 
@@ -315,8 +314,8 @@ A model's <Term id="context-window" /> and its price are measured in tokens. GPT
 </Sketch>
 </Fragment>
 </Tile>
-<Tile mark="pitfall" title="Expecting the model to see letters or digits">
-GPT-2 reads "3.14159" as `3`, `.`, `14`, `159`. Spelling, counting letters and arithmetic are harder for a model than they look, because the pieces hide the characters.
+<Tile mark="pitfall" title="Expecting the model to see letters">
+GPT-2 reads "3.14159" as `3`, `.`, `14`, `159`. Counting letters or adding digits is harder when the pieces hide them. Some newer tokenizers, such as Qwen3's, keep every digit separate: compare the two under Numbers above.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 200 110" alt="The number 3.14159 arrives as four pieces">
@@ -401,7 +400,7 @@ A token can hold part of a character: “😀” is 4 bytes that may sit in diff
     '256, the size of the vocabulary',
   ]}
   answer={0}
-  explain="Without merges every byte is its own token, and this sentence is 38 bytes long. Every merge you add back can only make the list shorter."
+  explain="Without merges every byte is its own token, and this sentence is 38 bytes long. Adding a merge back never makes the list longer. Most change nothing here, because their pair is not in this sentence."
   explanations={[
     '',
     'That is the word tokenizer. BPE without merges knows nothing about words.',
@@ -439,7 +438,7 @@ times, yet the first merge removes only 4 tokens. Why?
 <Fragment slot="solution">
 
 In `aaaa` the pair sits at 3 positions that overlap, but once the first two letters are glued they
-are used up. Only 2 pairs per word can be merged. Two words give a count of 6 and 4 merges. The
+are used up. Only 2 pairs per word can be merged. Two words give a count of 6, but only 4 pairs that can be glued. The
 text goes from 9 tokens to 5, then 3, then 2.
 
 </Fragment>
