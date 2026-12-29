@@ -126,12 +126,8 @@
   </div>
 
   {#snippet readout()}
-    <Readout label="largest lean" value={fmt(largest, 2)} kind="attention" />
-    <Readout
-      label="correlation of the two axes"
-      value={r === null ? 'none left' : fmt(r, 2)}
-      kind="vector"
-    />
+    <Readout label="largest lean" value={fmt(largest, 2)} kind="vector" />
+    <Readout label="correlation of the two axes" value={r === null ? 'none left' : fmt(r, 2)} />
     <Goal
       id="m12-l04-find-the-player"
       met={chosen === 'courier'}

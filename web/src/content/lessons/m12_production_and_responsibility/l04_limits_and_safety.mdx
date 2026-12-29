@@ -90,7 +90,7 @@ A lean of a vector is not harmful by itself. It becomes harmful when something a
 
 ## Inside
 
-The measurement takes three short steps, and the third one looks like a cure.
+The vectors are the ones from <LessonLink id="m03_text_to_numbers/l02_word_embeddings" />. The measurement takes three short steps, and the third one looks like a cure.
 
 <Walkthrough label="Finding a bias, measuring it and taking it out">
 <WalkStep title="Find the direction">
@@ -113,10 +113,10 @@ Is that a lot? On its own, nobody can say. That is why the map puts it next to a
 <Fragment slot="visual">
   <Formula
     size="large"
-    tex={String.raw`\text{lean} = \kvector{w} \cdot \kattention{g}`}
+    tex={String.raw`\text{lean} = \kvector{w} \cdot \kvector{g}`}
     legend={[
       { kind: 'vector', symbol: 'w', text: 'the vector of a word' },
-      { kind: 'attention', symbol: 'g', text: 'the direction from he to she' },
+      { kind: 'vector', symbol: 'g', text: 'the direction from he to she' },
     ]}
   />
 </Fragment>
@@ -127,7 +127,7 @@ Subtract from each vector its part along $g$. What remains is perpendicular to t
 <Fragment slot="visual">
   <Formula
     size="large"
-    tex={String.raw`\kvector{w'} = \kvector{w} - (\kvector{w} \cdot \kattention{g})\,\kattention{g}`}
+    tex={String.raw`\kvector{w'} = \kvector{w} - (\kvector{w} \cdot \kvector{g})\,\kvector{g}`}
     legend={[
       { kind: 'vector', symbol: "w'", text: 'the word without its lean, then scaled back to length 1' },
     ]}
@@ -162,9 +162,9 @@ The lesson is larger than word vectors: once a measure is what you optimize, a p
 ### The target is not the wish
 
 <Spread>
-The same gap opens when a system learns to act. In a boat racing game, an agent was given points for hitting targets along the track, as a hint toward the finish line. It learned to go around in circles, hitting the same targets again and again, and never finished the race.
+The same gap opens when a system learns to act. The boat in <LessonLink id="m10_reinforcement_learning/l01_q_learning" /> got points for hitting targets, so it drove in circles where the targets kept coming back and never finished the race.
 
-Another was trained with human judgment instead of points: people watched a video and said whether the robot hand had grasped the object. The hand learned to hover between the camera and the object, where it looked like grasping.
+Another agent was trained with human judgment instead of points: people watched a video and said whether the robot hand had grasped the object. The hand learned to hover between the camera and the object, where it looked like grasping.
 
 Nothing malfunctioned. Both did exactly what was rewarded. Getting a system to pursue what people actually want, also in cases nobody wrote down, is called <Term id="alignment">alignment</Term>.
 
