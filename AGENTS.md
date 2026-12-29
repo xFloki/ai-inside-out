@@ -52,14 +52,14 @@ uv run pytest lessons/<module>/<lesson>             # one lesson's tests
    `pnpm check:lesson`, at least once per finished lesson. Commit messages:
    `feat(B04): sampling playground`.
 3. **Real numbers.** Whatever a page shows comes from code in this repo, through `export.py`.
-   Anything hand-made for clarity is labelled "illustrative". Exports are seeded and reproducible.
+   Anything hand-made for clarity is labeled "illustrative". Exports are seeded and reproducible.
 4. **Tests run offline** and in under 60 seconds per lesson. Use `ScriptedLLM`, tiny arrays or
    already-exported data. Mark anything else `slow` or `network`.
 5. **Never weaken a gate to get green**: no skipped tests, no loosened doctor rule or budget. If a
    gate still fails after five attempts, record it under "Known gaps" in your status file and move on.
 6. **No new dependencies** without a real reason, written in your status file. Do not commit
    changes to `uv.lock` (only the integrator does).
-7. **English everywhere**, standard ML names (`logits`, `embedding`, `attention`). Claims about
+7. **English everywhere, American spelling**, standard ML names (`logits`, `embedding`, `attention`). Claims about
    current products, models or prices are checked with a web search and dated.
 8. **Done means the definition of done** in `docs/CONVENTIONS.md`, including looking at the
    screenshots yourself and a review round with zero must-fix findings.

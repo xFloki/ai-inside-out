@@ -191,7 +191,7 @@ def write_tensors(
     """Write arrays to ``<name>.bin`` with a ``<name>.tensors.json`` manifest; return the manifest path.
 
     Every array is converted to ``dtype`` (``float32`` unless stated). To ship
-    quantised weights, quantise them yourself, pass the integer arrays with
+    quantized weights, quantize them yourself, pass the integer arrays with
     ``dtype="int8"``, and record the scales under ``meta``.
     """
     _check_name(name)
