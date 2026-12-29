@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**62 of 78 lessons** have their interactive page (22 of them passed the full review loop), and 63 have runnable code and tests. Lessons not built yet are listed as planned.
+**66 of 78 lessons** have their interactive page (23 of them passed the full review loop), and 67 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -130,7 +130,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(6/7)</sub></summary>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(7/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | [open](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/) | [code](lessons/m04_transformer/l04_transformer_block/) |
 | ● | ★ Build a GPT | The whole model end to end, and what training changes. | [open](https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/) | [code](lessons/m04_transformer/l05_build_a_gpt/) |
 | ● | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | [open](https://xfloki.github.io/ai-inside-out/transformer/generation/) | [code](lessons/m04_transformer/l06_generation/) |
-| ○ | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | planned | planned |
+| ● | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | [open](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/) | [code](lessons/m04_transformer/l07_modern_variants/) |
 
 </details>
 
@@ -230,14 +230,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(0/3)</sub></summary>
+<details open>
+<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(3/3)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | State-space models and hybrids | State-space models (Mamba), linear-attention hybrids and recurrent revivals. | planned | planned |
-| ○ | ★ Text diffusion | Generating text by iterative unmasking. | planned | planned |
-| ○ | A tour of the frontier | Small recursive reasoning models, JEPA and graph neural networks: what each one bets on. | planned | planned |
+| ● | State-space models and hybrids | State-space models (Mamba), linear-attention hybrids and recurrent revivals. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/state-space-and-hybrids/) | [code](lessons/m11_beyond_transformers/l01_state_space_and_hybrids/) |
+| ● | ★ Text diffusion | Generating text by iterative unmasking. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/) | [code](lessons/m11_beyond_transformers/l02_text_diffusion/) |
+| ● | A tour of the frontier | Small recursive reasoning models, JEPA and graph neural networks: what each one bets on. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/frontier-tour/) | [code](lessons/m11_beyond_transformers/l03_frontier_tour/) |
 
 </details>
 
