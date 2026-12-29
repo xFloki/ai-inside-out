@@ -1,0 +1,42 @@
+---
+/**
+ * LessonLink: a link to another lesson by its id. The route and the base path are
+ * worked out here, and the title comes from the curriculum.
+ *
+ *   import { LessonLink } from '@kit/prose';
+ *
+ *   We built it in <LessonLink id="m04_transformer/l02_self_attention" />.
+ *   As <LessonLink id="m07_rag/l02_chunking">the chunking lesson</LessonLink> shows, …
+ *
+ * While the other lesson's page is not in the build, only the text is printed.
+ * An id that is not in the curriculum stops the build.
+ */
+import { findLesson } from '@/data/curriculum';
+import { getBuiltLessons } from '@/lib/course';
+import { lessonHref } from '@core/paths';
+
+interface Props {
+  /** The lesson id: "m04_transformer/l02_self_attention". */
+  id: string;
+  /** Optional section to jump to, without the "#". */
+  hash?: string;
+}
+
+const { id, hash } = Astro.props;
+const spec = findLesson(id);
+if (!spec) {
+  throw new Error(
+    `LessonLink: there is no lesson "${id}" in the curriculum (used on ${Astro.url.pathname}).`,
+  );
+}
+const built = (await getBuiltLessons()).some((lesson) => lesson.id === id);
+const url = lessonHref(id) + (hash ? `#${hash}` : '');
+---
+
+{built ? (
+  <a href={url}>
+    <slot>{spec.title}</slot>
+  </a>
+) : (
+  <slot>{spec.title}</slot>
+)}

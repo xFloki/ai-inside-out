@@ -1,0 +1,140 @@
+/**
+ * Turns the built site (web/dist) into a folder that works from any address, for a
+ * private preview while GitHub Pages is not available:
+ *
+ *   pnpm run build && node scripts/artifact.mjs /tmp/aio-site
+ *
+ * - Every link and asset becomes relative, and page links name their index.html.
+ * - The base path in the scripts is worked out in the browser.
+ * - The lesson data (many small files) is packed into one file per lesson module.
+ * - Old font formats and media no page uses are left out.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { DIST } from './lib/server.mjs';
+
+const out = path.resolve(process.argv[2] ?? '/tmp/aio-site');
+const SITE = '/ai-inside-out';
+const ABOUT =
+  'AI Inside Out, an interactive course that explains how AI works by opening it up. Pick a lesson from the course map, play with its live diagrams, answer the exercises and take the module test. Topics go from linear regression and neural networks to transformers, RAG and agents. A preview of the course website.';
+const LEFT_OUT_FONTS =
+  /(vietnamese|KaTeX_Fraktur|KaTeX_Script|KaTeX_Typewriter|KaTeX_SansSerif).*\.woff2$/;
+const walk = (dir) =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+
+fs.rmSync(out, { recursive: true, force: true });
+const files = walk(DIST).map((f) => path.relative(DIST, f));
+const sources = files.filter((f) => /\.(html|js)$/.test(f) && !f.startsWith('pagefind/'));
+const allText = sources.map((f) => fs.readFileSync(path.join(DIST, f), 'utf8')).join('\n');
+
+/** Runs before anything else on every page. */
+function bootstrap(up) {
+  return `<script>(() => {
+  const root = new URL(${JSON.stringify(up)}, document.baseURI);
+  globalThis.__AIO_BASE = root.href.replace(/[?#].*$/, '').replace(/\\/+$/, '');
+  const packs = {};
+  const plainFetch = globalThis.fetch.bind(globalThis);
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : (input.url ?? String(input)), document.baseURI).href;
+    const file0 = url.startsWith(__AIO_BASE + '/') ? url.slice(__AIO_BASE.length + 1).split(/[?#]/)[0] : '';
+    if (!/^(data|pagefind)\\//.test(file0)) return plainFetch(input, init);
+    const hit = file0.replace(/^data\\//, '');
+    const module = hit.split('/')[0];
+    packs[module] ??= plainFetch(__AIO_BASE + '/data/' + module + '.json').then((r) => r.json());
+    const file = (await packs[module])[hit.slice(module.length + 1)];
+    if (file === undefined) return new Response('Not found', { status: 404 });
+    if (typeof file === 'string') {
+      const bytes = Uint8Array.from(atob(file), (c) => c.charCodeAt(0));
+      return new Response(bytes);
+    }
+    return new Response(JSON.stringify(file), { headers: { 'content-type': 'application/json' } });
+  };
+  addEventListener('click', (event) => {
+    const link = event.target.closest?.('a[href]');
+    if (!link) return;
+    const url = new URL(link.href);
+    if (link.href.startsWith(__AIO_BASE + '/') && url.pathname.endsWith('/')) {
+      url.pathname += 'index.html';
+      link.href = url.href;
+    }
+  }, true);
+})();</script>`;
+}
+
+// Built files get short, numbered names: a/1.js, a/2.js, a/1.woff2, …
+const short = new Map();
+const counts = {};
+for (const file of files) {
+  if (!file.startsWith('_astro/') || !/\.(js|woff2)$/.test(file)) continue;
+  const ext = path.extname(file);
+  if (LEFT_OUT_FONTS.test(file)) continue;
+  counts[ext] = (counts[ext] ?? 0) + 1;
+  short.set(path.basename(file), `${counts[ext]}${ext}`);
+}
+const names = new RegExp([...short.keys()].map((n) => n.replace(/[.$+]/g, '\\$&')).join('|'), 'g');
+const rename = (text) => text.replace(names, (n) => short.get(n));
+
+const packs = {};
+let kept = 0;
+for (const file of files) {
+  if (/\.(ttf|woff)$/.test(file)) continue;
+  if (LEFT_OUT_FONTS.test(file)) continue;
+  if (/^pagefind\/(?!pagefind\.js$)/.test(file)) {
+    // Search fetches these; the UI bundles of Pagefind are not used.
+    if (!/\.(js|css)$/.test(file)) {
+      (packs.pagefind ??= {})[file.slice('pagefind/'.length)] = fs
+        .readFileSync(path.join(DIST, file))
+        .toString('base64');
+    }
+    continue;
+  }
+  if (file.endsWith('.css')) continue; // set inline in each page, below
+  if (file.startsWith('media/') && !allText.includes(file)) continue;
+  const from = path.join(DIST, file);
+  if (file.startsWith('data/')) {
+    const [, module, ...rest] = file.split('/');
+    const raw = fs.readFileSync(from);
+    (packs[module] ??= {})[rest.join('/')] = file.endsWith('.json')
+      ? JSON.parse(raw.toString('utf8'))
+      : raw.toString('base64');
+    continue;
+  }
+  // Names that start with an underscore are reserved where the preview is hosted.
+  const to = path.join(out, rename(file.replace(/^_astro\//, 'a/')));
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  kept++;
+  if (file.endsWith('.html')) {
+    const up = '../'.repeat(file.split('/').length - 1) || './';
+    const html = fs
+      .readFileSync(from, 'utf8')
+      .replace(/<link rel="stylesheet" href="\/ai-inside-out\/([^"]+)"[^>]*>/g, (_, css) => {
+        const text = fs.readFileSync(path.join(DIST, css), 'utf8');
+        return `<style>${text.replace(/url\((["']?)(?:\/ai-inside-out\/_astro\/|\.\/)?(?!data:|#)([^)"']+)\1\)/g, `url(${up}a/$2)`)}</style>`;
+      })
+      .replace(new RegExp(`="${SITE}(/[^"#]*)?(#[^"]*)?"`, 'g'), (_, p = '/', hash = '') => {
+        const page = (p.endsWith('/') ? `${p}index.html` : p).replace(/^\/_astro\//, '/a/');
+        return `="${up}${page.slice(1)}${hash}"`;
+      })
+      .replace(/<head>/, `<head>${bootstrap(up)}`);
+    const described =
+      file === 'index.html'
+        ? html.replace('</title>', `</title><meta name="claude:search" content="${ABOUT}">`)
+        : html;
+    fs.writeFileSync(to, rename(described));
+  } else if (file.endsWith('.js') && !file.startsWith('pagefind/')) {
+    const js = fs
+      .readFileSync(from, 'utf8')
+      .replace(/([`"'])\/ai-inside-out\/?\1/g, '(globalThis.__AIO_BASE+"/")');
+    if (js.includes('/ai-inside-out/')) console.warn(`check ${file}: a fixed base path is left`);
+    fs.writeFileSync(to, rename(js.replaceAll('_astro/', 'a/')));
+  } else fs.copyFileSync(from, to);
+}
+for (const [module, pack] of Object.entries(packs)) {
+  fs.mkdirSync(path.join(out, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'data', `${module}.json`), JSON.stringify(pack));
+  kept++;
+}
+const size = walk(out).reduce((n, f) => n + fs.statSync(f).size, 0);
+console.log(`${kept} files, ${(size / 1e6).toFixed(1)} MB → ${out}`);
