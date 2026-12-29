@@ -427,7 +427,7 @@
               {#if blindFacts.length && !rejected}
                 <p class="blind">
                   <span class="mark" aria-hidden="true"></span>
-                  The recorded answer gives {list(blindFacts.map((f) => `the ${f}`))}. This prompt
+                  The scripted answer gives {list(blindFacts.map((f) => `the ${f}`))}. This prompt
                   no longer says {blindFacts.length === 1 ? 'that' : 'either'} in full, so a model that
                   sees only this prompt has to guess.
                 </p>
@@ -469,7 +469,7 @@
 
     {#snippet caption()}
       {#if !ready}
-        Loading the recorded conversation…
+        Loading the conversation…
       {:else if !call}
         Before anyone has written, {tokenCount(Math.round(promptNow))} tokens are already taken: the system
         prompt and the definitions of three tools. They are sent again with every call.
