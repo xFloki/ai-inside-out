@@ -79,7 +79,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**75 of 78 lessons** have their interactive page (44 of them passed the full review loop), and 75 have runnable code and tests. Lessons not built yet are listed as planned.
+**75 of 78 lessons** have their interactive page (47 of them passed the full review loop), and 75 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
