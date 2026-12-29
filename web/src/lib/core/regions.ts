@@ -169,6 +169,8 @@ export function extractRegion(source: string, region?: string): Extract {
 
 const LANG_BY_EXT: Record<string, string> = {
   py: 'python',
+  java: 'java',
+  xml: 'xml',
   pyi: 'python',
   ts: 'ts',
   mts: 'ts',

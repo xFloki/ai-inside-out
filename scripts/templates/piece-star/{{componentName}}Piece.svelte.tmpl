@@ -6,8 +6,9 @@
   so it can be played, stepped, scrubbed and captured (`pnpm capture {{lessonId}}`).
   Nothing here may depend on the clock or on Math.random(): derive everything from `tl`.
 
-  The numbers come from the Python export: web/public/data/{{lessonId}}/example.json,
-  written by `uv run python -m {{pythonPath}}.export`.
+  The numbers come from the lesson's export: web/public/data/{{lessonId}}/example.json,
+  written by the lesson's export:
+  {{exportCommand}}
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -19,7 +20,7 @@
   const STEPS = 8; // TODO(scaffold): the number of steps the scene really has
   const SECONDS_PER_STEP = 1;
 
-  // The shape of example.json, exactly as export.py writes it.
+  // The shape of example.json, exactly as the export writes it.
   interface Example {
     x: number[];
     y: number[];
@@ -44,7 +45,7 @@
   title="TODO(scaffold): what the scene shows"
   data="real"
   prompt="TODO(scaffold): press play, then one thing to try."
-  source="lessons/{{lessonId}}/export.py"
+  source="{{exportFile}}"
   onreset={() => tl.reset()}
 >
   <Scene timeline={tl} {ready} autoplay>
