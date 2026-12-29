@@ -13,7 +13,7 @@ describe('one line of Python', () => {
     );
   });
 
-  it.each([
+  it.each<[string, RegExp, string[]?]>([
     ['gold in words', /put it in quotes/],
     ['words.count("gold"', /expected \)/],
     ['len(words) = 3', /use ==/],
@@ -31,9 +31,9 @@ describe('one line of Python', () => {
     ['10 ** 999', /too large/],
     ['len()', /something inside/],
   ])('%s says what is wrong', (code, message, words = ['the', 'sword']) => {
-    const run = () => compileReward(code, prices)(words as string[], true, 'sword');
+    const run = () => compileReward(code, prices)(words, true, 'sword');
     expect(run).toThrow(CodeError);
-    expect(run).toThrow(message as RegExp);
+    expect(run).toThrow(message);
   });
 
   it('accepts a leading return', () => {
