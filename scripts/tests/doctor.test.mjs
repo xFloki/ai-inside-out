@@ -225,6 +225,16 @@ test('readme: broken image', () => {
     { mentions: /does not exist/ },
   );
 });
+test('readme: broken image only warns while the lesson is a draft', () => {
+  expectClean(
+    {
+      [PAGE]: page({ status: 'draft' }),
+      [`${PY}/README.md`]:
+        files()[`${PY}/README.md`] + '\n![x](../../../web/public/media/nope.gif)\n',
+    },
+    { warns: 'readme' },
+  );
+});
 test('star-media: finished star lesson without a GIF', () =>
   expectError('star-media', {
     [`web/public/media/${ID}/piece.gif`]: null,
