@@ -1,7 +1,7 @@
 # How the best visual teaching is done, and what we take from it
 
 Research notes behind [PATTERNS.md](../PATTERNS.md). Written on 29 December 2026 by block FV after
-alejandro asked for lessons with "life, modernity and movement" instead of a long column of
+The project owner asked for lessons with "life, modernity and movement" instead of a long column of
 markdown. Each finding ends with what it changes on this site.
 
 ## What the evidence says

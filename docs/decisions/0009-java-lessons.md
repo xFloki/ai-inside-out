@@ -4,7 +4,7 @@ Status: accepted · Date: 2026-12-29 · Decided by: FH (integrator), with the B2
 
 ## Context
 
-alejandro is a Java programmer and asked during the night for a part of the course about AI from
+The project owner is a Java programmer and asked during the night for a part of the course about AI from
 Java. Everything else in the repository is Python: the lesson layout, the export helper, the tests
 and the lesson doctor all assumed it. Two layouts were on the table. One kept the Python shape for
 every lesson and put a self-contained Maven project in a `java/` subfolder, with a Python

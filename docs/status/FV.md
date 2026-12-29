@@ -2,7 +2,7 @@
 
 Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 06:10 Europe/Madrid
 
-Started on alejandro's request of 02:42: the site should have life and movement and not read as a
+Started on the project owner's request of 02:42: the site should have life and movement and not read as a
 long column of markdown. FV shares `web/` with FW; the split is below.
 
 ## Milestones
@@ -32,7 +32,7 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 
 ## Decisions taken without asking
 
-- **One kind of motion on paper.** `docs/DESIGN.md` forbids entrance effects. alejandro asked for
+- **One kind of motion on paper.** `docs/DESIGN.md` forbids entrance effects. The project owner asked for
   movement, so diagrams (and only diagrams) may draw themselves once, in reading order, when
   first seen. Text and layout never animate. Written down in `docs/PATTERNS.md`.
 - **No drawing motion in automated browsers**, so `pnpm verify` screenshots show finished

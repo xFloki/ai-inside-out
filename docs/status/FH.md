@@ -1,28 +1,31 @@
 # FH status (harness and Python platform; integrator X1 afterwards)
 
-Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-29 01:20 Europe/Madrid
+Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-29 09:30 Europe/Madrid (freeze)
 
 ## Milestones
 
-| Milestone                                                                           | State                                                                                   |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| F0 skeleton, `pyproject.toml`, `lessons/common`, root scripts, licenses, first docs | done                                                                                    |
-| H1 `AGENTS.md` set                                                                  | root and `lessons/` done; `web/AGENTS.md` is written by FW with the kit                 |
-| H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | done                                                                                    |
-| H3 lesson doctor                                                                    | done: 29 rules, 59 tests of its own                                                     |
-| H4 scaffolder, `pnpm check`                                                         | done: Python and web templates (`scripts/templates/`)                                   |
-| H5 lefthook, edit hook, CI, Pages                                                   | done; CI runs on pull requests and `main` only                                          |
-| H6 skills and reviewer agents                                                       | done                                                                                    |
-| H7 decision records                                                                 | done: 0001 to 0008                                                                      |
-| X1 integration                                                                      | running: `scripts/integrate.mjs`, `scripts/build-readme.mjs`, `scripts/check-links.mjs` |
+| Milestone                                                                           | State                                                                  |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| F0 skeleton, `pyproject.toml`, `lessons/common`, root scripts, licenses, first docs | done                                                                   |
+| H1 `AGENTS.md` set                                                                  | done                                                                   |
+| H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | done                                                                   |
+| H3 lesson doctor                                                                    | done, with tests of its own (`scripts/tests/`)                         |
+| H4 scaffolder, `pnpm check`                                                         | done: Python and web templates (`scripts/templates/`)                  |
+| H5 lefthook, edit hook, CI, Pages                                                   | done; CI runs on pull requests and `main` only                         |
+| H6 skills and reviewer agents                                                       | done                                                                   |
+| H7 decision records                                                                 | done: 0001 to 0009                                                     |
+| X1 integration                                                                      | done: every block is merged; one pull request from the trunk to `main` |
 
-## Merged into the trunk so far
+## State at the freeze
 
-FW (W0, first kit commits), B01, B03, B06, B07 (Python sides). Waiting on a green doctor: B02, B05.
+- 78 of 78 lessons are built and merged. A lesson page says `reviewed` in its front matter once a
+  fresh reader found nothing left to fix; the few that say `ready` pass the whole gate but still
+  wait for that last reading. List them with `grep -rl "^status: ready" web/src/content/lessons`.
+- The full gate passed on the trunk after the last merge.
 
 ## Decisions taken without asking
 
-- **Git flow.** Sessions can only push to their own branch and alejandro never authorized pushing
+- **Git flow.** Sessions can only push to their own branch and the project owner never authorized pushing
   to `main`, so this branch is the trunk, the integrator merges the other branches into it, and
   `main` gets one pull request in the morning. `docs/PLAN.md` 5.3 was amended.
 - **`curriculum.json` at the root** is the machine-readable course map (lesson id, title, block,
@@ -43,15 +46,17 @@ FW (W0, first kit commits), B01, B03, B06, B07 (Python sides). Waiting on a gree
 
 ## Known gaps
 
-- `LocalLLM`, `OpenAICompatibleLLM` and `AnthropicLLM` are stubs with fixed constructors; block
-  B06 implements them.
+- The Claude backend of `lessons/common` and the Agent SDK example were tested with stand-ins,
+  never against the real service. `m06/l05_prompting_claude` shows handwritten, labeled replies.
+- Nobody has listened to the audio clips of `m09/l06_audio` or tried its microphone with a real one.
+- A few MNIST images in the exported data are CC BY-SA 3.0, not CC BY 4.0 like the rest of the
+  content (see `docs/status/B12.md`).
+- The gate opens pages in Chromium only.
+- Links from the README to the site work once the repository is public and Pages is on.
 - The repository's `.claude/` skills and agents register once a session works inside the
-  repository folder; a session that starts one folder above may not have them at first, so
-  `AGENTS.md` tells threads to read those files directly when they are missing.
-- `docs/DESIGN.md` is linked from the docs but has not arrived from FW yet; the Markdown link
-  check in `pnpm check` stays red until it does (and until the reference lesson's GIF is captured).
+  repository folder; a session that starts one folder above reads those files directly.
 
-## Added during the night on alejandro's requests (02:35 to 02:45 Madrid)
+## Added during the night on the project owner's requests (02:35 to 02:45 Madrid)
 
 - Course map: 69 to 78 lessons. New: `m06/l05_prompting_claude` (B11), `m08/l08_agent_graphs` and
   `m08/l09_harness_and_loops` (B14), `m13/c05_secret_word` (B21), module `m14_java_ai` with five
@@ -59,5 +64,5 @@ FW (W0, first kit commits), B01, B03, B06, B07 (Python sides). Waiting on a gree
 - Java lessons are first-class (decision 0009): Maven reactor in `lessons/m14_java_ai/`, a
   `java-structure` doctor rule, `mvn test` in the gate and in CI, Java templates in the scaffolder.
 - New web dependencies, added by the integrator: `three` and `@types/three`, for the Three.js world
-  of the secret word game (alejandro asked for it by name). Imported dynamically by that lesson only.
+  of the secret word game (the project owner asked for it by name). Imported dynamically by that lesson only.
 - `pnpm new:lesson` scaffolds the web side too; the gate reinstalls stale web dependencies.

@@ -2,9 +2,9 @@
 
 Plan for the open-source, didactic AI repository `github.com/xFloki/ai-inside-out`.
 Written 2026-12-29 ~00:45 Europe/Madrid. The night's deadline is ~10:00 Europe/Madrid.
-Everything in the repository is in English (alejandro, 00:30). All times below are Europe/Madrid.
+Everything in the repository is in English (the project owner, 00:30). All times below are Europe/Madrid.
 
-> **Amended 2026-12-29 01:00 (FH).** This is the repository copy of the plan and the one to follow. One change from the original: threads cannot push to `main`, so the git flow in 5.3 uses a trunk branch that the integrator merges into, and alejandro receives a single pull request to `main` in the morning. A machine-readable form of sections 7 and 8 is in `curriculum.json`.
+> **Amended 2026-12-29 01:00 (FH).** This is the repository copy of the plan and the one to follow. One change from the original: threads cannot push to `main`, so the git flow in 5.3 uses a trunk branch that the integrator merges into, and the project owner receives a single pull request to `main` in the morning. A machine-readable form of sections 7 and 8 is in `curriculum.json`.
 
 **How to read this:** sections 1–6 are the contract every building thread works under. Section 7 is the curriculum. Section 8 splits it into blocks a single thread can own, in priority order. Section 9 is how refinement loops run. Section 10 lists what was verified in the cloud container tonight, so nobody has to rediscover it.
 
@@ -30,10 +30,10 @@ Principles that decide trade-offs:
 4. **One idea per lesson.** 900–1,800 words. If it needs more, it is two lessons.
 5. **A coherent site at any stopping point.** Lessons that are not built yet show as "planned" in the course map, generated from the curriculum manifest. Nothing links to a missing page.
 
-Decisions taken tonight that alejandro can reverse in the morning (none blocks the build):
+Decisions taken tonight that the project owner can reverse in the morning (none blocks the build):
 
 - Licence: MIT for code, CC BY 4.0 for text and figures.
-- Hosting: GitHub Pages through GitHub Actions. It starts working when alejandro makes the repo public and sets Settings → Pages → Source to "GitHub Actions". Base path is configurable, so Cloudflare or another host also works.
+- Hosting: GitHub Pages through GitHub Actions. It starts working when the project owner makes the repo public and sets Settings → Pages → Source to "GitHub Actions". Base path is configurable, so Cloudflare or another host also works.
 - Site name: "AI Inside Out".
 - No separate video stack. Animations live on the site as seekable scenes, and a script captures them to MP4/GIF. Long narrated videos are a later phase.
 - Each thread pushes to its own branch and the integrator merges those branches into one trunk branch (see 5.3). No per-lesson pull requests, because nobody is awake to review them and the ownership rules keep threads out of each other's files. `main` receives everything through a single pull request in the morning.
@@ -167,7 +167,7 @@ Python is run as `uv run python -m lessons.m04_transformer.l05_build_a_gpt.train
 
 ### 5.3 Git
 
-- **The trunk is the branch `claude/project-thread-dj56k0`**, not `main`. Sessions may only push to their own branch, so nobody pushes to `main` tonight; alejandro merges the trunk into `main` with one pull request in the morning. Only the integrator (FH, later X1) pushes to the trunk.
+- **The trunk is the branch `claude/project-thread-dj56k0`**, not `main`. Sessions may only push to their own branch, so nobody pushes to `main` tonight; the project owner merges the trunk into `main` with one pull request in the morning. Only the integrator (FH, later X1) pushes to the trunk.
 - **Every other thread works on, and pushes to, its own session branch.** Start, and then again before each lesson and before each push, by taking the trunk: `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`. That is how the harness and the kit reach you.
 - **The integrator merges thread branches into the trunk** whenever a branch has a finished milestone or lesson, and at least at every checkpoint. It merges whatever is on your branch, so push only commits that pass the checks (5.5). Your first commit creates `docs/status/<block>.md`, which is how the integrator knows which branch belongs to which block.
 - Merge, never rebase or force-push: rewritten history breaks the integrator's merges. Small commits, Conventional Commits with the block as scope: `feat(B04): sampling playground`, `fix(kit): …`, `docs(B04): …`. Push at least once per finished lesson so a thread that dies loses little.
@@ -259,7 +259,7 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 
 ## 7. Curriculum
 
-15 modules, 78 lessons, in learning order (69 in the original plan; nine added during the night on alejandro's request: prompting Claude, agent graphs, harnesses and loops, the secret word game, and a Java module of five lessons). ★ marks a star piece (a scene that gets the most care and is captured to video). For each lesson: **U** what the learner understands, **C** the runnable code, **P** the interactive piece.
+15 modules, 78 lessons, in learning order (69 in the original plan; nine added during the night on the project owner's request: prompting Claude, agent graphs, harnesses and loops, the secret word game, and a Java module of five lessons). ★ marks a star piece (a scene that gets the most care and is captured to video). For each lesson: **U** what the learner understands, **C** the runnable code, **P** the interactive piece.
 
 ### m00_start_here — orientation
 - **l01_map_of_ai** — U: how AI, ML, deep learning and generative AI nest, and the turning points from perceptron to agents. C: none. P: zoomable map and timeline of the field.
@@ -309,7 +309,7 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **l02_structured_output** — U: JSON schemas and constrained decoding. C: grammar-constrained sampling from scratch. P: ★ tokens being masked by the grammar.
 - **l03_context_engineering** — U: the context window as a budget; caching, compaction, cost. C: a context budgeter and cost calculator. P: ★ context window filling and compacting.
 - **l04_tool_use** — U: function calling as a loop of structured messages. C: a tool-calling loop from scratch on `llm.py`. P: message flow between model and tools.
-- **l05_prompting_claude** — U: prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and testing a prompt instead of guessing. C: a prompt test bench that scores variants on a small eval set. P: a prompt built up layer by layer with the measured effect of each. _(Added 02:35 on alejandro's request.)_
+- **l05_prompting_claude** — U: prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and testing a prompt instead of guessing. C: a prompt test bench that scores variants on a small eval set. P: a prompt built up layer by layer with the measured effect of each. _(Added 02:35 on the project owner's request.)_
 
 ### m07_rag
 - **l01_rag_from_scratch** — U: chunk, embed, retrieve, generate. C: a complete RAG in ~100 lines. P: ★ ask a question and follow it through the pipeline over a real corpus.
@@ -327,8 +327,8 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **l05_multi_agent** — U: subagents, orchestration, agent-to-agent protocols, when it helps and when it hurts. C: orchestrator with workers. P: messages between agents over time.
 - **l06_coding_and_computer_use** — U: coding agents, computer use, skills. C: a tiny coding agent in a sandbox. P: replay of an agent fixing a bug.
 - **l07_agent_safety** — U: prompt injection, sandboxing, permissions, human approval, evaluating agents. C: an injection attempt and defences on a simulated tool. P: ★ injection demo with defences toggled.
-- **l08_agent_graphs** — U: agents as graphs: nodes, edges, shared state, branches, cycles, checkpoints. C: a small graph runtime from scratch. P: ★ a graph that lights up as a recorded run moves through it. _(Added 02:35 on alejandro's request.)_
-- **l09_harness_and_loops** — U: the harness around the model: instructions, tools, permissions, checks, feedback loops, and the evals that say whether the agent got better. C: a tiny harness with a check-and-retry loop and an eval suite. P: attempt, check, feedback, with the pass rate over rounds. _(Added 02:35 on alejandro's request.)_
+- **l08_agent_graphs** — U: agents as graphs: nodes, edges, shared state, branches, cycles, checkpoints. C: a small graph runtime from scratch. P: ★ a graph that lights up as a recorded run moves through it. _(Added 02:35 on the project owner's request.)_
+- **l09_harness_and_loops** — U: the harness around the model: instructions, tools, permissions, checks, feedback loops, and the evals that say whether the agent got better. C: a tiny harness with a check-and-retry loop and an eval suite. P: attempt, check, feedback, with the pass rate over rounds. _(Added 02:35 on the project owner's request.)_
 
 ### m09_generative_media
 - **l01_autoencoders_vae** — U: latent spaces. C: VAE on MNIST with a 2D latent. P: ★ move through the latent space, decoder runs in the browser.
@@ -360,10 +360,10 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **c02_research_agent** — an agent with tools and MCP.
 - **c03_train_your_own_llm** — data to a working model with BPE, evaluation and sampling.
 - **c04_semantic_image_search** — CLIP-based search over a folder of images.
-- **c05_secret_word** — U: several agents share a secret word and one does not: deduction, bluffing and voting between language models. C: a game engine, agents with private information, recorded matches. P: ★ the match replayed in a small Three.js world. _(Added 02:41 on alejandro's request; block B21.)_
+- **c05_secret_word** — U: several agents share a secret word and one does not: deduction, bluffing and voting between language models. C: a game engine, agents with private information, recorded matches. P: ★ the match replayed in a small Three.js world. _(Added 02:41 on the project owner's request; block B21.)_
 
 ### m14_java_ai
-_Added 02:41 on alejandro's request: he is a Java programmer. Pure Java, Maven, block B22 (decision 0009)._
+_Added 02:41 on the request of the project owner, a Java programmer. Pure Java, Maven, block B22 (decision 0009)._
 - **l01_calling_models** — U: a model API is an HTTP call with a list of messages. C: a chat client on `java.net.http` with streaming, then an SDK. P: a request and its streamed response.
 - **l02_embeddings_and_rag** — U: vectors, cosine similarity and retrieval in plain Java, then with libraries. C: an in-memory vector index and a RAG pipeline. P: a question followed through retrieval.
 - **l03_tools_and_agents** — U: tool calling as a loop of typed messages. C: a tool-calling agent with records and annotations. P: ★ messages between the JVM and the model, step by step.
@@ -516,7 +516,7 @@ Open models and data confirmed on Hugging Face (ungated): `openai-community/gpt2
 
 ---
 
-## 11. For alejandro in the morning
+## 11. For the project owner in the morning
 
 - Make the repository public and enable Pages (Settings → Pages → Source: GitHub Actions) to get the live site.
 - Confirm or change: licences (MIT + CC BY 4.0), site name, hosting.
