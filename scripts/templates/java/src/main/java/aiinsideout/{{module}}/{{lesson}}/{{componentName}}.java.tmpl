@@ -1,0 +1,27 @@
+package {{javaPackage}};
+
+import java.util.Arrays;
+
+/**
+ * {{title}}: the from-scratch implementation.
+ *
+ * <p>{{summary}}
+ */
+public final class {{componentName}} {
+
+  private {{componentName}}() {}
+
+  // region: core
+  /** TODO(scaffold): replace with the mechanism this lesson explains. */
+  public static double[] example(double[] x) {
+    return Arrays.stream(x).map(value -> 2.0 * value).toArray();
+  }
+
+  // endregion
+
+  public static void main(String[] args) {
+    double[] x = {0.5, -1.0, 2.0};
+    System.out.println("input:  " + Arrays.toString(x));
+    System.out.println("output: " + Arrays.toString(example(x)));
+  }
+}
