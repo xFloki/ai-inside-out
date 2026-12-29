@@ -52,7 +52,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 14 have runnable code and tests. Lessons not built yet are listed as planned.
+**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 15 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -73,7 +73,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | draft | planned |
+| ◐ | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | draft | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
 | ◐ | Classification | Logistic regression, decision boundaries and cross-entropy. | planned | [code](lessons/m01_learning_from_data/l02_classification/) |
 | ◐ | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | planned | [code](lessons/m01_learning_from_data/l03_generalization/) |
 | ○ | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | planned | planned |
