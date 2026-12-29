@@ -7,7 +7,7 @@ import type { Start } from '@lessons/m10_reinforcement_learning/l04_write_a_rewa
 import type { DrawRequest, DrawResult, RunRequest, RunResult } from './python/python';
 import { GROUP, grpo } from './grpo';
 import { STEPS, trainWith, type Round } from './grpo-run';
-import { explainError } from './teacher';
+import { explainError, tellFrame } from './teacher';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const data = (name: string) =>
@@ -59,6 +59,20 @@ describe('the exercise', () => {
       expect(attempt(s.id, s.solution), s.id).toMatchObject({ right: true });
       expect(attempt(s.id, s.starter), s.id).toMatchObject({ right: false });
     }
+  });
+
+  it('lets you watch a call that the unfinished code gets wrong', () => {
+    const answers = (id: string, code: string) => {
+      const { frames } = attempt(id, code).result;
+      return tellFrame(frames.at(-1)!).match(/answer is (.*?)\.( The|$)/)?.[1];
+    };
+    expect(steps.map((s) => [answers(s.id, s.starter), answers(s.id, s.solution)])).toEqual([
+      ['0', '2'],
+      ['[3, 1, 1, 3]', '[1, −1, −1, 1]'],
+      ['[0, 0, 0]', '[−1.414, 0.7071, 0.7071]'],
+      ['0', '0.75'],
+      ['2', '0'],
+    ]);
   });
 
   const others: [string, string][] = [
