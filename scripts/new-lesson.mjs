@@ -20,7 +20,7 @@ import {
   allLessons,
   findLesson,
   lessonUrlPath,
-  normaliseLessonId,
+  normalizeLessonId,
   stripPrefix,
   suggestLessons,
 } from './lib/curriculum.mjs';
@@ -55,7 +55,7 @@ if (positional.length !== 1) {
   die('usage: pnpm new:lesson <lessonId> [--python|--web]   (see `pnpm new:lesson --list`)');
 }
 
-const lessonId = normaliseLessonId(positional[0]);
+const lessonId = normalizeLessonId(positional[0]);
 if (!LESSON_ID.test(lessonId)) {
   die(`"${lessonId}" is not a lesson id. Expected the form m04_transformer/l05_build_a_gpt.`);
 }

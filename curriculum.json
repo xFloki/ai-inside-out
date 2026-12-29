@@ -4,7 +4,7 @@
     {
       "id": "m00_start_here",
       "title": "Start here",
-      "summary": "Orientation: the map of the field and the maths you need.",
+      "summary": "Orientation: the map of the field and the math you need.",
       "lessons": [
         {
           "id": "m00_start_here/l01_map_of_ai",
@@ -16,7 +16,7 @@
         },
         {
           "id": "m00_start_here/l02_math_you_need",
-          "title": "The maths you need",
+          "title": "The math you need",
           "order": 2,
           "block": "B07",
           "star": true,
@@ -27,7 +27,7 @@
     {
       "id": "m01_learning_from_data",
       "title": "Learning from data",
-      "summary": "Classic machine learning: models, loss, and generalisation.",
+      "summary": "Classic machine learning: models, loss, and generalization.",
       "lessons": [
         {
           "id": "m01_learning_from_data/l01_linear_regression",
@@ -47,11 +47,11 @@
         },
         {
           "id": "m01_learning_from_data/l03_generalization",
-          "title": "Generalisation",
+          "title": "Generalization",
           "order": 3,
           "block": "B07",
           "star": true,
-          "summary": "Overfitting, train/validation/test splits, bias and variance, and regularisation."
+          "summary": "Overfitting, train/validation/test splits, bias and variance, and regularization."
         },
         {
           "id": "m01_learning_from_data/l04_classic_algorithms",
@@ -98,7 +98,7 @@
           "order": 4,
           "block": "B08",
           "star": true,
-          "summary": "SGD, momentum, Adam, initialisation, normalisation, dropout, schedules and batch size."
+          "summary": "SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size."
         },
         {
           "id": "m02_neural_networks/l05_cnn",
@@ -125,7 +125,7 @@
       "lessons": [
         {
           "id": "m03_text_to_numbers/l01_tokenization",
-          "title": "Tokenisation",
+          "title": "Tokenization",
           "order": 1,
           "block": "B02",
           "star": true,
@@ -153,14 +153,14 @@
           "order": 4,
           "block": "B02",
           "star": false,
-          "summary": "Choosing models and dimensions, Matryoshka truncation, quantisation and multimodal embeddings."
+          "summary": "Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings."
         }
       ]
     },
     {
       "id": "m04_transformer",
       "title": "The transformer",
-      "summary": "The centre of the course: attention, the block, and a GPT you build and run.",
+      "summary": "The center of the course: attention, the block, and a GPT you build and run.",
       "lessons": [
         {
           "id": "m04_transformer/l01_attention_intuition",
@@ -192,7 +192,7 @@
           "order": 4,
           "block": "B03",
           "star": false,
-          "summary": "The residual stream, normalisation and the MLP; encoder, decoder and encoder-decoder families."
+          "summary": "The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families."
         },
         {
           "id": "m04_transformer/l05_build_a_gpt",
@@ -271,7 +271,7 @@
           "order": 6,
           "block": "B10",
           "star": true,
-          "summary": "Quantisation, distillation, speculative decoding, local runtimes and models in the browser."
+          "summary": "Quantization, distillation, speculative decoding, local runtimes and models in the browser."
         },
         {
           "id": "m05_llms/l07_evaluation",
@@ -357,7 +357,7 @@
           "order": 3,
           "block": "B05",
           "star": true,
-          "summary": "Brute force, IVF, HNSW and product quantisation."
+          "summary": "Brute force, IVF, HNSW and product quantization."
         },
         {
           "id": "m07_rag/l04_hybrid_and_rerank",
@@ -420,7 +420,7 @@
           "order": 4,
           "block": "B14",
           "star": false,
-          "summary": "Workflows versus agents: chaining, routing, parallelisation, orchestrator-workers and evaluator-optimiser."
+          "summary": "Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer."
         },
         {
           "id": "m08_agents/l05_multi_agent",

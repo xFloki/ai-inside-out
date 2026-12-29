@@ -14,6 +14,6 @@ pnpm dev           # the interactive site
 uv run pytest      # the tests behind every lesson
 ```
 
-## Licence
+## License
 
 Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT).
