@@ -1,23 +1,25 @@
 # FW status (web platform, visual kit, reference lesson)
 
-Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 01:45 Europe/Madrid
+Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 03:30 Europe/Madrid
 
 ## Milestones
 
-| Milestone                                                                    | State                     |
-| ---------------------------------------------------------------------------- | ------------------------- |
-| W0 Astro project, tokens, layouts, base-path helpers, curriculum, course map | done                      |
-| W1 design system and kit, `/kit/` gallery, `verify`, `capture`, `shot`       | done                      |
-| W1 `docs/DESIGN.md`, `web/src/kit/README.md`, `web/scripts/README.md`        | done                      |
-| W2 reference lesson                                                          | done, review loop pending |
-| Landing page with a live hero piece                                          | next                      |
-| Search (Pagefind), run-in-browser Python                                     | not started               |
+| Milestone                                                                    | State                          |
+| ---------------------------------------------------------------------------- | ------------------------------ |
+| W0 Astro project, tokens, layouts, base-path helpers, curriculum, course map | done                           |
+| W1 design system and kit, `/kit/` gallery, `verify`, `capture`, `shot`       | done                           |
+| W1 `docs/DESIGN.md`, `web/src/kit/README.md`, `web/scripts/README.md`        | done                           |
+| W2 reference lesson                                                          | done, first review round fixed |
+| Exercises in the kit, module tests, saved progress                           | done                           |
+| Search (Pagefind)                                                            | done                           |
+| Landing page, visual patterns, reference lesson layout                       | moved to FV                    |
+| Run-in-browser Python                                                        | not started                    |
 
 ## Lessons
 
-| Lesson                                       | Python | Page | Verify | Media    | Review  | State |
-| -------------------------------------------- | ------ | ---- | ------ | -------- | ------- | ----- |
-| m01_learning_from_data/l01_linear_regression | done   | done | pass   | captured | pending | ready |
+| Lesson                                       | Python | Page | Verify | Media    | Review                         | State |
+| -------------------------------------------- | ------ | ---- | ------ | -------- | ------------------------------ | ----- |
+| m01_learning_from_data/l01_linear_regression | done   | done | pass   | captured | round 1: 3 must-fix, all fixed | ready |
 
 ## Decisions taken without asking
 
@@ -42,9 +44,15 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 01:45 Europe/Madri
 - **The reference lesson's interactive data** is the exported dataset; "New data" draws a fresh
   seeded set in the browser with the same recipe as `data.py`.
 
+- **Exercises save on this device only** (`localStorage`, key `aio:progress:v1`). A `Predict` is
+  done once the learner commits, right or wrong. A module test passes at 70%.
+- **A module gets a test page when one of its lessons has a `questions.ts`**, so sections can add
+  questions one lesson at a time.
+
 ## Dependencies added (and why)
 
 - `@types/node` (dev): Vitest parity tests read exported JSON with `node:fs`.
+- `pagefind` (dev): the search index, built after the site by `pnpm build`. No runtime service.
 - `katex` pinned to `^0.16.47`: `rehype-katex` renders with 0.16 markup, and the 0.19 stylesheet
   did not match it (reported by B03).
 - `@huggingface/transformers` `^4.4.0`: optional in-browser models, as planned. Load it with a
@@ -66,5 +74,5 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 01:45 Europe/Madri
   They are warnings only; a kit-wide move to attachments is not done.
 - `chart/Tooltip.svelte` flips near the right edge but does not clamp itself; `LineChart` and
   `Scatter` work around it.
-- The reference lesson has not been through the reviewer agents yet.
-- No Pagefind search and no Pyodide yet.
+- No Pyodide yet: Python runs from the repository, not in the page.
+- `aria-live` announcements were checked by reading the region's text, not with a screen reader.
