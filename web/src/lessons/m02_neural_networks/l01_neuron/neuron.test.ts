@@ -7,15 +7,29 @@ import {
   countCorrect,
   decisionSegment,
   neuron,
+  perceptronPass,
   tinyNetwork,
   weightedSum,
   type ActivationName,
   type TinyNetwork,
 } from './neuron';
 
-const DATA = new URL('../../../../public/data/m02_neural_networks/l01_neuron/', import.meta.url);
-const read = <T>(name: string): T =>
-  JSON.parse(readFileSync(new URL(name, DATA), 'utf8')).data as T;
+// The real exported files, so these tests fail if the export and the page drift apart.
+const dataDir = new URL('../../../../public/data/m02_neural_networks/l01_neuron/', import.meta.url);
+const loadJson = (name: string) =>
+  JSON.parse(readFileSync(new URL(name, dataDir), 'utf8')) as { data: unknown };
+const activationsFile = loadJson('activations.json');
+const gatesFile = loadJson('gates.json');
+const pointsFile = loadJson('points.json');
+const xorFile = loadJson('xor_network.json');
+
+const FILES = {
+  'activations.json': activationsFile,
+  'gates.json': gatesFile,
+  'points.json': pointsFile,
+  'xor_network.json': xorFile,
+} as const;
+const read = <T>(name: keyof typeof FILES): T => FILES[name].data as unknown as T;
 const NAMES: ActivationName[] = ['step', 'sigmoid', 'tanh', 'relu'];
 
 describe('browser neuron against the NumPy export', () => {
@@ -63,6 +77,34 @@ describe('browser neuron against the NumPy export', () => {
         for (let b = -3; b <= 3; b += 0.25)
           best = Math.max(best, countCorrect(inputs, gates.xor.targets, [w1, w2], b));
     expect(best).toBe(3);
+  });
+
+  it('the perceptron rule replays the exported history, pass by pass', () => {
+    const { inputs, gates } = read<{
+      inputs: number[][];
+      gates: Record<
+        string,
+        { targets: number[]; history: { w: number[]; b: number; mistakes: number }[] }
+      >;
+    }>('gates.json');
+    for (const gate of Object.values(gates)) {
+      let state = { w: [0, 0], b: 0, mistakes: 0 };
+      for (const entry of gate.history) {
+        state = perceptronPass(inputs, gate.targets, state.w, state.b);
+        expect(state).toEqual({ w: entry.w, b: entry.b, mistakes: entry.mistakes });
+      }
+    }
+  });
+
+  it('the two clusters of the playground can be separated by the perceptron rule', () => {
+    const { points } = read<{ points: { x: number[][]; y: number[] } }>('points.json');
+    let state = { w: [0, 0], b: 0, mistakes: 1 };
+    let passes = 0;
+    while (state.mistakes > 0 && passes < 100) {
+      state = perceptronPass(points.x, points.y, state.w, state.b);
+      passes++;
+    }
+    expect(state.mistakes).toBe(0);
   });
 
   it('the hand-wired XOR network, with and without its hidden activation', () => {

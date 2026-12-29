@@ -74,7 +74,14 @@ const EXTRA_OWNERSHIP = {
     /^web\/src\/lessons\/m04_transformer\/_shared\/gpt\//,
   ],
   B06: [/^lessons\/common\/llm[^/]*\.py$/, /^lessons\/common\/test_llm[^/]*\.py$/],
+  // The Java module is one Maven reactor: its parent pom and helper module belong to its block.
+  B22: [/^lessons\/m14_java_ai\//],
+  // FV is the visual layer (prose patterns, lesson shell, landing page). It shares web/ with FW;
+  // the two threads agreed the file split between themselves.
+  FV: [/^web\//, /^docs\/(DESIGN|PATTERNS)\.md$/, /^docs\/research\//],
 };
+// Blocks that own no lesson of their own.
+const PLATFORM_BLOCKS = ['FV'];
 // Commit subjects that may touch shared files (the "smallest fix" rule).
 const SHARED_FIX = /^fix\((kit|harness|web|docs)\)!?: /;
 
@@ -146,6 +153,8 @@ const RULES = {
     'curriculum.json and web/src/data/curriculum.ts list the same lessons and blocks',
   'unknown-lesson': 'every lesson folder and page is a lesson id from curriculum.json',
   'python-structure': 'a lesson folder has __init__.py, README.md and at least one test_*.py',
+  'java-structure':
+    'a Java lesson is a Maven module with pom.xml, README.md, code and a *Test.java, and no target/',
   'python-names': 'no file or folder shadows a standard-library module',
   'python-imports': 'a lesson imports only itself, lessons.common and third-party packages',
   'export-data': 'data on disk comes from an export.py, and an export.py has data on disk',
@@ -233,7 +242,7 @@ function listDir(relative) {
 function walk(relative) {
   const out = [];
   for (const entry of listDir(relative)) {
-    if (entry === '__pycache__' || entry === 'node_modules' || entry === '.DS_Store') continue;
+    if (['__pycache__', 'node_modules', '.DS_Store', 'target'].includes(entry)) continue;
     const child = `${relative}/${entry}`;
     if (isDir(child)) out.push(...walk(child));
     else out.push(child);
@@ -595,13 +604,82 @@ function checkStrayFolders() {
 
 // ------------------------------------------------------------------ per-lesson rules
 
+const isJava = (id) => lessonsById.get(id)?.language === 'java';
+/** The file that writes a lesson's data: export.py, or the Export class of a Java lesson. */
+function exporterOf(id) {
+  const dir = `lessons/${id}`;
+  if (!isJava(id)) return exists(`${dir}/export.py`) ? `${dir}/export.py` : null;
+  return walk(dir).find((f) => /\/src\/main\/java\/.*\/Export\w*\.java$/.test(f)) ?? null;
+}
+
+function checkJava(id) {
+  const dir = `lessons/${id}`;
+  const moduleDir = `lessons/${id.split('/')[0]}`;
+  const lessonFolder = id.split('/')[1];
+  const names = walk(dir).map((f) => f.slice(dir.length + 1));
+  const problem = (file, message, fix) => error('java-structure', id, file, null, message, fix);
+
+  if (!exists(`${moduleDir}/pom.xml`))
+    problem(
+      moduleDir,
+      'The Java module has no parent pom.xml.',
+      'Java lessons are modules of one Maven reactor. See lessons/AGENTS.md, "Java lessons".',
+    );
+  else if (!read(`${moduleDir}/pom.xml`).includes(`<module>${lessonFolder}</module>`))
+    problem(
+      `${moduleDir}/pom.xml`,
+      `The parent pom does not list <module>${lessonFolder}</module>, so Maven never builds or tests this lesson.`,
+      `Add <module>${lessonFolder}</module> to the <modules> of ${moduleDir}/pom.xml.`,
+    );
+  if (!names.includes('pom.xml'))
+    problem(
+      dir,
+      'Missing pom.xml.',
+      `Run \`pnpm new:lesson ${id} --python\` (it creates the Java files for a Java lesson and adds missing ones only).`,
+    );
+  const main = names.filter((n) => n.startsWith('src/main/java/') && n.endsWith('.java'));
+  const tests = names.filter((n) => n.startsWith('src/test/java/') && /Test\.java$/.test(n));
+  if (main.length && tests.length === 0)
+    problem(
+      dir,
+      'The lesson has code but no *Test.java under src/test/java.',
+      'Add a JUnit test that checks something a learner could verify by hand. Tests run offline: use a scripted model, never a real API.',
+    );
+  for (const name of names) {
+    if (name.endsWith('.py'))
+      problem(
+        `${dir}/${name}`,
+        'A Java lesson has no Python files.',
+        'Write the export as an Export class that calls aiinsideout.common.DataExport, and remove this file.',
+      );
+    if (name.endsWith('.class') || name.endsWith('.jar'))
+      problem(
+        `${dir}/${name}`,
+        'Compiled output is committed.',
+        'Remove it; build output is never committed.',
+      );
+  }
+  let tracked = '';
+  try {
+    tracked = git('ls-files', '--', `${dir}/target`);
+  } catch {
+    // not a git checkout (the doctor's own fixtures): nothing can be committed
+  }
+  if (tracked)
+    problem(`${dir}/target`, 'target/ is committed.', `Run \`git rm -r --cached ${dir}/target\`.`);
+  for (const name of [...main, ...tests])
+    checkScaffoldTodos(id, `${dir}/${name}`, read(`${dir}/${name}`));
+}
+
 function checkPython(id, lesson) {
   const dir = `lessons/${id}`;
   if (!isDir(dir)) return;
   const files = walk(dir);
   const names = files.map((f) => f.slice(dir.length + 1));
+  const java = isJava(id);
+  if (java) checkJava(id);
 
-  if (!names.includes('__init__.py'))
+  if (!java && !names.includes('__init__.py'))
     error(
       'python-structure',
       id,
@@ -610,7 +688,7 @@ function checkPython(id, lesson) {
       'Missing __init__.py.',
       `Create ${dir}/__init__.py with a one-line docstring (or run \`pnpm new:lesson ${id} --python\`, which adds missing files only).`,
     );
-  if (!exists(`lessons/${id.split('/')[0]}/__init__.py`))
+  if (!java && !exists(`lessons/${id.split('/')[0]}/__init__.py`))
     error(
       'python-structure',
       id,
@@ -628,7 +706,8 @@ function checkPython(id, lesson) {
       'Missing README.md.',
       `Run \`pnpm new:lesson ${id} --python\` to create it from the template, then fill it in.`,
     );
-  const pythonFiles = names.filter((n) => n.endsWith('.py'));
+  // A Java lesson has no Python: checkJava already reported any .py file it found.
+  const pythonFiles = java ? [] : names.filter((n) => n.endsWith('.py'));
   const hasCode = pythonFiles.some(
     (n) => n !== '__init__.py' && !path.basename(n).startsWith('test_'),
   );
@@ -643,7 +722,7 @@ function checkPython(id, lesson) {
     );
   }
 
-  for (const name of names) {
+  for (const name of java ? [] : names) {
     for (const part of name.split('/')) {
       const stem = part.replace(/\.py$/, '');
       if ((part.endsWith('.py') || !part.includes('.')) && STDLIB_SHADOWS.has(stem)) {
@@ -703,14 +782,15 @@ function checkPython(id, lesson) {
         'The README has no "# Title" heading.',
         `Start it with "# ${lesson?.title ?? 'Lesson title'}".`,
       );
-    if (!/^## Run it\b/im.test(text) || !/uv run /.test(text))
+    const runner = java ? 'mvn' : 'uv run';
+    if (!/^## Run it\b/im.test(text) || !text.includes(`${runner} `))
       error(
         'readme',
         id,
         file,
         null,
-        'The README has no "## Run it" section with `uv run` commands.',
-        'Add a "## Run it" section with the exact commands (demo, export, tests) and the expected output. See scripts/templates/python/README.md.tmpl.',
+        `The README has no "## Run it" section with \`${runner}\` commands.`,
+        `Add a "## Run it" section with the exact commands (demo, export, tests) and the expected output. See scripts/templates/${java ? 'java' : 'python'}/README.md.tmpl.`,
       );
     const urlPath = `/${id
       .split('/')
@@ -769,14 +849,17 @@ function checkPython(id, lesson) {
 
   // export.py <-> data
   const dataFiles = walk(`web/public/data/${id}`);
-  if (names.includes('export.py') && dataFiles.length === 0) {
+  const exporter = exporterOf(id);
+  if (exporter && dataFiles.length === 0) {
     (isFinished(id) ? error : warn)(
       'export-data',
       id,
-      `${dir}/export.py`,
+      exporter,
       null,
-      `export.py exists but web/public/data/${id}/ is empty.`,
-      `Run \`uv run python -m ${own}.export\` and commit the files it writes.`,
+      `${path.basename(exporter)} exists but web/public/data/${id}/ is empty.`,
+      java
+        ? "Run the Export class (the command is in the lesson's README) and commit the files it writes."
+        : `Run \`uv run python -m ${own}.export\` and commit the files it writes.`,
     );
   }
 }
@@ -785,14 +868,16 @@ function checkData(id) {
   const dir = `web/public/data/${id}`;
   const files = walk(dir);
   if (files.length === 0) return;
-  if (!exists(`lessons/${id}/export.py`)) {
+  if (!exporterOf(id)) {
     error(
       'export-data',
       id,
       dir,
       null,
-      'There is data for this lesson but no export.py that produces it.',
-      `Every data file is written by lessons/${id}/export.py through lessons.common.export, so it can be regenerated. Never add data by hand.`,
+      `There is data for this lesson but no ${isJava(id) ? 'Export class' : 'export.py'} that produces it.`,
+      isJava(id)
+        ? `Every data file is written by an Export class under lessons/${id}/src/main/java through aiinsideout.common.DataExport, so it can be regenerated. Never add data by hand.`
+        : `Every data file is written by lessons/${id}/export.py through lessons.common.export, so it can be regenerated. Never add data by hand.`,
     );
   }
   let total = 0;
@@ -1404,7 +1489,7 @@ function checkComponents(id, files, { shared = false } = {}) {
 
     // raw colors
     const colorFix =
-      'Lesson components use design tokens only: var(--c-token | --c-vector | --c-attention | --c-param | --c-grad | --c-prob | --c-tool) for data, and the surface tokens for everything else. For a tint, use color-mix(in oklab, var(--c-vector) 30%, transparent). For canvas, read the token with the kit helper. See docs/DESIGN.md.';
+      'Lesson components use design tokens only: var(--c-token | --c-vector | --c-attention | --c-param | --c-grad | --c-prob | --c-tool) for data, and the surface tokens for everything else. For a tint, use color-mix(in oklab, var(--c-vector) 30%, transparent). In SVG or inline styles use kindVar(kind), kindMix(kind, strength) or signMix(value) from @kit. For canvas, read the color with readToken(element, "--grid") or kindColor(element, kind) from @kit and redraw with onThemeChange. See docs/DESIGN.md.';
     if (!isTest) {
       scan(
         text,
@@ -1606,7 +1691,7 @@ function ownedBy(block) {
 }
 
 function checkOwnership(block) {
-  const known = new Set([...lessonsById.values()].map((l) => l.block));
+  const known = new Set([...[...lessonsById.values()].map((l) => l.block), ...PLATFORM_BLOCKS]);
   if (!known.has(block))
     usage(
       `--block ${block}: no lesson in curriculum.json belongs to that block (known: ${[...known].sort().join(', ')})`,

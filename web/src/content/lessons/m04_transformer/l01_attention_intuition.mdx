@@ -1,24 +1,261 @@
 ---
 title: Attention, intuitively
-summary: Each token asks a question and collects answers from the others. Watch it happen inside GPT-2.
+summary: Each token asks a question and collects answers from the others. Watch real attention heads of GPT-2, then compute one lookup by hand with a query, keys and values.
 module: m04_transformer
 order: 1
 block: B03
 level: core
 prerequisites: []
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
-import SoftLookup from '@lessons/m04_transformer/l01_attention_intuition/SoftLookup.svelte';
+import { Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
 import AttentionExplorer from '@lessons/m04_transformer/l01_attention_intuition/AttentionExplorer.svelte';
+import SoftLookup from '@lessons/m04_transformer/l01_attention_intuition/SoftLookup.svelte';
 
-Read this sentence: _The animal didn't cross the street because it was too tired._ What does "it" refer to?
+Read this sentence: _The animal didn't cross the street because it was too tired._ You know at
+once what "it" is. A language model reads a list of <Term id="token">tokens</Term>, and the token
+"it" is the same in every sentence ever written. So how does the model find out what "it" means in
+this one? Below, GPT-2 does it. Press play.
 
 <AttentionExplorer client:visible />
 
 ## The idea in one sentence
 
-Draft.
+<Term id="attention">Attention</Term> lets every token ask a question, score all the other tokens by
+how well they answer it, and take home a blend of what they offer, weighted by those scores.
+
+## Intuition
+
+A Python dictionary answers a lookup in the strictest way there is. You hand it a key, it finds the
+one entry whose key is identical, and it returns that entry's value. A key that is off by one
+letter gets you a `KeyError`.
+
+Attention is a dictionary with soft edges. Take the token "it" and four earlier tokens of the
+sentence. Give each earlier token a **key**: two hand-made numbers that say "am I a thing?" and
+"am I alive?". Give "it" a **query** that asks for a living thing, $\mathbf{q} = [1, 1]$. Then
+multiply query and key number by number and add up:
+
+| Token   | Key $\mathbf{k}$ | $\mathbf{q} \cdot \mathbf{k}$ |
+| ------- | ---------------- | ----------------------------- |
+| animal  | $[2, 2]$         | $4$                           |
+| street  | $[2, -2]$        | $0$                           |
+| cross   | $[-2, 0]$        | $-2$                          |
+| because | $[-2, -2]$       | $-4$                          |
+
+This <Term id="dot-product">dot product</Term> is large when two vectors point the same way, so
+"animal" is the best match. A dictionary would now return the entry for "animal" and nothing else.
+Attention turns the four numbers into four weights that sum to 1, here 0.93, 0.05, 0.01 and 0.003,
+and returns that mix of all four entries.
 
 <SoftLookup client:visible />
+
+The analogy is exact about the roles: a query asks, keys are matched, values are returned. It stops
+being true in two places. Attention never fails, because every query gets a blend of something.
+And nothing in it is a hard choice, so a small change in a query or a key causes a small change in
+the result. That second property is what lets <Term id="gradient-descent">gradient descent</Term>
+learn the queries and the keys.
+
+## Inside
+
+Each token carries three vectors. Its **query** says what it is looking for. Its **key** says what
+it can be found by. Its **value** is what it hands over when it is picked. In a real model all
+three are computed from the token's <Term id="embedding">embedding</Term> by learned matrices,
+which is the subject of the [next lesson](../self-attention/). Here they are written by hand, so
+that you can check every number.
+
+**Step 1: score.** Compare the query with every key.
+
+$$
+s_j = \frac{\mathbf{q} \cdot \mathbf{k}_j}{\sqrt{d_k}}
+$$
+
+This is the dot product from the table, divided by the square root of the key width $d_k$. The
+keys here have 2 numbers, so "animal" scores $4 / \sqrt{2} = 2.83$, and the others 0, −1.41 and
+−2.83. The division keeps the scores in the same range whatever the width. "Pitfalls" says what
+happens without it.
+
+**Step 2: weights.** Pass the scores through <Term id="softmax">softmax</Term>, the function that
+turns any list of numbers into positive numbers that sum to 1.
+
+$$
+w_j = \frac{e^{s_j}}{\sum_i e^{s_i}}
+$$
+
+The largest score takes most of the weight, but no weight is ever exactly 0. For "it" the weights
+are 0.93 on "animal", 0.05 on "street", 0.01 on "cross" and 0.003 on "because".
+
+**Step 3: blend.** Add up the values, each multiplied by its weight.
+
+$$
+\mathbf{o} = \sum_j w_j \mathbf{v}_j
+$$
+
+The value of "animal" is $[1, 0, 0]$, the value of "street" is $[0, 1, 0]$, and the other two
+tokens share $[0, 0, 1]$. The output is $[0.93, 0.05, 0.02]$: mostly what "animal" had to give.
+The model adds this vector to its representation of "it". From here on, "it" carries some of the
+animal with it.
+
+With the queries, keys and values of all tokens stacked as the rows of $Q$, $K$ and $V$, the three
+steps fit on one line:
+
+$$
+\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V
+$$
+
+Row $i$ of the result is the blend that token $i$ takes home.
+
+### What a trained model does with it
+
+GPT-2 small has 12 layers with 12 **attention heads** each. A head is one complete copy of the
+three steps, with its own learned way of producing queries, keys and values. The model runs 144
+different lookups over the same sentence, and nobody told any of them what to look for. In the
+piece at the top, layers and heads are counted from 0, as research papers do.
+
+- **Layer 4, head 3** answers the question this page opened with. From "it", it puts 0.92 of its
+  weight on "animal". On another sentence the same head goes from "are" to "keys" with 0.86 and
+  skips the nearer "cabinet".
+- **Layer 4, head 11** ignores meaning. Every token looks at the token just before it.
+- **Layer 9, head 9** looks from the final "to" back at "Mary", with 0.66. That is the name the
+  sentence has not repeated, and GPT-2 goes on to predict `" Mary"` with probability 0.68.
+- **Layer 5, head 5**, on the second "urs" of "Dursley", looks at "ley" with 0.98: the token that
+  followed "urs" the first time. On a sentence with no repetition it parks 0.98 of its weight on
+  the start token, a marker that the model sees before the first word.
+
+So this is how the model finds out what "it" means: "it" asks, "animal" answers, and the vector of
+"it" is updated with what "animal" offers.
+
+## Code
+
+The whole mechanism is three lines of NumPy, one per step. Look at the shapes in the comments:
+one row per query, one column per key.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l01_attention_intuition/attention.py"
+  region="attention"
+  title="Attention from scratch"
+/>
+
+For contrast, the strict dictionary is the same score followed by `argmax` instead of softmax.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l01_attention_intuition/attention.py"
+  region="hard_lookup"
+  title="A dictionary keeps only the best match"
+/>
+
+**With real libraries.** You rarely write attention yourself, but you can ask any model for its
+weights. In `transformers`, `output_attentions=True` returns one tensor per layer. Stacked, they
+have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i`
+puts on tokens 0 to `i`. This function produced every number in the piece at the top.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l01_attention_intuition/gpt2_traces.py"
+  region="trace"
+  title="Reading the attention weights of GPT-2"
+/>
+
+## Pitfalls
+
+- **Reading a weight as an explanation.** A weight says where a head looked, not what the model
+  did with what it found. Layer 10, head 7 puts 0.82 on "Mary" in the same sentence, and Wang et
+  al. (2022) show that this head lowers the probability of `" Mary"`. An attention map is a clue to
+  test, not a proof.
+- **Forgetting that the weights must sum to 1.** A head with nothing useful to find still has to
+  spend its weight somewhere. Trained models learn a resting place, in GPT-2 often the start token.
+  A bright line to the start token means "no match", not "the start token matters".
+- **Dropping the $\sqrt{d_k}$.** Dot products grow with the width of the vectors. Large scores push
+  softmax to a single 1 and a row of 0s, where gradients are close to 0 and learning stalls. Drag
+  "Query strength" to 4 in the second piece and watch the weights collapse onto one token.
+- **Mixing up keys and values.** The key decides whether a token is picked. The value decides what
+  it hands over. They are different vectors, so what a token contributes can be unrelated to the
+  reason it was found.
+- **Assuming that attention knows word order.** Nothing in the three steps uses the position of a
+  token. Shuffle the keys together with their values and every query gets the same blend. Order
+  has to be added separately, in the [lesson on position](../position/).
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="attention-softmax"
+  question="A query scores three keys 2.0, 2.0 and -10. Which weights come out of softmax, rounded to two digits?"
+  options={['0.50, 0.50, 0.00', '0.33, 0.33, 0.33', '1.00, 0.00, 0.00', '0.40, 0.40, 0.20']}
+  answer={0}
+  explain="Equal scores get equal weights. The third score is 12 lower, and e to the power of -12 is about 0.000006, so its weight rounds to 0 without being exactly 0."
+  explanations={[
+    '',
+    'Softmax is uniform only when all the scores are equal.',
+    'The two best keys have the same score, so neither can win alone.',
+    'A gap of 12 in the score is a factor of about 160,000 in the weight, far more than 2.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="attention-previous-token"
+  question="In the piece at the top, choose the sentence `keys`, layer 4 and head 11, then point at the token `are`. Where does the weight go?"
+  options={[
+    'To `cabinet`, the token just before it',
+    'To `keys`, the subject of the verb',
+    'To the start token',
+    'It is spread evenly over the sentence',
+  ]}
+  answer={0}
+  explain="Head 11 of layer 4 is a previous-token head: every token puts almost all of its weight one step back. It does this whatever the words are."
+  explanations={[
+    '',
+    'That is what head 3 of the same layer does. Head 11 does not use meaning.',
+    'Heads park on the start token when they find no match. This head always has one.',
+    'Try it: one line carries a weight of 1.00.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="attention-zero-query"
+  question="Set the query strength to 0 in the second piece. Every token gets a weight of 0.25. Why?"
+  options={[
+    'A query of zeros scores every key 0, and softmax of equal scores is uniform',
+    'The keys are all set to zero',
+    'Softmax is switched off when the query is weak',
+    'The values of the four tokens are averaged before the lookup',
+  ]}
+  answer={0}
+  explain="The strength multiplies the query. At 0 every dot product is 0, so all four scores are equal and softmax splits the weight evenly: 1 / 4 each."
+  explanations={[
+    '',
+    'The keys never change in this piece. Only the query does.',
+    'Softmax always runs. It gives equal weights because it gets equal scores.',
+    'The values are only used in the last step, after the weights exist.',
+  ]}
+/>
+
+<Exercise title="Turn attention back into a dictionary" difficulty="practice">
+  In `attention.py`, multiply the scores by 100 before the softmax and run the hand-made example
+  again. Compare the output with `hard_lookup`.
+
+  <Fragment slot="hint">
+    Run `attention.py` before and after the change (the command is in the lesson README) and
+    compare the printed weights.
+  </Fragment>
+  <Fragment slot="solution">
+    The weights become 1, 0, 0, 0 and the output equals the value of "animal", which is what
+    `hard_lookup` returns. A dictionary is attention with infinitely sharp scores. A test in `test_attention.py` checks this.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Vaswani et al., _Attention Is All You Need_ (2017),
+  [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Section 3.2 defines the three steps of this
+  page under the name scaled dot-product attention.
+- Bahdanau, Cho and Bengio, _Neural Machine Translation by Jointly Learning to Align and Translate_
+  (2014), [arXiv:1409.0473](https://arxiv.org/abs/1409.0473). Where attention first appeared, as
+  an addition to a recurrent network. Read it for the original motivation.
+- Wang et al., _Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2
+  small_ (2022), [arXiv:2211.00593](https://arxiv.org/abs/2211.00593). The source of the "Mary and
+  John" sentence, and a careful study of what its heads do, including the ones that work against
+  the right answer.

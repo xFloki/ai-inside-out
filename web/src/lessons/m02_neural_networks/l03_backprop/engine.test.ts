@@ -11,10 +11,14 @@ import {
   type Update,
 } from './engine';
 
-const FILE = new URL(
-  '../../../../public/data/m02_neural_networks/l03_backprop/graphs.json',
+// The real exported files, so these tests fail if the export and the page drift apart.
+const dataDir = new URL(
+  '../../../../public/data/m02_neural_networks/l03_backprop/',
   import.meta.url,
 );
+const loadJson = (name: string) =>
+  JSON.parse(readFileSync(new URL(name, dataDir), 'utf8')) as { data: unknown };
+const graphsFile = loadJson('graphs.json');
 
 interface Exported extends Graph {
   title: string;
@@ -23,7 +27,7 @@ interface Exported extends Graph {
   update: Update;
 }
 
-const exported = JSON.parse(readFileSync(FILE, 'utf8')).data as {
+const exported = graphsFile.data as unknown as {
   order: ExampleName[];
   graphs: Record<ExampleName, Exported>;
 };

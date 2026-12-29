@@ -5,7 +5,24 @@ that shows what happens inside, a clear technical explanation, and small runnabl
 from scratch. From a single neuron to transformers, RAG and agents.
 
 <!-- gallery:start -->
-_Captured animations of the interactive pieces appear here as lessons are finished._
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/start-here/math-you-need/"><img src="web/public/media/m00_start_here/l02_math_you_need/matrix-playground.gif" alt="The math you need: animated capture of the interactive piece" width="100%"></a><br><sub><b>The math you need</b><br>Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/"><img src="web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif" alt="Linear regression: animated capture of the interactive piece" width="100%"></a><br><sub><b>Linear regression</b><br>A model is a function with knobs, loss measures error, and gradient descent turns the knobs.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/"><img src="web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif" alt="Generalization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Generalization</b><br>Overfitting, train/validation/test splits, bias and variance, and regularization.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/mlp/"><img src="web/public/media/m02_neural_networks/l02_mlp/mlp-playground.gif" alt="Multilayer perceptrons: animated capture of the interactive piece" width="100%"></a><br><sub><b>Multilayer perceptrons</b><br>Layers compose simple features into complex ones.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/backprop/"><img src="web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif" alt="Backpropagation: animated capture of the interactive piece" width="100%"></a><br><sub><b>Backpropagation</b><br>The chain rule on a computation graph, and how autograd automates it.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
+</tr>
+</table>
+
+<sub>Every animation above is a capture of a piece you can play with on the site, made with `pnpm capture`.</sub>
 <!-- gallery:end -->
 
 ## What is in here
@@ -52,69 +69,69 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 16 have runnable code and tests. Lessons not built yet are listed as planned.
+**13 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
 ● built  ◐ in progress  ○ planned  ★ has a star piece (captured as an animation)
 
-<details>
-<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(0/2)</sub></summary>
+<details open>
+<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(2/2)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | A map of AI | How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents. | planned | [code](lessons/m00_start_here/l01_map_of_ai/) |
-| ◐ | ★ The math you need | Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions. | planned | [code](lessons/m00_start_here/l02_math_you_need/) |
+| ● | A map of AI | How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents. | [open](https://xfloki.github.io/ai-inside-out/start-here/map-of-ai/) | [code](lessons/m00_start_here/l01_map_of_ai/) |
+| ● | ★ The math you need | Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions. | [open](https://xfloki.github.io/ai-inside-out/start-here/math-you-need/) | [code](lessons/m00_start_here/l02_math_you_need/) |
 
 </details>
 
-<details>
-<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(0/4)</sub></summary>
+<details open>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(3/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | draft | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
-| ◐ | Classification | Logistic regression, decision boundaries and cross-entropy. | planned | [code](lessons/m01_learning_from_data/l02_classification/) |
-| ◐ | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | planned | [code](lessons/m01_learning_from_data/l03_generalization/) |
+| ● | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/) | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
+| ● | Classification | Logistic regression, decision boundaries and cross-entropy. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classification/) | [code](lessons/m01_learning_from_data/l02_classification/) |
+| ● | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/) | [code](lessons/m01_learning_from_data/l03_generalization/) |
 | ○ | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | planned | planned |
 
 </details>
 
-<details>
-<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(0/6)</sub></summary>
+<details open>
+<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(3/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | The neuron | A weighted sum plus an activation, and why non-linearity matters. | planned | [code](lessons/m02_neural_networks/l01_neuron/) |
-| ◐ | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | planned | [code](lessons/m02_neural_networks/l02_mlp/) |
-| ◐ | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | planned | [code](lessons/m02_neural_networks/l03_backprop/) |
-| ○ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | planned |
-| ○ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | planned |
-| ○ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | planned |
+| ● | The neuron | A weighted sum plus an activation, and why non-linearity matters. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/neuron/) | [code](lessons/m02_neural_networks/l01_neuron/) |
+| ● | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/mlp/) | [code](lessons/m02_neural_networks/l02_mlp/) |
+| ● | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | [open](https://xfloki.github.io/ai-inside-out/neural-networks/backprop/) | [code](lessons/m02_neural_networks/l03_backprop/) |
+| ◐ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | [code](lessons/m02_neural_networks/l04_training_in_practice/) |
+| ◐ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | [code](lessons/m02_neural_networks/l05_cnn/) |
+| ◐ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | [code](lessons/m02_neural_networks/l06_sequences/) |
 
 </details>
 
-<details>
-<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(0/4)</sub></summary>
+<details open>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(1/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | planned | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
+| ● | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/) | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
 | ◐ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
 | ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
 | ◐ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
 
 </details>
 
-<details>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(0/7)</sub></summary>
+<details open>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(4/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | draft | [code](lessons/m04_transformer/l01_attention_intuition/) |
-| ◐ | ★ Self-attention | The full computation, masking and multiple heads. | draft | [code](lessons/m04_transformer/l02_self_attention/) |
-| ◐ | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | draft | [code](lessons/m04_transformer/l03_position/) |
-| ◐ | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | draft | [code](lessons/m04_transformer/l04_transformer_block/) |
+| ● | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | [open](https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/) | [code](lessons/m04_transformer/l01_attention_intuition/) |
+| ● | ★ Self-attention | The full computation, masking and multiple heads. | [open](https://xfloki.github.io/ai-inside-out/transformer/self-attention/) | [code](lessons/m04_transformer/l02_self_attention/) |
+| ● | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | [open](https://xfloki.github.io/ai-inside-out/transformer/position/) | [code](lessons/m04_transformer/l03_position/) |
+| ● | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | [open](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/) | [code](lessons/m04_transformer/l04_transformer_block/) |
 | ○ | ★ Build a GPT | The whole model end to end, and what training changes. | planned | planned |
 | ○ | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | planned | planned |
 | ○ | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | planned | planned |
@@ -138,14 +155,15 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(0/4)</sub></summary>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(0/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ○ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | planned |
 | ○ | ★ Structured output | JSON schemas and constrained decoding. | planned | planned |
 | ○ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | planned | planned |
-| ○ | Tool use | Function calling as a loop of structured messages. | planned | planned |
+| ◐ | Tool use | Function calling as a loop of structured messages. | planned | [code](lessons/m06_working_with_llms/l04_tool_use/) |
+| ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
 
 </details>
 
@@ -154,27 +172,29 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | ★ RAG from scratch | Chunk, embed, retrieve, generate. | planned | planned |
-| ○ | Chunking | Size, overlap and structure-aware splitting. | planned | planned |
-| ○ | ★ Vector search | Brute force, IVF, HNSW and product quantization. | planned | planned |
-| ○ | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | planned | planned |
+| ◐ | ★ RAG from scratch | Chunk, embed, retrieve, generate. | planned | [code](lessons/m07_rag/l01_rag_from_scratch/) |
+| ◐ | Chunking | Size, overlap and structure-aware splitting. | planned | [code](lessons/m07_rag/l02_chunking/) |
+| ◐ | ★ Vector search | Brute force, IVF, HNSW and product quantization. | planned | [code](lessons/m07_rag/l03_vector_search/) |
+| ◐ | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | planned | [code](lessons/m07_rag/l04_hybrid_and_rerank/) |
 | ○ | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | planned | planned |
 | ○ | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | planned | planned |
 
 </details>
 
 <details>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(0/7)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(0/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | ★ The agent loop | An agent is a model, tools and a loop. | planned | planned |
-| ○ | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | planned | planned |
-| ○ | Memory | Short and long-term memory, memory files and compaction. | planned | planned |
-| ○ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | planned |
-| ○ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | planned |
-| ○ | Coding agents and computer use | Coding agents, computer use and skills. | planned | planned |
-| ○ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | planned |
+| ◐ | ★ The agent loop | An agent is a model, tools and a loop. | planned | [code](lessons/m08_agents/l01_agent_loop/) |
+| ◐ | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | planned | [code](lessons/m08_agents/l02_mcp/) |
+| ◐ | Memory | Short and long-term memory, memory files and compaction. | planned | [code](lessons/m08_agents/l03_memory/) |
+| ◐ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | [code](lessons/m08_agents/l04_patterns/) |
+| ◐ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | [code](lessons/m08_agents/l05_multi_agent/) |
+| ◐ | Coding agents and computer use | Coding agents, computer use and skills. | planned | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
+| ◐ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | [code](lessons/m08_agents/l07_agent_safety/) |
+| ○ | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | planned | planned |
+| ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
 
 </details>
 
@@ -228,7 +248,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(0/4)</sub></summary>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(0/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -236,6 +256,20 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
 | ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
 | ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
+| ○ | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(0/5)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | Calling a model from Java | A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK. | planned | planned |
+| ○ | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | planned | planned |
+| ○ | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | planned | planned |
+| ○ | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | planned | planned |
+| ○ | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | planned | planned |
 
 </details>
 <!-- course-map:end -->
