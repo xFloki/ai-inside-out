@@ -279,7 +279,7 @@ For contrast, a lookup that keeps only the best match is the same score followed
 
 ### With real libraries
 
-You rarely write attention yourself, but you can ask any model for its weights. In `transformers`, load the model with `attn_implementation="eager"` and call it with `output_attentions=True`: you get one tensor per layer. Without the first setting, GPT-2 uses a faster routine that never hands out the weights, and you get an empty tuple. Stacked, and with the batch axis dropped, they have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i` puts on tokens 0 to `i`. This function produced every number in the piece at the top.
+You rarely write attention yourself, but you can ask any model for its weights. In `transformers`, load the model with `attn_implementation="eager"` and call it with `output_attentions=True`: you get one weight tensor per layer. Without the first setting, GPT-2 uses a faster routine that never hands out the weights, and you get an empty tuple. Stacked, and with the batch axis dropped, the tensors have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i` puts on tokens 0 to `i`. This function produced every number in the piece at the top.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l01_attention_intuition/gpt2_traces.py"
