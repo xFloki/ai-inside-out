@@ -66,4 +66,10 @@ describe('timeline helpers', () => {
     const offsets = staggerOffsets([0, 50, 53, 56, 58], ['a', 'a', 'a', 'a', 'b'], 9, 6);
     expect(offsets).toEqual([0, -6, 6, -6, 0]);
   });
+
+  it('walks a run through more levels when asked', () => {
+    const xs = [0, 4, 8, 12, 16];
+    const lanes = xs.map(() => 'a');
+    expect(staggerOffsets(xs, lanes, 9, 5, [-1, 1, -3, 3])).toEqual([-5, 5, -15, 15, -5]);
+  });
 });
