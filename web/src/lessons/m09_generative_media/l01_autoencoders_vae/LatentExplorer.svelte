@@ -1,10 +1,10 @@
 <!--
   The star piece of the lesson: walk through a latent space and watch the decoder work.
 
-  Left: where 2,000 test digits land in the two-number latent space (each drawn as
-  its label). Right: the image the decoder produces for the probe's two numbers,
+  Left: where 2,000 test digits land in the two-number latent space (each drawn as a
+  dot, some with their label). Right: the image the decoder produces for the probe's two numbers,
   computed in the browser on every move. The scene's timeline is a tour from the
-  average code of one digit to the next; dragging the probe leaves the tour.
+  typical code of one digit to the next; dragging the probe leaves the tour.
   Switching to the plain autoencoder shows the same picture without the KL term.
 
   Data: latents.json and decoder_<model>.bin from the lesson's export.py.
@@ -34,6 +34,7 @@
     decode,
     decoderFrom,
     neighbors,
+    spreadOut,
     tourPoint,
     viewDomain,
     type Latents,
@@ -90,11 +91,11 @@
   const fromDigit = $derived(tl.step);
   const toDigit = $derived((tl.step + 1) % STOPS);
   const probe = $derived<Point>(
-    manual ?? (space ? tourPoint(space.class_centers, tl.step, tl.atEnd ? 1 : tl.stepT) : [0, 0]),
+    manual ?? (space ? tourPoint(space.typical, tl.step, tl.atEnd ? 1 : tl.stepT) : [0, 0]),
   );
   const pixels = $derived(decoder ? decode(decoder, probe[0], probe[1]) : null);
   const around = $derived(space && latents ? neighbors(space, latents.labels, probe) : null);
-  // "Empty" means: no test digit was encoded within 2% of the view's width.
+  // A visible gap: none of the drawn codes is within 2% of the view's width.
   const inGap = $derived(around !== null && around.nearest > 0.02 * (domain[1] - domain[0]));
   const resting = $derived(!manual && !tl.atEnd && tl.stepT <= 0.2);
 
@@ -102,28 +103,88 @@
     p.grid(ticks);
     const { ctx } = p;
     if (space && latents) {
-      ctx.font = `10px ${p.token('--font-mono')}`;
+      // Every code as a dot, then a few of them as their digit, spread out so they stay readable.
+      const flat = new Float32Array(latents.n * 2);
+      for (let i = 0; i < latents.n; i++) {
+        flat[i * 2] = space.z1[i];
+        flat[i * 2 + 1] = space.z2[i];
+      }
+      p.dots(flat, latents.n, p.color('vector'), 1.6, 0.4);
+    }
+    const drawLabels = () => {
+      if (!space || !latents) return;
+      ctx.font = `600 13px ${p.token('--font-mono')}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = p.token('--surface');
       ctx.fillStyle = p.color('vector');
-      ctx.globalAlpha = 0.5;
-      for (let i = 0; i < latents.n; i++) {
-        ctx.fillText(String(latents.labels[i]), p.x(space.z1[i]), p.y(space.z2[i]));
+      for (const i of spreadOut(space, (20 * (domain[1] - domain[0])) / p.size)) {
+        const x = p.x(space.z1[i]);
+        const y = p.y(space.z2[i]);
+        // No label cut by the frame or hidden under the probe; its dot is still there.
+        if (Math.min(x, y, p.size - x, p.size - y) < 9) continue;
+        if (Math.hypot(x - p.x(probe[0]), y - p.y(probe[1])) < 16) continue;
+        ctx.strokeText(String(latents.labels[i]), x, y);
+        ctx.fillText(String(latents.labels[i]), x, y);
       }
-      ctx.globalAlpha = 1;
-    }
-    if (showPrior) {
+    };
+    const drawRings = () => {
+      if (!showPrior) return;
       // Where z ~ N(0, I) falls: 1, 2 and 3 standard deviations around the origin.
-      ctx.strokeStyle = p.token('--text-2');
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 4]);
-      for (const radius of [1, 2, 3]) {
+      // On the autoencoder's huge map only the outer ring is large enough to draw.
+      const unit = p.x(1) - p.x(0);
+      const radii = unit > 20 ? [1, 2, 3] : [3];
+      ctx.lineJoin = 'round';
+      for (const radius of radii) {
         ctx.beginPath();
-        ctx.arc(p.x(0), p.y(0), p.x(radius) - p.x(0), 0, 2 * Math.PI);
+        ctx.arc(p.x(0), p.y(0), radius * unit, 0, 2 * Math.PI);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = p.token('--surface');
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = p.token(radii.length === 1 ? '--text' : '--text-3');
+        ctx.lineWidth = radii.length === 1 ? 2 : 1.25;
         ctx.stroke();
       }
       ctx.setLineDash([]);
-    }
+      if (radii.length === 1) {
+        // Name the small ring, with a leader line into the empty corner of the map.
+        const angle = Math.PI / 4;
+        const edge = 3 * unit;
+        const x0 = p.x(0) + Math.cos(angle) * edge;
+        const y0 = p.y(0) + Math.sin(angle) * edge;
+        const x1 = p.size * 0.74;
+        const y1 = p.size * 0.74;
+        for (const [style, width] of [
+          ['--surface', 5],
+          ['--text', 1.25],
+        ] as const) {
+          ctx.strokeStyle = p.token(style);
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.stroke();
+        }
+        ctx.font = `12px ${p.token('--font-mono')}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = p.token('--surface');
+        ctx.fillStyle = p.token('--text');
+        ctx.strokeText('N(0, I), 3 std', x1, y1 + 5);
+        ctx.fillText('N(0, I), 3 std', x1, y1 + 5);
+      }
+    };
+    // Large rings go under the labels; the autoencoder's single small one goes on top.
+    const big = p.x(1) - p.x(0) > 20;
+    if (big) drawRings();
+    drawLabels();
+    if (!big) drawRings();
+    p.axes('z₁', 'z₂');
     // The probe: a ring with a center dot, in ink so it reads on any background.
     const px = p.x(probe[0]);
     const py = p.y(probe[1]);
@@ -179,7 +240,7 @@
 >
   <Scene timeline={tl} {ready} autoplay>
     {#snippet children()}
-      <div class="panels" class:is-wide={wide} use:stage.observe>
+      <div class="panels" class:is-wide={wide} style:--map={`${mapSize}px`} use:stage.observe>
         <section class="panel map" aria-label="The latent space">
           <header>
             <h4>The latent space: every digit is two numbers</h4>
@@ -190,7 +251,7 @@
             point={probe}
             onpoint={moveProbe}
             maxSize={mapSize}
-            label={`Latent space of the ${model === 'vae' ? 'VAE' : 'plain autoencoder'}: 2,000 test digits drawn at their codes. The probe is at z1 ${fmt(probe[0])}, z2 ${fmt(probe[1])}. Drag or use the arrow keys to move it.`}
+            label={`Latent space of the ${model === 'vae' ? 'VAE' : 'plain autoencoder'}: 2,000 test digits drawn as dots at their codes, some with their label. The probe is at z1 ${fmt(probe[0])}, z2 ${fmt(probe[1])}. Drag or use the arrow keys to move it.`}
           />
         </section>
         <section class="panel out" aria-label="The decoded image">
@@ -203,7 +264,7 @@
               kind="prob"
               size={imageSize}
               label={around
-                ? `The image decoded from the probe. The nearest codes are mostly ${around.label}s.`
+                ? `The image decoded from the probe. The most common digit among the nearest codes is ${around.label}.`
                 : 'The decoded image'}
             />
             <p class="z">
@@ -218,14 +279,18 @@
       {#if !ready}
         Loading the decoder…
       {:else if manual && inGap}
-        No test digit was encoded near this point. The decoder still draws something, but it was
-        never trained on codes from here.
+        None of the 2,000 digits drawn here is close to this point. The decoder still draws an
+        image: it has no way to say "nothing lives here".
       {:else if manual}
-        The nearest codes belong mostly to {around?.label}s ({around?.votes} of {around?.k}). The
-        decoder turned these two numbers into 784 pixels just now, in your browser.
+        {#if around && around.votes > around.k / 2}
+          The nearest codes belong mostly to {around.label}s ({around.votes} of {around.k}).
+        {:else}
+          The nearest codes are mixed; the most common is {around?.label} ({around?.votes} of {around?.k}).
+        {/if}
+        The decoder turned these two numbers into 784 pixels just now, in your browser.
       {:else if resting}
-        The probe sits on the average code of the {fromDigit}s. This image was never in the data:
-        the decoder drew it from two numbers.
+        The probe sits on a typical code of the {fromDigit}s. The decoder draws this image from two
+        numbers and nothing else.
       {:else}
         Sliding from the {fromDigit}s to the {toDigit}s. Every point on the way decodes to an image,
         and neighboring points decode to similar images.
@@ -246,10 +311,16 @@
     />
     <Legend
       items={[
-        { kind: 'vector', label: 'codes of test digits, drawn as their label' },
+        { kind: 'vector', label: '2,000 test digits, some labeled', mark: 'dot' },
         { kind: 'prob', label: 'probe and decoded image', mark: 'dot' },
         ...(showPrior
-          ? [{ kind: 'neutral' as const, label: 'N(0, I): 1, 2, 3 std', mark: 'dash' as const }]
+          ? [
+              {
+                kind: 'neutral' as const,
+                label: model === 'vae' ? 'N(0, I): 1, 2, 3 std' : 'N(0, I): 3 std',
+                mark: 'dash' as const,
+              },
+            ]
           : []),
       ]}
     />
@@ -270,7 +341,7 @@
     align-items: start;
   }
   .panels.is-wide {
-    grid-template-columns: minmax(0, 30rem) auto;
+    grid-template-columns: minmax(0, var(--map)) auto;
     justify-content: center;
   }
   .panel {
