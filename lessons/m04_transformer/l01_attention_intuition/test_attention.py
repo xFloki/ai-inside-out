@@ -87,3 +87,7 @@ def test_export_toy_writes_what_the_page_reads(tmp_data_dir):
     assert toy["tokens"] == ["animal", "street", "cross", "because"]
     assert toy["weights"][0] == pytest.approx(0.92853)
     assert toy["hard_output"] == [1.0, 0.0, 0.0]
+    # Ask for "a thing that is not alive" instead and "street" wins.
+    not_alive = toy["queries"][1]
+    assert not_alive["query"] == [1.0, -1.0]
+    assert int(np.argmax(not_alive["weights"])) == toy["tokens"].index("street")

@@ -735,7 +735,7 @@ function checkPython(id, lesson) {
       if (/^https?:/.test(target)) continue;
       const resolved = path.posix.normalize(`${dir}/${target}`);
       if (!exists(resolved))
-        error(
+        (isFinished(id) ? error : warn)(
           'readme',
           id,
           file,

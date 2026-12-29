@@ -12,21 +12,33 @@ You are given a lesson id such as `m04_transformer/l05_build_a_gpt`. Work from t
 
 ## Prepare
 
-1. Read `docs/DESIGN.md`: the "paper and instruments" concept, the data palette and its meanings,
-   type, layout and motion rules, and what every piece must have.
-2. Look at the reference lesson's screenshots first, so you know the standard: run
-   `pnpm verify m01_learning_from_data/l01_linear_regression` and open the PNGs it lists.
-3. Produce fresh screenshots of the lesson under review: `pnpm verify <lessonId>`. It prints
-   where it wrote them (desktop, 360 px mobile, dark theme). If it fails, that is a must-fix:
-   report the error and stop.
-4. Open **every** screenshot with the Read tool. For long pages, also look at the cropped piece
-   screenshots if verify wrote them.
-5. If `web/public/media/<lessonId>/` has captured media, extract five frames of each scene and
+1. Read `docs/DESIGN.md` and `web/src/kit/README.md`: the "paper and instruments" concept, the
+   data palette and its meanings, type, layout and motion rules, and what every piece must have.
+2. Other agents may be building in the same checkout, so use your own build folder and output
+   folder for everything you run (the scripts are described in `web/scripts/README.md`):
+
+   ```bash
+   export AIO_DIST=/tmp/visual-review/dist
+   pnpm verify m01_learning_from_data/l01_linear_regression <lessonId> --out /tmp/visual-review/shots
+   ```
+
+   That builds once and writes, for the reference lesson and for the lesson under review,
+   `desktop.png`, `mobile.png` (360 px) and `dark.png`, plus one `piece-<id>-desktop.png` and
+   `piece-<id>-mobile.png` per piece, under `/tmp/visual-review/shots/<lessonId>/`. If verify
+   reports a failure for the lesson under review, that is a must-fix: quote it.
+
+3. Open **every** screenshot of the lesson under review with the Read tool, and the reference
+   lesson's `desktop.png` and `mobile.png` first, so you know the standard. Full-page screenshots
+   are tall: also open the per-piece crops, where details are readable.
+4. If `web/public/media/<lessonId>/` has captured media, pull five frames out of each MP4 and
    open them:
-   `ffmpeg -v error -i web/public/media/<id>/<name>.mp4 -vf "select='not(mod(n,max(1\,floor(N/5))))'" -vsync 0 -frames:v 5 /tmp/frames-%d.png`
-   (if `N` is not available in your ffmpeg, use `-vf fps=1/2` instead). The frames must differ
-   from each other in a way that shows the mechanism progressing; a scene whose frames look the
-   same is a must-fix.
+
+   ```bash
+   ffmpeg -v error -i web/public/media/<lessonId>/<piece>.mp4 -vf fps=5/8 -frames:v 5 /tmp/visual-review/<piece>-%d.png
+   ```
+
+   The frames must differ from each other in a way that shows the mechanism progressing. A scene
+   whose frames look the same, or whose first frame is empty, is a must-fix.
 
 ## Look for
 

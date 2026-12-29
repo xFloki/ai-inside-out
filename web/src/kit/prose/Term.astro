@@ -1,0 +1,205 @@
+---
+/**
+ * Term: a word linked to its glossary entry, with the one-sentence definition
+ * in a note that appears on hover and on keyboard focus (CSS only).
+ *
+ *   import { Term } from '@kit/prose';
+ *
+ *   The <Term id="gradient">gradient</Term> says which way is uphill.
+ *   <Term id="learning-rate" />            (prints the glossary's own wording)
+ *
+ * Use it the first time a term appears in a lesson, not every time.
+ * The id must exist in src/data/glossary.ts, otherwise the build stops.
+ */
+import { glossary, glossaryIds, isGlossaryId, type GlossaryId } from '@/data/glossary';
+import { href } from '@core/paths';
+
+interface Props {
+  /** Key of the entry in src/data/glossary.ts, e.g. "gradient-descent". */
+  id: GlossaryId;
+}
+
+const { id } = Astro.props as { id: string };
+
+if (!isGlossaryId(id)) {
+  const distance = (a: string, b: string) => {
+    const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let diagonal = row[0];
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const above = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+        diagonal = above;
+      }
+    }
+    return row[b.length];
+  };
+  const wanted = String(id);
+  const close = glossaryIds
+    .map((known) => ({
+      known,
+      d: known.includes(wanted) || wanted.includes(known) ? 0 : distance(wanted, known),
+    }))
+    .filter((c) => c.d <= Math.max(2, Math.floor(wanted.length / 3)))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 4)
+    .map((c) => `"${c.known}"`);
+  throw new Error(
+    `Term: there is no glossary entry with id "${wanted}" (used on ${Astro.url.pathname}). ` +
+      `Add the entry to web/src/data/glossary.ts or fix the id.` +
+      (close.length > 0 ? ` Did you mean ${close.join(' or ')}?` : ''),
+  );
+}
+
+const entry = glossary[id];
+
+// A number that is unique on the page: it ties the link to its note
+// (aria-describedby) and names the CSS anchor the note is positioned against.
+const store = globalThis as typeof globalThis & { __aioTermCount?: Map<string, number> };
+const counts = (store.__aioTermCount ??= new Map<string, number>());
+const n = (counts.get(Astro.url.pathname) ?? 0) + 1;
+counts.set(Astro.url.pathname, n);
+const noteId = `term-note-${n}`;
+
+const hasText = Astro.slots.has('default');
+---
+
+<span class="term" style={`--term-anchor: --term-${n}`}>
+  <a class="term-link" href={href('/glossary/') + '#' + id} aria-describedby={noteId}>
+    {hasText ? <slot /> : entry.term.toLowerCase()}
+  </a>
+  <span class="term-note" role="tooltip">
+    <span class="term-card">
+      <span class="term-name">{entry.term}</span>
+      <span class="term-def" id={noteId}>
+        {entry.short}
+      </span>
+    </span>
+  </span>
+</span>
+
+<style>
+  .term-link {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 0.11em;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--text-3);
+  }
+  .term-link:hover,
+  .term-link:focus-visible {
+    text-decoration-style: solid;
+    text-decoration-thickness: 0.09em;
+    text-decoration-color: currentColor;
+  }
+
+  /* The note. It is not rendered until the word is hovered or focused, so each
+     time it opens it is placed afresh. Without CSS anchor positioning it sits
+     under the line the word is on, flush with the left edge of the paragraph
+     (see the global rule below), so it can never leave the column. */
+  .term-note {
+    --note-w: min(23rem, 100vw - 2 * var(--gutter));
+    display: none;
+    position: absolute;
+    z-index: 60;
+    left: 0;
+    width: min(100%, var(--note-w));
+    /* Invisible strips above and below the card: the pointer can travel from
+       the word to the note without the note closing. */
+    padding-block: 0.3rem;
+    opacity: 0;
+    visibility: hidden;
+    /* Closing: a short pause, a quick fade, then the note is removed. */
+    transition:
+      opacity var(--t-fast) var(--ease) 80ms,
+      visibility 0s linear 200ms,
+      display 0s linear 200ms;
+    transition-behavior: allow-discrete;
+  }
+  .term:hover > .term-note,
+  .term:focus-within > .term-note {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+  }
+  /* Opening on hover waits 200ms, so the note does not flash when the pointer
+     only passes over the word. Keyboard focus opens it at once. */
+  .term:hover > .term-note {
+    transition:
+      opacity var(--t-fast) var(--ease) 200ms,
+      visibility 0s linear 200ms;
+  }
+  .term:focus-within > .term-note {
+    transition: none;
+  }
+  @starting-style {
+    .term:hover > .term-note {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .term-card {
+    display: block;
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--surface-raised);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-page);
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-align: left;
+    text-wrap: pretty;
+    white-space: normal;
+  }
+  .term-name {
+    display: block;
+    margin-bottom: var(--sp-1);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  .term-def {
+    display: block;
+  }
+
+  /* With anchor positioning the note hangs under the word itself, is held
+     inside the viewport, and opens above the word near the bottom of the screen. */
+  @supports (anchor-name: --a) and (position-try-fallbacks: flip-block) {
+    .term-link {
+      anchor-name: var(--term-anchor);
+    }
+    .term-note {
+      position: fixed;
+      position-anchor: var(--term-anchor);
+      top: anchor(bottom);
+      left: max(var(--gutter), min(anchor(left), 100vw - var(--note-w) - var(--gutter)));
+      width: var(--note-w);
+      position-try-fallbacks: flip-block;
+    }
+  }
+
+  @media print {
+    .term-note {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Fallback placement (no anchor positioning): the block the word sits in
+     becomes the note's frame of reference. */
+  :where(p, li, dd, dt, td, th, figcaption, blockquote, summary):has(.term) {
+    position: relative;
+  }
+</style>

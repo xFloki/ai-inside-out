@@ -62,7 +62,7 @@ function mod(id: string, title: string, tagline: string, rows: Row[]): ModuleSpe
 }
 
 export const curriculum: ModuleSpec[] = [
-  mod('m00_start_here', 'Start here', 'A map of the field and the maths you will actually use.', [
+  mod('m00_start_here', 'Start here', 'A map of the field and the math you will actually use.', [
     [
       'l01_map_of_ai',
       'A map of AI',
@@ -74,7 +74,7 @@ export const curriculum: ModuleSpec[] = [
     ],
     [
       'l02_math_you_need',
-      'The maths you need',
+      'The math you need',
       'B07',
       1,
       'Vectors, the dot product, matrices as transformations, derivatives as slopes, probability distributions.',
@@ -86,7 +86,7 @@ export const curriculum: ModuleSpec[] = [
   mod(
     'm01_learning_from_data',
     'Learning from data',
-    'Classic machine learning: models, loss and generalisation.',
+    'Classic machine learning: models, loss and generalization.',
     [
       [
         'l01_linear_regression',
@@ -108,12 +108,12 @@ export const curriculum: ModuleSpec[] = [
       ],
       [
         'l03_generalization',
-        'Generalisation',
+        'Generalization',
         'B07',
         1,
-        'Overfitting, train/validation/test splits, bias and variance, regularisation.',
+        'Overfitting, train/validation/test splits, bias and variance, regularization.',
         'Polynomial fits with a validation curve.',
-        'Degree and regularisation sliders with train and validation error side by side.',
+        'Degree and regularization sliders with train and validation error side by side.',
       ],
       [
         'l04_classic_algorithms',
@@ -164,9 +164,9 @@ export const curriculum: ModuleSpec[] = [
         'Training in practice',
         'B08',
         1,
-        'SGD, momentum, Adam, initialisation, normalisation, dropout, schedules and batch size.',
-        'Optimisers from scratch.',
-        'An optimiser race on loss surfaces.',
+        'SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size.',
+        'Optimizers from scratch.',
+        'An optimizer race on loss surfaces.',
       ],
       [
         'l05_cnn',
@@ -179,7 +179,7 @@ export const curriculum: ModuleSpec[] = [
       ],
       [
         'l06_sequences',
-        'Sequences and recurrence',
+        'Sequences',
         'B08',
         0,
         'RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared.',
@@ -196,7 +196,7 @@ export const curriculum: ModuleSpec[] = [
     [
       [
         'l01_tokenization',
-        'Tokenisation',
+        'Tokenization',
         'B02',
         1,
         'Characters, words and subwords; byte-pair encoding; why token counts matter.',
@@ -210,7 +210,7 @@ export const curriculum: ModuleSpec[] = [
         1,
         'Meaning as direction and distance; word2vec.',
         'Skip-gram with negative sampling on a small corpus.',
-        'A 2D map of real word vectors with neighbours and analogies.',
+        'A 2D map of real word vectors with neighbors and analogies.',
       ],
       [
         'l03_sentence_embeddings',
@@ -219,14 +219,14 @@ export const curriculum: ModuleSpec[] = [
         0,
         'Sentence vectors, cosine similarity and semantic search.',
         'Embed and search with all-MiniLM-L6-v2.',
-        'Type a sentence and see its nearest neighbours.',
+        'Type a sentence and see its nearest neighbors.',
       ],
       [
         'l04_embeddings_in_practice',
         'Embeddings in practice',
         'B02',
         0,
-        'Choosing models and dimensions, Matryoshka truncation, quantisation, multimodal embeddings.',
+        'Choosing models and dimensions, Matryoshka truncation, quantization, multimodal embeddings.',
         'Measure recall as dimensions and precision are cut.',
         'A quality against size trade-off explorer.',
       ],
@@ -236,7 +236,7 @@ export const curriculum: ModuleSpec[] = [
   mod(
     'm04_transformer',
     'The transformer',
-    'The centre of the course: attention, the block, and a GPT you can open.',
+    'The center of the course: attention, the block, and a GPT you can open.',
     [
       [
         'l01_attention_intuition',
@@ -270,7 +270,7 @@ export const curriculum: ModuleSpec[] = [
         'The transformer block',
         'B03',
         0,
-        'The residual stream, normalisation and the MLP; encoder, decoder and encoder–decoder families.',
+        'The residual stream, normalization and the MLP; encoder, decoder and encoder–decoder families.',
         'A transformer block in PyTorch.',
         'The residual stream as a river that each layer writes into.',
       ],
@@ -285,7 +285,7 @@ export const curriculum: ModuleSpec[] = [
       ],
       [
         'l06_generation',
-        'Generation and sampling',
+        'Generation',
         'B04',
         1,
         'From logits to text: temperature, top-k, top-p, repetition penalty, beam search.',
@@ -359,9 +359,9 @@ export const curriculum: ModuleSpec[] = [
         'Efficient inference',
         'B10',
         1,
-        'Quantisation, distillation, speculative decoding, local runtimes and models in the browser.',
-        'Quantise weights by hand and measure the error.',
-        'A quantisation explorer: bits slider, weight histogram, output drift.',
+        'Quantization, distillation, speculative decoding, local runtimes and models in the browser.',
+        'Quantize weights by hand and measure the error.',
+        'A quantization explorer: bits slider, weight histogram, output drift.',
       ],
       [
         'l07_evaluation',
@@ -456,7 +456,7 @@ export const curriculum: ModuleSpec[] = [
         'Vector search',
         'B05',
         1,
-        'Brute force, IVF, HNSW and product quantisation.',
+        'Brute force, IVF, HNSW and product quantization.',
         'HNSW from scratch.',
         'An HNSW search hopping through the graph.',
       ],
@@ -524,10 +524,10 @@ export const curriculum: ModuleSpec[] = [
       ],
       [
         'l04_patterns',
-        'Workflow and agent patterns',
+        'Agent patterns',
         'B14',
         0,
-        'Chaining, routing, parallelisation, orchestrator–workers and evaluator–optimiser.',
+        'Chaining, routing, parallelization, orchestrator–workers and evaluator–optimizer.',
         'Each pattern in a few lines.',
         'A pattern gallery of animated flow diagrams.',
       ],
@@ -555,8 +555,8 @@ export const curriculum: ModuleSpec[] = [
         'B14',
         1,
         'Prompt injection, sandboxing, permissions, human approval and evaluating agents.',
-        'An injection attempt and defences on a simulated tool.',
-        'An injection demo with defences you can switch on and off.',
+        'An injection attempt and defenses on a simulated tool.',
+        'An injection demo with defenses you can switch on and off.',
       ],
     ],
   ),
@@ -635,7 +635,7 @@ export const curriculum: ModuleSpec[] = [
   mod(
     'm10_reinforcement_learning',
     'Reinforcement learning',
-    'Learning from reward instead of labelled answers.',
+    'Learning from reward instead of labeled answers.',
     [
       [
         'l01_q_learning',

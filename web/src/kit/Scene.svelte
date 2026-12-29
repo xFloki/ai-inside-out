@@ -41,6 +41,8 @@
     children: Snippet<[Timeline]>;
     /** Text under the stage; usually a few <Step> blocks. */
     caption?: Snippet<[Timeline]>;
+    /** Replaces the "3/8 Label" position text at the right of the transport. */
+    position?: Snippet<[Timeline]>;
   }
 
   let {
@@ -54,6 +56,7 @@
     speeds = false,
     children,
     caption,
+    position,
   }: Props = $props();
 
   // svelte-ignore state_referenced_locally
@@ -233,7 +236,7 @@
       {/if}
 
       <div class="scrub" style:--p={tl.progress}>
-        {#if stepped}
+        {#if stepped && tl.stepCount <= 16}
           <div class="ticks" aria-hidden="true">
             {#each { length: tl.stepCount - 1 } as _, i (i)}
               <span style:left={`${((i + 1) / tl.stepCount) * 100}%`}></span>
@@ -255,7 +258,9 @@
       </div>
 
       <span class="where">
-        {#if stepped}
+        {#if position}
+          {@render position(tl)}
+        {:else if stepped}
           <span class="where-n">{tl.step + 1}/{tl.stepCount}</span>
           {#if tl.stepLabel}<span class="where-label">{tl.stepLabel}</span>{/if}
         {:else}
@@ -422,6 +427,14 @@
   }
   .rate {
     min-width: 2.6rem;
+  }
+  /* In a film the transport would only be noise: the picture and its caption stay. */
+  :global(.instrument.is-capture) .transport {
+    display: none;
+  }
+  :global(.instrument.is-capture) .caption {
+    font-size: 1.25rem;
+    min-height: 3.2em;
   }
   @media (max-width: 34rem) {
     .where-label {

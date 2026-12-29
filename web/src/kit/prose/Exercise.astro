@@ -1,0 +1,223 @@
+---
+/**
+ * Exercise: a task the learner does themselves, with an optional hint and an
+ * optional solution that stay folded until asked for.
+ *
+ *   import { Exercise } from '@kit/prose';
+ *
+ *   <Exercise title="Find the largest stable learning rate" difficulty="practice">
+ *     Run `gradient_descent.py` with a learning rate of 0.5, 1.0 and 1.5.
+ *     At which value does the loss start to grow?
+ *
+ *     <Fragment slot="hint">Print the loss at every step, not only the last one.</Fragment>
+ *     <Fragment slot="solution">It diverges just above 1.0, because …</Fragment>
+ *   </Exercise>
+ *
+ * In MDX, leave a blank line before a slot's content if it has several
+ * paragraphs or a code block.
+ */
+interface Props {
+  /** What the learner is asked to do, as a short heading. */
+  title: string;
+  /** "warm-up": a few minutes. "practice": the main exercise. "stretch": goes beyond the lesson. */
+  difficulty?: 'warm-up' | 'practice' | 'stretch';
+}
+
+const LEVELS = { 'warm-up': 1, practice: 2, stretch: 3 } as const;
+
+const { title, difficulty } = Astro.props;
+if (!title) throw new Error(`Exercise: the "title" prop is missing (on ${Astro.url.pathname}).`);
+if (difficulty !== undefined && !(difficulty in LEVELS)) {
+  throw new Error(
+    `Exercise: unknown difficulty "${difficulty}". Use one of: ${Object.keys(LEVELS).join(', ')}.`,
+  );
+}
+const level = difficulty ? LEVELS[difficulty] : 0;
+const hasHint = Astro.slots.has('hint');
+const hasSolution = Astro.slots.has('solution');
+---
+
+<section class="exercise">
+  <p class="kind">
+    <svg class="mark" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      <path
+        d="M2 10 10 2M10 2H4.5M10 2v5.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+    </svg>
+    <span>Exercise</span>
+    {difficulty && (
+      <span class="level">
+        <span class="pips" aria-hidden="true">
+          {[1, 2, 3].map((i) => (
+            <i class:list={{ on: i <= level }} />
+          ))}
+        </span>
+        <span>{difficulty}</span>
+      </span>
+    )}
+  </p>
+  <h3 class="title">{title}</h3>
+  <div class="body">
+    <slot />
+  </div>
+  {(hasHint || hasSolution) && (
+    <div class="folds">
+      {hasHint && (
+        <details>
+          <summary>
+            <span class="show">Show a hint</span>
+            <span class="hide">Hide the hint</span>
+          </summary>
+          <div class="body fold">
+            <slot name="hint" />
+          </div>
+        </details>
+      )}
+      {hasSolution && (
+        <details>
+          <summary>
+            <span class="show">Show a solution</span>
+            <span class="hide">Hide the solution</span>
+          </summary>
+          <div class="body fold">
+            <slot name="solution" />
+          </div>
+        </details>
+      )}
+    </div>
+  )}
+</section>
+
+<style>
+  .exercise {
+    margin-block: var(--sp-6);
+    padding-block: var(--sp-4) 0;
+    border-top: 2px solid var(--line-strong);
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 1rem;
+    line-height: 1.58;
+  }
+  .kind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) 0.55em;
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+  .mark {
+    flex: none;
+    color: var(--text);
+  }
+  .level {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    margin-left: auto;
+  }
+  .pips {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .pips i {
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--text-2);
+    border-radius: 1px;
+  }
+  .pips i.on {
+    background: var(--text);
+    border-color: var(--text);
+  }
+  .title {
+    margin-top: var(--sp-2);
+    font-size: var(--fs-3);
+    line-height: 1.22;
+    letter-spacing: -0.008em;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  .body {
+    margin-top: var(--sp-3);
+  }
+  .body > :global(* + *) {
+    margin-top: var(--sp-3);
+  }
+  .body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .body :global(pre) {
+    margin-block: var(--sp-3);
+  }
+  .exercise > .body {
+    padding-bottom: var(--sp-4);
+  }
+
+  details {
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-height: 2.75rem;
+    padding-block: var(--sp-2);
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--text);
+    user-select: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus that turns into a minus: two strokes drawn with gradients. */
+  summary::before {
+    content: '';
+    flex: none;
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  }
+  details[open] > summary::before {
+    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+  }
+  summary:hover .show,
+  summary:hover .hide {
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+  }
+  summary:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+  }
+  .hide,
+  details[open] > summary .show {
+    display: none;
+  }
+  details[open] > summary .hide {
+    display: inline;
+  }
+  .fold {
+    margin-top: 0;
+    padding: 0 0 var(--sp-4) calc(11px + var(--sp-3));
+  }
+  @media (max-width: 30rem) {
+    .fold {
+      padding-left: 0;
+    }
+  }
+</style>

@@ -48,11 +48,11 @@ What current practice converges on (sources below, read in December 2026):
 Two things were tried and scoped down:
 
 - The edit-time hook only fires when a Claude Code session is started inside the repository
-  folder. Sessions started one folder above do not load the repository's `.claude/` settings, so
-  the commit hook and CI are the gate and the edit hook is a shortcut. The hook formats Python but
+  folder. The commit hook and CI are the gate; the edit hook is a shortcut. It formats Python but
   only reports on other files, because reformatting a file under an agent makes its next edit miss.
-- Skills and agents under `.claude/` have the same limitation, so `AGENTS.md` says to read the
-  file and follow it when the skill or agent is not registered.
+- Skills and agents under `.claude/` are picked up when a session works inside the repository
+  folder, but a session that starts one folder above may not have them at first. `AGENTS.md`
+  therefore says to read the file and follow it when a skill or agent is not registered.
 
 ## Consequences
 

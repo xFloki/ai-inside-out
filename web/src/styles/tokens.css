@@ -7,7 +7,7 @@
  *
  * Rule of the system: chrome is monochrome (ink on paper); hue always means
  * data. The seven --c-* hues each stand for one kind of thing across the whole
- * course. Components use tokens only, never raw colour values.
+ * course. Components use tokens only, never raw color values.
  *
  * Reference: docs/DESIGN.md
  */
@@ -41,7 +41,7 @@
 
   /* ── Data palette on an instrument (luminous) ────────────
      Validated on #0e1519 with the dataviz validator, all pairs:
-     worst colour-blind ΔE 9.2 (target ≥ 8), contrast ≥ 4.6:1. */
+     worst color-blind ΔE 9.2 (target ≥ 8), contrast ≥ 4.6:1. */
   --lum-token: #d1a741; /* text, tokens, raw input */
   --lum-vector: #6de5f6; /* embeddings, activations, hidden states */
   --lum-attention: #c754a7; /* attention, connections, retrieval links */
