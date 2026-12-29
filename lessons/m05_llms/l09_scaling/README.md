@@ -57,7 +57,7 @@ pass, 4 for the backward pass. So a compute budget $C$ fixes the product of mode
 $C \approx 6ND$, and `steps_for_budget` turns a budget and a size into a number of steps of 2,048
 characters. `run_all` trains seven sizes, from 6,416 to 1,268,480 parameters, at four budgets from
 $3 \times 10^{11}$ to $10^{13}$ FLOPs, and scores each on the last 10% of Tiny Shakespeare, which it
-never trains on. Small models stop learning; large ones run out of steps. `best_size` fits a
+never trains on. Small models are too small to hold what they read; large ones run out of steps. `best_size` fits a
 parabola to loss against log size through the best run and its neighbors, and `power_law` fits a
 straight line on log-log axes through the best points of the three smaller budgets.
 

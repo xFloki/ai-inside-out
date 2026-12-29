@@ -10,8 +10,8 @@ GPT of this lesson, trained four times for 3,000 steps:
 * clean: on the training text only;
 * leaked once / leaked four times: the first 100 passages of the exam are pasted into the
   training text once, or four times;
-* leaked, lowercased: the same 100 passages four times, but in lowercase, so that a check for
-  copied text does not find them.
+* leaked, lowercased: the same 100 passages four times, but in lowercase. This looks like a way
+  to hide them from a check for copied text, yet the check still finds 82 of the 100.
 
 The score is reported separately for the leaked half and the other half. Results are cached in
 ``.cache/m05_llms/l09_scaling/contamination.json``; ``export.py`` copies them for the page.
