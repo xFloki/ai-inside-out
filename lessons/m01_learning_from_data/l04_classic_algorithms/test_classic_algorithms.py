@@ -104,3 +104,22 @@ def test_no_direction_keeps_more_variance_than_the_principal_one() -> None:
     kept = [np.var(X @ [np.cos(a), np.sin(a)]) for a in angles]
     assert abs(np.argmax(kept) - flowers["angle"]) <= 0.5
     assert max(kept) <= flowers["variance"][0] + 1e-9
+
+
+def test_the_exported_regions_cover_the_plane_and_answer_like_the_tree():
+    from lessons.m01_learning_from_data.l04_classic_algorithms.export import EXTENT, leaf_boxes
+
+    X, y, _, _ = moons()
+    tree = grow(X, y, 4)
+    boxes = np.array(leaf_boxes(tree))
+    area = (boxes[:, 1] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 2])
+    assert np.isclose(area.sum(), (2 * EXTENT) ** 2)
+    middles = np.stack([boxes[:, :2].mean(axis=1), boxes[:, 2:4].mean(axis=1)], axis=1)
+    assert np.allclose(100 * tree_proba(tree, middles), boxes[:, 4], atol=0.5)
+
+
+def test_a_straight_line_gets_84_percent_of_the_new_points():
+    from sklearn.linear_model import LogisticRegression
+
+    X, y, X_test, y_test = moons()
+    assert round(LogisticRegression(C=1e4).fit(X, y).score(X_test, y_test), 2) == 0.84
