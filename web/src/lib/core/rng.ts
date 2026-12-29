@@ -38,7 +38,7 @@ export function shuffled<T>(rng: () => number, items: readonly T[]): T[] {
   return out;
 }
 
-/** Samples an index from unnormalised non-negative weights. */
+/** Samples an index from unnormalized non-negative weights. */
 export function sampleIndex(rng: () => number, weights: ArrayLike<number>): number {
   let total = 0;
   for (let i = 0; i < weights.length; i++) total += weights[i];

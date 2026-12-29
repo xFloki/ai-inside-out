@@ -30,3 +30,40 @@ export {
   type DataKind,
   type ColorKind,
 } from './kinds';
+
+export { default as Heatmap, type HeatmapCell } from './Heatmap.svelte';
+export { default as TokenStrip, type Token } from './TokenStrip.svelte';
+export { default as BarList, type BarItem } from './BarList.svelte';
+export { default as LineChart, type LineSeries, type LineMarker } from './LineChart.svelte';
+export { default as Scatter, type ScatterPoint, type ScatterGroup } from './Scatter.svelte';
+export {
+  default as Axes,
+  axisMargin,
+  pickTicks,
+  tickCount,
+  tickFormatter,
+  monoWidth,
+  isLogScale,
+  type AxisScale,
+  type Margin,
+} from './chart/Axes.svelte';
+export {
+  default as NetworkDiagram,
+  type NetworkFlow,
+  type NetworkNodeRef,
+} from './NetworkDiagram.svelte';
+export { default as FlowDiagram } from './FlowDiagram.svelte';
+export {
+  rowLayout,
+  loopLayout,
+  placeNodes,
+  chainEdges,
+  type FlowNode,
+  type FlowEdge,
+  type FlowMessage,
+  type FlowPos,
+  type FlowSide,
+  type FlowShape,
+} from './flow-layout';
+export { default as Quiz } from './Quiz.svelte';
+export { default as Scrolly } from './Scrolly.svelte';
