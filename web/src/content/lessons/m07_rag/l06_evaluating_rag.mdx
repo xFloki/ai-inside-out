@@ -1,0 +1,214 @@
+---
+title: Evaluating RAG
+summary: A RAG answer can fail in the search or in the writing. Score each half on its own with recall@k, MRR, faithfulness and correctness, then test the judge that does the scoring.
+module: m07_rag
+order: 6
+block: B13
+level: core
+prerequisites: [m07_rag/l01_rag_from_scratch]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise, Figure } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import EvalDashboard from '@lessons/m07_rag/l06_evaluating_rag/EvalDashboard.svelte';
+import BeTheJudge from '@lessons/m07_rag/l06_evaluating_rag/BeTheJudge.svelte';
+import WhereMetricsLook from '@lessons/m07_rag/l06_evaluating_rag/WhereMetricsLook.svelte';
+
+You ask your RAG system how long the boat trip takes, and it says "The handbook does not say." The handbook does say. Which part do you fix: the search, or the model that writes the answer?
+
+<EvalDashboard client:visible />
+
+Each column in the grids is one question, and its three cells answer three yes-or-no questions about it. Reading them from top to bottom tells you where an answer was lost.
+
+## The idea in one sentence
+
+A <Term id="rag">RAG</Term> system is two machines in a row, so you score each one separately: did the search put the evidence in the <Term id="prompt">prompt</Term>, does the answer stick to the prompt, and is the answer right?
+
+## Intuition
+
+Take five questions from the test set and look only at the search. For each one, a person marked the <Term id="chunk">chunk</Term> that holds the answer. Write down the position where the search put that chunk:
+
+| Question                                                       | Position |
+| -------------------------------------------------------------- | -------- |
+| At what time is dinner?                                        | 1        |
+| How much baggage can I take with me on the ship?               | 1        |
+| How long does the boat trip from the mainland take?            | 10       |
+| How is electricity kept for the hours of darkness?             | 4        |
+| How long do the animals survive if the seawater stops flowing? | 3        |
+
+If the prompt has room for 3 chunks, the evidence arrives for the first, second and fifth questions. That is 3 of 5, so **recall@3** is 0.60. With room for 5 chunks, the fourth question arrives too: recall@5 is 0.80.
+
+Recall does not care whether the evidence came first or third. **MRR** (mean reciprocal rank) does. Each question scores 1 divided by the position: 1, 1, 1/10, 1/4 and 1/3. The average is 0.54. A search that always puts the evidence first scores 1.
+
+These two numbers need no language model. They compare positions with a list that a person wrote, so they are cheap, exact and the same every time. The other half is harder, because it asks what a sentence means.
+
+## Inside
+
+<Figure
+  width="wide"
+  caption="Every metric reads a different part of the pipeline. When one drops, you know which part to open."
+>
+  <WhereMetricsLook client:visible />
+</Figure>
+
+### Four scores
+
+**Recall@k** is the share of questions whose evidence is in the top $k$ chunks. It is a ceiling: evidence that never reaches the prompt cannot be used.
+
+**MRR** averages $1/\text{rank}$ over the questions $Q$, and counts 0 when the evidence is missing:
+
+$$
+\text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q}
+$$
+
+**Faithfulness** is the share of the answer's sentences that the prompt supports. It never looks at the right answer. Its opposite is <Term id="hallucination">hallucination</Term>: a sentence with nothing behind it. **Groundedness** often names the same idea. Here it is the cheap version, the share of the answer's words that also occur in the prompt.
+
+**Correctness** compares the answer with a reference written by a person. For this test set the check is a list of key facts per question: the answer about dinner must contain "19:00" or "7 pm".
+
+### Five systems, 48 questions
+
+The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once.
+
+| System            | recall@k | MRR  | faithful | correct |
+| ----------------- | -------- | ---- | -------- | ------- |
+| Closed book       | none     | none | 0%       | 4%      |
+| Word match, k = 3 | 37%      | 0.27 | 100%     | 35%     |
+| MiniLM, k = 1     | 70%      | 0.78 | 100%     | 61%     |
+| MiniLM, k = 3     | 83%      | 0.78 | 100%     | 76%     |
+| MiniLM, k = 5     | 89%      | 0.78 | 100%     | 85%     |
+
+Closed book means no search: the model answers from memory, and it has never seen this handbook. It invents a wireless password and 12 penguins.
+
+Now you can answer the opening question. With $k = 3$, 11 of the 46 answers are wrong. In 8 of them the evidence never reached the prompt, and in 3 the model had it and still failed. The boat trip is one of the 8: its evidence sits at rank 10. A better prompt would not help. A better search, or a larger $k$, would. Going from 3 to 5 chunks turns 8 losses in retrieval into 5.
+
+### Faithful does not mean right
+
+Ask "How is electricity kept for the hours of darkness?" with $k = 3$. The model answers that it is generated on site, mostly from sunlight. The prompt says so, and the answer is faithful. It is also wrong, because the question is about storage and the evidence, the battery bank, was at rank 4.
+
+The reverse trap is worse. "The handbook does not say" claims nothing, so it counts as faithful. The word-match system says it for 28 of the 46 questions that do have an answer, and scores 100%. Never read faithfulness without correctness next to it.
+
+### Who judges the judge?
+
+Faithfulness and free-text correctness are usually scored by a second language model, the **judge**. Here the judge is the same small model, and it found all 126 sentences of the four RAG systems supported. A score that never moves deserves a test.
+
+So give the judge answers you know are wrong. The closed-book inventions are perfect for that: put each one next to excerpts that hold the real answer, and count how often the judge objects. It catches 24 of 36. Try it yourself.
+
+<BeTheJudge client:visible />
+
+The judge misses "up to 20 kilograms of baggage" next to an excerpt that says 30. As a judge of correctness it accepts 13 of the 44 wrong closed-book answers, including dinner at 6:00 PM when the reference says 19:00. So the 100% in the table means "this judge found nothing", which is weaker than "nothing is there". A larger judge does better, and you check it the same way.
+
+## Code
+
+The retrieval metrics are arithmetic on a list of yes and no:
+
+<CodeFromRepo file="lessons/m07_rag/l06_evaluating_rag/metrics.py" region="retrieval" />
+
+Faithfulness splits the answer into sentences and asks the judge about each one:
+
+<CodeFromRepo file="lessons/m07_rag/l06_evaluating_rag/judge.py" region="faithfulness" />
+
+With both halves measured, finding the guilty one is an `if`:
+
+<CodeFromRepo file="lessons/m07_rag/l06_evaluating_rag/evaluating_rag.py" region="diagnose" />
+
+And this is the test of the judge:
+
+<CodeFromRepo file="lessons/m07_rag/l06_evaluating_rag/evaluating_rag.py" region="check_judge" />
+
+Run `uv run python -m lessons.m07_rag.l06_evaluating_rag.evaluating_rag` to print the whole table.
+
+### With real libraries
+
+scikit-learn has both retrieval metrics under other names. With one relevant chunk per question, label ranking average precision is exactly MRR, and top-k accuracy is recall@k.
+
+<CodeFromRepo file="lessons/m07_rag/l06_evaluating_rag/with_libraries.py" region="library" />
+
+## Pitfalls
+
+<Callout kind="pitfall" title="One number for the whole system">
+  "76% correct" does not say what to do on Monday. "8 lost in retrieval, 3 in generation" does. Keep
+  the split, and keep the list of failed questions, because you will read them one by one.
+</Callout>
+
+- **Tuning on the test set.** If you try twenty prompts and keep the best score, part of that score is luck. Hold some questions back and look at them once.
+- **A test set without unanswerable questions.** A system that always answers looks fine until someone asks what the documents do not cover.
+- **Small differences on small sets.** One question is 2 points here. The step from 83% to 89% recall is 3 questions.
+- **Trusting rules blindly.** The key-fact check marks "sealing entry points and using traps" as right because it contains the key word. Rules miss meaning, judges miss numbers. Read a sample yourself.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m07-l06-which-half"
+  question="After a change, recall@5 goes up from 0.70 to 0.90 and correctness stays the same. Where do you look next?"
+  options={[
+    'At the search: it is still the weak half',
+    'At the generation half: the evidence now arrives, and the answers do not use it',
+    'Nowhere: correctness always follows recall after a few days',
+  ]}
+  answer={1}
+  explain="Recall is measured before the model writes anything. If more evidence arrives and no more answers are right, the losses moved from retrieval to generation: read those questions, then the prompt."
+  explanations={[
+    'The search improved. The evidence is in the prompt for 9 of 10 questions.',
+    '',
+    'Both numbers come from the same run. Nothing catches up later.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m07-l06-mrr"
+  question="Three questions have their evidence at positions 1, 2 and nowhere. What are recall@3 and MRR?"
+  options={['0.67 and 0.50', '0.67 and 0.75', '1.00 and 0.50']}
+  answer={0}
+  explain="Two of three questions have their evidence in the top 3, so recall@3 is 2/3. The reciprocal ranks are 1, 1/2 and 0, and their average is 0.5."
+  explanations={[
+    '',
+    'That averages only the two questions that were found. A missing one counts as 0.',
+    'The third question has no evidence in the list, so recall cannot be 1.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m07-l06-abstain"
+  question="A system replies “The handbook does not say.” to every question. What does it score on this test set?"
+  options={[
+    'Faithfulness 0% and correctness 0%',
+    'Faithfulness 100%, and correct only on the two unanswerable questions',
+    'Faithfulness 100% and correctness 100%',
+  ]}
+  answer={1}
+  explain="It claims nothing, so nothing is unsupported. It is right only where there is no answer to give."
+  explanations={[
+    'Faithfulness asks whether the prompt supports each claim. This reply makes no claim about the station.',
+    '',
+    'For 46 questions the handbook does have the answer.',
+  ]}
+/>
+
+<Exercise title="Write a stricter judge" difficulty="practice">
+  The judge accepts a wrong number when the topic matches. Change `SUPPORT_PROMPT` in `judge.py` so
+  that it catches more than 24 of the 36 invented answers, and still accepts the real ones. New
+  prompts are not in the recording, so run `record.py` again with a live model, as the README
+  explains: only the prompts you changed are sent.
+
+<Fragment slot="hint">
+  Small models follow examples better than rules. Show one supported statement, one with a wrong
+  number, and the verdict for each.
+</Fragment>
+
+  <Fragment slot="solution">
+    There is no single right prompt. What matters is that you measure both sides: planted answers
+    caught, and real answers still accepted. A judge that always says NO catches 36 of 36 and is
+    useless.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Shahul Es, Jithin James, Luis Espinosa-Anke and Steven Schockaert, _RAGAS: Automated Evaluation of Retrieval Augmented Generation_ (2023), [arXiv:2309.15217](https://arxiv.org/abs/2309.15217). The paper behind the most used definition of faithfulness for RAG, with a judge that checks one statement at a time.
+- Lianmin Zheng and others, _Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena_ (2023), [arXiv:2306.05685](https://arxiv.org/abs/2306.05685). How far model judges agree with people, and their systematic biases.
+- Christopher Manning, Prabhakar Raghavan and Hinrich Schütze, _Introduction to Information Retrieval_ (2008), [chapter 8](https://nlp.stanford.edu/IR-book/), free online. Precision, recall and ranked evaluation, long before RAG.

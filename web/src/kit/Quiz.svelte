@@ -17,7 +17,9 @@
   The learner picks an option and presses Check. A wrong answer gets that
   option's feedback (from `explanations`) and can be retried or revealed; the
   right answer shows `explain`. With an `id`, the state survives a reload of
-  the tab (sessionStorage).
+  the tab (sessionStorage), and a solved quiz is saved as done for its lesson
+  (localStorage, see exercises/progress.ts): on a later visit it comes back
+  solved, with a "done" mark. Looking at the answer does not count as done.
 
   Text formatting in `question`, `options`, `explain` and `explanations`:
   `backticks` become inline code. Nothing else is interpreted: $…$ stays as
@@ -26,6 +28,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Button from './Button.svelte';
+  import { isDone, lessonIdOf, markDone, onProgress } from './exercises/progress';
 
   interface Props {
     /** The question. */
@@ -38,7 +41,7 @@
     explain: string;
     /** Optional feedback per option, same order as `options`; shown when that option is checked and wrong. */
     explanations?: string[];
-    /** Unique on the page. When given, the answered state is kept for the browser session. */
+    /** Unique on the page. When given, the answered state is kept for the browser session, and solving it is saved as done for the lesson. */
     id?: string;
   }
 
@@ -61,6 +64,9 @@
   let wrong = $state<number[]>([]);
   /** The learner asked to see the answer. */
   let revealed = $state(false);
+  /** The saved record says this quiz was solved, now or on an earlier visit. */
+  let done = $state(false);
+  let root = $state<HTMLElement | null>(null);
 
   const solved = $derived(checked === answer);
   const locked = $derived(solved || revealed);
@@ -90,11 +96,12 @@
     }
   }
 
-  onMount(() => {
-    if (!storageKey) return;
+  /** Brings back what the learner did in this tab. False when there is nothing to bring back. */
+  function restore(): boolean {
+    if (!storageKey) return false;
     try {
       const raw = sessionStorage.getItem(storageKey);
-      if (!raw) return;
+      if (!raw) return false;
       const saved = JSON.parse(raw) as Record<string, unknown>;
       const index = (v: unknown): number | null =>
         typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < options.length ? v : null;
@@ -104,8 +111,33 @@
         ? saved.wrong.filter((v): v is number => index(v) !== null)
         : [];
       revealed = saved.revealed === true;
+      return true;
     } catch {
       // A broken entry is ignored.
+      return false;
+    }
+  }
+
+  onMount(() => {
+    const restored = restore();
+    if (!id) return;
+    const lessonId = lessonIdOf(root);
+    done = isDone(lessonId, id);
+    // Solved on an earlier visit and untouched in this tab: show it solved.
+    if (done && !restored) {
+      selected = answer;
+      checked = answer;
+    }
+    return onProgress(() => {
+      if (id) done = isDone(lessonId, id);
+    });
+  });
+
+  // Solving (not revealing) is what counts as done for the lesson.
+  $effect(() => {
+    if (solved && id && root) {
+      markDone(lessonIdOf(root), id);
+      done = true;
     }
   });
 
@@ -175,7 +207,10 @@
 
 <form
   class="quiz"
+  bind:this={root}
   data-quiz={id}
+  data-exercise={id}
+  data-done={done ? '' : undefined}
   data-state={solved ? 'correct' : revealed ? 'revealed' : missed ? 'incorrect' : 'open'}
   onsubmit={check}
 >
@@ -187,6 +222,21 @@
           <circle cx="6" cy="6" r="1.5" fill="currentColor" />
         </svg>
         Check yourself
+        {#if done}
+          <span class="done">
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+              <path
+                d="M2.5 6.4 5 8.8l4.5-5.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            done
+          </span>
+        {/if}
       </span>
       <span class="question">{@render rich(question)}</span>
     </legend>
@@ -286,6 +336,13 @@
   .mark {
     flex: none;
     color: var(--text);
+  }
+  .done {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    margin-left: auto;
+    color: var(--text-2);
   }
   .question {
     display: block;
@@ -407,7 +464,7 @@
     margin-top: var(--sp-4);
   }
   .actions :global(.button) {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding-inline: 1.1rem;
   }
 

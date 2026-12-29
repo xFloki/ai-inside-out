@@ -21,6 +21,8 @@
   let { spec, filled = Infinity, active = null, rows = [], cols = [], onpick }: Props = $props();
 
   const nCols = $derived(spec.values[0].length);
+  // "W_Q" is drawn as W with a subscript Q, as in the formulas of the page.
+  const subscript = $derived(/^(\w)_(\w)$/.exec(spec.name));
   const interactive = $derived(Boolean(spec.result && onpick));
 
   function shown(i: number, j: number): { value: number | null; blank: boolean } {
@@ -38,7 +40,7 @@
 
 <div class="matrix" class:is-result={spec.result}>
   <p class="name">
-    {spec.name}
+    {#if subscript}{subscript[1]}<sub>{subscript[2]}</sub>{:else}{spec.name}{/if}
     <span class="shape">{spec.values.length}×{nCols}</span>
   </p>
   <div
@@ -49,7 +51,7 @@
     role="presentation"
   >
     {#if spec.colLabels}
-      {#if spec.rowLabels}<span></span>{/if}
+      {#if spec.rowLabels}<span class="corner"></span>{/if}
       {#each spec.colLabels as text, j (j)}
         <span class="col-label" class:is-lit={cols.includes(j) || active?.j === j}>{text}</span>
       {/each}
@@ -72,7 +74,7 @@
             class:is-lit={lit}
             class:is-active={on}
             class:is-masked={!cell.blank && cell.value === null}
-            style:background={cell.blank ? undefined : fill(cell.value)}
+            style:background-color={cell.blank ? undefined : fill(cell.value)}
             aria-label={`${spec.name}, row ${spec.rowLabels?.[i] ?? i + 1}, column ${spec.colLabels?.[j] ?? j + 1}: ${cell.blank ? 'not computed yet' : short(cell.value)}`}
             onpointerenter={() => onpick?.({ i, j })}
             onfocus={() => onpick?.({ i, j })}
@@ -85,7 +87,7 @@
             class="cell"
             class:is-lit={lit}
             class:is-masked={cell.value === null}
-            style:background={fill(cell.value)}
+            style:background-color={fill(cell.value)}
           >
             {short(cell.value)}
           </span>
@@ -188,8 +190,15 @@
   }
   @media (max-width: 30rem) {
     .matrix {
-      --cell-w: 2.35rem;
-      --cell-h: 1.6rem;
+      --cell-w: 2.7rem;
+      --cell-h: 1.7rem;
+    }
+    /* Side-by-side matrices share the token labels of the first one. */
+    .matrix:not(:first-child) :is(.row-label, .corner) {
+      display: none;
+    }
+    .matrix:not(:first-child) .grid.has-rows {
+      grid-template-columns: repeat(var(--cols), var(--cell-w));
     }
   }
 </style>

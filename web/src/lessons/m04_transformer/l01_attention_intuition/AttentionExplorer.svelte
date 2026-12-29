@@ -14,7 +14,6 @@
     Slider,
     Segmented,
     Readout,
-    Timeline,
     ElementSize,
     captureTarget,
     kindMix,
@@ -22,7 +21,8 @@
   import { loadData, loadTensors, type Tensor } from '@core/data';
   import { clamp, easeOut } from '@core/math';
   import { fmt, showWhitespace } from '@core/format';
-  import { LESSON, attentionRow, headFocus, type SentencesFile } from './attention';
+  import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
+  import { LESSON, PARKED, TOUR, attentionRow, headFocus, type SentencesFile } from './attention';
 
   interface View {
     sentence: string;
@@ -31,7 +31,6 @@
     source: number | null;
   }
 
-  const ROW = 26;
   const STEP_SECONDS = 2;
   const SHORT_NAMES: Record<string, string> = {
     animal: 'it',
@@ -50,17 +49,7 @@
   let manual = $state<View | null>(null);
   let hover = $state<number | null>(null);
 
-  // Six presets; the labels must exist before the data arrives, so they are fixed here and
-  // checked against the file when it loads.
-  const TOUR = [
-    'A pronoun finds its noun',
-    'One step back',
-    'Who gets the drink?',
-    'A verb finds its subject',
-    'What came next last time?',
-    'Nothing to find',
-  ];
-  const tl = new Timeline({ duration: TOUR.length * STEP_SECONDS, steps: TOUR });
+  const tl = new SteppingTimeline({ duration: TOUR.length * STEP_SECONDS, steps: TOUR });
   const box = new ElementSize(220, 300);
 
   onMount(() => {
@@ -83,6 +72,8 @@
   });
 
   const preset = $derived(info ? info.presets[Math.min(tl.step, info.presets.length - 1)] : null);
+  // Every sentence gets the rows of the longest one, so the piece keeps its height during the tour.
+  const maxRows = $derived(info ? Math.max(...info.sentences.map((s) => s.tokens.length)) : 15);
   const view = $derived<View | null>(
     manual ??
       (preset
@@ -113,9 +104,12 @@
   const focus = $derived(attention ? headFocus(attention, source) : null);
   const top = $derived(weights ? weights.indexOf(Math.max(...weights)) : null);
 
-  // Lines draw in at the start of each tour step while it plays (and while it is filmed).
+  // Lines draw in at the start of each tour step while it plays (and while it is filmed). The
+  // first step starts complete, so that a film opens on the picture and not on an empty one.
   const reveal = $derived(
-    manual || !(tl.playing || capturing) ? 1 : easeOut(clamp(tl.stepT * 2.5, 0, 1)),
+    manual || tl.step === 0 || !(tl.playing || capturing)
+      ? 1
+      : easeOut(clamp(tl.stepT * 2.5, 0, 1)),
   );
 
   const lines = $derived.by(() => {
@@ -129,6 +123,21 @@
     }
     return out;
   });
+
+  /** Opacity of a line. With one token selected, a small but real weight stays visible. */
+  function ink(weight: number): number {
+    if (source === null) return 0.75 * weight;
+    return weight < 0.05 ? weight : 0.25 + 0.75 * weight;
+  }
+
+  /** What to add to the caption when most of the weight sits on the start token. */
+  function onStart(from: number, weight: number): string {
+    if (from === 0) return ', itself. It is the first token, so it can see nothing else.';
+    if (from === 1) return ', the start token, the only one before it.';
+    return weight >= PARKED
+      ? ', the start token. This head found nothing it was looking for.'
+      : ', the start token, and spreads the rest over the words.';
+  }
 
   function label(token: string): string {
     return token === info?.model.start_token ? '‹start›' : showWhitespace(token);
@@ -151,6 +160,8 @@
     tl.reset();
   }
 
+  // Rows are tighter on a phone, so that the lines and the play button are closer together.
+  const ROW = $derived(box.width < 120 ? 22 : 26);
   const y = (index: number) => (index + 0.5) * ROW;
   const CELL = 19;
   const GRID_PAD = 22;
@@ -161,7 +172,7 @@
   id={ID}
   title="What GPT-2 looks at"
   data="real"
-  prompt="Press play for a tour of six attention heads. Then hover the tokens on the left, and pick any of the 144 heads in the grid."
+  prompt="Press play for a tour of six attention heads. Then point at or tap the tokens on the left, and pick any of the 144 heads in the grid."
   source="lessons/m04_transformer/l01_attention_intuition/gpt2_traces.py"
   onreset={reset}
 >
@@ -173,7 +184,7 @@
         <p class="status">Loading GPT-2's attention…</p>
       {:else}
         <div class="explorer">
-          <div class="links" style:--rows={tokens.length} style:--row={`${ROW}px`}>
+          <div class="links" style:--rows={maxRows} style:--row={`${ROW}px`}>
             <p class="col-head from-head">token that asks</p>
             <p class="col-head to-head">where it looks</p>
             <ul class="from" onpointerleave={() => (hover = null)}>
@@ -206,7 +217,7 @@
                     stroke="var(--c-attention)"
                     stroke-width={1 + 3 * line.weight}
                     stroke-linecap="round"
-                    stroke-opacity={(source === null ? 0.75 : 1) * line.weight * reveal}
+                    stroke-opacity={ink(line.weight) * reveal}
                   />
                 {/each}
               </svg>
@@ -216,12 +227,18 @@
                 {@const weight = weights ? weights[j] : null}
                 <li class:is-top={top === j && weight !== null && weight > 0.2}>
                   <span class="chip is-plain" class:is-start={j === 0}>{label(token)}</span>
-                  {#if weight !== null}
-                    <span class="bar" style:--w={weight * reveal}></span>
-                    <span class="num" class:is-faint={weight < 0.005}>
-                      {fmt(weight * reveal, 2)}
-                    </span>
-                  {/if}
+                  <span
+                    class="bar"
+                    class:is-off={weight === null}
+                    style:--w={(weight ?? 0) * reveal}
+                  ></span>
+                  <span
+                    class="num"
+                    class:is-off={weight === null}
+                    class:is-faint={(weight ?? 0) < 0.005}
+                  >
+                    {fmt(weight ?? 0, 2)}
+                  </span>
                 </li>
               {/each}
             </ul>
@@ -275,8 +292,8 @@
             </svg>
             <p class="grid-note">
               Rows are layers, columns are heads. A bright cell is a head that points firmly at a
-              word{source !== null ? ` from “${label(tokens[source]).trim()}”` : ''}; a dark one is
-              parked on ‹start›.
+              word{source !== null ? ` from “${label(tokens[source]).trim()}”` : ''}; a dark one
+              spreads its weight thinly or is parked on ‹start›.
             </p>
           </div>
         </div>
@@ -290,13 +307,13 @@
           <p class="note">
             Layer {view.layer}, head {view.head}: “{label(tokens[source])}” puts
             {fmt(weights[top], 2)} of its attention on “{label(tokens[top])}”{top === 0
-              ? ', the start token. This head found nothing it was looking for.'
+              ? onStart(source, weights[0])
               : '.'}
           </p>
         {:else}
           <p class="note">
-            Layer {view.layer}, head {view.head}, every token at once. Hover or tap a token on the
-            left to follow one.
+            {sentence.note} Layer {view.layer}, head {view.head}, every token at once: point at or
+            tap a token on the left to follow one.
           </p>
         {/if}
       {/if}
@@ -450,10 +467,20 @@
     border-color: var(--c-attention);
   }
   .bar {
-    width: calc(var(--w) * 3.2rem);
+    flex: none;
+    width: 5.5rem;
     height: 8px;
+  }
+  .bar::after {
+    content: '';
+    display: block;
+    width: calc(var(--w) * 100%);
+    height: 100%;
     border-radius: 0 2px 2px 0;
     background: var(--c-attention);
+  }
+  .is-off {
+    visibility: hidden;
   }
   .num {
     font-variant-numeric: tabular-nums;
@@ -475,7 +502,7 @@
     height: auto;
   }
   .tick {
-    font-size: 10px;
+    font-size: var(--fs-00);
     fill: var(--text-3);
   }
   .cell {
@@ -493,11 +520,13 @@
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-00);
     line-height: 1.5;
-    color: var(--text-3);
+    font-family: var(--font-body);
+    color: var(--text-2);
     max-width: 16rem;
   }
   .note {
     margin: 0;
+    min-height: 3.2em;
   }
 
   @media (max-width: 30rem) {
@@ -505,11 +534,11 @@
       min-width: 6.2em;
     }
     .bar {
-      width: calc(var(--w) * 2rem);
+      width: 2rem;
     }
   }
   /* Filmed at 1280x720: enlarge the picture so that the tokens stay readable in a 720px GIF. */
   :global(html.is-capture) .explorer {
-    zoom: 1.35;
+    zoom: 1.12;
   }
 </style>

@@ -40,6 +40,7 @@ class McpClient:
         self.next_id = 0
         self.log: list[dict[str, Any]] = []  # every message, in order, for the page
 
+    # region: request
     def request(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
         """Send one request and wait for the reply with the same id."""
         self.next_id += 1
@@ -69,6 +70,8 @@ class McpClient:
             self.log.append({"direction": "response", "message": reply})
             if reply.get("id") == message["id"]:
                 return reply
+
+    # endregion
 
     def notify(self, method: str, params: dict[str, Any] | None = None) -> None:
         """Send a notification: a message with no id, which never gets a reply."""

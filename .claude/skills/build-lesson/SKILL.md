@@ -93,6 +93,10 @@ Lives in `web/src/lessons/<lessonId>/`. Rules are in `web/AGENTS.md` and `docs/D
 `web/src/content/lessons/<lessonId>.mdx`. Follow `docs/WRITING.md`: the anatomy and section
 lengths, the voice, the terminology and notation tables.
 
+- The page is not a column of text. Follow `docs/PATTERNS.md`: `KeyIdea`, `Walkthrough`, `Formula`,
+  `Pipeline`, `Tiles`, `Recap` (gallery at `/kit/patterns/`). A process with more than two steps
+  gets a diagram.
+- Links to other lessons: `<LessonLink id="…" />` from `@kit/prose`.
 - The hook is one question and the piece, before the first heading.
 - Code comes from the repo through `CodeFromRepo` (`file=` and `region=`), never pasted. Prose
   components (`Callout`, `Term`, `Figure`, `Exercise`, `CodeFromRepo`) come from `@kit/prose`;

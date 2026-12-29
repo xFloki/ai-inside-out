@@ -80,6 +80,7 @@ def keep_everything(context: list[Message], *, size: Size, limit: int) -> list[M
     return context
 
 
+# region: sliding_window
 def sliding_window(context: list[Message], *, size: Size, limit: int) -> list[Message]:
     """Forget the oldest turns until the rest fits. Cheap, and blind to what matters."""
     head, turns = split_turns(context)
@@ -88,6 +89,10 @@ def sliding_window(context: list[Message], *, size: Size, limit: int) -> list[Me
     return join(head, turns)
 
 
+# endregion
+
+
+# region: clear_tool_results
 def clear_tool_results(context: list[Message], *, size: Size, limit: int) -> list[Message]:
     """Blank the oldest tool results until the rest fits. Keeps every question and answer.
 
@@ -106,6 +111,10 @@ def clear_tool_results(context: list[Message], *, size: Size, limit: int) -> lis
     return context
 
 
+# endregion
+
+
+# region: compact
 def compact(context: list[Message], *, size: Size, limit: int, llm: LLM) -> list[Message]:
     """Replace everything but the turn in progress with a summary the model writes.
 
@@ -121,6 +130,9 @@ def compact(context: list[Message], *, size: Size, limit: int, llm: LLM) -> list
     summary = llm.complete(render(old), system=SUMMARY_PROMPT, max_tokens=220)
     note = Message.user(f"{SUMMARY_HEADER}\n{summary.strip()}")
     return [*head, note, *turns[-1]]
+
+
+# endregion
 
 
 def render(messages: Sequence[Message]) -> str:
@@ -164,6 +176,7 @@ class Session:
         self.transcript.append(message)
         self.context.append(message)
 
+    # region: ask
     def ask(self, text: str, *, max_calls: int = 4, max_tokens: int = 120) -> str:
         """One user turn: call the model, run the tools it asks for, until it answers."""
         self.add(Message.user(text))
@@ -179,6 +192,8 @@ class Session:
             for call in calls:
                 self.add(Message.tool(call.id, self.run_tool(call)))
         return ""
+
+    # endregion
 
     def number(self, calls: Sequence[ToolCall]) -> list[ToolCall]:
         """Give each call an id that is unique in this session: a result finds its call by id.
@@ -215,6 +230,7 @@ REMEMBER = ToolSpec(
 )
 
 
+# region: memory_file_class
 class MemoryFile:
     """Long-term memory at its simplest: a Markdown file with one note per line."""
 
@@ -235,6 +251,9 @@ class MemoryFile:
         if not notes:
             return base
         return f"{base}\n\nNotes you saved in earlier conversations:\n{notes}"
+
+
+# endregion
 
 
 # endregion

@@ -6,11 +6,11 @@ order: 2
 block: B03
 level: core
 prerequisites: [m04_transformer/l01_attention_intuition]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import MatrixWalkthrough from '@lessons/m04_transformer/l02_self_attention/MatrixWalkthrough.svelte';
 import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
@@ -30,8 +30,8 @@ matrices, then lets every token blend the values of the tokens it is allowed to 
 ## Intuition
 
 Follow one token, "cat", in the sequence "the cat sat down". It arrives as a vector of 4 numbers,
-$\mathbf{x} = [1, 0.5, -0.5, 0.5]$. The numbers on this page are small draws from a grid, not
-trained, so that you can do the arithmetic. The pattern they produce means nothing. The steps are
+$\mathbf{x} = [1, 0.5, -0.5, 0.5]$. The numbers of this example are small draws from a grid,
+not trained, so that you can do the arithmetic. The pattern they produce means nothing. The steps are
 the real ones.
 
 **Make a query.** Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. Out comes the
@@ -47,11 +47,11 @@ products, divided by $\sqrt{2}$ because the keys have 2 numbers:
 
 **Mask.** "sat" and "down" come after "cat". Their scores are replaced by $-\infty$.
 
-**Blend.** <Term id="softmax">Softmax</Term> over what is left gives 0.11 for "the" and 0.89 for
-"cat". The values are $[-1, -1]$ and $[0, 2.5]$, so "cat" takes home
-$0.11 \cdot [-1, -1] + 0.89 \cdot [0, 2.5] = [-0.11, 2.13]$.
+**Blend.** <Term id="softmax">Softmax</Term> over what is left gives 0.107 for "the" and 0.893
+for "cat". The values are $[-1, -1]$ and $[0, 2.5]$, so "cat" takes home
+$0.107 \cdot [-1, -1] + 0.893 \cdot [0, 2.5] \approx [-0.11, 2.13]$.
 
-That is one row of one head. Pause the scene on "Blend" and point at the second row to find these
+That is one row of one head. Pause the scene on step 6, "Blend", and point at the second row to find these
 numbers.
 
 ## Inside
@@ -67,9 +67,7 @@ $$
 Q = X W_Q \qquad K = X W_K \qquad V = X W_V
 $$
 
-Each result has shape `(T, d_k)`. The three matrices are the only
-
-<Term id="parameter">parameters</Term> of a head, and training is what makes a query mean something.
+Each result has shape `(T, d_k)`. These three matrices are the only <Term id="parameter">parameters</Term> of a head, and training is what makes a query mean something.
 
 **3. Score.** One product compares every query with every key:
 
@@ -100,8 +98,9 @@ shape of the input, so layers can be stacked.
 A language model learns by predicting, at every position, the token that comes next. In "the cat
 sat down", the row of "cat" is trained to predict "sat". If "cat" could attend to "sat", it would
 copy the answer and learn nothing. The mask closes that path, and with it one pass over a sentence
-of $T$ tokens gives $T$ honest predictions. Switch "Causal mask" off in the scene: "sat" now puts
-0.85 of its weight on "down", a token it should not know about yet.
+of $T$ tokens gives $T$ honest predictions. In the scene, go to step 5, "Softmax", for head 0 and
+switch "Causal mask" off: "sat" now puts 0.85 of its weight on "down", a token it should not know
+about yet.
 
 The mask has a second effect. The output for a token cannot change when you append more tokens,
 so a model that writes text can keep its earlier results and compute only the new row.
@@ -111,8 +110,8 @@ so a model that writes text can keep its earlier results and compute only the ne
 Softmax gives each token one distribution per head, and a token often needs several things at
 once: a verb wants its subject, and also the word just before it. With several heads it can ask
 several questions. The width is split between them, $d_k = d_\text{model} / n_\text{head}$, so 12
-heads of width 64 cost about as much as one head of width 768. In the scene, compare the last row
-of the two heads: head 0 keeps 0.67 on "down" itself, and head 1 splits its weight evenly between
+heads of width 64 cost about as much as one head of width 768. On step 5, compare the
+last row of the two heads: head 0 keeps 0.67 on "down" itself, and head 1 splits its weight evenly between
 "cat" and "sat".
 
 Here are 12 real ones: every head of layer 4 of GPT-2 small, reading the sentence from the last
@@ -122,12 +121,13 @@ lesson.
 
 Head 3 is the one that links "it" to "animal". Head 11 puts every token's weight one step back, a
 diagonal line just under the main diagonal. Several others keep most of their weight in the first
-column, the start token, which is where a head rests when it finds nothing.
+column, the start token. That is usually read as a head at rest: it found nothing to look at.
 
 ## Code
 
 One head is the seven steps above without step 7. Read the comments on the right: each line is one
-step, with its shape.
+step, with its shape. The code writes `d_head` for $d_k$. The mask is step 4: `np.where` keeps a
+score where the mask is `True` and puts $-\infty$ everywhere else, before the softmax sees it.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l02_self_attention/self_attention.py"
@@ -143,7 +143,9 @@ The mask is a lower triangle of `True`:
   title="The causal mask"
 />
 
-Several heads are a loop, a concatenation and one more matrix:
+Several heads are a loop, a concatenation and one more matrix. Look at the shapes: each head
+returns `d_head` columns, side by side they are `n_head * d_head` wide, and `w_o` takes that back
+to the width of a token vector:
 
 <CodeFromRepo
   file="lessons/m04_transformer/l02_self_attention/self_attention.py"
@@ -155,7 +157,9 @@ Libraries do not loop. They store the matrices of all heads side by side and res
 function `multi_head_attention_batched` in the same file does. A test checks that both versions
 give the same numbers.
 
-**With real libraries.** PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
+### With real libraries
+
+PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l02_self_attention/with_pytorch.py"
@@ -165,16 +169,19 @@ give the same numbers.
 
 ## Pitfalls
 
-- **Masking after the softmax.** If you zero the forbidden weights afterwards, the rows no longer
-  sum to 1, and the forbidden scores have already influenced the allowed ones. Mask the scores,
-  with $-\infty$, before the softmax.
+<Callout kind="pitfall" title="Masking after the softmax">
+  If you zero the forbidden weights afterwards, the rows no longer sum to 1, and the forbidden
+  scores have already influenced the allowed ones. Mask the scores, with $-\infty$, before the
+  softmax.
+</Callout>
+
 - **Giving every head the full width.** A head works in $d_k = d_\text{model} / n_\text{head}$
   dimensions. Twelve heads of width 768 would be 12 times the parameters, not the same layer.
 - **Expecting one clear job per head.** Some heads have one. Many do not, and Michel, Levy and
   Neubig (2019) found that a large share of the heads of a trained model can be removed with
   little loss in quality.
 - **Forgetting the quadratic cost.** Doubling the input length makes four times as many scores per
-  head. Memory runs out long before the parameters do.
+  head. The parameters do not grow with the length, but the memory for the scores does.
 - **Assuming that the mask gives the model a sense of order.** The mask hides the future, but among
   the tokens it can see, a head still cannot tell which came first. That is the subject of the
   [next lesson](../position/).
@@ -199,7 +206,7 @@ give the same numbers.
 <Quiz
   client:visible
   id="self-attention-mask-off"
-  question="In the scene, switch the causal mask off and go to the step `Softmax` of head 0. Where does `sat` put most of its weight?"
+  question="In the scene, switch the causal mask off and go to step 5, `Softmax`, for head 0. Where does `sat` put most of its weight?"
   options={[
     'On `down`, with 0.85',
     'On itself, with 0.68',
@@ -241,8 +248,8 @@ give the same numbers.
   the last token with any other numbers and run it again. Which rows of the output change?
 
   <Fragment slot="hint">
-    `small_example()` returns the vectors as `x`. Change `x[3]` and compare the two outputs row by
-    row.
+    `ex = small_example()` gives the vectors as `ex["x"]` and the matrices of a head as
+    `ex["heads"][0]`. Change row 3 of the vectors and compare the two outputs row by row.
   </Fragment>
   <Fragment slot="solution">
     Only the last row changes. Rows 0 to 2 give weight 0 to token 3, so nothing about it can reach

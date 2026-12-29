@@ -22,7 +22,6 @@
   }
 
   const NAMES: Record<Label, string> = { spam: 'spam', ham: 'not spam' };
-  const MAX_SCORE = 1.7;
 
   let data = $state<Programs | null>(null);
   let program = $state<Program>('rule');
@@ -38,14 +37,18 @@
     }),
   );
   const correct = $derived(rows.filter((r) => r.correct).length);
+  const maxScore = $derived(
+    Math.max(1e-9, ...Object.values(data?.word_scores ?? {}).map((s) => Math.abs(s))),
+  );
+  const spamExamples = $derived((data?.train ?? []).filter((m) => m.label === 'spam').length);
 
   function wordStyle(word: string): string {
     if (!data) return '';
     if (program === 'rule') return word === 'free' ? `background:${signMix(0.55)}` : '';
     const score = data.word_scores[word] ?? 0;
-    return `background:${signMix(Math.sign(score) * Math.min(1, Math.abs(score) / MAX_SCORE) * 0.7)}`;
+    return `background:${signMix(Math.sign(score) * Math.min(1, Math.abs(score) / maxScore) * 0.7)}`;
   }
-  const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(1)}`;
+  const signed = (x: number) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2)}`;
 
   function reset() {
     program = 'rule';
@@ -89,7 +92,7 @@
         {:else}
           Nobody wrote a rule. The program counted words in 12 labeled messages and gave each word a
           score: positive leans spam, negative leans not spam. A message is spam when its scores add
-          up to more than zero.
+          up to more than zero. (Scores are shown rounded, so a sum can look off by 0.01.)
         {/if}
       </p>
       <table>
@@ -97,7 +100,7 @@
           <tr>
             <th scope="col">New message</th>
             {#if program === 'learned'}<th scope="col" class="num">Sum</th>{/if}
-            <th scope="col">Program says</th>
+            <th scope="col">Says</th>
             <th scope="col">Truth</th>
           </tr>
         </thead>
@@ -106,14 +109,11 @@
             <tr>
               <td class="message">
                 {#each row.words as word, i (i)}
-                  <span
-                    class="word"
-                    style={wordStyle(word)}
-                    title={program === 'learned'
-                      ? `${word}: ${signed(data.word_scores[word] ?? 0)}`
-                      : undefined}
-                  >
-                    {word}
+                  <span class="unit">
+                    <span class="word" style={wordStyle(word)}>{word}</span>
+                    {#if program === 'learned'}
+                      <span class="score">{signed(data.word_scores[word] ?? 0)}</span>
+                    {/if}
                   </span>{' '}
                 {/each}
               </td>
@@ -137,25 +137,27 @@
       label="Program"
       bind:value={program}
       options={[
-        { value: 'rule', label: 'A written rule' },
+        { value: 'rule', label: 'Written rule' },
         { value: 'learned', label: 'Learned scores' },
-        { value: 'generator', label: 'A generator' },
+        { value: 'generator', label: 'Generator' },
       ]}
     />
   {/snippet}
 
   {#snippet readout()}
     {#if program === 'generator'}
-      <Readout label="examples it learned from" value="6" />
+      <Readout label="examples it learned from" value={String(spamExamples)} />
       <Readout label="messages written" value={String(data?.generated.length ?? 0)} large />
     {:else}
       <Readout label="rules written by a person" value={program === 'rule' ? '1' : '0'} />
       <Readout label="correct on new messages" value={`${correct} / ${rows.length}`} large />
       <Legend
-        items={[
-          { kind: 'pos', label: 'leans spam', mark: 'box' },
-          { kind: 'neg', label: 'leans not spam', mark: 'box' },
-        ]}
+        items={program === 'rule'
+          ? [{ kind: 'pos', label: 'the word the rule looks for', mark: 'box' }]
+          : [
+              { kind: 'pos', label: 'leans spam', mark: 'box' },
+              { kind: 'neg', label: 'leans not spam', mark: 'box' },
+            ]}
       />
     {/if}
   {/snippet}
@@ -189,12 +191,19 @@
     font-size: var(--fs-00);
     font-weight: 400;
     text-align: left;
+    white-space: nowrap;
   }
   td {
     padding: var(--sp-2);
     border-bottom: 1px solid var(--grid);
     color: var(--text);
-    vertical-align: baseline;
+    vertical-align: top;
+  }
+  td:not(.message) {
+    /* Same first baseline as the message words, which sit in small padded chips. */
+    padding-top: calc(var(--sp-2) + 2px);
+    line-height: calc(var(--fs-0) * 1.9);
+    white-space: nowrap;
   }
   .num {
     font-family: var(--font-mono);
@@ -206,9 +215,21 @@
     font-size: var(--fs-0);
     line-height: 1.9;
   }
+  .unit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: top;
+  }
   .word {
     padding: 2px 4px;
     border-radius: var(--r-chip);
+  }
+  .score {
+    color: var(--text-2);
+    font-size: var(--fs-00);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
   }
   .truth {
     color: var(--text-2);
@@ -217,13 +238,13 @@
     display: inline-block;
     width: 1.1em;
     font-family: var(--font-mono);
-    color: var(--c-prob);
+    color: var(--text-2);
   }
   .wrong {
     font-weight: 700;
   }
   .wrong .mark {
-    color: var(--c-grad);
+    color: var(--text);
   }
   .sr {
     position: absolute;
@@ -245,13 +266,18 @@
     color: var(--text-3);
   }
   @media (max-width: 480px) {
+    table {
+      font-size: var(--fs-0);
+    }
     th,
     td {
       padding: var(--sp-1);
     }
-    .truth,
-    th:last-child {
-      display: none;
+    td:not(.message) {
+      padding-top: calc(var(--sp-1) + 2px);
+    }
+    td:not(.message):not(.num) {
+      padding-left: var(--sp-2);
     }
   }
 </style>

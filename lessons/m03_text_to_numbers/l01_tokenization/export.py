@@ -10,12 +10,14 @@ Writes four files to ``web/public/data/m03_text_to_numbers/l01_tokenization/``:
 * ``comparison``       the same texts under several tokenizers, and token counts by language
 
 Needs Tiny Shakespeare (1.1 MB) and the tokenizer files of GPT-2, BERT and Qwen3 (a few
-MB, all cached). Takes about a minute, nearly all of it training on Shakespeare.
+MB, all cached). Takes about 100 seconds, nearly all of it training on Shakespeare.
 """
 
 from __future__ import annotations
 
 from collections import Counter
+
+from tokenizers import Tokenizer
 
 from lessons.common.data import tiny_shakespeare
 from lessons.common.export import write_json
@@ -217,6 +219,7 @@ def export_shakespeare_bpe() -> BPETokenizer:
     payload = {
         "corpus": "Tiny Shakespeare",
         "corpus_chars": len(text),
+        "distinct_chars": len(set(text)),
         "num_merges": len(trace["merges"]),
         "merges": merges_as_ids(trace["merges"]),
         "curve": curve,
@@ -287,7 +290,15 @@ def export_comparison(ours: BPETokenizer) -> None:
             "gpt2": len(english) / gpt2_count,
             "ours": len(english) / len(ours.encode(english)),
         },
-        "vocab_sizes": {"GPT-2": 50257, "BERT WordPiece": 30522, "Qwen3": 151669},
+        # Counted from the tokenizer files, special tokens included.
+        "vocab_sizes": {
+            name: Tokenizer.from_pretrained(model).get_vocab_size(with_added_tokens=True)
+            for name, model in (("GPT-2", GPT2), ("BERT WordPiece", BERT), ("Qwen3", QWEN3))
+        },
+        "qwen3_special_tokens": (
+            Tokenizer.from_pretrained(QWEN3).get_vocab_size(with_added_tokens=True)
+            - Tokenizer.from_pretrained(QWEN3).get_vocab_size(with_added_tokens=False)
+        ),
     }
     write_json(LESSON, "comparison", payload, seed=SEED)
 

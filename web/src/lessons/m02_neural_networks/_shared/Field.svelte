@@ -9,6 +9,8 @@
   in place by the trainers, so bump `version` to ask for a repaint.
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { onThemeChange } from '@kit';
   import { paintField, tokenRgb } from './canvas';
 
   interface Props {
@@ -24,6 +26,8 @@
     stride?: number;
     /** Change it to repaint when `values` was mutated in place. */
     version?: number;
+    /** How far the ramp goes toward the token's full color, 0 to 1. Lower it for large flat areas. */
+    strength?: number;
     label?: string;
   }
 
@@ -36,13 +40,19 @@
     offset = 0,
     stride = 1,
     version = 0,
+    strength = 1,
     label,
   }: Props = $props();
 
   let canvas: HTMLCanvasElement | undefined = $state();
+  /** Bumped when the theme changes, so the token colors are read again. */
+  let theme = $state(0);
+
+  onMount(() => onThemeChange(() => theme++));
 
   $effect(() => {
     void version;
+    void theme;
     if (!canvas || !values) return;
     paintField(
       canvas,
@@ -54,6 +64,7 @@
       tokenRgb(canvas, token),
       offset,
       stride,
+      strength,
     );
   });
 </script>

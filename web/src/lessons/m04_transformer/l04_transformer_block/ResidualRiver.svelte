@@ -5,17 +5,8 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    Piece,
-    Scene,
-    Slider,
-    Segmented,
-    Readout,
-    Legend,
-    Timeline,
-    ElementSize,
-    captureTarget,
-  } from '@kit';
+  import { Piece, Scene, Slider, Segmented, Readout, ElementSize, captureTarget } from '@kit';
+  import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import { loadData } from '@core/data';
   import { fmt, fmtPct, showWhitespace } from '@core/format';
   import { clamp, easeOut } from '@core/math';
@@ -36,7 +27,7 @@
   let sentenceId = $state('mary');
   let picked = $state<number | null>(null);
   let capturing = $state(false);
-  const tl = new Timeline({ duration: 13 * STEP_SECONDS, steps: 13 });
+  const tl = new SteppingTimeline({ duration: 13 * STEP_SECONDS, steps: 13 });
   const box = new ElementSize(720, 300);
 
   onMount(() => {
@@ -116,6 +107,13 @@
   );
   const answer = $derived(sentence ? sentence.answer[token] : '');
   const show = (t: string) => (t === '\n' ? '⏎' : showWhitespace(t));
+  // One decimal where rounding would hide the story: 99.8% is not 100%, 0.4% is not 0%.
+  const pct = (p: number) => fmtPct(p, p < 0.1 || (p > 0.99 && p < 0.9995) ? 1 : 0);
+  const len = (v: number) => fmt(v, v < 10 ? 1 : 0);
+  // What a reader should know about a sentence that the numbers do not say.
+  const REMARKS: Record<string, string> = {
+    obama: 'GPT-2 small gets this one wrong. Obama was born in Hawaii.',
+  };
   const labelEvery = $derived(gap < 30 ? 2 : 1);
 
   function goTo(d: number) {
@@ -137,7 +135,7 @@
   id={ID}
   title="The residual stream, block by block"
   data="real"
-  prompt="Press play and watch the guesses under the river. In which block does GPT-2 make up its mind about “Mary”?"
+  prompt="Press play and watch the guesses under the river. After which block does “Mary” become the top guess?"
   source="lessons/m04_transformer/l04_transformer_block/gpt2_stream.py"
   onreset={reset}
 >
@@ -174,7 +172,7 @@
             {height}
             viewBox={`0 0 ${width} ${height}`}
             role="img"
-            aria-label={`Residual stream above the token ${show(sentence.tokens[token])}, ${depthName(depth)}: length ${fmt(stream[depth], 0)}. Top guess for the next token: ${show(guesses[0].token)}, ${fmtPct(guesses[0].prob, 0)}.`}
+            aria-label={`Residual stream above the token ${show(sentence.tokens[token])}, ${depthName(depth)}: length ${len(stream[depth])}. Top guess for the next token: ${show(guesses[0].token)}, ${pct(guesses[0].prob)}.`}
           >
             <defs>
               <clipPath id="river-lit">
@@ -193,18 +191,18 @@
                 fill="none"
                 stroke="var(--c-attention)"
                 stroke-width={a.w}
-                opacity={a.at <= front + 0.01 ? 0.85 : 0.22}
+                opacity={a.at <= front + 0.01 ? 0.85 : 0.4}
               />
               <path
                 d={m.d}
                 fill="none"
                 stroke="var(--c-param)"
                 stroke-width={m.w}
-                opacity={m.at <= front + 0.01 ? 0.85 : 0.22}
+                opacity={m.at <= front + 0.01 ? 0.85 : 0.4}
               />
             {/each}
 
-            <path d={river} fill="var(--c-vector)" opacity="0.16" />
+            <path d={river} fill="var(--c-vector)" opacity="0.3" />
             <path d={river} fill="var(--c-vector)" opacity="0.8" clip-path="url(#river-lit)" />
 
             {#each stream as _, d (d)}
@@ -228,20 +226,31 @@
               {/if}
             {/each}
 
+            <!-- The cursor, in two parts so that it does not cross the depth labels. -->
             <line
               class="front"
               x1={x(front)}
               x2={x(front)}
               y1={y0 - tMax / 2 - 6}
+              y2={riverBottom}
+            />
+            <line
+              class="front"
+              x1={x(front)}
+              x2={x(front)}
+              y1={riverBottom + 38}
               y2={chartTop + chartHeight}
             />
 
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(0)} y2={py(0)} />
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(1)} y2={py(1)} />
+            <text class="lane" x={inset} y={py(1) + 12}>100%</text>
+            <text class="lane" x={inset} y={py(0) - 5}>0%</text>
             <path
               d={`${probLine}L${x(nLayer)},${py(0)}L${x(0)},${py(0)}Z`}
               fill="var(--c-prob)"
               opacity="0.12"
+              clip-path="url(#river-lit)"
             />
             <path
               d={probLine}
@@ -249,6 +258,7 @@
               stroke="var(--c-prob)"
               stroke-width="2"
               stroke-linejoin="round"
+              clip-path="url(#river-lit)"
             />
             <circle
               cx={x(depth)}
@@ -275,19 +285,24 @@
 
         <p class="chart-label">
           Green line: chance of “{show(answer)}”, the model’s final answer, if it stopped at that
-          depth (0 to 100%).
+          depth.
         </p>
 
         <div class="guesses">
           <p>
             {depthName(depth)}, the three most likely next tokens:
+            {#if sentence && REMARKS[sentence.id] && token === sentence.tokens.length - 1 && depth === nLayer}<span
+                class="remark"
+              >
+                {REMARKS[sentence.id]}
+              </span>{/if}
           </p>
           <ol>
             {#each guesses as g, i (i)}
               <li>
                 <span class="guess-token">{show(g.token)}</span>
                 <span class="guess-bar"><span style:width={`${g.prob * 100}%`}></span></span>
-                <span class="guess-prob">{fmtPct(g.prob, g.prob < 0.1 ? 1 : 0)}</span>
+                <span class="guess-prob">{pct(g.prob)}</span>
               </li>
             {/each}
           </ol>
@@ -305,27 +320,15 @@
   {#snippet readout()}
     {#if sentence}
       <Readout label="depth" value={depth === 0 ? 'emb' : `block ${depth}`} hint={`of ${nLayer}`} />
-      <Readout label="stream length" value={fmt(stream[depth], 0)} kind="vector" />
+      <Readout label="stream length" value={len(stream[depth])} kind="vector" />
       <Readout
         label="attention added"
-        value={depth ? fmt(attn[depth - 1], 0) : '–'}
+        value={depth ? len(attn[depth - 1]) : '–'}
         kind="attention"
       />
-      <Readout label="MLP added" value={depth ? fmt(mlp[depth - 1], 0) : '–'} kind="param" />
-      <Readout
-        label={`chance of ${show(answer)}`}
-        value={fmtPct(answerProb[depth], answerProb[depth] < 0.1 ? 1 : 0)}
-        kind="prob"
-      />
+      <Readout label="MLP added" value={depth ? len(mlp[depth - 1]) : '–'} kind="param" />
+      <Readout label={`chance of ${show(answer)}`} value={pct(answerProb[depth])} kind="prob" />
     {/if}
-    <Legend
-      items={[
-        { label: 'residual stream', kind: 'vector' },
-        { label: 'attention write', kind: 'attention' },
-        { label: 'MLP write', kind: 'param' },
-        { label: 'prediction', kind: 'prob' },
-      ]}
-    />
   {/snippet}
 
   {#snippet controls()}
@@ -493,6 +496,11 @@
     text-align: right;
     color: var(--text-2);
     font-variant-numeric: tabular-nums;
+  }
+  .remark {
+    display: block;
+    font-family: var(--font-body);
+    color: var(--text-2);
   }
   .note {
     margin: 0;

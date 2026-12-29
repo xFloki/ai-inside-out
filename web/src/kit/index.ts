@@ -68,3 +68,19 @@ export {
 export { default as Quiz } from './Quiz.svelte';
 export { default as Scrolly } from './Scrolly.svelte';
 export { readToken, kindColor, onThemeChange } from './canvas';
+
+// Exercises: hands-on checks set on paper (Goal lives inside a Piece). Completion is saved
+// in the browser through exercises/progress.ts. Gallery: /kit/, group "Exercises".
+export { default as Predict } from './exercises/Predict.svelte';
+export { default as OrderSteps } from './exercises/OrderSteps.svelte';
+export { default as FillCode } from './exercises/FillCode.svelte';
+export { default as Goal } from './exercises/Goal.svelte';
+export { default as ModuleTest } from './exercises/ModuleTest.svelte';
+export { type FillBlank } from './exercises/fill';
+export {
+  defineQuestions,
+  type TestQuestion,
+  type ChoiceQuestion,
+  type NumberQuestion,
+  type OrderQuestion,
+} from './exercises/questions';

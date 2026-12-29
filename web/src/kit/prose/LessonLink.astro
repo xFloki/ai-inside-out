@@ -1,0 +1,44 @@
+---
+/**
+ * LessonLink: a link to another lesson of the course.
+ *
+ *   import { LessonLink } from '@kit/prose';
+ *
+ *   The next step is <LessonLink id="m04_transformer/l02_self_attention" />.
+ *   We built it <LessonLink id="m02_neural_networks/l03_backprop">two lessons ago</LessonLink>.
+ *
+ * Without children it prints the lesson's title. While the target has no
+ * published page the text stays plain, and becomes a link in the first build
+ * after the page is published. That is why lesson pages use this and not
+ * lessonHref(): a page never points at a page that is not there.
+ * An id that is not in the course map stops the build.
+ */
+import { findLesson } from '@/data/curriculum';
+import { getBuiltLessons } from '@/lib/course';
+import { lessonHref } from '@core/paths';
+
+interface Props {
+  /** Lesson id from the course map, e.g. "m04_transformer/l05_build_a_gpt". */
+  id: string;
+}
+
+const { id } = Astro.props;
+const lesson = findLesson(id);
+if (!lesson) {
+  throw new Error(
+    `<LessonLink id="${id}">: there is no such lesson in src/data/curriculum.ts. ` +
+      'List the ids with `pnpm new:lesson --list`.',
+  );
+}
+const built = (await getBuiltLessons()).some((entry) => entry.id === id);
+---
+
+{built ? (
+  <a href={lessonHref(id)}>
+    <slot>{lesson.title}</slot>
+  </a>
+) : (
+  <span title="This lesson is not published yet">
+    <slot>{lesson.title}</slot>
+  </span>
+)}

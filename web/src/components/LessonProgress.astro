@@ -1,0 +1,97 @@
+---
+/**
+ * The quiet line at the end of a lesson: "Exercises on this page: 2 of 5 done", with one pip
+ * per exercise, and a link to the module test once all are done.
+ *
+ * It is filled in the browser from saved progress (see progress-marks.ts), which also records
+ * that the lesson was opened and which exercises it has. Without JavaScript or storage, or on
+ * a page without exercises, it shows nothing.
+ */
+import { getEntry } from 'astro:content';
+import { getModuleQuestions, moduleTestHref } from '@/lib/course';
+
+interface Props {
+  /** The lesson id, e.g. "m01_learning_from_data/l01_linear_regression". */
+  lessonId: string;
+}
+const { lessonId } = Astro.props;
+const moduleId = lessonId.split('/')[0];
+const hasTest = (await getModuleQuestions(moduleId)).length > 0;
+// The exercises are islands inside the page body. Where the source has some, the line's
+// space is kept free from the start, so nothing moves when the script fills it in.
+const body = (await getEntry('lessons', lessonId))?.body ?? '';
+const expectsExercises = /<(Quiz|Predict|OrderSteps|FillCode|Goal)\b/.test(body);
+---
+
+<div
+  class="lesson-progress"
+  data-lesson-progress
+  data-lesson-id={lessonId}
+  data-pagefind-ignore
+  hidden={!expectsExercises}
+>
+  <p class="line">
+    <span class="pips" data-lp-pips aria-hidden="true"></span>
+    <span data-lp-text></span>
+    {hasTest && (
+      <a href={moduleTestHref(moduleId)} data-lp-test hidden>
+        Take the module test
+      </a>
+    )}
+  </p>
+</div>
+
+<script>
+  import { initLessonProgress } from '@/components/progress-marks';
+  initLessonProgress();
+</script>
+
+<style>
+  .lesson-progress {
+    width: min(100% - 2 * var(--gutter), var(--w-text));
+    margin: var(--sp-7) auto 0;
+    /* Room for the line before it is filled in. */
+    min-height: 2.75rem;
+  }
+  .lesson-progress[hidden] {
+    display: none;
+  }
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-4);
+    min-height: 2.75rem;
+    font-size: var(--fs-1);
+    line-height: 1.4;
+    color: var(--ink-2);
+    visibility: hidden;
+  }
+  [data-ready] .line {
+    visibility: visible;
+  }
+  .pips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .pips :global(.pip) {
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+  }
+  .pips :global(.pip[data-done='true']) {
+    background: var(--ink);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  a[hidden] {
+    display: none;
+  }
+</style>

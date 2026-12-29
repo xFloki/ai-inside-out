@@ -1,0 +1,193 @@
+<!--
+  OffsetArrows: eight word pairs that share a relation, drawn on the two main axes (PCA)
+  of their 16 real GloVe vectors. If a relation is a direction, the arrows are parallel.
+-->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { Piece, Segmented } from '@kit';
+  import { loadData } from '@core/data';
+  import { fmt, fmtPct } from '@core/format';
+  import { LESSON, type AnalogiesFile } from './data';
+
+  const HEIGHT = 340;
+  const PAD = 40;
+  const LINE = 15;
+  const TITLES: Record<string, string> = {
+    capital: 'country → capital',
+    gender: 'male → female',
+  };
+
+  let file = $state<AnalogiesFile | null>(null);
+  let failed = $state('');
+  let family = $state('capital');
+  let width = $state(560);
+
+  onMount(() => {
+    loadData<AnalogiesFile>(LESSON, 'analogies')
+      .then((data) => (file = data))
+      .catch((error: Error) => (failed = error.message));
+  });
+
+  const figure = $derived(file?.offset_figures[family] ?? null);
+  const arrows = $derived.by(() => {
+    if (!figure) return [];
+    const xs = figure.xy.map(([x]) => x);
+    const ys = figure.xy.map(([, y]) => y);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    // Each axis fills its side of the picture. Stretching one axis changes angles but keeps
+    // parallel arrows parallel, which is the thing to look at.
+    const px = (x: number) => PAD + ((x - x0) / (x1 - x0 || 1)) * (width - 2 * PAD);
+    const py = (y: number) => HEIGHT - PAD - ((y - y0) / (y1 - y0 || 1)) * (HEIGHT - 2 * PAD);
+    const out = [];
+    for (let i = 0; i + 1 < figure.words.length; i += 2) {
+      const from = { x: px(figure.xy[i][0]), y: py(figure.xy[i][1]) };
+      const to = { x: px(figure.xy[i + 1][0]), y: py(figure.xy[i + 1][1]) };
+      const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+      const ux = (to.x - from.x) / length;
+      const uy = (to.y - from.y) / length;
+      // The line stops where the head begins.
+      const base = { x: to.x - ux * 12, y: to.y - uy * 12 };
+      const head = `${to.x},${to.y} ${base.x - uy * 5},${base.y + ux * 5} ${base.x + uy * 5},${base.y - ux * 5}`;
+      out.push({ a: figure.words[i], b: figure.words[i + 1], from, to, base, head });
+    }
+    return out;
+  });
+
+  /**
+   * One label per word. Each takes the free spot closest to its point, starting on the side
+   * away from the arrow, so that no two labels overlap and none covers a point.
+   */
+  const labels = $derived.by(() => {
+    const ends = arrows.flatMap((arrow) => [
+      { word: arrow.a, at: arrow.from, away: arrow.to.y > arrow.from.y ? -1 : 1 },
+      { word: arrow.b, at: arrow.to, away: arrow.to.y > arrow.from.y ? 1 : -1 },
+    ]);
+    const placed: { word: string; x: number; y: number; w: number }[] = [];
+    for (const end of ends.toSorted((p, q) => p.at.x - q.at.x)) {
+      const w = end.word.length * 7.4;
+      const side = w / 2 + 9;
+      // Offsets of the label's center from the point, nearest first.
+      const spots: [number, number][] = [];
+      for (const rows of [1, 2, 3, 4]) {
+        spots.push([0, end.away * rows * LINE], [0, -end.away * rows * LINE]);
+        if (rows === 1) spots.push([side, 0], [-side, 0]);
+        spots.push([side, end.away * rows * LINE], [-side, end.away * rows * LINE]);
+        spots.push([side, -end.away * rows * LINE], [-side, -end.away * rows * LINE]);
+      }
+      let spot = { x: end.at.x, y: end.at.y + end.away * LINE };
+      for (const [dx, dy] of spots) {
+        const x = end.at.x + dx;
+        const y = end.at.y + dy;
+        const inside = x - w / 2 > 2 && x + w / 2 < width - 2 && y > 12 && y < HEIGHT - 8;
+        const clearOfLabels = placed.every(
+          (p) => Math.abs(p.y - y) >= LINE - 1 || Math.abs(p.x - x) >= (p.w + w) / 2 + 4,
+        );
+        const clearOfPoints = ends.every(
+          (other) =>
+            other === end || Math.abs(other.at.y - y) >= 9 || Math.abs(other.at.x - x) >= w / 2 + 5,
+        );
+        if (inside && clearOfLabels && clearOfPoints) {
+          spot = { x, y };
+          break;
+        }
+      }
+      placed.push({ word: end.word, ...spot, w });
+    }
+    return placed;
+  });
+</script>
+
+<Piece
+  id="offset-arrows"
+  title="A relation is a direction"
+  data="real"
+  prompt="Compare the two families. Which arrows are close to parallel, and which pair breaks the pattern?"
+  source="lessons/m03_text_to_numbers/l02_word_embeddings/export.py"
+  onreset={() => (family = 'capital')}
+  width="text"
+>
+  {#if failed}
+    <p class="status">{failed}</p>
+  {:else if !figure}
+    <p class="status">Loading…</p>
+  {:else}
+    <div class="plot" bind:clientWidth={width}>
+      <svg
+        {width}
+        height={HEIGHT}
+        viewBox={`0 0 ${width} ${HEIGHT}`}
+        role="img"
+        aria-label={`Eight word pairs for the relation ${TITLES[family]}, each drawn as an arrow from the first word to the second.`}
+      >
+        {#each arrows as arrow (arrow.a)}
+          <line
+            class="shaft"
+            x1={arrow.from.x}
+            y1={arrow.from.y}
+            x2={arrow.base.x}
+            y2={arrow.base.y}
+          />
+          <polygon class="head" points={arrow.head} />
+          <circle class="from" cx={arrow.from.x} cy={arrow.from.y} r="3.5" />
+        {/each}
+        {#each labels as label (label.word)}
+          <text class="word" x={label.x} y={label.y + 4} text-anchor="middle">{label.word}</text>
+        {/each}
+      </svg>
+    </div>
+    <p class="note">
+      16 real vectors, drawn on their 2 main axes, which keep {fmtPct(figure.explained, 0)} of the spread.
+      The picture flatters the pattern: measured in all 300 dimensions, two of these steps have a cosine
+      similarity of {fmt(figure.offset_cosine_mean, 2)} on average, not 1.
+    </p>
+  {/if}
+
+  {#snippet controls()}
+    <Segmented
+      label="Relation"
+      options={Object.keys(TITLES).map((value) => ({ value, label: TITLES[value] }))}
+      bind:value={family}
+    />
+  {/snippet}
+</Piece>
+
+<style>
+  .status {
+    margin: 0;
+    padding: var(--sp-6) 0;
+    color: var(--text-2);
+    text-align: center;
+  }
+  .plot {
+    min-width: 0;
+  }
+  svg {
+    display: block;
+  }
+  .shaft {
+    stroke: var(--c-vector);
+    stroke-width: 2;
+  }
+  .head {
+    fill: var(--c-vector);
+  }
+  .from {
+    fill: var(--c-vector);
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
+  .word {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+  }
+  .note {
+    margin: var(--sp-2) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-3);
+  }
+</style>

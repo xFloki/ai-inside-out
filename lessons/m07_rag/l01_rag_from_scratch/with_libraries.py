@@ -2,7 +2,7 @@
 
 ``rag.py`` spells out every step. In a project you would lean on libraries for the two
 expensive ones: a sentence-embedding model from ``sentence-transformers`` and a nearest
-neighbour search. Both searches below return exactly what ``rag.top_k`` returns, which the
+neighbor search. Both searches below return exactly what ``rag.top_k`` returns, which the
 tests check.
 
     uv run python -m lessons.m07_rag.l01_rag_from_scratch.with_libraries
@@ -26,12 +26,12 @@ def search_sentence_transformers(query: np.ndarray, vectors: np.ndarray, k: int)
 
 
 def search_scikit_learn(query: np.ndarray, vectors: np.ndarray, k: int) -> list[int]:
-    """Top ``k`` with scikit-learn's exact nearest-neighbour index."""
+    """Top ``k`` with scikit-learn's exact nearest-neighbor index."""
     from sklearn.neighbors import NearestNeighbors
 
     index = NearestNeighbors(n_neighbors=k, metric="cosine", algorithm="brute").fit(vectors)
-    _, neighbours = index.kneighbors(query[None, :])  # (1, k), nearest first
-    return [int(i) for i in neighbours[0]]
+    _, neighbors = index.kneighbors(query[None, :])  # (1, k), nearest first
+    return [int(i) for i in neighbors[0]]
 
 
 def main() -> None:

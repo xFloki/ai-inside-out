@@ -46,7 +46,7 @@ class Milestone:
     why: str
     ring: str
     source: str
-    major: bool = False  # shown as one of the turning points on the page
+    major: bool = False  # gets a star in the printout of this module
     lessons: tuple[str, ...] = field(default=())
 
 
@@ -57,7 +57,7 @@ RINGS = (
         parent=None,
         definition="Any technique that makes a machine do something we would call intelligent "
         "if a person did it.",
-        how_it_works="The widest ring includes systems with no learning at all: a person writes "
+        how_it_works="The widest box includes systems with no learning at all: a person writes "
         "the rules or the search procedure, and the machine follows them quickly.",
         examples=("chess engines that search moves", "expert systems", "route planners"),
     ),
@@ -134,7 +134,7 @@ LANDMARKS = (
         "rl",
         "Reinforcement learning",
         "ml",
-        "Learning from reward by trial and error. With deep networks it reaches into the next ring.",
+        "Learning from reward by trial and error. With deep networks it reaches into the next box.",
         "m10_reinforcement_learning/l01_q_learning",
     ),
     Landmark(
@@ -169,7 +169,7 @@ LANDMARKS = (
         "llm",
         "Large language models",
         "genai",
-        "Transformers trained on a large part of the written internet to predict the next token.",
+        "Transformers trained on a large part of the written internet to predict the next piece of a text.",
         "m05_llms/l01_pretraining",
     ),
     Landmark(
@@ -229,7 +229,8 @@ MILESTONES = (
         "The perceptron",
         "Frank Rosenblatt describes, and then builds, a machine that learns the weights of a "
         "single neuron from examples.",
-        "The first learning machine, and the start of the machine learning ring.",
+        "The first widely known machine that learned from examples, and the start of the "
+        "machine learning box.",
         "ml",
         'Rosenblatt, "The Perceptron: A Probabilistic Model for Information Storage and '
         'Organization in the Brain" (1958)',
@@ -251,7 +252,7 @@ MILESTONES = (
         "Backpropagation",
         "David Rumelhart, Geoffrey Hinton and Ronald Williams show how to train networks with "
         "hidden layers by sending the error backwards.",
-        "Networks of several layers became trainable. It is still how every model is trained.",
+        "Networks of several layers became trainable. It is still how every neural network is trained.",
         "dl",
         'Rumelhart, Hinton and Williams, "Learning representations by back-propagating errors" '
         "(1986)",
@@ -291,7 +292,8 @@ MILESTONES = (
         2012,
         "AlexNet",
         "A deep convolutional network trained on graphics cards wins the ImageNet competition "
-        "with a top-5 error of 15.3%, against 26.2% for the runner-up.",
+        "with a top-5 error of 15.3%, against 26.2% for the runner-up. Top-5 error counts how "
+        "often the right label is missing from the five best guesses.",
         "The gap was too large to ignore. Within a few years most of the field had moved to "
         "deep learning.",
         "dl",
@@ -325,8 +327,8 @@ MILESTONES = (
         2016,
         "AlphaGo",
         "DeepMind's program beats Lee Sedol, one of the strongest Go players, four games to one.",
-        "Deep networks combined with search and reinforcement learning solved a game thought "
-        "to be a decade away.",
+        "Deep networks combined with search and reinforcement learning mastered a game that "
+        "experts expected to hold out for another decade.",
         "dl",
         "AlphaGo versus Lee Sedol, Seoul, March 2016",
         lessons=("m10_reinforcement_learning/l03_search_and_self_play",),

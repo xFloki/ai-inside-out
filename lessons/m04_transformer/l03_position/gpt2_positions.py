@@ -10,12 +10,16 @@ import numpy as np
 MODEL_ID = "openai-community/gpt2"
 
 
+# region: table
 def gpt2_position_table() -> np.ndarray:
     """The learned table of GPT-2 small: (1024 positions, 768 dimensions)."""
     from transformers import GPT2LMHeadModel
 
     model = GPT2LMHeadModel.from_pretrained(MODEL_ID)
     return model.transformer.wpe.weight.detach().numpy()
+
+
+# endregion
 
 
 def cosine_similarity(table: np.ndarray) -> np.ndarray:

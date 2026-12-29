@@ -2,7 +2,8 @@
 
 > Module 1, Learning from data · lesson 3 · [open the interactive page](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/)
 
-Overfitting, train/validation/test splits, bias and variance, and regularization.
+You fit polynomials of degree 0 to 14 to 15 noisy points and see why the training error cannot tell
+you which one to keep, and what can.
 
 ![A polynomial fitted to 15 points as its degree rises from 0 to 14: the training error keeps falling while the validation error turns and climbs](../../../web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif)
 
@@ -78,10 +79,10 @@ points. A polynomial of degree `d` has `d + 1` weights and is fitted to the trai
 
 ## Go deeper
 
-- _Pattern Recognition and Machine Learning_, Christopher M. Bishop (2006): section 1.1 fits
-  polynomials to a noisy sine exactly like this lesson, and section 3.2 derives the bias-variance
-  decomposition.
-- "Neural Networks and the Bias/Variance Dilemma", Stuart Geman, Elie Bienenstock and René
-  Doursat (1992).
-- "Ridge Regression: Biased Estimation for Nonorthogonal Problems", Arthur E. Hoerl and Robert W.
-  Kennard (1970).
+- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009),
+  chapter 7: model assessment and selection, with the bias-variance decomposition and
+  cross-validation in full.
+- Hoerl and Kennard, _Ridge Regression: Biased Estimation for Nonorthogonal Problems_ (1970): the
+  penalty used in this lesson, from the paper that named it.
+- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance
+  Trade-Off_ (2019): where the U stops being the whole story.

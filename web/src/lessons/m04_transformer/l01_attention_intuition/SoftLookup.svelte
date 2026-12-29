@@ -189,6 +189,7 @@
   }
   table {
     width: 100%;
+    table-layout: fixed;
     margin: 0;
     border-collapse: collapse;
     font: inherit;
@@ -216,8 +217,18 @@
     font-variant-numeric: tabular-nums;
     padding-right: var(--sp-4);
   }
+  /* Fixed columns: the weight bars keep one scale whatever the numbers beside them. */
+  thead th:nth-child(1) {
+    width: 6.2em;
+  }
+  thead th:nth-child(2) {
+    width: 9.2em;
+  }
+  thead th:nth-child(3),
+  thead th:nth-child(4) {
+    width: 4.6em;
+  }
   .weight {
-    width: 45%;
     white-space: nowrap;
   }
   .bar {
@@ -228,6 +239,9 @@
     height: 10px;
     border-radius: 0 2px 2px 0;
     background: var(--c-attention);
+  }
+  .blend-row .pct {
+    text-align: right;
   }
   .pct {
     margin-left: var(--sp-2);
@@ -274,11 +288,28 @@
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-00);
     line-height: 1.5;
-    color: var(--text-3);
+    font-family: var(--font-body);
+    color: var(--text-2);
   }
   @media (max-width: 30rem) {
     .wide-only {
       display: none;
+    }
+    thead th:nth-child(1) {
+      width: 6.4em;
+    }
+    thead th:nth-child(2) {
+      width: 5.4em;
+    }
+    thead th:nth-child(4) {
+      width: 3.9em;
+    }
+    .num {
+      padding-right: var(--sp-2);
+    }
+    .dims {
+      display: block;
+      white-space: normal;
     }
     .cell {
       min-width: 2.1em;

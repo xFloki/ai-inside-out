@@ -11,7 +11,9 @@ Files, under web/public/data/m02_neural_networks/l02_mlp/:
   code is tested against these losses;
 * ``circle_features.json``: a trained 2-3-1 network on the circles dataset, with
   a picture of what each of its neurons computes and two points worked through
-  by hand (the lesson's Intuition section).
+  by hand (the lesson's Intuition section);
+* ``width_vs_depth.json``: three networks on the spiral, one of them wide and
+  one deep with the same number of parameters (the lesson's "How wide, how deep").
 """
 
 from __future__ import annotations
@@ -53,6 +55,9 @@ FEATURE_SIZES = [2, 3, 1]
 FEATURE_STEPS = 3000
 MAP_SIZE = 40
 PROBES = {"inside": [0.1, 0.2], "outside": [0.8, 0.5]}
+# Width against depth on the spiral: 2-26-1 and 2-8-8-1 both have 105 parameters.
+SHAPES = [[2, 8, 1], [2, 26, 1], [2, 8, 8, 1]]
+SHAPE_STEPS = 4000
 
 
 def datasets() -> dict:
@@ -111,12 +116,32 @@ def circle_features() -> dict:
     }
 
 
+def width_vs_depth() -> dict:
+    """The same data, seed, learning rate and number of steps; only the shape changes."""
+    X, y = toy_dataset("spiral")
+    runs = []
+    for sizes in SHAPES:
+        rng = seed_everything(SEED)
+        params = init_mlp(sizes, rng, ACTIVATION)
+        losses = train(params, X, y, lr=LEARNING_RATE, steps=SHAPE_STEPS, activation=ACTIVATION)
+        runs.append(
+            {
+                "sizes": sizes,
+                "n_parameters": count_parameters(params),
+                "loss": losses[-1],
+                "accuracy": accuracy(params, X, y, ACTIVATION),
+            }
+        )
+    return {"dataset": "spiral", "lr": LEARNING_RATE, "steps": SHAPE_STEPS, "runs": runs}
+
+
 def main() -> None:
     write_json(LESSON, "datasets", datasets(), seed=SEED)
     runs = {p["dataset"]: reference_run(**p) for p in PRESETS}
     write_json(LESSON, "reference_runs", {"runs": runs}, seed=SEED, digits=None)
     write_json(LESSON, "circle_features", circle_features(), seed=SEED, digits=3)
-    print(f"Wrote 3 files for {LESSON}")
+    write_json(LESSON, "width_vs_depth", width_vs_depth(), seed=SEED, digits=4)
+    print(f"Wrote 4 files for {LESSON}")
     for name, run in runs.items():
         print(
             f"  {name:8s} {'-'.join(map(str, run['sizes'])):8s} "

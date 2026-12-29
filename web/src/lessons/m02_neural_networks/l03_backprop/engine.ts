@@ -203,7 +203,10 @@ export const EXAMPLES: Record<ExampleName, (inputs: Inputs) => Value> = {
     const w2 = new Value(v.w2, [], '', 'w2');
     const b = new Value(v.b, [], '', 'b');
     const y = new Value(v.y, [], '', 'y');
-    const z = x1.mul(w1).add(x2.mul(w2)).add(b).named('z');
+    const p1 = x1.mul(w1).named('p1');
+    const p2 = x2.mul(w2).named('p2');
+    const s = p1.add(p2).named('s');
+    const z = s.add(b).named('z');
     const a = z.tanh().named('a');
     const error = a.sub(y).named('e');
     return error.pow(2).named('L');
