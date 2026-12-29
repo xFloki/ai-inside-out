@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Legend, Piece, Readout, Slider } from '@kit';
+  import { Piece, Readout, Slider } from '@kit';
   import { loadData } from '@core/data';
 
   interface Experts {
@@ -50,8 +50,19 @@
         {/each}
       </div>
     {/each}
+    <span class="name">token</span>
+    <div class="row ticks" style:--n={total}>
+      <span style:grid-column="1">1</span>
+      {#if read > 3 && read < total - 2}<span class="here" style:grid-column={read}>
+          {read}
+        </span>{/if}
+      <span style:grid-column={total}>{total}</span>
+    </div>
   </div>
-  <Legend items={[{ kind: 'param', label: 'works for that token (bright: this one)' }]} />
+  <p class="key">
+    <span><i class="is-on is-now"></i> at work for the current token</span>
+    <span><i class="is-on"></i> worked for an earlier one</span>
+  </p>
   {#snippet readout()}
     <Readout label="at work for this token" value={`${data?.top_k ?? 2} of 8`} kind="param" />
     <Readout label="called so far" value={`${needed.size} of 8`} />
@@ -89,6 +100,33 @@
     display: grid;
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
     gap: 2px;
+  }
+  .ticks span {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-3);
+  }
+  .ticks .here {
+    color: var(--text);
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-4);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key i {
+    display: inline-block;
+    margin-right: var(--sp-1);
+    width: 10px;
+    height: 10px;
   }
   i {
     height: 1.1rem;

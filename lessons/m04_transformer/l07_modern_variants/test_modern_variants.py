@@ -83,6 +83,18 @@ def test_budget_matches_the_page():
     assert np.isclose(cache_gigabytes(576, 61, 128_000), 576 * 61 * 128_000 * 2 / 1e9)
 
 
+def test_what_fits_on_one_card():
+    data = read_json(export.LESSON, "budget")
+    per_token = {
+        d["name"]: d["per_token"] * data["shape"]["n_layer"] * data["bytes_each"]
+        for d in data["designs"]
+    }
+    longest = {name: 80e9 / size for name, size in per_token.items()}
+    assert longest["grouped-query"] == pytest.approx(160_000, rel=0.01)
+    assert longest["multi-head"] == pytest.approx(20_000, rel=0.01)
+    assert min(longest["multi-query"], longest["latent"]) > 1_000_000
+
+
 def test_every_expert_is_soon_needed():
     experts = read_json(export.LESSON, "experts")
     called = [len({e for pair in experts["chosen"][:n] for e in pair}) for n in range(1, 25)]
