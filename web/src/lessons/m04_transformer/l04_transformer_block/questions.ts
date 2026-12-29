@@ -4,12 +4,17 @@ import { defineQuestions } from '@kit/exercises/questions';
 export default defineQuestions([
   {
     type: 'choice',
-    id: 'who-moves-information',
-    question: 'In a transformer block, which part can bring information from one token to another?',
-    options: ['The MLP', 'LayerNorm', 'Attention'],
-    answer: 2,
+    id: 'without-attention',
+    question:
+      'You remove attention from every block of a GPT and train what is left. What can it use to guess the next token?',
+    options: [
+      'All the earlier tokens, because the MLP mixes them',
+      'Only the current token and its position',
+      'The last few tokens, one more for each block',
+    ],
+    answer: 1,
     explain:
-      'The MLP and LayerNorm treat each token on its own. Only attention reads other tokens.',
+      'The MLP and LayerNorm treat each token on its own, however many blocks you stack. Without attention nothing brings information from one token to another.',
   },
   {
     type: 'number',

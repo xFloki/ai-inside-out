@@ -34,7 +34,7 @@
   // Laid out in real pixels, so the labels keep their size at any width.
   const box = new ElementSize(320, 64);
   const W = $derived(box.width);
-  const pad = $derived(axes ? { l: 42, r: 16, t: 10, b: 40 } : { l: 8, r: 8, t: 8, b: 8 });
+  const pad = $derived(axes ? { l: 42, r: 16, t: 10, b: 40 } : { l: 8, r: 8, t: 14, b: 8 });
   // Most of the learning happens early, so the step axis is logarithmic.
   const saved = $derived(info.checkpoints.map((c) => c.step));
   function xOf(step: number): number {
@@ -84,12 +84,13 @@
           {tick.toLocaleString('en-US')}
         </text>
       {/each}
+      <text x={pad.l + 12} y={pad.t + 4} class="tick">loss</text>
       <text x={(pad.l + W - pad.r) / 2} y={height - 5} class="tick" text-anchor="middle">
         training step (log scale)
       </text>
     {/if}
     {#if even}
-      <text x={px(0) + 10} y={py(info.checkpoints[0].val_loss) - 1} class="tick">
+      <text x={px(0) + 16} y={py(info.checkpoints[0].val_loss) - 1} class="tick">
         {fmt(info.checkpoints[0].val_loss, 2)} loss on unseen text
       </text>
     {/if}

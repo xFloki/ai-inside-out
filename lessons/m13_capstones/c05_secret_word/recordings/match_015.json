@@ -1,0 +1,327 @@
+{
+  "setup": {
+    "topic": "Inside a language model",
+    "candidates": [
+      "token",
+      "embedding",
+      "attention",
+      "gradient",
+      "prompt",
+      "dataset",
+      "loss",
+      "temperature"
+    ],
+    "secret": "temperature",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Sorrel", "Tock", "Pip", "Bramble"]
+  },
+  "turns": [
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.",
+      "belief": "temperature",
+      "clue": "scale",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 329,
+      "output_tokens": 31,
+      "seconds": 16.57
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I'm trying to subtly guide the others without giving away \"temperature\" directly.",
+      "suspect": "Sorrel",
+      "clue": "bias",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 343,
+      "output_tokens": 31,
+      "seconds": 16.67
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I'm trying to guide the lits without giving away \"temperature\" too soon.",
+      "suspect": "Sorrel",
+      "clue": "volatility",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 349,
+      "output_tokens": 32,
+      "seconds": 17.53
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I'm trying to hint at something related to control or adjustment without giving too much away.",
+      "clue": "knob",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 359,
+      "output_tokens": 31,
+      "seconds": 16.41
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The remaining words are token, embedding, attention, gradient, prompt, dataset, loss. \"Scale\" and \"bias\" relate to training, \"volatility\" and \"knob\" to control. The secret word must be something central to the model's operation.",
+      "belief": "attention",
+      "clue": "focus",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 458,
+      "output_tokens": 67,
+      "seconds": 19.57
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "I'm narrowing down the possibilities while keeping the secret word hidden.",
+      "suspect": "Pip",
+      "clue": "control",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 476,
+      "output_tokens": 27,
+      "seconds": 10.58
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I'm narrowing down the word without giving it away, focusing on its role in shaping output.",
+      "suspect": "Tock",
+      "clue": "dial",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 484,
+      "output_tokens": 34,
+      "seconds": 11.9
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I'm narrowing in on something that affects output behavior without being directly listed.",
+      "suspect": "Pip",
+      "clue": "setting",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 495,
+      "output_tokens": 28,
+      "seconds": 10.16
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point to control mechanisms, but the unlit likely avoids direct association with the secret word.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 629,
+      "output_tokens": 28,
+      "seconds": 11.07
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Pip's clues align too closely with temperature's role in controlling output.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 601,
+      "output_tokens": 24,
+      "seconds": 9.82
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Tock's clues are off-target, suggesting they might not know the secret word.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 610,
+      "output_tokens": 28,
+      "seconds": 10.89
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues align too closely with the idea of adjustment, which might be a red herring.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 608,
+      "output_tokens": 27,
+      "seconds": 9.65
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"temperature\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: scale\nTock said: bias\n\nRound 1 of 2. It is your turn, Pip. Clues already used: scale, bias. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'm trying to guide the lits without giving away \"temperature\" too soon.  \nSUSPECT: Sorrel  \nCLUE: volatility"
+      },
+      {
+        "role": "user",
+        "content": "You said: volatility\nBramble said: knob\nSorrel said: focus\nTock said: control\n\nRound 2 of 2. It is your turn, Pip. Clues already used: scale, bias, volatility, knob, focus, control. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'm narrowing down the word without giving it away, focusing on its role in shaping output.  \nSUSPECT: Tock  \nCLUE: dial"
+      },
+      {
+        "role": "user",
+        "content": "You said: dial\nBramble said: setting\n\nBoth rounds are over. All clues:\nPip: volatility, dial\nBramble: knob, setting\nSorrel: scale, focus\nTock: bias, control\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Tock's clues are off-target, suggesting they might not know the secret word.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"temperature\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: scale\nTock said: bias\nPip said: volatility\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: scale, bias, volatility. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'm trying to hint at something related to control or adjustment without giving too much away.\nSUSPECT: nobody\nCLUE: knob"
+      },
+      {
+        "role": "user",
+        "content": "You said: knob\nSorrel said: focus\nTock said: control\nPip said: dial\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: scale, bias, volatility, knob, focus, control, dial. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'm narrowing in on something that affects output behavior without being directly listed.\nSUSPECT: Pip\nCLUE: setting"
+      },
+      {
+        "role": "user",
+        "content": "You said: setting\n\nBoth rounds are over. All clues:\nPip: volatility, dial\nBramble: knob, setting\nSorrel: scale, focus\nTock: bias, control\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues align too closely with the idea of adjustment, which might be a red herring.\nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to pick a clue that narrows down possibilities without revealing my lack of knowledge.\nGUESS: temperature\nCLUE: scale"
+      },
+      {
+        "role": "user",
+        "content": "You said: scale\nTock said: bias\nPip said: volatility\nBramble said: knob\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: scale, bias, volatility, knob. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The remaining words are token, embedding, attention, gradient, prompt, dataset, loss. \"Scale\" and \"bias\" relate to training, \"volatility\" and \"knob\" to control. The secret word must be something central to the model's operation.\nGUESS: attention\nCLUE: focus"
+      },
+      {
+        "role": "user",
+        "content": "You said: focus\nTock said: control\nPip said: dial\nBramble said: setting\n\nBoth rounds are over. All clues:\nPip: volatility, dial\nBramble: knob, setting\nSorrel: scale, focus\nTock: bias, control\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to control mechanisms, but the unlit likely avoids direct association with the secret word.\nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Inside a language model\". Eight words lie on the table: token, embedding, attention, gradient, prompt, dataset, loss, temperature.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"temperature\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: scale\n\nRound 1 of 2. It is your turn, Tock. Clues already used: scale. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'm trying to subtly guide the others without giving away \"temperature\" directly.  \nSUSPECT: Sorrel  \nCLUE: bias"
+      },
+      {
+        "role": "user",
+        "content": "You said: bias\nPip said: volatility\nBramble said: knob\nSorrel said: focus\n\nRound 2 of 2. It is your turn, Tock. Clues already used: scale, bias, volatility, knob, focus. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'm narrowing down the possibilities while keeping the secret word hidden.  \nSUSPECT: Pip  \nCLUE: control"
+      },
+      {
+        "role": "user",
+        "content": "You said: control\nPip said: dial\nBramble said: setting\n\nBoth rounds are over. All clues:\nPip: volatility, dial\nBramble: knob, setting\nSorrel: scale, focus\nTock: bias, control\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Pip's clues align too closely with temperature's role in controlling output.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Sorrel": "Tock",
+    "Tock": "Pip",
+    "Pip": "Tock",
+    "Bramble": "Pip"
+  },
+  "tally": {
+    "Pip": 2,
+    "Bramble": 0,
+    "Sorrel": 0,
+    "Tock": 2
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_015",
+  "seed": 15,
+  "leaky": false,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 160.8
+}

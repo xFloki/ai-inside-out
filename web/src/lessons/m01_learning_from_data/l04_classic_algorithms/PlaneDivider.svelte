@@ -49,6 +49,12 @@
     knn: 'Nothing was trained. Each spot of the plane looks up its nearest training points and takes the share of class 1.',
   };
 
+  const PROMPT: Record<ModelName, string> = {
+    tree: 'Give the tree more questions, one at a time. Stop when you think it is at its best, then read the test accuracy.',
+    forest: 'Add trees and watch the hard corners of the first one soften.',
+    knn: 'Start at one neighbor and add more. When does the island around a single odd point disappear?',
+  };
+
   let plane = $state<Plane | null>(null);
   let model = $state<ModelName>('tree');
   let index = $state(START.tree);
@@ -109,7 +115,7 @@
   id="plane-divider"
   title="Three ways to divide the plane"
   data="real"
-  prompt="Give the tree more questions, one at a time. Stop when you think it is at its best, then read the test accuracy."
+  prompt={PROMPT[model]}
   source={`lessons/m01_learning_from_data/l04_classic_algorithms/${model === 'knn' ? 'neighbors' : 'tree'}.py`}
   grid={false}
   onreset={reset}
@@ -378,6 +384,8 @@
     font-size: var(--fs-1);
     line-height: 1.45;
     color: var(--text-2);
+  }
+  .is-wide .note {
     min-height: 4.4em;
   }
   .hover {

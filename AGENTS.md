@@ -99,7 +99,8 @@ Mistakes that reviewers or the gate found in several blocks. Add one when it hap
   that failed one time in five or seven passed their first check.
 - **Look at exit codes.** `command | tail` hides a failure. Read the summary before you commit.
 - **Few heavy things at once.** Run one model at a time, and two reviewers at most, each with its
-  own scratch folder (`AIO_DATA_DIR`, `AIO_DIST`).
+  own scratch folder (`AIO_DATA_DIR`, `AIO_DIST`). Two site builds or type checks at once in one checkout
+  can still collide, because they share Astro's content store: if one fails alone, run it again alone.
 
 ## Changing blocks
 

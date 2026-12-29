@@ -65,10 +65,12 @@
   <dl>
     {#each lines as line, i (i)}
       {@const heard = isPublicLine(line.label, turn.phase)}
-      <div class:is-public={heard}>
+      <div class:is-public={heard} class:is-vote={heard && turn.phase === 'vote'}>
         <dt>{line.label.toLowerCase() || 'text'}</dt>
         <dd>{line.text}</dd>
-        <dd class="scope">{heard ? 'heard by all' : 'private'}</dd>
+        <dd class="scope">
+          {!heard ? 'private' : turn.phase === 'vote' ? 'opened at the end' : 'heard by all'}
+        </dd>
       </div>
     {/each}
   </dl>
@@ -173,6 +175,10 @@
   dl > .is-public {
     border: 1px solid var(--c-token);
     background: color-mix(in oklab, var(--c-token) 12%, transparent);
+  }
+  dl > .is-vote {
+    border-color: var(--c-prob);
+    background: color-mix(in oklab, var(--c-prob) 12%, transparent);
   }
   dt {
     color: var(--text-2);

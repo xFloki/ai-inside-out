@@ -57,9 +57,9 @@ $$
 $$
 
 On MNIST codes with the diffusion model, a scale of 0 lands on the requested digit 10% of the time,
-1 gives 77%, and 2 gives 90%. The spread of the codes falls from 0.98 to 0.48 and 0.37; real codes
-of one class have 0.54. At 8 hits drop to 85%, mostly because the 2s and the 9s overshoot their
-region.
+1 gives 77%, and 2 gives 94%. The spread of the codes falls from 0.98 to 0.48 and 0.37; real codes
+of one class have 0.54. Real digits score 80%, because the
+classes overlap in two dimensions. At 8 hits drop to 80%: most 2s and 9s miss their region.
 
 **Flow matching.** The same network can learn the direction of the straight line from data to noise
 instead of the noise. Its sampling paths are straighter, so few steps are enough: with 2 steps

@@ -120,7 +120,7 @@ A server has a fixed number of slots, the places in its batch. If all are taken,
 </Fragment>
 </WalkStep>
 <WalkStep title="The model reads the prompt">
-This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. The next steps reuse what is stored, so each one has to process only the newest token and not the whole text again. For a prompt of 128 tokens it took 112 ms.
+This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. The next steps reuse what is stored, so each one has to process only the newest token and not the whole text again (<LessonLink id="m04_transformer/l07_modern_variants" /> shows how). For a prompt of 128 tokens it took 112 ms.
 
 The wait and the prefill together are the <Term id="time-to-first-token">time to first token</Term>. It is how long the blacksmith stays silent.
 
@@ -181,16 +181,16 @@ seconds.
 
 ### What a token costs
 
-You rent the machine by the hour, whether it writes one answer or thirty-two. So the price of a token is the price of the hour divided by the tokens written in it:
+You rent the machine by the hour, whether it writes one answer or thirty-two. So the cost of a token is the price of the hour divided by the tokens written in it:
 
 <Formula
   size="large"
-  tex={String.raw`\text{cost of a token} = \frac{\text{price of an hour}}{3600 \times \kprob{\text{tokens per second}}}`}
+  tex={String.raw`\text{cost} = \frac{\text{price per hour}}{3600 \times \kprob{\text{speed}}}`}
   legend={[
     {
       kind: 'prob',
-      symbol: String.raw`\text{tokens per second}`,
-      text: 'of the whole machine, on average over the hour',
+      symbol: String.raw`\text{speed}`,
+      text: 'tokens per second of the whole machine, on average over the hour',
     },
   ]}
 />

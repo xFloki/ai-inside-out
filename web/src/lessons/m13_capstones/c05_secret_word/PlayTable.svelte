@@ -10,6 +10,7 @@
   import {
     BarList,
     Button,
+    Goal,
     Piece,
     Scene,
     Segmented,
@@ -181,8 +182,16 @@
   const picked = $derived(
     game && pick !== null ? weigh(game.setup.pack, game.clues, pick, game.setup.secret, tau) : null,
   );
-  const wins = $derived(Object.values(record).filter(Boolean).length);
-  const played = $derived(Object.keys(record).length);
+  // The match on screen counts once its ending has been shown, not before.
+  const results = $derived(
+    Object.entries(record).filter(([id]) => Number(id) !== seed || tl.step >= ENDING),
+  );
+  /** You were the unlit, and the ending on screen is yours. */
+  const bluffed = $derived(
+    game !== null && !iAmLit && tl.step >= ENDING && need === null && iWon(game),
+  );
+  const wins = $derived(results.filter(([, won]) => won).length);
+  const played = $derived(results.length);
   const label = $derived(
     `You and three bots around a fire. ${heard.map((c) => `${c.player} said ${c.word}`).join(', ') || 'No clues yet'}.`,
   );
@@ -322,6 +331,14 @@
     </section>
   </div>
 
+  {#snippet readout()}
+    <Goal
+      id="win-as-the-unlit"
+      label="Switch your lantern to Unlit and win a match."
+      met={bluffed}
+      success="You bluffed three players with nothing but their own clues."
+    />
+  {/snippet}
   {#snippet controls()}
     <Segmented
       label="Your lantern"

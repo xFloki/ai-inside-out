@@ -100,6 +100,8 @@
           </strong>
           {graded.verdict[1]}
         </p>
+      {:else if verdicts[key]}
+        <p class="verdict">You are the judge: nobody has reviewed this reply before you.</p>
       {/if}
     </div>
   </div>

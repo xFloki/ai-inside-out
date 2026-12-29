@@ -196,3 +196,21 @@ def test_export_is_reproducible_and_consistent(tmp_data_dir):
 def test_a_brief_that_names_the_field_works_in_any_wording(line):
     """The page's exercise: different good briefs all have to work."""
     assert 'record["amount"]' in write_total(f"Write total(records). {line}")
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "A record is a dict with the keys `name` (str) and `price` (float).",
+        'parse_line returns {"name": "Ada", "value": 42.5}.',
+    ],
+)
+def test_any_agreed_name_in_both_briefs_saves_the_program(line, monkeypatch):
+    original = tasks._brief
+
+    def brief(name, **fields):
+        fields["objective"] += f" {line}"
+        return original(name, **fields)
+
+    monkeypatch.setattr(tasks, "_brief", brief)
+    assert run("coupled", "multi")[3:] == (True, "total = 50.0")

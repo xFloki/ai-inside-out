@@ -24,6 +24,10 @@ public final class Conversation {
     messages.add(Message.user(text));
     // The whole conversation, every time. If this throws, the history is unchanged.
     MessagesClient.Response response = client.send(system, messages);
+    if ("refusal".equals(response.stopReason())) {
+      throw new IllegalStateException("The model declined, so this turn is not remembered.");
+    }
+    // Text is enough here. With a real model, send back all its content blocks unchanged.
     messages.add(Message.assistant(response.text()));
     history = messages;
     return response.text();
