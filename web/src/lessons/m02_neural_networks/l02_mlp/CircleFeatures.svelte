@@ -96,6 +96,7 @@
   source="lessons/m02_neural_networks/l02_mlp/export.py"
   width="text"
   onreset={() => (which = 'inside')}
+  grid={false}
 >
   <div class="figure" use:box.observe>
     <div class="row" class:is-stacked={stacked}>

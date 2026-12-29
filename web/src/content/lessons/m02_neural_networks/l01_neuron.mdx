@@ -25,8 +25,8 @@ never decide?
 
 ## The idea in one sentence
 
-A neuron multiplies each input by a weight, adds a bias, and passes the sum through a nonlinear
-function, which lets it split its inputs with one straight line and nothing more.
+A neuron adds up its weighted inputs and a bias, which splits the input space with one straight
+line, and an activation function turns the side of that line into its output.
 
 ## Intuition
 
@@ -78,7 +78,9 @@ $w_1 x_1 + w_2 x_2 + b = 0$ form a straight line: the white line in the playgrou
 is positive, on the other negative. The weight vector, drawn as the blue arrow, is perpendicular
 to the line and points to the positive side. Turning the arrow turns the line. Changing the bias
 slides the line without turning it. With three inputs the line becomes a plane, and with more it
-is a flat surface you cannot draw, but it is always flat and there is always exactly one.
+is a flat surface you cannot draw. It is always flat, and there is never more than one. With all
+weights at 0 there is no line at all: $z$ equals the bias everywhere, and every point gets the same
+answer.
 
 ### The activation decides what leaves the neuron
 
@@ -91,7 +93,7 @@ The output is $a = f(z)$, where $f$ is the activation function. Four are worth k
 - **Sigmoid** squeezes any $z$ into the range 0 to 1, so its output reads as a probability.
 - **Tanh** has the same S shape, from −1 to 1, centered on 0.
 - **ReLU**, the rectified linear unit, outputs $z$ when it is positive and 0 when it is not. It and
-  its smooth relatives are the usual choice inside today's deep networks.
+  its smooth relatives are the usual choice inside deep networks, as of December 2026.
 
 A neuron with a sigmoid is a model you have met: it is the logistic regression of <a href={lessonHref('m01_learning_from_data/l02_classification')}>the classification lesson</a>,
 with the same weighted sum, the same line where $z = 0$ and the same output read as a probability.
@@ -104,15 +106,15 @@ the colors on either side change.
 
 ### One neuron can learn, up to a point
 
-You found weights for AND by dragging. A neuron can also find them itself. The perceptron rule
+You found weights for AND, which outputs 1 only when both inputs are 1, by dragging. A neuron can also find them itself. The perceptron rule
 looks at one point at a time: if the neuron says 0 and the target is 1, add the point to the
 weights and 1 to the bias; if it says 1 and the target is 0, subtract them. Each correction moves
 the line toward the point it got wrong.
 
 Try it. Choose AND, press "Set weights to zero", then press "One pass of the perceptron rule" and
 count. After 5 passes over the four points all of them are right, with $\mathbf{w} = [2, 1]$ and
-$b = -3$. The 6th pass makes no correction, and that is how the rule knows it is done. OR takes 4
-passes, the last one again without a correction. On "Two clusters", again from zero, one pass is
+$b = -3$. The 6th pass makes no correction, and that is how the rule knows it is done. OR, which
+outputs 1 when at least one input is 1, takes 4 passes, the last one again without a correction. On "Two clusters", again from zero, one pass is
 enough: 2 corrections put all 40 points on the right side.
 
 Now do the same on XOR, where the target is 1 when exactly one input is 1. After two passes the
@@ -136,8 +138,13 @@ answer: they only feed the third neuron, which is the second layer.
 
 <XorByHand client:visible />
 
-Now switch the hidden activation off. The first layer then computes $W_1 \mathbf{x} + \mathbf{b}_1$
-and hands it straight to the second, so the whole network computes
+Now switch the hidden activation off. The two hidden neurons hand over their weighted sums as they
+are, $x_1 + x_2 - 0.5$ and $-x_1 - x_2 + 1.5$. The output neuron adds them, and the inputs cancel:
+the sum is 1 whatever $x_1$ and $x_2$ are. With its bias of −1.5, the output neuron always gets
+$z = -0.5$ and always answers 0.
+
+The same happens in any network. Stack the weights of a layer's neurons as the rows of a matrix
+$W_1$ and their biases in a vector $\mathbf{b}_1$. Without an activation, two layers compute
 
 $$
 \begin{aligned}
@@ -147,8 +154,7 @@ $$
 $$
 
 which is one weighted sum with different numbers. Two layers have collapsed into one. For the XOR
-network the collapsed weights are $[0, 0]$ and the bias is −0.5: a neuron that ignores its inputs
-and always answers 0. The step between the layers is what lets the second layer build on what the
+network the collapsed weights are $[0, 0]$ and the bias is −0.5. The step between the layers is what lets the second layer build on what the
 first one decided. Without a nonlinear activation, stacking layers adds nothing.
 
 ## Code
@@ -256,7 +262,7 @@ checks that this module and the NumPy function above agree to six decimal places
     'Switching from step to sigmoid',
   ]}
   answer={1}
-  explain="The weights set the direction of the line. The bias only shifts it along that direction."
+  explain="The weights set which way the line faces. The bias slides it sideways, along the weight arrow, without turning it."
   explanations={[
     'That leaves the line exactly where it is: 2z is 0 wherever z is 0.',
     '',

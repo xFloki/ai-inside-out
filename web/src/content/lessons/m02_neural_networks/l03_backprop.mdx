@@ -179,16 +179,16 @@ each operation now says how to turn the gradient of its output array into gradie
 arrays. For a matrix product $A B$ with incoming gradient $G$, those are $G B^\top$ and
 $A^\top G$.
 
-With about 200 lines of such rules, the network of the previous lesson trains without a single
+With about 120 lines of such rules, the network of the previous lesson trains without a single
 gradient formula written by hand. On the two-moons data it goes from a loss of 0.758 to 0.040 in
 1,500 steps: the same numbers as the hand-written `backward` of the previous lesson. This
 automatic version of backpropagation is called reverse-mode automatic differentiation, or
 autograd, and it is what PyTorch and JAX run when you train a model.
 
-The cost is the point. One backward pass does one multiplication per arrow of the graph, so it
-takes about as much work as the forward pass that built the graph, whatever the number of
-parameters. The answer to the question at the top is: all 105 slopes, or all 100 billion, for
-roughly the price of running the network twice.
+The cost is the point. A matrix product on the way forward needs at most two products of the same
+size on the way back, so a backward pass costs at most about twice the forward pass, whatever the
+number of parameters. The answer to the question at the top is: all 105 slopes, or all 100 billion, for
+roughly the price of running the network three times.
 
 ## Code
 
@@ -246,7 +246,7 @@ Its `backward` is the walk from above, with `backward_fn` in the place of the st
 />
 
 With it, the loss of a multilayer perceptron is ordinary code, and `loss.backward()` fills in the
-gradient of every weight matrix. The last line uses $\operatorname{softplus}(z) = \log(1 + e^z)$:
+gradient of every weight matrix. The last line of `mlp_loss` uses $\operatorname{softplus}(z) = \log(1 + e^z)$:
 $\operatorname{softplus}(z) - y z$ is the cross-entropy of $\sigma(z)$ from the previous lesson,
 rearranged so that it cannot overflow. The tests check that the two are equal.
 
@@ -279,7 +279,7 @@ tests check this lesson's gradients against PyTorch's to twelve decimal places.
 - **Confusing backpropagation with learning.** Backpropagation only computes slopes. What you do
   with them, such as a gradient descent step, is a separate decision.
 - **Writing `=` where the rule says `+=`.** The code then works on every formula in which no value
-  is used twice, and silently gives wrong gradients on the rest. Test with $L = (x + y) \cdot x$.
+  is used twice, and silently gives wrong gradients on the rest. Test with $\mathcal{L} = (x + y) \cdot x$.
 - **Stacking saturated activations.** Every tanh on the way back multiplies the slope by
   $1 - t^2$. At $z = 6$ that factor is 0.00002, so almost nothing gets through. Deep networks whose
   early layers stop learning for this reason have vanishing gradients.

@@ -249,6 +249,8 @@
     state: 'pending' | 'idle' | 'forward' | 'backward';
     dot: { x: number; y: number; opacity: number } | null;
     label: { x: number; y: number; text: string; width: number; opacity: number } | null;
+    /** The backward pass has already multiplied by this slope. */
+    used: boolean;
   }
 
   const edgeViews = $derived.by((): EdgeView[] => {
@@ -274,7 +276,7 @@
       }
 
       // The local slope stays on the edge once the backward pass has used it.
-      const labelOpacity = s > backwardAt ? 0.72 : s === backwardAt ? phase(p, 0, 0.12) : 0;
+      const labelOpacity = s > backwardAt ? 1 : s === backwardAt ? phase(p, 0, 0.12) : 0;
       const text = `×${fmt(local)}`;
       // Top to bottom, sibling edges converge on their child: the plates sit
       // nearer the parents and a little outward so that they do not collide.
@@ -294,6 +296,7 @@
         state,
         dot,
         label,
+        used: s > backwardAt,
       };
     });
   });
@@ -484,7 +487,7 @@
 
               {#each edgeViews as edge (edge.key)}
                 {#if edge.label}
-                  <g class="local" opacity={edge.label.opacity}>
+                  <g class="local" class:is-used={edge.used} opacity={edge.label.opacity}>
                     <rect
                       x={edge.label.x - edge.label.width / 2}
                       y={edge.label.y - 9}
@@ -555,7 +558,8 @@
     {#if !only}
       <Segmented label="Expression" value={example} options={OPTIONS} onchange={selectExample} />
       <Slider
-        label="learning rate"
+        label="Learning rate"
+        kind="param"
         bind:value={lr}
         min={0.01}
         max={0.5}
@@ -660,6 +664,13 @@
   .local text {
     font-size: 11px;
     fill: var(--text);
+  }
+  /* Used slopes step back in ink, not in opacity: the plate must keep hiding the arrow. */
+  .local.is-used rect {
+    stroke: var(--line);
+  }
+  .local.is-used text {
+    fill: var(--text-2);
   }
 
   /* ---- nodes ---- */

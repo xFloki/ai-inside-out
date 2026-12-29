@@ -116,7 +116,8 @@
         {@const w = plate(String(t))}
         <rect class="tick-plate" x={sx(t) + 2} y={size - 16} width={w} height={14} rx="2" />
         <text class="tick-label" x={sx(t) + 5} y={size - 5}>{t}</text>
-        {#if t !== ticks[0]}
+        <!-- The 0 on the horizontal axis serves both: a second one would sit on the data. -->
+        {#if t !== 0}
           <rect class="tick-plate" x={2} y={sy(t) - 16} width={w} height={14} rx="2" />
           <text class="tick-label" x={5} y={sy(t) - 5}>{t}</text>
         {/if}

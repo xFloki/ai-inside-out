@@ -203,7 +203,12 @@
     lr = 0.3;
   }
 
-  const planeSize = $derived(Math.round(Math.min(420, Math.max(220, planeBox.width))));
+  const planeSize = $derived(
+    // On a phone the plane is smaller, so that more of it stays near the play button.
+    Math.round(
+      planeBox.width < 400 ? Math.max(220, planeBox.width * 0.8) : Math.min(420, planeBox.width),
+    ),
+  );
   /** Height the diagram aims for: as tall as the plane on wide screens, shorter on phones. */
   const planeTarget = $derived(Math.min(planeSize, 380));
 
@@ -283,8 +288,7 @@
   }
 
   const fmtLoss = (v: number) => (Number.isFinite(v) ? fmt(v, 3) : 'overflow');
-  const prompt =
-    'Press play. Then choose Circles and train it with 2 neurons in the hidden layer instead of 3.';
+  const prompt = 'Press play. Then choose Circles, take one hidden neuron away and train again.';
 
   /** One sentence about where the run is, under the stage. */
   const story = $derived.by(() => {
@@ -307,6 +311,7 @@
   {prompt}
   source="lessons/m02_neural_networks/l02_mlp/mlp.py"
   onreset={reset}
+  grid={false}
 >
   <Scene timeline={tl} {ready} speeds>
     {#snippet position()}
@@ -415,8 +420,8 @@
             {/each}
           </div>
           <p class="net-note">
-            Each square is one neuron's response over the whole plane. Lines are weights: thicker
-            means larger, dashed means negative. Point at a neuron to see it on the left.
+            Each square is one neuron's response over the plane. Lines are weights: thicker is
+            larger, dashed is negative. Point at or tap a neuron to enlarge it.
           </p>
         </div>
 
@@ -443,7 +448,7 @@
             ]}
             current={frame?.step ?? 0}
             maxStep={maxSteps}
-            height={130}
+            height={planeBox.width < 400 ? 104 : 130}
           />
         </div>
       </div>

@@ -61,7 +61,12 @@ ACTIVATIONS: dict[str, Activation] = {
 
 
 # region: neuron
-def neuron(x: np.ndarray, w: np.ndarray, b: float, activation: Activation = sigmoid) -> np.ndarray:
+def neuron(
+    x: np.ndarray,
+    w: np.ndarray,
+    b: float,
+    activation: Activation = sigmoid,
+) -> np.ndarray:
     """Output of one neuron for one input vector or for a batch of them.
 
     x: (n_inputs,) or (batch, n_inputs)    w: (n_inputs,)    b: a single number

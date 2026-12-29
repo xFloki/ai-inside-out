@@ -59,7 +59,7 @@
     font-size: var(--fs-00);
     color: var(--text-2);
   }
-  li {
+  .legend li {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
