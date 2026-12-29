@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -61,10 +62,10 @@ The cart is pushed left or right 50 times a second, and the arrow shows which wa
 
 ## Intuition
 
-Q-learning, in the [previous lesson](../q-learning/), learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a <Term id="softmax">probability</Term> for each action, and training adjusts those probabilities.
+Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a <Term id="softmax">probability</Term> for each action, and training adjusts those probabilities.
 
 <Spread>
-Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the [neuron lesson](../../neural-networks/neuron/). With $z = 0$ it is 50%.
+Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the <LessonLink id="m02_neural_networks/l01_neuron">neuron lesson</LessonLink>. With $z = 0$ it is 50%.
 
 **Press right.** It pays 3. The update makes "right" more likely, in proportion to the pay: 50% becomes 67.9%.
 
@@ -115,7 +116,7 @@ If the pole falls after 20 moves, the first push gets 18.2 points of credit and 
 <WalkStep title="The credit scales the nudge">
 $\nabla_\theta \log \pi$ is the direction that makes the chosen push more likely. For this policy it is $(a - p)$ times what it saw. Multiply it by the credit, add up the whole game, and take a step.
 
-This is **REINFORCE**, published by Ronald Williams in 1992. The [gradient](../../learning-from-data/linear-regression/) now points uphill on reward, so the step is added, not subtracted.
+This is **REINFORCE**, published by Ronald Williams in 1992. The <LessonLink id="m01_learning_from_data/l01_linear_regression">gradient</LessonLink> now points uphill on reward, so the step is added, not subtracted.
 
 <Fragment slot="visual">
   <Formula
@@ -166,7 +167,7 @@ This is **actor-critic**: the policy acts, the critic judges, and both learn fro
 />
 
 <Spread ratio="visual" align="center">
-This is the answer to the opening question. REINFORCE does not know which push to blame. It credits all of them and trusts that, over many games, the good ones stand out. After 400 games it survives about 180 moves.
+This is the answer to the opening question. REINFORCE does not know which push to blame. It credits all of them and trusts that, over many games, the good ones stand out. After 400 games it survives about 170 moves.
 
 Subtracting a baseline removes the noise of "all games pay something": 4 of 20 agents master the task. Judging every push on the spot removes the noise of everything that happened later: all 20 do, and most of the learning is over by game 100.
 
@@ -238,7 +239,7 @@ Replace the neuron with a network and the update stays as it is. Replace it with
 </Tab>
 </Tabs>
 
-That last step is not a joke. Learning from human feedback and training models to reason both adjust the probability of tokens with updates of this family, most often a careful variant called **PPO** or one of its relatives. [Search and self-play](../search-and-self-play/) picks this up.
+That last step is not a joke. Learning from human feedback and training models to reason both adjust the probability of tokens with updates of this family, most often a careful variant called **PPO** or one of its relatives. <LessonLink id="m10_reinforcement_learning/l03_search_and_self_play">Search and self-play</LessonLink> picks this up.
 
 ## Pitfalls
 
@@ -332,7 +333,7 @@ The same code with another seed can fail. Of 20 agents with a baseline, 4 master
   answer={1}
   explain="Two actions compete for one total. If right is pushed up by 40 and left by 10, right wins over many games. It is slow and noisy, which is why the baseline helps."
   explanations={[
-    'It does learn, only slowly: from about 20 moves to about 180 in the chart.',
+    'It does learn, only slowly: from about 20 moves to about 170 in the chart.',
     '',
     'The last push gets a credit of 1, small but positive.',
   ]}
@@ -385,7 +386,7 @@ The same code with another seed can fail. Of 20 agents with a baseline, 4 master
   <Fragment slot="solution">
     Return `np.array([one])` from `judge_features` and start from `w = np.zeros(1)` in `train`. A
     constant learns the average credit, and that is already most of the gain: over 20 seeds the last
-    50 games average about 310 moves, against 175 without a baseline and 370 with the real critic.
+    50 games average about 310 moves, against 170 without a baseline and 375 with the real critic.
     What it cannot say is that a leaning pole has less to look forward to than an upright one, so a
     good push in a bad situation still looks bad.
 

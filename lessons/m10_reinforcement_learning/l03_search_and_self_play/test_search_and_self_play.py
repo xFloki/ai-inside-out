@@ -1,23 +1,113 @@
-"""Tests for m10_reinforcement_learning/l03_search_and_self_play. Fast and offline: see lessons/AGENTS.md."""
+"""Tests a learner can read to check their understanding."""
 
-from __future__ import annotations
+import math
 
-import numpy as np
+import pytest
+import torch
 
-from lessons.common.export import read_json
+from lessons.common.seeds import make_rng
 from lessons.m10_reinforcement_learning.l03_search_and_self_play import export
-from lessons.m10_reinforcement_learning.l03_search_and_self_play.search_and_self_play import example
+from lessons.m10_reinforcement_learning.l03_search_and_self_play.mcts import (
+    Node,
+    best_move,
+    search,
+    simulate,
+    ucb,
+)
+from lessons.m10_reinforcement_learning.l03_search_and_self_play.self_play import (
+    new_values,
+    self_play_game,
+)
+from lessons.m10_reinforcement_learning.l03_search_and_self_play.tic_tac_toe import (
+    EMPTY,
+    legal_moves,
+    perfect_move,
+    perfect_value,
+    play,
+    to_move,
+    winner,
+)
+from lessons.m10_reinforcement_learning.l03_search_and_self_play.with_pytorch import (
+    PolicyValueNet,
+    alphazero_loss,
+    encode,
+)
+
+CORNERS, EDGES = (2, 6), (1, 3, 5, 7)
 
 
-def test_example_matches_a_hand_computed_value():
-    # TODO(scaffold): assert something a learner could check by hand.
-    assert np.allclose(example(np.array([1.0, -2.0])), [2.0, -4.0])
+def test_rules():
+    assert to_move(EMPTY) == "X"
+    assert play("X...O...X", 2) == "X.O.O...X"
+    assert winner("XXX.O.O..") == "X"
+    assert winner("XOXXOOOXX") == "draw"
+    assert winner("X...O...X") is None
 
 
-def test_export_is_reproducible(tmp_data_dir):
-    export.main()
-    file = tmp_data_dir / export.LESSON / "example.json"
-    first = file.read_bytes()
-    export.main()
-    assert file.read_bytes() == first
-    assert len(read_json(export.LESSON, "example")["x"]) == 8
+def test_perfect_play_is_a_draw_and_the_corners_are_a_trap():
+    assert perfect_value(EMPTY) == 0
+    after = {m: -perfect_value(play(export.TRAP, m)) for m in legal_moves(export.TRAP)}
+    assert all(after[m] == -1 for m in CORNERS)
+    assert all(after[m] == 0 for m in EDGES)
+
+
+def test_ucb_matches_the_worked_example():
+    """The page's example: 10 visits to the parent; 6 wins of 8 against 1 win of 2."""
+    parent = Node(EMPTY, visits=10)
+    known = Node(EMPTY, parent=parent, visits=8, score=6)
+    rare = Node(EMPTY, parent=parent, visits=2, score=1)
+    assert ucb(known, 1.4) == pytest.approx(0.75 + 1.4 * math.sqrt(math.log(10) / 8))
+    assert (round(ucb(known, 1.4), 2), round(ucb(rare, 1.4), 2)) == (1.5, 2.0)
+    assert ucb(known, 0) > ucb(rare, 0)
+
+
+def test_each_simulation_adds_one_node_and_counts_add_up():
+    root, rng = Node(export.TRAP), make_rng(0)
+    for n in range(1, 60):
+        simulate(root, rng)
+        assert root.visits == n
+        assert sum(child.visits for child in root.children) == n
+
+
+def test_search_finds_a_win_and_blocks_a_loss():
+    assert best_move(search("XX.OO....", 200, make_rng(0))) == 2  # X wins now
+    assert best_move(search("XX..O....", 400, make_rng(0))) == 2  # O has to block
+
+
+def test_more_simulations_get_out_of_the_trap():
+    few = [best_move(search(export.TRAP, 20, make_rng(s))) for s in range(30)]
+    many = [best_move(search(export.TRAP, 600, make_rng(s))) for s in range(10)]
+    assert sum(m in CORNERS for m in few) >= 6
+    assert all(m in EDGES for m in many)
+
+
+def test_self_play_learns_to_lose_less():
+    rng, values = make_rng(0), new_values()
+    before = export.losses(export.table_player(values), perfect_move, 0, games=100)
+    for _ in range(5000):
+        self_play_game(values, rng)
+    after = export.losses(export.table_player(values), perfect_move, 0, games=100)
+    assert before > 0.7
+    assert after < 0.35
+
+
+def test_two_headed_network_learns_from_a_search():
+    torch.manual_seed(0)
+    root = search(export.TRAP, 300, make_rng(0))
+    shares = torch.zeros(1, 9)
+    for child in root.children:
+        shares[0, child.move] = child.visits / root.visits
+    net, boards, results = PolicyValueNet(), encode(export.TRAP)[None], torch.tensor([0.0])
+    optimizer = torch.optim.Adam(net.parameters(), lr=0.01)
+    first = None
+    for _ in range(60):
+        logits, values = net(boards)
+        assert logits.shape == (1, 9)
+        assert values.shape == (1,)
+        loss = alphazero_loss(logits, values, shares, results)
+        first = first or loss.item()
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    assert loss.item() < first
+    assert logits.softmax(-1)[0, [0, 4, 8]].sum() < 0.05  # it no longer wants taken cells
