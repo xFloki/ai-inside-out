@@ -58,6 +58,11 @@ export const routes: RouteSpec[] = [
             skip: 'you can multiply two matrices, and say what a dot product, a derivative and a softmax tell you',
           },
           {
+            lesson: 'm00_start_here/l03_python_for_java',
+            after: 'read the NumPy and PyTorch code of this route, coming from Java',
+            skip: 'you already read NumPy and PyTorch, or you leave the code for later',
+          },
+          {
             lesson: 'm01_learning_from_data/l01_linear_regression',
             after: 'explain how a program learns by reducing an error',
             skip: 'loss, gradient descent and learning rate are familiar words',
@@ -192,6 +197,10 @@ export const routes: RouteSpec[] = [
       {
         lesson: 'm08_agents/l04_patterns',
         why: 'Decide when you need an agent, and when a fixed workflow is better.',
+      },
+      {
+        lesson: 'm00_start_here/l03_python_for_java',
+        why: 'Learn to read the NumPy and PyTorch code of the other modules, and then open the model itself.',
       },
     ],
   },
