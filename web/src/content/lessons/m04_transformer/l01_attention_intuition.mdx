@@ -5,8 +5,8 @@ module: m04_transformer
 order: 1
 block: B03
 level: core
-prerequisites: []
-status: ready
+prerequisites: [m03_text_to_numbers/l02_word_embeddings]
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -65,7 +65,7 @@ learn the queries and the keys.
 Each token carries three vectors, its <Term id="query-key-value">query, key and value</Term>. Its
 **query** says what it is looking for. Its **key** says what
 it can be found by. Its **value** is what it hands over when it is picked. In a real model all
-three are computed from the token's <Term id="embedding">embedding</Term> by learned matrices,
+three are computed from the token's current vector, at first its <Term id="embedding">embedding</Term>, by learned matrices,
 which is the subject of the [next lesson](../self-attention/). Here they are written by hand, so
 that you can check every number.
 
@@ -131,7 +131,8 @@ piece at the top, layers and heads are counted from 0, as research papers do.
 In GPT-2 a token can look only at itself and at the tokens before it. The next lesson says why.
 That limits what the first head can know: when GPT-2 reads "it", it has not seen "tired" yet. Change
 the ending to "too wide", which makes "it" the street, and this head still puts the same 0.92 on
-"animal". It picks the subject, not the right answer.
+"animal". Here it picks the subject, not the right answer. And two sentences are not a rule: in
+"The boy kicked the ball and it", the same head goes from "it" to "ball".
 
 So this is how the model connects "it" to the words around it: "it" asks, "animal" answers, and
 the vector of "it" is updated with what "animal" offers. Attention is the step that moves
@@ -200,13 +201,13 @@ it gives the same output as our three lines, and the next lesson uses it.
   client:visible
   id="attention-softmax"
   question="A query scores three keys 2.0, 2.0 and -10. Which weights come out of softmax, rounded to two digits?"
-  options={['0.50, 0.50, 0.00', '0.33, 0.33, 0.33', '1.00, 0.00, 0.00', '0.40, 0.40, 0.20']}
-  answer={0}
+  options={['0.33, 0.33, 0.33', '1.00, 0.00, 0.00', '0.50, 0.50, 0.00', '0.40, 0.40, 0.20']}
+  answer={2}
   explain="Equal scores get equal weights. The third score is 12 lower, and e to the power of -12 is about 0.000006, so its weight rounds to 0 without being exactly 0."
   explanations={[
-    '',
     'Softmax is uniform only when all the scores are equal.',
     'The two best keys have the same score, so neither can win alone.',
+    '',
     'A gap of 12 in the score is a factor of about 160,000 in the weight, far more than 2.',
   ]}
 />
@@ -216,16 +217,16 @@ it gives the same output as our three lines, and the next lesson uses it.
   id="attention-previous-token"
   question="In the piece at the top, choose the sentence `keys`, layer 4 and head 11, then point at the token `are`. Where does the weight go?"
   options={[
-    'To `cabinet`, the token just before it',
     'To `keys`, the subject of the verb',
+    'To `cabinet`, the token just before it',
     'To the start token',
     'It is spread evenly over the sentence',
   ]}
-  answer={0}
+  answer={1}
   explain="Head 11 of layer 4 is a previous-token head: every token puts almost all of its weight one step back. It does this whatever the words are."
   explanations={[
-    '',
     'That is what head 3 of the same layer does. Head 11 does not use meaning.',
+    '',
     'Heads park on the start token when they find no match. This head always has one.',
     'Try it: one line carries a weight of 1.00.',
   ]}
@@ -236,18 +237,18 @@ it gives the same output as our three lines, and the next lesson uses it.
   id="attention-zero-query"
   question="Set the query strength to 0 in the second piece. Every token gets a weight of 0.25. Why?"
   options={[
-    'A query of zeros scores every key 0, and softmax of equal scores is uniform',
     'The keys are all set to zero',
     'Softmax is switched off when the query is weak',
     'The values of the four tokens are averaged before the lookup',
+    'A query of zeros scores every key 0, and softmax of equal scores is uniform',
   ]}
-  answer={0}
+  answer={3}
   explain="The strength multiplies the query. At 0 every dot product is 0, so all four scores are equal and softmax splits the weight evenly: 1 / 4 each."
   explanations={[
-    '',
     'The keys never change in this piece. Only the query does.',
     'Softmax always runs. It gives equal weights because it gets equal scores.',
     'The values are only used in the last step, after the weights exist.',
+    '',
   ]}
 />
 
@@ -261,7 +262,7 @@ it gives the same output as our three lines, and the next lesson uses it.
   </Fragment>
   <Fragment slot="solution">
     The weights become 1, 0, 0, 0 and the output equals the value of "animal", which is what
-    `hard_lookup` returns. A dictionary is attention with infinitely sharp scores. A test in `test_attention.py` checks this.
+    `hard_lookup` returns. A dictionary is attention with infinitely sharp scores. A test in `test_attention.py` checks the same effect with a very strong query.
   </Fragment>
 </Exercise>
 
