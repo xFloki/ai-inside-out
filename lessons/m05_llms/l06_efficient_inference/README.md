@@ -70,10 +70,13 @@ bits  scheme   size MB  perplexity  drift (bits)  same top token  continuation
    2  mixed       68.9      2754.9        6.9468            9.6%  ' the- with the- with the- the- the-'
 
 Perplexity when only one part is rounded to 4 bits, in blocks of 32:
-  read_tokens         26.0
-  positions           26.1
-  all_but_tables      28.1
-  score_tokens       621.5
+  read_tokens              26.0
+  positions                26.1
+  all_but_tables           28.1
+  score_tokens            621.5
+  score_loud_columns      610.6
+  score_other_columns      30.2
+  score_shared_error       26.0
 ```
 
 "London" is not a quantization error: the original GPT-2 small answers this prompt wrongly too.
@@ -87,14 +90,13 @@ $$
 s = \frac{\max_i |w_i|}{2^{b-1} - 1}, \qquad c_i = \mathrm{round}(w_i / s), \qquad \hat{w}_i = c_i \, s
 $$
 
-The error is at most half a step, and every bit removed doubles the step. What decides quality is
+The error is at most half a step, and every bit removed about doubles the step. What decides quality is
 who shares a step. With one scale per matrix (`tensor`), the largest weight stretches the step for
 all the others. One scale per row or per block of 32 weights keeps an outlier's damage local.
 
 `gpt2_drift.py` applies this to the 50 weight matrices of GPT-2 and puts the restored floats back,
 so the measured damage is exactly that of the rounding. It shows something the matrix error alone
-does not: at 4 bits, blocks are not enough, because the token table also scores every possible next
-token, and rounding it there takes perplexity from 26.0 to 621.5. Rounding it only where tokens are
+does not: at 4 bits, blocks are not enough, because the token table also scores every possible next token, and rounding it there takes perplexity from 26.0 to 621.5. Nearly all of that comes from 3 of the 768 columns, the ones that meet by far the largest numbers in the vector that scores the tokens. Rounding it only where tokens are
 read in changes nothing, and the position table hardly matters. The `mixed` scheme keeps those two
 tables at 8 bits and brings perplexity from 612 back to 28.9. Real 4-bit formats also give
 sensitive tensors more bits.
@@ -104,9 +106,11 @@ real runtime multiplies with the small integers directly.
 
 ## Go deeper
 
+- Benoit Jacob and others, _Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference_ (2017), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877).
 - Tim Dettmers and Luke Zettlemoyer, _The case for 4-bit precision: k-bit Inference Scaling Laws_
   (2022), [arXiv:2212.09720](https://arxiv.org/abs/2212.09720).
 - Elias Frantar and others, _GPTQ: Accurate Post-Training Quantization for Generative Pre-trained
   Transformers_ (2022), [arXiv:2210.17323](https://arxiv.org/abs/2210.17323).
 - Yaniv Leviathan, Matan Kalman and Yossi Matias, _Fast Inference from Transformers via Speculative
   Decoding_ (2022), [arXiv:2211.17192](https://arxiv.org/abs/2211.17192).
+- Geoffrey Hinton, Oriol Vinyals and Jeff Dean, _Distilling the Knowledge in a Neural Network_ (2015), [arXiv:1503.02531](https://arxiv.org/abs/1503.02531). DistilBERT: Victor Sanh and others (2019), [arXiv:1910.01108](https://arxiv.org/abs/1910.01108).

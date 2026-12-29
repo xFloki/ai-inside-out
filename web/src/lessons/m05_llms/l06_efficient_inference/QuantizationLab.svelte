@@ -234,7 +234,7 @@
                 { kind: 'param', label: 'stored weight', mark: 'dot' },
                 {
                   kind: 'neutral',
-                  label: 'ring and stem: original weight, rounding error',
+                  label: 'ring and stem: original, error',
                   mark: 'line',
                 },
               ]}

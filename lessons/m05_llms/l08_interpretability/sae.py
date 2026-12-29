@@ -23,19 +23,25 @@ LAYER = 6  # read the stream after block 6, the middle of the model
 N_FEATURES = 2048
 WINDOW = 256
 N_WINDOWS = 80
+UNSEEN_START = 600_000  # far from the training text, in other plays
 L1 = 3.0
 STEPS = 3000
 
 
-def collect_activations(model, tokenizer) -> tuple[torch.Tensor, list[int]]:
-    """The stream after block ``LAYER`` for the first 20,400 tokens of Tiny Shakespeare.
+def collect_activations(
+    model, tokenizer, start: int = 0, n_windows: int = N_WINDOWS
+) -> tuple[torch.Tensor, list[int]]:
+    """The stream after block ``LAYER``.
+
+    The default is the first 20,400 tokens of Tiny Shakespeare. ``start`` is a position in the
+    text, in characters.
 
     Returns ``(n_tokens, d_model)`` and the token ids. The first position of every window
     is dropped: GPT-2 gives it a vector about 30 times longer than any other.
     """
-    ids = tokenizer.encode(tiny_shakespeare()[:120_000])
+    ids = tokenizer.encode(tiny_shakespeare()[start : start + 120_000])
     activations, kept = [], []
-    for w in range(N_WINDOWS):
+    for w in range(n_windows):
         window = ids[w * (WINDOW - 1) : (w + 1) * (WINDOW - 1)]
         stream = residual_stream(model, [tokenizer.bos_token_id, *window])[LAYER]
         activations.append(stream[1:])
@@ -74,10 +80,14 @@ def sae_loss(sae: SparseAutoencoder, x: torch.Tensor, l1: float) -> torch.Tensor
 # endregion
 
 
-def normalize(activations: torch.Tensor) -> torch.Tensor:
-    """Center, and scale so that an average vector has squared length ``d_model``."""
-    centered = activations - activations.mean(dim=0)
-    return centered / centered.pow(2).mean().sqrt()
+def normalize(activations: torch.Tensor, like: torch.Tensor | None = None) -> torch.Tensor:
+    """Center, and scale so that an average vector has squared length ``d_model``.
+
+    For new data, pass the training activations as ``like`` to reuse their center and scale.
+    """
+    like = activations if like is None else like
+    mean = like.mean(dim=0)
+    return (activations - mean) / (like - mean).pow(2).mean().sqrt()
 
 
 def train_sae(
@@ -134,6 +144,14 @@ def main() -> None:
     print(
         f"{report['n_features']} features: {report['variance_explained']:.0%} of the variance explained, "
         f"{report['active_per_token']:.0f} features active per token, {report['dead_features']} never fire\n"
+    )
+    unseen = normalize(
+        collect_activations(model, tokenizer, UNSEEN_START, N_WINDOWS // 2)[0], activations
+    )
+    fresh = sae_report(sae, unseen)
+    print(
+        f"on {len(unseen):,} tokens from other plays, which it never saw: {fresh['variance_explained']:.0%} explained, "
+        f"{fresh['active_per_token']:.0f} active per token\n"
     )
     with torch.no_grad():
         frequency = (sae.encode(x) > 0).float().mean(dim=0)
