@@ -39,6 +39,10 @@ from scratch. From a single neuron to transformers, RAG and agents.
 | **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. Module 14 is in Java. It also produces every number the site shows. |
 | **The READMEs** | next to each lesson | A technical summary, how to run it, and what to expect. |
 
+> **Who checked this.** AI agents wrote and reviewed every lesson, and automatic tests check the code
+> and the pages. No person has reviewed the lessons yet. If something looks wrong,
+> [open an issue](https://github.com/xFloki/ai-inside-out/issues).
+
 Three rules shape every lesson:
 
 1. **Play first.** The interactive piece comes before the theory.
