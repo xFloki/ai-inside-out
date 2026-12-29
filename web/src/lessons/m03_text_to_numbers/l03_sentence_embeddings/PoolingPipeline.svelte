@@ -77,9 +77,10 @@
   id="pooling-pipeline"
   title="From a sentence to one vector"
   data="real"
-  prompt="Step through the scene. Then switch to “Cats nap.” and watch what happens to the padding."
+  prompt="Choose “Cats nap.” and step to the average. What happens to the padding? Then step on to compare the two sentences."
   source="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
   onreset={reset}
+  grid={false}
 >
   <Scene timeline={tl} ready={file !== null}>
     {#snippet children()}
@@ -112,11 +113,11 @@
               )}
             </div>
           {/each}
-          <div class="row sum" style:opacity={Math.max(0.6, pooledInk)}>
+          <div class="row sum">
             <span class="name">average of {real} rows</span>
             {@render cells(sentence.pooled, raw, pooledInk)}
           </div>
-          <div class="row sum" style:opacity={Math.max(0.6, unitInk)}>
+          <div class="row sum">
             <span class="name">÷ {fmt(sentence.norm, 2)}, so length 1</span>
             {@render cells(sentence.unit, unit, unitInk)}
           </div>
@@ -177,7 +178,14 @@
   </Scene>
 
   {#snippet readout()}
-    {#if file && sentence}
+    {#if file && step === 4}
+      <Readout
+        label="cosine similarity"
+        value={fmt(file.cosine, 2)}
+        kind="vector"
+        hint="of the two sentences"
+      />
+    {:else if file && sentence}
       <Readout label="tokens" value={String(real)} kind="token" hint="without padding" />
       <Readout label="numbers per token" value={String(file.dim)} kind="vector" />
       <Readout label="length before scaling" value={fmt(sentence.norm, 2)} />
@@ -196,6 +204,7 @@
         label="Sentence"
         options={file.sentences.map((s, i) => ({ value: i, label: s.text }))}
         bind:value={which}
+        disabled={step === 4}
       />
     {/if}
   {/snippet}

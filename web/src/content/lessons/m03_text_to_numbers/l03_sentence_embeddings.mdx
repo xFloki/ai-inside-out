@@ -84,7 +84,7 @@ The misspelled query, "wehn did peopel land on teh moon", still finds the first 
 
 Word search divides the number of shared words by the number of different words in both texts, and
 ignores common words such as "the". For the nap query it returns a sentence about basketball,
-because of "time". For the Moon query only "land" and "moon" survive the typos, so a sentence about
+because of "time". For the Moon query only "land" and "moon" still match anything, so a sentence about
 elephants that live on land scores the same 0.10 as the right answer.
 
 The map gives a feeling for this space. Each dot is a sentence, and sentences on one subject sit
@@ -123,8 +123,8 @@ Sentences are processed several at a time, in a <Term id="batch">batch</Term>, a
 The transformer returns a vector $\mathbf{h}_t$ of 384 numbers for each position $t$. The padding positions get one too, which is why the mask matters in the next step.
 
 <Fragment slot="visual">
-<Sketch viewBox="0 0 320 150" alt="Five tokens enter the transformer and five vectors come out, one per token">
-<rect class="t-param s-param thin" x="118" y="14" width="84" height="122" rx="4" />
+<Sketch viewBox="0 0 320 175" alt="Five tokens and a padding position enter the transformer, and one vector per position comes out">
+<rect class="t-param s-param thin" x="118" y="14" width="84" height="147" rx="4" />
 <text class="strong" x="160" y="72" text-anchor="middle">trans-</text>
 <text class="strong" x="160" y="88" text-anchor="middle">former</text>
 <rect class="t-token s-token thin" x="4" y="14" width="60" height="22" rx="3" />
@@ -167,6 +167,14 @@ The transformer returns a vector $\mathbf{h}_t$ of 384 numbers for each position
 <rect class="t-vector s-vector thin" x="260" y="116" width="14" height="18" />
 <rect class="t-vector s-vector thin" x="276" y="116" width="14" height="18" />
 <rect class="t-vector s-vector thin" x="292" y="116" width="14" height="18" />
+<rect class="t-token s-token thin dashed" x="4" y="139" width="60" height="22" rx="3" />
+<text x="34" y="154" text-anchor="middle">[PAD]</text>
+<path class="ink-3 thin dashed" d="M74 150H114M206 150H222" />
+<rect class="t-vector s-vector thin dashed" x="228" y="141" width="14" height="18" />
+<rect class="t-vector s-vector thin dashed" x="244" y="141" width="14" height="18" />
+<rect class="t-vector s-vector thin dashed" x="260" y="141" width="14" height="18" />
+<rect class="t-vector s-vector thin dashed" x="276" y="141" width="14" height="18" />
+<rect class="t-vector s-vector thin dashed" x="292" y="141" width="14" height="18" />
 </Sketch>
 </Fragment>
 </WalkStep>
@@ -185,20 +193,20 @@ Switch the scene to "Cats nap." and go to the third step. The four padding rows 
 </Fragment>
 </WalkStep>
 <WalkStep title="Scale it to length 1">
-Divide $\mathbf{s}$ by its length. "The cat sleeps on the sofa." has length 6.18 before this step and 1 after it. Every number shrinks by the same factor, so the direction stays. The scene uses a finer color scale for the last row, so that you can see the pattern is the same.
+Divide $\mathbf{s}$ by its length. "The cat sleeps on the sofa." has length 6.18 before this step and 1 after it. Every number shrinks by the same factor, so the direction stays. The scene uses a finer color scale for the last row, to show the same pattern.
 
-Once every vector has length 1, cosine similarity needs no division: it is the <Term id="dot-product">dot product</Term> of the two vectors. Multiply matching entries and add up.
+Once every vector has length 1, cosine similarity needs no division: it is the <Term id="dot-product">dot product</Term> of the two vectors.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 150" alt="A long arrow is shortened to the circle of radius 1 without changing its direction">
 <path class="hair" d="M30 130H300M50 146V8" />
-<path class="ink-3 thin dashed" d="M110 130A60 60 0 0 0 50 70" />
+<path class="ink-3 thin dashed" d="M83.3 130A33.3 33.3 0 0 0 50 96.7" />
 <path class="s-vector thin dashed" d="M50 130 230 30" />
 <circle class="t-vector s-vector thin" cx="230" cy="30" r="5" />
-<path class="s-vector" data-draw="stroke" pathLength="1" d="M50 130 102.5 100.8" />
-<circle class="f-vector" cx="102.5" cy="100.8" r="5" />
+<path class="s-vector" data-draw="stroke" pathLength="1" d="M50 130 79.1 113.8" />
+<circle class="f-vector" cx="79.1" cy="113.8" r="5" />
 <text x="216" y="20" text-anchor="end">before: length 6.18</text>
-<text x="124" y="112">after: length 1</text>
+<text x="98" y="122">after: length 1</text>
 </Sketch>
 </Fragment>
 </WalkStep>
@@ -206,16 +214,14 @@ Once every vector has length 1, cosine similarity needs no division: it is the <
 
 ### Where the meaning comes from
 
-Nothing in that arithmetic knows about meaning. The meaning comes from training. The makers of the
-model collected more than a billion pairs of texts that belong together: a comment and its reply on Reddit
+Nothing in that arithmetic knows about meaning. The meaning comes from training. The makers of the model took a small transformer already pretrained on text and collected more than a billion pairs of texts that belong together: a comment and its reply on Reddit
 (the largest source), a question and its answer, a title and its article, two questions marked as duplicates. Training runs in batches of 1,024
 pairs. The model is rewarded for giving each text a higher cosine with its own partner than with
 the other texts of the batch. After 100,000 such steps, texts that belong together point the same
 way.
 
 That is how the customer's question finds its answer. The model has seen a great many questions
-paired with the texts that answer them, so "How do I get my money back?" points toward text about
-refunds, with no word in common.
+paired with the texts that answer them, so "How do I get my money back?" points toward text about refunds.
 
 <Callout kind="key" title="The model only knows what its pairs taught it">
 
@@ -318,7 +324,7 @@ Something is always nearest. "How do I grow tomatoes?" has no answer among the 1
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 100" alt="Best score for the tomato question 0.48, for the refund question 0.43">
 <text class="strong" x="100" y="25" text-anchor="end">tomatoes</text>
-<rect class="f-token" x="110" y="12" width="72" height="16" />
+<rect class="t-vector s-vector" x="110" y="12" width="72" height="16" />
 <text x="190" y="25">0.48</text>
 <text class="strong" x="100" y="55" text-anchor="end">refund</text>
 <rect class="f-vector" x="110" y="42" width="64.5" height="16" />
@@ -328,7 +334,7 @@ Something is always nearest. "How do I grow tomatoes?" has no answer among the 1
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Trusting it with negation and word order">
-Who bit whom changes the score by 0.02, and "not hot" finds the hottest planet. The training pairs mostly reward a shared subject, so a flipped order or a "not" moves the vector very little.
+Who bit whom changes the score by 0.02, and "not hot" finds the hottest planet. The opposite of a sentence can score as high as a paraphrase: 0.74 for the two movie sentences, the same as for the cat and the kitten.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 100" alt="The query asks for a planet that is not hot and the hottest planet comes first with 0.77">
@@ -341,7 +347,7 @@ Who bit whom changes the score by 0.02, and "not hot" finds the hottest planet. 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Using a model outside its language">
-This one was trained on English. The top result of the Spanish query about a cat's sleep is about bread dough. Multilingual models exist. Check before you use one.
+This one was trained on English. The top result of the Spanish query about a cat's sleep is about bread dough. Check first, or use a multilingual model.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 100" alt="The Spanish question scores 0.14 at best, the nap question in English 0.55">
@@ -349,7 +355,7 @@ This one was trained on English. The top result of the Spanish query about a cat
 <rect class="f-vector" x="110" y="12" width="82.5" height="16" />
 <text x="200.5" y="25">0.55</text>
 <text class="strong" x="100" y="55" text-anchor="end">Spanish</text>
-<rect class="f-token" x="110" y="42" width="21" height="16" />
+<rect class="t-vector s-vector" x="110" y="42" width="21" height="16" />
 <text x="139" y="55">0.14</text>
 <text x="6" y="88">best score on a cat’s sleep</text>
 </Sketch>

@@ -55,7 +55,7 @@ QUERIES = [
     ("What keeps the beat in a group of musicians?", "Beat and tempo, group and band."),
     (
         "wehn did peopel land on teh moon",
-        "Only land and moon survive the typos. Word search ranks elephants level with the Moon.",
+        "Only land and moon still match anything. Word search ranks elephants level with the Moon.",
     ),
     ("When were the first Olympics?", "Two sentences mention the Olympics. Only one answers."),
     ("Which planet is not hot?", "Negation: the model mostly hears 'planet' and 'hot'."),
