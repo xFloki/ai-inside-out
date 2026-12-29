@@ -27,7 +27,7 @@ def ranking(scores: np.ndarray, *, positive_only: bool = False) -> list[int]:
 
 # region: rrf
 def reciprocal_rank_fusion(rankings: Sequence[Sequence[int]], k: int = 60) -> dict[int, float]:
-    """Fused score per document: the sum of 1 / (k + rank) over the lists that contain it.
+    """Fused score per document: the sum of 1 / (k + rank) over its lists.
 
     Ranks start at 1. A document missing from a list gets nothing from that list.
     The result is ordered from best to worst.

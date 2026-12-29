@@ -610,6 +610,10 @@
     max-width: 62rem;
     margin-inline: auto;
   }
+  /* The video is 720px high: a smaller drawing leaves room for the whole legend. */
+  :global(.instrument.is-capture) .layout.two {
+    max-width: 55rem;
+  }
   .drawing {
     min-width: 0;
   }

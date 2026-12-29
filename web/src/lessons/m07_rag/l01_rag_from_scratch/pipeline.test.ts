@@ -208,6 +208,11 @@ describe('placeQuestionLabel', () => {
     );
     expect(spot.x).toBe(150);
   });
+  it('moves off a dot of the crowd when another spot is as free', () => {
+    const crowd = [{ x: 190, y: 150 }];
+    const spot = placeQuestionLabel(question, [], [], bounds, crowd);
+    expect(Math.abs(spot.y - 150) > 9 || spot.x < 150).toBe(true);
+  });
   it('keeps the word inside the map', () => {
     expect(placeQuestionLabel({ x: 290, y: 150 }, [], [], bounds).x).toBeLessThan(290);
   });
