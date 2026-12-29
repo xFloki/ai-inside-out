@@ -1,0 +1,1 @@
+{"meta":{"format":"aio-data/1","lesson":"m04_transformer/l04_transformer_block","generator":"lessons.m04_transformer.l04_transformer_block.export","seed":0},"data":{"d_model":768,"n_head":12,"n_layer":12,"parameters":{"attention":2362368,"mlp":4722432,"layer_norms":3072,"total":7087872}}}
