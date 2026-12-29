@@ -73,6 +73,9 @@
 
   // One step per degree: hold the fit, then bend toward the next degree.
   const tl = new Timeline({ duration: 7.5, steps: MAX_DEGREE + 1 });
+  // Degree 0 has no curve to compare, so the bias-variance view opens on the straight line.
+  const open = () => view === 'bias-variance' && tl.goToStep(1);
+  open();
   const degree = $derived(tl.step);
   const toNext = $derived(degree < MAX_DEGREE ? easeInOut(phase(tl.stepT, 0.55, 1)) : 0);
 
@@ -253,6 +256,7 @@
     lamIndex = 0;
     showTruth = true;
     tl.reset();
+    open();
   }
 </script>
 
