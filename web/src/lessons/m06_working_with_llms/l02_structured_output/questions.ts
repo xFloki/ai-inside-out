@@ -18,8 +18,7 @@ export default defineQuestions([
     question: 'Put the moves of constrained decoding in order, for one token.',
     items: [
       'The model gives every token a score',
-      'The grammar marks the tokens that would break the format',
-      'The marked tokens get a score of minus infinity',
+      'Tokens that would break the format get minus infinity as their score',
       'The best token left is written',
       'The grammar moves to its next state',
     ],
