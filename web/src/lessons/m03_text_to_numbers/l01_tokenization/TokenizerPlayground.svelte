@@ -10,7 +10,7 @@
   import { loadData } from '@core/data';
   import { fmt, fmtCount } from '@core/format';
   import { BpeTokenizer, charTokens, toGpt2Ids, wordTokens } from './bpe';
-  import { LESSON, exact, type Gpt2File, type ShakespeareFile } from './data';
+  import { LESSON, exact, visible, type Gpt2File, type ShakespeareFile } from './data';
 
   type Method = 'chars' | 'words' | 'ours' | 'gpt2';
 
@@ -28,6 +28,7 @@
   let method = $state<Method>('gpt2');
   let merges = $state(1000);
   let ours = $state<BpeTokenizer | null>(null);
+  let distinctChars = $state<number | null>(null);
   let gpt2 = $state<{ tokenizer: BpeTokenizer; byteOrder: number[]; vocabSize: number } | null>(
     null,
   );
@@ -35,7 +36,10 @@
 
   onMount(() => {
     loadData<ShakespeareFile>(LESSON, 'shakespeare_bpe')
-      .then((file) => (ours = new BpeTokenizer(file.merges)))
+      .then((file) => {
+        ours = new BpeTokenizer(file.merges);
+        distinctChars = file.distinct_chars;
+      })
       .catch((error: Error) => (failed = error.message));
     loadData<Gpt2File>(LESSON, 'gpt2_bpe')
       .then((file) => {
@@ -52,7 +56,7 @@
 
   const tokens = $derived.by((): Token[] => {
     if (method === 'chars') {
-      return charTokens(text).map((ch) => ({ text: ch, id: ch.codePointAt(0) }));
+      return charTokens(text).map((ch) => ({ text: visible(ch), id: ch.codePointAt(0) }));
     }
     if (method === 'words') return wordTokens(text).map((word) => ({ text: word }));
     if (method === 'ours' && ours) {
@@ -70,7 +74,12 @@
 
   const chars = $derived(charTokens(text).length);
   const vocabulary = $derived.by(() => {
-    if (method === 'chars') return { value: '1,114,112', hint: 'every Unicode code point' };
+    if (method === 'chars') {
+      return {
+        value: distinctChars === null ? '…' : exact(distinctChars),
+        hint: 'for Tiny Shakespeare; Unicode has over a million code points',
+      };
+    }
     if (method === 'words') return { value: 'unbounded', hint: 'one entry per distinct word' };
     if (method === 'ours') return { value: exact(256 + merges), hint: '256 bytes + merges' };
     return { value: gpt2 ? exact(gpt2.vocabSize) : '…', hint: '256 bytes + 50,000 merges + 1' };
@@ -79,7 +88,7 @@
     {
       chars: 'The number under each chip is the Unicode code point of the character.',
       words: 'No ids: a word tokenizer only has ids for the words it saw in training.',
-      ours: 'Ids below 256 are single bytes; id 256 + i is the token made by merge i.',
+      ours: 'Ids below 256 are single bytes. The first merge made id 256, the second 257, and so on.',
       gpt2: 'These are the ids the real GPT-2 receives for this text.',
     }[method],
   );
@@ -95,7 +104,7 @@
   id="tokenizer-playground"
   title="Your text, cut four ways"
   data="real"
-  prompt="Switch to Our BPE and drag the merges down to 0, then up again: watch pieces fuse into words."
+  prompt="Switch to Our BPE and drag the merges down to 0, then up again: watch 38 bytes fuse into 20 pieces. Which word becomes whole?"
   source="lessons/m03_text_to_numbers/l01_tokenization/compare.py"
   onreset={reset}
 >

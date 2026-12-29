@@ -121,6 +121,20 @@ def embed_squad(key: str) -> dict:
         return {name: saved[name] for name in saved.files}
 
 
+def embed_questions_without_prompt(key: str) -> np.ndarray:
+    """The questions again, without the prefix the model expects. Cached on disk."""
+    path = cache_dir() / f"m03_l04_{key}_no_prompt.npy"
+    if not path.exists():
+        _, questions, _, _ = load_squad(seed_everything(SEED))
+        model = SentenceTransformer(
+            MODELS[key]["name"], device="cpu", model_kwargs={"dtype": torch.float32}
+        )
+        model.max_seq_length = MAX_TOKENS
+        vectors = model.encode(questions, batch_size=64, normalize_embeddings=True, prompt="")
+        np.save(path, vectors.astype(np.float32))
+    return np.load(path)
+
+
 # region: evaluate
 def retrieve(queries: np.ndarray, corpus: np.ndarray, dim: int, precision: str, k: int = 10):
     """The top ``k`` paragraphs for every query, after cutting to ``dim`` and ``precision``."""
@@ -143,6 +157,35 @@ def recall_at(results: np.ndarray, relevant: np.ndarray, k: int) -> float:
 
 
 # endregion
+
+
+def recall_by_collection_size(queries, corpus, relevant, sizes, draws: int = 10) -> dict:
+    """Recall@10 inside random samples of the collection: more paragraphs, more near misses.
+
+    For each sample only the questions whose paragraph is in it are counted. Returns the mean
+    over ``draws`` samples per size, for full float32, full binary and 64 dimensions.
+    """
+    small_corpus, small_queries = truncate(corpus, 64), truncate(queries, 64)
+    signs, query_signs = np.where(corpus > 0, 1.0, -1.0), np.where(queries > 0, 1.0, -1.0)
+    all_scores = {
+        "float32": queries @ corpus.T,
+        "binary": query_signs @ signs.T,  # d - 2 x Hamming distance: the same order
+        "64 dims": small_queries @ small_corpus.T,
+    }
+    rng = np.random.default_rng(SEED)
+    samples = {n: [rng.permutation(len(corpus))[:n] for _ in range(draws)] for n in sizes}
+    table = {"sizes": list(sizes)}
+    for name, scores in all_scores.items():
+        table[name] = []
+        for n in sizes:
+            recalls = []
+            for kept in samples[n]:
+                asked = np.isin(relevant, kept)
+                right = scores[asked, relevant[asked]][:, None]
+                better = (scores[asked][:, kept] > right).sum(axis=1)  # paragraphs ranked above
+                recalls.append((better < 10).mean())
+            table[name].append(float(np.mean(recalls)))
+    return table
 
 
 def storage_bytes(dim: int, precision: str) -> float:

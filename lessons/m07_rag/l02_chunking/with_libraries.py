@@ -2,17 +2,22 @@
 
 The from-scratch chunkers count words. A model counts tokens, and it stops reading at its
 limit: all-MiniLM-L6-v2 reads 256 tokens (254 of your text plus two special tokens) and
-ignores the rest without a warning. Library splitters therefore measure length with the
-tokenizer of the model you will embed with. ``by_tokens`` does the same in a dozen lines:
+ignores the rest without a warning. So measure length with the tokenizer of the model you will
+embed with. Library splitters can do that, but only if you hand them that tokenizer (their
+defaults count characters or another model's tokens). ``by_tokens`` does it in a dozen lines:
 the tokenizer reports the character offsets of every token, so windows of tokens map
 straight back to slices of the original text.
 
     uv run python -m lessons.m07_rag.l02_chunking.with_libraries
+    uv run python -m lessons.m07_rag.l02_chunking.with_libraries --evaluate
 
-Downloads the tokenizer of all-MiniLM-L6-v2 on first use (under 1 MB).
+Downloads the tokenizer of all-MiniLM-L6-v2 on first use (under 1 MB). ``--evaluate`` also
+scores token windows by retrieval, which needs the model itself (90 MB).
 """
 
 from __future__ import annotations
+
+import sys
 
 from tokenizers import Tokenizer
 
@@ -36,7 +41,7 @@ def token_spans(text: str, tokenizer: Tokenizer) -> list[tuple[int, int]]:
 
 
 def by_tokens(text: str, tokenizer: Tokenizer, size: int = 128, overlap: int = 0) -> list[Chunk]:
-    """Windows of ``size`` tokens, each starting ``size - overlap`` tokens after the last."""
+    """Windows of ``size`` tokens, one every ``size - overlap`` tokens."""
     tokens = token_spans(text, tokenizer)
     chunks = []
     for first in range(0, len(tokens), size - overlap):
@@ -61,8 +66,31 @@ def visible_chars(text: str, tokenizer: Tokenizer, limit: int = MAX_TOKENS) -> i
     return len(text) if len(tokens) <= room else tokens[room - 1][1]
 
 
+def evaluate_by_tokens(tokenizer: Tokenizer, sizes: tuple[int, ...] = (32, 64, 128)) -> None:
+    """Score windows of tokens the way the lesson scores every other chunker.
+
+    This is the solution of the exercise on the lesson page.
+    """
+    from lessons.m07_rag.l02_chunking import evaluate  # imports the embedder, so only on demand
+    from lessons.m07_rag.l02_chunking.chunkers import CHUNKERS
+    from lessons.m07_rag.l02_chunking.corpus import load_questions
+
+    CHUNKERS["tokens"] = lambda text, size, overlap: by_tokens(text, tokenizer, size, overlap)
+    documents, questions = load_documents(), load_questions()
+    print("tokens chunks words   cut   R@1   R@3   MRR")
+    for size in sizes:
+        r = evaluate.evaluate(documents, questions, "tokens", size, 0)
+        print(
+            f"{size:>6} {r['n_chunks']:>6} {r['mean_words']:>5.0f} {r['cut']:>5.2f} "
+            f"{r['recall_at_1']:>5.2f} {r['recall_at_3']:>5.2f} {r['mrr']:>5.2f}"
+        )
+
+
 def main() -> None:
     tokenizer = load_tokenizer()
+    if "--evaluate" in sys.argv:
+        evaluate_by_tokens(tokenizer)
+        return
     documents = load_documents()
     words = sum(n_words(doc.text) for doc in documents)
     tokens = sum(count_tokens(doc.text, tokenizer) for doc in documents)

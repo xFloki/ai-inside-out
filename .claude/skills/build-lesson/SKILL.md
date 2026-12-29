@@ -93,13 +93,20 @@ Lives in `web/src/lessons/<lessonId>/`. Rules are in `web/AGENTS.md` and `docs/D
 `web/src/content/lessons/<lessonId>.mdx`. Follow `docs/WRITING.md`: the anatomy and section
 lengths, the voice, the terminology and notation tables.
 
+- The page is not a column of text. Follow `docs/PATTERNS.md`: `KeyIdea`, `Walkthrough`, `Formula`,
+  `Pipeline`, `Tiles`, `Recap` (gallery at `/kit/patterns/`). A process with more than two steps
+  gets a diagram.
+- Links to other lessons: `<LessonLink id="…" />` from `@kit/prose`.
 - The hook is one question and the piece, before the first heading.
 - Code comes from the repo through `CodeFromRepo` (`file=` and `region=`), never pasted. Prose
   components (`Callout`, `Term`, `Figure`, `Exercise`, `CodeFromRepo`) come from `@kit/prose`;
   terms link to the glossary in `web/src/data/glossary.ts`.
 - Each formula is followed by what it does in plain words and by the same computation on the
   small example.
-- Three to five "Check yourself" items; at least one needs the piece to answer.
+- Three to five "Check yourself" items; at least one needs the piece to answer, and at least one is
+  hands-on (`Predict`, `OrderSteps`, `FillCode`, or `Goal` in a piece; examples in `/kit/`).
+- Two or three questions for the module test in `web/src/lessons/<lessonId>/questions.ts`.
+- Check every explanation, not only every number: see "Learned the hard way" in `AGENTS.md`.
 - "Go deeper": sources you have opened and verified. Current facts are searched and dated.
 - Keep `status: draft` until step 8 passes.
 

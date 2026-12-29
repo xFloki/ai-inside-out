@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseTensors, unwrapData, type TensorManifest } from '@core/data';
-import { attentionRow, headFocus, softLookup, type SentencesFile, type Toy } from './attention';
+import {
+  TOUR,
+  attentionRow,
+  headFocus,
+  softLookup,
+  type SentencesFile,
+  type Toy,
+} from './attention';
 
 // The real exported files, so these tests fail if the export and the page drift apart.
 const dir = new URL(
@@ -67,5 +74,11 @@ describe('softLookup', () => {
   it('spreads out for a silent query and picks one key for a loud one', () => {
     expect(softLookup(toy, toy.query, 0).weights).toEqual([0.25, 0.25, 0.25, 0.25]);
     expect(softLookup(toy, toy.query, 4).weights[0]).toBeGreaterThan(0.999);
+  });
+});
+
+describe('TOUR', () => {
+  it('lists the titles of the exported presets, in order', () => {
+    expect([...TOUR]).toEqual(info.presets.map((p) => p.title));
   });
 });

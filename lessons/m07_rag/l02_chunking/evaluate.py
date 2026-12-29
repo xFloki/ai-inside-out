@@ -6,7 +6,7 @@ that answers it (the evidence). So for any chunking we can ask, with no human in
     is there a chunk that contains the whole evidence?     if not, chunking cut it in two
     at which rank does retrieval return that chunk?        1 is best
 
-and summarise the ranks of all 46 questions as recall@k and MRR.
+and summarize the ranks of all 46 questions as recall@k and MRR.
 
 Run the comparison from the repository root (downloads all-MiniLM-L6-v2 on first use):
 
@@ -61,7 +61,7 @@ def recall_at_k(ranks: list[int | None], k: int) -> float:
 
 
 def mrr(ranks: list[int | None]) -> float:
-    """Mean reciprocal rank: 1 for rank 1, 1/2 for rank 2, …, 0 when the evidence is not found."""
+    """Mean reciprocal rank: 1 for rank 1, 1/2 for rank 2, 0 when not found."""
     return sum(1 / rank for rank in ranks if rank is not None) / len(ranks)
 
 
@@ -104,7 +104,7 @@ def evaluate(
     """Chunk the corpus one way, retrieve for every question, and measure."""
     index = chunk_corpus(documents, strategy, size, overlap)
     ranks, scores = rank_evidence(documents, questions, index, embed)
-    words = np.array([n_words(chunk.text) for _, chunk in index])
+    words = np.array([n_words(chunk.embed_text) for _, chunk in index])  # heading path included
     top3 = np.argsort(-scores, axis=1, kind="stable")[:, :3]  # (n_questions, 3)
     over_limit = None
     if count_tokens is not None:

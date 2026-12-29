@@ -27,7 +27,7 @@ def ranking(scores: np.ndarray, *, positive_only: bool = False) -> list[int]:
 
 # region: rrf
 def reciprocal_rank_fusion(rankings: Sequence[Sequence[int]], k: int = 60) -> dict[int, float]:
-    """Fused score per document: the sum of 1 / (k + rank) over the lists that contain it.
+    """Fused score per document: the sum of 1 / (k + rank) over its lists.
 
     Ranks start at 1. A document missing from a list gets nothing from that list.
     The result is ordered from best to worst.
@@ -46,7 +46,7 @@ def reciprocal_rank_fusion(rankings: Sequence[Sequence[int]], k: int = 60) -> di
 def weighted_score_fusion(
     scores: Sequence[Mapping[int, float]], weights: Sequence[float]
 ) -> dict[int, float]:
-    """Weighted sum of min-max normalised scores. ``scores[i]`` maps document -> raw score.
+    """Weighted sum of min-max normalized scores. ``scores[i]`` maps document -> raw score.
 
     Each retriever's scores are rescaled so its best candidate gets 1 and its worst gets 0.
     A document a retriever did not return counts as 0 for that retriever.

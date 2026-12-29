@@ -21,11 +21,12 @@ from lessons.m00_start_here.l01_map_of_ai.three_programs import (
 def fit_with_sklearn(examples: list[tuple[str, str]]):
     """Count the words of each message, then fit naive Bayes with add-one smoothing.
 
-    `token_pattern` keeps one-letter words such as "a", which the default pattern drops.
+    `token_pattern` keeps one-letter words such as "a", which the default drops.
     """
     messages = [message for message, _ in examples]
     labels = [label for _, label in examples]
-    model = make_pipeline(CountVectorizer(token_pattern=r"\S+"), MultinomialNB(alpha=1.0))
+    count_words = CountVectorizer(token_pattern=r"\S+")
+    model = make_pipeline(count_words, MultinomialNB(alpha=1.0))
     return model.fit(messages, labels)
 
 

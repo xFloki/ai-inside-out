@@ -24,12 +24,13 @@ pnpm verify m04_transformer/l05_build_a_gpt /kit/ --no-build
 pnpm verify --all                  # every built lesson page, plus / and /kit/
 ```
 
-| Option            | Meaning                                                              |
-| ----------------- | -------------------------------------------------------------------- |
-| `--all`           | Every page with a `data-lesson` attribute in the build, `/`, `/kit/` |
-| `--no-build`      | Do not build first                                                   |
-| `--out <dir>`     | Where screenshots go (default `web/.verify`)                         |
-| `--out-dir <dir>` | Build into and serve this folder instead of `web/dist`               |
+| Option            | Meaning                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--all`           | Every page with a `data-lesson` attribute in the build, `/`, `/kit/`                                                             |
+| `--no-build`      | Do not build first                                                                                                               |
+| `--jobs <n>`      | Pages checked at once: 3 with `--all`, otherwise 1. A page that fails is checked again alone, and called flaky if it then passes |
+| `--out <dir>`     | Where screenshots go (default `web/.verify`)                                                                                     |
+| `--out-dir <dir>` | Build into and serve this folder instead of `web/dist`                                                                           |
 
 Each page is opened three ways: **desktop** (1280×900, light), **mobile** (360×740, touch, 2×
 pixels, light) and **dark** (desktop with `?theme=dark`). The script scrolls through the whole
@@ -141,6 +142,31 @@ node scripts/shot.mjs /kit/ out.png --selector '#piece-kit-heatmap'
 Options: `--width` (1280), `--height` (900), `--theme light|dark`, `--viewport` (first screen
 only), `--selector <css>`, `--scale <n>`. It does not build: run `pnpm build` first, or point it
 at another build with `AIO_DIST`.
+
+## Search index
+
+The search dialog in the header ([`../src/components/Search.astro`](../src/components/Search.astro))
+reads an index that [Pagefind](https://pagefind.app) makes from the built HTML. `pnpm build` runs
+`astro build && pagefind --site dist`, so the deployed site always has one, in `dist/pagefind/`.
+
+- **What is indexed**: elements with `data-pagefind-body`, which are the lesson article
+  (`src/layouts/Lesson.astro`) and the glossary entries (`src/pages/glossary.astro`). Every other
+  page is left out. [`../pagefind.yml`](../pagefind.yml) lists what is removed from inside those
+  bodies: instruments, quizzes, term notes, labels, displayed equations.
+- **verify, capture and `pnpm dev` have no index.** They call `astro build` directly, or do not
+  build at all. The page asks for nothing from `pagefind/` until someone types in the dialog, so
+  the browser check passes either way; typing there shows "Search works on the built site".
+- **To try search**, build with the index and serve the result: `pnpm build`, then
+  `pnpm --dir web preview`. Next to other agents, use a folder of your own instead of `web/dist`:
+
+  ```bash
+  cd web
+  AIO_DRAFTS=1 pnpm astro build --outDir /tmp/my-build && pnpm exec pagefind --site /tmp/my-build
+  pnpm astro preview --outDir /tmp/my-build
+  ```
+
+  Pagefind prints how many pages and words it indexed. A lesson that is missing from the results
+  is a draft built without `AIO_DRAFTS=1`, or its page does not use the `Lesson` layout.
 
 ## Working next to other agents
 

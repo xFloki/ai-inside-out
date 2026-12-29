@@ -1,0 +1,167 @@
+[
+  {
+    "id": "m01",
+    "question": "What is the name of the person I should call when the dashboard shows E-520?",
+    "answer": "Piotr Zielinski, the technical officer.",
+    "bridge": "the technical officer",
+    "hops": [
+      {
+        "doc": "04_power_system",
+        "evidence": ["switch off the Boathouse breaker and call the technical officer"]
+      },
+      { "doc": "19_staff_and_roles", "evidence": ["Piotr Zielinski is the technical officer"] }
+    ]
+  },
+  {
+    "id": "m02",
+    "question": "How long is the walk to the machine that receives the nightly backup?",
+    "answer": "About ten minutes: Barnacle sits in the base of the Lantern, a ten-minute walk up the hill.",
+    "bridge": "the Lantern",
+    "hops": [
+      {
+        "doc": "17_data_and_backups",
+        "evidence": ["Barnacle, which sits in the base of the Lantern"]
+      },
+      {
+        "doc": "01_about_the_station",
+        "evidence": ["The Lantern is a ten-minute walk up the hill"]
+      }
+    ]
+  },
+  {
+    "id": "m03",
+    "question": "How many people fit on the boat that launches Otter?",
+    "answer": "Eight. Otter is launched from RV Kittiwake, which carries eight people.",
+    "bridge": "RV Kittiwake",
+    "hops": [
+      { "doc": "18_equipment_catalogue", "evidence": ["it is launched from RV Kittiwake"] },
+      { "doc": "10_boats", "evidence": ["She carries eight people"] }
+    ]
+  },
+  {
+    "id": "m04",
+    "question": "What is the name of the person I hand my dive plan to?",
+    "answer": "Jonas Reuter, the Dive Officer.",
+    "bridge": "the Dive Officer",
+    "hops": [
+      {
+        "doc": "09_diving_operations",
+        "evidence": ["Every dive needs a written plan, handed to the Dive Officer"]
+      },
+      { "doc": "19_staff_and_roles", "evidence": ["Jonas Reuter is the Dive Officer"] }
+    ]
+  },
+  {
+    "id": "m05",
+    "question": "What is the name of the person who decides which room I sleep in?",
+    "answer": "Dr Helena Marsh, the station manager.",
+    "bridge": "the station manager",
+    "hops": [
+      {
+        "doc": "03_accommodation",
+        "evidence": ["The station manager assigns rooms before you arrive"]
+      },
+      { "doc": "19_staff_and_roles", "evidence": ["Dr Helena Marsh is the station manager"] }
+    ]
+  },
+  {
+    "id": "m06",
+    "question": "Who, by name, must hear about a damaged hydrophone within 24 hours?",
+    "answer": "Dr Amara Okafor, the lab coordinator.",
+    "bridge": "the lab coordinator",
+    "hops": [
+      {
+        "doc": "18_equipment_catalogue",
+        "evidence": ["report loss or damage to the lab coordinator within 24 hours"]
+      },
+      { "doc": "19_staff_and_roles", "evidence": ["Dr Amara Okafor is the lab coordinator"] }
+    ]
+  },
+  {
+    "id": "m07",
+    "question": "Which number do I dial from an internal phone when I see a rat?",
+    "answer": "100. A rodent sighting goes to the duty officer, and dialling 100 rings the duty phone.",
+    "bridge": "the duty officer",
+    "hops": [
+      { "doc": "15_biosecurity", "evidence": ["tell the duty officer at once"] },
+      {
+        "doc": "12_communications",
+        "evidence": ["Dialling 100 from any of them rings the duty phone"]
+      }
+    ]
+  },
+  {
+    "id": "m08",
+    "question": "Where do we gather when gusts above 60 knots are forecast?",
+    "answer": "In the common room: gusts above 60 knots mean a Red warning, and in a Red warning the muster point moves indoors.",
+    "bridge": "a Red warning",
+    "hops": [
+      {
+        "doc": "11_weather_and_storms",
+        "evidence": ["A Red warning is declared when gusts above 60 knots are forecast"]
+      },
+      {
+        "doc": "21_emergency_procedures",
+        "evidence": ["In a Red storm warning the muster point moves indoors, to the common room"]
+      }
+    ]
+  },
+  {
+    "id": "m09",
+    "question": "In which months are the hydrophones usually out around Selkie Cove?",
+    "answer": "From October to December, the seal pupping season.",
+    "bridge": "the seal pupping season",
+    "hops": [
+      {
+        "doc": "18_equipment_catalogue",
+        "evidence": ["they are usually placed around Selkie Cove during the seal pupping season"]
+      },
+      {
+        "doc": "14_wildlife_code",
+        "evidence": ["Grey seals give birth at Selkie Cove from October to December"]
+      }
+    ]
+  },
+  {
+    "id": "m10",
+    "question": "Who holds the keys to the room where the emergency bottled water is kept?",
+    "answer": "The cook and the duty officer: the reserve is in the pantry store, which is locked.",
+    "bridge": "the pantry store",
+    "hops": [
+      {
+        "doc": "05_water",
+        "evidence": ["the 2,000 litre reserve of bottled water in the pantry store"]
+      },
+      {
+        "doc": "06_kitchen_and_meals",
+        "evidence": ["The pantry store is locked; the cook and the duty officer hold the keys"]
+      }
+    ]
+  },
+  {
+    "id": "m11",
+    "question": "How deep can the vehicle work whose video is too large for the weekly transfer?",
+    "answer": "150 metres. The video comes from the underwater vehicle, Otter.",
+    "bridge": "the underwater vehicle",
+    "hops": [
+      { "doc": "17_data_and_backups", "evidence": ["such as video from the underwater vehicle"] },
+      { "doc": "18_equipment_catalogue", "evidence": ["It can work down to 150 metres"] }
+    ]
+  },
+  {
+    "id": "m12",
+    "question": "What is the name of the person who runs the briefing I attend after stepping off the ferry?",
+    "answer": "Leila Haddad, the medic, who also runs the inductions.",
+    "bridge": "the induction briefing",
+    "hops": [
+      {
+        "doc": "20_visitors_and_students",
+        "evidence": ["attends the induction briefing within two hours of stepping off the ferry"]
+      },
+      {
+        "doc": "19_staff_and_roles",
+        "evidence": ["Leila Haddad is the medic and also runs the inductions"]
+      }
+    ]
+  }
+]

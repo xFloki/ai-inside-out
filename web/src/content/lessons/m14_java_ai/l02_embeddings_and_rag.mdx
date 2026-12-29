@@ -1,0 +1,221 @@
+---
+title: Embeddings and RAG in Java
+summary: Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use.
+module: m14_java_ai
+order: 2
+block: B22
+level: core
+prerequisites: [m14_java_ai/l01_calling_models]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { lessonHref } from '@core/paths';
+import Quiz from '@kit/Quiz.svelte';
+import RunbookSearch from '@lessons/m14_java_ai/l02_embeddings_and_rag/RunbookSearch.svelte';
+import RagFlow from '@lessons/m14_java_ai/l02_embeddings_and_rag/RagFlow.svelte';
+
+Your team has a runbook for its order service, and no model has ever read it. Someone asks "The service ran out of RAM. Where do I find a snapshot?" The section with the answer talks about a heap and a dump, and contains neither "RAM" nor "snapshot". How does a Java program find it?
+
+<RunbookSearch client:load />
+
+The model answers when the right section is in its prompt, and says so when it is not. Everything that decides which section gets there is ordinary Java.
+
+## The idea in one sentence
+
+An <Term id="embedding">embedding</Term> model turns each text into a `float[]`, texts with similar meanings get arrays that point in similar directions, and <Term id="rag">retrieval-augmented generation</Term> (RAG) pastes the closest texts into the prompt.
+
+## Intuition
+
+You know how to search by equality: `text.contains("snapshot")`. It fails here because the author of the runbook wrote "dump". What you want is a search by meaning, and for that you need a distance between texts.
+
+An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that _similar_ strings get _similar_ numbers. You then compare two texts by comparing the directions these arrays point in.
+
+Take arrays of two numbers. The question is $[3, 4]$, and three chunks of text are $[6, 8]$, $[4, 3]$ and $[-4, 3]$. The first points in the same direction as the question, only longer. The second leans a little away. The third is at a right angle. <Term id="cosine-similarity">Cosine similarity</Term> turns that into scores of $1$, $0.96$ and $0$. For the second:
+
+$$
+\cos = \frac{3 \cdot 4 + 4 \cdot 3}{5 \cdot 5} = \frac{24}{25} = 0.96
+$$
+
+In plain words: multiply the arrays number by number, add up, and divide by both lengths. The real arrays in this lesson hold 384 numbers, and nothing else changes. An array read this way, as a direction, is called a <Term id="vector">vector</Term>.
+
+## Inside
+
+<RagFlow client:visible />
+
+**1. Index.** This happens once, at startup. You search for passages, not for whole documents, so the runbook is cut into <Term id="chunk">chunks</Term>. Here each section is one chunk, 13 in all. Its author already decided what belongs together. Each chunk goes through the embedding model and comes out as a `float[384]`, scaled to length 1. The store keeps the text and the vector.
+
+**2. Ask.** The question goes through the _same_ model. Vectors from two different models have nothing to do with each other, even when their lengths match.
+
+**3. Search.** With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. Scoring all 13 chunks takes $13 \times 384 = 4{,}992$ multiplications. A <Term id="vector-database">vector database</Term> does the same job for millions of vectors without looking at each one; <a href={lessonHref('m07_rag/l03_vector_search')}>vector search</a> shows how.
+
+**4. Augment.** The text of the $k$ best chunks goes into the <Term id="prompt">prompt</Term>, above the question. The vectors do not: the chat model never sees them. With $k = 1$ the RAM question costs 120 input tokens and with $k = 3$ it costs 212. Pasting the whole runbook under a question costs about 700, and a real runbook is far longer than this one.
+
+**5. Answer.** The system prompt tells the model to use only the excerpts and to admit when the answer is not there.
+
+Compare the two embedders in the first piece. Counting equal words puts the right chunk first for 3 of the 7 questions that the runbook can answer. The counter skips common words such as "the" and "of". For the RAM question no other word is equal, so the right chunk scores 0.00. The embedding model puts it first in all 7.
+
+<Callout kind="note" title="What is real here">
+  The runbook, its service and the questions are invented for this lesson. The scores come from
+  running the Java code below. The replies are scripted: the stand-in server answers when the
+  sentence with the answer is in the prompt. Seven questions show the mechanism; they do not measure
+  it. Token counts are an estimate, one per 4 characters, as in the previous lesson.
+</Callout>
+
+## Code
+
+All the math fits in one class:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Vectors.java"
+  region="vectors"
+/>
+
+A vector store is a list and a sort. Look at `search`: it scores every entry, and it always returns $k$ hits, however bad they are:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/VectorStore.java"
+  region="store"
+/>
+
+The embedding model runs inside your JVM. The artifact `langchain4j-embeddings-all-minilm-l6-v2-q` packs the weights of `all-MiniLM-L6-v2` in a jar, and ONNX Runtime executes them. There is no Python, no server and no key, and no text leaves the process:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MiniLmEmbedder.java"
+  region="minilm"
+/>
+
+RAG itself is string concatenation and the model call from <a href={lessonHref('m14_java_ai/l01_calling_models')}>the previous lesson</a>:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Rag.java"
+  region="rag"
+/>
+
+### With real libraries
+
+LangChain4j (1.25.1) calls the search a content retriever and plugs it into the interface it implements for you:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/WithLangChain4j.java"
+  region="retriever"
+/>
+
+Spring AI (2.1.1) does it with an advisor, a filter around the chat call that searches and rewrites the prompt:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/WithSpringAi.java"
+  region="advisor"
+/>
+
+The tests send the same question through both and check that the same excerpt reaches the model. In production you swap the in-memory store for one that survives a restart. If you already run PostgreSQL, its `pgvector` extension is a common first step, and both frameworks support it.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="A score is not a verdict">
+  Search always returns something. Ask for the Wi-Fi password with the embedding model: the closest
+  chunk is "Secrets", at 0.28, and it does not help. A minimum score looks like the fix, but the
+  question about waking someone at 3 in the morning finds its right chunk with only 0.21. Any
+  threshold that drops the first also drops the second. The instruction to say "the runbook does not
+  say" has to do that work.
+</Callout>
+
+- **Carrying a threshold from one library to another.** For the same two vectors with a cosine of 0.6, LangChain4j's in-memory store reports 0.8, because it maps $[-1, 1]$ to $[0, 1]$. Spring AI's reports 0.6. This lesson's tests check both.
+- **Changing the embedding model and keeping the stored vectors.** Old and new vectors do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
+- **Chunks longer than the model reads.** The jar used here cuts its input at 128 tokens, two of them special, although the model card says 256. A test in this lesson checks the limit. The rest of a longer chunk is ignored without a warning.
+- **Expecting embeddings to handle codes and names.** `LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <a href={lessonHref('m07_rag/l04_hybrid_and_rerank')}>hybrid search</a> combines both.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m14-l02-count-words"
+  question="In the first piece, pick the question about the purchase and the card company, with “Count equal words”. Every chunk scores 0.00. Why?"
+  options={[
+    'The runbook has no section about it',
+    'The question and the chunks share no word that counts',
+    'k is too small',
+  ]}
+  answer={1}
+  explain="The right section says “payment provider” and “order”, the question says “card company” and “purchase”. Apart from common words like “the”, which the counter skips, nothing is equal. The embedding model scores that section 0.42 and puts it first."
+  explanations={[
+    'It does: “Payment provider”. Switch to the embedding model to see it come first.',
+    '',
+    'k decides how many chunks are sent and changes no score. At k = 5 the right chunk gets in by luck: with every score at 0, the order is the order of the runbook.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m14-l02-what-is-sent"
+  question="Step the second piece to “Augment”. What does the chat model receive from the vector store?"
+  options={[
+    'The vector of the best chunk, so it can compare meanings itself',
+    'The vector of the question and the text of the chunk',
+    'Only the text of the best chunk, inside the prompt',
+  ]}
+  answer={2}
+  explain="The vectors exist to find the text. After the search they have done their job, and the request is the same kind of JSON as in the previous lesson."
+  explanations={[
+    'The two models do not share a vector space, and the request has no field for a vector.',
+    'The question is sent as text too.',
+    '',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m14-l02-new-model"
+  question="You upgrade the embedding model. Its vectors also have 384 numbers. The app starts, no exception, and the answers get worse. What happened?"
+  options={[
+    'The new model is worse than the old one',
+    'The stored chunks were embedded by the old model and the questions by the new one',
+    'The chat model needs the new vectors too',
+  ]}
+  answer={1}
+  explain="Each model has its own directions. A dot product between vectors from two models is a number without meaning, and nothing in the types warns you. Embed all chunks again with the new model."
+  explanations={[
+    'Possible, but check the stored vectors first: a mix of two models explains bad results from any model.',
+    '',
+    'The chat model never sees a vector, old or new.',
+  ]}
+/>
+
+<Exercise title="A search that may come back empty" difficulty="warm-up">
+  Write `search(store, question, k, minScore)`, which drops every hit below `minScore`. Then look
+  for a value that rejects the Wi-Fi question and still finds the chunk for "Who do I wake up at 3
+  in the morning?".
+
+<Fragment slot="hint">
+  Filter the list that `store.search` returns. Before you hunt for the value, read the top score of
+  both questions in the first piece, with the embedding model.
+</Fragment>
+
+  <Fragment slot="solution">
+    The method is one line. The value does not exist, as these two tests show:
+
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l02_embeddings_and_rag/src/test/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MinScoreExerciseTest.java"
+      region="min-score"
+    />
+
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l02_embeddings_and_rag/src/test/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MinScoreExerciseTest.java"
+      region="min-score-tests"
+    />
+
+    A minimum score is still useful to drop hits that are plainly unrelated. Choose it from
+    questions of your own, and keep the instruction to admit a missing answer.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- <a href={lessonHref('m07_rag/l01_rag_from_scratch')}>RAG from scratch</a>, in this course: the
+  same pipeline over a larger document, with answers recorded from a real model.
+- LangChain4j, [_RAG_](https://docs.langchain4j.dev/tutorials/rag/), documentation. Splitters, retrievers and the more advanced pipelines.
+- Spring, [_Retrieval Augmented Generation_](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), Spring AI reference. The advisor used above and the modules it is made of.
+- sentence-transformers, [_all-MiniLM-L6-v2_](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), model card. What the embedding model was trained on, and its default limit of 256 tokens.
+- Patrick Lewis et al., _Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks_ (2020), [arXiv:2005.11401](https://arxiv.org/abs/2005.11401). The paper that gave RAG its name.

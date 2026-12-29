@@ -12,7 +12,7 @@ retrieval finds on the Skerra Station handbook (24 pages, 46 answerable question
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `chunkers.py`       | The four chunkers: `fixed_size`, `by_sentence`, `recursive`, `by_structure`. Every chunk keeps its character offsets, so `text[chunk.start:chunk.end] == chunk.text`.  |
 | `evaluate.py`       | Recall@k and MRR from scratch, the sweep over strategy, size and overlap, and the truncation experiment.                                                               |
-| `with_libraries.py` | Token-aware chunking with the embedding model's own tokenizer (`tokenizers`), which is how library splitters measure length.                                           |
+| `with_libraries.py` | Token-aware chunking with the embedding model's own tokenizer (`tokenizers`), which library splitters can use too if you pass it to them.                              |
 | `embedder.py`       | all-MiniLM-L6-v2 with a per-text cache, and a model-free `toy_embed` for the tests.                                                                                    |
 | `corpus.py`         | Loads the handbook and its questions from the file lesson 1 exported.                                                                                                  |
 | `export.py`         | Writes the data the page shows to `web/public/data/m07_rag/l02_chunking/`.                                                                                             |
@@ -24,11 +24,12 @@ retrieval finds on the Skerra Station handbook (24 pages, 46 answerable question
 uv run python -m lessons.m07_rag.l02_chunking.chunkers        # the four chunkers on one paragraph, no model needed
 uv run python -m lessons.m07_rag.l02_chunking.evaluate        # compare nine configurations (downloads MiniLM, 90 MB)
 uv run python -m lessons.m07_rag.l02_chunking.with_libraries  # count tokens, chunk by tokens
+uv run python -m lessons.m07_rag.l02_chunking.with_libraries --evaluate  # score chunks of 32, 64, 128 tokens
 uv run python -m lessons.m07_rag.l02_chunking.export          # regenerate the page's data
 uv run pytest lessons/m07_rag/l02_chunking                    # tests
 ```
 
-The first `export` embeds about 20,000 chunks and takes about 6 minutes on 4 CPU cores. The vectors
+The first `export` scores about 23,500 chunks (about 7,000 distinct texts to embed) and takes about 6 minutes on 4 CPU cores. The vectors
 are cached under `.cache/`, so the next run takes about 20 seconds.
 
 Expected output of `evaluate` (`cut` is the share of questions whose evidence is in no chunk,
@@ -44,8 +45,8 @@ fixed        60       0    111  0.20  0.59  0.65  0.64     164
 fixed        60      15    136  0.00  0.59  0.83  0.72     170
 sentence     60       0    121  0.02  0.65  0.78  0.73     154
 recursive    60       0    168  0.00  0.72  0.87  0.80     124
-structure    60       0    137  0.00  0.72  0.87  0.80     127
-structure   120       0    114  0.00  0.72  0.85  0.80     157
+structure    60       0    137  0.00  0.72  0.87  0.80     142
+structure   120       0    114  0.00  0.72  0.85  0.80     171
 fixed       320       0     24  0.00  0.57  0.85  0.72     740
 ```
 
@@ -60,6 +61,16 @@ embedded whole, the model reads 1159 of its 1619 characters and stops after:
   …'e inverter room and reduce the load. E-311 means the battery'
 ```
 
+Expected output of `with_libraries --evaluate`, the solution of the exercise on the page (token
+windows are as blind as word windows):
+
+```text
+tokens chunks words   cut   R@1   R@3   MRR
+    32    235    25  0.33  0.39  0.52  0.47
+    64    123    48  0.20  0.46  0.61  0.56
+   128     71    84  0.09  0.52  0.74  0.65
+```
+
 ## How it works
 
 Every chunker answers one question: which units may a chunk not cut through?
@@ -69,7 +80,7 @@ Every chunker answers one question: which units may a chunk not cut through?
 - `by_sentence` splits the text into sentences and packs whole sentences until the next one would
   not fit. Overlap repeats whole sentences, as many as fit in the overlap budget.
 - `recursive` splits at headings. Only the pieces that are still too big are split again at
-  paragraphs, then at sentences, then at words, and neighbouring small pieces are packed together.
+  paragraphs, then at sentences, then at words, and neighboring small pieces are packed together.
 - `by_structure` chunks every Markdown section on its own and gives each chunk the path of its
   headings (`Power system > Fault codes`). The path is embedded with the chunk.
 
@@ -89,7 +100,7 @@ miss in both metrics.
 ## What the numbers say
 
 Measured with all-MiniLM-L6-v2. There are 46 questions, so one question is 2.2 points: treat
-differences under about 5 points as noise.
+differences under about 10 points as noise.
 
 - **Tiny blind windows destroy evidence.** Fixed windows of 20 words cut the evidence of 59% of the
   questions (MRR 0.28). At 60 words it is still 20%.
@@ -98,15 +109,17 @@ differences under about 5 points as noise.
   index 1.94 times larger) leaves 28% of the evidence cut.
 - **Respecting sentences is nearly free.** Sentence packing at 60 words loses one question, whose
   evidence spans two sentences.
-- **Structure wins at small sizes.** Recursive and structure-aware chunks of 60 words reach
-  recall@1 0.72 and recall@3 0.87 with about 125 words of context. The best cell of the grid by MRR
-  is structure-aware, 40 words, 50% overlap: recall@1 0.80, MRR 0.86, and only 90 words of context.
-- **Whole pages retrieve worse and cost more.** One chunk per page: recall@1 0.57, and the top 3
-  hand 740 words to the language model.
+- **Structure works without overlap.** Recursive and structure-aware chunks of 60 words reach
+  recall@1 0.72 and recall@3 0.87 with 124 and 142 words of context (heading paths are counted).
+  Sentence packing with 50% overlap matches them, with an index 1.5 times larger. The best cell of the grid by MRR
+  is structure-aware, 40 words, 50% overlap: recall@1 0.80, MRR 0.86, and only 105 words of context.
+- **Whole pages find less and cost more.** One chunk per page: recall@1 0.57, and the top 3 hand
+  740 words to the language model. Part of the gap to structure-aware chunks may be the next
+  point: with a limit of 512 tokens, whole pages reach recall@1 0.65 and recall@3 0.89.
 - **The model stops reading at 256 tokens.** 23 of the 24 pages are longer. For the 7 questions
   whose evidence lies beyond that point, recall@1 is 2 of 7 with the default limit and 4 of 7 when
   the limit is raised to 512; recall@3 goes from 4 of 7 to 6 of 7.
-- **Recursive splitting leaves orphan headings.** At 60 words, 30 of its 168 chunks are a lone
+- **Recursive splitting leaves orphan headings.** At 60 words, 31 of its 168 chunks are a lone
   heading such as `## History`, because the paragraph after it was too big to be packed with it.
 
 ## Exported files

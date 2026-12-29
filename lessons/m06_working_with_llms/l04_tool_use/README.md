@@ -25,7 +25,10 @@ AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B \
   uv run python -m lessons.m06_working_with_llms.l04_tool_use.tool_use   # same demo, real model on your CPU
 ```
 
-Expected output of the demo:
+With the real model, expect a refusal and no tool call: Qwen3-1.7B misses the call on this question.
+The page shows that run ("Missed call") next to a clearer wording that works.
+
+Expected output of the demo with the scripted model:
 
 ```text
 model: scripted
@@ -59,7 +62,7 @@ model calls, whichever comes first.
 
 Three details carry most of the weight. The model's arguments are text it generated, so they are
 validated before anything runs. A failing tool does not raise: the error goes back to the model as
-a result it can read, and it often recovers by itself. And the loop has a limit, because a model
+a result it can read, so it can explain the problem or try again. And the loop has a limit, because a model
 that keeps calling tools would otherwise never stop.
 
 Under the API there is no special channel. `lessons/common/llm.py` shows it for a local model: the
@@ -73,3 +76,6 @@ and raw outputs on the page are exactly that text.
   [arXiv:2302.04761](https://arxiv.org/abs/2302.04761).
 - Yang et al., "Qwen3 Technical Report" (2025), [arXiv:2505.09388](https://arxiv.org/abs/2505.09388),
   the model family behind the recordings.
+- Anthropic, [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+- OpenAI, [Function calling](https://developers.openai.com/api/docs/guides/function-calling).
+- Qwen, [Function calling](https://qwen.readthedocs.io/en/latest/framework/function_call.html).

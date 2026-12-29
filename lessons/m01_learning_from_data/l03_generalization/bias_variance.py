@@ -41,19 +41,22 @@ def replay_training_sets(x_train: np.ndarray, count: int = N_REPLAYS, seed: int 
 def bias_variance(
     x_train: np.ndarray, y_replays: np.ndarray, degree: int, lam: float = 0.0
 ) -> dict[str, float]:
-    """Split the expected squared error of one model family into bias², variance and noise."""
+    """Split the expected squared error of a model family into bias², variance, noise."""
     Phi = design_matrix(GRID, degree)  # (grid, degree + 1)
     truth = true_function(GRID)  # (grid,)
 
     # One fitted curve per replay.
     curves = np.array([Phi @ fit_ridge(x_train, y, degree, lam) for y in y_replays])
 
-    # The curve this family draws on average. The fit is linear in y, so averaging the fits over
-    # every possible noise draw gives exactly the fit to the noise-free targets.
+    # The curve this family draws on average. The fit is linear in y, so averaging
+    # the fits over every possible noise draw gives exactly the fit to the
+    # noise-free targets.
     average_curve = Phi @ fit_ridge(x_train, true_function(x_train), degree, lam)
 
-    bias_sq = float(np.mean((average_curve - truth) ** 2))  # how far the average is from the truth
-    variance = float(np.mean((curves - average_curve) ** 2))  # how far each fit is from the average
+    # Bias²: how far the average curve is from the truth.
+    bias_sq = float(np.mean((average_curve - truth) ** 2))
+    # Variance: how far each fit is from the average curve.
+    variance = float(np.mean((curves - average_curve) ** 2))
     return {
         "bias_sq": bias_sq,
         "variance": variance,

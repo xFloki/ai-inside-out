@@ -5,12 +5,28 @@ module: m01_learning_from_data
 order: 3
 block: B07
 level: intro
-prerequisites: [m01_learning_from_data/l01_linear_regression]
-status: ready
+prerequisites: [m00_start_here/l02_math_you_need, m01_learning_from_data/l01_linear_regression]
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { CodeFromRepo, Exercise, Term } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import FitExplorer from '@lessons/m01_learning_from_data/l03_generalization/FitExplorer.svelte';
 
@@ -20,13 +36,47 @@ A model that scores perfectly on the data it studied can be useless on anything 
 
 ## The idea in one sentence
 
-A model is judged by its error on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
+<KeyIdea>
+  A model is judged on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Three sets, three jobs"
+      steps={[
+        { label: 'Fit', note: 'on the training set', kind: 'param' },
+        { label: 'Choose', note: 'on the validation set', kind: 'grad' },
+        { label: 'Report', note: 'on the test set, once', kind: 'grad' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+Doing well on unseen data is called <Term id="generalization">generalization</Term>.
 
 ## Intuition
 
-The piece above has 45 points. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
+The dataset has 45 points, and the piece above shows 30 of them. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25: that is the typical size of a miss, and its square, 0.0625, is the average squared miss, called the noise variance. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
 
-The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
+The model is a polynomial of degree $d$:
+
+<Formula
+  size="large"
+  tex={String.raw`\kprob{\hat{y}} = \kparam{w_0} + \kparam{w_1} \ktoken{x} + \dots + \kparam{w_d} \ktoken{x}^d`}
+  legend={[
+    { kind: 'prob', symbol: String.raw`\hat{y}`, text: 'the prediction' },
+    { kind: 'param', symbol: 'w_j', text: 'the weights' },
+    { kind: 'token', symbol: 'x', text: 'the input' },
+  ]}
+/>
+
+Degree 1 is the line of the first lesson, where $w_1$ was called $w$ and the intercept $w_0$ was called $b$. This lesson counts $w_0$ as one of the weights, so degree 1 has 2 weights and degree 14 has 15, one for each training point.
+
+<Spread>
+Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets. Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises.
+
+Nothing in the training column warns you. Only the validation column does, so you pick the degree where it is lowest. A large gap between the two columns is the sign of overfitting.
+
+<Fragment slot="visual">
 
 | Degree | Weights | Training error | Validation error |
 | ------ | ------- | -------------- | ---------------- |
@@ -35,27 +85,122 @@ The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14
 | 9      | 10      | 0.039          | 0.075            |
 | 14     | 15      | 0.000          | 625              |
 
-The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly and is off by about 25 units, the square root of 625, on points it has not seen. It spent its freedom on reproducing the noise. That is <Term id="overfitting">overfitting</Term>.
+</Fragment>
+</Spread>
 
-Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises. Nothing in the training column warns you: the gap between the two columns is the only signal you get.
+<Tiles>
+<Tile title="Underfitting">
+The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Points along one wave, and a straight line that misses both bends">
+    <path class="hair" d="M12 122H388" />
+    <circle class="f-token" cx="29" cy="64" r="4.5" />
+    <circle class="f-token" cx="70" cy="86" r="4.5" />
+    <circle class="f-token" cx="110" cy="102" r="4.5" />
+    <circle class="f-token" cx="150" cy="87" r="4.5" />
+    <circle class="f-token" cx="191" cy="61" r="4.5" />
+    <circle class="f-token" cx="236" cy="38" r="4.5" />
+    <circle class="f-token" cx="276" cy="34" r="4.5" />
+    <circle class="f-token" cx="317" cy="35" r="4.5" />
+    <circle class="f-token" cx="366" cy="60" r="4.5" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 84 380 46" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Overfitting">
+Degree 14 passes through every training point exactly, and its validation error is 625. Two points do most of that: the curve misses them by 92 and by 27, while half of the validation points are missed by less than 1. It spent its freedom on reproducing the noise. That is <Term id="overfitting">overfitting</Term>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The same points, and a curve that swings wildly between them to touch every one">
+    <path class="hair" d="M12 122H388" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M29 64C32 73 43 112 50 116C57 120 64 94 70 86C77 78 84 65 90 68C97 71 103 94 110 102C117 110 123 118 130 116C136 114 143 99 150 87C156 76 163 52 170 48C177 44 184 56 191 61C198 65 206 79 214 76C221 72 229 49 236 38C243 27 249 11 256 10C262 10 269 26 276 34C282 43 289 61 296 61C303 61 310 44 317 35C324 26 333 2 341 6C349 10 362 51 366 60" />
+    <circle class="f-token" cx="29" cy="64" r="4.5" />
+    <circle class="f-token" cx="70" cy="86" r="4.5" />
+    <circle class="f-token" cx="110" cy="102" r="4.5" />
+    <circle class="f-token" cx="150" cy="87" r="4.5" />
+    <circle class="f-token" cx="191" cy="61" r="4.5" />
+    <circle class="f-token" cx="236" cy="38" r="4.5" />
+    <circle class="f-token" cx="276" cy="34" r="4.5" />
+    <circle class="f-token" cx="317" cy="35" r="4.5" />
+    <circle class="f-token" cx="366" cy="60" r="4.5" />
+    
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Inside
 
-**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
+### Three sets, three jobs
 
-The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. The validation number was flattered by the selection, and the test number is the one to report.
+The training set fits the weights. The validation set chooses between models: here the degree, and the strength of a penalty you will meet below. These are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
 
-**Error has three sources.** Suppose you could repeat the experiment: new noisy measurements at the same 15 positions, the same kind of model fitted again. The piece below does it.
+<Spread ratio="text">
+The third set is not a formality. Choosing the best of 150 candidates (15 degrees times 10 penalty strengths) on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much.
+
+The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. These 15 validation points happen to be a quiet draw: the true curve itself scores 0.036 on them. Picking the best of 150 candidates on the same points adds to the optimism. The test number is the one to report.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 150" alt="Three errors on one scale: 0.045 on the validation set, 0.0625 for the noise alone, 0.097 on the test set">
+    <path class="hair" d="M20 92H380M20 88V96M200 88V96M380 88V96" />
+    <text x="20" y="112" text-anchor="middle">0</text>
+    <text x="200" y="112" text-anchor="middle">0.05</text>
+    <text x="380" y="112" text-anchor="middle">0.1</text>
+    <circle class="s-grad fill-paper" data-draw="fade" cx="182" cy="92" r="6" />
+    <path class="ink thin dashed" data-draw="fade" style="--i: 1" d="M245 62V122" />
+    <circle class="f-grad" data-draw="fade" style="--i: 2" cx="369" cy="92" r="6" />
+    <text class="strong" x="182" y="54" text-anchor="end">validation 0.045</text>
+    <path class="hair" d="M182 60V84M369 36V84" />
+    <text class="strong" x="378" y="28" text-anchor="end">test 0.097</text>
+    <text x="245" y="140" text-anchor="middle">the noise alone, 0.0625</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+### Error has three sources
+
+Suppose you could repeat the experiment: new noisy measurements at the same 15 positions, the same kind of model fitted again. The piece below does it.
 
 <FitExplorer view="bias-variance" client:visible />
 
-Two things can go wrong, and they are different. **Bias** is how far the average of all those fits is from the true curve: the model family cannot draw the pattern. **Variance** is how much one fit differs from another: the model follows the noise of whichever training set it got. With noise variance $\sigma^2$, the expected squared error on a new point splits exactly:
+Two things can go wrong, and they are different.
 
-$$
-\mathbb{E}\bigl[(\hat{y} - y)^2\bigr] = \text{bias}^2 + \text{variance} + \sigma^2
-$$
+<Tiles>
+<Tile title="Bias">
+How far the average of all those fits is from the true curve: the model family cannot draw the pattern. The line gives almost the same wrong answer every time.
 
-In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. Over 200 repetitions of this experiment:
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Four nearly identical lines, all far from the dashed true curve">
+    <path class="ink dashed" d="M20 64C24 67 35 75 42 79C50 84 58 89 65 92C72 96 80 99 88 101C95 103 102 104 110 104C118 104 125 103 132 101C140 99 148 96 155 92C162 89 170 84 178 79C185 75 192 69 200 64C208 59 215 53 222 49C230 44 238 39 245 36C252 32 260 29 268 27C275 25 282 24 290 24C298 24 305 25 312 27C320 29 328 32 335 36C342 39 350 44 358 49C365 53 376 61 380 64" />
+    <g data-draw="fade" style="--i: 1"><path class="s-prob thin" d="M20 88 380 42M20 84 380 47M20 81 380 44M20 90 380 49" /></g>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Variance">
+How much one fit differs from another: the model follows the noise of whichever training set it got. Degree 12 is right on average, and almost every single fit is far off somewhere.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three curves that swing in different places around the dashed true curve">
+    <path class="ink dashed" d="M20 64C24 67 35 75 42 79C50 84 58 89 65 92C72 96 80 99 88 101C95 103 102 104 110 104C118 104 125 103 132 101C140 99 148 96 155 92C162 89 170 84 178 79C185 75 192 69 200 64C208 59 215 53 222 49C230 44 238 39 245 36C252 32 260 29 268 27C275 25 282 24 290 24C298 24 305 25 312 27C320 29 328 32 335 36C342 39 350 44 358 49C365 53 376 61 380 64" />
+    <g data-draw="fade" style="--i: 1"><path class="s-prob thin" d="M20 49C22 49 28 45 31 46C35 46 39 49 42 52C46 55 50 61 54 66C58 71 61 77 65 83C69 88 72 94 76 99C80 104 84 108 88 111C91 114 95 116 99 117C102 118 106 118 110 117C114 116 118 114 121 112C125 110 129 107 132 104C136 101 140 97 144 94C148 91 151 87 155 84C159 81 162 78 166 76C170 74 174 72 178 70C181 69 185 68 189 66C192 65 196 65 200 64C204 63 208 63 211 62C215 60 219 59 222 58C226 56 230 54 234 52C238 50 241 47 245 44C249 41 252 37 256 34C260 31 264 27 268 24C271 21 275 18 279 16C282 14 286 12 290 11C294 10 298 10 301 11C305 12 309 14 312 17C316 20 320 24 324 29C328 34 331 40 335 45C339 51 342 57 346 62C350 67 354 73 358 76C361 79 365 82 369 82C372 83 378 79 380 79" /><path class="s-prob thin" d="M20 43C22 48 28 62 31 70C35 78 39 86 42 93C46 99 50 104 54 107C58 111 61 112 65 113C69 114 72 113 76 112C80 111 84 109 88 107C91 105 95 103 99 101C102 99 106 97 110 95C114 94 118 92 121 91C125 91 129 90 132 90C136 90 140 90 144 90C148 90 151 91 155 91C159 91 162 91 166 90C170 90 174 89 178 88C181 86 185 84 189 82C192 79 196 76 200 73C204 69 208 65 211 61C215 57 219 52 222 48C226 44 230 39 234 36C238 32 241 29 245 26C249 23 252 21 256 20C260 19 264 19 268 19C271 19 275 20 279 22C282 23 286 26 290 28C294 30 298 34 301 36C305 39 309 41 312 43C316 45 320 47 324 47C328 48 331 48 335 47C339 46 342 44 346 42C350 40 354 37 358 34C361 32 365 29 369 28C372 27 378 28 380 28" /><path class="s-prob thin" d="M20 100C22 100 28 101 31 100C35 99 39 96 42 93C46 91 50 88 54 86C58 83 61 81 65 81C69 80 72 80 76 80C80 81 84 83 88 85C91 87 95 90 99 92C102 95 106 98 110 100C114 102 118 105 121 106C125 108 129 109 132 109C136 110 140 109 144 108C148 107 151 105 155 102C159 99 162 96 166 92C170 89 174 84 178 80C181 76 185 71 189 67C192 63 196 59 200 55C204 52 208 49 211 46C215 44 219 42 222 40C226 39 230 38 234 38C238 37 241 37 245 37C249 37 252 38 256 38C260 38 264 38 268 38C271 38 275 37 279 36C282 36 286 34 290 33C294 31 298 29 301 27C305 25 309 23 312 21C316 19 320 17 324 16C328 15 331 14 335 15C339 16 342 17 346 21C350 24 354 30 358 36C361 42 365 50 369 58C372 67 378 81 380 85" /></g>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+Write $\sigma^2$ for the noise variance and $\mathbb{E}$ for the average over many training sets and new points. The expected squared error then splits exactly:
+
+<Formula
+  tex={String.raw`\kgrad{\mathbb{E}\bigl[(\hat{y} - y)^2\bigr]} = \text{bias}^2 + \text{variance} + \sigma^2`}
+/>
+
+<Spread>
+In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. The variance here is estimated from 200 repetitions.
+
+The best model is in between, where the sum is smallest. That is the bias-variance tradeoff, and it is the reason the validation curve has the shape of a U.
+
+<Fragment slot="visual">
 
 | Degree | Bias² | Variance | Noise  | Expected error |
 | ------ | ----- | -------- | ------ | -------------- |
@@ -63,49 +208,103 @@ In words: the error you expect is how wrong the model is on average, plus how mu
 | 3      | 0.006 | 0.016    | 0.0625 | 0.085          |
 | 12     | 0.000 | 18.0     | 0.0625 | 18.0           |
 
-The line gives almost the same wrong answer every time. Degree 12 is right on average and far off every single time. The best model is in between, where the sum is smallest. That is the bias-variance tradeoff, and it is the reason the validation curve has the shape of a U.
+</Fragment>
+</Spread>
 
-**<Term id="regularization">Regularization</Term> keeps the freedom and charges for using it.** Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive and negative terms cancel to thread the curve through 15 points. Ridge regression adds a penalty on large weights to the loss:
+### Keep the freedom, and charge for it
 
-$$
-\mathcal{L} = \sum_{i=1}^{N} (\hat{y}_i - y_i)^2 + \lambda \sum_{j \ge 1} w_j^2
-$$
+Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive and negative terms cancel to thread the curve through 15 points. <Term id="regularization">Regularization</Term> adds a price for that. Ridge regression puts a penalty on large weights in the loss:
 
-The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The bias $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles.
+<Formula
+  size="large"
+  tex={String.raw`\kgrad{\mathcal{L}} = \sum_{i=1}^{N} (\kprob{\hat{y}_i} - \ktoken{y_i})^2 + \lambda \sum_{j \ge 1} \kparam{w_j}^2`}
+  legend={[
+    { kind: 'prob', symbol: String.raw`\hat{y}_i`, text: 'predicted' },
+    { kind: 'token', symbol: 'y_i', text: 'measured' },
+    { kind: 'param', symbol: 'w_j', text: 'the weights' },
+  ]}
+/>
 
-Set the degree to 14 in the first piece and raise $\lambda$:
+The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The loss is a sum and not a mean, so the same $\lambda$ weighs less when there are more points.
 
-| $\lambda$ | Training error | Validation error | Largest weight |
-| --------- | -------------- | ---------------- | -------------- |
-| 0         | 0.000          | 625              | 177,484        |
-| 0.001     | 0.048          | 0.049            | 2.1            |
-| 1         | 0.094          | 0.139            | 0.7            |
-| 100       | 0.303          | 0.414            | 0.04           |
+The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. ($w_0$ is also called the bias, which is a different thing from the bias of a model family above.) The errors in the tables and in the piece never include the penalty.
 
-A penalty of 0.001 gives up a little training error and brings the validation error from 625 to 0.049, close to the best polynomial of any degree. A penalty of 100 flattens the curve into a nearly horizontal line: the model underfits again. So $\lambda$ is one more hyperparameter with its own U, and you choose it the same way, on the validation set.
+<Predict
+  client:visible
+  id="m01-l03-tiny-penalty"
+  question="At degree 14 the validation error is 625. You add a tiny penalty, λ = 0.001. Where does the validation error go?"
+  options={['It barely moves', 'It drops to about half', 'It drops to about 0.05']}
+  answer={2}
+  explain="The wild swings need weights in the hundreds of thousands, and squared they are so expensive that even a tiny price removes them. The training error only rises from 0.000 to 0.048."
+/>
+
+<Spread>
+Set the degree to 14 in the first piece and raise $\lambda$. A penalty of 0.001 (the slider writes it 10⁻³) gives up a little training error and brings the validation error from 625 to 0.049, close to the best polynomial of any degree.
+
+A penalty of 100 flattens the curve into a nearly horizontal line: the model underfits again. So $\lambda$ is one more hyperparameter with its own U, and you choose it the same way, on the validation set.
+
+<Fragment slot="visual">
+
+| $\lambda$ | Training | Validation | Largest weight |
+| --------- | -------- | ---------- | -------------- |
+| 0         | 0.000    | 625        | 177,484        |
+| 0.001     | 0.048    | 0.049      | 2.1            |
+| 1         | 0.094    | 0.139      | 0.7            |
+| 100       | 0.303    | 0.414      | 0.04           |
+
+</Fragment>
+</Spread>
 
 ## Code
 
-`polyfit.py` is the whole experiment. A polynomial is a linear model on the powers of $x$, so the features are one column per power.
+`polyfit.py` is the whole experiment, in four parts.
 
-<CodeFromRepo
-  file="lessons/m01_learning_from_data/l03_generalization/polyfit.py"
-  region="features"
-/>
+<Walkthrough label="The experiment in code">
+<WalkStep title="Turn x into features">
+A polynomial is a linear model on the powers of $x$, so the features are one column per power.
 
-The fit. Look at how the penalty is written: as extra rows that ask each weight to be zero. One least-squares solver then handles every degree and every $\lambda$.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l03_generalization/polyfit.py"
+    region="features"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Fit the weights">
+Least squares means finding the weights with the smallest sum of squared errors, and `np.linalg.lstsq` solves that exactly, with no training loop.
 
-<CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="fit" />
+Look at how the penalty is written: as extra rows that ask each weight to be zero. One solver then handles every degree and every $\lambda$.
 
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l03_generalization/polyfit.py"
+    region="fit"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Measure on two sets">
 The validation curve is a loop over degrees that fits on one set and measures on two.
 
-<CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="errors" />
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l03_generalization/polyfit.py"
+    region="errors"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Choose, then report">
+The test set appears in exactly one line, after the choice is made.
 
-Model selection. The test set appears in exactly one line, after the choice is made.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l03_generalization/polyfit.py"
+    region="select"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-<CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="select" />
-
-`bias_variance.py` repeats the experiment 200 times and measures the two kinds of error directly.
+`bias_variance.py` repeats the experiment 200 times to estimate the variance, and gets the bias from one fit to targets without noise.
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l03_generalization/bias_variance.py"
@@ -125,13 +324,95 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
 
 ## Pitfalls
 
-- **Choosing on the test set.** The moment you pick a model because of its test error, the test set has become a second validation set and you have no honest number left. Look at it once.
-- **Trusting one small split.** Validation said 0.045 and test said 0.097 for the same model, because 15 points are few. With little data, use cross-validation: rotate which part is held out and average the results.
-- **Leaking.** Anything computed from all the data before splitting carries information from validation into training: a mean used to normalize, a duplicate that lands on both sides, a feature that would not exist at prediction time. Split first, then prepare each part using the training set only.
-- **Reading a low training error as progress.** With enough freedom it always reaches 0. Degree 14 has a training error of 0.000 and is the worst model on the page.
-- **Taking the U as a law for every model.** It is the classical picture and it holds for these polynomials. Large neural networks have far more parameters than training examples and still generalize, and their test error can fall a second time as they grow, which is called double descent (Belkin et al., 2019). Why is not fully understood. What holds everywhere is the method: measure on data you held back.
+<Tiles>
+<Tile mark="pitfall" title="Choosing on the test set">
+The moment you pick a model because of its test error, the test set has become a second validation set and you have no honest number left. Look at it once.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two boxes, choose and test. An arrow goes from choose to test; the arrow back is crossed out">
+    <path class="ink" d="M30 40H140V90H30ZM260 40H370V90H260Z" />
+    <text class="strong" x="85" y="70" text-anchor="middle">choose</text>
+    <text class="strong" x="315" y="70" text-anchor="middle">test</text>
+    <path class="ink" data-draw="fade" style="--i: 1" d="M148 54H250M242 48 250 54 242 60" />
+    <path class="s-grad dashed" data-draw="fade" style="--i: 2" d="M252 78H150" />
+    <path class="s-grad" data-draw="fade" style="--i: 3" d="M192 70 208 86M208 70 192 86" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Leaking">
+Anything computed from all the data before splitting carries information from validation into training: a mean used to normalize, a duplicate that lands on both sides, a feature that would not exist at prediction time. Split first, then prepare each part using the training set only.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A bar split into training and validation data, and an arrow that carries something from the validation side back into training">
+    <path class="t-token" d="M24 60H250V96H24Z" />
+    <path class="ink" d="M24 60H376V96H24ZM250 60V96" />
+    <text class="strong" x="137" y="83" text-anchor="middle">training</text>
+    <text class="strong" x="313" y="83" text-anchor="middle">validation</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M313 52C300 16 160 16 139 48" />
+    <path class="s-grad" data-draw="fade" style="--i: 3" d="M136 37 138 50 151 46" />
+    <text x="226" y="18" text-anchor="middle">a mean, a duplicate</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading a low training error as progress">
+With enough freedom it always reaches 0. Degree 14 has a training error of 0.000 and is the worst model on the page.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="As the model gets more freedom, the training error falls to zero while the validation error falls and then climbs">
+    <path class="hair" d="M12 118H388" />
+    <path class="s-grad dashed" data-draw="fade" style="--i: 2" d="M20 30C90 92 200 104 380 116" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 22C80 96 190 104 260 74S350 24 372 12" />
+    <text x="342" y="16" text-anchor="end">validation</text>
+    <text x="380" y="102" text-anchor="end">training</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting one small split">
+Validation said 0.045 and test said 0.097 for the same model, because 15 points are few. With little data, use cross-validation: rotate which part is held out and average the results. (The points on this page were drawn with a seed picked for its clean U. Other draws are bumpier and often choose another degree, but degree 14 always loses.)
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Cross-validation: the data as a bar of four parts, repeated in four rows, with a different part held out in each">
+    <path class="t-grad" d="M40 12h70v20h-70z" />
+    <path class="s-grad" data-draw="fade" style="--i: 0" d="M40 12h70v20h-70z" />
+    <path class="t-token" d="M116 12h70v20h-70z" />
+    <path class="t-token" d="M192 12h70v20h-70z" />
+    <path class="t-token" d="M268 12h70v20h-70z" />
+    <path class="t-token" d="M40 40h70v20h-70z" />
+    <path class="t-grad" d="M116 40h70v20h-70z" />
+    <path class="s-grad" data-draw="fade" style="--i: 1" d="M116 40h70v20h-70z" />
+    <path class="t-token" d="M192 40h70v20h-70z" />
+    <path class="t-token" d="M268 40h70v20h-70z" />
+    <path class="t-token" d="M40 68h70v20h-70z" />
+    <path class="t-token" d="M116 68h70v20h-70z" />
+    <path class="t-grad" d="M192 68h70v20h-70z" />
+    <path class="s-grad" data-draw="fade" style="--i: 2" d="M192 68h70v20h-70z" />
+    <path class="t-token" d="M268 68h70v20h-70z" />
+    <path class="t-token" d="M40 96h70v20h-70z" />
+    <path class="t-token" d="M116 96h70v20h-70z" />
+    <path class="t-token" d="M192 96h70v20h-70z" />
+    <path class="t-grad" d="M268 96h70v20h-70z" />
+    <path class="s-grad" data-draw="fade" style="--i: 3" d="M268 96h70v20h-70z" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+<Callout kind="pitfall" title="Taking the U as a law for every model">
+  It is the classical picture and it holds for these polynomials. Large neural networks can have far
+  more parameters than training examples and still generalize, and their test error can fall a
+  second time as they grow, which is called double descent (Belkin et al., 2019). Why is not fully
+  understood. What holds everywhere is the method: measure on data you held back.
+</Callout>
 
 ## Check yourself
+
+<Recap>
+
+- Tell underfitting from overfitting by comparing two numbers.
+- Split data in three and say what each part is for.
+- Explain what a penalty on large weights costs, and what it buys.
+
+</Recap>
 
 <Exercise title="Sweep the penalty" difficulty="warm-up">
   In the first piece, set the degree to 14 and move the regularization from 0 up to its maximum. What happens to the validation error along the way, and which failure do you see at each end?
@@ -165,7 +446,7 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
   question="In the second piece, at degree 1 the eight curves lie almost on top of each other, yet the expected error is high. Why?"
   options={['High variance', 'High bias', 'Too much noise in the data']}
   answer={1}
-  explain="Agreement is low variance, not correctness. All eight lines miss the curve in the same way: the bias is 0.213 of the 0.283. Turn on the hidden pattern to see how far the average line is from it."
+  explain="Agreement is low variance, not correctness. All eight lines miss the curve in the same way: the bias is 0.213 of the 0.283. Compare the average line with the dashed hidden pattern to see how far apart they are."
   explanations={[
     'Variance is how much the fits differ from each other, and these barely differ: 0.008.',
     '',
@@ -183,7 +464,7 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
     'They should have tried more than 50 settings',
   ]}
   answer={1}
-  explain="The reported number is the best of 50 noisy measurements. On this page, selecting on 15 points made 0.097 look like 0.045. Choose on a validation set and measure on the test set once."
+  explain="The reported number is the best of 50 noisy measurements. On this page the chosen model scored 0.045 on validation and 0.097 on the test set. Here that gap is mostly the luck of 15 points, and choosing among many candidates pushes the number the same way. Choose on a validation set and measure on the test set once."
   explanations={[
     'Fitting weights is not the only way to use data. Choosing between models with it is training too, one level up.',
     '',
@@ -191,8 +472,21 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
   ]}
 />
 
+<OrderSteps
+  client:visible
+  id="m01-l03-selection"
+  question="Put an honest model selection in order."
+  steps={[
+    'Deal the points into training, validation and test sets',
+    'Fit every candidate on the training set',
+    'Measure every candidate on the validation set and keep the best',
+    'Measure that one model on the test set, once, and report the number',
+  ]}
+  explain="Splitting comes first, so that nothing computed later has seen the held-out points. The test set comes last and is used once, because any choice made after looking at it would make its number too optimistic."
+/>
+
 ## Go deeper
 
-- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009), chapter 7: model assessment and selection, with the bias-variance decomposition and cross-validation in full.
+- Hastie, Tibshirani and Friedman, _The Elements of Statistical Learning_ (2nd edition, 2009), [doi:10.1007/978-0-387-84858-7](https://doi.org/10.1007/978-0-387-84858-7), chapter 7: model assessment and selection, with the bias-variance decomposition and cross-validation in full.
 - Hoerl and Kennard, _Ridge Regression: Biased Estimation for Nonorthogonal Problems_ (1970): the penalty used on this page, from the paper that named it.
-- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off_ (2019): where the U stops being the whole story.
+- Belkin et al., _Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-Off_ (2019), [arXiv:1812.11118](https://arxiv.org/abs/1812.11118): where the U stops being the whole story.

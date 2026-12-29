@@ -2,15 +2,16 @@
 
 > Module 0, Start here · lesson 1 · [open the interactive page](https://xfloki.github.io/ai-inside-out/start-here/map-of-ai/)
 
-How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents.
+You see how AI, machine learning, deep learning and generative AI fit inside each other, and what changes
+from one to the next, with three tiny programs that read the same inbox.
 
 ## What is here
 
 | File                | What it does                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------ |
-| `field.py`          | The map as data: four nested rings, their landmarks, 20 dated milestones with sources      |
+| `field.py`          | The map as data: four nested boxes, their landmarks, 20 dated milestones with sources      |
 | `three_programs.py` | A hand-written rule, a learned rule and a generator on the same toy messages               |
-| `with_sklearn.py` | The learned rule again as scikit-learn's naive Bayes |
+| `with_sklearn.py`   | The learned rule again as scikit-learn's naive Bayes                                       |
 | `export.py`         | Writes the data the page shows to `web/public/data/m00_start_here/l01_map_of_ai/`          |
 | `test_map.py`       | Dates in order, every link points at a real lesson, the three programs behave as described |
 
@@ -59,10 +60,17 @@ of the one around it.
 
 `three_programs.py` makes the first steps concrete on twelve made-up messages. A hand-written rule
 (`"free"` means spam) is right on half of the new messages. A learner that counts words in spam
-and in ham and adds up their scores gets all of them, including "free lunch at the meeting",
-because it weighs every word. A generator that remembers which word followed which produces new
-spam-like messages: the same idea, scaled up by many orders of magnitude and with a neural network
-instead of a table, is a language model.
+and in ham (messages that are not spam) gets all of them, including "free lunch at the meeting",
+because it weighs every word. It gives each word the score
+
+```text
+score(word) = log((count in spam + 1) / (spam words + vocabulary))
+            - log((count in ham  + 1) / (ham words  + vocabulary))
+```
+
+and calls a message spam when the scores of its words add up to more than zero. A generator that
+remembers which word followed which produces new spam-like messages: the same idea, scaled up by
+many orders of magnitude and with a neural network instead of a table, is a language model.
 
 `field.py` holds the map and a timeline from 1943 to 2025. Every milestone names its paper or
 event. The test set of the toy example was written to include messages that break the one-word
@@ -74,3 +82,6 @@ rule, so the 50% is an illustration and not a measurement of anything.
   2020), chapter 1, for the history and the definitions of the field.
 - "Deep learning", Yann LeCun, Yoshua Bengio and Geoffrey Hinton, _Nature_ (2015): a short
   overview by three of the people on the timeline.
+- "Why do tree-based models still outperform deep learning on typical tabular data?", Léo
+  Grinsztajn, Edouard Oyallon and Gaël Varoquaux (2022): evidence that the inner boxes have not
+  made the outer ones obsolete.

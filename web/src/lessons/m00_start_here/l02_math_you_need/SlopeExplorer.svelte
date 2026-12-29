@@ -14,7 +14,9 @@
   const PAD = { left: 34, right: 12, top: 12, bottom: 24 };
 
   let x = $state(1);
-  let h = $state(1);
+  let gap = $state(1);
+  // Two digits, so the number on the slider is the number the slope uses.
+  const h = $derived(Number(gap.toPrecision(2)));
 
   const box = new ElementSize(640, 320);
   const width = $derived(Math.max(260, box.width));
@@ -55,7 +57,7 @@
 
   function reset() {
     x = 1;
-    h = 1;
+    gap = 1;
   }
 </script>
 
@@ -66,6 +68,7 @@
   prompt="Drag h toward 0 and watch the orange line settle onto the dashed one."
   source="lessons/m00_start_here/l02_math_you_need/derivatives.py"
   width="text"
+  grid={false}
   onreset={reset}
 >
   <div use:box.observe>
@@ -90,11 +93,13 @@
       {#each [-2, -1, 1, 2] as tick (tick)}
         <text class="tick" x={sx(tick)} y={sy(0) + 14} text-anchor="middle">{tick}</text>
       {/each}
+      <text class="tick" x={sx(X_RANGE[1])} y={sy(0) + 14} text-anchor="end">x</text>
+      <text class="tick" x={sx(0) + 6} y={PAD.top + 10}>f(x)</text>
       {#each [2, 4, 6, 8] as tick (tick)}
         <text class="tick" x={sx(0) - 6} y={sy(tick) + 4} text-anchor="end">{tick}</text>
       {/each}
       <g clip-path={`url(#${uid}-clip)`}>
-        <path d={path} fill="none" stroke={kindVar('prob')} stroke-width="2.5" />
+        <path d={path} fill="none" stroke={kindVar('neutral')} stroke-width="2.5" />
         <line class="tangent" {...tangentLine} />
         <line class="secant" {...secantLine} />
         <!-- rise over run -->
@@ -116,10 +121,10 @@
       hint={`(f(x + h) − f(x)) / h`}
     />
     <Readout label="exact slope" value={fmt(exact, 3)} hint="2x" />
-    <Readout label="gap" value={fmt(Math.abs(secant - exact), 3)} />
+    <Readout label="off by" value={fmt(Math.abs(secant - exact), 3)} hint="rise / run − exact" />
     <Legend
       items={[
-        { kind: 'prob', label: 'f(x) = x²', mark: 'line' },
+        { kind: 'neutral', label: 'f(x) = x²', mark: 'line' },
         { kind: 'grad', label: 'line through two points', mark: 'line' },
         { kind: 'neutral', label: 'tangent', mark: 'dash' },
       ]}
@@ -130,7 +135,7 @@
     <Slider label="x" bind:value={x} min={-2} max={2} step={0.1} format={(v) => num(v, 1)} />
     <Slider
       label="h, the gap"
-      bind:value={h}
+      bind:value={gap}
       min={0.01}
       max={1}
       log
@@ -151,7 +156,7 @@
   .tick {
     fill: var(--text-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
   }
   .secant {
     stroke: var(--c-grad);

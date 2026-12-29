@@ -6,9 +6,7 @@ A token id is an arbitrary number. An embedding gives each word a vector so that
 similarity and direction means relationship. This lesson trains word2vec from scratch in NumPy,
 then explores real GloVe vectors.
 
-<!-- TODO(scaffold): once `pnpm capture m03_text_to_numbers/l02_word_embeddings` has run, embed the GIF here:
-![Word embeddings](../../../web/public/media/m03_text_to_numbers/l02_word_embeddings/PIECE.gif)
--->
+![71 word vectors during training: a random cloud collapses to a point, then spreads out again with the numbers gathered in one corner, while the loss falls from 4.16 to 2.43](../../../web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif)
 
 ## What is here
 
@@ -23,7 +21,7 @@ then explores real GloVe vectors.
 ## Run it
 
 ```bash
-uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.word2vec   # demo, 1 second, no download
+uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.word2vec   # demo, 3 seconds, no download
 uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.train      # real training run
 uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.glove      # real vectors
 uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.export     # regenerate the page's data
@@ -88,8 +86,11 @@ cosine similarities by less than 0.01, which lesson 4 of this module explains.
 ## Go deeper
 
 - Mikolov et al., _Distributed Representations of Words and Phrases and their Compositionality_
-  (2013). Skip-gram with negative sampling, subsampling, and the analogy test.
-- Pennington, Socher and Manning, _GloVe: Global Vectors for Word Representation_ (2014). The
-  vectors used on the page.
+  (2013), [arXiv:1310.4546](https://arxiv.org/abs/1310.4546). Skip-gram with negative sampling, subsampling, and the analogy test.
+- Pennington, Socher and Manning, _GloVe: Global Vectors for Word Representation_ (2014),
+  [ACL Anthology D14-1162](https://aclanthology.org/D14-1162/). The vectors used on the page.
 - Bolukbasi et al., _Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word
-  Embeddings_ (2016). What else the vectors learn from text.
+  Embeddings_ (2016), [arXiv:1607.06520](https://arxiv.org/abs/1607.06520). What else the vectors learn from text.
+- Levy and Goldberg, _Dependency-Based Word Embeddings_ (2014),
+  [ACL Anthology P14-2050](https://aclanthology.org/P14-2050/). How the choice of context changes
+  what "similar" means.

@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Slider, Toggle, Readout, Legend } from '@kit';
+  import { Piece, Slider, Toggle, Readout, Legend, LineChart } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtSigned } from '@core/format';
   import { LESSON, scoreByOffset, type RopeFile } from './position';
@@ -43,32 +43,16 @@
   });
   const curve = $derived(file ? scoreByOffset(file.scores) : []);
   const score = $derived(file ? file.scores[m][n] : 0);
-  const extent = $derived.by(() => {
-    const values = curve.map((c) => c.score);
-    return { lo: Math.min(...values, 0), hi: Math.max(...values, 0) };
-  });
 
   function setQuery(value: number) {
-    const shift = value - m;
-    if (together) {
-      // Keep the offset: move the key by the same amount, as far as the table allows.
-      const allowed = Math.max(-n, Math.min(last - n, shift));
-      n += allowed;
-      m += allowed;
-    } else {
-      m = value;
-    }
+    // Together: keep the offset, so the key moves by the same amount.
+    if (together) n += value - m;
+    m = value;
   }
 
   function setKey(value: number) {
-    const shift = value - n;
-    if (together) {
-      const allowed = Math.max(-m, Math.min(last - m, shift));
-      m += allowed;
-      n += allowed;
-    } else {
-      n = value;
-    }
+    if (together) m += value - n;
+    n = value;
   }
 
   function reset() {
@@ -77,24 +61,27 @@
     together = false;
   }
 
-  // Chart geometry.
-  const W = 560;
-  const H = 120;
-  const PAD = { l: 34, r: 10, t: 10, b: 22 };
-  const cx = (offset: number) => PAD.l + ((offset + last) / (2 * last)) * (W - PAD.l - PAD.r);
-  const cy = (value: number) =>
-    PAD.t + (1 - (value - extent.lo) / (extent.hi - extent.lo || 1)) * (H - PAD.t - PAD.b);
-  const path = $derived(
-    curve
-      .map((c, i) => `${i ? 'L' : 'M'}${cx(c.offset).toFixed(1)},${cy(c.score).toFixed(1)}`)
-      .join(''),
+  // With "Move both together" on, each slider stops where the other token would leave the table,
+  // so a slider can never show a position that the picture does not.
+  const offset = $derived(m - n);
+  const queryRange = $derived(
+    together
+      ? { min: Math.max(0, offset), max: Math.min(last, last + offset) }
+      : { min: 0, max: last },
   );
+  const keyRange = $derived(
+    together
+      ? { min: Math.max(0, -offset), max: Math.min(last, last - offset) }
+      : { min: 0, max: last },
+  );
+  const points = $derived(curve.map((c) => [c.offset, c.score] as const));
 </script>
 
 <Piece
   id="rope-rotation"
   title="RoPE: position as rotation"
   data="illustrative"
+  grid={false}
   prompt="Switch on “Move both together” and drag a slider: every arrow turns, the score does not. Switch it off and drag again."
   source="lessons/m04_transformer/l03_position/position.py"
   onreset={reset}
@@ -179,51 +166,25 @@
       {/each}
     </ul>
 
+    <p class="made">
+      The query and the key are made by hand so that they match best when the key is one position
+      behind the query. The speeds use a base of {file.base} instead of the usual 10,000, so that
+      {file.d_head} numbers are enough to show fast and slow pairs.
+    </p>
     <figure class="curve">
-      <figcaption>
-        score for every offset (query position − key position); the dot is where you are
-      </figcaption>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`Score by offset. Current offset ${m - n}, score ${fmt(score, 2)}.`}
-      >
-        <line x1={PAD.l} x2={W - PAD.r} y1={cy(0)} y2={cy(0)} stroke="var(--grid-strong)" />
-        {#each [-last, -16, 0, 16, last] as tick (tick)}
-          <text class="tick" x={cx(tick)} y={H - 6} text-anchor="middle">
-            {tick > 0 ? `+${tick}` : tick}
-          </text>
-        {/each}
-        <text class="tick" x={PAD.l - 6} y={cy(extent.hi) + 4} text-anchor="end">
-          {fmt(extent.hi, 1)}
-        </text>
-        <text class="tick" x={PAD.l - 6} y={cy(extent.lo) + 4} text-anchor="end">
-          {fmt(extent.lo, 1)}
-        </text>
-        <path
-          d={path}
-          fill="none"
-          stroke="var(--c-attention)"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-        <line
-          x1={cx(m - n)}
-          x2={cx(m - n)}
-          y1={PAD.t}
-          y2={H - PAD.b}
-          stroke="var(--text-3)"
-          stroke-dasharray="2 3"
-        />
-        <circle
-          cx={cx(m - n)}
-          cy={cy(score)}
-          r="5"
-          fill="var(--c-attention)"
-          stroke="var(--surface)"
-          stroke-width="2"
-        />
-      </svg>
+      <figcaption>The score for every offset. The vertical line marks yours.</figcaption>
+      <LineChart
+        label={`Score by offset. Current offset ${offset}, score ${fmt(score, 2)}.`}
+        series={[{ name: 'score', kind: 'attention', points }]}
+        xLabel="offset (query position − key position)"
+        yLabel="score"
+        xDomain={[-last, last]}
+        xFormat={(v) => fmtSigned(v, 0)}
+        yFormat={(v) => fmtSigned(v, 0)}
+        height={170}
+        cursor={offset}
+        legend="none"
+      />
     </figure>
   {/if}
 
@@ -243,8 +204,8 @@
     <Slider
       label="Query position"
       value={m}
-      min={0}
-      max={last}
+      min={queryRange.min}
+      max={queryRange.max}
       step={1}
       format={(v) => String(v)}
       kind="vector"
@@ -253,8 +214,8 @@
     <Slider
       label="Key position"
       value={n}
-      min={0}
-      max={last}
+      min={keyRange.min}
+      max={keyRange.max}
       step={1}
       format={(v) => String(v)}
       kind="vector"
@@ -292,7 +253,7 @@
     height: auto;
   }
   .tip {
-    font-size: 12px;
+    font-size: var(--fs-00);
     fill: var(--text);
   }
   .plane-name {
@@ -314,14 +275,13 @@
     font-size: var(--fs-00);
     color: var(--text-3);
   }
-  .curve svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .tick {
-    font-size: 11px;
-    fill: var(--text-3);
+  .made {
+    margin: 0 auto var(--sp-4);
+    max-width: 48rem;
+    font-size: var(--fs-00);
+    line-height: 1.5;
+    font-family: var(--font-body);
+    color: var(--text-2);
   }
   @media (max-width: 34rem) {
     .planes {

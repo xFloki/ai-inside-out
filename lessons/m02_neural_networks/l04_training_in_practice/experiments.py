@@ -1,4 +1,4 @@
-"""Five small experiments, one for each training choice the lesson covers.
+"""Six small experiments, one for each training choice the lesson covers.
 
 Every experiment changes one thing and keeps the rest fixed, so the curves on
 the page differ for one reason only. Each takes a second or two on a CPU.
@@ -22,6 +22,7 @@ from lessons.m02_neural_networks.l04_training_in_practice.optimizers import (
 
 SEED = 0
 SIZES = [2, 16, 16, 1]
+LEARNING_RATES = [0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 2.0]
 
 
 def moons(n: int, noise: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
@@ -67,14 +68,20 @@ def initialization() -> dict:
 
 
 def optimizers_on_a_network(steps: int = 300) -> dict:
-    """The race again, on a real network: 2-16-16-1 on the moons dataset, full batch."""
+    """The race again, on a real network: 2-16-16-1 on the moons dataset, full batch.
+
+    Each optimizer tries every learning rate and enters with the one that ends lowest.
+    """
     X, y = moons(200, 0.1, SEED)
     runs = []
-    for name, lr in {"sgd": 0.1, "momentum": 0.1, "adam": 0.01}.items():
-        rng = make_rng(SEED)
-        log = train(init_mlp(SIZES, rng), OPTIMIZERS[name](lr), X, y, steps, rng, log_every=5)
-        runs.append({"optimizer": name, "lr": lr, "step": log["step"], "loss": log["train"]})
-    return {"sizes": SIZES, "steps": steps, "runs": runs}
+    for name in ("sgd", "momentum", "adam"):
+        tries = []
+        for lr in LEARNING_RATES:
+            rng = make_rng(SEED)
+            log = train(init_mlp(SIZES, rng), OPTIMIZERS[name](lr), X, y, steps, rng, log_every=5)
+            tries.append({"optimizer": name, "lr": lr, "step": log["step"], "loss": log["train"]})
+        runs.append(min(tries, key=lambda run: run["loss"][-1]))
+    return {"sizes": SIZES, "steps": steps, "learning_rates": LEARNING_RATES, "runs": runs}
 
 
 def batch_size(steps: int = 300) -> dict:
@@ -104,17 +111,17 @@ class Scheduled:
         self.t += 1
 
 
-def schedule(steps: int = 300) -> dict:
-    """Mini-batches of 4 with a constant learning rate, and with one that glides to zero."""
+def schedule(steps: int = 600, lr: float = 1.0) -> dict:
+    """Mini-batches of 4 and a large learning rate: held constant, or gliding down to zero."""
     X, y = moons(256, 0.1, SEED)
     runs = []
     for label in ("constant", "cosine"):
         rng = make_rng(SEED)
-        optimizer = SGD(0.3) if label == "constant" else Scheduled(SGD(0.3), steps)
-        log = train(init_mlp(SIZES, rng), optimizer, X, y, steps, rng, batch_size=4, log_every=2)
+        optimizer = SGD(lr) if label == "constant" else Scheduled(SGD(lr), steps)
+        log = train(init_mlp(SIZES, rng), optimizer, X, y, steps, rng, batch_size=4, log_every=4)
         runs.append({"schedule": label, "step": log["step"], "loss": log["train"]})
-    lrs = [cosine_schedule(t, steps, 0.3) for t in range(0, steps + 1, 2)]
-    return {"lr": 0.3, "batch_size": 4, "steps": steps, "runs": runs, "cosine_lr": lrs}
+    lrs = [cosine_schedule(t, steps, lr) for t in range(0, steps + 1, 4)]
+    return {"lr": lr, "batch_size": 4, "steps": steps, "runs": runs, "cosine_lr": lrs}
 
 
 def normalization(steps: int = 300) -> dict:
@@ -166,7 +173,7 @@ def main() -> None:
     for run in batch_size()["runs"]:
         tail = np.array(run["loss"][-25:])
         print(f"  batch {run['batch_size']:3d}  {tail[-1]:.3f}  (std {tail.std():.4f})")
-    print("schedule: mean loss over the last 50 steps")
+    print("schedule: mean loss over the last 100 steps")
     for run in schedule()["runs"]:
         print(f"  {run['schedule']:9s} {np.mean(run['loss'][-25:]):.3f}")
     print("normalization: loss after 300 steps")

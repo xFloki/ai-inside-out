@@ -158,7 +158,8 @@ def run_agent(
     max_turns: int = 12,
 ) -> tuple[str, float]:
     """Run one agent to the end. Returns its final text and the time it finished."""
-    messages = [Message.system(system), Message.user(task)]  # a fresh context: nothing else
+    # A fresh context: the system prompt and the task, nothing else.
+    messages = [Message.system(system), Message.user(task)]
     now = start
     for _ in range(max_turns):
         sent = count_tokens(messages)  # every call sends the whole context again
@@ -168,8 +169,12 @@ def run_agent(
         if not reply.tool_calls:
             return reply.content, now  # no tool call: this is the answer
         # The calls of one turn start together, so they overlap on the clock.
-        results = [(call, *tools[call.name].run(call.arguments, now)) for call in reply.tool_calls]
-        for call, result, end in sorted(results, key=lambda r: r[2]):  # in order of arrival
+        results = []
+        for call in reply.tool_calls:
+            result, end = tools[call.name].run(call.arguments, now)
+            results.append((call, result, end))
+        results.sort(key=lambda r: r[2])  # in order of arrival
+        for call, result, end in results:
             messages.append(Message.tool(call.id, result))
             trace.result(name, call, result, now, end, count_tokens(messages))
         now = max(end for _, _, end in results)  # wait for the slowest one

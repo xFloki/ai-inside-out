@@ -8,7 +8,7 @@
   import { Piece, Segmented, TokenStrip } from '@kit';
   import { loadData } from '@core/data';
   import { fmtCount, showWhitespace } from '@core/format';
-  import { LESSON, exact, type ComparisonFile } from './data';
+  import { LESSON, exact, visible, type ComparisonFile } from './data';
 
   let file = $state<ComparisonFile | null>(null);
   let failed = $state('');
@@ -51,7 +51,7 @@
             <span class="vocab">{vocab(row.tokenizer)}</span>
           </div>
           <TokenStrip
-            tokens={row.tokens}
+            tokens={row.tokens.map(visible)}
             kind="token"
             dense
             label={`${sample.title} as ${row.tokenizer} tokens`}
@@ -108,7 +108,7 @@
     font-weight: 600;
   }
   .count {
-    color: var(--c-token);
+    color: var(--text);
   }
   .vocab {
     color: var(--text-3);

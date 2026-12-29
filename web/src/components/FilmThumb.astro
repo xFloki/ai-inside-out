@@ -1,0 +1,71 @@
+---
+/**
+ * FilmThumb: the still of a captured piece, which plays its film while the
+ * link around it is pointed at or focused. Put it inside an <a data-film>.
+ * With reduced motion it stays a still. Decorative: the link carries the text.
+ */
+import type { Film } from '@/lib/films';
+
+interface Props {
+  film: Film;
+}
+
+const { film } = Astro.props;
+---
+
+<span class="film-thumb">
+  {film.src ? (
+    <video
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={film.poster}
+      data-src={film.src}
+      aria-hidden="true"
+      tabindex="-1"
+    />
+  ) : (
+    <img src={film.poster} alt="" loading="lazy" decoding="async" />
+  )}
+</span>
+
+<script>
+  // The film is fetched only when someone points at it.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-film]')) {
+    const video = link.querySelector('video');
+    if (!video) continue;
+    const play = () => {
+      if (still.matches) return;
+      if (!video.src && video.dataset.src) video.src = video.dataset.src;
+      void video.play().catch(() => {});
+    };
+    const stop = () => video.pause();
+    link.addEventListener('pointerenter', play);
+    link.addEventListener('pointerleave', stop);
+    link.addEventListener('focus', play);
+    link.addEventListener('blur', stop);
+  }
+</script>
+
+<style>
+  .film-thumb {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--inst-bg);
+    border: 1px solid var(--inst-edge);
+    border-radius: var(--r-ctl);
+    transition: box-shadow var(--t-fast) var(--ease);
+  }
+  .film-thumb > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  :global(a[data-film]:is(:hover, :focus-visible)) .film-thumb {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+</style>

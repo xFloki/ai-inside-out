@@ -124,16 +124,17 @@ def execute(call: ToolCall, tools: dict[str, Tool]) -> str:
     all become an ``{"error": ...}`` result, because the model can read an error and
     try again, while an exception here would end the conversation.
     """
+    if INVALID_ARGUMENTS_KEY in call.arguments:
+        return json.dumps({"error": "the tool call was not valid JSON"})
     if call.name not in tools:
         return json.dumps({"error": f"unknown tool '{call.name}'. Available: {sorted(tools)}"})
     problems = validate_arguments(tools[call.name].spec.parameters, call.arguments)
     if problems:
         return json.dumps({"error": "; ".join(problems)})
     try:
-        result = tools[call.name].run(**call.arguments)
+        return json.dumps(tools[call.name].run(**call.arguments), allow_nan=False)
     except Exception as error:
         return json.dumps({"error": str(error)})
-    return json.dumps(result)
 
 
 # endregion
@@ -203,12 +204,19 @@ def get_weather(city: str, unit: Literal["celsius", "fahrenheit"] = "celsius") -
     return {"city": key.title(), "temperature": temperature, "unit": unit, "sky": sky}
 
 
+def power(base: float, exponent: float) -> float:
+    """A bounded ``**``: "9 ** 9 ** 9" is eleven characters and would keep a computer busy for years."""
+    if abs(exponent) > 100:
+        raise ValueError("exponents above 100 are not allowed")
+    return base**exponent
+
+
 OPERATORS: dict[type, Callable[..., float]] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
-    ast.Pow: operator.pow,
+    ast.Pow: power,
     ast.USub: operator.neg,
 }
 

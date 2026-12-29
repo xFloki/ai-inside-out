@@ -69,9 +69,9 @@ original text back.
 
 Like GPT-2, the code cuts text into word-like chunks before merging (a chunk keeps its leading
 space), and merges never cross a chunk border. Because the algorithm is the same, loading
-GPT-2's published 50,000 merges into `BPETokenizer` reproduces the ids of the official tokenizer
-exactly. `export.py` refuses to write the data if they differ, and `test_bpe.py` checks it again
-offline.
+GPT-2's published 50,000 merges into `BPETokenizer` reproduces the official tokens exactly, and the
+same ids once the 256 single bytes are renumbered in GPT-2's order (`to_gpt2_ids`). `export.py`
+refuses to write the data if they differ, and `test_bpe.py` checks it again offline.
 
 Measured by `export.py`: 1,000 merges on Tiny Shakespeare cut the text from 1,115,394 tokens
 (bytes) to 435,676, or 2.56 characters per token. GPT-2's tokenizer averages 3.29 characters per
@@ -81,7 +81,7 @@ in Russian, because GPT-2's merges were learned from mostly English text.
 ## Go deeper
 
 - Sennrich, Haddow and Birch, _Neural Machine Translation of Rare Words with Subword Units_
-  (2016). The paper that brought BPE to language modeling.
+  (2016). The paper that brought BPE to neural networks for text, there for machine translation.
 - Radford et al., _Language Models are Unsupervised Multitask Learners_ (2019). GPT-2, which
   introduced the byte-level variant used here.
 - Andrej Karpathy's [minbpe](https://github.com/karpathy/minbpe): a compact, well-commented BPE

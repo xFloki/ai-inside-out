@@ -7,7 +7,13 @@ import json
 import pytest
 
 from lessons.common.export import read_json
-from lessons.common.llm import INVALID_ARGUMENTS_KEY, Message, ScriptedLLM, ToolCall
+from lessons.common.llm import (
+    INVALID_ARGUMENTS_KEY,
+    Message,
+    ScriptedLLM,
+    ToolCall,
+    parse_tool_call_tags,
+)
 from lessons.m06_working_with_llms.l04_tool_use import export
 from lessons.m06_working_with_llms.l04_tool_use.tool_use import (
     DEMO_TOOLS,
@@ -193,3 +199,19 @@ def test_export_is_reproducible(tmp_data_dir):
     data = read_json(export.LESSON, "flows")
     assert [t["name"] for t in data["tools"]] == ["get_weather", "calculate"]
     assert len(data["scenarios"]) == len(export.SCENARIOS)
+
+
+@pytest.mark.parametrize(
+    "expression", ["(-8) ** 0.5", "10 ** 5000", "9 ** 9 ** 9", "1 / 0", "1e999"]
+)
+def test_a_result_that_cannot_be_sent_back_is_an_error_too(expression):
+    tools = {t.spec.name: t for t in DEMO_TOOLS}
+    result = json.loads(execute(ToolCall("call_1", "calculate", {"expression": expression}), tools))
+    assert set(result) == {"error"}
+
+
+def test_broken_json_from_the_model_is_named_as_such():
+    tools = {t.spec.name: t for t in DEMO_TOOLS}
+    broken = '<tool_call>\n{"name": "calculate", "arguments": {"expression": "1 + 1"}\n</tool_call>'
+    _, calls = parse_tool_call_tags(broken)
+    assert "not valid JSON" in json.loads(execute(calls[0], tools))["error"]

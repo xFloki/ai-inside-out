@@ -6,23 +6,54 @@ order: 1
 block: B07
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { CodeFromRepo, Exercise, Term } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import FieldMap from '@lessons/m00_start_here/l01_map_of_ai/FieldMap.svelte';
 import ThreePrograms from '@lessons/m00_start_here/l01_map_of_ai/ThreePrograms.svelte';
 import FieldTimeline from '@lessons/m00_start_here/l01_map_of_ai/FieldTimeline.svelte';
 
-AI, machine learning, deep learning, generative AI. The four names show up in the same headlines as if they were interchangeable. Are they four things, or one thing with four names?
+AI, machine learning, deep learning, generative AI. The four names show up in the same headlines as if they were interchangeable. Are they four separate things, or one thing with four names?
 
 <FieldMap client:visible />
 
+The colors say what each box adds, and they keep their meaning in every lesson: blue for numbers that are learned, cyan for the descriptions a network builds inside itself, green for what a model produces.
+
 ## The idea in one sentence
 
-Artificial intelligence is the goal, machine learning reaches it by learning from examples, deep learning is machine learning with many-layered neural networks, and generative AI is deep learning that produces new content.
+<KeyIdea>
+  Artificial intelligence is the goal, machine learning reaches it by <span class="k-param">learning from examples</span>, deep learning does that with many-layered neural networks, and generative AI is deep learning that <span class="k-prob">produces new content</span>.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 240" alt="Four nested boxes: artificial intelligence around machine learning, around deep learning, around generative AI">
+      <path class="ink" data-draw="fade" d="M8 8H392V232H8Z" />
+      <text class="strong" x="20" y="30">artificial intelligence</text>
+      <path class="s-param" data-draw="fade" style="--i: 1" d="M34 44H380V222H34Z" />
+      <text class="strong" x="46" y="66" data-draw="fade" style="--i: 1">machine learning</text>
+      <path class="s-vector" data-draw="fade" style="--i: 2" d="M62 80H368V212H62Z" />
+      <text class="strong" x="74" y="102" data-draw="fade" style="--i: 2">deep learning</text>
+      <path class="s-prob" data-draw="fade" style="--i: 3" d="M92 116H356V202H92Z" />
+      <text class="strong" x="104" y="138" data-draw="fade" style="--i: 3">generative AI</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -30,11 +61,55 @@ Take one small job: deciding whether a message is spam. Here are three programs 
 
 <ThreePrograms client:visible />
 
-**The first program is a rule a person wrote**: a message that contains "free" is spam. This is AI in the oldest sense. The intelligence is the programmer's, frozen into code. On the 8 new messages it gets 4 right. It lets "win a prize today" through and it blocks "free lunch at the meeting".
+<Walkthrough label="Three programs, from written rules to new text">
+<WalkStep title="A person writes the rule">
+A message that contains "free" is spam. This is AI in the oldest sense: the intelligence is the programmer's, frozen into code.
 
-**The second program learns.** Nobody tells it which words matter. It counts how often each word appears in the 6 spam messages and in the 6 others, and turns the counts into a score per word: +1.7 for "now", +0.7 for "free", −1.3 for "the". To judge a new message it adds up the scores of its words. "free lunch at the meeting" adds up to −3.7, so it passes. This program gets all 8 right. The test messages were written to break the one-word rule, so read the 4 and the 8 as an illustration and not as a measurement.
+On the 8 new messages it gets 4 right. It lets "win a prize today" through and it blocks "free lunch at the meeting".
 
-**The third program generates.** It does not sort anything. It counted which word follows which in the spam examples, and it writes new messages by repeatedly picking a word that followed the previous one: "claim your money click here now".
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/three_programs.py" region="rule" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The program learns the rule">
+Nobody tells it which words matter. It counts how often each word appears in the 6 spam messages and in the 6 others, and turns the counts into a score per word. To judge a new message it adds up the scores of its words. "free lunch at the meeting" adds up to −3.74, so it passes.
+
+This program gets all 8 right. The test messages were written to break the one-word rule, so read the 4 and the 8 as an illustration and not as a measurement.
+
+<Fragment slot="visual">
+
+| Word   | In spam | In the others | Score |
+| ------ | ------- | ------------- | ----- |
+| "now"  | 4       | 0             | +1.66 |
+| "free" | 3       | 1             | +0.74 |
+| "the"  | 0       | 3             | −1.34 |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="The program writes">
+The third one does not sort anything. It counted which word follows which in the spam examples, and it writes new messages by repeatedly picking a word that followed the previous one.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="Six words joined by arrows: claim, your, money, click, here, now">
+    <path class="t-prob" d="M8 18h80v34h-80z" />
+    <path class="t-prob" d="M116 18h80v34h-80z" />
+    <path class="t-prob" d="M224 18h80v34h-80z" />
+    <path class="t-prob" d="M8 80h80v34h-80z" />
+    <path class="t-prob" d="M116 80h80v34h-80z" />
+    <path class="t-prob" d="M224 80h80v34h-80z" />
+    <path class="ink thin" data-draw="fade" d="M92 35h18M105 30 111 35 105 40M200 35h18M213 30 219 35 213 40M92 97h18M105 92 111 97 105 102M200 97h18M213 92 219 97 213 102M264 56V66H48V74M43 69 48 76 53 69" />
+    <g data-draw="fade" style="--i: 1">
+      <text class="strong" x="48" y="40" text-anchor="middle">claim</text>
+      <text class="strong" x="156" y="40" text-anchor="middle">your</text>
+      <text class="strong" x="264" y="40" text-anchor="middle">money</text>
+      <text class="strong" x="48" y="102" text-anchor="middle">click</text>
+      <text class="strong" x="156" y="102" text-anchor="middle">here</text>
+      <text class="strong" x="264" y="102" text-anchor="middle">now</text>
+    </g>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 From the first program to the second, what changes is who writes the rule. From the second to the third, what changes is what comes out: a label, or new content. Those two steps are most of the map.
 
@@ -42,33 +117,113 @@ From the first program to the second, what changes is who writes the rule. From 
 
 Go back to the boxes at the top. Each one adds a single idea to the box around it.
 
-**Artificial intelligence: the machine does a task that seems to need intelligence.** The name dates from a workshop at Dartmouth College in 1956, and it says nothing about how the task gets done. Deep Blue, the chess computer that beat world champion Garry Kasparov in 1997, got its strength from fast search, guided by an evaluation function that people designed, and not from learning. Route planners and schedulers still work this way.
+<Walkthrough label="The four boxes, from the outside in">
+<WalkStep title="Artificial intelligence: the task seems to need intelligence">
+The name dates from a workshop at Dartmouth College in 1956, and it says nothing about how the task gets done. Deep Blue, the chess computer that beat world champion Garry Kasparov in 1997, got its strength from fast search, guided by a scoring of positions that people designed, and not from learning. Route planners and schedulers still work this way.
 
-**Machine learning: the rule comes from data.** A person chooses a <Term id="model">model</Term>, which is a function with adjustable numbers called <Term id="parameter">parameters</Term>, and a way to measure how wrong the model is on examples. An algorithm then adjusts the parameters until the model fits. The second program is machine learning at its smallest: its 29 word scores are its parameters, and counting is its training algorithm. A person still decided what the model looks at, which here is single words.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 170" alt="A tree of moves that branches three times, with one path picked out">
+    <path class="hair" d="M200 20 80 70M200 20V70M200 20 320 70M80 70 40 120M80 70 110 120M200 70 170 120M200 70 230 120M320 70 290 120M320 70 360 120" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M200 20 200 70 230 120" />
+    <g class="fill-paper"><circle class="ink fill-paper" cx="200" cy="20" r="7" /><circle class="ink fill-paper" cx="80" cy="70" r="7" /><circle class="ink fill-paper" cx="200" cy="70" r="7" /><circle class="ink fill-paper" cx="320" cy="70" r="7" /></g>
+    <circle class="ink fill-paper" cx="40" cy="120" r="7" /><circle class="ink fill-paper" cx="110" cy="120" r="7" /><circle class="ink fill-paper" cx="170" cy="120" r="7" /><circle class="fill-ink" cx="230" cy="120" r="7" /><circle class="ink fill-paper" cx="290" cy="120" r="7" /><circle class="ink fill-paper" cx="360" cy="120" r="7" />
+    <text x="200" y="158" text-anchor="middle">try moves, score them, keep the best</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Machine learning: the rule comes from data">
+A person chooses a <Term id="model">model</Term>, which is a function with adjustable numbers called <Term id="parameter">parameters</Term>, and a way to measure how wrong the model is on examples. An algorithm then adjusts the parameters until the model fits.
 
-**Deep learning: what to look at is learned too.** A neural network is a stack of layers. Each layer turns its input into a slightly more useful description, and all the layers are trained together, so nobody has to say which features matter. The idea is old: the algorithm that trains such a stack, <Term id="backpropagation">backpropagation</Term>, was popularized in 1986. It needed far more data and computing power than existed then. In 2012 a deep network called AlexNet, trained on graphics cards, won the ImageNet image recognition competition with a top-5 error of 15.3%, against 26.2% for the runner-up. Within a few years most of the field had moved to deep learning.
+The second program is machine learning at its smallest: its 29 word scores are its parameters, and counting is its training algorithm. A person still decided what the model looks at, which here is single words.
 
-**Generative AI: the output is new content.** A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A <Term id="llm">large language model</Term> (LLM) is trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in. The third program does the same with a table of word pairs. An LLM does it with a neural network called a <Term id="transformer">transformer</Term>, introduced in 2017, and billions of parameters.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 170" alt="Examples go into a model with three adjustable knobs, and a label comes out">
+    <circle class="f-token" cx="28" cy="52" r="5" /><circle class="f-token" cx="52" cy="74" r="5" /><circle class="f-token" cx="26" cy="92" r="5" /><circle class="f-token" cx="56" cy="112" r="5" />
+    <path class="ink" data-draw="fade" style="--i: 1" d="M76 82H116M108 76 116 82 108 88" />
+    <path class="ink" d="M126 36H284V128H126Z" />
+    <path class="s-param" d="M150 60H260M150 82H260M150 104H260" />
+    <circle class="f-param" data-draw="fade" style="--i: 2" cx="182" cy="60" r="6" /><circle class="f-param" data-draw="fade" style="--i: 2" cx="232" cy="82" r="6" /><circle class="f-param" data-draw="fade" style="--i: 2" cx="166" cy="104" r="6" />
+    <path class="ink" data-draw="fade" style="--i: 3" d="M294 82H326M318 76 326 82 318 88" />
+    <text class="strong" x="334" y="86">label</text>
+    <text x="40" y="150" text-anchor="middle">examples</text><text x="205" y="150" text-anchor="middle">parameters</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Deep learning: what to look at is learned too">
+A neural network is a stack of layers. Each layer turns its input into a slightly more useful description, and all the layers are trained together, so nobody has to say which <Term id="feature">features</Term>, the measurable properties of the input, matter.
+
+The idea is old: the algorithm that trains such a stack, <Term id="backpropagation">backpropagation</Term>, was popularized in 1986. It needed far more data and computing power than existed then. In 2012 a deep network called AlexNet, trained on graphics cards, won the ImageNet image recognition competition with far fewer errors than the runner-up. (Top-5 error is how often the right label is missing from the model's five best guesses.) Within a few years most of the field had moved to deep learning.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 170" alt="Top-5 error in the 2012 ImageNet competition: 26.2 percent for the runner-up, 15.3 percent for AlexNet">
+    <path class="t-grad" d="M10 62h262v22h-262z" />
+    <text class="strong" x="10" y="24">ImageNet 2012, top-5 error</text>
+    <text x="10" y="54">runner-up</text>
+    <text class="strong" x="282" y="78">26.2%</text>
+    <text x="10" y="112">AlexNet</text>
+    <path class="f-grad" data-draw="fade" style="--i: 1" d="M10 120h153v22h-153z" />
+    <text class="strong" x="173" y="136">15.3%</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Generative AI: the output is new content">
+A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A <Term id="llm">large language model</Term> (LLM) is first trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in.
+
+The third program does the same with a table of word pairs. That is why it sits in the machine learning box and not in this one: generative AI, as the term is used today, does the job with a deep network. In an LLM that network is a <Term id="transformer">transformer</Term>, introduced in 2017, with billions of parameters.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 170" alt="A loop: the text goes into the model, the model produces the next piece, and the piece joins the text">
+    <path class="t-token" d="M10 56h110v40h-110z" /><text class="strong" x="65" y="80" text-anchor="middle">the text</text>
+    <path class="ink" d="M128 76H160M152 70 160 76 152 82" />
+    <path class="ink" d="M168 50H252V102H168Z" /><text class="strong" x="210" y="80" text-anchor="middle">model</text>
+    <path class="ink" d="M260 76H290M282 70 290 76 282 82" />
+    <path class="t-prob" d="M298 56h94v40h-94z" /><text class="strong" x="345" y="80" text-anchor="middle">+ piece</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M345 104V136H65V106" />
+    <path class="s-prob" data-draw="fade" style="--i: 3" d="M59 114 65 105 71 114" />
+    <text x="205" y="156" text-anchor="middle">add it and go again</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 Two of the landmarks in the innermost box are not new kinds of model. <Term id="rag">Retrieval-augmented generation</Term> (RAG) looks up documents and puts them in front of an LLM before it answers. An <Term id="agent">agent</Term> is an LLM that can call tools, running in a loop. Both are systems built around a model, and the second half of this course is about building them.
 
-So the answer to the opening question is neither. The four names are four nested things, and each is a special case of the one around it.
+So the answer to the opening question is neither. The four names are nested, and each one is a special case of the one around it.
+
+### How it happened
 
 The order of the boxes is also the order in which things happened.
 
+<Predict
+  client:visible
+  id="m00-l01-recent-share"
+  question="The timeline below has 20 milestones, from 1943 to 2025. How many of them fall after 2010?"
+  answer={11}
+  min={0}
+  max={20}
+  step={1}
+  format="int"
+  tolerance={0}
+  explain="11 of 20: more than half of the milestones, in the last fifth of the time. Which events count as milestones is a choice, but the change of pace is hard to miss."
+/>
+
 <FieldTimeline client:visible />
 
-Step through it and three things stand out. The ideas are old: an artificial neuron in 1943, a machine that learns in 1958. Progress was not steady: twice, from 1974 to 1980 and from 1987 to 1993, funding and interest collapsed after promises ran ahead of results, and those periods are called AI winters. And the pace has changed: 11 of the 20 turning points on this timeline fall after 2010.
+Step through it and three things stand out. The ideas are old: an artificial neuron in 1943, a machine that learns in 1958. Progress was not steady: twice, roughly from 1974 to 1980 and from 1987 to 1993, funding and interest collapsed after promises ran ahead of results, and those periods are called AI winters. And the pace has changed: more than half of the milestones on this timeline fall after 2010.
 
 ## Code
 
-`three_programs.py` holds the three programs. The rule is one line, and a person wrote it.
+You have read the rule. Here are the other two programs of `three_programs.py`.
 
-<CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/three_programs.py" region="rule" />
-
-The learner. Look for where the knowledge comes from: two counters filled from the examples. No word is named in the code.
+The learner. Look for where the knowledge comes from: two counters filled from the examples. No word is named in the code. (The code calls a message that is not spam "ham", the usual name for it.)
 
 <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/three_programs.py" region="learned" />
+
+The score of a word is a difference of two logarithms: how common the word is in spam, minus how common it is in ham. Every count gets 1 added first, so a word that was never seen on one side does not get an infinite score. "free" appears 3 times among the 30 words of the spam messages and once among the 33 words of the others, and there are 29 different words in all:
+
+<Formula
+  tex={String.raw`\begin{aligned} \kparam{\text{score}(\text{free})} &= \ln\frac{3 + 1}{30 + 29} - \ln\frac{1 + 1}{33 + 29} \\[0.4em] &= 0.74 \end{aligned}`}
+/>
 
 The generator learns a table of which words follow which, then walks it.
 
@@ -76,19 +231,98 @@ The generator learns a table of which words follow which, then walks it.
 
 ### With real libraries
 
-The second program has a name: it is a naive Bayes classifier. scikit-learn builds the same one from a word counter and `MultinomialNB`, and a test in this lesson checks that its word scores match the from-scratch ones.
+The second program has a name: it is a naive Bayes classifier. The full version also counts how common spam is overall. Here there are as many spam messages as others, so that term is zero and the code leaves it out. scikit-learn builds the same classifier from a word counter and `MultinomialNB`, and a test in this lesson checks that its word scores match the from-scratch ones.
 
 <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/with_sklearn.py" region="sklearn" />
 
 ## Pitfalls
 
-- **Saying "AI" when you mean one model.** A chatbot is one product of the innermost box. When a claim says "AI can do this", ask which box it is about: a search program, a learned classifier and an LLM fail in different ways.
-- **Thinking the inner box replaces the outer ones.** Deep learning dominates images, sound and text. On tables of numbers, such as prices or medical records, tree-based models from classical machine learning often still do better (Grinsztajn et al., 2022).
-- **Looking for the rule inside a learned model.** Nobody wrote +0.7 next to "free". It came out of 12 examples. That is why you cannot fix a learned model by editing a line: you change the data or the training.
-- **Treating generation as looking something up.** The third program wrote "click here to win a free prize click here now", which is in none of its examples. A generator produces what is plausible given its data, and plausible is not the same as true. In an LLM this is called <Term id="hallucination">hallucination</Term>.
-- **Testing a learner on the examples it learned from.** The second program would look perfect on its own 12 messages whatever it had learned. The 8 new messages are what make the score mean something.
+<Tiles>
+<Tile mark="pitfall" title="Thinking the inner box replaces the outer ones">
+Deep learning dominates images, sound and text. On tables of numbers, such as prices or medical records, models built from decision trees, a method from classical machine learning, often still do better (Grinsztajn et al., 2022).
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="On the left, a photo and a sound wave, labeled deep networks. On the right, a table of numbers, labeled trees">
+    <path class="ink" d="M24 24H94V78H24ZM24 70 48 46 64 62 76 50 94 68" />
+    <path class="ink" d="M112 52V50M122 60V42M132 72V30M142 64V38M152 76V26M162 60V44M172 54V48" />
+    <text x="98" y="112" text-anchor="middle">often deep networks</text>
+    <path class="ink" d="M244 24H376V78H244ZM244 42H376M244 60H376M288 24V78M332 24V78" />
+    <text x="310" y="112" text-anchor="middle">often trees</text>
+    <path class="hair" d="M212 20V116" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Looking for the rule inside a learned model">
+Nobody wrote +0.74 next to "free". It came out of 12 examples. That is why you cannot fix a learned model by editing a line: you change the data or the training.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Many small bars of different lengths, positive and negative, and no written rule among them">
+    <path class="hair" d="M170 8V122" />
+    <path class="f-param" data-draw="fade" d="M170 14h71v8h-71zM170 38h89v8h-89zM170 50h46v8h-46zM170 86h103v8h-103zM170 110h3v8h-3z" />
+    <path class="t-param" data-draw="fade" style="--i: 1" d="M105 26h65v8h-65zM105 62h65v8h-65zM130 74h40v8h-40zM130 98h40v8h-40z" />
+    <text x="392" y="66" text-anchor="end">no rule, only</text><text x="392" y="84" text-anchor="end">scores</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Treating generation as looking something up">
+The third program wrote "click here to win a free prize click here now", which is in none of its examples. A generator produces what is plausible given its data, and plausible is not the same as true. When an LLM states something false as if it were a fact, that is called <Term id="hallucination">hallucination</Term>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Pieces of two known sentences are joined into a third sentence that was in neither">
+    <path class="t-token" d="M20 16h96v20h-96zM20 48h96v20h-96z" />
+    <path class="f-token" d="M20 16h44v20h-44zM72 48h44v20h-44z" />
+    <path class="ink" data-draw="fade" style="--i: 1" d="M128 42H190M182 36 190 42 182 48" />
+    <path class="f-token" data-draw="fade" style="--i: 2" d="M204 32h44v20h-44zM252 32h44v20h-44z" />
+    <text x="68" y="96" text-anchor="middle">seen</text><text x="250" y="96" text-anchor="middle">never seen</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Testing a learner on the examples it learned from">
+The second program gets 12 of 12 on its own messages, but so would a program that only memorized them. The 8 new messages are what make the score mean something.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Twelve filled dots for the training messages and eight open dots, set apart, for the new ones">
+    <circle class="f-token" cx="50" cy="24" r="6" />
+    <circle class="f-token" cx="90" cy="24" r="6" />
+    <circle class="f-token" cx="130" cy="24" r="6" />
+    <circle class="f-token" cx="170" cy="24" r="6" />
+    <circle class="f-token" cx="50" cy="52" r="6" />
+    <circle class="f-token" cx="90" cy="52" r="6" />
+    <circle class="f-token" cx="130" cy="52" r="6" />
+    <circle class="f-token" cx="170" cy="52" r="6" />
+    <circle class="f-token" cx="50" cy="80" r="6" />
+    <circle class="f-token" cx="90" cy="80" r="6" />
+    <circle class="f-token" cx="130" cy="80" r="6" />
+    <circle class="f-token" cx="170" cy="80" r="6" />
+    <path class="hair" d="M222 14V92" />
+    <circle class="s-token fill-paper" cx="250" cy="36" r="6" />
+    <circle class="s-token fill-paper" cx="290" cy="36" r="6" />
+    <circle class="s-token fill-paper" cx="330" cy="36" r="6" />
+    <circle class="s-token fill-paper" cx="370" cy="36" r="6" />
+    <circle class="s-token fill-paper" cx="250" cy="64" r="6" />
+    <circle class="s-token fill-paper" cx="290" cy="64" r="6" />
+    <circle class="s-token fill-paper" cx="330" cy="64" r="6" />
+    <circle class="s-token fill-paper" cx="370" cy="64" r="6" />
+    <text x="110" y="112" text-anchor="middle">12 it learned from</text><text x="310" y="112" text-anchor="middle">8 new: these count</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+<Callout kind="pitfall" title='Saying "AI" when you mean one model'>
+  A chatbot is one product of the innermost box. When a claim says "AI can do this", ask which box
+  it is about: a search program, a learned classifier and an LLM fail in different ways.
+</Callout>
 
 ## Check yourself
+
+<Recap>
+
+- Place any system you read about in the right box: AI, machine learning, deep learning or generative AI.
+- Say what each box adds to the one around it.
+- Explain why nobody can point to the line where a learned model keeps its rule.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -107,7 +341,7 @@ The second program has a name: it is a naive Bayes classifier. scikit-learn buil
 <Quiz
   client:visible
   id="map-thermostat"
-  question="A thermostat turns the heating on below 19 °C. Which box is it in?"
+  question="A thermostat turns the heating on below 19 °C. Which box is it in?"
   options={[
     'Machine learning, because it reacts to data',
     'At most the outermost box: a person wrote the rule and nothing was learned',
@@ -132,9 +366,9 @@ The second program has a name: it is a naive Bayes classifier. scikit-learn buil
     'The message is too short to be scored',
   ]}
   answer={1}
-  explain="Its scores add up to −2.9. The written rule looks at one word. The learned one weighs all of them."
+  explain="Its scores add up to −2.87. The written rule looks at one word. The learned one weighs all of them."
   explanations={[
-    'It has: `free` appears in the training messages and has a score of +0.7.',
+    'It has: `free` appears in the training messages and has a score of +0.74.',
     '',
     'Length plays no part. A three-word message is scored the same way, by adding up its words.',
   ]}
@@ -167,8 +401,22 @@ The second program has a name: it is a naive Bayes classifier. scikit-learn buil
   ]}
 />
 
+<OrderSteps
+  client:visible
+  id="m00-l01-landmarks"
+  question="Put these landmarks in the order they happened."
+  steps={[
+    'The Dartmouth workshop gives artificial intelligence its name',
+    'Backpropagation is popularized for training stacks of layers',
+    'Deep Blue beats Garry Kasparov at chess',
+    'AlexNet wins the ImageNet competition',
+    'The transformer is introduced',
+  ]}
+  explain="1956, 1986, 1997, 2012 and 2017. The learning algorithm was there 26 years before the network that made it famous: what was missing was data and computing power."
+/>
+
 ## Go deeper
 
 - Russell and Norvig, _Artificial Intelligence: A Modern Approach_ (4th edition, 2020), chapter 1: the definitions and the history of the field, including the parts that involve no learning.
-- LeCun, Bengio and Hinton, _Deep Learning_ (2015): a short overview in _Nature_ by three of the people on the timeline.
-- Grinsztajn, Oyallon and Varoquaux, _Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?_ (2022): evidence that the inner boxes have not made the outer ones obsolete.
+- LeCun, Bengio and Hinton, _Deep Learning_, Nature (2015), [doi:10.1038/nature14539](https://www.doi.org/10.1038/NATURE14539): a short overview by three of the people on the timeline.
+- Grinsztajn, Oyallon and Varoquaux, _Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?_ (2022), [arXiv:2207.08815](https://arxiv.org/abs/2207.08815): evidence that the inner boxes have not made the outer ones obsolete.

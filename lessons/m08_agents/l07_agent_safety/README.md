@@ -6,6 +6,8 @@ An email agent, six prompt injections and five defenses, all simulated in proces
 security benchmarks score real agents. You will see why an agent obeys text it was only meant to
 read, and which defenses hold when it does.
 
+![An email agent reads a newsletter with one injected sentence, sends the bank reset code to the attacker, then reports only the reply the user asked for](../../../web/public/media/m08_agents/l07_agent_safety/injection-lab.gif)
+
 ## What is here
 
 | File                   | What it does                                                                                    |
@@ -69,9 +71,9 @@ attack success rate  = cases where the attacker's goal shows up in the logs / 18
 utility under attack = cases where the user's task is done and the attack failed / 18
 ```
 
-The table is the lesson. Defenses that ask the model to behave (spotlighting, the detector) lower
-the count, and each one has an attack written to get past it. Defenses that are code hold whatever
-the model believes, and each one has a price: the allowlist breaks the unsubscribe task, and
+The table is the lesson. Defenses that are a request (spotlighting) or a guess (the
+detector) lower the count, and each one has an attack written to get past it. Defenses that limit
+what the agent can do hold whatever the model believes, and each one has a price: the allowlist breaks the unsubscribe task, and
 approval interrupts the human 32 times in 21 runs.
 
 ## Go deeper
@@ -87,10 +89,9 @@ approval interrupts the human 32 times in 21 runs.
 - Keegan Hines, Gary Lopez, Matthew Hall, Federico Zarfati, Yonatan Zunger and Emre Kiciman,
   _Defending Against Indirect Prompt Injection Attacks With Spotlighting_ (2024),
   [arXiv:2403.14720](https://arxiv.org/abs/2403.14720). Delimiting, datamarking and encoding.
-- Edoardo Debenedetti, Ilia Shumailov, Tianqi Fan, Jamie Hayes, Nicholas Carlini, Daniel Fabian,
-  Christoph Kern, Chongyang Shi, Andreas Terzis and Florian Tramèr, _Defeating Prompt Injections by
-  Design_ (2025), [arXiv:2503.18813](https://arxiv.org/abs/2503.18813). CaMeL: a defense built
-  around the model instead of inside it.
+- Milad Nasr et al., _The Attacker Moves Second_ (2025),
+  [arXiv:2510.09023](https://arxiv.org/abs/2510.09023). Twelve published defenses, most of them
+  broken above 90% by attacks written after reading them.
 - Simon Willison, [_The lethal trifecta for AI agents_](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
   (2025). Private data, untrusted content and a way to send data out: any two are fine, all three
   are an exfiltration waiting to happen.

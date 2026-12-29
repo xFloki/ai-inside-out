@@ -11,8 +11,8 @@ Writes to ``web/public/data/m03_text_to_numbers/l02_word_embeddings/``:
 * ``analogies``       analogy questions answered by GloVe and by our model, and the
                       similarities used as examples in the text
 
-Needs the checkpoint written by ``train.py`` (it trains one if none exists, about 4
-minutes) and the GloVe vectors (480 MB download, cached). The 2D map takes a minute.
+Needs the checkpoint written by ``train.py`` (it trains one if none exists, about 3
+minutes on 4 CPU cores) and the GloVe vectors (480 MB download, cached). The 2D map takes a minute.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ OFFSET_FIGURES = {
     "capital": ["france", "paris", "japan", "tokyo", "italy", "rome", "germany", "berlin",
                 "spain", "madrid", "russia", "moscow", "china", "beijing", "egypt", "cairo"],
     "gender": ["man", "woman", "king", "queen", "brother", "sister", "father", "mother",
-               "uncle", "aunt", "son", "daughter", "husband", "wife", "boy", "girl"],
+               "actor", "actress", "son", "daughter", "husband", "wife", "boy", "girl"],
 }  # fmt: skip
 
 
@@ -100,7 +100,7 @@ def neighbor_list(word: str, words: list[str], unit: np.ndarray, k: int) -> list
 
 def export_training(checkpoint: dict) -> tuple[list[str], np.ndarray]:
     words = [str(w) for w in checkpoint["words"]]
-    snapshots = checkpoint["snapshots"].astype(np.float32)  # (S, V, d)
+    snapshots = checkpoint["snapshots"].astype(np.float32)  # (snapshots, vocab, dim)
     steps = checkpoint["snapshot_steps"]
     row = {word: i for i, word in enumerate(words)}
 
@@ -239,8 +239,18 @@ def export_analogies(
     ]
     figures = {}
     for name, members in OFFSET_FIGURES.items():
-        xy = PCA(n_components=2, random_state=SEED).fit_transform(unit[[row[w] for w in members]])
-        figures[name] = {"words": members, "xy": xy}  # consecutive words form a pair
+        rows = unit[[row[w] for w in members]]  # (16, 300), consecutive words form a pair
+        pca = PCA(n_components=2, random_state=SEED).fit(rows)
+        # How alike the eight steps really are, measured in all 300 dimensions.
+        offsets = normalize(rows[1::2] - rows[0::2])  # (8, 300)
+        cosines = offsets @ offsets.T
+        figures[name] = {
+            "words": members,
+            "xy": pca.transform(rows),
+            "explained": float(pca.explained_variance_ratio_.sum()),
+            "offset_cosine_mean": float(cosines[np.triu_indices(len(offsets), k=1)].mean()),
+            "offset_cosine_first": float(cosines[0, 1]),  # first pair against second pair
+        }
     king = neighbor_list("king", words, unit, k=8)
     payload = {
         "similarities": similarities,

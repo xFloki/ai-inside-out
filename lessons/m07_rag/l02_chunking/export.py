@@ -9,7 +9,7 @@ Writes three files to web/public/data/m07_rag/l02_chunking/ (schemas in the READ
     document.json    two handbook pages with their chunk boundaries in every configuration
     truncation.json  what happens when a page is longer than the embedding model can read
 
-The first run embeds about 20,000 chunks with all-MiniLM-L6-v2 (a few minutes on 4 CPU
+The first run scores about 23,500 chunks with all-MiniLM-L6-v2 (a few minutes on 4 CPU
 cores); the vectors are cached under .cache/, so later runs take seconds. Running it twice
 gives identical files.
 """
@@ -216,7 +216,7 @@ def build(
     return {"sweep": sweep_payload, "document": document_payload}
 
 
-def summarise(ranks: list[int | None]) -> dict:
+def summarize(ranks: list[int | None]) -> dict:
     if not ranks:
         return {"n": 0, "recall_at_1": None, "recall_at_3": None, "mrr": None}
     return {
@@ -247,9 +247,9 @@ def build_truncation(backend: Backend, limits: Sequence[int] = LIMITS) -> dict:
         results.append(
             {
                 "limit": run["limit"],
-                **{k: v for k, v in summarise(run["ranks"]).items() if k != "n"},
-                "seen": summarise(seen),  # questions whose evidence the model could read
-                "unseen": summarise(unseen),  # questions whose evidence was beyond the limit
+                **{k: v for k, v in summarize(run["ranks"]).items() if k != "n"},
+                "seen": summarize(seen),  # questions whose evidence the model could read
+                "unseen": summarize(unseen),  # questions whose evidence was beyond the limit
             }
         )
     return {

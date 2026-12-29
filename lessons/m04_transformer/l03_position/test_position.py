@@ -154,3 +154,15 @@ def test_full_experiment_all_schemes_solve_the_task():
     runs = {r["scheme"]: r["accuracy"][-1] for r in experiment.run()}
     assert runs["none"] < 0.4
     assert min(runs["sinusoidal"], runs["learned"], runs["rope"]) > 0.99
+
+
+@pytest.mark.slow
+def test_the_learned_table_is_slow_only_because_it_starts_small():
+    # The quiz on the page says so: the same table started 50 times larger beats RoPE.
+    def solved_at(**kwargs) -> int:
+        run = experiment.train(steps=250, **kwargs)
+        return next(s for s, a in zip(run["steps"], run["accuracy"], strict=True) if a > 0.99)
+
+    small = solved_at(scheme="learned")
+    large = solved_at(scheme="learned", learned_scale=1.0)
+    assert large < solved_at(scheme="rope") < small
