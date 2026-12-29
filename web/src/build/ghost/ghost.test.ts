@@ -69,6 +69,13 @@ describe('the exercise', () => {
     }
   });
 
+  it('shows step 1 in slow motion in two lines, and the unfinished answer is the wrong one', () => {
+    const lines = (code: string) => attempt('1', code).result.frames.map((f) => [f.line, f.result]);
+    expect(lines(steps[0].starter).map(([line]) => line)).toEqual([3, 4]);
+    expect(lines(steps[0].starter)[1]).toEqual([4, '0']);
+    expect(lines(steps[0].solution)[1]).toEqual([4, '2']);
+  });
+
   it('accepts other ways to write the same thing', () => {
     const others: [string, string][] = [
       [
@@ -91,7 +98,7 @@ describe('the exercise', () => {
       ['1', swap('1', 'scores.index(max(scores))', 'max(scores)'), /highest score itself/],
       ['1', swap('1', 'max(scores)', 'min(scores)'), /lowest score/],
       ['1', swap('1', 'scores.index(max(scores))', 'scores'), /no single number/],
-      ['1', steps[0].starter, /turns in a circle/],
+      ['1', steps[0].starter, /not finished/],
       ['2', steps[1].starter, /Nothing changed/],
       ['2', swap('2', '1 if k == key else 0', '0'), /All three keys go down/],
       ['2', swap('2', 'wanted - sure[k]', 'sure[k] - wanted'), /wrong way round/],

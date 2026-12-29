@@ -95,10 +95,11 @@ const same = (a: Weights | null, b: Weights) =>
 const pressStep: BuildStep<GhostStageSpec> = {
   id: '1',
   short: 'Press',
-  title: 'Press a key',
+  title: 'You drive, then your program drives',
   task: [
-    'The car sees ten numbers, the `view`: how far the road goes in five directions, how close a sheep is in four, and a 1. The driver has three rows of `weights`, one for each key: left, straight and right.',
-    '`score` is ready for you. It says how much one row likes the view. The function should give back the number of the key with the highest score: 0, 1 or 2. Right now it always presses 0.',
+    'Drive first. Press ← or → on your keyboard, or “Drive the car” on the road. The yellow car is yours. Your ghost will learn from this lap later.',
+    'Then let a program drive. Press Run, and this function takes a green car. Ten times a second it gets what the car sees, the `view`, and answers with a key: 0 is left, 1 is straight on, 2 is right.',
+    'It is not finished. The last line always answers 0, so the green car keeps turning left and leaves the road. `scores` holds one number for each key, and the best key has the highest. Change the last line so that it gives back the position of the highest score.',
   ],
   starter: `def press(view, weights):
     # left, straight, right
@@ -116,6 +117,10 @@ const pressStep: BuildStep<GhostStageSpec> = {
   ],
   questions: [
     {
+      q: 'What does the car see?',
+      a: 'Ten numbers: how far the road goes in five directions, how close a sheep is in four directions, and a 1. There are no sheep yet, so those four are 0. `weights` has a row of ten numbers for each key, and `score` compares a row with the view.',
+    },
+    {
       q: 'Is this a neural network?',
       a: 'The smallest kind: one layer, 30 weights, no hidden layer. A network with more layers would do more work between the view and the scores, and end in the same way, with one score per answer. A language model also ends like this, with one score for each token it knows.',
     },
@@ -128,10 +133,14 @@ const pressStep: BuildStep<GhostStageSpec> = {
       a: 'We typed them in by hand: turn to the side where the road goes on. In step 3 your own driving replaces them.',
     },
   ],
-  data: { weights: HAND, view: VIEWS[0][0] },
+  // A bend to the right, where the unfinished code is wrong. In one to the left, 0 would be right.
+  data: { weights: HAND, view: VIEWS[1][0] },
   calls: VIEWS.map(([view]) => `press(${py(view)}, ${py(HAND)})`),
   watch: 'press(view, weights)',
+  watchNote:
+    'The car asks once, in a bend to the right. A good answer here is 2, the key for right.',
   stage: { show: 'hand' },
+  pictureFirst: true,
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
     const want = VIEWS.map(([view]) => pressRight(view, HAND));
@@ -150,7 +159,7 @@ const pressStep: BuildStep<GhostStageSpec> = {
     if (got.every((g) => g === 0))
       return {
         right: false,
-        say: 'It presses left whatever it sees, so the car turns in a circle and leaves the road. Replace the 0 with the position of the highest score.',
+        say: 'It runs, but it is not finished: `return 0` means “press left”, whatever the car sees. That is why the green car turns left and leaves the road. Put the position of the highest score there.',
       };
     const scores = VIEWS.map(([view]) => scoresOf(view, HAND));
     if (got.every((g, i) => g !== null && near(g, Math.max(...scores[i]))))
@@ -248,6 +257,7 @@ const learnStep: BuildStep<GhostStageSpec> = {
   data: { view: VIEWS[0][0], key: 0, weights: BLANK },
   calls: LEARN_CALLS.map(([[view, key], w]) => `learn(${py(view)}, ${key}, ${py(w)})`),
   watch: 'learn(view, key, [row[:] for row in weights])',
+  watchNote: 'One moment of a lap: the road bends to the left, and the person pressed left, key 0.',
   stage: { show: 'moment' },
   check(result, code) {
     const got = this.calls.map((c) => rows(result, c));
@@ -293,7 +303,7 @@ function trainStep(garage: Garage): BuildStep<GhostStageSpec> {
     short: 'Train',
     title: 'Train on your lap',
     task: [
-      'Drive a lap with the buttons under the picture, or with the arrow keys. It takes about 23 seconds, and every tenth of a second becomes one moment: a `view` and the `key` you held. If you prefer, borrow the lap that is already there.',
+      'Your ghost learns from a lap. If you drove one in step 1, it is here. If not, press ← or → to drive one now, about 23 seconds, or use the borrowed one. Every tenth of a second is one moment: a `view` and the `key` you held.',
       'Then write the line inside the loop: `learn` from each moment. The loop goes through the whole lap several times. After that, your ghost drives.',
     ],
     starter: `def train(moments, passes):
@@ -333,6 +343,7 @@ function trainStep(garage: Garage): BuildStep<GhostStageSpec> {
     },
     calls: [`train(${py(FEW)}, 1)`, `train(${py(FEW)}, 3)`, `train(${py(FEW.slice(0, 1))}, 1)`],
     watch: 'train(moments[:3], 1)',
+    watchNote: 'A short training: three moments of the lap, one time each.',
     stage: { show: 'lap' },
     check(result, code) {
       const got = this.calls.map((c) => rows(result, c));
@@ -414,6 +425,7 @@ function coachStep(garage: Garage): BuildStep<GhostStageSpec> {
     },
     calls: [`coach(${py(SOME)}, ${py(FIXES)}, 2)`],
     watch: 'coach(moments[:2], corrections[:1], 1)',
+    watchNote: 'A short one: two moments of the lap and one correction.',
     stage: { show: 'coach' },
     check(result, code) {
       const got = rows(result, this.calls[0]);
@@ -500,6 +512,7 @@ function scoreStep(garage: Garage): BuildStep<GhostStageSpec> {
     },
     calls: [`accuracy(${py(ASKED)}, ${py(HAND)})`, `accuracy(${py(VIEWS)}, ${py(HAND)})`],
     watch: 'accuracy(moments[:4], weights)',
+    watchNote: 'Four moments: how often does the ghost press the same key as you?',
     stage: { show: 'score' },
     check(result, code) {
       const got = this.calls.map((c) => num(result, c));
