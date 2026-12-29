@@ -81,7 +81,10 @@
     >
       {#each wheel as segment (segment.id)}
         <span
-          class={['segment', { 'is-chosen': segment.id === chosen }]}
+          class={[
+            'segment',
+            { 'is-chosen': segment.id === chosen, 'is-thin': segment.width < 0.012 },
+          ]}
           style:left={`${segment.from * 100}%`}
           style:width={`${segment.width * 100}%`}
         >
@@ -195,6 +198,9 @@
     font-weight: 600;
     background: color-mix(in oklab, var(--c-prob) 55%, var(--surface));
     box-shadow: inset -1px 0 0 var(--surface);
+  }
+  .segment.is-thin {
+    box-shadow: none;
   }
   .segment.is-chosen {
     background: var(--c-prob);

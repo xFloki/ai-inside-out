@@ -12,7 +12,7 @@ from lessons.common.export import write_json
 from lessons.m06_working_with_llms.l05_prompting_claude import request as r
 from lessons.m06_working_with_llms.l05_prompting_claude.checks import CHECKS, check, load_replies
 from lessons.m06_working_with_llms.l05_prompting_claude.lint import MESSAGES, REJECTED, lint
-from lessons.m06_working_with_llms.l05_prompting_claude.replies import CASES
+from lessons.m06_working_with_llms.l05_prompting_claude.replies import CASES, VERDICTS
 
 LESSON = "m06_working_with_llms/l05_prompting_claude"
 SEED = 0
@@ -52,6 +52,7 @@ def build_workshop() -> dict:
 def build_checks() -> dict:
     """Every reply with the result of its four checks."""
     replies = load_replies()
+    verdicts = VERDICTS if replies["source"] == "illustrative" else {}
     return {
         "source": replies["source"],
         "model": replies["model"],
@@ -64,6 +65,7 @@ def build_checks() -> dict:
                 "forbidden": case.forbidden,
                 **{
                     version: {
+                        "verdict": verdicts.get(version, {}).get(case.id),
                         "reply": replies[version][case.id],
                         "words": len(replies[version][case.id].split()),
                         "passed": [check(case, replies[version][case.id])[c] for c in CHECKS],

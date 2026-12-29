@@ -73,13 +73,19 @@
           Your move. You play {you}.
         {/if}
       </p>
-      <p class="label">What it thought about its last move</p>
-      <Board
-        board={EMPTY}
-        size={132}
-        shares={thought}
-        label="Share of its simulations per cell, for its last move"
-      />
+      {#if Object.keys(thought).length}
+        <p class="label">Where it spent its simulations on its last move</p>
+        <Board
+          board={EMPTY}
+          size={132}
+          shares={thought}
+          label="Share of its simulations per cell, for its last move"
+        />
+      {:else}
+        <p class="label">
+          It has not moved yet. After each move you will see here what it was thinking about.
+        </p>
+      {/if}
     </div>
   </div>
   {#snippet readout()}
@@ -88,7 +94,7 @@
       id="m10-l03-beat-ten"
       label="Win a game against 10 simulations."
       met={beaten}
-      success="Ten simulations over nine free cells is one glance at each. It can miss a threat in plain sight."
+      success="Ten simulations over eight free cells is about one glance at each. It can miss a threat in plain sight."
     />
   {/snippet}
   {#snippet controls()}

@@ -78,13 +78,12 @@
       <Readout
         label="log-probability"
         value={fmt(row.log_prob, 1)}
-        hint={`of its ${data.length} characters`}
+        hint={`${data.length} characters`}
       />
       <Readout
         label="per character"
         value={fmtPct(Math.exp(row.log_prob / data.length), 0)}
         kind="prob"
-        hint="geometric mean"
       />
       <Readout label="repeated text" value={fmtPct(row.repeat_rate, 0)} />
     {/if}
@@ -110,7 +109,7 @@
     color: var(--text-2);
   }
   .sample {
-    min-height: 7.5rem;
+    min-height: 10rem;
     padding: var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

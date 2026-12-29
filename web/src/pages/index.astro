@@ -16,7 +16,7 @@ import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
-import { href, lessonHref, REPO_URL, repoUrl } from '@core/paths';
+import { lessonHref, REPO_URL, repoUrl } from '@core/paths';
 
 declare const process: { cwd(): string };
 const fs = await import('node:fs');
