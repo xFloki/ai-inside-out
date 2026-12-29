@@ -24,6 +24,7 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/"><img src="web/public/media/m07_rag/l01_rag_from_scratch/rag-pipeline.gif" alt="RAG from scratch: animated capture of the interactive piece" width="100%"></a><br><sub><b>RAG from scratch</b><br>Chunk, embed, retrieve, generate.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l03_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/agents/agent-safety/"><img src="web/public/media/m08_agents/l07_agent_safety/injection-lab.gif" alt="Agent safety: animated capture of the interactive piece" width="100%"></a><br><sub><b>Agent safety</b><br>Prompt injection, sandboxing, permissions, human approval and evaluating agents.</sub></td>
 </tr>
 </table>
 
@@ -74,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**18 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
+**19 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -186,8 +187,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(0/9)</sub></summary>
+<details open>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(1/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -197,7 +198,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ◐ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | [code](lessons/m08_agents/l04_patterns/) |
 | ◐ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | [code](lessons/m08_agents/l05_multi_agent/) |
 | ◐ | Coding agents and computer use | Coding agents, computer use and skills. | planned | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
-| ◐ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | [code](lessons/m08_agents/l07_agent_safety/) |
+| ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ○ | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | planned | planned |
 | ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
 
