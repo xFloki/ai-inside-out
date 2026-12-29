@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**37 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 52 have runnable code and tests. Lessons not built yet are listed as planned.
+**39 of 78 lessons** have their interactive page (5 of them passed the full review loop), and 52 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -118,14 +118,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(3/4)</sub></summary>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(4/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/) | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
 | ● | ★ Word embeddings | Meaning as direction and distance; word2vec. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/) | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
 | ● | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/sentence-embeddings/) | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
-| ◐ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
+| ● | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | [open](https://xfloki.github.io/ai-inside-out/text-to-numbers/embeddings-in-practice/) | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
 
 </details>
 
@@ -145,13 +145,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(3/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(4/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Pretraining | Data, the next-token objective, scale and compute. | [open](https://xfloki.github.io/ai-inside-out/llms/pretraining/) | [code](lessons/m05_llms/l01_pretraining/) |
 | ◐ | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | planned | [code](lessons/m05_llms/l02_base_to_chat/) |
-| ◐ | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | planned | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
+| ● | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | [open](https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/) | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
 | ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
 | ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
 | ◐ | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | draft | [code](lessons/m05_llms/l06_efficient_inference/) |
