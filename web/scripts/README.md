@@ -24,12 +24,13 @@ pnpm verify m04_transformer/l05_build_a_gpt /kit/ --no-build
 pnpm verify --all                  # every built lesson page, plus / and /kit/
 ```
 
-| Option            | Meaning                                                              |
-| ----------------- | -------------------------------------------------------------------- |
-| `--all`           | Every page with a `data-lesson` attribute in the build, `/`, `/kit/` |
-| `--no-build`      | Do not build first                                                   |
-| `--out <dir>`     | Where screenshots go (default `web/.verify`)                         |
-| `--out-dir <dir>` | Build into and serve this folder instead of `web/dist`               |
+| Option            | Meaning                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--all`           | Every page with a `data-lesson` attribute in the build, `/`, `/kit/`                                                             |
+| `--no-build`      | Do not build first                                                                                                               |
+| `--jobs <n>`      | Pages checked at once: 3 with `--all`, otherwise 1. A page that fails is checked again alone, and called flaky if it then passes |
+| `--out <dir>`     | Where screenshots go (default `web/.verify`)                                                                                     |
+| `--out-dir <dir>` | Build into and serve this folder instead of `web/dist`                                                                           |
 
 Each page is opened three ways: **desktop** (1280×900, light), **mobile** (360×740, touch, 2×
 pixels, light) and **dark** (desktop with `?theme=dark`). The script scrolls through the whole

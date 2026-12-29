@@ -15,7 +15,7 @@ import pytest
 from lessons.common.data import repo_root
 from lessons.common.export import read_json
 from lessons.common.llm import ScriptedLLM
-from lessons.m13_capstones.c01_chat_with_your_documents import export
+from lessons.m13_capstones.c01_chat_with_your_documents import export, ingest
 from lessons.m13_capstones.c01_chat_with_your_documents.chat import (
     NOT_FOUND,
     ChatSession,
@@ -126,6 +126,17 @@ def test_index_is_saved_loaded_and_rebuilt_only_when_a_file_changes(tmp_path):
     assert len(updated.chunks) == 5
 
 
+def test_index_is_rebuilt_when_the_chunking_code_changes(tmp_path, monkeypatch):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "guide.md").write_text(GUIDE, encoding="utf-8")
+    open_index(docs, tmp_path / "index", toy_embed)
+    monkeypatch.setattr(ingest, "MAX_WORDS", 6)
+    index, rebuilt = open_index(docs, tmp_path / "index", toy_embed)
+    assert rebuilt
+    assert len(index.chunks) > 4
+
+
 def test_bm25_score_by_hand():
     texts = ["red fish", "blue fish", "red red boat"]
     bm25 = BM25(texts)  # lengths 2, 2, 3; mean 7/3
@@ -193,6 +204,7 @@ def test_citations_are_parsed_and_checked():
     assert uncited_sentences(answer, 4) == ["Lunch is free.", "See [9]."]
     assert uncited_sentences("Lunch is at noon [1][9].", 4) == ["Lunch is at noon [1][9]."]
     assert uncited_sentences("It opens at 9:00. [2]", 4) == []  # citation after the full stop
+    assert uncited_sentences("Go home. [2] The officer is Bob.", 4) == ["The officer is Bob."]
     assert uncited_sentences(NOT_FOUND, 4) == []
 
 

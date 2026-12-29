@@ -6,7 +6,7 @@ order: 4
 block: B08
 level: core
 prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -58,7 +58,7 @@ $$
 
 Along the valley every gradient points the same way, so they add up: the velocity grows until steps are $1/(1-\beta) = 10$ times larger. Across the valley the gradients keep changing sign and partly cancel, which is why momentum tolerates a higher learning rate: up to 0.038 here, against 0.02. On the ravine, momentum settles at step 79, where SGD has not after 150. ("Settles" means that the loss gets within 0.01 of the minimum and stays there.) It wins by its speed along the valley. The price is the swing you see in the race: a heavy ball overshoots, and across the valley it takes longer to calm down than SGD does. It also survives a learning rate of 0.03 that makes SGD explode.
 
-**Adam** adds a second memory. It tracks a running average of the gradient, $\mathbf{m}$ (the direction, as momentum does), and of the squared gradient, $\mathbf{v}$ (how large gradients have been, per parameter), and divides one by the other:
+**Adam** adds a second memory. It tracks a running average of the gradient, $\mathbf{m}$ (the direction, as momentum does), and of the squared gradient, $\mathbf{v}$ (how large gradients have been, per parameter), and divides the first by the square root of the second, which turns a squared size back into a size:
 
 $$
 \begin{aligned}
@@ -71,7 +71,7 @@ $$
 \theta \leftarrow \theta - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}
 $$
 
-Adam reuses the letter $\mathbf{v}$: here it is not a velocity. The hats mark a correction at step $t$ for both averages starting at zero, with $\beta_1 = 0.9$ and $\beta_2 = 0.999$. The division is the point: a parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size. (That division on its own, without the first average, is an older optimizer called **RMSProp**.) Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. The saddle slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. There SGD settles after 79 steps and Adam after 49.
+Adam reuses the letter $\mathbf{v}$: here it is not a velocity. The hats mark a correction at step $t$ for both averages starting at zero, with $\beta_1 = 0.9$ and $\beta_2 = 0.999$. The division is the point: a parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size. (That division on its own, without the first average, is an older optimizer called **RMSProp**.) Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. The saddle slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. There SGD settles after 79 steps and Adam after 49. On the curved valley, whose floor keeps changing direction, Adam settles at step 59, momentum at 70, and SGD not within 150.
 
 **No rule wins everywhere.** Choose "Line fit" and switch on "Standardize x". The surface becomes a round bowl, and now plain SGD arrives first, at step 28, while momentum (51) and Adam (47) swing around the minimum. Memory helps when the surface is awkward and costs time when it is not.
 
@@ -82,10 +82,10 @@ Most of the remaining habits make the optimizer's job easier. The last one, drop
 <TrainingLab client:visible />
 
 - **Initialization.** Weights that start too small shrink the signal at every <Term id="layer">layer</Term> until nothing reaches the output; too large and tanh units saturate. Drawing weights with variance $1/n$ for a layer with $n$ inputs (Xavier), or $2/n$ for ReLU (He), keeps the signal from dying out or saturating. With ReLU it stays about the same size; with tanh it still shrinks, but slowly.
-- **Normalization.** An input in units 20 times larger than another makes the loss surface a ravine. Standardizing every input to mean 0 and standard deviation 1 makes it round, as the "Standardize x" switch shows. Batch normalization and layer normalization apply the same idea inside the network, to each layer's inputs.
+- **Normalization.** An input in units 20 times larger than another makes the loss surface a ravine. Standardizing every input to mean 0 and standard deviation 1 makes it much rounder (exactly round for the line fit, as the "Standardize x" switch shows). Batch normalization and layer normalization apply the same idea inside the network, to each layer's inputs.
 - **Batch size.** A gradient from 4 points is a noisy estimate of the gradient from all 256, at one sixty-fourth of the cost. Lower the batch size on the line fit and the trails start to jitter.
 - **Schedule.** A learning rate large enough for fast progress early is too large to settle. Let it glide to zero and the noise dies with it.
-- **Dropout.** Setting a random half of the hidden activations to 0 at every training step keeps a network from relying on any one of them, which slows <Term id="overfitting">overfitting</Term>.
+- **Dropout.** Setting a random half of the hidden activations to 0 at every training step, and doubling the others so that the total stays about the same, keeps a network from relying on any one of them, which slows <Term id="overfitting">overfitting</Term>.
 
 ## Code
 

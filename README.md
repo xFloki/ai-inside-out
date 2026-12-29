@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**46 of 78 lessons** have their interactive page (14 of them passed the full review loop), and 54 have runnable code and tests. Lessons not built yet are listed as planned.
+**49 of 78 lessons** have their interactive page (16 of them passed the full review loop), and 55 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -145,7 +145,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(5/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(6/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | [open](https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/) | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
 | ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
 | ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
-| ◐ | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | draft | [code](lessons/m05_llms/l06_efficient_inference/) |
+| ● | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | [open](https://xfloki.github.io/ai-inside-out/llms/efficient-inference/) | [code](lessons/m05_llms/l06_efficient_inference/) |
 | ◐ | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | draft | [code](lessons/m05_llms/l07_evaluation/) |
 | ◐ | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | draft | [code](lessons/m05_llms/l08_interpretability/) |
 
@@ -188,7 +188,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(7/9)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(8/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -199,20 +199,20 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | [open](https://xfloki.github.io/ai-inside-out/agents/multi-agent/) | [code](lessons/m08_agents/l05_multi_agent/) |
 | ● | Coding agents and computer use | Coding agents, computer use and skills. | [open](https://xfloki.github.io/ai-inside-out/agents/coding-and-computer-use/) | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
-| ○ | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | planned | planned |
+| ● | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) | [code](lessons/m08_agents/l08_agent_graphs/) |
 | ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
 
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(2/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(3/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Autoencoders and VAEs | Latent spaces. | [open](https://xfloki.github.io/ai-inside-out/generative-media/autoencoders-vae/) | [code](lessons/m09_generative_media/l01_autoencoders_vae/) |
 | ◐ | GANs | Generator versus discriminator, and why training is unstable. | draft | [code](lessons/m09_generative_media/l02_gans/) |
 | ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
-| ◐ | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | draft | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
+| ● | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | [open](https://xfloki.github.io/ai-inside-out/generative-media/latent-diffusion/) | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
 | ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
 | ○ | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | planned | planned |
 | ○ | Video and world models | Video generation and world models, at overview level. | planned | planned |

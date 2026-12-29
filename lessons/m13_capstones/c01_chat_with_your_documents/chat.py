@@ -102,15 +102,10 @@ def uncited_sentences(answer: str, n_sources: int) -> list[str]:
     """Sentences with no citation, or with a citation to a source that does not exist."""
     if answer.strip() == NOT_FOUND:
         return []
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer.strip())
-    # a citation written after the full stop belongs to the sentence before it
-    merged: list[str] = []
-    for sentence in sentences:
-        if merged and re.fullmatch(r"(\[\d+\]\s*)+", sentence.strip()):
-            merged[-1] += " " + sentence.strip()
-        else:
-            merged.append(sentence)
-    return [s for s in merged if s and not all_citations_exist(s, n_sources)]
+    # "Fact. [2] Next." → "Fact [2]. Next.": a citation belongs to the sentence before it
+    text = re.sub(r"([.!?])((?:\s*\[\d+\])+)", r"\2\1", answer.strip())
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", text)
+    return [s for s in sentences if s and not all_citations_exist(s, n_sources)]
 
 
 # endregion

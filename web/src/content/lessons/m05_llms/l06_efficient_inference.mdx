@@ -1,86 +1,198 @@
 ---
-# The structure of this page is the contract (docs/WRITING.md, "Anatomy of a lesson"): keep the
-# seven headings and their order. The golden example is m01_learning_from_data/l01_linear_regression.
-# Set `status: ready` only when no TODO(scaffold) is left and `pnpm check:lesson` passes.
 title: Efficient inference
-summary: Quantization, distillation, speculative decoding, local runtimes and models in the browser.
+summary: Store a model in a quarter of the space, see which weights break first, and learn the other tricks that make models fast enough for a laptop or a browser tab.
 module: m05_llms
 order: 6
 block: B10
-level: core # TODO(scaffold): intro, core or advanced
-prerequisites: [] # TODO(scaffold): lesson ids, e.g. [m01_learning_from_data/l01_linear_regression]
-status: draft
+level: core
+prerequisites: [m04_transformer/l04_transformer_block, m04_transformer/l06_generation]
+status: ready
 updated: 2026-12-29
 ---
 
 import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import EfficientInferencePiece from '@lessons/m05_llms/l06_efficient_inference/EfficientInferencePiece.svelte';
+import QuantizationLab from '@lessons/m05_llms/l06_efficient_inference/QuantizationLab.svelte';
+import BitsAndDamage from '@lessons/m05_llms/l06_efficient_inference/BitsAndDamage.svelte';
 
-TODO(scaffold): the hook. Two or three sentences that pose one concrete question the piece below answers. No definitions yet.
+GPT-2 small stores 124 million weights as 32-bit numbers: a 498 MB file. Throw away 28 of every 32 bits in most of them and it still counts "five, six, seven, eight, nine, ten". Throw away two more and it writes nonsense. What can a model afford to lose, and what breaks it?
 
-<EfficientInferencePiece client:load />
+<QuantizationLab client:load />
 
-TODO(scaffold): one or two sentences that tell the learner what they just saw.
+Every dot is a weight that must sit on one of the horizontal lines. Fewer bits mean fewer lines, and each weight moves further from where training left it. The text on the right comes from the whole model, with every weight matrix treated this way.
 
 ## The idea in one sentence
 
-TODO(scaffold): one sentence, no jargon that has not been introduced.
+Quantization stores each weight as a small whole number that counts steps of a shared size, and a model survives it for as long as the steps stay small compared with its typical weights.
 
 ## Intuition
 
-TODO(scaffold): a worked example small enough to do by hand, with real numbers. Introduce each new term once with `<Term id="...">term</Term>` (the ids live in web/src/data/glossary.ts).
+Take four <Term id="weight">weights</Term> and 3 bits for each. Three bits give 8 patterns; we use 7 of them, the whole numbers from −3 to 3, so that zero sits exactly in the middle.
+
+The largest weight is 0.9 and the largest code is 3, so one step is $0.9 / 3 = 0.3$. Divide every weight by the step and round:
+
+| Weight | Divided by 0.3 | Code stored | Restored: code × 0.3 | Error |
+| ------ | -------------- | ----------- | -------------------- | ----- |
+| 0.12   | 0.4            | 0           | 0.0                  | −0.12 |
+| −0.5   | −1.67          | −2          | −0.6                 | −0.10 |
+| 0.33   | 1.1            | 1           | 0.3                  | −0.03 |
+| 0.9    | 3              | 3           | 0.9                  | 0     |
+
+We keep four small codes and one shared number, 0.3, called the scale. No error is larger than half a step.
+
+Now change the last weight from 0.9 to 9. The step becomes 3, and the other three weights all round to 0. One large weight, an outlier, has erased its neighbors. Most of the engineering in quantization is about keeping outliers from doing that.
 
 ## Inside
 
-TODO(scaffold): the mechanism, step by step. Each step is one line of math and one sentence that says what it does to the numbers from the intuition section. Display math goes between `$$` lines.
+**1. Choose the step.** With $b$ bits, the largest code is $q = 2^{b-1} - 1$: 127 for 8 bits, 7 for 4 bits, 1 for 2 bits. The scale $s$ maps the largest weight in the group to it:
+
+$$
+s = \frac{\max_i |w_i|}{q}
+$$
+
+**2. Round to a code, and restore when needed.** The file holds the codes $c_i$ and the scale. The weight used in the computation is $\hat{w}_i$:
+
+$$
+c_i = \mathrm{round}\!\left(\frac{w_i}{s}\right), \qquad \hat{w}_i = c_i \, s
+$$
+
+**3. Count the damage.** Rounding errors are at most $s/2$. Each extra bit halves $s$, and so halves the error. Each bit removed doubles it. That is why the model looks untouched for a while and then falls apart within two or three settings.
+
+**4. Decide who shares a scale.** One scale for a whole matrix costs almost nothing to store, but the largest weight of the matrix sets the step for all of them. In the MLP matrix of the piece the largest weight is 1.97 and a typical one is 0.13, so at 4 bits the step is 0.28 and most weights round to 0. One scale per row limits an outlier to its row. One scale per block of 32 weights limits it to 31 neighbors, and with 16-bit scales it costs half a bit per weight.
+
+**5. Decide who gets more bits.** Blocks alone do not save GPT-2 at 4 bits:
+
+<BitsAndDamage client:visible />
+
+<Term id="embedding">Embedding</Term> tables are the fragile part here. GPT-2 uses the same table to
+read tokens in and to score every possible next token, so an error there hits both ends of the
+model. Keep the two embedding tables at 8 bits, quantize everything else to 4 bits, and perplexity
+goes from 26.0 to 28.9 instead of 612. (Perplexity is roughly the number of tokens the model
+hesitates between; lower is better.)
+
+### Four more ways to be fast
+
+Quantization makes each weight cheaper to store and to read from memory, which is usually what limits the speed of generation. Other methods attack other costs:
+
+- **Distillation** trains a small model to copy a large one. The student learns from the teacher's full probabilities over the next token, which say much more than the single correct answer. DistilBERT is 40% smaller than BERT and 60% faster, and keeps 97% of its scores.
+- **Speculative decoding** lets a small model draft several tokens, and the large model checks them all in one pass. Accepted tokens are free speed; the first rejected one is replaced. With the right acceptance rule the output follows exactly the large model's distribution. The original paper measured 2 to 3 times faster generation.
+- **Local runtimes** such as Ollama, llama.cpp and MLX run quantized models on a laptop. As of December 2026, `Q4_K_M` is the usual default for GGUF files: small blocks with their own scales, about 4.8 bits per weight, and more bits for the tensors that need them. That is the last scheme in the piece, refined.
+- **In the browser**, libraries such as transformers.js and WebLLM download a quantized model once and run it on your own GPU through WebGPU. No server sees the text.
 
 ## Code
 
-TODO(scaffold): walk through the from-scratch code. Show it from the repository, never pasted:
+The mechanism is five lines. `axis` decides who shares a scale:
 
 <CodeFromRepo file="lessons/m05_llms/l06_efficient_inference/quantize.py" region="quantize" />
 
+The schemes differ only in how the matrix is cut before that function sees it:
+
+<CodeFromRepo file="lessons/m05_llms/l06_efficient_inference/quantize.py" region="schemes" />
+
+Applying it to a real model is a loop over its matrices. Look for the line that gives the embeddings more bits:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l06_efficient_inference/gpt2_drift.py"
+  region="quantize_model"
+/>
+
+Run `uv run python -m lessons.m05_llms.l06_efficient_inference.gpt2_drift` to break GPT-2 yourself.
+
 ### With real libraries
 
-TODO(scaffold): the same thing with the library people use in practice, and what it hides.
+PyTorch has the same round trip in one call, and it agrees with ours. It is called "fake" quantization because the result is stored as floats again:
+
+<CodeFromRepo file="lessons/m05_llms/l06_efficient_inference/with_torch.py" region="torch" />
+
+In practice you rarely quantize a model yourself: you download one that is already quantized. Production methods such as GPTQ go beyond rounding each weight to its nearest level. They adjust the weights not yet rounded to cancel the error of the ones already done.
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="TODO(scaffold): the most common mistake">
-  TODO(scaffold): what goes wrong, how to notice it, what to do instead.
+<Callout kind="pitfall" title="Trusting a file size without measuring the model">
+  In the piece, "one scale" at 6 bits makes a larger file than "block, 8-bit embeddings" at 4 bits,
+  and it is useless while the other one still counts to ten. The number of bits does not tell you
+  how good a quantized model is. Measure it on text like yours, against the original.
 </Callout>
 
-- **TODO(scaffold): a second pitfall.** One or two sentences.
+- **Judging by one easy prompt.** Counting survives when harder predictions are already gone. At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt already continues differently. Use many prompts and an average, such as perplexity.
+- **Expecting speed from fewer bits alone.** Fewer bits help when moving weights through memory is the bottleneck and the hardware can compute with small integers. Our Python restores the weights to floats, so it is not faster at all.
+- **Quantizing twice.** Rounding an already rounded model adds a second error on top of the first. Start from the original weights every time.
+- **Treating these limits as universal.** They belong to one small model from 2019 and the simplest rounding. Larger models with better methods work well at 4 bits.
 
 ## Check yourself
 
 <Quiz
   client:visible
-  id="m05-l06-first"
-  question="TODO(scaffold): a question that needs the mechanism, not a definition"
-  options={[
-    'TODO(scaffold): a tempting wrong answer',
-    'TODO(scaffold): the right answer',
-    'TODO(scaffold): another wrong answer',
-  ]}
-  answer={1}
-  explain="TODO(scaffold): why the right answer is right."
+  id="m05-l06-step"
+  question="A group of weights has a largest absolute value of 1.4. You store it with 4 bits. What is the largest rounding error a weight can suffer?"
+  options={['0.1', '0.2', '0.175']}
+  answer={0}
+  explain="The largest code for 4 bits is 7, so the step is 1.4 / 7 = 0.2. Rounding to the nearest level moves a weight by at most half a step: 0.1."
   explanations={[
-    'TODO(scaffold): why this one is wrong.',
     '',
-    'TODO(scaffold): why this one is wrong.',
+    'That is the step between two levels. The nearest level is never more than half a step away.',
+    'That divides by 8. The largest code with 4 bits is 7, and the error is at most half a step.',
   ]}
 />
 
-<Exercise title="TODO(scaffold): something to do with the piece or the code" difficulty="practice">
-  TODO(scaffold): the task.
+<Quiz
+  client:visible
+  id="m05-l06-outlier"
+  question="In a matrix with one scale, someone multiplies a single weight by 10, making it by far the largest. Everything is then stored with 8 bits. What happens to the other weights?"
+  options={[
+    'Nothing: each weight is rounded on its own',
+    'Their rounding errors grow, by up to about 10 times',
+    'They are stored more precisely, because the scale is larger',
+  ]}
+  answer={1}
+  explain="The largest weight sets the step for everyone who shares the scale. A step up to 10 times larger means errors up to 10 times larger, and most of the 255 levels go unused."
+  explanations={[
+    'Each weight is rounded on its own, but the step it is rounded to is shared.',
+    '',
+    'A larger scale means levels further apart, which is less precise.',
+  ]}
+/>
 
-<Fragment slot="hint">TODO(scaffold): a hint.</Fragment>
+<Quiz
+  client:visible
+  id="m05-l06-speculative"
+  question="In speculative decoding, the small draft model is terrible and almost every token it proposes is rejected. What suffers?"
+  options={[
+    "The quality of the text: the small model's mistakes leak in",
+    'The speed: the large model does all the work and the drafts are wasted',
+    'Nothing: the large model never looks at the drafts',
+  ]}
+  answer={1}
+  explain="The large model checks every draft and replaces what it rejects, so the text is as good as always. The gain comes only from accepted tokens."
+  explanations={[
+    'Rejected tokens never reach the output. That guarantee is the point of the method.',
+    '',
+    'It checks them all, in one pass. That is the extra work you pay for when they are bad.',
+  ]}
+/>
 
-  <Fragment slot="solution">TODO(scaffold): the solution, with code if it needs code.</Fragment>
+<Exercise title="Predict a file size, then check it" difficulty="practice">
+  GPT-2 small has 124,439,808 parameters. Estimate the file size in MB with 4 bits per weight and
+  one 16-bit scale per block of 32 weights. Then find that setting in the first piece. Why is the
+  real file slightly different from your estimate?
+
+<Fragment slot="hint">
+  Add the cost of the scales to the 4 bits first: 16 bits shared by 32 weights. A byte has 8 bits
+  and a megabyte here is 1,000,000 bytes.
+</Fragment>
+
+  <Fragment slot="solution">
+    Each weight costs 4 + 16/32 = 4.5 bits. That gives 124,439,808 × 4.5 / 8 = 70.0 million bytes,
+    or 70.0 MB. The piece shows 70 MB; `drift.json` has the exact value, 70.4 MB. The difference is
+    the biases and LayerNorm parameters, which stay in 32 bits because they are few and sensitive.
+
+  </Fragment>
 </Exercise>
 
 ## Go deeper
 
-- TODO(scaffold): author, _title_ (year), [link](https://example.org). One sentence on what it adds.
+- Benoit Jacob and others, _Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference_ (2017), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877). How to run a network entirely with integers, activations included.
+- Tim Dettmers and Luke Zettlemoyer, _The case for 4-bit precision: k-bit Inference Scaling Laws_ (2022), [arXiv:2212.09720](https://arxiv.org/abs/2212.09720). For a fixed file size, a larger model at 4 bits almost always beats a smaller one at more bits.
+- Elias Frantar and others, _GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers_ (2022), [arXiv:2210.17323](https://arxiv.org/abs/2210.17323). Rounding that corrects its own errors.
+- Yaniv Leviathan, Matan Kalman and Yossi Matias, _Fast Inference from Transformers via Speculative Decoding_ (2022), [arXiv:2211.17192](https://arxiv.org/abs/2211.17192). The acceptance rule and why it changes nothing in the output.
+- Geoffrey Hinton, Oriol Vinyals and Jeff Dean, _Distilling the Knowledge in a Neural Network_ (2015), [arXiv:1503.02531](https://arxiv.org/abs/1503.02531). The paper that named distillation. The DistilBERT numbers come from Victor Sanh and others (2019), [arXiv:1910.01108](https://arxiv.org/abs/1910.01108).
