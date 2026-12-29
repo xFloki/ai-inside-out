@@ -11,6 +11,9 @@
 
   The picture is a pure function of the scene's timeline: `step` picks what is
   happening, `stepT` (0..1) places the moving dots and fades.
+
+    <BackpropGraph client:visible />                                  the hero: all three expressions
+    <BackpropGraph id="backprop-one-weight" only="chain" client:visible />   one expression, compact
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -34,6 +37,7 @@
   import {
     backwardSentence,
     buildSteps,
+    fmtLoss,
     forwardEquation,
     forwardSentence,
     gradName,
@@ -45,15 +49,49 @@
     updateSentence,
   } from './story';
 
+  interface Props {
+    /** The Piece id. Give every instance on a page its own. */
+    id?: string;
+    /** Show only this expression: no selector, no update controls. */
+    only?: ExampleName;
+  }
+
+  let { id = 'backprop-graph', only }: Props = $props();
+
   const LESSON = 'm02_neural_networks/l03_backprop';
+  const HERO = 'backprop-graph';
   /** Seconds one step takes at normal speed. `?pace=1.1` overrides it for a media capture. */
   let stepSeconds = 1.8;
-  const DEFAULT_EXAMPLE: ExampleName = 'neuron';
+  const DEFAULT_EXAMPLE: ExampleName = only ?? 'neuron';
   const OPTIONS: { value: ExampleName; label: string }[] = [
     { value: 'chain', label: 'One weight' },
-    { value: 'reuse', label: 'A value used twice' },
+    { value: 'reuse', label: 'Used twice' },
     { value: 'neuron', label: 'One neuron' },
   ];
+  const TITLES: Record<ExampleName, string> = {
+    chain: 'The chain rule on one weight',
+    reuse: 'Two paths into one value',
+    neuron: 'Forward for values, backward for gradients',
+  };
+  const PROMPTS: Record<ExampleName, string> = {
+    chain: 'Step through to the end. Then drag x to 6. What happens to the gradient of w?',
+    reuse: 'Step through to the end and watch x receive 5 from the product, then 3 from the sum.',
+    neuron:
+      'Step through to the end. Then drag x1 to 0. Which parameter stops receiving a gradient?',
+  };
+  /** Slider ranges per input: [min, max, step]. Data inputs snap to halves, so 0 is easy to hit. */
+  const RANGES: Record<ExampleName, Record<string, [number, number, number]>> = {
+    chain: { w: [-4, 4, 0.1], x: [-6, 6, 0.5], y: [-12, 12, 0.5] },
+    reuse: { x: [-6, 6, 0.5], y: [-6, 6, 0.5] },
+    neuron: {
+      x1: [-4, 4, 0.5],
+      w1: [-3, 3, 0.1],
+      x2: [-4, 4, 0.5],
+      w2: [-3, 3, 0.1],
+      b: [-3, 3, 0.1],
+      y: [-1, 1, 0.1],
+    },
+  };
 
   interface Exported {
     order: ExampleName[];
@@ -89,11 +127,15 @@
   onMount(async () => {
     data = await loadData<Exported>(LESSON, 'graphs');
     // ?example=chain opens another example first and ?pace=1.1 sets the seconds
-    // per step. Both exist so that a media capture can fit its time budget.
-    const query = new URLSearchParams(window.location.search);
-    const pace = Number(query.get('pace'));
-    if (pace >= 0.5 && pace <= 4) stepSeconds = pace;
-    const asked = query.get('example') as ExampleName | null;
+    // per step. Both exist so that a media capture can fit its time budget, and
+    // both apply to the hero only.
+    let asked: ExampleName | null = null;
+    if (id === HERO && !only) {
+      const query = new URLSearchParams(window.location.search);
+      const pace = Number(query.get('pace'));
+      if (pace >= 0.5 && pace <= 4) stepSeconds = pace;
+      asked = query.get('example') as ExampleName | null;
+    }
     selectExample(asked && asked in data.graphs ? asked : DEFAULT_EXAMPLE);
   });
 
@@ -108,22 +150,18 @@
   const steps = $derived(graph ? buildSteps(graph) : []);
   const layout = $derived(graph ? layoutGraph(graph.nodes, graph.root, box.width) : null);
 
-  const s = $derived(Math.min(tl.step, Math.max(0, steps.length - 1)));
-  const p = $derived(tl.stepT);
+  // Stepping stops on the boundary between two steps. There the picture is the
+  // finished state of the step before, so the text, the ring and the position
+  // stay on that step too: an equation is on screen together with its result.
+  const rawStep = $derived(Math.min(tl.step, Math.max(0, steps.length - 1)));
+  const onBoundary = $derived(rawStep > 0 && tl.stepT < 1e-9);
+  const s = $derived(onBoundary ? rawStep - 1 : rawStep);
+  const p = $derived(onBoundary ? 1 : tl.stepT);
   const current = $derived(steps[s]);
 
   const forwardCount = $derived(graph?.forward_steps.length ?? 0);
   const lossStep = $derived(forwardCount + 1);
   const updateStep = $derived(steps.length - 1);
-  const phaseName = $derived(
-    !current
-      ? ''
-      : current.kind === 'inputs' || current.kind === 'forward'
-        ? 'forward'
-        : current.kind === 'update'
-          ? 'update'
-          : 'backward',
-  );
   const lossKnown = $derived(s > forwardCount || (s === forwardCount && p >= 0.7));
 
   /** Step at which an operation node gets its value. */
@@ -293,7 +331,7 @@
       case 'forward':
         return forwardSentence(graph, current.node!);
       case 'loss':
-        return `The forward pass is done: ${root.label} = ${fmt(root.value, 4)}. The backward pass starts at the other end with ${gradName(graph, graph.root)} = 1, because nudging ${root.label} changes ${root.label} by exactly that nudge.`;
+        return `The forward pass is done: ${root.label} = ${fmtLoss(root.value)}. The backward pass starts at the other end with ${gradName(graph, graph.root)} = 1, because nudging ${root.label} changes ${root.label} by exactly that nudge.`;
       case 'backward':
         return backwardSentence(graph, current.backward!);
       case 'update':
@@ -314,19 +352,42 @@
   }
 
   const range = (label: string) => {
-    const start = Math.abs(spec?.inputs[label] ?? 0);
-    return start > 3 ? { min: -12, max: 12, step: 0.5 } : { min: -3, max: 3, step: 0.1 };
+    const [min, max, step] = RANGES[example][label] ?? [-3, 3, 0.1];
+    return { min, max, step };
   };
   const chipWidth = (glyph: string) => (glyph.length > 2 ? 34 : 20);
-  const prompt =
-    'Step through to the end. Then drag x1 to 0. Which parameter stops receiving a gradient?';
+
+  /** The gradient each parameter has received so far, for the readouts next to the sliders. */
+  const paramGrads = $derived.by(() => {
+    if (!graph) return [];
+    return trainable.map((label) => {
+      const leaf = graph.nodes.find((n) => n.parents.length === 0 && n.label === label)!;
+      const state = gradState(leaf.id);
+      return {
+        label: gradName(graph, leaf.id),
+        value: state.opacity > 0 ? fmt(state.value) : '–',
+      };
+    });
+  });
+
+  /** Only the kinds of mark that this expression draws. */
+  const legendItems = $derived.by(() => {
+    const present = new Set(graph ? graph.nodes.map((n) => kindOf(n.id)) : []);
+    const all = [
+      { kind: 'token' as const, label: 'data' },
+      { kind: 'param' as const, label: 'parameters' },
+      { kind: 'vector' as const, label: 'computed values' },
+      { kind: 'grad' as const, label: 'loss and gradients (∂)' },
+    ];
+    return all.filter((item) => present.has(item.kind));
+  });
 </script>
 
 <Piece
-  id="backprop-graph"
-  title="Forward for values, backward for gradients"
+  {id}
+  title={TITLES[only ?? 'neuron']}
   data="real"
-  {prompt}
+  prompt={PROMPTS[example]}
   source="lessons/m02_neural_networks/l03_backprop/engine.py"
   onreset={reset}
 >
@@ -456,51 +517,43 @@
       {/snippet}
 
       {#snippet caption()}
-        <div class="story">
+        <div class="story" class:is-compact={only !== undefined}>
           <p>{sentence}</p>
           {#each rules as rule (rule)}
             <p class="rule">{rule}</p>
           {/each}
         </div>
       {/snippet}
+
+      {#snippet position()}
+        <span class="where-n">{s + 1}/{steps.length}</span>
+        <span class="where-label">{current?.label ?? ''}</span>
+      {/snippet}
     </Scene>
   {/key}
 
   {#snippet readout()}
-    <Readout label="pass" value={phaseName || '–'} />
     <Readout
       label="loss L"
-      value={graph && lossKnown ? fmt(graph.nodes[graph.root].value, 4) : '–'}
+      value={graph && lossKnown ? fmtLoss(graph.nodes[graph.root].value) : '–'}
       kind="grad"
     />
-    <Readout
-      label="loss after the update"
-      value={update && s === updateStep ? fmt(update.loss_after, 4) : '–'}
-      kind="grad"
-    />
-    <Legend
-      items={[
-        { kind: 'token', label: 'data' },
-        { kind: 'param', label: 'parameters' },
-        { kind: 'vector', label: 'computed values' },
-        { kind: 'grad', label: 'loss and gradients (∂)' },
-      ]}
-    />
+    {#each paramGrads as g (g.label)}
+      <Readout label={g.label} value={g.value} kind="grad" />
+    {/each}
+    {#if !only}
+      <Readout
+        label="loss after the update"
+        value={update && s === updateStep ? fmtLoss(update.loss_after) : '–'}
+        kind="grad"
+      />
+    {/if}
+    <Legend items={legendItems} />
   {/snippet}
 
   {#snippet controls()}
-    <Segmented label="Expression" value={example} options={OPTIONS} onchange={selectExample} />
-    {#if spec}
-      {#each Object.keys(spec.inputs) as label (label)}
-        <Slider
-          {label}
-          bind:value={() => inputs[label] ?? 0, (v) => (inputs[label] = v)}
-          {...range(label)}
-          format={(v) => fmt(v)}
-          kind={trainable.includes(label) ? 'param' : 'token'}
-          width="6.5rem"
-        />
-      {/each}
+    {#if !only}
+      <Segmented label="Expression" value={example} options={OPTIONS} onchange={selectExample} />
       <Slider
         label="learning rate"
         bind:value={lr}
@@ -508,9 +561,23 @@
         max={0.5}
         step={0.01}
         format={trimLr}
-        width="9rem"
+        width="10rem"
       />
       <Button variant="quiet" onclick={applyUpdate}>Apply the update and start over</Button>
+    {/if}
+    {#if spec}
+      <div class="sliders">
+        {#each Object.keys(spec.inputs) as label (label)}
+          <Slider
+            {label}
+            bind:value={() => inputs[label] ?? 0, (v) => (inputs[label] = v)}
+            {...range(label)}
+            format={(v) => fmt(v)}
+            kind={trainable.includes(label) ? 'param' : 'token'}
+            width="7rem"
+          />
+        {/each}
+      </div>
     {/if}
   {/snippet}
 </Piece>
@@ -664,9 +731,37 @@
     fill: var(--text);
   }
 
+  /* ---- controls ---- */
+  .sliders {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--sp-3) var(--sp-5);
+    min-width: 0;
+  }
+  .sliders :global(.slider) {
+    max-width: none;
+  }
+
+  /* ---- position in the transport, as the Scene prints it ---- */
+  .where-n {
+    color: var(--text-2);
+  }
+  .where-label {
+    color: var(--text);
+  }
+  @media (max-width: 34rem) {
+    .where-label {
+      display: none;
+    }
+  }
+
   /* ---- caption ---- */
   .story {
     min-height: 6.6em;
+  }
+  .story.is-compact {
+    min-height: 5em;
   }
   .story p {
     margin: 0 0 var(--sp-1);

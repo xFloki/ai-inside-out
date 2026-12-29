@@ -57,7 +57,7 @@ plane in more dimensions), so a single neuron always splits its input space in t
 straight cut. The weights set the direction of the cut and the bias slides it.
 
 `train_perceptron` is Rosenblatt's rule: for every point the neuron gets wrong, move the line
-towards it. It finds a line for AND and for OR within a handful of passes. It never settles on XOR,
+toward it. It finds a line for AND and for OR within a handful of passes. It never settles on XOR,
 because no straight line separates XOR's two classes.
 
 Three neurons solve XOR: an OR neuron and a NAND neuron feed an AND neuron. `collapse` shows why
