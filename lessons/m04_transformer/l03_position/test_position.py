@@ -130,6 +130,9 @@ def test_export_is_reproducible(tmp_data_dir):
     assert scores.shape == (32, 32)
     assert np.allclose(scores[5, 3], scores[20, 18], atol=1e-3)  # same offset, same score
     assert np.allclose(np.array(data["pair_scores"]).sum(axis=-1), scores, atol=5e-3)
+    # The hand-made key is tuned to "one step back": the score peaks when query - key = 1.
+    assert scores[10].argmax() == 9
+    assert scores[10, 9] == pytest.approx(4.0, abs=1e-3)
 
 
 def test_exported_experiment_and_gpt2_similarity():

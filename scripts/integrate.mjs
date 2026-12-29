@@ -79,6 +79,7 @@ for (const branch of branches) {
     .filter(Boolean)
     .map((l) => l.split('\t'));
   const blocks = new Set();
+  let kitScoped = false;
   for (const file of files) {
     const match = /^docs\/status\/([A-Z][A-Z0-9]+)\.md$/.exec(file);
     if (match) blocks.add(match[1]);
@@ -86,7 +87,10 @@ for (const branch of branches) {
   for (const [, subject] of commits) {
     const match = /^[a-z]+\(([A-Z][A-Z0-9]+)\)/.exec(subject);
     if (match) blocks.add(match[1]);
+    else if (/^[a-z]+\((kit|web)\)/.test(subject)) kitScoped = true;
   }
+  // FW commits use the scopes "kit" and "web"; a branch with only those is FW's.
+  if (blocks.size === 0 && kitScoped) blocks.add('FW');
   if (blocks.size === 0 && files.every((f) => f.startsWith('web/') || f === 'docs/DESIGN.md'))
     blocks.add('FW');
   if (
