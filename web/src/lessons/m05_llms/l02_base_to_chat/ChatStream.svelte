@@ -35,6 +35,9 @@
   let box = $state<HTMLElement | null>(null);
 
   const tl = new Timeline({ duration: 8, steps: STEPS });
+  // Open on the first question and the open assistant turn: the system prompt alone is a bare picture.
+  const OPENING = 2;
+  tl.goToStep(OPENING);
 
   onMount(async () => {
     data = await loadData<Streams>(LESSON, 'streams');
@@ -96,7 +99,7 @@
     template = 'smollm2';
     system = true;
     grading = false;
-    tl.reset();
+    tl.goToStep(OPENING);
   }
 </script>
 
@@ -223,6 +226,9 @@
         { kind: 'prob', label: 'written by the model' },
       ]}
     />
+    <span class="key">
+      <span class="chip" aria-hidden="true"></span>thick border: special token
+    </span>
   {/snippet}
 
   {#snippet controls()}
@@ -347,6 +353,20 @@
   }
   .off {
     opacity: 0.6;
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .chip {
+    width: 1.4em;
+    height: 1em;
+    border: 2px solid var(--text-2);
+    border-radius: 3px;
   }
   .idle {
     margin: 0;

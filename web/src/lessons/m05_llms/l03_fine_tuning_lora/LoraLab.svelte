@@ -53,8 +53,7 @@
   // Whole numbers with separators, the way the text of the lesson quotes them.
   const count = (n: number) => n.toLocaleString('en-US');
 
-  const zeros = $derived(Array.from({ length: d }, () => new Array<number>(d).fill(0)));
-  const delta = $derived(run?.delta ?? zeros);
+  const delta = $derived(run?.delta ?? []);
   // One color scale for the change in every run of both sets, so that a larger change looks larger
   // and nothing changes color when the learner switches sets.
   // It is full at half of the largest entry; otherwise a few outliers leave the rest too faint.
@@ -85,8 +84,8 @@
       {
         x: full.trainable_params,
         y: full.loss_new,
-        label: width < 420 ? 'full' : 'full fine-tuning',
-        kind: 'neutral',
+        label: 'full',
+        kind: stop.kind === 'full' ? 'param' : 'neutral',
       },
     ];
     if (stop.kind === 'lora')
@@ -166,20 +165,21 @@
               <div class="delta" style:width={span(d)}>
                 {#if stop.kind === 'base'}
                   <p class="empty">no change yet: all {count(d * d)} entries are 0</p>
+                {:else}
+                  <Heatmap
+                    label={stop.kind === 'full'
+                      ? 'The change full fine-tuning made to this matrix'
+                      : `The change to the matrix, B times A times a fixed scale, at rank ${run.rank ?? 0}`}
+                    values={delta}
+                    diverging
+                    domain={[-reach / 2, reach / 2]}
+                    cellSize={cell}
+                    minCellSize={cell}
+                    legend={false}
+                    align="start"
+                    showValues={false}
+                  />
                 {/if}
-                <Heatmap
-                  label={stop.kind === 'full'
-                    ? 'The change full fine-tuning made to this matrix'
-                    : `The change to the matrix, B times A times a fixed scale, at rank ${run.rank ?? 0}`}
-                  values={delta}
-                  diverging
-                  domain={[-reach / 2, reach / 2]}
-                  cellSize={cell}
-                  minCellSize={cell}
-                  legend={false}
-                  align="start"
-                  showValues={false}
-                />
               </div>
             </div>
             <p class="count">
@@ -218,8 +218,8 @@
               xFormat={(v) => fmtCount(v)}
               yFormat={(v) => fmt(v, 2)}
               {markers}
-              xDomain={[800, 330000]}
-              yDomain={[1.6, 2.45]}
+              xDomain={[800, 700000]}
+              yDomain={[1.6, 2.5]}
               legend="legend"
             />
             <p class="sample" aria-label="Text the model writes after the prompt ROMEO:">
@@ -232,19 +232,22 @@
     {/snippet}
 
     {#snippet caption()}
-      {#if !data || !run}
-        Loading…
-      {:else if stop.kind === 'base'}
-        No fine-tuning. The pretrained model has hardly seen words in capitals: its loss on them is
-        {fmt(run.loss_new, 2)}, worse than guessing every character uniformly.
-      {:else if stop.kind === 'lora'}
-        LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
-        {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of the
-        model. Loss on the new task: {fmt(run.loss_new, 2)}.
-      {:else}
-        Full fine-tuning. All {count(total)} parameters moved. Best loss on the new task, but the old
-        one went from {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}, for good.
-      {/if}
+      <span class="cap">
+        {#if !data || !run}
+          Loading…
+        {:else if stop.kind === 'base'}
+          No fine-tuning. The pretrained model has hardly seen words in capitals: its loss on them
+          is
+          {fmt(run.loss_new, 2)}, worse than guessing every character uniformly.
+        {:else if stop.kind === 'lora'}
+          LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
+          {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of
+          the model. Loss on the new task: {fmt(run.loss_new, 2)}.
+        {:else}
+          Full fine-tuning. All {count(total)} parameters moved. Best loss on the new task, but the old
+          one went from {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}, for good.
+        {/if}
+      </span>
     {/snippet}
 
     {#snippet position()}
@@ -260,11 +263,7 @@
 
   {#snippet readout()}
     {#if data && run}
-      <Readout
-        label="numbers trained"
-        value={`${count(run.trainable_params)} of ${count(total)}`}
-        kind="param"
-      />
+      <Readout label="numbers trained" value={count(run.trainable_params)} kind="param" />
       <Readout label="loss, new task" value={fmt(run.loss_new, 2)} kind="grad" />
       <Readout label="loss, old task" value={fmt(run.loss_old, 2)} />
       <Readout
@@ -341,10 +340,9 @@
     position: relative;
   }
   .empty {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
     margin: 0;
+    aspect-ratio: 1;
+    border: 1px solid var(--line-strong);
     display: grid;
     place-items: center;
     text-align: center;
@@ -382,6 +380,9 @@
     display: block;
     color: var(--text-2);
   }
+  .cap {
+    display: block;
+  }
   .loading {
     margin: 0;
     min-height: 16rem;
@@ -392,7 +393,10 @@
   /* On a phone the texts wrap differently in each run: keep the play button where it is. */
   @media (max-width: 40rem) {
     .sample {
-      min-height: 11.6em;
+      min-height: 13.1em;
+    }
+    .cap {
+      min-height: 5.8em;
     }
     .count {
       min-height: 4.2em;
