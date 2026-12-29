@@ -66,6 +66,7 @@
           <option value={i}>{q.text}</option>
         {/each}
       </select>
+      <span class="chosen">{question.text}</span>
     </label>
     <div class="questions" role="group" aria-label="Question">
       {#each data.questions as q, i (q.text)}
@@ -175,6 +176,12 @@
     margin-bottom: var(--sp-4);
     font-size: var(--fs-0);
     color: var(--text-2);
+  }
+  .chosen {
+    font-family: var(--font-body);
+    color: var(--text);
+    /* Room for the longest question, so the panel below does not move. */
+    min-height: 3em;
   }
   .question-select select {
     width: 100%;

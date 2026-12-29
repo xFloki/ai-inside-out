@@ -141,7 +141,7 @@
       kind="token"
     />
     <Readout
-      label="output tokens"
+      label="final output tokens"
       value={usage.output === null ? '–' : String(usage.output)}
       kind="prob"
     />

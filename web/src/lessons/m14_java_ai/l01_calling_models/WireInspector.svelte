@@ -184,8 +184,7 @@
     {#snippet caption()}
       {#if mode === 'resend'}
         <Step at={0}>
-          The first request carries one message: your question. The request is real; the answers
-          come from a script, and the token counts are an estimate.
+          The first request carries one message: your question. (Real request, scripted answers.)
         </Step>
         <Step at={1}>
           The reply comes back with its token counts. Your code appends it to the list.
