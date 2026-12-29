@@ -9,18 +9,20 @@ from lessons.common.export import read_json
 from lessons.common.seeds import make_rng
 from lessons.m12_production_and_responsibility.l04_limits_and_safety import export
 from lessons.m12_production_and_responsibility.l04_limits_and_safety.bias import (
-    PAIRS,
-    accuracy,
+    coin_flips,
     correlation,
     find_direction,
-    guess_side,
+    guess_pairs,
     lean,
     normalize,
-    pick_extremes,
     remove,
 )
 from lessons.m12_production_and_responsibility.l04_limits_and_safety.occupations import (
     WOMEN_PERCENT,
+)
+from lessons.m12_production_and_responsibility.l04_limits_and_safety.pairs import (
+    NEW_PAIRS,
+    PAIRS,
 )
 
 
@@ -56,31 +58,33 @@ def test_remove_leaves_unit_vectors_without_lean():
     np.testing.assert_allclose(np.linalg.norm(clean, axis=1), 1)
 
 
-def test_a_habit_spread_over_other_directions_survives():
+def test_what_the_pairs_share_elsewhere_survives():
     rng = make_rng(2)
-    side = np.repeat([1, 0], 100)
-    vectors = rng.normal(size=(200, 20))
-    vectors[:, 0] += np.where(side == 1, 3, -3)  # the direction we know about
-    vectors[:, 1] += np.where(side == 1, 1.5, -1.5)  # and one nobody measured
-    clean = remove(normalize(vectors), np.eye(20)[0])
-    assert accuracy(guess_side(clean, side), side) > 0.85
-    shuffled = rng.permutation(side)
-    assert accuracy(guess_side(clean, shuffled), shuffled) < 0.65
+    steps = rng.normal(size=(40, 20))
+    steps[:, 0] += 3  # the direction we know about
+    steps[:, 1] += 2  # and one that nobody measured
+    g = np.eye(20)[0]
+    steps -= np.outer(steps @ g, g)
+    assert np.mean(guess_pairs(steps) > 0) > 0.8
+    held_out, _ = coin_flips(steps)
+    assert held_out == pytest.approx(0.5, abs=0.05)
 
 
-def test_pick_extremes_skips_what_it_should():
-    words = ["aaa", "bbb", "ccc", "ddd", "x1", "eee"]
-    rows, side = pick_extremes(words, np.array([5, 4, 3, -3, 9, -5.0]), skip={"aaa"}, n=1)
-    assert [words[i] for i in rows] == ["bbb", "eee"]
-    assert side.tolist() == [1, 0]
+def test_guess_pairs_leaves_the_pair_out_by_hand():
+    steps = np.array([[1.0, 0.0], [0.0, 2.0], [-3.0, 0.0]])
+    # Row 0: the others sum to (-3, 2), so the guess is -3 / sqrt(13).
+    assert guess_pairs(steps)[0] == pytest.approx(-3 / np.sqrt(13))
 
 
-def test_histogram_counts_every_word_once():
-    scores, side = np.array([-1.0, -0.2, 0.3, 1.0]), np.array([0, 1, 1, 1])
-    h = export.histogram(scores, side)
-    assert sum(h["she"]) == 3
-    assert sum(h["he"]) == 1
-    assert h["accuracy"] == 0.75
+def test_a_pair_that_is_not_left_out_votes_for_itself():
+    noise = make_rng(3).normal(size=(40, 300))  # nothing to learn here
+    held_out, seen = coin_flips(noise)
+    assert held_out == pytest.approx(0.5, abs=0.05)
+    assert seen > 0.8
+
+
+def test_new_pairs_are_new():
+    assert not {w for p in PAIRS for w in p} & {w for p in NEW_PAIRS for w in p}
 
 
 def test_exported_numbers_match_the_text():
@@ -89,7 +93,7 @@ def test_exported_numbers_match_the_text():
     assert {j["word"]: j["women"] for j in jobs} == WOMEN_PERCENT
     r = correlation(np.array([j["lean"] for j in jobs]), np.array([j["women"] for j in jobs]))
     assert r == pytest.approx(0.67, abs=0.005)
-    assert data["leftover"]["before"]["accuracy"] == 1.0
-    assert data["leftover"]["after"]["accuracy"] == pytest.approx(0.84, abs=0.005)
+    assert len(data["pairs"]) == 41
+    assert sum(p["after"] > 0 for p in data["pairs"]) == 40
     courier = next(j for j in jobs if j["word"] == "courier")
     assert {"sampras", "agassi"} <= set(courier["neighbors"])

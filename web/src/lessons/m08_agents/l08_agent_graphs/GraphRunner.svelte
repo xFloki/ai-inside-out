@@ -56,6 +56,7 @@
   let width = $state(0);
   let filming = $state(false); // a film has no use for the controls, and needs the room
   let replay = false;
+  let resumeAt = 0;
 
   onMount(async () => {
     filming = isCapturing();
@@ -100,11 +101,16 @@
     if (!replay) return;
     replay = false;
     untrack(() => {
+      if (resumeAt > 0) timeline.seek(resumeAt * BEAT);
+      resumeAt = 0;
       if (!prefersReducedMotion() && !isCapturing()) timeline.play();
     });
   });
 
   function pick(change: Partial<Choice>) {
+    // Another answer changes nothing before the pause, so the new run goes on from there.
+    const pause = frames.findIndex((f) => f.event === 'answer') - 1;
+    resumeAt = change.answer && pause > 0 && k >= pause ? pause : 0;
     replay = true;
     choice = { ...choice, ...change };
   }
@@ -123,7 +129,8 @@
     ask: 'Nothing to look up, so another arrow was taken: ask the customer, and stop.',
     policy:
       'Two nodes run in the same step, on the same copy of the state. Both add to “notes”, and a reducer joins the two lists.',
-    decide: 'Plain code compares the amount with the limit of 50 euros.',
+    decide:
+      'Plain code compares the amount with the limit of 50 euros and looks for a late order in the notes.',
     approve: 'The person’s answer becomes a decision, and the decision picks the next arrow.',
     refund: 'The refund is paid, once.',
     write: 'A model writes the reply from what is in the state.',
@@ -131,7 +138,8 @@
 
   function explain(): string {
     if (!frame) return '';
-    if (frame.event === 'start') return 'The state holds the ticket and nothing else yet.';
+    if (frame.event === 'start')
+      return 'The state holds the ticket. Every other key is still empty.';
     if (frame.event === 'crash')
       return 'The money left, and then the connection dropped before the answer came back. The step failed, so nothing was saved.';
     if (frame.event === 'restart')

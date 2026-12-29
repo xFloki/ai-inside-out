@@ -13,7 +13,7 @@ export default defineQuestions([
     ],
     answer: 1,
     explain:
-      'A score that was optimized says little about what it did not measure. In the lesson every lean was 0 and a classifier still guessed 84% of the words.',
+      'A score that was optimized says little about what it did not measure. In the lesson every lean was 0, and a second test still told 40 of 41 pairs apart.',
   },
   {
     type: 'number',

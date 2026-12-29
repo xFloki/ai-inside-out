@@ -134,7 +134,7 @@ $$
 p^3 + 3p^2(1 - p)
 $$
 
-which is 0.90 for $p = 0.8$. Below $p = 0.5$ voting makes it worse. In the gallery, "Only an idiot would design sync this way" is hidden by 2 votes of 3, and harsh feedback about the update stays with 1 vote of 3.
+which is 0.90 for $p = 0.8$. Below $p = 0.5$ voting makes it worse. In the gallery, "Only an idiot would design sync this way" is hidden by 2 votes of 3, and harsh feedback about the update stays: the Rules voter alone would have hidden it, and the other two outvote it.
 
 <Sketch
   slot="visual"
@@ -226,16 +226,16 @@ You do not need a framework for these. The functions take any `LLM` from `lesson
   title="Sectioning with the Anthropic client"
 />
 
-Frameworks such as LangGraph give you these shapes ready-made, plus retries, tracing and state that survives a crash. <LessonLink id="m08_agents/l08_agent_graphs" /> builds that last part. What they hide is how little is underneath: a loop, a dictionary lookup, a list comprehension.
+Frameworks such as LangGraph give you nodes and edges to wire these shapes yourself, plus state that survives a crash. <LessonLink id="m08_agents/l08_agent_graphs" /> builds that part. The shapes stay as small as they are here: a loop, a dictionary lookup, a list comprehension.
 
 ## Pitfalls
 
 <Tiles>
   <Tile mark="pitfall" title="Reaching for an agent when a chain would do">
-    An agent that picks its own steps looks general, and it costs more and is harder to test: in
-    June 2025 Anthropic reported that its agents used about four times the tokens of a chat. If you
-    can write the steps on paper before seeing the input, write them in code. Keep the agent for
-    tasks where the number and kind of steps depend on what it finds.
+    An agent that picks its own steps looks general, but it reads its whole transcript again at
+    every step, and its path is harder to test. If you can write the steps on paper before seeing
+    the input, write them in code. Keep the agent for tasks where the number and kind of steps
+    depend on what it finds.
   </Tile>
   <Tile mark="pitfall" title="Voters that agree for the wrong reason">
     At temperature 0, three calls with one prompt nearly always give the same answer, so the extra
