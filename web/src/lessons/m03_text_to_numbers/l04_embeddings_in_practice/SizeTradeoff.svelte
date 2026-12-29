@@ -142,7 +142,7 @@
       <div class="examples">
         <h4>
           Rank of the right paragraph <span>
-            8 of the {file.task.questions.toLocaleString('en-US')} questions
+            examples from the {file.task.questions.toLocaleString('en-US')} questions
           </span>
         </h4>
         <ol>
@@ -161,7 +161,7 @@
   {#snippet readout()}
     {#if setting && full}
       <Readout label="recall@10" value={fmt(setting.recall_at_10, 3)} kind="vector" large />
-      <Readout label="bytes per vector" value={String(setting.bytes)} />
+      <Readout label="bytes per vector" value={setting.bytes.toLocaleString('en-US')} />
       <Readout
         label={`${fmtCount(docs)} vectors`}
         value={fmtBytes(setting.bytes * docs)}
@@ -235,9 +235,9 @@
   }
   .hint {
     margin: var(--sp-2) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-00);
-    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   h4 {
     margin: 0 0 var(--sp-2);
@@ -282,5 +282,11 @@
   .rank.is-lost {
     border: 1px dashed var(--line);
     color: var(--text-3);
+  }
+  @media (max-width: 40rem) {
+    /* Keep the chart and its controls close together on a phone. */
+    .examples li:nth-child(n + 4) {
+      display: none;
+    }
   }
 </style>
