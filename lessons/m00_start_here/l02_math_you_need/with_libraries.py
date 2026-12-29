@@ -13,7 +13,7 @@ import torch
 
 # region: numpy
 def linear_algebra_in_numpy() -> dict[str, object]:
-    """Dot product, matrix times vector, determinant and softmax, one call each."""
+    """Dot product, matrix times vector, determinant (NumPy) and softmax (PyTorch)."""
     a = np.array([3.0, 1.0])
     b = np.array([1.0, 3.0])
     shear = np.array([[1.0, 1.0], [0.0, 1.0]])
@@ -23,7 +23,7 @@ def linear_algebra_in_numpy() -> dict[str, object]:
         "cosine": a @ b / (np.linalg.norm(a) * np.linalg.norm(b)),  # 0.6
         "transformed": shear @ np.array([1.0, 2.0]),  # [3. 2.]
         "determinant": np.linalg.det(shear),  # 1.0
-        "probs": torch.softmax(torch.tensor(logits), dim=0).numpy(),  # safe for any size
+        "probs": torch.softmax(torch.tensor(logits), dim=0).numpy(),  # never overflows
     }
 
 

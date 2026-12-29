@@ -107,9 +107,11 @@
   const run = $derived(runs?.runs[dataset] ?? null);
   const maxSteps = $derived(run?.steps ?? 1500);
   const sizes = $derived([2, ...hidden, 1]);
+  /** Without a hidden layer there is no hidden activation: the choice must not change the run. */
+  const hasHidden = $derived(hidden.length > 0);
   const isPresetNetwork = $derived(
     run !== null &&
-      activation === run.activation &&
+      (!hasHidden || activation === run.activation) &&
       sizes.length === run.sizes.length &&
       sizes.every((n, i) => n === run.sizes[i]),
   );
@@ -125,8 +127,9 @@
   // same starting weights every time, so a configuration always trains the same way.
   const session = $derived.by(() => {
     if (!points || !run) return null;
-    const init = isPresetNetwork ? paramsFromJson(run.init) : initMlp(sizes, SEED, activation);
-    const trainer = new Trainer({ init, X: points.X, y: points.y, lr, activation });
+    const act: Activation = hasHidden ? activation : 'tanh';
+    const init = isPresetNetwork ? paramsFromJson(run.init) : initMlp(sizes, SEED, act);
+    const trainer = new Trainer({ init, X: points.X, y: points.y, lr, activation: act });
     const gridOut = allocateOutputs(init, GRID * GRID);
     gridOut[0] = grid; // the inputs' own "maps": x1 grows to the right, x2 upwards
     return { trainer, gridOut };
@@ -200,7 +203,12 @@
     lr = 0.3;
   }
 
-  const planeSize = $derived(Math.round(Math.min(420, Math.max(220, planeBox.width))));
+  const planeSize = $derived(
+    // On a phone the plane is smaller, so that more of it stays near the play button.
+    Math.round(
+      planeBox.width < 400 ? Math.max(220, planeBox.width * 0.8) : Math.min(420, planeBox.width),
+    ),
+  );
   /** Height the diagram aims for: as tall as the plane on wide screens, shorter on phones. */
   const planeTarget = $derived(Math.min(planeSize, 380));
 
@@ -280,8 +288,20 @@
   }
 
   const fmtLoss = (v: number) => (Number.isFinite(v) ? fmt(v, 3) : 'overflow');
-  const prompt =
-    'Press play. Then choose Circles and train it with 2 neurons in the hidden layer instead of 3.';
+  const prompt = 'Choose Spiral, press play and watch the boundary bend.';
+
+  /** One sentence about where the run is, under the stage. */
+  const story = $derived.by(() => {
+    if (!frame || !session) return '';
+    const n = countParameters(session.trainer.params);
+    if (frame.diverged)
+      return 'The numbers overflowed. This learning rate is too large for this network.';
+    if (frame.step === 0)
+      return `Before training: ${n} random parameters. The network does not separate the two classes yet.`;
+    if (frame.step < maxSteps)
+      return `Training: each step moves all ${n} parameters a little against the gradient of the loss.`;
+    return `After ${maxSteps} steps, ${fmtPct(frame.accuracy, 1)} of the points are on the right side of the boundary.`;
+  });
 </script>
 
 <Piece
@@ -291,8 +311,15 @@
   {prompt}
   source="lessons/m02_neural_networks/l02_mlp/mlp.py"
   onreset={reset}
+  grid={false}
 >
   <Scene timeline={tl} {ready} speeds>
+    {#snippet position()}
+      <span class="steps">step {frame?.step ?? 0} / {maxSteps}</span>
+    {/snippet}
+    {#snippet caption()}
+      {story}
+    {/snippet}
     {#snippet children()}
       <div class="layout">
         <div class="plane-col">
@@ -387,13 +414,14 @@
                     stride={n}
                     version={frame?.version ?? 0}
                   />
+                  {#if c === 0}<span class="input-name" aria-hidden="true">x{j + 1}</span>{/if}
                 </button>
               {/each}
             {/each}
           </div>
           <p class="net-note">
-            Each square is one neuron's response over the whole plane. Lines are weights: thicker
-            means larger, dashed means negative. Point at a neuron to see it on the left.
+            Each square is one neuron's response over the plane. Lines are weights: thicker is
+            larger, dashed is negative. Point at or tap a neuron to enlarge it.
           </p>
         </div>
 
@@ -420,7 +448,7 @@
             ]}
             current={frame?.step ?? 0}
             maxStep={maxSteps}
-            height={130}
+            height={planeBox.width < 400 ? 104 : 130}
           />
         </div>
       </div>
@@ -428,7 +456,6 @@
   </Scene>
 
   {#snippet readout()}
-    <Readout label="step" value={`${frame?.step ?? 0} / ${maxSteps}`} />
     <Readout label="loss" value={frame ? fmtLoss(frame.loss) : '–'} kind="grad" large />
     <Readout
       label="accuracy"
@@ -444,7 +471,9 @@
   {/snippet}
 
   {#snippet controls()}
-    <Segmented label="Dataset" value={dataset} options={DATASETS} onchange={pickDataset} />
+    <div class="dataset">
+      <Segmented label="Dataset" value={dataset} options={DATASETS} onchange={pickDataset} />
+    </div>
 
     <div class="layers" role="group" aria-label="Hidden layers">
       <span class="group-label">Hidden layers</span>
@@ -495,6 +524,7 @@
       label="Activation"
       value={activation}
       options={ACTIVATIONS}
+      disabled={!hasHidden}
       onchange={(v) => {
         activation = v;
         restart();
@@ -571,6 +601,24 @@
     font-size: var(--fs-00);
     fill: var(--text-3);
   }
+  .input-name {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    padding: 0 0.3em;
+    border-radius: 2px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.3;
+    color: var(--text);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .steps {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
   .edge {
     stroke: var(--c-param);
     stroke-linecap: round;
@@ -607,6 +655,15 @@
     color: var(--text-2);
   }
 
+  /* Five keys must fit on one row at 360 px: tighter keys on narrow screens. */
+  .dataset {
+    min-width: 0;
+  }
+  @media (max-width: 34rem) {
+    .dataset :global(.key span) {
+      padding-inline: 0.45rem;
+    }
+  }
   .layers {
     display: flex;
     flex-direction: column;

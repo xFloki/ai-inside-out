@@ -36,7 +36,7 @@ Shared axes for your own SVG views: import { Axes, axisMargin, pickTicks } from 
   const EPOCHS = 60;
   const START = 0.62;
 
-  // A made-up training run: both losses fall, then the model starts to memorise.
+  // A made-up training run: both losses fall, then the model starts to memorize.
   const rng = createRng(11);
   const train: [number, number][] = [];
   const val: [number, number][] = [];
@@ -105,7 +105,7 @@ Shared axes for your own SVG views: import { Axes, axisMargin, pickTicks } from 
         has not seen.
       {:else}
         Past epoch {best} the training loss keeps falling but the validation loss turns upward. The model
-        has started to memorise.
+        has started to memorize.
       {/if}
     {/snippet}
   </Scene>

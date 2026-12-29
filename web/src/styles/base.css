@@ -227,7 +227,9 @@ hr {
 .prose ol {
   padding-left: 1.3em;
 }
-.prose li + li {
+/* Lists written in prose only. A component's own list (a legend, the meta line, the rows of a
+   chart) has a class and spaces its items itself. */
+.prose :where(ul, ol):not([class]) > li + li {
   margin-top: var(--sp-2);
 }
 .prose li::marker {
@@ -280,6 +282,10 @@ pre.astro-code {
   line-height: 1.6;
   tab-size: 4;
 }
+/* The size is set on the block; without this the code inside shrinks a second time. */
+pre > code {
+  font-size: inherit;
+}
 .astro-code,
 .astro-code span {
   color: var(--shiki-light);
@@ -320,4 +326,241 @@ html.is-capture body {
 html.is-capture .site-header,
 html.is-capture .site-footer {
   display: none;
+}
+
+/* ── Paper patterns (block FV) ──────────────────────────────
+   Shared styles of the components in kit/prose that give a lesson page its
+   rhythm: Spread, Walkthrough, KeyIdea, Tiles, Tabs, Formula, Pipeline,
+   Sketch, Aside, Stats, Recap. Reference: docs/PATTERNS.md, gallery /kit/patterns/. */
+
+/* Slot content inside a pattern flows like prose, with tighter spacing. */
+.flow > * {
+  margin-block: 0;
+}
+.flow > * + * {
+  margin-top: var(--sp-4);
+}
+.flow > h3,
+.flow > h4 {
+  margin-top: var(--sp-5);
+}
+.flow > :first-child {
+  margin-top: 0;
+}
+.flow .katex-display {
+  margin-block: var(--sp-3);
+}
+.flow pre,
+.flow figure {
+  margin-block: 0;
+}
+
+/* Right under a section heading, the heading's own rule is enough. */
+.prose > h2 + .key-idea,
+.prose > h2 + .tiles {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Code beside text has half the width: set it smaller so fewer lines are cut. */
+.walk .visual pre.astro-code,
+.spread .visual pre.astro-code {
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 0.75rem;
+}
+
+/* Drawing once (kit/prose/DrawOnce.astro). Parts are hidden only after the
+   script has armed the element, so no script means a finished drawing. */
+.will-draw [data-draw] {
+  animation: none;
+}
+.will-draw:not(.is-seen) [data-draw='fade'] {
+  opacity: 0;
+}
+.will-draw:not(.is-seen) [data-draw='stroke'] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.will-draw:not(.is-seen) [data-draw='grow'] {
+  transform: scaleX(0);
+}
+.will-draw:not(.is-seen) [data-draw='rise'] {
+  transform: scaleY(0);
+}
+.will-draw.is-seen [data-draw] {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--i, 0) * 140ms);
+}
+.will-draw.is-seen [data-draw='fade'] {
+  animation-name: aio-fade;
+}
+.will-draw.is-seen [data-draw='stroke'] {
+  stroke-dasharray: 1;
+  animation-name: aio-stroke;
+  animation-duration: 700ms;
+}
+.will-draw.is-seen [data-draw='grow'] {
+  transform-origin: left center;
+  transform-box: fill-box;
+  animation-name: aio-grow;
+}
+.will-draw.is-seen [data-draw='rise'] {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+  animation-name: aio-rise;
+}
+@keyframes aio-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aio-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes aio-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes aio-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Hand-made SVG drawings on paper (Sketch, Tile and KeyIdea visuals). Classes
+   for the marks, so a drawing needs no styles of its own:
+     ink / ink-2 / ink-3   strokes in the text tokens      fill-ink, fill-paper
+     s-<kind>              stroke in a data color          f-<kind> fill, t-<kind> tint
+     label                 small mono text                 dashed  a dashed stroke */
+.sketch-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sketch-svg .ink {
+  stroke: var(--text);
+}
+.sketch-svg .ink-2 {
+  stroke: var(--text-2);
+}
+.sketch-svg .ink-3 {
+  stroke: var(--text-3);
+}
+.sketch-svg .hair {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.sketch-svg .thin {
+  stroke-width: 1.25;
+}
+.sketch-svg .dashed {
+  stroke-dasharray: 4 5;
+}
+.sketch-svg .fill-ink {
+  fill: var(--text);
+  stroke: none;
+}
+.sketch-svg .fill-paper {
+  fill: var(--surface);
+}
+.sketch-svg .s-token {
+  stroke: var(--c-token);
+}
+.sketch-svg .s-vector {
+  stroke: var(--c-vector);
+}
+.sketch-svg .s-attention {
+  stroke: var(--c-attention);
+}
+.sketch-svg .s-param {
+  stroke: var(--c-param);
+}
+.sketch-svg .s-grad {
+  stroke: var(--c-grad);
+}
+.sketch-svg .s-prob {
+  stroke: var(--c-prob);
+}
+.sketch-svg .s-tool {
+  stroke: var(--c-tool);
+}
+.sketch-svg .f-token {
+  fill: var(--c-token);
+  stroke: none;
+}
+.sketch-svg .f-vector {
+  fill: var(--c-vector);
+  stroke: none;
+}
+.sketch-svg .f-attention {
+  fill: var(--c-attention);
+  stroke: none;
+}
+.sketch-svg .f-param {
+  fill: var(--c-param);
+  stroke: none;
+}
+.sketch-svg .f-grad {
+  fill: var(--c-grad);
+  stroke: none;
+}
+.sketch-svg .f-prob {
+  fill: var(--c-prob);
+  stroke: none;
+}
+.sketch-svg .f-tool {
+  fill: var(--c-tool);
+  stroke: none;
+}
+.sketch-svg .t-token {
+  fill: color-mix(in oklab, var(--c-token) 16%, transparent);
+}
+.sketch-svg .t-vector {
+  fill: color-mix(in oklab, var(--c-vector) 16%, transparent);
+}
+.sketch-svg .t-attention {
+  fill: color-mix(in oklab, var(--c-attention) 16%, transparent);
+}
+.sketch-svg .t-param {
+  fill: color-mix(in oklab, var(--c-param) 16%, transparent);
+}
+.sketch-svg .t-grad {
+  fill: color-mix(in oklab, var(--c-grad) 16%, transparent);
+}
+.sketch-svg .t-prob {
+  fill: color-mix(in oklab, var(--c-prob) 16%, transparent);
+}
+.sketch-svg .t-tool {
+  fill: color-mix(in oklab, var(--c-tool) 16%, transparent);
+}
+.sketch-svg text,
+.sketch-svg .label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--text-2);
+  stroke: none;
+}
+/* On a phone a drawing shrinks to the column: larger units keep its text near 12px. */
+@media (max-width: 40rem) {
+  .sketch-svg text,
+  .sketch-svg .label {
+    font-size: 16px;
+  }
+}
+.sketch-svg text.strong {
+  fill: var(--text);
+  font-weight: 600;
 }
