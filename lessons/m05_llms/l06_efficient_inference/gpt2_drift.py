@@ -160,6 +160,13 @@ class Gpt2Lab:
         self.model.load_state_dict(state)
         return size_mb
 
+    def loud_columns(self, k: int = 3) -> torch.Tensor:
+        """The ``k`` dimensions in which the vector that scores tokens is by far the largest."""
+        self.load(None)
+        hidden = self.model.transformer(torch.tensor([self.eval_ids])).last_hidden_state[0]
+        return hidden.pow(2).mean(dim=0).topk(k).indices  # (time, d_model) -> (k,)
+
+    @torch.no_grad()
     def blame(self, bits: int = 4, scheme: str = "block") -> dict[str, float]:
         """Perplexity when only one part of the model is quantized: which part does the harm?
 
@@ -168,12 +175,19 @@ class Gpt2Lab:
         """
         table, positions = "transformer.wte.weight", "transformer.wpe.weight"
         rounded, _ = quantize_state(self.original, bits, scheme)
+        loud = self.loud_columns()
+        only_loud = self.original[table].clone()
+        only_loud[:, loud] = rounded[table][:, loud]
+        all_but_loud = rounded[table].clone()
+        all_but_loud[:, loud] = self.original[table][:, loud]
         parts = {
             "read_tokens": {table: rounded[table]},
             "positions": {positions: rounded[positions]},
             "all_but_tables": {k: v for k, v in rounded.items() if not is_embedding(k)}
             | {"lm_head.weight": self.original[table]},
             "score_tokens": {"lm_head.weight": rounded[table]},
+            "score_loud_columns": {"lm_head.weight": only_loud},
+            "score_other_columns": {"lm_head.weight": all_but_loud},
         }
         head = self.model.lm_head
         shared = head.weight
@@ -231,7 +245,7 @@ def main() -> None:
             )
     print("\nPerplexity when only one part is rounded to 4 bits, in blocks of 32:")
     for part, value in lab.blame().items():
-        print(f"  {part:15s} {value:8.1f}")
+        print(f"  {part:20s} {value:8.1f}")
 
 
 if __name__ == "__main__":

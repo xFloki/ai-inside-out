@@ -71,11 +71,34 @@ Is the subject plural? Accuracy of a linear probe on 100 held-out sentences
   block 12      99%   (shuffled labels:  45%)
 ```
 
+Expected output of `patch`:
+
+```text
+'When Mary and John went to the store, John gave a drink to'
+Original run: ' Mary' 68%, ' Anna' 0%
+With one block's addition taken from the sentence about Anna:
+  block  1  Mary   0%  Anna  34%
+  block  2  Mary  76%  Anna   0%
+  block  3  Mary  71%  Anna   0%
+  block  4  Mary  71%  Anna   0%
+  block  5  Mary  61%  Anna   0%
+  block  6  Mary  69%  Anna   0%
+  block  7  Mary  70%  Anna   0%
+  block  8  Mary  73%  Anna   0%
+  block  9  Mary  66%  Anna   0%
+  block 10  Mary  18%  Anna  22%
+  block 11  Mary  54%  Anna   0%
+  block 12  Mary  54%  Anna   0%
+Block 1, only at the name itself: Mary 1%
+```
+
 Expected output of `sae`:
 
 ```text
 20,400 activation vectors of 768 numbers from block 6
 2048 features: 85% of the variance explained, 20 features active per token, 0 never fire
+
+on 10,200 tokens from other plays, which it never saw: 71% explained, 28 active per token
 
 feature 1599 (fires on 4.94% of tokens):  usurers;[ repeal] |  rich, and[ provide] | patience;[ and] | : but he[ hath] | ⏎And,[ through] |  much alone.[ You]
 feature 1658 (fires on 3.75% of tokens): ⏎To him[ or] | come by him[ where] | ⏎Upon him[ as] | ⏎comes,[ and] |  him as he[ pass] | And leave me[ but]
@@ -113,8 +136,7 @@ fewer than 5% of tokens), so some have a clear reading and some do not. It is tr
 tokens of Shakespeare, which is tiny: expect punctuation and position, not concepts.
 
 These three read; none proves that the model uses what it finds. `patch.py` intervenes: it lets one
-block add what it added in a sentence about Anna. With block 10 swapped, "Mary" falls from 68% to
-18%; with block 9 swapped it stays at 66%.
+block add what it added in a sentence about Anna. With block 10 swapped, "Mary" falls from 68% to 18% and "Anna" rises from 0% to 22%; with block 9 swapped it stays at 66%. Block 1 takes it to 0.4%, because of what it writes at the name itself.
 
 ## Go deeper
 

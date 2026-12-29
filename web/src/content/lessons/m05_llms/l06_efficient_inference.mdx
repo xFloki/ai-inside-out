@@ -39,7 +39,7 @@ Every dot is a weight that must sit on one of the horizontal lines. Fewer bits m
 ## The idea in one sentence
 
 <KeyIdea>
-  Quantization stores each <span class="k-param">weight</span> as a small whole number that counts steps of a shared size, and a model survives it while the steps stay small compared with its typical weights.
+  Quantization stores each <span class="k-param">weight</span> as a small whole number that counts steps of a shared size, and a model survives it while the rounding errors, multiplied by what flows through them, stay small.
 
   <Fragment slot="visual">
     <Pipeline
@@ -137,7 +137,7 @@ In the MLP matrix of the piece the largest weight is 1.97 and a typical one is 0
 
 ### Who gets more bits
 
-Blocks alone do not save GPT-2 at 4 bits. The chart measures the damage as <Term id="perplexity">perplexity</Term>, roughly the number of tokens the model hesitates between. Lower is better.
+Blocks alone do not save GPT-2 at 4 bits. The chart measures the damage as <Term id="perplexity">perplexity</Term>, roughly the number of tokens the model hesitates between, here on 302 tokens of plain text written for this lesson. Lower is better.
 
 <BitsAndDamage client:visible />
 
@@ -151,7 +151,9 @@ Which part does the harm? Round one part at a time to 4 bits, in blocks, and mea
 | every other matrix                                             | 28.1       |
 | embedding table, to score every possible next token            | **621.5**  |
 
-GPT-2 uses one table for both jobs, and scoring is the fragile one. Keep the two tables at 8 bits, round the rest to 4, and perplexity is 28.9 instead of 612.
+GPT-2 uses one table for both jobs, and scoring is the fragile one. The reason is outliers again, this time in what the table is multiplied by. The vector that scores the tokens has 768 numbers. Three of them are over 80, and a typical one is 0.4, so a tiny rounding error in those three columns becomes a large error in every score. Round only those 3 columns and perplexity is already 610.6. Round the other 765 and it is 30.2.
+
+Keep the two tables at 8 bits, round the rest to 4, and perplexity is 28.9 instead of 612.
 
 That also explains an oddity in the chart: at 4 bits, "row" looks worse than "one scale". With the tables left alone the order is the expected one, 32.6 for rows against 1,935 for one scale. And once a model is broken, its perplexity no longer says how broken.
 
@@ -254,7 +256,7 @@ In practice you rarely quantize a model yourself: you download one that is alrea
 
 <Tiles>
 <Tile mark="pitfall" title="Judging by one easy prompt">
-At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt already continues differently. Use many prompts and an average, such as perplexity.
+At 4 bits with 8-bit embeddings the counting is unchanged, but the story prompt has continued differently since 8 bits. Use many prompts and an average, such as perplexity.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="The counting prompt passes, the story prompt fails">

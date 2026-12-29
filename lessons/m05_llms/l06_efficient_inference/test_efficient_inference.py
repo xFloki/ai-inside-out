@@ -170,6 +170,8 @@ def test_committed_export_shows_what_the_page_claims(monkeypatch):
     # At 4 bits in blocks, the harm comes from scoring tokens with a rounded table.
     blame = drift["blame"]["block"]
     assert blame["score_tokens"] > 500
+    # And nearly all of it from 3 of the 768 columns.
+    assert blame["score_loud_columns"] > 500 > 40 > blame["score_other_columns"]
     for part in ("read_tokens", "positions", "all_but_tables"):
         assert blame[part] < 30
     # Away from the tables, a scale per row does contain the outliers.

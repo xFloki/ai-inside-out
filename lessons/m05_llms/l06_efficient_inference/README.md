@@ -70,10 +70,12 @@ bits  scheme   size MB  perplexity  drift (bits)  same top token  continuation
    2  mixed       68.9      2754.9        6.9468            9.6%  ' the- with the- with the- the- the-'
 
 Perplexity when only one part is rounded to 4 bits, in blocks of 32:
-  read_tokens         26.0
-  positions           26.1
-  all_but_tables      28.1
-  score_tokens       621.5
+  read_tokens              26.0
+  positions                26.1
+  all_but_tables           28.1
+  score_tokens            621.5
+  score_loud_columns      610.6
+  score_other_columns      30.2
 ```
 
 "London" is not a quantization error: the original GPT-2 small answers this prompt wrongly too.
@@ -93,8 +95,7 @@ all the others. One scale per row or per block of 32 weights keeps an outlier's 
 
 `gpt2_drift.py` applies this to the 50 weight matrices of GPT-2 and puts the restored floats back,
 so the measured damage is exactly that of the rounding. It shows something the matrix error alone
-does not: at 4 bits, blocks are not enough, because the token table also scores every possible next
-token, and rounding it there takes perplexity from 26.0 to 621.5. Rounding it only where tokens are
+does not: at 4 bits, blocks are not enough, because the token table also scores every possible next token, and rounding it there takes perplexity from 26.0 to 621.5. Nearly all of that comes from 3 of the 768 columns, the ones that meet by far the largest numbers in the vector that scores the tokens. Rounding it only where tokens are
 read in changes nothing, and the position table hardly matters. The `mixed` scheme keeps those two
 tables at 8 bits and brings perplexity from 612 back to 28.9. Real 4-bit formats also give
 sensitive tensors more bits.

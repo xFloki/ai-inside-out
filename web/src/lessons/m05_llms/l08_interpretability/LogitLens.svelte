@@ -97,6 +97,7 @@
       {#if sentence}
         <div class="frame">
           <div class="panels">
+            <p class="sentence">{sentence.text} <strong>…</strong></p>
             <div class="grid-wrap" use:box.observe>
               <table aria-label="Most likely next token by depth and position">
                 <thead>
@@ -183,12 +184,14 @@
         hint="and stays"
         value={depthName(sentence.first_layer[position])}
       />
-      <Goal
-        id="m05-l08-stop-at-washington"
-        label="On the president sentence, stop at the first block where the last column says Washington."
-        met={sentenceId === 'george' && picked === null && depth === 11 && !tl.playing}
-        success="Block 11 of 12. From block 5 to block 10 it would have said George Bush."
-      />
+      <div class="goal">
+        <Goal
+          id="m05-l08-stop-at-washington"
+          label="On the president sentence, stop at the first block where the last column says Washington."
+          met={sentenceId === 'george' && picked === null && depth === 11 && !tl.playing}
+          success="Block 11 of 12. From block 5 to block 10 it would have said George Bush."
+        />
+      </div>
     {/if}
   {/snippet}
 
@@ -210,6 +213,19 @@
     display: grid;
     gap: var(--sp-4) var(--sp-5);
     margin-bottom: var(--sp-3);
+  }
+  .sentence {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--text-2);
+  }
+  .goal {
+    display: contents;
+  }
+  /* A film cannot be asked to do something. */
+  :global(.instrument.is-capture) .goal {
+    display: none;
   }
   .grid-wrap,
   .side {

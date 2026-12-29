@@ -6,7 +6,7 @@ order: 5
 block: B10
 level: core
 prerequisites: [m04_transformer/l04_transformer_block, m04_transformer/l06_generation]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -30,7 +31,7 @@ import Quiz from '@kit/Quiz.svelte';
 import ThinkingBudget from '@lessons/m05_llms/l05_reasoning/ThinkingBudget.svelte';
 import VoteOrThink from '@lessons/m05_llms/l05_reasoning/VoteOrThink.svelte';
 
-A ball sits under one of five cups, and the cups trade places 12 times. A small GPT has to say where the ball ends up. Asked for the answer straight away, it is right 20% of the time, exactly what a blind guess scores. Allowed to write three notes to itself first, the same model with the same weights is right 98% of the time. Why does writing help a model think?
+A ball sits under one of five cups, and the cups trade places 12 times. A small GPT has to say where the ball ends up. Asked for the answer straight away, it is right 20% of the time, about what a blind guess scores. Allowed to write three notes to itself first, the same model with the same weights is right 98% of the time. Why does writing help a model think?
 
 <ThinkingBudget client:load />
 
@@ -143,7 +144,7 @@ Read the table along its diagonal. The 1-block model needs one written token per
 
 ### Where the thoughts come from
 
-This model learned to think because its training examples had the positions written out. One model learned all six budgets: a budget token at the start of the prompt says how many positions to write. <Term id="llm">Large language models</Term> get the habit from human text full of worked solutions, which is why adding "think step by step" to a <Term id="prompt">prompt</Term> helps. That is called chain-of-thought prompting. A reasoning model goes further: it is trained, usually with reinforcement learning on problems whose answers can be checked, to write a block of thinking before every answer. As of December 2026, the OpenAI, Anthropic and Google APIs expose this as an effort or thinking level (low, medium, high and so on), and open models such as Qwen3 have an on-off switch in their chat template. It is the same dial as the one in the piece.
+This model learned to think because its training examples had the positions written out. One model learned all six budgets: a budget token at the start of the prompt says how many positions to write. <Term id="llm">Large language models</Term> get the habit from human text full of worked solutions, which is why adding "think step by step" to a <Term id="prompt">prompt</Term> helps a model that does not already think before it answers (see <LessonLink id="m06_working_with_llms/l05_prompting_claude" />). That is called chain-of-thought prompting. A reasoning model goes further: it is trained, usually with reinforcement learning on problems whose answers can be checked, to write a block of thinking before every answer. As of December 2026, the OpenAI, Anthropic and Google APIs expose this as an effort or thinking level (low, medium, high and so on), and open models such as Qwen3 have an on-off switch in their chat template. It is the same dial as the one in the piece.
 
 ### Think longer, or ask several times?
 
@@ -226,7 +227,7 @@ Voting works when errors scatter. If most chains make the same mistake, the vote
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Reading the table as a law">
-A wider model or longer training moves the cliff. One swap per block is what these small models learned, not a limit of the architecture.
+Depth moves the cliff, and a wider model or longer training may move it too. One swap per block is what these small models learned, not a limit of the architecture.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="The same cliff at two positions with an arrow between them">
@@ -235,7 +236,7 @@ A wider model or longer training moves the cliff. One swap per block is what the
     <path class="s-param dashed" d="M40 84H76C100 84 100 22 126 22H200" />
     <path class="ink thin" d="M158 54H112M120 48 112 54 120 60" />
     <text x="204" y="66">these models</text>
-    <text x="30" y="16">more training</text>
+    <text x="30" y="16">more blocks</text>
   </Sketch>
 </Fragment>
 </Tile>

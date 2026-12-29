@@ -37,6 +37,8 @@ from lessons.m05_llms.l08_interpretability.probe import (
 )
 from lessons.m05_llms.l08_interpretability.sae import (
     LAYER,
+    N_WINDOWS,
+    UNSEEN_START,
     collect_activations,
     normalize,
     sae_report,
@@ -84,6 +86,9 @@ def build_sae(model, tokenizer) -> dict:
     activations, ids = collect_activations(model, tokenizer)
     x = normalize(activations)
     sae = train_sae(x)
+    unseen = normalize(
+        collect_activations(model, tokenizer, UNSEEN_START, N_WINDOWS // 2)[0], activations
+    )
     with torch.no_grad():
         frequency = (sae.encode(x) > 0).float().mean(dim=0)
     # Which features to show: of the 300 that fire most often (but on under 5% of tokens),
@@ -115,6 +120,7 @@ def build_sae(model, tokenizer) -> dict:
         "n_tokens": len(x),
         "d_model": x.shape[1],
         "report": sae_report(sae, x),
+        "held_out": sae_report(sae, unseen),  # 10,200 tokens from other plays
         "features": features,
     }
 

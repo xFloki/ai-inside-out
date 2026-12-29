@@ -99,8 +99,7 @@ one more thinking token (98.2%), because many wrong chains
 make the same mistake, and a vote cannot add computation that no chain did. It only wins back what
 sampling lost: a single greedy chain already scores 84.1% there.
 
-The numbers belong to these small models after 3,000 training steps. More width or training
-moves the cliff; it does not remove it.
+The numbers belong to these small models after 3,000 training steps. More blocks move the cliff (6 blocks reach 83.6% at 1 thinking token); width and longer training may too.
 
 ## Go deeper
 
