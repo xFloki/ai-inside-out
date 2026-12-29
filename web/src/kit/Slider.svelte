@@ -58,6 +58,23 @@
     value = fromPos(Number((event.currentTarget as HTMLInputElement).value));
     oninput?.(value);
   }
+
+  // The native key step would be 1% of the track, which is less than one step of a slider
+  // with few stops: the arrow keys would seem dead. Move by at least one step instead.
+  const DIRECTION: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowUp: 1,
+    ArrowLeft: -1,
+    ArrowDown: -1,
+  };
+  function handleKey(event: KeyboardEvent) {
+    const direction = DIRECTION[event.key];
+    if (!direction || log || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    const steps = Math.max(1, Math.round((max - min) / 100 / step));
+    value = fromPos(toPos(value + direction * steps * step));
+    oninput?.(value);
+  }
 </script>
 
 <label
@@ -79,6 +96,7 @@
     value={pos}
     {disabled}
     oninput={handle}
+    onkeydown={handleKey}
     aria-valuetext={format(value)}
   />
 </label>
