@@ -23,7 +23,7 @@ from lessons.m05_llms.l01_pretraining.pretraining import (
     uniform_loss,
     unigram_loss,
 )
-from lessons.m05_llms.l01_pretraining.train import known_spans, run, word_rate
+from lessons.m05_llms.l01_pretraining.train import known_spans, run, word_rate, words_of
 
 # A text small enough to train on in a second, with enough structure to learn.
 TEXT = "the cat sat on the mat. the dog sat on the log. " * 40
@@ -98,6 +98,7 @@ def test_training_lowers_the_loss_below_the_bigram_baseline_on_a_tiny_text():
 def test_word_rate():
     assert word_rate("the cat xqz", {"the", "cat"}) == pytest.approx(2 / 3)
     assert word_rate("...", {"the"}) == 0.0
+    assert words_of("I say that's a cat") == {"i", "say", "that", "a", "cat"}  # not the "s"
     assert known_spans("The cat xqz", {"the", "cat"}) == [[0, 3], [4, 7]]
 
 

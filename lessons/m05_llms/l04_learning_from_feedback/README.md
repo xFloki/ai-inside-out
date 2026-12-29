@@ -95,7 +95,7 @@ $$
 Before training $h = 0$ and the loss is $\ln 2 = 0.693$. For a softmax over logits the gradient
 is $-\beta\,(1 - \sigma(\beta h))$ on the winner's logit and the opposite on the loser's: the
 normalization terms cancel, so replies outside the pair only move because the probabilities
-must sum to 1. The push fades as $\beta h$ grows, so after the same number of steps a
+must sum to 1. The push fades as $\beta h$ grows, so by the end of a run a
 large β leaves the policy closer to the reference. It never reaches zero: more steps, more drift.
 
 **RLHF** does it in two stages: `fit_reward_model` learns one reward per reply from the same
