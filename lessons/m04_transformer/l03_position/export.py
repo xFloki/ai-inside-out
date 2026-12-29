@@ -17,7 +17,7 @@ from __future__ import annotations
 import numpy as np
 
 from lessons.common.export import write_json
-from lessons.common.seeds import make_rng, seed_everything
+from lessons.common.seeds import seed_everything
 from lessons.m04_transformer.l03_position import experiment
 from lessons.m04_transformer.l03_position.gpt2_positions import (
     MODEL_ID,
@@ -45,10 +45,15 @@ def build_sinusoidal() -> dict:
 
 
 def build_rope() -> dict:
-    """A query and a key, each rotated to every position, and the score for every pair of positions."""
-    rng = make_rng(SEED)
-    q = np.round(rng.normal(size=(1, ROPE_D_HEAD)), 1)
-    k = np.round(rng.normal(size=(1, ROPE_D_HEAD)), 1)
+    """A query and a key, each rotated to every position, and the score for every pair of positions.
+
+    The two vectors are hand-made so that the picture is readable. Every pair of the query has
+    length 1 and points along the first axis. The key is the same vector turned by one position's
+    worth of rotation, which makes the score highest when the key sits exactly one step before
+    the query: a "look at the previous token" head, as a trained model could build it.
+    """
+    q = np.tile([1.0, 0.0], ROPE_D_HEAD // 2)[None, :]  # (1, 8)
+    k = rope(q, np.array([1]), ROPE_BASE)  # (1, 8)
     positions = np.arange(ROPE_POSITIONS)
     q_rotated = rope(np.repeat(q, ROPE_POSITIONS, axis=0), positions, ROPE_BASE)  # (32, 8)
     k_rotated = rope(np.repeat(k, ROPE_POSITIONS, axis=0), positions, ROPE_BASE)  # (32, 8)
@@ -96,7 +101,7 @@ def build_experiment() -> dict:
 def export_offline() -> None:
     """Everything that needs no download."""
     write_json(LESSON, "sinusoidal", build_sinusoidal(), seed=SEED, digits=4)
-    write_json(LESSON, "rope", build_rope(), seed=SEED, digits=4)
+    write_json(LESSON, "rope", build_rope(), seed=SEED, digits=4, meta={"kind": "illustrative"})
     write_json(LESSON, "experiment", build_experiment(), seed=SEED, digits=4)
 
 
