@@ -47,7 +47,7 @@ export function lessonUrlPath(lessonId) {
   return `/${stripPrefix(module).replaceAll('_', '-')}/${stripPrefix(lesson).replaceAll('_', '-')}/`;
 }
 
-/** Normalises what people type: strips "lessons/", trailing slashes and ".mdx". */
+/** Normalizes what people type: strips "lessons/", trailing slashes and ".mdx". */
 export function normalizeLessonId(input) {
   return input
     .replace(/\\/g, '/')

@@ -337,8 +337,15 @@
     font-size: 15px;
   }
   .instrument.is-capture .foot,
-  .instrument.is-capture .prompt {
+  .instrument.is-capture .prompt,
+  .instrument.is-capture .controls {
     display: none;
+  }
+  .instrument.is-capture .screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--sp-5) var(--sp-6);
   }
   .instrument.is-capture .head {
     padding: var(--sp-4) var(--sp-5);
