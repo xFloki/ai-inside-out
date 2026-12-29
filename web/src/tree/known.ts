@@ -44,21 +44,24 @@ function write(known: Set<string>): void {
 }
 
 const TREE_KEY = 'aio:tree:v1';
+let lastLit: string[] | undefined;
 
 /**
  * Remembers which lamps are lit, and returns the ones lit since the last time. None on the first
  * visit: there is nothing to compare with.
  */
 export function newlyLit(lit: string[]): string[] {
+  const now = lit.map(lessonKey);
+  let before = lastLit;
+  lastLit = now;
   try {
-    const before = localStorage.getItem(TREE_KEY);
-    localStorage.setItem(TREE_KEY, JSON.stringify(lit.map(lessonKey)));
-    if (before === null) return [];
-    const old = new Set(parseKnown(before));
-    return lit.filter((id) => !isKnown(old, id));
+    const raw = localStorage.getItem(TREE_KEY);
+    before = raw === null ? undefined : parseKnown(raw);
+    localStorage.setItem(TREE_KEY, JSON.stringify(now));
   } catch {
-    return [];
+    // Storage is blocked: compare with what this page showed.
   }
+  return before ? lit.filter((id) => !before.includes(lessonKey(id))) : [];
 }
 
 export function toggleKnown(lessonId: string): void {
