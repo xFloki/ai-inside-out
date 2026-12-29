@@ -206,13 +206,17 @@
                 {#each bars as e, i (i)}
                   {@const w = Math.max(2, x(e.t_end) - x(e.t_start) - 1)}
                   <rect
-                    class="ghost"
+                    class="ghost {e.kind}"
                     x={x(e.t_start)}
                     y={row(e.agent) + TOP}
                     width={w}
                     height={BAR}
                     rx="2"
-                  />
+                  >
+                    <title>
+                      {`${e.agent}, ${e.kind === 'model' ? 'model call' : 'tool'}: ${e.t_start.toFixed(1)} to ${e.t_end.toFixed(1)} s`}
+                    </title>
+                  </rect>
                   {#if now > e.t_start}
                     <rect
                       class={e.kind}
@@ -221,6 +225,7 @@
                       width={Math.min(w, Math.max(0, x(now) - x(e.t_start)))}
                       height={BAR}
                       rx="2"
+                      pointer-events="none"
                     />
                   {/if}
                 {/each}
@@ -246,7 +251,7 @@
                 {/each}
                 <text x={x(0)} y={height - 4}>0 s</text>
                 <text x={x(longest)} y={height - 4} text-anchor="end">
-                  {longest.toFixed(1)} s, slowest way
+                  {longest.toFixed(1)} s, the slowest way
                 </text>
               </svg>
             {/if}
@@ -258,6 +263,7 @@
                 class="panel"
                 class:is-on={i === k}
                 class:is-final={i === beats.length - 1}
+                class:is-prose={task === 'broad'}
                 aria-hidden={i !== k}
               >
                 {#if i === beats.length - 1}
@@ -312,8 +318,10 @@
     <Legend
       items={[
         { kind: 'neutral', label: 'model call', mark: 'box' },
-        { kind: 'tool', label: 'tool running', mark: 'box' },
-        { kind: 'token', label: 'brief, and context', mark: 'box' },
+        ...(task === 'broad' || !run || run.events.some((e) => e.kind === 'tool')
+          ? [{ kind: 'tool' as const, label: 'tool running', mark: 'box' as const }]
+          : []),
+        { kind: 'token', label: 'brief, context size', mark: 'box' },
         { kind: 'prob', label: 'summary', mark: 'box' },
       ]}
     />
@@ -408,6 +416,10 @@
   .tool {
     fill: var(--c-tool);
   }
+  .ghost.model,
+  .ghost.tool {
+    fill-opacity: 0.18;
+  }
   .message line {
     stroke-width: 2;
   }
@@ -471,6 +483,19 @@
     align-items: center;
     gap: var(--sp-2);
     color: var(--text);
+  }
+  /* On a phone the arrows need the room, and the count says the same as the gauge. */
+  @media (max-width: 700px) {
+    .gauge {
+      display: none;
+    }
+    .panel.is-final .text {
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .panel.is-final.is-prose .text {
+      white-space: pre-wrap;
+    }
   }
   .lamp {
     flex: none;

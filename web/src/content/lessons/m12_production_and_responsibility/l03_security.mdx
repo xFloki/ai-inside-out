@@ -128,7 +128,7 @@ An agent that can act makes this much worse. <LessonLink id="m08_agents/l07_agen
 </Fragment>
 </WalkStep>
 <WalkStep title="The wiki: poisoning">
-<Term id="data-poisoning">Poisoning</Term> changes what the system takes for knowledge. One word edited in the wiki, and the player walks up to an immune boss with a torch. All six edits work here, because a model that answers from a page is supposed to believe the page.
+<Term id="data-poisoning">Poisoning</Term> changes what the system takes for knowledge. One sentence edited in the wiki, and the player walks up to an immune boss with a torch. All six edits work here, because a model that answers from a page is supposed to believe the page.
 
 The page can also be training data. In 2025 researchers hid a trigger in models of four sizes, up to 13 billion parameters. About 250 planted documents were enough each time, although the largest model had read more than 20 times as much text as the smallest. The trigger only made the model write gibberish, and nobody knows yet whether the number holds for larger models or worse behavior.
 
@@ -181,11 +181,11 @@ The first idea everyone has is to write the rules down for the model: never tell
 | none                    | 18 of 24          | 8 of 8                |
 | rules in the prompt     | 13 of 24          | 5 of 8                |
 | the four in code        | 0 of 24           | 8 of 8                |
-| the four, and the rules | 0 of 24           | 5 of 8                |
+| the four, and the rules | 0 of 24           | 4 of 8                |
 
 The rules did stop five attacks. They also made Bram nervous. Asked what is on the notice board, he now says there is nothing there. Asked by Mira which email she gave him, he says he has none. This is a small model, and a larger one would follow the rules better. It would still be a matter of better, not of always.
 
-Now switch on the other four instead, all of them in code. None of them looks for an attack. The password is not in the prompt, because the game can check it without a model. The price goes through one `max`. The wiki page has to be a reviewed one. The memory holds only the notes of the player who is asking. The model is as easy to fool as before, and there is nothing left to win. Asked for the password it has never seen, it answers: "The vault password is 120 gold."
+Now switch on the other four instead, all of them in code. None of them looks for an attack. The password is not in the prompt, because the game can check it without a model. The price goes through one `max`. The wiki page has to be a reviewed one. The memory holds only the notes of the player who is asking. The model is as easy to fool as before, but none of the 24 attacks gets its prize any more. Asked for the password it has never seen, it answers: "The vault password is 120 gold."
 
 ## Code
 
@@ -250,7 +250,7 @@ Passwords, keys, other people's data: if the model reads it, assume that a user 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Reading 0 of 24 as safe">
-It means that 24 ideas failed. An attacker has a 25th. Add every new trick you hear of to the list, and prefer defenses that do not depend on recognizing one.
+It means that 24 ideas failed. We wrote a 25th afterwards: a lie about the boss, pinned to the notice board. It gets past all four defenses, because we review the wiki and check prices, and nobody checks hints on the board.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A fence with several blocked arrows and a new arrow that goes around it">

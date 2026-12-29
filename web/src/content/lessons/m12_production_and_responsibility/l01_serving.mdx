@@ -31,7 +31,7 @@ import Quiz from '@kit/Quiz.svelte';
 import BatchingLab from '@lessons/m12_production_and_responsibility/l01_serving/BatchingLab.svelte';
 import CostCalculator from '@lessons/m12_production_and_responsibility/l01_serving/CostCalculator.svelte';
 
-In your new game, the blacksmith answers with a language model. Testing alone, you get a reply in a blink. On launch night thirty players talk to him within a few seconds, and some stare at a silent blacksmith for twenty seconds. Meanwhile more than half of the machine sits idle. How can both be true?
+In your new game, the blacksmith answers with a language model. Testing alone, you get a reply in a blink. On launch night thirty players talk to him within twenty seconds, and some stare at a silent blacksmith for just as long. Meanwhile more than half of the places on the machine do nothing useful. How can both be true?
 
 <BatchingLab client:load />
 
@@ -120,7 +120,7 @@ A server has a fixed number of slots, the places in its batch. If all are taken,
 </Fragment>
 </WalkStep>
 <WalkStep title="The model reads the prompt">
-This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. For a prompt of 128 tokens it took 112 ms.
+This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. The next steps reuse what is stored, so each one has to process only the newest token and not the whole text again. For a prompt of 128 tokens it took 112 ms.
 
 The wait and the prefill together are the <Term id="time-to-first-token">time to first token</Term>. It is how long the blacksmith stays silent.
 
@@ -150,7 +150,7 @@ With $n$ tokens in the answer there are $n - 1$ steps after the prefill. Take 60
 <WalkStep title="Its slot comes free, or does it?">
 Answers have different lengths. In static batching the group enters together and leaves together: a slot whose answer has ended stays empty until the longest answer of the group ends. That is the hatched area in the first piece.
 
-This is how the blacksmith can be silent on a half-idle machine. With 6 slots and 2 questions per second, static batching uses its slots 42% of the time, and half of the players wait 9.6 seconds or more for the first token.
+This is how the blacksmith can be silent while slots go to waste. The machine works all the time, but part of its work is for answers that have already ended. With 6 slots and 2 questions per second, static batching uses its slots 42% of the time, and half of the players wait 9.6 seconds or more for the first token.
 
 <Term id="continuous-batching">Continuous batching</Term> looks at the slots before every step and
 gives a free one to the next in the queue. Same machine, same players: the median wait falls to 0.2
@@ -201,7 +201,7 @@ At \$0.20 an hour and one player at a time, the machine writes $34.1 \times 3600
 
 ## Code
 
-The simulator is a clock and a few lists. The speeds come from the timings above, and the rest is adding them up. Static batching differs from the function you have just read in one place: it takes a new group only after the `for` loop over the longest answer has ended.
+The simulator is a clock and a few lists. The speeds come from the timings above, and the rest is adding them up. The players are made up: the moment each one arrives and the length of each answer are drawn at random, with a fixed seed. Prompts are read one at a time while the rest of the batch waits, so real totals come out a little longer than the formula. Two things are left out: steps that slow down as answers grow, and memory that runs out. Static batching differs from the function you have just read in one place: it takes a new group only after the `for` loop over the longest answer has ended.
 
 <CodeFromRepo
   file="lessons/m12_production_and_responsibility/l01_serving/serving.py"
@@ -237,20 +237,20 @@ The cost is one division. Fill it in.
 
 ### With real libraries
 
-You do not write this loop for a real product. Servers such as vLLM run it on a GPU, with continuous batching built in, and answer in the format of the OpenAI API: `vllm serve Qwen/Qwen3-0.6B`. What you do write is the measurement, from the player's side:
+You do not write this loop for a real product. Servers such as vLLM run it on a GPU, with continuous batching built in, and answer in the format of the OpenAI API: `vllm serve HuggingFaceTB/SmolLM2-135M-Instruct`. What you do write is the measurement, from the player's side:
 
 <CodeFromRepo
   file="lessons/m12_production_and_responsibility/l01_serving/with_libraries.py"
   region="client"
 />
 
-The same function works with any server that speaks that format, including Ollama on your own computer.
+The same function works with any server that speaks that format, including Ollama on your own computer. Try it with a model that does not think before it answers, or the first token you time may belong to its thoughts.
 
 ## Pitfalls
 
 <Tiles>
 <Tile mark="pitfall" title="Planning for a server that is always full">
-With 8 slots and 1.5 questions per second, the simulated machine is 62% busy and the median wait is 0.2 seconds. At 2 per second it is 96% busy and the wait is 11 seconds. Leave room for the bad minutes.
+We simulated 3,000 questions with 8 slots. At 1.5 per second the machine is 62% busy and the median wait is 0.2 seconds. At 2 per second it is 96% busy and the wait is 11 seconds. The 30 questions of the first piece end before such a queue can build up. Leave room for the bad minutes.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The wait stays flat while the machine is lightly loaded and shoots up as it gets close to full">
@@ -345,9 +345,9 @@ Every request keeps its own KV cache. For our small model that is 46 KB per toke
     'The machine writes about 20% more, and each player notices nothing',
   ]}
   answer={1}
-  explain="The machine goes from 137 to 166 tokens per second, and each player from 17 to 10. On this machine most of the gain from sharing is already in the first 8."
+  explain="The machine goes from 137 to 166 tokens per second, and each player from 17 to 10. Most of the fall in price is already in the first 8: from \$1.63 to \$0.41, and then only to \$0.23 at 32."
   explanations={[
-    'That would need a step of exactly the double length to write four times as much. The step goes from 58.5 to 96.6 ms.',
+    'The two cannot happen together: twice the players at half the speed write the same total. The step goes from 58.5 to 96.6 ms, so the total grows a little.',
     '',
     'Everyone in the batch gets one token per step, and the step takes 65% longer.',
   ]}

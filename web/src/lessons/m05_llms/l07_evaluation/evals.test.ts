@@ -73,12 +73,44 @@ describe('claims the page makes', () => {
     return score('smollm2-135m') - score('gpt2');
   };
 
-  it('a 20-question exam often puts GPT-2 ahead of SmolLM2 135M', () => {
-    const wins = Array.from({ length: 30 }, (_, s) => lead(20, s)).filter((d) => d < 0).length;
+  it('a 20-question exam often puts SmolLM2 135M ahead of GPT-2', () => {
+    const wins = Array.from({ length: 30 }, (_, s) => lead(20, s)).filter((d) => d > 0).length;
     expect(wins).toBeGreaterThanOrEqual(4);
   });
 
-  it('starts from an exam that GPT-2 does not win, so the goal is not met on arrival', () => {
-    expect(lead(200, 0)).toBeGreaterThan(0);
+  it('starts from an exam that SmolLM2 does not win, so the goal is not met on arrival', () => {
+    expect(lead(200, 0)).toBeCloseTo(-0.02, 6);
+  });
+
+  it('another scoring rule reverses the ranking', () => {
+    expect(results.accuracy_per_token['gpt2'].all).toBeCloseTo(0.685, 6);
+    expect(results.accuracy_per_token['smollm2-135m'].all).toBeCloseTo(0.775, 6);
+  });
+
+  it('GPT-2 loses only capitals under the per-token rule: 34 right become 11', () => {
+    const { capitals, ...others } = results.accuracy_per_token['gpt2'];
+    expect(Math.round(capitals * 40)).toBe(11);
+    for (const task of ['antonyms', 'categories', 'agreement', 'arithmetic']) {
+      const before = results.questions.flatMap((q, i) =>
+        q.task === task ? [correctAnswers(results, 'gpt2')[i]] : [],
+      );
+      expect(others[task]).toBeCloseTo(mean(before), 6);
+    }
+  });
+
+  it('every model is right about 99% of the time above 80% confidence', () => {
+    for (const { bins } of Object.values(results.summary))
+      expect(Math.round(bins[4].accuracy! * 100)).toBeGreaterThanOrEqual(99);
+  });
+
+  it('quotes the arithmetic interval and the 60 to 80% band correctly', () => {
+    const arithmetic = results.questions.flatMap((q, i) => (q.task === 'arithmetic' ? [i] : []));
+    expect(mean(arithmetic.map((i) => correctAnswers(results, 'gpt2')[i]))).toBe(0.275);
+    const band = results.summary['qwen3-0.6b'].bins[3];
+    expect([
+      band.count,
+      Math.round(band.accuracy! * 100),
+      Math.round(band.confidence! * 100),
+    ]).toEqual([11, 55, 72]);
   });
 });

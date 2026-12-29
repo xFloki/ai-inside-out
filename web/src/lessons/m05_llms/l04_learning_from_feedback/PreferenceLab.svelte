@@ -221,6 +221,9 @@
       {:else if step === 0}
         Step 0. The policy is a copy of the reference, so every margin h is 0 and every pair costs
         ln 2 = 0.69 for any β.
+      {:else if conflict && pairs.length === 2}
+        Step {step}. The two pairs ask for opposite things and nothing else is asked, so their
+        pushes cancel and the policy stays at the reference.
       {:else if conflict}
         Step {step}. Two pairs ask for opposite things, so neither can be satisfied and the loss
         ends at {fmt(history.loss[STEPS])}. Their two replies are tied together, and the other pairs

@@ -47,6 +47,8 @@ const width = Number(viewBox.trim().split(/[\s,]+/)[2]);
 if (!Number.isFinite(width) || width <= 0) {
   throw new Error(`Sketch: viewBox "${viewBox}" is not "min-x min-y width height".`);
 }
+/** Label size on phones, in viewBox units: about 11px once the drawing has shrunk to a 312px column. */
+const phoneText = Math.min(16, Math.max(12, (11 * width) / 312)).toFixed(1);
 ---
 
 <figure class="sketch">
@@ -55,7 +57,7 @@ if (!Number.isFinite(width) || width <= 0) {
     viewBox={viewBox}
     role="img"
     aria-label={alt}
-    style={stretch ? undefined : `max-width: ${width}px`}
+    style={`--sketch-text: ${phoneText}px${stretch ? '' : `; max-width: ${width}px`}`}
   >
     <slot />
   </svg>

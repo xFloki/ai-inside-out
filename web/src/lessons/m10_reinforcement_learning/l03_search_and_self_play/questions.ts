@@ -19,15 +19,15 @@ export default defineQuestions([
     type: 'choice',
     id: 'why-most-visited',
     question:
-      'After 500 simulations, move A has been visited 300 times and scores 0.62 on average. Move B has been visited 3 times and scores 1.0. Which does the search play?',
+      'After 500 simulations, move A has been visited 160 times and scores 0.58 on average. Move B has been visited 120 times and scores 0.60 after a lucky streak. Which does the search play?',
     options: [
-      'A, because its average rests on many games',
+      'A, because it has the most visits',
       'B, because its average is higher',
       'It cannot decide',
     ],
     answer: 0,
     explain:
-      'Three lucky games are weak evidence. The search kept coming back to A because it kept holding up, so the visits themselves are the vote.',
+      'The search plays the most visited move. An average jumps with a few lucky games, while visits only pile up on a move that keeps holding up.',
   },
   {
     type: 'choice',

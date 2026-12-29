@@ -3,7 +3,7 @@
     uv run python -m lessons.m10_reinforcement_learning.l03_search_and_self_play.export
 
 Writes to web/public/data/m10_reinforcement_learning/l03_search_and_self_play/. Running it twice
-gives identical files. Takes about a minute on four CPU cores.
+gives identical files. Takes about 40 seconds on four CPU cores.
 """
 
 from __future__ import annotations

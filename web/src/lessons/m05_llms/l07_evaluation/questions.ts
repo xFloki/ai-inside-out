@@ -24,6 +24,6 @@ export default defineQuestions([
     answer: 35,
     tolerance: 0.5,
     explain:
-      'Guessing gets 60 × 1/4 = 15 of the first kind and 40 × 1/2 = 20 of the second: 35 of 100. A score of 35% on this exam means nothing was learned.',
+      'Guessing gets 60 × 1/4 = 15 of the first kind and 40 × 1/2 = 20 of the second: 35 of 100. A score near 35% on this exam is no evidence that the model learned anything.',
   },
 ]);
