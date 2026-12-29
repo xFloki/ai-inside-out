@@ -104,8 +104,8 @@ AFTER = {
         "yesterday, so you should have it within a week or so."
     ),
     "Norway": (
-        "I can't tell from here whether we can send a parcel to Norway, so I have passed your "
-        "question on. A person will write back within a day."
+        "Our policies don't say whether we ship to Norway. A person will write back within a day "
+        "to tell you."
     ),
     "changed mind": (
         "Almost. If the mug is unused and you return it within 30 days, we refund the price "
