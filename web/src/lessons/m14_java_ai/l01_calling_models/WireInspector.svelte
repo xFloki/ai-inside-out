@@ -250,13 +250,13 @@
     gap: var(--sp-4);
     margin-top: var(--sp-3);
     /* Room for the longest request, so the transport does not move between steps. */
-    min-height: 31rem;
+    min-height: 31.5rem;
     align-content: start;
   }
   @media (max-width: 760px) {
     .panels {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 54rem;
+      min-height: 49.5rem;
     }
     .panels .history {
       min-height: 0;

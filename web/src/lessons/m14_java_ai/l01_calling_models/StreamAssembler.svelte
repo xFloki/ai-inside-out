@@ -133,7 +133,6 @@
   {/if}
 
   {#snippet readout()}
-    <Readout label="events" value={`${index + 1} / ${events.length}`} />
     <Readout label="text pieces" value={String(pieces.length)} kind="prob" />
     <Readout
       label="input tokens"
