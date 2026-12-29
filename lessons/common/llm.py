@@ -421,13 +421,37 @@ class LocalLLM(LLM):
         self._tokenizer: Any = None
         self._network: Any = None
 
+    def _load_tokenizer(self) -> None:
+        if self._tokenizer is None:
+            transformers = _require("transformers", "LocalLLM")
+            self._tokenizer = transformers.AutoTokenizer.from_pretrained(self.model)
+
     def _load(self) -> None:
         if self._network is not None:
             return
+        self._load_tokenizer()
         transformers = _require("transformers", "LocalLLM")
-        self._tokenizer = transformers.AutoTokenizer.from_pretrained(self.model)
         network = transformers.AutoModelForCausalLM.from_pretrained(self.model)
         self._network = network.to(self.device).eval()
+
+    def render_prompt(self, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> str:
+        """The exact text the model reads for these messages and tools."""
+        self._load_tokenizer()
+        return self._tokenizer.apply_chat_template(
+            self.to_template_messages(messages),
+            tools=[_openai_tool(tool) for tool in tools] or None,
+            add_generation_prompt=True,
+            enable_thinking=self.thinking,
+            tokenize=False,
+        )
+
+    def count_tokens(self, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> int:
+        """How long that prompt is in tokens: the unit a context window is measured in.
+
+        Only the tokenizer is needed, so this is fast and does not load the weights.
+        """
+        prompt = self.render_prompt(messages, tools)
+        return len(self._tokenizer(prompt)["input_ids"])
 
     @staticmethod
     def to_template_messages(messages: Sequence[Message]) -> list[dict[str, Any]]:
@@ -458,13 +482,7 @@ class LocalLLM(LLM):
         self._load()
         # region: local_chat
         # 1. Messages and tool schemas become one long string: the prompt.
-        prompt = self._tokenizer.apply_chat_template(
-            self.to_template_messages(messages),
-            tools=[_openai_tool(tool) for tool in tools] or None,
-            add_generation_prompt=True,
-            enable_thinking=self.thinking,
-            tokenize=False,
-        )
+        prompt = self.render_prompt(messages, tools)
         inputs = self._tokenizer(prompt, return_tensors="pt").to(self.device)
         n_prompt = inputs["input_ids"].shape[1]
 
