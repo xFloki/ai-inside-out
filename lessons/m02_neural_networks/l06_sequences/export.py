@@ -3,7 +3,7 @@
     uv run python -m lessons.m02_neural_networks.l06_sequences.export
 
 Reads the checkpoint written by `train.py` (and trains first if there is none,
-about 2 minutes). Writes to web/public/data/m02_neural_networks/l06_sequences/:
+two to four minutes). Writes to web/public/data/m02_neural_networks/l06_sequences/:
 
 * ``models.json``: the three trained models (size, validation loss, a text sample)
   and, for four lines of Shakespeare none of them saw in training, what each
@@ -173,12 +173,14 @@ def space_unit(model: training.CharModel, chars: list[str], val_ids: torch.Tenso
     flag = after_space - after_space.mean()
     correlation = (centered * flag[:, None]).mean(axis=0) / (centered.std(axis=0) * flag.std())
     unit = int(np.abs(correlation).argmax())
+    flips = states[after_space].mean(axis=0) * states[~after_space].mean(axis=0) < 0
     return {
         "unit": unit,
         "correlation": float(correlation[unit]),
         "mean_after_space": float(states[after_space, unit].mean()),
         "mean_elsewhere": float(states[~after_space, unit].mean()),
         "n_chars": SPACE_UNIT_CHARS,
+        "n_tracking": int(((np.abs(correlation) > 0.5) & flips).sum()),
     }
 
 

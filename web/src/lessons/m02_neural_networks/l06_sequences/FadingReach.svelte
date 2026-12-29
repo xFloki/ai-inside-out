@@ -1,6 +1,6 @@
 <!--
   FadingReach: how much a character that lies d steps back still influences a
-  prediction, averaged over 200 windows of text the models never trained on.
+  prediction, the geometric mean over 200 windows of text the models never trained on.
   One curve per model, from fading.json.
 -->
 <script lang="ts">
