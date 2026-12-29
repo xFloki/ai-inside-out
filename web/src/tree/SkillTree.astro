@@ -6,6 +6,9 @@
  * Without JavaScript every lamp is a plain link to its lesson.
  */
 import DetailPanel from '@/roadmap/DetailPanel.astro';
+import { curriculum } from '@/data/curriculum';
+import { getModuleQuestions, moduleTestHref } from '@/lib/course';
+import { moduleHref } from '@core/paths';
 import { getTree, LANE, LINE, narrowPath, UNIT, widePath } from './build';
 
 const tree = await getTree();
@@ -22,6 +25,16 @@ const data = {
   ),
 };
 const total = tree.order.length;
+// Modules with a test page in this build.
+const tested = new Set<string>();
+for (const { id } of curriculum) {
+  if ((await getModuleQuestions(id)).length > 0) tested.add(id);
+}
+/** The projects stand with what they build on, but their module has a page and a test too. */
+const drawn = new Set(tree.titled.map((group) => group.id));
+const others = curriculum.filter(
+  (mod) => !drawn.has(mod.id) && mod.lessons.some((lesson) => tree.stops[lesson.id]),
+);
 const rails = tree.edges.filter((edge) => edge.hangs);
 /** Lessons that also build on another module. */
 const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => edge.to));
@@ -80,6 +93,13 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
         </span>{' '}
         A project
       </li>
+      <li>
+        <svg class="target" viewBox="0 0 12 12" width="16" height="16" aria-hidden="true">
+          <circle cx="6" cy="6" r="4.25" />
+          <circle cx="6" cy="6" r="1" />
+        </svg>
+        Module test
+      </li>
     </ul>
     <p class="hint">
       Pick a lamp to see everything it builds on. A dotted end above a lamp means that some of it is
@@ -112,18 +132,29 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     </svg>
 
     {tree.parts.map((part, i) => (
-      <h2 style={`--row: ${part.row}; --at: ${part.line}`}>
+      <h3 style={`--row: ${part.row}; --at: ${part.line}`}>
         <span class="n">{i + 1}</span> {tree.partTitles[part.id]}
-      </h2>
+      </h3>
     ))}
     {tree.titled.map((group) => (
       <section aria-labelledby={`tree-${group.id}`}>
-        <h3
+        <h4
           id={`tree-${group.id}`}
           style={`--col: ${group.col}; --row: ${group.row}; --at: ${group.line}`}
         >
-          {group.title} <span class="tally" data-tally={group.id} />
-        </h3>
+          <a href={moduleHref(group.id)}>{group.title}</a>
+          <span class="tally" data-tally={group.id} />
+          {tested.has(group.id) && (
+            <a class="test" href={moduleTestHref(group.id)} data-module-test={group.id}>
+              <svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true">
+                <circle cx="6" cy="6" r="4.25" />
+                <circle cx="6" cy="6" r="1" />
+              </svg>
+              <span class="visually-hidden">Test: {group.title}</span>
+              <span data-test-best />
+            </a>
+          )}
+        </h4>
         <ol>
           {group.stops.map(({ id, title, href }) => {
             const { col, row, lane, line } = tree.places[id];
@@ -158,6 +189,19 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     ))}
   </div>
 
+  {others.map((mod) => (
+    <p class="others">
+      The projects also have <a href={moduleHref(mod.id)}>a page of their own</a>
+      {tested.has(mod.id) && (
+        <>
+          {' '}
+          and <a href={moduleTestHref(mod.id)}>a test</a>
+        </>
+      )}
+      .
+    </p>
+  ))}
+
   <DetailPanel>
     <p class="mine" slot="before" data-mine aria-live="polite"></p>
     <button type="button" class="know" data-know aria-pressed="false">
@@ -172,6 +216,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
 </div>
 
 <script>
+  import { initProgressMarks } from '@/components/progress-marks';
   import { explore, type Item } from '@/roadmap/explore';
   import { readProgress } from '@kit/exercises/progress';
   import { newlyLit, onKnown, readKnown, toggleKnown } from './known';
@@ -223,7 +268,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
         const lit = mine.filter((node) => isLit(states[node.dataset.stop ?? ''])).length;
         const full = lit === mine.length;
         tally.textContent = full ? `All ${lit} lit` : lit ? `${lit} of ${mine.length}` : '';
-        tally.closest('h3')?.toggleAttribute('data-full', full);
+        tally.closest('h4')?.toggleAttribute('data-full', full);
       }
       const lit = order.filter((id) => isLit(states[id])).length;
       find('lit').textContent = String(lit);
@@ -244,7 +289,9 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
       celebrate();
     };
     /** What lit up since the last look flashes once, and then what it opened. */
+    let inView = false;
     const celebrate = () => {
+      if (!inView) return;
       const fresh = newlyLit(order.filter((id) => isLit(states[id])));
       const opened = order.filter(
         (id) => states[id].glow === 'open' && graph[id].some((need) => fresh.includes(need)),
@@ -273,6 +320,16 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     });
     paint();
     onKnown(paint);
+    // The tree sits far down the page: what is new waits until the learner gets there.
+    const watch = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      watch.disconnect();
+      inView = true;
+      celebrate();
+    });
+    watch.observe(find('score'));
+    // The best score of each module test, and the reset under the tree.
+    initProgressMarks();
   }
 </script>
 
@@ -451,22 +508,22 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
   .wide {
     display: none;
   }
-  h2,
   h3,
+  h4,
   .node {
     position: absolute;
     top: calc(var(--at) * var(--line));
     height: var(--line);
   }
-  h2,
-  h3 {
+  h3,
+  h4 {
     display: flex;
     align-items: end;
     gap: var(--sp-3);
     padding-bottom: var(--sp-1);
     line-height: 1.15;
   }
-  h2 {
+  h3 {
     right: 0;
     left: 0;
     align-items: center;
@@ -475,7 +532,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     border-top: 1px solid var(--rule-strong);
     font-size: var(--fs-3);
   }
-  h3 {
+  h4 {
     font-size: var(--fs-2);
   }
   .n {
@@ -489,6 +546,35 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     font-size: var(--fs-1);
     font-weight: 600;
     font-variant-numeric: lining-nums;
+  }
+  h4 a {
+    text-decoration: none;
+  }
+  h4 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+  }
+  .test {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-1);
+    margin: calc(-1 * var(--sp-1));
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .test circle,
+  .target circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .others {
+    padding-top: var(--sp-5);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
   }
   .tally {
     font-family: var(--font-body);
@@ -540,7 +626,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     height: 0.7rem;
     border-left: 2px dotted var(--ink-3);
   }
-  h3[data-full] {
+  h4[data-full] {
     text-shadow: 0 0 0.9rem color-mix(in oklab, var(--ink) 55%, transparent);
   }
   .news {
@@ -621,9 +707,9 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     box-shadow: inset 0 0 0 2.5px var(--paper);
   }
 
-  @media (min-width: 70rem) {
+  @media (min-width: 76rem) {
     .canvas {
-      --pitch: 6rem;
+      --pitch: 6.4rem;
       height: calc(var(--rows) * var(--pitch));
     }
     .narrow {
@@ -634,20 +720,20 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
       width: 100%;
       height: 100%;
     }
-    h2,
     h3,
+    h4,
     .node {
       top: calc(var(--row) * var(--pitch));
       height: auto;
     }
-    h2 {
+    h3 {
       padding-top: var(--sp-3);
       font-size: var(--fs-4);
     }
     .node {
       left: calc(var(--col) / var(--cols) * 100%);
     }
-    h3 {
+    h4 {
       left: calc(var(--col) / var(--cols) * 100% + 0.6rem);
       padding: 0;
       white-space: nowrap;

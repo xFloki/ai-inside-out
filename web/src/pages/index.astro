@@ -3,11 +3,11 @@
  * The landing page. It opens with a live piece (one sentence going through
  * GPT-2, with real numbers from the m04 exports), shows one idea of the course
  * in its three forms, then the pieces that can be played now, the data
- * palette, and the course map.
+ * palette, and the course as a tree that lights up with the learner's progress.
  */
 import { Code } from 'astro:components';
 import Base from '@/layouts/Base.astro';
-import CourseMap from '@/components/CourseMap.astro';
+import ProgressReset from '@/components/ProgressReset.astro';
 import PieceGallery from '@/components/landing/PieceGallery.astro';
 import FilmThumb from '@/components/FilmThumb.astro';
 import { findFilm } from '@/lib/films';
@@ -18,6 +18,7 @@ import { PLATE_NAMES, type FlatKind } from '@/components/landing/plates';
 import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
 import RoutePicker from '@/routes/RoutePicker.astro';
+import SkillTree from '@/tree/SkillTree.astro';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
 import { href, lessonHref, moduleHref, REPO_URL, repoUrl } from '@core/paths';
@@ -257,13 +258,13 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     <Palette />
   </section>
 
-  <section class="page block">
+  <section class="page block" id="course">
     <div class="course-head">
       <div>
         <h2>The course</h2>
         <p class="how">
-          Start at the top and go down, or jump to what you need. ★ marks the pieces that get the
-          most care, and ★★ the flagship.
+          Every lamp is a lesson, tied to the ones it builds on. Finish its exercises and it lights
+          up. Nothing is locked: open any lesson you like.
         </p>
       </div>
       <dl class="counts">
@@ -281,7 +282,8 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
         </div>
       </dl>
     </div>
-    <CourseMap />
+    <SkillTree />
+    <ProgressReset />
   </section>
 
   <section class="page block">
@@ -462,6 +464,9 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     }
   }
 
+  #course {
+    scroll-margin-top: 5rem;
+  }
   .course-head {
     display: flex;
     flex-wrap: wrap;

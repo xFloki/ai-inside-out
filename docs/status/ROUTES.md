@@ -35,11 +35,13 @@ second reader has looked since.
   "Next" links still follow the course order.
 - **Review.** One fresh reader, 4 must-fix findings, fixed and tested by the author.
 
-## Skill tree (`/tree/`, code in `web/src/tree/`)
+## Skill tree (on the landing page, `/#course`; code in `web/src/tree/`)
 
 - **What it is.** Every lesson with a page as a lamp, tied to the ones it builds on. It lights when
   its exercises are done or the learner says they know it. The drawing is worked out from each
   page's `prerequisites`, so new lessons join by themselves.
+- **Place.** It replaces the lesson list (`CourseMap.astro`) and keeps its links to module pages and
+  tests and the progress reset (`ProgressReset.astro`). The star marks are gone from the page.
 - **Two drawings.** Wide: small trees side by side. Narrow: one line with branches; there a lesson
   hangs only from the last one it needs in its module, and the panel names the rest.
 - **Stores.** Progress is only read, through the kit. "I know this already" is `aio:known:v1`, and
