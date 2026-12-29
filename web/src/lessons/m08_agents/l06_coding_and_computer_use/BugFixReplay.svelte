@@ -14,6 +14,7 @@
   import { loadData } from '@core/data';
   import { shortenRules, testNames, toTurns, type Replay } from './replay';
 
+  const exact = (n: number) => n.toLocaleString('en-US'); // the prose quotes exact counts
   const LESSON = 'm08_agents/l06_coding_and_computer_use';
   const CALLS = 9;
   const tl = new Timeline({ duration: CALLS * 2, steps: CALLS });
@@ -24,7 +25,9 @@
   });
 
   const turns = $derived(replay ? toTurns(replay.steps) : []);
-  const k = $derived(Math.min(tl.step, Math.max(0, turns.length - 1)));
+  // The picture turns at the start of a step, so pressing "next" answers at once.
+  const at = $derived(Math.ceil(tl.t / tl.stepDuration - 1e-6));
+  const k = $derived(Math.min(at, Math.max(0, turns.length - 1)));
   const turn = $derived(turns[k]);
   const names = $derived(replay ? testNames(replay.files['test_paging.py']) : []);
   // The file enters the context when the agent reads it, not before.
@@ -66,7 +69,7 @@
     'A small edit that explains both failures. It looks right. Will all five tests pass?',
     'Both failures are gone and a test that used to pass is now red. Only running the code could show that.',
     'The new message, assert 3 == 2, says what was wrong with the fix. The second edit rounds up.',
-    'Five green. The agent did not decide that it was done: the test run did.',
+    'Five green. Now the agent has evidence that it is done, not just a feeling.',
     'It stops and reports. The report can be checked against the last test run.',
   ];
 </script>
@@ -106,7 +109,7 @@
                 <p class="thought">{t.thought}</p>
                 {#if t.tool}
                   <p class="call">{t.tool}({args(t.args)})</p>
-                  <p class="who">tool result</p>
+                  <p class="who">tool result{t.tool === 'load_skill' ? ', SKILL.md' : ''}</p>
                   <div class="result">{shortenRules(t.result)}</div>
                 {/if}
               </div>
@@ -146,14 +149,14 @@
     <Readout
       label="context"
       hint="tokens, estimated"
-      value={turn ? String(turn.contextTokens) : '…'}
+      value={turn ? exact(turn.contextTokens) : '…'}
       kind="token"
     />
     <Legend
       items={[
         { kind: 'tool', label: 'tool call', mark: 'box' },
         { kind: 'prob', label: 'test passes', mark: 'dot' },
-        { kind: 'grad', label: 'test fails', mark: 'dot' },
+        { kind: 'grad', label: 'test fails', mark: 'box' },
       ]}
     />
   {/snippet}
@@ -169,7 +172,7 @@
   }
   .bench {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: var(--sp-5);
     font-family: var(--font-mono);
     font-size: var(--fs-0);
@@ -199,9 +202,9 @@
     padding: var(--sp-2) 0;
     border: 1px solid var(--line);
     border-radius: var(--r-chip);
-    overflow-x: auto;
     min-height: 23rem;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     color: var(--text);
     font-size: var(--fs-00);
     line-height: 1.55;
@@ -211,14 +214,14 @@
   }
   .line {
     display: block;
-    width: max-content;
-    min-width: 100%;
-    padding-right: var(--sp-2);
+    padding: 0 var(--sp-2) 0 2.4em;
+    text-indent: -2.4em; /* a long line continues under its own code, not under the number */
   }
   .line .n {
     display: inline-block;
     width: 2.4em;
     padding-right: 0.8em;
+    text-indent: 0;
     text-align: right;
     color: var(--text-3);
   }
@@ -272,6 +275,15 @@
     color: var(--text-2);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  @media (max-width: 820px) {
+    .result {
+      max-height: 11rem;
+      overflow-y: auto;
+    }
+    .code {
+      min-height: 0;
+    }
   }
 
   .tests {

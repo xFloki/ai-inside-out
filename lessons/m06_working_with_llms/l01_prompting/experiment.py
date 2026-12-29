@@ -101,18 +101,23 @@ def main() -> None:
         print(f"{key:<50} {s.usable:>6} {s.correct:>7} {s.mentions:>8}")
 
     if os.environ.get("AIO_LLM", "scripted") == "scripted":
-        print("\nSet AIO_LLM=local to run three of these prompts live on your machine.")
+        print("\nSet AIO_LLM=local to run three of the prompts live on your machine.")
         return
     llm = get_llm()
-    print(f"\nLive on {llm.model}, first 8 messages:")
-    subset = TICKETS[:8]
+    print(f"\nLive on {llm.model}, all {len(TICKETS)} messages:")
     for parts in (
-        PromptParts(),
-        PromptParts(instruction=True),
         PromptParts(instruction=True, format=True),
+        PromptParts(instruction=True, definitions=True, format=True),
+        PromptParts(role=True, instruction=True, definitions=True, examples=True, format=True),
     ):
-        s = score(run(llm, parts, subset), subset)
-        print(f"{parts.key:<50} {s.usable:>6} {s.correct:>7} {s.mentions:>8}")
+        replies = [llm.chat(build_messages(parts, t.text), max_tokens=MAX_TOKENS) for t in TICKETS]
+        s = score([reply.text for reply in replies])
+        tokens = sum(reply.usage.input_tokens for reply in replies) / len(replies)
+        print(
+            f"{parts.key:<50} {s.usable:>6} {s.correct:>7} {s.mentions:>8}"
+            f"  {tokens:.0f} prompt tokens",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

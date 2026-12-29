@@ -50,10 +50,10 @@ LICENSES = {
     "tinyllama": "Apache-2.0",
 }
 NOTES = {
-    "smollm2": "ChatML. Adds a default system prompt when you give none.",
-    "qwen3": "ChatML, with other token ids: the same text is a different stream for another model.",
-    "phi3": "Each role marker is one special token.",
-    "tinyllama": "Role markers are plain text. Only the end-of-turn marker is a special token.",
+    "smollm2": "SmolLM2 uses the ChatML format, and adds a system prompt of its own when you give none.",
+    "qwen3": "Qwen3 uses ChatML too, with other token ids, so the same text is a different stream.",
+    "phi3": "In Phi-3 each role marker is one special token.",
+    "tinyllama": "In TinyLlama the role markers are plain text. Only the end-of-turn marker is special.",
 }
 
 

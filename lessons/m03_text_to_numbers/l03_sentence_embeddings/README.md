@@ -77,9 +77,13 @@ What the exported results show, all on real vectors:
 
 ## Go deeper
 
-- Reimers and Gurevych, _Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks_ (2019).
-  The paper that made sentence vectors from transformers practical.
+- Reimers and Gurevych, _Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks_ (2019),
+  [arXiv:1908.10084](https://arxiv.org/abs/1908.10084). The paper that made sentence vectors from
+  transformers practical.
 - Wang et al., _MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of
-  Pre-Trained Transformers_ (2020). Where the small model comes from.
+  Pre-Trained Transformers_ (2020), [arXiv:2002.10957](https://arxiv.org/abs/2002.10957). Where
+  the small model comes from.
+- The [model card of all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2):
+  training pairs, batch size and the 256-token limit.
 - The [Sentence Transformers documentation](https://sbert.net): the library used in the
   "with real libraries" part.

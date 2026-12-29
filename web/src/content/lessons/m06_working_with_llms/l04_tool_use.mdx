@@ -6,7 +6,7 @@ order: 4
 block: B06
 level: core
 prerequisites: [m06_working_with_llms/l01_prompting, m06_working_with_llms/l02_structured_output]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -48,11 +48,11 @@ One round of tool use has six steps. Follow them in the piece with **One call** 
 
 **2. The chat template turns everything into one string.** The model reads text and nothing else. Open the `system` line in the raw text: your instructions come first, then both tool descriptions as JSON between `<tools>` tags, then a short instruction on how to ask for one. Of the 1,164 characters in the first prompt, 29 are the question.
 
-**3. The model writes a tool call.** This model was trained to ask for a tool by writing a JSON object between `<tool_call>` tags. Those are ordinary tokens, produced one at a time like any other text. Nothing has run yet. The reply ends with the stop reason `tool_use`.
+**3. The model writes a tool call.** This model was trained to ask for a tool by writing a JSON object between `<tool_call>` tags. Those are ordinary tokens, produced one at a time like any other text. Nothing has run yet. Your code finds the tags and gives the reply a stop reason, a short code for why it ended: here `tool_use`.
 
 **4. Your code checks the call and runs it.** The JSON is parsed, the name is looked up, the arguments are compared with the schema, and only then is the function called. Whatever it returns is turned into text. If it fails, the error message is the text.
 
-**5. The result goes back.** In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here the order of the results is all that links them.
+**5. The result goes back.** In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here only their order, and what each result says, links them. It also puts results in a `user` message, because they come from outside the model.
 
 **6. You call the model again.** It reads the whole conversation, including the result. If the new reply contains another tool call, you go back to step 4. If it contains none, that reply is the answer and the loop ends.
 
@@ -60,13 +60,13 @@ Each prompt ends with an empty `<think>` block. That is this model's switch for 
 
 ### The model decides, and it can decide wrong
 
-Tools are offered, not forced. Pick **No tool**: asked for the capital of France, the model answers in 8 tokens and your code runs nothing.
+In this loop tools are offered, not forced. Pick **No tool**: asked for the capital of France, the model answers in 8 tokens and your code runs nothing.
 
-Now pick **Missed call**. The question is "How many degrees warmer is Cairo than Oslo right now?" It needs two lookups. This 1.7-billion-parameter model replies that it cannot know without current weather data, although the tool that provides it is described a few lines above in its own prompt.
+Now pick **Missed call**. The question is "How many degrees warmer is Cairo than Oslo right now?" It needs two lookups. This model, Qwen3-1.7B (1.7 billion parameters, always taking the most likely token), replies that it cannot know without current weather data, although the tool that provides it is described a few lines above in its own prompt.
 
 **Asked clearly** is the same task with the lookups spelled out. The model writes two calls in one reply, reads 31 and −4, and answers 35.
 
-Whether to call a tool is a prediction, like every other token the model writes. Larger models miss far less often than this one, and none are guaranteed not to. That is also the full answer to the opening question. The assistant does not check the weather. It asks for it in text, and a program you control does the checking.
+Whether to call a tool is a prediction, like every other token the model writes. Larger models are generally better at it, and none is guaranteed to call a tool every time it should. That is also the full answer to the opening question. The assistant does not check the weather. It asks for it in text, and a program you control does the checking.
 
 ## Code
 
@@ -136,7 +136,7 @@ A hosted API does the rendering and the parsing on its side and hands you struct
 - **Letting a tool error crash the loop.** An exception ends the conversation. Returned as a result, the same error is something the model can explain or fix. Pick **Tool fails** and read the answer.
 - **No turn limit.** A model can keep asking for tools forever, and every round costs a full read of the conversation. `run_tool_loop` stops after 6 model calls.
 - **Vague descriptions.** The name, the description and the schema are all the model knows about a tool. "Get data" invites wrong calls and missed calls. Say what the tool returns and when to use it.
-- **Assuming the tool was called.** In **Missed call** the model answered without it. If an answer must come from a tool, check in code that the call happened.
+- **Assuming the tool was called.** In **Missed call** the model answered without it. If an answer must come from a tool, check in code that the call happened. Some hosted APIs can also require a call, for example with `tool_choice` on the Claude models that support forcing (December 2026).
 - **Too many tools.** Every description is sent on every call. Two small tools already make up most of the 277 tokens in these prompts.
 
 ## Check yourself

@@ -911,12 +911,7 @@
         ? `${axes && xLabel ? xLabel : 'x'} ${fmtAuto(p.x)}  ${axes && yLabel ? yLabel : 'y'} ${fmtAuto(p.y)}`
         : '';
     const r = Math.max(4.5, (p.r ?? 4) + 1);
-    // Size from the mono metrics, to keep the box inside the map.
-    const w =
-      Math.max(monoWidth(name), group ? monoWidth(group.label) + 16 : 0, monoWidth(coords)) + 22;
     const h = [name, group, coords].filter(Boolean).length * 17 + 14;
-    const fitsRight = at.x + 12 + w <= width;
-    const fitsLeft = at.x - 12 - w >= 0;
     return {
       at,
       r,
@@ -924,8 +919,7 @@
       group,
       coords,
       color: kindVar(KINDS[kindIndex[hover]]),
-      flip: !fitsRight && fitsLeft,
-      x: fitsRight || fitsLeft ? at.x : Math.max(-12, width - 12 - w),
+      x: at.x,
       // Above the point; below it when there is no room above.
       y: at.y - r - 2 < h + 10 ? at.y + r + h + 22 : at.y - r - 2,
     };
@@ -1052,12 +1046,7 @@
       </span>
     {/if}
 
-    <Tooltip
-      x={tip?.x ?? 0}
-      y={tip?.y ?? 0}
-      visible={tip !== null}
-      bound={tip?.flip ? tip.x : Infinity}
-    >
+    <Tooltip x={tip?.x ?? 0} y={tip?.y ?? 0} visible={tip !== null} bound={width}>
       {#if tip}
         {#if tip.name}<div class="tip-name">{tip.name}</div>{/if}
         {#if tip.group}
