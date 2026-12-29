@@ -10,7 +10,22 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  Spread,
+  Walkthrough,
+  WalkStep,
+  Formula,
+  Sketch,
+  Stats,
+  Stat,
+  Tiles,
+  Tile,
+  Recap,
+} from '@kit/prose';
 import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import OptimizerRace from '@lessons/m02_neural_networks/l04_training_in_practice/OptimizerRace.svelte';
@@ -22,94 +37,238 @@ Three optimizers start from the same point on the same <Term id="loss">loss</Ter
 
 ## The idea in one sentence
 
-An optimizer is a rule that turns a <Term id="gradient">gradient</Term> into a step, and every other training habit exists to fix one specific way training goes wrong.
+<KeyIdea>
+  An optimizer is a rule that turns a <span class="k-grad">gradient</span> into a step of the <span class="k-param">parameters</span>, and every other training habit exists to fix one specific way training goes wrong.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 190" alt="A long narrow valley seen from above. One path bounces between its walls and crawls; another goes straight to the minimum">
+      <path class="hair" d="M20 95a180 62 0 1 0 360 0a180 62 0 1 0-360 0M90 95a110 36 0 1 0 220 0a110 36 0 1 0-220 0M150 95a50 15 0 1 0 100 0a50 15 0 1 0-100 0" />
+      <path class="s-grad" data-draw="stroke" pathLength="1" d="M52 60 58 122 65 70 72 116 79 76 86 111 93 81 100 107 107 85" />
+      <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M52 60C90 74 140 92 196 95" />
+      <circle class="fill-ink" cx="52" cy="60" r="5" /><circle class="fill-ink" cx="200" cy="95" r="4" />
+      <text x="44" y="22">start</text><text x="200" y="124" text-anchor="middle">minimum</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-The first surface in the piece is a ravine: $\mathcal{L}(x, y) = \tfrac{1}{2}(x^2 + 100\,y^2)$. It is 100 times steeper across ($y$) than along ($x$), and its minimum is at $(0, 0)$. Start at $(-2, 0.8)$ and take one step of plain <Term id="gradient-descent">gradient descent</Term> with a <Term id="learning-rate">learning rate</Term> of 0.015.
+The first surface in the piece is a ravine: $\mathcal{L}(x, y) = \tfrac{1}{2}(x^2 + 100\,y^2)$. It is 100 times steeper across ($y$) than along ($x$), and its minimum is at $(0, 0)$.
 
-The gradient is $(x, 100y) = (-2, 80)$. The step is the gradient times the learning rate, subtracted:
+<Spread>
+Start at $(-2, 0.8)$ and take one step of plain <Term id="gradient-descent">gradient descent</Term> with a <Term id="learning-rate">learning rate</Term> of 0.015. The gradient is $(x, 100y) = (-2, 80)$. The step is the gradient times the learning rate, subtracted.
 
-$$
-\begin{aligned}
-&(-2,\ 0.8) - 0.015 \cdot (-2,\ 80) \\
-&\quad = (-1.97,\ -0.4)
-\end{aligned}
-$$
+Look at the two numbers separately. Along the valley you moved 0.03, which is 1.5% of the way to the minimum. Across it you moved 1.2: you jumped over the bottom and landed halfway up the other wall.
 
-Look at the two numbers separately. Along the valley you moved 0.03, which is 1.5% of the way to the minimum. Across it you moved 1.2: you jumped over the bottom and landed halfway up the other wall. The next step throws you back to $y = 0.2$, then $-0.1$, while $x$ creeps on by 1.5% each time. After 150 steps $x$ is still at $-0.21$.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\begin{aligned} &\kparam{(-2,\ 0.8)} - 0.015 \cdot \kgrad{(-2,\ 80)} \\ &\quad = \kparam{(-1.97,\ -0.4)} \end{aligned}`}
+    legend={[
+      { kind: 'param', symbol: '(x, y)', text: 'where you stand' },
+      { kind: 'grad', symbol: '(x, 100y)', text: 'the slope there' },
+    ]}
+  />
+</Fragment>
+</Spread>
 
-So raise the learning rate? Each step multiplies $y$ by $1 - 100 \cdot 0.015 = -0.5$. At a learning rate of 0.02 that factor is $-1$ and you bounce between the walls forever. At 0.021 it is $-1.1$, every bounce is 10% higher than the last, and the loss explodes. The steep direction sets the speed limit, and the flat direction pays for it. That is the crawl in the race, and it is the problem the other two optimizers attack.
+The next step throws you back to $y = 0.2$, then $-0.1$, while $x$ creeps on by 1.5% each time. After 150 steps $x$ is still at $-0.21$.
+
+So raise the learning rate? Each step multiplies $y$ by $1 - 100 \cdot \eta$, where $\eta$ is the learning rate:
+
+<Stats>
+  <Stat value="−0.5" label="at 0.015: every bounce is half the last" />
+  <Stat value="−1" label="at 0.02: you bounce between the walls forever" />
+  <Stat value="−1.1" label="at 0.021: every bounce is 10% higher and the loss explodes" />
+</Stats>
+
+The steep direction sets the speed limit, and the flat direction pays for it. That is the crawl in the race, and it is the problem the other two optimizers attack.
 
 ## Inside
 
-**SGD.** With <Term id="parameter">parameters</Term> $\theta$, gradient $\mathbf{g}$ and learning rate $\eta$:
+<Walkthrough label="Three optimizers, each adding one memory">
+<WalkStep title="SGD: subtract the gradient, scaled">
+The name, stochastic gradient descent, comes from computing $\mathbf{g}$ on a random <Term id="batch">batch</Term> of the data instead of all of it. On a surface whose steepest curvature is $c$, it is stable only while $\eta < 2/c$: here, 0.02.
 
-$$
-\theta \leftarrow \theta - \eta\,\mathbf{g}
-$$
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kparam{\theta} \leftarrow \kparam{\theta} - \eta\,\kgrad{\mathbf{g}}`}
+    legend={[
+      { kind: 'param', symbol: String.raw`\theta`, text: 'the parameters' },
+      { kind: 'grad', symbol: String.raw`\mathbf{g}`, text: 'their gradient' },
+      { symbol: String.raw`\eta`, text: 'the learning rate' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Momentum: remember the last steps">
+A velocity $\mathbf{v}$ keeps a fraction $\beta = 0.9$ of the previous step. Along the valley every gradient points the same way, so they add up: the velocity grows until steps are $1/(1-\beta) = 10$ times larger. Across the valley the gradients keep changing sign and partly cancel, which is why momentum tolerates a higher learning rate: up to 0.038 here, against 0.02.
 
-Subtract the gradient, scaled. The name, stochastic gradient descent, comes from computing $\mathbf{g}$ on a random <Term id="batch">batch</Term> of the data instead of all of it. On a surface whose steepest curvature is $c$, it is stable only while $\eta < 2/c$: here, 0.02.
+The price is the swing you see in the race: a heavy ball overshoots, and across the valley it takes longer to calm down than SGD does.
 
-**Momentum** keeps a velocity $\mathbf{v}$ that remembers a fraction $\beta = 0.9$ of the previous step:
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \mathbf{v} &\leftarrow \beta\,\mathbf{v} + \kgrad{\mathbf{g}} \\ \kparam{\theta} &\leftarrow \kparam{\theta} - \eta\,\mathbf{v} \end{aligned}`}
+  />
+  <Sketch viewBox="0 0 320 110" alt="Along the valley, arrows that point the same way add up to a long one. Across it, arrows up and down cancel to almost nothing">
+    <path class="s-grad" d="M12 24H46M40 19 46 24 40 29M52 24H86M80 19 86 24 80 29M92 24H126M120 19 126 24 120 29" />
+    <path class="ink" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M160 24H290M280 16 290 24 280 32" />
+    <path class="s-grad" d="M29 60V94M24 88 29 94 34 88M69 94V60M64 66 69 60 74 66M109 60V94M104 88 109 94 114 88" />
+    <path class="ink" data-draw="fade" style="--i: 1; stroke-width: 4" d="M170 70V84M164 78 170 84 176 78" />
+    <text x="200" y="50">along: add up</text><text x="200" y="82">across: cancel</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Adam: track direction and size">
+Two running averages: one of the gradient, $\mathbf{m}$ (the direction, as momentum does), and one of the squared gradient, $\mathbf{v}$ (how large gradients have been, per parameter). Adam reuses the letter $\mathbf{v}$: here it is not a velocity.
 
-$$
-\mathbf{v} \leftarrow \beta\,\mathbf{v} + \mathbf{g}, \qquad \theta \leftarrow \theta - \eta\,\mathbf{v}
-$$
+The hats mark a correction at step $t$ for both averages starting at zero, with $\beta_1 = 0.9$ and $\beta_2 = 0.999$.
 
-Along the valley every gradient points the same way, so they add up: the velocity grows until steps are $1/(1-\beta) = 10$ times larger. Across the valley the gradients keep changing sign and partly cancel, which is why momentum tolerates a higher learning rate: up to 0.038 here, against 0.02. On the ravine, momentum settles at step 79, where SGD has not after 150. ("Settles" means that the loss gets within 0.01 of the minimum and stays there.) It wins by its speed along the valley. The price is the swing you see in the race: a heavy ball overshoots, and across the valley it takes longer to calm down than SGD does. It also survives a learning rate of 0.03 that makes SGD explode.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \mathbf{m} &\leftarrow \beta_1 \mathbf{m} + (1 - \beta_1)\,\kgrad{\mathbf{g}} \\ \mathbf{v} &\leftarrow \beta_2 \mathbf{v} + (1 - \beta_2)\,\kgrad{\mathbf{g}}^2 \\[0.6em] \hat{\mathbf{m}} &= \mathbf{m} / (1 - \beta_1^t) \\ \hat{\mathbf{v}} &= \mathbf{v} / (1 - \beta_2^t) \end{aligned}`}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Adam: divide one by the other">
+The square root turns a squared size back into a size. A parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size: about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions.
 
-**Adam** adds a second memory. It tracks a running average of the gradient, $\mathbf{m}$ (the direction, as momentum does), and of the squared gradient, $\mathbf{v}$ (how large gradients have been, per parameter), and divides the first by the square root of the second, which turns a squared size back into a size:
+This division on its own, without the first average, is an older optimizer called **RMSProp**.
 
-$$
-\begin{aligned}
-\mathbf{m} &\leftarrow \beta_1 \mathbf{m} + (1 - \beta_1)\,\mathbf{g}, & \hat{\mathbf{m}} &= \mathbf{m} / (1 - \beta_1^t) \\
-\mathbf{v} &\leftarrow \beta_2 \mathbf{v} + (1 - \beta_2)\,\mathbf{g}^2, & \hat{\mathbf{v}} &= \mathbf{v} / (1 - \beta_2^t)
-\end{aligned}
-$$
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kparam{\theta} \leftarrow \kparam{\theta} - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}`}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-$$
-\theta \leftarrow \theta - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}
-$$
+### Who arrives first
 
-Adam reuses the letter $\mathbf{v}$: here it is not a velocity. The hats mark a correction at step $t$ for both averages starting at zero, with $\beta_1 = 0.9$ and $\beta_2 = 0.999$. The division is the point: a parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size. (That division on its own, without the first average, is an older optimizer called **RMSProp**.) Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. The saddle slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. There SGD settles after 79 steps and Adam after 49. On the curved valley, whose floor keeps changing direction, Adam settles at step 59, momentum at 70, and SGD not within 150.
+An optimizer settles when the loss gets within 0.01 of the minimum and stays there. These are the steps it takes in the race, at each surface's starting learning rates:
 
-**No rule wins everywhere.** Choose "Line fit" and switch on "Standardize x". The surface becomes a round bowl, and now plain SGD arrives first, at step 28, while momentum (51) and Adam (47) swing around the minimum. Memory helps when the surface is awkward and costs time when it is not.
+| Surface       | SGD     | Momentum | Adam |
+| ------------- | ------- | -------- | ---- |
+| Ravine        | not 150 | 79       | 69   |
+| Curved valley | not 150 | 70       | 59   |
+| Saddle        | 79      | 53       | 49   |
 
-**So which would you pick?** Start with Adam: it copes with gradients of very different sizes, and its usual learning rate of 0.001 is often a workable first try. Try SGD with momentum when you have time to tune the learning rate, and compare the two on validation data.
+The saddle slopes down along $x$ to a flat point, and the only way on is sideways, along $y$, where the slope at the start is just 0.001. The curved valley's floor keeps changing direction.
 
-Most of the remaining habits make the optimizer's job easier. The last one, dropout, is for the opposite trouble: training that works too well. The second piece measures all of them on a small network.
+<Predict
+  client:visible
+  id="training-bowl"
+  question="In the race piece you choose “Line fit” and switch on “Standardize x”, which makes the bowl round. Which optimizer settles at the minimum first?"
+  options={['SGD', 'Momentum', 'Adam']}
+  answer={0}
+  explain="SGD settles at step 28, Adam at 47, momentum at 51. On a round bowl the gradient already points at the minimum, and memory of old gradients only causes overshoot. Try it in the piece."
+/>
+
+No rule wins everywhere. Memory helps when the surface is awkward and costs time when it is not.
+
+So which would you pick? Start with Adam: it copes with gradients of very different sizes, and its usual learning rate of 0.001 is often a workable first try. Try SGD with momentum when you have time to tune the learning rate, and compare the two on validation data.
+
+### Five habits around the optimizer
+
+The first four make the optimizer's job easier. The last one, dropout, is for the opposite trouble: training that works too well. This piece measures all of them on a small network.
 
 <TrainingLab client:visible />
 
-- **Initialization.** Weights that start too small shrink the signal at every <Term id="layer">layer</Term> until nothing reaches the output; too large and tanh units saturate. Drawing weights with variance $1/n$ for a layer with $n$ inputs (Xavier), or $2/n$ for ReLU (He), keeps the signal from dying out or saturating. With ReLU it stays about the same size; with tanh it still shrinks, but slowly.
-- **Normalization.** An input in units 20 times larger than another makes the loss surface a ravine. Standardizing every input to mean 0 and standard deviation 1 makes it much rounder (exactly round for the line fit, as the "Standardize x" switch shows). Batch normalization and layer normalization apply the same idea inside the network, to each layer's inputs.
-- **Batch size.** A gradient from 4 points is a noisy estimate of the gradient from all 256, at one sixty-fourth of the cost. Lower the batch size on the line fit and the trails start to jitter.
-- **Schedule.** A learning rate large enough for fast progress early is too large to settle. Let it glide to zero and the noise dies with it.
-- **Dropout.** Setting a random half of the hidden activations to 0 at every training step, and doubling the others so that the total stays about the same, keeps a network from relying on any one of them, which slows <Term id="overfitting">overfitting</Term>.
+<Tiles>
+<Tile title="Initialization">
+Weights that start too small shrink the signal at every <Term id="layer">layer</Term> until nothing reaches the output; too large and tanh units saturate. Drawing weights with variance $1/n$ for a layer with $n$ inputs (Xavier), or $2/n$ for ReLU (He), keeps the signal from dying out or saturating. With ReLU it stays about the same size; with tanh it still shrinks, but slowly.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two rows of bars, one per layer. In the first the bars shrink to nothing; in the second they keep their height">
+    <path class="hair" d="M30 104H180M220 104H370" />
+    <path class="f-vector" d="M38 40h18v64h-18zM68 76h18v28h-18zM98 92h18v12h-18zM128 99h18v5h-18zM158 102h18v2h-18z" />
+    <path class="f-vector" data-draw="fade" d="M228 40h18v64h-18zM258 43h18v61h-18zM288 41h18v63h-18zM318 45h18v59h-18zM348 43h18v61h-18z" />
+    <text x="105" y="24" text-anchor="middle">too small</text><text x="295" y="24" text-anchor="middle">scaled by 1/n</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Normalization">
+An input in units 20 times larger than another makes the loss surface a ravine. Standardizing every input to mean 0 and standard deviation 1 makes it much rounder (exactly round for the line fit, as the "Standardize x" switch shows). Batch normalization and layer normalization apply the same idea inside the network, to each layer's inputs.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The contour lines of a narrow ravine become the round contour lines of a bowl">
+    <path class="ink-3" d="M20 65a80 22 0 1 0 160 0a80 22 0 1 0-160 0M52 65a48 12 0 1 0 96 0a48 12 0 1 0-96 0" />
+    <path class="ink" d="M200 65H234M226 59 234 65 226 71" />
+    <path class="ink-3" data-draw="fade" d="M262 65a50 50 0 1 0 100 0a50 50 0 1 0-100 0M284 65a28 28 0 1 0 56 0a28 28 0 1 0-56 0" />
+    <circle class="fill-ink" cx="100" cy="65" r="3" /><circle class="fill-ink" cx="312" cy="65" r="3" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Batch size">
+A gradient from 4 points is a noisy estimate of the gradient from all 256, at one sixty-fourth of the cost. Lower the batch size on the line fit and the trails start to jitter.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A smooth path and a jittery one lead to the same place">
+    <path class="s-param" d="M40 30C130 34 230 70 340 96" />
+    <path class="s-grad thin" data-draw="stroke" pathLength="1" d="M40 30 58 52 80 28 98 60 122 38 146 72 168 46 190 82 214 58 238 92 262 70 286 104 310 82 340 96" />
+    <circle class="fill-ink" cx="340" cy="96" r="4" /><text x="230" y="44">all 256 points</text><text x="96" y="106">4 points</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Schedule">
+A learning rate large enough for fast progress early is too large to settle. Let it glide to zero and the noise dies with it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The learning rate starts high and glides down to zero">
+    <path class="hair" d="M50 108H360M50 108V16" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M50 26C160 26 230 106 352 107" />
+    <text x="66" y="20">learning rate</text><text x="360" y="126" text-anchor="end">step</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Dropout">
+Setting a random half of the hidden activations to 0 at every training step, and doubling the others so that the total stays about the same, keeps a network from relying on any one of them, which slows <Term id="overfitting">overfitting</Term>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Four hidden neurons at two training steps: a different half is switched off each time">
+    <circle class="f-vector" cx="50" cy="58" r="12" /><circle class="ink-3 dashed" cx="80" cy="58" r="12" /><circle class="ink-3 dashed" cx="110" cy="58" r="12" /><circle class="f-vector" cx="140" cy="58" r="12" />
+    <g data-draw="fade" style="--i: 1"><circle class="ink-3 dashed" cx="260" cy="58" r="12" /><circle class="f-vector" cx="290" cy="58" r="12" /><circle class="ink-3 dashed" cx="320" cy="58" r="12" /><circle class="f-vector" cx="350" cy="58" r="12" /></g>
+    <text x="95" y="104" text-anchor="middle">one step</text><text x="305" y="104" text-anchor="middle">the next step</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Code
 
-SGD is the formula and nothing else. `step` changes the parameters in place.
+<Walkthrough label="The three optimizers in code">
+<WalkStep title="SGD">
+The formula and nothing else. `step` changes the parameters in place.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
-  region="sgd"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
+    region="sgd"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Momentum">
+It adds one array per parameter, the velocity.
 
-Momentum adds one array per parameter, the velocity:
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
+    region="momentum"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Adam">
+It keeps two, and counts its steps for the correction. Read the last three lines against the formulas above.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
-  region="momentum"
-/>
-
-Adam keeps two, and counts its steps for the correction. Read the last three lines against the formulas above.
-
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
-  region="adam"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
+    region="adam"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
@@ -122,13 +281,68 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
 
 ## Pitfalls
 
-- **An Adam learning rate is not an SGD learning rate.** For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails. (On the ravine the order flips, 0.015 for SGD and 0.1 for Adam, because gradients there reach 80 and SGD multiplies by them.)
-- **Comparing optimizers at one learning rate.** Each has its own best value. A fair race tunes each one first. In the piece SGD and momentum share a slider, so tune for one, note its result, then tune for the other.
-- **Leaving dropout on at test time.** Dropout belongs to training. In PyTorch, `model.eval()` switches it off; forget it and your predictions are randomly worse.
-- **Normalizing with statistics of the wrong data.** Compute the mean and standard deviation on the <Term id="training-set">training set</Term> and reuse those numbers for validation and test data. Anything else leaks information.
-- **Blaming the model for a bad learning rate.** A loss that explodes, or that does not move at all, is a learning-rate problem far more often than an architecture problem. Try values a factor of 3 apart before changing anything else.
+<Tiles>
+<Tile mark="pitfall" title="Giving Adam an SGD learning rate">
+For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails. (On the ravine the order flips, 0.015 for SGD and 0.1 for Adam, because gradients there reach 80 and SGD multiplies by them.)
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three gradients of different lengths. SGD's steps keep the proportion; Adam's steps are all the same length">
+    <text x="20" y="24">SGD</text><path class="ink" d="M20 46H34M28 41 34 46 28 51M20 72H80M74 67 80 72 74 77M20 98H176M170 93 176 98 170 103" />
+    <text x="250" y="24">Adam</text><path class="ink" data-draw="fade" d="M250 46H310M304 41 310 46 304 51M250 72H310M304 67 310 72 304 77M250 98H310M304 93 310 98 304 103" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Comparing optimizers at one learning rate">
+Each has its own best value. A fair race tunes each one first. In the piece SGD and momentum share a slider, so tune for one, note its result, then tune for the other.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two curves of final loss against learning rate, with their lowest points at different places">
+    <path class="hair" d="M40 104H370" /><path class="ink" data-draw="stroke" pathLength="1" d="M50 30C90 100 130 104 160 82S200 30 210 16" /><path class="ink-3 dashed" d="M170 30C220 98 260 104 290 82S330 30 340 16" />
+    <circle class="fill-ink" cx="126" cy="94" r="4" /><circle class="fill-ink" cx="254" cy="92" r="4" /><text x="370" y="124" text-anchor="end">learning rate</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Leaving dropout on at test time">
+Dropout belongs to training. In PyTorch, `model.eval()` switches it off; forget it and your predictions are randomly worse.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The same input goes in twice and two different answers come out">
+    <path class="f-token" d="M50 56h20v20h-20z" /><path class="ink" d="M80 62 150 42M142 38 150 42 145 49M80 70 150 90M145 83 150 90 142 94" />
+    <text x="60" y="98" text-anchor="middle">same input</text><text class="strong" x="164" y="46">“cat” 81%</text><text class="strong" x="164" y="96" data-draw="fade">“cat” 54%</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Normalizing with the wrong data">
+Compute the mean and standard deviation on the <Term id="training-set">training set</Term> and reuse those numbers for validation and test data. Anything else leaks information.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The mean and standard deviation come from the training set and are reused on the test set">
+    <path class="t-token" d="M20 40h130v44h-130z" /><path class="ink" d="M20 40h130v44h-130z" /><path class="ink dashed" d="M300 40h80v44h-80z" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M156 62H292M283 56 292 62 283 68" /><text x="85" y="66" text-anchor="middle">training</text><text x="340" y="66" text-anchor="middle">test</text><text x="224" y="50" text-anchor="middle">mean, std</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Blaming the model for a bad learning rate">
+A loss that explodes, or that does not move at all, is a learning-rate problem far more often than an architecture problem. Try values a factor of 3 apart before changing anything else.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three loss curves: one shoots up, one stays flat, one falls">
+    <path class="hair" d="M40 112H360M40 112V14" /><path class="s-grad" data-draw="stroke" pathLength="1" d="M40 60C80 66 110 60 140 14" /><path class="ink-3 dashed" d="M40 60 360 56" /><path class="s-grad" d="M40 60C90 96 200 102 360 104" />
+    <text x="150" y="26">too high</text><text x="360" y="46" text-anchor="end">too low</text><text x="360" y="94" text-anchor="end">about right</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Take one SGD step by hand and say when it will explode.
+- Explain what momentum remembers and what Adam divides by.
+- Match five common training habits to the trouble each one fixes.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -146,15 +360,6 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
     '',
     'At 0.03 every SGD step multiplies y by 1 - 100 × 0.03 = -2: it doubles at every bounce.',
   ]}
-/>
-
-<Predict
-  client:visible
-  id="training-bowl"
-  question="In the race piece you choose “Line fit” and switch on “Standardize x”, which makes the bowl round. Which optimizer settles at the minimum first?"
-  options={['SGD', 'Momentum', 'Adam']}
-  answer={0}
-  explain="SGD settles at step 28, Adam at 47, momentum at 51. On a round bowl the gradient already points at the minimum, and memory of old gradients only causes overshoot. Try it in the piece."
 />
 
 <Quiz
