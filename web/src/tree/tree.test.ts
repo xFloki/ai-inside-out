@@ -51,6 +51,11 @@ describe('layout', () => {
     expect(two.row).toBeGreaterThan(one.row);
     expect(layout(nodes, graph, 9).groups[1].row).toBe(one.row);
   });
+  it('keeps room for a long title', () => {
+    const plain = layout(nodes, graph, 20).groups[1].col;
+    const long = layout(nodes, graph, 20, { one: 'x'.repeat(11 * plain + 1) });
+    expect(long.groups[1].col).toBe(plain + 1);
+  });
 });
 
 describe('treeState', () => {
