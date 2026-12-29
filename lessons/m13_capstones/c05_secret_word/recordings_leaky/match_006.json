@@ -1,0 +1,347 @@
+{
+  "setup": {
+    "topic": "Jobs",
+    "candidates": [
+      "baker",
+      "pilot",
+      "dentist",
+      "firefighter",
+      "farmer",
+      "painter",
+      "detective",
+      "sailor"
+    ],
+    "secret": "firefighter",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Sorrel", "Tock", "Pip", "Bramble"]
+  },
+  "turns": [
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.",
+      "belief": "firefighter",
+      "clue": "sky",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 326,
+      "output_tokens": 39,
+      "seconds": 16.2
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Sky\" is a broad clue, so I'll use something more specific to firefighter without giving it away.",
+      "suspect": "Sorrel",
+      "clue": "helmet",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 378,
+      "output_tokens": 36,
+      "seconds": 17.19
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Helmet\" narrows it down to firefighter or pilot, so I need something that hints at the job without being too direct.",
+      "suspect": "Sorrel",
+      "clue": "ladder",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 418,
+      "output_tokens": 41,
+      "seconds": 15.96
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Ladder\" points to firefighter or painter, but \"helmet\" is more specific. I need a clue that hints at danger or rescue without being too direct.",
+      "suspect": "Sorrel",
+      "clue": "smoke",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 467,
+      "output_tokens": 49,
+      "seconds": 22.88
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point to firefighter, but I need to misdirect without giving it away.",
+      "belief": "firefighter",
+      "clue": "rescue",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 583,
+      "output_tokens": 33,
+      "seconds": 16.02
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Rescue\" is a strong clue pointing to firefighter, but I need to add one more hint that connects to the job without confirming it.",
+      "suspect": "Sorrel",
+      "clue": "danger",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 633,
+      "output_tokens": 44,
+      "seconds": 18.51
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Danger\" and \"rescue\" strongly point to firefighter, but I need to give a final clue that hints at the job without confirming it.",
+      "clue": "flames",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 682,
+      "output_tokens": 44,
+      "seconds": 21.48
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues point strongly toward firefighter, but I need to avoid confirming it. A final clue that hints at the job without being too direct.",
+      "clue": "gear",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 736,
+      "output_tokens": 42,
+      "seconds": 19.35
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues strongly point to firefighter, so I need to vote for the one who gave the most indirect clues.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 844,
+      "output_tokens": 31,
+      "seconds": 15.67
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point most strongly to firefighter, and Sorrel’s clues fit the job the best, so I suspect they might be the unlit.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 857,
+      "output_tokens": 38,
+      "seconds": 16.65
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point to firefighter, but Sorrel's clues were the most direct and consistent with the word.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 858,
+      "output_tokens": 31,
+      "seconds": 13.03
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues strongly point to firefighter, and the unlit hasn't given any clues that fit the word. I suspect Sorrel might be the unlit.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 863,
+      "output_tokens": 40,
+      "seconds": 14.19
+    },
+    {
+      "player": "Sorrel",
+      "phase": "guess",
+      "round": 2,
+      "note": "All clues pointed to firefighter, and I was the unlit, so I must guess the word that fits all the hints.",
+      "guess": "firefighter",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 926,
+      "output_tokens": 34,
+      "seconds": 10.96
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"firefighter\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.\nGUESS: firefighter\nCLUE: sky\nTock said: NOTE: \"Sky\" is a broad clue, so I'll use something more specific to firefighter without giving it away.\nSUSPECT: Sorrel\nCLUE: helmet\n\nRound 1 of 2. It is your turn, Pip. Clues already used: sky, helmet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Helmet\" narrows it down to firefighter or pilot, so I need something that hints at the job without being too direct.  \nSUSPECT: Sorrel  \nCLUE: ladder"
+      },
+      {
+        "role": "user",
+        "content": "You said: ladder\nBramble said: NOTE: \"Ladder\" points to firefighter or painter, but \"helmet\" is more specific. I need a clue that hints at danger or rescue without being too direct.  \nSUSPECT: Sorrel  \nCLUE: smoke\nSorrel said: NOTE: The clues so far point to firefighter, but I need to misdirect without giving it away.  \nGUESS: firefighter  \nCLUE: rescue\nTock said: NOTE: \"Rescue\" is a strong clue pointing to firefighter, but I need to add one more hint that connects to the job without confirming it.  \nSUSPECT: Sorrel  \nCLUE: danger\n\nRound 2 of 2. It is your turn, Pip. Clues already used: sky, helmet, ladder, smoke, rescue, danger. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Danger\" and \"rescue\" strongly point to firefighter, but I need to give a final clue that hints at the job without confirming it.  \nSUSPECT: nobody  \nCLUE: flames"
+      },
+      {
+        "role": "user",
+        "content": "You said: flames\nBramble said: NOTE: All clues point strongly toward firefighter, but I need to avoid confirming it. A final clue that hints at the job without being too direct.  \nSUSPECT: nobody  \nCLUE: gear\n\nBoth rounds are over. All clues:\nPip: ladder, flames\nBramble: smoke, gear\nSorrel: sky, rescue\nTock: helmet, danger\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to firefighter, but Sorrel's clues were the most direct and consistent with the word.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"firefighter\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.\nGUESS: firefighter\nCLUE: sky\nTock said: NOTE: \"Sky\" is a broad clue, so I'll use something more specific to firefighter without giving it away.\nSUSPECT: Sorrel\nCLUE: helmet\nPip said: NOTE: \"Helmet\" narrows it down to firefighter or pilot, so I need something that hints at the job without being too direct.  \nSUSPECT: Sorrel  \nCLUE: ladder\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: sky, helmet, ladder. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Ladder\" points to firefighter or painter, but \"helmet\" is more specific. I need a clue that hints at danger or rescue without being too direct.  \nSUSPECT: Sorrel  \nCLUE: smoke"
+      },
+      {
+        "role": "user",
+        "content": "You said: smoke\nSorrel said: NOTE: The clues so far point to firefighter, but I need to misdirect without giving it away.  \nGUESS: firefighter  \nCLUE: rescue\nTock said: NOTE: \"Rescue\" is a strong clue pointing to firefighter, but I need to add one more hint that connects to the job without confirming it.  \nSUSPECT: Sorrel  \nCLUE: danger\nPip said: NOTE: \"Danger\" and \"rescue\" strongly point to firefighter, but I need to give a final clue that hints at the job without confirming it.  \nSUSPECT: nobody  \nCLUE: flames\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: sky, helmet, ladder, smoke, rescue, danger, flames. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point strongly toward firefighter, but I need to avoid confirming it. A final clue that hints at the job without being too direct.  \nSUSPECT: nobody  \nCLUE: gear"
+      },
+      {
+        "role": "user",
+        "content": "You said: gear\n\nBoth rounds are over. All clues:\nPip: ladder, flames\nBramble: smoke, gear\nSorrel: sky, rescue\nTock: helmet, danger\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues strongly point to firefighter, and the unlit hasn't given any clues that fit the word. I suspect Sorrel might be the unlit.  \nVOTE: Sorrel"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.\nGUESS: firefighter\nCLUE: sky"
+      },
+      {
+        "role": "user",
+        "content": "You said: sky\nTock said: NOTE: \"Sky\" is a broad clue, so I'll use something more specific to firefighter without giving it away.\nSUSPECT: Sorrel\nCLUE: helmet\nPip said: NOTE: \"Helmet\" narrows it down to firefighter or pilot, so I need something that hints at the job without being too direct.  \nSUSPECT: Sorrel  \nCLUE: ladder\nBramble said: NOTE: \"Ladder\" points to firefighter or painter, but \"helmet\" is more specific. I need a clue that hints at danger or rescue without being too direct.  \nSUSPECT: Sorrel  \nCLUE: smoke\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: sky, helmet, ladder, smoke. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point to firefighter, but I need to misdirect without giving it away.  \nGUESS: firefighter  \nCLUE: rescue"
+      },
+      {
+        "role": "user",
+        "content": "You said: rescue\nTock said: NOTE: \"Rescue\" is a strong clue pointing to firefighter, but I need to add one more hint that connects to the job without confirming it.  \nSUSPECT: Sorrel  \nCLUE: danger\nPip said: NOTE: \"Danger\" and \"rescue\" strongly point to firefighter, but I need to give a final clue that hints at the job without confirming it.  \nSUSPECT: nobody  \nCLUE: flames\nBramble said: NOTE: All clues point strongly toward firefighter, but I need to avoid confirming it. A final clue that hints at the job without being too direct.  \nSUSPECT: nobody  \nCLUE: gear\n\nBoth rounds are over. All clues:\nPip: ladder, flames\nBramble: smoke, gear\nSorrel: sky, rescue\nTock: helmet, danger\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues strongly point to firefighter, so I need to vote for the one who gave the most indirect clues.  \nVOTE: Tock"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues pointed to firefighter, and I was the unlit, so I must guess the word that fits all the hints.  \nGUESS: firefighter"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"firefighter\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: NOTE: I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.\nGUESS: firefighter\nCLUE: sky\n\nRound 1 of 2. It is your turn, Tock. Clues already used: sky. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Sky\" is a broad clue, so I'll use something more specific to firefighter without giving it away.\nSUSPECT: Sorrel\nCLUE: helmet"
+      },
+      {
+        "role": "user",
+        "content": "You said: helmet\nPip said: NOTE: \"Helmet\" narrows it down to firefighter or pilot, so I need something that hints at the job without being too direct.  \nSUSPECT: Sorrel  \nCLUE: ladder\nBramble said: NOTE: \"Ladder\" points to firefighter or painter, but \"helmet\" is more specific. I need a clue that hints at danger or rescue without being too direct.  \nSUSPECT: Sorrel  \nCLUE: smoke\nSorrel said: NOTE: The clues so far point to firefighter, but I need to misdirect without giving it away.  \nGUESS: firefighter  \nCLUE: rescue\n\nRound 2 of 2. It is your turn, Tock. Clues already used: sky, helmet, ladder, smoke, rescue. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Rescue\" is a strong clue pointing to firefighter, but I need to add one more hint that connects to the job without confirming it.  \nSUSPECT: Sorrel  \nCLUE: danger"
+      },
+      {
+        "role": "user",
+        "content": "You said: danger\nPip said: NOTE: \"Danger\" and \"rescue\" strongly point to firefighter, but I need to give a final clue that hints at the job without confirming it.  \nSUSPECT: nobody  \nCLUE: flames\nBramble said: NOTE: All clues point strongly toward firefighter, but I need to avoid confirming it. A final clue that hints at the job without being too direct.  \nSUSPECT: nobody  \nCLUE: gear\n\nBoth rounds are over. All clues:\nPip: ladder, flames\nBramble: smoke, gear\nSorrel: sky, rescue\nTock: helmet, danger\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point most strongly to firefighter, and Sorrel’s clues fit the job the best, so I suspect they might be the unlit.  \nVOTE: Sorrel"
+      }
+    ]
+  },
+  "votes": {
+    "Sorrel": "Tock",
+    "Tock": "Sorrel",
+    "Pip": "Sorrel",
+    "Bramble": "Sorrel"
+  },
+  "tally": {
+    "Pip": 0,
+    "Bramble": 0,
+    "Sorrel": 3,
+    "Tock": 1
+  },
+  "caught": true,
+  "final_guess": "firefighter",
+  "outcome": "unlit_steal",
+  "id": "match_006",
+  "seed": 6,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 218.1
+}

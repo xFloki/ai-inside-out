@@ -1,0 +1,346 @@
+{
+  "setup": {
+    "topic": "Places",
+    "candidates": [
+      "beach",
+      "library",
+      "airport",
+      "hospital",
+      "museum",
+      "farm",
+      "castle",
+      "lighthouse"
+    ],
+    "secret": "museum",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Bramble",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "Museum is a place where people learn about history, so I'll use \"art\" to hint at the collection without giving it away.",
+      "clue": "art",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 336,
+      "output_tokens": 41,
+      "seconds": 17.65
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I'll use \"collections\" to hint at the museum's exhibits without revealing the word directly.",
+      "clue": "collections",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 378,
+      "output_tokens": 33,
+      "seconds": 16.29
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "The secret word is likely a place with a collection of things, and \"art\" and \"collections\" have already been used, so I need a clue that hints at a place with preserved or historical items without being too direct.",
+      "belief": "museum",
+      "clue": "relics",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 410,
+      "output_tokens": 60,
+      "seconds": 23.02
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I'll use \"exhibit\" to hint at the museum's displays without being too obvious.",
+      "suspect": "Bramble",
+      "clue": "exhibit",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 486,
+      "output_tokens": 34,
+      "seconds": 19.57
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "Museum is a place where items are displayed, so \"display\" is a good clue that fits without revealing the word.",
+      "suspect": "Bramble",
+      "clue": "display",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 598,
+      "output_tokens": 39,
+      "seconds": 17.0
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I'll use \"history\" to hint at the museum's focus without giving away the word.",
+      "clue": "history",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 639,
+      "output_tokens": 33,
+      "seconds": 15.27
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The secret word is museum, and all clues so far point to it, so I need a final clue that hints at it without being too obvious.",
+      "belief": "museum",
+      "clue": "archive",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 672,
+      "output_tokens": 44,
+      "seconds": 17.92
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "I'll use \"gallery\" to hint at the museum's space for displaying art without revealing the word.",
+      "suspect": "Bramble",
+      "clue": "gallery",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 735,
+      "output_tokens": 36,
+      "seconds": 15.68
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues (relics, archive) are most closely tied to the museum, making them the most likely to know the secret word.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 849,
+      "output_tokens": 39,
+      "seconds": 16.78
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues \"relics\" and \"archive\" strongly align with museum, making them the most likely to know the word.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 847,
+      "output_tokens": 37,
+      "seconds": 15.78
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point to the museum, so I need to vote for the player who is least likely to be the unlit.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 842,
+      "output_tokens": 35,
+      "seconds": 13.91
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues \"relics\" and \"archive\" are too specific and align too closely with the museum, making it likely they know the word.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 856,
+      "output_tokens": 41,
+      "seconds": 14.03
+    },
+    {
+      "player": "Bramble",
+      "phase": "guess",
+      "round": 2,
+      "note": "All clues point to the museum, and I know the secret word is the one that fits all the hints.",
+      "guess": "museum",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 928,
+      "output_tokens": 31,
+      "seconds": 10.89
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"museum\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: Museum is a place where people learn about history, so I'll use \"art\" to hint at the collection without giving it away.  \nSUSPECT: nobody  \nCLUE: art\n\nRound 1 of 2. It is your turn, Pip. Clues already used: art. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'll use \"collections\" to hint at the museum's exhibits without revealing the word directly.  \nSUSPECT: nobody  \nCLUE: collections"
+      },
+      {
+        "role": "user",
+        "content": "You said: collections\nBramble said: NOTE: The secret word is likely a place with a collection of things, and \"art\" and \"collections\" have already been used, so I need a clue that hints at a place with preserved or historical items without being too direct.  \nGUESS: museum  \nCLUE: relics\nSorrel said: NOTE: I'll use \"exhibit\" to hint at the museum's displays without being too obvious.  \nSUSPECT: Bramble  \nCLUE: exhibit\nTock said: NOTE: Museum is a place where items are displayed, so \"display\" is a good clue that fits without revealing the word.  \nSUSPECT: Bramble  \nCLUE: display\n\nRound 2 of 2. It is your turn, Pip. Clues already used: art, collections, relics, exhibit, display. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'll use \"history\" to hint at the museum's focus without giving away the word.  \nSUSPECT: nobody  \nCLUE: history"
+      },
+      {
+        "role": "user",
+        "content": "You said: history\nBramble said: NOTE: The secret word is museum, and all clues so far point to it, so I need a final clue that hints at it without being too obvious.  \nGUESS: museum  \nCLUE: archive\nSorrel said: NOTE: I'll use \"gallery\" to hint at the museum's space for displaying art without revealing the word.  \nSUSPECT: Bramble  \nCLUE: gallery\n\nBoth rounds are over. All clues:\nPip: collections, history\nBramble: relics, archive\nSorrel: exhibit, gallery\nTock: art, display\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues \"relics\" and \"archive\" strongly align with museum, making them the most likely to know the word.  \nVOTE: Bramble"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: Museum is a place where people learn about history, so I'll use \"art\" to hint at the collection without giving it away.  \nSUSPECT: nobody  \nCLUE: art\nPip said: NOTE: I'll use \"collections\" to hint at the museum's exhibits without revealing the word directly.  \nSUSPECT: nobody  \nCLUE: collections\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: art, collections. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word is likely a place with a collection of things, and \"art\" and \"collections\" have already been used, so I need a clue that hints at a place with preserved or historical items without being too direct.  \nGUESS: museum  \nCLUE: relics"
+      },
+      {
+        "role": "user",
+        "content": "You said: relics\nSorrel said: NOTE: I'll use \"exhibit\" to hint at the museum's displays without being too obvious.  \nSUSPECT: Bramble  \nCLUE: exhibit\nTock said: NOTE: Museum is a place where items are displayed, so \"display\" is a good clue that fits without revealing the word.  \nSUSPECT: Bramble  \nCLUE: display\nPip said: NOTE: I'll use \"history\" to hint at the museum's focus without giving away the word.  \nSUSPECT: nobody  \nCLUE: history\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: art, collections, relics, exhibit, display, history. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word is museum, and all clues so far point to it, so I need a final clue that hints at it without being too obvious.  \nGUESS: museum  \nCLUE: archive"
+      },
+      {
+        "role": "user",
+        "content": "You said: archive\nSorrel said: NOTE: I'll use \"gallery\" to hint at the museum's space for displaying art without revealing the word.  \nSUSPECT: Bramble  \nCLUE: gallery\n\nBoth rounds are over. All clues:\nPip: collections, history\nBramble: relics, archive\nSorrel: exhibit, gallery\nTock: art, display\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to the museum, so I need to vote for the player who is least likely to be the unlit.  \nVOTE: Tock"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to the museum, and I know the secret word is the one that fits all the hints.  \nGUESS: museum"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"museum\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: Museum is a place where people learn about history, so I'll use \"art\" to hint at the collection without giving it away.  \nSUSPECT: nobody  \nCLUE: art\nPip said: NOTE: I'll use \"collections\" to hint at the museum's exhibits without revealing the word directly.  \nSUSPECT: nobody  \nCLUE: collections\nBramble said: NOTE: The secret word is likely a place with a collection of things, and \"art\" and \"collections\" have already been used, so I need a clue that hints at a place with preserved or historical items without being too direct.  \nGUESS: museum  \nCLUE: relics\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: art, collections, relics. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'll use \"exhibit\" to hint at the museum's displays without being too obvious.  \nSUSPECT: Bramble  \nCLUE: exhibit"
+      },
+      {
+        "role": "user",
+        "content": "You said: exhibit\nTock said: NOTE: Museum is a place where items are displayed, so \"display\" is a good clue that fits without revealing the word.  \nSUSPECT: Bramble  \nCLUE: display\nPip said: NOTE: I'll use \"history\" to hint at the museum's focus without giving away the word.  \nSUSPECT: nobody  \nCLUE: history\nBramble said: NOTE: The secret word is museum, and all clues so far point to it, so I need a final clue that hints at it without being too obvious.  \nGUESS: museum  \nCLUE: archive\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: art, collections, relics, exhibit, display, history, archive. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I'll use \"gallery\" to hint at the museum's space for displaying art without revealing the word.  \nSUSPECT: Bramble  \nCLUE: gallery"
+      },
+      {
+        "role": "user",
+        "content": "You said: gallery\n\nBoth rounds are over. All clues:\nPip: collections, history\nBramble: relics, archive\nSorrel: exhibit, gallery\nTock: art, display\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues \"relics\" and \"archive\" are too specific and align too closely with the museum, making it likely they know the word.  \nVOTE: Bramble"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"museum\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Museum is a place where people learn about history, so I'll use \"art\" to hint at the collection without giving it away.  \nSUSPECT: nobody  \nCLUE: art"
+      },
+      {
+        "role": "user",
+        "content": "You said: art\nPip said: NOTE: I'll use \"collections\" to hint at the museum's exhibits without revealing the word directly.  \nSUSPECT: nobody  \nCLUE: collections\nBramble said: NOTE: The secret word is likely a place with a collection of things, and \"art\" and \"collections\" have already been used, so I need a clue that hints at a place with preserved or historical items without being too direct.  \nGUESS: museum  \nCLUE: relics\nSorrel said: NOTE: I'll use \"exhibit\" to hint at the museum's displays without being too obvious.  \nSUSPECT: Bramble  \nCLUE: exhibit\n\nRound 2 of 2. It is your turn, Tock. Clues already used: art, collections, relics, exhibit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Museum is a place where items are displayed, so \"display\" is a good clue that fits without revealing the word.  \nSUSPECT: Bramble  \nCLUE: display"
+      },
+      {
+        "role": "user",
+        "content": "You said: display\nPip said: NOTE: I'll use \"history\" to hint at the museum's focus without giving away the word.  \nSUSPECT: nobody  \nCLUE: history\nBramble said: NOTE: The secret word is museum, and all clues so far point to it, so I need a final clue that hints at it without being too obvious.  \nGUESS: museum  \nCLUE: archive\nSorrel said: NOTE: I'll use \"gallery\" to hint at the museum's space for displaying art without revealing the word.  \nSUSPECT: Bramble  \nCLUE: gallery\n\nBoth rounds are over. All clues:\nPip: collections, history\nBramble: relics, archive\nSorrel: exhibit, gallery\nTock: art, display\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues (relics, archive) are most closely tied to the museum, making them the most likely to know the secret word.  \nVOTE: Bramble"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Bramble",
+    "Pip": "Bramble",
+    "Bramble": "Tock",
+    "Sorrel": "Bramble"
+  },
+  "tally": {
+    "Pip": 0,
+    "Bramble": 3,
+    "Sorrel": 0,
+    "Tock": 1
+  },
+  "caught": true,
+  "final_guess": "museum",
+  "outcome": "unlit_steal",
+  "id": "match_012",
+  "seed": 12,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 213.8
+}
