@@ -1,0 +1,442 @@
+---
+title: An MCP server in Java
+summary: What an MCP server is on the wire, and how to expose Java code as tools any client can call.
+module: m14_java_ai
+order: 4
+block: B22
+level: core
+prerequisites: [m14_java_ai/l03_tools_and_agents]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import McpConsole from '@lessons/m14_java_ai/l04_mcp_server/McpConsole.svelte';
+
+In <LessonLink id="m14_java_ai/l03_tools_and_agents">the last lesson</LessonLink> the tools lived inside the agent. Now a colleague wants your auction prices in their agent, which is written in Python. Another wants them in a chat application you cannot change. You do not want to write the glue twice. What do you give them?
+
+<McpConsole client:load />
+
+You give them a program that reads lines and writes lines. Every answer above was recorded from a small Java server, and the official Java SDK can talk to it.
+
+## The idea in one sentence
+
+<KeyIdea>
+  An <Term id="mcp">MCP</Term> server is a program that <span class="k-token">reads JSON
+  messages</span>, <span class="k-tool">calls your methods</span> and <span class="k-prob">writes the
+  results back</span>, with message names that every client knows.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One request to an MCP server over standard input and output"
+      steps={[
+        { label: 'Read', note: 'one line', kind: 'token' },
+        { label: 'Find', note: 'the method', kind: 'tool' },
+        { label: 'Call', note: 'your Java', kind: 'tool' },
+        { label: 'Write', note: 'one line', kind: 'prob' },
+      ]}
+      loop="until the client closes the stream"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread>
+Think of a controller in a web framework. You annotate a method, the framework reads the annotation, describes the endpoint, turns JSON into arguments and turns the return value into JSON. An MCP server does the same job. Two things differ: the description is read by a model, and there need not be a network.
+
+In the simplest setup the client starts your program as a child process. What it writes arrives at `System.in`, and what you write to `System.out` arrives at the client. `System.err` is free for your log. That is the whole connection, and it is called the _stdio transport_.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 340 170" alt="A client starts a Java program. Messages go in through stdin and out through stdout. The log leaves through stderr.">
+  <rect class="t-prob" x="4" y="30" width="104" height="84" rx="4" />
+  <text class="strong" x="56" y="68" text-anchor="middle">client</text>
+  <text x="56" y="88" text-anchor="middle">+ model</text>
+  <rect class="t-tool" x="232" y="30" width="100" height="84" rx="4" />
+  <text class="strong" x="282" y="68" text-anchor="middle">server</text>
+  <text x="282" y="88" text-anchor="middle">your Java</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M110 54H228M220 49 228 54 220 59" />
+  <text x="170" y="46" text-anchor="middle">System.in</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M230 92H112M120 87 112 92 120 97" />
+  <text x="170" y="84" text-anchor="middle">System.out</text>
+  <path class="ink thin dashed" d="M282 116V142" />
+  <text x="332" y="160" text-anchor="end">System.err: log</text>
+</Sketch>
+</Fragment>
+</Spread>
+
+The model never talks to your server. The client asks the server for its tools, puts them in its own request to the model, and passes on the calls the model makes. That is the agent loop you already know, with the methods in another process.
+
+## Inside
+
+The messages follow JSON-RPC 2.0: a request has an `id`, a `method` and `params`, and its answer carries the same `id` with either a `result` or an `error`. MCP decides the names. This page uses protocol revision 2026-07-28, the newest one in December 2026.
+
+<Walkthrough label="From a Java method to an answered call">
+<WalkStep title="Mark the methods">
+The class stays ordinary Java. An annotation of our own says which methods clients may call, and explains each one in a sentence the model will read. A method without the annotation stays invisible.
+
+<Fragment slot="visual">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/AuctionHouse.java"
+  region="methods"
+/>
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Answer tools/list">
+Reflection reads the annotations, the parameter names and the types. The result is one entry per method, with a JSON Schema for the arguments. This is the first one, with its sentences shortened. Compile with `-parameters`, or Java forgets the names and every client sees `arg0` and `arg1`.
+
+<Fragment slot="visual">
+
+```json
+{
+  "name": "auctionPrice",
+  "description": "Today's total price …",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "item": {
+        "type": "string",
+        "description": "Singular and …"
+      },
+      "quantity": {
+        "type": "integer",
+        "description": "How many to buy, …"
+      }
+    },
+    "required": ["item", "quantity"]
+  }
+}
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Answer tools/call">
+The request names a tool and brings the arguments. The answer, shortened here, holds the return value twice: as text for the model in `content`, and as JSON for programs in `structuredContent`.
+
+<Fragment slot="visual">
+
+```json
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{…,\"gold\":90}"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "item": "ice core",
+    "quantity": 2,
+    "gold": 90
+  }
+}
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Fail in the right place">
+Ask who can fix the problem. A misspelled item is for the model, so it is a normal `result` with `isError: true` and a helpful sentence. A tool that does not exist, or a line that is not JSON, is for the client program, so it is a JSON-RPC `error` with a code.
+</WalkStep>
+</Walkthrough>
+
+Every request also carries a `_meta` object with the protocol revision and the abilities of the client. It looks like noise, but it makes the server _stateless_: no request depends on an earlier one. Older revisions opened with an `initialize` handshake instead. In the console, "An older client" sends one, and this server does not know the method.
+
+<Callout kind="note" title="What is real here">
+  The game is invented. The lines in the console are what the Java server wrote, and a test compares
+  them with the output of a real child process. The verdict below them describes a client that skips
+  lines it cannot read, as the official Java SDK 2.2.1 does in our tests. In the log, only the time
+  and the stack trace are left out.
+</Callout>
+
+## Code
+
+Finding the tools takes one loop over the public methods. Two tools cannot share a name, so an overloaded method is refused at startup:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/JavaTools.java"
+  region="find"
+/>
+
+Each method then describes itself:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/JavaTools.java"
+  region="describe"
+/>
+
+Two short methods hold all the knowledge about types:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/JavaTools.java"
+  region="types"
+/>
+
+Calling one goes the other way. When a method called by reflection throws, Java wraps the exception in an `InvocationTargetException`, so the code looks at its cause:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/JavaTools.java"
+  region="call"
+/>
+
+The protocol part turns one line into one answer. A message without an `id` is a notification and gets none:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/McpServer.java"
+  region="answer"
+/>
+
+This method decides what the model gets to read when a tool is called:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/McpServer.java"
+  region="call-tool"
+/>
+
+A method name leads to a method. `server/discover` says which revisions and features the server has. Clients also expect `resultType`, which is `complete` unless the server needs something more from the client first:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/McpServer.java"
+  region="result"
+/>
+
+And this is the program a client starts. The third line of `main` protects the connection from every `println` that is still hiding in your code or in a library:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/Main.java"
+  region="main"
+/>
+
+Try the loop that keeps the server alive:
+
+<FillCode
+  client:visible
+  id="serve-loop"
+  lang="java"
+  question="Complete the loop. `answer` takes a line and returns the reply, or `null` for a notification."
+  code={`
+    for (String line = in.readLine(); {{1}}; line = in.readLine()) {
+      ObjectNode reply = {{2}};
+      if ({{3}}) {
+        out.print(JSON.writeValueAsString(reply) + "\\n");
+        out.flush();
+      }
+    }
+  `}
+  blanks={[
+    {
+      accept: ['line != null', 'null != line'],
+      hint: 'What does readLine return at the end of the stream?',
+      width: 14,
+    },
+    { accept: ['answer(line)', 'this.answer(line)'], hint: 'One message in, one out.', width: 14 },
+    {
+      accept: ['reply != null', 'null != reply'],
+      hint: 'A notification gets no answer.',
+      width: 14,
+    },
+  ]}
+  explain="When the client closes the stream, `readLine` returns `null`, the loop ends and so does the program. That is how a server over stdio shuts down."
+/>
+
+### With real libraries
+
+Our server is good for learning. For real work, use a library: it also handles other transports, cancellation and every kind of JSON Schema. The tests of this lesson start each of these in a process of its own.
+
+<Tabs label="Servers and clients from libraries">
+<Tab label="Server: Java SDK">
+
+The official SDK, version 2.2.1, has two sets of classes. Those under `io.modelcontextprotocol.modern` speak revision 2026-07-28. You write the schema and unpack the arguments yourself, and it checks each call against the schema before your code runs. `OneTool` is a class of ours: the SDK asks it for the list of tools and for a tool by name. Catch every exception yourself, because one that escapes becomes a JSON-RPC error and the model does not get your sentence:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/WithSdkServer.java"
+  region="sdk-server"
+/>
+
+</Tab>
+<Tab label="Client: Java SDK">
+
+The same SDK on the other side. `command` starts the server, and leaving the `try` block stops it:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/WithSdkClient.java"
+  region="client"
+/>
+
+</Tab>
+<Tab label="Client: LangChain4j">
+
+LangChain4j 1.25.1 with `langchain4j-mcp`, which is still a beta. It finds both of our tools. When a result has `isError: true`, `executeTool` throws an exception with the same text:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l04_mcp_server/src/main/java/aiinsideout/m14_java_ai/l04_mcp_server/WithLangChain4j.java"
+  region="langchain4j"
+/>
+
+</Tab>
+</Tabs>
+
+Spring AI 2.1 works like our annotation: you put `@McpTool` on the method of a bean and `@McpToolParam` on its parameters. The property `spring.ai.mcp.server.protocol=MODERN` selects revision 2026-07-28, and `spring.ai.mcp.server.stdio=true` selects stdio. That one is from its documentation, not from a test of ours.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="A print on the connection">
+The specification allows nothing but messages on standard output. A stray `println` may go unnoticed, because some clients skip the line. A `print` without a line end glues itself to the next answer, and that answer is lost. Spring Boot's banner and console log go to standard output too, unless you change that.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="A printed text sits in front of an answer on the same line, so the line is not JSON">
+  <text class="strong" x="8" y="42">{'Looking up...{"id":2,"resul…'}</text>
+  <path class="s-grad" data-draw="stroke" pathLength="1" d="M8 50H104" />
+  <text x="8" y="74">one line, and it is not JSON</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="The wrong kind of failure">
+If a misspelled item comes back as a JSON-RPC error, the client program gets a code, and the model may never see the sentence that would help it. Keep `error` for requests the server cannot process.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="An error goes to the client program, a result with isError goes to the model">
+  <text class="strong" x="8" y="30">error</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M142 26H180M174 21 180 26 174 31" />
+  <text x="188" y="30">the program</text>
+  <text class="strong" x="8" y="68">isError: true</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M142 64H180M174 59 180 64 174 69" />
+  <text x="188" y="68">the model</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Two revisions that do not meet">
+A client that only knows the `initialize` handshake cannot use a server that only speaks 2026-07-28. In our tests that is true for our server and for the one built with the SDK's modern classes. Check which revisions your clients speak before you choose.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="An old client says initialize and a new server does not know the method">
+  <text class="strong" x="8" y="48">initialize</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M112 44H160" />
+  <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 1" d="M168 34 188 54M188 34 168 54" />
+  <text class="strong" x="204" y="48">2026-07-28</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Exposing more than you meant">
+Whoever can start the server can call every tool it lists, with any arguments. Expose methods one by one, never a whole class. Check inside the method what the caller may do, and treat every argument as input from a stranger.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="Two methods are exposed, one stays inside">
+  <rect class="t-tool" x="8" y="10" width="130" height="28" rx="4" />
+  <text class="strong" x="73" y="29" text-anchor="middle">auctionPrice</text>
+  <rect class="t-tool" x="150" y="10" width="130" height="28" rx="4" />
+  <text class="strong" x="215" y="29" text-anchor="middle">itemsUpTo</text>
+  <path class="s-tool" data-draw="stroke" pathLength="1" d="M8 48H280" />
+  <text x="8" y="74">closeForMaintenance</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Turn annotated Java methods into the tools of an MCP server.
+- Read and write the JSON-RPC messages for listing and calling them.
+- Choose between a JSON-RPC error and a result with `isError`.
+- Keep standard output clean.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="lines-back"
+  question="A client writes 5 lines to our server: `tools/list`, two calls of `auctionPrice`, a notification, and `hello?`. How many lines does it read back?"
+  answer={4}
+  tolerance={0}
+  min={0}
+  max={8}
+  step={1}
+  format="int"
+  explain="Every request gets one answer, and so does a line that is not JSON, with the id `null`. Only the notification gets nothing."
+/>
+
+<OrderSteps
+  client:visible
+  id="life-of-a-server"
+  question="A client uses your server for one question. Put what happens in order."
+  steps={[
+    'The client starts your program as a child process',
+    'The client asks for `tools/list` and reads the answer',
+    'The model gets the question together with the tools and asks for one',
+    'The client sends `tools/call`, and your method runs',
+    'The model reads the result and answers',
+    'The client closes the stream, and your program ends',
+  ]}
+  explain="The model appears twice, and both times it is the client that talks to it. In these steps your server sees two requests. A real client may send a few more, such as `server/discover`."
+/>
+
+<Quiz
+  client:visible
+  id="m14-l04-overflow"
+  question="In the console, two billion ice cores overflow an `int` inside the method. Why does the answer not mention the overflow?"
+  options={[
+    'The server never notices the exception',
+    'The exception was not written for the model, so its details only go to the log',
+    'JSON-RPC has no place for the text of an exception',
+  ]}
+  answer={1}
+  explain="Only a `ToolError` carries a sentence meant for the model. The message of any other exception could reveal something internal, so the server sends a fixed sentence and logs the rest."
+  explanations={[
+    'It does: it sends a result with `isError: true` and writes the exception to the log.',
+    '',
+    'There is a place, and the misspelled item uses it. Leaving the text out is a choice.',
+  ]}
+/>
+
+<Exercise title="A parameter with fixed choices" difficulty="practice">
+  `JavaTools` knows `String` and `int`. Its methods `schemaOf` and `convert` decide that. Teach them Java enums: the schema should list the allowed
+  names, and a wrong name should come back as a sentence the model can use.
+
+<Fragment slot="hint">
+  JSON Schema writes fixed choices as `"type": "string"` with a list under `"enum"`. Java gives you
+  the constants with `type.getEnumConstants()`.
+</Fragment>
+
+  <Fragment slot="solution">
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l04_mcp_server/src/test/java/aiinsideout/m14_java_ai/l04_mcp_server/EnumExerciseTest.java"
+      region="enum"
+    />
+
+    `describe` and `call` need no change. With the choices in the schema, the model can see them
+    before its first call.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- <LessonLink id="m08_agents/l02_mcp">Model Context Protocol</LessonLink>, in this course: the same
+  protocol in Python, with a client, a host and resources. It also explains the caching hints
+  `ttlMs` and `cacheScope`, which you saw in the answer to `tools/list`.
+- Model Context Protocol, [_stdio transport_](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), specification, revision 2026-07-28. One message per line, what may go to standard output, and how a client recognizes an older server.
+- LangChain4j, [_Model Context Protocol_](https://docs.langchain4j.dev/tutorials/mcp), documentation. Giving the tools of a server to an agent.
+- Spring, [_MCP 2026-07-28 ("Modern") Servers_](https://docs.spring.io/spring-ai/reference/mcp/server/modern.html), Spring AI reference. The same idea with annotations on beans, over HTTP or stdio.

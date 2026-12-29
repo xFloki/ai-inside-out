@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { editText, interval, runKey, score, type Evals } from './bench';
+import { compare, editText, interval, runKey, score, type Evals } from './bench';
 
 const file = new URL(
   '../../../../public/data/m08_agents/l09_harness_and_loops/evals.json',
@@ -24,10 +24,18 @@ describe('scores', () => {
     expect(interval(6, 6)[1]).toBeCloseTo(1, 9);
   });
 
-  it('cannot tell the loop alone from the full harness with 5 trials, and can with 40', () => {
-    const overlap = (n: number) => score(data, '010', n).high > score(data, '111', n).low;
-    expect(overlap(5)).toBe(true);
-    expect(overlap(40)).toBe(false);
+  it('compare two harnesses as Python does', () => {
+    for (const [pair, [better, worse, p]] of Object.entries(data.compared)) {
+      const [before, now] = pair.split('>');
+      const c = compare(data, before, now, data.trials);
+      expect([c.better, c.worse]).toEqual([better, worse]);
+      expect(c.p).toBeCloseTo(p, 5);
+    }
+  });
+
+  it('cannot say with 5 trials that instructions help the loop, and can with 40', () => {
+    expect(compare(data, '010', '110', 5).p).toBeGreaterThan(0.05);
+    expect(compare(data, '010', '110', 40).p).toBeLessThan(0.001);
   });
 });
 
