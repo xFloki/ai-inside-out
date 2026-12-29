@@ -189,7 +189,7 @@ How much one fit differs from another: the model follows the noise of whichever 
 </Tile>
 </Tiles>
 
-Write $\sigma^2$ for the noise variance and $\mathbb{E}$ for the average over many training sets and new points. The expected squared error then splits exactly:
+Write $\sigma^2$ for the noise variance (here $\sigma$ is a spread, not the sigmoid of the last lesson) and $\mathbb{E}$ for the average over many training sets and new points. The expected squared error then splits exactly:
 
 <Formula
   tex={String.raw`\kgrad{\mathbb{E}\bigl[(\hat{y} - y)^2\bigr]} = \text{bias}^2 + \text{variance} + \sigma^2`}
@@ -225,7 +225,7 @@ Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive 
   ]}
 />
 
-The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The loss is a sum and not a mean, so the same $\lambda$ weighs less when there are more points.
+The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. (In the first lesson of this module $\lambda$ was a curvature. Both uses are standard, and they have nothing to do with each other.) The loss is a sum and not a mean, so the same $\lambda$ weighs less when there are more points.
 
 The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. ($w_0$ is also called the bias, which is a different thing from the bias of a model family above.) The errors in the tables and in the piece never include the penalty.
 

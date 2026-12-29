@@ -150,7 +150,7 @@ Now cut the network off from the real game. Its prediction becomes its next inpu
 
 <DriftChart client:visible />
 
-So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game. That holds for a player like the one it watched. Reset, hold the left arrow from the start, and the dream breaks in about ten frames: the recorded games rarely looked like that. A world model is reliable near the behavior it has seen.
+So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game. That holds for a player like the one it watched. Reset, hold the left arrow from the start, and the dream breaks within the first ten frames: the recorded games rarely looked like that. A world model is reliable near the behavior it has seen.
 
 The curves begin below the single-step numbers because every dream here starts from a random position. The networks saw few of those, because most of their training frames come from the middle of a game. Given real frames, the one with 2,000 training steps gets 42% right at the opening and 96% by step 150.
 
@@ -205,7 +205,7 @@ Frame by frame, with your actions in between, like the game above. Genie 3 from 
 No picture needed. An agent predicts compact states instead, and practices in them. The Dreamer agents learn their behavior from such imagined games.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 220 90" alt="One state branches into three imagined futures and the best one is learned from">
+  <Sketch viewBox="0 0 220 90" alt="One state branches into three imagined futures, and the agent learns from them">
     <circle class="f-vector" cx="20" cy="45" r="7" />
     <path class="s-tool" d="M28 42 84 16H196" />
     <path class="ink-3 dashed" d="M28 45H196M28 48 84 74H196" />

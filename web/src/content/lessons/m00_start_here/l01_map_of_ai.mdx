@@ -219,7 +219,7 @@ The learner. Look for where the knowledge comes from: two counters filled from t
 
 <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/three_programs.py" region="learned" />
 
-The score of a word is a difference of two logarithms: how common the word is in spam, minus how common it is in ham. Every count gets 1 added first, so a word that was never seen on one side does not get an infinite score. "free" appears 3 times among the 30 words of the spam messages and once among the 33 words of the others, and there are 29 different words in all:
+The score of a word is a difference of two logarithms: how common the word is in spam, minus how common it is in ham. ($\ln$ is the natural logarithm. It turns ratios into differences, and the next lesson comes back to it.) Every count gets 1 added first, so a word that was never seen on one side does not get an infinite score. "free" appears 3 times among the 30 words of the spam messages and once among the 33 words of the others, and there are 29 different words in all:
 
 <Formula
   tex={String.raw`\begin{aligned} \kparam{\text{score}(\text{free})} &= \ln\frac{3 + 1}{30 + 29} - \ln\frac{1 + 1}{33 + 29} \\[0.4em] &= 0.74 \end{aligned}`}

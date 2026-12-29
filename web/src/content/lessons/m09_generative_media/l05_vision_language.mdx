@@ -94,7 +94,7 @@ Nobody trained CLIP on these four labels as categories. Choosing among labels it
 
 <ZeroShot client:visible />
 
-"A cat judging you" takes 42% and the plain cat 43%. That is a caption somebody on the internet would write, and captions from the internet are what CLIP learned from.
+"A cat judging you" takes 42% and the plain cat 43%. That is a caption somebody on the internet would write, and captions from the internet are what CLIP learned from. It does not mean that CLIP can tell judging from staring: “a cat looking at you” would fit this photo better still. CLIP scores captions, not moods.
 
 ## Inside
 
@@ -246,11 +246,12 @@ The chat template inserts a placeholder for the photo, and the processor swaps i
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="A confident answer to a question that makes no sense">
+<Callout kind="pitfall" title="A fluent answer to a question that makes no sense">
   Asked to read the text in the cat photo, SmolVLM quotes a sentence that is not there. A
   vision-language model continues the sequence, and a quotation is what usually follows that
   question. This is <Term id="hallucination">hallucination</Term> with a photo attached. Ask "is
-  there any text?" first. With a model this small, the exact wording matters.
+  there any text?" first. With a model this small, the exact wording matters. The numbers under the
+  tokens help too: the first four words of the answer got between 9% and 19%.
 </Callout>
 
 <Tiles>
