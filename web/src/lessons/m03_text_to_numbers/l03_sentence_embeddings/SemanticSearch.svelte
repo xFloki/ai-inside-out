@@ -299,6 +299,9 @@
     padding: 0;
     list-style: none;
   }
+  .hits li {
+    margin: 0;
+  }
   .hits button {
     display: grid;
     grid-template-columns: 2.6rem minmax(0, 1fr);
