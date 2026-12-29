@@ -30,7 +30,7 @@
   id="mcp-errors"
   title="Seven ways to get it wrong"
   data="real"
-  prompt="Pick “Unknown tool”, then “The tool fails”. Both go wrong, but only one answer has a result."
+  prompt="Pick “The tool fails” and compare it with “Unknown tool”. Both go wrong, but only one answer has a result."
   source="lessons/m08_agents/l02_mcp/export.py"
   grid={false}
   onreset={() => (chosen = 0)}

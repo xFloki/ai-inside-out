@@ -87,14 +87,20 @@ def fit_budget(chunks: list[Chunk], max_tokens: int) -> list[Chunk]:
 
 
 # region: citations
+CITATION = r"\[\d+(?:\s*,\s*\d+)*\]"  # [2] or [1, 3]
+
+
+def cited_numbers(text: str) -> list[int]:
+    return [int(n) for group in re.findall(CITATION, text) for n in re.findall(r"\d+", group)]
+
+
 def cited_sources(answer: str, n_sources: int) -> list[int]:
     """The source numbers the answer cites, without repeats, ignoring numbers that do not exist."""
-    numbers = [int(n) for n in re.findall(r"\[(\d+)\]", answer)]
-    return sorted({n for n in numbers if 1 <= n <= n_sources})
+    return sorted({n for n in cited_numbers(answer) if 1 <= n <= n_sources})
 
 
 def all_citations_exist(sentence: str, n_sources: int) -> bool:
-    numbers = [int(n) for n in re.findall(r"\[(\d+)\]", sentence)]
+    numbers = cited_numbers(sentence)
     return bool(numbers) and all(1 <= n <= n_sources for n in numbers)
 
 
@@ -102,15 +108,10 @@ def uncited_sentences(answer: str, n_sources: int) -> list[str]:
     """Sentences with no citation, or with a citation to a source that does not exist."""
     if answer.strip() == NOT_FOUND:
         return []
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer.strip())
-    # a citation written after the full stop belongs to the sentence before it
-    merged: list[str] = []
-    for sentence in sentences:
-        if merged and re.fullmatch(r"(\[\d+\]\s*)+", sentence.strip()):
-            merged[-1] += " " + sentence.strip()
-        else:
-            merged.append(sentence)
-    return [s for s in merged if s and not all_citations_exist(s, n_sources)]
+    # "Fact. [2] Next." → "Fact [2]. Next.": a citation belongs to the sentence before it
+    text = re.sub(rf"([.!?])((?:\s*{CITATION})+)", r"\2\1", answer.strip())
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Þ¿¡])", text)
+    return [s for s in sentences if s and not all_citations_exist(s, n_sources)]
 
 
 # endregion

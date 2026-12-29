@@ -1,0 +1,405 @@
+---
+title: Serving
+summary: One model answers many people at once. Where the waiting comes from, how batching shares the machine, and what a token really costs.
+module: m12_production_and_responsibility
+order: 1
+block: B18
+level: core
+prerequisites: [m04_transformer/l06_generation]
+status: ready
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import BatchingLab from '@lessons/m12_production_and_responsibility/l01_serving/BatchingLab.svelte';
+import CostCalculator from '@lessons/m12_production_and_responsibility/l01_serving/CostCalculator.svelte';
+
+In your new game, the blacksmith answers with a language model. Testing alone, you get a reply in a blink. On launch night thirty players talk to him within a few seconds, and some stare at a silent blacksmith for twenty seconds. Meanwhile more than half of the machine sits idle. How can both be true?
+
+<BatchingLab client:load />
+
+Both halves show the same players and the same machine. Only the rule for filling a free slot changes.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A server runs many requests through the model together, one <span class="k-prob">token</span> each per step, and how fast a <span class="k-token">waiting request</span> gets a free slot decides both how long people wait and what a token costs.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The life of a request"
+      steps={[
+        { label: 'Wait', note: 'for a free slot', kind: 'token' },
+        { label: 'Read', note: 'the whole prompt at once', kind: 'token' },
+        { label: 'Write', note: 'one token per step', kind: 'prob' },
+        { label: 'Leave', note: 'the slot is free again' },
+      ]}
+      loop="the next in the queue takes the slot"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+We timed a small open model, SmolLM2 with 135 million parameters, on 4 CPU cores. Writing one token for one player takes 29.3 ms. Now eight players talk at once.
+
+<Predict
+  client:visible
+  id="m12-l01-eight-at-once"
+  question="One step that writes one token for one player takes 29 ms. How long does one step take when it writes a token for each of 8 players?"
+  answer={58.5}
+  tolerance={12}
+  min={29}
+  max={240}
+  step={1}
+  unit="ms"
+  digits={1}
+  explain="Twice the time for eight times the tokens. Eight separate steps would have taken 234 ms."
+/>
+
+<Spread>
+A <Term id="batch">batch</Term> is a group of requests that go through the model together. It is cheap because part of the work does not depend on how many requests there are. In every step the processor has to bring all 135 million parameters from memory, 538 MB of them. For one player or for eight, it brings them once.
+
+So the machine gets better value from a larger batch: 34 tokens per second for one player, 137 for eight, 245 for thirty-two. That total is the <Term id="throughput">throughput</Term>.
+
+The price is paid by each player. A step for thirty-two takes 131 ms, so every one of them sees 8 tokens per second instead of 34. People read about 5 tokens per second, so that is still fast enough for a blacksmith.
+
+<Fragment slot="visual">
+
+| batch | one step | each player  | the machine  |
+| ----- | -------- | ------------ | ------------ |
+| 1     | 29.3 ms  | 34 tokens/s  | 34 tokens/s  |
+| 4     | 47.7 ms  | 21 tokens/s  | 84 tokens/s  |
+| 8     | 58.5 ms  | 17 tokens/s  | 137 tokens/s |
+| 16    | 96.6 ms  | 10 tokens/s  | 166 tokens/s |
+| 32    | 130.8 ms | 7.6 tokens/s | 245 tokens/s |
+
+</Fragment>
+</Spread>
+
+A graphics card runs far larger models and far larger batches, so its numbers are different. The shape of the trade is the same: the batch buys throughput and sells each reader's speed.
+
+## Inside
+
+Follow one player's question from the moment it arrives.
+
+<Walkthrough label="One request on a busy server">
+<WalkStep title="It waits for a slot">
+A server has a fixed number of slots, the places in its batch. If all are taken, the question waits in a queue. Nothing about the model is slow here. The player just has bad timing.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Four slots, all taken, and three requests in a line in front of them">
+    <circle class="f-token" data-draw="fade" cx="40" cy="64" r="9" />
+    <circle class="f-token" data-draw="fade" style="--i: 1" cx="72" cy="64" r="9" />
+    <circle class="f-token" data-draw="fade" style="--i: 2" cx="104" cy="64" r="9" />
+    <path class="ink thin" d="M126 64H168M161 58 168 64 161 70" />
+    <rect class="t-prob" x="184" y="12" width="150" height="20" rx="4" />
+    <rect class="t-prob" x="184" y="38" width="196" height="20" rx="4" />
+    <rect class="t-prob" x="184" y="64" width="112" height="20" rx="4" />
+    <rect class="t-prob" x="184" y="90" width="172" height="20" rx="4" />
+    <text x="72" y="98" text-anchor="middle">the queue</text>
+    <text x="282" y="127" text-anchor="middle">four slots, all taken</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The model reads the prompt">
+This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. For a prompt of 128 tokens it took 112 ms.
+
+The wait and the prefill together are the <Term id="time-to-first-token">time to first token</Term>. It is how long the blacksmith stays silent.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`t_\text{first} = \ktoken{t_\text{queue}} + \ktoken{t_\text{prefill}}`}
+    legend={[{ kind: 'token', symbol: String.raw`t_\text{prefill}`, text: 'grows with the length of the prompt' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="It writes one token per step">
+Each step adds one token to every answer in the batch. The time until the last one is the <Term id="latency">latency</Term>.
+
+With $n$ tokens in the answer there are $n - 1$ steps after the prefill. Take 60 tokens in a batch of 8, with no queue. The first token comes after 112 ms and the other 59 take 58.5 ms each: 3.6 seconds in total. If you show the answer only when it is complete, the player waits 3.6 seconds. If you send each token as it comes, which is called streaming, the blacksmith starts talking after 0.1 seconds. The machine does the same work.
+
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`t_\text{total} = \ktoken{t_\text{first}} + (n - 1)\,\kprob{t_\text{step}}`}
+    legend={[
+      { kind: 'token', symbol: String.raw`t_\text{first}`, text: 'the silence before the first token' },
+      { kind: 'prob', symbol: String.raw`t_\text{step}`, text: 'one step of the batch' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Its slot comes free, or does it?">
+Answers have different lengths. In static batching the group enters together and leaves together: a slot whose answer has ended stays empty until the longest answer of the group ends. That is the hatched area in the first piece.
+
+This is how the blacksmith can be silent on a half-idle machine. With 6 slots and 2 questions per second, static batching uses its slots 42% of the time, and half of the players wait 9.6 seconds or more for the first token.
+
+<Term id="continuous-batching">Continuous batching</Term> looks at the slots before every step and
+gives a free one to the next in the queue. Same machine, same players: the median wait falls to 0.2
+seconds.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m12_production_and_responsibility/l01_serving/serving.py"
+    region="continuous"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<OrderSteps
+  client:visible
+  id="m12-l01-journey"
+  question="A question reaches a server with continuous batching whose slots are all taken. Put its journey in order."
+  steps={[
+    'It waits in the queue',
+    "Another player's answer ends and frees a slot",
+    'The model reads the whole prompt',
+    'The first token goes to the player',
+    'One more token arrives with every step',
+  ]}
+  explain="The first token comes out of the prefill itself. After that, the request takes part in every step of the batch until its answer ends."
+/>
+
+### What a token costs
+
+You rent the machine by the hour, whether it writes one answer or thirty-two. So the price of a token is the price of the hour divided by the tokens written in it:
+
+<Formula
+  size="large"
+  tex={String.raw`\text{cost of a token} = \frac{\text{price of an hour}}{3600 \times \kprob{\text{tokens per second}}}`}
+  legend={[
+    {
+      kind: 'prob',
+      symbol: String.raw`\text{tokens per second}`,
+      text: 'of the whole machine, on average over the hour',
+    },
+  ]}
+/>
+
+At \$0.20 an hour and one player at a time, the machine writes $34.1 \times 3600 = 122{,}900$ tokens an hour, which is \$1.63 per million. With a batch of 8 it is \$0.41.
+
+<CostCalculator client:visible />
+
+## Code
+
+The simulator is a clock and a few lists. The speeds come from the timings above, and the rest is adding them up. Static batching differs from the function you have just read in one place: it takes a new group only after the `for` loop over the longest answer has ended.
+
+<CodeFromRepo
+  file="lessons/m12_production_and_responsibility/l01_serving/serving.py"
+  region="static"
+/>
+
+The cost is one division. Fill it in.
+
+<FillCode
+  client:visible
+  id="m12-l01-cost"
+  question="Complete the cost of a million tokens. `step_ms(batch)` is the time of one step, in milliseconds."
+  code={`
+    def dollars_per_million(price_per_hour, batch):
+        steps_per_hour = 3600 * 1000 / step_ms(batch)
+        tokens_per_hour = {{1}}
+        return {{2}} * 1_000_000
+  `}
+  blanks={[
+    {
+      accept: ['batch * steps_per_hour', 'steps_per_hour * batch'],
+      hint: 'Each step writes one token for every request in the batch.',
+      width: 24,
+    },
+    {
+      accept: ['price_per_hour / tokens_per_hour', '(price_per_hour / tokens_per_hour)'],
+      hint: 'The hour costs the same however many tokens come out of it.',
+      width: 34,
+    },
+  ]}
+  explain="The batch multiplies the tokens of an hour while the hour's price stays put, so it divides the price of a token. The step gets slower too, which is why a batch of 8 is 4 times cheaper and not 8."
+/>
+
+### With real libraries
+
+You do not write this loop for a real product. Servers such as vLLM run it on a GPU, with continuous batching built in, and answer in the format of the OpenAI API: `vllm serve Qwen/Qwen3-0.6B`. What you do write is the measurement, from the player's side:
+
+<CodeFromRepo
+  file="lessons/m12_production_and_responsibility/l01_serving/with_libraries.py"
+  region="client"
+/>
+
+The same function works with any server that speaks that format, including Ollama on your own computer.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Planning for a server that is always full">
+With 8 slots and 1.5 questions per second, the simulated machine is 62% busy and the median wait is 0.2 seconds. At 2 per second it is 96% busy and the wait is 11 seconds. Leave room for the bad minutes.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The wait stays flat while the machine is lightly loaded and shoots up as it gets close to full">
+    <path class="hair" d="M30 108H384M360 12V108" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M30 104C180 103 270 98 312 76 336 62 348 40 352 12" />
+    <text x="30" y="125">empty</text>
+    <text x="360" y="125" text-anchor="middle">full</text>
+    <text x="40" y="92">the wait</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reporting only the typical wait">
+In the first piece the continuous server's median wait is 0.2 seconds, but one player in twenty waits more than 2.7. Watch a high percentile too. The players who wait longest are the ones who write the reviews.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Most waits are short bars on the left; a few long waits form a tail on the right">
+    <path class="hair" d="M20 104H384" />
+    <rect class="f-prob" x="30" y="16" width="26" height="88" rx="3" />
+    <rect class="f-prob" x="62" y="50" width="26" height="54" rx="3" />
+    <rect class="f-prob" x="94" y="82" width="26" height="22" rx="3" />
+    <rect class="f-prob" x="126" y="94" width="26" height="10" rx="3" />
+    <rect class="f-grad" x="286" y="94" width="26" height="10" rx="3" />
+    <rect class="f-grad" x="334" y="97" width="26" height="7" rx="3" />
+    <text x="30" y="123">short waits</text>
+    <text x="323" y="123" text-anchor="middle">1 in 20</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the idle hours">
+A machine that is busy 5% of the time makes every token 20 times more expensive. That is when paying a provider per token is cheaper than renting your own machine. Try it in the calculator.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A day drawn as a bar: a thin busy slice in the evening and the rest idle, all of it paid">
+    <rect class="t-token" x="20" y="36" width="360" height="40" rx="4" />
+    <rect class="f-prob" data-draw="rise" x="300" y="36" width="18" height="40" />
+    <path class="ink thin" d="M20 92V98H380V92" />
+    <text x="309" y="26" text-anchor="middle">busy</text>
+    <text x="150" y="61" text-anchor="middle">idle</text>
+    <text x="200" y="117" text-anchor="middle">you pay for all of it</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Adding slots without counting memory">
+Every request keeps its own KV cache. For our small model that is 46 KB per token, so a conversation of 1,000 tokens takes 46 MB, and 32 of them take 1.5 GB: more than the model itself.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A short bar for the model's parameters and a longer one for the caches of 32 conversations">
+    <text x="20" y="22">the model, 0.54 GB</text>
+    <rect class="f-param" data-draw="rise" x="20" y="30" width="126" height="22" rx="3" />
+    <text x="20" y="82">32 caches, 1.5 GB</text>
+    <rect class="f-vector" data-draw="rise" style="--i: 2" x="20" y="90" width="344" height="22" rx="3" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Split a player's wait into queue, prefill and steps, and say which one streaming hides.
+- Explain why a batch of 8 costs 4 times less per token, and what each reader pays for it.
+- Say what continuous batching changes, and when it changes nothing.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m12-l01-one-slot"
+  question="In the first piece, press Reset and drag the slots down to 1. The two rules now give exactly the same result. Why?"
+  options={[
+    'With one slot the machine is never full',
+    'A group of one ends when its only answer ends, so static batching has no empty slot to waste',
+    'Continuous batching needs at least two slots to start',
+  ]}
+  answer={1}
+  explain="Continuous batching wins by refilling slots that a longer neighbor keeps waiting. With no neighbors, both rules start the next player the moment the current answer ends."
+  explanations={[
+    'It is the opposite: one slot is busy without a pause, and the queue grows.',
+    '',
+    'It runs fine with one slot. It just has nothing to improve.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m12-l01-sixteen"
+  question="In the calculator, move the batch from 8 to 16. What do you get, and what do you give up?"
+  options={[
+    'The machine writes twice as much, and each player reads at half the speed',
+    'The machine writes about 20% more, and each player gets about 40% fewer tokens per second',
+    'The machine writes about 20% more, and each player notices nothing',
+  ]}
+  answer={1}
+  explain="The machine goes from 137 to 166 tokens per second, and each player from 17 to 10. On this machine most of the gain from sharing is already in the first 8."
+  explanations={[
+    'That would need a step of exactly the double length to write four times as much. The step goes from 58.5 to 96.6 ms.',
+    '',
+    'Everyone in the batch gets one token per step, and the step takes 65% longer.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m12-l01-streaming"
+  question="You turn on streaming, and the players say the blacksmith is much faster now. What changed on the server?"
+  options={[
+    'The model writes more tokens per second',
+    'The queue is shorter',
+    'Nothing: the last token arrives when it did before, but the first one is no longer held back',
+  ]}
+  answer={2}
+  explain="Streaming sends each token when it exists. The latency is the same, but the silence before it is only the time to first token."
+  explanations={[
+    'The steps take the same time. Sending the tokens one by one does not speed up the model.',
+    'Each request holds its slot for as long as before, so the queue moves at the same pace.',
+    '',
+  ]}
+/>
+
+<Exercise title="Put your own computer on the chart" difficulty="practice">
+  Run `measure.py` on your machine, then the demo. Is your batch of 8 also about twice as slow as a
+  batch of 1? At what batch do the tokens per second stop growing?
+
+<Fragment slot="hint">
+  The script overwrites `measurements.json` with your timings, and the demo reads that file. Close
+  the heavy programs first. `git checkout` brings the original file back.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```bash
+    uv run python -m lessons.m12_production_and_responsibility.l01_serving.measure
+    uv run python -m lessons.m12_production_and_responsibility.l01_serving.serving
+    ```
+
+    There is no single right answer: it depends on your processor and your memory. On our 4 cores
+    the total was still growing at 32, from 166 to 245 tokens per second, while each player was
+    down to 7.6.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Gyeong-In Yu et al., _Orca: A Distributed Serving System for Transformer-Based Generative Models_ (OSDI 2022), [usenix.org](https://www.usenix.org/conference/osdi22/presentation/yu). The paper that proposed scheduling one step at a time, which became known as continuous batching.
+- Woosuk Kwon et al., _Efficient Memory Management for Large Language Model Serving with PagedAttention_ (2023), [arXiv:2309.06180](https://arxiv.org/abs/2309.06180). The paper behind vLLM: how to fit more KV caches, and so more slots, in the same memory.
+- vLLM, [_Online serving_](https://docs.vllm.ai/en/latest/serving/online_serving/index.html). What a real server accepts and how to start one.
+- Marc Brysbaert, _How many words do we read per minute?_ (2019), [summary by the British Psychological Society](https://www.bps.org.uk/research-digest/most-comprehensive-review-date-finds-average-persons-reading-speed-slower). The source of the 238 words per minute behind the reading-speed line. We turned words into tokens at about 4 tokens for 3 words.
+- <LessonLink id="m05_llms/l06_efficient_inference" /> covers the other half of the problem: making
+  each step itself cheaper.

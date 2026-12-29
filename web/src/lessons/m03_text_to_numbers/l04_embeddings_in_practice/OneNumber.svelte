@@ -194,6 +194,9 @@
   tbody tr {
     border-top: 1px solid var(--line);
   }
+  .is-on button {
+    border-color: var(--text);
+  }
   .is-on {
     background: color-mix(in oklab, var(--c-vector) 14%, var(--surface));
   }

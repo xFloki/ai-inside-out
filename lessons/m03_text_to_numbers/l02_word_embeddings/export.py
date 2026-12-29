@@ -80,7 +80,7 @@ OFFSET_FIGURES = {
     "capital": ["france", "paris", "japan", "tokyo", "italy", "rome", "germany", "berlin",
                 "spain", "madrid", "russia", "moscow", "china", "beijing", "egypt", "cairo"],
     "gender": ["man", "woman", "king", "queen", "brother", "sister", "father", "mother",
-               "uncle", "aunt", "son", "daughter", "husband", "wife", "boy", "girl"],
+               "actor", "actress", "son", "daughter", "husband", "wife", "boy", "girl"],
 }  # fmt: skip
 
 

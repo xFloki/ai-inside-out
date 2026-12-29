@@ -17,7 +17,10 @@
   /** Seconds one merge takes at 1× speed. */
   const STEP_SECONDS = 1.5;
   /** How much of the text is drawn. Training always uses all of it. */
-  const SHOWN_CHARS = 230;
+  /** How much of a long text is drawn: less on a phone, so the merge and the buttons fit. */
+  let shownLimit = $state(230);
+  /** How many of the new tokens are listed. */
+  const LATEST = 12;
   const CUSTOM_MERGES = 40;
   const CUSTOM_START =
     'she sells sea shells by the sea shore. the shells she sells are sea shells for sure.';
@@ -28,6 +31,7 @@
   let custom = $state(CUSTOM_START);
 
   onMount(() => {
+    if (window.matchMedia('(max-width: 30rem)').matches) shownLimit = 110;
     loadData<TracesFile>(LESSON, 'training_traces')
       .then((data) => (file = data))
       .catch((error: Error) => (failed = error.message));
@@ -42,12 +46,12 @@
     new Timeline({ duration: Math.max(1, total) * STEP_SECONDS, steps: Math.max(1, total) }),
   );
 
-  /** The chunks that are drawn: whole chunks, up to about SHOWN_CHARS characters. */
+  /** The chunks that are drawn: whole chunks, up to about `shownLimit` characters. */
   const chunks = $derived.by(() => {
     const out: string[] = [];
     let length = 0;
     for (const chunk of pretokenize(text)) {
-      if (length + chunk.length > SHOWN_CHARS && out.length > 0) break;
+      if (length + chunk.length > shownLimit && out.length > 0) break;
       out.push(chunk);
       length += chunk.length;
     }
@@ -149,7 +153,7 @@
             <figure class="corpus">
               <figcaption>
                 the text as {fmtCount(tokensNow)} tokens{#if shownChars < text.length}
-                  <span class="aside">
+                  {' '}<span class="aside">
                     (showing the first {shownChars} of {fmtCount(text.length)} characters)
                   </span>{/if}
               </figcaption>
@@ -193,10 +197,14 @@
                 {/if}
               </figure>
               <figure class="learned">
-                <figcaption>new tokens so far (256 single bytes came for free)</figcaption>
+                <figcaption>
+                  new tokens so far{learned.length > LATEST
+                    ? `, the latest ${LATEST} of ${learned.length}`
+                    : ''} (256 single bytes came for free)
+                </figcaption>
                 {#if learned.length > 0}
                   <TokenStrip
-                    tokens={learned}
+                    tokens={learned.slice(-LATEST)}
                     kind="token"
                     showIds
                     showWhitespace
@@ -273,9 +281,6 @@
     font-size: var(--fs-00);
     color: var(--text-3);
   }
-  .aside {
-    white-space: nowrap;
-  }
   .corpus {
     flex: 1 1 24rem;
   }
@@ -337,6 +342,10 @@
   .tok.is-right {
     border-top-left-radius: calc(var(--r-chip) * (1 - var(--fuse)));
     border-bottom-left-radius: calc(var(--r-chip) * (1 - var(--fuse)));
+  }
+  .tok.is-left {
+    /* The bridge below has to cover the left border of the right half. */
+    z-index: 1;
   }
   /* The bridge that closes the gap between the two halves of a pair. */
   .tok.is-left::after {

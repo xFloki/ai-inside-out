@@ -61,7 +61,7 @@ def recall_at_k(ranks: list[int | None], k: int) -> float:
 
 
 def mrr(ranks: list[int | None]) -> float:
-    """Mean reciprocal rank: 1 for rank 1, 1/2 for rank 2, …, 0 when the evidence is not found."""
+    """Mean reciprocal rank: 1 for rank 1, 1/2 for rank 2, 0 when not found."""
     return sum(1 / rank for rank in ranks if rank is not None) / len(ranks)
 
 
