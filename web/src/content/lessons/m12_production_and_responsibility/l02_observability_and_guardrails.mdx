@@ -6,7 +6,7 @@ order: 2
 block: B18
 level: core
 prerequisites: [m07_rag/l01_rag_from_scratch, m06_working_with_llms/l04_tool_use]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -133,7 +133,7 @@ The output guard asks one question: how much of this answer is in the pages the 
 </Fragment>
 </WalkStep>
 <WalkStep title="A person reads a sample">
-No score replaces reading. We read all 40 answers against the help pages: 21 were wrong. That is an error rate of 52%. Look closer before you blame the model: 12 of the 21 are questions that the pages do not answer, and our prompt never says that it may answer "I don't know".
+No score replaces reading. We read all 40 answers. One counts as right if it is true and the two pages that the model was given support it. By that rule, 21 were wrong. That is an error rate of 52%. Look closer before you blame the model: 12 of the 21 are questions that the pages do not answer, and our prompt never says that it may answer "I don't know".
 
 In production you cannot read everything, so you read a random sample of $n$ and accept a margin. For 40 answers it is 15 percentage points. (Ours were chosen for this lesson, so the 52% describes them and no real support desk.) To halve it you have to read four times as many. Often a larger model does a first pass and people check its verdicts, as in <LessonLink id="m05_llms/l07_evaluation" />.
 
