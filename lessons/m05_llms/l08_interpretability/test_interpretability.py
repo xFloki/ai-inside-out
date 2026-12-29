@@ -67,11 +67,8 @@ def test_read_lens_by_hand():
     lens = read_lens(probs, FakeTokenizer(), top_k=2)
     assert lens["answer"] == ["<2>"]
     assert torch.allclose(lens["answer_prob"][:, 0], torch.tensor([0.1, 0.3, 0.6]))
-    assert lens["answer_rank"][:, 0].tolist() == [
-        1,
-        1,
-        0,
-    ]  # how many tokens are more likely than the answer
+    # Rank = how many tokens are more likely than the answer at that depth.
+    assert lens["answer_rank"][:, 0].tolist() == [2, 1, 0]
     assert lens["top_tokens"][0][0] == ["<0>", "<1>"]
     uniform = torch.full((1, 1, 4), 0.25)
     assert read_lens(uniform, FakeTokenizer(), top_k=1)["entropy_bits"].item() == pytest.approx(2.0)
