@@ -196,12 +196,14 @@
           `Dropout slows overfitting; it does not stop it. The best validation loss of both runs came early, near step ${plain.step[plain.val.indexOf(Math.min(...plain.val))]}.`,
       };
     }
-    const kinds = { sgd: 'neutral', momentum: 'vector', adam: 'tool' } as const;
+    // The same marks as in the race above: gray SGD, solid momentum, dashed Adam.
+    const kinds = { sgd: 'neutral', momentum: 'param', adam: 'param' } as const;
     const names = { sgd: 'SGD', momentum: 'momentum', adam: 'Adam' } as const;
     return {
       series: data.optimizers.runs.map((run) => ({
         name: `${names[run.optimizer as keyof typeof names]}, lr ${run.lr}`,
         kind: kinds[run.optimizer as keyof typeof kinds],
+        dashed: run.optimizer === 'adam',
         points: pairs(run.step, run.loss),
       })),
       xLabel: 'step',

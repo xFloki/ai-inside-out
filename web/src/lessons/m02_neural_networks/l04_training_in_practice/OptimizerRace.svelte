@@ -40,10 +40,20 @@
 
   type Choice = 'ravine' | 'saddle' | 'banana' | 'regression';
 
-  const RACERS: { name: OptimizerName; label: string; kind: ColorKind; dash: string }[] = [
-    { name: 'sgd', label: 'SGD', kind: 'neutral', dash: '' },
-    { name: 'momentum', label: 'momentum', kind: 'vector', dash: '' },
-    { name: 'adam', label: 'Adam', kind: 'tool', dash: '' },
+  // All three trails are the same kind of thing, a pair of parameters on the move, so they share
+  // the parameter color: plain SGD is the gray baseline, and a dashed stroke tells Adam from momentum.
+  // `dx`, `dy` place each name beside its dot without covering the other two.
+  const RACERS: {
+    name: OptimizerName;
+    label: string;
+    kind: ColorKind;
+    dashed: boolean;
+    dx: number;
+    dy: number;
+  }[] = [
+    { name: 'sgd', label: 'SGD', kind: 'neutral', dashed: false, dx: -10, dy: -10 },
+    { name: 'momentum', label: 'momentum', kind: 'param', dashed: false, dx: 10, dy: -10 },
+    { name: 'adam', label: 'Adam', kind: 'param', dashed: true, dx: 10, dy: 18 },
   ];
   const STEPS = 150;
   const COLS = 192;
@@ -140,6 +150,7 @@
     runs.map((run) => ({
       name: run.label,
       kind: run.kind,
+      dashed: run.dashed,
       // Only the steps taken so far. Loss above the minimum; below one millionth it sits on the floor.
       points: Array.from(run.losses.subarray(0, step + 1), (loss, t): [number, number] => [
         t,
@@ -274,6 +285,7 @@
                       stroke={kindVar(run.kind)}
                       stroke-width="2"
                       stroke-linejoin="round"
+                      stroke-dasharray={run.dashed ? '6 4' : undefined}
                     />
                   {/each}
                   {#each runs as run (run.name)}
@@ -287,6 +299,14 @@
                         stroke="var(--surface)"
                         stroke-width="2"
                       />
+                      <text
+                        x={at.x + run.dx}
+                        y={at.y + run.dy}
+                        class="name"
+                        text-anchor={run.dx < 0 ? 'end' : 'start'}
+                      >
+                        {run.label}
+                      </text>
                     {/if}
                   {/each}
                   <circle
@@ -341,7 +361,11 @@
     {/each}
     <Legend
       items={[
-        ...RACERS.map((r) => ({ kind: r.kind, label: r.label, mark: 'line' as const })),
+        ...RACERS.map((r) => ({
+          kind: r.kind,
+          label: r.label,
+          mark: r.dashed ? ('dash' as const) : ('line' as const),
+        })),
         { kind: 'grad' as const, label: 'loss' },
       ]}
     />
@@ -375,7 +399,7 @@
       max={1}
       log
       format={(v) => fmt(v, 3)}
-      kind="tool"
+      kind="param"
       width="13rem"
     />
     <Toggle label="Decay the learning rate" bind:checked={decay} />
@@ -433,6 +457,14 @@
   .axis {
     font-size: var(--fs-00);
     fill: var(--text-2);
+  }
+  .name {
+    font-size: var(--fs-00);
+    fill: var(--text);
+    stroke: var(--surface);
+    stroke-width: 3px;
+    paint-order: stroke;
+    pointer-events: none;
   }
   @media (max-width: 46rem) {
     .race {
