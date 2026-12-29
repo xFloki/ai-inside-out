@@ -32,16 +32,16 @@
     drift
       ? SCHEMES.map((s) => ({
           name: NAMES[s],
-          kind: s === chosen ? ('param' as const) : ('neutral' as const),
+          kind: s === chosen ? ('grad' as const) : ('neutral' as const),
           dashed: s !== chosen,
           points: drift!.settings[s]
             .filter((p) => p.bits <= 8)
             .map((p) => [p.bits, Math.min(p.perplexity, VOCABULARY)] as [number, number])
             .sort((a, b) => a[0] - b[0]),
-        })).sort((a, b) => Number(a.kind === 'param') - Number(b.kind === 'param'))
+        })).sort((a, b) => Number(a.kind === 'grad') - Number(b.kind === 'grad'))
       : [],
   );
-  const kindOf = (s: Scheme) => (s === chosen ? ('param' as const) : ('neutral' as const));
+  const kindOf = (s: Scheme) => (s === chosen ? ('grad' as const) : ('neutral' as const));
   const at = (s: Scheme, bits: number) =>
     drift!.settings[s].find((p) => p.bits === bits)!.perplexity;
   /** The smallest file that keeps perplexity within 20% of the original. */
@@ -82,7 +82,7 @@
         { x: 6, y: at('tensor', 6), label: 'one scale', kind: kindOf('tensor') },
         { x: 5, y: at('row', 5), label: 'row', kind: kindOf('row') },
         { x: 4, y: at('block', 4), label: 'block', kind: kindOf('block') },
-        { x: 4, y: at('mixed', 4), label: 'block, 8-bit embeddings', kind: kindOf('mixed') },
+        { x: 4, y: at('mixed', 4), label: '8-bit emb.', kind: kindOf('mixed') },
       ]}
     />
   {:else}
@@ -91,14 +91,9 @@
 
   {#snippet readout()}
     {#if drift && best}
-      <Readout
-        label="fewest bits within 20% of the original"
-        value={`${best.bits} bits`}
-        kind="param"
-        large
-      />
+      <Readout label="fewest bits within 20% of the original" value={`${best.bits} bits`} large />
       <Readout label="file" value={`${fmt(best.size_mb, 0)} MB`} />
-      <Readout label="perplexity" value={fmt(best.perplexity, 1)} />
+      <Readout label="perplexity" value={fmt(best.perplexity, 1)} kind="grad" />
     {/if}
   {/snippet}
 
