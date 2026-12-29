@@ -214,3 +214,29 @@ def test_the_last_two_blocks_dilute_the_answer_instead_of_erasing_it():
     assert chance(12, 12) == pytest.approx(0.677, abs=0.005)
     assert chance(12, 10) > 0.99  # what blocks 11 and 12 wrote, without the growth
     assert chance(10, 12) < 0.5  # the growth alone, without what they wrote
+
+
+@pytest.mark.slow
+@pytest.mark.network
+def test_attention_brings_the_name_and_the_mlp_takes_back_some_of_its_lead():
+    """What the page says about block 10, and about the sentence without its start token."""
+    from lessons.m04_transformer.l04_transformer_block.gpt2_stream import SENTENCES, GPT2Stream
+
+    model = GPT2Stream()
+    text = SENTENCES[0][1]
+    mary, them = (model.tokenizer.encode(word)[0] for word in (" Mary", " them"))
+    result = model.run(model.encode(text))
+    before, attn, mlp = result["stream"][9, -1], result["attn"][9, -1], result["mlp"][9, -1]
+
+    def chance(x: torch.Tensor) -> float:
+        return model.read(x)[mary].item()
+
+    assert chance(before + attn) > 0.99
+    assert chance(before + mlp) < 0.01
+    # The MLP's own write moves the read-out from " Mary" toward " them".
+    toward_mary = model.ln_f.weight * (model.wte[mary] - model.wte[them])
+    assert (attn - attn.mean()) @ toward_mary > 0
+    assert (mlp - mlp.mean()) @ toward_mary < 0
+
+    no_start = model.run(model.tokenizer.encode(text))["stream"][-1, -1]
+    assert chance(no_start) == pytest.approx(0.45, abs=0.01)
