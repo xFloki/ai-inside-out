@@ -10,6 +10,9 @@ status: draft
 updated: 2026-12-29
 ---
 
+import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import { lessonHref } from '@core/paths';
 import MlpPlayground from '@lessons/m02_neural_networks/l02_mlp/MlpPlayground.svelte';
 import CircleFeatures from '@lessons/m02_neural_networks/l02_mlp/CircleFeatures.svelte';
 
@@ -19,8 +22,308 @@ One neuron draws one straight line. How do you get a spiral out of straight line
 
 ## The idea in one sentence
 
-Placeholder.
+A multilayer perceptron stacks layers of neurons so that each layer builds its features out of the
+features of the layer before, and gradient descent finds all the weights at once.
 
 ## Intuition
 
+In <a href={lessonHref('m02_neural_networks/l01_neuron')}>the previous lesson</a> you solved XOR
+with three neurons wired by hand: two drew a line each, and a third combined their answers. A <Term id="mlp">multilayer perceptron</Term>,
+or MLP, is that arrangement with the wiring left to training. Neurons that read the same inputs
+form a <Term id="layer">layer</Term>, and each layer reads the outputs of the layer before it.
+The layers between the input and the output are called hidden, because nothing in the data says
+what they should compute.
+
+Take a dataset where one class sits in the middle and the other forms a ring around it. No line
+separates them. Three lines do: fence the middle in with a triangle.
+
 <CircleFeatures client:visible />
+
+That is what a network with three hidden neurons found after 3,000 steps of training. Each hidden
+neuron draws one soft edge across the plane and answers with a number between −1 and 1: which side
+of my edge is this point on? For the point (0.1, 0.2), in the middle, the three answers are −0.98,
+−0.69 and 0.99. The output neuron has learned the weights 6.14, 6.09 and −6.23 and the bias 9.67,
+so its weighted sum is
+
+$$
+z = 6.14 \cdot (-0.98) + 6.09 \cdot (-0.69) - 6.23 \cdot 0.99 + 9.67 \approx -6.7
+$$
+
+which a sigmoid turns into a probability of 0.001 for "ring". Now move to (0.8, 0.5), out on the
+ring. Only the second neuron changes its mind, from −0.69 to 0.99. That one flip moves the sum by
+about 10, to 3.36, and the probability to 0.97. The output neuron says "middle" only where all
+three edges agree, and that region is a triangle with soft corners.
+
+A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network
+computes because it is useful for the task, not because anyone asked for it. The first layer can
+only make edges. A second hidden layer reads those edges and makes its own features out of them:
+bands, corners, blobs. In the playground at the top, hover over any neuron to see what it responds
+to across the plane. The pictures in the first layer are always straight edges. The curves only
+appear further in.
+
+## Inside
+
+### A layer is one matrix
+
+Each neuron in a layer has its own weight vector. Stack those vectors as the rows of a matrix $W$,
+collect the biases in a vector $\mathbf{b}$, and the whole layer is one line:
+
+$$
+\mathbf{h} = \tanh(W \mathbf{x} + \mathbf{b})
+$$
+
+In words: every neuron takes its weighted sum of the same input $\mathbf{x}$, and tanh is applied
+to each sum separately. For the ring network, $W$ has 3 rows and 2 columns. Its first row is
+$[-4.69, 1.43]$ with bias −2.0, so for the point (0.1, 0.2) the first neuron computes
+$-4.69 \cdot 0.1 + 1.43 \cdot 0.2 - 2.0 = -2.18$, and $\tanh(-2.18) = -0.98$: the first of the three
+answers above.
+
+### The forward pass
+
+Running an input through every layer in turn is called the forward pass. For a network with two
+hidden layers:
+
+$$
+\mathbf{h}_1 = \tanh(W_1 \mathbf{x} + \mathbf{b}_1), \qquad
+\mathbf{h}_2 = \tanh(W_2 \mathbf{h}_1 + \mathbf{b}_2), \qquad
+p = \sigma(W_3 \mathbf{h}_2 + b_3)
+$$
+
+Each layer's output is the next layer's input. The last layer here is a single sigmoid neuron, so
+$p$ is a number between 0 and 1: the probability the network gives to class 1.
+
+The network's size is written as the number of neurons per layer. The playground starts with
+2-4-4-1: 2 inputs, two hidden layers of 4, 1 output. Its parameters are every weight and every
+bias:
+
+$$
+(2 \cdot 4 + 4) + (4 \cdot 4 + 4) + (4 \cdot 1 + 1) = 12 + 20 + 5 = 37
+$$
+
+In words: each layer has one weight per input per neuron, plus one bias per neuron. The spiral
+needs the largest network on this page, 2-8-8-1, with 105 parameters.
+
+### The loss says how wrong the network is
+
+To train, you need one number that says how bad the current weights are. For a yes-or-no answer
+the usual choice is <Term id="cross-entropy">cross-entropy</Term>. For one point with label $y$
+(0 or 1) and prediction $p$:
+
+$$
+\mathcal{L} = -\bigl(y \log p + (1 - y) \log(1 - p)\bigr)
+$$
+
+In words: take the probability the network gave to the correct answer, and the loss is minus its
+natural logarithm. A confident right answer costs almost nothing: the ring point above, with
+$p = 0.966$ and $y = 1$, costs $-\log 0.966 = 0.03$. A confident wrong answer is expensive: had the
+label been 0, the cost would be $-\log 0.034 = 3.4$. The loss of the network is the average over all 200
+points. An untrained network answers about 0.5 everywhere, which costs $-\log 0.5 = 0.69$ per
+point. That is why every loss curve on this page starts near 0.69.
+
+### Training is the same loop as before
+
+The loop is the one from <a href={lessonHref('m01_learning_from_data/l01_linear_regression')}>linear regression</a>,
+with more parameters:
+
+1. Forward pass: compute $p$ for every point.
+2. Loss: average the cross-entropy.
+3. Backward pass: compute the <Term id="gradient">gradient</Term>, the slope of the loss with
+   respect to every one of the 37 parameters.
+4. Step: move every parameter a little against its slope, $W \leftarrow W - \eta \, \partial \mathcal{L} / \partial W$,
+   where $\eta$ is the <Term id="learning-rate">learning rate</Term>.
+
+Press play in the playground and watch the four steps run 1,500 times. On the two-moons dataset the
+loss falls from 0.758 to 0.040 and the network ends with 98% of the points on the right side. The
+dashed line in the loss chart is the same run in NumPy: the browser starts from the same weights
+and follows it step for step.
+
+Step 3 is the only hard one, and it gets its own lesson, <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a>.
+For now, treat it as a function that returns one slope per parameter.
+
+### How wide, how deep
+
+A theorem from 1989 says that one hidden layer with enough neurons can approximate any continuous
+function as closely as you like. It does not say how many neurons are enough, and it does not say
+that gradient descent will find the weights. In practice, depth is the cheaper way to buy
+complexity: a second layer reuses the edges of the first instead of needing a fresh neuron for
+every bend. The spiral shows it. With one hidden layer of 8 neurons the network gets 83% of the
+points right after 4,000 steps. With two layers of 8 it gets all of them.
+
+## Code
+
+A network is a list of layers, and a layer is a weight matrix and a bias vector. The starting
+weights are random and scaled by the number of inputs, so that the weighted sums start at a
+moderate size whatever the layer's width.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+  region="init"
+  title="Starting weights"
+/>
+
+The forward pass is a loop over the layers. `outputs[-1] @ layer["W"].T` computes every neuron's
+weighted sum for every point of the batch in one matrix product.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+  region="forward"
+  title="Forward pass"
+/>
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+  region="loss"
+  title="Cross-entropy"
+/>
+
+The backward pass walks the same layers in reverse. Do not try to follow each line yet. Notice
+only that it is short, and that it reuses the `outputs` the forward pass saved.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+  region="backward"
+  title="Gradients, layer by layer"
+/>
+
+And the training loop: the four steps from above, in the same order.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+  region="train"
+  title="Gradient descent"
+/>
+
+### With real libraries
+
+In PyTorch you describe the layers and the library derives the backward pass for you. The tests
+check that its gradients and the ones from `backward` above agree to ten decimal places.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l02_mlp/with_torch.py"
+  region="torch_mlp"
+  title="The same network in PyTorch"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Starting every weight at the same value">
+  If all the weights of a layer start equal, its neurons compute the same output, receive the same
+  gradient and stay identical forever. Start the 2-4-4-1 network with every weight at 0.5 and train
+  it on the moons: it ends at a loss of 0.287 and 89% accuracy, about where a single neuron ends
+  (0.285 and 89%). With every weight at 0 it does not move at all. Random starting weights break the
+  tie.
+</Callout>
+
+- **A learning rate that is too small or too large.** On the moons, 1,500 steps at $\eta = 0.03$
+  leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall
+  smoothly: partway through it spikes to 2.3, more than three times where it started, before it
+  recovers. Try both in the playground.
+- **Reading 100% on the training points as success.** The playground scores the network on the
+  same 200 points it trained on. Whether it would be right about new points is a different
+  question, with its own lesson on generalization.
+- **Adding neurons until the problem goes away.** A larger network is slower, and it fits noise
+  more easily. Start small and add capacity when the loss stops falling too early.
+- **Inputs on very different scales.** These datasets live between −1.3 and 1.3. An input in the
+  thousands saturates tanh in the first layer, and a saturated neuron barely learns.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="mlp-count-parameters"
+  question="How many parameters does the 2-3-1 ring network have?"
+  options={['6', '9', '13']}
+  answer={2}
+  explain="The hidden layer has 2·3 weights and 3 biases, the output neuron has 3 weights and 1 bias: 9 + 4 = 13."
+  explanations={[
+    'That counts the neurons and inputs, not the connections between them.',
+    'That is the hidden layer alone. The output neuron has 3 weights and a bias of its own.',
+    '',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="mlp-two-neurons-circles"
+  question="Choose Circles in the playground and remove one hidden neuron, so the network is 2-2-1. Predict first, then train it. Where does the accuracy end?"
+  options={['About 99%, as before', 'About 83%', 'About 50%']}
+  answer={1}
+  explain="Two edges cannot close a region. The best the network can do is a wedge or a band that catches the middle and part of the ring, which is right for 83% of the points."
+  explanations={[
+    'A ring needs to be fenced in from every side, and two edges leave one side open.',
+    '',
+    'It does better than guessing: two edges already cut off most of the ring.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="mlp-first-layer-edges"
+  question="Why does every neuron in the first hidden layer respond to a straight edge, however long you train?"
+  options={[
+    'Because tanh is nearly linear',
+    'Because it computes one weighted sum of the raw inputs',
+    'Because training has not run long enough',
+  ]}
+  answer={1}
+  explain="A first-layer neuron is the neuron of the previous lesson: its weighted sum is zero along one straight line, and the activation cannot bend that line. Curves need a second weighted sum on top."
+  explanations={[
+    'The activation changes how sharply the output switches across the edge, not the shape of the edge.',
+    '',
+    'More training moves and sharpens the edge. It stays straight.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="mlp-starting-loss"
+  question="Before training, the loss is close to 0.69 on every dataset. Why that number?"
+  options={[
+    'It is the learning rate plus the bias',
+    'The network answers about 0.5 for every point, and −log 0.5 = 0.69',
+    'It is the share of points the network gets wrong',
+  ]}
+  answer={1}
+  explain="Small random weights give weighted sums near 0, and the sigmoid of 0 is 0.5. A coin-flip answer costs −log 0.5 = 0.693 whatever the label is."
+  explanations={[
+    'The loss does not depend on the learning rate: it is measured before any step is taken.',
+    '',
+    'That would be accuracy. Cross-entropy also counts how confident each answer was.',
+  ]}
+/>
+
+<Exercise title="Watch the symmetry trap" difficulty="practice">
+  In a Python session, build the 2-4-4-1 network, overwrite every weight matrix with 0.5, and train
+  it on the moons for 1,500 steps at a learning rate of 0.3. Then print the first layer's weight
+  matrix. What do you see, and why can training not fix it?
+
+  <Fragment slot="hint">
+    `init_mlp`, `toy_dataset` and `train` are in `lessons/m02_neural_networks/l02_mlp/mlp.py`. To
+    overwrite the weights: `for layer in params: layer["W"][:] = 0.5`.
+  </Fragment>
+  <Fragment slot="solution">
+    All four rows of the first weight matrix are `[0.172, -0.541]`. The four neurons started equal,
+    so they computed the same output and received the same gradient at every step. Four copies of
+    one neuron draw one edge, and the network ends at 89% accuracy: the same as a network with a
+    single neuron.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- David Rumelhart, Geoffrey Hinton and Ronald Williams,
+  [_Learning representations by back-propagating errors_](https://doi.org/10.1038/323533a0)
+  (1986). The paper that showed hidden layers learning useful features of their own.
+- George Cybenko,
+  [_Approximation by superpositions of a sigmoidal function_](https://doi.org/10.1007/BF02551274)
+  (1989). The theorem about one hidden layer with enough neurons.
+- Xavier Glorot and Yoshua Bengio,
+  [_Understanding the difficulty of training deep feedforward neural networks_](https://proceedings.mlr.press/v9/glorot10a.html)
+  (2010). Why the scale of the starting weights matters. `init_mlp` uses a simpler rule of the same
+  kind.
+- Smilkov et al.,
+  [_Direct-Manipulation Visualization of Deep Networks_](https://arxiv.org/abs/1708.03788) (2017).
+  The paper behind [TensorFlow Playground](https://playground.tensorflow.org/), the demo that made
+  this kind of picture popular.
+- Next, <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a>: where the 37
+  slopes come from.

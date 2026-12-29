@@ -32,9 +32,8 @@ function, which lets it split its inputs with one straight line and nothing more
 
 Think of a <Term id="neuron">neuron</Term> as weighing evidence. Each input is a piece of
 evidence. Its <Term id="weight">weight</Term> says how much that evidence counts and in which
-direction: a positive weight argues for "yes", a negative weight argues against. The
-
-<Term id="bias">bias</Term> is how the neuron leans before it has seen anything.
+direction: a positive weight argues for "yes", a negative weight argues against. The <Term id="bias">bias</Term>
+is how the neuron leans before it has seen anything.
 
 Take two inputs, $x_1 = 2$ and $x_2 = 3$, with weights $w_1 = 0.5$ and $w_2 = -1$, and a bias
 $b = 1$. Multiply, then add:
@@ -46,9 +45,8 @@ $$
 The first input pushed the total up by 1, the second pushed it down by 3, and the bias added 1. The
 result, $z = -1$, is called the weighted sum. It is negative, so the evidence came out against.
 
-The neuron does not output $z$ itself. It passes $z$ through an
-
-<Term id="activation-function">activation function</Term>, and the choice of function decides what
+The neuron does not output $z$ itself. It passes $z$ through an <Term id="activation-function">activation function</Term>,
+and the choice of function decides what
 "against" looks like on the way out. A step function says a flat 0. A sigmoid says 0.27, a soft
 "probably not". Tanh says −0.76, and ReLU says 0.
 
