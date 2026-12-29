@@ -189,8 +189,8 @@ public final class ScriptedModelServer implements AutoCloseable {
         if (problem.status() == 429) {
           http.getResponseHeaders().set("retry-after", "0");
         }
-        send(http, problem.status(), "application/json", json);
         record(headers, body, problem.status(), json, false);
+        send(http, problem.status(), "application/json", json);
         return;
       }
 
@@ -200,12 +200,12 @@ public final class ScriptedModelServer implements AutoCloseable {
       boolean stream = request.path("stream").asBoolean(false);
       if (stream) {
         String events = serverSentEvents(message);
-        send(http, 200, "text/event-stream", events);
         record(headers, body, 200, events, true);
+        send(http, 200, "text/event-stream", events);
       } else {
         String json = JSON.writeValueAsString(message);
-        send(http, 200, "application/json", json);
         record(headers, body, 200, json, false);
+        send(http, 200, "application/json", json);
       }
     }
   }
@@ -217,7 +217,7 @@ public final class ScriptedModelServer implements AutoCloseable {
       return new QueuedError(404, "not_found_error", "Only POST /v1/messages exists here.");
     }
     if (!headers.containsKey("x-api-key") && !headers.containsKey("authorization")) {
-      return new QueuedError(401, "authentication_error", "x-api-key header is required");
+      return new QueuedError(401, "authentication_error", "authorization header is required");
     }
     if (!headers.containsKey("anthropic-version")) {
       return new QueuedError(
@@ -247,6 +247,7 @@ public final class ScriptedModelServer implements AutoCloseable {
     return null;
   }
 
+  /** Called before the response leaves, so a caller that has its answer also finds the exchange. */
   private synchronized void record(
       Map<String, String> headers, String body, int status, String response, boolean streamed) {
     exchanges.add(new Exchange(Map.copyOf(headers), body, status, response, streamed));

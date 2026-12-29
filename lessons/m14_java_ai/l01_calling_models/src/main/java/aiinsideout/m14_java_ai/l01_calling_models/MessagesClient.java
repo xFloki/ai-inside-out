@@ -98,7 +98,7 @@ public final class MessagesClient {
     HttpRequest request =
         HttpRequest.newBuilder(baseUrl.resolve("/v1/messages"))
             .header("content-type", "application/json")
-            .header("x-api-key", apiKey)
+            .header("authorization", "Bearer " + apiKey)
             .header("anthropic-version", API_VERSION)
             .timeout(Duration.ofMinutes(10))
             .POST(HttpRequest.BodyPublishers.ofString(toJson(body)))

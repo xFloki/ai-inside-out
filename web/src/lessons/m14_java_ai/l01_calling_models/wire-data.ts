@@ -62,7 +62,7 @@ export function headLines(wire: Wire): string[] {
 /** A request body: one line per message. The last message is new, the others were sent before. */
 export function requestLines(request: MessagesRequest): BodyLine[] {
   return objectLines(request as unknown as Record<string, unknown>, ['messages'], (_, i, n) =>
-    i === n - 1 ? { mark: 'new', note: 'new' } : { mark: 'again', note: 'sent again' },
+    i === n - 1 ? { mark: 'new', note: 'new' } : { mark: 'again', note: 'earlier turn' },
   );
 }
 

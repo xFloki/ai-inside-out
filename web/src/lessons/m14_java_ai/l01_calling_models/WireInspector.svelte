@@ -65,7 +65,7 @@
     {
       id: 'jvm',
       label: 'Your JVM',
-      sub: `list: ${history.length}`,
+      sub: `list:\u00a0${history.length}`,
       kind: 'token',
       shape: 'actor',
       x: 0,
@@ -150,12 +150,12 @@
                   class:is-newest={i === history.length - 1}
                 >
                   <span class="role">{message.role}</span>
-                  <span class="content">{message.content}</span>
                   {#if !isResponse}
                     <span class="flag">{sent ? 'in this request' : 'left out'}</span>
                   {:else if i === history.length - 1}
                     <span class="flag">just added</span>
                   {/if}
+                  <span class="content">{message.content}</span>
                 </li>
               {/each}
             </ol>
@@ -205,7 +205,7 @@
         <Step at={3}>The model has never seen the first turn, so “them” means nothing to it.</Step>
         <Step at={4}>Again one message. The list in your process is not part of the request.</Step>
         <Step at={5}>
-          Nothing went wrong on the wire: 200 OK, a fluent reply, the wrong answer.
+          Nothing went wrong on the wire: 200 OK, a fluent reply, and no answer to your question.
         </Step>
       {/if}
     {/snippet}
@@ -251,13 +251,13 @@
     gap: var(--sp-4);
     margin-top: var(--sp-3);
     /* Room for the longest request, so the transport does not move between steps. */
-    min-height: 32rem;
+    min-height: 31rem;
     align-content: start;
   }
   @media (max-width: 760px) {
     .panels {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
+      min-height: 54rem;
     }
     .panels .history {
       min-height: 0;
@@ -284,7 +284,8 @@
   }
   .history li {
     display: grid;
-    gap: 2px;
+    grid-template-columns: 1fr auto;
+    gap: 2px var(--sp-2);
     padding: var(--sp-2) var(--sp-3);
     border: 1px solid var(--line);
     border-left: 3px solid var(--c);
@@ -305,6 +306,7 @@
     color: var(--text-2);
   }
   .content {
+    grid-column: 1 / -1;
     font-family: var(--font-body);
     color: var(--text);
     overflow-wrap: anywhere;

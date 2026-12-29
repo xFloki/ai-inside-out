@@ -23,7 +23,7 @@ localhost stands in for the model, so everything runs offline and without an API
 | `Export.java` | Writes the data the page shows to `web/public/data/m14_java_ai/l01_calling_models/` |
 | `../../common/…/ScriptedModelServer.java` | The localhost server that speaks the Messages API wire format |
 
-The tests are in `src/test/java`: 18 of them, including the three libraries pointed at the scripted
+The tests are in `src/test/java`: 21 of them, including the three libraries pointed at the scripted
 server and `RetryExerciseTest`, the solution of the page's exercise.
 
 ## Run it
@@ -60,7 +60,7 @@ To send the same requests to the real API, set `ANTHROPIC_API_KEY` first. The de
 ## How it works
 
 `MessagesClient.send` builds one `POST /v1/messages` with three headers (`content-type`,
-`x-api-key`, `anthropic-version`) and a JSON body made from a record: `model`, `max_tokens`,
+`authorization`, `anthropic-version`) and a JSON body made from a record: `model`, `max_tokens`,
 `system` and `messages`. The response is parsed into another record: a list of content blocks, a
 `stop_reason` and the token usage. Nothing in the request refers to an earlier request, because
 the API keeps no state. `Conversation.say` is where the memory lives: it appends your message to a

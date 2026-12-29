@@ -16,7 +16,8 @@ import java.util.TreeMap;
  *
  * <p>Run from {@code lessons/m14_java_ai}:
  *
- * <pre>mvn -q -pl l01_calling_models -am compile exec:java</pre>
+ * <pre>mvn -q -pl l01_calling_models -am compile exec:java \
+ *   -Dexec.mainClass=aiinsideout.m14_java_ai.l01_calling_models.Export</pre>
  */
 public final class Export {
   private Export() {}
@@ -80,7 +81,7 @@ public final class Export {
 
       // The three headers the from-scratch client sent, as the server received them.
       Map<String, String> headers = new TreeMap<>(server.exchanges().get(0).requestHeaders());
-      headers.keySet().retainAll(List.of("content-type", "x-api-key", "anthropic-version"));
+      headers.keySet().retainAll(List.of("content-type", "authorization", "anthropic-version"));
 
       return new Wire(
           WithSdk.MODEL,

@@ -41,7 +41,7 @@ class MessagesClientTest {
 
     Exchange exchange = server.exchanges().get(0);
     assertEquals("application/json", exchange.requestHeaders().get("content-type"));
-    assertEquals("test-key", exchange.requestHeaders().get("x-api-key"));
+    assertEquals("Bearer test-key", exchange.requestHeaders().get("authorization"));
     assertEquals(MessagesClient.API_VERSION, exchange.requestHeaders().get("anthropic-version"));
 
     JsonNode body = MessagesClient.parse(exchange.requestBody(), JsonNode.class);
@@ -83,6 +83,16 @@ class MessagesClientTest {
     }
     assertEquals(List.of(1, 3, 5), messagesPerRequest);
     assertTrue(inputTokens.get(0) < inputTokens.get(1) && inputTokens.get(1) < inputTokens.get(2));
+  }
+
+  @Test
+  void aFailedCallLeavesTheHistoryAsItWas() {
+    Conversation conversation = new Conversation(client, JavaTutor.SYSTEM);
+    server.failNext(429, "rate_limit_error", "Slow down");
+    assertThrows(ApiException.class, () -> conversation.say("What is a virtual thread?"));
+    assertEquals(List.of(), conversation.history());
+    conversation.say("What is a virtual thread?");
+    assertEquals(2, conversation.history().size());
   }
 
   @Test
