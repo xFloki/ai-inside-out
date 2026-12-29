@@ -7,7 +7,7 @@ block: B17
 level: advanced
 prerequisites:
   - m04_transformer/l05_build_a_gpt
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -167,7 +167,7 @@ The number of rounds is yours to choose. With 11 rounds, each one writes 4 of th
 <Spread ratio="visual" align="center">
 We let both models write 1,000 sentences and checked each one against the list of all 305 correct ones.
 
-Read both numbers. With 44 rounds diffusion gets 95%, close to the 99% of its twin. But its thousand lines hold only 19 different correct sentences, and nearly all of them are about guards. The twin wrote 281 different ones.
+Read both numbers. With 44 rounds diffusion gets 95%, close to the 99% of its left-to-right twin. But its thousand lines hold only 19 different correct sentences, and 94% of the lines are about guards. The twin wrote 281 different ones.
 
 Keeping the surest guesses does that. It favors what is easy to say. Let the same model write at random places instead, and it finds 232 different sentences, with only 56% of the lines correct. Those mistakes are not clashes, because each round writes one character. The model's probabilities are not perfect, and now and then it draws an unlikely letter. Surest first rarely keeps such a draw.
 
@@ -176,7 +176,7 @@ Keeping the surest guesses does that. It favors what is easy to say. Let the sam
 </Fragment>
 </Spread>
 
-So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a cache each call is cheap. It does not have to be that way. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
+So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> each call is cheap. On this small language diffusion does not pay off: with as many calls as its twin it is still correct a little less often. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
 
 <FillGaps client:visible />
 

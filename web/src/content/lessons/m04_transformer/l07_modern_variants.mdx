@@ -7,13 +7,12 @@ block: B17
 level: advanced
 prerequisites:
   - m04_transformer/l06_generation
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
 import { FillCode, Predict } from '@kit';
 import {
-  Callout,
   CodeFromRepo,
   Exercise,
   Formula,
@@ -143,7 +142,9 @@ The 2 is there because a key and a value are stored.
 <WalkStep title="Latent attention: store a summary">
 DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores that. Every head has its own matrices that turn it back into a key and a value.
 
-For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Another 64 hold a small separate key for the position. <LessonLink id="m04_transformer/l03_position">Rotating</LessonLink> the rebuilt keys would work too, but then every old key would have to be rebuilt for every new token.
+For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Old keys are never rebuilt: the matrix can be applied to the new query instead, once, and the query then meets the summaries directly.
+
+Another 64 numbers hold a small separate key for the position. <LessonLink id="m04_transformer/l03_position">Rotating</LessonLink> the keys would work too, but it breaks that shortcut: every old key would have to be rebuilt for every new token.
 
 In the bill, these 576 numbers take the place of 2 × 128 key heads × 128 = 32,768. Layers, tokens and bytes stay the same.
 
@@ -172,7 +173,7 @@ Attention compares every token with every other: twice the text, four times the 
 
 **Flash attention** gives the same numbers. It works through the table in small tiles that fit in the chip's fastest memory, and never stores the whole table.
 
-**Linear attention** gives different numbers. It drops the softmax, so the whole past can be folded into one sum of fixed size. That is cheaper and also less precise. It leads straight to <LessonLink id="m11_beyond_transformers/l01_state_space_and_hybrids">state-space models</LessonLink>.
+**Linear attention** gives different numbers. It drops the softmax, so the whole past can be folded into two running sums of fixed size. That is cheaper and also less precise. It leads straight to <LessonLink id="m11_beyond_transformers/l01_state_space_and_hybrids">state-space models</LessonLink>.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -258,7 +259,7 @@ All sizes in the last piece come from here.
 />
 </Tab>
 <Tab label="With real libraries">
-In Hugging Face Transformers the cache is on by default, and `num_key_value_heads` turns multi-head into grouped-query attention. The cache comes back as `past_key_values`. Here it has 2 key heads for 8 query heads.
+In Hugging Face Transformers the cache is on by default, and `num_key_value_heads` turns multi-head into grouped-query attention. The cache comes back as `cache` (`past_key_values` in older versions). Here it has 2 key heads for 8 query heads.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l07_modern_variants/with_transformers.py"
