@@ -19,9 +19,10 @@ from lessons.m13_capstones.c01_chat_with_your_documents.retrieve import Hit, Ret
 NOT_FOUND = "I could not find that in your documents."
 
 # region: rewrite
-REWRITE_PROMPT = """Rewrite the user's last message as one complete question that makes sense \
-without the conversation. Replace words such as "it", "that", "there" or "who is that" with the \
-thing they refer to. If the last message is already complete, or changes the subject, copy it.
+REWRITE_PROMPT = """Rewrite the user's last message as one complete \
+question that makes sense without the conversation. Replace words such as \
+"it", "that", "there" or "who is that" with the thing they refer to. If the \
+last message is already complete, or changes the subject, copy it.
 
 Example 1
 User: When does the museum open?
@@ -55,9 +56,10 @@ def standalone_question(message: str, history: list[tuple[str, str]], llm: LLM) 
 
 # region: prompt
 SYSTEM = (
-    "You answer questions using only the numbered sources you are given. Answer in one or two "
-    "short sentences, and after each fact put the number of the source it comes from in square "
-    f"brackets, like [2]. If the sources do not contain the answer, reply exactly: {NOT_FOUND}"
+    "You answer questions using only the numbered sources you are given. "
+    "Answer in one or two short sentences, and after each fact put the "
+    "number of the source it comes from in square brackets, like [2]. If "
+    f"the sources do not contain the answer, reply exactly: {NOT_FOUND}"
 )
 
 
@@ -91,8 +93,13 @@ def cited_sources(answer: str, n_sources: int) -> list[int]:
     return sorted({n for n in numbers if 1 <= n <= n_sources})
 
 
-def uncited_sentences(answer: str) -> list[str]:
-    """Sentences that state something without pointing at a source."""
+def all_citations_exist(sentence: str, n_sources: int) -> bool:
+    numbers = [int(n) for n in re.findall(r"\[(\d+)\]", sentence)]
+    return bool(numbers) and all(1 <= n <= n_sources for n in numbers)
+
+
+def uncited_sentences(answer: str, n_sources: int) -> list[str]:
+    """Sentences with no citation, or with a citation to a source that does not exist."""
     if answer.strip() == NOT_FOUND:
         return []
     sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer.strip())
@@ -103,7 +110,7 @@ def uncited_sentences(answer: str) -> list[str]:
             merged[-1] += " " + sentence.strip()
         else:
             merged.append(sentence)
-    return [s for s in merged if s and not re.search(r"\[\d+\]", s)]
+    return [s for s in merged if s and not all_citations_exist(s, n_sources)]
 
 
 # endregion
@@ -118,7 +125,7 @@ class Turn:
     prompt: str
     answer: str
     cited: list[int]  # source numbers the answer points at
-    uncited: list[str]  # sentences with no citation
+    uncited: list[str]  # sentences with no citation, or with one that does not exist
     prompt_tokens: int
 
 
@@ -147,7 +154,7 @@ class ChatSession:
             prompt,
             answer,
             cited_sources(answer, len(sources)),
-            uncited_sentences(answer),
+            uncited_sentences(answer, len(sources)),
             estimate_tokens(SYSTEM) + estimate_tokens(prompt),
         )
 

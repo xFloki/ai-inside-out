@@ -24,6 +24,7 @@
   <modules>
     <module>common</module>
     <module>l01_calling_models</module>
+    <module>l02_embeddings_and_rag</module>
   </modules>
 
   <properties>

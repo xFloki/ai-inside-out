@@ -91,9 +91,9 @@ def _call(name: str, **arguments: object) -> Event:
 ORDER_77102 = json.dumps(
     {
         "order_id": 77102,
-        "placed": "2026-11-30",
+        "placed": "2025-11-30",
         "status": "in_transit",
-        "promised_delivery": "2026-12-07",
+        "promised_delivery": "2025-12-07",
         "items": [
             {"sku": "LMP-204", "name": "Brass desk lamp", "qty": 1, "price": 64.00},
             {"sku": "BLB-E27", "name": "LED bulb E27, warm", "qty": 2, "price": 4.50},
@@ -107,15 +107,15 @@ ORDER_77102 = json.dumps(
         "carrier": "NorthPost",
         "tracking_number": "NP-5520-7714-03",
         "tracking": [
-            {"date": "2026-12-01", "event": "Label created"},
-            {"date": "2026-12-01", "event": "Picked up from warehouse"},
-            {"date": "2026-12-02", "event": "Arrived at sorting center, Reading"},
-            {"date": "2026-12-03", "event": "Departed sorting center"},
-            {"date": "2026-12-04", "event": "Arrived at depot, Portsmouth"},
-            {"date": "2026-12-05", "event": "Out for delivery"},
-            {"date": "2026-12-05", "event": "Delivery attempted, nobody home"},
-            {"date": "2026-12-06", "event": "Held at depot, Portsmouth"},
-            {"date": "2026-12-09", "event": "Held at depot, Portsmouth"},
+            {"date": "2025-12-01", "event": "Label created"},
+            {"date": "2025-12-01", "event": "Picked up from warehouse"},
+            {"date": "2025-12-02", "event": "Arrived at sorting center, Reading"},
+            {"date": "2025-12-03", "event": "Departed sorting center"},
+            {"date": "2025-12-04", "event": "Arrived at depot, Portsmouth"},
+            {"date": "2025-12-05", "event": "Out for delivery"},
+            {"date": "2025-12-05", "event": "Delivery attempted, nobody home"},
+            {"date": "2025-12-06", "event": "Held at depot, Portsmouth"},
+            {"date": "2025-12-09", "event": "Held at depot, Portsmouth"},
         ],
     },
     indent=1,
@@ -139,9 +139,9 @@ customer does not have to wait for the claim to be settled."""
 ORDER_61577 = json.dumps(
     {
         "order_id": 61577,
-        "placed": "2026-11-18",
+        "placed": "2025-11-18",
         "status": "delivered",
-        "delivered": "2026-11-24",
+        "delivered": "2025-11-24",
         "items": [
             {"sku": "MUG-SET4", "name": "Stoneware mugs, set of 4", "qty": 1, "price": 37.00},
             {"sku": "TRY-OAK", "name": "Oak serving tray", "qty": 1, "price": 29.00},
@@ -155,12 +155,12 @@ ORDER_61577 = json.dumps(
         "carrier": "NorthPost",
         "tracking_number": "NP-5518-2290-41",
         "tracking": [
-            {"date": "2026-11-18", "event": "Label created"},
-            {"date": "2026-11-19", "event": "Picked up from warehouse"},
-            {"date": "2026-11-21", "event": "Arrived at sorting center, Reading"},
-            {"date": "2026-11-22", "event": "Arrived at depot, Portsmouth"},
-            {"date": "2026-11-24", "event": "Out for delivery"},
-            {"date": "2026-11-24", "event": "Delivered, signed by D. Keller"},
+            {"date": "2025-11-18", "event": "Label created"},
+            {"date": "2025-11-19", "event": "Picked up from warehouse"},
+            {"date": "2025-11-21", "event": "Arrived at sorting center, Reading"},
+            {"date": "2025-11-22", "event": "Arrived at depot, Portsmouth"},
+            {"date": "2025-11-24", "event": "Out for delivery"},
+            {"date": "2025-11-24", "event": "Delivered, signed by D. Keller"},
         ],
     },
     indent=1,
@@ -301,7 +301,7 @@ EVENTS: tuple[Event, ...] = (
 #: the context it sends.
 FACTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("new delivery day", ("December 11", "Dec 11")),
-    ("fallback: the neighbor", ("neighbor",)),
+    ("neighbor as fallback", ("number 16",)),
     ("refund amount", ("18.50",)),
     ("refund id", ("RF-90317",)),
     ("new email", ("dana.keller@example.org",)),

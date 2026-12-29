@@ -9,7 +9,7 @@ Writes to web/public/data/m02_neural_networks/l04_training_in_practice/:
 * ``reference_runs.json``: the paths the NumPy optimizers take on every surface,
   at full precision. The browser runs its own copy of the optimizers so that you
   can drag the start and the learning rate; that copy is tested against these paths;
-* ``experiments.json``: the five experiments of `experiments.py`.
+* ``experiments.json``: the six experiments of `experiments.py`.
 
 Running it twice gives identical files.
 """

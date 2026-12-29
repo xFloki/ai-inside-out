@@ -146,3 +146,31 @@ describe('pieces of the network', () => {
     expect([g[30], g[31]]).toEqual([0.75, -0.75]);
   });
 });
+
+describe('experiments the page describes', () => {
+  const { X: circlesX, y: circlesY } = load('circles');
+  const { X: moonsX, y: moonsY } = load('moons');
+
+  it('two hidden neurons cannot close the ring', () => {
+    const t = new Trainer({ init: initMlp([2, 2, 1], 1), X: circlesX, y: circlesY, lr: 0.3 });
+    t.seek(1500);
+    expect(t.accuracy).toBeCloseTo(0.83, 9);
+  });
+
+  it('Circles with ReLU stalls at 83%', () => {
+    const init = initMlp([2, 3, 1], 1, 'relu');
+    const t = new Trainer({ init, X: circlesX, y: circlesY, lr: 0.3, activation: 'relu' });
+    t.seek(1500);
+    expect(t.accuracy).toBeCloseTo(0.83, 9);
+  });
+
+  it('a learning rate of 1 spikes on the moons, around step 110', () => {
+    const init = paramsFromJson(runs.moons.init);
+    const t = new Trainer({ init, X: moonsX, y: moonsY, lr: 1 });
+    t.seek(400);
+    const losses = Array.from(t.losses).slice(0, 400);
+    const peak = Math.max(...losses);
+    expect(peak).toBeGreaterThan(1.5);
+    expect(Math.abs(losses.indexOf(peak) - 110)).toBeLessThan(10);
+  });
+});

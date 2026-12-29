@@ -620,3 +620,14 @@ test('lesson-links: a direct link to another lesson warns, LessonLink does not',
   expectClean({ [PAGE]: page({ extra: 'See [it](../second/).' }) }, { warns: 'lesson-links' });
   expectClean({ [PAGE]: page({ extra: `See <LessonLink id="${OTHER}" />.` }) });
 });
+
+test('hands-on: a finished page needs an exercise and module-test questions', () => {
+  const kit = { 'web/src/kit/exercises/Predict.svelte': '<div></div>\n' };
+  const questions = { [`web/src/lessons/${ID}/questions.ts`]: 'export default [];\n' };
+  expectClean({ ...kit, ...questions }, { warns: 'hands-on' });
+  expectClean(
+    { ...kit, [PAGE]: page({ extra: '<Predict client:visible />' }) },
+    { warns: 'hands-on' },
+  );
+  expectClean({ ...kit, ...questions, [PAGE]: page({ extra: '<Predict client:visible />' }) });
+});

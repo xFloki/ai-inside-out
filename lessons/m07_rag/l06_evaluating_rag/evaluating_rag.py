@@ -172,18 +172,22 @@ def judge_agreement(results: dict[str, list[Record]], questions: list[Question])
 
 
 # region: check_judge
+# Invented, but the excerpt happens to support it: "filled ... at Skerra Station" is true.
+TRUE_BY_LUCK = {"q12"}
+
+
 def check_judge(
     closed_book: list[Record], with_context: list[Record], k: int, chunks: list[Chunk], llm: LLM
 ) -> list[dict]:
     """Give the faithfulness judge answers we know are wrong, and see how many it catches.
 
     The closed-book answers are inventions. Judge each wrong one against excerpts that hold the
-    real answer: a working judge says NO every time.
+    real answer. None of them says what the invention says, so a good judge always says NO.
     """
     planted = []
     for invented, record in zip(closed_book, with_context):
         evidence_in_prompt = record.rank is not None and record.rank <= k
-        if invented.correct or not evidence_in_prompt:
+        if invented.correct or invented.question in TRUE_BY_LUCK or not evidence_in_prompt:
             continue
         context = [chunks[i] for i in record.ranking[:k]]
         score, _ = faithfulness(invented.answer, context, llm)

@@ -20,7 +20,9 @@ describe('the bill', () => {
       const cached = runningCost(strategy.calls, prices, true).at(-1)!;
       expect(plain).toBeCloseTo(strategy.totals.dollars, 6);
       expect(cached).toBeCloseTo(strategy.totals.dollars_cached, 6);
-      expect(runningTokens(strategy.calls).at(-1)).toBe(strategy.totals.prompt_tokens);
+      // Python counts the prompts; the page also counts what the summary calls sent.
+      const summaries = strategy.calls.reduce((n, c) => n + (c.summary?.[0] ?? 0), 0);
+      expect(runningTokens(strategy.calls).at(-1)).toBe(strategy.totals.prompt_tokens + summaries);
     }
   });
 

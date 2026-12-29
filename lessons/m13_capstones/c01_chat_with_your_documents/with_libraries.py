@@ -3,8 +3,8 @@
     uv run python -m lessons.m13_capstones.c01_chat_with_your_documents.with_libraries
 
 sentence-transformers does the dense ranking and scikit-learn's TF-IDF stands in for
-BM25 (a close relative: it also weighs rare words more, but has no length normalization
-and no saturation of repeated words). The fusion is the same three lines either way.
+BM25 (a close relative: it also weighs rare words more, but it normalizes length in
+another way and does not saturate repeated words). The fusion is the same three lines either way.
 """
 
 from __future__ import annotations

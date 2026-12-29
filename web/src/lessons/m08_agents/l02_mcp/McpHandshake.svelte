@@ -94,7 +94,10 @@
         />
       </section>
       <section>
-        <h4>Revision {file.protocolVersion} <span>recorded from this lesson’s server.py</span></h4>
+        <h4>
+          Revision {file.protocolVersion}
+          <span>the tool call of the first session, recorded from server.py</span>
+        </h4>
         <SequenceRows
           label="The current protocol: the tool call and its result, with nothing before them"
           lanes={LANES}

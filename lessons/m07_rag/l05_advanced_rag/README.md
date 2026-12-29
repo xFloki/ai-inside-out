@@ -31,7 +31,7 @@ uv run pytest lessons/m07_rag/l05_advanced_rag                    # the tests
 The first three commands embed text with `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB,
 downloaded on first use). They take a few seconds on a laptop CPU. The tests download nothing.
 
-To record the model's replies again, or to try another model (about 10 minutes on 4 CPU cores
+To record the model's replies again, or to try another model (about 15 minutes on 4 CPU cores
 with Qwen3-1.7B):
 
 ```bash
@@ -97,7 +97,8 @@ A question counts as found when the 5 chunks hold the evidence for every hop of 
   model calls made once, at index time. The context sentences are plain (107 of them start with
   "The chunk discusses") and still add the missing words.
 - **Multi-hop retrieval pays for its wins.** It takes the multi-hop questions from 5 to 8 of 12,
-  and loses 3 one-hop questions, because 2 of the 5 places go to the second search. The model
+  and loses 3 questions the basic search had right (2 one-hop, 1 multi-hop), because 2 of the 5
+  places go to the second search. The model
   never answered `DONE`, so every question ran two searches.
 - **These numbers are for this handbook and this model.** The method transfers: measure the basic
   pipeline first, then each change, per kind of question.

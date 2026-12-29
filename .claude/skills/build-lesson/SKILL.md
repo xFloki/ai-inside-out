@@ -103,7 +103,10 @@ lengths, the voice, the terminology and notation tables.
   terms link to the glossary in `web/src/data/glossary.ts`.
 - Each formula is followed by what it does in plain words and by the same computation on the
   small example.
-- Three to five "Check yourself" items; at least one needs the piece to answer.
+- Three to five "Check yourself" items; at least one needs the piece to answer, and at least one is
+  hands-on (`Predict`, `OrderSteps`, `FillCode`, or `Goal` in a piece; examples in `/kit/`).
+- Two or three questions for the module test in `web/src/lessons/<lessonId>/questions.ts`.
+- Check every explanation, not only every number: see "Learned the hard way" in `AGENTS.md`.
 - "Go deeper": sources you have opened and verified. Current facts are searched and dated.
 - Keep `status: draft` until step 8 passes.
 

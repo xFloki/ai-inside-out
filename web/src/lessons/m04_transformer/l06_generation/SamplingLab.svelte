@@ -66,6 +66,15 @@
     )?.name ?? '',
   );
 
+  const settingsText = $derived(
+    [
+      `temperature ${fmt(temperature, 1)}`,
+      `top-k ${topK === 0 ? 'off' : topK}`,
+      `top-p ${topP >= 1 ? 'off' : fmt(topP, 2)}`,
+      `penalty ${penalty === 1 ? 'off' : fmt(penalty, 1)}`,
+    ].join(' · '),
+  );
+
   const view = $derived.by(() => {
     if (!gpt) return null;
     const promptIds = gpt.encode(prompt);
@@ -181,12 +190,13 @@
     <div class="lab">
       <section class="panel">
         <div class="panel-head">
-          <span>
-            Next character <span class="dim">
-              dashed: what the model said · filled: after your settings
-            </span>
-          </span>
+          <span>Next character</span>
         </div>
+        <p class="note settings">{settingsText}</p>
+        <p class="note">
+          <span class="swatch dashed"></span> what the model said
+          <span class="swatch filled"></span> after your settings
+        </p>
         <DistributionBars
           vocab={info.vocab}
           model={view.stages.model}
@@ -349,6 +359,25 @@
     font-size: var(--fs-00);
     color: var(--text-2);
     line-height: 1.4;
+  }
+  .settings {
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin: 0 0.25em 0 0;
+    vertical-align: -0.05em;
+  }
+  .swatch.filled {
+    margin-left: 0.75em;
+    border-radius: 2px;
+    background: var(--c-prob);
+  }
+  .swatch.dashed {
+    border: 1px dashed var(--text-2);
   }
   .row {
     display: flex;

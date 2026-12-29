@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -48,27 +48,43 @@ def split_sentences(text: str) -> list[str]:
 
 
 # region: chunking
+def paragraphs(text: str) -> Iterator[tuple[str, str]]:
+    """Every paragraph of a Markdown text with the path of headings above it."""
+    path: list[tuple[int, str]] = []  # (level, title) of the open headings, outermost first
+    lines: list[str] = []
+    in_code = False  # inside a ``` block, a line that starts with # is not a heading
+    for line in [*text.splitlines(), ""]:
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+        heading = None if in_code else re.match(r"(#{1,6})\s+(.*)", line)
+        if (heading or not line.strip()) and lines:
+            yield " > ".join(title for _, title in path), " ".join(" ".join(lines).split())
+            lines = []
+        if heading:  # it closes every open heading of the same level or deeper
+            level = len(heading.group(1))
+            path = [h for h in path if h[0] < level] + [(level, heading.group(2).strip())]
+        elif line.strip():
+            lines.append(line)
+
+
 def chunk_document(
     source: str, text: str, max_words: int = MAX_WORDS
 ) -> list[tuple[str, str, str]]:
     """Cut one Markdown file into (source, heading path, text) pieces of whole sentences."""
     pieces: list[tuple[str, str, str]] = []
-    path: list[str] = []  # the headings above the current paragraph, outermost first
-    for block in re.split(r"\n\s*\n", text):
-        block = block.strip()
-        heading = re.match(r"^(#{1,6})\s+(.*)", block)
-        if heading:
-            level = len(heading.group(1))
-            path = [*path[: level - 1], heading.group(2).strip()]
-            continue
-        current: list[str] = []
-        for sentence in split_sentences(" ".join(block.split())):
-            if current and len(" ".join([*current, sentence]).split()) > max_words:
-                pieces.append((source, " > ".join(path), " ".join(current)))
+    for headings, paragraph in paragraphs(text):
+        current: list[str] = []  # the words of the chunk being filled
+        for sentence in split_sentences(paragraph):
+            words = sentence.split()
+            if current and len(current) + len(words) > max_words:
+                pieces.append((source, headings, " ".join(current)))
                 current = []
-            current.append(sentence)
+            current += words
+            while len(current) > max_words:  # one endless "sentence", such as a long list
+                pieces.append((source, headings, " ".join(current[:max_words])))
+                current = current[max_words:]
         if current:
-            pieces.append((source, " > ".join(path), " ".join(current)))
+            pieces.append((source, headings, " ".join(current)))
     return pieces
 
 

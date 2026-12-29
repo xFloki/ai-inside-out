@@ -73,7 +73,7 @@ export const NODES: FlowNode[] = [
     id: 'rewrite',
     label: 'rewrite',
     sub: 'standalone question',
-    kind: 'tool',
+    kind: 'prob',
     x: 1,
     y: 0,
     cx: 1,

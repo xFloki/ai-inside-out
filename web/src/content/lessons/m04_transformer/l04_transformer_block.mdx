@@ -214,12 +214,12 @@ causal mask it is a GPT block.
   client:visible
   id="block-who-moves-information"
   question="In the Mary sentence, the answer appears above the final `to`, but the name is 12 tokens earlier. Which part of a block can bring it over?"
-  options={['Attention', 'The MLP', 'LayerNorm', 'The addition']}
-  answer={0}
+  options={['The MLP', 'Attention', 'LayerNorm', 'The addition']}
+  answer={1}
   explain="Attention is the only sublayer in which a token reads from other tokens. Everything else in the block works on one token at a time."
   explanations={[
-    '',
     'The MLP is applied to each token separately. It can transform what is at `to`, not fetch from `Mary`.',
+    '',
     'LayerNorm rescales one token vector using only that vector.',
     'The addition writes a result into the stream of the same token. It does not move anything sideways.',
   ]}
@@ -229,13 +229,13 @@ causal mask it is a GPT block.
   client:visible
   id="block-keys-depth"
   question="In the river, choose the sentence `Keys` and step through the depths. When does `are`, the verb that agrees with `keys`, become the top guess?"
-  options={['After block 11', 'After block 4', 'After block 8', 'It never does']}
-  answer={0}
+  options={['After block 4', 'After block 8', 'After block 11', 'It never does']}
+  answer={2}
   explain="Until block 10 the top guesses are things like `cabinet` and `room`. The verb only wins in the last two blocks, and with a modest 0.25 at the end: many continuations are plausible here."
   explanations={[
-    '',
     'At block 4 the chance of `are` is still under 0.1%.',
     'After block 8 it is still under 1%. Keep stepping.',
+    '',
     'It does: the final answer of the model is `are`, with 25%.',
   ]}
 />
@@ -244,12 +244,12 @@ causal mask it is a GPT block.
   client:visible
   id="block-parameters-scale"
   question="In the block diagram, drag the width from 768 to 1536. By about how much do the parameters of one block grow?"
-  options={['4 times', '2 times', '8 times', 'They stay the same']}
-  answer={0}
+  options={['2 times', '4 times', '8 times', 'They stay the same']}
+  answer={1}
   explain="Almost all parameters sit in matrices whose two sides both scale with the width, so doubling the width multiplies them by 4: from 7.09 million to 28.33 million."
   explanations={[
-    '',
     'Only the biases and the LayerNorms grow in proportion to the width, and they are a tiny share.',
+    '',
     'That would need three sides that scale with the width. A matrix has two.',
     'Every matrix in the block has the width on at least one side.',
   ]}

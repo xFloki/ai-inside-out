@@ -164,7 +164,7 @@ def decoder_weights(model: VAE) -> dict[str, np.ndarray]:
 def decode_numpy(weights: dict[str, np.ndarray], z: np.ndarray) -> np.ndarray:
     """The whole decoder without PyTorch: z (n, 2) -> pixels (n, 784) in [0, 1].
 
-    The page runs exactly these five lines in your browser every time you move the point.
+    The page runs exactly these four lines in your browser every time you move the point.
     """
     h1 = np.maximum(0.0, z @ weights["W1"].T + weights["b1"])  # (n, 128)
     h2 = np.maximum(0.0, h1 @ weights["W2"].T + weights["b2"])  # (n, 256)
