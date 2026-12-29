@@ -47,6 +47,10 @@
   let share = $state(0);
   let dots = $state.raw<{ x: number; y: number; look: Look }[]>([]);
   let quick = $state(false);
+  /** The keys the program pressed on this drive, to explain why it left the road. */
+  let used = new Set<Key>();
+  /** Nobody has driven in this step yet: the road invites you. */
+  let fresh = $state(true);
   let sheep = $state.raw<readonly Sheep[]>(FLOCKS.none);
   let startled: Sheep | null = null;
   let taken = $state(0);
@@ -177,6 +181,8 @@
   }
   function begin(next: Mode, flock: readonly Sheep[], cars: () => Entry[]) {
     mode = next;
+    fresh = false;
+    used = new Set();
     sheep = flock;
     startled = null;
     entries = cars();
@@ -200,13 +206,17 @@
         return key;
       }),
     ]);
-    status = 'Steer with ← and →. The car keeps its speed.';
+    status =
+      'You drive the yellow car. Steer with ← and →, or press the left or right half of the road. It goes forward by itself.';
   }
   function watch() {
     if (!weights) return;
     const w = weights;
     begin('watch', flockNow(), () => [enter('ghost', byWeights(w))]);
-    status = show === 'hand' ? 'Your function is driving.' : 'The ghost is driving.';
+    status =
+      show === 'hand'
+        ? 'Your program drives the green car. Ten times a second it answers 0 (left), 1 (straight on) or 2 (right).'
+        : 'Your ghost drives the green car.';
   }
   function coach() {
     if (!weights) return;
@@ -294,7 +304,10 @@
     const [first, second] = entries;
     if (mode === 'drive') {
       garage.keepLap(moments);
-      status = `Lap done: ${moments.length} moments. Your code learns from them when you press Run.`;
+      status =
+        show === 'hand'
+          ? `Lap done, and kept: your ghost learns from it in step 3. Now let a program drive: press Run.`
+          : `Lap done: ${moments.length} moments. Your code learns from them when you press Run.`;
       if (bench.version > 0) void build(false);
     } else if (mode === 'coach') {
       if (moments.length) {
@@ -319,7 +332,14 @@
             ? `${line} Your student has passed you.`
             : line;
     } else if (mode === 'duel') status = 'Now compare the scores with what happened on the road.';
-    else status = `${show === 'hand' ? 'The car' : 'The ghost'} ${how(first.run)}.`;
+    else {
+      status = `${show === 'hand' ? 'Your program' : 'The ghost'} ${how(first.run)}.`;
+      if (first.run.ended !== 'lap' && used.size === 1) {
+        const [k] = used;
+        status += ` It answered ${k} every time, and ${k} means “${KEY_NAMES[k]}”.`;
+        if (show === 'hand') status += ' Change the last line of the code, and press Run again.';
+      }
+    }
     mode = 'idle';
   }
 
@@ -341,6 +361,7 @@
       return;
     }
     live.forEach((e, i) => {
+      used.add(keys[i]!);
       e.from = e.run.car;
       e.path = e.run.press(keys[i]!);
     });
@@ -400,7 +421,7 @@
       ? [{ car: still.car, look: 'you', key: still.key }]
       : entries.length
         ? entries.map((e) => ({ car: carNow(e), look: e.look, key: e.run.last }))
-        : [{ car: startOf(ROAD), look: show === 'lap' && !weights ? 'you' : 'ghost', key: 1 }];
+        : [{ car: startOf(ROAD), look: idleLook, key: 1 }];
     let follow = 0;
     if (entries.length > 1 && entries[0].run.ended && !entries[1].run.ended) follow = 1;
     const lead = entries[follow];
@@ -470,6 +491,7 @@
   $effect(() => {
     void bench.step.id;
     untrack(() => {
+      fresh = true;
       job++;
       stop();
       training = false;
@@ -490,6 +512,10 @@
   });
 
   // ── Hands ──
+  const canGhost = $derived(weights !== null && bench.version > 0 && !training);
+  const idleLook: Look = $derived(
+    show === 'hand' || (show === 'lap' && !weights) ? 'you' : 'ghost',
+  );
   const steering = $derived(mode === 'drive' || mode === 'coach' || mode === 'race');
   const KEYMAP: Record<string, keyof typeof held> = {
     ArrowLeft: 'left',
@@ -508,12 +534,33 @@
   }
   function onkey(event: KeyboardEvent, down: boolean) {
     const side = KEYMAP[event.key];
+    if (down && !event.repeat && takesOver(event)) start(yourTurn!);
     if (!side || !steering || event.ctrlKey || event.metaKey || event.altKey) {
       if (side && !down) held[side] = false;
       return;
     }
     event.preventDefault();
     if (!event.repeat) hold(side, down);
+  }
+  /** What an arrow key starts when you are not driving yet. */
+  const yourTurn = $derived(
+    show === 'hand' || show === 'lap'
+      ? driveLap
+      : !canGhost || show === 'moment'
+        ? null
+        : show === 'coach'
+          ? coach
+          : race,
+  );
+  /** An arrow key drives whenever a car is in sight, unless you are writing code. */
+  function takesOver(event: KeyboardEvent) {
+    const { key, target } = event;
+    if (key !== 'ArrowLeft' && key !== 'ArrowRight') return false;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+    if (!seen || !yourTurn || (mode !== 'idle' && mode !== 'watch')) return false;
+    return !(target as Element | null)?.closest?.(
+      '[contenteditable="true"], input, textarea, select',
+    );
   }
   function letGo() {
     held.left = held.right = held.straight = false;
@@ -523,7 +570,19 @@
     (document.activeElement as HTMLElement | null)?.blur();
     action();
   }
-  const canGhost = $derived(weights !== null && bench.version > 0 && !training);
+  const who = $derived(
+    mode === 'drive'
+      ? 'You drive'
+      : mode === 'coach'
+        ? wheel === 'you'
+          ? 'You drive'
+          : 'Ghost drives'
+        : mode === 'watch'
+          ? show === 'hand'
+            ? `Your program drives: ${pressed}, ${KEY_NAMES[pressed]}`
+            : 'Ghost drives'
+          : '',
+  );
   const percent = (v: number) => `${fmt(100 * v, 1)}%`;
 </script>
 
@@ -539,14 +598,20 @@
   <div class="map" class:is-big={flat}>
     <MiniMap {sheep} {dots} />
   </div>
-  {#if show !== 'moment'}
+  {#if show !== 'moment' && mode !== 'idle'}
     <div class="lamps" aria-hidden="true">
       {#each ['←', '↑', '→'] as arrow, k (k)}
-        <span class:is-on={mode !== 'idle' && pressed === k}>{arrow}</span>
+        <span class:is-on={pressed === k}>{arrow}</span>
       {/each}
-      {#if mode === 'coach'}<b class:is-you={wheel === 'you'}>
-          {wheel === 'you' ? 'you drive' : 'ghost drives'}
-        </b>{/if}
+      {#if who}<b class:is-you={who.startsWith('You ')}>{who}</b>{/if}
+    </div>
+  {/if}
+  {#if mode === 'idle' && fresh && (show === 'hand' || (show === 'lap' && !garage.ownLap))}
+    <div class="invite">
+      <Button onclick={() => start(driveLap)}>Drive the car</Button>
+      <p>
+        <span class="by-key">Press <kbd>←</kbd> or <kbd>→</kbd> to start. </span>No code needed.
+      </p>
     </div>
   {/if}
   {#if steering}
@@ -572,7 +637,7 @@
 <p class="status" role="status">
   {#if training}Training with your code…{:else if status}{status}{:else if show === 'moment'}
     The person at the wheel pressed “{KEY_NAMES[moment.key]}” here.{:else if show === 'hand'}
-    Press Run, and your function drives this car.{:else if show === 'lap'}
+    This is your car. Take it for a lap, and then press Run to see your program drive.{:else if show === 'lap'}
     {garage.ownLap
       ? `Your lap is ready: ${garage.lap.length} moments.`
       : `A borrowed lap is ready: ${garage.lap.length} moments. Your own is more fun.`}{:else if show === 'coach'}
@@ -590,8 +655,13 @@
     {:else if mode === 'coach'}
       <span class="note">{taken} moments at the wheel</span>
     {/if}
+  {:else if show === 'hand' && fresh}
+    <!-- The button on the road is enough. -->
   {:else if show === 'hand'}
-    <Button onclick={watch} disabled={!canGhost}>Drive again</Button>
+    <Button onclick={() => start(driveLap)}>Drive it yourself</Button>
+    <Button variant="quiet" onclick={watch} disabled={!canGhost || !bench.result}>
+      Let my program drive
+    </Button>
   {:else if show === 'moment'}
     {#each film as { key }, k (k)}
       <Button variant={k === chosen ? undefined : 'quiet'} onclick={() => choose(k)}>
@@ -660,7 +730,7 @@
       </tr>
     </tbody>
   </table>
-{:else if weights && bench.version > 0}
+{:else if show !== 'hand' && weights && bench.version > 0}
   <WeightTable {weights} />
 {/if}
 
@@ -726,6 +796,31 @@
   }
   .lamps .is-you {
     color: var(--c-token);
+  }
+  .invite {
+    position: absolute;
+    inset: auto 0 4%;
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-1);
+    text-align: center;
+  }
+  .invite p {
+    padding: 0.3em 0.8em;
+    border-radius: var(--r-ctl);
+    background: var(--surface);
+  }
+  @media (hover: none) {
+    .by-key {
+      display: none;
+    }
+  }
+  kbd {
+    padding: 0.05em 0.45em;
+    border: 1px solid var(--line);
+    border-radius: var(--r-chip);
+    font-family: var(--font-mono);
   }
   .pad {
     position: absolute;

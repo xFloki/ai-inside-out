@@ -158,8 +158,8 @@ export function tellFrame(frame: Frame): string {
         : `Takes the next one: ${names.map((n) => `\`${n}\` is ${minus(shown[n] ?? out)}`).join(' and ')}.`;
     case 'Return':
       return !filled || filled === result
-        ? `Gives back ${out}.`
-        : `Works out \`${filled}\` and gives back ${out}.`;
+        ? `The answer is ${out}. The function ends here.`
+        : `Works out \`${filled}\` and gives it back: the answer is ${out}.`;
     case 'If':
     case 'While':
       return `Asks whether \`${filled}\`${result ? `: ${result}` : ''}.`;
