@@ -115,3 +115,15 @@ export function cascade(
   }
   return { right, handed, ms: ms / rows.length };
 }
+
+/**
+ * A percentage that splits the two: above the last confidence handed over, at most the first one
+ * kept, with as few digits as that allows. Two answers can be so close that the page cannot show it.
+ */
+export function cutoff(lastHanded: number, firstKept: number): string {
+  for (let digits = 0; digits <= 6; digits++) {
+    const text = (Math.floor(firstKept * 100 * 10 ** digits + 1e-9) / 10 ** digits).toFixed(digits);
+    if (Number(text) > lastHanded * 100) return `${text}%`;
+  }
+  return 'a tie';
+}

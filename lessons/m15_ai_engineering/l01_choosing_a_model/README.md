@@ -74,7 +74,8 @@ uv run python -m lessons.m15_ai_engineering.l01_choosing_a_model.record \
 ```
 
 The recorded run used llama.cpp b13797 on 4 CPU cores, one message at a time, with thinking off and
-without reusing the prompt between messages. Times on your machine will differ.
+without reusing the prompt between messages. Times on your machine will differ. The script works on Linux, macOS and Windows, but only Linux
+reports the memory of the process; elsewhere it saves the size of the model file, a low estimate.
 
 ## Go deeper
 

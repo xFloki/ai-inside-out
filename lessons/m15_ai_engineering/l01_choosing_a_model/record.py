@@ -71,10 +71,16 @@ def start(server: Path, model: Path) -> subprocess.Popen:
     raise RuntimeError(f"{model.name} did not load")
 
 
-def peak_memory_mb(process: subprocess.Popen) -> int:
-    """The most memory the process has used so far, as Linux reports it."""
-    status = Path(f"/proc/{process.pid}/status").read_text()
-    line = next(line for line in status.splitlines() if line.startswith("VmHWM"))
+def peak_memory_mb(process: subprocess.Popen, model: Path) -> int:
+    """The most memory the process has used so far, as Linux reports it.
+
+    Windows and macOS have no ``/proc``, so there it returns the size of the model file. That is
+    a low estimate: in the recorded run the process needed 0.1 to 0.9 GB more than the file.
+    """
+    status = Path(f"/proc/{process.pid}/status")
+    if not status.exists():
+        return round(model.stat().st_size / 1e6)
+    line = next(line for line in status.read_text().splitlines() if line.startswith("VmHWM"))
     return round(int(line.split()[1]) * 1024 / 1e6)
 
 
@@ -133,7 +139,7 @@ def main() -> None:
                 }
                 for prompt in PROMPTS
             }
-            memory = peak_memory_mb(process)
+            memory = peak_memory_mb(process, path)
         finally:
             process.terminate()
             process.wait()

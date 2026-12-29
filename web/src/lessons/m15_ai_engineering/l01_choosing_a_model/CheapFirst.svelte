@@ -7,7 +7,7 @@
   import { onMount } from 'svelte';
   import { Piece, Readout, Segmented, Slider } from '@kit';
   import { loadData } from '@core/data';
-  import { cascade, cascadeRows, type Models } from './choose';
+  import { cascade, cascadeRows, cutoff, type Models } from './choose';
 
   const LESSON = 'm15_ai_engineering/l01_choosing_a_model';
   const START = 0;
@@ -53,10 +53,13 @@
 
   /** The surest mark is often within a hair of 100%, and "100.0%" would hide that. */
   const percent = (p: number) => (p > 0.9995 ? 'over 99.9%' : `${(p * 100).toFixed(1)}%`);
-  /** Rounded down, so the limit shown is never above the real one. */
-  const limit = (p: number) =>
-    p > 0.9999 ? '99.99%' : `${(Math.floor(p * 1000) / 10).toFixed(1)}%`;
-  const threshold = $derived(rows[handed]?.confidence ?? 1);
+  const limit = $derived(
+    handed === 0
+      ? 'nothing'
+      : handed === rows.length
+        ? 'everything'
+        : cutoff(rows[handed - 1]?.confidence ?? 0, rows[handed]?.confidence ?? 1),
+  );
 
   function answerOf(which: 'small' | 'large'): string {
     const model = which === 'small' ? small : large;
@@ -153,10 +156,7 @@
   {#snippet readout()}
     <Readout label="right" hint="of 40" value={String(now?.right ?? 0)} large />
     <Readout label="average time" value={now ? seconds(now.ms) : ''} />
-    <Readout
-      label="handed over below"
-      value={handed === 0 ? 'nothing' : handed === 40 ? 'everything' : limit(threshold)}
-    />
+    <Readout label="handed over below" value={limit} />
     <Readout label="kept and wrong" value={String(missed)} kind="grad" />
   {/snippet}
 

@@ -6,7 +6,7 @@ order: 1
 block: B11
 level: core
 prerequisites: [m06_working_with_llms/l01_prompting, m05_llms/l07_evaluation]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -35,7 +35,7 @@ An online store wants a model to send each customer message to the right queue. 
 
 <ModelLadder client:load />
 
-Each rung is one model, and all ten got the same prompt and the same messages on the same machine. Click a rung to read its mistakes. On the plain messages, nine of the ten get at least 36 of 40 right. On the mixed ones, only three do.
+Each rung is one model, and all ten got the same prompt on the same machine. The messages are made up, and the answers are real recordings. Click a rung to read its mistakes. On the plain messages, nine of the ten get at least 36 of 40 right. On the mixed ones, only three do.
 
 ## The idea in one sentence
 
@@ -57,7 +57,7 @@ Each rung is one model, and all ten got the same prompt and the same messages on
 
 ## Intuition
 
-Think of hiring a van. You do not hire the biggest one in the yard. You measure the sofa, then take the cheapest van it fits in.
+Think of hiring a van. You measure the sofa, then take the cheapest van it fits in.
 
 <Spread ratio="visual">
 Three of these four rungs get all the plain messages right. If those were your whole test, you would take the fastest and be done.
@@ -76,7 +76,7 @@ The mixed messages also touch the business of another queue: "The button to down
 </Fragment>
 </Spread>
 
-A name like 0.8B counts the <Term id="parameter">parameters</Term>: 0.8 billion. More of them usually means more memory, but look at the time. Gemma 4 E2B needs more than three times the memory of Qwen3.5 0.8B and is no slower. Its card says that more than half of its parameters sit in tables, where each <Term id="token">token</Term> only looks up its own row. So time it.
+A name like 0.8B counts the <Term id="parameter">parameters</Term>: 0.8 billion. More of them usually means more memory, but look at the time. Gemma 4 E2B needs more than three times the memory of Qwen3.5 0.8B and is no slower. Its card says that over half of them sit in tables, where each <Term id="token">token</Term> only looks up its own row. So time it.
 
 <Predict
   client:visible
@@ -142,7 +142,7 @@ Every candidate gets the same prompt and the same messages, one at a time, on th
 </Fragment>
 </WalkStep>
 <WalkStep title="Take the cheapest that passes">
-Go down from the fastest rung. The first one that clears the bar and fits in your machine is the choice. With our bar of 36, the plain messages pick Gemma 4 E2B and the mixed ones pick Gemma 4 E4B. The mixed ones are closer to real mail, so E4B gets the job.
+Go down from the fastest rung. The first one that clears the bar and fits in your machine is the choice. With our bar of 36, the plain messages pick Gemma 4 E2B and the mixed ones pick Gemma 4 E4B. Customers mix topics too, so we trust the mixed set more, and E4B gets the job.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -152,7 +152,7 @@ Go down from the fastest rung. The first one that clears the bar and fits in you
 </Fragment>
 </WalkStep>
 <WalkStep title="Check it on messages it has not seen">
-Out of ten candidates you took the one that did well on these 40 messages, so part of its score may be luck. Run it again on new messages. If it falls below the bar there, believe the new number.
+You took the one that did well on these 40 messages, so part of its score may be luck. Run it again on new messages. If it falls below the bar there, believe the new number.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two piles of messages: the first one chooses a model, the second one checks it">
@@ -171,7 +171,7 @@ Out of ten candidates you took the one that did well on these 40 messages, so pa
 
 ### Read one card
 
-This is what the card of LFM3 1.7B says (read on 29 December 2026), and what each line decides for our store:
+What the card of LFM3 1.7B says (read on 29 December 2026), and what it decides for our store:
 
 | On the card                                                 | What it means for you                                                                      |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -214,7 +214,7 @@ You can also use two models. Ask a small one first, and pass on to a large one o
 
 <CheapFirst client:visible />
 
-With Gemma 4 E2B in front, four of its six mistakes are among its eight least sure answers. Hand over those eight and the pair gets 38 right in 0.75 seconds on average. The large model alone gets 39 and takes 1.35. We found those eight by looking at these same messages, so the cutoff needs a check on new ones.
+With Gemma 4 E2B in front, four of its six mistakes are among its eight least sure answers. Hand over those eight and the pair gets 38 right in 0.75 seconds on average. The large model alone gets 39 and takes 1.35. We found those eight by looking at these same messages, so check the cutoff on new ones.
 
 With Qwen3.5 0.8B in front, the mistakes are spread among the good answers. To get 37 right it has to hand over 31 of the 40. Each of those is paid for twice, and the average comes out at 1.51 seconds: slower than asking the large model every time.
 
@@ -260,7 +260,7 @@ Now write the rule that picks a model:
 
 ### With real libraries
 
-Every answer here came from <LessonLink id="m05_llms/l06_efficient_inference">quantized</LessonLink> files with about 4 bits per weight, run by llama.cpp on four processor cores. Its server speaks the same HTTP format as many paid services, so one function can test all ten. For a paid service, change the address, add your key and the model's name, and time the call yourself:
+Every answer here came from <LessonLink id="m05_llms/l06_efficient_inference">quantized</LessonLink> files with about 4 bits per weight, run by llama.cpp on four processor cores. Its server speaks the same HTTP format as many paid services, so one function can test all ten. For a paid service, change the address, add your key and the model's name, drop `cache_prompt`, and time the call yourself:
 
 <CodeFromRepo file="lessons/m15_ai_engineering/l01_choosing_a_model/record.py" region="ask" />
 

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cascade, cascadeRows, choose, mistakes, type Models } from './choose';
+import { cascade, cascadeRows, choose, cutoff, mistakes, type Models } from './choose';
 
 const read = (name: string) =>
   JSON.parse(
@@ -48,6 +48,20 @@ describe('choosing a model, against the Python export', () => {
         const found = cascade(small, large, 'mixed', rows, step.handed);
         expect([found.handed, found.right]).toEqual([step.handed, step.right]);
         expect(Math.abs(found.ms - step.ms)).toBeLessThanOrEqual(0.51);
+      }
+    }
+  });
+
+  it('shows a cutoff that hands over exactly the messages it says', () => {
+    expect(cutoff(0.42, 0.65)).toBe('65%');
+    expect(cutoff(0.999948, 0.999994)).toBe('99.999%');
+    for (const id of curve.small) {
+      const small = data.models.find((m) => m.id === id)!;
+      const sure = [...small.sets.mixed.confidence].sort((a, b) => a - b);
+      for (let handed = 1; handed < 40; handed++) {
+        const shown = cutoff(sure[handed - 1], sure[handed]);
+        if (shown !== 'a tie')
+          expect(sure.filter((p) => p * 100 < parseFloat(shown)).length).toBe(handed);
       }
     }
   });
