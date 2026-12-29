@@ -46,6 +46,12 @@ describe('resumeAt', () => {
   it('ignores a last stop that is not on the route', () => {
     expect(resumeAt(stops, progress({}), 'zzz')).toBe('a');
   });
+  it('keeps the place and the ticks when lessons are renumbered', () => {
+    const place = parseFollowing('{"id":"r","at":{"r":"m06_x/l04_tool_use"}}').at.r;
+    const now = ['m06_x/l03_tool_use', 'm06_x/l04_context'];
+    expect(resumeAt(now, progress({}), place)).toBe(now[0]);
+    expect(resumeAt(now, progress({ 'm06_x/l04_tool_use': lesson(2) }), place)).toBe(now[1]);
+  });
 });
 
 describe('parseFollowing', () => {
