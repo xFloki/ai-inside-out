@@ -98,7 +98,6 @@ class Step:
 # region: parse
 THOUGHT = re.compile(r"Thought:\s*(.*?)(?=\n\s*(?:Action|Final Answer):|\Z)", re.DOTALL)
 ACTION = re.compile(r"Action:\s*([\w.-]+)")
-ACTION_INPUT = re.compile(r"Action Input:\s*(\{.*\})", re.DOTALL)
 FINAL_ANSWER = re.compile(r"Final Answer:\s*(.*)", re.DOTALL)
 
 
@@ -106,15 +105,16 @@ def parse_step(text: str) -> Step:
     """Read the model's reply. Raises ``ValueError`` with a message the model can act on."""
     thought = THOUGHT.search(text)
     thought_text = thought.group(1).strip() if thought else ""
-    final = FINAL_ANSWER.search(text)
     action = ACTION.search(text)
+    final = FINAL_ANSWER.search(text)
     if final and not action:
         return Step(thought_text, final_answer=final.group(1).strip(), raw=text)
     if not action:
         raise ValueError("Your reply had no 'Action:' line and no 'Final Answer:' line.")
-    arguments = ACTION_INPUT.search(text)
+    _, marker, after = text.partition("Action Input:")
     try:
-        action_input = json.loads(arguments.group(1)) if arguments else {}
+        # Decode the first JSON value after the marker and ignore whatever follows it.
+        action_input, _ = json.JSONDecoder().raw_decode(after.strip()) if marker else ({}, 0)
     except json.JSONDecodeError as error:
         raise ValueError(f"The Action Input was not valid JSON ({error.msg}).") from error
     if not isinstance(action_input, dict):
