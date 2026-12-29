@@ -11,7 +11,8 @@ files. Needs GPT-2 small (about 550 MB, downloaded on the first run); takes abou
 * ``matrices.json``: facts about those three matrices and the error of every setting on the
   whole matrix.
 * ``drift.json``: what the whole model does at every setting: size, perplexity, drift from the
-  original, next-token probabilities and continuations for four prompts.
+  original, next-token probabilities and continuations for four prompts; and which part of the model
+  does the harm at 4 bits.
 * ``check.json``: codes computed here, which the site's own quantizer is tested against.
 """
 
@@ -146,6 +147,7 @@ def build_drift(lab: Gpt2Lab) -> dict:
         "original": original,
         "settings": settings,
         "prompts": prompts,
+        "blame": {scheme: lab.blame(4, scheme) for scheme in ("tensor", "row", "block")},
     }
 
 

@@ -90,11 +90,6 @@ def recall_at_k(relevant: Sequence[bool], k: int, n_relevant: int = 1) -> float:
     return sum(relevant[:k]) / n_relevant
 
 
-def precision_at_k(relevant: Sequence[bool], k: int) -> float:
-    """Share of the top ``k`` results that are relevant."""
-    return sum(relevant[:k]) / k
-
-
 def reciprocal_rank(relevant: Sequence[bool]) -> float:
     """1 / rank of the first relevant result: 1, 1/2, 1/3 … and 0 when it is missing."""
     rank = first_relevant_rank(relevant)
@@ -106,6 +101,11 @@ def mean(values: Sequence[float]) -> float:
 
 
 # endregion
+
+
+def precision_at_k(relevant: Sequence[bool], k: int) -> float:
+    """Share of the top ``k`` results that are relevant."""
+    return sum(relevant[:k]) / k
 
 
 # region: groundedness

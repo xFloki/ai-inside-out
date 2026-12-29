@@ -233,7 +233,7 @@
           { kind: 'attention', label: 'probed cell', mark: 'box' },
           { kind: 'vector', label: 'scanned', mark: 'dot' },
           { kind: 'prob', label: 'returned', mark: 'dot' },
-          { kind: 'prob', label: 'true neighbor (ring)', mark: 'line' },
+          { kind: 'prob', label: 'true neighbor, found (ring)', mark: 'line' },
           { kind: 'grad', label: 'missed (ring)', mark: 'line' },
         ]}
       />

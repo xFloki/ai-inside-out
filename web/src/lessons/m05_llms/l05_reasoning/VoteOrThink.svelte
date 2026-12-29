@@ -70,7 +70,12 @@
 
   {#snippet readout()}
     {#if budget && row}
-      <Readout label="1 sampled chain" value={fmtPct(row.votes[0], 1)} kind="prob" />
+      <Readout
+        label="1 sampled chain"
+        hint={`${tokensWritten(chosen, 1)} tokens`}
+        value={fmtPct(row.votes[0], 1)}
+        kind="prob"
+      />
       <Readout
         label={`${budget.voters[last]} chains vote`}
         hint={`${tokensWritten(chosen, budget.voters[last])} tokens`}
@@ -79,7 +84,7 @@
       />
       <Readout
         label="1 greedy chain"
-        hint={`${tokensWritten(chosen, 1)} tokens`}
+        hint={`${tokensWritten(chosen, 1)} tokens, not plotted`}
         value={fmtPct(row.greedy['3'], 1)}
       />
     {/if}

@@ -20,7 +20,7 @@ RRF_K = 60
 
 
 def tokenize(text: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", text.lower())
+    return re.findall(r"[^\W_]+(?:-[^\W_]+)*", text.lower())  # letters of any alphabet
 
 
 # region: bm25

@@ -78,6 +78,8 @@
     xDomain?: readonly [number, number];
     /** Fixed y range. Default: the extent of the data, rounded outwards. */
     yDomain?: readonly [number, number];
+    /** Fixed x ticks, for an x that is a list of settings. Default: chosen from the range. */
+    xTicks?: readonly number[];
     /** Logarithmic y axis. */
     logY?: boolean;
     /** Logarithmic x axis. */
@@ -111,6 +113,7 @@
     yLabel,
     xDomain,
     yDomain,
+    xTicks,
     logY = false,
     logX = false,
     height = 260,
@@ -578,6 +581,8 @@
 
   /** The dot that closes each line, where its name is written. */
   const endMarks = $derived.by(() => {
+    // Without names, a dot at the end would read as a second cursor.
+    if (naming === 'none' && cursor !== null) return [];
     const all = paths.flatMap((s, i) => {
       const end = ends[i];
       if (!end) return [];
@@ -656,6 +661,7 @@
         {width}
         {height}
         {margin}
+        {xTicks}
         {yTicks}
         {xFormat}
         yFormat={yTickFormat}

@@ -41,6 +41,8 @@ export class SteppingTimeline extends Timeline {
   }
 
   override next(instant = false): void {
+    // Pressed again while the next picture is being built: finish that one, then build the one after.
+    if (this.stepping) super.next(true);
     const d = this.stepDuration;
     const onBoundary = Math.abs(this.t - Math.round(this.t / d) * d) < 1e-6;
     // On the last step there is no next picture to build: go straight to the end.

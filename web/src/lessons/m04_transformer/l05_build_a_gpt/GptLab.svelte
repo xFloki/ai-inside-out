@@ -173,6 +173,17 @@
   });
 </script>
 
+{#snippet promptBox()}
+  <label class="prompt-box">
+    <span>Prompt</span>
+    <textarea rows="2" maxlength="60" spellcheck="false" value={prompt} oninput={editPrompt}
+    ></textarea>
+    {#if unknown.length > 0}
+      <span class="warn">not in the model's 65 characters, skipped: {unknown.join(' ')}</span>
+    {/if}
+  </label>
+{/snippet}
+
 {#snippet buttons()}
   <div class="buttons">
     <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
@@ -239,7 +250,7 @@
             onselect={(t) => (pinned = t)}
           />
           <!-- On a narrow screen the controls strip is far below the text, so the buttons sit here. -->
-          <div class="narrow-only">{@render buttons()}</div>
+          <div class="narrow-only">{@render buttons()}{@render promptBox()}</div>
           <p class="legend">
             {#if mode === 'attention'}
               <span class="swatch is-attention"></span>
@@ -303,17 +314,9 @@
       min={0}
       max={1.5}
       step={0.1}
-      kind="prob"
       format={(v) => (v === 0 ? '0 (always the top one)' : fmt(v, 1))}
     />
-    <label class="prompt-box">
-      <span>Prompt</span>
-      <textarea rows="2" maxlength="60" spellcheck="false" value={prompt} oninput={editPrompt}
-      ></textarea>
-      {#if unknown.length > 0}
-        <span class="warn">not in the model's 65 characters, skipped: {unknown.join(' ')}</span>
-      {/if}
-    </label>
+    <div class="wide-only prompt-slot">{@render promptBox()}</div>
   {/snippet}
 </Piece>
 
@@ -389,6 +392,9 @@
   .narrow-only {
     display: none;
   }
+  .prompt-slot {
+    flex: 1 1 14rem;
+  }
   .buttons {
     display: flex;
     flex-wrap: wrap;
@@ -423,7 +429,8 @@
   }
   @media (max-width: 56rem) {
     .narrow-only {
-      display: block;
+      display: grid;
+      gap: var(--sp-3);
     }
     .wide-only {
       display: none;

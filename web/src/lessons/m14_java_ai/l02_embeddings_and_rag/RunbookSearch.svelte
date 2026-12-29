@@ -53,7 +53,7 @@
   id="runbook-search"
   title="Ask the runbook"
   data="real"
-  prompt="Read which chunk was sent. Switch to “Count equal words” and find where the right chunk went. Then ask for the Wi-Fi password."
+  prompt="Read which chunk was sent. Switch to “Count equal words” and find where the right chunk went. Switch back and ask for the Wi-Fi password."
   source="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Export.java"
   grid={false}
   onreset={reset}

@@ -35,6 +35,9 @@
   let box = $state<HTMLElement | null>(null);
 
   const tl = new Timeline({ duration: 8, steps: STEPS });
+  // Open on the first question and the open assistant turn: the system prompt alone is a bare picture.
+  const OPENING = 2;
+  tl.goToStep(OPENING);
 
   onMount(async () => {
     data = await loadData<Streams>(LESSON, 'streams');
@@ -52,6 +55,8 @@
   const lines = $derived(toLines(shown));
   const info = $derived(data?.templates.find((t) => t.id === template));
   const endToken = $derived(info?.end_token ?? '');
+  // SmolLM2 generated the replies in its own format. In the other formats they are only rewritten.
+  const native = $derived(template === 'smollm2');
 
   // The chat window: complete messages, and the reply as far as it is written.
   const chat = $derived.by(() => {
@@ -94,7 +99,7 @@
     template = 'smollm2';
     system = true;
     grading = false;
-    tl.reset();
+    tl.goToStep(OPENING);
   }
 </script>
 
@@ -125,8 +130,8 @@
             </div>
           </section>
           <section class="next" aria-label="The model's candidates for the token it just wrote">
-            <h4>The model's candidates for this token</h4>
-            {#if candidates}
+            <h4>SmolLM2's candidates for this token</h4>
+            {#if candidates && native}
               <BarList
                 label="Probabilities SmolLM2-135M-Instruct gave to its three best candidates"
                 items={candidates.top.slice(0, 3).map((c, i) => ({
@@ -139,9 +144,11 @@
               />
             {:else}
               <p class="idle">
-                {moment?.kind === 'open'
-                  ? 'The stream ends in an open assistant turn. The next token is the model’s.'
-                  : 'Nothing to predict yet: these tokens are given, not generated.'}
+                {!native
+                  ? 'The replies come from SmolLM2, so its candidates appear only in the SmolLM2 format.'
+                  : moment?.kind === 'open'
+                    ? 'The stream ends in an open assistant turn. The next token is the model’s.'
+                    : 'Nothing to predict yet: these tokens are given, not generated.'}
               </p>
             {/if}
           </section>
@@ -178,8 +185,8 @@
       {#if !moment || !info}
         Loading…
       {:else if grading}
-        In instruction tuning the model reads everything and is graded only on the bright tokens:
-        the assistant’s words and the token that ends its turn.
+        In instruction tuning the model reads everything. Usually it is graded only on the bright
+        tokens: the assistant’s words and the token that ends its turn.
       {:else if moment.kind === 'system'}
         {system
           ? 'The system prompt is ordinary text between markers.'
@@ -191,12 +198,15 @@
         Your message goes onto the end of the same stream, wrapped in the same markers.
       {:else if moment.kind === 'open'}
         The template opens an assistant turn and leaves it open. The model will continue from here.
+      {:else if !native}
+        SmolLM2 wrote this reply. Here it is in the {LABELS[template]} format, where a turn ends with
+        {endToken}.
       {:else if moment.k < moment.of}
         The model writes one token. It goes onto the end of the stream, and the model reads
         everything again to choose the next one.
       {:else}
-        The model chooses {endToken}. The chat program sees it, stops asking for tokens, and hands
-        the turn back to you.
+        The most likely token is now {endToken}. The chat program picks it, stops asking for tokens,
+        and hands the turn back to you.
       {/if}
     {/snippet}
 
@@ -216,6 +226,9 @@
         { kind: 'prob', label: 'written by the model' },
       ]}
     />
+    <span class="key">
+      <span class="chip" aria-hidden="true"></span>thick border: special token
+    </span>
   {/snippet}
 
   {#snippet controls()}
@@ -255,7 +268,7 @@
     font-variation-settings: normal;
   }
   .chat {
-    height: 17.5rem;
+    height: 17.75rem;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -291,10 +304,10 @@
     color: var(--c-prob);
   }
   .next {
-    min-height: 8.5rem;
+    min-height: 7.5rem;
   }
   .stream {
-    height: 27rem;
+    height: 26.5rem;
     overflow-y: auto;
     padding: var(--sp-3);
     border: 1px solid var(--line);
@@ -339,7 +352,21 @@
     background: color-mix(in oklab, var(--chip) 30%, transparent);
   }
   .off {
-    opacity: 0.35;
+    opacity: 0.6;
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .chip {
+    width: 1.4em;
+    height: 1em;
+    border: 2px solid var(--text-2);
+    border-radius: 3px;
   }
   .idle {
     margin: 0;
@@ -349,7 +376,7 @@
   }
   @media (max-width: 40rem) {
     .chat {
-      height: 17rem;
+      height: 18.5rem;
     }
     .stream {
       height: 18rem;

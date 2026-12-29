@@ -35,8 +35,6 @@ export interface Worked {
 export interface Schedules {
   T: number;
   schedules: Record<ScheduleName, { betas: number[]; alpha_bar: number[] }>;
-  loss_every: number;
-  loss: Record<string, number[]>;
   quality: Record<string, { steps: number[]; distance: number[]; noise: number; data: number }>;
   worked: Worked;
   worked_other: Worked[];

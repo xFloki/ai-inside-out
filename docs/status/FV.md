@@ -1,6 +1,6 @@
 # FV status (visual layer: prose patterns, lesson shell, landing page)
 
-Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 04:45 Europe/Madrid
+Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 06:05 Europe/Madrid
 
 Started on alejandro's request of 02:42: the site should have life and movement and not read as a
 long column of markdown. FV shares `web/` with FW; the split is below.
@@ -15,8 +15,9 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 | Landing page with a live piece on real GPT-2 data, three ways, piece gallery, palette      | done        |
 | Reference lesson page rebuilt with the patterns, FW exercises placed, two reviews applied  | done        |
 | Module pages with captured pieces (`lib/films.ts`, `components/FilmThumb.astro`)           | done        |
-| Patterns into the lesson template, conventions and doctor (with FH)                        | not started |
-| Finished lessons brought to the new level (with their blocks)                              | not started |
+| Patterns into the lesson template, conventions and doctor (with FH)                        | done by FH  |
+| Module 0 (2 lessons), module 1 (l02, l03), module 4 (l01 to l04) on the patterns           | done        |
+| Other finished lessons brought to the new level (with their blocks)                        | in progress |
 
 ## Who edits what in `web/` (agreed with FW, 02:45)
 
@@ -61,6 +62,14 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 - `web/src/layouts/Lesson.astro`: header, progress line, section rail, next-lesson summary.
 - `web/src/styles/tokens.css`: light `--ink-3` darkened to `#616b77` (4.6:1 on paper; it was 3.7:1).
 - `web/src/styles/base.css`: `pre > code` no longer shrinks twice, so listings are 12 to 14px.
+- `web/src/styles/base.css`: soft edge on listings that scroll sideways; sketch labels are 16px on
+  phones.
+- `web/src/layouts/Lesson.astro`: the section rail no longer covers pieces; the question count
+  includes goals inside pieces and leaves out open exercises.
+- `web/src/kit/LineChart.svelte`: no end dot when the chart has a cursor and no line names (it
+  read as a second cursor).
+- `web/src/lessons/m04_transformer/_shared/stepping.svelte.ts` (B03): pressing "Next step" quickly
+  went back one step; fixed, with a test.
 - `web/src/pages/index.astro`: replaced FW's placeholder (agreed).
 
 ## Review of the reference lesson
@@ -68,7 +77,15 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 One round with `lesson-reviewer` (0 must-fix) and `visual-reviewer` (2 must-fix, both fixed: code
 size, sketch labels on phones). Findings inside the three piece components went to FW.
 
+## Review of the converted lessons
+
+Every converted lesson had one round with both reviewers; all must-fix findings are fixed. No
+second round was run, so the fixes themselves were checked only by `pnpm verify` and by eye.
+
 ## Known gaps
+
+- m04 l03, accuracy chart: colors tell four methods apart, which `docs/DESIGN.md` discourages.
+- m04 l02, scene on phones: its height changes from step to step.
 
 - The progress line needs CSS scroll-driven animations (Chrome 115, Safari 26, Firefox 159);
   older browsers do not show it.

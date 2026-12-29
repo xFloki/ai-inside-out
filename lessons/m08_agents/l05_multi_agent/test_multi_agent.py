@@ -6,7 +6,7 @@ import pytest
 
 from lessons.common.export import read_json
 from lessons.common.llm import Message, ScriptedLLM, ToolCall, ToolSpec
-from lessons.m08_agents.l05_multi_agent import a2a, export
+from lessons.m08_agents.l05_multi_agent import a2a, export, tasks
 from lessons.m08_agents.l05_multi_agent.agents import (
     SECONDS_PER_CALL,
     SECONDS_PER_OUTPUT_TOKEN,
@@ -124,6 +124,16 @@ def test_broad_task_trade_offs():
 def test_the_guess_depends_on_what_is_in_the_context():
     assert 'record["value"]' in write_total("Write total(records).")
     assert 'record["amount"]' in write_total(write_parse_line())
+
+
+def test_a_brief_that_fixes_the_record_format_saves_the_parallel_run(monkeypatch):
+    """The solution of the exercise "Write the brief that would have saved it"."""
+    line = "A record is a dict with the keys `name` (str) and `amount` (float)."
+    plain = tasks._brief
+    monkeypatch.setattr(tasks, "_brief", lambda name, **f: plain(name, **{**f, "context": line}))
+    *_, ok, outcome = run("coupled", "multi")
+    assert ok
+    assert outcome == "total = 50.0"
 
 
 def test_coupled_task_fails_only_when_the_decision_is_not_shared():

@@ -220,7 +220,7 @@
   id="ranking-across-methods"
   title="One question, four rankings"
   data="real"
-  prompt="Follow the starred chunk from left to right. Then switch the filter to Keyword and step through the questions: which of the two retrievers, BM25 or Dense, is already right?"
+  prompt="Follow the starred chunk from left to right. Then switch the filter to Keyword and open “What is Barnacle?”: which retriever has the star first?"
   source="lessons/m07_rag/l04_hybrid_and_rerank/export.py"
   onreset={reset}
 >
@@ -276,7 +276,7 @@
           x2={box.width}
           y1={top(ROWS) - PARK_GAP / 2 - 2}
           y2={top(ROWS) - PARK_GAP / 2 - 2}
-          stroke="var(--grid-strong)"
+          stroke="var(--text-3)"
           stroke-dasharray="2 4"
         />
         {#if narrow}
@@ -389,8 +389,7 @@
             />
           {:else}
             <p class="sub">
-              BM25 does not have this chunk in its top {ROWS}, so there is no word-by-word breakdown
-              to show.
+              BM25 does not list this chunk above, so there is no word-by-word breakdown to show.
             </p>
           {/if}
 

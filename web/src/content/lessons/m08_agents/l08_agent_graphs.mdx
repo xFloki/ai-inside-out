@@ -1,0 +1,339 @@
+---
+title: Agents as graphs
+summary: 'Nodes do the work, edges choose what runs next, and one saved state lets an agent branch, loop, wait for a person and survive a crash.'
+module: m08_agents
+order: 8
+block: B14
+level: advanced
+prerequisites: [m08_agents/l01_agent_loop, m08_agents/l04_patterns]
+status: ready
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Tab,
+  Tabs,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import GraphRunner from '@lessons/m08_agents/l08_agent_graphs/GraphRunner.svelte';
+
+A customer wants 180 euros back. Your agent has read the ticket and found the order, and now a person has to approve. That person is asleep. What does the program do until morning, and what if the server restarts at three?
+
+<GraphRunner client:load />
+
+The model is scripted, so every run repeats exactly. The engine around it is real: it saved those checkpoints, stopped, crashed and went on, and the pretend payment service really was asked twice.
+
+## The idea in one sentence
+
+<KeyIdea>
+Write an agent as nodes that change a shared <span class="k-token">state</span> and edges that choose the next node, save the state after every step, and stopping, resuming and going back come almost for free.
+
+<Pipeline
+  slot="visual"
+  label="One step of the engine"
+  steps={[
+    { label: 'Run', note: 'the nodes that are due', kind: 'tool' },
+    { label: 'Merge', note: 'what they return', kind: 'token' },
+    { label: 'Choose', note: 'who is due next' },
+    { label: 'Save', note: 'a checkpoint', kind: 'token' },
+  ]}
+  loop="until nobody is due"
+/>
+
+</KeyIdea>
+
+## Intuition
+
+In <LessonLink id="m08_agents/l01_agent_loop" /> the whole agent was a `while` loop. Where it was, and what it knew, lived in the variables of a running program. If the program stops, both are gone.
+
+Think of a board game instead. You can leave it on the table overnight, because the board shows everything: where the pieces are and whose turn it is. Nobody has to remember how it got there.
+
+A **checkpoint** is that board. This is the one saved when the chair ticket stops:
+
+| part of the checkpoint | value                                             |
+| ---------------------- | ------------------------------------------------- |
+| step                   | 4                                                 |
+| state                  | order B42, 180 euros, two notes, "needs a person" |
+| due next               | `approve`                                         |
+
+It is plain data. You can write it to a database, turn the computer off, and continue tomorrow on another one. The answer "yes" is one more key in the state.
+
+That settles the server at three in the morning. Nothing was running, so nothing is lost, as long as the checkpoint was written to disk or a database. The engine here keeps its checkpoints in a list, which is enough to show how it works and lasts only as long as the program.
+
+## Inside
+
+<Walkthrough>
+
+<WalkStep title="A node reads the state and returns what it changes">
+
+A node is a function. It may call a model, call a tool, or be three lines of ordinary code. `decide` returns one key, `decision`, and touches nothing else. In the piece, the lit rows are the keys that just changed.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 110"
+  alt="A state with three keys enters a node, which returns one changed key"
+>
+  <rect class="ink" x="8" y="20" width="96" height="70" rx="4" />
+  <text x="18" y="42">
+    {'order'}
+  </text>
+  <text x="18" y="60">
+    {'details'}
+  </text>
+  <text x="18" y="78">
+    {'notes'}
+  </text>
+  <path class="ink-2" d="M108 55H138" />
+  <path class="fill-ink" d="M138 50 146 55 138 60Z" />
+  <rect class="ink" x="148" y="36" width="70" height="38" rx="4" />
+  <text class="strong" x="160" y="59">
+    {'decide'}
+  </text>
+  <path class="ink-2" d="M222 55H244" />
+  <path class="fill-ink" d="M244 50 252 55 244 60Z" />
+  <text class="strong" x="256" y="59">
+    {'decision'}
+  </text>
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="An edge chooses who runs next">
+
+A plain edge always goes to the same node. A **conditional edge** is a function of the state: up to 50 euros go to `refund`, more goes to `approve`. That is a branch. An edge that points back is a loop: `check` returns the reply to `write` until the amount is in it, or until the third draft. The limit is part of the edge, because an arrow back with no limit can run forever.
+
+<Pipeline
+  slot="visual"
+  label="The loop between write and check"
+  steps={[
+    { label: 'Write', note: 'a model', kind: 'token' },
+    { label: 'Check', note: 'ordinary code' },
+  ]}
+  loop="problem, and fewer than 3 drafts"
+/>
+
+</WalkStep>
+
+<WalkStep title="Nodes that are due together share one step">
+
+`policy` and `history` do not need each other, so `lookup` sends the run to both. Both see the same copy of the state. Both add to `notes`, so the engine has to know how to combine two writes. That rule is a **reducer**; here it joins two lists. Without one, this engine refuses, because keeping either list would silently lose the other. This engine runs the two one after the other. Neither sees the result of the other, so a faster one could run them at the same time.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 120"
+  alt="Two nodes write to notes and a reducer joins their lists"
+>
+  <rect class="ink" x="8" y="14" width="150" height="34" rx="4" />
+  <text x="18" y="36">
+    {'within 30 days'}
+  </text>
+  <rect class="ink" x="8" y="72" width="150" height="34" rx="4" />
+  <text x="18" y="94">
+    {'earlier refunds: 1'}
+  </text>
+  <path class="ink-2" d="M158 31 188 54M158 89 188 66" />
+  <rect class="t-token s-token" x="190" y="42" width="58" height="36" rx="4" />
+  <text class="strong" x="199" y="65">
+    {'a + b'}
+  </text>
+  <path class="ink-2" d="M248 60H266" />
+  <text class="strong" x="272" y="56">
+    {'both'}
+  </text>
+  <text class="strong" x="272" y="72">
+    {'notes'}
+  </text>
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="Every finished step is saved">
+
+A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. "Yes" and "no" in the piece are two such futures, recorded separately; they are the same up to checkpoint 4.
+
+<CodeFromRepo
+  slot="visual"
+  file="lessons/m08_agents/l08_agent_graphs/graph.py"
+  region="edit"
+  title="Answering a pause, or changing the past"
+/>
+
+</WalkStep>
+
+</Walkthrough>
+
+### What a checkpoint cannot undo
+
+Now choose the lamp, turn on the crash and pick "Resume". The payment service pays and the connection drops before it answers. The step failed, so the last checkpoint is the one before `refund`. Resuming runs `refund` again, and the customer has 60 euros for a 30 euro lamp.
+
+The checkpoint is right about the state and knows nothing about the world. Going back has the same limit: an old checkpoint does not bring the money back. The repair is on the other side of the call: send an **idempotency key**, a name for this refund that stays the same when the request is repeated. The service has seen the key and does not pay again.
+
+| after the crash       | model calls | refunds paid |
+| --------------------- | ----------- | ------------ |
+| start again, no key   | 4           | 2            |
+| resume, no key        | 3           | 2            |
+| start again, with key | 4           | 1            |
+| resume, with key      | 3           | 1            |
+
+One model call is little here. In an agent that has worked for an hour, it is the hour.
+
+## Code
+
+The heart of the engine is one method. Find three of the four parts: run, merge, choose. It returns the new checkpoint, and `run`, below, does the saving.
+
+<CodeFromRepo
+  file="lessons/m08_agents/l08_agent_graphs/graph.py"
+  region="step"
+  title="One step of the graph"
+/>
+
+Running is a loop over steps. Every pause, crash and finish leaves a history whose last entry is enough to continue.
+
+<Tabs label="Running the graph">
+  <Tab label="Run and pause">
+
+<CodeFromRepo
+  file="lessons/m08_agents/l08_agent_graphs/graph.py"
+  region="run"
+  title="Until nobody is due, or a person is needed"
+/>
+
+  </Tab>
+  <Tab label="Crash and resume">
+
+<CodeFromRepo
+  file="lessons/m08_agents/l08_agent_graphs/refunds.py"
+  region="crash"
+  title="The payment that is made but not confirmed"
+/>
+
+  </Tab>
+</Tabs>
+
+Run `uv run python -m lessons.m08_agents.l08_agent_graphs.refunds` to print the path of every ticket.
+
+### With real libraries
+
+LangGraph is a widely used library built on this idea, and the names match: state, nodes, edges, reducers, checkpoints. Here is the approval part of our agent, checked with version 1.3.6 in December 2026:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l08_agent_graphs/with_langgraph.py"
+  region="langgraph"
+  title="Decide, approve, write"
+/>
+
+One difference matters. Our engine pauses _before_ a node. LangGraph's `interrupt` pauses _inside_ one, and on resume the node runs again from its first line, so code above the `interrupt` runs twice. The thread id says whose history to continue:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l08_agent_graphs/with_langgraph.py"
+  region="resume"
+  title="Run until the pause, then continue with the answer"
+/>
+
+`InMemorySaver` keeps the checkpoints in memory. A real service gives `compile` a checkpointer that writes to a database.
+
+## Pitfalls
+
+<Tiles>
+  <Tile mark="pitfall" title="A graph for a straight line">
+    Three calls in a fixed order are three lines of code. A graph earns its place when you need to
+    pause, resume, branch often or show people what happened.
+  </Tile>
+  <Tile mark="pitfall" title="Two effects in one node">
+    A node that pays and then sends an email repeats both if the email fails. Give each effect its
+    own node, and a key.
+  </Tile>
+  <Tile mark="pitfall" title="Everything in the state">
+    The state is saved at every step and often pasted into prompts. Keep long documents outside and
+    store where to find them.
+  </Tile>
+  <Tile mark="pitfall" title="A loop with no way out">
+    A check that never passes sends the draft back forever, and each round costs a model call. Count
+    the rounds in the state and give the edge a limit.
+  </Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what a node, an edge, the state and a checkpoint are.
+- Decide when two nodes can share a step, and what a reducer is for.
+- Explain what resuming saves, and what only an idempotency key protects.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="chair-no-calls"
+  question="The chair ticket took 3 model calls when the person said yes. How many does it take when they say no? The reply to a “no” already names the amount."
+  options={['2', '3', '4']}
+  answer={0}
+  explain="One call reads the ticket and one writes the reply. The first draft passes the check, so the loop does not turn. Choose “No” in the piece and watch the counter."
+/>
+
+<OrderSteps
+  client:visible
+  id="one-graph-step"
+  question="Put one step of the engine in order."
+  steps={[
+    'Give every due node its own copy of the current state',
+    'Run the nodes and collect the keys they return',
+    'Merge those keys into the state, with reducers where two nodes write the same one',
+    'Ask the edges, with the new state, which nodes are due next',
+  ]}
+  explain="The edges come last because they read the merged state: `decide` writes the decision, and the arrow out of it depends on that decision."
+/>
+
+<Quiz
+  client:visible
+  id="m08-l08-crash"
+  question="The refund was paid, but the step crashed before it was saved. You resume without a key. Why is it paid twice?"
+  options={[
+    'Because the engine runs every node again from the start of the graph',
+    'Because the last checkpoint is from before the refund, so that node is still due',
+    'Because the model asked for a second refund',
+  ]}
+  answer={1}
+  explain="A failed step leaves no trace in the history. As far as the checkpoint knows, the refund has not happened."
+  explanations={[
+    'That is “Start again”. Resuming keeps the earlier nodes: compare the model calls.',
+    '',
+    'No model is involved in this node. It is a tool call made by the graph.',
+  ]}
+/>
+
+<Exercise title="Add a fraud check" difficulty="practice">
+  In `refunds.py`, add a node `fraud` that runs in the same step as `policy` and `history` and adds
+  the note "looks normal". Which three places do you have to change, and why is `decide` not one of
+  them?
+
+<Fragment slot="hint">
+  Who sends the run to `policy` and `history`? How do they reach `decide`?
+</Fragment>
+
+  <Fragment slot="solution">
+    Write the function `fraud`, add it with `graph.node("fraud", fraud, then="decide")`, and put its
+    name in the list that the edge out of `lookup` returns. `decide` runs once, after all three,
+    because the engine keeps each due node only once. The reducer already joins any number of notes.
+    To keep the diagram's test green, add the two arrows to `EDGES` as well.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- LangChain, [Graph API overview](https://docs.langchain.com/oss/python/langgraph/graph-api). State, nodes, edges, reducers and steps in LangGraph.
+- LangChain, [Durable execution](https://docs.langchain.com/oss/python/langgraph/durable-execution). Checkpoints, and why side effects must be safe to repeat.
+- Malewicz et al., _Pregel: A System for Large-Scale Graph Processing_ (2010), [doi.org/10.1145/1807167.1807184](https://doi.org/10.1145/1807167.1807184). Where the idea of synchronized steps over a graph comes from.

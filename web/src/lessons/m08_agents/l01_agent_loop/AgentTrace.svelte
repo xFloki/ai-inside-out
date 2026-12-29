@@ -93,6 +93,8 @@
   let picked = $state<number | null>(null);
   let list = $state<HTMLElement | null>(null);
   let tl = $state.raw<Timeline | null>(null);
+  /** The transcript is taller than its window, so it says that it scrolls. */
+  let scrolls = $state(false);
 
   /** A scene for one run. It opens on its last frame: the whole run and its verdict. */
   function timelineFor(run: Run, atEnd: boolean): Timeline {
@@ -138,19 +140,29 @@
   const stepIndex = $derived(picked ?? phase?.step ?? 0);
   const step = $derived(run?.steps[stepIndex]);
 
-  // Where the transcript scrolls (narrow screens), keep the step on show inside it.
+  // Where the transcript scrolls, keep the step on show inside it, below the pinned task.
   $effect(() => {
     const at = scene.done && picked === null ? Infinity : stepIndex;
-    if (!list || list.scrollHeight <= list.clientHeight) return;
+    scrolls = !!list && list.scrollHeight > list.clientHeight + 1;
+    if (!list || !scrolls) return;
     const entry = list.querySelectorAll<HTMLElement>('.is-step')[at];
+    const task = list.querySelector<HTMLElement>('.is-task')?.offsetHeight ?? 0;
     list.scrollTop = entry
-      ? entry.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 8
+      ? entry.getBoundingClientRect().top -
+        list.getBoundingClientRect().top +
+        list.scrollTop -
+        task -
+        8
       : list.scrollHeight;
   });
   const view = $derived(
     picked !== null || scene.done || !run
       ? { wrote: 1, acted: 1, observed: 1 }
       : stepView(phases, stepIndex, scene),
+  );
+  /** Reserves the height of the longest reply, so no line of any step is ever cut off. */
+  const longestReply = $derived(
+    (run?.steps ?? []).reduce((best, s) => (s.raw.length > best.length ? s.raw : best), ''),
   );
   const loops = $derived(run ? repeats(run) : []);
 
@@ -226,7 +238,7 @@
   id={ID}
   title="An agent at work, one step at a time"
   data="real"
-  prompt="Press play and watch one question turn into several model calls. Then pick “March revenue” and find the step where a sensible-looking run goes wrong."
+  prompt="Pick “March revenue” and find the step where a sensible-looking run goes wrong."
   source="lessons/m08_agents/l01_agent_loop/record.py"
   grid={false}
   onreset={reset}
@@ -236,6 +248,9 @@
   {:else if !tl || !run || !step || !file}
     <p class="status">Loading the recorded runs…</p>
   {:else}
+    <div class="runs">
+      <Segmented label="Recorded run" value={chosen} {options} onchange={(id) => choose(id)} />
+    </div>
     {#key tl}
       <Scene timeline={tl} speeds>
         {#snippet children()}
@@ -265,7 +280,7 @@
                   <span class="pane-meta">{step.outputTokens} tokens</span>
                 </p>
                 <!-- prettier-ignore -->
-                <div class="text raw">{#each rawParts(step.raw, view.wrote) as part, n (n)}<span class:is-marker={part.marker}>{part.text}</span>{/each}</div>
+                <div class="text raw"><div class="sizer" aria-hidden="true">{longestReply}</div><div>{#each rawParts(step.raw, view.wrote) as part, n (n)}<span class:is-marker={part.marker}>{part.text}</span>{/each}</div></div>
               </div>
 
               <div
@@ -324,6 +339,9 @@
                   <span class="entry-meta">
                     + the system prompt with {file?.tools.length} tools
                   </span>
+                  {#if scrolls}
+                    <span class="scroll-cue">{run.steps.length} steps, scroll to read</span>
+                  {/if}
                 </p>
                 <p class="entry-body">{run.task}</p>
               </li>
@@ -351,7 +369,7 @@
                       <span class="entry-meta">{fmtAuto(s.inputTokens)} tokens read</span>
                       <span class="open" aria-hidden="true">{picked === i ? '−' : '+'}</span>
                     </span>
-                    <span class="row is-think">
+                    <span class="row is-think" class:is-pending={v.wrote < 1}>
                       <span class="swatch" aria-hidden="true"></span>
                       <span class="row-text clamp">{s.thought || '(no thought found)'}</span>
                     </span>
@@ -383,7 +401,14 @@
                     the right answer is {run.expected}
                   {/if}
                 </p>
-                <p class="verdict-note">{run.note}</p>
+                {#if run.verdict === 'wrong'}
+                  <details class="verdict-note">
+                    <summary>Found the step? Show what went wrong</summary>
+                    {run.note}
+                  </details>
+                {:else}
+                  <p class="verdict-note">{run.note}</p>
+                {/if}
               </li>
             </ol>
 
@@ -394,7 +419,7 @@
                 series={tokenSeries}
                 xLabel="step"
                 xDomain={[0.8, Math.max(2, run.steps.length) + 0.2]}
-                yDomain={[0, 1000]}
+                yDomain={[0, 1200]}
                 xFormat={(x) => fmt(x, 0)}
                 height={150}
                 cursor={stepsBegun > 0 ? (picked ?? stepsBegun - 1) + 1 : null}
@@ -468,10 +493,6 @@
       />
     {/if}
   {/snippet}
-
-  {#snippet controls()}
-    <Segmented label="Recorded run" value={chosen} {options} onchange={(id) => choose(id)} />
-  {/snippet}
 </Piece>
 
 <style>
@@ -482,6 +503,9 @@
     text-align: center;
   }
 
+  .runs {
+    margin-bottom: var(--sp-4);
+  }
   .stage {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -591,10 +615,16 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  /* Fixed heights, so the piece does not change size from one step to the next. */
+  /* Reserved heights, so the piece does not change size from one step to the next. */
   .text.raw {
-    height: 7.5em;
-    overflow-y: auto;
+    display: grid;
+  }
+  .text.raw > div {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .sizer {
+    visibility: hidden;
   }
   .text.obs {
     height: 4.5em;
@@ -615,6 +645,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
+    /* A long run scrolls inside this window, which follows the step being played. */
+    max-height: 48rem;
+    overflow-y: auto;
   }
   .entry {
     min-width: 0;
@@ -627,6 +660,9 @@
     padding: var(--sp-2) var(--sp-3);
   }
   .entry.is-task {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     border-left: 3px solid var(--c-token);
     --k: var(--c-token);
   }
@@ -669,6 +705,10 @@
   }
   .entry-meta {
     color: var(--text-2);
+  }
+  .scroll-cue {
+    margin-left: auto;
+    color: var(--text);
   }
   .entry-body {
     margin: 2px 0 0;
@@ -774,8 +814,11 @@
     display: none;
   }
 
-  :global(html.is-capture) .now .text.raw {
-    height: 6.4em;
+  :global(html.is-capture) .runs {
+    display: none;
+  }
+  :global(html.is-capture) .transcript {
+    max-height: none;
   }
   :global(html.is-capture #piece-agent-trace .caption) {
     max-width: none;
@@ -792,20 +835,20 @@
   @media (max-width: 52rem) {
     .stage {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'transcript' 'chart' 'loop' 'now';
+      grid-template-areas: 'transcript' 'loop' 'now';
       grid-template-rows: none;
     }
-    .text.raw {
-      height: 9em;
+    /* Every step card prints the same number, so the phone does without the chart. */
+    .chart {
+      display: none;
     }
     .is-result .clamp {
       display: block;
     }
-    /* On a phone the transcript is a window that follows the step being played, so the
-       play button stays within reach of what it moves. */
+    /* A smaller window on a phone, so the play button stays within reach of what it moves. */
     .transcript {
-      max-height: 24rem;
-      overflow-y: auto;
+      max-height: 26rem;
+      border-bottom: 1px solid var(--line-strong);
     }
   }
 </style>
