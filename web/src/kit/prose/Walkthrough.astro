@@ -1,0 +1,42 @@
+---
+/**
+ * Walkthrough: a mechanism told as numbered steps, each with its own visual.
+ * Use it for anything that happens in order: the four parts of a training
+ * step, the stages of a RAG pipeline, one turn of an agent loop.
+ *
+ *   import { Walkthrough, WalkStep } from '@kit/prose';
+ *
+ *   <Walkthrough>
+ *     <WalkStep title="The model makes predictions">
+ *       For every input it computes $\hat{y} = w x + b$.
+ *       <CodeFromRepo slot="visual" file="lessons/…/linear_regression.py" region="model" />
+ *     </WalkStep>
+ *     <WalkStep title="The loss scores them">
+ *       …
+ *     </WalkStep>
+ *   </Walkthrough>
+ *
+ * The steps are numbered by their order. A line joins the numbers, so the
+ * reader sees one process, not a list of facts.
+ */
+interface Props {
+  /** Number the first step from here (default 1), to continue an earlier walkthrough. */
+  start?: number;
+  /** What the steps are, for screen readers: "The four parts of a training step". */
+  label?: string;
+}
+
+const { start = 1, label } = Astro.props;
+---
+
+<ol class="walk breakout" style={`counter-reset: walk ${start - 1}`} aria-label={label}>
+  <slot />
+</ol>
+
+<style>
+  .walk {
+    list-style: none;
+    margin-block: var(--sp-6);
+    padding: 0;
+  }
+</style>

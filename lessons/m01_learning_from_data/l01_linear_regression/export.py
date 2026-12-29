@@ -39,7 +39,7 @@ VIEW = {"w": [-3, 3], "b": [-3, 3], "x": [-2.5, 2.5], "y": [-2.5, 3.5]}
 
 
 def sweep_learning_rates(lr_limit: float) -> list[tuple[float, str]]:
-    """Four learning rates that show the four behaviours, for a dataset whose limit is ``lr_limit``.
+    """Four learning rates that show the four behaviors, for a dataset whose limit is ``lr_limit``.
 
     The first three are fixed numbers chosen for this lesson's dataset (limit 0.6025):
     0.55 is 91% of the limit, close enough to overshoot on every step and still settle.

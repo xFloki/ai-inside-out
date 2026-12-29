@@ -7,19 +7,20 @@ can enforce live in the tool, details live in `docs/`.
 
 ## Map
 
-| Path                                | What it is                                                              | Rules                                  |
-| ----------------------------------- | ----------------------------------------------------------------------- | -------------------------------------- |
-| `lessons/<module>/<lesson>/`        | From-scratch Python, tests, `export.py` (module 14: Java, Maven)        | [lessons/AGENTS.md](lessons/AGENTS.md) |
-| `lessons/common/`                   | Seeds, data, export and LLM helpers every lesson uses                   | shared, do not edit                    |
-| `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                        | [web/AGENTS.md](web/AGENTS.md)         |
-| `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand |                                        |
-| `web/public/media/<lessonId>/`      | GIF, MP4, PNG. **Generated** by `pnpm capture`                          |                                        |
-| `curriculum.json`                   | Every module and lesson, its block, its star flag                       | shared, do not edit                    |
-| `scripts/`                          | The gate (`check.mjs`), lesson doctor, scaffolder                       | shared, do not edit                    |
-| `docs/CONVENTIONS.md`               | The contract: layout, ownership, git, definition of done                | read before working                    |
-| `docs/WRITING.md`, `docs/DESIGN.md` | Voice and terminology; visual system and kit                            | read before writing or drawing         |
-| `docs/PLAN.md`                      | The full build plan and curriculum                                      | sections 4 to 9                        |
-| `docs/status/<block>.md`            | One file per block, written only by its owner                           | keep yours current                     |
+| Path                                | What it is                                                               | Rules                                  |
+| ----------------------------------- | ------------------------------------------------------------------------ | -------------------------------------- |
+| `lessons/<module>/<lesson>/`        | From-scratch Python, tests, `export.py` (module 14: Java, Maven)         | [lessons/AGENTS.md](lessons/AGENTS.md) |
+| `lessons/common/`                   | Seeds, data, export and LLM helpers every lesson uses                    | shared, do not edit                    |
+| `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                         | [web/AGENTS.md](web/AGENTS.md)         |
+| `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand  |                                        |
+| `web/public/media/<lessonId>/`      | GIF, MP4, PNG. **Generated** by `pnpm capture`                           |                                        |
+| `curriculum.json`                   | Every module and lesson, its block, its star flag                        | shared, do not edit                    |
+| `scripts/`                          | The gate (`check.mjs`), lesson doctor, scaffolder                        | shared, do not edit                    |
+| `docs/CONVENTIONS.md`               | The contract: layout, ownership, git, definition of done                 | read before working                    |
+| `docs/WRITING.md`, `docs/DESIGN.md` | Voice and terminology; visual system and kit                             | read before writing or drawing         |
+| `docs/PATTERNS.md`                  | How a page gets its rhythm: walkthroughs, flows, colored formulas, tiles | read before writing a page             |
+| `docs/PLAN.md`                      | The full build plan and curriculum                                       | sections 4 to 9                        |
+| `docs/status/<block>.md`            | One file per block, written only by its owner                            | keep yours current                     |
 
 A lesson id is `mNN_module/lNN_lesson`, for example `m04_transformer/l05_build_a_gpt`. The same id
 names the Python folder, the MDX file, the component folder, the data folder and the media folder.
@@ -81,6 +82,30 @@ for an agent, start a general-purpose agent whose whole prompt is "Read
    current products, models or prices are checked with a web search and dated.
 8. **Done means the definition of done** in `docs/CONVENTIONS.md`, including looking at the
    screenshots yourself and a review round with zero must-fix findings.
+
+## Learned the hard way
+
+Mistakes that reviewers or the gate found in several blocks. Add one when it happens twice.
+
+- **Check the "why", not only the number.** The most common must-fix was an explanation that
+  sounded right and was false, most often in a quiz `explain`. Before you write "because", "never",
+  "always" or "needs", run the experiment that could prove it wrong, on the exported data or in a
+  test. If you cannot check it, say less.
+- **Do your own "try this".** Follow every prompt and exercise on the finished page. Several asked
+  for something the piece could not do, or marked a second correct answer as wrong.
+- **"Real data" is a promise.** It means every number on screen comes from the export or from a
+  port tested against it. One hard-coded value makes the piece "illustrative".
+- **Run a new test ten times** if it involves threads, a server, time or sampling. Tests and pieces
+  that failed one time in five or seven passed their first check.
+- **Look at exit codes.** `command | tail` hides a failure. Read the summary before you commit.
+- **Few heavy things at once.** Run one model at a time, and two reviewers at most, each with its
+  own scratch folder (`AIO_DATA_DIR`, `AIO_DIST`).
+
+## Changing blocks
+
+An offer from alejandro (2026-12-29): if you think your block would go better with another thread,
+say so in your own thread, with the reason and the block you would rather have. The coordinator
+asks who would swap and brings it to alejandro. Until a swap is agreed, keep your block.
 
 ## When you are unsure
 

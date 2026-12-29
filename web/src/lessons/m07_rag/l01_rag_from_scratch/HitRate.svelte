@@ -47,7 +47,7 @@
   id="hit-rate"
   title="Is the evidence among the k chunks?"
   data="real"
-  prompt="Drag k from 1 to 10. One kind of question stops improving at 4. Which one?"
+  prompt="Drag k from 1 to 10. Which kind of question stays below 100% to the end?"
   source="lessons/m07_rag/l01_rag_from_scratch/evaluate.py"
   width="text"
   grid={false}
@@ -72,7 +72,7 @@
     {#if file && index}
       <Readout label="hit rate" value={fmtPct(rows[0]?.rate ?? 0, 0)} kind="attention" large />
       <Readout
-        label="prompt"
+        label="excerpts"
         value={`about ${k * index.settings.chunk_size} words`}
         kind="token"
         hint={`${k} chunks`}

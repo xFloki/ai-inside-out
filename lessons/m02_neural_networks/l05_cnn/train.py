@@ -1,4 +1,4 @@
-"""Train the small CNN on MNIST. About 1 minute on 4 CPU cores, no GPU.
+"""Train the small CNN on MNIST. About half a minute on 4 CPU cores, no GPU.
 
     uv run python -m lessons.m02_neural_networks.l05_cnn.train
 

@@ -5,9 +5,7 @@
 An agent is a model, tools and a loop. This lesson builds one from scratch (the loop itself is
 under 30 lines) and then watches real runs of it, the good ones and the bad ones.
 
-<!-- TODO(scaffold): once `pnpm capture m08_agents/l01_agent_loop` has run, embed the GIF here:
-![The agent loop](../../../web/public/media/m08_agents/l01_agent_loop/PIECE.gif)
--->
+![An agent finds the price of a helmet: the model writes a thought and an action, code runs the tool, and the observation joins the transcript](../../../web/public/media/m08_agents/l01_agent_loop/agent-trace.gif)
 
 ## What is here
 
@@ -58,12 +56,14 @@ outcome: answered
 answer:  The shop took 200 euros in March.
 ```
 
+The scripted model estimates its token counts (characters divided by 4). The counts on the page are
+real ones, from the model's tokenizer.
+
 ## How it works
 
 The agent follows the ReAct pattern in plain text. The system prompt lists the tools and fixes a
 format: a `Thought:` line, then either `Action:` and `Action Input:` (a JSON object), or
-`Final Answer:`. The prompt includes one worked example, which is what makes a 1.7-billion-parameter
-model follow the format at all.
+`Final Answer:`. The prompt ends with one worked example that shows the format in use.
 
 `run_agent` repeats three moves. It asks the model for the next step, with `Observation:` as a stop
 sequence so the model cannot invent the tool's reply. `parse_step` reads the thought and the action
@@ -78,7 +78,7 @@ text.
 The recorded runs are kept as they happened. Two of five are correct. One prices a helmet as a
 pump and reports 174 instead of 200. One answers a different question from the one asked and never reads the note that holds the
 answer. One
-repeats the same action until the step limit stops it. The page plays each of them step by step.
+lists the files four times, then breaks the format on its eighth and last step. The page plays each of them step by step.
 
 ## Go deeper
 

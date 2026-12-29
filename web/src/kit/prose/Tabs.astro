@@ -1,0 +1,125 @@
+---
+/**
+ * Tabs: the same thing done several ways, one at a time. Use it for
+ * alternatives the reader compares, not for hiding a long page: "from
+ * scratch", "scikit-learn" and "PyTorch"; three prompts for one task.
+ *
+ *   import { Tabs, Tab } from '@kit/prose';
+ *
+ *   <Tabs label="Three ways to fit the line">
+ *     <Tab label="From scratch">
+ *       <CodeFromRepo file="…" region="gradient_descent" />
+ *     </Tab>
+ *     <Tab label="scikit-learn">…</Tab>
+ *   </Tabs>
+ *
+ * Without JavaScript every tab is shown, one after the other, under its
+ * label. Arrow keys move between tabs.
+ */
+interface Props {
+  /** What the tabs are, for screen readers: "Three ways to fit the line". */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="tabs" data-tabs data-label={label}>
+  <div class="tablist" role="tablist" aria-label={label} hidden></div>
+  <div class="panels">
+    <slot />
+  </div>
+</div>
+
+<script>
+  // Builds the tab strip from the panels. Runs once per page for every Tabs on it.
+  let uid = 0;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    const list = root.querySelector<HTMLElement>(':scope > .tablist');
+    const panels = Array.from(
+      root.querySelectorAll<HTMLElement>(':scope > .panels > [data-tab-panel]'),
+    );
+    if (!list || panels.length < 2) continue;
+    const group = uid++;
+    const buttons = panels.map((panel, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'tab';
+      button.id = `tabs-${group}-tab-${i}`;
+      button.setAttribute('role', 'tab');
+      button.textContent = panel.dataset.label ?? `Tab ${i + 1}`;
+      panel.id = `tabs-${group}-panel-${i}`;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', button.id);
+      button.setAttribute('aria-controls', panel.id);
+      list.append(button);
+      return button;
+    });
+    const select = (index: number, focus = false) => {
+      buttons.forEach((button, i) => {
+        const on = i === index;
+        button.setAttribute('aria-selected', String(on));
+        button.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+      });
+      if (focus) buttons[index].focus();
+    };
+    buttons.forEach((button, i) => {
+      button.addEventListener('click', () => select(i));
+      button.addEventListener('keydown', (event) => {
+        const n = buttons.length;
+        const to =
+          event.key === 'ArrowRight'
+            ? (i + 1) % n
+            : event.key === 'ArrowLeft'
+              ? (i - 1 + n) % n
+              : event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? n - 1
+                  : -1;
+        if (to < 0) return;
+        event.preventDefault();
+        select(to, true);
+      });
+    });
+    root.classList.add('is-live');
+    list.hidden = false;
+    select(0);
+  }
+</script>
+
+<style>
+  .tabs {
+    margin-block: var(--sp-6);
+  }
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .tablist :global(.tab) {
+    appearance: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: var(--sp-2) 0;
+    background: none;
+    color: var(--text-3);
+    font: inherit;
+    font-size: var(--fs-1);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tablist :global(.tab:hover) {
+    color: var(--text);
+  }
+  .tablist :global(.tab[aria-selected='true']) {
+    color: var(--text);
+    border-bottom-color: var(--text);
+  }
+  .panels {
+    padding-top: var(--sp-4);
+  }
+</style>

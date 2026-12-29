@@ -106,7 +106,8 @@ The corpus is the Skerra Station handbook from lesson 1, cut into its 114 paragr
 paragraph is one chunk. Each paragraph is indexed together with its page title and section heading. Every answerable question
 has exactly one gold paragraph: the one that contains its evidence quote.
 
-**BM25** scores a paragraph by the query words it contains. This is the Lucene variant:
+**BM25** scores a paragraph by the query words it contains. The IDF is Lucene's, which never goes
+negative. Lucene itself drops the constant factor `(k1 + 1)`, which changes the scores but not the order:
 
 ```text
 score(q, d) = Σ over distinct query terms t in d:  idf(t) · tf · (k1 + 1) / (tf + k1 · (1 − b + b · len(d) / avgdl))

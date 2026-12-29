@@ -54,7 +54,8 @@ def conv2d(x: np.ndarray, weight: np.ndarray, bias: np.ndarray, padding: int = 0
     the results of the slices are added into a single map.
     """
     if padding:
-        x = np.pad(x, ((0, 0), (padding, padding), (padding, padding)))  # a border of zeros
+        # Add a border of zeros around every channel.
+        x = np.pad(x, ((0, 0), (padding, padding), (padding, padding)))
     out_channels, in_channels, k, _ = weight.shape
     out_h, out_w = x.shape[1] - k + 1, x.shape[2] - k + 1
     out = np.zeros((out_channels, out_h, out_w))

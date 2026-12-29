@@ -149,7 +149,7 @@
     width: 8.5rem;
     height: 2.25rem;
     padding: 0 var(--sp-3);
-    border: 1px solid color-mix(in oklab, var(--c-vector) 60%, var(--surface));
+    border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--surface-sunk);
     color: var(--text);
@@ -164,6 +164,19 @@
     padding-bottom: 0.55rem;
     font-size: var(--fs-0);
     color: var(--text-2);
+  }
+  @media (max-width: 30rem) {
+    .equation {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .op {
+      padding-bottom: 0;
+    }
+    input {
+      width: 100%;
+    }
   }
   .formula {
     margin: var(--sp-3) 0 var(--sp-4);

@@ -20,7 +20,7 @@
     },
     decoder: {
       examples: 'GPT, Llama',
-      text: 'Causal mask. Each token reads only itself and what came before, so every position can be trained to predict its next token, and the model can write by repeating that step. This is the family of today’s large language models.',
+      text: 'Causal mask. Each token reads only itself and what came before, so every position can be trained to predict its next token, and the model can write by repeating that step. Most large language models are of this family (as of December 2026).',
     },
     'encoder-decoder': {
       examples: 'the original Transformer, T5, Whisper',
@@ -126,7 +126,9 @@
           <li><span class="key cross"></span>may read (cross-attention)</li>
         {/if}
         {#if family !== 'encoder'}
-          <li><span class="key none"></span>masked</li>
+          <li>
+            <span class="key none"></span>{split ? 'cannot read' : 'masked'}
+          </li>
         {/if}
       </ul>
     </div>

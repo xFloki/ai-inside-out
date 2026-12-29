@@ -66,3 +66,7 @@ the top of the next session. Nothing carries over between sessions except that f
   [arXiv:2310.08560](https://arxiv.org/abs/2310.08560).
 - Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" (2023),
   [arXiv:2307.03172](https://arxiv.org/abs/2307.03172).
+- Anthropic, "Effective context engineering for AI agents" (2025),
+  [anthropic.com/engineering](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents).
+- Anthropic, "Context editing",
+  [API documentation](https://platform.claude.com/docs/en/build-with-claude/context-editing).

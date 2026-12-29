@@ -12,8 +12,8 @@ Brute force, IVF, HNSW and product quantization.
 | ----------------------- | --------------------------------------------------------------------------------------------------------- |
 | `exact.py`              | Squared distances and brute-force search, the baseline that is always right                               |
 | `ivf.py`                | k-means and the inverted file index: search only the `nprobe` nearest clusters                            |
-| `hnsw.py`               | HNSW from scratch: insert, layered greedy descent, `ef` beam search, neighbor selection                  |
-| `pq.py`                 | Product quantization: `m` bytes per vector, distances from look-up tables, exact re-ranking               |
+| `hnsw.py`               | HNSW from scratch: insert, layered greedy descent, `ef` beam search, neighbor selection                   |
+| `pq.py`                 | Product quantization: `m` bytes per vector, distances from look-up tables, exact reranking                |
 | `benchmark.py`          | Recall@10 against distance computations on 10,000 real sentence embeddings                                |
 | `embedder.py`           | Lines of Tiny Shakespeare embedded with all-MiniLM-L6-v2, cached under `.cache/`                          |
 | `with_libraries.py`     | The same searches with scikit-learn, and with FAISS and hnswlib when they are installed                   |
@@ -85,11 +85,11 @@ HNSW, M = 16, nodes per layer [10000, 609, 41]
   ef      400   recall 0.998    4,299
 
 PQ, 256 centroids per piece (a raw vector takes 1,536 bytes)
-    8 bytes (192x smaller)   recall 0.318   after exact re-ranking of the top 100: 0.746
-   16 bytes ( 96x smaller)   recall 0.456   after exact re-ranking of the top 100: 0.890
-   32 bytes ( 48x smaller)   recall 0.601   after exact re-ranking of the top 100: 0.978
-   48 bytes ( 32x smaller)   recall 0.683   after exact re-ranking of the top 100: 0.992
-   96 bytes ( 16x smaller)   recall 0.805   after exact re-ranking of the top 100: 1.000
+    8 bytes (192x smaller)   recall 0.318   after exact reranking of the top 100: 0.746
+   16 bytes ( 96x smaller)   recall 0.456   after exact reranking of the top 100: 0.890
+   32 bytes ( 48x smaller)   recall 0.601   after exact reranking of the top 100: 0.978
+   48 bytes ( 32x smaller)   recall 0.683   after exact reranking of the top 100: 0.992
+   96 bytes ( 16x smaller)   recall 0.805   after exact reranking of the top 100: 1.000
 
 HNSW cost as the index grows (M = 16, ef = 50)
   n    500   exact    500   HNSW   406   recall 0.999
@@ -157,9 +157,9 @@ On 10,000 MiniLM embeddings (384 dimensions), 200 queries, recall@10:
 - HNSW with `M = 16` reaches 0.960 with 947 and 0.985 with 1,362: about a tenth of brute force.
   With `M = 8` it reaches 0.880 with 557, and has half the links to store.
 - As the index grows from 500 to 10,000 vectors (20 times more), an HNSW query at `ef = 50` goes
-  from 406 to 947 distance computations (2.3 times more).
+  from 406 to 947 distance computations (2.3 times more), while recall slips from 0.999 to 0.960.
 - PQ at 32 bytes per vector (48 times smaller than float32) has recall 0.601 on its own and 0.978
-  after re-ranking its top 100 with exact distances.
+  after reranking its top 100 with exact distances.
 
 ## Exported data
 
@@ -189,14 +189,14 @@ beam widths. The seventh query (`[0.36, 0.67]`) misses true neighbors at `ef` 1 
 **Trace format.** `trace` is the list of steps of `HNSW.search`, in order. One step is one node
 taken from the candidate heap:
 
-| Field       | Meaning                                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `layer`     | the layer being searched; steps go from the top layer down to 0                                                             |
-| `node`      | the candidate that was popped                                                                                               |
+| Field       | Meaning                                                                                                                    |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `layer`     | the layer being searched; steps go from the top layer down to 0                                                            |
+| `node`      | the candidate that was popped                                                                                              |
 | `evaluated` | its neighbors on this layer that had not been visited, in link order; one distance computation each. Absent on a stop step |
-| `stop`      | `true` when the popped candidate is farther than the worst kept result, which ends this layer                               |
-| `results`   | the kept set after the step, nearest first: one node on upper layers, up to `max(ef, k)` on layer 0                         |
-| `n_dist`    | distance computations so far, counting the first one to the entry point                                                     |
+| `stop`      | `true` when the popped candidate is farther than the worst kept result, which ends this layer                              |
+| `results`   | the kept set after the step, nearest first: one node on upper layers, up to `max(ef, k)` on layer 0                        |
+| `n_dist`    | distance computations so far, counting the first one to the entry point                                                    |
 
 A layer also ends silently when its candidate heap is empty. The search then continues on the layer
 below from that layer's `results`; the first step of a layer therefore pops the node the previous
@@ -216,16 +216,15 @@ in Python from the exported file alone):
 4. **Tie-breaking**: every comparison is on the pair `(distance, id)`, lexicographically. Of two
    nodes at the same distance, the lower id is nearer.
 
-### `cells.json`: IVF cells and a tiny product quantizer on the same points
+### `cells.json`: IVF cells on the same points
 
-| Field          | Meaning                                                                                                                                                                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `n_lists`, `k` | 12 cells; the searches return 3 neighbors                                                                                                                                                                                                          |
-| `centroids`    | `[x, y]` per cell, rounded to four decimals before points were assigned                                                                                                                                                                             |
-| `assignment`   | cell of each point                                                                                                                                                                                                                                  |
-| `polygons`     | the Voronoi cell of each centroid clipped to the unit square, as a list of `[x, y]` corners                                                                                                                                                         |
-| `queries`      | per preset query: `point`, `exact`, `probe_order` (all cells, nearest centroid first), and `results` for `nprobe` 1, 2, 3 with `result` and `n_dist` (12 centroid comparisons plus the points scanned)                                              |
-| `pq`           | a quantizer with two pieces, x and y: `codebooks[0]` are the 8 x-values and `codebooks[1]` the 8 y-values, `codes[i]` are the two codes of point `i` (6 bits per point), `mean_error` is the mean distance between a point and its decoded position |
+| Field          | Meaning                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `n_lists`, `k` | 12 cells; the searches return 3 neighbors                                                                                                                                                              |
+| `centroids`    | `[x, y]` per cell, rounded to four decimals before points were assigned                                                                                                                                |
+| `assignment`   | cell of each point                                                                                                                                                                                     |
+| `polygons`     | the Voronoi cell of each centroid clipped to the unit square, as a list of `[x, y]` corners                                                                                                            |
+| `queries`      | per preset query: `point`, `exact`, `probe_order` (all cells, nearest centroid first), and `results` for `nprobe` 1, 2, 3 with `result` and `n_dist` (12 centroid comparisons plus the points scanned) |
 
 Three of the preset queries lose a true neighbor with `nprobe` 1 and 2 and recover it with 3.
 
@@ -240,7 +239,7 @@ Floats rounded to five significant digits. `n`, `dim`, `n_queries`, `k`, then:
 | `hnsw`     | a list, one entry per `M` (8 and 16): `M`, `M0`, `ef_construction`, `nodes_per_layer`, `mean_links_layer0`, `build_distance_computations`, and `curve` of `{ef, recall, distance_computations}` |
 | `pq`       | `n_centroids`, `rerank_depth` and `curve` of `{pieces, bytes_per_vector, compression, recall, recall_reranked}`                                                                                 |
 | `scaling`  | `M`, `ef` and `points` of `{n, exact, hnsw, recall}`: the cost of a query while the index grew                                                                                                  |
-| `examples` | five queries as text with their five true neighbors (`text`, cosine `similarity`) and whether IVF with `nprobe = 1` and HNSW (`M = 16`) with `ef = 10` found each                              |
+| `examples` | five queries as text with their five true neighbors (`text`, cosine `similarity`) and whether IVF with `nprobe = 1` and HNSW (`M = 16`) with `ef = 10` found each                               |
 
 `distance_computations` are means per query. Every number is deterministic; nothing here is a timing.
 
@@ -252,6 +251,6 @@ Floats rounded to five significant digits. `n`, `dim`, `n_queries`, `k`, then:
 - Hervé Jégou, Matthijs Douze and Cordelia Schmid, "Product Quantization for Nearest Neighbor
   Search", IEEE Transactions on Pattern Analysis and Machine Intelligence, 2011. Product
   quantization, the asymmetric distance, and its combination with an inverted file.
-- Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson, Gergely Szilvay, Pierre-Emmanuel
+- Matthijs Douze, Alexandr Guzhva, Chengqi Deng, Jeff Johnson, Gergely Szilvasy, Pierre-Emmanuel
   Mazaré, Maria Lomeli, Lucas Hosseini and Hervé Jégou, "The Faiss library", 2024
   (arXiv:2401.08281). How a production library organizes these indexes and their trade-offs.
