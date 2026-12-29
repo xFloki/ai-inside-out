@@ -56,6 +56,7 @@ Task: output the previous token. 12 tokens, vocabulary of 16.
   sinusoidal  accuracy after 600 steps: 100.0%
   learned     accuracy after 600 steps: 100.0%
   rope        accuracy after 600 steps: 100.0%
+  best possible without order: 22.3%
 ```
 
 ## How it works
