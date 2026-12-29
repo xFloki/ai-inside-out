@@ -78,6 +78,8 @@
     xDomain?: readonly [number, number];
     /** Fixed y range. Default: the extent of the data, rounded outwards. */
     yDomain?: readonly [number, number];
+    /** Fixed x ticks, for an x that is a list of settings. Default: chosen from the range. */
+    xTicks?: readonly number[];
     /** Logarithmic y axis. */
     logY?: boolean;
     /** Logarithmic x axis. */
@@ -111,6 +113,7 @@
     yLabel,
     xDomain,
     yDomain,
+    xTicks,
     logY = false,
     logX = false,
     height = 260,
@@ -661,6 +664,7 @@
         {width}
         {height}
         {margin}
+        {xTicks}
         {yTicks}
         {xFormat}
         yFormat={yTickFormat}
