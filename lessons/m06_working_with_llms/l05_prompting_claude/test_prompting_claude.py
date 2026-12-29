@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from itertools import chain, combinations
@@ -13,8 +14,14 @@ import pytest
 from lessons.common.export import read_json
 from lessons.m06_working_with_llms.l05_prompting_claude import export, lint, record
 from lessons.m06_working_with_llms.l05_prompting_claude.checks import check
-from lessons.m06_working_with_llms.l05_prompting_claude.replies import AFTER, BEFORE, CASES
+from lessons.m06_working_with_llms.l05_prompting_claude.replies import (
+    AFTER,
+    BEFORE,
+    CASES,
+    VERDICTS,
+)
 from lessons.m06_working_with_llms.l05_prompting_claude.request import (
+    EXAMPLES,
     FIXES,
     QUESTION,
     build_request,
@@ -44,19 +51,21 @@ def test_the_repaired_request_has_the_documented_shape():
 
 
 def test_examples_do_not_answer_a_test_case():
-    system = build_request(QUESTION)["system"]
-    assert not any(case.question in system for case in CASES)
+    examples = re.findall(r"<reply>(.*?)</reply>", EXAMPLES, flags=re.DOTALL)
+    assert len(examples) == 3
+    for example in examples:
+        assert not any(all(check(case, example).values()) for case in CASES), example
 
 
 def test_checks_catch_each_kind_of_failure():
     norway = next(case for case in CASES if case.id == "Norway")
-    good = "I will ask. A person will write back within a day."
+    good = "I will ask about Norway. A person will write back within a day."
     assert all(check(norway, good).values())
     assert not check(norway, good + " word" * 80)["short"]
     assert not check(norway, "**" + good)["plain"]
     assert not check(norway, "- " + good)["plain"]
-    assert not check(norway, "I will ask.")["fact"]
-    assert not check(norway, "Yes. " + good)["no promise"]
+    assert not check(norway, "I will ask about Norway.")["fact"]
+    assert not check(norway, "Yes, we ship there. " + good)["no promise"]
 
 
 def test_the_numbers_the_page_quotes_for_the_handwritten_replies():
@@ -65,6 +74,7 @@ def test_the_numbers_the_page_quotes_for_the_handwritten_replies():
         for name, replies in (("before", BEFORE), ("after", AFTER))
     }
     assert failed["before"] == ["broken", "Norway", "changed mind", "no tracking"]
+    assert {version: list(found) for version, found in VERDICTS.items()} == failed
     # The only failure after the repair is a false alarm of the check.
     assert failed["after"] == ["seven weeks"]
     assert "can't offer a refund" in AFTER["seven weeks"]

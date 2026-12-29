@@ -126,13 +126,21 @@
         {/each}
         {@const best = bestOf(q[s])}
         {#if best !== null}
-          <path
+          <g
             class="arrow"
-            d="M-5,3.5L0,-4L5,3.5"
             transform={`translate(${size / 2},${size / 2}) rotate(${best * 90}) scale(${size / 52})`}
-          />
+          >
+            <path class="halo" d="M-5,3.5L0,-4L5,3.5" />
+            <path d="M-5,3.5L0,-4L5,3.5" />
+          </g>
         {/if}
-        {#if tile === 'S'}<text class="tag" x="5" y={size - 6}>start</text>{/if}
+        {#if tile === 'S' && !(agent && Math.abs(agent[0] - y / size) < 0.9 && Math.abs(agent[1] - x / size) < 0.9)}<text
+            class="tag"
+            x="5"
+            y={size - 6}
+          >
+            start
+          </text>{/if}
       {:else if tile === 'L'}
         <g class="lava" transform={`scale(${size / 52})`}>
           <rect x="1" y="1" width="50" height="50" rx="3" />
@@ -194,12 +202,16 @@
   .floor.is-wall {
     fill: color-mix(in oklab, var(--text-3) 55%, var(--surface));
   }
-  .arrow {
+  .arrow path {
     fill: none;
     stroke: var(--text);
     stroke-width: 2.25;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .arrow .halo {
+    stroke: var(--surface);
+    stroke-width: 6;
   }
   .lava rect {
     fill: color-mix(in oklab, var(--c-neg) 30%, var(--surface));

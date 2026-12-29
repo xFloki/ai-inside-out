@@ -90,11 +90,7 @@
     >
       <!-- the stream -->
       <line class="stream" class:is-on={on('stream')} x1="56" y1="14" x2="56" y2="378" />
-      <path
-        class="arrowhead stream-head"
-        class:is-on={on('stream')}
-        d="M48,370 L56,384 L64,370 Z"
-      />
+      <path class="stream-head" class:is-on={on('stream')} d="M48,370 L56,384 L64,370 Z" />
       <text class="io" x="70" y="22">x in</text>
       <text class="io" x="70" y="384">x out</text>
 
@@ -407,7 +403,7 @@
       grid-template-columns: 1fr;
     }
     .diagram {
-      max-width: 16rem;
+      max-width: 19rem;
     }
     .about p {
       min-height: 0;

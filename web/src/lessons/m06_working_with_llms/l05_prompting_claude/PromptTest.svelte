@@ -92,6 +92,15 @@
           {/if}
         {/if}
       </p>
+      {#if verdicts[key] && graded?.verdict}
+        <p class="verdict">
+          <strong>
+            {verdicts[key] === graded.verdict[0] ? 'We agree' : 'We see it differently'}: the {graded
+              .verdict[0]} is wrong.
+          </strong>
+          {graded.verdict[1]}
+        </p>
+      {/if}
     </div>
   </div>
 
@@ -99,14 +108,6 @@
     <Readout label="first prompt" value={`${passes('before')} of 6 pass`} />
     <Readout label="repaired prompt" value={`${passes('after')} of 6 pass`} />
     <Readout label="failures judged" value={`${judged} of ${failures}`} />
-    <Readout
-      label="you said"
-      value={verdicts[key]
-        ? verdicts[key] === 'reply'
-          ? 'reply is wrong'
-          : 'check is wrong'
-        : '-'}
-    />
   {/snippet}
   {#snippet controls()}
     <Segmented label="Replies to" bind:value={version} options={VERSIONS} />
@@ -174,7 +175,7 @@
     outline-offset: -2px;
   }
   .reply {
-    min-height: 21.5rem;
+    min-height: 21rem;
   }
   .reply p {
     margin: 0 0 var(--sp-3);
@@ -213,7 +214,7 @@
       padding-inline: 0.1rem;
     }
     .reply {
-      min-height: 25rem;
+      min-height: 24rem;
     }
   }
 </style>
