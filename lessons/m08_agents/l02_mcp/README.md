@@ -6,9 +6,7 @@ The Model Context Protocol (MCP) is how an application offers tools and data to 
 program. This lesson writes a server and a client from scratch, in the protocol revision of
 2026-07-28, and checks both against the official SDK.
 
-<!-- TODO(scaffold): once `pnpm capture m08_agents/l02_mcp` has run, embed the GIF here:
-![The Model Context Protocol](../../../web/public/media/m08_agents/l02_mcp/PIECE.gif)
--->
+![A question crosses four lifelines: you, the model, the host and the MCP server. The host exchanges JSON-RPC messages with the server and plain chat messages with the model, and the JSON of each message is printed beside the diagram.](../../../web/public/media/m08_agents/l02_mcp/mcp-sequence.gif)
 
 ## What is here
 

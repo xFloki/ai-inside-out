@@ -32,7 +32,8 @@ export function meanLoss(m: Model, xs: number[], ys: number[], labels: number[])
 
 export function accuracy(m: Model, xs: number[], ys: number[], labels: number[]): number {
   let right = 0;
-  for (let i = 0; i < xs.length; i++) if (probability(m, xs[i], ys[i]) >= 0.5 === (labels[i] === 1)) right++;
+  for (let i = 0; i < xs.length; i++)
+    if (probability(m, xs[i], ys[i]) >= 0.5 === (labels[i] === 1)) right++;
   return right / xs.length;
 }
 

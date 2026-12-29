@@ -1,9 +1,10 @@
 """Three tiny programs on the same toy data: a rule, a learner and a generator.
 
-They are the three rings of the map in about fifty lines. The first is AI without learning: a
-person writes the rule. The second is machine learning: the program works out its own rule from
-labeled examples. The third is generative: the program learns what the data looks like and
-produces more of it.
+They make the steps of the map concrete in about fifty lines. The first is AI without learning:
+a person writes the rule. The second is machine learning: the program works out its own rule
+from labeled examples. The third generates: it learns what the data looks like and produces
+more of it. It does so with a table and no neural network, so it is still plain machine
+learning; generative AI as the term is used today does the same job with a deep network.
 
     uv run python -m lessons.m00_start_here.l01_map_of_ai.three_programs
 
@@ -58,17 +59,21 @@ def rule_based(message: str) -> str:
 
 # region: learned
 def learn_word_scores(examples: list[tuple[str, str]]) -> dict[str, float]:
-    """Program 2, training. Count each word in spam and in ham and turn the counts into a score.
+    """Program 2, training. Count each word in spam and in ham ("ham" is the usual
+    name for a message that is not spam) and turn the counts into a score.
 
-    A positive score means the word shows up more in spam. Nobody tells the program which words
-    matter: the scores come out of the examples. (Adding 1 to every count keeps a word that
-    was seen on one side only from getting an infinite score.)
+    A positive score means the word shows up more in spam. Nobody tells the program
+    which words matter: the scores come out of the examples. Adding 1 to every count
+    keeps a word seen on one side only from getting an infinite score.
     """
     counts = {"spam": Counter(), "ham": Counter()}
     for message, label in examples:
         counts[label].update(message.split())
     vocabulary = set(counts["spam"]) | set(counts["ham"])
-    totals = {label: sum(counts[label].values()) + len(vocabulary) for label in counts}
+    totals = {
+        label: sum(counts[label].values()) + len(vocabulary)  # words seen, plus the 1s
+        for label in counts
+    }
     return {
         word: math.log((counts["spam"][word] + 1) / totals["spam"])
         - math.log((counts["ham"][word] + 1) / totals["ham"])
@@ -77,7 +82,7 @@ def learn_word_scores(examples: list[tuple[str, str]]) -> dict[str, float]:
 
 
 def learned(message: str, word_scores: dict[str, float]) -> str:
-    """Program 2, prediction. Add up the scores of the words; unknown words count for nothing."""
+    """Program 2, prediction. Add up the scores of the words. Unknown words count 0."""
     total = sum(word_scores.get(word, 0.0) for word in message.split())
     return "spam" if total > 0 else "ham"
 
@@ -99,7 +104,7 @@ def learn_next_words(messages: list[str]) -> dict[str, list[str]]:
 def generate(
     next_words: dict[str, list[str]], rng: np.random.Generator, max_words: int = 12
 ) -> str:
-    """Program 3, generation. Start, then keep picking a word that followed the last one."""
+    """Program 3, generation. Keep picking a word that followed the last one."""
     word, output = "<start>", []
     while len(output) < max_words:
         word = str(rng.choice(next_words[word]))

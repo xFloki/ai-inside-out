@@ -9,8 +9,8 @@ on the same 46 questions.
 
 | File                        | What it does                                                                                 |
 | --------------------------- | -------------------------------------------------------------------------------------------- |
-| `bm25.py`                   | BM25 from scratch: tokeniser, IDF, term-frequency saturation, length normalisation           |
-| `fusion.py`                 | Reciprocal rank fusion (RRF) and, for contrast, weighted fusion of normalised scores         |
+| `bm25.py`                   | BM25 from scratch: tokenizer, IDF, term-frequency saturation, length normalization           |
+| `fusion.py`                 | Reciprocal rank fusion (RRF) and, for contrast, weighted fusion of normalized scores         |
 | `rerank.py`                 | Cross-encoder reranking of a short list (`cross-encoder/ms-marco-MiniLM-L6-v2`)              |
 | `late_interaction.py`       | MaxSim from scratch, and token vectors from a real ColBERT model                             |
 | `hybrid.py`                 | The pipeline: BM25 and dense retrieval, RRF, rerank. Keeps every intermediate ranking        |
@@ -73,10 +73,11 @@ rerank:
   3.  -5.0890  [06_kitchen_and_meals#4] No food or drink is allowed in either lab. The filter coffee machine, ...
 ```
 
-Expected output of `evaluate` (first table and the last block; the per-kind tables are in between):
+Expected output of `evaluate` (first table and the last two blocks; the per-kind tables are in
+between):
 
 ```text
-114 passages, 46 questions with one gold passage each
+114 chunks, 46 questions with one gold chunk each
 
 --- all (46 questions)
 method                           recall@1   recall@3   recall@5  recall@10     mrr@10    ndcg@10
@@ -93,12 +94,16 @@ depth  10: recall@10 0.957  mrr@10 0.816  gold in the top 20: 46 of 46
 depth  20: recall@10 0.957  mrr@10 0.807  gold in the top 20: 46 of 46
 depth  50: recall@10 0.935  mrr@10 0.806  gold in the top 20: 44 of 46
 depth 114: recall@10 0.935  mrr@10 0.806  gold in the top 20: 45 of 46
+
+--- BM25 alone: the tokenizer matters (all questions)
+plain          gold first for 23 of 46  recall@10 0.826  mrr@10 0.613
+strip_plurals  gold first for 27 of 46  recall@10 0.848  mrr@10 0.671
 ```
 
 ## How it works
 
-The corpus is the Skerra Station handbook from lesson 1, cut into its 114 paragraphs. Each
-paragraph is indexed together with its page title and section heading. Every answerable question
+The corpus is the Skerra Station handbook from lesson 1, cut into its 114 paragraphs: one
+paragraph is one chunk. Each paragraph is indexed together with its page title and section heading. Every answerable question
 has exactly one gold paragraph: the one that contains its evidence quote.
 
 **BM25** scores a paragraph by the query words it contains. This is the Lucene variant:
@@ -109,8 +114,10 @@ idf(t)      = ln(1 + (N − df(t) + 0.5) / (df(t) + 0.5))        k1 = 1.2, b = 0
 ```
 
 Rare words weigh more (`idf`), repeating a word helps less and less (`k1`), and long paragraphs
-are discounted (`b`). The tokeniser lowercases and keeps runs of `a-z0-9`; there is no stemming and
-no stop-word list.
+are discounted (`b`). The tokenizer lowercases and keeps runs of `a-z0-9`; there is no stemming and
+no stop-word list, so `start` does not match `starts`. `BM25` takes a `tokenizer` argument, and
+`evaluate.py` uses it for one experiment: dropping a final `s` from each token puts the gold
+chunk first for 27 questions instead of 23.
 
 **Dense retrieval** is the cosine between MiniLM sentence vectors, as in lesson 1.
 
@@ -143,7 +150,7 @@ token takes its best cosine among the paragraph's tokens, and those maxima are a
   A paragraph that only one retriever found cannot outrank paragraphs that both found, even at
   mediocre positions. Fusion buys robustness across kinds of question, not a guaranteed gain.
 - The cross-encoder turns the fused short list into the best ranking of the pipeline. It can only
-  re-order what it is given: the last block of `evaluate` shows how many gold paragraphs reach its
+  re-order what it is given: the depth block of `evaluate` shows how many gold paragraphs reach its
   pool of 20 as the fusion depth changes.
 - A trained late-interaction model matches the three-stage pipeline here with a single scoring
   step, at the cost of storing one vector per token instead of one per paragraph.
@@ -153,15 +160,15 @@ These are 46 questions over one small, clean corpus. Differences of one or two q
 
 ## Exported data
 
-All files are `aio-data/1` JSON in `web/public/data/m07_rag/l04_hybrid_and_rerank/`. Passages are
-referred to by their index in `passages.json`.
+All files are `aio-data/1` JSON in `web/public/data/m07_rag/l04_hybrid_and_rerank/`. Chunks are
+referred to by their index in `chunks.json`.
 
-| File              | Payload                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `passages.json`   | `passages`: 114 × `{id, doc, title, heading, text}`. The indexed string is `title. heading. text` (the heading is left out when empty)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `rankings.json`   | `methods`: 6 × `{id, label}` (`bm25`, `dense`, `weighted`, `rrf`, `rerank`, `late`); `top` = 10; `fusion_depth` = 20; `rerank_pool` = 20; `rrf_k` = 60; `questions`: 48 × `{id, kind, question, answer, gold, gold_rank, top, bm25_terms, bm25_contributions, rrf_ranks}`. `gold` is the gold passage index (null when unanswerable). `gold_rank[method]` is its 1-based rank in that method's list, or null when the list does not contain it. `top[method]` is up to 10 `[passage, score]` pairs, best first. `bm25_terms` is `{term, idf, df}` per distinct query term. `bm25_contributions[i][j]` is what term `j` adds to the score of BM25 result `i`. `rrf_ranks[i]` is `[rank in BM25 list, rank in dense list]` (null when absent) for RRF result `i` |
-| `metrics.json`    | `methods`, `kinds` (`all`, `keyword`, `paraphrase`, `plain`), `metrics`, `n_questions` per kind, `n_passages`, `table[method][kind][metric]`, and `depth_sweep`: RRF alone at fusion depths 5, 10, 20, 50 and 114, with `gold_in_rerank_pool`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `bm25_index.json` | Everything needed to score a typed query in the browser: `k1`, `b`, `n_docs`, `avgdl`, `doc_len[passage]`, `idf[term]`, `postings[term]` = list of `[passage, tf]`. Tokenise the query as described above, keep distinct terms, and sum `idf · tf · (k1 + 1) / (tf + k1 · (1 − b + b · doc_len / avgdl))` over the postings of each term                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| File              | Payload                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chunks.json`     | `chunks`: 114 × `{id, doc, title, heading, text}`. The indexed string is `title. heading. text` (the heading is left out when empty)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `rankings.json`   | `methods`: 6 × `{id, label}` (`bm25`, `dense`, `weighted`, `rrf`, `rerank`, `late`); `top` = 10; `fusion_depth` = 20; `rerank_pool` = 20; `rrf_k` = 60; `questions`: 48 × `{id, kind, question, answer, gold, gold_rank, top, bm25_terms, bm25_contributions, rrf_ranks}`. `gold` is the gold chunk index (null when unanswerable). `gold_rank[method]` is its 1-based rank in that method's list, or null when the list does not contain it. `top[method]` is up to 10 `[chunk, score]` pairs, best first. `bm25_terms` is `{term, idf, df}` per distinct query term. `bm25_contributions[i][j]` is what term `j` adds to the score of BM25 result `i`. `rrf_ranks[i]` is `[rank in BM25 list, rank in dense list]` (null when absent) for RRF result `i` |
+| `metrics.json`    | `methods`, `kinds` (`all`, `keyword`, `paraphrase`, `plain`), `metrics`, `n_questions` per kind, `n_chunks`, `table[method][kind][metric]`, `depth_sweep` (RRF alone at fusion depths 5, 10, 20, 50 and 114, with `gold_in_rerank_pool`), `storage` (`dense_dim`, `late_dim`, `late_vectors_per_chunk`) and `tokenizer_experiment` (BM25 with the plain tokenizer and with plurals stripped: `gold_first`, `recall@10`, `mrr@10`)                                                                                                                                                                                                                                                                                                                          |
+| `bm25_index.json` | Everything needed to score a typed query in the browser: `k1`, `b`, `n_docs`, `avgdl`, `doc_len[chunk]`, `idf[term]`, `postings[term]` = list of `[chunk, tf]`. Tokenize the query as described above, keep distinct terms, and sum `idf · tf · (k1 + 1) / (tf + k1 · (1 − b + b · doc_len / avgdl))` over the postings of each term                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 Scores are not comparable across methods: BM25 scores are unbounded sums, dense scores are
 cosines, RRF scores are sums of `1 / (60 + rank)`, cross-encoder scores are logits (negative values
@@ -169,7 +176,7 @@ are normal), late-interaction scores are sums over 32 query tokens.
 
 ## Models
 
-| Model                                    | Role                          | Size                              | Licence    |
+| Model                                    | Role                          | Size                              | License    |
 | ---------------------------------------- | ----------------------------- | --------------------------------- | ---------- |
 | `sentence-transformers/all-MiniLM-L6-v2` | dense retriever               | 22.7 M parameters, 384 dimensions | Apache-2.0 |
 | `cross-encoder/ms-marco-MiniLM-L6-v2`    | reranker                      | 22.7 M parameters                 | Apache-2.0 |
@@ -177,16 +184,15 @@ are normal), late-interaction scores are sums over 32 query tokens.
 
 The ColBERT model is loaded with plain `transformers`: `BertModel` for the encoder, plus the
 96 × 384 projection matrix read from the checkpoint. Queries get the `[Q]` marker and are padded
-to 32 tokens with `[MASK]`; passages get the `[D]` marker and lose their punctuation tokens.
+to 32 tokens with `[MASK]`; chunks get the `[D]` marker and lose their punctuation tokens.
 
 ## With real libraries
 
 `with_libraries.py` uses `SentenceTransformer.encode`, `util.semantic_search` and
 `CrossEncoder.rank`. No BM25 package is installed in this repository, so the lexical side stays
-our own class. In production BM25 usually comes from the search engine: Elasticsearch and
-OpenSearch (both built on Lucene) score with BM25 by default, with `k1 = 1.2` and `b = 0.75`, and
-Elasticsearch offers reciprocal rank fusion with a default rank constant of 60 (documentation
-checked in December 2026).
+our own class. In production BM25 usually comes from the search engine: Elasticsearch scores
+with BM25 by default, with `k1 = 1.2` and `b = 0.75`, and offers reciprocal rank fusion with a
+default rank constant of 60 (Elasticsearch documentation, checked in December 2026).
 
 ## Go deeper
 
@@ -194,5 +200,6 @@ checked in December 2026).
   Foundations and Trends in Information Retrieval 3(4), 2009.
 - Gordon V. Cormack, Charles L. A. Clarke and Stefan Büttcher, "Reciprocal Rank Fusion outperforms
   Condorcet and Individual Rank Learning Methods", SIGIR 2009.
+- Rodrigo Nogueira and Kyunghyun Cho, "Passage Re-ranking with BERT", 2019 (arXiv:1901.04085).
 - Omar Khattab and Matei Zaharia, "ColBERT: Efficient and Effective Passage Search via
   Contextualized Late Interaction over BERT", SIGIR 2020 (arXiv:2004.12832).

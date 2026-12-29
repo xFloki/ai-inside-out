@@ -406,10 +406,16 @@ const updated = data.updated.toLocaleDateString('en-GB', {
   }
   .next-prev {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--sp-4);
     border-top: 1px solid var(--rule-strong);
     padding-top: var(--sp-5);
+  }
+  /* Two long one-word titles side by side do not fit a phone: stack them. */
+  @media (max-width: 30rem) {
+    .next-prev {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .np {
     display: flex;

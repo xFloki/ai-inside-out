@@ -19,12 +19,13 @@
     Slider,
     Timeline,
     Toggle,
+    Tooltip,
     phase,
   } from '@kit';
   import { loadData } from '@core/data';
   import { fmtAuto } from '@core/format';
   import { clamp, easeInOut, lerp, linspace } from '@core/math';
-  import { evalPoly, lamLabel, powerOfTenLabel } from './poly';
+  import { decadeLabel, evalPoly, lamLabel } from './poly';
 
   interface Props {
     view?: 'validation' | 'bias-variance';
@@ -90,8 +91,8 @@
   const wide = $derived(box.width >= 700);
   const plotW = $derived(wide ? Math.round(box.width * 0.58) : box.width);
   const chartW = $derived(wide ? box.width - plotW - 20 : box.width);
-  const plotH = $derived(wide ? 340 : 250);
-  const chartH = $derived(wide ? 340 : 230);
+  const plotH = $derived(wide ? 340 : 220);
+  const chartH = $derived(wide ? 290 : 200);
 
   // ------------------------------------------------------------ the fit plot
   const X: [number, number] = [-1.06, 1.06];
@@ -128,7 +129,7 @@
 
   // --------------------------------------------------------- the error chart
   const E: [number, number] = [-3, 4]; // powers of ten on the vertical axis
-  const C = { left: 40, right: 74, top: 10, bottom: 22 };
+  const C = { left: 58, right: 12, top: 10, bottom: 38 };
   const cx = (d: number) => C.left + (d / MAX_DEGREE) * (chartW - C.left - C.right);
   const cy = (value: number) =>
     chartH -
@@ -147,8 +148,8 @@
     if (!fits) return [];
     if (view === 'validation') {
       return [
-        { id: 'train', label: 'train', values: fits.train_mse[lamIndex] },
-        { id: 'val', label: 'validation', values: fits.val_mse[lamIndex] },
+        { id: 'train', label: 'train error', values: fits.train_mse[lamIndex] },
+        { id: 'val', label: 'validation error', values: fits.val_mse[lamIndex] },
       ];
     }
     if (!bv) return [];
@@ -158,19 +159,58 @@
       { id: 'variance', label: 'variance', values: bv.variance[lamIndex] },
       {
         id: 'total',
-        label: 'expected',
+        label: 'expected error',
         values: bv.bias_sq[lamIndex].map((b, d) => b + bv!.variance[lamIndex][d] + noise),
       },
     ];
   });
-  // Labels at the right end of each line, pushed apart so they never overlap.
-  const endLabels = $derived.by(() => {
-    const items = series
-      .map((s) => ({ id: s.id, label: s.label, y: cy(s.values[MAX_DEGREE]) }))
-      .sort((a, b) => a.y - b.y);
-    for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + 13);
-    return items;
-  });
+  // -------------------------------------------------------------------- hover
+  let hoverDegree = $state<number | null>(null);
+  let hoverPoint = $state<{ x: number; y: number; set: string } | null>(null);
+  let dragging = false;
+
+  function degreeAt(event: PointerEvent): number {
+    const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+    const share = (event.clientX - rect.left - C.left) / (chartW - C.left - C.right);
+    return Math.round(clamp(share, 0, 1) * MAX_DEGREE);
+  }
+  /** Pressing or dragging on the error chart selects that degree. */
+  function overChart(event: PointerEvent) {
+    hoverDegree = degreeAt(event);
+    if (dragging) tl.goToStep(hoverDegree);
+  }
+  function pressChart(event: PointerEvent) {
+    dragging = true;
+    (event.currentTarget as SVGElement).setPointerCapture(event.pointerId);
+    tl.goToStep(degreeAt(event));
+  }
+
+  function overPlot(event: PointerEvent) {
+    if (!dataset) return;
+    const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+    const mx = event.clientX - rect.left;
+    const my = event.clientY - rect.top;
+    const sets =
+      view === 'validation'
+        ? [
+            { set: 'training point', points: dataset.train },
+            { set: 'validation point', points: dataset.val },
+          ]
+        : [];
+    let best: typeof hoverPoint = null;
+    let bestDistance = 16;
+    for (const { set, points } of sets) {
+      points.x.forEach((x, i) => {
+        const d = Math.hypot(px(x) - mx, py(points.y[i]) - my);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = { x, y: points.y[i], set };
+        }
+      });
+    }
+    hoverPoint = best;
+  }
+
   const noiseVariance = $derived(dataset ? dataset.noise ** 2 : 0);
 
   // ----------------------------------------------------------------- numbers
@@ -179,6 +219,8 @@
   const bestDegree = $derived(
     fits ? fits.val_mse[lamIndex].indexOf(Math.min(...fits.val_mse[lamIndex])) : 0,
   );
+
+  const globalBest = $derived(fits ? Math.min(...fits.val_mse.flat()) : 0);
 
   const verdict = $derived.by(() => {
     if (!fits) return 'Loading the fits…';
@@ -192,12 +234,15 @@
         return 'High variance: on average the fits are right, but each one chases the noise of its own training set.';
       return 'A balance: the fits are close to each other and their average is close to the pattern.';
     }
-    const best = fits.val_mse[lamIndex][bestDegree];
-    if (valError <= 1.5 * best)
-      return `A good fit: the validation error is at or near its lowest (degree ${bestDegree}).`;
-    if (degree < bestDegree)
-      return 'Underfitting: the curve is too stiff to follow the pattern. Both errors are high.';
-    return 'Overfitting: the training error keeps falling while the validation error climbs. The curve is fitting the noise.';
+    // Judged against the best of every degree and every λ, not against this λ alone.
+    const rowBest = fits.val_mse[lamIndex][bestDegree];
+    if (valError <= 1.6 * globalBest)
+      return `A good fit: the validation error is at or near ${fmtError(globalBest)}, the lowest any setting reaches.`;
+    if (degree > bestDegree)
+      return 'Overfitting: the training error keeps falling while the validation error climbs. The curve is fitting the noise.';
+    if (rowBest > 1.6 * globalBest && valError <= 1.5 * rowBest)
+      return `Underfitting: the penalty is too strong. No degree does better at this λ, and the validation error is ${(valError / globalBest).toFixed(1)} times the best fit's.`;
+    return 'Underfitting: the curve is too stiff to follow the pattern. Both errors are high.';
   });
 
   const fmtError = (v: number) =>
@@ -228,99 +273,171 @@
   <Scene timeline={tl} {ready}>
     {#snippet children()}
       <div class="layout" class:is-wide={wide} use:box.observe>
-        <svg
-          width={plotW}
-          height={plotH}
-          role="img"
-          aria-label={`A polynomial of degree ${degree} fitted to 15 training points`}
-        >
-          <defs>
-            <clipPath id={`${uid}-plot`}>
-              <rect
-                x={P.left}
-                y={P.top}
-                width={Math.max(0, plotW - P.left - P.right)}
-                height={plotH - P.top - P.bottom}
-              />
-            </clipPath>
-          </defs>
-          <line class="axis" x1={px(-1)} x2={px(1)} y1={py(0)} y2={py(0)} />
-          {#each [-1, -0.5, 0.5, 1] as tick (tick)}
-            <text class="tick" x={px(tick)} y={plotH - 6} text-anchor="middle">{tick}</text>
-          {/each}
-          {#each [-2, -1, 0, 1, 2] as tick (tick)}
-            <text class="tick" x={P.left - 6} y={py(tick) + 3} text-anchor="end">{tick}</text>
-          {/each}
-          {#if dataset && fits}
-            <g clip-path={`url(#${uid}-plot)`}>
-              {#if showTruth || view === 'bias-variance'}
-                <path class="truth" d={truthPath} />
-              {/if}
-              {#if view === 'bias-variance'}
-                {#each replayPaths as d, r (r)}
-                  <path class="replay" {d} />
-                {/each}
-                <path class="fit" d={averagePath} />
-              {:else}
-                <path class="fit" d={fitPath} />
-                {#each dataset.val.x as x, i (i)}
-                  <circle class="val" cx={px(x)} cy={py(dataset.val.y[i])} r="4" />
-                {/each}
-              {/if}
-              {#each dataset.train.x as x, i (i)}
-                <circle class="train" cx={px(x)} cy={py(dataset.train.y[i])} r="4.5" />
-              {/each}
-            </g>
-          {/if}
-        </svg>
-
-        <svg
-          width={chartW}
-          height={chartH}
-          role="img"
-          aria-label={view === 'validation'
-            ? 'Train and validation error for every degree'
-            : 'Bias, variance and expected error for every degree'}
-        >
-          {#each [-3, -2, -1, 0, 1, 2, 3, 4] as e (e)}
-            <line
-              class="rule"
-              x1={C.left}
-              x2={chartW - C.right}
-              y1={cy(10 ** e)}
-              y2={cy(10 ** e)}
-            />
-            {#if e % 2 === 0 || wide}
-              <text class="tick" x={C.left - 6} y={cy(10 ** e) + 3} text-anchor="end">
-                {powerOfTenLabel(e)}
-              </text>
+        <div class="plot">
+          <svg
+            width={plotW}
+            height={plotH}
+            role="img"
+            aria-label={`A polynomial of degree ${degree} fitted to 15 training points`}
+            onpointermove={overPlot}
+            onpointerleave={() => (hoverPoint = null)}
+          >
+            <defs>
+              <clipPath id={`${uid}-plot`}>
+                <rect
+                  x={P.left}
+                  y={P.top}
+                  width={Math.max(0, plotW - P.left - P.right)}
+                  height={plotH - P.top - P.bottom}
+                />
+              </clipPath>
+            </defs>
+            <line class="axis" x1={px(-1)} x2={px(1)} y1={py(0)} y2={py(0)} />
+            {#each [-1, -0.5, 0.5, 1] as tick (tick)}
+              <text class="tick" x={px(tick)} y={plotH - 6} text-anchor="middle">{tick}</text>
+            {/each}
+            {#each [-2, -1, 0, 1, 2] as tick (tick)}
+              <text class="tick" x={P.left - 6} y={py(tick) + 4} text-anchor="end">{tick}</text>
+            {/each}
+            {#if dataset && fits}
+              <g clip-path={`url(#${uid}-plot)`}>
+                {#if showTruth || view === 'bias-variance'}
+                  <path class="truth" d={truthPath} />
+                {/if}
+                {#if view === 'bias-variance'}
+                  {#each replayPaths as d, r (r)}
+                    <path class="replay" {d} />
+                  {/each}
+                  <path class="fit" d={averagePath} />
+                {:else}
+                  <path class="fit" d={fitPath} />
+                  {#each dataset.val.x as x, i (i)}
+                    <circle class="val" cx={px(x)} cy={py(dataset.val.y[i])} r="4" />
+                  {/each}
+                  <!-- Only this view: the replays in the other view each have their own points. -->
+                  {#each dataset.train.x as x, i (i)}
+                    <circle class="train" cx={px(x)} cy={py(dataset.train.y[i])} r="4.5" />
+                  {/each}
+                {/if}
+              </g>
             {/if}
-          {/each}
-          {#each [0, 2, 4, 6, 8, 10, 12, 14] as d (d)}
-            <text class="tick" x={cx(d)} y={chartH - 6} text-anchor="middle">{d}</text>
-          {/each}
-          <text class="tick" x={chartW - C.right + 8} y={chartH - 6}>degree</text>
-          {#if noiseVariance > 0}
-            <line
-              class="noise"
-              x1={C.left}
-              x2={chartW - C.right}
-              y1={cy(noiseVariance)}
-              y2={cy(noiseVariance)}
-            />
-            <text class="tick" x={C.left + 4} y={cy(noiseVariance) + 12}>noise</text>
+          </svg>
+          {#if hoverPoint}
+            <Tooltip x={px(hoverPoint.x)} y={py(hoverPoint.y)} visible bound={plotW}>
+              {hoverPoint.set} · x = {hoverPoint.x.toFixed(2)}, y = {hoverPoint.y.toFixed(2)}
+            </Tooltip>
           {/if}
-          <line class="cursor" x1={cx(degree)} x2={cx(degree)} y1={C.top} y2={chartH - C.bottom} />
-          {#each series as s (s.id)}
-            <path class={`series is-${s.id}`} d={lineOf(s.values)} />
-            <circle class={`dot is-${s.id}`} cx={cx(degree)} cy={cy(s.values[degree])} r="4.5" />
-          {/each}
-          {#each endLabels as item (item.id)}
-            <text class={`end is-${item.id}`} x={chartW - C.right + 8} y={item.y + 4}>
-              {item.label}
-            </text>
-          {/each}
-        </svg>
+        </div>
+
+        <div class="side">
+          <p class="chart-title">
+            {view === 'validation'
+              ? 'Error at every degree (log scale)'
+              : 'The parts of the expected error (log scale)'}
+          </p>
+          <div class="plot">
+            <svg
+              class="chart"
+              width={chartW}
+              height={chartH}
+              role="img"
+              aria-label={view === 'validation'
+                ? 'Train and validation error for every degree'
+                : 'Bias, variance and expected error for every degree'}
+              onpointermove={overChart}
+              onpointerdown={pressChart}
+              onpointerup={() => (dragging = false)}
+              onpointerleave={() => (hoverDegree = null)}
+            >
+              {#each [-3, -2, -1, 0, 1, 2, 3, 4] as e (e)}
+                <line
+                  class="rule"
+                  x1={C.left}
+                  x2={chartW - C.right}
+                  y1={cy(10 ** e)}
+                  y2={cy(10 ** e)}
+                />
+                {#if (e + 3) % 2 === 0 || wide}
+                  <text class="tick" x={C.left - 6} y={cy(10 ** e) + 4} text-anchor="end">
+                    {e === E[0] ? `≤ ${decadeLabel(e)}` : decadeLabel(e)}
+                  </text>
+                {/if}
+              {/each}
+              {#each [0, 2, 4, 6, 8, 10, 12, 14] as d (d)}
+                <text class="tick" x={cx(d)} y={chartH - C.bottom + 16} text-anchor="middle">
+                  {d}
+                </text>
+              {/each}
+              <text
+                class="tick"
+                x={(C.left + chartW - C.right) / 2}
+                y={chartH - 4}
+                text-anchor="middle"
+              >
+                degree
+              </text>
+              {#if noiseVariance > 0}
+                <line
+                  class="noise"
+                  x1={C.left}
+                  x2={chartW - C.right}
+                  y1={cy(noiseVariance)}
+                  y2={cy(noiseVariance)}
+                />
+              {/if}
+              {#if hoverDegree !== null && hoverDegree !== degree}
+                <line
+                  class="cursor is-hover"
+                  x1={cx(hoverDegree)}
+                  x2={cx(hoverDegree)}
+                  y1={C.top}
+                  y2={chartH - C.bottom}
+                />
+              {/if}
+              <line
+                class="cursor"
+                x1={cx(degree)}
+                x2={cx(degree)}
+                y1={C.top}
+                y2={chartH - C.bottom}
+              />
+              {#each series as s (s.id)}
+                <path class={`series is-${s.id}`} d={lineOf(s.values)} />
+                <circle
+                  class={`dot is-${s.id}`}
+                  cx={cx(degree)}
+                  cy={cy(s.values[degree])}
+                  r="4.5"
+                />
+              {/each}
+            </svg>
+            {#if hoverDegree !== null && series.length}
+              <Tooltip x={cx(hoverDegree)} y={C.top + 34} visible bound={chartW}>
+                degree {hoverDegree}
+                {#each series as s (s.id)}
+                  <br />{s.label}: {fmtError(s.values[hoverDegree])}
+                {/each}
+              </Tooltip>
+            {/if}
+          </div>
+          <!-- A local legend: the three lines differ by dash pattern, which the kit's cannot show. -->
+          <ul class="key" aria-label="Legend of the error chart">
+            {#each series as s (s.id)}
+              <li>
+                <svg width="26" height="8" aria-hidden="true">
+                  <line class={`series is-${s.id}`} x1="1" x2="25" y1="4" y2="4" />
+                </svg>
+                {s.label}
+              </li>
+            {/each}
+            <li>
+              <svg width="26" height="8" aria-hidden="true">
+                <line class="noise" x1="1" x2="25" y1="4" y2="4" />
+              </svg>
+              noise in the data
+            </li>
+          </ul>
+        </div>
       </div>
     {/snippet}
     {#snippet caption()}
@@ -362,7 +479,7 @@
         value={bv ? fmtError(bv.variance[lamIndex][degree]) : '–'}
         kind="grad"
       />
-      <Readout label="noise" value={bv ? fmtError(bv.noise_variance) : '–'} />
+      <Readout label="noise" value={bv ? bv.noise_variance.toFixed(4) : '–'} />
       <Readout
         label="expected error"
         value={bv
@@ -375,8 +492,8 @@
       />
       <Legend
         items={[
-          { kind: 'prob', label: 'average of all fits', mark: 'line' },
-          { kind: 'prob', label: '8 single fits', mark: 'dash' },
+          { kind: 'prob', label: 'average of all fits (thick)', mark: 'line' },
+          { kind: 'prob', label: '8 single fits (thin)', mark: 'line' },
           { kind: 'neutral', label: 'hidden pattern', mark: 'dash' },
         ]}
       />
@@ -435,7 +552,42 @@
   .tick {
     fill: var(--text-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
+  }
+  .plot {
+    position: relative;
+    flex: none;
+  }
+  .side {
+    min-width: 0;
+  }
+  .chart {
+    cursor: pointer;
+    touch-action: none;
+  }
+  .chart-title {
+    margin: 0 0 var(--sp-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    margin: var(--sp-2) 0 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    margin: 0;
+    white-space: nowrap;
   }
   .truth {
     fill: none;
@@ -460,9 +612,9 @@
     stroke-width: 1.5;
   }
   .val {
-    fill: var(--surface);
-    stroke: var(--text-2);
-    stroke-width: 1.75;
+    fill: var(--c-neutral);
+    stroke: var(--surface);
+    stroke-width: 1.5;
   }
   .noise {
     stroke: var(--text-3);
@@ -472,6 +624,9 @@
   .cursor {
     stroke: var(--text-2);
     stroke-width: 1;
+  }
+  .cursor.is-hover {
+    stroke-dasharray: 2 3;
   }
   .series {
     fill: none;
@@ -495,18 +650,8 @@
     stroke: var(--surface);
     stroke-width: 2;
   }
-  .end {
-    fill: var(--c-grad);
-    font-family: var(--font-mono);
-    font-size: 11px;
-  }
-  .end.is-train,
-  .end.is-bias,
-  .end.is-variance {
-    fill: color-mix(in oklab, var(--c-grad) 70%, var(--text));
-  }
   .verdict {
     margin: 0;
-    min-height: 2.9em;
+    min-height: 4.4em;
   }
 </style>

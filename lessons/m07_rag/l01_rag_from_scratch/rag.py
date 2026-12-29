@@ -30,7 +30,7 @@ from lessons.m07_rag.l01_rag_from_scratch.corpus import Document
 Embed = Callable[[Sequence[str]], np.ndarray]
 
 CHUNK_SIZE = 80  # words per chunk
-CHUNK_OVERLAP = 20  # words shared by neighbouring chunks
+CHUNK_OVERLAP = 20  # words shared by neighboring chunks
 TOP_K = 4  # chunks handed to the model
 
 

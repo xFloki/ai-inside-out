@@ -24,9 +24,9 @@ A model is judged by its error on data it has not seen, so you hold data back an
 
 ## Intuition
 
-The piece above has 45 points. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
+The dataset has 45 points, and the piece above shows 30 of them. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
 
-The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
+The model is a polynomial. Degree 1 is a straight line with 2 weights, counting the intercept $w_0$. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
 
 | Degree | Weights | Training error | Validation error |
 | ------ | ------- | -------------- | ---------------- |
@@ -35,7 +35,7 @@ The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14
 | 9      | 10      | 0.039          | 0.075            |
 | 14     | 15      | 0.000          | 625              |
 
-The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly and is off by about 25 units, the square root of 625, on points it has not seen. It spent its freedom on reproducing the noise. That is <Term id="overfitting">overfitting</Term>.
+The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly, and its validation error is 625. Two points do most of that: the curve misses them by 92 and by 27, while half of the validation points are missed by less than 1. It spent its freedom on reproducing the noise. That is <Term id="overfitting">overfitting</Term>.
 
 Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises. Nothing in the training column warns you: the gap between the two columns is the only signal you get.
 
@@ -43,7 +43,7 @@ Read down the two columns. The training error only falls, because a higher degre
 
 **Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
 
-The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. The validation number was flattered by the selection, and the test number is the one to report.
+The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. These 15 validation points happen to be a quiet draw: the true curve itself scores 0.036 on them. Picking the best of 150 candidates on the same points adds to the optimism. The test number is the one to report.
 
 **Error has three sources.** Suppose you could repeat the experiment: new noisy measurements at the same 15 positions, the same kind of model fitted again. The piece below does it.
 
@@ -71,7 +71,7 @@ $$
 \mathcal{L} = \sum_{i=1}^{N} (\hat{y}_i - y_i)^2 + \lambda \sum_{j \ge 1} w_j^2
 $$
 
-The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The bias $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles.
+The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. (Earlier lessons call this parameter the bias. It is a different thing from the bias of a model family in the section above.)
 
 Set the degree to 14 in the first piece and raise $\lambda$:
 
@@ -93,7 +93,7 @@ A penalty of 0.001 gives up a little training error and brings the validation er
   region="features"
 />
 
-The fit. Look at how the penalty is written: as extra rows that ask each weight to be zero. One least-squares solver then handles every degree and every $\lambda$.
+The fit. Least squares means finding the weights with the smallest sum of squared errors, and `np.linalg.lstsq` solves that exactly, with no training loop. Look at how the penalty is written: as extra rows that ask each weight to be zero. One solver then handles every degree and every $\lambda$.
 
 <CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="fit" />
 
@@ -165,7 +165,7 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
   question="In the second piece, at degree 1 the eight curves lie almost on top of each other, yet the expected error is high. Why?"
   options={['High variance', 'High bias', 'Too much noise in the data']}
   answer={1}
-  explain="Agreement is low variance, not correctness. All eight lines miss the curve in the same way: the bias is 0.213 of the 0.283. Turn on the hidden pattern to see how far the average line is from it."
+  explain="Agreement is low variance, not correctness. All eight lines miss the curve in the same way: the bias is 0.213 of the 0.283. Compare the average line with the dashed hidden pattern to see how far apart they are."
   explanations={[
     'Variance is how much the fits differ from each other, and these barely differ: 0.008.',
     '',
@@ -183,7 +183,7 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
     'They should have tried more than 50 settings',
   ]}
   answer={1}
-  explain="The reported number is the best of 50 noisy measurements. On this page, selecting on 15 points made 0.097 look like 0.045. Choose on a validation set and measure on the test set once."
+  explain="The reported number is the best of 50 noisy measurements. On this page, the model that scored 0.045 on the 15 points used to choose it scored 0.097 on the test set. Choose on a validation set and measure on the test set once."
   explanations={[
     'Fitting weights is not the only way to use data. Choosing between models with it is training too, one level up.',
     '',

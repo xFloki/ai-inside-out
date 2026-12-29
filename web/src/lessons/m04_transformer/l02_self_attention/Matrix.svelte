@@ -21,6 +21,8 @@
   let { spec, filled = Infinity, active = null, rows = [], cols = [], onpick }: Props = $props();
 
   const nCols = $derived(spec.values[0].length);
+  // "W_Q" is drawn as W with a subscript Q, as in the formulas of the page.
+  const subscript = $derived(/^(\w)_(\w)$/.exec(spec.name));
   const interactive = $derived(Boolean(spec.result && onpick));
 
   function shown(i: number, j: number): { value: number | null; blank: boolean } {
@@ -38,7 +40,7 @@
 
 <div class="matrix" class:is-result={spec.result}>
   <p class="name">
-    {spec.name}
+    {#if subscript}{subscript[1]}<sub>{subscript[2]}</sub>{:else}{spec.name}{/if}
     <span class="shape">{spec.values.length}×{nCols}</span>
   </p>
   <div
@@ -188,8 +190,8 @@
   }
   @media (max-width: 30rem) {
     .matrix {
-      --cell-w: 2.35rem;
-      --cell-h: 1.6rem;
+      --cell-w: 2.7rem;
+      --cell-h: 1.7rem;
     }
   }
 </style>

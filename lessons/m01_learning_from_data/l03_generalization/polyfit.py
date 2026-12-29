@@ -72,13 +72,20 @@ def predict(x: np.ndarray, w: np.ndarray) -> np.ndarray:
 
 
 # region: fit
-def fit_ridge(x: np.ndarray, y: np.ndarray, degree: int, lam: float = 0.0) -> np.ndarray:
+def fit_ridge(
+    x: np.ndarray,
+    y: np.ndarray,
+    degree: int,
+    lam: float = 0.0,
+) -> np.ndarray:
     """Weights that minimize  sum (prediction - y)²  +  lam * sum w_j²  (j >= 1).
 
-    lam = 0 is plain least squares. The bias w_0 is not penalized.
+    lam = 0 is plain least squares. The intercept w_0 is not penalized.
 
-    The penalty is the same as fitting extra made-up points: one per weight, asking that
-    sqrt(lam) * w_j be 0. Writing it that way lets one stable solver handle every case.
+    The model is linear in its weights, so the best weights can be computed directly,
+    with no gradient descent: `np.linalg.lstsq` does that. The penalty is the same as
+    fitting extra made-up points, one per weight, asking that sqrt(lam) * w_j be 0.
+    Writing it that way lets one stable solver handle every case.
     """
     Phi = design_matrix(x, degree)  # (n, degree + 1)
     penalty = np.sqrt(lam) * np.eye(degree + 1)  # (degree + 1, degree + 1)
@@ -112,15 +119,20 @@ def validation_curve(split: Split, lam: float = 0.0, max_degree: int = MAX_DEGRE
 
 
 # region: select
-def select_model(split: Split, lams: tuple[float, ...], max_degree: int = MAX_DEGREE):
-    """Pick the degree and lam with the lowest validation error, then score it once on test."""
+def select_model(
+    split: Split,
+    lams: tuple[float, ...],
+    max_degree: int = MAX_DEGREE,
+):
+    """Pick the degree and lam with the lowest validation error, then score on test once."""
     best = None
     for degree in range(max_degree + 1):
         for lam in lams:
             w = fit_ridge(split.x_train, split.y_train, degree, lam)
             val_error = mse(split.x_val, split.y_val, w)
             if best is None or val_error < best["val_error"]:
-                best = {"degree": degree, "lam": lam, "w": w, "val_error": val_error}
+                best = {"degree": degree, "lam": lam, "w": w}
+                best["val_error"] = val_error
     best["test_error"] = mse(split.x_test, split.y_test, best["w"])
     return best
 
