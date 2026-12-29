@@ -234,7 +234,7 @@ And here is self-play. One player makes both sides' moves. Complete the line tha
   `}
   blanks={[
     {
-      accept: ['outcome - values[position]'],
+      accept: ['outcome - values[position]', '-values[position] + outcome'],
       hint: 'The same shape as in Q-learning: target minus what you expected.',
       width: 28,
     },

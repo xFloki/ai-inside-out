@@ -202,7 +202,13 @@ The training loop plays, corrects and repeats. Write its key line first.
   `}
   blanks={[
     {
-      accept: ['q[next_state].max()', 'max(q[next_state])', 'np.max(q[next_state])'],
+      accept: [
+        'q[next_state].max()',
+        'max(q[next_state])',
+        'np.max(q[next_state])',
+        'q[next_state, :].max()',
+        'np.max(q[next_state, :])',
+      ],
       hint: 'The best value in the row of the cell you reached, `next_state`.',
       width: 20,
     },

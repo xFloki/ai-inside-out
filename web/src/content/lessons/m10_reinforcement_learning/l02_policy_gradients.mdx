@@ -217,7 +217,11 @@ An optimizer goes downhill on a loss, so you write a loss whose gradient is the 
     loss = {{1}}(log_probs * {{2}}).sum()
   `}
   blanks={[
-    { accept: ['-'], hint: 'You want to climb, and the optimizer descends.', width: 3 },
+    {
+      accept: ['-', '-1 *', '-1.0 *'],
+      hint: 'You want to climb, and the optimizer descends.',
+      width: 3,
+    },
     { accept: ['advantages'], hint: 'What scales each nudge?', width: 11 },
   ]}
   explain="Minimizing the negative makes well-paid actions more likely. The advantages are plain numbers: no gradient flows through them."
