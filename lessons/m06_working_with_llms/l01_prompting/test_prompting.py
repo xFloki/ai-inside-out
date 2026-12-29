@@ -9,6 +9,7 @@ from pathlib import Path
 from lessons.common.export import read_json
 from lessons.common.llm import ScriptedLLM
 from lessons.m06_working_with_llms.l01_prompting import experiment, export
+from lessons.m06_working_with_llms.l01_prompting.controls import CONTROLS, EMPTY, build_control
 from lessons.m06_working_with_llms.l01_prompting.experiment import (
     MAX_TOKENS,
     load_recorded,
@@ -159,3 +160,23 @@ def test_the_model_is_sure_of_its_wrong_answers():
     ]
     assert len(wrong) == 27
     assert sum(row["first_tokens"][0]["p"] > 0.9 for row in wrong) == 25
+
+
+def test_the_controls_have_the_scores_the_page_quotes():
+    runs = load_recorded()["controls"]
+    assert set(runs) == set(CONTROLS)
+    right = {
+        name: score([row["output"] for row in run["rows"]]).correct for name, run in runs.items()
+    }
+    assert right == {
+        "empty lines": 34,
+        "empty lines, billing last": 21,
+        "definitions, billing last": 40,
+        "four billing examples": 30,
+    }
+
+
+def test_a_control_only_replaces_the_definitions():
+    normal = build_messages(PromptParts(instruction=True, definitions=True, format=True), "Hi")
+    control = build_control("empty lines", "Hi")
+    assert control[0].content == normal[0].content.replace(DEFINITIONS, EMPTY)

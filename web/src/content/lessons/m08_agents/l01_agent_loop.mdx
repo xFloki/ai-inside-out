@@ -159,7 +159,7 @@ Thought: Mara's phone number is 555-1234.
 Final Answer: Mara's phone number is 555-1234.
 ```
 
-No tool ran. The file, its contents and the number are all invented. That is a <Term id="hallucination">hallucination</Term> with a direct path into the answer. With the stop sequence in place, the real result takes the invented one's place.
+No tool ran. The file, its contents and the number are a <Term id="hallucination">hallucination</Term>. The parser would run the first action and leave the rest in the transcript, where the next call reads it as fact. With the stop sequence, only the real result goes in.
 
 ### The transcript is the memory
 
@@ -212,7 +212,7 @@ The loop ends when the model writes a final answer, or when it has used its eigh
 
 ### What the five runs show
 
-The model is Qwen3-1.7B, a 1.7-billion-parameter model running on four CPU cores. The runs are kept as they happened.
+The model is Qwen3-1.7B, a 1.7-billion-parameter model running on four CPU cores. Each task ran once, always taking the most likely token, and is kept as it happened.
 
 | Run           | Model calls | Result                                                                 |
 | ------------- | ----------- | ---------------------------------------------------------------------- |
@@ -222,7 +222,7 @@ The model is Qwen3-1.7B, a 1.7-billion-parameter model running on four CPU cores
 | May helmets   | 6           | wrong: it answers for 15 helmets at the old price, and was asked for 2 |
 | Phone number  | 8           | no answer: stopped by the step limit                                   |
 
-The March run is the one to study. Every thought reads well, every tool call succeeds, and the final sentence is confident. The calculator received `2 * 45 + 5 * 8 + 1 * 25 + 1 * 19` and returned 174, which is the right result for the wrong expression. Nothing in the loop compares the answer with the files.
+The March run is the one to study. Every thought reads well, every tool call succeeds, and the final sentence is confident. The calculator received `2 * 45 + 5 * 8 + 1 * 25 + 1 * 19` and returned 174, which is the right result for the wrong expression.
 
 ## Code
 
@@ -255,15 +255,19 @@ Write the two lines that make the loop safe and give it a memory, before you rea
   explain="The stop sequence ends the model's turn before it can write an observation, and the last line puts the real one in the transcript."
 />
 
-The loop is the whole agent. Find the two exits.
+Running the action is a lookup and a call. An error becomes text too:
+
+<CodeFromRepo file="lessons/m08_agents/l01_agent_loop/agent_loop.py" region="act" />
+
+Now the loop. Find the two exits.
 
 <CodeFromRepo file="lessons/m08_agents/l01_agent_loop/agent_loop.py" region="loop" />
 
-Run `uv run python -m lessons.m08_agents.l01_agent_loop.agent_loop` to see a scripted run of the March task that ends with the right answer, 200 euros. Add `AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B` in front to run it with the real model on your own CPU.
+Run `uv run python -m lessons.m08_agents.l01_agent_loop.agent_loop` to see a scripted run of the March task that ends with the right answer, 200 euros. Add `AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B` in front to run it with the real model on your own CPU (the first run downloads about 4 GB).
 
 ### With real libraries
 
-In the lesson on <LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink> the model asked for tools through structured messages, and the API did the parsing. The loop is the same. As of December 2026, agents built on hosted APIs work this way, and the SDKs can run the loop for you. In Anthropic's Python SDK it is called a tool runner:
+In the lesson on <LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink> the model asked for tools through structured messages, and the API did the parsing. The loop is the same. As of December 2026, agents built on hosted APIs work this way, and the SDKs can run the loop for you. In Anthropic's Python SDK it is called a tool runner (it needs `uv sync --extra api` and an API key):
 
 ```python
 import anthropic
@@ -392,7 +396,7 @@ A missing file or bad JSON is information the model can use. Return it as an obs
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Using an agent where a script would do">
-If the steps are always the same (read two files, add two numbers), write those steps as code and call the model only where judgment is needed. A fixed workflow is cheaper, faster and gives the same result every time. The lesson on agent patterns, later in this module, compares the two.
+If the steps are always the same, write them as code and call the model only where judgment is needed. That is cheaper, faster and repeatable. The lesson on <LessonLink id="m08_agents/l04_patterns">agent patterns</LessonLink> compares the two.
 
 <Fragment slot="visual">
 <Sketch
@@ -627,5 +631,5 @@ These tools only read. A tool that sends email or deletes files turns every wron
 
 ## Go deeper
 
-- Shunyu Yao and others, _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The paper behind the Thought, Action, Observation pattern, with the experiments that show thoughts and actions help each other.
+- Yao et al., _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The paper behind the Thought, Action, Observation pattern.
 - Anthropic, _Building effective agents_ (December 2024), [anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents). Draws the line between workflows, where code decides the path, and agents, where the model does, and argues for the simplest design that works.

@@ -76,8 +76,7 @@ compact             call 15 needs a fact that is gone: neighbor as fallback
 
 - **Something is always lost, and it differs.** The sliding window has dropped the delivery day by
   the time the customer asks for it at call 15. The summary kept the day and lost the neighbor who
-  would take the parcel. Clearing tool results kept both, because the dialogue had already
-  repeated what mattered from them.
+  would take the parcel. Clearing tool results kept both, because they were said in the dialogue, which it never touches.
 - **A summary is an extra call.** The two compactions read 2,041 tokens and are billed, but the
   "prompt tokens" column counts only the 19 calls of the conversation.
 - **Trimming breaks the cache.** Without a cache every strategy is cheaper than sending everything.

@@ -173,7 +173,7 @@
     fill: var(--c-token);
   }
   .repeated {
-    fill: color-mix(in oklab, var(--c-neutral) 45%, var(--surface));
+    fill: color-mix(in oklab, var(--c-neutral) 80%, var(--surface));
   }
   .value,
   .tick {
