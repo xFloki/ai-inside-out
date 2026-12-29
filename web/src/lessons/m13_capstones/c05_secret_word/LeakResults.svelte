@@ -35,11 +35,7 @@
         ]
       : [0, 0, 0];
   };
-  const LABELS = [
-    'unlit knows the word by its 2nd clue',
-    'lit votes that hit the unlit',
-    'matches the unlit wins',
-  ];
+  const LABELS = ['unlit names it', 'votes on unlit', 'unlit wins'];
   const now = $derived(shares(leak?.[wiring]));
   const other = $derived(shares(leak?.[wiring === 'isolated' ? 'leaky' : 'isolated']));
 </script>
@@ -54,17 +50,23 @@
   grid={false}
   onreset={() => (wiring = 'isolated')}
 >
-  <BarList
-    label="Recorded matches with {wiring === 'isolated'
-      ? 'only the clue'
-      : 'the whole reply'} passed on"
-    items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
-    kind="prob"
-    max={1}
-    compare={other}
-    compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
-    format={(value) => fmtPct(value, 0)}
-  />
+  {#if leak}
+    <BarList
+      label="Recorded matches with {wiring === 'isolated'
+        ? 'only the clue'
+        : 'the whole reply'} passed on"
+      items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
+      kind="prob"
+      max={1}
+      compare={other}
+      compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
+      format={(value) => fmtPct(value, 0)}
+    />
+  {/if}
+  <p class="what">
+    <b>Unlit names it</b>: at its second clue, its private guess is the secret word.
+    <b>Votes on unlit</b>: how many of the lit players’ votes hit the right player.
+  </p>
   {#snippet readout()}
     <Readout label="matches per setting" value={String(leak?.[wiring].matches ?? 0)} />
   {/snippet}
@@ -79,3 +81,11 @@
     />
   {/snippet}
 </Piece>
+
+<style>
+  .what {
+    margin: 0.75rem 0 0;
+    color: var(--text-2);
+    font-size: var(--fs-0);
+  }
+</style>

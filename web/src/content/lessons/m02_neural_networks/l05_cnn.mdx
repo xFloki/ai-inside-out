@@ -10,75 +10,170 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  LessonLink,
+  KeyIdea,
+  Spread,
+  Walkthrough,
+  WalkStep,
+  Formula,
+  Sketch,
+  Stats,
+  Stat,
+  Tiles,
+  Tile,
+  Recap,
+} from '@kit/prose';
 import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import DigitLab from '@lessons/m02_neural_networks/l05_cnn/DigitLab.svelte';
 import FilterSlide from '@lessons/m02_neural_networks/l05_cnn/FilterSlide.svelte';
 
-Draw a digit. The network below has never seen your handwriting and has only 9,098 <Term id="parameter">parameters</Term>, yet it usually reads what you wrote. It does not look at the image as a whole. So what is each of those small maps looking for?
+Draw a digit. The network below learned from MNIST, a public set of 70,000 handwritten digits. It has never seen your handwriting and has only 9,098 <Term id="parameter">parameters</Term>, yet it usually reads what you wrote. It does not start by looking at the image as a whole. So what is each of those small maps looking for?
 
 <DigitLab client:visible />
 
 ## The idea in one sentence
 
-A convolutional layer slides the same small filter over every position of an image, so a pattern learned once is found wherever it appears, and stacked layers build large patterns out of small ones.
+<KeyIdea>
+  A convolutional layer slides the same small <span class="k-param">filter</span> over every position of an <span class="k-token">image</span>, so a <span class="k-vector">pattern</span> learned once is found wherever it appears, and stacked layers build large patterns out of small ones.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 190" alt="A small filter slides over an image and fills a map; the map goes on to the next layer">
+      <path class="t-token" d="M64 40h22v22h-22zM86 40h22v22h-22zM108 40h22v22h-22zM64 62h22v22h-22zM86 62h22v22h-22zM108 62h22v22h-22zM64 84h22v22h-22zM86 84h22v22h-22zM108 84h22v22h-22zM64 106h22v22h-22zM86 106h22v22h-22zM108 106h22v22h-22zM64 128h22v22h-22zM86 128h22v22h-22zM108 128h22v22h-22z" /><path class="ink-3 thin" d="M20 40h110M20 62h110M20 84h110M20 106h110M20 128h110M20 150h110M20 40v110M42 40v110M64 40v110M86 40v110M108 40v110M130 40v110" /><path class="s-param" style="stroke-width: 4" d="M20 40h66v66h-66z" /><path class="ink" data-draw="stroke" pathLength="1" d="M100 24H128M120 18 128 24 120 30" /><path class="ink" d="M148 95H176M168 89 176 95 168 101" /><path class="t-vector" d="M192 62h22v22h-22zM214 62h22v22h-22zM192 84h22v22h-22zM214 84h22v22h-22zM192 106h22v22h-22zM214 106h22v22h-22z" /><path class="ink-3 thin" d="M192 62h66M192 84h66M192 106h66M192 128h66M192 62v66M214 62v66M236 62v66M258 62v66" /><path class="ink" data-draw="fade" style="--i: 1" d="M276 95H304M296 89 304 95 296 101" /><path class="ink" data-draw="fade" style="--i: 1" d="M324 60h56v70h-56z" /><text x="75" y="172" text-anchor="middle">one filter slides</text><text x="225" y="152" text-anchor="middle">one map</text><text x="352" y="99" text-anchor="middle" data-draw="fade" style="--i: 1">stack</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-Take a 5 × 5 image that is dark (0) in its two left columns and bright (1) in the other three. It contains one thing worth noticing: a vertical edge.
+<Spread>
+Take a 5 × 5 image that is dark (0) in its two left columns and bright (1) in the other three. It contains one thing worth noticing: a vertical edge.
 
-Now take a **filter**, a 3 × 3 grid of weights. This one has -1 in its left column, 0 in the middle and 1 on the right. Lay it over the top-left 3 × 3 patch of the image, multiply each pixel by the weight on top of it, and add the nine products:
+Now take a <Term id="filter">filter</Term>, a 3 × 3 grid of weights. This one has −1 in its left column, 0 in the middle and 1 on the right. Lay it over the top-left 3 × 3 patch of the image, multiply each pixel by the weight on top of it, and add the nine products. Each of the three rows gives $(0)(-1) + (0)(0) + (1)(1) = 1$, so the sum is 3.
 
-$$
-\underbrace{(0)(-1) + (0)(0) + (1)(1)}_{\text{each of the three rows}} \;\times 3 = 3
-$$
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 360 190" alt="The 5 by 5 image, the 3 by 3 filter and the 3 by 3 feature map, whose rows are 3, 3, 0">
+    <path class="t-token" d="M62 30h26v26h-26zM88 30h26v26h-26zM114 30h26v26h-26zM62 56h26v26h-26zM88 56h26v26h-26zM114 56h26v26h-26zM62 82h26v26h-26zM88 82h26v26h-26zM114 82h26v26h-26zM62 108h26v26h-26zM88 108h26v26h-26zM114 108h26v26h-26zM62 134h26v26h-26zM88 134h26v26h-26zM114 134h26v26h-26z" /><path class="ink-3 thin" d="M10 30h130M10 56h130M10 82h130M10 108h130M10 134h130M10 160h130M10 30v130M36 30v130M62 30v130M88 30v130M114 30v130M140 30v130" /><text x="23" y="47" text-anchor="middle">0</text><text x="49" y="47" text-anchor="middle">0</text><text x="75" y="47" text-anchor="middle">1</text><text x="101" y="47" text-anchor="middle">1</text><text x="127" y="47" text-anchor="middle">1</text><text x="23" y="73" text-anchor="middle">0</text><text x="49" y="73" text-anchor="middle">0</text><text x="75" y="73" text-anchor="middle">1</text><text x="101" y="73" text-anchor="middle">1</text><text x="127" y="73" text-anchor="middle">1</text><text x="23" y="99" text-anchor="middle">0</text><text x="49" y="99" text-anchor="middle">0</text><text x="75" y="99" text-anchor="middle">1</text><text x="101" y="99" text-anchor="middle">1</text><text x="127" y="99" text-anchor="middle">1</text><text x="23" y="125" text-anchor="middle">0</text><text x="49" y="125" text-anchor="middle">0</text><text x="75" y="125" text-anchor="middle">1</text><text x="101" y="125" text-anchor="middle">1</text><text x="127" y="125" text-anchor="middle">1</text><text x="23" y="151" text-anchor="middle">0</text><text x="49" y="151" text-anchor="middle">0</text><text x="75" y="151" text-anchor="middle">1</text><text x="101" y="151" text-anchor="middle">1</text><text x="127" y="151" text-anchor="middle">1</text><path class="s-param" style="stroke-width: 4" d="M10 30h78v78h-78z" /><text x="153" y="100" text-anchor="middle">×</text><path class="t-param" d="M166 56h78v78h-78z" /><path class="ink-3 thin" d="M166 56h78M166 82h78M166 108h78M166 134h78M166 56v78M192 56v78M218 56v78M244 56v78" /><text x="179" y="73" text-anchor="middle">−1</text><text x="205" y="73" text-anchor="middle">0</text><text x="231" y="73" text-anchor="middle">1</text><text x="179" y="99" text-anchor="middle">−1</text><text x="205" y="99" text-anchor="middle">0</text><text x="231" y="99" text-anchor="middle">1</text><text x="179" y="125" text-anchor="middle">−1</text><text x="205" y="125" text-anchor="middle">0</text><text x="231" y="125" text-anchor="middle">1</text><text x="258" y="100" text-anchor="middle">=</text><path class="ink-3 thin" d="M272 56h78M272 82h78M272 108h78M272 134h78M272 56v78M298 56v78M324 56v78M350 56v78" /><path class="t-vector" d="M272 56h26v26h-26zM298 56h26v26h-26zM272 82h26v26h-26zM298 82h26v26h-26zM272 108h26v26h-26zM298 108h26v26h-26z" /><text x="285" y="73" text-anchor="middle">3</text><text x="311" y="73" text-anchor="middle">3</text><text x="337" y="73" text-anchor="middle">0</text><text x="285" y="99" text-anchor="middle">3</text><text x="311" y="99" text-anchor="middle">3</text><text x="337" y="99" text-anchor="middle">0</text><text x="285" y="125" text-anchor="middle">3</text><text x="311" y="125" text-anchor="middle">3</text><text x="337" y="125" text-anchor="middle">0</text><text x="75" y="180" text-anchor="middle">image</text><text x="205" y="154" text-anchor="middle">filter</text><text x="311" y="154" text-anchor="middle">feature map</text>
+  </Sketch>
+</Fragment>
+</Spread>
 
-The patch is dark on the left and bright on the right, exactly what the filter rewards, so the sum is large. Slide the filter one pixel to the right. Each row of the patch is now 0, 1, 1, and the sum is still 3. Slide once more: the patch is bright everywhere, the -1 column cancels the 1 column, and the sum is 0.
+The patch is dark on the left and bright on the right, exactly what the filter rewards, so the sum is large. Slide the filter one pixel to the right. Each row of the patch is now 0, 1, 1, and the sum is still 3. Slide once more: the patch is bright everywhere, the −1 column cancels the 1 column, and the sum is 0.
 
-Do that at all nine positions and you get a 3 × 3 grid of sums, the **feature map**: 3, 3, 0 in every row. It is a map of where the filter's pattern is. Turn the filter a quarter turn so that it looks for horizontal edges, and the same image gives a feature map of nine zeros. There are none to find.
+Do that at all nine positions and you get a 3 × 3 grid of sums, the <Term id="feature-map">feature map</Term>. It is a map of where the filter's pattern is. Turn the filter a quarter turn so that it looks for horizontal edges, and the same image gives a feature map of nine zeros. There are none to find.
 
 That is the whole operation. A filter is a question about a small patch, and the feature map holds the answer for every patch.
 
 ## Inside
 
-**Step 1: slide.** For a filter with weights $w$ and a bias $b$, the feature map at row $i$, column $j$ is
-
-$$
-y_{i,j} = \sum_{u=0}^{2} \sum_{v=0}^{2} x_{i+u,\,j+v} \, w_{u,v} + b
-$$
-
-In words: nine multiplications and one sum per position, as in the example, plus one bias. The scene below does it 676 times on a real digit. A 3 × 3 filter fits at 26 positions along each side of a 28 × 28 image, so the map is 26 × 26. The network adds a border of zeros around the image (**padding**) so that its maps stay 28 × 28.
+Here is the same operation on a real digit: 676 positions, nine multiplications and one sum at each.
 
 <FilterSlide client:visible />
 
-**Step 2: share the weights.** The filter has the same nine weights at every position. That is the difference from the <Term id="mlp">MLP</Term> of the earlier lesson, where every input has its own weight to every <Term id="neuron">neuron</Term>. The first layer of this network has 8 filters, so 8 × 9 weights and 8 biases: 80 parameters. A fully connected layer from the same 784 pixels to the same 6,272 outputs would need 4,923,520. And because the weights are shared, a stroke detector learned in one corner of the image works in every other corner.
+An edge that goes the other way, from bright to dark, gives −3. In the scene such places are blue: the filter found the opposite of its pattern.
 
-An edge that goes the other way, from bright to dark, gives -3. In the scene such places are blue: the filter found the opposite of its pattern.
+<Walkthrough label="From an image to a digit">
+<WalkStep title="Slide">
+This is the feature map at row $i$, column $j$: the sum of the example, plus one bias.
 
-**Step 3: keep the matches.** Each sum goes through ReLU, the <Term id="activation-function">activation function</Term> that turns negative values into 0. What is left says "the pattern is here, this strongly", or nothing.
+A 3 × 3 filter fits at 26 positions along each side of a 28 × 28 image, so the map in the scene is 26 × 26. The network adds a border of zeros around the image (**padding**) so that its maps stay 28 × 28.
 
-**Step 4: pool.** **Max pooling** cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer more tolerant to a stroke that moved by a pixel.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kvector{y_{i,j}} = \sum_{u=0}^{2} \sum_{v=0}^{2} \ktoken{x_{i+u,\,j+v}} \, \kparam{w_{u,v}} + \kparam{b}`}
+    legend={[
+      { kind: 'vector', symbol: 'y', text: 'the feature map' },
+      { kind: 'token', symbol: 'x', text: 'the image' },
+      { kind: 'param', symbol: 'w, b', text: 'the filter and its bias' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Share the weights">
+The filter has the same nine weights at every position. In the <LessonLink id="m02_neural_networks/l02_mlp">MLP</LessonLink>, every input has its own weight to every <Term id="neuron">neuron</Term>. The first layer of this network has 8 filters, so 8 × 9 weights and 8 biases. And because the weights are shared, a stroke detector learned in one corner of the image works in every other corner.
 
-**Step 5: stack.** The 8 pooled maps are the 8 input **channels** of the second layer (the gray image has one channel; a color photo has three). The second layer has 16 filters that slide over all 8 channels at once. Each has 3 × 3 weights per input map, 72 in all, so it can ask for combinations: "a top edge here and a right edge next to it" is a corner. One value of a second-layer map depends on an 8 × 8 area of the original image. That is how small patterns compose into larger ones. Switch the piece at the top to "After pooling" and you see the 16 final maps of 7 × 7.
+<Fragment slot="visual">
+  <Stats>
+    <Stat value="80" label="parameters, sharing the weights" kind="param" />
+    <Stat value="4,923,520" label="if fully connected: the same 784 pixels to the same 6,272 outputs" kind="param" />
+  </Stats>
+</Fragment>
+</WalkStep>
+<WalkStep title="Keep the matches">
+Each sum goes through ReLU, the <Term id="activation-function">activation function</Term> that turns negative values into 0. What is left says "the pattern is here, this strongly", or nothing.
 
-**Step 6: decide.** Those 16 × 7 × 7 = 784 numbers go into one ordinary linear layer that produces 10 <Term id="logit">logits</Term>, one per digit, and <Term id="softmax">softmax</Term> turns them into probabilities.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 240 110" alt="ReLU turns the values 3, minus 3, 0, 2 into 3, 0, 0, 2">
+    <text x="35" y="49" text-anchor="middle">3</text><text x="65" y="49" text-anchor="middle">-3</text><text x="35" y="79" text-anchor="middle">0</text><text x="65" y="79" text-anchor="middle">2</text><path class="ink-3 thin" d="M20 30h60M20 60h60M20 90h60M20 30v60M50 30v60M80 30v60" /><path class="ink" d="M96 60H128M120 54 128 60 120 66" /><path class="t-vector" d="M144 30h30v30h-30zM174 60h30v30h-30z" /><text x="159" y="49" text-anchor="middle">3</text><text x="189" y="49" text-anchor="middle">0</text><text x="159" y="79" text-anchor="middle">0</text><text x="189" y="79" text-anchor="middle">2</text><path class="ink-3 thin" d="M144 30h60M144 60h60M144 90h60M144 30v60M174 30v60M204 30v60" /><text x="112" y="42" text-anchor="middle">ReLU</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Pool">
+<Term id="pooling">Max pooling</Term> cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer more tolerant to a stroke that moved by a pixel.
 
-Nobody designed the 24 filters. They started as random numbers and were shaped by <Term id="backpropagation">backpropagation</Term>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful. Map 4 does the opposite: its weights are almost all negative and its bias is +0.48, so it lights up where there is no ink. A positive bias is why some maps glow faintly on an empty background.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 250 124" alt="A 4 by 4 map becomes 2 by 2: the largest value of each block, 3, 1, 0 and 4">
+    <path class="t-vector" d="M44 14h24v24h-24zM92 38h24v24h-24zM20 62h24v24h-24zM92 86h24v24h-24z" /><text x="32" y="30" text-anchor="middle">1</text><text x="56" y="30" text-anchor="middle">3</text><text x="80" y="30" text-anchor="middle">0</text><text x="104" y="30" text-anchor="middle">0</text><text x="32" y="54" text-anchor="middle">0</text><text x="56" y="54" text-anchor="middle">2</text><text x="80" y="54" text-anchor="middle">0</text><text x="104" y="54" text-anchor="middle">1</text><text x="32" y="78" text-anchor="middle">0</text><text x="56" y="78" text-anchor="middle">0</text><text x="80" y="78" text-anchor="middle">2</text><text x="104" y="78" text-anchor="middle">0</text><text x="32" y="102" text-anchor="middle">0</text><text x="56" y="102" text-anchor="middle">0</text><text x="80" y="102" text-anchor="middle">1</text><text x="104" y="102" text-anchor="middle">4</text><path class="ink-3 thin" d="M20 14h96M20 38h96M20 62h96M20 86h96M20 110h96M20 14v96M44 14v96M68 14v96M92 14v96M116 14v96" /><path class="ink" d="M20 14h96v96h-96zM68 14v96M20 62h96" /><path class="ink" d="M132 62H164M156 56 164 62 156 68" /><path class="t-vector" d="M180 38h48v48h-48z" /><text x="192" y="54" text-anchor="middle">3</text><text x="216" y="54" text-anchor="middle">1</text><text x="192" y="78" text-anchor="middle">0</text><text x="216" y="78" text-anchor="middle">4</text><path class="ink-3 thin" d="M180 38h48M180 62h48M180 86h48M180 38v48M204 38v48M228 38v48" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Stack">
+The 8 pooled maps are the 8 input **channels** of the second layer (the gray image has one channel; a color photo has three). Its 16 filters slide over all 8 channels at once. Each has 3 × 3 weights per input map, 72 in all, so it can ask for combinations: "a top edge here and a right edge next to it" is a corner.
+
+One value of a second-layer map depends on an 8 × 8 area of the original image. That is how small patterns compose into larger ones. Switch the piece at the top to "After pooling" and you see the 16 final maps of 7 × 7.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 310 116" alt="Eight maps feed sixteen maps, and one of them can stand for a corner">
+    <path class="t-vector" d="M20 20h44v44h-44zM28 28h44v44h-44zM36 36h44v44h-44z" /><path class="ink thin" d="M20 20h44v44h-44zM28 28h44v44h-44zM36 36h44v44h-44z" /><path class="ink" d="M96 54H132M124 48 132 54 124 60" /><path class="t-vector" d="M150 26h28v28h-28zM158 34h28v28h-28zM166 42h28v28h-28zM174 50h28v28h-28z" /><path class="ink thin" d="M150 26h28v28h-28zM158 34h28v28h-28zM166 42h28v28h-28zM174 50h28v28h-28z" /><text x="50" y="104" text-anchor="middle">8 maps</text><text x="176" y="104" text-anchor="middle">16 maps</text><path class="s-vector" style="stroke-width: 4" data-draw="stroke" pathLength="1" d="M256 74V38H292" /><path class="ink" d="M212 54H242M234 48 242 54 234 60" /><text x="270" y="104" text-anchor="middle">a corner</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Decide">
+Those 784 numbers go into one ordinary linear layer that produces 10 <Term id="logit">logits</Term>, one per digit, and <Term id="softmax">softmax</Term> turns them into probabilities.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kvector{784} \to 10 \to \kprob{p_0, \dots, p_9}`}
+    legend={[
+      { kind: 'vector', text: 'the numbers in the final maps, 16 × 7 × 7', symbol: '784' },
+      { kind: 'prob', text: 'the chance of each digit', symbol: 'p' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Nobody designed the 24 filters. They started as random numbers and were shaped by <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful. Map 4 is different: its weights are almost all negative and its bias is +0.48, so it glows faintly where there is no ink. That bias is why some maps glow on an empty background.
 
 ## Code
 
-The loop from the example, with nothing hidden. One patch in, one number out:
+<Walkthrough label="The layers in code">
+<WalkStep title="One filter">
+The loop from the example, with nothing hidden. One patch in, one number out.
 
-<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="correlate" />
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="correlate" />
+</Fragment>
+</WalkStep>
+<WalkStep title="A layer">
+It runs that loop once per filter and per input map. Notice the shape of `weight`: every filter has one 3 × 3 slice for each input channel.
 
-A layer runs that loop once per filter and per input map. Notice the shape of `weight`: every filter has one 3 × 3 slice for each input channel.
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="conv2d" />
+</Fragment>
+</WalkStep>
+<WalkStep title="ReLU and pooling">
+ReLU is one line, and pooling is a reshape and a `max`.
 
-<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="conv2d" />
-
-ReLU is one line, and pooling is a reshape and a `max`:
-
-<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="relu_pool" />
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="relu_pool" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
@@ -86,16 +181,69 @@ In PyTorch the whole network is four layers. The tests check that `conv2d` above
 
 <CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/model.py" region="model" />
 
-Trained for 6 <Term id="epoch">epochs</Term> (6 passes over the 60,000 MNIST training digits, 26 seconds on 4 CPU cores, no GPU), it classifies 98.61% of the 10,000 test digits correctly. The 139 it gets wrong include some it is very sure about: press "Show a mistake" in the piece.
+Training took 6 <Term id="epoch">epochs</Term>: 6 passes over the 60,000 MNIST training digits, 26 seconds on 4 CPU cores, no GPU.
+
+<Stats>
+  <Stat value="98.61%" label="of the 10,000 test digits classified correctly" kind="prob" />
+  <Stat
+    value="139"
+    label="wrong, some with great confidence: press “Show a mistake” in the piece"
+  />
+</Stats>
 
 ## Pitfalls
 
-- **"Convolution" here is not the convolution of a math textbook.** That one flips the filter before sliding it. Deep learning libraries do not flip: strictly, they compute a cross-correlation. Since the weights are learned, the flip would change nothing.
-- **A convolutional network is not shift-proof.** The feature maps move with the digit, but the last linear layer has a separate weight for every position. On test digits moved 2 pixels to the right this network is still right 97.8% of the time, at 4 pixels 91.3%, at 6 pixels 57.9%. Even that is not all pooling's doing: the training digits were moved at random by up to 2 pixels, so the network practiced for this. That is why the piece centers your drawing first, as MNIST digits are centered.
-- **It always answers.** Softmax makes the ten probabilities sum to 1, whatever the input. Clear the pad: for a blank image the network says "1" with 71%. A confident answer is not evidence that the question made sense.
-- **Check the output size.** With padding $p$ and stride $s$ (how far the filter moves per step), a side of length $n$ becomes $\lfloor (n + 2p - 3)/s \rfloor + 1$ for a 3 × 3 filter, with the division rounded down. Most shape errors in a CNN come from getting this wrong before the linear layer.
+<Tiles>
+<Tile mark="pitfall" title="Expecting the convolution of a math textbook">
+That one flips the filter before sliding it. Deep learning libraries do not flip: strictly, they compute a cross-correlation. Since the weights are learned, the flip would change nothing.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A filter with an L shape, and the same filter turned by half a turn">
+    <path class="f-param" d="M80 24h24v24h-24zM80 48h24v24h-24zM80 72h24v24h-24zM104 72h24v24h-24zM128 72h24v24h-24z" /><path class="ink-3 thin" d="M80 24h72M80 48h72M80 72h72M80 96h72M80 24v72M104 24v72M128 24v72M152 24v72" /><path class="ink" d="M180 60H220M212 54 220 60 212 66" /><path class="f-param" d="M248 24h24v24h-24zM272 24h24v24h-24zM296 24h24v24h-24zM296 48h24v24h-24zM296 72h24v24h-24z" /><path class="ink-3 thin" d="M248 24h72M248 48h72M248 72h72M248 96h72M248 24v72M272 24v72M296 24v72M320 24v72" /><text x="116" y="118" text-anchor="middle">deep learning</text><text x="284" y="118" text-anchor="middle">textbook</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Thinking it is shift-proof">
+The feature maps move with the digit, but the last linear layer has a separate weight for every position. That is why the piece centers your drawing first, as MNIST digits are centered. Even the tolerance it has is not all pooling's doing: the training digits were moved at random by up to 2 pixels, so the network practiced for this.
+
+<Fragment slot="visual">
+
+| Digit moved right by | Still right |
+| -------------------- | ----------- |
+| 2 pixels             | 97.8%       |
+| 4 pixels             | 91.3%       |
+| 6 pixels             | 57.9%       |
+
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting an answer to a blank page">
+Softmax makes the ten probabilities sum to 1, whatever the input. Clear the pad: for a blank image the network says "1" with 71%. A confident answer is not evidence that the question made sense.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="An empty image goes in and the answer 1, with 71 percent, comes out">
+    <path class="ink" d="M60 26h78v78h-78z" /><path class="ink" d="M160 65H206M198 59 206 65 198 71" /><path class="hair" d="M226 76H346" /><path class="f-prob" data-draw="fade" d="M226 62h85v14h-85z" />
+    <text class="strong" x="226" y="52">“1”: 71%</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Getting the output size wrong">
+With padding $p$ and stride $s$ (how far the filter moves per step), this is the new side for a 3 × 3 filter and a side of length $n$, with the division rounded down. Most shape errors in a CNN come from getting this wrong before the linear layer.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\left\lfloor \frac{n + 2p - 3}{s} \right\rfloor + 1`} />
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Slide a small filter over an image by hand and read the feature map it gives.
+- Explain why sharing weights saves millions of parameters.
+- Say what pooling forgets, and why the network still depends on where the digit is.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -146,8 +294,7 @@ Trained for 6 <Term id="epoch">epochs</Term> (6 passes over the 60,000 MNIST tra
   <Fragment slot="solution">
     Layer 1: 784 positions × 8 filters × 9 weights = 56,448 (a few less at the border, where
     part of the filter lies on zeros). Layer 2: 196 positions × 16 filters × 72 weights =
-    225,792. The second layer costs four times as much although its maps are four times smaller,
-    because each of its filters reads all 8 input maps.
+    225,792. The second layer costs four times as much although its maps are four times smaller, because it has twice as many filters and each one reads 8 input maps instead of 1: 2 × 8 ÷ 4 = 4.
   </Fragment>
 </Exercise>
 

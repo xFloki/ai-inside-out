@@ -872,7 +872,7 @@
   .sub {
     font-size: var(--fs-sub);
     line-height: calc(var(--fs-sub) + 3px);
-    color: var(--text-3);
+    color: var(--text-2);
     white-space: nowrap;
   }
   .label + .sub {

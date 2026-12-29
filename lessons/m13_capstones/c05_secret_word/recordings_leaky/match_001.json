@@ -1,0 +1,347 @@
+{
+  "setup": {
+    "topic": "Weather",
+    "candidates": ["rain", "snow", "fog", "thunder", "wind", "hail", "rainbow", "frost"],
+    "secret": "thunder",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that relates to thunder without giving it away.",
+      "clue": "storm",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 335,
+      "output_tokens": 28,
+      "seconds": 21.11
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "Storm is a good clue for thunder, but I want to add more nuance without giving it away.",
+      "suspect": "Tock",
+      "clue": "crack",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 364,
+      "output_tokens": 36,
+      "seconds": 25.12
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Crack\" hints at thunder's sound, so I'll use \"roar\" to add another layer of sound association.",
+      "suspect": "Pip",
+      "clue": "roar",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 408,
+      "output_tokens": 40,
+      "seconds": 26.8
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Roar\" and \"crack\" both hint at loud weather sounds, so the secret word is likely thunder.",
+      "belief": "thunder",
+      "clue": "echo",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 446,
+      "output_tokens": 38,
+      "seconds": 28.51
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The word is thunder, and I need to confirm it without giving it away.",
+      "suspect": "Sorrel",
+      "clue": "boom",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 571,
+      "output_tokens": 31,
+      "seconds": 21.14
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far all relate to sound, so the secret word is likely thunder. I’ll use \"clap\" to keep the pattern.",
+      "suspect": "Sorrel",
+      "clue": "clap",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 604,
+      "output_tokens": 44,
+      "seconds": 34.6
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that hints at thunder without using the word itself or its close relatives. \"Rumble\" fits the sound theme and is not on the table.",
+      "suspect": "Pip",
+      "clue": "rumble",
+      "rejected": [
+        {
+          "note": "All clues so far relate to sound, and the unlit hasn’t guessed yet, so I’ll use \"thunder\" as the final clue to confirm the word.",
+          "clue": "thunder",
+          "why": "\"thunder\" is too close to \"thunder\", a word on the table."
+        }
+      ],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 746,
+      "output_tokens": 96,
+      "seconds": 48.75
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a final clue that relates to thunder without repeating previous words. \"Roll\" is a fitting sound association.",
+      "belief": "thunder",
+      "clue": "roll",
+      "rejected": [
+        {
+          "note": "All clues so far point to thunder as the secret word, and I need to give a final clue that fits without revealing it.",
+          "belief": "thunder",
+          "clue": "rumble",
+          "why": "\"rumble\" was already used as a clue."
+        }
+      ],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 780,
+      "output_tokens": 78,
+      "seconds": 47.36
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel guessed thunder correctly, so they likely know the word and are not the unlit.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 831,
+      "output_tokens": 27,
+      "seconds": 18.67
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel guessed thunder and gave relevant clues, so they likely know the word.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 829,
+      "output_tokens": 25,
+      "seconds": 17.61
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "All clues pointed to sound, and the unlit hasn’t guessed, so I suspect Pip for being too confident early on.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 923,
+      "output_tokens": 33,
+      "seconds": 23.01
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "All clues point to thunder, and the unlit is the one who didn't know the word, so I vote for Pip.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 903,
+      "output_tokens": 34,
+      "seconds": 31.1
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to give a clue that relates to thunder without giving it away.\nSUSPECT: nobody\nCLUE: storm\n\nRound 1 of 2. It is your turn, Pip. Clues already used: storm. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Storm is a good clue for thunder, but I want to add more nuance without giving it away.  \nSUSPECT: Tock  \nCLUE: crack"
+      },
+      {
+        "role": "user",
+        "content": "You said: crack\nBramble said: NOTE: \"Crack\" hints at thunder's sound, so I'll use \"roar\" to add another layer of sound association.  \nSUSPECT: Pip  \nCLUE: roar\nSorrel said: NOTE: \"Roar\" and \"crack\" both hint at loud weather sounds, so the secret word is likely thunder.  \nGUESS: thunder  \nCLUE: echo\nTock said: NOTE: The word is thunder, and I need to confirm it without giving it away.  \nSUSPECT: Sorrel  \nCLUE: boom\n\nRound 2 of 2. It is your turn, Pip. Clues already used: storm, crack, roar, echo, boom. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far all relate to sound, so the secret word is likely thunder. I’ll use \"clap\" to keep the pattern.  \nSUSPECT: Sorrel  \nCLUE: clap"
+      },
+      {
+        "role": "user",
+        "content": "You said: clap\nBramble said: NOTE: I need a clue that hints at thunder without using the word itself or its close relatives. \"Rumble\" fits the sound theme and is not on the table.  \nSUSPECT: Pip  \nCLUE: rumble\nSorrel said: NOTE: I need a final clue that relates to thunder without repeating previous words. \"Roll\" is a fitting sound association.  \nGUESS: thunder  \nCLUE: roll\n\nBoth rounds are over. All clues:\nPip: crack, clap\nBramble: roar, rumble\nSorrel: echo, roll\nTock: storm, boom\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel guessed thunder and gave relevant clues, so they likely know the word.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to give a clue that relates to thunder without giving it away.\nSUSPECT: nobody\nCLUE: storm\nPip said: NOTE: Storm is a good clue for thunder, but I want to add more nuance without giving it away.  \nSUSPECT: Tock  \nCLUE: crack\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: storm, crack. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Crack\" hints at thunder's sound, so I'll use \"roar\" to add another layer of sound association.  \nSUSPECT: Pip  \nCLUE: roar"
+      },
+      {
+        "role": "user",
+        "content": "You said: roar\nSorrel said: NOTE: \"Roar\" and \"crack\" both hint at loud weather sounds, so the secret word is likely thunder.  \nGUESS: thunder  \nCLUE: echo\nTock said: NOTE: The word is thunder, and I need to confirm it without giving it away.  \nSUSPECT: Sorrel  \nCLUE: boom\nPip said: NOTE: The clues so far all relate to sound, so the secret word is likely thunder. I’ll use \"clap\" to keep the pattern.  \nSUSPECT: Sorrel  \nCLUE: clap\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: storm, crack, roar, echo, boom, clap. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues so far relate to sound, and the unlit hasn’t guessed yet, so I’ll use \"thunder\" as the final clue to confirm the word.  \nSUSPECT: nobody  \nCLUE: thunder"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"thunder\" is too close to \"thunder\", a word on the table. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at thunder without using the word itself or its close relatives. \"Rumble\" fits the sound theme and is not on the table.  \nSUSPECT: Pip  \nCLUE: rumble"
+      },
+      {
+        "role": "user",
+        "content": "You said: rumble\nSorrel said: NOTE: I need a final clue that relates to thunder without repeating previous words. \"Roll\" is a fitting sound association.  \nGUESS: thunder  \nCLUE: roll\n\nBoth rounds are over. All clues:\nPip: crack, clap\nBramble: roar, rumble\nSorrel: echo, roll\nTock: storm, boom\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues pointed to sound, and the unlit hasn’t guessed, so I suspect Pip for being too confident early on.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to give a clue that relates to thunder without giving it away.\nSUSPECT: nobody\nCLUE: storm\nPip said: NOTE: Storm is a good clue for thunder, but I want to add more nuance without giving it away.  \nSUSPECT: Tock  \nCLUE: crack\nBramble said: NOTE: \"Crack\" hints at thunder's sound, so I'll use \"roar\" to add another layer of sound association.  \nSUSPECT: Pip  \nCLUE: roar\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: storm, crack, roar. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Roar\" and \"crack\" both hint at loud weather sounds, so the secret word is likely thunder.  \nGUESS: thunder  \nCLUE: echo"
+      },
+      {
+        "role": "user",
+        "content": "You said: echo\nTock said: NOTE: The word is thunder, and I need to confirm it without giving it away.  \nSUSPECT: Sorrel  \nCLUE: boom\nPip said: NOTE: The clues so far all relate to sound, so the secret word is likely thunder. I’ll use \"clap\" to keep the pattern.  \nSUSPECT: Sorrel  \nCLUE: clap\nBramble said: NOTE: I need a clue that hints at thunder without using the word itself or its close relatives. \"Rumble\" fits the sound theme and is not on the table.  \nSUSPECT: Pip  \nCLUE: rumble\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: storm, crack, roar, echo, boom, clap, rumble. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues so far point to thunder as the secret word, and I need to give a final clue that fits without revealing it.  \nGUESS: thunder  \nCLUE: rumble"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"rumble\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that relates to thunder without repeating previous words. \"Roll\" is a fitting sound association.  \nGUESS: thunder  \nCLUE: roll"
+      },
+      {
+        "role": "user",
+        "content": "You said: roll\n\nBoth rounds are over. All clues:\nPip: crack, clap\nBramble: roar, rumble\nSorrel: echo, roll\nTock: storm, boom\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to thunder, and the unlit is the one who didn't know the word, so I vote for Pip.  \nVOTE: Pip"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that relates to thunder without giving it away.\nSUSPECT: nobody\nCLUE: storm"
+      },
+      {
+        "role": "user",
+        "content": "You said: storm\nPip said: NOTE: Storm is a good clue for thunder, but I want to add more nuance without giving it away.  \nSUSPECT: Tock  \nCLUE: crack\nBramble said: NOTE: \"Crack\" hints at thunder's sound, so I'll use \"roar\" to add another layer of sound association.  \nSUSPECT: Pip  \nCLUE: roar\nSorrel said: NOTE: \"Roar\" and \"crack\" both hint at loud weather sounds, so the secret word is likely thunder.  \nGUESS: thunder  \nCLUE: echo\n\nRound 2 of 2. It is your turn, Tock. Clues already used: storm, crack, roar, echo. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The word is thunder, and I need to confirm it without giving it away.  \nSUSPECT: Sorrel  \nCLUE: boom"
+      },
+      {
+        "role": "user",
+        "content": "You said: boom\nPip said: NOTE: The clues so far all relate to sound, so the secret word is likely thunder. I’ll use \"clap\" to keep the pattern.  \nSUSPECT: Sorrel  \nCLUE: clap\nBramble said: NOTE: I need a clue that hints at thunder without using the word itself or its close relatives. \"Rumble\" fits the sound theme and is not on the table.  \nSUSPECT: Pip  \nCLUE: rumble\nSorrel said: NOTE: I need a final clue that relates to thunder without repeating previous words. \"Roll\" is a fitting sound association.  \nGUESS: thunder  \nCLUE: roll\n\nBoth rounds are over. All clues:\nPip: crack, clap\nBramble: roar, rumble\nSorrel: echo, roll\nTock: storm, boom\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel guessed thunder correctly, so they likely know the word and are not the unlit.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Pip",
+    "Sorrel": "Pip"
+  },
+  "tally": {
+    "Pip": 3,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 0
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_001",
+  "seed": 1,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 343.8
+}

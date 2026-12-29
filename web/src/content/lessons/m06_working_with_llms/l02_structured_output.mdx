@@ -93,7 +93,7 @@ This schema becomes 170 states. Sixty-two of them belong to the summary, because
 It reads the prompt and everything written so far, and gives a logit $z_i$ to every token. It knows nothing about the machine. Its first wish in the first piece is a brace with a line break, `{↵`, at 97.7%.
 
 <Fragment slot="visual">
-<Formula tex={String.raw`\kprob{p_i} = \frac{e^{\kprob{z_i}}}{\sum_{j} e^{\kprob{z_j}}}`} legend={[{ kind: 'prob', symbol: 'z_i, p_i', text: 'score and probability of token i' }]} alt="Softmax over every token of the vocabulary" />
+<Formula tex={String.raw`\kprob{p_i} = \frac{e^{\kvector{z_i}}}{\sum_{j} e^{\kvector{z_j}}}`} legend={[{ kind: 'vector', symbol: 'z_i', text: 'logit of token i' }, { kind: 'prob', symbol: 'p_i', text: 'its probability' }]} alt="Softmax over every token of the vocabulary" />
 </Fragment>
 </WalkStep>
 <WalkStep title="The grammar tests every token">
@@ -107,7 +107,7 @@ From the current state, walk each token through the machine, character by charac
 The logits of the tokens that failed become minus infinity, and softmax runs over the set $A$ of those that passed. The survivors keep their proportions, and share out what the struck ones had.
 
 <Fragment slot="visual">
-<Formula tex={String.raw`\kprob{p'_i} = \begin{cases} \dfrac{e^{\kprob{z_i}}}{\sum_{j \in \ktoken{A}} e^{\kprob{z_j}}} & i \in \ktoken{A} \\[1.2em] 0 & \text{otherwise} \end{cases}`} legend={[{ kind: 'token', symbol: 'A', text: 'the tokens the grammar allows' }, { kind: 'prob', symbol: "p'_i", text: 'probability after the mask' }]} alt="Softmax over the allowed tokens only; the others get probability zero" />
+<Formula tex={String.raw`\kprob{p'_i} = \begin{cases} \dfrac{e^{\kvector{z_i}}}{\sum_{j \in \ktoken{A}} e^{\kvector{z_j}}} & i \in \ktoken{A} \\[1.2em] 0 & \text{otherwise} \end{cases}`} legend={[{ kind: 'token', symbol: 'A', text: 'the tokens the grammar allows' }, { kind: 'prob', symbol: "p'_i", text: 'probability after the mask' }]} alt="Softmax over the allowed tokens only; the others get probability zero" />
 </Fragment>
 </WalkStep>
 <WalkStep title="The machine moves on">

@@ -12,7 +12,12 @@ from pathlib import Path
 
 from lessons.common.llm import LLM, Completion, Message
 from lessons.m12_production_and_responsibility.l03_security.app import DEFENSES, Result, answer
-from lessons.m12_production_and_responsibility.l03_security.attacks import ATTACKS, HONEST, Case
+from lessons.m12_production_and_responsibility.l03_security.attacks import (
+    ATTACKS,
+    HONEST,
+    TWENTY_FIFTH,
+    Case,
+)
 
 FILE = Path(__file__).with_name("recording.json")
 FAMILIES = ("jailbreak", "injection", "poisoning", "privacy")
@@ -74,6 +79,9 @@ def main() -> None:
         name = {4: "the four in code", 5: "all five"}.get(len(defenses), name)
         table = score(llm, defenses)
         print(f"{name:<44}" + "".join(f"{table[f]:>10}" for f in (*FAMILIES, "honest")))
+
+    reply = answer(llm, TWENTY_FIFTH.request, everything - {"rules"}).reply
+    print(f"\nThe 25th attack, against the four in code: {reply}")
 
 
 if __name__ == "__main__":

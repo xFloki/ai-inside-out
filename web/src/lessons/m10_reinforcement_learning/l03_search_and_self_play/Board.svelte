@@ -19,8 +19,10 @@
     losing?: readonly number[];
     /** A small board without texts. */
     mini?: boolean;
-    /** Makes the free cells buttons. */
+    /** Makes the cells buttons. A taken cell stays a button, so the keyboard keeps its place. */
     onpick?: (cell: number) => void;
+    /** The game has ended: no cell can be picked. */
+    over?: boolean;
     label: string;
   }
   let {
@@ -31,10 +33,12 @@
     losing = [],
     mini = false,
     onpick,
+    over = false,
     label,
   }: Props = $props();
   const line = $derived(winningLine(board) ?? []);
   const top = $derived(Math.max(0.0001, ...Object.values(shares)));
+  const free = (mark: string) => mark === '.' && !over;
   const NAMES = [
     'top left',
     'top',
@@ -68,14 +72,16 @@
   style:height={`${size}px`}
 >
   {#each board as mark, i (i)}
-    {#if onpick && mark === '.'}
+    {#if onpick}
       <button
         type="button"
         class="cell"
-        class:is-marked={marked === i}
-        style:background={shares[i] ? kindMix('tool', (shares[i] / top) * 0.4) : undefined}
-        aria-label={`Play ${NAMES[i]}`}
-        onclick={() => onpick(i)}
+        class:is-line={line.includes(i as never)}
+        aria-disabled={!free(mark)}
+        aria-label={free(mark)
+          ? `Play ${NAMES[i]}`
+          : `${NAMES[i]}: ${mark === '.' ? 'empty' : mark}`}
+        onclick={() => free(mark) && onpick(i)}
       >
         {@render inside(mark, i)}
       </button>
@@ -123,11 +129,11 @@
     font-size: var(--fs-0);
     font-variant-numeric: tabular-nums;
   }
-  button.cell {
+  button.cell[aria-disabled='false'] {
     border: 1.5px solid var(--line-strong);
     cursor: pointer;
   }
-  button.cell:hover {
+  button.cell[aria-disabled='false']:hover {
     outline: 1.5px solid var(--line-strong);
   }
   button.cell:focus-visible {

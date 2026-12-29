@@ -117,3 +117,5 @@ is drawn, step through a beam search, and read the same prompt at nine temperatu
 
 - Holtzman et al., [_The Curious Case of Neural Text Degeneration_](https://arxiv.org/abs/1904.09751) (2020): top-p.
 - Keskar et al., [_CTRL_](https://arxiv.org/abs/1909.05858) (2019): the repetition penalty.
+- Fan, Lewis and Dauphin, [_Hierarchical Neural Story Generation_](https://arxiv.org/abs/1805.04833) (2018): top-k.
+- Hugging Face, [_Generation strategies_](https://huggingface.co/docs/transformers/generation_strategies): the same settings as arguments of `generate()`.

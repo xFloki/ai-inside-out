@@ -29,7 +29,7 @@ def build() -> dict:
     for question, trace in zip(QUESTIONS, runs, strict=True):
         answers.append(
             {
-                "question": question.text,
+                "question": find(trace, "request").attributes["question"],  # already redacted
                 "truth": question.truth,
                 "right": question.right,
                 "answer": find(trace, "model").attributes["output"],
