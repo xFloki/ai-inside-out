@@ -54,26 +54,37 @@
 
   const pos = $derived(Math.min(RES, Math.max(0, toPos(value))));
 
-  function handle(event: Event) {
-    value = fromPos(Number((event.currentTarget as HTMLInputElement).value));
+  function set(next: number) {
+    if (next === value) return;
+    value = next;
     oninput?.(value);
   }
 
-  // The native key step would be 1% of the track, which is less than one step of a slider
-  // with few stops: the arrow keys would seem dead. Move by at least one step instead.
-  const DIRECTION: Record<string, number> = {
-    ArrowRight: 1,
-    ArrowUp: 1,
-    ArrowLeft: -1,
-    ArrowDown: -1,
-  };
-  function handleKey(event: KeyboardEvent) {
-    const direction = DIRECTION[event.key];
-    if (!direction || log || event.ctrlKey || event.metaKey || event.altKey) return;
+  function handle(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    set(fromPos(Number(input.value)));
+    // When the value snaps back to the step it was on, the thumb must snap back too.
+    input.value = String(pos);
+  }
+
+  /** Arrow keys move one `step` (a hundredth of the scale with `log`), Page Up/Down ten. */
+  function onkeydown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const moves: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowUp: 1,
+      ArrowLeft: -1,
+      ArrowDown: -1,
+      PageUp: 10,
+      PageDown: -10,
+    };
+    const move = moves[event.key];
+    if (!move) return;
     event.preventDefault();
-    const steps = Math.max(1, Math.round((max - min) / 100 / step));
-    value = fromPos(toPos(value + direction * steps * step));
-    oninput?.(value);
+    const next = log
+      ? fromPos(toPos(value) + (move * RES) / 100)
+      : (Math.round(value / step) + move) * step;
+    set(Math.min(max, Math.max(min, Number(next.toFixed(10)))));
   }
 </script>
 
@@ -96,7 +107,7 @@
     value={pos}
     {disabled}
     oninput={handle}
-    onkeydown={handleKey}
+    {onkeydown}
     aria-valuetext={format(value)}
   />
 </label>

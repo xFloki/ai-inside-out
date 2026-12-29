@@ -2,7 +2,9 @@
 
 > Module 4, The transformer · lesson 3 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/position/)
 
-Why order needs encoding, and three ways to do it: sinusoidal, learned and RoPE.
+You see why attention cannot tell "dog bites man" from "man bites dog", and build the three usual
+fixes: a fixed table of sines and cosines, a learned table, and RoPE, which rotates queries and
+keys.
 
 ## What is here
 

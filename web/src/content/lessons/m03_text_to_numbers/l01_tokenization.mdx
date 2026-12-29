@@ -32,13 +32,13 @@ new token, so common words become one token and everything else is spelled from 
 
 ## Intuition
 
-A <Term id="token" /> is one piece of text that the model treats as a unit, and a
-
-<Term id="tokenizer" /> is the program that cuts text into tokens and gives each one a number, its
-id. The list of all tokens it knows is its <Term id="vocabulary" />.
+A <Term id="token" /> is one piece of text that the model treats as a unit. The program that cuts
+text into tokens and gives each one a number, its id, is a <Term id="tokenizer" />. The list of
+all tokens it knows is its <Term id="vocabulary" />.
 
 Take the text in the piece above: "low" 5 times, "lower" 2 times, "newest" 6 times and "widest" 3
-times. Start with one token per letter and count every pair of neighbors:
+times. Start with one token per character, spaces included (the piece draws a space as `·`):
+94 tokens. Count every pair of neighbors:
 
 | Pair    | Where it occurs               | Count |
 | ------- | ----------------------------- | ----- |
@@ -49,8 +49,7 @@ times. Start with one token per letter and count every pair of neighbors:
 
 `e` `s` wins (it was seen before `s` `t`), so every `e` `s` becomes one new token, `es`. Count
 again: now `es` `t` is on top with 9, and it becomes `est`. Two more merges give `lo` and then
-`low`. After 4 merges the 94 tokens of the text are down to 62, and the most common word is a
-single token.
+`low`. After 4 merges the 94 tokens of the text are down to 62, and `low` is a single token.
 
 Now give this tiny tokenizer a word it never saw, "lowest". It has no token for the whole word,
 but it has `low` and `est`, so the word comes out as 2 tokens. That is the answer to the question
@@ -60,9 +59,10 @@ The two simpler ways of cutting text both fail somewhere. Try them here.
 
 <TokenizerPlayground client:visible />
 
-One token per character needs a small vocabulary but turns "antidisestablishmentarianism" into 28
-tokens. One token per word is short, but the vocabulary never ends, and a typo such as "tokenzier"
-has no id at all. Merged pieces sit in between.
+One token per character needs a small vocabulary for one language (Tiny Shakespeare uses 65
+different characters) but turns "antidisestablishmentarianism" into 28 tokens. One token per word
+is short, but the vocabulary never ends, and a typo such as "tokenzier" has no id at all. Merged
+pieces, called subwords, sit in between.
 
 ## Inside
 
@@ -78,14 +78,16 @@ space: "the low tide" becomes `the`, `·low`, `·tide` (the dot stands for a spa
 cross a chunk border. This is why `low` and `·low` are different tokens.
 
 **3. Count pairs and merge the winner.** With $\text{count}(a, b)$ the number of times token $a$
-is directly followed by token $b$ in the training text, merge number $i$ glues the pair
+is directly followed by token $b$ in the training text, merge number $i$, counting from 0, glues
+the pair
 
 $$
 (a^\ast, b^\ast) = \arg\max_{(a,\,b)} \text{count}(a, b)
 $$
 
-into a new token with id $256 + i$. Repeat $M$ times and the vocabulary has $256 + M$ tokens. The
-only thing training produces is the ordered list of merges.
+into a new token with id $256 + i$. The first merge makes id 256, as in the piece at the top.
+Repeat $M$ times and the vocabulary has $256 + M$ tokens. The only thing training produces is the
+ordered list of merges.
 
 <CompressionCurve client:visible />
 
@@ -105,9 +107,11 @@ special end-of-text token: 50,257 ids. The "GPT-2" setting of the playground run
 encoder on the merge list OpenAI published, and the export script refuses to write the data unless
 the ids match the real tokenizer on every test sentence.
 
-Other models differ in the training text and in details. BERT's WordPiece lowercases the text and
-marks pieces inside a word with `##`. Qwen3, a 2025 model family, uses BPE with 151,669 tokens
-learned from text in many languages.
+Other models differ in the training text and in details. BERT, a 2018 model from Google, uses a
+related method called WordPiece. The version shown here, `bert-base-uncased`, lowercases the text
+and strips accents first, marks pieces inside a word with `##`, and falls back to `[UNK]` when it
+has no piece. Qwen3, a 2025 model family, uses BPE learned from text in many languages: 151,669
+tokens, 26 of them special.
 
 <TokenizerComparison client:visible />
 
@@ -119,8 +123,11 @@ Russian it takes 172 tokens with GPT-2 and 49 with Qwen3.
 
 ## Code
 
-Training is three small functions. Look at `train_bpe`: the loop body is count, pick the maximum,
-merge, and the result is only the list of merges.
+Training is three small functions. They lean on two helpers from the same file: `pretokenize`
+cuts the text into chunks with a regular expression, and `to_bytes` turns a chunk into a list of
+single-byte tokens. Look at `train_bpe`: the loop body is count, pick the maximum, merge, and the
+result is only the list of merges. Each distinct chunk is stored once with its count, so a word
+that occurs 10,000 times is merged once, not 10,000 times.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l01_tokenization/bpe.py"
@@ -130,7 +137,8 @@ merge, and the result is only the list of merges.
 
 Encoding replays that list. Notice `min(..., key=rank)` in `encode_chunk`: among the pairs
 present, the one learned earliest is applied first, and the loop stops when no learned pair is
-left.
+left. `decode` joins the bytes of all tokens before it reads them as text, for the reason given
+under Pitfalls.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l01_tokenization/bpe.py"
@@ -138,8 +146,11 @@ left.
   title="Encode and decode"
 />
 
-**With real libraries.** Nobody trains or runs BPE in plain Python in production. The `tokenizers`
-library does the same job in Rust, and loading the tokenizer of a published model is one line.
+### With real libraries
+
+Nobody trains or runs BPE in plain Python in production. The `tokenizers` library does the same
+job in Rust, and loading the tokenizer of a published model is one line. `compare.py` uses it to
+check the lesson's own encoder against the real GPT-2.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l01_tokenization/compare.py"
@@ -153,8 +164,9 @@ library does the same job in Rust, and loading the tokenizer of a published mode
   <Term id="context-window" /> and its price are measured in tokens. GPT-2 averages about 3.3
   characters per token on Shakespeare, but under 1 on the Russian sentence above. Count with the
   model's own tokenizer.
-- **Thinking a token is a word.** `hello`, `·Hello` and `·HELLO` are different tokens with
-  unrelated ids. A leading space, a capital letter or a typo changes the pieces.
+- **Thinking a token is a word.** `hello`, `·hello` and `·Hello` are three different GPT-2 tokens
+  with unrelated ids (31373, 23748, 18435), and `·HELLO` is not a token at all: it becomes `·HELL`
+  and `O`. A leading space, a capital letter or a typo changes the pieces.
 - **Expecting the model to see letters or digits.** GPT-2 reads "3.14159" as `3`, `.`, `14`,
   `159`. Spelling, counting letters and arithmetic are harder for a model than they look, because
   the pieces hide the characters.
@@ -216,7 +228,7 @@ library does the same job in Rust, and loading the tokenizer of a published mode
     'Word tokenizers and WordPiece need an unknown token. Byte-level BPE does not have one.',
     'ü is 2 bytes in UTF-8, and every byte is a token.',
     '',
-    'A tokenizer never changes the text: decoding the ids must give back exactly what went in.',
+    'Byte-level BPE never changes the text: decoding gives back exactly what went in. BERT in the comparison above does drop the accent, because it cleans the text first.',
   ]}
 />
 
@@ -240,7 +252,7 @@ text and compare the characters per token.
 
 - Sennrich, Haddow and Birch, _Neural Machine Translation of Rare Words with Subword Units_
   (2016), [arXiv:1508.07909](https://arxiv.org/abs/1508.07909). The paper that brought BPE to
-  language models. Its Algorithm 1 is the training loop of this page as a short Python listing.
+  neural networks for text, there for machine translation. Its Algorithm 1 is the training loop of this page as a short Python listing.
 - Radford et al., _Language Models are Unsupervised Multitask Learners_ (2019). The GPT-2 paper.
   Section 2.2 explains why it works on bytes instead of Unicode characters.
 - Andrej Karpathy, [minbpe](https://github.com/karpathy/minbpe). A compact BPE with exercises,

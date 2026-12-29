@@ -48,17 +48,48 @@ Read these files before writing a component, and copy their patterns:
 - **Hover.** Every data view has a hover layer: a tooltip on the mark under the pointer (bars,
   cells, dots) or a crosshair with a tooltip (lines). Hit targets larger than the marks.
 - **Width.** Works from 360px to 1100px. No horizontal overflow at 360px.
+- **Grid.** Views with their own axes set `<Piece grid={false}>`, so the backdrop does not fight them.
+- **Local custom properties** are prefixed with the component's name (`--heatmap-gap`): a bare
+  `--gap` leaks into nested components.
 - **Keyboard.** Every control is reachable with Tab and operable with the keyboard, with a
   visible focus ring (`outline: var(--focus)`). Give SVG views `role="img"` and an `aria-label`
   that says what is shown.
-- **Motion.** It explains a change of state or it is removed. Honour `prefers-reduced-motion`.
+- **Motion.** It explains a change of state or it is removed. Honor `prefers-reduced-motion`.
+
+## Exercises
+
+Hands-on checks live in `exercises/`. They sit on paper, in the reading column, with
+`client:visible` in MDX. Each needs an `id` that is unique on the page (`m03-l02-first-merge`).
+
+| Use          | When the learner should…                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `Predict`    | commit to a guess before seeing the result. Best just before a surprise.                                    |
+| `OrderSteps` | rebuild a process from memory. Best after a flow diagram or a scene.                                        |
+| `FillCode`   | write the one line that matters. One to three blanks, never boilerplate.                                    |
+| `Goal`       | work a piece's controls towards a target. It goes in the piece's `readout`, with no client directive.       |
+| `Quiz`       | choose between explanations. Wrong options are real misconceptions, each with its own `explanations` entry. |
+| `Exercise`   | do something outside the page (run the Python, change it), with a hint and a solution.                      |
+
+A lesson has at least one of the first four, and a `questions.ts` with two or three questions for
+the module test (`/<module>/test/`); its format is at the top of `exercises/questions.ts`.
+
+- **Saved progress.** An exercise is done when the learner solves it (`Predict`: when they
+  commit). `Shell.svelte` saves that through `exercises/progress.ts`, in this browser only. The
+  root element carries `data-exercise="<id>"`, which is how the page counts its exercises.
+- **Start away from the goal.** A `Goal` that is already met on load does not complete itself.
+- **A new exercise type** renders through `Shell.svelte`, marks answers with `Marks.svelte`
+  (shape first, hue second), keeps half-done answers in `sessionStorage` and offers the answer
+  only after two failed tries.
+- Text props take `backticks` for code. `<code>` and `<pre>` inside an exercise body are restyled
+  by the page, so draw a code block with `div` and `span` as `FillCode` does.
 
 ## Gallery demo
 
 Each kit component has `demos/NN-name.demo.svelte`. It exports
 `meta = { name, group, summary, usage }` from a `<script module>` block (groups: "Frame and time",
-"Data views", "Controls", "Prose") and renders the component inside a
-`<Piece id="kit-…" data="illustrative">` with realistic, AI-flavoured demo data.
+"Data views", "Controls", "Prose", "Exercises") and renders the component inside a
+`<Piece id="kit-…" data="illustrative">` with realistic, AI-flavored demo data. Exercises
+other than `Goal` render straight on paper, in a `max-width: var(--w-text)` wrapper.
 
 ## Checking your work
 

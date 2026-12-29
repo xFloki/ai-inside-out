@@ -35,8 +35,10 @@ def gradient_descent(
     ws, bs, losses = [w], [b], [mse_loss(x, y, w, b)]
     # region: gradient_descent
     for _ in range(steps):
-        grad_w, grad_b = gradients(x, y, w, b)  # which way is uphill, and how steep
-        w = w - lr * grad_w  # step the other way
+        # Which way is uphill, and how steep.
+        grad_w, grad_b = gradients(x, y, w, b)
+        # Step the other way.
+        w = w - lr * grad_w
         b = b - lr * grad_b
         ws.append(w)
         bs.append(b)

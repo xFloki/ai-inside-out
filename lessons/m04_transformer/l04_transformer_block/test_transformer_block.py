@@ -190,3 +190,27 @@ def test_our_blocks_with_gpt2_weights_reproduce_gpt2():
     assert torch.allclose(logits, reference.logits[0], atol=1e-3)
     stored = read_json(export.LESSON, "stream")["sentences"][2]
     assert stored["tokens"] == [model.tokenizer.decode([i]) for i in ids]
+
+
+@pytest.mark.slow
+@pytest.mark.network
+def test_the_last_two_blocks_dilute_the_answer_instead_of_erasing_it():
+    """The page explains why " Mary" falls from 99.8% to 68%: the stream grows, so the final
+    LayerNorm divides by more. Read with the size it had after block 10, the last stream still
+    says " Mary"."""
+    from lessons.m04_transformer.l04_transformer_block.gpt2_stream import SENTENCES, GPT2Stream
+
+    model = GPT2Stream()
+    stream = model.run(model.encode(SENTENCES[0][1]))["stream"][:, -1]  # (13, d_model) last token
+    mary = model.tokenizer.encode(" Mary")[0]
+    centered = stream - stream.mean(dim=-1, keepdim=True)
+    size = stream.std(dim=-1, unbiased=False)  # (13,) what LayerNorm divides by
+
+    def chance(depth: int, size_from: int) -> float:
+        normalized = model.ln_f.weight * centered[depth] / size[size_from] + model.ln_f.bias
+        return torch.softmax(normalized @ model.wte.T, dim=-1)[mary].item()
+
+    assert chance(10, 10) == pytest.approx(0.998, abs=0.002)
+    assert chance(12, 12) == pytest.approx(0.677, abs=0.005)
+    assert chance(12, 10) > 0.99  # what blocks 11 and 12 wrote, without the growth
+    assert chance(10, 12) < 0.5  # the growth alone, without what they wrote

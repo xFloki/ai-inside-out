@@ -6,10 +6,12 @@
   import { onMount } from 'svelte';
   import { Piece, Segmented } from '@kit';
   import { loadData } from '@core/data';
+  import { fmt, fmtPct } from '@core/format';
   import { LESSON, type AnalogiesFile } from './data';
 
   const HEIGHT = 340;
   const PAD = 40;
+  const LINE = 15;
   const TITLES: Record<string, string> = {
     capital: 'country → capital',
     gender: 'male → female',
@@ -46,11 +48,52 @@
       // The line stops where the head begins.
       const base = { x: to.x - ux * 12, y: to.y - uy * 12 };
       const head = `${to.x},${to.y} ${base.x - uy * 5},${base.y + ux * 5} ${base.x + uy * 5},${base.y - ux * 5}`;
-      // Labels go on the far side of each end, away from the arrow.
-      const down = to.y > from.y ? 1 : -1;
-      out.push({ a: figure.words[i], b: figure.words[i + 1], from, to, base, head, down });
+      out.push({ a: figure.words[i], b: figure.words[i + 1], from, to, base, head });
     }
     return out;
+  });
+
+  /**
+   * One label per word. Each takes the free spot closest to its point, starting on the side
+   * away from the arrow, so that no two labels overlap and none covers a point.
+   */
+  const labels = $derived.by(() => {
+    const ends = arrows.flatMap((arrow) => [
+      { word: arrow.a, at: arrow.from, away: arrow.to.y > arrow.from.y ? -1 : 1 },
+      { word: arrow.b, at: arrow.to, away: arrow.to.y > arrow.from.y ? 1 : -1 },
+    ]);
+    const placed: { word: string; x: number; y: number; w: number }[] = [];
+    for (const end of ends.toSorted((p, q) => p.at.x - q.at.x)) {
+      const w = end.word.length * 7.4;
+      const side = w / 2 + 9;
+      // Offsets of the label's center from the point, nearest first.
+      const spots: [number, number][] = [];
+      for (const rows of [1, 2, 3, 4]) {
+        spots.push([0, end.away * rows * LINE], [0, -end.away * rows * LINE]);
+        if (rows === 1) spots.push([side, 0], [-side, 0]);
+        spots.push([side, end.away * rows * LINE], [-side, end.away * rows * LINE]);
+        spots.push([side, -end.away * rows * LINE], [-side, -end.away * rows * LINE]);
+      }
+      let spot = { x: end.at.x, y: end.at.y + end.away * LINE };
+      for (const [dx, dy] of spots) {
+        const x = end.at.x + dx;
+        const y = end.at.y + dy;
+        const inside = x - w / 2 > 2 && x + w / 2 < width - 2 && y > 12 && y < HEIGHT - 8;
+        const clearOfLabels = placed.every(
+          (p) => Math.abs(p.y - y) >= LINE - 1 || Math.abs(p.x - x) >= (p.w + w) / 2 + 4,
+        );
+        const clearOfPoints = ends.every(
+          (other) =>
+            other === end || Math.abs(other.at.y - y) >= 9 || Math.abs(other.at.x - x) >= w / 2 + 5,
+        );
+        if (inside && clearOfLabels && clearOfPoints) {
+          spot = { x, y };
+          break;
+        }
+      }
+      placed.push({ word: end.word, ...spot, w });
+    }
+    return placed;
   });
 </script>
 
@@ -86,28 +129,16 @@
           />
           <polygon class="head" points={arrow.head} />
           <circle class="from" cx={arrow.from.x} cy={arrow.from.y} r="3.5" />
-          <text
-            class="word"
-            x={arrow.from.x}
-            y={arrow.from.y + (arrow.down > 0 ? -9 : 17)}
-            text-anchor="middle"
-          >
-            {arrow.a}
-          </text>
-          <text
-            class="word"
-            x={arrow.to.x}
-            y={arrow.to.y + (arrow.down > 0 ? 17 : -9)}
-            text-anchor="middle"
-          >
-            {arrow.b}
-          </text>
+        {/each}
+        {#each labels as label (label.word)}
+          <text class="word" x={label.x} y={label.y + 4} text-anchor="middle">{label.word}</text>
         {/each}
       </svg>
     </div>
     <p class="note">
-      16 real vectors with 300 numbers each, flattened to the 2 directions that keep most of their
-      spread. Some of the pattern is lost in the flattening.
+      16 real vectors, drawn on their 2 main axes, which keep {fmtPct(figure.explained, 0)} of the spread.
+      The picture flatters the pattern: measured in all 300 dimensions, two of these steps have a cosine
+      similarity of {fmt(figure.offset_cosine_mean, 2)} on average, not 1.
     </p>
   {/if}
 

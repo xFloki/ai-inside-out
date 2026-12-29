@@ -1,0 +1,80 @@
+---
+/**
+ * Palette: the seven data colors and what each one stands for, shown as lit
+ * marks on an instrument-dark band. On this site a hue always means a kind of
+ * data, so this is also the legend of the whole course.
+ */
+import { DATA_KINDS, KIND_MEANING, type DataKind } from '@kit/kinds';
+
+const NAME: Record<DataKind, string> = {
+  token: 'Tokens',
+  vector: 'Vectors',
+  attention: 'Attention',
+  param: 'Parameters',
+  grad: 'Loss and gradients',
+  prob: 'Probabilities',
+  tool: 'Tools',
+};
+---
+
+<ul class="palette on-instrument">
+  {DATA_KINDS.map((kind) => (
+    <li style={`--k: var(--c-${kind})`}>
+      <span class="lamp" aria-hidden="true" />
+      <span class="name">{NAME[kind]}</span>
+      <span class="meaning">{KIND_MEANING[kind]}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .palette {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--inst-bg);
+    border: 1px solid var(--inst-edge);
+    border-radius: var(--r-inst);
+    box-shadow: var(--inst-shadow);
+    color: var(--text);
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin: 0;
+    padding: var(--sp-4);
+    box-shadow: 0 0 0 0.5px var(--inst-edge);
+  }
+  @media (min-width: 40rem) {
+    .palette {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .palette {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+  .lamp {
+    width: 100%;
+    height: 6px;
+    margin-bottom: var(--sp-3);
+    border-radius: 3px;
+    background: var(--k);
+    box-shadow: 0 0 18px -2px color-mix(in oklab, var(--k) 70%, transparent);
+  }
+  .name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    font-weight: 600;
+  }
+  .meaning {
+    font-size: var(--fs-0);
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+</style>

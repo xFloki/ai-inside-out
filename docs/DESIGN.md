@@ -166,13 +166,14 @@ to the code** that produced what is shown.
 Import from `@kit` in Svelte files and from `@kit/prose` in MDX. Each source file starts with a
 usage example and documents every prop; the gallery shows them live.
 
-| Group          | Components                                                                                                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| Frame and time | `Piece`, `Scene`, `Step`, `Scrolly`, class `Timeline`, helper `phase`                                          |
-| Data views     | `Heatmap`, `TokenStrip`, `BarList`, `LineChart`, `Scatter`, `NetworkDiagram`, `FlowDiagram`, `Axes`, `Tooltip` |
-| Controls       | `Slider`, `Toggle`, `Segmented`, `Button`, `Readout`, `Legend`                                                 |
-| Prose (MDX)    | `Callout`, `Term`, `Figure`, `Exercise`, `CodeFromRepo`, and `Quiz` (an island: `client:visible`)              |
-| Helpers        | `ElementSize`, `kindVar`, `kindMix`, `signMix`, `readToken`, `kindColor`, `onThemeChange`, `registerPiece`     |
+| Group          | Components                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Frame and time | `Piece`, `Scene`, `Step`, `Scrolly`, class `Timeline`, helper `phase`                                            |
+| Data views     | `Heatmap`, `TokenStrip`, `BarList`, `LineChart`, `Scatter`, `NetworkDiagram`, `FlowDiagram`, `Axes`, `Tooltip`   |
+| Controls       | `Slider`, `Toggle`, `Segmented`, `Button`, `Readout`, `Legend`                                                   |
+| Prose (MDX)    | `Callout`, `Term`, `Figure`, `Exercise`, `CodeFromRepo`                                                          |
+| Exercises      | `Quiz`, `Predict`, `OrderSteps`, `FillCode` (islands: `client:visible`), `Goal` (inside a `Piece`), `ModuleTest` |
+| Helpers        | `ElementSize`, `kindVar`, `kindMix`, `signMix`, `readToken`, `kindColor`, `onThemeChange`, `registerPiece`       |
 
 Which view for which job:
 

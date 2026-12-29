@@ -91,4 +91,11 @@ describe('buildSteps', () => {
     expect(masked.values[1][0]).not.toBeNull();
     expect(open.values[0][1]).not.toBeNull();
   });
+
+  it('prints blend weights finely enough that the terms add up to the result', () => {
+    // The example of the page: "cat" takes home 0.107×(−1) + 0.893×2.5 ≈ 2.13.
+    const line = steps[5].explain('out', 1, 1);
+    expect(line).toContain('0.107×(−1) + 0.893×2.5');
+    expect(line).toContain('≈ 2.13');
+  });
 });

@@ -24,8 +24,8 @@ around it? Below, watch where GPT-2 looks when it reads "it". Press play.
 
 ## The idea in one sentence
 
-<Term id="attention">Attention</Term> lets every token ask a question, score all the other tokens by
-how well they answer it, and take home a blend of what they offer, weighted by those scores.
+<Term id="attention">Attention</Term> lets every token ask a question, score the tokens it can see
+by how well they answer it, and take home a blend of what they offer, weighted by those scores.
 
 ## Intuition
 
@@ -46,7 +46,8 @@ multiply query and key number by number and add up:
 | because | $[-2, -2]$       | $-4$                          |
 
 This <Term id="dot-product">dot product</Term> is large when two vectors point the same way, so
-"animal" is the best match. A dictionary would now return the entry for "animal" and nothing else.
+"animal" is the best match. A real dictionary would raise a `KeyError`, since no key equals
+$[1, 1]$. A more forgiving one would return the best match, "animal", and nothing else.
 Attention turns the four numbers into four weights that sum to 1 and returns that mix of all four
 entries. Here the weights are 0.93, 0.05, 0.01 and 0.003, after one scaling step that "Inside"
 explains.
@@ -123,8 +124,9 @@ piece at the top, layers and heads are counted from 0, as research papers do.
 - **Layer 9, head 9** looks from the final "to" back at "Mary", with 0.67. That is the name the
   sentence has not repeated, and GPT-2 goes on to predict `" Mary"` with probability 0.68.
 - **Layer 5, head 5**, on the second "urs" of "Dursley", looks at "ley" with 0.98: the token that
-  followed "urs" the first time. On a sentence with no repetition it parks 0.98 of its weight on
-  the start token, a marker that the model sees before the first word.
+  followed "urs" the first time. In the "animal" sentence, which repeats nothing of the kind,
+  "tired" parks 0.98 of its weight on the start token, a marker that the model sees before the
+  first word.
 
 In GPT-2 a token can look only at itself and at the tokens before it. The next lesson says why.
 That limits what the first head can know: when GPT-2 reads "it", it has not seen "tired" yet. Change
@@ -147,12 +149,13 @@ one row per query, one column per key.
   title="Attention from scratch"
 />
 
-For contrast, the strict dictionary is the same score followed by `argmax` instead of softmax.
+For contrast, a lookup that keeps only the best match is the same score followed by `argmax`
+instead of softmax.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l01_attention_intuition/attention.py"
   region="hard_lookup"
-  title="A dictionary keeps only the best match"
+  title="A lookup that keeps only the best match"
 />
 
 ### With real libraries
@@ -160,7 +163,9 @@ For contrast, the strict dictionary is the same score followed by `argmax` inste
 You rarely write attention yourself, but you can ask any model for its
 weights. In `transformers`, `output_attentions=True` returns one tensor per layer. Stacked, and
 with the batch axis dropped, they have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i`
-puts on tokens 0 to `i`. This function produced every number in the piece at the top.
+puts on tokens 0 to `i`. This function produced every number in the piece at the top. To compute
+attention instead of reading it, PyTorch has `F.scaled_dot_product_attention`. A test checks that
+it gives the same output as our three lines, and the next lesson uses it.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l01_attention_intuition/gpt2_traces.py"

@@ -163,6 +163,14 @@ doctor checks the headings):
 7. **Check yourself**: 3 to 5 `Quiz` or `Exercise` items.
 8. **Go deeper**: verified papers and resources.
 
+**Not a wall of text.** The page follows [PATTERNS.md](PATTERNS.md): the idea sentence in a
+`KeyIdea`, the steps of a mechanism in a `Walkthrough`, the main formula in a `Formula`, pitfalls in
+`Tiles`. **Any process with more than two steps gets a diagram** (`Pipeline` on the page,
+`FlowDiagram` or a `Scene` in a piece); a paragraph that lists steps is not enough.
+
+Links to other lessons use `LessonLink` from `@kit/prose`, never `lessonHref()` or a relative path:
+it stays plain text until the target page is published, so no page ships a dead link.
+
 Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | `core` |
 `advanced`), `prerequisites` (lesson ids), `status` (`draft` | `ready` | `reviewed`), `updated`.
 

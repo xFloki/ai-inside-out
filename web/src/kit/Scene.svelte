@@ -441,4 +441,18 @@
       display: none;
     }
   }
+  /* On a phone one row leaves the scrubber about 80px. It gets a row of its own,
+     above the buttons, and the position moves to the right end of the button row. */
+  @media (max-width: 30rem) {
+    .transport {
+      flex-wrap: wrap;
+    }
+    .scrub {
+      order: -1;
+      flex: 1 0 100%;
+    }
+    .where {
+      margin-left: auto;
+    }
+  }
 </style>

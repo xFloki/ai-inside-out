@@ -1,0 +1,325 @@
+---
+title: Build a GPT
+summary: A complete GPT with 826,368 parameters that learns to write like Shakespeare, running in your browser with every activation open to inspection.
+module: m04_transformer
+order: 5
+block: B04
+level: core
+prerequisites: [m04_transformer/l04_transformer_block]
+status: ready
+updated: 2026-12-29
+---
+
+import Quiz from '@kit/Quiz.svelte';
+import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import GptLab from '@lessons/m04_transformer/l05_build_a_gpt/GptLab.svelte';
+import TrainingStory from '@lessons/m04_transformer/l05_build_a_gpt/TrainingStory.svelte';
+import Anatomy from '@lessons/m04_transformer/l05_build_a_gpt/Anatomy.svelte';
+
+Can 826,368 numbers learn to write? The model below is a real GPT, small enough to run in this
+page. It was trained for 38 minutes on 4 CPU cores, on the plays of Shakespeare, one character at a
+time. Nothing
+is recorded: your browser computes every character as you watch, and you can open the model at
+any of them.
+
+<GptLab client:visible />
+
+## The idea in one sentence
+
+A GPT is a stack of identical <Term id="transformer">transformer</Term> blocks trained on one
+task, predicting the next <Term id="token">token</Term>, and it writes by making that prediction
+over and over.
+
+## Intuition: one question, asked again and again
+
+The model only ever answers one question: given the text so far, which character comes next? Its
+answer is not a character. It is a probability for each of the 65 characters it knows (the
+letters, a few punctuation marks, the space and the line break).
+
+Sometimes the answer is nearly certain. After `thou ar`, the trained model gives `t` a
+probability of 99.7%. Sometimes it is open. After `ROMEO:` and a line break, a speech can start
+in many ways, and the model spreads its bet: `I` 12.4%, `T` 12.1%, `W` 11.6%, `A` 8.9%. Type both
+prompts into the lab above and you will see these numbers.
+
+Writing is that question in a loop. Pick one character from the probabilities, add it to the
+text, ask again. The lab does this when you press Write.
+
+Training is the same question on text where the answer is known. Take 128 characters of real
+Shakespeare. At every position the model predicts the next character while the causal mask hides
+the rest, so one window is 128 questions answered at once. The
+
+<Term id="loss">loss</Term> says how surprised the model was by the real answers, and
+<Term id="gradient-descent">gradient descent</Term> turns all 826,368 parameters a little so that it
+is less surprised next time. Nobody tells the model what a word is, or that names are followed by a
+colon. Everything you see it do comes from that one pressure.
+
+## Inside: from characters to probabilities and back
+
+Every part was built in the earlier lessons of this module. Here they become one function.
+
+**In.** Each character becomes its id (`R` is 30, `O` is 27) and each id picks a row of the
+
+<Term id="embedding">embedding</Term> table `wte`. The position picks a row of a second table,
+`wpe`, and the two are added. Position $t$ of the
+<Term id="residual-stream">residual stream</Term> starts as
+
+$$
+\mathbf{x}_t = \text{wte}[c_t] + \text{wpe}[t]
+$$
+
+a vector of 128 numbers that says which character this is and where it sits.
+
+**Through.** Four [transformer blocks](../transformer-block/) follow. Each one reads the stream
+and adds to it twice, first with attention and then with its <Term id="mlp">MLP</Term>:
+
+$$
+\mathbf{x} \leftarrow \mathbf{x} + \text{Attention}(\text{LN}(\mathbf{x})), \qquad
+\mathbf{x} \leftarrow \mathbf{x} + \text{MLP}(\text{LN}(\mathbf{x}))
+$$
+
+Attention is the only step where positions exchange information. The MLP then works on each
+position alone. Nothing is ever overwritten, only added, which is why the lab can show you the
+stream after each of the 8 additions.
+
+**Out.** One last layer normalization, then a matrix with one row per character turns the vector
+at each position into 65 <Term id="logit">logits</Term>, and
+
+<Term id="softmax">softmax</Term> turns those into probabilities:
+
+$$
+\mathbf{p}_t = \mathrm{softmax}\big(W_U \, \text{LN}(\mathbf{x}_t)\big), \qquad
+\mathcal{L} = -\frac{1}{T} \sum_{t=1}^{T} \log p_t(c_{t+1})
+$$
+
+The loss is the average of minus the log of the probability given to the character that really
+came next. A model that knows nothing gives each character $1/65$, a loss of $\ln 65 = 4.17$. Our
+untrained model starts at 4.22. After training it reaches 1.48 on text it never saw, which is the
+loss of giving the right character a probability of 23% every time.
+
+Where the 826,368 parameters live:
+
+| Part                                     | Shape                                | Parameters |
+| ---------------------------------------- | ------------------------------------ | ---------: |
+| Token embedding `wte`                    | 65 × 128                             |      8,320 |
+| Position embedding `wpe`                 | 128 × 128                            |     16,384 |
+| Attention, in each of 4 blocks           | 4 matrices of 128 × 128, plus biases |     66,048 |
+| MLP, in each of 4 blocks                 | 128 → 512 → 128, plus biases         |    131,712 |
+| Layer normalization, in each of 4 blocks | 2 × (128 + 128)                      |        512 |
+| Final layer normalization                | 128 + 128                            |        256 |
+| Output matrix $W_U$                      | 65 × 128                             |      8,320 |
+
+The four blocks hold 793,088 of them, 96%. The model has no other memory: whatever it knows about
+English is in these numbers.
+
+### What training changes
+
+The architecture is the same at step 0 and at step 8,000. Only the numbers differ. Here is the
+same prompt, written with the same random choices, at 9 moments of training.
+
+<TrainingStory client:visible />
+
+The order in which things appear is the order of how easy they are to predict. First comes how
+often each character occurs (step 25: spaces and line breaks arrive at a believable rate, between
+letters that are still random). Then the shape of a play
+(step 100: capital letters and a colon at the start of a line). Then syllables you could
+pronounce (step 500: "wit wick sere"). From step 1,000 on, most words are real and speakers have
+names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and
+the loss on the training text pulls away below it.
+
+### What it learned
+
+You can measure what the trained numbers do. The piece below averages over 5,120 characters of
+unseen text.
+
+<Anatomy client:visible />
+
+Block 1 has a head that puts 100% of its attention on the character just before and another that
+puts 99% on the one before that. Together with head 1 they hand every position its last three
+characters: the model has built its own window of recent letters. In block 2, head 4 spends 66%
+of its attention on line breaks, which are only 4.2% of the text. A line break tells it whether
+it is inside a speaker's name or inside a speech. The heads of blocks 3 and 4 spread their
+attention widely and have no simple description.
+
+The bars on the right read the stream early, as the lab does in its "if it stopped here" column.
+With the embedding alone the guess is right 10% of the time. After 4 blocks it is right 57% of
+the time. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an
+attention step (2 or 3 points). Attention fetches the evidence, and the MLP turns it into a
+better guess.
+
+## Code
+
+The model is one class. The forward pass is the three steps above, in the same order.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l05_build_a_gpt/model.py"
+  region="gpt"
+  title="The whole model: embed, run the blocks, read out"
+/>
+
+Training repeats five lines 8,000 times. Each step draws 32 windows of 128 characters, so the
+loss is an average over 4,096 predictions.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l05_build_a_gpt/train.py"
+  region="training_loop"
+  title="One training step"
+/>
+
+Writing is a loop around the forward pass. Notice the first line of the loop: the model never sees
+more than its last 128 characters.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l05_build_a_gpt/model.py"
+  region="generate"
+  title="Writing, one token at a time"
+/>
+
+The folder also holds `inference.py`, the same forward pass in plain NumPy with every
+intermediate value kept, and the browser runs a TypeScript port of it. A test compares the three
+on the same input.
+
+With real libraries you would not write the model class. Our five numbers are a valid
+configuration of the GPT-2 class in Hugging Face Transformers. `with_transformers.py` copies our
+trained parameters into it and gets the same logits, to within 0.000001.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l05_build_a_gpt/with_transformers.py"
+  region="hf_config"
+  title="The same model as a GPT-2 configuration"
+/>
+
+GPT-2 small is this code with larger numbers: 12 blocks, 12 heads, vectors of 768 numbers, a
+vocabulary of 50,257 tokens and 124 million parameters.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="It sounds like Shakespeare, so it understands Shakespeare">
+  It gets the next character right 57% of the time, which is enough for real words and the rhythm of
+  a play. Read a full sample: the sentences mean nothing. Fluency is what next-token prediction buys
+  first.
+</Callout>
+
+<Callout kind="pitfall" title="Judging the model by its training loss">
+  At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. The gap is the model
+  starting to memorize its 1 million training characters. Only the second number says how well it
+  predicts.
+</Callout>
+
+<Callout kind="pitfall" title="Reading the early guess as what the model believes">
+  The output matrix was trained to read the stream after the last block. Pointing it at an earlier
+  stop is a useful lens, and a rough one. A wrong early guess does not mean the information is
+  missing there.
+</Callout>
+
+<Callout kind="note" title="The model in this page is rounded">
+  The page loads each parameter as one byte (int8) instead of four, 0.8 MB per checkpoint. On the
+  same unseen windows the loss is 1.448 before and after rounding.
+</Callout>
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="gpt-first-loss"
+  question="Before training, the loss is 4.22. Where does that number come from?"
+  options={[
+    'It is the number of blocks plus a small error',
+    'The model gives each of the 65 characters about the same probability, and ln 65 is 4.17',
+    'It is the learning rate at step 0 times the batch size',
+  ]}
+  answer={1}
+  explain="Random parameters give logits close to zero, so every character gets about 1/65. The loss is minus the log of the probability of the right character: `-ln(1/65) = 4.17`. The small difference is the randomness of the initial parameters."
+  explanations={[
+    'The loss does not depend on the number of blocks at the start. Think about which probability an untrained model gives to the right character.',
+    '',
+    'The learning rate changes how far each step moves, not the value of the loss.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="gpt-thou-art"
+  question="In the lab, type `thou ar` as the prompt, leave Training at step 8,000 and click the last character. In the column 'if it stopped here', after which sublayer is `t` the top guess for the first time?"
+  options={[
+    'After the embedding',
+    'After the attention of block 1',
+    'After the MLP of block 2',
+    'Only after the MLP of block 4',
+  ]}
+  answer={2}
+  explain="The embedding guesses `s` and block 1 guesses `d`. After the MLP of block 2 the top guess is `t` with 30%, after block 3 it is 95%, and the final answer is 99.7%."
+  explanations={[
+    'With the embedding alone the model only knows the current character, `r`. Its top guess there is `s`.',
+    'Block 1 gathers the last few characters, but its top guess is still `d`.',
+    '',
+    'The last block makes the model nearly certain, but `t` is already on top earlier.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="gpt-where-parameters"
+  question="Which part holds the most parameters?"
+  options={[
+    'The two embedding tables',
+    'The attention matrices of the 4 blocks',
+    'The MLPs of the 4 blocks',
+    'The output matrix',
+  ]}
+  answer={2}
+  explain="Each MLP has 131,712 parameters, twice as many as the attention of its block (66,048). The 4 MLPs hold 526,848 of the 826,368 parameters, 64%."
+/>
+
+<Exercise title="Find the 8,320 missing parameters" difficulty="practice">
+  Run the comparison with Hugging Face Transformers:
+
+```bash
+uv run python -m lessons.m04_transformer.l05_build_a_gpt.with_transformers
+```
+
+The Hugging Face model reports 818,048 parameters and ours has 826,368, yet both produce the
+same logits. Where did 8,320 parameters go?
+
+  <Fragment slot="hint">8,320 is 65 × 128. Two matrices in the table above have that shape.</Fragment>
+  <Fragment slot="solution">
+    GPT-2 uses one matrix twice: as the token embedding on the way in and as the output matrix on
+    the way out. A GPT-2 of our size therefore has 8,320 fewer parameters, and that is the number
+    the script prints for it. Our model keeps two separate matrices, so before copying our
+    numbers the script gives the Hugging Face model an output matrix of its own.
+  </Fragment>
+</Exercise>
+
+<Exercise title="Train it yourself, for 2 minutes" difficulty="stretch">
+  Train for 500 steps instead of 8,000. The script prints the loss as it goes and lets the model
+  write a few lines at the end:
+
+```bash
+uv run python -m lessons.m04_transformer.l05_build_a_gpt.train --steps 500
+```
+
+It ends at a loss of about 2.20 on unseen text. Step 500 of the full run, in the scene above,
+was already at 2.10. Same model, same data, same 500 steps: what differs?
+
+  <Fragment slot="hint">Look at `learning_rate` in `train.py`. It depends on `max_steps`.</Fragment>
+  <Fragment slot="solution">
+    The learning rate warms up and then slides down to a tenth of its peak by the last step. In
+    the short run that slide is squeezed into 500 steps, so most of them are taken with a smaller
+    learning rate than the full run uses at the same point, and the model moves less far.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Vaswani et al., [_Attention Is All You Need_](https://arxiv.org/abs/1706.03762) (2017). The
+  transformer. A GPT keeps only its decoder half, without the attention to an encoder.
+- Radford et al., _Language Models are Unsupervised Multitask Learners_ (OpenAI, 2019). The GPT-2
+  paper: the layout used here, with layer normalization before each sublayer. The sizes of
+  GPT-2 small quoted above are from its
+  [model card](https://huggingface.co/openai-community/gpt2).
+- Andrej Karpathy, [nanoGPT](https://github.com/karpathy/nanoGPT) and the lecture
+  [_Let's build GPT: from scratch, in code, spelled out_](https://karpathy.ai/zero-to-hero.html).
+  The same model on the same data, built step by step on video.
+- nostalgebraist, [_interpreting GPT: the logit lens_](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens)
+  (2020). Where the idea of reading the residual stream early comes from.
+- Next: [Generation](../generation/) takes the probabilities this model produces and looks at
+  every way of choosing from them.

@@ -31,7 +31,6 @@
     source: number | null;
   }
 
-  const ROW = 26;
   const STEP_SECONDS = 2;
   const SHORT_NAMES: Record<string, string> = {
     animal: 'it',
@@ -105,9 +104,12 @@
   const focus = $derived(attention ? headFocus(attention, source) : null);
   const top = $derived(weights ? weights.indexOf(Math.max(...weights)) : null);
 
-  // Lines draw in at the start of each tour step while it plays (and while it is filmed).
+  // Lines draw in at the start of each tour step while it plays (and while it is filmed). The
+  // first step starts complete, so that a film opens on the picture and not on an empty one.
   const reveal = $derived(
-    manual || !(tl.playing || capturing) ? 1 : easeOut(clamp(tl.stepT * 2.5, 0, 1)),
+    manual || tl.step === 0 || !(tl.playing || capturing)
+      ? 1
+      : easeOut(clamp(tl.stepT * 2.5, 0, 1)),
   );
 
   const lines = $derived.by(() => {
@@ -121,6 +123,21 @@
     }
     return out;
   });
+
+  /** Opacity of a line. With one token selected, a small but real weight stays visible. */
+  function ink(weight: number): number {
+    if (source === null) return 0.75 * weight;
+    return weight < 0.05 ? weight : 0.25 + 0.75 * weight;
+  }
+
+  /** What to add to the caption when most of the weight sits on the start token. */
+  function onStart(from: number, weight: number): string {
+    if (from === 0) return ', itself. It is the first token, so it can see nothing else.';
+    if (from === 1) return ', the start token, the only one before it.';
+    return weight >= PARKED
+      ? ', the start token. This head found nothing it was looking for.'
+      : ', the start token, and spreads the rest over the words.';
+  }
 
   function label(token: string): string {
     return token === info?.model.start_token ? '‹start›' : showWhitespace(token);
@@ -143,6 +160,8 @@
     tl.reset();
   }
 
+  // Rows are tighter on a phone, so that the lines and the play button are closer together.
+  const ROW = $derived(box.width < 120 ? 22 : 26);
   const y = (index: number) => (index + 0.5) * ROW;
   const CELL = 19;
   const GRID_PAD = 22;
@@ -198,7 +217,7 @@
                     stroke="var(--c-attention)"
                     stroke-width={1 + 3 * line.weight}
                     stroke-linecap="round"
-                    stroke-opacity={(source === null ? 0.75 : 1) * line.weight * reveal}
+                    stroke-opacity={ink(line.weight) * reveal}
                   />
                 {/each}
               </svg>
@@ -288,9 +307,7 @@
           <p class="note">
             Layer {view.layer}, head {view.head}: “{label(tokens[source])}” puts
             {fmt(weights[top], 2)} of its attention on “{label(tokens[top])}”{top === 0
-              ? weights[0] >= PARKED
-                ? ', the start token. This head found nothing it was looking for.'
-                : ', the start token, and spreads the rest over the words.'
+              ? onStart(source, weights[0])
               : '.'}
           </p>
         {:else}
@@ -451,7 +468,7 @@
   }
   .bar {
     flex: none;
-    width: 3.2rem;
+    width: 5.5rem;
     height: 8px;
   }
   .bar::after {

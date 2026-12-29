@@ -153,6 +153,38 @@ def test_exported_data_is_consistent():
         assert fading[cell][0] == pytest.approx(1.0)
         assert fading[cell][20] < 0.01
     assert fading["lstm"][20] > 10 * fading["rnn"][20]  # the LSTM remembers further back
+    # The page says the RNN keeps about 62% per character, and that at 40 back the LSTM is
+    # about 15,000 times ahead.
+    assert fading["rnn"][10] ** (1 / 10) == pytest.approx(0.62, abs=0.02)
+    assert 10_000 < fading["lstm"][40] / fading["rnn"][40] < 20_000
+
+
+def test_each_model_has_a_unit_that_tracks_spaces():
+    """Nobody asked for one: it is found in the trained models and exported with its numbers."""
+    models = read_json(export.LESSON, "models")
+    for cell in CELLS:
+        unit = models["cells"][cell]["space_unit"]
+        assert 0 <= unit["unit"] < 64
+        assert abs(unit["correlation"]) > 0.5
+        assert unit["mean_after_space"] * unit["mean_elsewhere"] < 0  # opposite signs
+    rnn = models["cells"]["rnn"]["space_unit"]
+    assert rnn["unit"] == 12
+    assert rnn["mean_after_space"] == pytest.approx(-0.90, abs=0.01)
+    assert rnn["mean_elsewhere"] == pytest.approx(0.43, abs=0.01)
+
+
+def test_the_lstm_reaches_back_to_the_start_of_the_line_at_the_comma():
+    """The quiz on the page: after "I have a daughter," the first character leads for the LSTM."""
+    models = read_json(export.LESSON, "models")
+    influence = read_tensors(export.LESSON, "influence")
+    text = models["presets"][0]["text"]
+    t = text.index(",")
+    assert t + 1 == 18
+    lstm = influence["lstm/0"][t, : t + 1]
+    rnn = influence["rnn/0"][t, : t + 1]
+    assert lstm.argmax() == 0
+    assert (lstm >= 0.1 * lstm.max()).sum() == 14
+    assert rnn[0] / rnn.max() < 0.001
 
 
 @pytest.mark.slow

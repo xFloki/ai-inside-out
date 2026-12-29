@@ -55,7 +55,8 @@ def self_attention(
         scores = np.where(mask, scores, -np.inf)  # forbidden pairs can never win
     weights = softmax(scores, axis=-1)  # (T, T) every row sums to 1
     output = weights @ v  # (T, d_head) each token's blend of values
-    return {"q": q, "k": k, "v": v, "scores": scores, "weights": weights, "output": output}
+    steps = {"q": q, "k": k, "v": v}
+    return steps | {"scores": scores, "weights": weights, "output": output}
 
 
 # endregion
@@ -68,13 +69,14 @@ def multi_head_attention(
     w_o: np.ndarray,
     mask: np.ndarray | None = None,
 ) -> dict:
-    """Run several heads side by side, glue their outputs together, and mix them with w_o.
+    """Run several heads, glue their outputs side by side, and mix them with w_o.
 
     heads  one {"w_q", "w_k", "w_v"} per head, each matrix (d_model, d_head)
     w_o    (n_head * d_head, d_model)
     """
     steps = [self_attention(x, h["w_q"], h["w_k"], h["w_v"], mask) for h in heads]
-    concat = np.concatenate([s["output"] for s in steps], axis=-1)  # (T, n_head * d_head)
+    outputs = [s["output"] for s in steps]  # n_head times (T, d_head)
+    concat = np.concatenate(outputs, axis=-1)  # (T, n_head * d_head)
     output = concat @ w_o  # (T, d_model) back to the width of the input
     return {"heads": steps, "concat": concat, "output": output}
 

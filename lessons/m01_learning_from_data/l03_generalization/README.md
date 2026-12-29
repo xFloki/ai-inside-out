@@ -2,7 +2,8 @@
 
 > Module 1, Learning from data · lesson 3 · [open the interactive page](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/)
 
-Overfitting, train/validation/test splits, bias and variance, and regularization.
+You fit polynomials of degree 0 to 14 to 15 noisy points and see why the training error cannot tell
+you which one to keep, and what can.
 
 ![A polynomial fitted to 15 points as its degree rises from 0 to 14: the training error keeps falling while the validation error turns and climbs](../../../web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif)
 
