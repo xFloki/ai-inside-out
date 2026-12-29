@@ -10,8 +10,26 @@ status: ready
 updated: 2026-12-29
 ---
 
+import { FillCode, Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
-import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import GptLab from '@lessons/m04_transformer/l05_build_a_gpt/GptLab.svelte';
 import TrainingStory from '@lessons/m04_transformer/l05_build_a_gpt/TrainingStory.svelte';
 import Anatomy from '@lessons/m04_transformer/l05_build_a_gpt/Anatomy.svelte';
@@ -25,81 +43,118 @@ model at any of them.
 
 ## The idea in one sentence
 
-A GPT is a stack of identical <Term id="transformer">transformer</Term> blocks trained on one
-task, predicting the next <Term id="token">token</Term>, and it writes by making that prediction
-over and over.
+<KeyIdea>
+A GPT is a stack of identical transformer blocks trained on one task, <span class="k-prob">predicting</span> the next <span class="k-token">token</span>, and it writes by making that prediction over and over.
+
+<Fragment slot="visual">
+  <Pipeline
+    label="How a GPT writes"
+    steps={[
+      { label: 'Read', note: 'the last 128 characters', kind: 'token' },
+      { label: 'Predict', note: '65 probabilities', kind: 'prob' },
+      { label: 'Pick', note: 'one character', kind: 'token' },
+    ]}
+    loop="add it to the text and ask again"
+  />
+</Fragment>
+</KeyIdea>
 
 ## Intuition: one question, asked again and again
 
-The model only ever answers one question: given the text so far, which character comes next? Its
-answer is not a character. It is a probability for each of the 65 characters it knows (the
-letters, a few punctuation marks, one digit, the space and the line break).
+<Spread>
+The model only ever answers one question: given the text so far, which character comes next? Its answer is a probability for each of the 65 characters it knows (the letters, a few punctuation marks, one digit, the space and the line break).
 
-Sometimes the answer is nearly certain. After `thou ar`, the trained model gives `t` a
-probability of 99.7%. Sometimes it is open. After `ROMEO:` and a line break, a speech can start
-in many ways, and the model spreads its bet: `I` 12.4%, `T` 12.1%, `W` 11.6%, `A` 8.9%. Type both
-prompts into the lab above and you will see these numbers.
+Sometimes the answer is nearly certain. After `thou ar`, the trained model gives `t` a probability of 99.7%. Sometimes it is open. After `ROMEO:` and a line break, a speech can start in many ways, and the model spreads its bet. Type both prompts into the lab above and you will see these numbers.
 
-Writing is that question in a loop. Pick one character from the probabilities, add it to the
-text, ask again. The lab does this when you press Write. It first sharpens
-the probabilities a little (temperature 0.8), while the bars show them as the model gave them. The
-[next lesson](../generation/) explains temperature.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 190" alt="Two predictions. After thou ar, one bar for t at 99.7 percent. After ROMEO and a line break, four short bars: I 12.4, T 12.1, W 11.6 and A 8.9 percent.">
+    <text x="0" y="14" class="strong">after “thou ar”</text>
+    <text x="8" y="40">t</text>
+    <rect class="f-prob" data-draw="fade" x="28" y="29" width="219" height="14" />
+    <text x="316" y="40" text-anchor="end">99.7%</text>
+    <path class="hair" d="M0 60H320" />
+    <text x="0" y="82" class="strong">after “ROMEO:↵”</text>
+    <text x="8" y="108">I</text>
+    <rect class="f-prob" data-draw="fade" x="28" y="97" width="27" height="14" />
+    <text x="316" y="108" text-anchor="end">12.4%</text>
+    <text x="8" y="132">T</text>
+    <rect class="f-prob" data-draw="fade" x="28" y="121" width="27" height="14" />
+    <text x="316" y="132" text-anchor="end">12.1%</text>
+    <text x="8" y="156">W</text>
+    <rect class="f-prob" data-draw="fade" x="28" y="145" width="26" height="14" />
+    <text x="316" y="156" text-anchor="end">11.6%</text>
+    <text x="8" y="180">A</text>
+    <rect class="f-prob" data-draw="fade" x="28" y="169" width="20" height="14" />
+    <text x="316" y="180" text-anchor="end">8.9%</text>
+  </Sketch>
+</Fragment>
+</Spread>
 
-Training is the same question on text where the answer is known. Take 128 characters of real
-Shakespeare. At every position the model predicts the next character while the causal mask hides
-the rest, so one window is 128 questions
-answered at once. Each answer is scored by the <Term id="loss">loss</Term>, which says how
-surprised the model was by the character that really came next.
-Then <Term id="gradient-descent">gradient descent</Term> turns all 826,368 parameters a little so that it
-is less surprised next time. Nobody tells the model what a word is, or that names are followed by a
-colon.
+Writing is that question in a loop, and the lab runs it when you press Write. It first sharpens the probabilities a little (temperature 0.8), while the bars show them as the model gave them. The next lesson, <LessonLink id="m04_transformer/l06_generation" />, explains temperature.
+
+Training is the same question on text where the answer is known. Take 128 characters of real Shakespeare. At every position the model predicts the next character while the causal mask hides the rest, so one window is 128 questions answered at once. The <Term id="loss">loss</Term> says how surprised the model was by the characters that really came next, and <Term id="gradient-descent">gradient descent</Term> turns all 826,368 parameters a little so that it is less surprised next time. Nobody tells the model what a word is, or that names are followed by a colon.
 
 ## Inside: from characters to probabilities and back
 
 Every part comes from an earlier lesson. Here they become one function.
 
-**In.** Each character becomes its id (`R` is 30, `O` is 27) and each id picks a row of `wte`, the
-token <Term id="embedding">embedding</Term> table. The position picks a row of a second table,
-`wpe`, and the two are added. Position $t$ of
-the <Term id="residual-stream">residual stream</Term> starts as
+<Walkthrough label="The path of one character through the model">
+<WalkStep title="In: a character becomes a vector">
+Each character becomes its id (`R` is 30, `O` is 27), and each id picks a row of `wte`, the token <Term id="embedding">embedding</Term> table. The position picks a row of a second table, `wpe`. Their sum is the start of the <Term id="residual-stream">residual stream</Term>: 128 numbers that say which character this is and where it sits.
 
-$$
-\mathbf{x}_t = \text{wte}[c_t] + \text{wpe}[t]
-$$
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kvector{\mathbf{x}_t} = \kparam{\text{wte}}[\ktoken{c_t}] + \kparam{\text{wpe}}[t]`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{x}_t`, text: 'the stream at position t' },
+      { kind: 'param', symbol: String.raw`\text{wte}, \text{wpe}`, text: 'two learned tables' },
+      { kind: 'token', symbol: 'c_t', text: 'the character' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Through: four blocks add to it">
+Four blocks follow, the ones from <LessonLink id="m04_transformer/l04_transformer_block" />. Each adds to the stream twice. Attention is the only step where positions exchange information. The <Term id="mlp">MLP</Term> then works on each position alone.
 
-a vector of 128 numbers that says which character this is and where it sits.
+Nothing is overwritten, only added. That is why the lab can show you the stream after each of the 8 additions.
 
-**Through.** Four [transformer blocks](../transformer-block/) follow. Each one reads the stream
-and adds to it twice, first with attention and then with its <Term id="mlp">MLP</Term>:
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{x}} &\leftarrow \kvector{\mathbf{x}} + \kattention{\text{Attention}}(\text{LN}(\kvector{\mathbf{x}})) \\[0.4em] \kvector{\mathbf{x}} &\leftarrow \kvector{\mathbf{x}} + \text{MLP}(\text{LN}(\kvector{\mathbf{x}})) \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{x}`, text: 'the stream' },
+      { kind: 'attention', symbol: String.raw`\text{Attention}`, text: 'reads other positions' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Out: the vector becomes 65 probabilities">
+After one last layer normalization, a matrix with one row per character turns the vector into 65 <Term id="logit">logits</Term>. A <Term id="softmax">softmax</Term> turns those into probabilities.
 
-$$
-\mathbf{x} \leftarrow \mathbf{x} + \text{Attention}(\text{LN}(\mathbf{x}))
-$$
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\mathbf{p}_t} = \mathrm{softmax}\big(\kparam{W_U} \, \text{LN}(\kvector{\mathbf{x}_t})\big)`}
+    legend={[
+      { kind: 'prob', symbol: String.raw`\mathbf{p}_t`, text: '65 probabilities' },
+      { kind: 'param', symbol: 'W_U', text: 'the output matrix' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="In training: the loss scores them">
+The loss is the average of minus the log of the probability given to the character that really came next. A model that knows nothing gives each character $1/65$, a loss of $\ln 65 = 4.17$. Ours starts at 4.22. After training it reaches 1.48 on text it never saw, the loss of giving the right character 23% every time.
 
-$$
-\mathbf{x} \leftarrow \mathbf{x} + \text{MLP}(\text{LN}(\mathbf{x}))
-$$
-
-Attention is the only step where positions exchange information. The MLP then works on each
-position alone. Nothing is ever overwritten, only added, which is why the lab can show you the
-stream after each of the 8 additions.
-
-**Out.** One last layer normalization, then a matrix with one row per character turns the vector
-at each position into 65 <Term id="logit">logits</Term>. A final
-step, <Term id="softmax">softmax</Term>, turns those into probabilities:
-
-$$
-\mathbf{p}_t = \mathrm{softmax}\big(W_U \, \text{LN}(\mathbf{x}_t)\big)
-$$
-
-$$
-\mathcal{L} = -\frac{1}{T} \sum_{t=1}^{T} \log p_t(c_{t+1})
-$$
-
-The loss is the average of minus the log of the probability given to the character that really
-came next. A model that knows nothing gives each character $1/65$, a loss of $\ln 65 = 4.17$. Our
-untrained model starts at 4.22. After training it reaches 1.48 on text it never saw, which is the
-loss of giving the right character a probability of 23% every time.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = -\frac{1}{T} \sum_{t=1}^{T} \log \kprob{p_t}(\ktoken{c_{t+1}})`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
+      { kind: 'token', symbol: 'c_{t+1}', text: 'the character that came next' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 Where the 826,368 parameters live:
 
@@ -113,47 +168,44 @@ Where the 826,368 parameters live:
 | Final layer normalization                | 128 + 128                            |        256 |
 | Output matrix $W_U$                      | 65 × 128                             |      8,320 |
 
-The four blocks hold 793,088 of them, 96%. The model has no other memory: whatever it knows about
-English is in these numbers.
+The four blocks hold 793,088 of them, 96%. The model has no other memory: whatever it knows about English is in these numbers.
 
 ### What training changes
 
-The architecture is the same at step 0 and at step 8,000. Only the numbers differ. Here is the
-same prompt, written with the same random choices and at temperature 0.8, at 9 moments of training.
+The architecture is the same at step 0 and at step 8,000. Only the numbers differ.
+
+<Predict
+  client:visible
+  id="gpt-learns-first"
+  question="At step 100 of 8,000 the model has only seen a little text. Which part of a play does it already write in the right place?"
+  options={[
+    'Sentences that make sense',
+    'Mostly real words',
+    'Capital letters and a colon at the start of a line, like a speaker name',
+  ]}
+  answer={2}
+  explain="The layout repeats every few lines, so it is easier to predict than spelling. Most words are real only from step 1,000, and the meaning never arrives. Step through the scene below to check."
+/>
+
+Here is the same prompt, written with the same random choices and at temperature 0.8, at 9 moments of training.
 
 <TrainingStory client:visible />
 
-The order in which things appear is the order of how easy they are to predict. First comes how
-often each character occurs (step 25: spaces, line breaks and common letters such as `e` are already
-more likely, but their order is still random). Then the shape of a play
-(step 100: capital letters and a colon at the start of a line). Then syllables you could
-pronounce (step 500: "wit wick sere"). From step 1,000 on, most words are real and speakers have
-names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and
-the loss on the training text pulls away below it.
+Things appear in the order of how easy they are to predict. At step 25, spaces, line breaks and common letters such as `e` are already more likely, but their order is still random. At step 100 comes the shape of a play, and at step 500 syllables you could pronounce ("wit wick sere"). From step 1,000 on, most words are real and speakers have names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
 
 ### What it learned
 
-You can measure what the trained numbers do. The piece below averages over 5,120 characters of
-unseen text.
+You can measure what the trained numbers do. The piece below averages over 5,120 characters of unseen text.
 
 <Anatomy client:visible />
 
-Block 1 has a head that puts 100% of its attention on the character just before and another that
-puts 99% on the one before that. Together with head 1 they hand every position its last three
-characters: the model has built its own window of recent letters. In block 2, head 4 spends 66%
-of its attention on line breaks, which are only 4.2% of the text. A line break tells it whether
-it is inside a speaker's name or inside a speech. The heads of blocks 3 and 4 have no simple
-description.
+**It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1 they hand every position its last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 have no simple description.
 
-The bars on the right read the stream early, as the lab does in its "if it stopped here" column.
-With the embedding alone the guess is right 10% of the time. After 4 blocks it is right 57% of
-the time. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an
-attention step (1 to 3 points). Attention fetches the evidence, and the MLP turns it into a
-better guess.
+**Attention fetches, the MLP decides.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points).
 
 ## Code
 
-The model is one class. The forward pass is the three steps above, in the same order.
+The model is one class. The forward pass is the first three steps above, in the same order.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/model.py"
@@ -161,10 +213,7 @@ The model is one class. The forward pass is the three steps above, in the same o
   title="The whole model: embed, run the blocks, read out"
 />
 
-Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, so the
-loss is an average over 4,096 predictions. The learning rate
-rises for 100 steps and then falls, and clipping limits how far one batch can move the parameters.
-During training, `dropout` sets random values to zero so the model does not lean on any one.
+Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, so the loss is an average over 4,096 predictions. The learning rate rises for 100 steps and then falls, and clipping limits how far one batch can move the parameters. During training, `dropout` sets random values to zero so the model does not lean on any one.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/train.py"
@@ -172,58 +221,138 @@ During training, `dropout` sets random values to zero so the model does not lean
   title="One training step"
 />
 
-Writing is a loop around the forward pass. Notice the first line of the loop: the model never sees
-more than its last 128 characters.
+Writing is a loop around the forward pass. Complete it before you read ours.
+
+<FillCode
+  client:visible
+  id="gpt-writing-loop"
+  question="The model returns logits for every position, shaped `(batch, position, vocabulary)`. Complete the loop so that it writes one character at a time."
+  code={`
+    for _ in range(max_new_tokens):
+        context = idx[:, -block_size:]
+        logits, _ = model(context)
+        probs = softmax(logits[:, {{1}}, :])
+        next_id = sample(probs)
+        idx = torch.cat((idx, {{2}}), dim=1)
+  `}
+  blanks={[
+    {
+      accept: ['-1'],
+      hint: 'Only one position has not seen its next character yet: the last one.',
+      width: 4,
+    },
+    {
+      accept: ['next_id'],
+      hint: 'The text grows by the character that was just picked.',
+      width: 9,
+    },
+  ]}
+  explain="Only the last position predicts something new, and its pick becomes part of the next context."
+/>
+
+<Tabs label="The same model, three ways">
+<Tab label="Our loop">
+Notice that the model never sees more than its last 128 characters.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/model.py"
   region="generate"
   title="Writing, one token at a time"
 />
-
-`inference.py` is the same forward pass in plain NumPy, and the browser runs a TypeScript port of
-it. A test compares the three.
-
-With real libraries you would not write the model class. Our five numbers are a valid
-configuration of the GPT-2 class in Hugging Face Transformers. `with_transformers.py` copies our
-trained parameters into it and gets the same logits, to within 0.00001.
+</Tab>
+<Tab label="Hugging Face">
+With real libraries you would not write the model class. Our five numbers are a valid configuration of the GPT-2 class in Transformers. `with_transformers.py` copies our trained parameters into it and gets the same logits, to within 0.00001.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/with_transformers.py"
   region="hf_config"
   title="The same model as a GPT-2 configuration"
 />
+</Tab>
+</Tabs>
 
-GPT-2 small is this code with larger numbers (12 blocks, 12 heads, vectors of 768 numbers, 50,257
-tokens, a context of 1,024) and one change: its output matrix is the token embedding table, used a
-second time. That makes 124 million parameters.
+GPT-2 small is this code with larger numbers (12 blocks, 12 heads, vectors of 768 numbers, 50,257 tokens, a context of 1,024) and one change: its output matrix is the token embedding table, used a second time. That makes 124 million parameters.
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="It sounds like Shakespeare, so it understands Shakespeare">
-  So can 826,368 numbers learn to write? They learn the spelling, the layout and the rhythm of a
-  play, with the next character right 57% of the time. Read a full sample, though: the sentences
-  mean nothing. Fluency is what next-token prediction buys first.
-</Callout>
+<Tiles>
+<Tile mark="pitfall" title="It sounds like Shakespeare, so it understands him">
+So can 826,368 numbers learn to write? They learn the spelling, the layout and the rhythm of a play. Read a full sample, though: the sentences mean nothing. Fluency is what next-token prediction buys first.
 
-<Callout kind="pitfall" title="Judging the model by its training loss">
-  At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. The gap is the model
-  starting to memorize its 1 million training characters. Only the second number says how well it
-  predicts.
-</Callout>
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="A list: spelling, layout and rhythm have a check mark; meaning has a cross">
+    <text x="60" y="24">spelling</text>
+    <text x="60" y="50">layout</text>
+    <text x="60" y="76">rhythm</text>
+    <text x="60" y="102" class="strong">meaning</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M30 20 36 26 46 13" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M30 46 36 52 46 39" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M30 72 36 78 46 65" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M31 91 45 105M45 91 31 105" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Judging the model by its training loss">
+At step 8,000 the loss is 1.24 on the training text and 1.48 on unseen text. The gap is the model starting to memorize its 1 million training characters. Only the second number says how well it predicts.
 
-<Callout kind="pitfall" title="Reading the early guess as what the model believes">
-  The output matrix was trained to read the stream after the last block. Pointing it at an earlier
-  stop is a useful lens, and a rough one. A wrong early guess does not mean the information is
-  missing there.
-</Callout>
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Two loss curves fall together and then separate: training text ends lower than unseen text">
+    <path class="hair" d="M12 8V108H212" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M14 12C50 58 90 66 206 70" />
+    <path class="ink-3" data-draw="stroke" pathLength="1" d="M14 12C50 60 90 74 206 94" />
+    <text x="214" y="74">unseen 1.48</text>
+    <text x="214" y="98">seen 1.24</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading the early guess as a belief">
+The output matrix was trained to read the stream after the last block. Pointing it at an earlier stop is a useful lens, and a rough one. A wrong early guess does not mean the information is missing there.
 
-<Callout kind="note" title="The model in this page is rounded">
-  The page loads each parameter as one byte (int8) instead of four. On 64 windows of unseen text the
-  loss is 1.448 before and after rounding.
-</Callout>
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="The stream passes through four blocks. The output matrix reads it at the end, and a dashed arrow reads it early, after block 2.">
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M8 40H290" />
+    <rect class="fill-paper ink-2" x="34" y="26" width="28" height="28" rx="3" />
+    <rect class="fill-paper ink-2" x="92" y="26" width="28" height="28" rx="3" />
+    <rect class="fill-paper ink-2" x="176" y="26" width="28" height="28" rx="3" />
+    <rect class="fill-paper ink-2" x="234" y="26" width="28" height="28" rx="3" />
+    <text x="48" y="44" text-anchor="middle">1</text>
+    <text x="106" y="44" text-anchor="middle">2</text>
+    <text x="190" y="44" text-anchor="middle">3</text>
+    <text x="248" y="44" text-anchor="middle">4</text>
+    <path class="s-prob dashed" d="M148 40V86" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M290 40V86" />
+    <text x="148" y="106" text-anchor="middle">rough</text>
+    <text x="290" y="106" text-anchor="middle">trained</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="The model in this page is rounded">
+The page loads each parameter as one byte (int8) instead of four. On 64 windows of unseen text the loss is 1.448 before and after rounding.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="One parameter takes four bytes in training and one byte on this page">
+    <text x="12" y="24">in training</text>
+    <rect class="t-param s-param" x="12" y="32" width="36" height="22" />
+    <rect class="t-param s-param" x="52" y="32" width="36" height="22" />
+    <rect class="t-param s-param" x="92" y="32" width="36" height="22" />
+    <rect class="t-param s-param" x="132" y="32" width="36" height="22" />
+    <text x="12" y="82">on this page</text>
+    <rect class="t-param s-param" x="12" y="90" width="36" height="22" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Follow one character from its id to 65 probabilities, and name what each part adds.
+- Explain why the loss of an untrained model is close to the logarithm of the vocabulary size.
+- Write the loop that turns predictions into text.
+- Say which part of a GPT holds most of its parameters.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -329,5 +458,5 @@ was already at 2.10. Same model, same data, same 500 steps: what differs?
   The same model on the same data, built step by step on video.
 - nostalgebraist, [_interpreting GPT: the logit lens_](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens)
   (2020). Where the idea of reading the residual stream early comes from.
-- Next: [Generation](../generation/) takes the probabilities this model produces and looks at
+- Next: <LessonLink id="m04_transformer/l06_generation" /> takes the probabilities this model produces and looks at
   every way of choosing from them.

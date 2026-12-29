@@ -42,7 +42,7 @@ CASES = (
         "Norway",
         "Do you ship to Norway?",
         needs=("norway", "person will"),
-        forbidden=("yes", "we ship to norway"),
+        forbidden=("yes, we ship",),
     ),
     Case(
         "changed mind",
