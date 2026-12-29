@@ -6,7 +6,7 @@ order: 8
 block: B10
 level: advanced
 prerequisites: [m04_transformer/l04_transformer_block]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -37,7 +37,7 @@ import FeatureBrowser from '@lessons/m05_llms/l08_interpretability/FeatureBrowse
 
 <LogitLens client:load />
 
-It changes its mind. Until block 4 the best guess is "George" again. From block 5 to block 10 it is "Bush", the surname of two later presidents named George. "Washington" takes over only at block 11 of 12.
+Read this way, its best guess changes on the way. Until block 4 it is "George" again. From block 5 to block 10 it is "Bush", the surname of two later presidents named George. "Washington" takes over only at block 11 of 12. The last block often makes the winner less certain again: here it goes from 84% to 45%.
 
 ## The idea in one sentence
 
@@ -111,7 +111,7 @@ At the very end the model normalizes the stream and multiplies it by the unembed
 <WalkStep title="A probe: is this information there?">
 In "The keys near the cabinet", the next word should be "are", because "keys" is plural. At the word "cabinet", does the stream still know that?
 
-Collect the stream at the last word of 400 such sentences and train a small linear classifier, a probe, to say whether the subject is plural. Test it on sentences it has not seen. From block 3 on, it is right on at least 98 of 100. The embedding of the last word alone gives 50%, a coin toss: the answer is in an earlier word, and <Term id="attention">attention</Term> has to bring it over.
+Collect the stream at the last word of 400 such sentences. Train a small linear classifier, a probe, on 300 of them to say whether the subject is plural, and test it on the other 100. From block 3 on, it is right on at least 98 of 100. The embedding of the last word alone gives 50%, a coin toss: the answer is in an earlier word, and <Term id="attention">attention</Term> has to bring it over.
 
 <Fragment slot="visual">
   <ProbeChart client:visible />
@@ -167,7 +167,7 @@ Collecting the stream is a loop over the blocks that keeps every intermediate va
 
 <CodeFromRepo file="lessons/m05_llms/l08_interpretability/logit_lens.py" region="stream" />
 
-The lens itself is one line. Note that it uses `ln_f` and `lm_head`, the model's own last two layers:
+The lens itself is two lines. Note that it uses `ln_f` and `lm_head`, the model's own last two layers:
 
 <CodeFromRepo file="lessons/m05_llms/l08_interpretability/logit_lens.py" region="lens" />
 
@@ -190,8 +190,9 @@ For the lens, Hugging Face models return the stream directly with `output_hidden
 <Callout kind="pitfall" title="Taking the early rows literally">
   The model's last step was trained to read the stream after block 12 only. In the "sunset" sentence
   the raw embedding decodes to a word fragment, "destro", at 88%. That is not a thought. It is a
-  reader applied to something it was never trained to read. Trained variants, such as the tuned
-  lens, correct for this.
+  reader applied to something it was never trained to read. So “George” in the early rows of the
+  first sentence is not proof that the model believed it. Trained variants, such as the tuned lens,
+  correct for this.
 </Callout>
 
 <Tiles>
@@ -340,7 +341,7 @@ The top examples are the ones that fit. Look at weak activations too, and test t
     )
 
     model, tokenizer = load_gpt2()
-    for text in ["To be or not to", "The Great Wall of", "Your sentence here"]:
+    for text in ["New York", "The Great Wall of", "Happy birthday to"]:
         stream = residual_stream(model, encode(tokenizer, text))
         lens = read_lens(logit_lens(model, stream), tokenizer)
         print(text, "->", lens["answer"][-1], first_layer_with_answer(lens["answer_rank"])[-1])

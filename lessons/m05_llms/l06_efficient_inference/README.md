@@ -76,6 +76,7 @@ Perplexity when only one part is rounded to 4 bits, in blocks of 32:
   score_tokens            621.5
   score_loud_columns      610.6
   score_other_columns      30.2
+  score_shared_error       26.0
 ```
 
 "London" is not a quantization error: the original GPT-2 small answers this prompt wrongly too.
@@ -89,7 +90,7 @@ $$
 s = \frac{\max_i |w_i|}{2^{b-1} - 1}, \qquad c_i = \mathrm{round}(w_i / s), \qquad \hat{w}_i = c_i \, s
 $$
 
-The error is at most half a step, and every bit removed doubles the step. What decides quality is
+The error is at most half a step, and every bit removed about doubles the step. What decides quality is
 who shares a step. With one scale per matrix (`tensor`), the largest weight stretches the step for
 all the others. One scale per row or per block of 32 weights keeps an outlier's damage local.
 
@@ -105,9 +106,11 @@ real runtime multiplies with the small integers directly.
 
 ## Go deeper
 
+- Benoit Jacob and others, _Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference_ (2017), [arXiv:1712.05877](https://arxiv.org/abs/1712.05877).
 - Tim Dettmers and Luke Zettlemoyer, _The case for 4-bit precision: k-bit Inference Scaling Laws_
   (2022), [arXiv:2212.09720](https://arxiv.org/abs/2212.09720).
 - Elias Frantar and others, _GPTQ: Accurate Post-Training Quantization for Generative Pre-trained
   Transformers_ (2022), [arXiv:2210.17323](https://arxiv.org/abs/2210.17323).
 - Yaniv Leviathan, Matan Kalman and Yossi Matias, _Fast Inference from Transformers via Speculative
   Decoding_ (2022), [arXiv:2211.17192](https://arxiv.org/abs/2211.17192).
+- Geoffrey Hinton, Oriol Vinyals and Jeff Dean, _Distilling the Knowledge in a Neural Network_ (2015), [arXiv:1503.02531](https://arxiv.org/abs/1503.02531). DistilBERT: Victor Sanh and others (2019), [arXiv:1910.01108](https://arxiv.org/abs/1910.01108).

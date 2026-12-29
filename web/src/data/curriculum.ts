@@ -378,7 +378,7 @@ export const curriculum: ModuleSpec[] = [
         'B10',
         1,
         'Logit lens, probing, sparse autoencoders and circuits.',
-        'Logit lens on GPT-2; a tiny sparse autoencoder on GPT-2 activations.',
+        'Logit lens on GPT-2; a tiny sparse autoencoder on mini-GPT activations.',
         'The logit lens through the layers.',
       ],
     ],

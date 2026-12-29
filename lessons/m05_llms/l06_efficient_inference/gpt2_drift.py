@@ -180,6 +180,8 @@ class Gpt2Lab:
         only_loud[:, loud] = rounded[table][:, loud]
         all_but_loud = rounded[table].clone()
         all_but_loud[:, loud] = self.original[table][:, loud]
+        # The part of the rounding error that all tokens share adds the same to every score.
+        shared_error = (rounded[table] - self.original[table]).mean(dim=0)  # (d_model,)
         parts = {
             "read_tokens": {table: rounded[table]},
             "positions": {positions: rounded[positions]},
@@ -188,6 +190,7 @@ class Gpt2Lab:
             "score_tokens": {"lm_head.weight": rounded[table]},
             "score_loud_columns": {"lm_head.weight": only_loud},
             "score_other_columns": {"lm_head.weight": all_but_loud},
+            "score_shared_error": {"lm_head.weight": self.original[table] + shared_error},
         }
         head = self.model.lm_head
         shared = head.weight

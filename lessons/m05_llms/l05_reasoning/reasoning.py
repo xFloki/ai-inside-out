@@ -145,6 +145,10 @@ def main() -> None:
         row = "  ".join(f"{greedy_accuracy(m, problems, stride):8.1%}" for m in models.values())
         print(f"  {THOUGHTS[stride]:15d}   {row}")
 
+    deep = load_or_train(6)
+    row = "  ".join(f"{greedy_accuracy(deep, problems, stride):.1%}" for stride in STRIDES)
+    print(f"\nThe same accuracies with 6 blocks: {row}")
+
     truth = torch.tensor([follow(s, w)[-1] for s, w in problems])
     generator = torch.Generator().manual_seed(0)
     print("\nSelf-consistency, 3 blocks: sampled chains vote (temperature 1)")

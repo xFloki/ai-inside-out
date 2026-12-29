@@ -1,6 +1,6 @@
 ---
 title: Reasoning
-summary: A model computes a fixed amount per token. Thinking tokens, thinking budgets and voting are ways to buy more computation at answer time.
+summary: A model runs a fixed number of steps per token. Thinking tokens, thinking budgets and voting are ways to buy more computation at answer time.
 module: m05_llms
 order: 5
 block: B10
@@ -31,16 +31,16 @@ import Quiz from '@kit/Quiz.svelte';
 import ThinkingBudget from '@lessons/m05_llms/l05_reasoning/ThinkingBudget.svelte';
 import VoteOrThink from '@lessons/m05_llms/l05_reasoning/VoteOrThink.svelte';
 
-A ball sits under one of five cups, and the cups trade places 12 times. A small GPT has to say where the ball ends up. Asked for the answer straight away, it is right 20% of the time, about what a blind guess scores. Allowed to write three notes to itself first, the same model with the same weights is right 98% of the time. Why does writing help a model think?
+A ball sits under one of five cups, and the cups trade places 12 times. A small GPT has to say where the ball ends up. Asked for the answer straight away, it is right about 20% of the time, about what a blind guess scores. Allowed to write three notes to itself first, the same model with the same weights is right 98% of the time. Why does writing help a model think?
 
 <ThinkingBudget client:load />
 
-The amber line is where the ball really is. Each circle is a position the model wrote down, green if right. With no thinking tokens there is one circle, the answer, and it is a guess. With 11 there is a circle after every swap, and the model never loses the ball.
+The amber line is where the ball really is. Each large ringed circle is a position the model wrote down, green if right. With no thinking tokens there is one circle, the answer, and it is a guess. With 11 there is a circle after every swap, and the model never loses the ball.
 
 ## The idea in one sentence
 
 <KeyIdea>
-  A transformer does a fixed amount of computation per token, so letting it write <span class="k-token">intermediate results</span> before the <span class="k-prob">answer</span> gives it more steps to compute with.
+  A transformer runs a fixed number of steps, its blocks, per token, so letting it write <span class="k-token">intermediate results</span> before the <span class="k-prob">answer</span> gives it more steps to compute with.
 
   <Fragment slot="visual">
     <Pipeline
@@ -140,11 +140,11 @@ This is what the models achieve on 1,000 problems they never saw. The chains are
 | 5                   | 2                   | 99.9%              | 99.6%    | 27.3%   |
 | 11                  | 1                   | 100%               | 100%     | 87.2%   |
 
-Read the table along its diagonal. The 1-block model needs one written token per swap. The 2-block model manages 2 swaps per token, and the 3-block model manages 3. Below its limit a model does not improve smoothly: the 2-block model does a little worse with 3 thinking tokens than with 2. Depth and thinking tokens are two ways to buy the same thing: sequential steps. Depth is fixed when the model is built. Thinking tokens are chosen when the question is asked. That answers the opening question: the weights did not change, the number of passes through them did.
+Read the table along its diagonal. The 1-block model needs one written token per swap. The 2-block model manages 2 swaps per token, and the 3-block model manages 3. Below its limit a model does not improve smoothly: the 2-block model does a little worse with 3 thinking tokens than with 2. Depth and thinking tokens are two ways to buy the same thing: sequential steps. Depth is fixed when the model is built. Thinking tokens are chosen when the question is asked. The weights did not change, the number of passes through them did.
 
 ### Where the thoughts come from
 
-This model learned to think because its training examples had the positions written out. One model learned all six budgets: a budget token at the start of the prompt says how many positions to write. <Term id="llm">Large language models</Term> get the habit from human text full of worked solutions, which is why adding "think step by step" to a <Term id="prompt">prompt</Term> helps a model that does not already think before it answers (see <LessonLink id="m06_working_with_llms/l05_prompting_claude" />). That is called chain-of-thought prompting. A reasoning model goes further: it is trained, usually with reinforcement learning on problems whose answers can be checked, to write a block of thinking before every answer. As of December 2026, the OpenAI, Anthropic and Google APIs expose this as an effort or thinking level (low, medium, high and so on), and open models such as Qwen3 have an on-off switch in their chat template. It is the same dial as the one in the piece.
+This model learned to think because its training examples had the positions written out. One model learned all six budgets: a budget token at the start of the prompt says how many positions to write. <Term id="llm">Large language models</Term> get the habit from human text full of worked solutions, which is why adding "think step by step" to a <Term id="prompt">prompt</Term> helps a model that does not already think before it answers (see <LessonLink id="m06_working_with_llms/l05_prompting_claude" />). That is called chain-of-thought prompting. A reasoning model goes further: it is trained, usually with reinforcement learning on problems whose answers can be checked, to write a block of thinking before it answers. As of December 2026, the OpenAI, Anthropic and Google APIs expose this as an effort or thinking level (low, medium, high and so on), and open models such as Qwen3 have an on-off switch in their chat template. It is a looser version of the dial in the piece: it steers how much the model thinks, not an exact number of tokens.
 
 ### Think longer, or ask several times?
 
@@ -174,7 +174,7 @@ Self-consistency repeats the prompt, samples, and counts the last token of every
 
 <CodeFromRepo file="lessons/m05_llms/l05_reasoning/reasoning.py" region="vote" />
 
-Train the three models and print every number on this page with `uv run python -m lessons.m05_llms.l05_reasoning.reasoning` (about 8 minutes on 4 CPU cores, no GPU).
+Train the models and print every number on this page with `uv run python -m lessons.m05_llms.l05_reasoning.reasoning` (roughly 15 minutes the first time on 4 CPU cores, no GPU).
 
 ### With real libraries
 
@@ -188,8 +188,8 @@ Asked "What is 23 + 48 + 19?", it answers 80 with thinking off, after writing 17
 
 <Callout kind="pitfall" title="Reading the thoughts as the reason">
   The text a model writes while thinking is input for its next pass, not a log of what happened
-  inside. In the shell game every thought can be checked against the truth. In a language model it
-  cannot: models have been shown to give a tidy chain of reasoning for an answer that was in fact
+  inside. Is a step true, and did it drive the answer? You can check the first. The second is
+  harder: models have been shown to give a tidy chain of reasoning for an answer that was in fact
   steered by a hint in the prompt. Treat written reasoning as evidence, not as proof.
 </Callout>
 
