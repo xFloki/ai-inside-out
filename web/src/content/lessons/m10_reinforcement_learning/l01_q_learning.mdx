@@ -90,7 +90,7 @@ Four ideas turn the corridor into an agent that can play any small game.
 <WalkStep title="The game is states, actions and rewards">
 A **state** $s$ is a situation: here, the cell the agent stands in. An **action** $a$ is a choice: up, right, down or left. After each action the game answers with a **reward** $r$ and the next state $s'$.
 
-The dungeon has 40 cells. The small chest pays 1, the big one 10, lava pays −5, and all three end the game. The agent sees none of this in advance.
+The dungeon has 40 cells. The small chest pays 1, the big one 10, lava pays −5, and all three end the game. A game that lasts 100 moves is stopped, with 0 points. The agent sees none of this in advance.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -284,7 +284,7 @@ In 2016 an OpenAI agent learned a boat racing game that paid points for hitting 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Judging the agent while it still explores">
-The agents that move at random 40% of the time and know the way to 10 points earn 7.1 per game: the random moves cost the rest. To see what it has learned, set $\varepsilon$ to 0 and follow its best moves, as `greedy_path` does.
+The agents that move at random 40% of the time and know the way to 10 points earn 7.1 per game: the random moves cost the rest. (The chart shows less, because it also counts the 21 agents that never learned the way.) To see what it has learned, set $\varepsilon$ to 0 and follow its best moves, as `greedy_path` does.
 
 <Fragment slot="visual">
 <Sketch
@@ -393,7 +393,8 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
 
 <Exercise title="Make the ghost afraid of moving" difficulty="practice">
   Give every ordinary move a reward of −0.2 in `gridworld.py`, as many games do to reward speed.
-  Before you run it, predict: does the ghost still prefer the big chest? Then set it to −3.
+  Before you run the demo
+  (`uv run python -m lessons.m10_reinforcement_learning.l01_q_learning.demo`), predict: does the ghost still prefer the big chest? Then set it to −3.
 
 <Fragment slot="hint">
   `step` ends the game when the reward is not zero. Decide the end of the game by the tile instead,

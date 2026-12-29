@@ -7,7 +7,7 @@ block: B16
 level: core
 prerequisites:
   [m10_reinforcement_learning/l01_q_learning, m10_reinforcement_learning/l02_policy_gradients]
-status: reviewed
+status: ready
 updated: 2026-12-29
 ---
 
@@ -253,7 +253,7 @@ Tic-tac-toe fits in a table. Go does not, so AlphaGo Zero uses a network with tw
 
 <Tabs label="A miniature AlphaZero network">
 <Tab label="Two answers">
-The policy says which moves deserve attention: it scales the curiosity bonus of each move in the search. The value replaces the random finish.
+The policy says which moves deserve attention: it scales the curiosity bonus of each move in the search. The value replaces the random finish. It speaks for the player to move, from −1 to 1, so before plugging it into this lesson's search you would turn it into `(1 - value) / 2`.
 
 <CodeFromRepo
   file="lessons/m10_reinforcement_learning/l03_search_and_self_play/with_pytorch.py"
@@ -274,7 +274,7 @@ The policy learns to copy the search's visits with <Term id="cross-entropy">cros
 
 <Tiles>
 <Tile mark="pitfall" title="Forgetting whose turn it is">
-A win for X is a loss for O. If the result does not flip on the way up, both players work for the same side and the search plays to lose with great care.
+A win for X is a loss for O. If the result does not flip on the way up, the search imagines an opponent who wants to help. It still takes a win that is in front of it, but it does not block yours.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Three levels of a tree with the result alternating 1, 0, 1">
