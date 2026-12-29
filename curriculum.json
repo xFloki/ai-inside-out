@@ -21,6 +21,14 @@
           "block": "B07",
           "star": true,
           "summary": "Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions."
+        },
+        {
+          "id": "m00_start_here/l03_python_for_java",
+          "title": "Python for Java readers",
+          "order": 3,
+          "block": "B04",
+          "star": false,
+          "summary": "The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward."
         }
       ]
     },
@@ -60,6 +68,14 @@
           "block": "B19",
           "star": false,
           "summary": "k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins."
+        },
+        {
+          "id": "m01_learning_from_data/l05_judging_a_detector",
+          "title": "Judging a detector",
+          "order": 5,
+          "block": "B19",
+          "star": false,
+          "summary": "When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs."
         }
       ]
     },
@@ -390,6 +406,14 @@
           "block": "B13",
           "star": false,
           "summary": "Recall@k, MRR, faithfulness and groundedness."
+        },
+        {
+          "id": "m07_rag/l07_text_from_files",
+          "title": "Text from files",
+          "order": 7,
+          "block": "B05",
+          "star": false,
+          "summary": "What a PDF really contains, and how to get clean text out of it before you cut it into chunks."
         }
       ]
     },
@@ -740,6 +764,37 @@
           "star": false,
           "language": "java",
           "summary": "Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you."
+        }
+      ]
+    },
+    {
+      "id": "m15_ai_engineering",
+      "title": "AI engineering day to day",
+      "summary": "The decisions around a model: which one, how to teach it your facts, and how to change it safely.",
+      "lessons": [
+        {
+          "id": "m15_ai_engineering/l01_choosing_a_model",
+          "title": "Choosing a model",
+          "order": 1,
+          "block": "B11",
+          "star": false,
+          "summary": "Compare models on your own task: right answers against time, memory and price."
+        },
+        {
+          "id": "m15_ai_engineering/l02_prompt_rag_or_fine_tune",
+          "title": "Prompt, RAG or fine-tune",
+          "order": 2,
+          "block": "B09",
+          "star": false,
+          "summary": "Three ways to make a model do your job, and what each one can and cannot fix."
+        },
+        {
+          "id": "m15_ai_engineering/l03_changing_without_breaking",
+          "title": "Changing without breaking",
+          "order": 3,
+          "block": "B06",
+          "star": false,
+          "summary": "Change a prompt or a model and know what got worse before your users do."
         }
       ]
     }

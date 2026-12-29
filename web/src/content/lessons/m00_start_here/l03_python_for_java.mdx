@@ -1,0 +1,377 @@
+---
+title: Python for Java readers
+summary: 'The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward.'
+module: m00_start_here
+order: 3
+block: B04
+level: intro
+prerequisites: [m00_start_here/l02_math_you_need]
+status: ready
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import IdiomLab from '@lessons/m00_start_here/l03_python_for_java/IdiomLab.svelte';
+import SideBySide from '@lessons/m00_start_here/l03_python_for_java/SideBySide.astro';
+
+You write Java, so you read loops without effort. Then a lesson shows you `e / e.sum(axis=-1, keepdims=True)`, and there is no loop anywhere. Where did it go, and what does it run over?
+
+<IdiomLab client:load group="one" />
+
+NumPy, Python's array library, writes in one short expression what takes Java a loop or two. Code calls it `np`. The brackets say which entries take part.
+
+If you already read NumPy and PyTorch, skip this page. If you do not, read it once and come back when a line stops you.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Read array code by its <span class="k-vector">shapes</span>: they tell you which loops are hidden in the line.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="How to read a line of array code"
+      steps={[
+        { label: 'Expression', note: 'x.sum(axis=1)' },
+        { label: 'Shapes', note: '(3, 4) to (3,)', kind: 'vector' },
+        { label: 'Loops', note: 'for each row, add up 4 entries' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+A Java `int[][]` is an array of arrays. A NumPy array, or a PyTorch **tensor**, is one block of numbers with a **shape**, a tuple such as `(3, 4)`. Each number in the tuple is the length of one **axis**: axis 0 has 3 rows, axis 1 has 4 columns. The brackets take one instruction per axis.
+
+| In the brackets | It means                        | The axis    | From `(3, 4)` |
+| --------------- | ------------------------------- | ----------- | ------------- |
+| `x[1]`          | the entry at index 1            | axis 0 goes | `(4,)`        |
+| `x[:, 1]`       | everything, then index 1        | axis 1 goes | `(3,)`        |
+| `x[1:, :2]`     | from 1 to the end, then up to 2 | both stay   | `(2, 2)`      |
+| `x[:, -2:]`     | everything, then the last two   | both stay   | `(3, 2)`      |
+| `x[x > 5]`      | where the condition is true     | one is left | `(6,)`        |
+
+A slice `a:b` includes `a` and excludes `b`, like `substring(a, b)`. A negative index counts from the end, so `-1` is the last one. The comma in `(4,)` marks a tuple of one number, a flat array.
+
+<Predict
+  client:visible
+  id="m00-l03-last-row"
+  question="`x` has shape `(3, 4)`. What is the shape of `x[:, -1:]`?"
+  options={['`(3,)`', '`(3, 1)`', '`(1, 4)`']}
+  answer={1}
+  explain="The colon after −1 makes it a slice, and a slice keeps its axis, even with one column in it. Without the colon, `x[:, -1]` picks one index and the axis disappears: `(3,)`."
+/>
+
+## Inside
+
+Four ideas explain most of the array lines in this course.
+
+<Walkthrough label="Four ideas behind array code">
+<WalkStep title="The axis you name disappears">
+`x.sum(axis=0)` adds along axis 0. That axis is gone, and one number per column is left. `axis=1` leaves one per row, and `axis=-1` means the last axis, whatever its number. PyTorch calls it `dim`. (`cumsum` in the menu is a running total, so there the axis stays.)
+
+With `keepdims=True` the axis stays, with length 1. The result is a column, `(3, 1)`, that can still be lined up with the table it came from.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="A table of 3 rows and 4 columns. An arrow down leads to a row of 4 sums, labeled axis 0. An arrow to the right leads to a column of 3 sums, labeled axis 1 with keepdims">
+    <path class="t-vector" d="M40 16h26v26h-26zM69 16h26v26h-26zM98 16h26v26h-26zM127 16h26v26h-26zM40 45h26v26h-26zM69 45h26v26h-26zM98 45h26v26h-26zM127 45h26v26h-26zM40 74h26v26h-26zM69 74h26v26h-26zM98 74h26v26h-26zM127 74h26v26h-26z" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M96 104V124M90 118 96 125 102 118" />
+    <path class="ink" data-draw="stroke" pathLength="1" style="--i: 1" d="M158 58H190M184 52 191 58 184 64" />
+    <path class="f-vector" d="M40 130h26v26h-26zM69 130h26v26h-26zM98 130h26v26h-26zM127 130h26v26h-26z" />
+    <path class="f-vector" d="M198 16h26v26h-26zM198 45h26v26h-26zM198 74h26v26h-26z" />
+    <text class="strong" x="164" y="147">axis=0: (4,)</text>
+    <text class="strong" x="232" y="54">axis=1,</text><text class="strong" x="232" y="71">keepdims:</text><text class="strong" x="232" y="88">(3, 1)</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="None adds an axis of length 1">
+`c` holds three numbers in a flat array, `(3,)`. `c[:, None]` holds the same three as a column, `(3, 1)`. Java has no counterpart: the closest is copying `c` into a new `int[3][1]`. Nothing is copied here. It is the same memory with another shape.
+
+You need it so that the next step stretches `c` in the direction you want.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="Three numbers in a flat row, c, become a column of three numbers, c with None as second index">
+    <path class="t-vector" d="M10 50h38v28h-38zM51 50h38v28h-38zM92 50h38v28h-38z" />
+    <text x="29" y="69" text-anchor="middle">100</text><text x="70" y="69" text-anchor="middle">200</text><text x="111" y="69" text-anchor="middle">300</text>
+    <text class="strong" x="10" y="40">c (3,)</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M142 64H172M166 58 173 64 166 70" />
+    <path class="t-vector" d="M186 20h38v28h-38zM186 51h38v28h-38zM186 82h38v28h-38z" />
+    <text x="205" y="39" text-anchor="middle">100</text><text x="205" y="70" text-anchor="middle">200</text><text x="205" y="101" text-anchor="middle">300</text>
+    <text class="strong" x="234" y="62">c[:, None]</text><text class="strong" x="234" y="80">(3, 1)</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Broadcasting stretches the smaller array">
+In Java, adding a row to every row of a table takes two loops. NumPy writes `x + b` and behaves as if `b` were copied until the shapes match. That is **broadcasting**.
+
+The rule: write both shapes aligned on the right. Two lengths fit if they are equal, or if one of them is 1 or missing. That one is stretched. Anything else is an error.
+
+<Fragment slot="visual">
+
+| Shapes                | Fit?           | Result   |
+| --------------------- | -------------- | -------- |
+| `(3, 4)` and `(4,)`   | yes            | `(3, 4)` |
+| `(3, 4)` and `(3, 1)` | yes            | `(3, 4)` |
+| `(3, 1)` and `(4,)`   | yes            | `(3, 4)` |
+| `(3, 4)` and `(3,)`   | no, 4 is not 3 | error    |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="* pairs entries, @ is the matrix product">
+`m * k` multiplies the entries that sit in the same place, and it broadcasts. `m @ k` is the matrix product of <LessonLink id="m00_start_here/l02_math_you_need">the math lesson</LessonLink>: a row times a column, added up. It has one more loop than `*`.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="The top right entry of m times k uses one entry of each table. The same entry of m at k uses the top row of m and the right column of k">
+    <text class="strong" x="10" y="38">m * k</text>
+    <path class="t-vector" d="M80 12h22v22h-22zM80 37h47v22h-47zM140 12h22v22h-22zM140 37h47v22h-47z" />
+    <path class="f-vector" d="M105 12h22v22h-22zM165 12h22v22h-22z" />
+    <text x="200" y="40">2 × 20</text>
+    <text class="strong" x="10" y="102">m @ k</text>
+    <path class="t-vector" d="M80 101h47v22h-47zM140 76h22v47h-22z" />
+    <path class="f-vector" data-draw="fade" d="M80 76h47v22h-47zM165 76h22v47h-22z" />
+    <text x="200" y="104">1×20 + 2×40</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Now try the last three on real arrays. Dashed cells are the copies that broadcasting pretends to make.
+
+<IdiomLab client:visible group="two" />
+
+With `x + c` the shapes `(3, 4)` and `(3,)` meet on the right, 4 against 3, and NumPy refuses. The Java loop fails at the same place, when `j` reaches 3. `c[:, None]` repairs it.
+
+## Code
+
+Back to the line from the top. It is the end of `softmax`, which turns logits into probabilities and comes back in many lessons:
+
+<CodeFromRepo file="lessons/m00_start_here/l03_python_for_java/idioms.py" region="softmax" />
+
+Say `x` has shape `(3, 4)`. Then `e.sum(axis=-1, keepdims=True)` is `(3, 1)`, one total per row, and `/` stretches each total over its row. Without `keepdims` the total would be `(3,)`, and 4 against 3 is an error.
+
+So the loops did not vanish: NumPy runs them in compiled code. Written in Python they give the same numbers, much more slowly, which is why this course avoids them.
+
+### Everyday Python, beside Java
+
+A list and four things to do with it, in Python and in Java:
+
+<SideBySide>
+<CodeFromRepo title="Python" file="lessons/m00_start_here/l03_python_for_java/idioms.py" region="everyday" />
+
+<CodeFromRepo title="Java" file="lessons/m00_start_here/l03_python_for_java/Idioms.java" region="everyday" />
+</SideBySide>
+
+Read a **comprehension** from the `for`: the source, then the `if`, and last the expression at the front. A `lambda w: …` is Java's `w -> …`, limited to one expression.
+
+Functions differ in three small ways:
+
+<Spread>
+<CodeFromRepo file="lessons/m00_start_here/l03_python_for_java/idioms.py" region="calls" />
+
+<Fragment slot="visual">
+
+- `temperature=1.0` is a default value, so one function does the work of several overloads.
+- After the bare `*`, arguments must be named: `generate("Go", 0.5)` is a `TypeError`.
+- The function returns a tuple and the call unpacks it. `_` is the name for a value nobody will use.
+
+</Fragment>
+</Spread>
+
+### A model is an object you can call
+
+When a lesson trains a model with PyTorch, the model is a class. This one has a single weight:
+
+<Spread>
+<CodeFromRepo file="lessons/m00_start_here/l03_python_for_java/module.py" region="module" />
+
+<Fragment slot="visual">
+
+| Python               | In Java terms                                     |
+| -------------------- | ------------------------------------------------- |
+| `Line(nn.Module)`    | `class Line extends Module`                       |
+| `__init__`, `self`   | the constructor, `this`                           |
+| `nn.Parameter(…)`    | a field that training may change                  |
+| `model.parameters()` | all of those fields, also those of nested modules |
+| `model(3.0)`         | `model.forward(3.0)`, plus some bookkeeping       |
+
+</Fragment>
+</Spread>
+
+A training step has the same four parts for one weight or for billions: compute the loss, go backward, step, clear.
+
+<CodeFromRepo file="lessons/m00_start_here/l03_python_for_java/module.py" region="backward" />
+
+`loss.backward()` has no Java counterpart. While the `loss = …` line runs, PyTorch records each operation. `backward()` walks that record from the end to the start and stores in each parameter's `.grad` how the loss changes when that parameter grows: the <Term id="gradient">gradient</Term>. By hand it is $2 \cdot (6 - 10) \cdot 3 = -24$: the slope of the square, times 3, because the prediction moves by 3 when `w` moves by 1. The step raises `w` to 2.24, and the loss drops from 16 to 10.76. <LessonLink id="m02_neural_networks/l03_backprop" /> builds this machine from scratch.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Writing to a slice">
+A slice is a window onto the same memory. Set `x[:, 1][0] = 99` and `x` changes too. Reading with a condition, `y = x[x > 5]`, gives you a copy, but assigning to it, `x[x > 5] = 0`, changes `x`. When you want to keep the original, write `.copy()`, or `.clone()` in PyTorch.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A slice drawn as a frame around one column of the table, so writing 99 in it changes the table">
+    <path class="t-vector" d="M60 14h40v30h-40zM103 14h40v30h-40zM146 14h40v30h-40zM60 47h40v30h-40zM103 47h40v30h-40zM146 47h40v30h-40zM60 80h40v30h-40zM103 80h40v30h-40zM146 80h40v30h-40z" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M100 11H146V113H100Z" />
+    <text class="strong" x="123" y="34" text-anchor="middle">99</text>
+    <text x="80" y="34" text-anchor="middle">0</text><text x="166" y="34" text-anchor="middle">2</text>
+    <path class="hair" d="M123 114V122H214" />
+    <text class="strong" x="220" y="108">x[:, 1]</text><text x="220" y="126">a window, not a copy</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A wrong shape that raises no error">
+Your guesses have shape `(3, 1)` and the answers `(3,)`. Subtract them and both are stretched to `(3, 3)`: every guess against every answer. Three perfect guesses then give a loss of 1.33 instead of 0. Print the shapes before you trust a loss.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A column of 3 minus a row of 3 gives a table of 3 by 3, with zeros only on the diagonal">
+    <text x="56" y="34" text-anchor="middle">1</text><text x="56" y="66" text-anchor="middle">2</text><text x="56" y="98" text-anchor="middle">3</text>
+    <path class="hair" d="M38 14h36v96h-36z" />
+    <text class="strong" x="92" y="66" text-anchor="middle">−</text>
+    <path class="hair" d="M108 46h96v32h-96z" />
+    <text x="124" y="66" text-anchor="middle">1</text><text x="156" y="66" text-anchor="middle">2</text><text x="188" y="66" text-anchor="middle">3</text>
+    <text class="strong" x="222" y="66" text-anchor="middle">=</text>
+    <path class="t-grad" data-draw="fade" d="M282 14h42v32h-42zM324 14h42v32h-42zM240 46h42v32h-42zM324 46h42v32h-42zM240 78h42v32h-42zM282 78h42v32h-42z" />
+    <text x="261" y="34" text-anchor="middle">0</text><text class="strong" x="303" y="34" text-anchor="middle">−1</text><text class="strong" x="345" y="34" text-anchor="middle">−2</text>
+    <text class="strong" x="261" y="66" text-anchor="middle">1</text><text x="303" y="66" text-anchor="middle">0</text><text class="strong" x="345" y="66" text-anchor="middle">−1</text>
+    <text class="strong" x="261" y="98" text-anchor="middle">2</text><text class="strong" x="303" y="98" text-anchor="middle">1</text><text x="345" y="98" text-anchor="middle">0</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking reshape for a transpose">
+`x.T` and `x.reshape(4, 3)` both have shape `(4, 3)` and hold different tables. `reshape` keeps the reading order and breaks the lines elsewhere. `.T` swaps rows and columns. Compare them in the first piece.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="First two rows of the transpose: 0 4 8 and 1 5 9. First two rows of the reshape: 0 1 2 and 3 4 5">
+    <text class="strong" x="100" y="24" text-anchor="middle">x.T</text><text class="strong" x="300" y="24" text-anchor="middle">x.reshape(4, 3)</text>
+    <path class="t-vector" d="M40 38h38v30h-38zM81 38h38v30h-38zM122 38h38v30h-38zM40 71h38v30h-38zM81 71h38v30h-38zM122 71h38v30h-38z" />
+    <path class="t-vector" d="M240 38h38v30h-38zM281 38h38v30h-38zM322 38h38v30h-38zM240 71h38v30h-38zM281 71h38v30h-38zM322 71h38v30h-38z" />
+    <text x="59" y="58" text-anchor="middle">0</text><text x="100" y="58" text-anchor="middle">4</text><text x="141" y="58" text-anchor="middle">8</text>
+    <text x="59" y="91" text-anchor="middle">1</text><text x="100" y="91" text-anchor="middle">5</text><text x="141" y="91" text-anchor="middle">9</text>
+    <text x="259" y="58" text-anchor="middle">0</text><text x="300" y="58" text-anchor="middle">1</text><text x="341" y="58" text-anchor="middle">2</text>
+    <text x="259" y="91" text-anchor="middle">3</text><text x="300" y="91" text-anchor="middle">4</text><text x="341" y="91" text-anchor="middle">5</text>
+    <text x="100" y="122" text-anchor="middle">…</text><text x="300" y="122" text-anchor="middle">…</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting zero_grad">
+`backward()` adds to `.grad`, it does not replace it. Call it twice on the model above without clearing and the slope reads −48 instead of −24. Every training loop clears it once per step.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two bars: minus 24 after one backward, and twice as long, minus 48, after the second">
+    <path class="f-grad" data-draw="fade" d="M130 26h110v26h-110z" />
+    <path class="f-grad" data-draw="fade" style="--i: 1" d="M130 76h220v26h-220z" />
+    <text class="strong" x="120" y="44" text-anchor="end">1st backward</text><text class="strong" x="120" y="94" text-anchor="end">2nd backward</text>
+    <text x="248" y="44">−24</text><text x="358" y="94">−48</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+Three smaller differences: `7 / 2` is 3.5, and `//` rounds down to 3. `-1 % 5` is 4, where Java gives −1. And `==` compares the content of two strings, like `equals`.
+
+## Check yourself
+
+<Recap>
+
+- Say the shape of a slice, a sum or a broadcast before running it.
+- Turn a line of array code into the loops it hides.
+- Read a comprehension, a lambda and a tuple that is unpacked.
+- Say what each line of a PyTorch training step does.
+
+</Recap>
+
+<FillCode
+  client:visible
+  id="m00-l03-rows-to-one"
+  question="Divide every row of the table `e` by its total, so that each row adds up to 1."
+  code={`
+    e = np.array([[1.0, 3.0], [2.0, 6.0]])
+    total = e.sum(axis={{1}}, keepdims={{2}})
+    print(e / total)
+  `}
+  blanks={[
+    { accept: ['1', '-1'], hint: 'Name the axis that should disappear: the columns.', width: 4 },
+    {
+      accept: ['True'],
+      hint: 'The totals must stay a column, (2, 1). Python writes its booleans with a capital.',
+      width: 7,
+    },
+  ]}
+  explain="The totals are the column [[4], [8]], and each one is stretched over its row. In a square table like this one, forgetting `keepdims` raises no error: (2,) is stretched over the rows instead, and the totals land on the wrong entries."
+  output="[[0.25 0.75]
+ [0.25 0.75]]"
+/>
+
+<Quiz
+  client:visible
+  id="m00-l03-none"
+  question="`x` has shape `(100, 3)`: 100 points with 3 coordinates. `w` has shape `(100,)`: one weight per point. Which line multiplies each point by its weight?"
+  options={['`x * w`', '`x * w[:, None]`', '`x @ w`']}
+  answer={1}
+  explain="`w[:, None]` is `(100, 1)`, which stretches over the 3 coordinates of each point."
+  explanations={[
+    'Aligned on the right, 3 meets 100. NumPy raises an error.',
+    '',
+    'A matrix product needs equal inner lengths, and here 3 meets 100. It would also add up, not scale.',
+  ]}
+/>
+
+<Exercise title="Follow one entry" difficulty="warm-up">
+  In the second piece choose `c[:, None] + b` and tap the entry 320. Which cells light up? Then look at the Java: which loop variable does each array ignore?
+
+  <Fragment slot="solution">
+    The 300 and the 20, each with the copy that lines up with the 320. The loop reads `c[i]` and `b[j]`: `c` ignores the column and `b` ignores the row. Ignoring a loop variable is all that stretching means.
+  </Fragment>
+</Exercise>
+
+<Exercise title="Write the loops" difficulty="practice">
+  In a transformer you will meet `logits[:, -1, :]`, where `logits` has shape `(batch, time, vocab)`. What shape comes out? Write it as Java loops over a `double[][][]`.
+
+  <Fragment slot="hint">Three axes, three instructions: all, the last one, all.</Fragment>
+  <Fragment slot="solution">
+    The middle axis disappears, which leaves `(batch, vocab)`: for each text of the batch, the logits after its last token.
+
+    ```java
+    double[][] out = new double[batch][vocab];
+    for (int i = 0; i < batch; i++) {
+      for (int v = 0; v < vocab; v++) {
+        out[i][v] = logits[i][time - 1][v];
+      }
+    }
+    ```
+
+  </Fragment>
+</Exercise>
+
+<Exercise title="Broadcast in your head" difficulty="stretch">
+  In a Python prompt, run `import numpy as np`, make `p = np.arange(3)` and build a table of all differences `p[i] - p[j]` in one line, without a loop. What is its shape?
+
+  <Fragment slot="hint">One of the two must become a column.</Fragment>
+  <Fragment slot="solution">
+    `p[:, None] - p` has shape `(3, 3)`: `(3, 1)` against `(3,)`. Row `i` holds `p[i]` minus every entry. It is the "wrong shape" pitfall, used on purpose.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- NumPy documentation, [_Broadcasting_](https://numpy.org/doc/stable/user/basics.broadcasting.html): the full rule with more pictures.
+- NumPy documentation, [_Copies and views_](https://numpy.org/doc/stable/user/basics.copies.html): which operations share memory.
+- PyTorch documentation, [_Modules_](https://docs.pytorch.org/docs/stable/notes/modules.html): what `nn.Module` does behind the call.
+- Python documentation, [_The Python Tutorial_](https://docs.python.org/3/tutorial/): sections 4 and 5 cover arguments, lambdas and comprehensions.

@@ -41,6 +41,8 @@
     /** A line to point at: one with an error, or the one that is running. */
     mark?: { line: number; tone: 'error' | 'now' } | null;
     readonly?: boolean;
+    /** Id of the text that says which keys do what. */
+    describedby?: string;
     /** Ctrl+Enter or Cmd+Enter. */
     onrun?: () => void;
     onchange?: (value: string) => void;
@@ -51,6 +53,7 @@
     inks = {},
     mark = null,
     readonly = false,
+    describedby = 'editor-keys',
     onrun,
     onchange,
   }: Props = $props();
@@ -102,6 +105,32 @@
     );
   }
 
+  /** A long line wraps to the right of where it starts, because the margin means something in Python. */
+  function hanging(v: EditorView): DecorationSet {
+    const lines = [];
+    for (const { from, to } of v.visibleRanges)
+      for (let at = from; at <= to;) {
+        const line = v.state.doc.lineAt(at);
+        const wide = line.text.search(/\S|$/) + 2;
+        const style = `text-indent: -${wide}ch; padding-left: calc(6px + ${wide}ch)`;
+        lines.push(Decoration.line({ attributes: { style } }).range(line.from));
+        at = line.to + 1;
+      }
+    return Decoration.set(lines);
+  }
+  const wrapped = ViewPlugin.fromClass(
+    class {
+      set: DecorationSet;
+      constructor(v: EditorView) {
+        this.set = hanging(v);
+      }
+      update(u: ViewUpdate) {
+        if (u.docChanged || u.viewportChanged) this.set = hanging(u.view);
+      }
+    },
+    { decorations: (p) => p.set },
+  );
+
   const look = HighlightStyle.define([
     { tag: [tags.keyword, tags.definitionKeyword, tags.controlKeyword], class: 'cm-word' },
     { tag: tags.comment, class: 'cm-note' },
@@ -121,14 +150,15 @@
           highlightActiveLine(),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
-          EditorView.lineWrapping,
           python(),
           syntaxHighlighting(look),
           inked(),
           marked,
+          EditorView.lineWrapping,
+          wrapped,
           EditorView.contentAttributes.of({
             'aria-label': label,
-            'aria-describedby': 'editor-keys',
+            'aria-describedby': describedby,
             autocapitalize: 'off',
             autocorrect: 'off',
             spellcheck: 'false',

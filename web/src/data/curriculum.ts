@@ -1,5 +1,5 @@
 /**
- * The whole course, in learning order: 15 modules, 78 lessons.
+ * The whole course, in learning order: 16 modules, 83 lessons.
  *
  * This manifest is the single source for the course map, module pages and
  * "planned" placeholders. A lesson becomes available when its MDX exists in
@@ -81,6 +81,15 @@ export const curriculum: ModuleSpec[] = [
       'The same operations in NumPy.',
       'A vector and matrix playground: drag vectors, see the dot product and a transformed grid.',
     ],
+    [
+      'l03_python_for_java',
+      'Python for Java readers',
+      'B04',
+      0,
+      'The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward.',
+      'Each idiom next to the loops it replaces.',
+      'Pick an expression, see which cells it takes or pairs, and read the same thing as Java loops.',
+    ],
   ]),
 
   mod(
@@ -123,6 +132,15 @@ export const curriculum: ModuleSpec[] = [
         'k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins.',
         'k-means and a decision tree from scratch, the rest with scikit-learn.',
         'k-means stepping through its updates, and a tree splitting the plane.',
+      ],
+      [
+        'l05_judging_a_detector',
+        'Judging a detector',
+        'B19',
+        0,
+        'When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs.',
+        'A confusion matrix, a threshold sweep and a cost per mistake in NumPy.',
+        'Drag a threshold across two groups, price each mistake, and make one group rarer.',
       ],
     ],
   ),
@@ -495,6 +513,15 @@ export const curriculum: ModuleSpec[] = [
         'Recall@k, MRR, faithfulness and groundedness.',
         'An evaluation harness.',
         'A metric dashboard on real runs.',
+      ],
+      [
+        'l07_text_from_files',
+        'Text from files',
+        'B05',
+        0,
+        'What a PDF really contains, and how to get clean text out of it before you cut it into chunks.',
+        'Text extraction and repair on a small PDF.',
+        'One page as it is drawn, as it is extracted and as it is repaired.',
       ],
     ],
   ),
@@ -879,6 +906,41 @@ export const curriculum: ModuleSpec[] = [
         'Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you.',
         'A forward pass in plain Java, then the same model on a JVM inference runtime.',
         'The numbers flowing through the forward pass Java ran.',
+      ],
+    ],
+  ),
+
+  mod(
+    'm15_ai_engineering',
+    'AI engineering day to day',
+    'The decisions around a model: which one, how to teach it your facts, and how to change it safely.',
+    [
+      [
+        'l01_choosing_a_model',
+        'Choosing a model',
+        'B11',
+        0,
+        'Compare models on your own task: right answers against time, memory and price.',
+        'The same task run on several small open models, with time and memory.',
+        'Models on a map of quality against cost, with your own limits.',
+      ],
+      [
+        'l02_prompt_rag_or_fine_tune',
+        'Prompt, RAG or fine-tune',
+        'B09',
+        0,
+        'Three ways to make a model do your job, and what each one can and cannot fix.',
+        'The same questions answered with a prompt, with retrieval and after fine-tuning.',
+        'One question answered three ways, and what happens when a fact changes.',
+      ],
+      [
+        'l03_changing_without_breaking',
+        'Changing without breaking',
+        'B06',
+        0,
+        'Change a prompt or a model and know what got worse before your users do.',
+        'A regression gate over recorded answers, and a gradual release.',
+        'Two versions compared case by case: a better average that breaks one kind of message.',
       ],
     ],
   ),

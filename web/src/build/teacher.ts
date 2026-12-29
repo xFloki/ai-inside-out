@@ -16,7 +16,7 @@ const minus = (text: string) => text.replace(/(^|[\s(,[*/+])-(?=\d|inf)/g, '$1âˆ
 export function javaHabits(code: string): string | null {
   const lines = code.split('\n').map((l) => l.replace(/#.*/, '').replace(/(["']).*?\1/g, '""'));
   const has = (pattern: RegExp) => lines.some((l) => pattern.test(l));
-  if (has(/\w(\+\+|--)\s*;?\s*$/)) return 'Python has no `++` or `--`. Write `i += 1` instead.';
+  if (has(/[\w\]](\+\+|--)\s*;?\s*$/)) return 'Python has no `++` or `--`. Write `i += 1` instead.';
   if (has(/\^/)) return 'In Python `^` is not a power, it works on bits. A square is `error ** 2`.';
   if (has(/&&|\|\|/)) return 'Python spells these out: `and`, `or`, `not`.';
   if (has(/^\s*(int|float|double|var|let|const|final)\s+\w+\s*=/))
@@ -74,17 +74,19 @@ export function explainError(error: PyError, code: string, step: string): string
       return `\`${name}\` is used before it has a value. Give it a first value above the loop, such as \`${name} = 0\`.`;
     if (type === 'NameError') {
       if (!error.step)
-        return `I looked for something called \`${name}\` and it is not there. Keep that name in your code: this step and the next ones use it.`;
+        return `I looked for something called \`${name}\` and it is not there. Keep that name in your code, because the page calls it.`;
       const other = near ? ` Did you mean \`${near}\`?` : ' Give it a value before you use it.';
       if (name === 'np' || name === 'numpy' || name === 'math')
-        return `\`${name}\` is not loaded here, and you do not need it: plain Python is enough for every step.`;
+        return `\`${name}\` is not loaded here, and you do not need it: plain Python is enough here.`;
       return `Nothing here is called \`${name}\`.${other}`;
     }
     if (type === 'TypeError') {
       if (/NoneType/.test(message))
         return /not callable/.test(message)
           ? 'You are calling something that is not a function.'
-          : `Something on this line is \`None\`, which is what a function gives back when it has no \`return\`. Check that each function you call here ends in one.`;
+          : /\.get\([^(),]+\)/.test(text)
+            ? 'The name is not in the dictionary yet, so `.get(name)` gives `None`. Say what to use instead: `.get(name, 0)`.'
+            : `Something on this line is \`None\`, which is what a function gives back when it has no \`return\`. Check that each function you call here ends in one.`;
       const missing = message.match(/(\w+)\(\) missing .*: (.*)/);
       if (missing)
         return `\`${missing[1]}\` needs more numbers than it got. Missing: ${missing[2].replaceAll("'", '`')}.`;
@@ -92,8 +94,12 @@ export function explainError(error: PyError, code: string, step: string): string
       if (takes)
         return `\`${takes[1]}\` takes ${takes[2]} values, and it got ${takes[3]}. Compare the call with the \`def\` line.`;
       if (/for \^/.test(message)) return javaHabits(code) ?? message;
+      if (/'dict' object is not callable/.test(message))
+        return 'You use a dictionary where Python needs a function. Did you mean its `.get`, as in `scores.get`?';
       if (/not callable/.test(message))
         return `You are calling a number as if it were a function. Python reads \`2(x + 1)\` as a call; a product needs its \`*\`: \`2 * (x + 1)\`.`;
+      if (/'list'|'tuple'/.test(message) && !/\bxs\b|\bys\b/.test(code))
+        return `One side holds several values, a list or a pair, and the other a single one. Take out the value you need first. Python says: ${message}.`;
       if (/'list'|'tuple'/.test(message))
         return `You are doing math with a whole list. Inside the loop, use the single values \`x\` and \`y\`, not \`xs\` and \`ys\`. Python says: ${message}.`;
       if (/cannot unpack/.test(message))
@@ -104,6 +110,8 @@ export function explainError(error: PyError, code: string, step: string): string
       return `The number of names on the left is not the number of values on the right. Python says: ${message}.`;
     if (type === 'ZeroDivisionError')
       return 'This line divides by zero. Look at what is below the `/`.';
+    if (type === 'KeyError')
+      return `The dictionary has nothing under ${message || 'this name'} yet. \`d.get(key, 0)\` gives 0 in that case; \`d[key]\` stops the program.`;
     if (type === 'IndexError')
       return 'This position does not exist in the list. Python counts from 0, so the last of three is number 2.';
     if (type === 'OverflowError')
@@ -111,7 +119,7 @@ export function explainError(error: PyError, code: string, step: string): string
     if (type === 'RecursionError')
       return 'This function calls itself without an end. Call the one from the earlier step instead.';
     if (type === 'ModuleNotFoundError')
-      return 'Only plain Python is loaded on this page, and it is enough for every step. Remove the `import`.';
+      return 'Only plain Python is loaded on this page, and it is enough here. Remove the `import`.';
     if (type === 'AttributeError') return `This value has no such part. Python says: ${message}.`;
     return `Python stopped here${text ? '' : ' while calling your function'}. It says: ${type}${message ? `, ${message}` : ''}.`;
   }
@@ -127,7 +135,7 @@ const OPS: Record<string, [string, string]> = {
 /** One sentence for a line that ran: "Adds `(-2) ** 2` to `total`, which goes from 1 to 5." */
 export function tellFrame(frame: Frame): string {
   const { kind, names, filled, result, before, op, done, shown = {} } = frame;
-  const list = names.map((n) => `\`${n}\``).join(' and ');
+  const list = (frame.place ? [frame.place] : names).map((n) => `\`${n}\``).join(' and ');
   if (result === undefined && kind !== 'If' && kind !== 'While' && kind !== 'Expr')
     return 'This line did not finish.';
   const out = minus(result ?? '');
@@ -150,11 +158,11 @@ export function tellFrame(frame: Frame): string {
         : `Takes the next one: ${names.map((n) => `\`${n}\` is ${minus(shown[n] ?? out)}`).join(' and ')}.`;
     case 'Return':
       return !filled || filled === result
-        ? `Gives back ${out}.`
-        : `Works out \`${filled}\` and gives back ${out}.`;
+        ? `The answer is ${out}. The function ends here.`
+        : `Works out \`${filled}\` and gives it back: the answer is ${out}.`;
     case 'If':
     case 'While':
-      return `Asks whether \`${filled}\`.`;
+      return `Asks whether \`${filled}\`${result ? `: ${result}` : ''}.`;
     default:
       return filled.startsWith('print') ? 'Prints.' : `Runs \`${filled}\`.`;
   }

@@ -8,6 +8,7 @@
  * running after LIMIT_MS is stopped with its worker, and a new worker starts at once.
  */
 import { asset } from '@core/paths';
+import type { Grade } from '@kit/exercises/write-code';
 
 /** A value that came back from Python. Infinity and NaN arrive as the text "inf" and "nan". */
 export type Value = number | string | boolean | null | Value[] | { type: string };
@@ -19,6 +20,8 @@ export interface Frame {
   kind: string;
   /** The names the line gives a value to. */
   names: string[];
+  /** `seen[word]`, when the line fills one place in a list or a dict. */
+  place?: string;
   /** The expression of the line with every name replaced by its value: "(-2) ** 2". */
   filled: string;
   /** What came out, rounded for reading. Missing if the line failed. */
@@ -49,6 +52,10 @@ export interface RunRequest {
   /** [step, code] pairs that run in order in one namespace. The last one is recorded. */
   pieces: [step: string, code: string][];
   data?: Record<string, unknown>;
+  /** Python the learner's code may call. It is neither shown line by line nor counted. */
+  given?: string;
+  /** Lines a program may run before it is stopped. Default: 200,000. */
+  limit?: number;
   calls?: string[];
   watch?: string;
   spy?: string[];
@@ -69,8 +76,19 @@ export interface RunResult {
 
 export interface DrawRequest {
   ask: Record<string, [fn: string, rows: unknown[][]]>;
+  limit?: number;
 }
 export type DrawResult = Record<string, Value[]>;
+
+export interface GradeRequest {
+  code: string;
+  given?: string;
+  data?: Record<string, unknown>;
+  calls: string[];
+  solution: string;
+  mistakes: string[];
+  after?: string;
+}
 
 export type RunnerState =
   | { kind: 'loading'; share: number }
@@ -123,7 +141,7 @@ export class PythonRunner {
     this.#ready.catch(() => {});
   }
 
-  async #ask<T>(kind: 'run' | 'draw', request: unknown): Promise<T> {
+  async #ask<T>(kind: 'run' | 'draw' | 'grade', request: unknown): Promise<T> {
     await this.#ready;
     const id = ++this.#id;
     return new Promise<T>((done, fail) => {
@@ -155,6 +173,10 @@ export class PythonRunner {
   /** Calls functions of the last program that ran, for the picture. */
   draw(request: DrawRequest): Promise<DrawResult> {
     return this.#ask('draw', request);
+  }
+  /** Compares a small program with its solution, for the `WriteCode` exercise in the lessons. */
+  grade(request: GradeRequest): Promise<Grade> {
+    return this.#ask('grade', request);
   }
   close() {
     this.#worker?.terminate();

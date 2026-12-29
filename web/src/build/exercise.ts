@@ -30,6 +30,10 @@ export interface BuildStep<S = unknown> {
   calls: string[];
   /** The call that "Watch it run" shows line by line. */
   watch: string;
+  /** What that call is about, in one sentence, shown while the learner watches it. */
+  watchNote?: string;
+  /** On a phone the picture comes before the code: this step starts by playing with it. */
+  pictureFirst?: boolean;
   /** Functions whose arguments are recorded during `watch`. */
   spy?: string[];
   /** Reads what the learner's code returned. Runs only when it finished without an error. */
@@ -45,6 +49,8 @@ export interface BuildExercise<S = unknown> {
   /** Names that get a color in the editor: the color of the same thing in the picture. */
   inks: Partial<Record<string, DataKind>>;
   steps: BuildStep<S>[];
+  /** Ready-made Python every step may call. */
+  given?: string;
   /** Shown when every step is done. `setup` goes above the program when it is copied. */
   end: { title: string; text: string; setup: string };
 }

@@ -78,6 +78,7 @@ export { readToken, kindColor, onThemeChange } from './canvas';
 export { default as Predict } from './exercises/Predict.svelte';
 export { default as OrderSteps } from './exercises/OrderSteps.svelte';
 export { default as FillCode } from './exercises/FillCode.svelte';
+export { default as WriteCode } from './exercises/WriteCode.svelte';
 export { default as Goal } from './exercises/Goal.svelte';
 export { default as ModuleTest } from './exercises/ModuleTest.svelte';
 export { type FillBlank } from './exercises/fill';

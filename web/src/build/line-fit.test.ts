@@ -184,7 +184,7 @@ describe('watching the code run', () => {
       'Adds `(-1) ** 2` to `total`: `total` goes from 0 to 1.',
     ]);
     expect(told.at(-2)).toMatch(/loop ends/);
-    expect(told.at(-1)).toBe('Works out `5 / len(xs)` and gives back 1.667.');
+    expect(told.at(-1)).toBe('Works out `5 / len(xs)` and gives it back: the answer is 1.667.');
   });
 
   it('follows a statement that spans lines once', () => {

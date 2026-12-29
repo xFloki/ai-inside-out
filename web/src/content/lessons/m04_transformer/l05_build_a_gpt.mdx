@@ -10,8 +10,9 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { FillCode, Predict } from '@kit';
+import { FillCode, Predict, WriteCode } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
+import { generate } from '@lessons/m04_transformer/l05_build_a_gpt/write';
 import {
   CodeFromRepo,
   Exercise,
@@ -96,7 +97,7 @@ Training is the same question on text where the answer is known. Take 128 charac
 
 ## Inside: from characters to probabilities and back
 
-Every part comes from an earlier lesson. Here they become one function.
+Every part comes from an earlier lesson.
 
 <Walkthrough label="The path of one character through the model">
 <WalkStep title="In: a character becomes a vector">
@@ -172,8 +173,6 @@ The four blocks hold 793,088 of them, 96%.
 
 ### What training changes
 
-From step 0 to step 8,000 only the numbers change.
-
 <Predict
   client:visible
   id="gpt-learns-first"
@@ -184,7 +183,7 @@ From step 0 to step 8,000 only the numbers change.
     'Capital letters and a colon at the start of a line, like a speaker name',
   ]}
   answer={2}
-  explain="The layout repeats every few lines, so it is easier to predict than spelling. About half the words are real at step 500 and three quarters at step 1,000, and the meaning never arrives. Step through the scene below to check."
+  explain="The layout repeats every few lines, so it is easier to predict than spelling. About half the words are real at step 500 and about four in five at step 1,000, and the meaning never arrives. Step through the scene below to check."
 />
 
 Here is the same prompt, written with the same random choices and at temperature 0.8, at 9 moments of training.
@@ -201,7 +200,7 @@ The piece below measures what the trained numbers do, on 5,120 characters of uns
 
 **It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1, which looks mostly 3 back, they hand most positions their last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 show no such clear pattern.
 
-**The guess shows up after the MLPs, and still needs attention.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points). But make the attention of block 1 write the same vector everywhere, and the finished model drops from 57% to 25%: that step brings in the letters the MLPs work on. Without the first MLP it drops to 11%. Any other single part costs 8 points or less.
+**The guess shows up after the MLPs, and still needs attention.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points). But `anatomy.py` also switches parts off. Make the attention of block 1 write the same vector everywhere, and the finished model drops from 57% to 25%: that step brings in the letters the MLPs work on. Without the first MLP it drops to 11%. Any other single part costs 8 points or less.
 
 ## Code
 
@@ -213,7 +212,7 @@ The forward pass is the first three steps above. It stops at the logits: the los
   title="The whole model: embed, run the blocks, read out"
 />
 
-Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, which makes 4,096 predictions. The optimizer is AdamW, a gradient descent that adapts the step for each parameter. The learning rate rises for 100 steps, then falls. Clipping limits how far one batch can move the parameters, and `dropout` sets random values to zero so the model does not lean on any one.
+Training repeats one short loop 8,000 times. Each step draws a <Term id="batch">batch</Term> of 32 windows of 128 characters, which makes 4,096 predictions. `loss.backward()` finds how each parameter affects the loss (<LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>), and the <Term id="optimizer">optimizer</Term>, AdamW, takes a step whose size it adapts for each parameter. The <Term id="learning-rate">learning rate</Term> rises for 100 steps, then falls. Clipping shrinks an unusually large gradient, and <Term id="dropout">dropout</Term> sets random values to zero so the model does not lean on any one.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/train.py"
@@ -221,7 +220,7 @@ Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 c
   title="One training step"
 />
 
-Writing is a loop around the forward pass. Complete it first.
+Writing is a loop around the forward pass. Complete it first. If you come from Java, read `idx[:, -n:]` as "every row, last `n` columns" and an index of `-1` as "the last one". `torch.cat` returns a new, longer array.
 
 <FillCode
   client:visible
@@ -252,8 +251,6 @@ Writing is a loop around the forward pass. Complete it first.
 
 <Tabs label="The same model, three ways">
 <Tab label="Our loop">
-Notice that the model never sees more than its last 128 characters.
-
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/model.py"
   region="generate"
@@ -261,7 +258,7 @@ Notice that the model never sees more than its last 128 characters.
 />
 </Tab>
 <Tab label="Hugging Face">
-With real libraries you would not write the model class. Our five numbers are a valid configuration of the GPT-2 class in Transformers. `with_transformers.py` copies our trained parameters into it and gets the same logits, to within 0.00001.
+Our five numbers are a valid configuration of the GPT-2 class in Transformers. `with_transformers.py` copies our trained parameters into it and gets the same logits, to within 0.00001.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/with_transformers.py"
@@ -404,7 +401,15 @@ The page loads each parameter as one byte (int8) instead of four. On 64 windows 
   ]}
   answer={2}
   explain="Each MLP has 131,712 parameters, twice as many as the attention of its block (66,048). The 4 MLPs hold 526,848 of the 826,368 parameters, 64%."
+  explanations={[
+    'The two tables hold 24,704 parameters: one row of 128 numbers for each of the 65 characters and each of the 128 positions.',
+    'The attention of a block has 66,048 parameters, so the 4 blocks hold 264,192. That is half of what the MLPs hold.',
+    '',
+    'The output matrix has one row of 128 numbers per character: 8,320 parameters, about 1% of the model.',
+  ]}
 />
+
+<WriteCode client:visible {...generate} />
 
 <Exercise title="Find the 8,320 missing parameters" difficulty="practice">
   Run the comparison with Hugging Face Transformers:

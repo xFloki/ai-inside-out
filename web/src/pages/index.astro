@@ -14,6 +14,7 @@ import { findFilm } from '@/lib/films';
 import Palette from '@/components/landing/Palette.astro';
 import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
+import BuildList from '@/build/BuildList.astro';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
 import { lessonHref, REPO_URL, repoUrl } from '@core/paths';
@@ -156,6 +157,15 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
       take the controls.
     </p>
     <PieceGallery limit={12} />
+  </section>
+
+  <section class="page block" id="build">
+    <h2>Programs you write yourself</h2>
+    <p class="how">
+      Five short steps in Python each, in your browser and with nothing to install. Your own code
+      draws the picture, and a teacher reads what it does.
+    </p>
+    <BuildList />
   </section>
 
   <section class="page block">

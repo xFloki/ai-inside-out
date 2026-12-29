@@ -3,7 +3,7 @@
  * endless program cannot freeze it. Served as it is, next to Pyodide's own files, by
  * src/pages/py/[file].ts. The page talks to it through ./python.ts.
  *
- * In:  { id, kind: 'run' | 'draw', request }   (request: see harness.py)
+ * In:  { id, kind: 'run' | 'draw' | 'grade', request }   (request: see harness.py)
  * Out: { kind: 'progress', done, total } while Python loads, { kind: 'ready', version },
  *      { kind: 'failed', message }, and { id, result } for every request.
  */

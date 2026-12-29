@@ -4,8 +4,9 @@
 
 About as long as ``train.py``, because it trains the same model again. The last 10% of the corpus
 differs from the training text in two ways: the model never read it, and it is a different part of
-the corpus: the rest of The Taming of the Shrew, then The Tempest, a play it never met. This run also holds back every tenth block of 5,000 characters of the training text. That text is
-unseen too, but it is mixed in with the text it trained on, so its loss separates the two causes.
+the corpus: the rest of The Taming of the Shrew, then The Tempest, a play it never met. This run
+also holds back every tenth block of 5,000 characters of the training text. That text is unseen
+too, but it is mixed in with the text it trained on, so its loss separates the two causes.
 """
 
 from __future__ import annotations
