@@ -12,6 +12,7 @@ from __future__ import annotations
 # region: langgraph
 from operator import add
 from typing import Annotated, TypedDict
+from uuid import uuid4
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
@@ -53,7 +54,7 @@ graph = builder.compile(checkpointer=InMemorySaver())
 
 # region: resume
 def refund(amount: int, answer: str) -> dict:
-    thread = {"configurable": {"thread_id": f"ticket-{amount}-{answer}"}}  # whose history
+    thread = {"configurable": {"thread_id": str(uuid4())}}  # whose history
     result = graph.invoke({"amount": amount, "notes": []}, thread)
     if graph.get_state(thread).next:  # paused: nodes are still due
         result = graph.invoke(Command(resume=answer), thread)

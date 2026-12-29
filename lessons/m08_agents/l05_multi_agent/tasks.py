@@ -120,11 +120,11 @@ def write_parse_line() -> str:
 
 def write_total(context: str) -> str:
     """The scripted model's ``total``. It uses the record's field name if it can see one."""
-    # Two ways to say it: code ("amount": float) or a sentence (`amount` (float)).
-    seen = re.search(r'"(\w+)": float|`(\w+)` \(float\)', context)
-    field = (
-        seen[1] or seen[2] if seen else "value"
-    )  # never told: it has to guess, and guesses "value"
+    # A field name stands in quotes or backticks. These words can too, but they are not the number.
+    others = {"name", "Ada", "Lin", "line", "record", "records", "total", "parse_line"}
+    quoted = re.findall(r"""["'`](\w+)["'`]""", context)
+    named = [word for word in quoted if word not in others]
+    field = named[0] if named else "value"  # never told: it has to guess, and guesses "value"
     return f'def total(records):\n    return sum(record["{field}"] for record in records)'
 
 
@@ -254,19 +254,19 @@ def _lead_coder(shared: bool, results: Sequence[str]) -> Message:
         tools="None.",
         boundaries="Only parse_line.",
     )
-    summer = {
+    totals = {
         "objective": "Write total(records): return the sum of the amounts of a list of records.",
         "output_format": "One Python code block with the function.",
         "tools": "None.",
         "boundaries": "Only total(records).",
     }
     if not results:
-        calls = [parser] if shared else [parser, _brief("summer", **summer)]
+        calls = [parser] if shared else [parser, _brief("totals", **totals)]
         return Message.assistant("Two functions, one subagent each.", calls)
     if shared and len(results) == 1:
         context = f"The records come from this function:\n{results[0]}"
         return Message.assistant(
-            "Now total, with the parser attached.", [_brief("summer", **summer, context=context)]
+            "Now total, with the parser attached.", [_brief("totals", **totals, context=context)]
         )
     return Message.assistant("\n".join(results))
 

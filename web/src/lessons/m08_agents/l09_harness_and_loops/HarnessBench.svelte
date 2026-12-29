@@ -69,8 +69,8 @@
         : 'No run went from fail to pass, or back. Nothing here says that the change matters.';
     const counts = `${runs(better)} went from fail to pass, ${worse} from pass to fail.`;
     if (p >= 0.05)
-      return `${counts} Luck could do that (p = ${p.toFixed(2)}), so this many runs cannot say which harness is better.`;
-    return `${counts} Luck alone would rarely split them like this (p ${p < 0.001 ? '< 0.001' : `= ${p.toFixed(3)}`}): the ${better > worse ? 'new' : 'old'} harness is better.`;
+      return `${counts} If both were equally good, a split this uneven would happen in ${pct(p)} of cases, so this many runs cannot say which is better.`;
+    return `${counts} If both were equally good, a split this uneven would happen in ${p < 0.001 ? 'fewer than 1 in 1,000' : pct(p) + ' of'} cases: the ${better > worse ? 'new' : 'old'} harness is better.`;
   });
 </script>
 
@@ -381,17 +381,31 @@
       row-gap: 3px;
     }
     .cells {
-      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-columns: repeat(10, 24px);
+      gap: 5px;
     }
     /* Wide enough for a finger. Runs that are switched off take no room. */
     .board .cell {
-      aspect-ratio: 3 / 2;
+      width: 24px;
     }
     .board .cell.is-off {
       display: none;
     }
-    .what {
+    /* The description stands beside its name, above its own bar. */
+    .rate {
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+    .rate .what {
+      grid-row: 1;
+      grid-column: 2;
       padding-left: 0;
+    }
+    .rate .track {
+      grid-column: 1 / -1;
+    }
+    .axis .name,
+    .axis .what {
+      display: none;
     }
     .log {
       min-height: 17rem;
