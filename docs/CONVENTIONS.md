@@ -181,8 +181,8 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 `advanced`), `prerequisites` (lesson ids), `status` (`draft` | `ready` | `reviewed`), `updated`.
 
 Every interactive piece has a title, a one-line "try this" prompt, keyboard-reachable controls, a
-reset button, a badge that says "real data" or "illustrative", and a link to the code that produced
-its data. Components use the design tokens only, never raw color values. The data palette gives
+reset button, a badge that says "real data", "scripted model" or "illustrative" (DESIGN.md says when),
+and a link to the code that produced its data. Components use the design tokens only, never raw color values. The data palette gives
 one color to one kind of thing across the whole course (see [DESIGN.md](DESIGN.md)).
 
 Code shown on a page is never pasted: `CodeFromRepo` reads a named region of the real file under

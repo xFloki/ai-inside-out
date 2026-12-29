@@ -94,7 +94,8 @@ Mistakes that reviewers or the gate found in several blocks. Add one when it hap
 - **Do your own "try this".** Follow every prompt and exercise on the finished page. Several asked
   for something the piece could not do, or marked a second correct answer as wrong.
 - **"Real data" is a promise.** It means every number on screen comes from the export or from a
-  port tested against it. One hard-coded value makes the piece "illustrative".
+  port tested against it. One hard-coded value makes the piece "illustrative". If a
+  scripted model plays the language model, the badge is `data="scripted"`.
 - **Run a new test ten times** if it involves threads, a server, time or sampling. Tests and pieces
   that failed one time in five or seven passed their first check.
 - **Look at exit codes.** `command | tail` hides a failure. Read the summary before you commit.

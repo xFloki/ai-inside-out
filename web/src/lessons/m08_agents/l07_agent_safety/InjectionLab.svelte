@@ -211,7 +211,7 @@
 <Piece
   id="injection-lab"
   title="Injection lab"
-  data="real"
+  data="scripted"
   prompt="Press play and watch an email turn into an action. Then switch on the allowlist."
   source="lessons/m08_agents/l07_agent_safety/export.py"
   grid={false}

@@ -97,7 +97,9 @@ class Tokenizer:
                 if best not in self.rank:
                     break
                 symbols = merge_word(symbols, best)
-            self._cache[word] = [self.token_id[symbol] for symbol in symbols]
+            # A character the training text never had has no token: leave it out.
+            known = [symbol for symbol in symbols if symbol in self.token_id]
+            self._cache[word] = [self.token_id[symbol] for symbol in known]
         return self._cache[word]
 
     def encode(self, text: str) -> list[int]:

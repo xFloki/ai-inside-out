@@ -96,7 +96,7 @@ def vae_loss(
     log_var: torch.Tensor,
     beta: float = 1.0,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """The negative ELBO, averaged over the batch: reconstruction + beta * KL."""
+    """Reconstruction + beta * KL, averaged over the batch (papers call it the negative ELBO)."""
     recon = reconstruction_loss(logits, x).mean()
     kl = kl_divergence(mu, log_var).mean()
     return recon + beta * kl, recon, kl

@@ -33,12 +33,14 @@ Your photos stay on your computer. `evaluate` prints:
 ```text
 40 searches over 60 photos
 right photo                              first   in top 3
-words in the file name                     12%     15%
-CLIP                                       80%     92%
-CLIP, with “a photo of”                    78%     90%
-CLIP, minus each photo's usual score       90%    100%
-both changes                               95%    100%
+words in the file name                       5          6
+CLIP                                        33         37
+CLIP, with “a photo of”                     32         36
+CLIP, minus each photo's usual score        36         40
+both changes                                38         40
 ```
+
+The answers were corrected once after scoring: `reading_room` has chandeliers too.
 
 ## How it works
 

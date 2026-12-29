@@ -6,11 +6,11 @@ export default defineQuestions([
     type: 'number',
     id: 'mrr-of-four',
     question:
-      'Four questions have their evidence at positions 2, 4, nowhere and 1. What is the MRR?',
-    answer: 0.4375,
+      'Four questions have their evidence at positions 1, 5, nowhere and 2. What is the MRR?',
+    answer: 0.425,
     tolerance: 0.005,
     explain:
-      'The reciprocal ranks are 1/2, 1/4, 0 and 1. They add up to 1.75, and 1.75 / 4 = 0.4375. The missing one still counts in the 4.',
+      'The reciprocal ranks are 1, 1/5, 0 and 1/2. They add up to 1.7, and 1.7 / 4 = 0.425. The missing one still counts in the 4.',
   },
   {
     type: 'choice',

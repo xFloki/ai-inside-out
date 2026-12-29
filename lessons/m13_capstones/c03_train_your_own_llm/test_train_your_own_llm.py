@@ -127,6 +127,24 @@ def test_a_tiny_model_learns(tokenizer, tmp_path):
     assert last < first - 0.5
 
 
+def test_a_corpus_that_is_too_small_says_so():
+    with pytest.raises(ValueError, match="lower N_VAL"):
+        split(["a", "b", "c"], n_val=1000)
+
+
+def test_unknown_characters_are_left_out(tokenizer):
+    assert tokenizer.encode("cat @ §") == tokenizer.encode("cat  ")
+
+
+def test_paired_endings_cannot_be_won_by_length_or_by_a_favorite_word():
+    _, _, trained = exported_model()
+    for _, _, right, wrong in evaluate.PAIRS:
+        assert len(trained.encode(right)) == len(trained.encode(wrong)), (right, wrong)
+    twins = [pair for pair in evaluate.PAIRS if pair[0] in ("who is who", "one step of thinking")]
+    for one, other in zip(twins[::2], twins[1::2], strict=True):
+        assert (one[2], one[3]) == (other[3], other[2])
+
+
 def test_copy_detector_finds_the_shared_run():
     detector = evaluate.CopyDetector(["the red fox ran over the green hill today"])
     assert detector.longest_run("Then the red fox ran over a hill") == [

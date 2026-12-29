@@ -6,7 +6,7 @@ order: 3
 block: B12
 level: core
 prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -90,7 +90,8 @@ In the formula of this step, the factor in front of $\mathbf{x}_0$ is the **sign
 
 $$
 \begin{aligned}
-\mathbf{x}_{50} &= 0.725 \cdot (-0.55, 0.7) + 0.689 \cdot (1, -0.5) \\
+\mathbf{x}_{50} &= 0.725 \cdot (-0.55, 0.7) \\
+&\quad + 0.689 \cdot (1, -0.5) \\
 &= (0.29, 0.16)
 \end{aligned}
 $$
@@ -131,16 +132,17 @@ Start from pure noise $\mathbf{x}_T$. At every step, take out a part of the pred
 
 $$
 \begin{aligned}
-\mathbf{x}_{t-1} = {} & \frac{1}{\sqrt{1 - \beta_t}} \Big( \mathbf{x}_t - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\, \boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t) \Big) \\
-& + \sqrt{\beta_t}\, \mathbf{z}
+\mathbf{x}_{t-1} &= \frac{1}{\sqrt{1 - \beta_t}} \Big( \mathbf{x}_t \\
+&\quad - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\, \boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t) \Big) \\
+&\quad + \sqrt{\beta_t}\, \mathbf{z}
 \end{aligned}
 $$
 
 For our point $\beta_{50}$ is 0.025, and the update without $\mathbf{z}$ gives $(0.28, 0.16)$. The full guess of the clean point is $(0.05, 0.05)$, so one step covers only a small part of the way.
 
-The fresh noise may look like a step back. Without it, every update would only pull points toward an average, and all of them would end in the same spot: the last exercise lets you check. The last step adds none.
+The fresh noise may look like a step back. But this update removes about twice as much noise as a rule without fresh noise would, and counts on $\mathbf{z}$ to put some back. Leave $\mathbf{z}$ out and all points end in the same spot: the last exercise lets you check. The last step adds none.
 
-That answers the opening question. The network learned where the data lies, and a new random start ends at a new place in it.
+That answers the opening question. The network learned where the data lies, and the random numbers drawn along the way decide where in it each point ends.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="sample" />
@@ -219,7 +221,7 @@ In Hugging Face `diffusers`, a scheduler object holds the betas and does the ari
   region="diffusers"
 />
 
-For images, the MLP becomes a network that can look at a whole picture, a U-Net or a transformer. <LessonLink id="m09_generative_media/l04_latent_diffusion">Latent diffusion and guidance</LessonLink> shows how to run it on a compressed image and how to ask for something specific.
+For images, the MLP becomes a network that can look at a whole picture, a U-Net (a convolutional network) or a transformer. <LessonLink id="m09_generative_media/l04_latent_diffusion">Latent diffusion and guidance</LessonLink> shows how to run it on a compressed image and how to ask for something specific.
 
 ## Pitfalls
 
@@ -401,9 +403,9 @@ With few sampling steps, adding $\mathbf{z}$ after the final update leaves visib
 
     With fresh noise the distance is 0.102 after this short training. Without it, the distance is
     0.428, worse than the 0.28 of pure noise: all 1,000 points end in the same spot, with a
-    standard deviation of 0.002. Every update pulls a point toward an average, and the fresh noise is
-    what keeps them apart. A sampler can do without it, but it needs a different update rule:
-    see DDIM below.
+    standard deviation of 0.002. This update removes about twice as much noise as a rule without
+    fresh noise would, and counts on `z` to put some back. A sampler can do without fresh noise, but
+    it needs a different update rule: see DDIM below.
 
   </Fragment>
 </Exercise>

@@ -9,6 +9,7 @@ import {
   gaussianPoints,
   guided,
   nearestLabels,
+  neighborhood,
   netFrom,
   predict,
   samplePath,
@@ -106,6 +107,19 @@ describe('helpers', () => {
   it('builds the schedule of the diffusion lesson', () => {
     expect(Math.sqrt(alphaBars()[50])).toBeCloseTo(0.725, 3);
     expect(Math.sqrt(alphaBars()[200])).toBeCloseTo(0.006, 3);
+  });
+
+  it('tells codes past the region from codes in a shared part of it', () => {
+    const net = netFrom(nets, 'diffusion');
+    const noise = gaussianPoints(1, 60);
+    const at = (digit: number, steps: number) =>
+      neighborhood(samplePath('diffusion', net, noise, digit, 8, steps)[steps], latents, digit);
+    expect(at(2, 20).missDistance).toBeGreaterThan(0.3); // the 2s overshoot
+    expect(at(2, 50).hits).toBeGreaterThan(54); // smaller steps repair that
+    const nines = at(9, 20);
+    expect(nines.hits).toBeLessThan(30);
+    expect(nines.missDistance).toBeLessThan(0.15); // the 9s sit among real 9s, and more 4s
+    expect(nines.rival).toBe(4);
   });
 
   it('measures the spread along both axes', () => {

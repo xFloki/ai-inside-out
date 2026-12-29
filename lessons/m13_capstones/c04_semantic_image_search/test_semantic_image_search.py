@@ -9,7 +9,7 @@ from lessons.common.export import read_json, read_tensors
 from lessons.common.seeds import make_rng
 from lessons.m13_capstones.c04_semantic_image_search import make_photos, search
 from lessons.m13_capstones.c04_semantic_image_search.contrastive import clip_loss
-from lessons.m13_capstones.c04_semantic_image_search.encoder import normalize
+from lessons.m13_capstones.c04_semantic_image_search.encoder import normalize, open_photo
 from lessons.m13_capstones.c04_semantic_image_search.evaluate import SEARCHES, score
 from lessons.m13_capstones.c04_semantic_image_search.search import LESSON, Index, search_names
 
@@ -61,6 +61,14 @@ def test_the_index_is_built_once_and_rebuilt_when_the_folder_changes(tmp_path, m
     assert FakeEncoder.calls == 1
     (folder / "two.jpg").write_bytes(b"2")
     assert search.load_or_build(folder, FakeEncoder()).names == ["one.jpg", "two.jpg"]
+
+
+def test_a_photo_stored_rotated_is_opened_upright(tmp_path):
+    Image = pytest.importorskip("PIL.Image")
+    exif = Image.Exif()
+    exif[0x0112] = 6  # "turn me 90 degrees clockwise"
+    Image.new("RGB", (40, 30)).save(tmp_path / "phone.jpg", exif=exif)
+    assert open_photo(tmp_path / "phone.jpg").size == (30, 40)
 
 
 def test_loss_is_a_blind_guess_without_information_and_zero_when_every_pair_matches():

@@ -174,6 +174,38 @@ export function nearestLabels(points: ArrayLike<number>, latents: Latents, k = 1
   return out;
 }
 
+/**
+ * Where the finished codes ended, seen from the real codes of the requested digit.
+ * `missDistance`: median distance from the codes that missed to the nearest real code of the digit.
+ * `share`: how many of the k nearest real codes carry the digit, averaged over all codes.
+ * `rival`: the other digit found most often among those neighbors.
+ */
+export function neighborhood(points: ArrayLike<number>, latents: Latents, digit: number, k = 15) {
+  const n = points.length / 2;
+  const total = new Array<number>(10).fill(0);
+  const missed: number[] = [];
+  let hits = 0;
+  for (let i = 0; i < n; i++) {
+    const d = latents.z1.map((z1, j) =>
+      Math.hypot(z1 - points[i * 2], latents.z2[j] - points[i * 2 + 1]),
+    );
+    const order = d.map((_, j) => j).sort((a, b) => d[a] - d[b]);
+    const votes = new Array<number>(10).fill(0);
+    for (const j of order.slice(0, k)) votes[latents.labels[j]] += 1;
+    votes.forEach((v, c) => (total[c] += v));
+    if (votes.indexOf(Math.max(...votes)) === digit) hits += 1;
+    else missed.push(d[order.find((j) => latents.labels[j] === digit) ?? order[0]]);
+  }
+  missed.sort((a, b) => a - b);
+  const others = total.map((v, c) => (c === digit ? -1 : v));
+  return {
+    hits,
+    missDistance: missed.length ? missed[Math.floor(missed.length / 2)] : 0,
+    share: total[digit] / (n * k),
+    rival: others.indexOf(Math.max(...others)),
+  };
+}
+
 /** Standard deviation of the points, averaged over the two axes. */
 export function spread(points: ArrayLike<number>): number {
   const n = points.length / 2;

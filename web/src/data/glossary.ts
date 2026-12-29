@@ -718,13 +718,14 @@ const entries = {
   'recall-at-k': {
     term: 'Recall@k',
     short: 'The share of the relevant passages that appear among the first k results.',
-    lesson: `${M07}/l06_evaluating_rag`,
+    long: 'For an approximate index it is measured against exact search: the share of the true k nearest vectors that the index also returns.',
+    lesson: `${M07}/l02_chunking`,
   },
   mrr: {
     term: 'Mean reciprocal rank',
     short:
       'The average, over many queries, of one divided by the position of the first right result.',
-    lesson: `${M07}/l06_evaluating_rag`,
+    lesson: `${M07}/l02_chunking`,
     aka: ['MRR'],
   },
   hnsw: {
@@ -948,7 +949,7 @@ const entries = {
   rollout: {
     term: 'Rollout',
     short:
-      'Playing a position to the end with quick, often random moves, to estimate how good it is.',
+      'Running forward from a state, one step after another, to see where it ends. In a game: playing a position to the end, often with random moves, to estimate how good it is. In a world model: feeding each prediction back in as the next input.',
     lesson: `${M10}/l03_search_and_self_play`,
   },
   'self-play': {
