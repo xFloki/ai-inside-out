@@ -22,14 +22,17 @@
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([file, mod]) => ({
       file: file.replace('./demos/', ''),
-      slug: mod.meta.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      slug: mod.meta.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, ''),
       meta: mod.meta,
       Demo: mod.default,
     }));
 
   const GROUP_ORDER = ['Frame and time', 'Data views', 'Controls', 'Prose'];
   const groups = [...new Set(demos.map((d) => d.meta.group))]
-    .sort((a, b) => (GROUP_ORDER.indexOf(a) + 99) % 99 - ((GROUP_ORDER.indexOf(b) + 99) % 99))
+    .sort((a, b) => ((GROUP_ORDER.indexOf(a) + 99) % 99) - ((GROUP_ORDER.indexOf(b) + 99) % 99))
     .map((name) => ({ name, demos: demos.filter((d) => d.meta.group === name) }));
 </script>
 

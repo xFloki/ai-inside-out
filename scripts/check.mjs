@@ -107,7 +107,7 @@ const hasLessonPage = lesson
 
 // ---------------------------------------------------------------------------- lint
 if (wanted('lint')) {
-  // Ruff is fast enough to always lint the whole Python tree, so a lesson cannot break a neighbour.
+  // Ruff is fast enough to always lint the whole Python tree, so a lesson cannot break a neighbor.
   run('ruff check', 'uv', ['run', '--no-sync', 'ruff', 'check', '.'], {
     hint: 'Most findings fix themselves with `pnpm format`.',
   });
@@ -125,6 +125,17 @@ if (wanted('lint')) {
     );
   } else {
     skip('prettier --check (outside web/)', 'root node_modules missing; run `pnpm run setup`');
+  }
+  if (!lesson) {
+    // The doctor is a linter many threads depend on, so it has tests of its own.
+    run('lesson doctor self-tests', 'node', [
+      '--test',
+      '--test-reporter=dot',
+      'scripts/tests/*.test.mjs',
+    ]);
+    run('markdown links', 'node', ['scripts/check-links.mjs'], {
+      hint: 'Paths are relative to the file that contains the link.',
+    });
   }
 }
 
@@ -178,9 +189,9 @@ if (wanted('verify') && lesson && !args.fast) {
 const width = Math.max(...results.map((r) => r.name.length));
 console.log(`\n\x1b[1mSummary${lesson ? ` for ${lesson}` : ''}\x1b[0m`);
 for (const r of results) {
-  const colour = r.status === 'pass' ? '\x1b[32m' : r.status === 'skip' ? '\x1b[33m' : '\x1b[31m';
+  const color = r.status === 'pass' ? '\x1b[32m' : r.status === 'skip' ? '\x1b[33m' : '\x1b[31m';
   const detail = r.status === 'skip' ? `  (${r.printable})` : `  ${r.seconds}s`;
-  console.log(`  ${colour}${r.status.padEnd(4)}\x1b[0m  ${r.name.padEnd(width)}${detail}`);
+  console.log(`  ${color}${r.status.padEnd(4)}\x1b[0m  ${r.name.padEnd(width)}${detail}`);
 }
 const failed = results.filter((r) => r.status === 'FAIL');
 const skipped = results.filter((r) => r.status === 'skip');

@@ -31,7 +31,9 @@ function fetchOnce<T>(url: string, read: (res: Response) => Promise<T>): Promise
   if (!hit) {
     hit = fetch(url).then((res) => {
       if (!res.ok) {
-        throw new Error(`Could not load ${url} (HTTP ${res.status}). Run the lesson's export script.`);
+        throw new Error(
+          `Could not load ${url} (HTTP ${res.status}). Run the lesson's export script.`,
+        );
       }
       return read(res);
     });
@@ -95,11 +97,17 @@ export interface TensorManifest {
   file: string;
   byteLength: number;
   littleEndian: boolean;
-  tensors: Record<string, { dtype: TensorDtype; shape: number[]; offset: number; byteLength: number }>;
+  tensors: Record<
+    string,
+    { dtype: TensorDtype; shape: number[]; offset: number; byteLength: number }
+  >;
 }
 
 /** Turns a manifest and its buffer into typed arrays. Views share the buffer (no copy). */
-export function parseTensors(manifest: TensorManifest, buffer: ArrayBuffer): Record<string, Tensor> {
+export function parseTensors(
+  manifest: TensorManifest,
+  buffer: ArrayBuffer,
+): Record<string, Tensor> {
   if (manifest.meta?.format !== TENSOR_FORMAT) {
     throw new Error(`Not an ${TENSOR_FORMAT} manifest (format: ${manifest.meta?.format}).`);
   }
@@ -126,7 +134,10 @@ export function parseTensors(manifest: TensorManifest, buffer: ArrayBuffer): Rec
  *   w.wte.shape  // [65, 128]
  */
 export async function loadTensors(lessonId: string, name: string): Promise<Record<string, Tensor>> {
-  const manifest = await fetchOnce(dataUrl(lessonId, `${name}.tensors.json`), (res) => res.json() as Promise<TensorManifest>);
+  const manifest = await fetchOnce(
+    dataUrl(lessonId, `${name}.tensors.json`),
+    (res) => res.json() as Promise<TensorManifest>,
+  );
   const buffer = await fetchOnce(dataUrl(lessonId, manifest.file), (res) => res.arrayBuffer());
   return parseTensors(manifest, buffer);
 }

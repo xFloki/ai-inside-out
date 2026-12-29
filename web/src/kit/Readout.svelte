@@ -25,7 +25,8 @@
 
 <div class="readout" class:is-large={large}>
   <span class="label">
-    {#if kind}<span class="swatch" style:background={`var(--c-${kind})`} aria-hidden="true"></span>{/if}
+    {#if kind}<span class="swatch" style:background={`var(--c-${kind})`} aria-hidden="true"
+      ></span>{/if}
     {label}
     {#if hint}<span class="hint">{hint}</span>{/if}
   </span>

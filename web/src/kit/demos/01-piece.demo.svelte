@@ -16,7 +16,19 @@
 </script>
 
 <script lang="ts">
-  import { Piece, Scene, Step, Slider, Toggle, Segmented, Button, Readout, Legend, Timeline, ElementSize } from '@kit';
+  import {
+    Piece,
+    Scene,
+    Step,
+    Slider,
+    Toggle,
+    Segmented,
+    Button,
+    Readout,
+    Legend,
+    Timeline,
+    ElementSize,
+  } from '@kit';
   import { easeInOut, linspace } from '@core/math';
   import { fmt } from '@core/format';
 
@@ -36,11 +48,15 @@
   };
 
   // The whole picture derives from the timeline: nothing here uses timers.
-  const scale = $derived(tl.step === 0 ? 1 : tl.step === 1 ? 1 + (amplitude - 1) * easeInOut(tl.stepT) : amplitude);
+  const scale = $derived(
+    tl.step === 0 ? 1 : tl.step === 1 ? 1 + (amplitude - 1) * easeInOut(tl.stepT) : amplitude,
+  );
   const shift = $derived(tl.step === 2 ? 0.6 * easeInOut(tl.stepT) : 0);
   const px = (x: number) => 16 + x * (box.width - 32);
   const py = (y: number) => H / 2 - (y * scale + shift) * 50;
-  const path = $derived(xs.map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(wave(x)).toFixed(1)}`).join(''));
+  const path = $derived(
+    xs.map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(wave(x)).toFixed(1)}`).join(''),
+  );
   const samples = $derived(linspace(0, 1, 25));
 
   function reset() {
@@ -63,12 +79,30 @@
   <Scene timeline={tl} speeds>
     {#snippet children()}
       <div use:box.observe>
-        <svg width={box.width} height={H} role="img" aria-label="A wave that is scaled and then shifted">
+        <svg
+          width={box.width}
+          height={H}
+          role="img"
+          aria-label="A wave that is scaled and then shifted"
+        >
           <line x1={px(0)} x2={px(1)} y1={H / 2} y2={H / 2} stroke="var(--grid-strong)" />
-          <path d={path} fill="none" stroke="var(--c-vector)" stroke-width="2" stroke-linejoin="round" />
+          <path
+            d={path}
+            fill="none"
+            stroke="var(--c-vector)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
           {#if showSamples}
             {#each samples as x (x)}
-              <circle cx={px(x)} cy={py(wave(x))} r="3.5" fill="var(--c-token)" stroke="var(--surface)" stroke-width="2" />
+              <circle
+                cx={px(x)}
+                cy={py(wave(x))}
+                r="3.5"
+                fill="var(--c-token)"
+                stroke="var(--surface)"
+                stroke-width="2"
+              />
             {/each}
           {/if}
         </svg>
@@ -76,21 +110,44 @@
     {/snippet}
     {#snippet caption()}
       <Step at={0}>Start with the raw signal and a handful of samples taken from it.</Step>
-      <Step at={1}>Scaling multiplies every value by the amplitude. The zero crossings stay where they were.</Step>
-      <Step at={2}>Shifting adds the same number to every value. The shape does not change at all.</Step>
+      <Step at={1}>
+        Scaling multiplies every value by the amplitude. The zero crossings stay where they were.
+      </Step>
+      <Step at={2}>
+        Shifting adds the same number to every value. The shape does not change at all.
+      </Step>
     {/snippet}
   </Scene>
 
   {#snippet readout()}
     <Readout label="scale" value={`×${fmt(scale)}`} kind="vector" />
     <Readout label="shift" value={fmt(shift)} kind="vector" />
-    <Legend items={[{ kind: 'vector', label: 'signal', mark: 'line' }, { kind: 'token', label: 'samples', mark: 'dot' }]} />
+    <Legend
+      items={[
+        { kind: 'vector', label: 'signal', mark: 'line' },
+        { kind: 'token', label: 'samples', mark: 'dot' },
+      ]}
+    />
   {/snippet}
 
   {#snippet controls()}
     <Slider label="Amplitude" bind:value={amplitude} min={0.2} max={2} step={0.1} kind="vector" />
-    <Slider label="Frequency" bind:value={frequency} min={1} max={6} step={1} format={(v) => `${v} Hz`} />
-    <Segmented label="Shape" bind:value={shape} options={[{ value: 'sine', label: 'Sine' }, { value: 'square', label: 'Square' }]} />
+    <Slider
+      label="Frequency"
+      bind:value={frequency}
+      min={1}
+      max={6}
+      step={1}
+      format={(v) => `${v} Hz`}
+    />
+    <Segmented
+      label="Shape"
+      bind:value={shape}
+      options={[
+        { value: 'sine', label: 'Sine' },
+        { value: 'square', label: 'Square' },
+      ]}
+    />
     <Toggle label="Samples" bind:checked={showSamples} />
     <Button variant="quiet" onclick={() => tl.goToStep(2)}>Jump to shift</Button>
   {/snippet}

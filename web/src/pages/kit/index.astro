@@ -5,12 +5,15 @@ import { DATA_KINDS, KIND_MEANING } from '@kit/kinds';
 import { repoUrl } from '@core/paths';
 ---
 
-<Base title="Visual kit" description="The shared components every lesson of AI Inside Out is built from.">
+<Base
+  title="Visual kit"
+  description="The shared components every lesson of AI Inside Out is built from."
+>
   <section class="page intro">
     <h1>Visual kit</h1>
     <p class="lead">
-      Every lesson is assembled from these parts, so a slider, a heat map or a probability bar
-      looks and behaves the same everywhere. The rules behind them are in{' '}
+      Every lesson is assembled from these parts, so a slider, a heat map or a probability bar looks
+      and behaves the same everywhere. The rules behind them are in{' '}
       <a href={repoUrl('docs/DESIGN.md')}>docs/DESIGN.md</a>.
     </p>
 
@@ -20,17 +23,15 @@ import { repoUrl } from '@core/paths';
       so on this site a hue always means data.
     </p>
     <ul class="palette">
-      {
-        DATA_KINDS.map((kind) => (
-          <li>
-            <span class="swatch on-instrument" style={`--c: var(--c-${kind})`}>
-              <span />
-            </span>
-            <code>--c-{kind}</code>
-            <span class={`meaning k-${kind}`}>{KIND_MEANING[kind]}</span>
-          </li>
-        ))
-      }
+      {DATA_KINDS.map((kind) => (
+        <li>
+          <span class="swatch on-instrument" style={`--c: var(--c-${kind})`}>
+            <span />
+          </span>
+          <code>--c-{kind}</code>
+          <span class={`meaning k-${kind}`}>{KIND_MEANING[kind]}</span>
+        </li>
+      ))}
     </ul>
   </section>
 

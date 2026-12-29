@@ -24,7 +24,11 @@
 <ul class="legend">
   {#each items as item (item.label)}
     <li>
-      <span class={`mark is-${item.mark ?? 'box'}`} style:--c={`var(--c-${item.kind})`} aria-hidden="true"></span>
+      <span
+        class={`mark is-${item.mark ?? 'box'}`}
+        style:--c={`var(--c-${item.kind})`}
+        aria-hidden="true"
+      ></span>
       {item.label}
     </li>
   {/each}

@@ -145,7 +145,14 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scene" bind:this={root} role="group" aria-label="Animated scene" tabindex="0" {onkeydown}>
+<div
+  class="scene"
+  bind:this={root}
+  role="group"
+  aria-label="Animated scene"
+  tabindex="0"
+  {onkeydown}
+>
   <div class="stage">
     {@render children(tl)}
   </div>
@@ -165,24 +172,24 @@
         aria-label={tl.playing ? 'Pause' : tl.atEnd ? 'Play again' : 'Play'}
       >
         {#if tl.playing}
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-            ><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" /></svg
-          >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
+          </svg>
         {:else if tl.atEnd}
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-            ><path
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
               d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5V5H5"
               fill="none"
               stroke="currentColor"
               stroke-width="1.6"
               stroke-linecap="round"
               stroke-linejoin="round"
-            /></svg
-          >
+            />
+          </svg>
         {:else}
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-            ><path d="M4.5 2.5v11l9-5.5z" fill="currentColor" /></svg
-          >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M4.5 2.5v11l9-5.5z" fill="currentColor" />
+          </svg>
         {/if}
       </button>
 
@@ -194,9 +201,16 @@
           disabled={tl.t <= 0}
           aria-label="Previous step"
         >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-            ><path d="M11 3 5.5 8l5.5 5M4 3v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg
-          >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+              d="M11 3 5.5 8l5.5 5M4 3v10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
         </button>
         <button
           type="button"
@@ -205,9 +219,16 @@
           disabled={tl.atEnd}
           aria-label="Next step"
         >
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"
-            ><path d="M5 3l5.5 5L5 13M12 3v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg
-          >
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+              d="M5 3l5.5 5L5 13M12 3v10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
         </button>
       {/if}
 
@@ -243,7 +264,12 @@
       </span>
 
       {#if speeds}
-        <button type="button" class="btn rate" onclick={cycleRate} aria-label={`Speed ${tl.rate}×. Change speed`}>
+        <button
+          type="button"
+          class="btn rate"
+          onclick={cycleRate}
+          aria-label={`Speed ${tl.rate}×. Change speed`}
+        >
           {tl.rate}×
         </button>
       {/if}
