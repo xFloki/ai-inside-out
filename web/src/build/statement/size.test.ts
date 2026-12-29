@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { expect, it } from 'vitest';
 import { chunks, chunkSize, examplesFrom } from './size';
-import { BEFORE, statement } from './statement';
+import { GIVEN, statement } from './statement';
 
 it('sorts and asks in a long statement without reaching the limit', async () => {
   const python = await loadPyodide();
@@ -12,7 +12,7 @@ it('sorts and asks in a long statement without reaching the limit', async () => 
   python.runPython(fs.readFileSync(harness, 'utf8'));
   const call = (name: string, r: unknown) =>
     JSON.parse(python.globals.get(name)(JSON.stringify(r)));
-  call('run', { pieces: [['0', BEFORE], ...statement.steps.map((s) => [s.id, s.solution])] });
+  call('run', { given: GIVEN, pieces: statement.steps.map((s) => [s.id, s.solution]) });
   const name = (n: number) => [...String(n)].map((d) => 'abcdefghij'[Number(d)]).join('');
   const shop = (n: number, times: number) => ({
     text: `COMPRA CON TARJETA EN LA TIENDA ${name(n)} DE ${name(n + 7)} CENTRO`,

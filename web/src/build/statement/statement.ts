@@ -25,7 +25,7 @@ export const EXAMPLES: [text: string, category: string][] = SAMPLE.slice(0, LABE
 export const EXTRA = 30;
 
 /** Calls for the picture and for the tool: Python's dictionaries do not travel to the page. */
-export const BEFORE = `def sort_all(examples, lines):
+export const GIVEN = `def sort_all(examples, lines):
     counts = learn(examples)
     return [list(guess(line, counts)) for line in lines]
 
@@ -644,7 +644,7 @@ const asking: BuildStep<StatementStageSpec> = {
 
 export const statement: BuildExercise<StatementStageSpec> = {
   id: 'bank-statement',
-  before: BEFORE,
+  given: GIVEN,
   inks: {
     text: 'token',
     word: 'token',

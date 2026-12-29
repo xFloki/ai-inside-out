@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 import type { DrawResult } from '../python/python';
 import { createRng } from '@core/rng';
 import { makeSample } from './sample';
-import { BEFORE, statement } from './statement';
+import { GIVEN, statement } from './statement';
 import { shopOf } from './table';
 import { evidence } from './trust';
 
@@ -71,7 +71,7 @@ it.each([
     const call = (name: string, r: unknown) =>
       JSON.parse(python.globals.get(name)(JSON.stringify(r)));
     const draw = (ask: unknown): DrawResult => call('draw', { ask });
-    call('run', { pieces: [['0', BEFORE], ...statement.steps.map((s) => [s.id, s.solution])] });
+    call('run', { given: GIVEN, pieces: statement.steps.map((s) => [s.id, s.solution]) });
 
     let lines = 0;
     let wrong = 0;

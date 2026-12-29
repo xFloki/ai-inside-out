@@ -77,11 +77,9 @@
   let error = $state<{ line: number } | null>(null);
 
   const request = (upTo: number) => ({
-    pieces: [
-      ['0', exercise.before ?? ''],
-      ...steps.slice(0, upTo).map((s) => [s.id, text[s.id]]),
-    ] as [string, string][],
+    pieces: [...steps.slice(0, upTo).map((s) => [s.id, text[s.id]])] as [string, string][],
     data: step.data,
+    given: exercise.given,
   });
 
   // ── The teacher ──

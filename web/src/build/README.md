@@ -4,6 +4,8 @@
 real Python runs them in the browser, their own functions draw the picture, and a teacher says what
 the code did.
 
+`/build/ghost-driver/` is a game: you drive a lap, your Python learns from it, and a ghost drives.
+
 | File                                 | What it does                                                                                     |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `exercise.ts`                        | What a step is made of: task, starter, solution, hints, questions, the calls to check            |
@@ -17,7 +19,18 @@ the code did.
 | `view.ts`, `store.ts`                | Ranges, loss map and rings; the code saved in this browser (`aio:build:<exerciseId>:v1`)         |
 | `line-fit.test.ts`                   | Runs starters, solutions and about 40 known mistakes in real Python                              |
 | `Code.svelte`                        | Code to read, with long lines wrapped to the right of where they start                           |
-| `statement/`                         | The second exercise, a tool for a bank statement. See below                                      |
+| `statement/`                         | Another exercise, a tool for a bank statement. See below                                         |
+
+The game lives in `ghost/`:
+
+| File                            | What it does                                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `ghost.ts`, `ghost.test.ts`     | The five steps, the ready-made Python, the known mistakes, and their tests in real Python       |
+| `track.ts`, `game.ts`           | The road, the car, the sheep and what a driver sees. No clock and no drawing                    |
+| `GhostStage.svelte`, `world.ts` | The game on screen. It asks the learner's `press` for a key ten times a second                  |
+| `garage.svelte.ts`              | The laps you drove, kept in this browser, and one you can borrow                                |
+| `learner.ts`, `drivers.ts`      | The same math in TypeScript for checks, and simulated drivers                                   |
+| `measure.ts`, `measured.json`   | 60 simulated drivers behind every percentage in the text: `node web/src/build/ghost/measure.ts` |
 
 Rules that keep it honest:
 
@@ -31,9 +44,10 @@ To add an exercise, write a file like `line-fit.ts` with its test, a picture lik
 a component like `LineFit.svelte` that joins them, and a page like
 `src/pages/build/gradient-descent.astro`. The picture may ask for thousands of calls: put them in one
 `python.draw` request, as many rows of one question, because every request crosses to the worker.
-A single request may run 200,000 lines of the learner's code before it is stopped.
+A single request may run 200,000 lines of the learner's code before it is stopped; `limit` raises
+that. `given` holds Python that is ready for the learner and is neither shown line by line nor counted.
 
-An exercise may set `before`, Python that runs ahead of step 1. The workbench takes `after`, a
+The workbench takes `after`, a
 snippet shown below the steps with the learner's code, and `inRepo={false}` when no lesson in the
 repository holds the same code.
 

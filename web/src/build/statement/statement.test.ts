@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { DrawResult, RunRequest, RunResult } from '../python/python';
 import { explainError, tellFrame } from '../teacher';
 import { makeSample, SAMPLE, CATEGORIES } from './sample';
-import { BEFORE, EXAMPLES, statement } from './statement';
+import { GIVEN, EXAMPLES, statement } from './statement';
 
 const { steps } = statement;
 let run: (request: RunRequest) => RunResult;
@@ -23,11 +23,8 @@ function attempt(id: string, code: string) {
   const i = steps.findIndex((s) => s.id === id);
   const step = steps[i];
   const result = run({
-    pieces: [
-      ['0', BEFORE],
-      ...steps.slice(0, i).map((s) => [s.id, s.solution] as [string, string]),
-      [id, code],
-    ],
+    given: GIVEN,
+    pieces: [...steps.slice(0, i).map((s) => [s.id, s.solution] as [string, string]), [id, code]],
     data: step.data,
     calls: step.calls,
     watch: step.watch,

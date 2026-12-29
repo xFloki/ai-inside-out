@@ -9,7 +9,7 @@
   import { fmt, fmtPct } from '@core/format';
   import { PythonRunner, type RunnerState, type Value } from '../python/python';
   import { SAMPLE, CATEGORIES } from './sample';
-  import { BEFORE, statement } from './statement';
+  import { GIVEN, statement } from './statement';
   import { evidence } from './trust';
   import { chunks, chunkSize, examplesFrom } from './size';
   import {
@@ -126,8 +126,9 @@
       : Object.fromEntries(statement.steps.map((s) => [s.id, s.solution]));
     const key = JSON.stringify(text);
     if (key !== loaded) {
-      const pieces = [['0', BEFORE], ...statement.steps.map((s) => [s.id, text[s.id]])];
+      const pieces = statement.steps.map((s) => [s.id, text[s.id]]);
       const got = await python.run({
+        given: GIVEN,
         pieces: pieces as [string, string][],
         data: { examples: [] },
       });
