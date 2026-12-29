@@ -609,7 +609,7 @@
     font-family: var(--font-body);
     font-size: var(--fs-00);
     line-height: 1.5;
-    color: var(--text-3);
+    color: var(--text-2);
   }
 
   .detail {
@@ -694,7 +694,7 @@
   .sum-note {
     margin: var(--sp-1) 0 0;
     font-size: var(--fs-00);
-    color: var(--text-3);
+    color: var(--text-2);
   }
 
   .picker {

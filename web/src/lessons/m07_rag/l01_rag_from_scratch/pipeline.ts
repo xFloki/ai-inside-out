@@ -107,6 +107,27 @@ function distanceToSegment(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - a.x - s * dx, p.y - a.y - s * dy);
 }
 
+/** The boxes that the two kinds of label on the map take up, in pixels, with a little air. */
+export const QUESTION_LABEL = { width: 58, height: 12 };
+export const RANK_LABEL = { width: 11, height: 14 };
+
+type Size = { width: number; height: number };
+
+/** Whether two boxes, given by their centers and sizes, overlap. */
+export function boxesOverlap(a: Point, sizeA: Size, b: Point, sizeB: Size): boolean {
+  return (
+    Math.abs(a.x - b.x) < (sizeA.width + sizeB.width) / 2 &&
+    Math.abs(a.y - b.y) < (sizeA.height + sizeB.height) / 2
+  );
+}
+
+/** Whether a box, given by its center, reaches into a circle. */
+export function boxTouchesCircle(box: Point, size: Size, dot: Point, radius: number): boolean {
+  const dx = Math.max(Math.abs(dot.x - box.x) - size.width / 2, 0);
+  const dy = Math.max(Math.abs(dot.y - box.y) - size.height / 2, 0);
+  return Math.hypot(dx, dy) < radius;
+}
+
 /**
  * Where to print the word beside the question's mark: right, left, above or below, whichever
  * keeps clear of the links to the retrieved chunks and of the other marks. Among spots that do,
@@ -118,7 +139,8 @@ export function placeQuestionLabel(
   others: readonly Point[],
   bounds: { width: number; height: number },
   crowd: readonly Point[] = [],
-  size = { width: 58, height: 12 },
+  ranks: readonly Point[] = [],
+  size = QUESTION_LABEL,
 ): Point {
   const side = 13 + size.width / 2;
   const spots: Point[] = [
@@ -130,6 +152,12 @@ export function placeQuestionLabel(
     { x: question.x - side, y: question.y - 16 },
     { x: question.x + side, y: question.y + 16 },
     { x: question.x - side, y: question.y + 16 },
+    { x: question.x + side, y: question.y - 28 },
+    { x: question.x - side, y: question.y - 28 },
+    { x: question.x + side, y: question.y + 28 },
+    { x: question.x - side, y: question.y + 28 },
+    { x: question.x, y: question.y - 32 },
+    { x: question.x, y: question.y + 32 },
   ];
   let best = spots[0];
   let bestScore = -Infinity;
@@ -155,7 +183,9 @@ export function placeQuestionLabel(
         Math.abs(dot.x - spot.x) < size.width / 2 + 4 &&
         Math.abs(dot.y - spot.y) < size.height / 2 + 4,
     ).length;
-    const score = room - 2 * covered - (inside ? 0 : 100);
+    const onRank = ranks.some((rank) => boxesOverlap(spot, size, rank, RANK_LABEL));
+    const onRing = [...linked, ...others].filter((dot) => boxTouchesCircle(spot, size, dot, 12));
+    const score = room - 2 * covered - 30 * onRing.length - (onRank ? 100 : 0) - (inside ? 0 : 100);
     if (score > bestScore + 0.5) {
       best = spot;
       bestScore = score;

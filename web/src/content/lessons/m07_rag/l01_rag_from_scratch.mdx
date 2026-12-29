@@ -60,7 +60,7 @@ A language model has never read your documents. Ask it about them anyway and it 
 
 ## Intuition: an open-book exam
 
-The documents here are the handbook of Skerra Station, a marine research station that does not exist. We wrote its 24 pages for this course (in British English, as its imaginary authors would), so no model has seen them in training. Any correct answer has to come from the text.
+The documents here are the handbook of Skerra Station, a marine research station that does not exist. We wrote its 24 pages for this course (in British English, as its imaginary authors would), so no model has seen them in training. Lucky guesses aside, a correct answer has to come from the text.
 
 <Tiles>
 <Tile title="Closed book">
@@ -206,7 +206,7 @@ The answers in the scene were recorded once, in December 2026, from `Qwen/Qwen3-
 
 <Stats label="Results on the 12 recorded questions">
   <Stat value="8 of 8" label="correct when the evidence was retrieved" kind="prob" />
-  <Stat value="4 of 4" label="declined to answer when it was not" kind="attention" />
+  <Stat value="4 of 4" label="declined to answer when it was not" kind="prob" />
   <Stat value="0 of 12" label="correct without the excerpts" kind="grad" />
 </Stats>
 
@@ -351,7 +351,7 @@ Windows of 80 words also start and end mid-sentence and drag headings along. It 
   question="In the hit-rate chart, drag k from 4 to 10. Which kind still misses some evidence at k = 10, and gained nothing on the way?"
   options={['plain', 'paraphrase', 'keyword']}
   answer={2}
-  explain="Keyword questions stay at 83% from k = 4 to k = 10. They hinge on one rare word, and in a chunk of 80 words the embedding is mostly about the other 79. Keyword search, later in this module, fixes exactly these."
+  explain="Keyword questions stay at 83% from k = 4 to k = 10. That is 10 of 12: two never arrive. Each asks about one rare name, Barnacle (its chunk is ranked 18) and the part number PN 71-0193 (ranked 36). Keyword search, later in this module, looks for the word itself."
   explanations={[
     'Plain questions miss nothing: they are at 100% from k = 3.',
     'Paraphrase questions climb from 86% at k = 4 to 100% at k = 8: embeddings are good at meaning.',
