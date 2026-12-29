@@ -11,7 +11,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Piece, Scene, Segmented, Readout, LineChart, Heatmap, Timeline } from '@kit';
-  import type { LineSeries } from '@kit';
+  import type { LineMarker, LineSeries } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtCount } from '@core/format';
   import {
@@ -61,28 +61,32 @@
     data ? maxAbs(...data.lora[where].map((r) => r.delta), data.full.delta) : 1,
   );
 
+  // A dot is a run that was really trained: full fine-tuning is one dot, not a line.
   const series = $derived.by<LineSeries[]>(() => {
     if (!data) return [];
-    const full = data.full;
-    const line = (name: string): [number, number][] =>
+    const points = (name: string): [number, number][] =>
       data!.lora[name].map((r) => [r.trainable_params, r.loss_new]);
     const other = where === 'attention' ? 'all' : 'attention';
-    const lo = data.lora.attention[0].trainable_params;
     return [
-      {
-        name: 'full fine-tuning',
-        kind: 'neutral',
-        dashed: true,
-        points: [
-          [lo, full.loss_new],
-          [full.trainable_params, full.loss_new],
-        ],
-      },
-      { name: `LoRA on ${WHERE_LABELS[other]}`, kind: 'neutral', points: line(other) },
-      { name: `LoRA on ${WHERE_LABELS[where]}`, kind: 'param', points: line(where) },
+      { name: `LoRA on ${WHERE_LABELS[where]}`, kind: 'param', points: points(where) },
+      { name: `LoRA on ${WHERE_LABELS[other]}`, kind: 'neutral', points: points(other) },
     ];
   });
-  const cursor = $derived(run && run.trainable_params > 0 ? run.trainable_params : null);
+  const markers = $derived.by<LineMarker[]>(() => {
+    if (!data || !run) return [];
+    const full = data.full;
+    const out: LineMarker[] = [
+      { x: full.trainable_params, y: full.loss_new, label: 'full fine-tuning', kind: 'neutral' },
+    ];
+    if (stop.kind === 'lora')
+      out.push({
+        x: run.trainable_params,
+        y: run.loss_new,
+        label: `rank ${run.rank}`,
+        kind: 'param',
+      });
+    return out;
+  });
 
   const shownSample = $derived(run ? run.sample.slice(0, 150) : '');
 
@@ -119,7 +123,7 @@
                 {:else if stop.kind === 'full'}
                   <span>no B, no A</span>
                 {:else}
-                  <span>no change</span>
+                  <span>B and A go here</span>
                 {/if}
               </div>
               <div class="a" style:width={span(d)}>
@@ -153,10 +157,13 @@
                 {/if}
               </div>
               <div class="delta" style:width={span(d)}>
+                {#if stop.kind === 'base'}
+                  <p class="empty">no change yet: all {count(d * d)} entries are 0</p>
+                {/if}
                 <Heatmap
                   label={stop.kind === 'full'
                     ? 'The change full fine-tuning made to this matrix'
-                    : `The change to the matrix, B times A, at rank ${run.rank ?? 0}`}
+                    : `The change to the matrix, B times A times a fixed scale, at rank ${run.rank ?? 0}`}
                   values={delta}
                   diverging
                   domain={[-reach / 2, reach / 2]}
@@ -177,6 +184,7 @@
               {:else}
                 The {count(d * d)} pretrained numbers of this matrix, untouched.
               {/if}
+              Blue is negative, red positive.
             </p>
           {:else}
             <p class="loading">Loading…</p>
@@ -185,11 +193,14 @@
 
         <section class="panel" aria-label="What each run costs and what it reaches">
           <header>
-            <h4>Loss on the new task against numbers trained</h4>
+            <h4>
+              Loss on the new task against numbers trained. Without fine-tuning it is
+              {fmt(data?.base.loss_new ?? 0, 2)}, far above this chart.
+            </h4>
           </header>
           {#if data && run}
             <LineChart
-              label="Loss on held-out text in capitals for each LoRA run, against the number of trained parameters, with full fine-tuning as a dashed line"
+              label="Loss on held-out text in capitals for each LoRA run, against the number of trained parameters, with full fine-tuning as a single dot"
               {series}
               xLabel="numbers trained"
               logX
@@ -197,7 +208,9 @@
               height={190}
               xFormat={(v) => fmtCount(v)}
               yFormat={(v) => fmt(v, 2)}
-              {cursor}
+              {markers}
+              xDomain={[800, 330000]}
+              yDomain={[1.6, 2.45]}
               legend="legend"
             />
             <p class="sample" aria-label="Text the model writes after the prompt ROMEO:">
@@ -213,18 +226,15 @@
       {#if !data || !run}
         Loading…
       {:else if stop.kind === 'base'}
-        No fine-tuning. The pretrained model has seen capitals only in names: its loss on the new
-        task is {fmt(run.loss_new, 2)}, worse than guessing uniformly (4.17), and it keeps writing
-        lowercase.
+        No fine-tuning. The pretrained model has hardly seen words in capitals: its loss on them is
+        {fmt(run.loss_new, 2)}, worse than guessing uniformly (4.17).
       {:else if stop.kind === 'lora'}
         LoRA at rank {run.rank}, on {WHERE_LABELS[where]}. The pretrained numbers are frozen and
         {count(run.trainable_params)} new ones are trained, {fmt(run.trainable_percent, 2)}% of the
         model. Loss on the new task: {fmt(run.loss_new, 2)}.
       {:else}
-        Full fine-tuning. All {count(total)} parameters moved. The loss on the new task is
-        {fmt(run.loss_new, 2)}, and the loss on the old task went from
-        {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}: the pretrained model is gone unless
-        you kept a copy.
+        Full fine-tuning. All {count(total)} parameters moved. Best loss on the new task, but the old
+        one went from {fmt(data.base.loss_old, 2)} to {fmt(run.loss_old, 2)}, for good.
       {/if}
     {/snippet}
 
@@ -248,9 +258,12 @@
       />
       <Readout label="loss, new task" value={fmt(run.loss_new, 2)} kind="grad" />
       <Readout label="loss, old task" value={fmt(run.loss_old, 2)} />
-      {#if run.loss_old_without_adapter !== undefined}
-        <Readout label="old task, adapter removed" value={fmt(run.loss_old_without_adapter, 2)} />
-      {/if}
+      <Readout
+        label="old task, adapter removed"
+        value={run.loss_old_without_adapter === undefined
+          ? 'no adapter'
+          : fmt(run.loss_old_without_adapter, 2)}
+      />
     {/if}
   {/snippet}
 
@@ -302,8 +315,27 @@
     line-height: 1.2;
     color: var(--text-2);
   }
+  .corner span {
+    white-space: nowrap;
+  }
   .a {
     align-self: end;
+  }
+  .delta {
+    position: relative;
+  }
+  .empty {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   .b {
     display: flex;
@@ -338,5 +370,14 @@
     display: grid;
     place-items: center;
     color: var(--text-3);
+  }
+  /* On a phone the texts wrap differently in each run: keep the play button where it is. */
+  @media (max-width: 40rem) {
+    .sample {
+      min-height: 11.6em;
+    }
+    .count {
+      min-height: 4.2em;
+    }
   }
 </style>

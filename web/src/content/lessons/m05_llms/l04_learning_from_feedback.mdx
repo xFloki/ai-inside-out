@@ -6,12 +6,13 @@ order: 4
 block: B09
 level: core
 prerequisites: [m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
 import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { lessonHref } from '@core/paths';
 import PreferenceLab from '@lessons/m05_llms/l04_learning_from_feedback/PreferenceLab.svelte';
 import CheckedReward from '@lessons/m05_llms/l04_learning_from_feedback/CheckedReward.svelte';
 
@@ -27,9 +28,10 @@ Feedback that says "this output is better than that one" or "this output is corr
 
 ## Intuition
 
-<Term id="fine-tuning">Fine-tuning</Term> on examples, as in the lesson on chat models, needs
-someone to write the right answer. For "be helpful" or "do not make things up" there is no single
-right answer to write. Comparing two answers is much easier.
+<Term id="fine-tuning">Fine-tuning</Term> on examples, as in
+<a href={lessonHref('m05_llms/l02_base_to_chat')}>From base model to chat</a>, needs someone to
+write the right answer. For "be helpful" or "do not make things up" there is no single right answer
+to write. Comparing two answers is much easier.
 
 Take the smallest case. Six replies, all equally likely at 16.7%. One annotator says that "Fixes it" beats "Blames you". The training rule asks one question about this pair: how much more does the model favor the winner over the loser **than it did before training**? Before training the answer is zero, so the pair is unsatisfied and it pushes:
 
@@ -41,7 +43,7 @@ Take the smallest case. Six replies, all equally likely at 16.7%. One annotator 
 
 The winner's logit went up by 0.25 and the loser's went down by 0.25. Nothing pushed on the other four: they lost a little only because six probabilities must sum to 1. The comparison said nothing about them, so the model learned nothing about them.
 
-The words "than it did before training" matter. The starting model is kept as a frozen copy, the **reference**, and every pair is scored against it. A pair is not asked "is the winner likely?" but "did the winner gain on the loser?". The more it has gained, the weaker the push. In the first piece, drag β up: by the end of the run the model being trained, called the **policy**, has stayed closer to the outline, which is the reference.
+The words "than it did before training" matter. The starting model is kept as a frozen copy, the **reference**, and every pair is scored against it. A pair is not asked "is the winner likely?" but "did the winner gain on the loser?". The more it has gained, the weaker the push. The setting β decides how soon a pair counts as satisfied. In the first piece, drag it up: by the end of the run the model being trained, called the **policy**, has stayed closer to the outline, which is the reference.
 
 ## Inside
 
@@ -58,7 +60,7 @@ $$
 \mathcal{L} = -\log \sigma(\beta h)
 $$
 
-Here $\pi$ is the policy, $\pi_\text{ref}$ is the frozen reference and $\sigma$ is the sigmoid, which squeezes any number into the range from 0 to 1. At step 0 the two models are the same, so $h = 0$ and the loss is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β. The gradient pushes the winner's logit up and the loser's down with strength $\beta\,(1 - \sigma(\beta h))$, which fades to zero as $\beta h$ grows.
+Here $\pi$ is the policy, $\pi_\text{ref}$ is the frozen reference β is a number you choose, and $\sigma$ is the sigmoid, which squeezes any number into the range from 0 to 1. At step 0 the two models are the same, so $h = 0$ and the loss is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β. The gradient pushes the winner's logit up and the loser's down with strength $\beta\,(1 - \sigma(\beta h))$, which fades to zero as $\beta h$ grows.
 
 So yes, four comparisons are enough here: with the default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. This toy can only say six things. A real model can say anything, and needs far more pairs to cover it. β sets how soon the push fades. A larger β pushes harder at first ($\beta/2$ at step 0), but it is satisfied with a smaller margin, so by step 200 the policy has moved less. The last column measures how far it went with the KL divergence, $\sum_y \pi(y) \ln \frac{\pi(y)}{\pi_\text{ref}(y)}$: 0 when the two models agree, larger as they part.
 
@@ -72,9 +74,13 @@ In a real <Term id="llm">LLM</Term> there is no logit per reply. The model gives
 
 The push never reaches exactly zero. With β = 1 and 1,000 steps instead of 200, "Fixes it" reaches 79.9%. The number of steps is therefore part of the leash, and training longer moves the policy further.
 
-**RLHF**, reinforcement learning from human feedback, is the older recipe with two stages. First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs, with a small penalty that keeps the scores finite, it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then use **reinforcement learning**: the policy tries replies, each gets a score, and the ones that score high become more likely. What it maximizes is the average reward minus β times its KL divergence from the reference. The best policy for a reward $r$ under that penalty is $\pi \propto \pi_\text{ref}\, e^{r/\beta}$, which read backwards says $r = \beta \ln(\pi / \pi_\text{ref})$ plus a constant. Put that $r$ into the loss of the reward model, $-\log \sigma(r_w - r_l)$, and you get the DPO loss. That is why DPO needs no reward model and no sampling: the policy is its own reward model.
+**RLHF**, reinforcement learning from human feedback, is the older recipe with two stages. First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs, with a small penalty that keeps the scores finite, it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then use **reinforcement learning**: the policy tries replies, each gets a score, and the ones that score high become more likely. What it maximizes is the average reward minus β times its KL divergence from the reference.
+
+That best policy has a simple form: multiply each reference probability by $e^{r/\beta}$, then rescale so that they sum to 1. In symbols, $\pi \propto \pi_\text{ref}\, e^{r/\beta}$. With the rewards above and β = 1, "Fixes it" goes from 12.5% to 41.8%. Read backwards, the formula says $r = \beta \ln(\pi / \pi_\text{ref})$ plus a constant. Put that $r$ into the loss of the reward model, $-\log \sigma(r_w - r_l)$, and you get the DPO loss. That is why DPO needs no reward model and no sampling: the policy is its own reward model. The two routes end at different numbers here (71.2% against 41.8%) because of that small penalty on the scores.
 
 **A reward that a program checks** removes the annotator. If the task has a verifiable answer (a sum, a unit test that passes, a proof that checks), the model can try answers and a program can score them:
+
+This is the same kind of toy: six hand-written answers with one logit each and starting values chosen by hand. The sampling and the updates are real.
 
 <CheckedReward client:visible />
 
