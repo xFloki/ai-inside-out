@@ -4,6 +4,8 @@
 
 Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions.
 
+![Five matrices move a grid in turn: a stretch, a rotation, a shear, a flip, and a squash that collapses the plane onto a line](../../../web/public/media/m00_start_here/l02_math_you_need/matrix-playground.gif)
+
 ## What is here
 
 | File             | What it does                                                                              |
@@ -12,6 +14,7 @@ Vectors, the dot product, matrices as transformations, derivatives as slopes, an
 | `matrices.py`    | A matrix as a transformation: columns, determinant, rotation, scaling, shear, composition |
 | `derivatives.py` | Slope of a secant line, numerical derivative, gradient of a function of two inputs        |
 | `probability.py` | Softmax, sampling, frequencies, expected value, surprise                                  |
+| `with_libraries.py` | The same operations in one line of NumPy each, and derivatives from PyTorch autograd |
 | `export.py`      | Writes the data the page shows to `web/public/data/m00_start_here/l02_math_you_need/`     |
 | `test_math.py`   | Every function checked against a value you can compute by hand                            |
 
@@ -22,6 +25,7 @@ uv run python -m lessons.m00_start_here.l02_math_you_need.vectors       # demo, 
 uv run python -m lessons.m00_start_here.l02_math_you_need.matrices
 uv run python -m lessons.m00_start_here.l02_math_you_need.derivatives
 uv run python -m lessons.m00_start_here.l02_math_you_need.probability
+uv run python -m lessons.m00_start_here.l02_math_you_need.with_libraries  # NumPy and PyTorch
 uv run python -m lessons.m00_start_here.l02_math_you_need.export        # regenerate the page's data
 uv run pytest lessons/m00_start_here/l02_math_you_need                  # tests
 ```
@@ -29,12 +33,12 @@ uv run pytest lessons/m00_start_here/l02_math_you_need                  # tests
 Expected output of the `vectors` demo:
 
 ```text
-a = [3. 1.], b = [2. 2.]
-a + b = [5. 3.]      2 * a = [6. 2.]
-a · b = 3*2 + 1*2 = 8   (NumPy: 8)
-|a| = 3.162   |b| = 2.828
-cosine similarity = 0.894   angle = 26.6°
-projection of a onto b = [2. 2.]
+a = [3. 1.], b = [1. 3.]
+a + b = [4. 4.]      2 * a = [6. 2.]
+a · b = 3*1 + 1*3 = 6   (NumPy: 6)
+|a| = 3.162   |b| = 3.162
+cosine similarity = 0.600   angle = 53.1°
+projection of a onto b = [0.6 1.8]
 ```
 
 ## How it works

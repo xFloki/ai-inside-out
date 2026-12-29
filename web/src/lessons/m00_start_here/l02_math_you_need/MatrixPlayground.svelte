@@ -87,12 +87,16 @@
   // Which preset the picture is showing (or heading to), for the keys and the description.
   const boundary = $derived(Math.round(tl.t / tl.stepDuration));
   const atRest = $derived(Math.abs(tl.t / tl.stepDuration - boundary) < 1e-6);
-  const presetIndex = $derived(atRest ? boundary : tl.step + 1);
+  // In the first third of a step the previous matrix is being undone.
+  const folding = $derived(!atRest && tl.step > 0 && tl.stepT <= 0.34);
+  const presetIndex = $derived(atRest ? boundary : folding ? tl.step : tl.step + 1);
   const selected = $derived<Name | 'Custom'>(live ? 'Custom' : NAMES[presetIndex]);
   const description = $derived(
     live
       ? 'Your own matrix. Its two columns are the two arrows you can drag.'
-      : (presets[presetIndex]?.description ?? ''),
+      : folding
+        ? 'Undoing it: every point slides back to where it started.'
+        : (presets[presetIndex]?.description ?? ''),
   );
 
   const det = $derived(determinant(shown));

@@ -10,7 +10,17 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ElementSize, Legend, Piece, Readout, Scene, Slider, Timeline, Toggle, phase } from '@kit';
+  import {
+    ElementSize,
+    Legend,
+    Piece,
+    Readout,
+    Scene,
+    Slider,
+    Timeline,
+    Toggle,
+    phase,
+  } from '@kit';
   import { loadData } from '@core/data';
   import { fmtAuto } from '@core/format';
   import { clamp, easeInOut, lerp, linspace } from '@core/math';
@@ -53,7 +63,9 @@
   let dataset = $state<Dataset | null>(null);
   let fits = $state<Fits | null>(null);
   let bv = $state<BiasVariance | null>(null);
-  const ready = $derived(dataset !== null && fits !== null && (view === 'validation' || bv !== null));
+  const ready = $derived(
+    dataset !== null && fits !== null && (view === 'validation' || bv !== null),
+  );
 
   let lamIndex = $state(0);
   let showTruth = $state(true);
@@ -64,7 +76,10 @@
   const toNext = $derived(degree < MAX_DEGREE ? easeInOut(phase(tl.stepT, 0.55, 1)) : 0);
 
   onMount(async () => {
-    const [d, f] = await Promise.all([loadData<Dataset>(LESSON, 'dataset'), loadData<Fits>(LESSON, 'fits')]);
+    const [d, f] = await Promise.all([
+      loadData<Dataset>(LESSON, 'dataset'),
+      loadData<Fits>(LESSON, 'fits'),
+    ]);
     dataset = d;
     fits = f;
     if (view === 'bias-variance') bv = await loadData<BiasVariance>(LESSON, 'bias_variance');
@@ -83,10 +98,12 @@
   const Y: [number, number] = [-2.1, 2.1];
   const P = { left: 30, right: 8, top: 10, bottom: 22 };
   const px = (v: number) => P.left + ((v - X[0]) / (X[1] - X[0])) * (plotW - P.left - P.right);
-  const py = (v: number) => plotH - P.bottom - ((clamp(v, -40, 40) - Y[0]) / (Y[1] - Y[0])) * (plotH - P.top - P.bottom);
+  const py = (v: number) =>
+    plotH - P.bottom - ((clamp(v, -40, 40) - Y[0]) / (Y[1] - Y[0])) * (plotH - P.top - P.bottom);
 
   const grid = linspace(-1, 1, 161);
-  const pathOf = (ys: number[]) => ys.map((y, i) => `${i ? 'L' : 'M'}${px(grid[i]).toFixed(1)},${py(y).toFixed(1)}`).join('');
+  const pathOf = (ys: number[]) =>
+    ys.map((y, i) => `${i ? 'L' : 'M'}${px(grid[i]).toFixed(1)},${py(y).toFixed(1)}`).join('');
   /** The curve for a table of weights at the current degree, bending toward the next degree. */
   function curveFrom(table: number[][]): string {
     const now = table[degree];
@@ -95,17 +112,31 @@
   }
 
   const fitPath = $derived(fits ? curveFrom(fits.weights[lamIndex]) : '');
-  const truthPath = $derived(dataset ? dataset.truth.x.map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(dataset!.truth.y[i]).toFixed(1)}`).join('') : '');
+  const truthPath = $derived(
+    dataset
+      ? dataset.truth.x
+          .map(
+            (x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)},${py(dataset!.truth.y[i]).toFixed(1)}`,
+          )
+          .join('')
+      : '',
+  );
   const averagePath = $derived(bv ? curveFrom(bv.average_weights[lamIndex]) : '');
-  const replayPaths = $derived(bv ? bv.replays.weights.map((byLam) => curveFrom(byLam[lamIndex])) : []);
+  const replayPaths = $derived(
+    bv ? bv.replays.weights.map((byLam) => curveFrom(byLam[lamIndex])) : [],
+  );
 
   // --------------------------------------------------------- the error chart
   const E: [number, number] = [-3, 4]; // powers of ten on the vertical axis
   const C = { left: 40, right: 74, top: 10, bottom: 22 };
   const cx = (d: number) => C.left + (d / MAX_DEGREE) * (chartW - C.left - C.right);
   const cy = (value: number) =>
-    chartH - C.bottom - ((clamp(Math.log10(Math.max(value, 1e-12)), E[0], E[1]) - E[0]) / (E[1] - E[0])) * (chartH - C.top - C.bottom);
-  const lineOf = (values: number[]) => values.map((v, d) => `${d ? 'L' : 'M'}${cx(d).toFixed(1)},${cy(v).toFixed(1)}`).join('');
+    chartH -
+    C.bottom -
+    ((clamp(Math.log10(Math.max(value, 1e-12)), E[0], E[1]) - E[0]) / (E[1] - E[0])) *
+      (chartH - C.top - C.bottom);
+  const lineOf = (values: number[]) =>
+    values.map((v, d) => `${d ? 'L' : 'M'}${cx(d).toFixed(1)},${cy(v).toFixed(1)}`).join('');
 
   interface Series {
     id: string;
@@ -125,12 +156,18 @@
     return [
       { id: 'bias', label: 'bias²', values: bv.bias_sq[lamIndex] },
       { id: 'variance', label: 'variance', values: bv.variance[lamIndex] },
-      { id: 'total', label: 'expected', values: bv.bias_sq[lamIndex].map((b, d) => b + bv!.variance[lamIndex][d] + noise) },
+      {
+        id: 'total',
+        label: 'expected',
+        values: bv.bias_sq[lamIndex].map((b, d) => b + bv!.variance[lamIndex][d] + noise),
+      },
     ];
   });
   // Labels at the right end of each line, pushed apart so they never overlap.
   const endLabels = $derived.by(() => {
-    const items = series.map((s) => ({ id: s.id, label: s.label, y: cy(s.values[MAX_DEGREE]) })).sort((a, b) => a.y - b.y);
+    const items = series
+      .map((s) => ({ id: s.id, label: s.label, y: cy(s.values[MAX_DEGREE]) }))
+      .sort((a, b) => a.y - b.y);
     for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + 13);
     return items;
   });
@@ -139,7 +176,9 @@
   // ----------------------------------------------------------------- numbers
   const trainError = $derived(fits ? fits.train_mse[lamIndex][degree] : 0);
   const valError = $derived(fits ? fits.val_mse[lamIndex][degree] : 0);
-  const bestDegree = $derived(fits ? fits.val_mse[lamIndex].indexOf(Math.min(...fits.val_mse[lamIndex])) : 0);
+  const bestDegree = $derived(
+    fits ? fits.val_mse[lamIndex].indexOf(Math.min(...fits.val_mse[lamIndex])) : 0,
+  );
 
   const verdict = $derived.by(() => {
     if (!fits) return 'Loading the fits…';
@@ -147,17 +186,22 @@
       if (!bv) return 'Loading the replays…';
       const bias = bv.bias_sq[lamIndex][degree];
       const variance = bv.variance[lamIndex][degree];
-      if (bias > 2 * variance) return 'High bias: the eight fits agree with each other, and they are all wrong in the same way.';
-      if (variance > 2 * (bias + bv.noise_variance)) return 'High variance: on average the fits are right, but each one chases the noise of its own training set.';
+      if (bias > 2 * variance)
+        return 'High bias: the eight fits agree with each other, and they are all wrong in the same way.';
+      if (variance > 2 * (bias + bv.noise_variance))
+        return 'High variance: on average the fits are right, but each one chases the noise of its own training set.';
       return 'A balance: the fits are close to each other and their average is close to the pattern.';
     }
     const best = fits.val_mse[lamIndex][bestDegree];
-    if (valError <= 1.5 * best) return `A good fit: the validation error is at or near its lowest (degree ${bestDegree}).`;
-    if (degree < bestDegree) return 'Underfitting: the curve is too stiff to follow the pattern. Both errors are high.';
+    if (valError <= 1.5 * best)
+      return `A good fit: the validation error is at or near its lowest (degree ${bestDegree}).`;
+    if (degree < bestDegree)
+      return 'Underfitting: the curve is too stiff to follow the pattern. Both errors are high.';
     return 'Overfitting: the training error keeps falling while the validation error climbs. The curve is fitting the noise.';
   });
 
-  const fmtError = (v: number) => (v < 0.0005 ? '0.000' : v >= 100 ? fmtAuto(Math.round(v)) : v.toFixed(v < 10 ? 3 : 1));
+  const fmtError = (v: number) =>
+    v < 0.0005 ? '0.000' : v >= 100 ? fmtAuto(Math.round(v)) : v.toFixed(v < 10 ? 3 : 1);
   const uid = $props.id();
 
   function reset() {
@@ -169,7 +213,9 @@
 
 <Piece
   id={view === 'validation' ? 'fit-explorer' : 'bias-variance'}
-  title={view === 'validation' ? 'Fit 15 points with more and more freedom' : 'The same model on eight versions of the training set'}
+  title={view === 'validation'
+    ? 'Fit 15 points with more and more freedom'
+    : 'The same model on eight versions of the training set'}
   data="real"
   prompt={view === 'validation'
     ? 'Press play and watch the two error curves part ways. Then set the degree to 14 and raise the regularization.'
@@ -182,10 +228,20 @@
   <Scene timeline={tl} {ready}>
     {#snippet children()}
       <div class="layout" class:is-wide={wide} use:box.observe>
-        <svg width={plotW} height={plotH} role="img" aria-label={`A polynomial of degree ${degree} fitted to 15 training points`}>
+        <svg
+          width={plotW}
+          height={plotH}
+          role="img"
+          aria-label={`A polynomial of degree ${degree} fitted to 15 training points`}
+        >
           <defs>
             <clipPath id={`${uid}-plot`}>
-              <rect x={P.left} y={P.top} width={Math.max(0, plotW - P.left - P.right)} height={plotH - P.top - P.bottom} />
+              <rect
+                x={P.left}
+                y={P.top}
+                width={Math.max(0, plotW - P.left - P.right)}
+                height={plotH - P.top - P.bottom}
+              />
             </clipPath>
           </defs>
           <line class="axis" x1={px(-1)} x2={px(1)} y1={py(0)} y2={py(0)} />
@@ -218,11 +274,26 @@
           {/if}
         </svg>
 
-        <svg width={chartW} height={chartH} role="img" aria-label={view === 'validation' ? 'Train and validation error for every degree' : 'Bias, variance and expected error for every degree'}>
+        <svg
+          width={chartW}
+          height={chartH}
+          role="img"
+          aria-label={view === 'validation'
+            ? 'Train and validation error for every degree'
+            : 'Bias, variance and expected error for every degree'}
+        >
           {#each [-3, -2, -1, 0, 1, 2, 3, 4] as e (e)}
-            <line class="rule" x1={C.left} x2={chartW - C.right} y1={cy(10 ** e)} y2={cy(10 ** e)} />
+            <line
+              class="rule"
+              x1={C.left}
+              x2={chartW - C.right}
+              y1={cy(10 ** e)}
+              y2={cy(10 ** e)}
+            />
             {#if e % 2 === 0 || wide}
-              <text class="tick" x={C.left - 6} y={cy(10 ** e) + 3} text-anchor="end">{powerOfTenLabel(e)}</text>
+              <text class="tick" x={C.left - 6} y={cy(10 ** e) + 3} text-anchor="end">
+                {powerOfTenLabel(e)}
+              </text>
             {/if}
           {/each}
           {#each [0, 2, 4, 6, 8, 10, 12, 14] as d (d)}
@@ -230,7 +301,13 @@
           {/each}
           <text class="tick" x={chartW - C.right + 8} y={chartH - 6}>degree</text>
           {#if noiseVariance > 0}
-            <line class="noise" x1={C.left} x2={chartW - C.right} y1={cy(noiseVariance)} y2={cy(noiseVariance)} />
+            <line
+              class="noise"
+              x1={C.left}
+              x2={chartW - C.right}
+              y1={cy(noiseVariance)}
+              y2={cy(noiseVariance)}
+            />
             <text class="tick" x={C.left + 4} y={cy(noiseVariance) + 12}>noise</text>
           {/if}
           <line class="cursor" x1={cx(degree)} x2={cx(degree)} y1={C.top} y2={chartH - C.bottom} />
@@ -239,7 +316,9 @@
             <circle class={`dot is-${s.id}`} cx={cx(degree)} cy={cy(s.values[degree])} r="4.5" />
           {/each}
           {#each endLabels as item (item.id)}
-            <text class={`end is-${item.id}`} x={chartW - C.right + 8} y={item.y + 4}>{item.label}</text>
+            <text class={`end is-${item.id}`} x={chartW - C.right + 8} y={item.y + 4}>
+              {item.label}
+            </text>
           {/each}
         </svg>
       </div>
@@ -250,11 +329,20 @@
   </Scene>
 
   {#snippet readout()}
-    <Readout label="degree" value={String(degree)} hint={`${degree + 1} weights`} kind="param" />
+    <Readout
+      label="degree"
+      value={String(degree)}
+      hint={degree === 0 ? '1 weight' : `${degree + 1} weights`}
+      kind="param"
+    />
     {#if view === 'validation'}
       <Readout label="train error" value={fmtError(trainError)} kind="grad" />
       <Readout label="validation error" value={fmtError(valError)} kind="grad" large />
-      <Readout label="largest |weight|" value={fits ? fmtAuto(fits.max_abs_weight[lamIndex][degree]) : '–'} kind="param" />
+      <Readout
+        label="largest |weight|"
+        value={fits ? fmtAuto(fits.max_abs_weight[lamIndex][degree]) : '–'}
+        kind="param"
+      />
       <Legend
         items={[
           { kind: 'token', label: 'training points', mark: 'dot' },
@@ -264,12 +352,24 @@
         ]}
       />
     {:else}
-      <Readout label="bias²" value={bv ? fmtError(bv.bias_sq[lamIndex][degree]) : '–'} kind="grad" />
-      <Readout label="variance" value={bv ? fmtError(bv.variance[lamIndex][degree]) : '–'} kind="grad" />
+      <Readout
+        label="bias²"
+        value={bv ? fmtError(bv.bias_sq[lamIndex][degree]) : '–'}
+        kind="grad"
+      />
+      <Readout
+        label="variance"
+        value={bv ? fmtError(bv.variance[lamIndex][degree]) : '–'}
+        kind="grad"
+      />
       <Readout label="noise" value={bv ? fmtError(bv.noise_variance) : '–'} />
       <Readout
         label="expected error"
-        value={bv ? fmtError(bv.bias_sq[lamIndex][degree] + bv.variance[lamIndex][degree] + bv.noise_variance) : '–'}
+        value={bv
+          ? fmtError(
+              bv.bias_sq[lamIndex][degree] + bv.variance[lamIndex][degree] + bv.noise_variance,
+            )
+          : '–'}
         kind="grad"
         large
       />
@@ -284,7 +384,16 @@
   {/snippet}
 
   {#snippet controls()}
-    <Slider label="Degree" value={degree} min={0} max={MAX_DEGREE} step={1} kind="param" format={(v) => String(v)} oninput={(v) => tl.goToStep(v)} />
+    <Slider
+      label="Degree"
+      value={degree}
+      min={0}
+      max={MAX_DEGREE}
+      step={1}
+      kind="param"
+      format={(v) => String(v)}
+      oninput={(v) => tl.goToStep(v)}
+    />
     <Slider
       label="Regularization λ"
       bind:value={lamIndex}

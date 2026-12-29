@@ -93,7 +93,7 @@
     <Readout label="largest gap" value={fmtPct(worstGap)} hint="frequency vs probability" />
     <Legend
       items={[
-        { kind: 'token', label: 'score', mark: 'line' },
+        { kind: 'token', label: 'logit', mark: 'line' },
         { kind: 'prob', label: 'probability', mark: 'box' },
         { kind: 'neutral', label: 'share of the draws', mark: 'line' },
       ]}
