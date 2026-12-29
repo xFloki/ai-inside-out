@@ -4,9 +4,7 @@
 
 Chunk, embed, retrieve, generate.
 
-<!-- TODO(scaffold): once `pnpm capture m07_rag/l01_rag_from_scratch` has run, embed the GIF here:
-![RAG from scratch](../../../web/public/media/m07_rag/l01_rag_from_scratch/PIECE.gif)
--->
+![One question goes through the pipeline: it is embedded, the four closest chunks of the handbook are retrieved and pasted into the prompt, and the model answers with and without them](../../../web/public/media/m07_rag/l01_rag_from_scratch/rag-pipeline.gif)
 
 ## What is here
 
@@ -28,7 +26,8 @@ Chunk, embed, retrieve, generate.
 Skerra Station is a marine research station that does not exist. Its handbook was written for
 this course, so no language model has read it during training: a correct answer about the ferry
 timetable or fault code E-417 can only come from retrieval. Every lesson of this module searches
-the same 24 pages (about 5,900 words).
+the same 24 pages (about 5,900 words). The handbook is written in British English, as a
+station on a northern island would write it; the lesson's own text is American.
 
 `corpus/questions.json` holds 48 questions of four kinds: `keyword` (12, an exact code or name
 such as "PN 71-0193"), `paraphrase` (22, worded with few of the handbook's own words), `plain`
@@ -91,7 +90,7 @@ Retrieval over the 46 answerable questions of the question set:
 ## How it works
 
 **Index, once.** `chunk_corpus` cuts every document into windows of 80 words in which
-neighbours share 20, so a sentence that falls on a boundary is whole in at least one chunk. The
+neighbors share 20, so a sentence that falls on a boundary is whole in at least one chunk. The
 24 pages become 100 chunks. The embedding model turns each chunk into a vector of 384 numbers
 with length 1. Those 100 vectors, stacked into a matrix, are the entire index.
 
@@ -103,7 +102,7 @@ $$\text{score}_i = \cos(q, c_i) = \frac{q \cdot c_i}{\lVert q \rVert \, \lVert c
 
 `top_k` keeps the 4 highest scores.
 
-**Generate.** `build_prompt` writes the 4 chunks, numbered and labelled with their document
+**Generate.** `build_prompt` writes the 4 chunks, numbered and labeled with their document
 title, above the question, and a system message tells the model to answer only from those
 excerpts and to say so when they do not contain the answer. The model never sees the rest of
 the handbook.
