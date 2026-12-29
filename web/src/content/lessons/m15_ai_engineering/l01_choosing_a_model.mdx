@@ -1,0 +1,422 @@
+---
+title: Choosing a model
+summary: 'Compare models on your own task: right answers against time, memory and price.'
+module: m15_ai_engineering
+order: 1
+block: B11
+level: core
+prerequisites: [m06_working_with_llms/l01_prompting, m05_llms/l07_evaluation]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import CheapFirst from '@lessons/m15_ai_engineering/l01_choosing_a_model/CheapFirst.svelte';
+import ModelLadder from '@lessons/m15_ai_engineering/l01_choosing_a_model/ModelLadder.svelte';
+
+An online store wants a model to send each customer message to the right queue. Ten open models could do it. The largest file is 25 times the size of the smallest. Which one would you put to work?
+
+<ModelLadder client:load />
+
+Each rung is one model, and all ten got the same prompt on the same machine. The messages are made up, and the answers are real recordings. Click a rung to read its mistakes. On the plain messages, nine of the ten get at least 36 of 40 right. On the mixed ones, only three do.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Choose the cheapest <span class="k-param">model</span> that clears your bar on your own <span class="k-token">messages</span>, and set the bar before you look at the <span class="k-prob">results</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="How to choose a model"
+      steps={[
+        { label: 'Set the bar', note: 'what is good enough?' },
+        { label: 'Read the cards', note: 'drop what you cannot use', kind: 'token' },
+        { label: 'Run your messages', note: 'count what is right', kind: 'prob' },
+        { label: 'Take the cheapest', note: 'of those that pass', kind: 'param' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Think of hiring a van. You measure the sofa, then take the cheapest van it fits in.
+
+<Spread ratio="visual">
+Three of these four rungs get all the plain messages right. If those were your whole test, you would take the fastest and be done.
+
+The mixed messages also touch the business of another queue: "The button to download my invoice gives me an empty file." It talks about an invoice, but the button is what is broken. Here the four models come apart.
+
+<Fragment slot="visual">
+
+| Model        | Plain | Mixed | Time, mixed | Memory |
+| ------------ | ----- | ----- | ----------- | ------ |
+| Qwen3.5 0.8B | 36    | 30    | 0.5 s       | 1.0 GB |
+| Gemma 4 E2B  | 40    | 34    | 0.4 s       | 3.6 GB |
+| Gemma 4 E4B  | 40    | 39    | 1.3 s       | 5.7 GB |
+| Qwen3.5 9B   | 40    | 39    | 3.3 s       | 6.1 GB |
+
+</Fragment>
+</Spread>
+
+A name like 0.8B counts the <Term id="parameter">parameters</Term>: 0.8 billion. More of them usually means more memory, but look at the time. Gemma 4 E2B needs more than three times the memory of Qwen3.5 0.8B and is no slower. Its card says that over half of them sit in tables, where each <Term id="token">token</Term> only looks up its own row. So time it.
+
+<Predict
+  client:visible
+  id="m15-l01-perfect"
+  question="LFM3 1.7B sends all 40 plain messages to the right queue. How many of the 40 mixed ones does it get right?"
+  answer={30}
+  tolerance={2}
+  min={0}
+  max={40}
+  step={1}
+  explain="30 of 40, no more than Qwen3.5 0.8B, which had missed four of the plain ones. Six models got all 40 plain messages right, and those six range from 30 to 39 on the mixed ones. A test that everybody passes cannot choose for you."
+/>
+
+## Inside
+
+<Walkthrough label="Choosing a model, step by step">
+<WalkStep title="Set the bar first">
+What does a mistake cost, and what happens without a model? If a misplaced message can simply be moved, 36 right of 40 may be a great help. If a wrong queue means that nobody ever answers, 36 may be far too few.
+
+Write it down before you run anything. Afterwards it is tempting to move it to wherever your favorite landed.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Seven bars of different heights and a line across them: only the bars that reach the line count">
+    <rect class="t-param" x="24" y="88" width="24" height="24" rx="3" />
+    <rect class="t-param" x="60" y="50" width="24" height="62" rx="3" />
+    <rect class="t-param" x="96" y="50" width="24" height="62" rx="3" />
+    <rect class="t-param" x="132" y="44" width="24" height="68" rx="3" />
+    <rect class="t-param" x="168" y="38" width="24" height="74" rx="3" />
+    <rect class="f-param" x="204" y="22" width="24" height="90" rx="3" />
+    <rect class="t-param" x="240" y="20" width="24" height="92" rx="3" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M12 28H290" />
+    <text x="300" y="32">your bar</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Read the cards and make a short list">
+A <Term id="model-card">model card</Term> is the page its makers publish with a model. Read it for what rules the model out: the license, the languages, the size, and what the makers say it is not for.
+
+<Term id="benchmark">Benchmark</Term> scores on the card help you decide whom to invite. They come
+from other people's questions, so they do not tell you who wins on yours.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A page with a few lines, two of them marked, and next to it three models, one of them crossed out">
+    <rect class="hair" x="30" y="10" width="120" height="110" rx="4" />
+    <path class="ink thin" d="M44 32H120M44 50H134M44 86H128M44 104H110" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M44 68H134" />
+    <path class="ink thin" d="M166 65H206M199 59 206 65 199 71" />
+    <rect class="t-param" x="226" y="12" width="140" height="28" rx="4" />
+    <rect class="t-param" x="226" y="51" width="140" height="28" rx="4" />
+    <rect class="t-param" x="226" y="90" width="140" height="28" rx="4" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M220 65H372" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Run your own messages">
+Every candidate gets the same prompt and the same messages, one at a time, on the same machine. Save every answer, not only the total, to read the mistakes.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l01_choosing_a_model/choosing_a_model.py"
+    region="measure"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Take the cheapest that passes">
+Go down from the fastest rung. The first one that clears the bar and fits in your machine is the choice. With our bar of 36, the plain messages pick Gemma 4 E2B and the mixed ones pick Gemma 4 E4B. Customers mix topics too, so we trust the mixed set more, and E4B gets the job.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l01_choosing_a_model/choosing_a_model.py"
+    region="choose"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Check it on messages it has not seen">
+You took the one that did well on these 40 messages, so part of its score may be luck. Run it again on new messages. If it falls below the bar there, believe the new number.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two piles of messages: the first one chooses a model, the second one checks it">
+    <rect class="t-token" x="24" y="30" width="96" height="60" rx="4" />
+    <rect class="t-token" x="34" y="22" width="96" height="60" rx="4" />
+    <path class="ink thin" d="M142 54H182M175 48 182 54 175 60" />
+    <rect class="f-param" x="194" y="38" width="40" height="32" rx="4" />
+    <path class="ink thin" d="M286 54H246M253 48 246 54 253 60" />
+    <rect class="t-token" x="298" y="22" width="76" height="60" rx="4" />
+    <text x="78" y="116" text-anchor="middle">to choose</text>
+    <text x="336" y="116" text-anchor="middle">to check</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Read one card
+
+What the card of LFM3 1.7B says (read on 29 December 2026), and what it decides for our store:
+
+| On the card                                                 | What it means for you                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| LFM Open License                                            | Free, but not for commercial use by a company with \$10 million of revenue a year or more. |
+| English, Spanish, Japanese and 13 more                      | Test in the languages your customers write in.                                             |
+| 1.73B parameters                                            | About 1.1 GB on disk with 4 bits per weight, and 1.5 GB in memory in our runs.             |
+| Made for tools and structured output, not for coding agents | Sorting messages is close to what it was made for.                                         |
+| Turning its reasoning off "can be inconsistent"             | We turn it off, so this one is about us.                                                   |
+
+With the prompt of the ladder, LFM3 1.7B gets 40 of 40 plain messages. Then we added four solved examples to that prompt, and it fell to 9. In 18 cases it said only `account`, and most of the rest were lists of all four queues. The card warns about this setting. We did not test whether it is the cause.
+
+### What a message costs
+
+"Cheapest" needs a unit. If you rent a machine by the hour, the price of a message is the time it takes:
+
+<Formula
+  size="large"
+  tex={String.raw`\text{per message} = \frac{\text{price per hour}}{3600} \times t`}
+  legend={[{ symbol: 't', text: 'seconds one message takes' }]}
+/>
+
+Take \$0.20 an hour, an example price, and a machine that always has work. A bill follows the average time, a little above the typical one on the ladder. A thousand messages cost \$0.075 with Gemma 4 E4B, at 1.35 seconds on average, and \$0.19 with Qwen3.5 9B, at 3.45 seconds. Both get 39 of the mixed messages right.
+
+If you pay per token, put a price on each rung in place of a time. Our prompt with one message is about 140 tokens. <LessonLink id="m12_production_and_responsibility/l01_serving" /> compares the two ways of paying.
+
+### Is the lead real?
+
+Gemma 4 E2B gets 34 of the mixed messages right and Granite 4.2 3B gets 35. <LessonLink id="m05_llms/l07_evaluation" /> shows how little one message means on a test of 40. So count the messages that only one of two models gets right:
+
+| Two models                   | Only the first is right | Only the second is right |
+| ---------------------------- | ----------------------- | ------------------------ |
+| Qwen3.5 0.8B and Qwen3 1.7B  | 3                       | 5                        |
+| Qwen3.5 0.8B and Gemma 4 E4B | 0                       | 9                        |
+
+In the first row each model wins some, so another 40 messages could turn the order around. In the second, every difference points the same way: a lead you can act on.
+
+### Small first, large when in doubt
+
+You can also use two models. Ask a small one first, and pass on to a large one only what the small one is unsure about. That is a <Term id="cascade">cascade</Term>. The probability of the first token it writes says how sure it is.
+
+<CheapFirst client:visible />
+
+With Gemma 4 E2B in front, four of its six mistakes are among its eight least sure answers. Hand over those eight and the pair gets 38 right in 0.75 seconds on average. The large model alone gets 39 and takes 1.35. We found those eight by looking at these same messages, so check the cutoff on new ones.
+
+With Qwen3.5 0.8B in front, the mistakes are spread among the good answers. To get 37 right it has to hand over 31 of the 40. Each of those is paid for twice, and the average comes out at 1.51 seconds: slower than asking the large model every time.
+
+Do not take the number at its word. Gemma's least sure answer has 95%, and it is wrong, so "hand over below 60%" would catch nothing. Look at where the mistakes start on your own messages, for every model again. <LessonLink id="m06_working_with_llms/l01_prompting" /> shows how sure a model can be when the prompt has told it too little.
+
+## Code
+
+The cascade is a loop with one comparison.
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l01_choosing_a_model/choosing_a_model.py"
+  region="cascade"
+/>
+
+Now write the rule that picks a model:
+
+<FillCode
+  client:visible
+  id="m15-l01-choose"
+  question="Complete `choose`. Each result has `right`, `ms` and `memory_mb`."
+  code={`
+    def choose(results, bar, max_memory_mb):
+        passing = [
+            r for r in results
+            if {{1}} and r.memory_mb <= max_memory_mb
+        ]
+        return min(passing, key=lambda r: {{2}}, default=None)
+  `}
+  blanks={[
+    {
+      accept: ['r.right >= bar', 'bar <= r.right', '(r.right >= bar)'],
+      hint: 'A candidate that lands exactly on the bar passes.',
+      width: 16,
+    },
+    {
+      accept: ['r.ms'],
+      hint: 'Among those that pass, what do you want the least of?',
+      width: 8,
+    },
+  ]}
+  explain="The right answers decide who may compete. After that they no longer count, and the time decides."
+/>
+
+### With real libraries
+
+Every answer here came from <LessonLink id="m05_llms/l06_efficient_inference">quantized</LessonLink> files with about 4 bits per weight, run by llama.cpp on four processor cores. Its server speaks the same HTTP format as many paid services, so one function can test all ten. For a paid service, change the address, add your key and the model's name, drop `cache_prompt`, and time the call yourself:
+
+<CodeFromRepo file="lessons/m15_ai_engineering/l01_choosing_a_model/record.py" region="ask" />
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Testing with easy messages">
+Six of the ten models get every plain message right. Collect the messages that your current system or your colleagues got wrong, and keep the test hard enough that nobody has a perfect score.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="On the left four bars of equal height, on the right the same four bars at different heights">
+    <rect class="t-param" x="30" y="20" width="28" height="80" rx="3" />
+    <rect class="t-param" x="66" y="20" width="28" height="80" rx="3" />
+    <rect class="t-param" x="102" y="20" width="28" height="80" rx="3" />
+    <rect class="t-param" x="138" y="20" width="28" height="80" rx="3" />
+    <rect class="f-param" x="236" y="60" width="28" height="40" rx="3" />
+    <rect class="f-param" x="272" y="46" width="28" height="54" rx="3" />
+    <rect class="f-param" x="308" y="38" width="28" height="62" rx="3" />
+    <rect class="f-param" x="344" y="22" width="28" height="78" rx="3" />
+    <text x="98" y="122" text-anchor="middle">easy test</text>
+    <text x="304" y="122" text-anchor="middle">hard test</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="One prompt for all, tuned on one">
+Our prompt was written on Qwen3 1.7B. Add four examples and Qwen3 1.7B gains two mixed messages, Qwen3.5 2B loses six and LFM3 1.7B loses twenty. Give each finalist its own best prompt.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three arrows from the same height: one goes up a little, one down, one down a long way">
+    <path class="hair" d="M30 50H370" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M80 50V34M73 41 80 34 87 41" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M200 50V72M193 65 200 72 207 65" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M320 50V112M313 105 320 112 327 105" />
+    <text x="80" y="18" text-anchor="middle">Qwen3 1.7B</text>
+    <text x="200" y="18" text-anchor="middle">Qwen3.5 2B</text>
+    <text x="320" y="18" text-anchor="middle">LFM3 1.7B</text>
+    <text x="94" y="42">+2</text>
+    <text x="214" y="72">−6</text>
+    <text x="334" y="112">−20</text>
+    <text x="20" y="122">mixed messages, with examples added</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting that two models need two homes">
+A cascade saves time, and it keeps both models in memory: 3.6 GB and 5.7 GB here, against 5.7 GB for the large one alone.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Memory with the large model alone, and with both models: the second bar is more than half as long again">
+    <rect class="f-param" x="24" y="20" width="200" height="30" rx="4" />
+    <text x="236" y="40">5.7 GB</text>
+    <rect class="f-param" x="24" y="76" width="200" height="30" rx="4" />
+    <rect class="t-param" x="228" y="76" width="126" height="30" rx="4" />
+    <text x="291" y="124" text-anchor="middle">+ 3.6 GB</text>
+  </Sketch>
+</Fragment>
+ 
+</Tile>
+<Tile mark="pitfall" title="Choosing once and for all">
+These ten are a snapshot from December 2026. Keep your messages, your bar and the script, and run them again when a new model appears.
+
+<Fragment slot="visual">
+  <Sketch
+    viewBox="0 0 400 130"
+    alt="The same messages go in, and a new model joins the row of candidates"
+  >
+    <rect class="t-token" x="24" y="36" width="90" height="56" rx="4" />
+    <path class="ink thin" d="M130 64H172M165 58 172 64 165 70" />
+    <rect class="t-param" x="190" y="36" width="40" height="56" rx="4" />
+    <rect class="t-param" x="242" y="36" width="40" height="56" rx="4" />
+    <rect class="f-param" data-draw="fade" x="322" y="36" width="40" height="56" rx="4" />
+    <text x="69" y="116" text-anchor="middle">
+      your messages
+    </text>
+    <text x="342" y="116" text-anchor="middle">
+      new
+    </text>
+  </Sketch>
+</Fragment>
+
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Set a bar, and choose the cheapest model that clears it on your own messages.
+- Read a model card for what rules a model out: license, languages, size, warnings.
+- Tell a test that can choose between models from one that is too easy.
+- Say when a small model in front of a large one saves time, and when it costs more.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m15-l01-memory"
+  question="Set the ladder to the mixed messages, a bar of 36 and 4 GB of memory. Which model does the rule pick?"
+  options={['Gemma 4 E4B', 'Qwen3.5 4B', 'Gemma 4 E2B']}
+  answer={1}
+  explain="Gemma 4 E4B is faster and better, but it needs 5.7 GB. Qwen3.5 4B gets exactly 36 and needs 3.7 GB, so it is the only one left."
+  explanations={[
+    'It clears the bar, but it needs 5.7 GB of memory.',
+    '',
+    'It fits and it is fast, but it gets 34, below the bar.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m15-l01-cascade-cost"
+  question="A small model takes 0.5 s per message and a large one 1 s. You hand over 60% of the messages. How long does a message take on average?"
+  options={['0.8 s', '1.1 s', '0.75 s']}
+  answer={1}
+  explain="Every message pays 0.5 s for the small model, and 60% also pay 1 s for the large one: 0.5 + 0.6 × 1 = 1.1 s. That is slower than the large model alone. Here the pair only saves time if fewer than half are handed over."
+  explanations={[
+    'That counts only the large model for the messages handed over. They paid for the small one first.',
+    '',
+    'That is the average of the two models. Every message goes to the small one, and some go to both.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m15-l01-bar-after"
+  question="Your bar was 36. Your favorite model gets 35, and a colleague says that 35 is good enough. What is the best next step?"
+  options={[
+    'Lower the bar to 35: one message is within the noise',
+    'Drop the model, because it failed',
+    'Test it on more messages against the same bar',
+  ]}
+  answer={2}
+  explain="One message is indeed within the noise, and noise works in both directions: the model may be better than 35 or worse. More messages answer the question. A bar that moves to meet a model no longer tests it."
+  explanations={[
+    'The first half is true. But the same noise could mean that its real level is below 35.',
+    'That is what the plain rule says. With a gap of one message, though, the test is too small to be sure.',
+    '',
+  ]}
+/>
+
+<Exercise title="Choose with messages of your own" difficulty="practice">
+  Write 20 messages for our four queues, at least 5 of them tricky, and put them in place of `MIXED` in `messages.py`. Set `BAR` in `choosing_a_model.py` before you go on. Move `recorded/runs.jsonl` out of the way, run `record.py` with two models, and then `choosing_a_model.py` to see who is picked. The lesson's README has the commands and says where to get the files.
+
+<Fragment slot="hint">
+  Write down the right queue before you see the model's answer. If you cannot decide it yourself,
+  the message does not belong in the test.
+</Fragment>
+
+  <Fragment slot="solution">
+    There is no single result. Does at least one model make a mistake? If none does, add harder
+    messages. Do the mistakes have something in common? Then a line in the prompt may fix them for the
+    smaller model.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Margaret Mitchell et al., _Model Cards for Model Reporting_ (2018), [arXiv:1810.03993](https://arxiv.org/abs/1810.03993). The paper that proposed the card, and what it should say.
+- Lingjiao Chen, Matei Zaharia and James Zou, _FrugalGPT_ (2023), [arXiv:2305.05176](https://arxiv.org/abs/2305.05176). Cascades of paid models, with a trained judge that decides when to go on to the next one.
+- The model cards themselves: [LFM3 1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B), [Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it), [Qwen3.5 0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B).
