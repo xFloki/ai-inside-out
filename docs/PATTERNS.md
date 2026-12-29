@@ -59,6 +59,9 @@ import {
 
 Every component documents its props and shows an example at the top of its file.
 
+Write markdown inside a component (lists, tables, several paragraphs) without indentation and
+with a blank line before and after it. Prettier joins an indented list into one line.
+
 ## The shape of a lesson page
 
 The anatomy headings stay as they are (the lesson doctor checks them). What changes is what goes

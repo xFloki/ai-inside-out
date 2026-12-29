@@ -349,6 +349,20 @@ html.is-capture .site-footer {
   margin-block: 0;
 }
 
+/* Right under a section heading, the heading's own rule is enough. */
+.prose > h2 + .key-idea,
+.prose > h2 + .tiles {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Code beside text has half the width: set it smaller so fewer lines are cut. */
+.walk .visual pre.astro-code,
+.spread .visual pre.astro-code {
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 0.75rem;
+}
+
 /* Drawing once (kit/prose/DrawOnce.astro). Parts are hidden only after the
    script has armed the element, so no script means a finished drawing. */
 .will-draw [data-draw] {

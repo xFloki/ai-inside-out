@@ -9,12 +9,14 @@ import { Code } from 'astro:components';
 import Base from '@/layouts/Base.astro';
 import CourseMap from '@/components/CourseMap.astro';
 import PieceGallery from '@/components/landing/PieceGallery.astro';
+import FilmThumb from '@/components/FilmThumb.astro';
+import { findFilm } from '@/lib/films';
 import Palette from '@/components/landing/Palette.astro';
 import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
-import { href, lessonHref, mediaUrl, REPO_URL, repoUrl } from '@core/paths';
+import { href, lessonHref, REPO_URL, repoUrl } from '@core/paths';
 
 declare const process: { cwd(): string };
 const fs = await import('node:fs');
@@ -72,6 +74,7 @@ const hero = {
 };
 
 const sample = 'm01_learning_from_data/l01_linear_regression';
+const sampleFilm = findFilm(sample);
 const hasSample = course.some((m) => m.lessons.some((l) => l.spec.id === sample && l.href));
 const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
 const runIt = `git clone ${REPO_URL}.git
@@ -137,16 +140,8 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
         <div class="way">
           <h3>In a piece you can play</h3>
           <p>Raise the learning rate past 0.6 and watch the search fall apart.</p>
-          <a class="film" href={lessonHref(sample)}>
-            <video
-              muted
-              loop
-              playsinline
-              preload="none"
-              poster={mediaUrl(sample, 'gradient-descent.png')}
-              data-src={mediaUrl(sample, 'gradient-descent.mp4')}
-              aria-label="A film of the gradient descent piece: a ball rolling down a loss map while a line settles on the data"
-            ></video>
+          <a class="film" href={lessonHref(sample)} data-film>
+            {sampleFilm && <FilmThumb film={sampleFilm} />}
             <span>Open the lesson</span>
           </a>
         </div>
@@ -160,7 +155,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
       Every lesson is built around one. Point at a piece to watch it run, then open the lesson and
       take the controls.
     </p>
-    <PieceGallery limit={9} />
+    <PieceGallery limit={12} />
   </section>
 
   <section class="page block">
@@ -222,25 +217,6 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
   </section>
 </Base>
 
-<script>
-  // The sample film plays while it is pointed at or focused, like the gallery.
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('a.film')) {
-    const video = link.querySelector('video');
-    if (!video) continue;
-    const play = () => {
-      if (still.matches) return;
-      if (!video.src && video.dataset.src) video.src = video.dataset.src;
-      void video.play().catch(() => {});
-    };
-    const stop = () => video.pause();
-    link.addEventListener('pointerenter', play);
-    link.addEventListener('pointerleave', stop);
-    link.addEventListener('focus', play);
-    link.addEventListener('blur', stop);
-  }
-</script>
-
 <style>
   .hero {
     padding-block: clamp(var(--sp-6), 6vw, var(--sp-8)) var(--sp-7);
@@ -295,6 +271,8 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     border-color: var(--ink-2);
   }
   .hero-piece {
+    /* As wide as the headline above it, not only as wide as a lesson piece. */
+    --w-piece: 100%;
     margin-top: clamp(var(--sp-6), 5vw, var(--sp-7));
     /* Room for the piece before it hydrates, so the page does not jump. */
     min-height: 20rem;
@@ -359,19 +337,6 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     font-size: var(--fs-1);
     font-weight: 600;
     text-decoration: none;
-  }
-  .film video {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    background: var(--inst-bg);
-    border: 1px solid var(--inst-edge);
-    border-radius: var(--r-ctl);
-  }
-  .film:hover video,
-  .film:focus-visible video {
-    box-shadow: 0 0 0 2px var(--ink);
   }
   .film:hover span {
     text-decoration: underline;

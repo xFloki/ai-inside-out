@@ -10,75 +10,54 @@
  */
 import { getCourse } from '@/lib/course';
 import { moduleNumber } from '@/data/curriculum';
-import { mediaUrl } from '@core/paths';
-
-declare const process: { cwd(): string };
-const fs = await import('node:fs');
-const path = await import('node:path');
+import { findFilm } from '@/lib/films';
+import FilmThumb from '@/components/FilmThumb.astro';
 
 interface Props {
   /** Show at most this many pieces. */
   limit?: number;
 }
 
-const { limit = 9 } = Astro.props;
+const { limit = 12 } = Astro.props;
 
-function findMediaRoot(): string | undefined {
-  for (const candidate of ['public/media', 'web/public/media']) {
-    const dir = path.resolve(process.cwd(), candidate);
-    if (fs.existsSync(dir)) return dir;
-  }
-  return undefined;
-}
-
-const mediaRoot = findMediaRoot();
 const course = await getCourse();
-const pieces = course
+const all = course
   .flatMap((m) => m.lessons.map((lesson) => ({ lesson, module: m.spec })))
   .filter(({ lesson }) => lesson.state === 'available' && lesson.href)
   .flatMap(({ lesson, module }) => {
-    if (!mediaRoot) return [];
-    const dir = path.join(mediaRoot, lesson.spec.id);
-    if (!fs.existsSync(dir)) return [];
-    const files = fs.readdirSync(dir).sort();
-    const poster = files.find((f) => f.endsWith('.png'));
-    if (!poster) return [];
-    const film = poster.replace(/\.png$/, '.mp4');
+    const film = findFilm(lesson.spec.id);
+    if (!film) return [];
     return [
       {
-        id: lesson.spec.id,
         title: lesson.spec.title,
         href: lesson.href!,
         module: `Module ${moduleNumber(module.id)}, ${module.title}`,
-        poster: mediaUrl(lesson.spec.id, poster),
-        film: files.includes(film) ? mediaUrl(lesson.spec.id, film) : undefined,
+        film,
       },
     ];
   })
-  .slice(0, limit);
+  .map((piece, order) => ({ ...piece, order }));
+
+// Every module gets a turn before any module gets a second piece, then the
+// chosen ones are put back in course order.
+const turn = new Map<string, number>();
+const pieces = all
+  .map((piece) => {
+    const n = turn.get(piece.module) ?? 0;
+    turn.set(piece.module, n + 1);
+    return { ...piece, n };
+  })
+  .sort((a, b) => a.n - b.n || a.order - b.order)
+  .slice(0, limit)
+  .sort((a, b) => a.order - b.order);
 ---
 
 {pieces.length > 0 && (
-  <ul class="gallery" data-piece-gallery>
+  <ul class="gallery">
     {pieces.map((piece) => (
       <li>
-        <a href={piece.href}>
-          <span class="screen">
-            {piece.film ? (
-              <video
-                muted
-                loop
-                playsinline
-                preload="none"
-                poster={piece.poster}
-                data-src={piece.film}
-                aria-hidden="true"
-                tabindex="-1"
-              />
-            ) : (
-              <img src={piece.poster} alt="" loading="lazy" decoding="async" />
-            )}
-          </span>
+        <a href={piece.href} data-film>
+          <FilmThumb film={piece.film} />
           <span class="title">{piece.title}</span>
           <span class="module">{piece.module}</span>
         </a>
@@ -86,27 +65,6 @@ const pieces = course
     ))}
   </ul>
 )}
-
-<script>
-  // A film loads and plays only while its card is pointed at or focused.
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-piece-gallery] a')) {
-    const video = link.querySelector('video');
-    if (!video) continue;
-    const play = () => {
-      if (still.matches) return;
-      if (!video.src && video.dataset.src) video.src = video.dataset.src;
-      void video.play().catch(() => {});
-    };
-    const stop = () => {
-      video.pause();
-    };
-    link.addEventListener('pointerenter', play);
-    link.addEventListener('pointerleave', stop);
-    link.addEventListener('focus', play);
-    link.addEventListener('blur', stop);
-  }
-</script>
 
 <style>
   .gallery {
@@ -127,26 +85,6 @@ const pieces = course
     display: flex;
     flex-direction: column;
     text-decoration: none;
-  }
-  .screen {
-    display: block;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--inst-bg);
-    border: 1px solid var(--inst-edge);
-    border-radius: var(--r-ctl);
-    transition: box-shadow var(--t-fast) var(--ease);
-  }
-  .screen :global(video),
-  .screen :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  a:hover .screen,
-  a:focus-visible .screen {
-    box-shadow: 0 0 0 2px var(--ink);
   }
   .title {
     margin-top: var(--sp-3);

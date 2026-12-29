@@ -1,6 +1,8 @@
 ---
 import Base from '@/layouts/Base.astro';
 import { getCourse, type CourseModule } from '@/lib/course';
+import FilmThumb from '@/components/FilmThumb.astro';
+import { findFilm } from '@/lib/films';
 import { moduleNumber } from '@/data/curriculum';
 import { slugPart, href, repoUrl } from '@core/paths';
 
@@ -13,6 +15,8 @@ interface Props {
   module: CourseModule;
 }
 const { module: m } = Astro.props;
+const lessons = m.lessons.map((l) => ({ ...l, film: l.href ? findFilm(l.spec.id) : undefined }));
+const anyFilm = lessons.some((l) => l.film);
 ---
 
 <Base title={m.spec.title} description={m.spec.tagline}>
@@ -25,8 +29,8 @@ const { module: m } = Astro.props;
   </header>
 
   <section class="page">
-    <ol class="lessons">
-      {m.lessons.map((l) => (
+    <ol class:list={['lessons', { 'has-films': anyFilm }]}>
+      {lessons.map((l) => (
         <li class:list={['lesson', `is-${l.state}`]}>
           <span class="n num" aria-hidden="true">
             {String(l.number).padStart(2, '0')}
@@ -55,6 +59,11 @@ const { module: m } = Astro.props;
               </div>
             </dl>
           </div>
+          {l.film && l.href && (
+            <a class="film" href={l.href} data-film aria-label={`Open ${l.spec.title}`}>
+              <FilmThumb film={l.film} />
+            </a>
+          )}
         </li>
       ))}
     </ol>
@@ -145,6 +154,23 @@ const { module: m } = Astro.props;
     margin-top: var(--sp-5);
     font-size: var(--fs-1);
     color: var(--ink-2);
+  }
+  /* A lesson with a captured piece shows it beside its text. */
+  @media (min-width: 64rem) {
+    .has-films .lesson {
+      grid-template-columns: 3rem minmax(0, 1fr) 17rem;
+      align-items: start;
+    }
+    .film {
+      margin-left: var(--sp-6);
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .film {
+      grid-column: 2;
+      margin-top: var(--sp-4);
+      max-width: 24rem;
+    }
   }
   @media (max-width: 48rem) {
     dl {
