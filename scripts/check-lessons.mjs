@@ -74,7 +74,12 @@ const EXTRA_OWNERSHIP = {
     /^web\/src\/lessons\/m04_transformer\/_shared\/gpt[^/]*$/,
     /^web\/src\/lessons\/m04_transformer\/_shared\/gpt\//,
   ],
-  B06: [/^lessons\/common\/llm[^/]*\.py$/, /^lessons\/common\/test_llm[^/]*\.py$/],
+  // B06 also keeps the shared files of module 15, whose first lesson belongs to another block.
+  B06: [
+    /^lessons\/common\/llm[^/]*\.py$/,
+    /^lessons\/common\/test_llm[^/]*\.py$/,
+    /^lessons\/m15_ai_engineering\/(README\.md|__init__\.py)$/,
+  ],
   // The Java module is one Maven reactor: its parent pom and helper module belong to its block.
   B22: [/^lessons\/m14_java_ai\//],
   // FV is the visual layer (prose patterns, lesson shell, landing page). It shares web/ with FW;
