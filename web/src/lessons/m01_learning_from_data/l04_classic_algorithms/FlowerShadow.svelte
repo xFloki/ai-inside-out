@@ -30,7 +30,7 @@
   const best = $derived(
     flowers ? flowers.variance[0] / (flowers.variance[0] + flowers.variance[1]) : 1,
   );
-  const met = $derived(flowers !== null && share > best - 0.001);
+  const met = $derived(flowers !== null && share > best - 0.005);
 
   const box = new ElementSize(640, 420);
   const w = $derived(Math.max(260, box.width));

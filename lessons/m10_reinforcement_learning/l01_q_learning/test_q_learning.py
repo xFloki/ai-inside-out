@@ -92,7 +92,7 @@ def test_star_run_is_reproducible_and_ends_at_the_big_chest():
 def test_the_chest_whose_trail_reaches_the_start_first_wins():
     """Without exploring, the first value above zero at the start decides where the agent ends up."""
     world = Gridworld()
-    for seed in range(6):
+    for seed in range(60):
         q, rng, first = np.zeros((world.n_states, 4)), make_rng(seed), None
         for _ in range(400):
             state, done, moves = world.start, False, 0
@@ -104,3 +104,15 @@ def test_the_chest_whose_trail_reaches_the_start_first_wins():
                 if first is None and q[world.start].max() > 0:
                     first = world.tile(greedy_path(world, q)[-1])
         assert world.tile(greedy_path(world, q)[-1]) == first
+
+
+def test_most_agents_that_settled_for_less_had_opened_the_big_chest():
+    returns, settled = [], 0
+    world = Gridworld()
+    for seed in range(60):
+        run = train(world, make_rng(seed), 400, 0.0, False)
+        if world.tile(greedy_path(world, run.q)[-1]) == "c":
+            settled += 1
+            returns.append(10 in run.returns)
+    assert settled == 54
+    assert sum(returns) == 33

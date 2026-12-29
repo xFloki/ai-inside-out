@@ -10,9 +10,24 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, OrderSteps } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import GuidedPaths from '@lessons/m09_generative_media/l04_latent_diffusion/GuidedPaths.svelte';
 import GuidanceArrows from '@lessons/m09_generative_media/l04_latent_diffusion/GuidanceArrows.svelte';
 import LatentPipeline from '@lessons/m09_generative_media/l04_latent_diffusion/LatentPipeline.svelte';
@@ -21,37 +36,90 @@ Image generators have a slider called guidance. Turn it down and the picture ign
 
 <GuidedPaths client:load />
 
-This is a complete image generator, small enough to run in your browser. The green dots start as noise, and two networks do the rest.
+This is a complete image generator, small enough to run in your browser. The green dots start as noise.
 
 ## The idea in one sentence
 
-Compress images with a VAE, run diffusion on the compressed codes, and steer it by exaggerating the difference between what the network predicts with your request and without it.
+<KeyIdea>
+  Compress images into <span class="k-vector">codes</span> with a VAE, run diffusion on the codes, and steer it by exaggerating the difference between what the network predicts with your request and without it.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From noise to a picture"
+      steps={[
+        { label: 'Noise', note: 'a random code' },
+        { label: 'Denoise', note: 'many small steps, guided', kind: 'vector' },
+        { label: 'Decode', note: 'once: code to pixels', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-Two problems stand between <a href={lessonHref('m09_generative_media/l03_diffusion')}>diffusion</a> on dots and a useful image generator.
+Two problems stand between <LessonLink id="m09_generative_media/l03_diffusion">diffusion</LessonLink> on dots and a useful image generator.
 
-**Pictures are big.** A 512 × 512 color image has 786,432 numbers, and diffusion runs its network dozens of times over all of them. Most of those numbers are fine texture that hardly matters for what the picture shows. So the first Stable Diffusion shrinks the picture first. A <a href={lessonHref('m09_generative_media/l01_autoencoders_vae')}>VAE</a> turns it into a grid of 64 × 64 × 4 = 16,384 numbers, 48 times fewer. Diffusion makes a new grid, and the decoder turns it into pixels once, at the end. That is **latent diffusion**.
+**Pictures are big.** A 512 × 512 color image has 786,432 numbers, and diffusion runs its network dozens of times over all of them. The first Stable Diffusion shrinks the picture before it starts. A <LessonLink id="m09_generative_media/l01_autoencoders_vae">VAE</LessonLink> turns it into a grid of 64 × 64 × 4 = 16,384 numbers, 48 times fewer. Diffusion makes a new grid, and the decoder turns it into pixels once, at the end. That is **latent diffusion**.
 
 <LatentPipeline client:visible />
 
 **You want to ask for something.** The network needs a second input, the **condition**: a class label, or a prompt turned into vectors. But a network that merely receives a label often listens to it only a little. **Classifier-free guidance** is the trick that makes it listen harder, and it is the slider in the first piece.
 
-Our miniature has the same two stages. Its VAE turns a 28 × 28 digit into a code of 2 numbers, so the whole latent space fits on your screen. Its condition is a digit from 0 to 9.
+Our miniature has both stages. Its VAE turns a 28 × 28 digit into a code of 2 numbers, so the whole latent space fits on your screen. Its condition is a digit from 0 to 9.
 
 ## Inside
 
-**1. Train the VAE, then freeze it.** We encode the 60,000 MNIST digits once. From here on the training data is a cloud of points $\mathbf{x}_0$ with labels, and the images are gone.
+<Walkthrough label="Training and steering a latent diffusion model">
+<WalkStep title="Train the VAE, then freeze it">
+We encode the 60,000 MNIST digits once. From here on the training data is a cloud of points $\mathbf{x}_0$ with labels, and the images are gone.
 
-**2. Train one network for two jobs.** The network is the denoiser of the last lesson with one more input, the label. During training we hide the label for a random 15% of the examples and pass a special "no label" value instead. The same network learns to predict the noise in a 3, $\boldsymbol{\varepsilon}_\text{with}$, and in any digit at all, $\boldsymbol{\varepsilon}_\text{without}$.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Images go through an encoder and become a cloud of points">
+    <rect class="s-token" x="20" y="24" width="34" height="34" />
+    <rect class="s-token" x="34" y="44" width="34" height="34" />
+    <rect class="s-token" x="48" y="64" width="34" height="34" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M100 62H150M142 55 150 62 142 69" />
+    <path class="s-vector" d="M160 30 220 48V76L160 94Z" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M230 62H276M268 55 276 62 268 69" />
+    <circle class="f-vector" cx="300" cy="40" r="4" />
+    <circle class="f-vector" cx="316" cy="58" r="4" />
+    <circle class="f-vector" cx="308" cy="80" r="4" />
+    <circle class="f-vector" cx="334" cy="34" r="4" />
+    <circle class="f-vector" cx="340" cy="70" r="4" />
+    <circle class="f-vector" cx="356" cy="52" r="4" />
+    <circle class="f-vector" cx="330" cy="92" r="4" />
+    <circle class="f-vector" cx="366" cy="84" r="4" />
+    <circle class="f-vector" cx="372" cy="44" r="4" />
+    <text x="20" y="120">60,000 images</text>
+    <text x="164" y="120">encoder</text>
+    <text x="296" y="120">codes</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Train one network for two jobs">
+The network is the denoiser of the last lesson with one more input, the label. During training we hide the label for a random 15% of the examples and pass a special "no label" value instead. The same network learns to predict the noise in a 3, $\boldsymbol{\varepsilon}_\text{with}$, and in any digit at all, $\boldsymbol{\varepsilon}_\text{without}$.
 
-**3. Exaggerate the difference.** When sampling, run the network both ways at every step and combine the two predictions with the guidance scale $w$:
-
-$$
-\hat{\boldsymbol{\varepsilon}} = \boldsymbol{\varepsilon}_\text{without} + w \, (\boldsymbol{\varepsilon}_\text{with} - \boldsymbol{\varepsilon}_\text{without})
-$$
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py" region="model" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Exaggerate the difference">
+When sampling, run the network both ways at every step and combine the two predictions with the guidance scale $w$:
 
 The difference in the brackets is what the label changes. With $w = 0$ the label has no effect. With $w = 1$ you get the plain prediction with the label. Above 1 you go further in the same direction than the network itself suggests.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\hat{\boldsymbol{\varepsilon}}} = \boldsymbol{\varepsilon}_\text{without} + \kparam{w} \, (\boldsymbol{\varepsilon}_\text{with} - \boldsymbol{\varepsilon}_\text{without})`}
+    legend={[
+      { kind: 'prob', symbol: String.raw`\hat{\boldsymbol{\varepsilon}}`, text: 'the guided guess' },
+      { kind: 'param', symbol: 'w', text: 'the guidance scale' },
+    ]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py" region="guidance" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 <GuidanceArrows client:visible />
 
@@ -64,9 +132,11 @@ $$
 \end{aligned}
 $$
 
-Those are rounded; the piece computes with all digits. Sampling moves against the noise, so the code now moves right, to where the 3s are.
+Sampling moves against the noise, so the code now moves right, to where the 3s are.
 
-**4. What the scale costs.** We asked the diffusion model for each digit 200 times at every scale, with 20 steps, and checked where the codes ended. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
+### What the scale costs
+
+We asked the diffusion model for each digit 200 times at every scale, with 20 steps, and checked where the codes ended. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
 
 | Guidance $w$ | Hits | Spread |
 | ------------ | ---- | ------ |
@@ -76,9 +146,11 @@ Those are rounded; the piece computes with all digits. Sampling moves against th
 | 4            | 91%  | 0.27   |
 | 8            | 85%  | 0.29   |
 
-At 1 the codes spread almost as widely as real ones, but one in four lands among other digits. At 2 most are right, and the variety is already smaller than in the data. More guidance keeps cutting variety and stops helping. At 8 hits go down, mostly because the 2s and the 9s overshoot their region. With flow matching (step 5) hits reach 98% there, while the spread falls to 0.29. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
+At 1 the codes spread almost as widely as real ones, but one in four lands among other digits. At 2 most are right, and the variety is already smaller than in the data. More guidance keeps cutting variety and stops helping. At 8 hits go down, mostly because the 2s and the 9s overshoot their region. With flow matching (below) hits reach 98% there, while the spread falls to 0.29. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
 
-**5. A straighter road: flow matching.** Diffusion sampling follows curved paths, which need many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line:
+### A straighter road: flow matching
+
+Diffusion sampling follows curved paths, which need many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line:
 
 $$
 \mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \boldsymbol{\varepsilon}, \qquad \mathbf{v} = \boldsymbol{\varepsilon} - \mathbf{x}_0
@@ -96,15 +168,32 @@ Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predic
 
 With 2 and 4 the straighter paths win clearly. At 1 step diffusion fails for one more reason: its single stride divides by the signal factor of the last step, which multiplies every small error in the prediction by about 180. In the first piece, set Steps to 2 and switch between the models.
 
-**6. From this miniature to a real one.** Three things grow. The latent becomes a grid with thousands of numbers. The label becomes a sequence of vectors from a text encoder, and the denoiser reads it through <Term id="attention">attention</Term>. And the network becomes a U-Net, a convolutional network that shrinks the grid and grows it back, or a **diffusion transformer**, which cuts the latent grid into patches and treats them as <Term id="token">tokens</Term>. Stable Diffusion 3, published in 2024, combines that transformer with a form of flow matching. The loop, the two predictions and the scale stay as they are here.
+### From this miniature to a real one
+
+Three things grow. The latent becomes a grid with thousands of numbers. The label becomes a sequence of vectors from a text encoder, and the denoiser reads it through <Term id="attention">attention</Term>. And the network becomes a U-Net, a convolutional network that shrinks the grid and grows it back, or a **diffusion transformer**, which cuts the latent grid into patches and treats them as <Term id="token">tokens</Term>. Stable Diffusion 3, published in 2024, combines that transformer with a form of flow matching. The loop, the two predictions and the scale stay the same.
 
 ## Code
 
-The network takes the noisy code, the time and the label. Label 10 means "no label":
+One line of the guidance function does the steering. Write it.
 
-<CodeFromRepo
-  file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
-  region="model"
+<FillCode
+  client:visible
+  id="m09-l04-guidance-line"
+  question="Combine the two predictions so that `scale = 0` ignores the label and `scale = 1` is the plain prediction with it."
+  code={`
+    without = predict(x, t, NO_LABEL)
+    with_label = predict(x, t, label)
+    return without + {{1}} * ({{2}})
+  `}
+  blanks={[
+    { accept: ['scale'], hint: 'The knob multiplies the difference.', width: 8 },
+    {
+      accept: ['with_label - without'],
+      hint: 'What does the label change? Go from “without” to “with”.',
+      width: 22,
+    },
+  ]}
+  explain="At scale 0 only `without` is left. At scale 1 the two `without` cancel and `with_label` remains. Above 1 the result goes past it."
 />
 
 Training is one loop for both models. Only the batch differs: diffusion predicts the noise, flow matching predicts the velocity.
@@ -114,14 +203,7 @@ Training is one loop for both models. Only the batch differs: diffusion predicts
   region="train"
 />
 
-Guidance is three lines:
-
-<CodeFromRepo
-  file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
-  region="guidance"
-/>
-
-Both samplers call it at every step. The diffusion sampler here is DDIM, which adds no fresh noise, so the same starting noise always gives the same image:
+Both samplers call the guidance function at every step. The diffusion sampler here is DDIM, which adds no fresh noise, so the same starting noise always gives the same image:
 
 <CodeFromRepo
   file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
@@ -161,13 +243,125 @@ pipe.vae, pipe.text_encoder, pipe.unet, pipe.scheduler  # the networks, and the 
   guided result in one run.
 </Callout>
 
-- **Forgetting to hide labels in training.** Without the hidden labels, the network has never seen "no label" and its prediction for it is garbage. Guidance then exaggerates garbage.
-- **Treating the scale as quality.** It trades variety for obedience. If pictures look burnt or all alike, lower it. A good value for one model means nothing for another.
-- **Two conventions.** Some papers write the formula so that 0 means plain conditional prediction. Then their $w$ is ours minus 1.
-- **Blaming diffusion for the decoder's faults.** The decoder draws every pixel. If small text or faces come out broken, check first whether the VAE can rebuild a real picture of them.
-- **Skipping the scaling of the codes.** Diffusion expects data with a spread of about 1. Our VAE's codes already have it. Real pipelines multiply theirs by a fixed number, and if you leave it out, the codes no longer match the noise levels the network was trained on.
+<Tiles>
+<Tile mark="pitfall" title="Forgetting to hide labels in training">
+Without the hidden labels, the network has never seen “no label” and its prediction for it is garbage. Guidance then exaggerates garbage.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A row of training examples with labels; one label is replaced by a dash">
+    <rect class="s-token" x="30" y="24" width="44" height="44" />
+    <text class="strong" x="48" y="96">3</text>
+    <rect class="s-token" x="100" y="24" width="44" height="44" />
+    <text class="strong" x="118" y="96">7</text>
+    <rect class="s-token" x="170" y="24" width="44" height="44" />
+    <text class="strong" x="188" y="96">–</text>
+    <rect class="s-token" x="240" y="24" width="44" height="44" />
+    <text class="strong" x="258" y="96">0</text>
+    <rect class="s-token" x="310" y="24" width="44" height="44" />
+    <text class="strong" x="328" y="96">4</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M160 104H226" />
+    <text x="150" y="124">label hidden</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Treating the scale as quality">
+It trades variety for obedience. If pictures look burnt or all alike, lower it. A good value for one model means nothing for another.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A balance: variety goes down while obedience goes up">
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 30C140 40 220 90 370 98" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M40 98C100 46 180 32 370 28" />
+    <path class="hair" d="M30 110H380" />
+    <text x="292" y="86">variety</text>
+    <text x="284" y="22">obedience</text>
+    <text x="300" y="126">more guidance</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Two conventions">
+Some papers write the formula so that 0 means plain conditional prediction. Then their $w$ is ours minus 1.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two scales side by side: 1 on ours is 0 on theirs">
+    <path class="ink-2" d="M70 44H380M70 92H380" />
+    <text x="8" y="48">ours</text>
+    <text x="8" y="96">theirs</text>
+    <text class="strong" x="80" y="34">0</text>
+    <text class="strong" x="72" y="116">−1</text>
+    <path class="hair" d="M84 44V92" />
+    <text class="strong" x="160" y="34">1</text>
+    <text class="strong" x="160" y="116">0</text>
+    <path class="hair" d="M164 44V92" />
+    <text class="strong" x="240" y="34">2</text>
+    <text class="strong" x="240" y="116">1</text>
+    <path class="hair" d="M244 44V92" />
+    <text class="strong" x="320" y="34">3</text>
+    <text class="strong" x="320" y="116">2</text>
+    <path class="hair" d="M324 44V92" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Blaming diffusion for the decoder">
+The decoder draws every pixel. If small text or faces come out broken, check first whether the VAE can rebuild a real picture of them.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A real picture goes through encoder and decoder and comes back slightly broken">
+    <rect class="s-token" x="30" y="30" width="60" height="60" />
+    <path class="ink" d="M44 48H76M44 60H76M44 72H64" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M104 60H160M152 53 160 60 152 67" />
+    <path class="s-vector" d="M172 34 204 48V72L172 86ZM260 34 228 48V72L260 86Z" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M272 60H318M310 53 318 60 310 67" />
+    <rect class="s-prob" x="330" y="30" width="60" height="60" />
+    <path class="ink" d="M344 48C350 42 356 54 362 48S372 46 376 50M344 62C352 56 356 68 364 60M344 74C350 70 354 78 362 72" />
+    <text x="176" y="112">VAE only</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Skipping the scaling of the codes">
+Diffusion expects data with a spread of about 1. Our VAE’s codes already have it. Real pipelines multiply theirs by a fixed number, and if you leave it out, the codes no longer match the noise levels the network was trained on.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A wide cloud of codes beside the smaller circle that the network expects">
+    <circle class="s-grad dashed" cx="200" cy="62" r="24" />
+    <circle class="f-vector" cx="92" cy="40" r="4" />
+    <circle class="f-vector" cx="130" cy="84" r="4" />
+    <circle class="f-vector" cx="160" cy="28" r="4" />
+    <circle class="f-vector" cx="196" cy="58" r="4" />
+    <circle class="f-vector" cx="210" cy="70" r="4" />
+    <circle class="f-vector" cx="236" cy="100" r="4" />
+    <circle class="f-vector" cx="262" cy="34" r="4" />
+    <circle class="f-vector" cx="300" cy="76" r="4" />
+    <circle class="f-vector" cx="148" cy="60" r="4" />
+    <circle class="f-vector" cx="330" cy="48" r="4" />
+    <text x="234" y="60">expected spread</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Explain why diffusion runs on codes instead of pixels, and what the decoder does.
+- Compute a guided prediction from the two that the network makes.
+- Say what you pay for more guidance.
+- Tell flow matching from diffusion, and when the difference shows.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="m09-l04-pipeline"
+  question="You type a prompt into a latent diffusion model. Put what happens in order."
+  steps={[
+    'The text encoder turns the prompt into vectors',
+    'The denoiser predicts the noise in the latent, with and without the prompt',
+    'Guidance combines the two predictions, and the latent gets a little cleaner',
+    'After the last of these steps, the VAE decoder turns the latent into pixels',
+  ]}
+  explain="The two middle steps repeat, often 20 to 50 times. The text encoder and the decoder run once."
+/>
 
 <Quiz
   client:visible
@@ -198,24 +392,6 @@ pipe.vae, pipe.text_encoder, pipe.unet, pipe.scheduler  # the networks, and the 
     '',
     'That is 4 · 0.5. The scale multiplies only the difference that the label makes.',
     'That is 0.2 + 4 · 0.5. Subtract the prediction without the label first.',
-  ]}
-/>
-
-<Quiz
-  client:visible
-  id="m09-l04-latent"
-  question="Why does a latent diffusion model run the VAE decoder only once per image?"
-  options={[
-    'All the denoising happens on the small latent; pixels are needed only for the finished one',
-    'Because the decoder is random and running it twice would change the image',
-    'Because the decoder already contains the denoiser',
-  ]}
-  answer={0}
-  explain="The loop never looks at pixels. That is the saving: the network that runs dozens of times works on 48 times fewer numbers."
-  explanations={[
-    '',
-    'The decoder is an ordinary function: the same latent always gives the same picture.',
-    'They are two separate networks, trained one after the other.',
   ]}
 />
 

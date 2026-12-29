@@ -247,7 +247,7 @@
         500 simulations. The most visited move is {isCorner ? 'still a corner' : 'an edge'}. {isCorner
           ? 'With this setting the search has not seen through the trap.'
           : cornersSeen >= 60
-            ? 'The tree is now deep enough to show how the corners lose.'
+            ? "X's best reply now gets enough simulations to show how the corners lose."
             : 'But it hardly looked at the corners, so this is luck more than insight.'}
       {/if}
     {/snippet}

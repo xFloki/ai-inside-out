@@ -40,7 +40,7 @@ The six replies are hand-written, and the model is the smallest one with the rig
 ## The idea in one sentence
 
 <KeyIdea>
-  Feedback that says "this output is better than that one" or "this output is correct" becomes a <span class="k-grad">gradient</span> that makes the preferred outputs <span class="k-prob">more likely</span>, and a penalty keeps the model close to the one you started from.
+  Feedback such as "this output is better" becomes a <span class="k-grad">gradient</span> that makes preferred outputs <span class="k-prob">more likely</span>, usually measured against the starting model so that the new one does not drift too far.
 
   <Fragment slot="visual">
     <Pipeline
@@ -105,21 +105,27 @@ $$
       { kind: 'param', symbol: String.raw`\beta`, text: 'how soon a pair is satisfied' },
     ]}
   />
-</Fragment>
-</WalkStep>
-<WalkStep title="Push, and fade">
-The winner's logit goes up and the loser's goes down with strength $\beta\,(1 - \sigma(\beta h))$, which fades toward zero as $\beta h$ grows.
-
-<Fragment slot="visual">
   <CodeFromRepo
     file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
     region="dpo_loss"
   />
 </Fragment>
 </WalkStep>
+<WalkStep title="Push, and fade">
+The winner's logit goes up and the loser's goes down with strength $\beta\,(1 - \sigma(\beta h))$, which fades toward zero as $\beta h$ grows.
+
+A logit moves by the learning rate times this push. In the example above that is $0.5 \times 0.5 = 0.25$. With several pairs, their pushes are averaged.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
+    region="dpo_grad"
+  />
+</Fragment>
+</WalkStep>
 </Walkthrough>
 
-So yes, four comparisons are enough here: with the default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. This toy can only say six things. A real model can say anything, and needs far more pairs to cover it. β sets how soon the push fades. A larger β pushes harder at first ($\beta/2$ at step 0), but it is satisfied with a smaller margin, so by step 200 the policy has moved less. The last column measures how far it went with the KL divergence, $\sum_y \pi(y) \ln \frac{\pi(y)}{\pi_\text{ref}(y)}$: 0 when the two models agree, larger as they part.
+So yes, four comparisons are enough here: with the default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. This toy can only say six things. A real model can say anything, and needs far more pairs to cover it.
 
 <Predict
   client:visible
@@ -129,6 +135,8 @@ So yes, four comparisons are enough here: with the default pairs, 200 steps take
   answer={1}
   explain="It ends at 36.8%. The first push is stronger, but the pair is satisfied with a much smaller margin."
 />
+
+A larger β pushes harder at first ($\beta/2$ at step 0), but it is satisfied with a smaller margin, so by step 200 the policy has moved less. The last column measures how far it went with the KL divergence, $\sum_y \pi(y) \ln \frac{\pi(y)}{\pi_\text{ref}(y)}$: 0 when the two models agree, larger as they part.
 
 | β    | "Fixes it" after 200 steps | Distance from the reference (KL) |
 | ---- | -------------------------- | -------------------------------- |
@@ -166,7 +174,7 @@ This is the same kind of toy: six hand-written answers with one logit each and s
 
 <CheckedReward client:visible />
 
-The rule is called a **policy gradient**.
+The rule is called a **policy gradient**, and its simplest form is REINFORCE. The model samples an answer and the program scores it. From the score you subtract the **baseline**, the recent average reward, and the sampled answer's logit moves in proportion to what is left. If the recent average is 0.2, an answer that scores 1 is pushed up with strength 0.8, and one that scores 0 is pushed down with strength 0.2.
 
 <OrderSteps
   client:visible
@@ -180,13 +188,14 @@ The rule is called a **policy gradient**.
   ]}
   explain="No answer is ever shown to the model. It only learns which of its own attempts did better than usual."
 />
+
 The first run tries 9,600 answers, 8,417 of them get the reward, and the probability of "42" goes
-from 12.5% to 98.9%. With a KL penalty the second run settles near 80%, where the pull of the reward
+from 12.5% to 98.9%. With a KL penalty of β = 0.3 the second run settles near 80%, where the pull of the reward
 and the pull of the reference balance.
 
 ## Code
 
-You have read the loss of one pair. This is the training loop. It records every step, which is what the first piece plays back:
+You have read the loss and the push of one pair. This is the training loop. It records every step, which is what the first piece plays back:
 
 <CodeFromRepo
   file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
@@ -202,7 +211,7 @@ The policy gradient for a checked reward. `check_answer` is a few lines: it retu
 
 ### With real libraries
 
-With a real model you need $\log \pi(y)$ of each reply from two models, the policy and the frozen reference. In PyTorch that is a `gather` over the token log-probabilities and a mask that keeps only the reply tokens:
+With a real model you need $\log \pi(y)$ of each reply from two models, the policy and the frozen reference. In PyTorch that is a `gather` over the token log-probabilities and a mask that keeps only the reply tokens. A language model's output at position $t$ predicts token $t + 1$, so pass it `logits[:, :-1]`, `tokens[:, 1:]` and `mask[:, 1:]`:
 
 <CodeFromRepo
   file="lessons/m05_llms/l04_learning_from_feedback/with_torch.py"

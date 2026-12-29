@@ -54,6 +54,12 @@
     const t = ease(tl.stepT);
     return from.map(([x, y], j) => [x + (to[j][0] - x) * t, y + (to[j][1] - y) * t]);
   });
+  // The sum belongs to the drawn lines, so it changes only once they have arrived.
+  const sum = $derived(
+    tl.step % 2 === 0 && !settled && tl.stepT * 1.6 < 1
+      ? run[round - 1]?.inertia
+      : run[round]?.inertia,
+  );
   const reach = $derived(tl.step % 2 === 0 && !settled ? ease(Math.min(1, tl.stepT * 1.6)) : 1);
 
   const box = new ElementSize(640, 420);
@@ -123,9 +129,9 @@
               : 'Each cloud has a center of its own.'}
           </p>
         {:else if moving}
-          <p>Move: each center slides to the middle of the points that joined it.</p>
+          <p>Next, each center slides to the middle of the points that joined it.</p>
         {:else}
-          <p>Join: each point draws a line to the closest center.</p>
+          <p>Next, each point joins its closest center.</p>
         {/if}
       {/snippet}
       {#snippet position()}round {round + 1} of {run.length}{/snippet}
@@ -135,13 +141,14 @@
   {#snippet readout()}
     <Readout
       label="sum of squared distances"
-      value={run.length ? fmt(run[round].inertia, 2) : '–'}
+      value={sum === undefined ? '–' : fmt(sum, 2)}
       kind="grad"
       large
     />
     <ul class="key" aria-label="Legend">
       <li><span class="dot"></span>a point</li>
       <li><span class="square"></span>a center</li>
+      <li><span class="join"></span>joined to</li>
     </ul>
   {/snippet}
 
@@ -192,6 +199,10 @@
     height: 0.6rem;
     background: var(--c-token);
     border-radius: 50%;
+  }
+  .join {
+    width: 1.2rem;
+    border-top: 1.5px solid var(--text-3);
   }
   .square {
     border-radius: 0;
