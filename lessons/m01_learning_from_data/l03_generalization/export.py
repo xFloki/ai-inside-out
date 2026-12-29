@@ -1,4 +1,4 @@
-"""Write the data the generalisation page shows.
+"""Write the data the generalization page shows.
 
     uv run python -m lessons.m01_learning_from_data.l03_generalization.export
 
@@ -6,7 +6,7 @@ Files written to web/public/data/m01_learning_from_data/l03_generalization/:
 
 * dataset.json: the train, validation and test points and the true function.
 * fits.json: the fitted weights and the train and validation error for every degree and every
-  regularisation strength, plus the model selected on validation and its test error.
+  regularization strength, plus the model selected on validation and its test error.
 * bias_variance.json: bias², variance and noise for every degree and strength, and the weights
   fitted on eight replays of the training set (same x, fresh noise).
 """

@@ -57,7 +57,10 @@ def shear(k: float) -> np.ndarray:
 PRESETS: dict[str, tuple[np.ndarray, str]] = {
     "identity": (np.eye(2), "Leaves every point where it is."),
     "scale": (scaling(2.0, 0.5), "Stretches x by 2 and squeezes y by half. Areas are unchanged."),
-    "rotate": (rotation(45.0), "Turns everything 45° anticlockwise. Lengths and areas are kept."),
+    "rotate": (
+        rotation(45.0),
+        "Turns everything 45° counterclockwise. Lengths and areas are kept.",
+    ),
     "shear": (shear(1.0), "Slides each row sideways in proportion to its height."),
     "flip": (
         np.array([[0.0, 1.0], [1.0, 0.0]]),

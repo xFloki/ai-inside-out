@@ -1,14 +1,14 @@
-# Generalisation
+# Generalization
 
 > Module 1, Learning from data · lesson 3 · [open the interactive page](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/)
 
-Overfitting, train/validation/test splits, bias and variance, and regularisation.
+Overfitting, train/validation/test splits, bias and variance, and regularization.
 
 ## What is here
 
 | File                     | What it does                                                                                   |
 | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `polyfit.py`             | Polynomial regression with ridge regularisation, a validation curve, and model selection       |
+| `polyfit.py`             | Polynomial regression with ridge regularization, a validation curve, and model selection       |
 | `bias_variance.py`       | Refits each model on 200 replays of the training set to measure bias² and variance             |
 | `with_sklearn.py`        | The same fit with `PolynomialFeatures` and `Ridge`                                             |
 | `export.py`              | Writes the data the page shows to `web/public/data/m01_learning_from_data/l03_generalization/` |
@@ -66,7 +66,7 @@ points. A polynomial of degree `d` has `d + 1` weights and is fitted to the trai
   validation curve is U-shaped, and its lowest point picks the degree.
 - **Test.** Choosing by validation error makes that number optimistic, so the selected model is
   scored once on a third set that took no part in any decision.
-- **Regularisation.** Ridge regression minimises `Σ(prediction − y)² + λ Σ wⱼ²`. The penalty makes
+- **Regularization.** Ridge regression minimizes `Σ(prediction − y)² + λ Σ wⱼ²`. The penalty makes
   large weights expensive, so the degree-14 curve calms down without removing any weight. Too
   large a `λ` flattens the curve and both errors rise again.
 - **Bias and variance.** `bias_variance.py` replays the experiment 200 times with fresh noise.

@@ -1,4 +1,4 @@
-"""Write the data the maths page shows.
+"""Write the data the math page shows.
 
     uv run python -m lessons.m00_start_here.l02_math_you_need.export
 

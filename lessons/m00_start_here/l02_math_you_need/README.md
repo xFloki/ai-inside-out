@@ -1,4 +1,4 @@
-# The maths you need
+# The math you need
 
 > Module 0, Start here · lesson 2 · [open the interactive page](https://xfloki.github.io/ai-inside-out/start-here/math-you-need/)
 
@@ -39,7 +39,7 @@ projection of a onto b = [2. 2.]
 
 ## How it works
 
-Four ideas carry almost all of the maths in this course, and each one is a few lines of NumPy.
+Four ideas carry almost all of the math in this course, and each one is a few lines of NumPy.
 
 - **Vectors and the dot product.** A vector is a list of numbers. The dot product multiplies
   matching entries and adds them up: `a·b = Σ aᵢbᵢ`. It is large when two vectors point the same

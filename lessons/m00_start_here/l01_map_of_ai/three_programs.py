@@ -2,7 +2,7 @@
 
 They are the three rings of the map in about fifty lines. The first is AI without learning: a
 person writes the rule. The second is machine learning: the program works out its own rule from
-labelled examples. The third is generative: the program learns what the data looks like and
+labeled examples. The third is generative: the program learns what the data looks like and
 produces more of it.
 
     uv run python -m lessons.m00_start_here.l01_map_of_ai.three_programs
@@ -91,7 +91,7 @@ def learn_next_words(messages: list[str]) -> dict[str, list[str]]:
     next_words = defaultdict(list)
     for message in messages:
         words = ["<start>", *message.split(), "<end>"]
-        for current, following in pairwise(words):  # every pair of neighbours
+        for current, following in pairwise(words):  # every pair of neighbors
             next_words[current].append(following)
     return dict(next_words)
 
@@ -124,7 +124,7 @@ def main() -> None:
 
     word_scores = learn_word_scores(TRAIN)
     strongest = sorted(word_scores, key=word_scores.get)
-    print("\n2. A rule learned from 12 labelled examples")
+    print("\n2. A rule learned from 12 labeled examples")
     print(f"   most ham-like words:  {', '.join(strongest[:4])}")
     print(f"   most spam-like words: {', '.join(reversed(strongest[-4:]))}")
     print(f"   score of 'free': {word_scores['free']:+.2f}")

@@ -28,7 +28,7 @@ Expected output of the demo:
 1. A rule written by hand: spam if the message contains 'free'
    accuracy on new messages: 50%
 
-2. A rule learned from 12 labelled examples
+2. A rule learned from 12 labeled examples
    most ham-like words:  the, at, code, for
    most spam-like words: now, win, prize, money
    score of 'free': +0.74

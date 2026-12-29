@@ -1,4 +1,4 @@
-"""Polynomial regression with a validation set and ridge regularisation, from scratch.
+"""Polynomial regression with a validation set and ridge regularization, from scratch.
 
 The data are noisy samples of a sine wave. A polynomial of degree d has d + 1 weights; the more
 weights, the closer the curve can get to the training points, and at some point it starts
@@ -73,9 +73,9 @@ def predict(x: np.ndarray, w: np.ndarray) -> np.ndarray:
 
 # region: fit
 def fit_ridge(x: np.ndarray, y: np.ndarray, degree: int, lam: float = 0.0) -> np.ndarray:
-    """Weights that minimise  sum (prediction - y)²  +  lam * sum w_j²  (j >= 1).
+    """Weights that minimize  sum (prediction - y)²  +  lam * sum w_j²  (j >= 1).
 
-    lam = 0 is plain least squares. The bias weight w_0 is not penalised.
+    lam = 0 is plain least squares. The bias w_0 is not penalized.
 
     The penalty is the same as fitting extra made-up points: one per weight, asking that
     sqrt(lam) * w_j be 0. Writing it that way lets one stable solver handle every case.

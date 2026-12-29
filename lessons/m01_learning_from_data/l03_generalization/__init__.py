@@ -1,1 +1,1 @@
-"""Generalisation: overfitting, validation, bias and variance, and regularisation, from scratch."""
+"""Generalization: overfitting, validation, bias and variance, and regularization, from scratch."""

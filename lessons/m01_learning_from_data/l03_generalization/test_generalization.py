@@ -75,7 +75,7 @@ def test_ridge_matches_the_normal_equations():
     degree, lam = 5, 0.1
     Phi = design_matrix(split.x_train, degree)
     penalty = lam * np.eye(degree + 1)
-    penalty[0, 0] = 0.0  # the bias weight is free
+    penalty[0, 0] = 0.0  # the bias is free
     expected = np.linalg.solve(Phi.T @ Phi + penalty, Phi.T @ split.y_train)
     assert np.allclose(fit_ridge(split.x_train, split.y_train, degree, lam), expected)
 
@@ -120,7 +120,7 @@ def test_bias_falls_and_variance_rises_with_degree():
     assert simple["bias_sq"] > medium["bias_sq"] > wild["bias_sq"]
     assert simple["variance"] < medium["variance"] < wild["variance"]
     assert medium["expected_error"] < simple["expected_error"] < wild["expected_error"]
-    # Regularisation trades a little bias for a lot less variance.
+    # Regularization trades a little bias for a lot less variance.
     tamed = bias_variance(x_train, y_replays, degree=MAX_DEGREE, lam=1e-3)
     assert tamed["variance"] < 1e-3 * wild["variance"]
     assert tamed["bias_sq"] > wild["bias_sq"]

@@ -1,4 +1,4 @@
-"""Tests for the maths tour: every function is checked against a value you can compute by hand."""
+"""Tests for the math tour: every function is checked against a value you can compute by hand."""
 
 from __future__ import annotations
 

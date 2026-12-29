@@ -261,7 +261,7 @@ MILESTONES = (
     Milestone(
         1989,
         "A network reads handwriting",
-        "Yann LeCun and colleagues train a convolutional network to read handwritten postcodes.",
+        "Yann LeCun and colleagues train a convolutional network to read handwritten zip codes.",
         "The first deep network doing a real job, decades before the hardware caught up.",
         "dl",
         'LeCun et al., "Backpropagation Applied to Handwritten Zip Code Recognition" (1989)',
@@ -346,7 +346,7 @@ MILESTONES = (
     Milestone(
         2018,
         "Pretrain, then adapt",
-        "GPT and BERT are trained on large amounts of unlabelled text and then adapted to many "
+        "GPT and BERT are trained on large amounts of unlabeled text and then adapted to many "
         "tasks with little extra data.",
         "One general model replaced a separate model for every task.",
         "genai",
@@ -357,7 +357,7 @@ MILESTONES = (
     ),
     Milestone(
         2020,
-        "Scale changes behaviour",
+        "Scale changes behavior",
         "GPT-3, with 175 billion parameters, performs new tasks from a few examples written in "
         "its prompt. The same year, diffusion models start to produce high-quality images "
         "and retrieval-augmented generation gets its name.",
@@ -390,7 +390,7 @@ MILESTONES = (
         "Language model APIs add tool calling: the model can ask the program around it to run "
         "a function and gets the result back. The ReAct pattern of reasoning and acting in a "
         "loop, published in 2022, becomes the basis of agents.",
-        "A model that can act is no longer limited to what it memorised in training.",
+        "A model that can act is no longer limited to what it memorized in training.",
         "genai",
         'Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" (2022); '
         "function calling in the OpenAI API (June 2023)",
@@ -404,7 +404,7 @@ MILESTONES = (
         "and half of the Chemistry prize to AlphaFold, a network that predicts the shape of "
         "proteins.",
         "A tool written once now works with any model that speaks the protocol, and the "
-        "science behind all of this is recognised far outside computing.",
+        "science behind all of this is recognized far outside computing.",
         "genai",
         "Model Context Protocol announcement (Anthropic, 25 November 2024); Nobel Prize in "
         "Physics 2024 (Hopfield, Hinton); Nobel Prize in Chemistry 2024 (Baker, Hassabis, Jumper)",

@@ -16,7 +16,7 @@ from lessons.m01_learning_from_data.l02_classification.logistic import train
 def fit_with_sklearn(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
     """Fit the same model with scikit-learn and return (w, b).
 
-    scikit-learn regularises by default (it adds a penalty on large weights, the subject of the
+    scikit-learn regularizes by default (it adds a penalty on large weights, the subject of the
     next lesson). `alpha=0` switches the penalty off so that it solves exactly our problem.
     Before scikit-learn 1.10 the argument was `C`, the inverse of `alpha`.
     """
