@@ -93,5 +93,5 @@ approval interrupts the human 32 times in 21 runs.
   [arXiv:2510.09023](https://arxiv.org/abs/2510.09023). Twelve published defenses, most of them
   broken above 90% by attacks written after reading them.
 - Simon Willison, [_The lethal trifecta for AI agents_](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
-  (2025). Private data, untrusted content and a way to send data out: any two are fine, all three
+  (2025). Private data, untrusted content and a way to send data out: an agent with all three
   are an exfiltration waiting to happen.

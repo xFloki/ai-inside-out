@@ -171,8 +171,7 @@
           lanes[1].requests[hovered].first - lanes[1].requests[hovered].arrival,
         )} with continuous batching.
       {:else if slots === 1}
-        With one slot there is nothing to refill: both rules serve one player at a time, and the
-        queue grows.
+        With one slot there is nothing to refill: both rules serve one player at a time.
       {:else}
         Same players, same questions, same machine. Point at a bar to follow one player through both
         runs.

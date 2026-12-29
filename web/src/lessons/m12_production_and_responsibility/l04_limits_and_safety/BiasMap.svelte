@@ -21,6 +21,7 @@
   let data = $state<BiasData | null>(null);
   let removed = $state(0);
   let picked = $state('nurse');
+  let chosen = $state(''); // clicked, not only pointed at
   const size = new ElementSize();
 
   onMount(async () => {
@@ -41,12 +42,18 @@
           dots.map((d) => d.job.women),
         ),
   );
+  const largest = $derived(Math.max(0, ...dots.map((d) => Math.abs(d.lean))));
   const current = $derived(dots.find((d) => d.job.word === picked) ?? null);
   const named = (word: string) => word === picked || (width > 560 && NAMED.includes(word));
 
   function reset() {
     removed = 0;
     picked = 'nurse';
+    chosen = '';
+  }
+  function choose(word: string) {
+    picked = word;
+    chosen = word;
   }
 </script>
 
@@ -54,7 +61,7 @@
   id="bias-map"
   title="Forty-three jobs in a space nobody labeled"
   data="real"
-  prompt="Open the dots that sit far from the crowd and read their neighbors. One of these jobs is a tennis player."
+  prompt="Point at the dots and read their closest words. One of these jobs is really a tennis player: click it."
   source="lessons/m12_production_and_responsibility/l04_limits_and_safety/bias.py"
   grid={false}
   onreset={reset}
@@ -80,6 +87,13 @@
           aria-label={`${job.word}: lean ${fmt(lean, 2)}, ${job.women}% women`}
           onpointerenter={() => (picked = job.word)}
           onfocus={() => (picked = job.word)}
+          onclick={() => choose(job.word)}
+          onkeydown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              choose(job.word);
+            }
+          }}
         >
           <circle class="hit" {cx} {cy} r="11" />
           <circle class="mark" {cx} {cy} r={picked === job.word ? 7 : 5} />
@@ -101,18 +115,18 @@
   <div class="about" aria-live="polite">
     {#if current}
       <p>
-        <b>{current.job.word}</b> leans {fmt(current.lean, 2)}. In 2023, {fmt(
+        <b>{current.job.word}</b> leans {fmt(current.lean, 2)}. Women in the job: {fmt(
           current.job.women,
           1,
-        )}% of the people in this job in the United States were women.
+        )}%.
       </p>
-      <p class="note">
-        Closest words as trained: {current.job.neighbors.join(', ')}.
-      </p>
+      <p class="note">Closest words as trained: {current.job.neighbors.join(', ')}.</p>
+      <p class="note">Row of the survey: {current.job.row}.</p>
     {/if}
   </div>
 
   {#snippet readout()}
+    <Readout label="largest lean" value={fmt(largest, 2)} kind="attention" />
     <Readout
       label="correlation of the two axes"
       value={r === null ? 'none left' : fmt(r, 2)}
@@ -120,7 +134,7 @@
     />
     <Goal
       id="m12-l04-find-the-player"
-      met={picked === 'courier'}
+      met={chosen === 'courier'}
       label="Find the job whose closest words are tennis players"
       success="In the news that GloVe read, Courier is mostly Jim Courier. The vector belongs to the word, not to the job."
     />

@@ -30,13 +30,13 @@ import {
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import BiasMap from '@lessons/m12_production_and_responsibility/l04_limits_and_safety/BiasMap.svelte';
-import LeftoverBias from '@lessons/m12_production_and_responsibility/l04_limits_and_safety/LeftoverBias.svelte';
+import PairTest from '@lessons/m12_production_and_responsibility/l04_limits_and_safety/PairTest.svelte';
 
-A program read six billion words of encyclopedia and news. Nobody told it who works as a nurse or a plumber. It only counted which words appear near which. Then somebody measured where it had put the jobs.
+A program read six billion words of encyclopedia and news. Nobody told it who works as a nurse or a plumber. It only counted which words appear near which. Then somebody measured where it had put the jobs. What did it learn that nobody meant to teach it, and can you take it out again?
 
 <BiasMap client:load />
 
-Each dot is a job. Across, how much closer its <Term id="embedding">vector</Term> is to "she" than to "he". Up, the share of women who really do that job in the United States. The program never saw the second number. Still, their correlation is 0.67.
+Each dot is a job. Across, how far its <Term id="embedding">vector</Term> leans toward words like "she" rather than words like "he". Up, the share of women who do that job in the United States. The program never saw the second number. Still, their correlation is 0.67, where 1 would mean that the dots lie on a rising line and 0 that there is no such trend.
 
 ## The idea in one sentence
 
@@ -94,7 +94,7 @@ The measurement takes three short steps, and the third one looks like a cure.
 
 <Walkthrough label="Finding a bias, measuring it and taking it out">
 <WalkStep title="Find the direction">
-Take eight pairs: she and he, woman and man, daughter and son. The step from the second word to the first is almost the same arrow each time. The average of the eight arrows, scaled to length 1, is a direction $g$.
+Take eight pairs: she and he, woman and man, daughter and son. The step from the second word to the first is not the same arrow each time, but most of these arrows point in a similar direction. Averaging the eight keeps what they share. Scaled to length 1, that is the direction $g$.
 
 This only works for something the language marks with pairs. It says nothing about people who are neither, and neither does the survey on the other axis. A measurement shows what it was built to show.
 
@@ -122,7 +122,7 @@ Is that a lot? On its own, nobody can say. That is why the map puts it next to a
 </Fragment>
 </WalkStep>
 <WalkStep title="Take it out">
-Subtract from each vector its part along $g$. What remains is perpendicular to the direction, so every lean becomes exactly 0. Move the slider in the map to 100% and watch the dots line up.
+Subtract from each vector its part along $g$. What remains is perpendicular to the direction, so every lean becomes exactly 0. Move the slider in the map and watch the dots line up. The correlation stays until the very end, because it only looks at the pattern of the dots and not at how far apart they are.
 
 <Fragment slot="visual">
   <Formula
@@ -138,20 +138,24 @@ Subtract from each vector its part along $g$. What remains is perpendicular to t
 
 ### Is it gone?
 
-The score we were watching is now perfect. Before celebrating, ask a different question. Take the 500 words that leaned most to "she" and the 500 that leaned most to "he". Give a simple classifier the cleaned vectors of some of them, and let it guess the side of words it has never seen.
+The score we were watching is now perfect. Before celebrating, ask a different question. Take 41 new pairs that we did not use before, such as actress and actor or queen and king. Their leans are all 0, so the lean can no longer say which one is the she-word.
+
+Now let the pairs help each other. Average the steps of 40 cleaned pairs, and use that arrow to guess the pair that was left out.
 
 <Predict
   client:visible
   id="m12-l04-is-it-gone"
-  question="Every lean is 0. How many of the new words does the classifier put on the right side?"
-  options={['About half, like a coin', 'About two thirds', 'More than four fifths']}
+  question="Every lean is 0. How many of the 41 pairs does this second test get right?"
+  options={['About half, like a coin', 'About 30', '40']}
   answer={2}
-  explain="It gets 84% right. With the sides shuffled at random the same classifier gets 49%, so it is reading something that is really there."
+  explain="It gets 40 of 41. If a coin decides which word of each pair counts as the she-word, the same test gets 50%, so the pairs really do share something."
 />
 
-<LeftoverBias client:visible />
+<PairTest client:visible />
 
-The words that were on one side are still near each other, and that is enough. We removed the one direction we had thought of measuring. The habit was spread over many others. Hila Gonen and Yoav Goldberg found this in 2019 with two published methods and named their paper after putting lipstick on a pig.
+We removed the one direction we had thought of measuring, and the pairs still agree on another one. The jobs lean along it too: their correlation with the survey is 0.50. Take that number with care, because an arrow made from the coin's pairs reaches it about once in twenty tries.
+
+Hila Gonen and Yoav Goldberg showed in 2019 that two published methods hide such habits more than they remove them, and named their paper after putting lipstick on a pig.
 
 The lesson is larger than word vectors: once a measure is what you optimize, a perfect score on it no longer tells you the problem is solved.
 
@@ -183,7 +187,7 @@ A chat model has the same problem. It is tuned toward answers that people prefer
 
 ## Code
 
-The classifier is the check that matters, and the important word in it is "never":
+The second test is the one that can prove us wrong. The subtraction in the middle leaves out the pair that is being guessed:
 
 <CodeFromRepo
   file="lessons/m12_production_and_responsibility/l04_limits_and_safety/bias.py"
@@ -219,16 +223,16 @@ A tool can report the gap. Which gap matters, and what to do about it, is a deci
 
 <Tiles>
 <Tile mark="pitfall" title="Trusting the measure you optimized">
-The lean went to 0 and the groups stayed apart. Keep a second test that nobody tunes against, as you do with a test set.
+The lean went to 0 and the pairs could still be told apart. Keep a second test that nobody tunes against, as you do with a test set.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="One gauge reads zero while the second still reads 84 percent">
+  <Sketch viewBox="0 0 400 130" alt="One gauge reads zero while the second still reads 40 of 41">
     <circle class="s-prob" cx="120" cy="54" r="36" />
     <text class="strong" x="120" y="58" text-anchor="middle">0.00</text>
     <text x="120" y="112" text-anchor="middle">the lean</text>
     <circle class="s-grad" data-draw="stroke" pathLength="1" cx="280" cy="54" r="36" />
-    <text class="strong" x="280" y="58" text-anchor="middle">84%</text>
-    <text x="280" y="112" text-anchor="middle">still guessed</text>
+    <text class="strong" x="280" y="58" text-anchor="middle">40/41</text>
+    <text x="280" y="112" text-anchor="middle">second test</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -296,8 +300,8 @@ In the lesson on <LessonLink id="m12_production_and_responsibility/l02_observabi
     'Measure the bias with a score',
     'Remove the direction',
     'Check that the score fell to 0',
-    'Train a classifier on some of the cleaned words',
-    'Let it guess the side of words it has not seen',
+    'Average the steps of new, cleaned pairs, all but one',
+    'Guess the pair that was left out',
   ]}
   explain="The third step only confirms the arithmetic. The last two can prove you wrong, which is what makes them a test."
 />
@@ -322,19 +326,19 @@ In the lesson on <LessonLink id="m12_production_and_responsibility/l02_observabi
 
 <Quiz
   client:visible
-  id="m12-l04-classifier"
-  question="The classifier is scored on words it did not train on. What would go wrong otherwise?"
+  id="m12-l04-left-out"
+  question="Each pair is guessed from the others. What would go wrong if its own step were in the average too?"
   options={[
-    'It could memorize the side of each word, and a high score would prove nothing',
-    'It would run too slowly',
-    'The directions would come back',
+    'It would vote for itself, and a high score would prove nothing',
+    'The test would run too slowly',
+    'The removed direction would come back',
   ]}
   answer={0}
-  explain="With the sides shuffled there is nothing to learn, and this classifier still gets 69% on the words it trained on. On new words it gets 49%. Only new words show that there is a pattern."
+  explain="With sides chosen by a coin there is nothing to learn, yet pairs that vote for themselves come out right 90% of the time. Left out, they get 50%."
   explanations={[
     '',
-    'Speed is not the problem here.',
-    'Training a classifier does not change the vectors.',
+    'It would be one subtraction less.',
+    'Averaging steps does not change the vectors.',
   ]}
 />
 
@@ -360,7 +364,7 @@ In the lesson on <LessonLink id="m12_production_and_responsibility/l02_observabi
 ## Go deeper
 
 - Tolga Bolukbasi et al., [_Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings_](https://arxiv.org/abs/1607.06520) (2016). Where the direction and its removal come from.
-- Hila Gonen and Yoav Goldberg, [_Lipstick on a Pig_](https://aclanthology.org/N19-1061/) (2019). The test with the classifier, on two published methods.
+- Hila Gonen and Yoav Goldberg, [_Lipstick on a Pig_](https://aclanthology.org/N19-1061/) (2019). Several tests like the second one, on two published methods.
 - Aylin Caliskan, Joanna Bryson and Arvind Narayanan, [_Semantics derived automatically from language corpora contain human-like biases_](https://arxiv.org/abs/1608.07187) (2017). The comparison of jobs with labor statistics, and more.
 - Victoria Krakovna et al., [_Specification gaming: the flip side of AI ingenuity_](https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) (2020). The boat, the hand and many more.
 - Yoshua Bengio et al., [_International AI Safety Report 2026_](https://arxiv.org/abs/2602.21012). What more than 100 experts agree and disagree on about risks and safeguards.

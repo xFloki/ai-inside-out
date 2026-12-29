@@ -242,7 +242,7 @@ class Summary:
     """The numbers that compare two runs of the same task."""
 
     model_calls: int
-    total_tokens: int  # input + output over every model call: what you pay for
+    total_tokens: int  # input + output over every model call, without prompt caching
     lead_peak_context: int  # the largest the lead's context ever got
     seconds: float  # simulated wall-clock time
     per_agent: dict[str, dict[str, int]] = field(default_factory=dict)

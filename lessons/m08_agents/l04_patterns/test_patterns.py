@@ -9,7 +9,7 @@ import pytest
 
 from lessons.common.export import read_json
 from lessons.common.llm import ScriptedLLM
-from lessons.m08_agents.l04_patterns import export
+from lessons.m08_agents.l04_patterns import export, tasks
 from lessons.m08_agents.l04_patterns.async_sections import sections_async
 from lessons.m08_agents.l04_patterns.patterns import (
     chain,
@@ -192,3 +192,11 @@ def test_a_run_that_hits_the_round_cap_does_not_end_at_the_accepted_text():
     assert ends["evaluate", "encryption"] == "stop"
     assert ends["evaluate", "offline"] == "out"
     assert ends["chain", "vague"] == "stop"
+
+
+def test_the_vote_corrects_one_wrong_voter():
+    """The harsh comment: asked alone, the first voter would hide it. The majority keeps it."""
+    llm = tasks.scripted_model()
+    hide, votes = parallel_vote(llm, tasks.COMMENTS["harsh"], tasks.VOTERS)
+    assert votes == [True, False, False]
+    assert hide is False
