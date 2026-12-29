@@ -6,7 +6,7 @@ order: 7
 block: B10
 level: core
 prerequisites: [m04_transformer/l06_generation]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -73,7 +73,7 @@ Repeat this a thousand times and look at where the middle 95% of the scores fall
 
 <Walkthrough label="The four parts of an evaluation">
 <WalkStep title="Get an answer out of the model">
-A <Term id="llm">language model</Term> does not tick boxes, but it gives a probability to any text. So put each option after the question and ask how likely the model finds it. The most likely option is its answer. The models simply continue the text, without a chat template, so these scores hold only for this exam.
+A <Term id="llm">language model</Term> does not tick boxes, but it gives a probability to any text. So put each option after the question and ask how likely the model finds it. The most likely option is its answer. The models simply continue plain text here. Three of them were also trained to chat, which this exam does not use.
 
 The probability of a whole option is the product of the probabilities of its tokens. Products of many small numbers are awkward, so the code adds logarithms.
 
@@ -150,9 +150,11 @@ GPT-2 misses one grammar question in 40 and scores 27.5% on arithmetic, where bl
 
 Take the probabilities of the four options and divide each by their sum. The largest share is the model's confidence in its answer. For the capital of Switzerland, GPT-2 gives "Zurich" a probability of 0.55%, but the other three options get even less, so the share of Zurich is 88%.
 
-A model is **calibrated** when, of all the answers it gives with 80% confidence, 80% are right. The calibration error is the average gap between the two, weighted by the number of answers.
+A model is **calibrated** when, of all the answers it gives with 80% confidence, 80% are right. The calibration error is the average gap between the two, weighted by the number of answers. This chart is called a reliability diagram:
 
 <Reliability client:visible />
+
+Mostly yes at the top: above 80% confidence, all four models are right about 99% of the time. In the middle they claim more than they deliver. Between 40% and 60%, GPT-2 claims 47% and is right 30% of the time, on only 23 answers.
 
 This matters for <Term id="hallucination">hallucination</Term>: a false statement produced with the same fluent confidence as a true one. Here the model only ranks options it is handed, but the same gap between sure and right appears when it writes freely. Ordinary exams make this worse. If a wrong answer and "I don't know" both score 0, guessing is never punished, and a model tuned on such scores learns to guess. An eval for hallucination has to score a confident mistake below an honest "I don't know".
 
@@ -225,14 +227,13 @@ What it cannot give you is an exam about **your** task. Fifty real cases from yo
 A lead smaller than its error bar is not a result. Report the interval of the difference, or at least the number of questions.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 110" alt="Two dots close together, each with a wide band; the bands overlap almost completely">
-    <path class="hair" d="M20 96H300" />
-    <path class="s-prob" d="M70 34H230" opacity="0.4" stroke-width="12" />
-    <path class="s-prob" d="M86 68H246" opacity="0.4" stroke-width="12" />
-    <circle class="f-prob" cx="150" cy="34" r="6" />
-    <circle class="f-prob" cx="166" cy="68" r="6" />
-    <text x="250" y="38">A</text>
-    <text x="266" y="72">B</text>
+  <Sketch viewBox="0 0 320 110" alt="A lead with a wide band that crosses the line of no difference">
+    <path class="hair" d="M20 70H300" />
+    <path class="ink-3 dashed" d="M120 20V84" />
+    <path class="s-prob" d="M92 50H232" opacity="0.4" stroke-width="12" />
+    <circle class="f-prob" cx="162" cy="50" r="6" />
+    <text x="120" y="100" text-anchor="middle">no difference</text>
+    <text x="162" y="34">the lead</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -250,7 +251,7 @@ Public benchmarks end up in training data. A model can then remember the answer 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Mixing scoring rules">
-Adding logarithms puts long options at a disadvantage. Divide by the number of tokens instead, and GPT-2 falls from 80% to 68.5% while SmolLM2 135M stays at 77.5%. Compare scores only under the same rule.
+Adding logarithms penalizes long options. Dividing by the number of tokens can overcorrect: GPT-2 falls from 80% to 68.5%, all of it in the capitals, while SmolLM2 135M scores 77.5%. Compare scores only under the same rule.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="Under one scoring rule GPT-2 is just ahead; under the other it is far behind">
