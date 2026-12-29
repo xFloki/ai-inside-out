@@ -26,12 +26,12 @@ twenty questions about the world check what the fine-tune broke.
 uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.experiment   # the recorded scores
 uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.export       # regenerate the page's data
 uv run pytest lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune               # tests, offline
-uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record       # record again
+uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record --fresh   # record everything again
 ```
 
 `record.py` downloads Qwen3-0.6B (Apache-2.0, about 1.2 GB) and all-MiniLM-L6-v2 (Apache-2.0,
 about 90 MB) from Hugging Face. Decoding is greedy with thinking off, training is seeded, and the
-run can be stopped and restarted: finished parts are kept.
+run can be stopped and restarted: without `--fresh` it keeps every part already recorded.
 
 Expected output of `experiment`:
 

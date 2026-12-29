@@ -14,12 +14,14 @@ questions, once alone and once with the three retrieved facts in the prompt, and
 questions about the world with the base model's own answers. It is asked everything again.
 
 The result is committed as ``recorded/qwen3_0_6b.json``; ``export.py`` turns it into the data
-the page shows. The run can be stopped and restarted: finished parts are kept.
+the page shows. The run can be stopped and restarted: finished parts are kept. To record
+everything again, for example after changing ``helpdesk.py``, pass ``--fresh``.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 import time
 
 from lessons.common.data import lesson_dir
@@ -134,8 +136,8 @@ class Model:
         }
 
 
-def load() -> dict:
-    if RECORDED.exists():
+def load(fresh: bool = False) -> dict:
+    if RECORDED.exists() and not fresh:
         return json.loads(RECORDED.read_text())
     return {
         "model": MODEL,
@@ -223,7 +225,7 @@ def ask_general(model, record, part, questions=None):
 
 def main() -> None:
     seed_everything(0)
-    record = load()
+    record = load(fresh="--fresh" in sys.argv)
     model = Model()
     st = embedder()
 

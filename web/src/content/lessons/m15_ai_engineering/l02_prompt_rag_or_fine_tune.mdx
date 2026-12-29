@@ -15,6 +15,7 @@ import { FillCode, Predict } from '@kit';
 import {
   CodeFromRepo,
   Exercise,
+  Formula,
   KeyIdea,
   LessonLink,
   Pipeline,
@@ -29,11 +30,11 @@ import Quiz from '@kit/Quiz.svelte';
 import HelpDesk from '@lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/HelpDesk.svelte';
 import ScoreBoard from '@lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/ScoreBoard.svelte';
 
-A bike shop wants a chatbot on its help page. The model has never heard of the shop and knows none of its prices or rules. You can tell it how to behave, hand it the help page with each question, or train the facts into its weights. Which one works? We tried all three on the same small model, Qwen3-0.6B, with 30 facts of an invented shop, Fernhollow Bikes.
+A bike shop wants a chatbot on its help page. The model has never heard of the shop and knows none of its prices or rules. Do you instruct it, hand it the help page, or train the facts into its weights? We tried all three on one small model, Qwen3-0.6B, with 30 facts of an invented shop, Fernhollow Bikes.
 
 <HelpDesk client:load />
 
-With the prompt alone the model answers almost everything and gets almost nothing right: it invents prices and hours. Given the facts, it answers well. Fine-tuned on the 30 questions, it is perfect in the trained wording and fails most of them in other words.
+With the prompt alone the model answers almost everything and gets almost nothing right: it invents prices and hours. Given the facts, it answers well. Fine-tuned on the 30 questions, it is perfect in the trained wording. Now try the other wording.
 
 ## The idea in one sentence
 
@@ -57,7 +58,7 @@ With the prompt alone the model answers almost everything and gets almost nothin
 
 The shop's help page has 30 facts, such as "A bike returned late costs 5 dollars for every hour it is late." Every fact comes with two questions. The first, "What happens if I bring the bike back late?", is the one the fine-tune trains on. The second, "Is there a fee for returning a rental after the agreed time?", asks the same thing in other words, and no method ever trains on it. Customers do not copy your wording, so that is the real test.
 
-Each method gets the same <Term id="system-prompt">system prompt</Term>, which names the shop and asks for one JSON object with a topic and a one-sentence reply. The fine-tune trains on the 30 first questions, each with the help-page sentence as its answer, in that JSON. That makes 2.3 million trained numbers, 0.4% of the model, in 159 seconds on four CPU cores.
+The methods without training get the same <Term id="system-prompt">system prompt</Term>, which names the shop and asks for one JSON object with a topic and a one-sentence reply; the fine-tuned model gets only its first line. The fine-tune trains on the 30 first questions, each with the help-page sentence as its answer, in that JSON. That makes 2.3 million trained numbers, 0.4% of the model, in 159 seconds on four CPU cores.
 
 <Predict
   client:visible
@@ -71,17 +72,6 @@ Each method gets the same <Term id="system-prompt">system prompt</Term>, which n
   answer={2}
   explain="11 of 30. The model learned to finish those exact questions. Asked “What does a puncture repair cost?” instead of “How much do you charge to fix a flat tire?”, it said 25 dollars, not 12."
 />
-
-| Method                   | trained wording | new wording | prompt tokens |
-| ------------------------ | --------------: | ----------: | ------------: |
-| Prompt only              |               4 |           3 |            91 |
-| Whole page in the prompt |              29 |          26 |           607 |
-| RAG, 3 facts             |              29 |          25 |           148 |
-| Fine-tune                |              30 |          11 |            39 |
-| Fine-tune + RAG          |              27 |          14 |            96 |
-| Careful fine-tune + RAG  |              30 |          24 |            96 |
-
-Right answers out of 30. The careful fine-tune comes further down. The few right answers of the prompt alone are guesses that happened to match, such as a minimum age of 16. The grader only looks for the answer's words, so it is generous: it counted "you will have to pay for a helmet, but it's usually included" as right.
 
 ## Inside
 
@@ -106,6 +96,13 @@ The 30 facts and each question are turned into <Term id="sentence-embedding">sen
 The same <Term id="lora">LoRA</Term> as in <LessonLink id="m05_llms/l03_fine_tuning_lora">Fine-tuning and LoRA</LessonLink>: the model is frozen, and the four attention projections (q, k, v, o) of each of the 28 layers get two thin matrices whose product is added to its output. B starts at zero, so training starts from the model as it was. The loss counts only the tokens of the answer.
 
 <Fragment slot="visual">
+  <Formula
+    tex={String.raw`h = \kparam{W}x + \tfrac{\alpha}{r}\,\kparam{B}\kparam{A}\,x`}
+    legend={[
+      { kind: 'param', symbol: 'W', text: 'frozen weights of one projection' },
+      { kind: 'param', symbol: 'B\\,A', text: 'the two thin matrices, rank r = 8, the only ones trained' },
+    ]}
+  />
   <CodeFromRepo file="lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/methods.py" region="lora" />
 </Fragment>
 </WalkStep>
@@ -118,29 +115,42 @@ A reply is right if it contains the answer as whole words: "18" counts in "18 do
 </WalkStep>
 </Walkthrough>
 
+Right answers out of 30:
+
+| Method                   | trained wording | new wording | prompt tokens |
+| ------------------------ | --------------: | ----------: | ------------: |
+| Prompt only              |               4 |           3 |            91 |
+| Whole page in the prompt |              29 |          26 |           607 |
+| RAG, 3 facts             |              29 |          25 |           148 |
+| Fine-tune                |              30 |          11 |            39 |
+| Fine-tune + RAG          |              27 |          14 |            96 |
+| Careful fine-tune + RAG  |              30 |          24 |            96 |
+
+The careful fine-tune comes further down. The few right answers of the prompt alone are guesses that happened to match, such as a minimum age of 16. The grader only looks for the answer's words, so it is generous: it counted "you will have to pay for a helmet, but it's usually included" as right.
+
 ### When the shop changes its prices
 
 Facts change: the shop raises the city bike to 22 dollars, moves the tour to 2 pm, and changes four more. With RAG you edit the help page and you are done: asked the 12 questions about the six changed facts, it gave the new answer 11 times and the old one never. The fine-tuned model gave the old answer 9 times and the new one never: its weights were trained before the change.
 
-The surprise is fine-tune plus RAG. With the new facts in its prompt, it gave the new answer only 3 times, and the old one once. It does read the prompt. Trained to recite one help-page sentence with no facts in front of it, it now recites a sentence from its prompt, often the wrong one: asked about a late return, it quoted the deposit. That is also why it does worse than RAG alone in the table.
+The surprise is fine-tune plus RAG. With the new facts in its prompt, it gave the new answer only 3 times, and the old one once. It does read the prompt. Trained to recite one help-page sentence with no facts in front of it, it now recites a sentence from its prompt, often the wrong one: asked within how many days a purchase can come back, it quoted the deposit sentence, with 20 dollars instead of 200. That is also why it does worse than RAG alone in the table.
 
 ### What the fine-tune broke
 
-Before any fine-tune the model answers all 20 of our questions about the world, such as "What is the capital of France?". After it, 6 of 20. It answers in the shop's JSON and moves the shop into the answers: "The capital of France is Lake Mirren." Thirty examples, eight passes and a loss near zero taught it one thing, which it now does everywhere. This is <Term id="fine-tuning">fine-tuning</Term>'s classic failure, often called catastrophic forgetting, though here it is more overfitting than forgetting: the old knowledge is still in the frozen weights, drowned by the adapters.
+Before any fine-tune the model answers all 20 of our questions about the world, such as "What is the capital of France?". After it, 6 of 20. It answers in the shop's JSON and moves the shop into the answers: "The capital of France is Lake Mirren." Thirty examples, eight passes and a loss near zero taught it one thing, which it now does everywhere. Often called catastrophic <Term id="fine-tuning">fine-tuning</Term> forgetting, it is closer to overfitting here: the old knowledge is still in the frozen weights.
 
 So we trained a careful fine-tune from the base model again. It sees the 30 questions twice, once alone and once with the three retrieved facts in the prompt, plus 30 other questions about the world with the base model's own answers, for four passes, in 367 seconds.
 
 With retrieval it matches RAG on the facts, 30 and 24 of 30 against 29 and 25, and 11 of 12 after the change. What it adds is the house format in all 60 replies, with 96 prompt tokens instead of 148. Without retrieval it is worse than the first fine-tune, 8 of 30 in the new wording, probably because half of its training had the facts in the prompt (it also had half the passes). On the world it no longer answers in JSON, and it gets 11 of 20 against 6: "A week has 24 days", "A spider has two legs". Thirty replayed questions protected only part of what the model knew.
 
-LoRA offers a way out. The base weights never changed, so a server can use the adapters for shop chats and the plain model for everything else.
+LoRA offers a way out: the base weights never changed, so a server can use the adapters for shop chats and the plain model for everything else.
 
-Here is every method on every test at once:
+Every method on every test:
 
 <ScoreBoard client:visible />
 
 ### What fine-tuning is good at
 
-The fine-tuned model wrote the house format in all 60 replies with a one-line system prompt, 39 prompt tokens in all. With the full instructions every other method slipped, always by inventing a topic such as "reparations": 9 times with the prompt alone, 14 with RAG and 16 with the whole page. A format, a tone, or a label set the model must use every time is what fine-tuning teaches well, and it pays back on every request in shorter prompts.
+The fine-tuned model wrote the house format in all 60 replies with a one-line system prompt, 39 prompt tokens per question. With the full instructions every other method slipped, always by inventing a topic such as "reparations": 9 times with the prompt alone, 14 with RAG and 16 with the whole page. A format, a tone or a label set that must hold on every request is what fine-tuning teaches well, with shorter prompts.
 
 <Tiles>
   <Tile mark="do" title="Prompt first">
@@ -158,7 +168,7 @@ The fine-tuned model wrote the house format in all 60 replies with a one-line sy
   </Tile>
 </Tiles>
 
-Fine-tuning also moved away from some hosted services. OpenAI shut down its self-serve fine-tuning API on 15 December 2026; models already fine-tuned there keep answering until their base model is retired ([deprecations page](https://developers.openai.com/api/docs/deprecations), read on 29 December 2026). With open models you can still train adapters yourself, as here.
+OpenAI shut down its self-serve fine-tuning API on 15 December 2026; models already tuned there run until their base model is retired ([deprecations page](https://developers.openai.com/api/docs/deprecations), read on 29 December 2026). Open models can still be tuned yourself, as here.
 
 ## Code
 
@@ -169,7 +179,8 @@ The fine-tune is ordinary training on chats. The one detail that matters is whic
   id="m15-l02-labels"
   question="`prefix` holds the token ids of the prompt, `full` the prompt followed by the answer. The loss ignores positions labeled -100. Build the labels so that only the answer is learned."
   code={`
-    labels = [{{1}}] * len(prefix) + full[{{2}}:]
+    labels = [{{1}}] * len(prefix)
+    labels += full[{{2}}:]
   `}
   blanks={[
     { accept: ['-100'], hint: 'The label that the loss ignores.' },
@@ -178,23 +189,27 @@ The fine-tune is ordinary training on chats. The one detail that matters is whic
   explain="The prompt's positions get -100, so the model is not trained to write the customer's question, only the reply."
 />
 
-The first command prints every score from the committed recording, in a second. The second repeats the whole experiment, about an hour on 4 CPU cores.
+The first command prints every score from the committed recording, in a second. The second repeats the whole experiment from scratch, about an hour on 4 CPU cores; without `--fresh` it keeps every part already recorded.
 
 ```bash
 uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.experiment
-uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record
+uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record --fresh
 ```
+
+### With real libraries
+
+`peft` builds the same adapters in one call, `LoraConfig(r=8, lora_alpha=16, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"])`, as shown in <LessonLink id="m05_llms/l03_fine_tuning_lora">Fine-tuning and LoRA</LessonLink>.
 
 ## Pitfalls
 
 <Tiles>
   <Tile mark="pitfall" title="Testing on the training wording">
-    The fine-tune scored 30 of 30 on its own questions and 11 of 30 on the same questions in other
-    words. Always keep wordings, and whole topics, out of training and test on them.
+    30 of 30 on its own questions, 11 of 30 in other words. Keep wordings and whole topics out of
+    training, and test on them.
   </Tile>
   <Tile mark="pitfall" title="Fine-tuning to add facts">
-    Facts trained into weights are hard to reach in other words, wrong after the next price change,
-    and mixed with one another: a puncture repair cost 25 dollars, the price of a lost lock.
+    Trained facts fail in other words, go stale at the next price change, and get mixed up: a
+    puncture repair cost 25 dollars, the price of a lost lock.
   </Tile>
   <Tile mark="pitfall" title="Checking only the new task">
     Our first fine-tune was perfect on the shop and put the capital of France in Lake Mirren; the
@@ -231,7 +246,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record
   answer={1}
   explain="Retrieval: change the list and the next answer uses it. After our change RAG gave the new answer 11 times in 12, the fine-tune never."
   explanations={[
-    'Possible, but slow and fragile: our fine-tune gave the old answer 9 times in 12 after the change, and new wordings still fail.',
+    'Slow and fragile: each retrain is a training run plus the general check our first fine-tune failed (6 of 20), the trained prices hold up in new wordings only 11 times in 30, and between retrains the bot quotes old prices, 9 times in 12 for ours.',
     '',
     'A prompt cannot add facts: the prompt alone got 3 of 30 right.',
   ]}
@@ -254,8 +269,26 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record
   ]}
 />
 
+<Quiz
+  client:visible
+  id="m15-l02-late-fee"
+  question="In the help desk, choose RAG and ask “What happens if I bring the bike back late?” in the new wording. Why is the reply wrong?"
+  options={[
+    'The model ignored the facts in its prompt',
+    'Retrieval brought three other facts',
+    'The help page has no answer',
+  ]}
+  answer={1}
+  explain="The three retrieved facts were the deposit, cancelling in the rain and theft insurance. With no late fee in front of it, the model said there is no fee."
+  explanations={[
+    'It used them: it answered from the three facts it was given, and none of them was the late fee.',
+    '',
+    'It has one: 5 dollars for every hour, shown under the reply.',
+  ]}
+/>
+
 <Exercise title="Train on more wordings" difficulty="stretch">
-  Write a second and a third wording for ten of the questions in `helpdesk.py`, add them to the training chats in `record.py`, and record again (about an hour). Does the new-wording score of the fine-tune rise for those ten only, or for all 30?
+  Write a second and a third wording for ten of the questions in `helpdesk.py`, add them to the training chats in `record.py`, and record again with `--fresh` (about an hour). Does the new-wording score of the fine-tune rise for those ten only, or for all 30?
 
 <Fragment slot="hint">
   `shop_chats()` builds the training chats. Keep the `paraphrase` field out of training: it is the
@@ -264,7 +297,8 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record
 
   <Fragment slot="solution">
     Add the wordings as extra `(messages, answer)` pairs with the same `training_target(fact)`. Then
-    compare `score(...)["paraphrase"]` per fact before and after. We have not run it: the published
+    compare, per fact, the `right` field of the `fine_tune` rows with wording `paraphrase` in
+    `helpdesk.json`, before and after. We have not run it: the published
     results say that more wordings help the facts they cover, so expect most of the gain on those ten.
 
   </Fragment>

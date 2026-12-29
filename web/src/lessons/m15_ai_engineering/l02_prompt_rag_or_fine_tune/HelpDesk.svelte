@@ -159,7 +159,6 @@
         value={changed && summary.changed
           ? `${summary.changed.old} of ${summary.changed.n}`
           : `${score.wrong} of ${score.n}`}
-        kind="grad"
       />
       <Readout
         label="prompt tokens"

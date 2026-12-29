@@ -24,6 +24,16 @@
     data = await loadData<HelpDesk>(LESSON, 'helpdesk');
   });
 
+  // Short names, so that no two rows look alike when the label column is narrow.
+  const SHORT: Record<string, string> = {
+    prompt: 'prompt',
+    whole_page: 'whole page',
+    rag: 'RAG',
+    fine_tune: 'fine-tune',
+    fine_tune_rag: 'fine-tune + RAG',
+    careful_fine_tune: 'careful FT',
+    careful_fine_tune_rag: 'careful FT + RAG',
+  };
   const kindOf = (m: MethodSummary) =>
     m.id.includes('fine_tune') ? 'param' : m.id === 'prompt' ? 'token' : 'attention';
 
@@ -32,7 +42,11 @@
     const methods = data.summary.methods;
     if (measure === 'new')
       return {
-        items: methods.map((m) => ({ label: m.label, value: m.paraphrase.right, kind: kindOf(m) })),
+        items: methods.map((m) => ({
+          label: SHORT[m.id] ?? m.label,
+          value: m.paraphrase.right,
+          kind: kindOf(m),
+        })),
         max: 30,
         unit: 'right of 30, in words the fine-tune never saw',
       };
@@ -41,7 +55,7 @@
         items: methods
           .filter((m) => m.changed)
           .map((m) => ({
-            label: m.label,
+            label: SHORT[m.id] ?? m.label,
             value: m.changed!.new,
             kind: kindOf(m),
             note: `old answer ${m.changed!.old} times`,
@@ -52,7 +66,7 @@
     if (measure === 'format')
       return {
         items: methods.map((m) => ({
-          label: m.label,
+          label: SHORT[m.id] ?? m.label,
           value: m.question.format + m.paraphrase.format,
           kind: kindOf(m),
           note: `${Math.round(m.prompt_tokens)} prompt tokens`,
@@ -71,7 +85,7 @@
           note: `${g.shop_format} of ${g.n} replies in the shop's JSON`,
         },
         {
-          label: 'careful fine-tune',
+          label: 'careful FT',
           value: g.careful,
           kind: 'param',
           note: `${g.careful_shop_format} in the shop's JSON`,
@@ -87,7 +101,7 @@
   id="score-board"
   title="Every method on every test"
   data="real"
-  prompt="Compare “fine-tune” in the new wording with its bar in the house format. Then see what it did to questions about the world."
+  prompt="Compare “fine-tune” in the new wording (FT is short for fine-tune) with its bar in the house format. Then see what it did to questions about the world."
   source="lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/experiment.py"
   width="text"
   onreset={() => (measure = 'new')}
@@ -98,7 +112,7 @@
       items={view.items}
       max={view.max}
       format={(v) => `${v} of ${view.max}`}
-      labelWidth="13rem"
+      labelWidth="9.5rem"
     />
   {:else}
     <p class="loading">Loading the scores…</p>
