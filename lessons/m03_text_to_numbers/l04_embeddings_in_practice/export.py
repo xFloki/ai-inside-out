@@ -98,7 +98,6 @@ def export_tradeoff() -> dict:
                 "matryoshka": spec["matryoshka"],
                 "full_dim": spec["dims"][0],
                 "parameters": int(vectors["parameters"]),
-                "paragraphs_per_second": round(float(vectors["paragraphs_per_second"])),
                 "settings": settings,
             }
         )

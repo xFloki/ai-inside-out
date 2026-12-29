@@ -3,8 +3,8 @@
 A float32 vector of 384 numbers takes 1,536 bytes. A hundred million of them take 154 GB
 of RAM, before any index. Two knobs shrink that:
 
-* **Dimensions.** Keep only the first ``d`` numbers of each vector. This works well
-  only for models trained for it (*Matryoshka* representation learning).
+* **Dimensions.** Keep only the first ``d`` numbers of each vector. This costs any
+  model something. *Matryoshka* training is meant to make it cheap.
 * **Precision.** Store each number in 8 bits instead of 32 (*scalar* or int8
   quantization), or in a single bit (*binary* quantization).
 
