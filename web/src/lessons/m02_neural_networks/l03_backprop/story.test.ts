@@ -1,9 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EXAMPLES, descend, trace, type ExampleName, type Update } from './engine';
+import {
+  EXAMPLES,
+  Value,
+  descend,
+  trace,
+  type ExampleName,
+  type Graph,
+  type Update,
+} from './engine';
 import {
   backwardSentence,
   buildSteps,
+  expression,
+  fmtLoss,
   forwardEquation,
   forwardSentence,
   gradName,
@@ -51,21 +61,40 @@ describe('steps', () => {
 });
 
 describe('names', () => {
-  it('unnamed nodes are called by their expression', () => {
-    expect(nodeName(neuron, 2)).toBe('x1·w1');
-    expect(nodeName(neuron, 6)).toBe('x1·w1 + x2·w2');
+  it('every node of the three examples has a name of its own', () => {
+    for (const graph of [chain, reuse, neuron]) {
+      const labels = graph.nodes.map((n) => n.label);
+      expect(labels.every((label) => label.length > 0)).toBe(true);
+      expect(new Set(labels).size).toBe(labels.length);
+    }
+    expect(nodeName(neuron, 2)).toBe('p1');
+    expect(nodeName(neuron, 6)).toBe('s');
     expect(nodeName(neuron, 8)).toBe('z');
-    expect(gradName(neuron, 6)).toBe('∂L/∂(x1·w1 + x2·w2)');
+    expect(gradName(neuron, 6)).toBe('∂L/∂s');
     expect(gradName(neuron, 1)).toBe('∂L/∂w1');
     expect(opGlyph('**2')).toBe('x²');
+  });
+
+  it('unnamed nodes are called by their expression', () => {
+    const a = new Value(2, [], '', 'a');
+    const b = new Value(3, [], '', 'b');
+    const c = new Value(1, [], '', 'c');
+    const graph = trace(a.mul(b).add(c).mul(c).named('out'));
+    const product = graph.nodes.findIndex((n) => n.op === '*' && !n.label);
+    const sum = graph.nodes.findIndex((n) => n.op === '+');
+    expect(nodeName(graph, product)).toBe('a·b');
+    expect(nodeName(graph, sum)).toBe('a·b + c');
+    expect(gradName(graph, sum)).toBe('∂out/∂(a·b + c)');
+    expect(expression(graph, graph.root)).toBe('(a·b + c)·c');
   });
 });
 
 describe('forward text', () => {
   it('states the arithmetic with the real numbers', () => {
-    expect(forwardEquation(neuron, 2)).toBe('x1·w1 = 2.00 × 0.50 = 1.00');
-    expect(forwardEquation(neuron, 5)).toBe('x2·w2 = 3.00 × (−1.00) = −3.00');
-    expect(forwardEquation(neuron, 8)).toBe('z = x1·w1 + x2·w2 + b = −2.00 + 1.00 = −1.00');
+    expect(forwardEquation(neuron, 2)).toBe('p1 = x1·w1 = 2.00 × 0.50 = 1.00');
+    expect(forwardEquation(neuron, 5)).toBe('p2 = x2·w2 = 3.00 × (−1.00) = −3.00');
+    expect(forwardEquation(neuron, 6)).toBe('s = p1 + p2 = 1.00 + (−3.00) = −2.00');
+    expect(forwardEquation(neuron, 8)).toBe('z = s + b = −2.00 + 1.00 = −1.00');
     expect(forwardEquation(neuron, 9)).toBe('a = tanh(z) = tanh(−1.00) = −0.76');
     expect(forwardEquation(neuron, 11)).toBe('e = a − y = −0.76 − 1.00 = −1.76');
     expect(forwardEquation(neuron, 12)).toBe('L = e² = (−1.76)² = 3.10');
@@ -80,8 +109,31 @@ describe('backward text', () => {
     const last = neuron.backward_steps.length - 1;
     const step = neuron.backward_steps[last];
     expect(pushEquation(neuron, last, step.pushes[1])).toBe('∂L/∂w1 += 2.00 × (−1.48) = −2.96');
-    expect(pushRule(neuron, step, step.pushes[1])).toBe('∂L/∂w1 += ∂(x1·w1)/∂w1 × ∂L/∂(x1·w1)');
-    expect(backwardSentence(neuron, last)).toContain('holds a gradient of −1.48');
+    expect(pushRule(neuron, step, step.pushes[1])).toBe('∂L/∂w1 += ∂p1/∂w1 × ∂L/∂p1');
+    expect(backwardSentence(neuron, last)).toContain('p1 holds a gradient of −1.48');
+    const sum = neuron.backward_steps.find((b) => neuron.nodes[b.node].label === 's')!;
+    expect(pushRule(neuron, sum, sum.pushes[0])).toBe('∂L/∂p1 += ∂s/∂p1 × ∂L/∂s');
+  });
+
+  it('never uses one symbol for two quantities on the first backward step', () => {
+    // The root sends first. Its local slope is named by its expression, because
+    // "∂L/∂e" is already the name of the gradient being filled in.
+    const first = (graph: Graph) => {
+      const step = graph.backward_steps[0];
+      expect(step.node).toBe(graph.root);
+      return step.pushes.map((push) => pushRule(graph, step, push));
+    };
+    expect(first(chain)).toEqual(['∂L/∂e += ∂(e²)/∂e × ∂L/∂L']);
+    expect(first(neuron)).toEqual(['∂L/∂e += ∂(e²)/∂e × ∂L/∂L']);
+    expect(first(reuse)).toEqual(['∂L/∂s += ∂(s·x)/∂s × ∂L/∂L', '∂L/∂x += ∂(s·x)/∂x × ∂L/∂L']);
+    for (const graph of [chain, reuse, neuron]) {
+      graph.backward_steps.forEach((step) => {
+        for (const push of step.pushes) {
+          const [left, right] = pushRule(graph, step, push).split(' += ');
+          expect(right.split(' × ')).not.toContain(left);
+        }
+      });
+    }
   });
 
   it('shows the sum when a gradient arrives along a second path', () => {
@@ -94,6 +146,15 @@ describe('backward text', () => {
     );
     expect(backwardSentence(reuse, 1)).toContain('x already has a gradient from another path');
     expect(backwardSentence(reuse, 0)).not.toContain('already');
+  });
+});
+
+describe('loss formatting', () => {
+  it('keeps four decimals only where they carry information', () => {
+    expect(fmtLoss(15)).toBe('15.00');
+    expect(fmtLoss(8.58)).toBe('8.58');
+    expect(fmtLoss(3.1032139702975035)).toBe('3.1032');
+    expect(fmtLoss(0.04408792636942054)).toBe('0.0441');
   });
 });
 

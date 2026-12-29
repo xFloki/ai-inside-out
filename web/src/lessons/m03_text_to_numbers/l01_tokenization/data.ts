@@ -21,6 +21,8 @@ export interface TracesFile {
 export interface ShakespeareFile {
   corpus: string;
   corpus_chars: number;
+  /** How many different characters the corpus uses. */
+  distinct_chars: number;
   num_merges: number;
   merges: Merge[];
   curve: { merges: number; vocab_size: number; tokens: number; chars_per_token: number }[];

@@ -15,6 +15,8 @@
     /** Labels of the two ends of the field's ramp. */
     low?: string;
     high?: string;
+    /** The same `strength` the field is painted with, so the ramp ends at the same color. */
+    strength?: number;
   }
 
   let {
@@ -24,6 +26,7 @@
     token = '--c-prob',
     low = '0',
     high = '1',
+    strength = 1,
   }: Props = $props();
 </script>
 
@@ -34,7 +37,11 @@
     <li>
       {field}
       <span class="end">{low}</span>
-      <span class="ramp" style:--hue={`var(${token})`} aria-hidden="true"></span>
+      <span
+        class="ramp"
+        style:--hue={`color-mix(in srgb, var(${token}) ${Math.round(strength * 100)}%, var(--surface))`}
+        aria-hidden="true"
+      ></span>
       <span class="end">{high}</span>
     </li>
   {/if}
@@ -52,10 +59,11 @@
     font-size: var(--fs-00);
     color: var(--text-2);
   }
-  li {
+  .legend li {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
+    margin: 0;
   }
   .mark {
     width: 0.7rem;

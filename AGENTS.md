@@ -7,19 +7,20 @@ can enforce live in the tool, details live in `docs/`.
 
 ## Map
 
-| Path                                | What it is                                                              | Rules                                  |
-| ----------------------------------- | ----------------------------------------------------------------------- | -------------------------------------- |
-| `lessons/<module>/<lesson>/`        | From-scratch Python, tests, `export.py` (module 14: Java, Maven)        | [lessons/AGENTS.md](lessons/AGENTS.md) |
-| `lessons/common/`                   | Seeds, data, export and LLM helpers every lesson uses                   | shared, do not edit                    |
-| `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                        | [web/AGENTS.md](web/AGENTS.md)         |
-| `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand |                                        |
-| `web/public/media/<lessonId>/`      | GIF, MP4, PNG. **Generated** by `pnpm capture`                          |                                        |
-| `curriculum.json`                   | Every module and lesson, its block, its star flag                       | shared, do not edit                    |
-| `scripts/`                          | The gate (`check.mjs`), lesson doctor, scaffolder                       | shared, do not edit                    |
-| `docs/CONVENTIONS.md`               | The contract: layout, ownership, git, definition of done                | read before working                    |
-| `docs/WRITING.md`, `docs/DESIGN.md` | Voice and terminology; visual system and kit                            | read before writing or drawing         |
-| `docs/PLAN.md`                      | The full build plan and curriculum                                      | sections 4 to 9                        |
-| `docs/status/<block>.md`            | One file per block, written only by its owner                           | keep yours current                     |
+| Path                                | What it is                                                               | Rules                                  |
+| ----------------------------------- | ------------------------------------------------------------------------ | -------------------------------------- |
+| `lessons/<module>/<lesson>/`        | From-scratch Python, tests, `export.py` (module 14: Java, Maven)         | [lessons/AGENTS.md](lessons/AGENTS.md) |
+| `lessons/common/`                   | Seeds, data, export and LLM helpers every lesson uses                    | shared, do not edit                    |
+| `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                         | [web/AGENTS.md](web/AGENTS.md)         |
+| `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand  |                                        |
+| `web/public/media/<lessonId>/`      | GIF, MP4, PNG. **Generated** by `pnpm capture`                           |                                        |
+| `curriculum.json`                   | Every module and lesson, its block, its star flag                        | shared, do not edit                    |
+| `scripts/`                          | The gate (`check.mjs`), lesson doctor, scaffolder                        | shared, do not edit                    |
+| `docs/CONVENTIONS.md`               | The contract: layout, ownership, git, definition of done                 | read before working                    |
+| `docs/WRITING.md`, `docs/DESIGN.md` | Voice and terminology; visual system and kit                             | read before writing or drawing         |
+| `docs/PATTERNS.md`                  | How a page gets its rhythm: walkthroughs, flows, colored formulas, tiles | read before writing a page             |
+| `docs/PLAN.md`                      | The full build plan and curriculum                                       | sections 4 to 9                        |
+| `docs/status/<block>.md`            | One file per block, written only by its owner                            | keep yours current                     |
 
 A lesson id is `mNN_module/lNN_lesson`, for example `m04_transformer/l05_build_a_gpt`. The same id
 names the Python folder, the MDX file, the component folder, the data folder and the media folder.

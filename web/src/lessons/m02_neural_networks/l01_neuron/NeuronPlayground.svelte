@@ -55,9 +55,11 @@
     tanh: [-1, 1],
     relu: [0, 2],
   };
-  const START = { w1: 1, w2: -0.5, b: 0.25 };
+  const START = { w1: 1, w2: -0.5, b: -1.5 };
   const W_MAX = 3;
   const GRID = 96;
+  /** The step activation paints half the plane: stop its ramp short of the full color. */
+  const FIELD_STRENGTH = 0.6;
 
   let gates = $state<Gates | null>(null);
   let clusters = $state<Points | null>(null);
@@ -134,6 +136,26 @@
     setTask('and');
   }
 
+  function zero() {
+    w1 = 0;
+    w2 = 0;
+    b = 0;
+    passes = 0;
+    lastMistakes = null;
+  }
+
+  /** Moves the selection to the next or previous point, wrapping around. */
+  function stepPoint(by: number) {
+    if (xs.length === 0) return;
+    selected = (Math.min(selected, xs.length - 1) + by + xs.length) % xs.length;
+  }
+
+  function selectKey(event: KeyboardEvent, i: number) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    selected = i;
+  }
+
   function learn() {
     const next = perceptronPass(xs, ys, w, b);
     w1 = clamp(next.w[0], -W_MAX, W_MAX);
@@ -200,6 +222,7 @@
   {prompt}
   source="lessons/m02_neural_networks/l01_neuron/neuron.py"
   onreset={reset}
+  grid={false}
 >
   <div class="layout">
     <div class="plane-col" use:box.observe>
@@ -215,6 +238,7 @@
             lo: RANGE[activation][0],
             hi: RANGE[activation][1],
             token: '--c-prob',
+            strength: FIELD_STRENGTH,
           }}
           points={flat}
           labels={ys}
@@ -256,7 +280,16 @@
               {onkeydown}
             >
               <circle class="grab" cx={sx(w1 * arrowScale)} cy={sy(w2 * arrowScale)} r="18" />
-              <circle class="tip" cx={sx(w1 * arrowScale)} cy={sy(w2 * arrowScale)} r="8" />
+              <!-- An arrowhead whose point is the tip of the vector. At w = 0 there is no direction. -->
+              {#if w1 === 0 && w2 === 0}
+                <circle class="tip" cx={sx(0)} cy={sy(0)} r="8" />
+              {:else}
+                <path
+                  class="tip"
+                  d="M 2 0 L -14 -8 L -14 8 Z"
+                  transform={`translate(${sx(w1 * arrowScale)} ${sy(w2 * arrowScale)}) rotate(${(Math.atan2(-w2, w1) * 180) / Math.PI})`}
+                />
+              {/if}
             </g>
             <text class="arrow-label" x={sx(w1 * arrowScale) + 12} y={sy(w2 * arrowScale) - 10}>
               w
@@ -270,6 +303,7 @@
         field="output a"
         low={String(RANGE[activation][0])}
         high={activation === 'relu' ? '2+' : String(RANGE[activation][1])}
+        strength={FIELD_STRENGTH}
       />
     </div>
 
@@ -348,13 +382,19 @@
       {#if isGate}
         <table class="truth">
           <thead>
-            <tr><th>x1</th><th>x2</th><th>z</th><th>says</th><th>target</th><th></th></tr>
+            <tr><th>x1</th><th>x2</th><th>z</th><th>says</th><th>target</th><th>right?</th></tr>
           </thead>
           <tbody>
             {#each xs as x, i (i)}
               {@const zi = weightedSum(x, w, b)}
               {@const ok = classify(x, w, b) === ys[i]}
-              <tr class:is-selected={i === selected} onclick={() => (selected = i)}>
+              <tr
+                class:is-selected={i === selected}
+                tabindex="0"
+                aria-label={`Show the arithmetic for inputs ${x[0]}, ${x[1]}`}
+                onclick={() => (selected = i)}
+                onkeydown={(e) => selectKey(e, i)}
+              >
                 <td>{x[0]}</td>
                 <td>{x[1]}</td>
                 <td>{fmt(zi)}</td>
@@ -366,7 +406,12 @@
           </tbody>
         </table>
       {:else}
-        <p class="hint">Click a point to see its arithmetic.</p>
+        <div class="stepper">
+          <Button variant="quiet" onclick={() => stepPoint(-1)}>Previous point</Button>
+          <Button variant="quiet" onclick={() => stepPoint(1)}>Next point</Button>
+          <span class="hint">point {Math.min(selected, xs.length - 1) + 1} of {xs.length}</span>
+        </div>
+        <p class="hint">Or click a point on the plane to see its arithmetic.</p>
       {/if}
     </div>
   </div>
@@ -375,7 +420,6 @@
     <Readout
       label="points right"
       value={`${correct} / ${xs.length}`}
-      kind="prob"
       hint={solved ? 'solved' : undefined}
       large
     />
@@ -420,9 +464,12 @@
       kind="param"
       width="9rem"
     />
-    <Button variant="quiet" onclick={learn} disabled={xs.length === 0}>
-      One pass of the perceptron rule
-    </Button>
+    <div class="actions">
+      <Button variant="quiet" onclick={learn} disabled={xs.length === 0}>
+        One pass of the perceptron rule
+      </Button>
+      <Button variant="quiet" onclick={zero}>Set weights to zero</Button>
+    </div>
   {/snippet}
 </Piece>
 
@@ -452,6 +499,20 @@
     .layout {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+  /* On a phone the plane and the controls must stay within one screen of each other:
+     the z line and the table say what the diagram says. */
+  @media (max-width: 34rem) {
+    .diagram {
+      display: none;
+    }
+  }
+  .actions,
+  .stepper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
   }
 
   .boundary {
@@ -606,6 +667,10 @@
   }
   .truth tbody tr {
     cursor: pointer;
+  }
+  .truth tbody tr:focus-visible {
+    outline: var(--focus);
+    outline-offset: -2px;
   }
   .truth tr.is-selected td {
     background: var(--surface-raised);

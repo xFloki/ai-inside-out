@@ -675,6 +675,8 @@ function checkPython(id, lesson) {
   const dir = `lessons/${id}`;
   if (!isDir(dir)) return;
   const files = walk(dir);
+  // Git leaves __pycache__ behind when a branch switch removes a lesson: that is not a lesson.
+  if (files.length === 0) return;
   const names = files.map((f) => f.slice(dir.length + 1));
   const java = isJava(id);
   if (java) checkJava(id);
@@ -1361,6 +1363,22 @@ function checkPage(id, lesson) {
       );
     }
   }
+  // Links between lessons go through LessonLink, which stays plain text until the target is published.
+  scan(
+    body,
+    /href=\{\s*lessonHref\([^)]*\)\s*\}|\]\(\s*\.\.\/[a-z0-9-]+\/[^)\s]*\)/g,
+    'lesson-links',
+    (match, line) => {
+      warn(
+        'lesson-links',
+        id,
+        file,
+        bodyLine + line - 1,
+        `${match[0].replace(/^\]/, '')} links to another lesson directly.`,
+        'Use <LessonLink id="m04_transformer/l02_self_attention">text</LessonLink> from \'@kit/prose\'. A direct link is dead in production while its target is a draft.',
+      );
+    },
+  );
   // Markdown links must not hard-code site paths: the base path would be missing.
   scan(prose.replace(/ +/g, ' ') && body, /\]\(\s*(\/[^)\s]*)/g, 'base-path', (match, line) => {
     error(
@@ -1685,7 +1703,8 @@ function ownedBy(block) {
     );
   }
   if (block === 'FW') {
-    patterns.push(/^docs\/DESIGN\.md$/, /^web\//);
+    // FW and FV share the site and its docs (docs/CONVENTIONS.md, section 3).
+    patterns.push(...EXTRA_OWNERSHIP.FV);
   }
   return patterns;
 }

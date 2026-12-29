@@ -98,13 +98,14 @@ export const STEP_LABELS = [
  * A number that only rounds to zero is printed as "0.00", so that "0" always means exactly zero
  * (a masked weight) and never "too small to show".
  */
-export function short(x: Cell): string {
+export function short(x: Cell, digits = 2): string {
   if (x === null) return '−∞';
-  const rounded = Math.round(x * 100) / 100;
-  if (rounded === 0) return x === 0 ? '0' : '0.00';
+  const scale = 10 ** digits;
+  const rounded = Math.round(x * scale) / scale;
+  if (rounded === 0) return x === 0 ? '0' : (0).toFixed(digits);
   const text = Number.isInteger(rounded * 2)
     ? String(Math.abs(rounded))
-    : Math.abs(rounded).toFixed(2);
+    : Math.abs(rounded).toFixed(digits);
   return rounded < 0 ? `−${text}` : text;
 }
 
@@ -114,11 +115,14 @@ export function equals(x: number): string {
 }
 
 /** A factor inside a product: negative numbers get parentheses. */
-const factor = (x: number) => (x < 0 ? `(${short(x)})` : short(x));
+const factor = (x: number, digits = 2) => (x < 0 ? `(${short(x, digits)})` : short(x, digits));
 
-/** "a1×b1 + a2×b2 + …" for a row of A and a column of B. */
-export function dotTerms(a: readonly number[], b: readonly number[]): string {
-  return a.map((value, n) => `${factor(value)}×${factor(b[n])}`).join(' + ');
+/**
+ * "a1×b1 + a2×b2 + …" for a row of A and a column of B. Rows that are themselves results are
+ * printed with three decimals, so that a reader who adds up the terms gets the number shown.
+ */
+export function dotTerms(a: readonly number[], b: readonly number[], digits = 2): string {
+  return a.map((value, n) => `${factor(value, digits)}×${factor(b[n])}`).join(' + ');
 }
 
 const column = (m: readonly (readonly number[])[], j: number) => m.map((row) => row[j]);
@@ -276,7 +280,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
         },
       ],
       explain: (_id, i, j) =>
-        `${T(i)} blends the values with its weights: ${dotTerms(h.weights[i], column(h.v, j))} ≈ ${short(h.output[i][j])}`,
+        `${T(i)} blends the values with its weights: ${dotTerms(h.weights[i], column(h.v, j), 3)} ≈ ${short(h.output[i][j])}`,
       highlight: (_id, i, j) => ({ weights: { rows: [i] }, v: { cols: [j] } }),
     },
     {
@@ -302,7 +306,7 @@ export function buildSteps(file: StepsFile, head: number, causal: boolean): Step
         },
       ],
       explain: (_id, i, j) =>
-        `Both heads side by side, mixed by W_O: ${dotTerms(run.concat[i], column(wO, j))} ≈ ${short(run.output[i][j])}`,
+        `Both heads side by side, mixed by W_O: ${dotTerms(run.concat[i], column(wO, j), 3)} ≈ ${short(run.output[i][j])}`,
       highlight: (_id, i, j) => ({ concat: { rows: [i] }, w_o: { cols: [j] } }),
     },
   ];

@@ -43,16 +43,20 @@ gave a drink to":
 - After block 9, the stream says a recipient is coming, but not who: `" them"` leads with 73%.
 - Block 10 adds two vectors, one from attention and one from the MLP. After it, `" Mary"` is at
   99.8%.
-- The last two blocks pull that back to 68%, the model's final answer.
+- After the last two blocks the read-out says 68%, the model's final answer.
 
 One block out of 12 moved the answer from under 0.1% to 99.8%. It is the block that holds the
 head you met in [the first lesson of this module](../attention-intuition/), the one that looks
 from "to" back at "Mary". There it was called layer 9, because papers count from 0.
 
+Why does the chance fall at the end? Not because `" Mary"` was erased. In the last two blocks the
+stream grows from a length of 173 to 478, and the read-out divides by that size, so the same lead
+over the other tokens counts for less. The model ends less sure than it was at block 10.
+
 The analogy is exact about the rule: every part only adds. It stops being true in two places. An
-editor can cancel earlier text by adding its opposite, which is what the last two blocks partly do
-here. And the document has a fixed width, 768 numbers in GPT-2 small, so everything the model
-knows about a token has to share that space.
+editor can cancel earlier text by adding its opposite, so an addition can also remove. And the
+document has a fixed width, 768 numbers in GPT-2 small, so everything the model knows about a
+token has to share that space.
 
 ## Inside
 
@@ -70,8 +74,8 @@ Select each part in the diagram to see what it computes and what it costs.
 
 <BlockAnatomy client:visible />
 
-Doubling the width makes a block about 4 times as large, because every weight matrix has width
-times width entries.
+Doubling the width makes a block about 4 times as large, because both sides of every weight
+matrix grow with the width.
 
 **Layer normalization (LayerNorm).** Each token's vector is shifted to mean 0 and scaled to
 variance 1, then multiplied by a learned gain and shifted by a learned bias:
@@ -116,8 +120,14 @@ to get <Term id="logit">logits</Term>. The river applies that same read-out afte
 if the model stopped there. It is a rough instrument, since the early blocks were never trained to
 be read this way, but it shows when an answer becomes readable. Researchers call this instrument
 the logit lens. Try the sentence "Counting": `" etc"` leads from block 4 until block 9, and
-`" five"` from block 10 on. Then try "Obama", where the lens shows a wrong answer forming: GPT-2
-small ends on `" Illinois"`, and Obama was born in Hawaii.
+`" five"` from block 10 on. Then try "Obama", where a wrong answer forms: GPT-2 small ends with
+`" Illinois"` and `" Maryland"` tied at 13%, and Obama was born in Hawaii.
+
+Two things to know when you read the river. Early on, the lens often returns the token itself:
+"Keys" starts at `" cabinet"` with 100%. Before block 1 the stream is only the token's embedding
+plus its position, and the read-out multiplies by the same embedding matrix, so a token matches
+itself well. And as in lesson 1, GPT-2's start token stands in front of every sentence. Leave it out and the numbers change: `" Mary"`
+then ends at 45% instead of 68%.
 
 ### Three families from one block
 
@@ -126,7 +136,8 @@ transformer.
 
 <MaskFamilies client:visible />
 
-An encoder block is the block of this page without the causal mask. A decoder block in an
+An encoder block is the block of this page without the causal mask. (BERT's has the same parts,
+but normalizes after each addition.) A decoder block in an
 encoder-decoder model has a third sublayer, cross-attention, whose queries come from the decoder
 and whose keys and values come from the encoder's output.
 
@@ -140,13 +151,19 @@ The block is two lines of `forward`. Each line is "read a normalized copy, compu
   title="One transformer block"
 />
 
-LayerNorm and the MLP are a few lines each:
+LayerNorm is the formula from above. `unbiased=False` divides the squared differences by the
+number of entries, which is the plain variance. The small `eps` is there so that a vector whose
+numbers are all equal does not cause a division by zero:
 
 <CodeFromRepo
   file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
   region="layer_norm"
   title="Layer normalization"
 />
+
+The MLP is two linear layers with GELU between them. Notice what is missing: nothing in it refers
+to other tokens. `approximate="tanh"` picks the cheaper formula for GELU that GPT-2 was trained
+with, so that its weights give the same results here:
 
 <CodeFromRepo
   file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
@@ -159,6 +176,11 @@ LayerNorm and the MLP are a few lines each:
 The proof that this small class is the real thing: copy the weights of GPT-2 from `transformers`
 into 12 of these blocks. A test in `test_transformer_block.py` checks that the logits agree with
 the library's to 3 decimal places. The river was drawn from those 12 blocks.
+
+PyTorch also ships this block, as `nn.TransformerEncoderLayer`. Its defaults differ: ask for
+`norm_first=True`, `dropout=0.0`, `batch_first=True` and GELU instead of ReLU. Another test copies
+the weights of our `Block` into it and compares the outputs. The name says encoder, but with a
+causal mask it is a GPT block.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l04_transformer_block/gpt2_stream.py"
@@ -251,6 +273,9 @@ the library's to 3 decimal places. The river was drawn from those 12 blocks.
 - Vaswani et al., _Attention Is All You Need_ (2017),
   [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). The original block, an encoder-decoder with
   the normalization after each addition. Figure 1 is the diagram that everybody redraws.
+- nostalgebraist, _interpreting GPT: the logit lens_ (2020),
+  [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens).
+  The post that introduced reading the stream early, as the river does.
 - Elhage et al., _A Mathematical Framework for Transformer Circuits_ (2021),
   [transformer-circuits.pub](https://transformer-circuits.pub/2021/framework/). Where the term
   "residual stream" comes from, and the clearest account of blocks as readers and writers of it.

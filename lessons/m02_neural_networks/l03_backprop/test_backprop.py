@@ -223,8 +223,9 @@ def test_autograd_trains_a_network():
     X, y = moons()
     layers = init_mlp([2, 4, 4, 1], np.random.default_rng(0))
     losses = train(layers, X, y, lr=0.3, steps=1500)
-    assert losses[0] > 0.6
-    assert losses[-1] < 0.1
+    # The two numbers the page and the README quote.
+    assert losses[0] == pytest.approx(0.758, abs=5e-4)
+    assert losses[-1] == pytest.approx(0.040, abs=5e-4)
 
 
 def test_softplus_form_is_the_cross_entropy():
@@ -241,7 +242,7 @@ def test_softplus_form_is_the_cross_entropy():
 def test_export_is_reproducible_and_consistent(tmp_data_dir):
     export.main()
     files = sorted((tmp_data_dir / export.LESSON).iterdir())
-    assert [p.name for p in files] == ["autograd_training.json", "graphs.json"]
+    assert [p.name for p in files] == ["graphs.json"]
     first = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     export.main()
     assert first == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
@@ -252,5 +253,5 @@ def test_export_is_reproducible_and_consistent(tmp_data_dir):
     assert neuron["inputs"] == {"x1": 2.0, "w1": 0.5, "x2": 3.0, "w2": -1.0, "b": 1.0, "y": 1.0}
     assert neuron["nodes"][neuron["root"]]["label"] == "L"
     assert neuron["update"]["loss_after"] < neuron["update"]["loss_before"]
-    curve = read_json(export.LESSON, "autograd_training")
-    assert curve["final_loss"] < 0.1 < curve["first_loss"]
+    labels = [n["label"] for n in neuron["nodes"] if n["parents"]]
+    assert labels == ["p1", "p2", "s", "z", "a", "e", "L"]

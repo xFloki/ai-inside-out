@@ -26,9 +26,8 @@ How did the kings end up next to the queens?
 
 ## The idea in one sentence
 
-A word embedding is a list of numbers learned from which words appear near which, so that words
-used in the same way end up close together and a shared difference in meaning becomes a shared
-direction.
+A word embedding is a vector learned from which words appear near which, so that words used alike
+end up close together and a shared difference in meaning becomes a shared direction.
 
 ## Intuition
 
@@ -44,10 +43,10 @@ numbers each:
 
 Multiply matching entries and add them up. That is the <Term id="dot-product" />: cat · dog is
 $2 \times 1 + 1 \times 2 = 4$, and cat · car is $2 \times (-1) + 1 \times 2 = 0$. Divide by the
-lengths of the two vectors, here $\sqrt{5}$ each, and you get the
-
-<Term id="cosine-similarity" />: 0.80 for cat and dog, 0 for cat and car. It is 1 when two vectors
-point the same way, 0 when they are at a right angle, and −1 when they point in opposite directions.
+lengths of the two vectors, here $\sqrt{5}$ each. The result is
+the <Term id="cosine-similarity" />: 0.80 for cat and dog, 0 for cat and car. It is 1 when two
+vectors point the same way, 0 when they are at a right angle, and −1 when they point in opposite
+directions.
 
 The real vectors on the map have 300 numbers instead of 2, and the same recipe gives:
 
@@ -59,8 +58,10 @@ The real vectors on the map have 300 numbers instead of 2, and the same recipe g
 | coffee, tea       | 0.67              |
 | coffee, democracy | 0.03              |
 
-Closeness is half of the story. The other half is direction. Going from "france" to "paris" and
-going from "japan" to "tokyo" are nearly the same step in the 300-dimensional space.
+Closeness is half of the story. The other half is direction. The step from "france" to "paris"
+and the step from "japan" to "tokyo" point in similar directions: the two steps have a cosine
+similarity of 0.68. They are not the same step, but they are far more alike than two random
+directions in 300 dimensions, which would score close to 0.
 
 <OffsetArrows client:visible />
 
@@ -81,13 +82,14 @@ next to the same words.
 
 **1. Make pairs.** Slide over the text and pair every word with its neighbors up to 5 positions
 away. From "the cat sat on the mat", the word "sat" gives the pairs (sat, the), (sat, cat),
-(sat, on), (sat, the), (sat, mat).
+(sat, on), (sat, the), (sat, mat). The real run first drops rare words and thins out very frequent
+ones such as "the": about half of the text survives.
 
 **2. Give every word two vectors.** One table, $W_\text{in}$, holds the vector $\mathbf{v}$ a word
 uses as the center of a pair. A second table, $W_\text{out}$, holds the vector $\mathbf{u}$ it uses
-as a neighbor. Our model has 19,407 words and 64 numbers per vector, so 2,484,096
-
-<Term id="parameter">parameters</Term> in all. $W_\text{in}$ starts as small random numbers.
+as a neighbor. Our model has 19,407 words and 64 numbers per vector, which makes
+2,484,096 <Term id="parameter">parameters</Term> in all. $W_\text{in}$ starts as small random
+numbers and $W_\text{out}$ as zeros.
 
 **3. Score a pair with a dot product.** The model's belief that word $o$ really appeared next to
 word $c$ is
@@ -96,16 +98,24 @@ $$
 p = \sigma(\mathbf{v}_c \cdot \mathbf{u}_o), \qquad \sigma(s) = \frac{1}{1 + e^{-s}}
 $$
 
+$\sigma$ is the sigmoid, the same function logistic regression uses in module 1. It squashes any
+score into a belief between 0 and 1.
+
 **4. Mix in fake pairs.** For every real pair the model also gets $K = 5$ made-up neighbors, drawn
-at random. It should say "real" to the first and "fake" to the others. The
-
-<Term id="loss" /> for one real pair is
+at random. It should say "real" to the first and "fake" to the others. For one real pair,
+the <Term id="loss" /> is
 
 $$
-\mathcal{L} = -\log \sigma(\mathbf{v}_c \cdot \mathbf{u}_o) - \sum_{k=1}^{K} \log \sigma(-\mathbf{v}_c \cdot \mathbf{u}_k)
+\begin{aligned}
+\mathcal{L} = {} & -\log \sigma(\mathbf{v}_c \cdot \mathbf{u}_o) \\
+& - \sum_{k=1}^{K} \log \sigma(-\mathbf{v}_c \cdot \mathbf{u}_k)
+\end{aligned}
 $$
 
-At the start every score is 0 and every belief is 0.5, so the loss is $6 \times \ln 2 = 4.16$.
+$\sigma(-s)$ equals $1 - \sigma(s)$, the belief that a pair is fake. So the loss is small when the
+real pair gets a high belief and the fake ones a low one. The trick is called negative sampling,
+and this variant of word2vec is called skip-gram. Because $W_\text{out}$ starts at zero, every
+score is 0 and every belief is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
 
 **5. Nudge the vectors.** <Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$
 toward the vector of the real neighbor and away from the fake ones, by an amount proportional to
@@ -115,8 +125,8 @@ kings found the queens: both sit next to "throne", "crown" and "reign".
 
 <Word2vecTraining client:visible />
 
-The run above is real: 23,679 updates on WikiText-2, 1,639,937 words of Wikipedia, about 3 minutes
-on one CPU core. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
+The run above is real: 23,679 updates of 1,024 pairs each, 3 passes over WikiText-2 (1,639,937
+words of Wikipedia), about 3 minutes on a 4-core CPU with no GPU. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
 "eight", "four" and "six".
 
 It is also a small model, and it shows. On the same 336 analogy questions it gets 20 right, where
@@ -125,7 +135,8 @@ directions need much more data.
 
 ## Code
 
-The pairs are made with array slices instead of a loop over words. Look at how `offset` shifts the
+Three steps of the list above are code you can read in a minute. The pairs are made with array
+slices instead of a loop over words. Look at how `offset` shifts the
 text against itself.
 
 <CodeFromRepo
@@ -143,8 +154,21 @@ every update in this lesson is that number times a vector.
   title="Skip-gram with negative sampling"
 />
 
-**With real libraries.** In practice you rarely train word vectors yourself. You download a table
-that someone trained on far more text and look words up in it.
+### With real libraries
+
+In practice you rarely train word vectors yourself. You download a table that someone trained on
+far more text and look words up in it. The library part is the download: `hf_hub_download` fetches
+the file once and caches it, and `get_slice` reads only the rows you ask for from the 480 MB
+table.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
+  region="load"
+  title="Load pretrained GloVe vectors from the Hugging Face Hub"
+/>
+
+Looking words up reuses `nearest` and `analogy` from `word2vec.py`. A table of vectors is a table
+of vectors, whoever trained it.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
@@ -240,8 +264,9 @@ were trained on?
 
 <Exercise title="Change the window" difficulty="stretch">
 
-In `train.py`, set `WINDOW` to 2, train, then set it to 10 and train again (each run takes about
-3 minutes). Compare the neighbors of "two" and of "france". Which window gives neighbors that could
+In `train.py`, set `WINDOW` to 2, train, then set it to 10 and train again. The script prints the
+nearest words of "two" and "france" when it ends. Expect about 1.5 minutes with a window of 2
+and about 7 with 10, because the number of pairs grows with the window. Compare the neighbors of "two" and of "france". Which window gives neighbors that could
 replace the word in a sentence, and which gives neighbors from the same topic? Why?
 
 </Exercise>
