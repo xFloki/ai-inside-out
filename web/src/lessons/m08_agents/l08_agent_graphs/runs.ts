@@ -80,7 +80,7 @@ export function toEdges(data: GraphData, narrow: boolean): FlowEdge[] {
       return {
         from: e.from,
         to: e.to,
-        label: e.label || undefined,
+        label: (back && narrow ? '' : e.label) || undefined,
         ...(back ? { curve: narrow ? 0.5 : -0.5, fromSide: side, toSide: side, dashed: true } : {}),
       };
     });

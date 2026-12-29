@@ -28,7 +28,9 @@ describe('the graph on screen', () => {
       const messages = toMessages(frames, toEdges(data, false), 1);
       frames.forEach((frame, i) => {
         if (frame.event !== 'step' || frame.ran[0] === 'read') return;
-        const arriving = messages.filter((m) => m.at === i - 1).map((m) => m.edge[1]);
+        const arriving = messages
+          .filter((m) => m.at === i - 1)
+          .map((m) => (m.edge as readonly [string, string])[1]);
         // After a crash the failed node runs again, and nothing new travels to the nodes after it.
         for (const node of frame.ran) expect(arriving, `${name} ${i}`).toContain(node);
       });

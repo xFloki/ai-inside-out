@@ -6,6 +6,8 @@ An agent written as a graph: nodes that do the work, edges that choose what runs
 shared state that is saved after every step. You will build the engine in about 60 lines and see
 it branch, run two nodes at once, loop, wait for a person, crash and continue.
 
+![The refund graph stops before the approval node, a person says yes, and the run goes on to the refund and the reply](../../../web/public/media/m08_agents/l08_agent_graphs/graph-runner.gif)
+
 ## What is here
 
 | File                   | What it does                                                                              |
