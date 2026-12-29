@@ -1,0 +1,262 @@
+---
+title: Vector search
+summary: Brute force, IVF, HNSW and product quantization. Watch a search hop through a layered graph and count the distances it never computes.
+module: m07_rag
+order: 3
+block: B05
+level: core
+prerequisites: ['m07_rag/l01_rag_from_scratch']
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import HnswSearch from '@lessons/m07_rag/l03_vector_search/HnswSearch.svelte';
+import IvfCells from '@lessons/m07_rag/l03_vector_search/IvfCells.svelte';
+import RecallCost from '@lessons/m07_rag/l03_vector_search/RecallCost.svelte';
+
+A <Term id="vector-database">vector database</Term> answers one question: which stored <Term id="vector">vectors</Term> are nearest to this one? With 300 vectors you can measure all 300 distances. With 300 million you cannot, and the answer still comes back in milliseconds. What does the index skip, and how does it know that skipping is safe?
+
+<HnswSearch client:visible />
+
+## The idea in one sentence
+
+An approximate nearest neighbor index arranges the vectors ahead of time, into cells, a layered graph or short codes, so that a query measures a small fraction of them and still finds almost all of its true nearest neighbors.
+
+## Intuition: 39 distances instead of 300
+
+Take the first preset in the scene above. The query sits at (0.21, 0.24) among 300 points. Brute force computes all 300 distances and keeps the 3 smallest: points 182, 128 and 125.
+
+The graph search returns the same three points after 39 distance computations. Step through it:
+
+- **Layer 2 holds 8 of the 300 points.** Every search enters at node 51, which is 0.618 away from the query. The search measures the neighbors of 51, moves to the closest one, and repeats: 165, then 177, then 200, at distance 0.126. No neighbor of 200 on this layer is closer, so the search drops one layer. It has computed 8 distances.
+- **Layer 1 holds 62 points.** From 200 the same walk continues to 145 and then 137, at distance 0.089. That makes 16 distances.
+- **Layer 0 holds all 300.** Here the search stops being greedy. It keeps the 6 nearest points found so far (that number is `ef`) and keeps expanding the nearest one it has not expanded yet. After 7 expansions the nearest candidate left is farther than the worst of the 6 kept points, so nothing reachable can improve the set. The answer is the nearest 3 of the 6: 182, 128 and 125, at distances 0.049, 0.064 and 0.068.
+
+A road map is a fair picture of this: highways first, local streets last. The picture is wrong in one place. Highways connect important towns, but the upper layers of this graph are not important points. Each point is promoted by a coin flip.
+
+The search is also not guaranteed to be right. Choose preset 7 and drag `ef` down to 3. The search returns 191, 56 and 97, but the true neighbors are 191, 274 and 223: two of three are missed. That is the trade this whole lesson is about.
+
+The points on screen are two-dimensional so that what you see is the real geometry, not a projection. The code is the same code that the benchmark below runs on 10,000 real 384-dimensional sentence <Term id="embedding">embeddings</Term>.
+
+## Inside: three ways to avoid measuring everything
+
+Two measures are used throughout. **Cost** is the number of distance computations per query, which is the same on every machine. **Recall@k** is the fraction of the true $k$ nearest neighbors that the index returned: 1 means nothing was missed.
+
+Distance means squared Euclidean distance. The embeddings of the earlier lessons have length 1, and for such vectors
+
+$$
+\lVert \mathbf{a} - \mathbf{b} \rVert^2 = 2 - 2\,\mathbf{a} \cdot \mathbf{b}
+$$
+
+so the nearest vector by distance is the one with the highest <Term id="cosine-similarity">cosine similarity</Term>. A cosine of 0.6 is a squared distance of 0.8.
+
+**Brute force** compares the query with every stored vector. It is always right, it costs $N$ distances for $N$ vectors, and it is what recall is measured against.
+
+### IVF: split the space into cells
+
+An inverted file index (IVF) runs k-means once, which groups the vectors around a set of centroids. Each vector belongs to the cell of its nearest centroid. A query is compared with the centroids, then only with the vectors inside the `nprobe` nearest cells.
+
+<IvfCells client:visible />
+
+With `nprobe` at 1 the piece computes 40 distances (12 centroids and 28 points) and misses point 274, which lies just across a cell border. With `nprobe` at 3 it finds all three neighbors for 80 distances.
+
+In two dimensions a neighbor can hide behind one or two borders. In 384 dimensions a cell has many more borders, and the neighbors of a query are spread over many cells. On the real embeddings, with 100 cells, `nprobe` 1 reaches a recall of 0.338. A recall of 0.907 needs 35 cells and 3,922 distances, which is 39% of brute force.
+
+### HNSW: a graph with express layers
+
+HNSW (hierarchical navigable small world) links every vector to a few near neighbors and searches by walking along the links. Each vector gets a top layer drawn at random:
+
+$$
+\ell = \left\lfloor \frac{-\ln u}{\ln M} \right\rfloor, \qquad u \text{ uniform in } (0, 1)
+$$
+
+Here $M$ is the number of links per point. The formula makes each layer about $M$ times smaller than the one below it. With $M = 5$ and 300 points you expect 300, 60 and 12 points per layer; the graph in the scene has 300, 62 and 8.
+
+A search does what you stepped through: a greedy walk that keeps 1 point on each upper layer, then a wider search that keeps `ef` points on layer 0. It stops when the nearest unexpanded candidate is farther than the worst kept point. `ef` is the dial you turn at query time: more kept points, more distances, fewer misses.
+
+The graph is built with the same search. To insert a vector, you search for it, then link it to up to $M$ of the points found. The points are not simply the $M$ nearest: a candidate is kept only if it is closer to the new vector than to every neighbor already kept. That rule keeps links that point in different directions, which is what lets a walk cross from one cluster to the next.
+
+On the real embeddings, HNSW with $M = 16$ reaches a recall of 0.960 with 947 distances per query and 0.985 with 1,362.
+
+### Product quantization: store codes, not vectors
+
+The first two indexes save time. Product quantization (PQ) saves memory. A 384-dimensional `float32` vector takes 1,536 bytes. PQ cuts it into $m$ pieces and replaces each piece with the number of the nearest of 256 centroids learned for that piece, which fits in 1 byte. With $m = 32$ a vector takes 32 bytes, 48 times less.
+
+At query time you build one table: the distance from each piece of the query to each of the 256 centroids of that piece. The distance to any stored vector is then the sum of $m$ table lookups, with no arithmetic on the vector itself.
+
+Codes are blurry. At 32 bytes the recall is 0.601. The standard repair is to **re-rank**: take the 100 best candidates by code distance, fetch their original vectors, and sort those by exact distance. Recall rises to 0.978.
+
+<RecallCost client:visible />
+
+## Code
+
+The heart of HNSW is the search of one layer. Look for the two heaps: `candidates` hands over the nearest unexpanded node, `results` exposes the worst kept one. The `if` right after the pop is the stopping rule.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l03_vector_search/hnsw.py"
+  region="search_layer"
+  title="Best-first search on one layer"
+/>
+
+The whole search is that function called once per layer: with a width of 1 on the upper layers, and with `ef` on layer 0.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l03_vector_search/hnsw.py"
+  region="search"
+  title="From the top layer down"
+/>
+
+IVF fits in one small class. Notice that `probe_order` already costs one distance per centroid before any vector is scanned.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l03_vector_search/ivf.py"
+  region="ivf"
+  title="The inverted file index"
+/>
+
+In the PQ search, `table[np.arange(self.m), self.codes]` is the sum of lookups from the section above, done for every stored vector at once.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l03_vector_search/pq.py"
+  region="pq_search"
+  title="Distances from a lookup table"
+/>
+
+### With real libraries
+
+In practice you use a library. FAISS and hnswlib are two widely used open-source ones, and both take the parameters you now know: `M`, `efConstruction` and `efSearch`.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l03_vector_search/with_libraries.py"
+  region="faiss"
+  title="HNSW, and IVF combined with PQ, in FAISS"
+/>
+
+On 3,000 clustered test vectors with $M = 16$ and `ef` 50, the from-scratch index reaches a recall@10 of 0.941, FAISS 0.937 and hnswlib about 0.945. The libraries are not more accurate. They are much faster per distance, because they are written in C++ and use SIMD instructions. Neither is a dependency of this repository: install them with `uv pip install faiss-cpu hnswlib` to run `with_libraries.py` in full.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="An index you do not need">
+  With 500 vectors, HNSW computes 406 distances where brute force computes 500: nothing is gained.
+  The handbook of the first lesson has 100 chunks, and one matrix product searches it exactly. Reach
+  for an approximate index when you have hundreds of thousands of vectors.
+</Callout>
+
+<Callout kind="pitfall" title="Treating the answer as exact">
+  An approximate index can miss a true neighbor and will not tell you. Measure recall on your own
+  vectors against brute force, as `benchmark.py` does, before you trust a setting.
+</Callout>
+
+<Callout kind="pitfall" title="Turning the wrong dial">
+  `ef` and `nprobe` are query-time settings: you can change them for every search. `M` and the
+  number of cells are fixed when the index is built. Tune the query-time dial first. An `ef` smaller
+  than $k$ makes no sense, so the code raises it to $k$.
+</Callout>
+
+<Callout kind="pitfall" title="Searching on codes alone">
+  Product quantization without re-ranking loses 4 of every 10 true neighbors at 32 bytes per vector
+  (recall 0.601). Keep the original vectors somewhere, even on disk, and re-rank the short list.
+</Callout>
+
+<Callout kind="pitfall" title="Forgetting what the graph costs to build">
+  Building the $M = 16$ graph over 10,000 vectors took 23.2 million distance computations, as many
+  as 2,315 brute-force queries. The graph also stores about 22 links per vector on layer 0. Fast
+  queries are paid for at build time and in memory.
+</Callout>
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="vs-ef-miss"
+  question="In the scene at the top, choose preset 7 and set `ef` to 3. What does the search miss, and what is the smallest `ef` that finds all three true neighbors?"
+  options={[
+    'It misses point 191. An `ef` of 12 finds it.',
+    'It misses nothing, because HNSW is exact whenever `ef` is at least `k`.',
+    'It misses points 274 and 223. An `ef` of 5 finds them.',
+    'It misses points 274 and 223, and no `ef` up to 30 finds them.',
+  ]}
+  answer={2}
+  explain="With `ef` 3 the search keeps 191, 56 and 97 and stops after 27 distances, before it reaches 274 and 223. Keeping 5 points lets it expand far enough: all three are found, for 38 distances."
+  explanations={[
+    'Point 191 is found at every setting. Look at the rings in the error color: they mark 274 and 223.',
+    'An `ef` equal to `k` only means the search keeps `k` points. It can still stop before it reaches a true neighbor.',
+    '',
+    'Drag `ef` up one step at a time and watch the readout: at 5 all three are found.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="vs-why-ef"
+  question="Why does the search keep 1 point on the upper layers but `ef` points on layer 0?"
+  options={[
+    'The upper layers hold the most important points, so one of them is enough.',
+    'The upper layers only need to bring the search near the query. The answer is collected on layer 0, where every point is present.',
+    'Keeping more than 1 point on an upper layer would make the search return wrong results.',
+  ]}
+  answer={1}
+  explain="The upper layers are a cheap way to get close: a few long hops. Only layer 0 contains every vector, so that is where a wider search pays off."
+  explanations={[
+    'Points are promoted to the upper layers at random. They are not more important than the others.',
+    '',
+    'It would not be wrong, only wasteful: more distances on layers that cannot contain the full answer.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="vs-ivf-all"
+  question="An IVF index has 100 cells over 10,000 vectors. You set `nprobe` to 100. What are the recall and the cost per query?"
+  options={[
+    'Recall 1.0 and 10,000 distances: the same as brute force.',
+    'Recall 1.0 and 10,100 distances: more than brute force.',
+    'Recall below 1.0, because k-means is approximate.',
+  ]}
+  answer={1}
+  explain="Scanning every cell looks at every vector, so nothing is missed. But the query was first compared with the 100 centroids, and those comparisons are not free."
+  explanations={[
+    'You forgot the 100 comparisons with the centroids, which happen before any cell is scanned.',
+    '',
+    'The cells only decide where to look. If you look everywhere, the result is exact.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="vs-pq-bytes"
+  question="You store 384-dimensional `float32` vectors with product quantization, 48 pieces and 256 centroids per piece. How large is one stored vector?"
+  options={[
+    '384 bytes, 4 times smaller',
+    '256 bytes, 6 times smaller',
+    '48 bytes, 32 times smaller',
+  ]}
+  answer={2}
+  explain="Each piece is replaced by a number from 0 to 255, which is 1 byte. 48 pieces are 48 bytes. The original takes 384 × 4 = 1,536 bytes, and 1,536 / 48 = 32."
+  explanations={[
+    'That would be 1 byte per dimension. PQ stores 1 byte per piece, and a piece here is 8 dimensions.',
+    '256 is the number of centroids each piece chooses from, not the size of the code.',
+    '',
+  ]}
+/>
+
+<Exercise title="Starve the graph of links" difficulty="practice">
+  In `hnsw.py`, the demo in `main()` builds its index with `M=12`. Change it to `M=4` and run `uv run python -m lessons.m07_rag.l03_vector_search.hnsw`. What happens to the number of layers, and to the recall at `ef` 10?
+
+<Fragment slot="hint">
+  Each layer is about `M` times smaller than the one below. Fewer links per point also means fewer
+  ways out of a cluster.
+</Fragment>
+
+  <Fragment slot="solution">
+    With `M=12` the 3,000 vectors form 4 layers (3,000, 249, 18 and 2 points) and the recall@10 at `ef` 10 is 0.947 for 132 distances. With `M=4` there are 7 layers (3,000, 743, 194, 38, 12, 2 and 1 points) and the recall falls to 0.687 for 85 distances. Each expansion is cheaper, because a point has fewer neighbors to measure, but the search gets stuck more often. Raising `ef` to 100 brings the recall back to 0.998.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Yu. A. Malkov and D. A. Yashunin, _Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs_ (2018), arXiv:1603.09320. The paper `hnsw.py` follows: Algorithms 1, 2, 4 and 5 are insert, search of one layer, neighbor selection and search.
+- Hervé Jégou, Matthijs Douze and Cordelia Schmid, _Product Quantization for Nearest Neighbor Search_ (2011). Where the codes, the lookup table and the combination with an inverted file come from.
+- Matthijs Douze et al., _The Faiss Library_ (2024), arXiv:2401.08281. How a production library organizes these indexes, and a clear discussion of the trade-offs between speed, memory and accuracy.

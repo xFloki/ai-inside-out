@@ -21,6 +21,19 @@ from lessons.m08_agents.l02_mcp.client import META, McpClient
 QUESTION = "What does a helmet cost at the moment?"
 
 
+# region: system_prompt
+def system_prompt(server: dict[str, Any], documents: dict[str, str]) -> str:
+    """What the model is told about the server, plus the documents the host attached."""
+    name = server["_meta"][META + "serverInfo"]["name"]
+    text = f"You can use the tools of the '{name}' server. {server['instructions']}"
+    for uri, document in documents.items():
+        text += f"\n\nAttached document {uri}:\n{document}"
+    return text
+
+
+# endregion
+
+
 # region: host
 def answer_with_mcp(
     llm: LLM,
@@ -37,16 +50,13 @@ def answer_with_mcp(
     """
     # Discovery: learn about the server at run time. Nothing about it is hard-coded here.
     server = client.discover()
-    name = server["_meta"][META + "serverInfo"]["name"]
     tools = [
         ToolSpec(tool["name"], tool["description"], tool["inputSchema"])
         for tool in client.list_tools()
     ]
-    system = f"You can use the tools of the '{name}' server. {server['instructions']}"
-    for uri in attach:
-        # Resources are documents the *application* decides to put in front of the model.
-        system += f"\n\nAttached document {uri}:\n{client.read_resource(uri)}"
-    messages = [Message.system(system), Message.user(question)]
+    # Resources are documents the *application* decides to put in front of the model.
+    documents = {uri: client.read_resource(uri) for uri in attach}
+    messages = [Message.system(system_prompt(server, documents)), Message.user(question)]
     for _ in range(max_turns):
         completion = llm.chat(messages, tools=tools)
         if on_completion:
@@ -57,12 +67,16 @@ def answer_with_mcp(
         for call in completion.tool_calls:
             # The model's tool call becomes a tools/call request, and the result comes back.
             result = client.call_tool(call.name, call.arguments)
-            text = "\n".join(part["text"] for part in result["content"] if part["type"] == "text")
-            messages.append(Message.tool(call.id, text))
+            messages.append(Message.tool(call.id, tool_text(result)))
     return messages
 
 
 # endregion
+
+
+def tool_text(result: dict[str, Any]) -> str:
+    """The text of a tools/call result: what goes back to the model as the tool message."""
+    return "\n".join(part["text"] for part in result["content"] if part["type"] == "text")
 
 
 def scripted_demo_llm() -> ScriptedLLM:

@@ -85,7 +85,10 @@
                 ></span>
               {/each}
             </div>
-            <p class="detail-title">the first {CLOCKS} pairs of that row, drawn as hands</p>
+            <p class="detail-title">
+              the first {CLOCKS} pairs of that row, drawn as hands, with the number of positions one turn
+              takes
+            </p>
             <ul class="clocks">
               {#each file.frequencies.slice(0, CLOCKS) as frequency, pair (pair)}
                 {@const sin = row[2 * pair]}
@@ -118,8 +121,8 @@
                     />
                   </svg>
                   <span class="clock-name">pair {pair}</span>
-                  <span class="clock-values">{fmt(sin, 2)}, {fmt(cos, 2)}</span>
-                  <span class="clock-period">1 turn / {turns(frequency)} pos.</span>
+                  <span class="clock-values">sin {fmt(sin, 2)}<br />cos {fmt(cos, 2)}</span>
+                  <span class="clock-period">1 turn:<br />{turns(frequency)} pos.</span>
                 </li>
               {/each}
             </ul>
@@ -217,12 +220,13 @@
     display: flex;
     gap: 1px;
     margin-bottom: var(--sp-4);
-    max-width: 30rem;
   }
   .strip span {
     flex: 1 1 0;
     height: 1.1rem;
     border-radius: 1px;
+    /* An outline, so that a value near 0 is still a visible cell. */
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .strip .is-pair-start {
     margin-left: 2px;
@@ -232,9 +236,8 @@
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
     gap: var(--sp-4) var(--sp-2);
-    max-width: 30rem;
   }
   .clocks li {
     margin: 0;
@@ -250,6 +253,7 @@
   .clock-values {
     color: var(--text-2);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .clock-period {
     color: var(--text-3);

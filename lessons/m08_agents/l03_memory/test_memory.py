@@ -212,6 +212,11 @@ def test_export_is_reproducible(tmp_data_dir):
     assert list(runs) == ["keep_everything", "sliding_window", "clear_tool_results", "compaction"]
     assert runs["keep_everything"]["verdict"] == "failed"
     assert runs["keep_everything"]["overflow"]["tokens"] > data["limit"]
+    # Seven calls were sent before the eighth did not fit. Every policy sent the same
+    # first seven, because no policy acts until the limit is reached.
+    sent = [[call["inputTokens"] for call in run["calls"]] for run in data["runs"]]
+    assert len(sent[0]) == 7
+    assert all(tokens[:7] == sent[0] for tokens in sent)
     assert runs["sliding_window"]["verdict"] == "forgot"
     assert runs["clear_tool_results"]["verdict"] == "remembered"
     assert runs["compaction"]["verdict"] == "remembered"

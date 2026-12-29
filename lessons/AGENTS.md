@@ -1,6 +1,7 @@
-# Python lessons: rules for agents
+# Lesson code: rules for agents
 
 Read the root [AGENTS.md](../AGENTS.md) first. This file adds what is specific to `lessons/`.
+Lessons are Python, except module 14, which is Java: see [Java lessons](#java-lessons) at the end.
 
 ## Shape of a lesson folder
 
@@ -47,3 +48,35 @@ Scaffold it with `pnpm new:lesson <lessonId>` instead of creating files by hand.
 - **Long training runs** (anything over a minute) happen in `train.py`, write checkpoints under
   `.cache/`, and `export.py` turns the checkpoint into site data. State the run time and hardware
   in the README.
+
+## Java lessons
+
+Module 14, "AI for Java programmers", teaches the same ideas from the JVM. Its lessons are marked
+`"language": "java"` in `curriculum.json` and have no Python at all.
+
+```
+lessons/m14_java_ai/
+├── pom.xml                      Maven parent and reactor: Java 21, JUnit, every version
+├── common/                      helpers every Java lesson uses (aiinsideout.common)
+└── l01_calling_models/          one Maven module per lesson
+    ├── pom.xml  README.md
+    ├── src/main/java/aiinsideout/m14_java_ai/l01_calling_models/   the code, and Export.java
+    └── src/test/java/aiinsideout/m14_java_ai/l01_calling_models/   *Test.java
+```
+
+- **Scaffold** with `pnpm new:lesson <lessonId>`: it creates the module and adds it to the parent
+  pom. `pnpm check:lesson <lessonId>` runs `mvn test` for that module in place of pytest.
+- **The package is the lesson id**: `aiinsideout.m14_java_ai.l01_calling_models`. A lesson uses
+  its own package, `aiinsideout.common` and third-party libraries, never another lesson.
+- **Versions live in the parent pom** and nowhere else. A new dependency needs a reason in the
+  status file, like everywhere else.
+- **Exports** are a class named `Export` with a `main` that calls
+  `aiinsideout.common.DataExport.writeJson(...)`. It writes the same `aio-data/1` files as the
+  Python lessons, rounded and byte-reproducible. Commit the exported files.
+- **Tests are JUnit, offline and under 60 s per lesson.** No test calls a real API: use a scripted
+  model and recorded transcripts. A demo that calls a real service reads its key from the
+  environment and says so in the README.
+- **Regions** are marked `// region: name` and `// endregion`.
+- **Teaching code**: records and plain classes, `java.net.http` before an SDK, the standard
+  library before a framework, then the framework version next to it ("with real libraries").
+- **Never commit `target/`.**

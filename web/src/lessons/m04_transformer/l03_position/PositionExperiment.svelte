@@ -4,12 +4,12 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Slider, Readout, kindVar, type ColorKind } from '@kit';
+  import { Piece, Slider, Readout, LineChart, type ColorKind } from '@kit';
   import { loadData } from '@core/data';
   import { fmtPct } from '@core/format';
   import { LESSON, type ExperimentFile } from './position';
 
-  const STYLE: Record<string, { label: string; kind: ColorKind; dash?: string }> = {
+  const STYLE: Record<string, { label: string; kind: ColorKind }> = {
     none: { label: 'no position information', kind: 'neutral' },
     sinusoidal: { label: 'sinusoidal', kind: 'vector' },
     learned: { label: 'learned table', kind: 'param' },
@@ -32,20 +32,21 @@
   const steps = $derived(file ? file.runs[0].steps : [0, 1]);
   const maxStep = $derived(steps[steps.length - 1]);
 
-  const W = 640;
-  const H = 280;
-  const PAD = { l: 44, r: 16, t: 14, b: 34 };
-  const x = (step: number) => PAD.l + (step / maxStep) * (W - PAD.l - PAD.r);
-  const y = (accuracy: number) => PAD.t + (1 - accuracy) * (H - PAD.t - PAD.b);
-  const line = (run: ExperimentFile['runs'][number]) =>
-    run.accuracy
-      .map((a, i) => `${i ? 'L' : 'M'}${x(run.steps[i]).toFixed(1)},${y(a).toFixed(1)}`)
-      .join('');
+  // One line per way of handling position, as [training step, accuracy] points.
+  const series = $derived(
+    file
+      ? file.runs.map((run) => ({
+          name: STYLE[run.scheme].label,
+          kind: STYLE[run.scheme].kind,
+          points: run.steps.map((step, i) => [step, run.accuracy[i]] as const),
+        }))
+      : [],
+  );
 
-  function move(event: PointerEvent) {
-    const box = (event.currentTarget as SVGElement).getBoundingClientRect();
-    const step = (((event.clientX - box.left) / box.width) * W - PAD.l) / (W - PAD.l - PAD.r);
-    index = Math.round(Math.min(1, Math.max(0, step)) * (steps.length - 1));
+  /** The recorded step nearest to an x position on the chart. */
+  function nearest(x: number): number {
+    const gap = steps[1] - steps[0];
+    return Math.round(Math.min(maxStep, Math.max(0, x)) / gap);
   }
 </script>
 
@@ -63,51 +64,22 @@
   {:else if !file}
     <p class="status">Loading…</p>
   {:else}
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Accuracy on fresh sequences while training, one line per way of handling position"
-      onpointermove={move}
-    >
-      {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}
-        <line x1={PAD.l} x2={W - PAD.r} y1={y(tick)} y2={y(tick)} stroke="var(--grid-strong)" />
-        <text class="tick" x={PAD.l - 8} y={y(tick) + 4} text-anchor="end">{tick * 100}%</text>
-      {/each}
-      {#each [0, 200, 400, 600] as tick (tick)}
-        <text class="tick" x={x(tick)} y={H - 12} text-anchor="middle">{tick}</text>
-      {/each}
-      <text class="tick" x={x(300)} y={H - 12} text-anchor="middle">training steps</text>
-      <line
-        x1={x(steps[index])}
-        x2={x(steps[index])}
-        y1={PAD.t}
-        y2={H - PAD.b}
-        stroke="var(--text-3)"
-        stroke-dasharray="2 3"
-      />
-      {#each file.runs as run (run.scheme)}
-        <path
-          d={line(run)}
-          fill="none"
-          stroke={kindVar(STYLE[run.scheme].kind)}
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-      {/each}
-      {#each file.runs as run (run.scheme)}
-        <circle
-          cx={x(steps[index])}
-          cy={y(run.accuracy[index])}
-          r="4.5"
-          fill={kindVar(STYLE[run.scheme].kind)}
-          stroke="var(--surface)"
-          stroke-width="2"
-        />
-      {/each}
-      <text class="direct" x={x(600) - 4} y={y(file.runs[0].accuracy[24]) - 9} text-anchor="end">
-        no position information
-      </text>
-    </svg>
+    <LineChart
+      label="Accuracy on fresh sequences while training, one line per way of handling position"
+      {series}
+      xLabel="training steps"
+      yLabel="accuracy on fresh sequences"
+      xDomain={[0, maxStep]}
+      yDomain={[0, 1]}
+      yFormat={(v) => fmtPct(v, 0)}
+      xFormat={(v) => String(Math.round(v))}
+      height={270}
+      cursor={steps[index]}
+      oncursor={(x) => {
+        if (x !== null) index = nearest(x);
+      }}
+      legend="legend"
+    />
     <p class="task">
       Task: {file.task}, on random sequences of {file.n_tokens} tokens from a vocabulary of {file.vocab}.
       One attention layer, no mask.
@@ -146,20 +118,6 @@
     padding: var(--sp-6) 0;
     color: var(--text-2);
     text-align: center;
-  }
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    cursor: crosshair;
-  }
-  .tick {
-    font-size: 11px;
-    fill: var(--text-3);
-  }
-  .direct {
-    font-size: 11px;
-    fill: var(--text-2);
   }
   .task {
     margin: var(--sp-2) 0 0;

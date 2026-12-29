@@ -92,28 +92,23 @@ def record_policy(llm: LocalLLM, name: str) -> dict:
     for number, text in enumerate(USER_TURNS, start=1):
         first_call = len(session.calls)
         try:
-            answer = session.ask(text)
+            turn = {"turn": number, "answer": session.ask(text)}
         except ContextOverflowError as error:
             outcome = "overflow"
             would_send = blocks(llm, session.context, session.transcript)
-            turns.append(
-                {
-                    "turn": number,
-                    "calls": [],
-                    "overflow": {"error": str(error), "blocks": would_send},
-                }
-            )
+            turn = {"turn": number, "overflow": {"error": str(error), "blocks": would_send}}
+        # The calls of this turn that were sent, including those before an overflow.
+        turn["calls"] = [
+            {
+                "blocks": blocks(llm, call["sent"], session.transcript),
+                "inputTokens": call["completion"].usage.input_tokens,
+                "outputTokens": call["completion"].usage.output_tokens,
+            }
+            for call in session.calls[first_call:]
+        ]
+        turns.append(turn)
+        if outcome == "overflow":
             break
-        turns.append({"turn": number, "answer": answer, "calls": []})
-        for call in session.calls[first_call:]:
-            completion = call["completion"]
-            turns[-1]["calls"].append(
-                {
-                    "blocks": blocks(llm, call["sent"], session.transcript),
-                    "inputTokens": completion.usage.input_tokens,
-                    "outputTokens": completion.usage.output_tokens,
-                }
-            )
     return {
         "policy": name,
         "outcome": outcome,

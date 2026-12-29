@@ -1,0 +1,42 @@
+# {{title}}
+
+> Module {{moduleNumber}}, {{moduleTitle}} · lesson {{order}} · [open the interactive page]({{pageUrl}})
+
+{{summary}}
+
+<!-- TODO(scaffold): once `pnpm capture {{lessonId}}` has run, embed the GIF here:
+![{{title}}](../../../web/public/media/{{lessonId}}/PIECE.gif)
+-->
+
+## What is here
+
+| File | What it does |
+|---|---|
+| `src/main/java/…/{{componentName}}.java` | TODO(scaffold): the from-scratch implementation of … |
+| `src/main/java/…/Export.java` | Writes the data the page shows to `web/public/data/{{lessonId}}/` |
+| `src/test/java/…/{{componentName}}Test.java` | Tests: … |
+
+## Run it
+
+You need JDK 21 and Maven 3.9. From the repository root:
+
+```bash
+{{mvn}} compile exec:java                                              # demo
+{{mvn}} compile exec:java -Dexec.mainClass={{javaPackage}}.Export     # regenerate the page's data
+{{mvn}} test                                                           # tests
+```
+
+Expected output of the demo:
+
+```text
+TODO(scaffold): paste the real output
+```
+
+## How it works
+
+TODO(scaffold): the technical summary in 150 to 300 words. What the code does, in the order it does
+it, with the one formula that matters. The full explanation lives on the page.
+
+## Go deeper
+
+- TODO(scaffold): one or two verified sources (title, authors, year).

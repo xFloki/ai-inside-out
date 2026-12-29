@@ -10,7 +10,7 @@
 
   const Z: [number, number] = [-6, 6];
   const LOSS_MAX = 6;
-  const PAD = { left: 30, right: 10, top: 16, bottom: 22 };
+  const PAD = { left: 30, right: 10, top: 22, bottom: 38 };
 
   let z = $state(1.5);
   let label = $state<0 | 1>(1);
@@ -18,7 +18,7 @@
   const box = new ElementSize(640, 220);
   const two = $derived(box.width >= 520);
   const chartW = $derived(two ? (box.width - 20) / 2 : box.width);
-  const chartH = 200;
+  const chartH = 224;
 
   const sx = (v: number) =>
     PAD.left + ((v - Z[0]) / (Z[1] - Z[0])) * (chartW - PAD.left - PAD.right);
@@ -71,7 +71,7 @@
       role="img"
       aria-label={`The sigmoid curve. At logit ${fmt(z)} the probability of class 1 is ${fmt(p)}`}
     >
-      <text class="title" x={PAD.left} y="10">probability of class 1 = σ(z)</text>
+      <text class="title" x={PAD.left} y="12">probability of class 1 = σ(z)</text>
       {#each [0, 0.5, 1] as tick (tick)}
         <line
           class="rule"
@@ -80,11 +80,21 @@
           y1={sy(tick, 1)}
           y2={sy(tick, 1)}
         />
-        <text class="tick" x={PAD.left - 6} y={sy(tick, 1) + 3} text-anchor="end">{tick}</text>
+        <text class="tick" x={PAD.left - 6} y={sy(tick, 1) + 4} text-anchor="end">{tick}</text>
       {/each}
       {#each [-6, -3, 0, 3, 6] as tick (tick)}
-        <text class="tick" x={sx(tick)} y={chartH - 6} text-anchor="middle">{tick}</text>
+        <text class="tick" x={sx(tick)} y={chartH - PAD.bottom + 16} text-anchor="middle">
+          {tick}
+        </text>
       {/each}
+      <text
+        class="tick"
+        x={(PAD.left + chartW - PAD.right) / 2}
+        y={chartH - 4}
+        text-anchor="middle"
+      >
+        logit z
+      </text>
       <line class="cursor" x1={sx(z)} x2={sx(z)} y1={PAD.top} y2={chartH - PAD.bottom} />
       <path class="curve is-prob" d={sigmoidPath} />
       <circle class="dot is-prob" cx={sx(z)} cy={sy(p, 1)} r="5" />
@@ -95,7 +105,7 @@
       role="img"
       aria-label={`The loss for true class ${label}. At logit ${fmt(z)} it is ${fmt(loss)}`}
     >
-      <text class="title" x={PAD.left} y="10">loss when the true class is {label}</text>
+      <text class="title" x={PAD.left} y="12">loss when the true class is {label}</text>
       {#each [0, 2, 4, 6] as tick (tick)}
         <line
           class="rule"
@@ -104,13 +114,23 @@
           y1={sy(tick, LOSS_MAX)}
           y2={sy(tick, LOSS_MAX)}
         />
-        <text class="tick" x={PAD.left - 6} y={sy(tick, LOSS_MAX) + 3} text-anchor="end">
+        <text class="tick" x={PAD.left - 6} y={sy(tick, LOSS_MAX) + 4} text-anchor="end">
           {tick}
         </text>
       {/each}
       {#each [-6, -3, 0, 3, 6] as tick (tick)}
-        <text class="tick" x={sx(tick)} y={chartH - 6} text-anchor="middle">{tick}</text>
+        <text class="tick" x={sx(tick)} y={chartH - PAD.bottom + 16} text-anchor="middle">
+          {tick}
+        </text>
       {/each}
+      <text
+        class="tick"
+        x={(PAD.left + chartW - PAD.right) / 2}
+        y={chartH - 4}
+        text-anchor="middle"
+      >
+        logit z
+      </text>
       <line class="cursor" x1={sx(z)} x2={sx(z)} y1={PAD.top} y2={chartH - PAD.bottom} />
       <path class="curve is-loss" d={lossPath} />
       <circle class="dot is-loss" cx={sx(z)} cy={sy(loss, LOSS_MAX)} r="5" />
@@ -171,11 +191,10 @@
   .tick {
     fill: var(--text-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
   }
   .title {
     fill: var(--text-2);
-    font-size: 11px;
   }
   .rule {
     stroke: var(--grid-strong);

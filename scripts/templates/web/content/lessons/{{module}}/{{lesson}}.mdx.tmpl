@@ -2,8 +2,8 @@
 # The structure of this page is the contract (docs/WRITING.md, "Anatomy of a lesson"): keep the
 # seven headings and their order. The golden example is m01_learning_from_data/l01_linear_regression.
 # Set `status: ready` only when no TODO(scaffold) is left and `pnpm check:lesson` passes.
-title: {{title}}
-summary: {{summary}}
+title: {{titleYaml}}
+summary: {{summaryYaml}}
 module: {{module}}
 order: {{order}}
 block: {{block}}
@@ -39,7 +39,7 @@ TODO(scaffold): the mechanism, step by step. Each step is one line of math and o
 
 TODO(scaffold): walk through the from-scratch code. Show it from the repository, never pasted:
 
-<CodeFromRepo file="lessons/{{lessonId}}/{{name}}.py" region="core" />
+<CodeFromRepo file="{{codeFile}}" region="core" />
 
 ### With real libraries
 

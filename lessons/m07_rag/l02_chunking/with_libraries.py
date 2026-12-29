@@ -8,11 +8,15 @@ the tokenizer reports the character offsets of every token, so windows of tokens
 straight back to slices of the original text.
 
     uv run python -m lessons.m07_rag.l02_chunking.with_libraries
+    uv run python -m lessons.m07_rag.l02_chunking.with_libraries --evaluate
 
-Downloads the tokenizer of all-MiniLM-L6-v2 on first use (under 1 MB).
+Downloads the tokenizer of all-MiniLM-L6-v2 on first use (under 1 MB). ``--evaluate`` also
+scores token windows by retrieval, which needs the model itself (90 MB).
 """
 
 from __future__ import annotations
+
+import sys
 
 from tokenizers import Tokenizer
 
@@ -61,8 +65,31 @@ def visible_chars(text: str, tokenizer: Tokenizer, limit: int = MAX_TOKENS) -> i
     return len(text) if len(tokens) <= room else tokens[room - 1][1]
 
 
+def evaluate_by_tokens(tokenizer: Tokenizer, sizes: tuple[int, ...] = (32, 64, 128)) -> None:
+    """Score windows of tokens the way the lesson scores every other chunker.
+
+    This is the solution of the exercise on the lesson page.
+    """
+    from lessons.m07_rag.l02_chunking import evaluate  # imports the embedder, so only on demand
+    from lessons.m07_rag.l02_chunking.chunkers import CHUNKERS
+    from lessons.m07_rag.l02_chunking.corpus import load_questions
+
+    CHUNKERS["tokens"] = lambda text, size, overlap: by_tokens(text, tokenizer, size, overlap)
+    documents, questions = load_documents(), load_questions()
+    print("tokens chunks words   cut   R@1   R@3   MRR")
+    for size in sizes:
+        r = evaluate.evaluate(documents, questions, "tokens", size, 0)
+        print(
+            f"{size:>6} {r['n_chunks']:>6} {r['mean_words']:>5.0f} {r['cut']:>5.2f} "
+            f"{r['recall_at_1']:>5.2f} {r['recall_at_3']:>5.2f} {r['mrr']:>5.2f}"
+        )
+
+
 def main() -> None:
     tokenizer = load_tokenizer()
+    if "--evaluate" in sys.argv:
+        evaluate_by_tokens(tokenizer)
+        return
     documents = load_documents()
     words = sum(n_words(doc.text) for doc in documents)
     tokens = sum(count_tokens(doc.text, tokenizer) for doc in documents)
