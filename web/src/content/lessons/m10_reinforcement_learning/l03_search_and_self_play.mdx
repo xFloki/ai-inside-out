@@ -7,13 +7,12 @@ block: B16
 level: core
 prerequisites:
   [m10_reinforcement_learning/l01_q_learning, m10_reinforcement_learning/l02_policy_gradients]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
 import { FillCode, OrderSteps, Predict } from '@kit';
 import {
-  Callout,
   CodeFromRepo,
   Exercise,
   Formula,
@@ -80,7 +79,7 @@ Which deserves thought number 11? A looks better, but you hardly know B. So each
 | A    | 0.75    | 0.75  | 1.50     |
 | B    | 0.50    | 1.50  | **2.00** |
 
-B wins this round. If it disappoints, its bonus shrinks and the attention goes back to A. It is the same tension as the random moves in <LessonLink id="m10_reinforcement_learning/l01_q_learning">Q-learning</LessonLink>, explore or cash in, but the exploring is now aimed at what is least known.
+B wins this round. If it loses twice in a row, the attention goes back to A. It is the same tension as the random moves in <LessonLink id="m10_reinforcement_learning/l01_q_learning">Q-learning</LessonLink>, explore or cash in, but the exploring is now aimed at what is least known.
 
 <Fragment slot="visual">
   <Formula
@@ -161,10 +160,12 @@ When the time is up, play the move with the most **visits**. A high average can 
   question="With 10 simulations the search picks a losing corner in 33% of 200 tries. What happens with 100 simulations?"
   options={['It drops to almost zero', 'It is about the same', 'It rises to more than half']}
   answer={1}
-  explain="It is 34%. The tree is still too shallow, so the corners are judged by random games, and random players miss the winning reply. At 300 simulations it is 3%, and at 1,000 it is 0%."
+  explain="It is 34%. Two of the six free cells are corners, so a blind guess gets 33% too: this much thinking has not helped yet. At 300 simulations it is 3%, and at 1,000 it is 0%."
 />
 
-This answers the opening question. After O takes the corner, X blocks, and now threatens two lines at once. Random games rarely find that reply, so the corner looks fine: with random play to the end O scores 0.58 on average after a corner, and 0.55 after an edge. Once the tree is deep enough to hold X's reply, UCB keeps choosing it for X, because X keeps winning there. The bad news travels up, and the attention moves to the edges.
+This answers the opening question. After O takes the corner, X blocks, and now threatens two lines at once. Random games rarely find that reply, so the corner looks fine: with random play to the end O scores 0.58 on average after a corner, and 0.55 after an edge.
+
+At 100 simulations X's reply is already in the tree, but only about a quarter of the visits under a corner go to it, and X's weak replies hide it in the average. UCB keeps sending X there, because X keeps winning. At 1,000 simulations it gets more than half. The bad news travels up, and the attention moves to the edges. (The first piece opens on a run in which the corners tempt the search for longer than usual.)
 
 Try both sides of it yourself:
 
@@ -177,7 +178,7 @@ The search forgets everything when the game ends. A player that learns keeps a v
 <Spread ratio="visual" align="center">
 Eight players start from zero and only ever meet themselves. Before the first game, a perfect opponent beats them 87% of the time. After 20,000 games, 11%.
 
-Now lend that judgment to the search. Instead of finishing the game at random, it asks the table who is ahead. With 30 simulations per move it loses 11% of its games, against 49% with random games.
+Now lend that judgment to the search. Instead of finishing the game at random, it asks the table who is ahead. With 30 simulations per move it loses 11% of its games, against 49% with random games. That only equals the table alone. With 100 simulations it loses 5%: now the search improves on the opinion it was given.
 
 At 300 simulations the advantage is gone. The table has not seen every position, and it says "a draw" when it does not know. That is what holds the deeper search back: with the true value filled in for those positions, it loses only 4%.
 
@@ -186,7 +187,7 @@ At 300 simulations the advantage is gone. The table has not seen every position,
 </Fragment>
 </Spread>
 
-Close the circle and you have the recipe of **AlphaGo Zero** (2017). The search plays better than the network's quick opinion, so its games are good lessons for the network. A better network makes the next search better.
+Go has too many positions for a table, so a network gives the opinion. Close the circle and you have the recipe of **AlphaGo Zero** (2017). The search plays better than the network's quick opinion, so its games are good lessons for the network. A better network makes the next search better.
 
 <Stats label="AlphaGo Zero in numbers">
   <Stat value="0" label="human games it learned from" kind="token" />
@@ -288,7 +289,7 @@ A win for X is a loss for O. If the result does not flip on the way up, both pla
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Trusting a few simulations">
-More thinking is not steady progress. From 10 to 100 simulations the trap catches the search just as often. Test a budget on positions where you know the answer.
+More thinking is not steady progress. From 10 to 100 simulations the trap catches the search as often as a blind guess. Test a budget on positions where you know the answer.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="The share of mistakes stays flat and then drops">

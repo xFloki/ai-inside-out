@@ -81,7 +81,8 @@ def test_with_a_mask_the_past_does_not_depend_on_the_future():
     assert not np.allclose(masked[0][4], masked[1][4])
 
     unmasked = [multi_head_attention(v, heads, w_o)["output"] for v in (x, changed)]
-    assert not np.allclose(unmasked[0][:4], unmasked[1][:4])  # without a mask, everyone noticed
+    for before, after in zip(*unmasked, strict=True):
+        assert not np.allclose(before, after)  # without a mask, every token noticed
 
 
 def test_without_positions_shuffling_the_input_shuffles_the_output():

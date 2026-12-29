@@ -6,7 +6,7 @@ order: 1
 block: B16
 level: core
 prerequisites: [m01_learning_from_data/l01_linear_regression]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -61,7 +61,7 @@ Each cell is cut into four triangles, one per direction. Green means "I expect p
 
 ## Intuition
 
-In the lessons so far, somebody had the right answers and the model learned to copy them. Here nobody has them. This is **reinforcement learning**: the learner, called the **agent**, acts, and all it gets back is a score, the **reward**.
+In most lessons so far, somebody had the right answers and the model learned to copy them. Here nobody has them. This is **reinforcement learning**: the learner acts, and all it gets back is a score, the **reward**. You met it when <LessonLink id="m05_llms/l04_learning_from_feedback">language models learned from feedback</LessonLink>; here it starts from zero. The learner is called the **agent**, an older and wider use of the word than a model with tools.
 
 <Spread>
 Shrink the dungeon to a corridor: cells A, B and C, then a chest worth 10. The agent walks right, again and again. At first it expects 0 everywhere.
@@ -137,7 +137,7 @@ In game 2 of the corridor, for cell B: the target is $0 + 0.9 \cdot 5 = 4.5$, th
 </Fragment>
 </WalkStep>
 <WalkStep title="Sometimes it moves at random">
-An agent that always takes its best-looking move never tries the others, so it never finds out they are better. The simplest cure is **epsilon-greedy**: with probability $\varepsilon$ (epsilon) make a random move, otherwise the best one.
+An agent that always takes its best-looking move soon stops trying the others, so it rarely finds out that they are better. The simplest cure is **epsilon-greedy**: with probability $\varepsilon$ (epsilon) make a random move, otherwise the best one.
 
 Random moves are how the agent finds things. They are also how it walks into lava.
 
@@ -240,7 +240,9 @@ The error becomes a squared loss, and PyTorch finds the gradient. With a table i
 />
 </Tab>
 <Tab label="Table or network">
-Only the model changes. The table is a layer with one row per state. The network shares its weights between states, so it can answer for a state it has never seen.
+In this code only the model changes. The table is a layer with one row per state. The network shares its weights between states, so it can answer for a state it has never seen.
+
+Sharing has a price: correcting one state also moves the others, and the targets with them, so training can run away. DQN tamed it with small steps, a memory of past moves to train on, and targets from a copy of the network that is updated only now and then.
 
 <CodeFromRepo
   file="lessons/m10_reinforcement_learning/l01_q_learning/with_pytorch.py"
@@ -368,7 +370,7 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
   answer={1}
   explain="At γ = 0.5, ten points nine moves away are worth 10 × 0.5⁸ = 0.04 at the start, and one point five moves away is worth 0.5⁴ = 0.06. The agent knows both chests and prefers the near one."
   explanations={[
-    'Exploration is unchanged, so it still finds it. Look at the green blocks in the history of games.',
+    'Exploration is unchanged, so it still finds it. Look at the big-chest blocks in the history of games.',
     '',
     'There is no shorter route: nine moves is the minimum on this level.',
   ]}
@@ -410,8 +412,8 @@ The table knows these 40 cells. Move one wall and its advice near that wall is w
 
     With −0.2 a route of nine moves is still worth it, so it walks to the big chest. With −3 every
     extra move costs more than the big chest can pay back, and it hurries to
-    the small chest, five moves away. Lava is one move nearer, but costs 5 more. If you forget the
-    line for the walls, it finds something better: it bumps into a wall forever, because that is
+    the small chest, five moves away. Lava is one move nearer, but pays 6 less. With −3, if you forget
+    the line for the walls, it finds something better: it bumps into a wall forever, because that is
     free. The agent is not broken. You told it that walking is expensive.
 
   </Fragment>
