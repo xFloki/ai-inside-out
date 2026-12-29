@@ -57,7 +57,7 @@ def print_turn(turn: Turn) -> None:
         mark = "*" if n in turn.cited else " "
         print(f" {mark}[{n}] {chunk.source} · {chunk.headings}")
     if turn.uncited:
-        print(f"  warning: {len(turn.uncited)} sentence(s) without a citation")
+        print(f"  warning: {len(turn.uncited)} sentence(s) without a valid citation")
     print()
 
 
