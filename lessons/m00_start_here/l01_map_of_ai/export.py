@@ -4,15 +4,18 @@
 
 Files written to web/public/data/m00_start_here/l01_map_of_ai/:
 
-* field.json: the nested rings, their landmarks, the timeline and the two AI winters.
+* field.json: the nested rings, their landmarks, the timeline and the two AI winters, plus the
+  titles of the course modules and lessons they link to (read from curriculum.json).
 * three_programs.json: what the rule, the learner and the generator of `three_programs.py`
   do on the toy messages (the messages themselves are illustrative).
 """
 
 from __future__ import annotations
 
+import json
 from dataclasses import asdict
 
+from lessons.common.data import repo_root
 from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
 from lessons.m00_start_here.l01_map_of_ai.field import LANDMARKS, MILESTONES, RINGS, WINTERS
@@ -32,12 +35,32 @@ SEED = 0
 N_GENERATED = 6
 
 
+def course_titles() -> tuple[dict[str, str], dict[str, str]]:
+    """Titles of the modules and lessons the map links to, from the course manifest."""
+    course = json.loads((repo_root() / "curriculum.json").read_text(encoding="utf-8"))
+    linked_modules = {module for ring in RINGS for module in ring.modules}
+    linked_lessons = {landmark.lesson for landmark in LANDMARKS if landmark.lesson}
+    linked_lessons |= {lesson for milestone in MILESTONES for lesson in milestone.lessons}
+    linked_modules |= {lesson.split("/")[0] for lesson in linked_lessons}
+    modules = {m["id"]: m["title"] for m in course["modules"] if m["id"] in linked_modules}
+    lessons = {
+        lesson["id"]: lesson["title"]
+        for m in course["modules"]
+        for lesson in m["lessons"]
+        if lesson["id"] in linked_lessons
+    }
+    return modules, lessons
+
+
 def build_field() -> dict:
+    module_titles, lesson_titles = course_titles()
     return {
         "rings": [asdict(ring) for ring in RINGS],
         "landmarks": [asdict(landmark) for landmark in LANDMARKS],
         "milestones": [asdict(milestone) for milestone in MILESTONES],
         "winters": list(WINTERS),
+        "module_titles": module_titles,
+        "lesson_titles": lesson_titles,
     }
 
 

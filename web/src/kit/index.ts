@@ -67,3 +67,4 @@ export {
 } from './flow-layout';
 export { default as Quiz } from './Quiz.svelte';
 export { default as Scrolly } from './Scrolly.svelte';
+export { readToken, kindColor, onThemeChange } from './canvas';
