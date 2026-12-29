@@ -2,7 +2,7 @@
 
     uv run python -m lessons.m02_neural_networks.l06_sequences.train
 
-About 2 minutes in total on 4 CPU cores, no GPU. Downloads Tiny Shakespeare
+Two to four minutes in total on 4 CPU cores, no GPU. Downloads Tiny Shakespeare
 once (1.1 MB) into .cache/ and saves the three models to
 .cache/m02_l06_sequences.pt. `export.py` turns that checkpoint into the files
 the page loads.

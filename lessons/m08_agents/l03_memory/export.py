@@ -5,8 +5,8 @@
 Writes to web/public/data/m08_agents/l03_memory/. Running it twice gives identical files.
 
 The runs come from ``recordings.json`` (see ``record.py``). This script does not load a
-model. It checks the recording against today's code (every tool result, every block of
-every context) and refuses to export if they disagree.
+model. It checks the recording against today's code (tool results, block sizes and
+roles, the limit) and refuses to export if they disagree.
 """
 
 from __future__ import annotations
@@ -109,12 +109,31 @@ def to_messages(transcript: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def calls_before_overflow(turn: dict[str, Any]) -> list[dict[str, Any]]:
+    """The calls of the last turn that were sent before the one that did not fit.
+
+    The first recording did not keep them (``record.py`` does now). They follow from the
+    context that overflowed: every assistant message of the turn in progress was the reply
+    to a call that was sent exactly the blocks before it.
+    """
+    if turn["calls"]:
+        return turn["calls"]
+    blocks = turn["overflow"]["blocks"]
+    start = max(index for index, block in enumerate(blocks) if block["kind"] == "user")
+    return [
+        {"blocks": blocks[:index], "inputTokens": sum(b["tokens"] for b in blocks[:index])}
+        for index in range(start + 1, len(blocks))
+        if blocks[index]["kind"] == "assistant"
+    ]
+
+
 def to_run(run: dict[str, Any]) -> dict[str, Any]:
     title, takeaway = NOTES[run["policy"]]
     calls: list[dict[str, Any]] = []
     overflow = None
     for turn in run["turns"]:
-        for call in turn["calls"]:
+        sent = calls_before_overflow(turn) if "overflow" in turn else turn["calls"]
+        for call in sent:
             calls.append({"turn": turn["turn"], **call})
         if "overflow" in turn:
             blocks = turn["overflow"]["blocks"]

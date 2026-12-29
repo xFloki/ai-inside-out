@@ -1,7 +1,8 @@
 """BM25 from scratch: rank documents by the words they share with the query.
 
-The variant is the one Lucene, Elasticsearch and OpenSearch use (Okapi BM25 with an IDF that
-can never go negative). For a query q and a document d:
+This is Okapi BM25 with Lucene's IDF, which can never go negative. Lucene itself, and with it
+Elasticsearch and OpenSearch, leaves out the constant factor (k1 + 1): the scores are smaller, the
+ranking is the same. For a query q and a document d:
 
     score(q, d) = sum over the distinct query terms t that occur in d of
 
@@ -13,7 +14,7 @@ N is the number of documents, df(t) the number of documents that contain t, tf(t
 often t occurs in d, len(d) the number of tokens in d and avgdl the mean of len(d).
 Defaults: k1 = 1.2, b = 0.75.
 
-The tokeniser is deliberately plain, and the browser version of this lesson copies it exactly:
+The tokenizer is deliberately plain, and the browser version of this lesson copies it exactly:
 lowercase the text, then take every run of the characters a-z and 0-9. "E-417" becomes
 ["e", "417"], "Wednesdays" stays "wednesdays". No stemming, no stop-word list.
 
@@ -25,7 +26,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 import numpy as np
 
@@ -45,10 +46,17 @@ class BM25:
     """An index over ``texts`` that scores them against a query."""
 
     # region: index
-    def __init__(self, texts: Sequence[str], k1: float = 1.2, b: float = 0.75) -> None:
+    def __init__(
+        self,
+        texts: Sequence[str],
+        k1: float = 1.2,
+        b: float = 0.75,
+        tokenizer: Callable[[str], list[str]] = tokenize,
+    ) -> None:
+        self.tokenizer = tokenizer  # the same function must split documents and queries
         self.k1 = k1  # how quickly repeating a term stops helping
-        self.b = b  # how strongly long documents are penalised (0 = not at all)
-        self.term_counts = [Counter(tokenize(text)) for text in texts]  # tf(t, d)
+        self.b = b  # how strongly long documents are penalized (0 = not at all)
+        self.term_counts = [Counter(tokenizer(text)) for text in texts]  # tf(t, d)
         self.doc_len = np.array([sum(c.values()) for c in self.term_counts])  # (n_docs,)
         self.avgdl = float(self.doc_len.mean())
         self.n_docs = len(texts)
@@ -69,7 +77,7 @@ class BM25:
         counts = self.term_counts[doc]
         norm = self.k1 * (1 - self.b + self.b * self.doc_len[doc] / self.avgdl)
         contributions = {}
-        for term in dict.fromkeys(tokenize(query)):  # distinct terms, in query order
+        for term in dict.fromkeys(self.tokenizer(query)):  # distinct terms, in query order
             tf = counts.get(term, 0)
             contributions[term] = self.idf(term) * tf * (self.k1 + 1) / (tf + norm)
         return contributions

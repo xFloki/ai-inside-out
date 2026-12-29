@@ -23,7 +23,7 @@ from lessons.common.seeds import seed_everything
 
 # region: layer_norm
 class LayerNorm(nn.Module):
-    """Rescale every token's vector to mean 0 and variance 1, then apply a learned gain and bias."""
+    """Rescale each token's vector to mean 0, variance 1. Then a learned gain and bias."""
 
     def __init__(self, d_model: int, eps: float = 1e-5):
         super().__init__()
@@ -82,7 +82,7 @@ class Attention(nn.Module):
 
 # region: mlp
 class MLP(nn.Module):
-    """Two linear layers with a non-linearity between them, applied to every token separately."""
+    """Two linear layers with GELU between them, applied to each token separately."""
 
     def __init__(self, d_model: int):
         super().__init__()
@@ -98,7 +98,7 @@ class MLP(nn.Module):
 
 # region: block
 class Block(nn.Module):
-    """One transformer block (pre-norm). ``causal=True`` is a GPT block, ``False`` a BERT block."""
+    """One pre-norm transformer block. ``causal=True`` is GPT, ``False`` an encoder."""
 
     def __init__(self, d_model: int, n_head: int, causal: bool = True):
         super().__init__()
@@ -109,7 +109,7 @@ class Block(nn.Module):
         self.mlp = MLP(d_model)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:  # (B, T, d_model) in and out
-        x = x + self.attn(self.ln_1(x), causal=self.causal)  # tokens exchange information
+        x = x + self.attn(self.ln_1(x), causal=self.causal)  # tokens talk
         x = x + self.mlp(self.ln_2(x))  # each token digests what it got
         return x
 

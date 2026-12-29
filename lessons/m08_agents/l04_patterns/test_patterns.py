@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
+from types import SimpleNamespace
+
 import pytest
 
 from lessons.common.export import read_json
 from lessons.common.llm import ScriptedLLM
 from lessons.m08_agents.l04_patterns import export
+from lessons.m08_agents.l04_patterns.async_sections import sections_async
 from lessons.m08_agents.l04_patterns.patterns import (
     chain,
     evaluate_optimize,
@@ -165,3 +169,26 @@ def test_export_is_reproducible_and_every_step_has_a_node(tmp_data_dir):
         for run in pattern["runs"]:
             assert all(step["node"] in ids for step in run["steps"])
             assert run["summary"]["calls"] == sum(s["kind"] == "llm" for s in run["steps"])
+
+
+def test_async_sections_start_every_call_before_any_answer_arrives():
+    started, all_started = [], asyncio.Event()
+
+    async def create(*, messages, **_):
+        started.append(messages[0]["content"])
+        if len(started) == 3:
+            all_started.set()
+        await asyncio.wait_for(all_started.wait(), timeout=1)  # one by one, this would time out
+        return SimpleNamespace(content=[SimpleNamespace(type="text", text=messages[0]["content"])])
+
+    client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    sections = {"a": "A {input}", "b": "B {input}", "c": "C {input}"}
+    review = asyncio.run(sections_async(client, "code", sections))
+    assert review == "a: A code\nb: B code\nc: C code"
+
+
+def test_a_run_that_hits_the_round_cap_does_not_end_at_the_accepted_text():
+    ends = {(p["id"], r["id"]): r["end"] for p in export.build()["patterns"] for r in p["runs"]}
+    assert ends["evaluate", "encryption"] == "stop"
+    assert ends["evaluate", "offline"] == "out"
+    assert ends["chain", "vague"] == "stop"

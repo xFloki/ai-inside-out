@@ -1,0 +1,161 @@
+---
+title: Convolutional networks
+summary: A small filter slides over an image and marks where its pattern occurs. Stack such layers and a network reads handwriting with 9,098 parameters.
+module: m02_neural_networks
+order: 5
+block: B08
+level: core
+prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { Term, Callout, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import DigitLab from '@lessons/m02_neural_networks/l05_cnn/DigitLab.svelte';
+import FilterSlide from '@lessons/m02_neural_networks/l05_cnn/FilterSlide.svelte';
+
+Draw a digit. The network below has never seen your handwriting and has only 9,098 <Term id="parameter">parameters</Term>, yet it usually reads what you wrote. It does not look at the image as a whole. So what is each of those small maps looking for?
+
+<DigitLab client:visible />
+
+## The idea in one sentence
+
+A convolutional layer slides the same small filter over every position of an image, so a pattern learned once is found wherever it appears, and stacked layers build large patterns out of small ones.
+
+## Intuition
+
+Take a 5 × 5 image that is dark (0) in its two left columns and bright (1) in the other three. It contains one thing worth noticing: a vertical edge.
+
+Now take a **filter**, a 3 × 3 grid of weights. This one has -1 in its left column, 0 in the middle and 1 on the right. Lay it over the top-left 3 × 3 patch of the image, multiply each pixel by the weight on top of it, and add the nine products:
+
+$$
+\underbrace{(0)(-1) + (0)(0) + (1)(1)}_{\text{each of the three rows}} \;\times 3 = 3
+$$
+
+The patch is dark on the left and bright on the right, exactly what the filter rewards, so the sum is large. Slide the filter one pixel to the right. Each row of the patch is now 0, 1, 1, and the sum is still 3. Slide once more: the patch is bright everywhere, the -1 column cancels the 1 column, and the sum is 0.
+
+Do that at all nine positions and you get a 3 × 3 grid of sums, the **feature map**: 3, 3, 0 in every row. It is a map of where the filter's pattern is. Turn the filter a quarter turn so that it looks for horizontal edges, and the same image gives a feature map of nine zeros. There are none to find.
+
+That is the whole operation. A filter is a question about a small patch, and the feature map holds the answer for every patch.
+
+## Inside
+
+**Step 1: slide.** For a filter with weights $w$ and a bias $b$, the feature map at row $i$, column $j$ is
+
+$$
+y_{i,j} = \sum_{u=0}^{2} \sum_{v=0}^{2} x_{i+u,\,j+v} \, w_{u,v} + b
+$$
+
+In words: nine multiplications and one sum per position, as in the example, plus one bias. The scene below does it 676 times on a real digit. A 3 × 3 filter fits at 26 positions along each side of a 28 × 28 image, so the map is 26 × 26. The network adds a border of zeros around the image (**padding**) so that its maps stay 28 × 28.
+
+<FilterSlide client:visible />
+
+**Step 2: share the weights.** The filter has the same nine weights at every position. That is the difference from the <Term id="mlp">MLP</Term> of the earlier lesson, where every input has its own weight to every <Term id="neuron">neuron</Term>. The first layer of this network has 8 filters, so 8 × 9 weights and 8 biases: 80 parameters. A fully connected layer from the same 784 pixels to the same 6,272 outputs would need 4,923,520. And because the weights are shared, a stroke detector learned in one corner of the image works in every other corner.
+
+An edge that goes the other way, from bright to dark, gives -3. In the scene such places are blue: the filter found the opposite of its pattern.
+
+**Step 3: keep the matches.** Each sum goes through ReLU, the <Term id="activation-function">activation function</Term> that turns negative values into 0. What is left says "the pattern is here, this strongly", or nothing.
+
+**Step 4: pool.** **Max pooling** cuts each map into 2 × 2 blocks and keeps the largest value of each. A 28 × 28 map becomes 14 × 14. The map now says "the pattern was found somewhere in this block" and forgets exactly where, which makes the answer more tolerant to a stroke that moved by a pixel.
+
+**Step 5: stack.** The 8 pooled maps are the 8 input **channels** of the second layer (the gray image has one channel; a color photo has three). The second layer has 16 filters that slide over all 8 channels at once. Each has 3 × 3 weights per input map, 72 in all, so it can ask for combinations: "a top edge here and a right edge next to it" is a corner. One value of a second-layer map depends on an 8 × 8 area of the original image. That is how small patterns compose into larger ones. Switch the piece at the top to "After pooling" and you see the 16 final maps of 7 × 7.
+
+**Step 6: decide.** Those 16 × 7 × 7 = 784 numbers go into one ordinary linear layer that produces 10 <Term id="logit">logits</Term>, one per digit, and <Term id="softmax">softmax</Term> turns them into probabilities.
+
+Nobody designed the 24 filters. They started as random numbers and were shaped by <Term id="backpropagation">backpropagation</Term>, like every other weight. Look at filter 7 in the piece: its top row is positive and its bottom row negative, so it fires along the lower edge of each stroke. The network found an edge detector because edges were useful. Map 4 does the opposite: its weights are almost all negative and its bias is +0.48, so it lights up where there is no ink. A positive bias is why some maps glow faintly on an empty background.
+
+## Code
+
+The loop from the example, with nothing hidden. One patch in, one number out:
+
+<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="correlate" />
+
+A layer runs that loop once per filter and per input map. Notice the shape of `weight`: every filter has one 3 × 3 slice for each input channel.
+
+<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="conv2d" />
+
+ReLU is one line, and pooling is a reshape and a `max`:
+
+<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/conv.py" region="relu_pool" />
+
+### With real libraries
+
+In PyTorch the whole network is four layers. The tests check that `conv2d` above and `nn.Conv2d` give the same numbers.
+
+<CodeFromRepo file="lessons/m02_neural_networks/l05_cnn/model.py" region="model" />
+
+Trained for 6 <Term id="epoch">epochs</Term> (6 passes over the 60,000 MNIST training digits, 26 seconds on 4 CPU cores, no GPU), it classifies 98.61% of the 10,000 test digits correctly. The 139 it gets wrong include some it is very sure about: press "Show a mistake" in the piece.
+
+## Pitfalls
+
+- **"Convolution" here is not the convolution of a math textbook.** That one flips the filter before sliding it. Deep learning libraries do not flip: strictly, they compute a cross-correlation. Since the weights are learned, the flip would change nothing.
+- **A convolutional network is not shift-proof.** The feature maps move with the digit, but the last linear layer has a separate weight for every position. On test digits moved 2 pixels to the right this network is still right 97.8% of the time, at 4 pixels 91.3%, at 6 pixels 57.9%. Even that is not all pooling's doing: the training digits were moved at random by up to 2 pixels, so the network practiced for this. That is why the piece centers your drawing first, as MNIST digits are centered.
+- **It always answers.** Softmax makes the ten probabilities sum to 1, whatever the input. Clear the pad: for a blank image the network says "1" with 71%. A confident answer is not evidence that the question made sense.
+- **Check the output size.** With padding $p$ and stride $s$ (how far the filter moves per step), a side of length $n$ becomes $\lfloor (n + 2p - 3)/s \rfloor + 1$ for a 3 × 3 filter, with the division rounded down. Most shape errors in a CNN come from getting this wrong before the linear layer.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="cnn-shift"
+  question="Load the MNIST digit 7 in the piece at the top and drag Shift to +8 px. What does the network say now?"
+  options={[
+    'Still 7, with full confidence',
+    '5, with high confidence',
+    'Every digit gets about 10%',
+  ]}
+  answer={1}
+  explain="It says 5 with about 97%. The feature maps slide along with the digit, but the last layer learned where the parts of a 7 usually are, and they are no longer there."
+  explanations={[
+    'It holds up to +6 px, where 7 still gets 86%. At +7 px the answer flips to 5 with 74%, and at +8 px it is 97% sure of it.',
+    '',
+    'A wrong answer is rarely an unsure one: softmax happily puts 97% on the wrong digit.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="cnn-params"
+  question="The first layer has 8 filters of 3 × 3 on a one-channel image. If the image were 280 × 280 instead of 28 × 28, how many parameters would that layer have?"
+  options={['80', '800', '8,000']}
+  answer={0}
+  explain="Still 8 × 9 weights and 8 biases. A filter's size does not depend on the size of the image it slides over."
+  explanations={[
+    '',
+    'The count does not grow with the image: the same nine weights are reused at every position.',
+    'The count does not grow with the image: the same nine weights are reused at every position.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="cnn-feature-map"
+  question="In the sliding scene, the vertical-edge filter sits on a patch that is bright everywhere (all nine pixels are 1). What is the output?"
+  options={['9', '3', '0']}
+  answer={2}
+  explain="The left column contributes -3, the right column +3, the middle 0. A filter that looks for a change answers 0 where nothing changes."
+  explanations={[
+    'That would be a filter of nine ones, which measures brightness.',
+    'That is the output on the edge itself, where the left column of the patch is dark.',
+    '',
+  ]}
+/>
+
+<Exercise title="Count the multiplications" difficulty="practice">
+  How many multiplications does the first layer do for one 28 × 28 image, with padding? And the second layer, on its 14 × 14 input?
+
+  <Fragment slot="hint">Positions × filters × weights per filter.</Fragment>
+  <Fragment slot="solution">
+    Layer 1: 784 positions × 8 filters × 9 weights = 56,448 (a few less at the border, where
+    part of the filter lies on zeros). Layer 2: 196 positions × 16 filters × 72 weights =
+    225,792. The second layer costs four times as much although its maps are four times smaller,
+    because each of its filters reads all 8 input maps.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Yann LeCun, Léon Bottou, Yoshua Bengio and Patrick Haffner, _Gradient-Based Learning Applied to Document Recognition_ (1998). The paper that introduced MNIST and LeNet-5, the ancestor of the network on this page.
+- Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton, _ImageNet Classification with Deep Convolutional Neural Networks_ (2012). The same idea with 60 million parameters and GPUs: the result that started the deep learning decade.
+- Matthew Zeiler and Rob Fergus, _Visualizing and Understanding Convolutional Networks_ (2013), [arXiv:1311.2901](https://arxiv.org/abs/1311.2901). What the filters of each layer of a large network respond to, from edges up to faces.

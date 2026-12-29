@@ -58,7 +58,7 @@
   let custom = $state<{ m: Mat2; t: number } | null>(null);
 
   // One step per preset after the identity: fold back, then apply the next matrix.
-  const tl = new Timeline({ duration: 10, steps: NAMES.slice(1) });
+  const tl = new Timeline({ duration: 12, steps: NAMES.length - 1 });
   const uid = $props.id();
 
   onMount(async () => {
@@ -73,22 +73,27 @@
   const scale = $derived(planeScale(size, RANGE));
 
   const matrixOf = (index: number): Mat2 => presets[index]?.matrix ?? IDENTITY;
+  $effect(() => {
+    if (custom && custom.t !== tl.t) custom = null;
+  });
   const live = $derived(custom && custom.t === tl.t ? custom.m : null);
 
   const shown = $derived.by((): Mat2 => {
     if (live) return live;
     const from = matrixOf(tl.step);
     const to = matrixOf(tl.step + 1);
-    if (tl.step === 0) return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.08, 0.9)));
-    if (tl.stepT <= 0.32) return blendFromIdentity(from, 1 - easeInOut(phase(tl.stepT, 0, 0.3)));
-    return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.36, 0.92)));
+    if (tl.step === 0) return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.06, 0.6)));
+    if (tl.stepT <= 0.24) return blendFromIdentity(from, 1 - easeInOut(phase(tl.stepT, 0, 0.22)));
+    return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.26, 0.62)));
   });
 
   // Which preset the picture is showing (or heading to), for the keys and the description.
   const boundary = $derived(Math.round(tl.t / tl.stepDuration));
   const atRest = $derived(Math.abs(tl.t / tl.stepDuration - boundary) < 1e-6);
-  // In the first third of a step the previous matrix is being undone.
-  const folding = $derived(!atRest && tl.step > 0 && tl.stepT <= 0.34);
+  // In the first quarter of a step the previous matrix is being undone.
+  const folding = $derived(!atRest && tl.step > 0 && tl.stepT <= 0.25);
+  // The last third of a step holds still, so the description can be read next to the result.
+  const arrived = $derived(atRest || (!folding && tl.stepT >= 0.62));
   const presetIndex = $derived(atRest ? boundary : folding ? tl.step : tl.step + 1);
   const selected = $derived<Name | 'Custom'>(live ? 'Custom' : NAMES[presetIndex]);
   const description = $derived(
@@ -96,17 +101,22 @@
       ? 'Your own matrix. Its two columns are the two arrows you can drag.'
       : folding
         ? 'Undoing it: every point slides back to where it started.'
-        : (presets[presetIndex]?.description ?? ''),
+        : arrived
+          ? (presets[presetIndex]?.description ?? '')
+          : `Applying ${NAMES[presetIndex]}: watch the two blue arrows.`,
   );
 
   const det = $derived(determinant(shown));
   const image = $derived(apply(shown, probe));
+  // v and Mv share a tip near the identity: one label is enough there.
+  const apart = $derived(Math.hypot(image[0] - probe[0], image[1] - probe[1]));
+  // After a flip the columns swap sides, and so do their labels.
+  const side = $derived(det < 0 ? -1 : 1);
   const c1 = $derived(columnOf(shown, 0));
   const c2 = $derived(columnOf(shown, 1));
 
   const areaNote = $derived.by(() => {
-    if (Math.abs(det) < 0.005)
-      return 'Determinant 0: the plane is flattened onto a line, and no matrix can undo that.';
+    if (Math.abs(det) < 0.005) return 'Determinant 0: no matrix can undo this.';
     const flipped = det < 0 ? ' The sign is negative because the plane has been flipped over.' : '';
     return `Every area is multiplied by ${fmt(Math.abs(det))}.${flipped}`;
   });
@@ -141,15 +151,11 @@
   const colorI = kindVar('param');
   const colorJ = kindMix('param', 0.62);
 
+  /** Jumps straight to a preset: the film is for the play button. */
   function choose(name: Name) {
     custom = null;
-    const index = NAMES.indexOf(name);
-    if (index === 0) {
-      tl.reset();
-    } else {
-      tl.goToStep(index - 1);
-      tl.next();
-    }
+    tl.pause();
+    tl.seek(NAMES.indexOf(name) * tl.stepDuration);
   }
 
   function setColumn(j: 0 | 1, v: Vec2) {
@@ -210,7 +216,7 @@
                 color="var(--text-3)"
                 width={1.75}
                 dashed
-                label="v"
+                label={apart > 0.5 ? 'v' : undefined}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -218,7 +224,7 @@
                 x2={scale.x(image[0])}
                 y2={scale.y(image[1])}
                 color={kindVar('vector')}
-                label="Mv"
+                label={apart < 0.01 ? 'v = Mv' : 'Mv'}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -227,6 +233,8 @@
                 y2={scale.y(c2[1])}
                 color={colorJ}
                 width={3}
+                label="col 2"
+                labelSide={side === 1 ? -1 : 1}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -235,6 +243,8 @@
                 y2={scale.y(c1[1])}
                 color={colorI}
                 width={3}
+                label="col 1"
+                labelSide={side}
               />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />
@@ -263,21 +273,23 @@
           >
             <span class="name">M =</span>
             <span class="bracket">
-              <span style:color={colorI}>{num(shown[0][0])}</span>
-              <span style:color={colorJ}>{num(shown[0][1])}</span>
-              <span style:color={colorI}>{num(shown[1][0])}</span>
-              <span style:color={colorJ}>{num(shown[1][1])}</span>
+              <span class="entry" style:--mark={colorI}>{num(shown[0][0])}</span>
+              <span class="entry" style:--mark={colorJ}>{num(shown[0][1])}</span>
+              <span class="entry" style:--mark={colorI}>{num(shown[1][0])}</span>
+              <span class="entry" style:--mark={colorJ}>{num(shown[1][1])}</span>
             </span>
           </div>
           <p class="hint">
-            The <b style:color={colorI}>first column</b> is where (1, 0) lands. The
-            <b style:color={colorJ}>second column</b> is where (0, 1) lands.
+            The <b class="tag" style:--mark={colorI}>first column</b> is where (1, 0) lands. The
+            <b class="tag" style:--mark={colorJ}>second column</b> is where (0, 1) lands.
           </p>
           <p class="eq">
-            M<b>v</b> = {num(probe[0])} · <span style:color={colorI}>{vecLabel(c1)}</span> + {num(
-              probe[1],
-            )} ·
-            <span style:color={colorJ}>{vecLabel(c2)}</span>
+            M<b>v</b> = {num(probe[0])} ·
+            <span class="entry" style:--mark={colorI}>{vecLabel(c1)}</span>
+            <span class="term">
+              + {num(probe[1])} ·
+              <span class="entry" style:--mark={colorJ}>{vecLabel(c2)}</span>
+            </span>
           </p>
           <p class="eq">= <strong>{vecLabel(image)}</strong></p>
           <p class="note">{description}</p>
@@ -357,6 +369,23 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+  /* Numbers and words stay in the text color; a mark in the column's color says which. */
+  .entry {
+    padding-bottom: 1px;
+    border-bottom: 2px solid var(--mark);
+  }
+  .tag {
+    white-space: nowrap;
+  }
+  .tag::before {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.35em;
+    border-radius: 2px;
+    background: var(--mark);
+  }
   .hint,
   .note {
     margin: var(--sp-3) 0 0;
@@ -372,11 +401,15 @@
     margin: var(--sp-3) 0 0;
     line-height: 1.5;
   }
+  .term {
+    white-space: nowrap;
+  }
   .eq + .eq {
     margin-top: 0;
   }
   .eq strong {
-    color: var(--c-vector);
+    padding-bottom: 1px;
+    border-bottom: 2px solid var(--c-vector);
     font-size: var(--fs-3);
   }
 </style>

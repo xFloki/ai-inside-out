@@ -7,7 +7,7 @@
   import { visibility, type Family } from './stream';
 
   const SOURCE = ['the', 'cat', 'sat'];
-  const TARGET = ['le', 'chat', 's’est', 'assis'];
+  const TARGET = ['le', 'chat', 'est', 'assis'];
   const FAMILIES: { value: Family; label: string }[] = [
     { value: 'encoder', label: 'Encoder' },
     { value: 'decoder', label: 'Decoder' },
@@ -20,7 +20,7 @@
     },
     decoder: {
       examples: 'GPT, Llama',
-      text: 'Causal mask. Each token reads only itself and what came before, so every position can be trained to predict its next token, and the model can write by repeating that step. This is the family of today’s large language models.',
+      text: 'Causal mask. Each token reads only itself and what came before, so every position can be trained to predict its next token, and the model can write by repeating that step. Most large language models are of this family (as of December 2026).',
     },
     'encoder-decoder': {
       examples: 'the original Transformer, T5, Whisper',
@@ -29,7 +29,10 @@
   };
 
   let family = $state<Family>('decoder');
-  let row = $state<number | null>(null);
+  // The row being read: the one under the pointer, otherwise the one last tapped or focused.
+  let hover = $state<number | null>(null);
+  let pinned = $state<number | null>(null);
+  const row = $derived(hover ?? pinned);
 
   const tokens = $derived(
     family === 'encoder-decoder' ? [...SOURCE, ...TARGET] : [...SOURCE, 'down'],
@@ -38,6 +41,16 @@
   const cells = $derived(visibility(family, nSource, tokens.length - nSource));
   const open = $derived(cells.flat().filter((c) => c.open).length);
   const reads = $derived(row === null ? [] : tokens.filter((_, col) => cells[row!][col].open));
+
+  // In the encoder-decoder view a narrow empty track separates the two sentences, in both
+  // directions. `track` is the grid line of token i, counted after the label track.
+  const split = $derived(family === 'encoder-decoder');
+  const track = (i: number) => i + 2 + (split && i >= nSource ? 1 : 0);
+  const tracks = $derived(
+    tokens.flatMap((_, i) =>
+      split && i === nSource ? ['0.5rem', 'var(--cell)'] : ['var(--cell)'],
+    ),
+  );
 </script>
 
 <Piece
@@ -45,45 +58,60 @@
   title="Three families, one block"
   data="illustrative"
   width="text"
-  prompt="Switch between the three families. Point at a row to see what that token is allowed to read."
+  prompt="Switch between the three families. Point at or tap a row to see what that token is allowed to read."
+  source="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
   onreset={() => {
     family = 'decoder';
-    row = null;
+    hover = null;
+    pinned = null;
   }}
 >
   <div class="layout">
     <div
       class="grid"
-      style:--n={tokens.length}
-      role="img"
+      style:grid-template-columns={`auto ${tracks.join(' ')}`}
+      style:grid-template-rows={`3.2rem ${tracks.join(' ')}`}
+      role="group"
       aria-label={`Visibility for the ${family} family: ${open} of ${tokens.length * tokens.length} cells are open.`}
-      onpointerleave={() => (row = null)}
+      onpointerleave={() => (hover = null)}
     >
-      <span></span>
       {#each tokens as t, col (col)}
-        <span class="col-label" class:is-target={col >= nSource}>{t}</span>
+        <span class="col-label" class:is-target={col >= nSource} style:grid-column={track(col)}>
+          {t}
+        </span>
       {/each}
       {#each cells as line, r (r)}
-        <span
+        <button
+          type="button"
           class="row-label"
           class:is-target={r >= nSource}
           class:is-on={row === r}
-          onpointerenter={() => (row = r)}
+          style:grid-row={track(r)}
+          aria-label={`${tokens[r]} may read: ${tokens.filter((_, col) => line[col].open).join(', ')}`}
+          onpointerenter={(event) => {
+            if (event.pointerType === 'mouse') hover = r;
+          }}
+          onfocus={() => (pinned = r)}
+          onclick={() => (pinned = r)}
         >
           {tokens[r]}
-        </span>
+        </button>
         {#each line as cell, col (col)}
           <span
             class={`cell ${cell.via}`}
             class:is-dim={row !== null && row !== r}
-            class:is-split-left={family === 'encoder-decoder' && col === nSource}
-            class:is-split-top={family === 'encoder-decoder' && r === nSource}
+            style:grid-row={track(r)}
+            style:grid-column={track(col)}
+            role="presentation"
+            onpointerdown={() => (pinned = r)}
             style:background={cell.via === 'self'
               ? kindMix('attention', 0.75)
               : cell.via === 'cross'
                 ? kindMix('attention', 0.22)
                 : undefined}
-            onpointerenter={() => (row = r)}
+            onpointerenter={(event) => {
+              if (event.pointerType === 'mouse') hover = r;
+            }}
           ></span>
         {/each}
       {/each}
@@ -98,7 +126,9 @@
           <li><span class="key cross"></span>may read (cross-attention)</li>
         {/if}
         {#if family !== 'encoder'}
-          <li><span class="key none"></span>masked</li>
+          <li>
+            <span class="key none"></span>{split ? 'cannot read' : 'masked'}
+          </li>
         {/if}
       </ul>
     </div>
@@ -113,7 +143,7 @@
     <Readout
       label={row === null ? 'reads from' : `“${tokens[row]}” reads`}
       value={row === null ? '–' : reads.join(' ')}
-      hint={row === null ? 'point at a row' : undefined}
+      hint={row === null ? 'point at or tap a row' : undefined}
     />
   {/snippet}
 
@@ -124,7 +154,8 @@
       options={FAMILIES}
       onchange={(v) => {
         family = v;
-        row = null;
+        hover = null;
+        pinned = null;
       }}
     />
   {/snippet}
@@ -140,17 +171,13 @@
   .grid {
     --cell: 1.9rem;
     display: grid;
-    grid-template-columns: auto repeat(var(--n), var(--cell));
-    grid-auto-rows: var(--cell);
     gap: 3px;
     align-items: center;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
   }
-  .grid > span:first-child {
-    grid-row: 1;
-  }
   .col-label {
+    grid-row: 1;
     align-self: end;
     justify-self: center;
     writing-mode: vertical-rl;
@@ -159,15 +186,20 @@
     color: var(--text-2);
     white-space: nowrap;
   }
-  .grid {
-    grid-template-rows: 3.2rem;
-  }
   .row-label {
+    grid-column: 1;
     justify-self: end;
-    padding-right: var(--sp-1);
+    padding: 0 var(--sp-1) 0 0;
+    border: 0;
+    background: none;
+    font: inherit;
     color: var(--text-2);
     white-space: nowrap;
-    cursor: default;
+    cursor: pointer;
+  }
+  .row-label:focus-visible {
+    outline: var(--focus);
+    outline-offset: 1px;
   }
   .row-label.is-on {
     color: var(--text);
@@ -194,12 +226,6 @@
   }
   .cell.is-dim {
     opacity: 0.35;
-  }
-  .cell.is-split-left {
-    margin-left: 5px;
-  }
-  .cell.is-split-top {
-    margin-top: 5px;
   }
   .about p {
     margin: 0 0 var(--sp-3);

@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Readout } from '@kit';
+  import { Piece, Readout, Slider } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import HeatCanvas from './HeatCanvas.svelte';
@@ -43,7 +43,7 @@
   id="learned-positions"
   title="How alike are two positions?"
   data="real"
-  prompt="Move along the bright diagonal of the right map, then away from it. Then look at its first row."
+  prompt="Tap or point at the bright diagonal of the right map, then away from it. Or set two positions with the sliders: try 20 and 21, then 20 and 60, then 0 and anything."
   source="lessons/m04_transformer/l03_position/gpt2_positions.py"
   onreset={() => (hover = { row: 20, col: 21 })}
 >
@@ -70,12 +70,20 @@
               aria-hidden="true"
             ></span>
           </div>
+          <p class="ends" aria-hidden="true">
+            <span>0</span><span>position</span><span>{file.n_positions - 1}</span>
+          </p>
         </figure>
       {/each}
     </div>
+    <p class="ramp">
+      <span>0 or less</span><span class="ramp-bar" aria-hidden="true"></span><span>1</span>
+      cosine similarity
+    </p>
     <p class="axes">
-      Rows and columns are positions 0 to {file.n_positions - 1}. Brighter means the two position
-      vectors point in more similar directions (cosine similarity, {file.d_model} dimensions).
+      Rows (from the top) and columns (from the left) are positions 0 to {file.n_positions - 1}.
+      Brighter means the two position vectors point in more similar directions (cosine similarity, {file.d_model}
+      dimensions).
     </p>
   {/if}
 
@@ -88,15 +96,38 @@
       />
       <Readout
         label="sinusoidal"
-        value={fmt(file.sinusoidal[hover.row][hover.col], 2)}
+        value={fmt(file.sinusoidal[hover.row][hover.col], 3)}
         kind="vector"
       />
       <Readout
         label="GPT-2 learned"
-        value={fmt(file.learned[hover.row][hover.col], 2)}
+        value={fmt(file.learned[hover.row][hover.col], 3)}
         kind="vector"
       />
     {/if}
+  {/snippet}
+
+  {#snippet controls()}
+    <Slider
+      label="First position (row)"
+      value={hover.row}
+      min={0}
+      max={(file?.n_positions ?? 64) - 1}
+      step={1}
+      format={(v) => String(v)}
+      kind="vector"
+      oninput={(v) => (hover = { row: v, col: hover.col })}
+    />
+    <Slider
+      label="Second position (column)"
+      value={hover.col}
+      min={0}
+      max={(file?.n_positions ?? 64) - 1}
+      step={1}
+      format={(v) => String(v)}
+      kind="vector"
+      oninput={(v) => (hover = { row: hover.row, col: v })}
+    />
   {/snippet}
 </Piece>
 
@@ -128,12 +159,43 @@
   }
   .cross {
     position: absolute;
-    width: 9px;
-    height: 9px;
-    margin: -5px 0 0 -5px;
-    border: 1.5px solid var(--text);
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border: 2px solid var(--text);
     border-radius: 50%;
+    box-shadow:
+      0 0 0 2px var(--surface),
+      inset 0 0 0 1.5px var(--surface);
     pointer-events: none;
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin: var(--sp-1) 0 0;
+    font-size: var(--fs-00);
+    color: var(--text-3);
+  }
+  .ramp {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0 0;
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .ramp-bar {
+    width: 7rem;
+    height: 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-chip);
+    background: linear-gradient(
+      to right,
+      var(--surface),
+      color-mix(in oklab, var(--c-vector) 90%, var(--surface))
+    );
   }
   .axes {
     margin: var(--sp-3) 0 0;

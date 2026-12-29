@@ -4,7 +4,7 @@
     uv run python -m lessons.m07_rag.l03_vector_search.benchmark --force    # measure again
 
 The data are 10,000 lines of Shakespeare embedded with all-MiniLM-L6-v2 (384 dimensions) and
-200 more lines used as queries. For every query the exact 10 nearest neighbours are the ground
+200 more lines used as queries. For every query the exact 10 nearest neighbors are the ground
 truth; recall@10 is the fraction of them an index returns.
 
 Cost is counted in distance computations per query, not in seconds: the count is the same on
@@ -129,7 +129,7 @@ def run_benchmark(
         if scaling:
             results["scaling"] = {"M": M, "ef": scaling_ef, "points": scaling}
 
-    # PQ: one index per code size. Recall of the raw estimate, and after exact re-ranking.
+    # PQ: one index per code size. Recall of the raw estimate, and after exact reranking.
     curve = []
     pq = None
     for pieces in pq_pieces:
@@ -178,14 +178,14 @@ def examples(
     count: int = 5,
     k: int = 5,
 ) -> list[dict]:
-    """A few queries in words: their true neighbours, and which ones cheap settings find."""
+    """A few queries in words: their true neighbors, and which ones cheap settings find."""
     exact = ExactIndex(vectors)
     out = []
     for query, text in zip(queries[:count], query_lines[:count]):
         ids, distances = exact.search(query, k)
         by_ivf = set(indexes["ivf"].search(query, k, nprobe=1)[0].tolist())
         by_hnsw = set(indexes["hnsw"].search(query, k, ef=10)[0].tolist())
-        neighbours = [
+        neighbors = [
             {
                 "text": lines[i],
                 "similarity": 1.0 - float(d) / 2.0,  # cosine, because the vectors are unit length
@@ -194,7 +194,7 @@ def examples(
             }
             for i, d in zip(ids, distances)
         ]
-        out.append({"query": text, "neighbours": neighbours})
+        out.append({"query": text, "neighbors": neighbors})
     return out
 
 
@@ -241,7 +241,7 @@ def main() -> None:
         print(
             f"  {p['bytes_per_vector']:>3} bytes ({p['compression']:>3.0f}x smaller)   "
             f"recall {p['recall']:.3f}   "
-            f"after exact re-ranking of the top {pq['rerank_depth']}: {p['recall_reranked']:.3f}"
+            f"after exact reranking of the top {pq['rerank_depth']}: {p['recall_reranked']:.3f}"
         )
     scaling = results["scaling"]
     print(f"\nHNSW cost as the index grows (M = {scaling['M']}, ef = {scaling['ef']})")
@@ -252,8 +252,8 @@ def main() -> None:
         )
     example = results["examples"][0]
     print(f"\nNearest lines to: {example['query']!r}")
-    for neighbour in example["neighbours"][:3]:
-        print(f"  {neighbour['similarity']:.3f}  {neighbour['text']}")
+    for neighbor in example["neighbors"][:3]:
+        print(f"  {neighbor['similarity']:.3f}  {neighbor['text']}")
 
 
 if __name__ == "__main__":

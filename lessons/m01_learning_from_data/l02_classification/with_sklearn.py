@@ -16,11 +16,14 @@ from lessons.m01_learning_from_data.l02_classification.logistic import train
 def fit_with_sklearn(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
     """Fit the same model with scikit-learn and return (w, b).
 
-    scikit-learn regularizes by default (it adds a penalty on large weights, the subject of the
-    next lesson). `alpha=0` switches the penalty off so that it solves exactly our problem.
-    Before scikit-learn 1.10 the argument was `C`, the inverse of `alpha`.
+    scikit-learn regularizes by default: it adds a penalty on large weights, the
+    subject of the next lesson. A penalty of 0 makes it solve exactly our problem.
+    The tight tolerance makes it run until the weights stop changing.
     """
-    model = LogisticRegression(alpha=0.0)
+    try:
+        model = LogisticRegression(alpha=0.0, tol=1e-10)  # scikit-learn 1.10 and later
+    except TypeError:
+        model = LogisticRegression(C=np.inf, tol=1e-10)  # older: C is 1 / alpha
     model.fit(X, y)
     return model.coef_[0], float(model.intercept_[0])
 

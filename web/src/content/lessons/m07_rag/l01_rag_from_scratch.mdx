@@ -1,0 +1,198 @@
+---
+title: RAG from scratch
+summary: A model cannot know a handbook it never read. Follow one question through chunking, embedding, retrieval and generation, over a real index, and see what changes in the answer.
+module: m07_rag
+order: 1
+block: B05
+level: core
+prerequisites:
+  - m00_start_here/l02_math_you_need
+  - m03_text_to_numbers/l03_sentence_embeddings
+  - m06_working_with_llms/l01_prompting
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, Exercise, CodeFromRepo } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import RagPipeline from '@lessons/m07_rag/l01_rag_from_scratch/RagPipeline.svelte';
+import HitRate from '@lessons/m07_rag/l01_rag_from_scratch/HitRate.svelte';
+
+A language model has never read your documents. Ask it about them anyway and it answers, fluently and wrongly. How do you get an answer that comes from the documents instead? Below, a small model is asked about a handbook it has never seen, with and without help.
+
+<RagPipeline client:visible />
+
+## The idea in one sentence
+
+<Term id="rag">Retrieval-augmented generation</Term> (RAG) finds the few pieces of your documents
+that are closest in meaning to the question, pastes them into the prompt, and lets the model answer
+from that text.
+
+## Intuition: an open-book exam
+
+The documents here are the handbook of Skerra Station, a marine research station that does not exist. We wrote its 24 pages for this course (in British English, as its imaginary authors would), so no model has seen them in training. Any correct answer has to come from the text.
+
+Ask the model what fault code E-417 means, and it says: "a communication error between the station's main computer and its external data transmission system." That is a <Term id="hallucination">hallucination</Term>: it reads well and it is invented. The handbook says E-417 means the generator failed to start. A closed-book exam tests memory, and the model has no memory of this handbook.
+
+So make it an open-book exam. Put the right page in front of the model, and it reads the answer off the page. The hard part is finding the right page, and matching words is not reliable. The question "How much has the ocean heated up near the station?" shares no important word with the text that answers it: "the surface water has warmed by 1.1 degrees".
+
+Embeddings help here. An <Term id="embedding">embedding</Term> model turns a text into a vector, and texts with similar meanings get vectors that point in similar directions. Take three chunks with made-up vectors of two numbers: $[1, 0]$, $[0, 1]$ and $[0.6, 0.8]$. A question with the vector $[1, 0]$ scores each chunk by the <Term id="dot-product">dot product</Term>: $1.0$, $0.0$ and $0.6$. Keep the best two: the first and the third chunk, in that order. The real pipeline does the same with 100 chunks and 384 numbers each: for the ocean question, the chunk about the warming water scores 0.594 and the runner-up 0.455.
+
+## Inside: four steps
+
+**1. Chunk.** A whole page is too coarse to retrieve: most of it is about something else. So you cut every document into <Term id="chunk">chunks</Term>, here windows of 80 words in which neighbors share 20. The overlap keeps a sentence of up to 20 words that falls on a boundary whole in at least one chunk; a longer one can still be cut. The 24 pages become 100 chunks. This happens once, before any question.
+
+**2. Embed.** The model `all-MiniLM-L6-v2` turns each chunk into a vector $\mathbf{e}_i$ of 384 numbers, scaled to length 1. The 100 vectors, stacked into a matrix $E$ of shape `(100, 384)`, are the entire index. When a question arrives, the same model turns it into a vector $\mathbf{q}$. That is the Embed stage of the scene above.
+
+**3. Retrieve.** The score of chunk $i$ is the <Term id="cosine-similarity">cosine similarity</Term> between its vector and the question's:
+
+$$
+s_i = \cos(\mathbf{q}, \mathbf{e}_i) = \frac{\mathbf{q} \cdot \mathbf{e}_i}{\lVert \mathbf{q} \rVert \, \lVert \mathbf{e}_i \rVert} = \mathbf{q} \cdot \mathbf{e}_i
+$$
+
+In plain words: multiply the two vectors number by number and add up. The division disappears because both lengths are 1. In the two-number example, $[1, 0] \cdot [0.6, 0.8] = 0.6$. One matrix product, $E\mathbf{q}$, scores all 100 chunks at once, and you keep the $k = 4$ highest.
+
+How often is the chunk with the answer among those four? The question set has 46 answerable questions, each with the sentence that answers it, so code can check. The questions come in three kinds: 12 _keyword_ questions hinge on an exact code or name, 22 _paraphrase_ questions use few of the handbook's words, and 12 _plain_ questions are neither.
+
+<HitRate client:visible />
+
+With $k = 4$ the evidence is retrieved for 89% of the questions; the best chunk alone is right for 70%.
+
+**4. Augment and generate.** The four chunks are written into the <Term id="prompt">prompt</Term>, numbered, above the question. A system prompt tells the model to use only these excerpts and to say so when they do not contain the answer. The prompt is about 290 to 360 words long; the handbook is about 5,900. The model sees nothing else of it.
+
+The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited. Of the 12 recorded questions, the evidence was retrieved for 8, and the model answered all 8 correctly. For the other 4 (two retrieval misses and two questions the handbook cannot answer) it said the handbook does not say. Then it got the same 12 questions without the excerpts, told only that it answers questions about Skerra Station, a marine research station. It got none right. It invented a crossing time, a dinner hour, a fault and a password, and where it did not invent, it stayed vague. The comparison is not perfectly fair: only the prompt with excerpts invited the model to say it does not know, so part of the difference on the two unanswerable questions comes from that instruction.
+
+That is the answer to the opening question. You do not change the model. You change what it is reading when it answers.
+
+<Callout kind="note" title="Twelve questions are an illustration">
+  One small model and 12 questions show the mechanism; they do not measure it. A later lesson of
+  this module evaluates RAG properly.
+</Callout>
+
+## Code
+
+The whole pipeline is one file of about 140 lines. First the chunker. Look at how `re.finditer` keeps the character offsets of every word, so a chunk is always an exact slice of its document:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/rag.py"
+  region="chunk"
+  title="Fixed windows of words, with overlap"
+/>
+
+Retrieval is two lines of NumPy. The `@` is the matrix product $E\mathbf{q}$ from step 3:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/rag.py"
+  region="retrieve"
+  title="Score every chunk, keep the best k"
+/>
+
+The prompt is plain string formatting. Notice the instruction for the case where the excerpts do not help:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/rag.py"
+  region="prompt"
+  title="Excerpts first, then the question"
+/>
+
+And the class that ties the steps together. `embed` and `llm` are passed in, so the tests run the same code with a word-counting embedder and a scripted model:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/rag.py"
+  region="answer"
+  title="Index once, then retrieve and answer"
+/>
+
+### With real libraries
+
+You would not write the search yourself in a project. `sentence-transformers` ships a helper, and scikit-learn has an exact nearest-neighbor index. Both return the same chunks as `top_k` above, which the tests check:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/with_libraries.py"
+  region="libraries"
+  title="The same retrieval in two libraries"
+/>
+
+With millions of chunks, comparing the question with every vector becomes the slow part, and you reach for a <Term id="vector-database">vector database</Term>. The lesson on vector search in this module builds its index from scratch.
+
+## Pitfalls
+
+- **Blaming the model for a retrieval miss.** For "What is Barnacle?" the model says the handbook does not mention it. The handbook does: the chunk is ranked 18, so it never reached the prompt. When an answer is wrong or missing, look at what was retrieved first.
+- **Expecting retrieval to say "nothing found".** It ranks; it does not judge. Ask for a wireless password that the handbook does not contain and you still get four chunks. The model has to notice that they do not contain the answer. Here it did, and said so. Without any excerpts, the same model answered "Reef123".
+- **Embedding the question with a different model.** Vectors from two models live in unrelated spaces, and their dot products mean nothing. If you change the embedding model, you embed every chunk again.
+- **Raising k until it works.** At $k = 10$ the evidence is retrieved for 96% of the questions, but the prompt grows to about 800 words, most of them irrelevant, and every one is paid for and read on each question.
+- **Cutting text blindly.** Windows of 80 words start and end mid-sentence and drag headings along. It works here; the next lesson measures what better chunking buys.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="rag-barnacle-rank"
+  question="In the scene, press “Show a miss” until the question is “What is Barnacle?”, and go to Retrieve. At which rank is the chunk that contains the answer?"
+  options={['1', '4', '18', 'It does not exist: the handbook never mentions Barnacle']}
+  answer={2}
+  explain="The chunk is ranked 18 of 100, far outside the top 4, so the model never sees it and correctly reports that its excerpts do not say. The retriever failed, not the model."
+  explanations={[
+    'Rank 1 is a chunk from “About Skerra Station”, which does not mention Barnacle.',
+    'The four retrieved chunks do not contain the evidence; look below the dots in the ranked list.',
+    '',
+    'The handbook does mention it: Barnacle is the second machine that receives the nightly backup.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="rag-unit-vectors"
+  question="Why can `cosine_scores` return `vectors @ query` without dividing by any lengths?"
+  options={[
+    'Because the embedding model returns vectors of length 1',
+    'Because dividing would not change the ranking of the chunks',
+    'Because NumPy normalizes inside the `@` operator',
+  ]}
+  answer={0}
+  explain="Cosine similarity divides the dot product by both lengths. `embed` returns unit-length rows, so both lengths are 1 and the division changes nothing."
+  explanations={[
+    '',
+    'Dividing by the length of the question would not change the ranking, but dividing by each chunk’s own length would, if chunks had different lengths.',
+    'The `@` operator is a plain matrix product. It does not normalize anything.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="rag-kind-plateau"
+  question="In the hit-rate chart, drag k from 4 to 10. Which kind still misses some evidence at k = 10, and gained nothing on the way?"
+  options={['plain', 'paraphrase', 'keyword']}
+  answer={2}
+  explain="Keyword questions stay at 83% from k = 4 to k = 10. They hinge on one rare word, such as a part number, and a sentence embedding blurs rare words. Keyword search, later in this module, fixes exactly these."
+  explanations={[
+    'Plain questions miss nothing: they are at 100% from k = 3.',
+    'Paraphrase questions climb from 86% at k = 4 to 100% at k = 8: embeddings are good at meaning.',
+    '',
+  ]}
+/>
+
+<Exercise title="Halve the chunks" difficulty="practice">
+  Run `uv run python -m lessons.m07_rag.l01_rag_from_scratch.demo "What is Barnacle?"` and read the four
+  retrieved chunks. Then change `CHUNK_SIZE` in `rag.py` to 40 and `CHUNK_OVERLAP` to 10 and run it again. Does
+  the right chunk come up? What happens to the hit rates printed at the end?
+
+  <Fragment slot="hint">
+    Two effects pull against each other. In a smaller chunk one rare word weighs more in the vector. But a
+    smaller chunk also cuts more sentences in two, and carries less context.
+  </Fragment>
+  <Fragment slot="solution">
+    The index grows from 100 to 200 chunks, and everything gets worse. The Barnacle chunk moves up only from
+    rank 18 to rank 15, so it is still missed. The hit rates at 1, 4 and 10 fall from 70%, 89% and 96% to 50%,
+    74% and 87%, and four questions lose their evidence completely, because a boundary cuts the sentence that
+    answers them. Set the constants back to 80 and 20 when you are done: `export.py` refuses to run with any
+    other prompt than the recorded ones.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Lewis et al., _Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks_ (2020), [arXiv:2005.11401](https://arxiv.org/abs/2005.11401). The paper that named the technique. It trains the retriever and the generator together, which the pipeline in this lesson does not.
+- Karpukhin et al., _Dense Passage Retrieval for Open-Domain Question Answering_ (2020), [arXiv:2004.04906](https://arxiv.org/abs/2004.04906). Retrieval by embedding questions and passages and comparing them with a dot product, as in this lesson.
+- Reimers and Gurevych, _Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks_ (2019), [arXiv:1908.10084](https://arxiv.org/abs/1908.10084). Where the `sentence-transformers` library and models such as `all-MiniLM-L6-v2` come from.
+- The rest of this module takes the pipeline apart: chunking, vector search, and hybrid search with reranking each attack one of the failures you saw here.

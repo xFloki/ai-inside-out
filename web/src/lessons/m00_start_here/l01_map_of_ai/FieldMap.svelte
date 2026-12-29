@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, kindVar } from '@kit';
+  import { ElementSize, Piece, kindVar } from '@kit';
   import { loadData } from '@core/data';
   import { moduleHref } from '@core/paths';
   import {
@@ -28,6 +28,9 @@
   onMount(async () => {
     field = await loadData<Field>(LESSON, 'field');
   });
+
+  const box = new ElementSize(900, 500);
+  const compact = $derived(box.width < 700);
 
   const rings = $derived(field?.rings ?? []);
   const landmark = $derived<Landmark | null>(
@@ -56,6 +59,55 @@
     focus = null;
   }
 </script>
+
+{#snippet detail()}
+  {#if landmark && field}
+    <p class="eyebrow" style:--ring={kindVar(RING_KIND[landmark.ring])}>{path.join(' › ')}</p>
+    <h4>{landmark.name}</h4>
+    <p>{landmark.what}</p>
+    {#if landmark.lesson}
+      <p class="label">In this course</p>
+      <p>
+        <a href={moduleHref(moduleOf(landmark.lesson))}>
+          {field.lesson_titles[landmark.lesson]}, in module {moduleNumber(
+            moduleOf(landmark.lesson),
+          )}: {field.module_titles[moduleOf(landmark.lesson)]}
+        </a>
+      </p>
+    {:else}
+      <p class="quiet">
+        Not covered by a lesson: it is here because it is where the field started.
+      </p>
+    {/if}
+  {:else if focusRing && field}
+    <p class="eyebrow" style:--ring={kindVar(RING_KIND[focusRing.id])}>{path.join(' › ')}</p>
+    <h4>{focusRing.name}</h4>
+    <p>{focusRing.definition}</p>
+    <p class="label">How it works</p>
+    <p>{focusRing.how_it_works}</p>
+    <p class="label">Examples</p>
+    <p>{focusRing.examples.join(', ')}.</p>
+    {#if focusRing.modules.length}
+      <p class="label">In this course</p>
+      <ul class="modules">
+        {#each focusRing.modules as id (id)}
+          <li>
+            <a href={moduleHref(id)}>Module {moduleNumber(id)}: {field.module_titles[id]}</a>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  {:else}
+    <p class="eyebrow">The whole field</p>
+    <h4>Each box is a special case of the box around it</h4>
+    <p>
+      All generative AI is deep learning, all deep learning is machine learning, and all machine
+      learning is AI. The reverse is not true: plenty of AI learns nothing, and plenty of machine
+      learning has no neural network in it.
+    </p>
+    <p class="quiet">Select a box to zoom into it, or a landmark to see what it is.</p>
+  {/if}
+{/snippet}
 
 {#snippet ringBox(index: number)}
   {@const ring = rings[index]}
@@ -91,6 +143,12 @@
         {/each}
       </ul>
     </div>
+    {#if compact && focusDepth === index}
+      <!-- On a phone the explanation opens right under what was selected. -->
+      <div class="panel is-inline" aria-live="polite">
+        {@render detail()}
+      </div>
+    {/if}
     {#if index + 1 < rings.length}
       {@render ringBox(index + 1)}
     {/if}
@@ -106,7 +164,7 @@
   grid={false}
   onreset={reset}
 >
-  <div class="layout">
+  <div class="layout" class:is-compact={compact} use:box.observe>
     <div class="map">
       {#if rings.length}
         {@render ringBox(0)}
@@ -115,54 +173,11 @@
       {/if}
     </div>
 
-    <aside class="panel" aria-live="polite">
-      {#if landmark && field}
-        <p class="eyebrow" style:--ring={kindVar(RING_KIND[landmark.ring])}>{path.join(' › ')}</p>
-        <h4>{landmark.name}</h4>
-        <p>{landmark.what}</p>
-        {#if landmark.lesson}
-          <p class="label">In this course</p>
-          <p>
-            <a href={moduleHref(moduleOf(landmark.lesson))}>
-              {field.lesson_titles[landmark.lesson]}, in module {moduleNumber(
-                moduleOf(landmark.lesson),
-              )}: {field.module_titles[moduleOf(landmark.lesson)]}
-            </a>
-          </p>
-        {:else}
-          <p class="quiet">
-            Not covered by a lesson: it is here because it is where the field started.
-          </p>
-        {/if}
-      {:else if focusRing && field}
-        <p class="eyebrow" style:--ring={kindVar(RING_KIND[focusRing.id])}>{path.join(' › ')}</p>
-        <h4>{focusRing.name}</h4>
-        <p>{focusRing.definition}</p>
-        <p class="label">How it works</p>
-        <p>{focusRing.how_it_works}</p>
-        <p class="label">Examples</p>
-        <p>{focusRing.examples.join(', ')}.</p>
-        {#if focusRing.modules.length}
-          <p class="label">In this course</p>
-          <ul class="modules">
-            {#each focusRing.modules as id (id)}
-              <li>
-                <a href={moduleHref(id)}>Module {moduleNumber(id)}: {field.module_titles[id]}</a>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      {:else}
-        <p class="eyebrow">The whole field</p>
-        <h4>Each box is a special case of the box around it</h4>
-        <p>
-          All generative AI is deep learning, all deep learning is machine learning, and all machine
-          learning is AI. The reverse is not true: plenty of AI learns nothing, and plenty of
-          machine learning has no neural network in it.
-        </p>
-        <p class="quiet">Select a box to zoom into it, or a landmark to see what it is.</p>
-      {/if}
-    </aside>
+    {#if !compact || !focusRing}
+      <aside class="panel" aria-live="polite">
+        {@render detail()}
+      </aside>
+    {/if}
   </div>
 </Piece>
 
@@ -173,13 +188,16 @@
     gap: var(--sp-5);
     align-items: start;
   }
-  @media (max-width: 760px) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .panel {
-      min-height: 14rem;
-    }
+  .layout.is-compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .is-compact > .panel {
+    order: -1;
+    min-height: 0;
+  }
+  .is-compact .ring-name,
+  .is-compact .chip {
+    padding-block: var(--sp-2);
   }
   .map {
     min-width: 0;
@@ -209,10 +227,10 @@
   }
   .ring-name {
     align-self: flex-start;
-    padding: 2px var(--sp-2);
-    border: 0;
+    padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-2);
+    border: 1px solid color-mix(in oklab, var(--ring) 45%, transparent);
     border-radius: var(--r-chip);
-    background: transparent;
+    background: color-mix(in oklab, var(--ring) 10%, transparent);
     color: var(--text);
     font-family: var(--font-mono);
     font-size: var(--fs-0);
@@ -312,6 +330,17 @@
     color: var(--text-3);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
+  }
+  .panel.is-inline {
+    min-height: 0;
+    padding: var(--sp-3);
+    border-left: 3px solid var(--ring);
+    border-radius: var(--r-chip);
+    background: var(--surface);
+    font-size: var(--fs-0);
+  }
+  .panel.is-inline h4 {
+    font-size: var(--fs-2);
   }
   .quiet,
   .loading {

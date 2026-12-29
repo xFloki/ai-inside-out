@@ -5,10 +5,9 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ElementSize, Legend, Piece, Readout, Scene, Segmented, Timeline, kindVar } from '@kit';
+  import { ElementSize, Piece, Readout, Scene, Segmented, Timeline, Tooltip, kindVar } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct, fmtSigned } from '@core/format';
-  import { lerp } from '@core/math';
   import { boundarySegment, probability, sigmoid, type Model } from './logistic';
 
   const LESSON = 'm01_learning_from_data/l02_classification';
@@ -56,21 +55,21 @@
   const lastStep = $derived(run ? run.loss.length - 1 : 200);
 
   // Early steps change the most, so they get most of the time.
-  const position = $derived(lastStep * tl.progress ** 2);
-  const step = $derived(Math.round(position));
-  const model = $derived.by((): Model => {
-    if (!run) return { w0: 0, w1: 0, b: 0 };
-    const i = Math.min(lastStep - 1, Math.floor(position));
-    const t = position - i;
-    return { w0: lerp(run.w0[i], run.w0[i + 1], t), w1: lerp(run.w1[i], run.w1[i + 1], t), b: lerp(run.b[i], run.b[i + 1], t) };
-  });
+  const EASE = 1.7;
+  const step = $derived(Math.min(lastStep, Math.round(lastStep * tl.progress ** EASE)));
+  // The picture is the exported model at that step: nothing is interpolated.
+  const model = $derived<Model>(
+    run ? { w0: run.w0[step], w1: run.w1[step], b: run.b[step] } : { w0: 0, w1: 0, b: 0 },
+  );
+  // Before the first step both weights are 0: there is no boundary yet and nothing to judge.
+  const untrained = $derived(model.w0 === 0 && model.w1 === 0);
 
   // ------------------------------------------------------------------ layout
   const box = new ElementSize(900, 420);
   const wide = $derived(box.width >= 700);
   const size = $derived(Math.max(240, Math.min(wide ? box.width * 0.5 : box.width, 440)));
   const chartW = $derived(wide ? box.width - size - 24 : box.width);
-  const chartH = $derived(wide ? Math.min(size, 300) : 180);
+  const chartH = $derived(wide ? Math.min(size, 320) : 210);
 
   const px = (v: number) => ((v + R) / (2 * R)) * size;
   const py = (v: number) => ((R - v) / (2 * R)) * size;
@@ -84,21 +83,73 @@
     const cx = (-b * w0) / n2;
     const cy = (-b * w1) / n2;
     const reach = 4 / n2; // logit 4 is 4 / |w| away from the boundary, along w / |w|
-    return { x1: px(cx - reach * w0), y1: py(cy - reach * w1), x2: px(cx + reach * w0), y2: py(cy + reach * w1) };
+    return {
+      x1: px(cx - reach * w0),
+      y1: py(cy - reach * w1),
+      x2: px(cx + reach * w0),
+      y2: py(cy + reach * w1),
+    };
   });
-  const STOPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((z) => {
-    const p = sigmoid(z);
-    return { offset: (z + 4) / 8, kind: p < 0.5 ? 'neg' : 'pos', strength: Math.abs(2 * p - 1) * 46 };
-  });
+  // p(class 1) is drawn as a ramp of the probability color, from clear (0) to full (1).
+  const STOPS = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((z) => ({
+    offset: (z + 4) / 8,
+    strength: sigmoid(z) * 55,
+  }));
   const segment = $derived(boundarySegment(model, R));
-  const wrong = $derived(points ? points.x.map((x, i) => probability(model, x, points.y[i]) >= 0.5 !== (points.label[i] === 1)) : []);
+  const wrong = $derived(
+    points && !untrained
+      ? points.x.map(
+          (x, i) => probability(model, x, points.y[i]) >= 0.5 !== (points.label[i] === 1),
+        )
+      : [],
+  );
+  const count = $derived(points ? points.x.length : 0);
+  const correct = $derived(run ? Math.round(run.accuracy[step] * count) : 0);
+
+  // ------------------------------------------------------------------- hover
+  let hoverPoint = $state<number | null>(null);
+  let hoverStep = $state<number | null>(null);
+
+  function overPoints(event: PointerEvent) {
+    if (!points) return;
+    const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+    const mx = event.clientX - rect.left;
+    const my = event.clientY - rect.top;
+    let best: number | null = null;
+    let bestDistance = 16;
+    points.x.forEach((x, i) => {
+      const d = Math.hypot(px(x) - mx, py(points.y[i]) - my);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = i;
+      }
+    });
+    hoverPoint = best;
+  }
+
+  function stepAt(event: PointerEvent): number {
+    const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
+    const share = (event.clientX - rect.left - C.left) / (chartW - C.left - C.right);
+    return Math.round(Math.max(0, Math.min(1, share)) * lastStep);
+  }
+
+  /** Selecting a place on the loss curve moves the whole piece to that training step. */
+  function seekStep(target: number) {
+    tl.pause();
+    tl.seek(tl.duration * (target / lastStep) ** (1 / EASE));
+  }
 
   // --------------------------------------------------------------- loss chart
-  const C = { left: 34, right: 12, top: 10, bottom: 22 };
+  const C = { left: 38, right: 12, top: 10, bottom: 38 };
   const lossMax = 1;
   const lx = (s: number) => C.left + (s / lastStep) * (chartW - C.left - C.right);
-  const ly = (v: number) => chartH - C.bottom - (Math.min(v, lossMax) / lossMax) * (chartH - C.top - C.bottom);
-  const lossPath = $derived(run ? run.loss.map((v, s) => `${s ? 'L' : 'M'}${lx(s).toFixed(1)},${ly(v).toFixed(1)}`).join('') : '');
+  const ly = (v: number) =>
+    chartH - C.bottom - (Math.min(v, lossMax) / lossMax) * (chartH - C.top - C.bottom);
+  const lossPath = $derived(
+    run
+      ? run.loss.map((v, s) => `${s ? 'L' : 'M'}${lx(s).toFixed(1)},${ly(v).toFixed(1)}`).join('')
+      : '',
+  );
   const lossSoFar = $derived(
     run
       ? run.loss
@@ -109,9 +160,11 @@
   );
 
   const NOTES: Record<DatasetName, string> = {
-    blobs: 'Two clouds with a gap between them: one straight line is enough.',
-    moons: 'Two interleaved moons: a straight line gets most of the points and can never get all of them.',
-    circles: 'A ring around a blob: no straight line can split them, so the model stays near a coin flip. This is the limit that neural networks remove.',
+    blobs: 'Two clouds that barely touch: one straight line is almost enough.',
+    moons:
+      'Two interleaved moons: a straight line gets most of the points and can never get all of them.',
+    circles:
+      'A ring around a blob: no straight line can split them, so the model stays near a coin flip. This is the limit that neural networks remove.',
   };
 
   function restart() {
@@ -129,7 +182,7 @@
   id="boundary-trainer"
   title="A boundary that moves as it trains"
   data="real"
-  prompt="Press play. Then switch to Circles and watch the same model fail."
+  prompt="Press play. Then switch to Circles and press play again: the same model fails."
   source="lessons/m01_learning_from_data/l02_classification/logistic.py"
   grid={false}
   onreset={reset}
@@ -137,48 +190,137 @@
   <Scene timeline={tl} {ready} speeds>
     {#snippet children()}
       <div class="layout" class:is-wide={wide} use:box.observe>
-        <svg width={size} height={size} role="img" aria-label={`Two classes of points and the decision boundary after ${step} steps of training`}>
-          <defs>
-            {#if field}
-              <linearGradient id={`${uid}-field`} gradientUnits="userSpaceOnUse" x1={field.x1} y1={field.y1} x2={field.x2} y2={field.y2}>
-                {#each STOPS as stop (stop.offset)}
-                  <stop offset={stop.offset} stop-color={`color-mix(in oklab, ${kindVar(stop.kind as 'neg' | 'pos')} ${stop.strength}%, transparent)`} />
+        <div class="main">
+          <p class="chart-title">The data and the boundary</p>
+          <div class="plot">
+            <svg
+              width={size}
+              height={size}
+              role="img"
+              aria-label={`Two classes of points and the decision boundary after ${step} steps of training`}
+              onpointermove={overPoints}
+              onpointerleave={() => (hoverPoint = null)}
+            >
+              <defs>
+                {#if field}
+                  <linearGradient
+                    id={`${uid}-field`}
+                    gradientUnits="userSpaceOnUse"
+                    x1={field.x1}
+                    y1={field.y1}
+                    x2={field.x2}
+                    y2={field.y2}
+                  >
+                    {#each STOPS as stop (stop.offset)}
+                      <stop
+                        offset={stop.offset}
+                        stop-color={`color-mix(in oklab, ${kindVar('prob')} ${stop.strength}%, transparent)`}
+                      />
+                    {/each}
+                  </linearGradient>
+                {/if}
+              </defs>
+              <rect class="frame" x="0.5" y="0.5" width={size - 1} height={size - 1} />
+              {#if field}
+                <rect x="1" y="1" width={size - 2} height={size - 2} fill={`url(#${uid}-field)`} />
+              {/if}
+              <line class="axis" x1={px(-R)} x2={px(R)} y1={py(0)} y2={py(0)} />
+              <line class="axis" x1={px(0)} x2={px(0)} y1={py(-R)} y2={py(R)} />
+              {#each [-1, 1] as tick (tick)}
+                <text class="tick" x={px(tick)} y={py(0) + 15} text-anchor="middle">{tick}</text>
+                <text class="tick" x={px(0) - 5} y={py(tick) + 4} text-anchor="end">{tick}</text>
+              {/each}
+              <text class="tick" x={size - 6} y={py(0) + 15} text-anchor="end">x₁</text>
+              <text class="tick" x={px(0) + 6} y="15">x₂</text>
+              {#if segment}
+                <line
+                  class="boundary"
+                  x1={px(segment[0][0])}
+                  y1={py(segment[0][1])}
+                  x2={px(segment[1][0])}
+                  y2={py(segment[1][1])}
+                />
+              {/if}
+              {#if points}
+                {#each points.x as x, i (i)}
+                  {#if wrong[i]}
+                    <circle class="miss" cx={px(x)} cy={py(points.y[i])} r="8" />
+                  {/if}
+                  <circle
+                    class="point"
+                    class:is-one={points.label[i] === 1}
+                    class:is-hover={hoverPoint === i}
+                    cx={px(x)}
+                    cy={py(points.y[i])}
+                    r="4.5"
+                  />
                 {/each}
-              </linearGradient>
+              {/if}
+            </svg>
+            {#if points && hoverPoint !== null}
+              {@const i = hoverPoint}
+              <Tooltip x={px(points.x[i])} y={py(points.y[i])} visible bound={size}>
+                class {points.label[i]} · p(class 1) = {fmt(
+                  probability(model, points.x[i], points.y[i]),
+                  2,
+                )}{wrong[i] ? ' · wrong side' : ''}
+              </Tooltip>
             {/if}
-          </defs>
-          <rect class="frame" x="0.5" y="0.5" width={size - 1} height={size - 1} />
-          {#if field}
-            <rect x="1" y="1" width={size - 2} height={size - 2} fill={`url(#${uid}-field)`} />
-          {/if}
-          <line class="axis" x1={px(-R)} x2={px(R)} y1={py(0)} y2={py(0)} />
-          <line class="axis" x1={px(0)} x2={px(0)} y1={py(-R)} y2={py(R)} />
-          {#if segment}
-            <line class="boundary" x1={px(segment[0][0])} y1={py(segment[0][1])} x2={px(segment[1][0])} y2={py(segment[1][1])} />
-          {/if}
-          {#if points}
-            {#each points.x as x, i (i)}
-              <circle class="point" class:is-one={points.label[i] === 1} class:is-wrong={wrong[i]} cx={px(x)} cy={py(points.y[i])} r="4.5" />
-            {/each}
-          {/if}
-        </svg>
+          </div>
+        </div>
 
         <div class="side">
-          <svg width={chartW} height={chartH} role="img" aria-label="Cross-entropy loss at every training step">
-            {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}
-              <line class="rule" x1={C.left} x2={chartW - C.right} y1={ly(tick)} y2={ly(tick)} />
-              <text class="tick" x={C.left - 6} y={ly(tick) + 3} text-anchor="end">{tick}</text>
-            {/each}
-            {#each [0, 50, 100, 150, 200] as tick (tick)}
-              <text class="tick" x={lx(tick)} y={chartH - 6} text-anchor="middle">{tick}</text>
-            {/each}
-            <text class="tick" x={chartW - C.right} y={C.top + 8} text-anchor="end">loss at each training step</text>
-            <path class="loss is-ahead" d={lossPath} />
-            <path class="loss" d={lossSoFar} />
-            {#if run}
-              <circle class="marker" cx={lx(step)} cy={ly(run.loss[step])} r="5" />
+          <p class="chart-title">Loss at each training step</p>
+          <div class="plot">
+            <svg
+              width={chartW}
+              height={chartH}
+              role="img"
+              aria-label="Cross-entropy loss at every training step"
+              onpointermove={(event) => (hoverStep = stepAt(event))}
+              onpointerleave={() => (hoverStep = null)}
+              onpointerdown={(event) => seekStep(stepAt(event))}
+            >
+              {#each [0, 0.25, 0.5, 0.75, 1] as tick (tick)}
+                <line class="rule" x1={C.left} x2={chartW - C.right} y1={ly(tick)} y2={ly(tick)} />
+                <text class="tick" x={C.left - 6} y={ly(tick) + 4} text-anchor="end">{tick}</text>
+              {/each}
+              {#each [0, 50, 100, 150, 200] as tick (tick)}
+                <text class="tick" x={lx(tick)} y={chartH - C.bottom + 16} text-anchor="middle">
+                  {tick}
+                </text>
+              {/each}
+              <text
+                class="tick"
+                x={(C.left + chartW - C.right) / 2}
+                y={chartH - 4}
+                text-anchor="middle"
+              >
+                training step
+              </text>
+              <path class="loss is-ahead" d={lossPath} />
+              <path class="loss" d={lossSoFar} />
+              {#if run && hoverStep !== null}
+                <line
+                  class="guide"
+                  x1={lx(hoverStep)}
+                  x2={lx(hoverStep)}
+                  y1={C.top}
+                  y2={chartH - C.bottom}
+                />
+              {/if}
+              {#if run}
+                <circle class="marker" cx={lx(step)} cy={ly(run.loss[step])} r="5" />
+              {/if}
+            </svg>
+            {#if run && hoverStep !== null}
+              <Tooltip x={lx(hoverStep)} y={ly(run.loss[hoverStep])} visible bound={chartW}>
+                step {hoverStep} · loss {fmt(run.loss[hoverStep], 3)} · {Math.round(
+                  run.accuracy[hoverStep] * count,
+                )} / {count} right
+              </Tooltip>
             {/if}
-          </svg>
+          </div>
           <p class="note">{NOTES[dataset]}</p>
         </div>
       </div>
@@ -188,16 +330,38 @@
   {#snippet readout()}
     <Readout label="step" value={String(step)} />
     <Readout label="loss" value={run ? fmt(run.loss[step], 3) : '–'} kind="grad" large />
-    <Readout label="accuracy" value={run ? fmtPct(run.accuracy[step], 0) : '–'} kind="prob" />
+    <Readout
+      label="right"
+      value={run && !untrained ? `${correct} / ${count}` : '–'}
+      kind="prob"
+      hint={!run ? '' : untrained ? 'no boundary yet' : fmtPct(run.accuracy[step], 0)}
+    />
     <Readout label="w" value={`(${fmtSigned(model.w0)}, ${fmtSigned(model.w1)})`} kind="param" />
     <Readout label="b" value={fmtSigned(model.b)} kind="param" />
-    <Legend
-      items={[
-        { kind: 'neg', label: 'class 0', mark: 'dot' },
-        { kind: 'pos', label: 'class 1', mark: 'dot' },
-        { kind: 'neutral', label: 'boundary, p = 0.5', mark: 'line' },
-      ]}
-    />
+    <!-- A local legend: the kit's has no hollow dot, ring or ramp. -->
+    <ul class="key" aria-label="Legend">
+      <li>
+        <svg width="14" height="14" aria-hidden="true">
+          <circle class="point is-one" cx="7" cy="7" r="4.5" />
+        </svg>
+        class 1
+      </li>
+      <li>
+        <svg width="14" height="14" aria-hidden="true">
+          <circle class="point" cx="7" cy="7" r="4.5" />
+        </svg>
+        class 0
+      </li>
+      <li>
+        <svg width="20" height="20" aria-hidden="true">
+          <circle class="miss" cx="10" cy="10" r="8" />
+          <circle class="point is-one" cx="10" cy="10" r="4" />
+        </svg>
+        on the wrong side
+      </li>
+      <li><span class="key-line"></span>boundary, p = 0.5</li>
+      <li><span class="key-ramp"></span>p(class 1), from 0 to 1</li>
+    </ul>
   {/snippet}
 
   {#snippet controls()}
@@ -223,6 +387,9 @@
     display: block;
     flex: none;
   }
+  .main {
+    flex: none;
+  }
   .side {
     min-width: 0;
   }
@@ -239,17 +406,75 @@
     stroke-width: 2.5;
     stroke-linecap: round;
   }
+  /* Data points wear the input color. Class by shape: filled is class 1, hollow is class 0. */
   .point {
-    fill: var(--c-neg);
+    fill: var(--surface);
+    stroke: var(--c-token);
+    stroke-width: 2;
+  }
+  .point.is-one {
+    fill: var(--c-token);
     stroke: var(--surface);
     stroke-width: 1.5;
   }
-  .point.is-one {
-    fill: var(--c-pos);
-  }
-  .point.is-wrong {
+  .point.is-hover {
     stroke: var(--text);
+    stroke-width: 2.5;
+  }
+  .miss {
+    fill: none;
+    stroke: var(--c-grad);
     stroke-width: 2;
+  }
+  .plot {
+    position: relative;
+    flex: none;
+  }
+  .chart-title {
+    margin: 0 0 var(--sp-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .guide {
+    stroke: var(--text-2);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .key {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .key-line {
+    width: 1.1rem;
+    height: 2.5px;
+    border-radius: 1px;
+    background: var(--text);
+  }
+  .key-ramp {
+    width: 2rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      color-mix(in oklab, var(--c-prob) 55%, transparent)
+    );
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .rule {
     stroke: var(--grid-strong);
@@ -258,7 +483,7 @@
   .tick {
     fill: var(--text-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
   }
   .loss {
     fill: none;

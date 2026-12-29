@@ -91,6 +91,7 @@ def list_tools(params: dict[str, Any]) -> dict[str, Any]:
     return {"tools": TOOLS, "ttlMs": 300_000, "cacheScope": "public"}
 
 
+# region: call_tool
 def call_tool(params: dict[str, Any]) -> dict[str, Any]:
     name = params.get("name")
     if name not in TOOL_FUNCTIONS:
@@ -106,6 +107,9 @@ def call_tool(params: dict[str, Any]) -> dict[str, Any]:
         "structuredContent": result,
         "isError": False,
     }
+
+
+# endregion
 
 
 def list_resources(params: dict[str, Any]) -> dict[str, Any]:

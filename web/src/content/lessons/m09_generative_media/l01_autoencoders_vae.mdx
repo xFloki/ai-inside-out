@@ -10,9 +10,8 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Callout, Term, CodeFromRepo, Exercise, LessonLink } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import LatentExplorer from '@lessons/m09_generative_media/l01_autoencoders_vae/LatentExplorer.svelte';
 import EncodeDecode from '@lessons/m09_generative_media/l01_autoencoders_vae/EncodeDecode.svelte';
 
@@ -114,7 +113,7 @@ Run `uv run python -m lessons.m09_generative_media.l01_autoencoders_vae.vae` for
   region="torch_distributions"
 />
 
-Image generators use the same idea at a larger size: a convolutional VAE that turns a picture into a small grid of latent numbers. <a href={lessonHref('m09_generative_media/l04_latent_diffusion')}>Latent diffusion and guidance</a> builds on it.
+Image generators use the same idea at a larger size: a convolutional VAE that turns a picture into a small grid of latent numbers. <LessonLink id="m09_generative_media/l04_latent_diffusion" /> builds on it.
 
 ## Pitfalls
 

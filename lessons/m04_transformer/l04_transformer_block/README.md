@@ -2,7 +2,9 @@
 
 > Module 4, The transformer · lesson 4 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/)
 
-The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families.
+You build one transformer block in PyTorch, load GPT-2's weights into 12 of them, and watch what
+each block adds to the residual stream. You also see how a mask turns the same block into an
+encoder, a decoder or an encoder-decoder.
 
 ## What is here
 
@@ -60,17 +62,22 @@ training stable. Because every part only adds, the vectors form a **residual str
 from the embeddings to the output, and each of the model's blocks reads from it and writes into it.
 
 `Block(causal=True)` is a decoder block as in GPT: tokens cannot look ahead. `causal=False` gives
-an encoder block as in BERT. `CrossBlock` adds a second attention step that reads another
+an encoder block. BERT's has the same parts, with the normalization after each addition
+(post-norm) instead of before. `CrossBlock` adds a second attention step that reads another
 sequence, which is how the decoder of an encoder-decoder model (T5) sees its input.
 
 `gpt2_stream.py` shows that this is the real thing: GPT-2 small's weights loaded into 12 of
 these blocks reproduce the original model's output (a test checks it to three decimals). On
 "When Mary and John went to the store, John gave a drink to", the stream of the last token gives
-" Mary" a probability below 0.001 before block 9 and 0.998 right after it.
+" Mary" a probability below 0.001 after block 9 and 0.998 after block 10. (GPT-2's start token,
+`<|endoftext|>`, stands in front of every sentence. Without it the numbers are different.)
 
 ## Go deeper
 
 - Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). The original block, with normalization after each part instead of before.
+- nostalgebraist, _interpreting GPT: the logit lens_ (2020),
+  [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens).
+  The post that introduced reading the stream early, as `gpt2_stream.py` does.
 - Elhage et al., _A Mathematical Framework for Transformer Circuits_ (2021),
   [transformer-circuits.pub](https://transformer-circuits.pub/2021/framework/). Where the term
   "residual stream" comes from.

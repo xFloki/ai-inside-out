@@ -143,7 +143,7 @@ def split_long(text: str, units: list[Span], size: int) -> list[Span]:
 
 # region: by_sentence
 def by_sentence(text: str, size: int = 60, overlap: int = 0) -> list[Chunk]:
-    """Pack whole sentences. A chunk ends where a sentence ends, never in the middle of one."""
+    """Pack whole sentences. Only a sentence longer than ``size`` is cut, at a word."""
     sentences = split_long(text, spans(text, SENTENCES), size)
     return pack(text, sentences, size, overlap)
 
@@ -162,7 +162,7 @@ def recursive(
 
     def split(start: int, end: int, level: int) -> list[Chunk]:
         chunks: list[Chunk] = []
-        small: list[Span] = []  # neighbouring pieces that fit, waiting to be packed together
+        small: list[Span] = []  # neighboring pieces that fit, waiting to be packed together
         for piece in spans(text, separators[level], start, end):
             if n_words(text[piece[0] : piece[1]]) <= size:
                 small.append(piece)

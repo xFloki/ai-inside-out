@@ -7,7 +7,7 @@ Writes three files to web/public/data/m07_rag/l03_vector_search/ (schemas in the
 * ``graph.json``      300 points in the plane, the HNSW graph built on them, and recorded
                       searches for eight preset queries. The page replays them and runs its
                       own TypeScript search for queries the learner places.
-* ``cells.json``      the same points cut into IVF cells, and a two-piece product quantiser.
+* ``cells.json``      the same points cut into IVF cells.
 * ``benchmark.json``  recall against cost on 10,000 real sentence embeddings.
 
 The first two take a second. The benchmark takes minutes the first time and is read from
@@ -26,7 +26,6 @@ from lessons.m07_rag.l03_vector_search.benchmark import cached_benchmark, layer_
 from lessons.m07_rag.l03_vector_search.exact import ExactIndex, recall_at_k, squared_distances
 from lessons.m07_rag.l03_vector_search.hnsw import HNSW
 from lessons.m07_rag.l03_vector_search.ivf import IVFIndex
-from lessons.m07_rag.l03_vector_search.pq import PQIndex
 
 LESSON = "m07_rag/l03_vector_search"
 SEED = 0
@@ -47,11 +46,11 @@ PRESET_QUERIES = (
 
 def make_points(rng: np.random.Generator, n: int = 300) -> np.ndarray:
     """Seeded 2D points in the unit square: seven clusters of different widths plus a thin haze."""
-    centres = rng.uniform(0.12, 0.88, size=(7, 2))
+    centers = rng.uniform(0.12, 0.88, size=(7, 2))
     widths = rng.uniform(0.035, 0.08, size=7)
     n_haze = n // 6
-    cluster = rng.integers(0, len(centres), size=n - n_haze)
-    clustered = centres[cluster] + rng.normal(size=(n - n_haze, 2)) * widths[cluster, None]
+    cluster = rng.integers(0, len(centers), size=n - n_haze)
+    clustered = centers[cluster] + rng.normal(size=(n - n_haze, 2)) * widths[cluster, None]
     haze = rng.uniform(0.0, 1.0, size=(n_haze, 2))
     points = np.clip(np.concatenate([clustered, haze]), 0.02, 0.98)
     points = np.unique(np.round(points, DECIMALS), axis=0)  # distinct, so no zero-length edges
@@ -71,7 +70,7 @@ class RecordingHNSW(HNSW):
         if fresh is None:
             step["stop"] = True  # this candidate is farther than every kept result: layer done
         else:
-            step["evaluated"] = list(fresh)  # neighbours whose distance was computed, in link order
+            step["evaluated"] = list(fresh)  # neighbors whose distance was computed, in link order
         step["results"] = [n for _, n in sorted((-d, -n) for d, n in results)]  # nearest first
         step["n_dist"] = self.n_dist  # distance computations so far, entry point included
         self.trace.append(step)
@@ -162,7 +161,6 @@ def build_cells(
     n_lists: int = 12,
     k: int = 3,
     nprobes: Sequence[int] = (1, 2, 3),
-    pq_centroids: int = 8,
 ) -> dict:
     """IVF cells on ``points`` and what each query finds for a few values of nprobe."""
     ivf = IVFIndex(points, n_lists, rng)
@@ -190,12 +188,6 @@ def build_cells(
             }
         )
 
-    # Product quantisation in two dimensions: one piece is x, the other is y.
-    pq = PQIndex(points, 2, rng, n_centroids=pq_centroids, n_iter=20)
-    codebooks = np.round(pq.codebooks[:, :, 0].astype(np.float64), DECIMALS)  # (2, n_centroids)
-    codes = np.abs(points[:, :, None] - codebooks[None]).argmin(axis=2)  # (n, 2), from rounded
-    decoded = codebooks[np.arange(2), codes]  # (n, 2): where each point lands after decoding
-    error = float(np.sqrt(((points - decoded) ** 2).sum(axis=1)).mean())
     return {
         "n_lists": n_lists,
         "k": k,
@@ -203,14 +195,6 @@ def build_cells(
         "assignment": ivf.assignment.tolist(),
         "polygons": [voronoi_cell(ivf.centroids, c) for c in range(n_lists)],
         "queries": recorded,
-        "pq": {
-            "pieces": 2,
-            "n_centroids": pq_centroids,
-            "bits_per_point": int(2 * np.log2(pq_centroids)),
-            "codebooks": codebooks.tolist(),
-            "codes": codes.tolist(),
-            "mean_error": round(error, DECIMALS),
-        },
     }
 
 

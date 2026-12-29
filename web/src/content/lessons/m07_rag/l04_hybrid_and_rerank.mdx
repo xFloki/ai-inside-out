@@ -1,0 +1,320 @@
+---
+title: Hybrid search and reranking
+summary: Keyword search and vector search fail on different questions. Run both, fuse their rankings, and let a slower model reorder the short list. Measured on 46 questions.
+module: m07_rag
+order: 4
+block: B05
+level: core
+prerequisites: [m07_rag/l01_rag_from_scratch]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import { lessonHref } from '@core/paths';
+import RankingAcrossMethods from '@lessons/m07_rag/l04_hybrid_and_rerank/RankingAcrossMethods.svelte';
+import MethodMetrics from '@lessons/m07_rag/l04_hybrid_and_rerank/MethodMetrics.svelte';
+import Bm25Live from '@lessons/m07_rag/l04_hybrid_and_rerank/Bm25Live.svelte';
+
+Ask the handbook _Who prepares the food?_ and the answer is a paragraph about Matteo Ferrant, the
+cook. It shares no meaningful word with your question. Ask _What is Barnacle?_, the made-up name of a
+server, and one exact string matters more than any meaning. Can a single retriever get both right?
+
+<RankingAcrossMethods client:visible />
+
+Not reliably. In the piece above, keyword search (BM25) never finds the cook, and vector search (dense)
+puts another chunk above the server. Each fails where the other works.
+
+## The idea in one sentence
+
+Keyword search and vector search fail on different questions, so you run both, merge their
+rankings by position, and let a model that reads question and chunk together reorder the short
+list.
+
+## Intuition: three sentences and two words
+
+The corpus is the Skerra Station handbook from the <a href={lessonHref('m07_rag/l01_rag_from_scratch')}>first lesson</a>: a fictional station,
+written for this course, so no model has seen it. Here it is cut into its 114 paragraphs. Each
+paragraph is one <Term id="chunk">chunk</Term>, indexed together with its page title and section
+heading. Each of the 46 answerable questions has exactly one **gold chunk**, the paragraph that
+contains its answer. The questions come in three kinds: 12 **keyword** questions name a code or a
+proper name, 22 **paraphrase** questions avoid the words of the handbook, and 12 **plain** questions
+ask in ordinary words that partly match.
+
+Keyword search first, on something small enough to check by hand. Three documents:
+
+1. the generator failed to start
+2. start the engines and check the fuel
+3. the cook starts dinner at seven
+
+The query is `generator start`. A keyword scorer asks two things about each query word: how rare
+is it, and does this document contain it?
+
+- "generator" is in 1 of 3 documents. That is rare, so it weighs 0.98.
+- "start" is in 2 of 3 documents. That is common, so it weighs 0.47.
+
+Each weight is then adjusted for the length of the document. Document 1 is a little shorter than
+average, so its two words add 1.05 and 0.50: it scores 1.56 (rounded at the end). Document 2 contains
+only "start" and scores 0.44.
+Document 3 scores exactly 0: it says "starts", and to a keyword scorer "starts" and "start" are
+different strings.
+
+That zero is the weakness. The strength shows on _What does fault code E-417 mean?_: only one
+chunk of the handbook contains the code. Its two halves, "e" and "417", add 8.9 of that chunk's
+15.2 points, and the runner-up has 7.8 in total.
+
+Dense retrieval, the vector search of lesson 1, is the mirror image. It compares <Term id="embedding">embeddings</Term> by <Term id="cosine-similarity">cosine similarity</Term>, so "prepares the food" lands near "cook". But a code like `W-12` or a name like Barnacle means little to an embedding model. The dense retriever still ranks E-417 first, yet on three of the 12 keyword questions it puts the gold chunk second.
+
+## Inside: two retrievers, a fusion and a second opinion
+
+**Step 1: BM25, the keyword scorer.** For a query $q$ and a chunk $d$:
+
+$$
+\text{score}(q, d) = \sum_{t \in q} \text{idf}(t) \cdot \frac{\text{tf}(t, d)\,(k_1 + 1)}{\text{tf}(t, d) + k_1 \cdot L(d)}
+$$
+
+$$
+L(d) = 1 - b + b\,\frac{|d|}{\text{avgdl}}
+$$
+
+$$
+\text{idf}(t) = \ln\left(1 + \frac{N - \text{df}(t) + 0.5}{\text{df}(t) + 0.5}\right)
+$$
+
+In words: add up, over the query terms, a rarity weight times a count that saturates. $N$ is the
+number of chunks, $\text{df}(t)$ how many contain term $t$, $\text{tf}(t, d)$ how often $t$ occurs
+in $d$, $|d|$ the chunk's length in tokens and $\text{avgdl}$ the mean length. $k_1 = 1.2$ sets how
+fast repeats stop helping, and $b = 0.75$ how much long chunks are discounted.
+
+On the example, $\text{idf}(\text{generator}) = \ln(1 + 2.5 / 1.5) = 0.98$. Document 1 has 5
+tokens against a mean of 6, so its denominator is $1 + 1.2 \cdot (0.25 + 0.75 \cdot 5/6) = 2.05$,
+and "generator" adds $0.98 \cdot 2.2 / 2.05 = 1.05$. Try the real index:
+
+<Bm25Live client:visible />
+
+**Step 2: dense retrieval.** Embed the question with the same model as the chunks (MiniLM, 384
+dimensions) and rank by cosine similarity. Nothing new since lesson 1.
+
+**Step 3: reciprocal rank fusion (RRF).** BM25 scores are unbounded sums and cosines stay below 1,
+so you cannot add them as they are. One repair is **weighted fusion**: rescale each retriever's scores
+so that its best candidate gets 1 and its worst 0, then add them with weights, here 0.5 and 0.5. It
+works, but the weights need tuning and one outlier score squeezes all the others. RRF ignores scores and uses positions only. Each retriever hands over its
+top 20, and a chunk earns
+
+$$
+\text{RRF}(d) = \sum_{\text{lists}} \frac{1}{k + \text{rank}(d)}, \qquad k = 60
+$$
+
+from every list that contains it. For _Who prepares the food?_, the chunk about food deliveries (Kitchen and meals ¶3) is
+rank 2 for BM25 and rank 3 for dense: $1/62 + 1/63 = 0.0320$, the best fused score. The gold chunk
+is rank 2 for dense and absent from BM25's list: $1/62 = 0.0161$, fused rank 10. Eight chunks that
+both lists contain, some at mediocre positions, outrank it. Select them in the piece above to see the
+sums.
+
+**Step 4: the cross-encoder reranker.** The dense retriever is a _bi-encoder_: it embeds question
+and chunk separately, so chunk vectors can be computed once and stored. A _cross-encoder_ reads
+question and chunk as one input and outputs a single relevance score. Through <Term id="attention">attention</Term>, the model compares every question word with every chunk word, which judges better. The price is one full run of the model, a forward pass, for every pair. So it only
+reads the 20 best fused candidates. For the food question it moves the gold chunk from rank 10 to
+rank 1.
+
+**Step 5: late interaction.** A third design, from ColBERT, keeps one vector per token and scores
+with MaxSim:
+
+$$
+s(q, d) = \sum_{i} \max_{j} \; \mathbf{q}_i \cdot \mathbf{d}_j
+$$
+
+Each question token $\mathbf{q}_i$ takes its best match among the chunk's tokens $\mathbf{d}_j$,
+and the matches are added up. Chunk vectors are still computed offline, but there are many more of
+them: 60 vectors of 96 numbers per chunk here, 15 times the storage of one 384-number embedding.
+
+**What the numbers say.** The chart reads recall@$k$, the share of questions whose gold chunk is among
+the first $k$ results, and MRR@10, the mean of 1/rank, as defined
+in <a href={lessonHref('m07_rag/l02_chunking')}>the chunking lesson</a>.
+
+<MethodMetrics client:visible />
+
+BM25 puts the gold chunk first for all 12 keyword questions and for only 4 of the 22 paraphrases.
+Dense is first on 33 of 46 questions overall. RRF fixes every keyword question, yet overall it is
+first on 34 of 46 and weighted fusion on 35. One or two questions more than dense is noise, and the
+recall@10 of both is lower (0.957 against 1.000). Fusion alone does not beat dense here. The reranker is what lifts the pipeline, to
+39 of 46. The late-interaction model reaches the same 39 in one scoring step, but with a different model (`answerdotai/answerai-colbert-small-v1`, 33 million parameters; the pipeline runs two MiniLM models of 23 million each), so this is not a clean comparison of the two designs.
+
+## Code
+
+BM25 is an index of counts and one scoring loop. Look for the three ingredients of the formula:
+`idf`, the saturating `tf` fraction, and `norm`, which holds the length penalty.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l04_hybrid_and_rerank/bm25.py"
+  region="score"
+  title="BM25: what each query term adds to one chunk's score"
+/>
+
+RRF fits in six lines. Notice that scores never enter: only `rank` does.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l04_hybrid_and_rerank/fusion.py"
+  region="rrf"
+  title="Reciprocal rank fusion"
+/>
+
+The pipeline is four numbered steps. `DEPTH` and `POOL` are both 20.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l04_hybrid_and_rerank/hybrid.py"
+  region="hybrid"
+  title="Two retrievers, fusion, rerank"
+/>
+
+MaxSim is a matrix product, a row-wise maximum and a sum.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l04_hybrid_and_rerank/late_interaction.py"
+  region="maxsim"
+  title="Late interaction: MaxSim"
+/>
+
+### With real libraries
+
+`sentence-transformers` provides both neural steps: `SentenceTransformer.encode` with
+`util.semantic_search` for the bi-encoder, and `CrossEncoder.rank` for the reranker
+(`cross-encoder/ms-marco-MiniLM-L6-v2`, 22.7 million parameters, Apache-2.0). No BM25 package is
+installed in this repository, so the lexical side stays our class. In a real system BM25 usually
+comes from the search engine: as of December 2026, Elasticsearch scores with BM25 by default with
+the same $k_1 = 1.2$ and $b = 0.75$, and its RRF retriever defaults to a rank constant of 60.
+
+<CodeFromRepo
+  file="lessons/m07_rag/l04_hybrid_and_rerank/with_libraries.py"
+  region="libraries"
+  title="The same pipeline with sentence-transformers"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Expecting fusion to always help">
+  RRF rewards agreement. A chunk that one retriever ranks second and the other misses loses to
+  chunks both rank fifteenth. On this corpus RRF equals dense on MRR@10 (0.807 for both). Fusion
+  buys robustness across kinds of question, not a guaranteed gain. Measure it on your own questions.
+</Callout>
+
+<Callout kind="pitfall" title="Asking the reranker to find what was never retrieved">
+  A reranker only reorders its pool. When each retriever hands over 50 results instead of 20, two
+  gold chunks drop out of the fused top 20 (44 of 46 remain), and no cross-encoder can bring them
+  back. Tune the depth and the pool together.
+</Callout>
+
+<Callout kind="pitfall" title="Comparing scores across methods">
+  For _Who prepares the food?_ the first chunk of each list scores 4.36 with BM25, 0.469 with the
+  dense retriever and −3.26 with the reranker. Negative logits are normal. Compare ranks, or
+  normalize per retriever and accept that the weights then need tuning.
+</Callout>
+
+<Callout kind="pitfall" title="Forgetting that BM25 depends on its tokenizer">
+  The <Term id="tokenizer">tokenizer</Term> here lowercases and keeps runs of letters and digits. It
+  has no stemming, so "starts" never matches "start", and `E-417` becomes the two terms `e` and
+  `417`. The query must be split by exactly the function that split the chunks.
+</Callout>
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="l04-barnacle"
+  question="In the ranking piece, set the filter to Keyword and open `What is Barnacle?`. Where does the dense retriever put the gold chunk?"
+  options={['Rank 1, like BM25', 'Rank 2', 'It is not in the dense top 10']}
+  answer={1}
+  explain="Dense puts a chunk about the Wet Lab first, with a cosine of 0.3192 against 0.3188 for the gold chunk. `Barnacle` is a made-up server name, so the embedding model has little to go on. BM25 matches the exact string and has the gold chunk first."
+  explanations={[
+    'BM25 has it at rank 1. Look at the Dense column: the starred chunk is one row lower.',
+    '',
+    'It is in the top 10, at rank 2. Dense always has the gold chunk in its top 10 on this question set; it is the first place it misses.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="l04-rrf-arithmetic"
+  question="Chunk A is rank 1 in the BM25 list and missing from the dense list. Chunk B is rank 5 in both lists. With `k = 60`, which one does RRF rank higher?"
+  options={[
+    'A, because rank 1 beats rank 5',
+    'B, because two shares of 1/65 beat one share of 1/61',
+    'They tie',
+  ]}
+  answer={1}
+  explain="A earns `1/61 = 0.0164`. B earns `2/65 = 0.0308`. With `k = 60` the difference between rank 1 and rank 5 is small, so appearing in both lists matters far more than being first in one."
+  explanations={[
+    'RRF adds one share per list. A has one share of `1/61`; B has two shares of `1/65`.',
+    '',
+    'Work out the two sums: `1/61` against `2/65`.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="l04-the"
+  question="In the live BM25 box, type `the`. Almost every chunk matches, yet the top score is tiny. Why?"
+  options={[
+    'Because `the` is a stop word and the tokenizer removes it',
+    'Because `the` is in 111 of the 114 chunks, so its IDF is about 0.03',
+    'Because long chunks are penalized by `b`',
+  ]}
+  answer={1}
+  explain="IDF is `ln(1 + (N - df + 0.5) / (df + 0.5))`. With `N = 114` and `df = 111` that is `ln(1.03) = 0.03`. BM25 needs no stop-word list: words that are everywhere weigh almost nothing by themselves."
+  explanations={[
+    'This tokenizer removes nothing. `the` is scored like any other term; it just earns very little.',
+    '',
+    'Set `b` to 0 and the scores stay tiny. Length is not what holds them down.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="l04-why-not-cross-encode-all"
+  question="The cross-encoder gives the best ranking of the pipeline. Why not score every chunk with it and skip the retrievers?"
+  options={[
+    'It needs one forward pass per question and chunk pair, at query time, and nothing can be precomputed',
+    'It cannot read chunks longer than a sentence',
+    'Its scores are negative, so they cannot be sorted',
+  ]}
+  answer={0}
+  explain="A bi-encoder embeds the chunks once, offline. A cross-encoder must read the question next to each chunk, so 114 chunks mean 114 forward passes per question, and a million chunks mean a million. Retrieval narrows the field to 20 first."
+  explanations={[
+    '',
+    'It reads whole paragraphs here. Cost is the limit, not length.',
+    'Negative logits sort like any other numbers; only the order matters.',
+  ]}
+/>
+
+<Exercise title="Teach BM25 that starts means start" difficulty="practice">
+  `BM25` takes a `tokenizer` argument. Write a tokenizer that also strips a final "s" from words
+  longer than three letters, and count for how many of the 46 questions BM25 alone puts the gold
+  chunk first, before and after.
+
+<Fragment slot="hint">
+  `evaluate.py` has `rank_of` and `summarize`, and `corpus.py` has `load_questions`. Keep words that
+  end in "ss" as they are.
+</Fragment>
+
+  <Fragment slot="solution">
+    `tokenize_and_strip_plurals` and `tokenizer_experiment` in `evaluate.py` do this. The gold
+    chunk comes first for 27 of 46 questions instead of 23, and MRR@10 rises from 0.613 to 0.671.
+    Real search engines use proper stemmers and language analyzers for the same reason.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Stephen Robertson and Hugo Zaragoza, _The Probabilistic Relevance Framework: BM25 and Beyond_
+  (2009), Foundations and Trends in Information Retrieval 3(4). Where the formula comes from and
+  what $k_1$ and $b$ mean, by one of the people who designed it.
+- Gordon V. Cormack, Charles L. A. Clarke and Stefan Büttcher, _Reciprocal Rank Fusion outperforms
+  Condorcet and Individual Rank Learning Methods_ (SIGIR 2009). The short paper that introduces RRF and
+  the constant 60.
+- Rodrigo Nogueira and Kyunghyun Cho, _Passage Re-ranking with BERT_ (2019),
+  [arXiv:1901.04085](https://arxiv.org/abs/1901.04085). The paper that made cross-encoder
+  reranking the standard second stage.
+- Omar Khattab and Matei Zaharia, _ColBERT: Efficient and Effective Passage Search via
+  Contextualized Late Interaction over BERT_ (SIGIR 2020),
+  [arXiv:2004.12832](https://arxiv.org/abs/2004.12832). Late interaction and MaxSim.

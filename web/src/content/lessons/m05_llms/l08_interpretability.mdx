@@ -1,0 +1,86 @@
+---
+# The structure of this page is the contract (docs/WRITING.md, "Anatomy of a lesson"): keep the
+# seven headings and their order. The golden example is m01_learning_from_data/l01_linear_regression.
+# Set `status: ready` only when no TODO(scaffold) is left and `pnpm check:lesson` passes.
+title: Interpretability
+summary: Logit lens, probing, sparse autoencoders and circuits.
+module: m05_llms
+order: 8
+block: B10
+level: core # TODO(scaffold): intro, core or advanced
+prerequisites: [] # TODO(scaffold): lesson ids, e.g. [m01_learning_from_data/l01_linear_regression]
+status: draft
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import InterpretabilityPiece from '@lessons/m05_llms/l08_interpretability/InterpretabilityPiece.svelte';
+
+TODO(scaffold): the hook. Two or three sentences that pose one concrete question the piece below answers. No definitions yet.
+
+<InterpretabilityPiece client:load />
+
+TODO(scaffold): one or two sentences that tell the learner what they just saw.
+
+## The idea in one sentence
+
+TODO(scaffold): one sentence, no jargon that has not been introduced.
+
+## Intuition
+
+TODO(scaffold): a worked example small enough to do by hand, with real numbers. Introduce each new term once with `<Term id="...">term</Term>` (the ids live in web/src/data/glossary.ts).
+
+## Inside
+
+TODO(scaffold): the mechanism, step by step. Each step is one line of math and one sentence that says what it does to the numbers from the intuition section. Display math goes between `$$` lines.
+
+## Code
+
+TODO(scaffold): walk through the from-scratch code. Show it from the repository, never pasted:
+
+<CodeFromRepo file="lessons/m05_llms/l08_interpretability/logit_lens.py" region="lens" />
+
+### With real libraries
+
+TODO(scaffold): the same thing with the library people use in practice, and what it hides.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="TODO(scaffold): the most common mistake">
+  TODO(scaffold): what goes wrong, how to notice it, what to do instead.
+</Callout>
+
+- **TODO(scaffold): a second pitfall.** One or two sentences.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m05-l08-first"
+  question="TODO(scaffold): a question that needs the mechanism, not a definition"
+  options={[
+    'TODO(scaffold): a tempting wrong answer',
+    'TODO(scaffold): the right answer',
+    'TODO(scaffold): another wrong answer',
+  ]}
+  answer={1}
+  explain="TODO(scaffold): why the right answer is right."
+  explanations={[
+    'TODO(scaffold): why this one is wrong.',
+    '',
+    'TODO(scaffold): why this one is wrong.',
+  ]}
+/>
+
+<Exercise title="TODO(scaffold): something to do with the piece or the code" difficulty="practice">
+  TODO(scaffold): the task.
+
+<Fragment slot="hint">TODO(scaffold): a hint.</Fragment>
+
+  <Fragment slot="solution">TODO(scaffold): the solution, with code if it needs code.</Fragment>
+</Exercise>
+
+## Go deeper
+
+- TODO(scaffold): author, _title_ (year), [link](https://example.org). One sentence on what it adds.

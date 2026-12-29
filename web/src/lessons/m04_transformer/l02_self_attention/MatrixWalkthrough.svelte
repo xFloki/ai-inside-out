@@ -5,10 +5,18 @@
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Piece, Scene, Step, Segmented, Toggle, Legend, Timeline, captureTarget } from '@kit';
+  import { Piece, Scene, Step, Segmented, Toggle, Legend, captureTarget } from '@kit';
   import { loadData } from '@core/data';
+  import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import Matrix from './Matrix.svelte';
-  import { LESSON, STEP_LABELS, buildSteps, fillOrder, type StepsFile } from './walkthrough';
+  import {
+    LESSON,
+    STEP_LABELS,
+    buildSteps,
+    fillOrder,
+    type MatrixSpec,
+    type StepsFile,
+  } from './walkthrough';
 
   const ID = 'self-attention-steps';
   const STEP_SECONDS = 3;
@@ -20,7 +28,10 @@
   let picked = $state<{ id: string; i: number; j: number } | null>(null);
   let capturing = $state(false);
 
-  const tl = new Timeline({ duration: STEP_LABELS.length * STEP_SECONDS, steps: STEP_LABELS });
+  const tl = new SteppingTimeline({
+    duration: STEP_LABELS.length * STEP_SECONDS,
+    steps: STEP_LABELS,
+  });
 
   onMount(() => {
     capturing = captureTarget() === ID;
@@ -36,6 +47,17 @@
 
   const steps = $derived(file ? buildSteps(file, head, causal) : []);
   const step = $derived(steps[tl.step]);
+  // Matrices with no operator between them stay together, so an equation wraps at its operators.
+  const groups = $derived.by(() => {
+    const out: { op: string; matrices: MatrixSpec[] }[] = [];
+    for (const part of step?.parts ?? []) {
+      const last = out[out.length - 1];
+      if ('op' in part) out.push({ op: part.op, matrices: [] });
+      else if (last && !last.op) last.matrices.push(part);
+      else out.push({ op: '', matrices: [part] });
+    }
+    return out;
+  });
   const order = $derived(step ? fillOrder(step) : []);
   const animating = $derived(tl.playing || capturing);
   // The first step computes nothing: its matrix is there from the start and the highlight
@@ -76,7 +98,7 @@
   id={ID}
   title="Self-attention, one matrix at a time"
   data="illustrative"
-  prompt="Press play and watch each result fill in. Pause on any step and hover a cell to see the arithmetic behind it."
+  prompt="Press play and watch each result fill in. Pause on any step and point at or tap a cell to see the arithmetic behind it."
   source="lessons/m04_transformer/l02_self_attention/self_attention.py"
   onreset={reset}
 >
@@ -88,25 +110,30 @@
         <p class="status">Loading…</p>
       {:else}
         <div class="equation">
-          {#each step.parts as part, n (n)}
-            {#if 'op' in part}
-              <span class="op">{part.op}</span>
+          {#each groups as group, n (n)}
+            {#if group.op}
+              <span class="op">{group.op}</span>
             {:else}
-              <Matrix
-                spec={part}
-                filled={part.result ? filledIn(part.id) : Infinity}
-                active={current?.id === part.id ? current : null}
-                rows={lit[part.id]?.rows}
-                cols={lit[part.id]?.cols}
-                onpick={part.result
-                  ? (cell) => (picked = cell ? { id: part.id, ...cell } : null)
-                  : undefined}
-              />
+              <div class="group">
+                {#each group.matrices as part (part.id)}
+                  <Matrix
+                    spec={part}
+                    filled={part.result ? filledIn(part.id) : Infinity}
+                    active={current?.id === part.id ? current : null}
+                    rows={lit[part.id]?.rows}
+                    cols={lit[part.id]?.cols}
+                    onpick={part.result
+                      ? (cell) => (picked = cell ? { id: part.id, ...cell } : null)
+                      : undefined}
+                  />
+                {/each}
+              </div>
             {/if}
           {/each}
         </div>
         <p class="explain" class:is-empty={!explanation} aria-live="polite">
-          {explanation || 'Hover or focus a cell of the bright matrix to see how it was computed.'}
+          {explanation ||
+            'Point at, tap or focus a cell of the bright matrix to see how it was computed.'}
         </p>
       {/if}
     {/snippet}
@@ -128,8 +155,8 @@
           A model that predicts the next token must not peek at it. Scores for later tokens are set
           to −∞.
         {:else}
-          With the mask off, every token may look at every other one, as in an encoder such as BERT.
-          Nothing changes in this step.
+          With the mask off, every token may look at every other one, later ones included. Nothing
+          changes in this step.
         {/if}
       </Step>
       <Step at={4}>
@@ -184,6 +211,10 @@
     gap: var(--sp-4) var(--sp-3);
     min-height: 11.5rem;
   }
+  .group {
+    display: flex;
+    gap: var(--sp-3);
+  }
   .op {
     align-self: center;
     padding-top: 1.2rem;
@@ -207,8 +238,11 @@
     border-left-color: var(--line);
   }
   /* Filmed at 1280x720: enlarge the matrices so that the numbers stay readable in a 720px GIF. */
-  :global(html.is-capture) .equation,
-  :global(html.is-capture) .explain {
+  :global(html.is-capture) .equation {
     zoom: 1.7;
+  }
+  /* The arithmetic line changes with every cell: in a film it only flickers. */
+  :global(html.is-capture) .explain {
+    display: none;
   }
 </style>

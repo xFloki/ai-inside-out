@@ -65,6 +65,12 @@
   /** Merges that are finished at this moment. */
   const done = $derived(total > 0 ? step + (tl.stepT >= 0.7 ? 1 : 0) : 0);
   const pair = $derived(total > 0 ? trace.steps[step].pair : null);
+  /** True when the runner-up pair occurs just as often as the winner. */
+  const tied = $derived(
+    total > 0 &&
+      trace.steps[step].top.length > 1 &&
+      trace.steps[step].top[1][2] === trace.steps[step].count,
+  );
 
   interface Chip {
     chars: string[];
@@ -186,7 +192,7 @@
                   />
                 {/if}
               </figure>
-              <figure>
+              <figure class="learned">
                 <figcaption>new tokens so far (256 single bytes came for free)</figcaption>
                 {#if learned.length > 0}
                   <TokenStrip
@@ -209,7 +215,9 @@
             <p class="note">
               <strong>Merge {step + 1} of {total}.</strong>
               The pair <code>{label(pair[0])}</code> + <code>{label(pair[1])}</code> occurs
-              {fmtCount(trace.steps[step].count)} times, more than any other, so it becomes one new token:
+              {fmtCount(trace.steps[step].count)} times, {tied
+                ? 'as often as any other (a tie goes to the pair seen first)'
+                : 'more than any other'}, so it becomes one new token:
               <code>{label(256 + step)}</code>, id {256 + step}.
             </p>
           {/if}
@@ -342,6 +350,15 @@
     background: var(--pair-fill);
     opacity: var(--fuse);
   }
+  /* Room for two rows of new tokens, so that nothing jumps when the first one appears. */
+  .learned {
+    min-height: 6.4rem;
+  }
+  @media (max-width: 30rem) {
+    .learned {
+      min-height: 7.5rem;
+    }
+  }
   .empty,
   .none {
     margin: 0;
@@ -399,6 +416,7 @@
   :global(.instrument.is-capture) .stage {
     font-size: 1.35rem;
   }
+  :global(.instrument.is-capture) .none,
   :global(.instrument.is-capture) figcaption {
     font-size: 1rem;
   }

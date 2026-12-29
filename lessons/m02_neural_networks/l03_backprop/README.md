@@ -10,7 +10,7 @@ The chain rule on a computation graph, and how autograd automates it.
 
 | File               | What it does                                                                                    |
 | ------------------ | ----------------------------------------------------------------------------------------------- |
-| `engine.py`        | `Value`: automatic differentiation for single numbers, about 100 lines                          |
+| `engine.py`        | `Value`: automatic differentiation for single numbers, 190 lines with comments                  |
 | `graph.py`         | The three example expressions of the page, and `trace`, which records every step of both passes |
 | `tensor.py`        | `Tensor`: the same engine for NumPy arrays, and an MLP trained with it                          |
 | `with_torch.py`    | The running example with PyTorch's autograd                                                     |
@@ -44,12 +44,12 @@ prints `loss 0.758 -> 0.040`.
 ## How it works
 
 Any formula is a graph of small operations. During the forward pass every `Value` stores its
-result, its parents, and the local derivative with respect to each parent (for `a * b` those are
-`b` and `a`). The backward pass visits the graph in reverse order and applies the chain rule once
-per edge:
+result, its parents (the values it was computed from), and the local slope with respect to each
+parent (for `a * b` those are `b` and `a`). The backward pass visits the graph in reverse order
+and applies the chain rule once per arrow:
 
 $$
-\frac{\partial L}{\partial \text{parent}} \mathrel{+}= \frac{\partial \text{node}}{\partial \text{parent}} \cdot \frac{\partial L}{\partial \text{node}}
+\frac{\partial \mathcal{L}}{\partial \text{parent}} \mathrel{+}= \frac{\partial \text{node}}{\partial \text{parent}} \cdot \frac{\partial \mathcal{L}}{\partial \text{node}}
 $$
 
 That single line, inside two loops, is all of `Value.backward`. The `+=` matters: a value used in
@@ -65,7 +65,11 @@ derivatives stored as plain numbers so the page can show every multiplication.
 
 ## Go deeper
 
-- David Rumelhart, Geoffrey Hinton and Ronald Williams, "Learning representations by
-  back-propagating errors", 1986.
-- Atılım Güneş Baydin, Barak Pearlmutter, Alexey Radul and Jeffrey Siskind, "Automatic
-  differentiation in machine learning: a survey", 2018.
+- David Rumelhart, Geoffrey Hinton and Ronald Williams,
+  [_Learning representations by back-propagating errors_](https://doi.org/10.1038/323533a0)
+  (1986). The paper that made backpropagation the standard way to train networks.
+- Baydin et al.,
+  [_Automatic Differentiation in Machine Learning: a Survey_](https://jmlr.org/papers/v18/17-468.html)
+  (2018). Forward mode, reverse mode, and how both differ from nudging and from symbolic algebra.
+- Andrej Karpathy, [micrograd](https://github.com/karpathy/micrograd). The small autograd engine
+  that inspired this lesson's `Value` class.
