@@ -171,11 +171,11 @@ def judge_agreement(results: dict[str, list[Record]], questions: list[Question])
     }
 
 
+# region: check_judge
 # Invented, but the excerpt happens to support it: "filled ... at Skerra Station" is true.
 TRUE_BY_LUCK = {"q12"}
 
 
-# region: check_judge
 def check_judge(
     closed_book: list[Record], with_context: list[Record], k: int, chunks: list[Chunk], llm: LLM
 ) -> list[dict]:

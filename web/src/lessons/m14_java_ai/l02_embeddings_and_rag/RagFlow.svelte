@@ -23,7 +23,7 @@
   import { LESSON, type Retrieval } from './retrieval';
 
   const SECONDS = 3;
-  const STEPS = ['Index', 'Embed', 'Search', 'Augment', 'Answer'];
+  const STEPS = ['Index', 'Ask', 'Search', 'Augment', 'Answer'];
   const tl = new Timeline({ duration: STEPS.length * SECONDS, steps: STEPS });
   let data = $state<Retrieval | null>(null);
 
@@ -96,7 +96,7 @@
   id="rag-flow"
   title="One question through the pipeline"
   data="real"
-  prompt="Step through it, and at each step say what type the thing that moves has: String or float[]?"
+  prompt="Press play, and for each thing that travels along an arrow say its type: String or float[]?"
   source="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Export.java"
   grid={false}
   onreset={() => tl.reset()}
@@ -165,7 +165,7 @@
 <style>
   .thing {
     margin-top: var(--sp-3);
-    min-height: 13rem;
+    min-height: 11.5rem;
     padding: var(--sp-3);
     background: var(--surface-sunk);
     border: 1px solid var(--line);
@@ -201,6 +201,8 @@
     padding: 0;
   }
   li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
     margin: 0;
     padding: 2px var(--sp-2);
     border-left: 3px solid transparent;

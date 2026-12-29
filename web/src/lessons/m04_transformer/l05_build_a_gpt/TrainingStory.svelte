@@ -24,8 +24,8 @@
   const NOTES = [
     'Random parameters. Every character is about equally likely, so the text is noise.',
     'Spaces and line breaks now come at a believable rate. The letters between them are still random.',
-    'Lines begin with capitals and end in a colon: the shape of a speaker name, before any word exists.',
-    'Chunks the length of words, separated by spaces, and the first real ones: "And", "me".',
+    'Lines begin with capitals and end in a colon: the shape of a speaker name. A few very short words appear: "me", "or", "he".',
+    'Chunks the length of words, separated by spaces, with short real words among them: "And", "me".',
     'Syllables you could pronounce, and small common words: "I", "of", "her", "my", "would".',
     'Most words are real, and a real character name opens a speech: MENENIUS.',
     'Name, colon, line break, speech. The layout of the play is right every time.',
@@ -44,7 +44,7 @@
   id="noise-to-language"
   title="From noise to language"
   data="real"
-  prompt="Step through the checkpoints. At which step do the first real words appear?"
+  prompt="Step through the checkpoints. At which step are most of the words real?"
   source="lessons/m04_transformer/l05_build_a_gpt/train.py"
   onreset={() => tl.reset()}
 >
@@ -63,7 +63,7 @@
                 {index}
                 showTrain
                 axes
-                height={150}
+                height={170}
                 onpick={(i) => tl.goToStep(i)}
               />
               <Legend
@@ -122,7 +122,7 @@
     min-width: 0;
   }
   .sample {
-    min-height: 13rem;
+    min-height: 20.5rem;
     padding: var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

@@ -16,18 +16,34 @@
     /** Draw axis labels (off for the small dial). */
     axes?: boolean;
     height?: number;
+    /** Space the checkpoints evenly, to line up with a slider that steps through them. */
+    even?: boolean;
     onpick?: (index: number) => void;
   }
 
-  let { info, index, showTrain = false, axes = false, height = 64, onpick }: Props = $props();
+  let {
+    info,
+    index,
+    showTrain = false,
+    axes = false,
+    height = 64,
+    even = false,
+    onpick,
+  }: Props = $props();
 
   // Laid out in real pixels, so the labels keep their size at any width.
   const box = new ElementSize(320, 64);
   const W = $derived(box.width);
-  const pad = $derived(axes ? { l: 34, r: 14, t: 10, b: 24 } : { l: 8, r: 8, t: 8, b: 8 });
+  const pad = $derived(axes ? { l: 42, r: 16, t: 10, b: 40 } : { l: 8, r: 8, t: 8, b: 8 });
   // Most of the learning happens early, so the step axis is logarithmic.
-  const xOf = (step: number) => Math.log(step + 20);
-  const xMin = xOf(0);
+  const saved = $derived(info.checkpoints.map((c) => c.step));
+  function xOf(step: number): number {
+    if (!even) return Math.log(step + 20);
+    const next = saved.findIndex((s) => s >= step);
+    if (next <= 0) return 0;
+    return next - 1 + (step - saved[next - 1]) / (saved[next] - saved[next - 1]);
+  }
+  const xMin = $derived(xOf(0));
   const xMax = $derived(xOf(info.training.max_steps));
   const all = $derived(
     showTrain ? [...info.evals.val_loss, ...info.evals.train_loss] : info.evals.val_loss,
@@ -59,15 +75,18 @@
     {#if axes}
       {#each [lossMax, (lossMax + lossMin) / 2, lossMin] as tick (tick)}
         <line x1={pad.l} x2={W - pad.r} y1={py(tick)} y2={py(tick)} stroke="var(--grid-strong)" />
-        <text x={pad.l - 4} y={py(tick)} class="tick" text-anchor="end" dominant-baseline="middle">
+        <text x={pad.l - 12} y={py(tick)} class="tick" text-anchor="end" dominant-baseline="middle">
           {fmt(tick, 1)}
         </text>
       {/each}
       {#each xTicks as tick (tick)}
-        <text x={px(tick)} y={height - 6} class="tick" text-anchor="middle">
+        <text x={px(tick)} y={height - 24} class="tick" text-anchor="middle">
           {tick.toLocaleString('en-US')}
         </text>
       {/each}
+      <text x={(pad.l + W - pad.r) / 2} y={height - 5} class="tick" text-anchor="middle">
+        training step (log scale)
+      </text>
     {/if}
     {#if showTrain}
       <path d={line(info.evals.train_loss)} fill="none" stroke="var(--text-3)" stroke-width="1.5" />

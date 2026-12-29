@@ -24,7 +24,7 @@
     <li class={['row', { 'is-actual': actual?.id === item.id }]}>
       <span class="ch">{showChar(item.ch)}</span>
       <span class="track"><span class="fill" style:width={`${item.p * 100}%`}></span></span>
-      <span class="pct">{fmtPct(item.p, item.p < 0.1 ? 1 : 0)}</span>
+      <span class="pct">{fmtPct(item.p, 1)}</span>
     </li>
   {/each}
 </ol>

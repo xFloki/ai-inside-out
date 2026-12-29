@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LineChart, Piece, Readout, Segmented } from '@kit';
+  import { Piece, Readout, Segmented } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
   import {
@@ -27,6 +27,7 @@
     faithful: 'supported',
     correct: 'correct',
   } as const;
+  const STATE_WORD = { full: 'yes', part: 'partly', none: 'no', na: 'does not apply' } as const;
   const FIRST_SYSTEM = 'dense_k3';
   const FIRST_QUESTION = 'q13';
 
@@ -49,24 +50,6 @@
   const summary = $derived(data ? data.summary[systemId] : null);
   const parts = $derived(data ? split(records, data.questions) : null);
   const answerable = $derived(data ? data.questions.filter((q) => q.answer !== null).length : 0);
-
-  const curves = $derived(
-    data
-      ? [
-          {
-            name: 'MiniLM',
-            kind: 'attention' as const,
-            points: data.curves.dense.recall.map((y, i) => [i + 1, y] as const),
-          },
-          {
-            name: 'word match',
-            kind: 'neutral' as const,
-            dashed: true,
-            points: data.curves.lexical.recall.map((y, i) => [i + 1, y] as const),
-          },
-        ]
-      : [],
-  );
 
   function reset() {
     systemId = FIRST_SYSTEM;
@@ -124,35 +107,66 @@
         </p>
       </div>
 
+      <div class="scoreline">
+        <Readout
+          label={system.k ? `Recall@${system.k}` : 'Recall'}
+          value={system.k ? fmtPct(summary.recall_at_k, 0) : 'none'}
+          kind="attention"
+        />
+        <Readout label="MRR" value={system.k ? fmt(summary.mrr, 2) : 'none'} kind="attention" />
+        <Readout label="Faithfulness" value={fmtPct(summary.faithfulness, 0)} kind="prob" />
+        <Readout label="Correct" value={fmtPct(summary.correct, 0)} kind="prob" />
+        <Readout
+          label="Says so when there is no answer"
+          value={fmtPct(summary.abstained_unanswerable, 0)}
+        />
+      </div>
+
       <div class="overview">
         {#each KINDS as kind (kind)}
           {@const group = questionsOfKind(data.questions, kind)}
           <div class="group">
             <p class="group-title">{KIND_LABEL[kind]} <span class="dim">({group.length})</span></p>
             <div class="grid" style:--cols={group.length}>
-              {#each ROWS as row (row.id)}
-                <span class="row-label">{ROW_SHORT[row.id]}</span>
-                {#each group as q (q.id)}
-                  {@const r = byQuestion.get(q.id)}
-                  {@const state = r ? cellState(row.id, r, q, system.k) : 'na'}
-                  <button
-                    type="button"
-                    tabindex="-1"
-                    class={`cell is-${row.id} is-${state}`}
-                    class:is-col={q.id === questionId}
-                    title={`${q.question} · ${row.label}: ${state === 'full' ? 'yes' : state === 'part' ? 'partly' : state === 'na' ? 'does not apply' : 'no'}`}
-                    aria-label={`${q.question}, ${row.label}: ${state === 'full' ? 'yes' : state === 'part' ? 'partly' : state === 'na' ? 'does not apply' : 'no'}`}
-                    onclick={() => (questionId = q.id)}
-                  ></button>
-                {/each}
+              <span class="labels">
+                {#each ROWS as row (row.id)}<span class="row-label">
+                    {ROW_SHORT[row.id]}
+                  </span>{/each}
+              </span>
+              {#each group as q (q.id)}
+                {@const r = byQuestion.get(q.id)}
+                {@const verdicts = ROWS.map((row) => ({
+                  id: row.id,
+                  state: r ? cellState(row.id, r, q, system.k) : 'na',
+                }))}
+                {@const label = [
+                  q.question,
+                  ...verdicts.map((v) => `${ROW_SHORT[v.id]}: ${STATE_WORD[v.state]}`),
+                ].join(' · ')}
+                <button
+                  type="button"
+                  tabindex="-1"
+                  class="column"
+                  class:is-col={q.id === questionId}
+                  title={label}
+                  aria-label={label}
+                  onclick={() => (questionId = q.id)}
+                >
+                  {#each verdicts as v (v.id)}<span class={`cell is-${v.id} is-${v.state}`}
+                    ></span>{/each}
+                </button>
               {/each}
             </div>
           </div>
         {/each}
         <p class="key rows">
-          <span class="item"><span class="cell is-static is-correct is-full"></span> yes</span>
+          <span class="item">
+            <span class="cell is-static is-retrieved is-full"></span>
+            <span class="cell is-static is-correct is-full"></span> yes
+          </span>
           <span class="item"><span class="cell is-static"></span> no</span>
           <span class="item"><span class="cell is-static is-na"></span> does not apply</span>
+          <span class="item">select a column to open its question</span>
         </p>
       </div>
 
@@ -235,44 +249,8 @@
           </div>
         </div>
       </div>
-
-      <div class="curve">
-        <p class="col-title">
-          Recall@k of the two retrievers: share of the {answerable} questions whose evidence is in the
-          top k
-        </p>
-        <LineChart
-          label="Recall at k for the MiniLM retriever and the word-match retriever"
-          series={curves}
-          xLabel="k"
-          yDomain={[0, 1]}
-          xDomain={[0.8, data.k_max]}
-          height={200}
-          showPoints
-          cursor={system.k > 0 ? system.k : null}
-          xFormat={(v) => fmt(v, 0)}
-          yFormat={(v) => fmtPct(v, 0)}
-        />
-      </div>
     </div>
   {/if}
-
-  {#snippet readout()}
-    {#if summary && system}
-      <Readout
-        label={system.k ? `Recall@${system.k}` : 'Recall'}
-        value={system.k ? fmtPct(summary.recall_at_k, 0) : 'none'}
-        kind="attention"
-      />
-      <Readout label="MRR" value={system.k ? fmt(summary.mrr, 2) : 'none'} kind="attention" />
-      <Readout label="Faithfulness" value={fmtPct(summary.faithfulness, 0)} kind="prob" />
-      <Readout label="Correct" value={fmtPct(summary.correct, 0)} kind="prob" large />
-      <Readout
-        label="Says so when there is no answer"
-        value={fmtPct(summary.abstained_unanswerable, 0)}
-      />
-    {/if}
-  {/snippet}
 </Piece>
 
 <style>
@@ -366,9 +344,34 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: max-content repeat(var(--cols), minmax(0, 11px));
+    grid-template-columns: max-content repeat(var(--cols), minmax(0, 14px));
+  }
+  .labels,
+  .column {
+    display: grid;
+    grid-template-rows: repeat(3, 11px);
     align-items: center;
     gap: 3px;
+    padding: 3px 0;
+  }
+  .column {
+    min-width: 0;
+    padding: 3px 1.5px;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    cursor: pointer;
+  }
+  .column:hover {
+    background: color-mix(in oklab, var(--text) 18%, transparent);
+  }
+  .column.is-col {
+    box-shadow: 0 0 0 2px var(--text);
+  }
+  .scoreline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
   }
   .row-label {
     padding-right: var(--sp-1);
@@ -376,19 +379,16 @@
     line-height: 1;
     color: var(--text-2);
   }
-  .cell.is-static {
-    width: 11px;
-    cursor: default;
-  }
   .cell {
+    box-sizing: border-box;
     display: block;
     width: 100%;
     height: 11px;
-    padding: 0;
     border: 1px solid var(--line-strong);
     border-radius: 2px;
-    background: none;
-    cursor: pointer;
+  }
+  .cell.is-static {
+    width: 11px;
   }
   .cell.is-retrieved.is-full {
     background: var(--c-attention);
@@ -406,9 +406,6 @@
   .cell.is-na {
     border-style: dotted;
     opacity: 0.5;
-  }
-  .cell.is-col {
-    box-shadow: 0 0 0 2px var(--text);
   }
   .key.rows {
     flex-basis: 100%;
@@ -561,9 +558,6 @@
   .scores .is-disagreement dd {
     font-weight: 600;
     text-decoration: underline dotted;
-  }
-  .curve {
-    min-width: 0;
   }
   @media (max-width: 40rem) {
     .cols {

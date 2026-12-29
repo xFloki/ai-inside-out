@@ -75,9 +75,9 @@
   const baselineLabels = $derived(
     data
       ? [
-          { x: maxSteps * 0.45, y: data.baselines.uniform, label: 'uniform guess' },
-          { x: maxSteps * 0.45, y: data.baselines.unigram, label: 'letter frequencies' },
-          { x: maxSteps * 0.45, y: data.baselines.bigram, label: 'previous character' },
+          { x: maxSteps, y: data.baselines.uniform, label: 'uniform guess' },
+          { x: maxSteps, y: data.baselines.unigram, label: 'letter frequencies' },
+          { x: maxSteps, y: data.baselines.bigram, label: 'previous character' },
         ]
       : [],
   );
@@ -140,7 +140,7 @@
               yLabel="loss"
               xDomain={[0, maxSteps]}
               yDomain={[1.2, 4.4]}
-              height={320}
+              height={370}
               cursor={now.step}
               markers={baselineLabels}
               legend="none"
@@ -222,7 +222,7 @@
         value={fmtPct(now.probs[right], now.probs[right] > 0.995 ? 1 : 0)}
         kind="prob"
       />
-      <Legend items={[{ kind: 'prob', label: 'real words, right character', mark: 'line' }]} />
+      <Legend items={[{ kind: 'prob', label: 'real word', mark: 'line' }]} />
     {/if}
   {/snippet}
 </Piece>
@@ -264,7 +264,7 @@
     line-height: 1.45;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .known {
     color: var(--text);
@@ -279,5 +279,10 @@
     display: grid;
     place-items: center;
     color: var(--text-3);
+  }
+  @media (max-width: 40rem) {
+    .sample {
+      height: 15.5rem;
+    }
   }
 </style>

@@ -40,6 +40,7 @@ def build(run: dict) -> dict:
         "context_next": run["context_next"],
         "window": run["window"],
         "baselines": run["baselines"],
+        "chance_word_rate": run["chance_word_rate"],  # real words from a table of character pairs
         # The loss of single training batches, every 10 steps: noisy, as training really looks.
         "steps": run["steps"],
         "train_loss": run["train_loss"],

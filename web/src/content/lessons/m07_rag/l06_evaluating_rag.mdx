@@ -13,6 +13,7 @@ updated: 2026-12-29
 import { Callout, Term, CodeFromRepo, Exercise, Figure } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import EvalDashboard from '@lessons/m07_rag/l06_evaluating_rag/EvalDashboard.svelte';
+import RecallCurve from '@lessons/m07_rag/l06_evaluating_rag/RecallCurve.svelte';
 import BeTheJudge from '@lessons/m07_rag/l06_evaluating_rag/BeTheJudge.svelte';
 import WhereMetricsLook from '@lessons/m07_rag/l06_evaluating_rag/WhereMetricsLook.svelte';
 
@@ -57,6 +58,10 @@ These two numbers need no language model. They compare positions with a list tha
 
 **Recall@k** is the share of questions whose evidence is in the top $k$ chunks. It is a ceiling: evidence that never reaches the prompt cannot be used.
 
+<RecallCurve client:visible />
+
+For MiniLM the curve is flat from $k = 5$ to $k = 9$: four more chunks to read, and no evidence gained.
+
 **MRR** averages $1/\text{rank}$ over the questions $Q$, and counts 0 when the evidence is missing:
 
 $$
@@ -71,7 +76,7 @@ It reads the first 10 results, not only the $k$ that fit in the prompt, so it do
 
 ### Five systems, 48 questions
 
-The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once. MiniLM is the embedding search from lesson 1. Word match only counts shared words. It is weak on purpose, and much weaker than BM25.
+The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them: some use its own rare words (keyword), some use other words (paraphrase), and the rest are plain. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once. MiniLM is the embedding search from lesson 1. Word match counts shared words, squeezed into 256 slots, so some different words collide. It is weak on purpose.
 
 | System            | recall@k | MRR  | faithful | correct |
 | ----------------- | -------- | ---- | -------- | ------- |
@@ -81,7 +86,7 @@ The questions are about the Skerra Station handbook, cut into 209 chunks. The ha
 | MiniLM, k = 3     | 83%      | 0.78 | 100%     | 76%     |
 | MiniLM, k = 5     | 89%      | 0.78 | 100%     | 85%     |
 
-Closed book means no search: the model answers from memory, and it has never seen this handbook. It invents a wireless password and 12 penguins. It was not told that it may decline, and without a prompt to stick to, its faithfulness is 0 by definition.
+Recall, MRR and correct count the 46 answerable questions; faithful counts all 48. Closed book means no search: the model answers from memory, and it has never seen this handbook. It invents a wireless password and 12 penguins. It was not told that it may decline, and without a prompt to stick to, its faithfulness is 0 by definition.
 
 Now you can answer the opening question. With $k = 3$, 11 of the 46 answers are wrong. In 8 of them the evidence never reached the prompt, and in 3 the model had it and still failed. The boat trip is one of the 8: its evidence sits at rank 10. A better prompt would not help. A better search would. Going from 3 to 5 chunks turns 8 losses in retrieval into 5.
 
@@ -95,7 +100,7 @@ The reverse trap is worse. "The handbook does not say" claims nothing, so it cou
 
 Faithfulness and free-text correctness are usually scored by a second language model, the **judge**. Here the judge is the same small model, and it found all 126 sentences of the four RAG systems supported. It even accepted "One year." next to an excerpt that says two years. A score that never moves deserves a test.
 
-So give the judge answers you know are wrong. The closed-book inventions are perfect for that: put each one next to excerpts that hold the real answer, and count how often the judge objects. It catches 24 of 35. Try it yourself.
+So give the judge answers you know are wrong. The closed-book inventions are perfect for that: put each one next to excerpts that hold the real answer, and count how often the judge objects. It catches 24 of 35. (Of the 44 wrong answers, 8 have no evidence in the top 3 to compare with, and one is left out by hand because the excerpt happens to support it.) Try it yourself.
 
 <BeTheJudge client:visible />
 
@@ -123,7 +128,7 @@ Run `uv run python -m lessons.m07_rag.l06_evaluating_rag.evaluating_rag` to prin
 
 ### With real libraries
 
-scikit-learn has both retrieval metrics under other names. With one relevant chunk per question, label ranking average precision is exactly MRR, and top-k accuracy is recall@k.
+scikit-learn has both retrieval metrics under other names. With one relevant chunk per question, label ranking average precision is MRR over the full ranking (ours stops at rank 10, so it is slightly lower), and top-k accuracy is recall@k.
 
 <CodeFromRepo file="lessons/m07_rag/l06_evaluating_rag/with_libraries.py" region="library" />
 
@@ -176,14 +181,14 @@ scikit-learn has both retrieval metrics under other names. With one relevant chu
 <Quiz
   client:visible
   id="m07-l06-k5"
-  question="In the first piece, keep the boat trip question and switch to MiniLM, k = 5. Is it answered now?"
+  question="In the first piece, keep the boat trip question and switch to MiniLM, k = 5. Is it answered now?"
   options={[
     'Yes: two more chunks are enough',
     'No: the evidence is at rank 10, so it is still outside the prompt',
     'No: the evidence is in the prompt, but the model ignores it',
   ]}
   answer={1}
-  explain="A larger k rescues only the questions whose evidence sits just below the cut. For this one you need a better ranking, for example the hybrid search of lesson 4."
+  explain="A larger k rescues only the questions whose evidence sits just below the cut. For this one you need a better ranking, for example a reranker. On the chunks of lesson 4, reranking moves this evidence from rank 10 to rank 2."
   explanations={[
     'Look at the diagnosis line under the question.',
     '',

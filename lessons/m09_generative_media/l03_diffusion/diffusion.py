@@ -226,7 +226,12 @@ def shape_points(name: str, n: int, rng: np.random.Generator) -> np.ndarray:
         along = rng.uniform(size=(n, 1))
         start, end = LETTER_STROKES[stroke, :2], LETTER_STROKES[stroke, 2:]
         points = start + along * (end - start) + rng.normal(scale=0.02, size=(n, 2))
-    elif name in ("spiral", "moons"):
+    elif name == "spiral":
+        turn = np.sqrt(rng.uniform(0.02, 1.0, size=(n, 1)))  # 0 to 1 along the arm
+        angle = turn * 2 * np.pi * 1.75  # one arm, one and three quarter turns
+        points = turn * np.hstack([np.cos(angle), np.sin(angle)])
+        points = points + rng.normal(scale=0.02, size=(n, 2))
+    elif name == "moons":
         points, _ = toy_2d(name, n, noise=0.05, seed=int(rng.integers(1 << 31)))
         points = points.astype(np.float64)
     else:

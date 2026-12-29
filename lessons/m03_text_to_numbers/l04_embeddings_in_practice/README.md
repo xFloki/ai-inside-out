@@ -127,8 +127,10 @@ What the benchmark measures (recall@10 over 2,000 SQuAD questions, 2,067 paragra
   at 128, 0.790 at 64.
 - **The model matters more than the dimensions.** Arctic at 256 dimensions in int8 (256 bytes)
   scores 0.960. MiniLM at 384 dimensions in float32 (1,536 bytes) scores 0.916.
+- **Follow the model's instructions.** arctic-m expects a prefix before every query. Without it,
+  recall@10 falls from 0.964 to 0.667.
 - **Check claims on your own data.** `mxbai-embed-xsmall-v1` is described as Matryoshka-trained,
-  yet on this task it truncates no better than `all-MiniLM-L6-v2`, which was not (0.800 against
+  and was built by training MiniLM further, yet on this task it truncates no better than `all-MiniLM-L6-v2`, which was not (0.800 against
   0.792 at 64 dimensions).
 
 These numbers describe this task and these models. Measure on your own data before choosing.
