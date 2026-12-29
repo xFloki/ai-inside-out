@@ -10,6 +10,7 @@
  * - Old font formats and media no page uses are left out.
  */
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { DIST } from './lib/server.mjs';
 
@@ -136,5 +137,60 @@ for (const [module, pack] of Object.entries(packs)) {
   fs.writeFileSync(path.join(out, 'data', `${module}.json`), JSON.stringify(pack));
   kept++;
 }
+
+/**
+ * One script for every piece: the preview takes a limited number of files, and the build
+ * makes one or more per component. Pages then ask for `app.js` and an export of it.
+ */
+const viteOf = createRequire(createRequire(import.meta.url).resolve('astro/package.json'));
+const { rolldown } = createRequire(viteOf.resolve('vite'))('rolldown');
+const pages = walk(out).filter((f) => f.endsWith('.html'));
+const html = pages.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const used = (attribute) => [
+  ...new Set(
+    [...html.matchAll(new RegExp(`${attribute}="[^"]*?a/(\\d+)\\.js"`, 'g'))].map((m) => m[1]),
+  ),
+];
+const from = path.join(out, 'a');
+const [renderer] = used('renderer-url');
+const app = path.join(from, 'app-entry.js');
+fs.writeFileSync(
+  app,
+  [
+    `export { default } from './${renderer}.js';`,
+    ...used('component-url').map((n) => `export * as m${n} from './${n}.js';`),
+  ].join('\n'),
+);
+const bundle = await rolldown({
+  input: {
+    app,
+    ...Object.fromEntries(used('src').map((n) => [`page-${n}`, path.join(from, `${n}.js`)])),
+  },
+  external: (id) => id.includes('pagefind'),
+});
+const made = await bundle.generate({
+  format: 'esm',
+  minify: true,
+  entryFileNames: '[name].js',
+  chunkFileNames: 'part-[name].js',
+});
+for (const f of fs.readdirSync(from)) if (f.endsWith('.js')) fs.rmSync(path.join(from, f));
+for (const chunk of made.output) fs.writeFileSync(path.join(from, chunk.fileName), chunk.code);
+for (const page of pages) {
+  const text = fs
+    .readFileSync(page, 'utf8')
+    .replace(/<astro-island[^>]*>/g, (tag) => {
+      const n = tag.match(/component-url="[^"]*?a\/(\d+)\.js"/)?.[1];
+      if (!n) return tag;
+      return tag
+        .replace(/((?:component|renderer)-url="[^"]*?a\/)\d+\.js"/g, '$1app.js"')
+        .replace(/component-export="([^"]*)"/, `component-export="m${n}.$1"`);
+    })
+    .replace(/<link rel="modulepreload"[^>]*>/g, '')
+    .replace(/(<script type="module" src="[^"]*?a\/)(\d+\.js")/g, '$1page-$2');
+  fs.writeFileSync(page, text);
+}
+kept = walk(out).length;
+
 const size = walk(out).reduce((n, f) => n + fs.statSync(f).size, 0);
 console.log(`${kept} files, ${(size / 1e6).toFixed(1)} MB → ${out}`);
