@@ -259,7 +259,7 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 
 ## 7. Curriculum
 
-14 modules, 69 lessons, in learning order. ★ marks a star piece (a scene that gets the most care and is captured to video). For each lesson: **U** what the learner understands, **C** the runnable code, **P** the interactive piece.
+14 modules, 72 lessons, in learning order (69 in the original plan; three added during the night on alejandro's request: prompting Claude, agent graphs, harnesses and loops). ★ marks a star piece (a scene that gets the most care and is captured to video). For each lesson: **U** what the learner understands, **C** the runnable code, **P** the interactive piece.
 
 ### m00_start_here — orientation
 - **l01_map_of_ai** — U: how AI, ML, deep learning and generative AI nest, and the turning points from perceptron to agents. C: none. P: zoomable map and timeline of the field.
@@ -309,6 +309,7 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **l02_structured_output** — U: JSON schemas and constrained decoding. C: grammar-constrained sampling from scratch. P: ★ tokens being masked by the grammar.
 - **l03_context_engineering** — U: the context window as a budget; caching, compaction, cost. C: a context budgeter and cost calculator. P: ★ context window filling and compacting.
 - **l04_tool_use** — U: function calling as a loop of structured messages. C: a tool-calling loop from scratch on `llm.py`. P: message flow between model and tools.
+- **l05_prompting_claude** — U: prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and testing a prompt instead of guessing. C: a prompt test bench that scores variants on a small eval set. P: a prompt built up layer by layer with the measured effect of each. _(Added 02:35 on alejandro's request.)_
 
 ### m07_rag
 - **l01_rag_from_scratch** — U: chunk, embed, retrieve, generate. C: a complete RAG in ~100 lines. P: ★ ask a question and follow it through the pipeline over a real corpus.
@@ -326,6 +327,8 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **l05_multi_agent** — U: subagents, orchestration, agent-to-agent protocols, when it helps and when it hurts. C: orchestrator with workers. P: messages between agents over time.
 - **l06_coding_and_computer_use** — U: coding agents, computer use, skills. C: a tiny coding agent in a sandbox. P: replay of an agent fixing a bug.
 - **l07_agent_safety** — U: prompt injection, sandboxing, permissions, human approval, evaluating agents. C: an injection attempt and defences on a simulated tool. P: ★ injection demo with defences toggled.
+- **l08_agent_graphs** — U: agents as graphs: nodes, edges, shared state, branches, cycles, checkpoints. C: a small graph runtime from scratch. P: ★ a graph that lights up as a recorded run moves through it. _(Added 02:35 on alejandro's request.)_
+- **l09_harness_and_loops** — U: the harness around the model: instructions, tools, permissions, checks, feedback loops, and the evals that say whether the agent got better. C: a tiny harness with a check-and-retry loop and an eval suite. P: attempt, check, feedback, with the pass rate over rounds. _(Added 02:35 on alejandro's request.)_
 
 ### m09_generative_media
 - **l01_autoencoders_vae** — U: latent spaces. C: VAE on MNIST with a 2D latent. P: ★ move through the latent space, decoder runs in the browser.
@@ -389,10 +392,10 @@ One block is one thread. Each block needs only the foundation. Estimated effort 
 |---|---|---|
 | B09 | m05 l01–l04 | chat template stream, LoRA rank |
 | B10 | m05 l05–l08 | quantisation explorer, logit lens |
-| B11 | m06 l01–l03 | constrained decoding, context budget |
+| B11 | m06 l01–l03, l05 | constrained decoding, context budget |
 | B08 | m02 l04–l06 | optimiser race, draw-a-digit CNN |
 | B12 | m09 l01–l04 | VAE latent space, 2D diffusion |
-| B14 | m08 l04–l07 | injection demo |
+| B14 | m08 l04–l09 | injection demo, agent graph |
 | B13 | m07 l05–l06, c01 | — |
 
 **Phase 3 — breadth**

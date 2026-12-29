@@ -160,3 +160,21 @@ def test_export_writes_reproducible_files(tmp_data_dir):
     assert programs["rule_accuracy"] == 0.5
     assert programs["learned_accuracy"] == 1.0
     assert len(programs["generated"]) == export.N_GENERATED
+
+
+def test_learned_scores_are_naive_bayes():
+    """The from-scratch word scores equal scikit-learn's naive Bayes log-probability gaps."""
+    from lessons.m00_start_here.l01_map_of_ai.with_sklearn import fit_with_sklearn
+
+    model = fit_with_sklearn(TRAIN)
+    vectorizer, naive_bayes = model.steps[0][1], model.steps[1][1]
+    classes = list(naive_bayes.classes_)
+    gap = (
+        naive_bayes.feature_log_prob_[classes.index("spam")]
+        - naive_bayes.feature_log_prob_[classes.index("ham")]
+    )
+    word_scores = learn_word_scores(TRAIN)
+    for word, column in vectorizer.vocabulary_.items():
+        assert np.isclose(word_scores[word], gap[column])
+    for message, _ in TEST:
+        assert model.predict([message])[0] == learned(message, word_scores)

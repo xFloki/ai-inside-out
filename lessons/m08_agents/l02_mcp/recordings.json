@@ -1,0 +1,829 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hardware": "4 CPU cores, no GPU",
+  "decoding": "greedy (temperature 0)",
+  "sessions": [
+    {
+      "id": "price",
+      "question": "What does a helmet cost at the moment?",
+      "attach": [],
+      "answer": "A helmet currently costs €45.",
+      "log": [
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "resultType": "complete",
+              "supportedVersions": ["2026-07-28"],
+              "capabilities": {
+                "tools": {},
+                "resources": {}
+              },
+              "instructions": "Prices and orders of the Corner Bike Shop. Amounts are in euros.",
+              "ttlMs": 3600000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "resultType": "complete",
+              "tools": [
+                {
+                  "name": "get_price",
+                  "title": "Price lookup",
+                  "description": "Look up the current price of one product, in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "product": {
+                        "type": "string",
+                        "description": "For example: helmet"
+                      }
+                    },
+                    "required": ["product"]
+                  }
+                },
+                {
+                  "name": "monthly_revenue",
+                  "title": "Monthly revenue",
+                  "description": "Add up the value of every order in one month (march or april), in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "description": "march or april"
+                      }
+                    },
+                    "required": ["month"]
+                  }
+                }
+              ],
+              "ttlMs": 300000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_1",
+                "name": "get_price",
+                "arguments": {
+                  "product": "helmet"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "get_price",
+              "arguments": {
+                "product": "helmet"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "resultType": "complete",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"product\": \"helmet\", \"price_eur\": 45}"
+                }
+              ],
+              "structuredContent": {
+                "product": "helmet",
+                "price_eur": 45
+              },
+              "isError": false,
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "A helmet currently costs €45."
+          }
+        }
+      ]
+    },
+    {
+      "id": "revenue",
+      "question": "How much did the shop take in March?",
+      "attach": [],
+      "answer": "The shop's monthly revenue in March was 200 euros.",
+      "log": [
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "resultType": "complete",
+              "supportedVersions": ["2026-07-28"],
+              "capabilities": {
+                "tools": {},
+                "resources": {}
+              },
+              "instructions": "Prices and orders of the Corner Bike Shop. Amounts are in euros.",
+              "ttlMs": 3600000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "resultType": "complete",
+              "tools": [
+                {
+                  "name": "get_price",
+                  "title": "Price lookup",
+                  "description": "Look up the current price of one product, in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "product": {
+                        "type": "string",
+                        "description": "For example: helmet"
+                      }
+                    },
+                    "required": ["product"]
+                  }
+                },
+                {
+                  "name": "monthly_revenue",
+                  "title": "Monthly revenue",
+                  "description": "Add up the value of every order in one month (march or april), in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "description": "march or april"
+                      }
+                    },
+                    "required": ["month"]
+                  }
+                }
+              ],
+              "ttlMs": 300000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_1",
+                "name": "monthly_revenue",
+                "arguments": {
+                  "month": "march"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "monthly_revenue",
+              "arguments": {
+                "month": "march"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "resultType": "complete",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"month\": \"march\", \"orders\": 4, \"revenue_eur\": 200}"
+                }
+              ],
+              "structuredContent": {
+                "month": "march",
+                "orders": 4,
+                "revenue_eur": 200
+              },
+              "isError": false,
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "The shop's monthly revenue in March was 200 euros."
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_product",
+      "question": "What does a unicycle cost?",
+      "attach": [],
+      "answer": "The product \"unicycle\" is not available in the Corner Bike Shop. The available products are: helmet, bell, lock, and pump.",
+      "log": [
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "resultType": "complete",
+              "supportedVersions": ["2026-07-28"],
+              "capabilities": {
+                "tools": {},
+                "resources": {}
+              },
+              "instructions": "Prices and orders of the Corner Bike Shop. Amounts are in euros.",
+              "ttlMs": 3600000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "resultType": "complete",
+              "tools": [
+                {
+                  "name": "get_price",
+                  "title": "Price lookup",
+                  "description": "Look up the current price of one product, in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "product": {
+                        "type": "string",
+                        "description": "For example: helmet"
+                      }
+                    },
+                    "required": ["product"]
+                  }
+                },
+                {
+                  "name": "monthly_revenue",
+                  "title": "Monthly revenue",
+                  "description": "Add up the value of every order in one month (march or april), in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "description": "march or april"
+                      }
+                    },
+                    "required": ["month"]
+                  }
+                }
+              ],
+              "ttlMs": 300000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call_1",
+                "name": "get_price",
+                "arguments": {
+                  "product": "unicycle"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "get_price",
+              "arguments": {
+                "product": "unicycle"
+              },
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "resultType": "complete",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Unknown product 'unicycle'. Products: helmet, bell, lock, pump."
+                }
+              ],
+              "isError": true,
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "The product \"unicycle\" is not available in the Corner Bike Shop. The available products are: helmet, bell, lock, and pump."
+          }
+        }
+      ]
+    },
+    {
+      "id": "attached_resource",
+      "question": "What changes for helmets in May?",
+      "attach": ["shop://notes.md"],
+      "answer": "The price of helmets increases to 49 euros in May.",
+      "log": [
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "server/discover",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "resultType": "complete",
+              "supportedVersions": ["2026-07-28"],
+              "capabilities": {
+                "tools": {},
+                "resources": {}
+              },
+              "instructions": "Prices and orders of the Corner Bike Shop. Amounts are in euros.",
+              "ttlMs": 3600000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/list",
+            "params": {
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "resultType": "complete",
+              "tools": [
+                {
+                  "name": "get_price",
+                  "title": "Price lookup",
+                  "description": "Look up the current price of one product, in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "product": {
+                        "type": "string",
+                        "description": "For example: helmet"
+                      }
+                    },
+                    "required": ["product"]
+                  }
+                },
+                {
+                  "name": "monthly_revenue",
+                  "title": "Monthly revenue",
+                  "description": "Add up the value of every order in one month (march or april), in euros.",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "month": {
+                        "type": "string",
+                        "description": "march or april"
+                      }
+                    },
+                    "required": ["month"]
+                  }
+                }
+              ],
+              "ttlMs": 300000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "request",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "resources/read",
+            "params": {
+              "uri": "shop://notes.md",
+              "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientInfo": {
+                  "name": "ai-inside-out-client",
+                  "version": "1.0.0"
+                },
+                "io.modelcontextprotocol/clientCapabilities": {}
+              }
+            }
+          }
+        },
+        {
+          "direction": "response",
+          "message": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "resultType": "complete",
+              "contents": [
+                {
+                  "uri": "shop://notes.md",
+                  "mimeType": "text/markdown",
+                  "text": "- Pumps were out of stock all of March.\n- From May, helmets go up to 49 euros.\n- Ask Jo about the missing invoice for the April locks."
+                }
+              ],
+              "ttlMs": 60000,
+              "cacheScope": "public",
+              "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                  "name": "corner-bike-shop",
+                  "version": "1.0.0"
+                }
+              }
+            }
+          }
+        },
+        {
+          "direction": "model",
+          "message": {
+            "role": "assistant",
+            "content": "The price of helmets increases to 49 euros in May."
+          }
+        }
+      ]
+    }
+  ],
+  "legacy": {
+    "sdk": "mcp 2.4.1",
+    "log": [
+      {
+        "direction": "request",
+        "message": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "initialize",
+          "params": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {},
+            "clientInfo": {
+              "name": "ai-inside-out-client",
+              "version": "1.0.0"
+            }
+          }
+        }
+      },
+      {
+        "direction": "response",
+        "message": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "capabilities": {
+              "prompts": {
+                "listChanged": false
+              },
+              "resources": {
+                "listChanged": false,
+                "subscribe": false
+              },
+              "tools": {
+                "listChanged": false
+              }
+            },
+            "instructions": "Prices and orders of the Corner Bike Shop. Amounts are in euros.",
+            "protocolVersion": "2025-11-25",
+            "serverInfo": {
+              "name": "corner-bike-shop",
+              "version": "1.0.0"
+            }
+          }
+        }
+      },
+      {
+        "direction": "request",
+        "message": {
+          "jsonrpc": "2.0",
+          "method": "notifications/initialized",
+          "params": {}
+        }
+      },
+      {
+        "direction": "request",
+        "message": {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "method": "tools/call",
+          "params": {
+            "name": "get_price",
+            "arguments": {
+              "product": "bell"
+            }
+          }
+        }
+      },
+      {
+        "direction": "response",
+        "message": {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": {
+            "content": [
+              {
+                "text": "{\"product\":\"bell\",\"price_eur\":8}",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      }
+    ]
+  }
+}

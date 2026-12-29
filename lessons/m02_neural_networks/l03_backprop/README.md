@@ -4,6 +4,8 @@
 
 The chain rule on a computation graph, and how autograd automates it.
 
+![The computation graph of one neuron: values fill in from left to right, then gradients flow back from the loss to every weight](../../../web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif)
+
 ## What is here
 
 | File               | What it does                                                                                    |
