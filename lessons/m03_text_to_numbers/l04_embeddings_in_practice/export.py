@@ -28,6 +28,7 @@ from lessons.m03_text_to_numbers.l04_embeddings_in_practice.benchmark import (
     embed_squad,
     load_squad,
     recall_at,
+    recall_by_collection_size,
     retrieve,
     storage_bytes,
 )
@@ -113,6 +114,7 @@ def export_tradeoff() -> dict:
         "binary": (corpus[0, :8] > 0).astype(int),
     }
 
+    minilm = embed_squad("minilm")
     payload = {
         "task": {
             "dataset": "SQuAD v1.1, development set",
@@ -124,6 +126,9 @@ def export_tradeoff() -> dict:
         "precisions": PRECISIONS,
         "models": models,
         "sample_vector": sample,
+        "minilm_recall_by_collection_size": recall_by_collection_size(
+            minilm["queries"], minilm["corpus"], relevant, [200, 500, 1000, len(paragraphs)]
+        ),
     }
     write_json(LESSON, "tradeoff", payload, seed=SEED, digits=4)
 

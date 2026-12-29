@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>dev.aiinsideout</groupId>
+    <artifactId>java-ai</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <artifactId>l04_mcp_server</artifactId>
+  <name>An MCP server in Java</name>
+
+  <properties>
+    <!-- `exec:java` runs this lesson's demo; pass -Dexec.mainClass=…Export to write the page's data. -->
+    <exec.skip>false</exec.skip>
+    <exec.mainClass>aiinsideout.m14_java_ai.l04_mcp_server.Demo</exec.mainClass>
+  </properties>
+
+  <!-- Versions come from the parent pom. -->
+  <dependencies>
+    <dependency>
+      <groupId>dev.aiinsideout</groupId>
+      <artifactId>common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <!-- "With real libraries", and the client that the tests point at our server. -->
+    <dependency>
+      <groupId>io.modelcontextprotocol.sdk</groupId>
+      <artifactId>mcp</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>dev.langchain4j</groupId>
+      <artifactId>langchain4j-mcp</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- The server names a tool's arguments after the Java parameters, so keep their names. -->
+          <parameters>true</parameters>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

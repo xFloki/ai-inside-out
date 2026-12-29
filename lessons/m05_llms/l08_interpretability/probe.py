@@ -28,17 +28,21 @@ def build_sentences(n: int, rng: np.random.Generator) -> tuple[list[str], np.nda
     """Sentences like "The keys near the cabinet", and whether the subject is plural.
 
     The second noun is singular or plural independently of the first, so the last word
-    alone says nothing about the label.
+    alone says nothing about the label. No sentence appears twice, so none can end up
+    both in training and in the test.
     """
     sentences, labels = [], []
-    for k in range(n):
+    while len(sentences) < n:
+        k = len(sentences)
         subject, other = (NOUNS[i] for i in rng.choice(len(NOUNS), size=2, replace=False))
         subject_plural, other_plural = k % 2 == 0, (k // 2) % 2 == 0
         preposition = PREPOSITIONS[int(rng.integers(len(PREPOSITIONS)))]
-        sentences.append(
+        sentence = (
             f"The {subject}{'s' * subject_plural} {preposition} the {other}{'s' * other_plural}"
         )
-        labels.append(int(subject_plural))
+        if sentence not in sentences:
+            sentences.append(sentence)
+            labels.append(int(subject_plural))
     return sentences, np.array(labels)
 
 
@@ -55,8 +59,8 @@ def probe_accuracy(
 ) -> dict[str, list[float]]:
     """Train one linear classifier per layer; report accuracy on held-out sentences.
 
-    ``control`` repeats the experiment with shuffled labels. If a probe can "find" a
-    made-up property as well as the real one, it is memorizing, not reading.
+    ``control`` repeats the experiment with shuffled training labels. If it scores
+    well above 50% on held-out sentences, something leaks from training to test.
     """
     shuffled = rng.permutation(labels[:n_train])
     real, control = [], []

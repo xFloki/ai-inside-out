@@ -147,7 +147,7 @@
         <p class="status">Loading…</p>
       {:else}
         <div class="tokens">
-          <span class="tokens-label">the stream above</span>
+          <span class="tokens-label">the stream of token</span>
           <ul>
             {#each sentence.tokens as t, i (i)}
               {#if i > 0}
@@ -244,8 +244,8 @@
 
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(0)} y2={py(0)} />
             <line class="axis" x1={inset} x2={x(nLayer)} y1={py(1)} y2={py(1)} />
-            <text class="lane" x={inset} y={py(1) + 12}>100%</text>
-            <text class="lane" x={inset} y={py(0) - 5}>0%</text>
+            <text class="lane" x={inset + 7} y={py(1) + 12}>100%</text>
+            <text class="lane" x={inset + 7} y={py(0) - 5}>0%</text>
             <path
               d={`${probLine}L${x(nLayer)},${py(0)}L${x(0)},${py(0)}Z`}
               fill="var(--c-prob)"

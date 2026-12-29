@@ -1,0 +1,47 @@
+---
+/**
+ * SigmoidSketch: the sigmoid on paper, with one logit read off it. The curve and the reading are
+ * computed, not drawn by eye.
+ */
+import { Sketch } from '@kit/prose';
+
+interface Props {
+  /** The logit to read. */
+  at: number;
+  /** What the drawing shows, in a sentence. */
+  alt: string;
+}
+const { at, alt } = Astro.props;
+
+const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
+const px = (z: number) => 200 + z * 28;
+const py = (p: number) => 138 - p * 116;
+const curve = Array.from({ length: 61 }, (_, i) => -6 + i / 5)
+  .map((z, i) => `${i ? 'L' : 'M'}${px(z).toFixed(1)} ${py(sigmoid(z)).toFixed(1)}`)
+  .join('');
+const p = sigmoid(at);
+---
+
+<Sketch viewBox="0 0 400 168" alt={alt}>
+  <path class="hair" d={`M32 ${py(0)}H368M32 ${py(1)}H368`}></path>
+  <text x="26" y={py(0) + 4} text-anchor="end">
+    0
+  </text>
+  <text x="26" y={py(1) + 4} text-anchor="end">
+    1
+  </text>
+  <path class="s-prob" data-draw="stroke" pathLength="1" d={curve}></path>
+  <path
+    class="ink thin dashed"
+    data-draw="fade"
+    style="--i: 3"
+    d={`M${px(at)} ${py(0)}V${py(p)}H32`}
+  ></path>
+  <circle class="f-prob" data-draw="fade" style="--i: 4" cx={px(at)} cy={py(p)} r="5"></circle>
+  <text class="strong" x={px(at)} y="158" text-anchor="middle">
+    z = {at}
+  </text>
+  <text class="strong" x="42" y={py(p) + 18}>
+    p = {p.toFixed(2)}
+  </text>
+</Sketch>

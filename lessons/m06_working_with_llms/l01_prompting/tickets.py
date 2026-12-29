@@ -68,9 +68,11 @@ TICKETS: tuple[Ticket, ...] = (
     Ticket("I am locked out after too many sign-in attempts.", "account"),
 )
 
+# region: examples
 EXAMPLES: tuple[Ticket, ...] = (
     Ticket("I returned the shoes two weeks ago and have not been paid back.", "billing"),
     Ticket("My order shipped to my old address.", "shipping"),
     Ticket("The video on the product page will not play.", "technical"),
     Ticket("I need to update the phone number on my profile.", "account"),
 )
+# endregion

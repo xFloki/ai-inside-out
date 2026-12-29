@@ -32,8 +32,10 @@ Write a JSON ticket for the customer message with these keys:
 Answer with the JSON object only."""
 
 
-def build_messages(text: str) -> list[Message]:
-    return [Message.system(SYSTEM), Message.user(f"{INSTRUCTION}\n\nMessage: {text}")]
+def build_messages(text: str, *, describe_format: bool = True) -> list[Message]:
+    """The prompt. Without ``describe_format`` the model is not told that JSON is wanted."""
+    request = f"{INSTRUCTION}\n\nMessage: {text}" if describe_format else f"Message: {text}"
+    return [Message.system(SYSTEM), Message.user(request)]
 
 
 # region: validate
@@ -75,16 +77,22 @@ def problems(ticket: dict[str, Any], schema: dict[str, Any] = TICKET_SCHEMA) -> 
 
 
 def grade(output: str, ticket: Ticket) -> dict[str, bool]:
-    """Is the answer usable (parses, fits the schema), and are its fields right?"""
+    """Is the answer usable (parses, fits the schema), and is each field right?"""
     parsed = parse(output)
-    valid = parsed is not None and not problems(parsed)
+    fields = parsed if parsed is not None else {}
     return {
         "parses": parsed is not None,
-        "valid": valid,
-        "queue": valid and parsed["queue"] == ticket.queue,
-        "urgent": valid and parsed["urgent"] == ticket.urgent,
-        "order_id": valid and parsed["order_id"] == ticket.order_id,
+        "valid": parsed is not None and not problems(parsed),
+        "queue": fields.get("queue") == ticket.queue,
+        "urgent": fields.get("urgent") is ticket.urgent,
+        "order_id": "order_id" in fields and fields["order_id"] == ticket.order_id,
     }
+
+
+def count(rows: list[dict], mode: str) -> dict[str, int]:
+    """Over all messages: how many answers pass each check. ``mode``: free or constrained."""
+    grades = [grade(row[mode]["text"], t) for row, t in zip(rows, TICKETS, strict=True)]
+    return {key: sum(g[key] for g in grades) for key in grades[0]}
 
 
 def load_recorded() -> dict:
@@ -93,19 +101,17 @@ def load_recorded() -> dict:
 
 def main() -> None:
     recorded = load_recorded()
-    print(f"Recorded run: {recorded['model']}, {len(TICKETS)} messages\n")
-    print(f"{'':<14} parses  valid  queue  urgent  order_id")
-    for mode in ("free", "constrained"):
-        grades = [
-            grade(row[mode]["text"], t) for row, t in zip(recorded["rows"], TICKETS, strict=True)
-        ]
-        counts = [
-            sum(g[key] for g in grades)
-            for key in ("parses", "valid", "queue", "urgent", "order_id")
-        ]
-        print(f"{mode:<14} " + "  ".join(f"{count:>5}" for count in counts))
-    row = recorded["rows"][0]
-    print("\nFirst message:", TICKETS[0].text)
+    print(f"Recorded run: {recorded['model']}, {len(TICKETS)} messages per row\n")
+    print(f"{'prompt':<20} {'decoding':<12} parses  valid  queue  urgent  order_id")
+    for run, prompt in (("told", "asks for JSON"), ("not_told", "never mentions it")):
+        for mode in ("free", "constrained"):
+            c = count(recorded["runs"][run], mode)
+            print(
+                f"{prompt:<20} {mode:<12} {c['parses']:>6} {c['valid']:>6} {c['queue']:>6}"
+                f" {c['urgent']:>7} {c['order_id']:>9}"
+            )
+    row = recorded["runs"]["told"][3]
+    print("\nOne message:", row["message"])
     print("  free:       ", row["free"]["text"].replace("\n", "\\n"))
     print("  constrained:", row["constrained"]["text"])
 

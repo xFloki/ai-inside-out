@@ -104,6 +104,9 @@
         <text class="tick" x={sx(X[0]) - 7} y={sy(t) + 4} text-anchor="end">{t}</text>
       {/each}
 
+      <text class="tick" x={sx(X[1]) + 2} y={height - 6} text-anchor="end">x</text>
+      <text class="tick" x={sx(X[0]) - 7} y={sy(Y[1]) + 10} text-anchor="end">y</text>
+
       <defs>
         <clipPath id="fit-by-hand-clip">
           <rect
