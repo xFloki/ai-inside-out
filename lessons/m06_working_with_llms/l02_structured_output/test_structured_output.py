@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from lessons.common.export import read_json
 from lessons.common.seeds import make_rng
+from lessons.m06_working_with_llms.l02_structured_output import export, extract
 from lessons.m06_working_with_llms.l02_structured_output.constrain import (
     TOY_SCHEMA,
     TOY_VOCAB,
@@ -18,13 +22,23 @@ from lessons.m06_working_with_llms.l02_structured_output.constrain import (
     softmax,
     text_of,
 )
-from lessons.m06_working_with_llms.l02_structured_output.extract import grade, parse, problems
+from lessons.m06_working_with_llms.l02_structured_output.extract import (
+    count,
+    grade,
+    load_recorded,
+    parse,
+    problems,
+)
 from lessons.m06_working_with_llms.l02_structured_output.grammar import (
     TICKET_SCHEMA,
     allowed_characters,
     compile_schema,
 )
 from lessons.m06_working_with_llms.l02_structured_output.tickets import TICKETS
+from lessons.m06_working_with_llms.l02_structured_output.with_libraries import (
+    SupportTicket,
+    extract_ticket,
+)
 
 VALID = '{"queue": "billing", "urgent": false, "order_id": 48213, "summary": "Charged twice"}'
 
@@ -169,3 +183,61 @@ def test_grade_separates_form_from_content():
         "order_id": True,
     }
     assert not any(grade("not json", TICKETS[0]).values())
+
+
+def test_the_recorded_run_has_the_counts_the_page_quotes():
+    runs = load_recorded()["runs"]
+    keys = ("parses", "valid", "queue", "urgent", "order_id")
+    expected = {
+        ("told", "free"): (24, 21, 24, 7, 24),
+        ("told", "constrained"): (24, 24, 24, 7, 24),
+        ("not_told", "free"): (0, 0, 0, 0, 0),
+        ("not_told", "constrained"): (24, 24, 19, 15, 20),
+    }
+    for (run, mode), numbers in expected.items():
+        counts = count(runs[run], mode)
+        assert tuple(counts[key] for key in keys) == numbers, (run, mode)
+
+
+def test_the_recorded_masks_follow_the_grammar():
+    """Replay every recorded token through the machine: each one had to be allowed."""
+    recorded = load_recorded()
+    machine = compile_schema(TICKET_SCHEMA)
+    assert len(machine.edges) == recorded["states"]
+    for rows in recorded["runs"].values():
+        for row in rows:
+            state = machine.start
+            for step in row["constrained"]["steps"]:
+                for wanted in step["wanted"]:
+                    if wanted["token"]:
+                        assert wanted["ok"] == (machine.walk(state, wanted["token"]) is not None)
+                state = machine.walk(state, step["picked"])
+            assert state == machine.accept
+
+
+def test_the_export_is_what_is_on_disk():
+    for name in ("decoding", "results", "toy"):
+        on_disk = read_json(export.LESSON, name)
+        on_disk = on_disk.get("data", on_disk)
+        assert json.loads(json.dumps(getattr(export, f"build_{name}")())) == on_disk
+
+
+def test_the_provider_call_only_trusts_a_finished_answer():
+    ticket = SupportTicket(queue="account", urgent=True, order_id=None, summary="Stranger")
+
+    def client(stop_reason):
+        def parse_call(**request):
+            assert request["output_format"] is SupportTicket
+            return SimpleNamespace(stop_reason=stop_reason, parsed_output=ticket)
+
+        return SimpleNamespace(messages=SimpleNamespace(parse=parse_call))
+
+    assert extract_ticket(client("end_turn"), "Help") == ticket
+    assert extract_ticket(client("max_tokens"), "Help") is None
+    assert extract_ticket(client("refusal"), "Help") is None
+
+
+def test_the_readme_shows_the_real_output_of_the_demo(capsys):
+    extract.main()
+    readme = (Path(__file__).parent / "README.md").read_text(encoding="utf-8")
+    assert capsys.readouterr().out.strip() in readme

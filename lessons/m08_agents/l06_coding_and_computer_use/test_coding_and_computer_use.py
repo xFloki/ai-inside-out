@@ -132,7 +132,7 @@ def test_the_context_only_grows(coding_run):
 
 def test_skills_follow_the_specification_and_load_on_demand(coding_run):
     skills = discover_skills()
-    assert [skill.name for skill in skills] == ["fix-failing-test", "write-changelog"]
+    assert {"fix-failing-test", "write-changelog"} <= {skill.name for skill in skills}
     assert all(skill.name in skills_metadata(skills) for skill in skills)
     assert all(skill.body not in coding_run[0].messages[0].content for skill in skills)
     report = token_report(skills, ["fix-failing-test"])

@@ -161,7 +161,7 @@
   id="noise-guess"
   title="One noisy point, one guess"
   data="real"
-  prompt="Drag the white point, then move the step from 10 to 120 and watch where the guess goes."
+  prompt="Drag the white point near a letter and set the step to 10. Then move it to 120 and watch where the guess goes."
   source="lessons/m09_generative_media/l03_diffusion/diffusion.py"
   grid={false}
   onreset={reset}

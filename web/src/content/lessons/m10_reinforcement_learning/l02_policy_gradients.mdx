@@ -1,0 +1,401 @@
+---
+title: Policy gradients
+summary: Skip the table of values and train the behavior itself. Moves that turned out better than expected become more likely, the others less.
+module: m10_reinforcement_learning
+order: 2
+block: B16
+level: core
+prerequisites: [m10_reinforcement_learning/l01_q_learning, m02_neural_networks/l01_neuron]
+status: ready
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import CartRace from '@lessons/m10_reinforcement_learning/l02_policy_gradients/CartRace.svelte';
+import TwoButtons from '@lessons/m10_reinforcement_learning/l02_policy_gradients/TwoButtons.svelte';
+import MethodCurves from '@lessons/m10_reinforcement_learning/l02_policy_gradients/MethodCurves.svelte';
+
+Try to balance a broom on your palm. The first attempts last a second, and nobody tells you which twitch was the wrong one. This cart learns the same trick with five numbers. If all it hears is how long it lasted, how can it know which push to blame?
+
+<CartRace client:load />
+
+The cart is pushed left or right 50 times a second, and the arrow shows which way it adds up. The green mark under each track is the policy: how likely a push is to go right.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Let the model <span class="k-tool">act</span> by chance, and after each game make every action <span class="k-prob">more likely</span> if things went better than expected, and less likely if they went worse.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Learning from one game"
+      steps={[
+        { label: 'Play', note: 'draw actions from the policy', kind: 'tool' },
+        { label: 'Add up', note: 'what came after each action', kind: 'token' },
+        { label: 'Compare', note: 'better or worse than expected?', kind: 'grad' },
+        { label: 'Nudge', note: 'the probabilities', kind: 'param' },
+      ]}
+      loop="next game, with a slightly better policy"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a <Term id="softmax">probability</Term> for each action, and training adjusts those probabilities.
+
+<Spread>
+Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the <LessonLink id="m02_neural_networks/l01_neuron">neuron lesson</LessonLink>. With $z = 0$ it is 50%.
+
+**Press right.** It pays 3. The update makes "right" more likely, in proportion to the pay: 50% becomes 67.9%.
+
+**Start again and press left.** It pays 1, which is the worse button. But 1 is still more than 0, so "left" also becomes more likely: 56.2%.
+
+That is silly, and it is how the simplest version works. It gets there in the end, because right is rewarded three times as hard. The cure is to subtract what you usually get, 2 here. Then left counts as −1, and pressing it makes it less likely.
+
+The usual pay is called the **baseline**, and pay minus baseline is the **advantage**.
+
+<Fragment slot="visual">
+  <TwoButtons client:visible />
+</Fragment>
+</Spread>
+
+## Inside
+
+The cart's policy looks at four measurements. The rest is the same as with the buttons, one move at a time.
+
+<Walkthrough label="How a policy learns from a game">
+<WalkStep title="The policy turns what it sees into a probability">
+The state $s$ is the cart's position and speed, and the pole's angle and angular speed. The policy $\pi_\theta$ is a single <Term id="neuron">neuron</Term>: four weights, a bias and a sigmoid. Those five numbers are $\theta$.
+
+It then **draws** the push at random with that probability. Early on this is exploration for free: an undecided policy tries everything.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l02_policy_gradients/policy_gradients.py"
+    region="policy"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Each move is credited with what came after it">
+Every move survived pays 1 point. A push at second three cannot have caused what happened at second two, so its credit $G_t$ counts only the points from then on, discounted by $\gamma = 0.99$.
+
+If the pole falls after 20 moves, the first push gets 18.2 points of credit and the last one gets 1. Nobody says which push was the bad one. The moves just before the fall get little credit, and those far from it get a lot.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\ktoken{G_t} = r_t + \gamma\, r_{t+1} + \gamma^2 r_{t+2} + \cdots`}
+    legend={[{ kind: 'token', symbol: 'G_t', text: 'the points from move t on' }]}
+  />
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l02_policy_gradients/policy_gradients.py"
+    region="returns"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The credit scales the nudge">
+$\nabla_\theta \log \pi$ is the direction that makes the chosen push more likely. For this policy it is $(a - p)$ times what it saw. Multiply it by the credit, add up the whole game, and take a step.
+
+This is **REINFORCE**, published by Ronald Williams in 1992. The <LessonLink id="m01_learning_from_data/l01_linear_regression">gradient</LessonLink> now points uphill on reward, so the step is added, not subtracted.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kparam{\theta} \leftarrow \kparam{\theta} + \eta \sum_t \kgrad{(}\ktoken{G_t} \kgrad{- V(s_t))}\, \nabla_\theta \log \kprob{\pi_\theta(a_t \mid s_t)}`}
+    legend={[
+      { kind: 'param', symbol: String.raw`\theta`, text: 'the five numbers' },
+      { kind: 'grad', symbol: 'G_t - V', text: 'better or worse than expected' },
+      { kind: 'prob', symbol: String.raw`\pi_\theta`, text: 'the policy' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A critic says what was expected">
+Here the usual pay depends on the situation: a pole that leans has less to look forward to. So a second small model, the **critic**, learns to predict the credit from the state. Its prediction $V(s)$ is the baseline.
+
+Without a critic, $V$ is 0 and you have plain REINFORCE.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l02_policy_gradients/policy_gradients.py"
+    region="reinforce"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="With a good critic, there is no need to wait">
+If the critic thought the situation was worth 40 and, one push later, thinks it is worth 30, that push was a bad idea. You know it now, not at the end of the game.
+
+This is **actor-critic**: the policy acts, the critic judges, and both learn from every move. The surprise is the same error as in Q-learning: reward, plus the value of what comes next, minus what was expected.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l02_policy_gradients/policy_gradients.py"
+    region="actor_critic"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m10-l02-solved"
+  question="Twenty agents per method play 400 games each. A perfect game lasts 500 moves. How many of the 20 plain REINFORCE agents master it?"
+  answer={0}
+  min={0}
+  max={20}
+  step={1}
+  explain="None of them. The update is right on average, but each single game is a very noisy hint."
+/>
+
+<Spread ratio="visual" align="center">
+This is the answer to the opening question. REINFORCE does not know which push to blame. It credits all of them and trusts that, over many games, the good ones stand out. After 400 games it survives about 170 moves.
+
+Subtracting a baseline removes the noise of "all games pay something": 4 of 20 agents master the task. Judging every push on the spot removes the noise of everything that happened later: all 20 do, and most of the learning is over by game 100.
+
+The price is a new way to be wrong. If the critic misjudges, the actor learns from bad advice.
+
+<Fragment slot="visual">
+  <MethodCurves client:visible />
+</Fragment>
+</Spread>
+
+<OrderSteps
+  client:visible
+  id="m10-l02-actor-critic"
+  question="Put one move of actor-critic in order."
+  steps={[
+    'The actor draws a push from its probabilities',
+    'The game answers with a reward and a new state',
+    'The critic values the new state, and the surprise is reward plus that, minus what it expected',
+    'Actor and critic both take a small step, scaled by the surprise',
+  ]}
+  explain="The surprise needs the new state, and both updates need the surprise. The next push is already drawn from the improved policy."
+/>
+
+## Code
+
+You have read the whole algorithm above. What are the five numbers it finds? Run the demo:
+
+```bash
+uv run python -m lessons.m10_reinforcement_learning.l02_policy_gradients.demo
+```
+
+For one trained agent the weight of the angle is 26.3 and that of the angular speed 21.2, both positive: if the pole leans or falls to the right, push right. That is what your hand does under the broom. Position and speed get small weights, 1.6 and −3.4.
+
+### With real libraries
+
+An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want.
+
+<FillCode
+  client:visible
+  id="m10-l02-loss"
+  question="Complete the loss. The optimizer minimizes it, and you want actions with a positive advantage to become more likely."
+  code={`
+    log_probs = Categorical(logits=policy(seen)).log_prob(actions)
+    loss = {{1}}(log_probs * {{2}}).sum()
+  `}
+  blanks={[
+    { accept: ['-'], hint: 'You want to climb, and the optimizer descends.', width: 3 },
+    { accept: ['advantages'], hint: 'What scales each nudge?', width: 11 },
+  ]}
+  explain="Minimizing the negative makes well-paid actions more likely. The advantages are plain numbers: no gradient flows through them."
+/>
+
+<Tabs label="Policy gradient in PyTorch">
+<Tab label="The update">
+A test in the repository checks that this gives the same five numbers as the version from scratch.
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l02_policy_gradients/with_pytorch.py"
+  region="policy_step"
+/>
+</Tab>
+<Tab label="A bigger policy">
+Replace the neuron with a network and the update stays as it is. Replace it with a language model, and the actions are the next tokens.
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l02_policy_gradients/with_pytorch.py"
+  region="network"
+/>
+</Tab>
+</Tabs>
+
+That last step is not a joke. Learning from human feedback and training models to reason both adjust the probability of tokens with updates of this family, most often a careful variant called **PPO** or one of its relatives. <LessonLink id="m10_reinforcement_learning/l03_search_and_self_play">Search and self-play</LessonLink> picks this up.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Reading the loss as progress">
+The loss of the PyTorch version is a trick to get the gradient. It can go up while the agent improves, because each game brings new data. Plot the reward instead.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Reward rises steadily while the loss wanders up and down">
+  <path class="hair" d="M20 112H300" />
+  <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 102C90 100 130 40 300 26" />
+  <path class="s-grad thin" d="M20 70l24-18 22 34 26-44 24 40 26-22 24 30 28-46 26 36 26-16 28 22" />
+  <text x="236" y="20">reward</text>
+  <text x="26" y="42">"loss"</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reusing old games">
+The gradient is right only for games played by the current policy. After a few updates, last week's games describe somebody else. Q-learning can learn from old moves; REINFORCE has to throw them away.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Three sheets of games: two old ones crossed out, a fresh one used">
+  <rect class="ink-3" x="30" y="30" width="60" height="70" rx="3" />
+  <rect class="ink-3" x="110" y="30" width="60" height="70" rx="3" />
+  <path class="s-grad" d="M36 36l48 58M84 36l-48 58M116 36l48 58M164 36l-48 58" />
+  <rect class="t-prob" x="210" y="30" width="60" height="70" rx="3" />
+  <path class="ink" d="M226 66l10 12 20-26" />
+  <text x="30" y="120">old policy</text>
+  <text x="210" y="120">this policy</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A step that is too large">
+A bad step does not only lower the score. It changes which games you play next, so you learn from the games of a bad player. PPO limits how far the probabilities may move in one update for this reason.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="A climb along a ridge ends when one long step goes over the edge">
+  <path class="ink" d="M20 110C80 100 130 44 196 34L204 112H300" />
+  <circle class="f-param" cx="70" cy="90" r="5" />
+  <circle class="f-param" cx="116" cy="64" r="5" />
+  <circle class="f-param" cx="164" cy="42" r="5" />
+  <path class="s-grad dashed" data-draw="fade" d="M168 38C210 4 236 50 244 104" />
+  <circle class="f-grad" cx="245" cy="106" r="5" />
+  <text x="212" y="26">one step too far</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting one training run">
+The same code with another seed can fail. Of 20 agents with a baseline, 4 mastered the pole and 16 did not. Report several seeds, or you are reporting luck.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Twenty dots, four of them filled">
+  <g class="t-prob">
+    <circle cx="40" cy="38" r="9" /><circle cx="68" cy="38" r="9" /><circle cx="96" cy="38" r="9" />
+    <circle cx="124" cy="38" r="9" /><circle cx="152" cy="38" r="9" /><circle cx="180" cy="38" r="9" />
+    <circle cx="208" cy="38" r="9" /><circle cx="236" cy="38" r="9" /><circle cx="264" cy="38" r="9" />
+    <circle cx="292" cy="38" r="9" /><circle cx="40" cy="70" r="9" /><circle cx="68" cy="70" r="9" />
+    <circle cx="96" cy="70" r="9" /><circle cx="124" cy="70" r="9" /><circle cx="152" cy="70" r="9" />
+    <circle cx="180" cy="70" r="9" />
+  </g>
+  <g class="f-prob">
+    <circle cx="208" cy="70" r="9" /><circle cx="236" cy="70" r="9" /><circle cx="264" cy="70" r="9" />
+    <circle cx="292" cy="70" r="9" />
+  </g>
+  <text x="32" y="112">same code, 20 seeds, 4 successes</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say how a policy differs from a table of values.
+- Compute which way one reward nudges a probability.
+- Explain what a baseline removes, and what a critic adds.
+- Write the loss that turns a policy gradient into a PyTorch step.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m10-l02-all-positive"
+  question="Every move in the cart game pays +1, so all credit is positive. How can plain REINFORCE ever make a bad push less likely?"
+  options={[
+    'It cannot. It needs a baseline to work at all',
+    'Better pushes are raised more, and probabilities must add up to 1, so the bad ones shrink',
+    'The last push before the fall gets a negative credit',
+  ]}
+  answer={1}
+  explain="Two actions compete for one total. If right is pushed up by 40 and left by 10, right wins over many games. It is slow and noisy, which is why the baseline helps."
+  explanations={[
+    'It does learn, only slowly: from about 20 moves to about 170 in the chart.',
+    '',
+    'The last push gets a credit of 1, small but positive.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m10-l02-shoved"
+  question="In the first piece, pick actor-critic and a shove of 1.00. Watch the policy trained for 400 games after the shove. What ends its game?"
+  options={[
+    'The pole falls over at once',
+    'It saves the pole, but drifts and runs off the end of the track',
+    'Nothing. It lasts the ten seconds',
+  ]}
+  answer={1}
+  explain="The weights for the angle are large and those for the position small, so it keeps the pole up and lets the cart wander. In training the cart rarely got near the end of the track, so it hardly learned to fear it."
+  explanations={[
+    'That happens with shoves of 2.5 and more.',
+    '',
+    'It does last without a shove. Look at where the cart is after second five.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m10-l02-surprise"
+  question="The critic valued the state at 40. The push paid 1, and the critic values the new state at 41. With γ = 0.99, how does actor-critic treat that push?"
+  options={[
+    'As clearly good: 41 is more than 40, and it was paid',
+    'As slightly better than expected: the surprise is about +1.6',
+    'As bad: the discount makes the future worth less',
+  ]}
+  answer={1}
+  explain="1 + 0.99 × 41 − 40 = 1.59. The push becomes a little more likely, and the critic raises its estimate for the old state."
+  explanations={[
+    'The size matters. The nudge is scaled by the surprise, 1.59, not by 41.',
+    '',
+    'The discount is already in the numbers, and the surprise is still positive.',
+  ]}
+/>
+
+<Exercise title="Take away the critic's eyes" difficulty="practice">
+  In `judge_features`, keep only the constant, so that the critic says the same number for every
+  state (`w` needs a single entry then). Train the `baseline` method again. Predict first: closer to plain REINFORCE, or closer to the real critic?
+
+<Fragment slot="hint">
+  A constant critic still removes "all games pay something". What can it no longer tell apart?
+</Fragment>
+
+  <Fragment slot="solution">
+    Return `np.array([one])` from `judge_features` and start from `w = np.zeros(1)` in `train`. A
+    constant learns the average credit, and that is already most of the gain: over 20 seeds the last
+    50 games average about 310 moves, against 170 without a baseline and 375 with the real critic.
+    What it cannot say is that a leaning pole has less to look forward to than an upright one, so a
+    good push in a bad situation still looks bad.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Ronald Williams, _Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning_ (1992), [doi:10.1007/BF00992696](https://link.springer.com/doi/10.1007/BF00992696). The paper that introduced REINFORCE.
+- Richard Sutton and Andrew Barto, _Reinforcement Learning: An Introduction_, second edition (2018), [PDF](https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf). Chapter 13 derives the policy gradient, the baseline and actor-critic in that order.
+- John Schulman and others, _Proximal Policy Optimization Algorithms_ (2017), [arXiv:1707.06347](https://arxiv.org/abs/1707.06347). The careful version that is used in practice.
+- Andrej Karpathy, _Deep Reinforcement Learning: Pong from Pixels_ (2016), [gist with the code](https://gist.github.com/karpathy/a4166c7fe253700972fcbc77e4ea32c5). REINFORCE learning a video game from its screen, in about 130 lines of NumPy.

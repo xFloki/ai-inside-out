@@ -103,8 +103,8 @@ the <Term id="dot-product">dot product</Term> of the two vectors. Multiply match
 up.
 
 Nothing in that arithmetic knows about meaning. The meaning comes from training. The makers of the
-model collected more than a billion pairs of texts that belong together: a question and its answer,
-a title and its article, two questions marked as duplicates. Training runs in batches of 1,024
+model collected more than a billion pairs of texts that belong together: a comment and its reply on Reddit
+(the largest source), a question and its answer, a title and its article, two questions marked as duplicates. Training runs in batches of 1,024
 pairs. The model is rewarded for giving each text a higher cosine with its own partner than with
 the other texts of the batch. After 100,000 such steps, texts that belong together point the same
 way.
@@ -131,7 +131,7 @@ near 0. Now read the last two pairs. "The dog bit the man" and "The man bit the 
 
 ## Code
 
-The pooling and the normalization are two functions of one line each. Look at how the mask gets a
+The pooling and the normalization are two short functions. Look at how the mask gets a
 third axis so that it can multiply every one of the 384 numbers of a token.
 
 <CodeFromRepo
@@ -177,8 +177,8 @@ difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e
   sauce with 0.48. That is higher than the 0.43 of the correct refund answer. No score threshold
   separates right from wrong across queries.
 - **Trusting it with negation and word order.** "Which planet is not hot?" returns "Venus is the
-  hottest planet" with 0.77. Who bit whom changes the score by 0.02. An average of token vectors
-  keeps the subject of a sentence and loses much of its logic.
+  hottest planet" with 0.77. Who bit whom changes the score by 0.02. Its training pairs mostly
+  reward a shared subject, so a flipped order or a "not" moves the vector very little.
 - **Using a model outside its language.** This one was trained on English. The Spanish query
   about a cat's sleep scores 0.14 at best, and its top result is about bread dough. Multilingual
   models exist. Check before you use one.

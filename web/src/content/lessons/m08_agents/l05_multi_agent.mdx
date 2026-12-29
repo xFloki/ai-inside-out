@@ -18,7 +18,7 @@ One agent has to read nine pages to answer a question. You could split the work:
 
 <SwimLanes client:load />
 
-Four agents did keep the lead's context small, and they cost more than one agent that reads in parallel. On the second task they produced code that crashes. The model is scripted, so the runs repeat exactly. The loop, the delegation and the check of the final code are real. Tokens are estimated at 4 characters each, and the clock is simulated.
+Four agents did keep the lead's context small, and they cost more than one agent that reads in parallel. On the second task they produced code that crashes. The model is scripted, so the runs repeat exactly, and the clash on the second task is written into the script to show what can happen. The three embedding models are made up. The loop, the delegation and the check of the final code are real. Tokens are estimated at 4 characters each. The clock is simulated: 0.5 s per model call, 0.02 s per token written and 1 s per page. Reading is free on it, which favors long contexts a little.
 
 ## The idea in one sentence
 
@@ -26,19 +26,19 @@ A subagent is a second agent loop with an empty context: it gives you room and p
 
 ## Intuition
 
-Look at one helper, the one for Pico-Embed. Its context starts with 82 tokens: its own system prompt and a brief. It asks for three pages, and they add 289 tokens. It answers with one line of 17 tokens:
+Look at one helper, the one for Pico-Embed. Its context starts with 82 tokens: its own system prompt and a brief. It asks for three pages, and they add 257 tokens. It answers with one line of 17 tokens:
 
 > Pico-Embed: Apache-2.0, commercial use allowed; 23 MB; English only.
 
-The lead receives those 17 tokens and never sees the 289. That is what a <strong>subagent</strong> is for. It reads a lot, hands back a little, and what it read is thrown away with its <Term id="context-window">context</Term>.
+The lead receives those 17 tokens and never sees the 257. That is what a <strong>subagent</strong> is for. It reads a lot, hands back a little, and what it read is thrown away with its <Term id="context-window">context</Term>.
 
 Now the whole task, done three ways:
 
 | who does it                     | model calls | tokens | lead's context, peak | clock  |
 | ------------------------------- | ----------- | ------ | -------------------- | ------ |
-| 1 agent, one page per call      | 10          | 5,555  | 1,073                | 18.7 s |
-| 1 agent, nine pages in one turn | 2           | 1,166  | 1,005                | 5.5 s  |
-| lead and 3 subagents            | 8           | 2,232  | 416                  | 10.1 s |
+| 1 agent, one page per call      | 10          | 5,555  | 1,073                | 18.7 s |
+| 1 agent, nine pages in one turn | 2           | 1,166  | 1,005                | 5.5 s  |
+| lead and 3 subagents            | 8           | 2,232  | 416                  | 10.1 s |
 
 The four agents beat the slow single agent and lose to the one that asks for everything at once. They are better at exactly one thing, the size of the lead's context. With nine short pages that does not matter. With ninety long ones, the single agent would not fit them in its context at all, and the lead would hardly notice.
 
@@ -47,16 +47,16 @@ The four agents beat the slow single agent and lose to the one that asks for eve
 **1. Every call reads the whole context again.** The cost of a run is the sum over its model calls:
 
 $$
-\text{tokens} = \sum_{\text{calls}} \left( \text{context read} + \text{tokens written} \right)
+\text{tokens} = \sum_{\text{calls}} (\text{read} + \text{written})
 $$
 
 The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens.
 
-**2. Splitting adds its own cost.** The lead writes three briefs and reads three summaries. Each helper needs a system <Term id="prompt">prompt</Term> and a brief. Here that overhead is larger than the saving, so 2,232 is more than 1,166. The balance moves toward subagents as each helper reads more.
+**2. Splitting adds its own cost.** The lead writes three briefs and reads three summaries. Each helper needs a system <Term id="prompt">prompt</Term> and a brief. Against the agent that asks for everything in one turn there is nothing to save, because each page is read once in both designs, so 2,232 is more than 1,166. Tokens are saved only against an agent that keeps re-reading its pages. As the pages get longer, the overhead matters less.
 
 **3. The brief is all the helper knows.** It does not see the user's question, the plan or the other helpers. A useful brief has four parts: the objective, the format of the answer, which tools or sources to use, and where to stop. "Look into Pico-Embed" is a wish.
 
-**4. Choices get made on both sides of the wall.** Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. It picks `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Nobody made a mistake that they could have seen.
+**4. Choices get made on both sides of the wall.** Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Nobody made a mistake that they could have seen.
 
 Walden Yan of Cognition put it in one line in 2025: actions carry implicit decisions, and conflicting decisions carry bad results.
 
@@ -66,13 +66,13 @@ So the question to ask is how much the parts need to know about each other. Read
 
 ### Agents that belong to someone else
 
-A subagent runs in your program. An agent run by another team or company needs a protocol. **A2A** (Agent2Agent) is an open one: version 1.0, hosted by the Linux Foundation as of December 2026. The remote agent publishes an Agent Card that says what it can do. You send it a message, and it answers with a task that has a state, such as working, completed or input required, and its results as artifacts.
+A subagent runs in your program. An agent run by another team or company needs a protocol. **A2A** (Agent2Agent) is an open one: version 1.0, hosted by the Linux Foundation as of December 2026. The remote agent publishes an Agent Card that says what it can do. You send it a message, and it can answer with a task that has a state, such as working, completed or input required, and its results as artifacts.
 
 Compare it with <Term id="mcp">MCP</Term>. MCP connects an agent to tools, and the agent stays in charge. A2A connects an agent to another agent, which decides by itself how to do the work. The wall is the same: the other side knows only what the message says.
 
 ## Code
 
-Every agent, lead or helper, runs the same function. Look at the first line of the body: a fresh list of messages.
+Every agent, lead or helper, runs the same function. Look at how it begins: a fresh list of messages.
 
 <CodeFromRepo
   file="lessons/m08_agents/l05_multi_agent/agents.py"
@@ -100,7 +100,7 @@ Run `uv run python -m lessons.m08_agents.l05_multi_agent.tasks` to print all six
 
 ### With real libraries
 
-Agent frameworks and coding agents offer subagents as a feature: you describe a helper with a name, a prompt and a list of tools, and the main agent decides when to call it. Underneath is the `delegate` tool above. In `a2a.py` one helper sits behind a simplified A2A request, so you can see what changes when the call crosses a network: the brief becomes a message and the summary becomes an artifact.
+Agent frameworks and coding agents offer subagents as a feature: you describe a helper with a name, a prompt and a list of tools, and the main agent decides when to call it. Underneath is the `delegate` tool above. In `a2a.py` one helper sits behind a simplified A2A request, so you can see what changes when the call crosses a network: the brief becomes a message and the summary becomes an artifact. Run `uv run python -m lessons.m08_agents.l05_multi_agent.a2a` to print both.
 
 <CodeFromRepo
   file="lessons/m08_agents/l05_multi_agent/a2a.py"
@@ -136,7 +136,7 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
   answer={1}
   explain="Only the last message of each helper returns, as the result of the delegate tool. The pages stay in contexts that no longer exist."
   explanations={[
-    'Watch the gauge: the lead peaks at 416 tokens, and the pages alone are about 870.',
+    'Watch the gauge: the lead peaks at 416 tokens, and the pages alone are about 780.',
     '',
     'Each summary is appended to the context, so all three are there.',
   ]}
@@ -174,7 +174,7 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 </Exercise>
 
 <Exercise title="When does the lead pay off?" difficulty="stretch">
-  Each page here is about 96 tokens. Suppose each page were 2,000 tokens and the overhead of briefs
+  Each page here is about 86 tokens. Suppose each page were 2,000 tokens and the overhead of briefs
   and summaries stayed the same. Estimate the tokens for one agent that reads all nine in one turn,
   and for the lead with three helpers. What is left as the reason to delegate?
 
@@ -183,11 +183,11 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 </Fragment>
 
   <Fragment slot="solution">
-    Both read each page once, so both grow by 9 × 1,904 ≈ 17,100 tokens: about 18,300 for one agent
-    and 19,400 for the lead with helpers. The totals become nearly equal, and the overhead stops
-    mattering. What differs is the largest context: about 18,100 tokens for the single agent, still
+    Both read each page once, so both grow by 9 × 1,914 ≈ 17,200 tokens: about 18,400 for one agent
+    and 19,500 for the lead with helpers. The totals become nearly equal, and the overhead stops
+    mattering. What differs is the largest context: about 18,200 tokens for the single agent, still
     416 for the lead and about 6,100 for each helper. If the task continues after the reading, the
-    single agent carries those 18,100 tokens into every further call.
+    single agent carries those 18,200 tokens into every further call.
   </Fragment>
 </Exercise>
 

@@ -52,9 +52,9 @@
     </text>
   {/if}
   {#if click}
-    <g class="click" class:is-missed={click.missed}>
-      <circle cx={click.x} cy={click.y} r="9" />
-      <circle class="point" cx={click.x} cy={click.y} r="2.5" />
+    <g class="click">
+      <path d={`M ${click.x} ${click.y} l 0 15 l 4 -3.5 l 3 6.5 l 3 -1.4 l -3 -6.3 l 5.5 -0.6 Z`} />
+      {#if click.missed}<text x={click.x + 76} y={click.y}>missed</text>{/if}
     </g>
   {/if}
 </svg>
@@ -63,6 +63,7 @@
   svg {
     display: block;
     width: 100%;
+    max-width: 400px;
     height: auto;
     font-family: var(--font-mono);
     font-size: 12px;
@@ -93,16 +94,14 @@
     stroke: var(--text);
     stroke-width: 2;
   }
-  .click circle {
-    fill: none;
-    stroke: var(--c-tool);
-    stroke-width: 2;
-  }
-  .click .point {
+  /* The tip is where the click lands; the halo keeps it apart from what it touches. */
+  .click path {
     fill: var(--c-tool);
-    stroke: none;
+    stroke: var(--surface);
+    stroke-width: 2;
+    paint-order: stroke;
   }
-  .click.is-missed circle {
-    stroke-dasharray: 4 3;
+  .click text {
+    fill: var(--text);
   }
 </style>
