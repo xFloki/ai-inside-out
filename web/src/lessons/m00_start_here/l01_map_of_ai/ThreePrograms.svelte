@@ -200,6 +200,9 @@
     vertical-align: top;
   }
   td:not(.message) {
+    /* Same first baseline as the message words, which sit in small padded chips. */
+    padding-top: calc(var(--sp-2) + 2px);
+    line-height: calc(var(--fs-0) * 1.9);
     white-space: nowrap;
   }
   .num {
@@ -269,6 +272,12 @@
     th,
     td {
       padding: var(--sp-1);
+    }
+    td:not(.message) {
+      padding-top: calc(var(--sp-1) + 2px);
+    }
+    td:not(.message):not(.num) {
+      padding-left: var(--sp-2);
     }
   }
 </style>

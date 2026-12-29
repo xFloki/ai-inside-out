@@ -68,6 +68,7 @@
   prompt="Drag h toward 0 and watch the orange line settle onto the dashed one."
   source="lessons/m00_start_here/l02_math_you_need/derivatives.py"
   width="text"
+  grid={false}
   onreset={reset}
 >
   <div use:box.observe>
@@ -92,6 +93,8 @@
       {#each [-2, -1, 1, 2] as tick (tick)}
         <text class="tick" x={sx(tick)} y={sy(0) + 14} text-anchor="middle">{tick}</text>
       {/each}
+      <text class="tick" x={sx(X_RANGE[1])} y={sy(0) + 14} text-anchor="end">x</text>
+      <text class="tick" x={sx(0) + 6} y={PAD.top + 10}>f(x)</text>
       {#each [2, 4, 6, 8] as tick (tick)}
         <text class="tick" x={sx(0) - 6} y={sy(tick) + 4} text-anchor="end">{tick}</text>
       {/each}
