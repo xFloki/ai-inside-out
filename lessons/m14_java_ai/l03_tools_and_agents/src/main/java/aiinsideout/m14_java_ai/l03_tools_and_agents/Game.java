@@ -85,6 +85,9 @@ final class Game {
     if (quantity < 1) {
       throw new ToolError("quantity must be 1 or more, but got " + quantity + ".");
     }
+    if (quantity > 10_000) { // also keeps the product far from the largest int
+      throw new ToolError("quantity must be 10000 or less, but got " + quantity + ".");
+    }
     return new Price(item, quantity, quantity * PRICES.get(item));
   }
 

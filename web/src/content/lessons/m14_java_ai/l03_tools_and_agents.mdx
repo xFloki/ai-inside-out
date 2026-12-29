@@ -6,7 +6,7 @@ order: 3
 block: B22
 level: core
 prerequisites: [m14_java_ai/l01_calling_models]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -42,7 +42,7 @@ The model never touched the game. It asked for four method calls, Java ran them,
 ## The idea in one sentence
 
 <KeyIdea>
-  An agent is a loop: the model <span class="k-prob">asks for a method call</span> as JSON, your
+  An <Term id="agent">agent</Term> is a loop: the model <span class="k-prob">asks for a method call</span> as JSON, your
   code <span class="k-tool">runs the method</span>, and the result joins the conversation, until a
   reply asks for nothing.
 
@@ -145,13 +145,13 @@ Now look at the arguments up close.
 
 <RecordToSchema client:visible />
 
-The step that turns JSON into the record stops a wrong type, a missing argument and an extra one. It lets "Ice Cores" and a quantity of 0 through, because both have the right type. Only the method knows better, so the method has to check, and its message should say what would be right. In the first piece, switch to "A wrong name": the list of items in the error is what the next call picks from.
+The step that turns JSON into the record stops a wrong type, a missing argument and an extra one. (Our schema does not forbid extra arguments; the Java code does.) It lets "Ice Cores" and a quantity of 0 through, because both have the right type. Only the method knows better, so the method has to check, and its message should say what would be right. In the first piece, switch to "A wrong name": the list of items in the error is what the next call picks from.
 
 <Callout kind="note" title="What is real here">
   The game is invented. The Java code, the messages, the schemas and the errors on this page are
   real output. The model's decisions are scripted: a stand-in server reads the tool results and
   picks the next call by rules written by hand. A real model decides for itself and can take another
-  route. Token counts are an estimate, one per 4 characters.
+  route. Token counts are an estimate, one per 4 characters, and the call ids are shortened.
 </Callout>
 
 ## Code
@@ -249,7 +249,7 @@ Both libraries turn an annotated method into a tool, and run the loop for you:
 </Tab>
 </Tabs>
 
-The tests of this lesson run Ada's question through both and get the same four requests. They also show where the libraries differ from the loop above, and from each other:
+The tests of this lesson run Ada's question through both: four requests each, and the same answer. They also show where the libraries differ from the loop above, and from each other:
 
 |                               | This lesson                   | LangChain4j 1.25.1                                          | Spring AI 2.1.1                                 |
 | ----------------------------- | ----------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
