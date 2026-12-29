@@ -1,4 +1,4 @@
-"""A GPT in about 100 lines of PyTorch.
+"""A GPT in about 150 lines of PyTorch.
 
 The architecture is GPT-2's, shrunk: token and position embeddings, a stack of
 identical blocks (causal self-attention, then an MLP, each added back to the
@@ -116,7 +116,7 @@ class GPT(nn.Module):
     def __init__(self, config: GPTConfig) -> None:
         super().__init__()
         self.config = config
-        self.wte = nn.Embedding(config.vocab_size, config.d_model)  # what the token is
+        self.wte = nn.Embedding(config.vocab_size, config.d_model)  # what it is
         self.wpe = nn.Embedding(config.block_size, config.d_model)  # where it is
         self.dropout = nn.Dropout(config.dropout)
         self.blocks = nn.ModuleList(Block(config) for _ in range(config.n_layer))
@@ -134,7 +134,7 @@ class GPT(nn.Module):
         x = self.dropout(x)
         for block in self.blocks:
             x = block(x)
-        logits = self.lm_head(self.ln_f(x))  # (B, T, V): a prediction at every position
+        logits = self.lm_head(self.ln_f(x))  # (B, T, V): one prediction per position
 
         loss = None
         if targets is not None:
@@ -166,7 +166,8 @@ class GPT(nn.Module):
         """Append ``max_new_tokens`` tokens to ``idx`` (B, T), one at a time."""
         self.eval()
         for _ in range(max_new_tokens):
-            context = idx[:, -self.config.block_size :]  # the model sees at most block_size tokens
+            # The model sees at most block_size tokens.
+            context = idx[:, -self.config.block_size :]
             logits, _ = self(context)
             # Only the last position predicts the next token.
             logits = logits[:, -1, :] / temperature

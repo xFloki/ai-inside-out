@@ -100,7 +100,7 @@ ranks all candidates by the log-probability of the whole text, and keeps the bes
 
 - **Top-k counts, top-p adapts.** `top-k 5` leaves 5 characters whether the model is unsure or
   fairly sure. `top-p 0.9` leaves 15 in the first case and 5 in the second.
-- **Greedy loops.** The first line of the second block: "the sea of the sea of the sea". On 600
+- **Greedy loops.** The `greedy` line of the third block: "the sea of the sea of the sea". On 600
   characters, 89% of the greedy text repeats something it already wrote.
 - **Greedy is not even the most probable text.** With 3 beams the model finds "What is this?",
   which it rates at a log-probability of −12.21 against −23.93 for the greedy text.

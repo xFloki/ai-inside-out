@@ -40,6 +40,7 @@
   prompt="Drag the temperature from 0 to 2 and read the text at each stop."
   source="lessons/m04_transformer/l06_generation/export.py"
   onreset={() => (index = 5)}
+  grid={false}
 >
   {#if failure}
     <p class="status">Could not load the measurements: {failure}</p>
@@ -103,7 +104,6 @@
         min={0}
         max={rows.length - 1}
         step={1}
-        kind="prob"
         format={(i) => fmt(rows[i]?.temperature ?? 0, 1)}
         width="18rem"
       />
@@ -138,7 +138,7 @@
     color: var(--text-2);
   }
   .sample {
-    min-height: 12rem;
+    min-height: 17.5rem;
     padding: var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
