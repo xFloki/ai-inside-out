@@ -107,7 +107,7 @@ Switch the piece to "Only the new message" to read those answers.
 
 <Walkthrough label="What goes over the wire">
 <WalkStep title="The request is one POST">
-For Claude it goes to `/v1/messages`. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs that starts with `user`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
+For Claude it goes to `/v1/messages`. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs, normally alternating `user` and `assistant`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
 
 Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out.
 
@@ -123,6 +123,8 @@ Other providers use other paths and field names, but the shape is the same: the 
 </WalkStep>
 <WalkStep title="The response is one message">
 Its `content` is a list of blocks. Here it holds one text block; in <LessonLink id="m14_java_ai/l03_tools_and_agents">the lesson on tools</LessonLink> it will also hold tool calls, requests to run one of your methods. A real reply may contain `thinking` blocks too, and they count toward `max_tokens`.
+
+The table shows two stop reasons. There are others, such as `tool_use` and `refusal`: treat a value you do not know as not finished.
 
 <Fragment slot="visual">
 
@@ -175,7 +177,7 @@ Streaming is the same request with one more field. With `"stream": true` the res
 
 This reply arrives as 31 events. The first carries the message id and the input token count. Then 26 `content_block_delta` events each bring one piece of text, which your code can show at once. The scripted server sends one word per event; a real API sends pieces of any size. The stop reason and the output token count arrive in `message_delta`, the second-to-last event.
 
-The total time is the same as without streaming. What changes is that the first word shows up right away, and that a long reply cannot run into an HTTP timeout while nothing has arrived.
+The total time is about the same as without streaming. What changes is that you can show each piece as soon as the model writes it, and that a long reply cannot run into an HTTP timeout while nothing has arrived. If the model thinks first, the first word comes after the thinking.
 
 ### Errors
 
@@ -263,7 +265,7 @@ It hides the provider behind a `ChatModel` interface. You declare an interface, 
 </Tab>
 <Tab label="Spring AI 2.1.1">
 
-Built on Spring Boot 4.2, it brings the same ideas with Spring idioms: starters, configuration properties and a fluent `ChatClient`. Its model class for Claude wraps the official SDK client. Choose it if your application is a Spring Boot service.
+Built on Spring Boot 4.2, it brings the same ideas with Spring idioms: starters, configuration properties and a fluent `ChatClient`. Its model class for Claude wraps the official SDK client, in an older version than 3.27.0: without a pin in `dependencyManagement`, this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`. Choose it if your application is a Spring Boot service.
 
 <CodeFromRepo
   file="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/WithSpringAi.java"
@@ -312,21 +314,17 @@ With the API version used here (`2026-10-21`), a request to any Claude model tha
   </Sketch>
 </Fragment>
 </Tile>
-<Tile mark="pitfall" title="Mixing two versions of one SDK">
-Spring AI 2.1.1 depends on an older official SDK than 3.27.0. Without a pin in `dependencyManagement` this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`.
+<Tile mark="pitfall" title="Leaving the key in the source code">
+Read it from the environment or a secret store, and keep request headers out of your logs.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Your code and Spring AI each bring their own version of the SDK to one classpath">
-    <path class="ink" d="M30 22h110v32h-110zM30 76h110v32h-110zM270 48h100v34h-100z" /><path class="ink" data-draw="stroke" pathLength="1" d="M144 38 262 58M252 50 262 58 250 63" /><path class="ink-3 dashed" d="M144 92 262 72" />
-    <text x="85" y="42" text-anchor="middle">your code</text><text x="85" y="96" text-anchor="middle">Spring AI</text><text x="320" y="69" text-anchor="middle">classpath</text><text x="206" y="34" text-anchor="middle">3.27.0</text><text x="206" y="104" text-anchor="middle">older</text>
+  <Sketch viewBox="0 0 400 130" alt="The key comes from the environment; a key written in the code is crossed out">
+    <path class="ink" d="M40 20h200v34h-200zM40 76h200v34h-200z" /><text x="54" y="42">key = "sk-…"</text><text x="54" y="98">key = getenv(…)</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M50 37H150" /><text x="256" y="42">everyone sees it</text><text class="strong" x="256" y="98">only this process</text>
   </Sketch>
 </Fragment>
 </Tile>
 </Tiles>
-
-<Callout kind="pitfall" title="A key in the source code">
-  Read it from the environment or a secret store, and keep request headers out of your logs.
-</Callout>
 
 ## Check yourself
 

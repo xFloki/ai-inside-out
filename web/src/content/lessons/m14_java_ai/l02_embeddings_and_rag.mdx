@@ -48,7 +48,7 @@ The model answers when the right section is in its prompt, and says so when it i
 
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 190" alt="Three arrows from one point. The question and the section about a heap dump point almost the same way; the section about payments points elsewhere">
-      <path class="hair" d="M90 160H390M90 160V14" />
+      <path class="hair" d="M90 160H390M90 160V48" />
       <path class="s-vector" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M90 160 262 62M244 63 262 62 255 78" />
       <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M90 160 242 34M226 38 242 34 236 49" />
       <path class="ink-3" data-draw="stroke" pathLength="1" style="--i: 2" d="M90 160 118 44M107 56 118 44 124 60" />
@@ -275,9 +275,9 @@ For the same two vectors, LangChain4j's in-memory store and Spring AI's report d
 Old and new vectors do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Two sets of axes turned differently: the same arrow means something else in each">
+  <Sketch viewBox="0 0 400 130" alt="The same arrow over two sets of axes that are turned differently: it means something else in each">
     <path class="hair" d="M50 106H170M50 106V16" /><path class="s-vector" d="M50 106 126 44M110 47 126 44 121 59" />
-    <path class="hair" d="M250 100 356 72M250 100 224 14" /><path class="s-vector" data-draw="stroke" pathLength="1" d="M250 100 280 22M266 32 280 22 283 38" />
+    <path class="hair" d="M250 100 356 72M250 100 224 14" /><path class="s-vector" data-draw="stroke" pathLength="1" d="M250 100 326 38M310 41 326 38 321 53" />
     <text x="110" y="126" text-anchor="middle">old model</text><text x="290" y="126" text-anchor="middle">new model</text>
   </Sketch>
 </Fragment>
@@ -297,8 +297,8 @@ The jar used here cuts its input at 128 tokens, two of them special, although th
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Many codes that differ in one digit point in nearly the same direction">
-    <path class="ink-3" d="M60 112 300 40M60 112 304 52M60 112 306 64M60 112 294 28" /><path class="s-vector" style="stroke-width: 4" data-draw="stroke" pathLength="1" d="M60 112 306 64" />
-    <text x="304" y="28">LK-206</text><text class="strong" x="316" y="68">LK-207</text><text x="312" y="48">LK-270</text>
+    <path class="ink-3" d="M60 112 304 48M60 112 294 28" /><path class="s-vector" style="stroke-width: 4" data-draw="stroke" pathLength="1" d="M60 112 308 66" />
+    <text x="302" y="28">LK-206</text><text class="strong" x="316" y="72">LK-207</text><text x="312" y="50">LK-270</text>
   </Sketch>
 </Fragment>
 </Tile>
