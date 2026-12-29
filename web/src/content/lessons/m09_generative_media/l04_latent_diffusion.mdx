@@ -151,7 +151,7 @@ Real digits pass this test only 80% of the time, because the classes overlap in 
 
 ### A straighter road: flow matching
 
-Diffusion sampling follows curved paths, which need many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line:
+Diffusion sampling follows curved paths, which need many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line, its **velocity**:
 
 $$
 \mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \boldsymbol{\varepsilon}, \qquad \mathbf{v} = \boldsymbol{\varepsilon} - \mathbf{x}_0
