@@ -31,7 +31,7 @@
   } from '@kit';
   import { loadData } from '@core/data';
   import { easeInOut } from '@core/math';
-  import { fmt, fmtAuto, fmtPct } from '@core/format';
+  import { fmt, fmtPct } from '@core/format';
   import {
     layout,
     runningCost,
@@ -104,6 +104,7 @@
   const segments = $derived(
     replay ? layout(blocksAt(state_ - 1), blocksAt(state_), progress, replay.blocks) : [],
   );
+  const tokenCount = (n: number) => Math.round(n).toLocaleString('en-US');
   const promptNow = $derived(segments.reduce((total, s) => total + s.tokens, 0));
 
   // ── Geometry: one row is one window; a prompt that does not fit wraps into a second row ──
@@ -232,8 +233,8 @@
   );
   const barLabel = $derived(
     call
-      ? `Prompt of call ${state_}: ${fmtAuto(call.prompt)} tokens in a window of ${fmtAuto(window_)}, ${call.fits ? 'accepted' : 'rejected'}.`
-      : `Before the first message: ${fmtAuto(promptNow)} tokens of system prompt and tool definitions.`,
+      ? `Prompt of call ${state_}: ${tokenCount(call.prompt)} tokens in a window of ${tokenCount(window_)}, ${call.fits ? 'accepted' : 'rejected'}.`
+      : `Before the first message: ${tokenCount(promptNow)} tokens of system prompt and tool definitions.`,
   );
 </script>
 
@@ -252,9 +253,9 @@
         <header class="head">
           <h4>{state_ === 0 ? 'Before the first message' : `The prompt of call ${state_}`}</h4>
           <p class="sum" class:is-rejected={rejected}>
-            <b>{fmtAuto(Math.round(promptNow))}</b> prompt + {reserve} reserved
+            <b>{tokenCount(call?.prompt ?? promptNow)}</b> prompt + {reserve} reserved
             {rejected ? '>' : '≤'}
-            {fmtAuto(window_)}
+            {tokenCount(window_)}
             {#if rejected}<span class="verdict">rejected</span>{/if}
           </p>
         </header>
@@ -308,7 +309,7 @@
                   x={part.x + part.width / 2}
                   y={part.y + ROW_H / 2 + 4}
                 >
-                  {fmtAuto(Math.round(part.segment.tokens))}
+                  {tokenCount(Math.round(part.segment.tokens))}
                 </text>
               {/if}
             {/each}
@@ -324,7 +325,7 @@
             {/if}
             <text class="note" x="0" y="11">0</text>
             <text class="note is-end" x={limit * tokenPx - 5} y="11" text-anchor="end">
-              {fmtAuto(limit)}
+              {tokenCount(limit)}
             </text>
             {#if rows > 1}
               <text class="note" x="0" y={barH - 4}>
@@ -339,7 +340,7 @@
                 y2={barH - 10}
               />
               <text class="note" x="0" y={barH - 0.5}>
-                read from the cache: {fmtAuto(call.cached)} of {fmtAuto(call.prompt)}
+                read from the cache: {tokenCount(call.cached)} of {tokenCount(call.prompt)}
               </text>
             {/if}
           </svg>
@@ -347,8 +348,8 @@
             {#if hover && replay}
               {@const info = replay.blocks[hover.segment.id]}
               <strong>{KIND_LABEL[info.kind]}</strong>
-              · {fmtAuto(Math.round(hover.segment.tokens))} tokens{hover.segment.cleared
-                ? ` (cleared, was ${fmtAuto(info.tokens)})`
+              · {tokenCount(Math.round(hover.segment.tokens))} tokens{hover.segment.cleared
+                ? ` (cleared, was ${tokenCount(info.tokens)})`
                 : ''}
               <span class="tip-text">{info.text}</span>
             {/if}
@@ -421,7 +422,7 @@
               xLabel="call"
               yLabel="cents billed so far"
               xDomain={[1, CALLS]}
-              height={190}
+              height={150}
               cursor={state_ > 0 ? state_ : null}
               {markers}
               xFormat={(value) => String(Math.round(value))}
@@ -437,12 +438,12 @@
       {#if !ready}
         Loading the recorded conversation…
       {:else if !call}
-        Before anyone has written, {fmtAuto(Math.round(promptNow))} tokens are already taken: the system
+        Before anyone has written, {tokenCount(Math.round(promptNow))} tokens are already taken: the system
         prompt and the definitions of three tools. They are sent again with every call.
       {:else if rejected}
-        Call {state_}. The prompt is {fmtAuto(call.prompt)} tokens. With {reserve} reserved for the answer
-        it no longer fits in {fmtAuto(window_)}, so the call is rejected. Nothing was removed, so
-        every later call fails too.
+        Call {state_}. The prompt is {tokenCount(call.prompt)} tokens. With {reserve} reserved for the
+        answer it no longer fits in {tokenCount(window_)}, so the call is rejected. Nothing was
+        removed, so every later call fails too.
       {:else if call.note.startsWith('dropped')}
         Call {state_}. The prompt would not fit, so the oldest
         {call.note.startsWith('dropped 1 ') ? 'round is' : 'rounds are'} dropped. Everything after the
@@ -452,16 +453,16 @@
         placeholder. The dialogue around it stays.
       {:else if call.note.startsWith('compacted') && call.summary}
         Call {state_}. The prompt would not fit, so the model first writes a summary of the old
-        rounds: {call.note}. That is one extra call of {fmtAuto(call.summary[0])} tokens.
+        rounds: {call.note}. That is one extra call of {tokenCount(call.summary[0])} tokens.
       {:else if trigger?.kind === 'tool_result'}
-        Call {state_}. A tool result of {fmtAuto(
+        Call {state_}. A tool result of {tokenCount(
           replay?.blocks[blockId(call.event - 1)]?.tokens ?? 0,
         )}
         tokens joins the context, and the whole prompt is sent again:
-        {fmtAuto(call.prompt)} tokens.
+        {tokenCount(call.prompt)} tokens.
       {:else}
         Call {state_}. The customer writes, and the model is sent everything again:
-        {fmtAuto(call.prompt)} tokens to produce {fmtAuto(call.output)}.
+        {tokenCount(call.prompt)} tokens to produce {tokenCount(call.output)}.
       {/if}
     {/snippet}
 
@@ -473,11 +474,11 @@
   {#snippet readout()}
     <Readout
       label="this prompt"
-      value={fmtAuto(call?.prompt ?? Math.round(promptNow))}
+      value={tokenCount(call?.prompt ?? Math.round(promptNow))}
       kind="token"
     />
-    <Readout label="said so far" hint="tokens" value={fmtAuto(saidNow)} />
-    <Readout label="sent so far" hint="tokens" value={fmtAuto(sentNow)} kind="token" />
+    <Readout label="said so far" hint="tokens" value={tokenCount(saidNow)} />
+    <Readout label="sent so far" hint="tokens" value={tokenCount(sentNow)} kind="token" />
     <Readout
       label="read from cache"
       value={caching && call && call.fits ? fmtPct(call.cached / call.prompt, 0) : 'off'}
@@ -503,7 +504,7 @@
 <style>
   .stage {
     display: grid;
-    gap: var(--sp-4);
+    gap: var(--sp-3);
     min-width: 0;
   }
   .head {
@@ -685,6 +686,8 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--sp-2);
+    margin: 0;
+    line-height: 1.4;
     color: var(--text-2);
   }
   .dot {

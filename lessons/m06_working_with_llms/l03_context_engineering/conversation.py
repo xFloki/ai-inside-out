@@ -301,7 +301,7 @@ EVENTS: tuple[Event, ...] = (
 #: the context it sends.
 FACTS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("new delivery day", ("December 11", "Dec 11")),
-    ("fallback: the neighbor", ("neighbor",)),
+    ("neighbor as fallback", ("number 16",)),
     ("refund amount", ("18.50",)),
     ("refund id", ("RF-90317",)),
     ("new email", ("dana.keller@example.org",)),
