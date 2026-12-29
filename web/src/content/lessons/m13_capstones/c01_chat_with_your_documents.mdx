@@ -6,7 +6,7 @@ order: 1
 block: B13
 level: advanced
 prerequisites: [m07_rag/l01_rag_from_scratch, m07_rag/l04_hybrid_and_rerank]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -157,7 +157,7 @@ The model never sees the folder. It sees about 400 <Term id="token">tokens</Term
 
 ### A folder becomes an index
 
-Every `.md` and `.txt` file directly in the folder is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading. A longer sentence, or a list with no full stops, is cut at 80 words. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
+Every `.md` and `.txt` file directly in the folder is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading or a blank line. A longer sentence, or a list with no full stops, is cut at 80 words. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
 
 The vectors and chunks are saved to disk with a fingerprint of the text of the chunks. If nothing changed, the next start loads them. If a file or the cutting code changed, the index is built again. If you change the embedding model, delete `.cache/c01_chat/` yourself.
 
@@ -446,6 +446,11 @@ With `AIO_LLM=local` nothing leaves your computer. With a hosted model, the chun
   Ask the model to copy the exact sentence it used after each citation, and let plain code check
   that the sentence really is in that source. Now a citation proves a little more. What does it
   still not prove?
+
+  <Fragment slot="solution">
+    The quote can be real and still not say what the sentence claims, or not answer the question. In
+    turn 5 the model could have quoted source [3] word for word and still been wrong.
+  </Fragment>
 </Exercise>
 
 ## Go deeper
