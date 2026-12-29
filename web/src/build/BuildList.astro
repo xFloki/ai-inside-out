@@ -1,0 +1,37 @@
+---
+/** The links to the programs you write step by step, for the landing page. */
+import { href } from '@core/paths';
+import { buildList } from './list';
+---
+
+<ul role="list">
+  {buildList.map((program) => (
+    <li>
+      <h3>
+        <a href={href(program.path)}>{program.title}</a>
+      </h3>
+      <p>{program.about}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    column-gap: var(--sp-6);
+  }
+  li {
+    display: grid;
+    gap: var(--sp-2);
+    align-content: start;
+    padding-block: var(--sp-4) var(--sp-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+  p {
+    color: var(--ink-2);
+  }
+</style>
