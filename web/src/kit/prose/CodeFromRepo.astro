@@ -1,0 +1,242 @@
+---
+/**
+ * CodeFromRepo: shows code from a real file of the repository, read at build
+ * time, so what the page prints can never drift from what the tests run.
+ *
+ *   import { CodeFromRepo } from '@kit/prose';
+ *
+ *   <CodeFromRepo file="lessons/m01_learning_from_data/l01_linear_regression/gradient_descent.py"
+ *                 region="step" title="One step of gradient descent" />
+ *
+ * Mark the region in the source file with comment lines:
+ *
+ *     Python     # region: step     …     # endregion
+ *     TS / JS    // region: step    …     // endregion
+ *
+ * Without `region` the whole file is shown (minus marker lines). The region is
+ * dedented and nested markers are removed. The build stops with a message that
+ * lists the regions that do exist if the file or the region is missing.
+ * The parsing lives in src/lib/core/regions.ts.
+ */
+import { Code } from 'astro:components';
+// @ts-ignore: the project does not install Node's type definitions.
+import nodeFs from 'node:fs';
+// @ts-ignore: as above.
+import nodePath from 'node:path';
+import { extractRegion, langFromFile, RegionError } from '@core/regions';
+import { repoUrl } from '@core/paths';
+
+// The few Node APIs used here, typed by hand (see the @ts-ignore above).
+declare const process: { cwd(): string };
+const fs = nodeFs as {
+  existsSync(file: string): boolean;
+  statSync(file: string): { isFile(): boolean };
+  readFileSync(file: string, encoding: 'utf8'): string;
+};
+const path = nodePath as {
+  sep: string;
+  resolve(...parts: string[]): string;
+  join(...parts: string[]): string;
+  dirname(file: string): string;
+};
+
+interface Props {
+  /** Path from the repository root, e.g. "lessons/common/seeds.py". */
+  file: string;
+  /** Name of the region to show. Without it, the whole file. */
+  region?: string;
+  /** Highlighter language. Inferred from the file extension when left out. */
+  lang?: string;
+  /** A short line above the code that says what it is. */
+  title?: string;
+  /** Number the lines (from 1, within what is shown). */
+  lines?: boolean;
+}
+
+const { file, region, lang, title, lines = false } = Astro.props;
+const where = `(used on ${Astro.url.pathname})`;
+
+/** The repository root: the folder that holds both web/ and lessons/. */
+function findRepoRoot(): string {
+  let dir = path.resolve(process.cwd());
+  for (let i = 0; i < 8; i++) {
+    if (
+      fs.existsSync(path.join(dir, 'web', 'astro.config.mjs')) &&
+      fs.existsSync(path.join(dir, 'lessons'))
+    ) {
+      return dir;
+    }
+    const up = path.dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  throw new Error(
+    `CodeFromRepo: cannot find the repository root from "${process.cwd()}". ` +
+      `Run the build from the repository root or from web/.`,
+  );
+}
+
+if (typeof file !== 'string' || file.trim() === '') {
+  throw new Error(`CodeFromRepo: the "file" prop is missing ${where}.`);
+}
+
+const root = findRepoRoot();
+const relative = file.replace(/^\.?\/+/, '');
+const absolute = path.resolve(root, relative);
+if (absolute !== root && !absolute.startsWith(root + path.sep)) {
+  throw new Error(
+    `CodeFromRepo: "${file}" points outside the repository ${where}. Give a path from the repository root.`,
+  );
+}
+if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
+  throw new Error(
+    `CodeFromRepo: file not found: "${relative}" ${where}. ` +
+      `The path is relative to the repository root (looked for ${absolute}).`,
+  );
+}
+
+let extract;
+try {
+  extract = extractRegion(fs.readFileSync(absolute, 'utf8'), region);
+} catch (error) {
+  if (error instanceof RegionError) {
+    const comment = langFromFile(relative) === 'python' ? '#' : '//';
+    const hint =
+      region !== undefined && !error.regions.includes(region)
+        ? ` Mark it in the file with "${comment} region: ${region}" and "${comment} endregion", or use a region that exists.`
+        : '';
+    throw new Error(`CodeFromRepo: ${relative}: ${error.message}${hint} ${where}`);
+  }
+  throw error;
+}
+
+const language = lang ?? langFromFile(relative);
+const lineCount = extract.code.split('\n').length;
+const range =
+  region !== undefined
+    ? extract.startLine === extract.endLine
+      ? `line ${extract.startLine}`
+      : `lines ${extract.startLine}–${extract.endLine}`
+    : undefined;
+const url =
+  repoUrl(relative) + (region !== undefined ? `#L${extract.startLine}-L${extract.endLine}` : '');
+const parts = relative.split('/');
+const fileName = parts.pop()!;
+---
+
+<figure
+  class:list={['code-from-repo', { 'has-lines': lines }]}
+  style={lines ? `--digits: ${String(lineCount).length}` : undefined}
+  data-file={relative}
+  data-region={region}
+>
+  <figcaption>
+    {title && <p class="title">{title}</p>}
+    <p class="source">
+      <a class="path" href={url} title="Open this code on GitHub">
+        {parts.map((dir) => (
+          <Fragment>
+            <span class="dir">{dir}/</span>
+            <wbr />
+          </Fragment>
+        ))}
+        <span class="file">{fileName}</span>
+      </a>{' '}
+      {region !== undefined && (
+        <span class="region" title={`Region "${region}"`}>
+          <span class="visually-hidden">region </span>
+          {region}
+        </span>
+      )}{' '}
+      {range && <span class="range">{range}</span>}
+    </p>
+  </figcaption>
+  <Code
+    code={extract.code}
+    lang={language as never}
+    themes={{ light: 'github-light', dark: 'github-dark-dimmed' }}
+    defaultColor={false}
+  />
+</figure>
+
+<style>
+  .code-from-repo {
+    margin-block: var(--sp-5);
+    margin-inline: auto;
+    padding: 0;
+    min-width: 0;
+  }
+  figcaption {
+    padding: var(--sp-2) var(--sp-4);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: var(--r-page) var(--r-page) 0 0;
+    background: var(--surface-sunk);
+  }
+  .title {
+    margin-bottom: 1px;
+    font-size: var(--fs-1);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--sp-3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+  .path {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    color: var(--text-2);
+  }
+  .path:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .file {
+    color: var(--text);
+    font-weight: 600;
+  }
+  /* The region reads like an anchor into the file: "§ step". */
+  .region {
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .region::before {
+    content: '§\00a0';
+    color: var(--text-3);
+  }
+  .range {
+    margin-left: auto;
+    color: var(--text-3);
+    white-space: nowrap;
+  }
+  .code-from-repo :global(pre.astro-code) {
+    margin: 0;
+    max-width: none;
+    border-radius: 0 0 var(--r-page) var(--r-page);
+  }
+
+  /* Line numbers are drawn by CSS, so they are never selected or copied. */
+  .has-lines :global(pre.astro-code code) {
+    counter-reset: line;
+  }
+  .has-lines :global(pre.astro-code .line)::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: calc(var(--digits, 2) * 1ch);
+    margin-right: 1.5ch;
+    text-align: right;
+    color: var(--text-3);
+    user-select: none;
+  }
+</style>

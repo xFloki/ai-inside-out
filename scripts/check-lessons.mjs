@@ -735,7 +735,7 @@ function checkPython(id, lesson) {
       if (/^https?:/.test(target)) continue;
       const resolved = path.posix.normalize(`${dir}/${target}`);
       if (!exists(resolved))
-        error(
+        (isFinished(id) ? error : warn)(
           'readme',
           id,
           file,
@@ -1404,7 +1404,7 @@ function checkComponents(id, files, { shared = false } = {}) {
 
     // raw colors
     const colorFix =
-      'Lesson components use design tokens only: var(--c-token | --c-vector | --c-attention | --c-param | --c-grad | --c-prob | --c-tool) for data, and the surface tokens for everything else. For a tint, use color-mix(in oklab, var(--c-vector) 30%, transparent). For canvas, read the token with the kit helper. See docs/DESIGN.md.';
+      'Lesson components use design tokens only: var(--c-token | --c-vector | --c-attention | --c-param | --c-grad | --c-prob | --c-tool) for data, and the surface tokens for everything else. For a tint, use color-mix(in oklab, var(--c-vector) 30%, transparent). In SVG or inline styles use kindVar(kind), kindMix(kind, strength) or signMix(value) from @kit. For canvas, read the color with readToken(element, "--grid") or kindColor(element, kind) from @kit and redraw with onThemeChange. See docs/DESIGN.md.';
     if (!isTest) {
       scan(
         text,

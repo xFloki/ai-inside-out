@@ -80,6 +80,13 @@ TOY_QUERY_TOKEN = "it"
 TOY_QUERY = np.array([[1.0, 1.0]])  # "it" asks: which earlier token is a living thing?
 # endregion
 
+# Other questions the same token could ask, to try on the page.
+TOY_QUERIES = {
+    "a living thing": [1.0, 1.0],
+    "a thing that is not alive": [1.0, -1.0],
+    "not a thing at all": [-1.0, 0.0],
+}
+
 
 def toy_example() -> dict:
     """Run attention on the hand-made example and return every intermediate number."""
@@ -89,7 +96,7 @@ def toy_example() -> dict:
     return {
         "tokens": TOY_TOKENS,
         "query_token": TOY_QUERY_TOKEN,
-        "key_dims": ["is a thing", "is alive"],
+        "key_dims": ["thing", "alive"],
         "value_dims": ["animal-ness", "street-ness", "something else"],
         "query": TOY_QUERY[0],
         "keys": TOY_KEYS,
@@ -99,6 +106,14 @@ def toy_example() -> dict:
         "weights": weights[0],
         "output": output[0],
         "hard_output": hard_lookup(TOY_QUERY[0], TOY_KEYS, TOY_VALUES),
+        "queries": [
+            {
+                "label": label,
+                "query": query,
+                "weights": attention(np.array([query]), TOY_KEYS, TOY_VALUES)[1][0],
+            }
+            for label, query in TOY_QUERIES.items()
+        ],
     }
 
 

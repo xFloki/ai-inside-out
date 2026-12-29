@@ -45,6 +45,8 @@ if (argv.includes('--list')) {
   process.exit(0);
 }
 
+const outIndex = argv.indexOf('--out');
+const OUT = outIndex === -1 ? ROOT : path.resolve(argv.splice(outIndex, 2)[1]);
 const flags = new Set(argv.filter((a) => a.startsWith('--')));
 const positional = argv.filter((a) => !a.startsWith('--'));
 for (const flag of flags) {
@@ -86,6 +88,8 @@ const values = {
   block: lesson.block,
   order: String(lesson.order),
   star: String(Boolean(lesson.star)),
+  pieceId: name.replaceAll('_', '-'),
+  shortId: `${moduleId.slice(0, 3)}-${lessonFolder.slice(0, 3)}`,
   moduleTitle: lesson.module.title,
   moduleNumber: String(Number(moduleId.slice(1, 3))),
   pythonPath: `lessons.${moduleId}.${lessonFolder}`,
@@ -116,8 +120,8 @@ function render(templateDir, targetDir) {
   for (const template of walk(templateDir)) {
     if (!template.endsWith('.tmpl')) continue;
     const relative = fill(path.relative(templateDir, template).replace(/\.tmpl$/, ''));
-    const target = path.join(ROOT, targetDir, relative);
-    const shown = path.relative(ROOT, target);
+    const target = path.join(OUT, targetDir, relative);
+    const shown = path.relative(OUT, target);
     if (existsSync(target)) {
       kept.push(shown);
       continue;
@@ -133,33 +137,33 @@ const wantWeb = flags.size === 0 || flags.has('--web');
 const notes = [];
 
 if (wantPython) {
-  const moduleInit = path.join(ROOT, 'lessons', moduleId, '__init__.py');
+  const moduleInit = path.join(OUT, 'lessons', moduleId, '__init__.py');
   if (!existsSync(moduleInit)) {
     mkdirSync(path.dirname(moduleInit), { recursive: true });
     writeFileSync(moduleInit, `"""Module ${values.moduleNumber}: ${values.moduleTitle}."""\n`);
-    created.push(path.relative(ROOT, moduleInit));
+    created.push(path.relative(OUT, moduleInit));
   }
   render(path.join(TEMPLATES, 'python'), `lessons/${lessonId}`);
 }
 
 if (wantWeb) {
-  const pageTemplates = path.join(TEMPLATES, 'web');
-  if (!existsSync(pageTemplates)) {
-    notes.push(
-      'The web templates are not available yet (they are derived from the reference lesson). ' +
-        'Run this command again after merging the trunk to add the page and its component folder.',
-    );
-  } else if (!existsSync(path.join(ROOT, 'web', 'src'))) {
+  if (!existsSync(path.join(OUT, 'web', 'src'))) {
     notes.push('web/ does not exist in this checkout; merge the trunk and run this command again.');
   } else {
-    // scripts/templates/web mirrors web/: content/… -> web/src/content/…, components/… -> web/src/lessons/<id>/
-    render(pageTemplates, 'web/src');
+    // templates/web mirrors web/src. The piece goes into the lesson's component folder: a Scene on
+    // a timeline for a star lesson (it will be captured), a plain instrument for the others.
+    render(path.join(TEMPLATES, 'web'), 'web/src');
+    render(
+      path.join(TEMPLATES, lesson.star ? 'piece-star' : 'piece-plain'),
+      `web/src/lessons/${lessonId}`,
+    );
   }
 }
 
 // Leave the new files exactly as the formatters want them, so the first check is green.
 if (created.length) {
-  spawnSync('node', ['scripts/format.mjs', ...created], { cwd: ROOT, stdio: 'ignore' });
+  if (OUT === ROOT)
+    spawnSync('node', ['scripts/format.mjs', ...created], { cwd: ROOT, stdio: 'ignore' });
 }
 
 for (const file of created) console.log(`  created  ${file}`);
@@ -168,7 +172,9 @@ for (const note of notes) console.log(`\n  note: ${note}`);
 console.log(`
 ${lesson.title} (${lessonId}), block ${lesson.block}${lesson.star ? ', star piece' : ''}
 Next:
-  1. Replace every TODO(scaffold) (grep -rn "TODO(scaffold)" lessons/${lessonId}).
-  2. pnpm check:lesson ${lessonId} --fast     while you work
-  3. pnpm check:lesson ${lessonId}            before you push
+  1. uv run python -m ${values.pythonPath}.export     writes the data the scaffolded piece loads
+  2. Replace every TODO(scaffold): grep -rn "TODO(scaffold)" lessons/${lessonId} web/src/content/lessons/${lessonId}.mdx web/src/lessons/${lessonId}
+  3. pnpm check:lesson ${lessonId} --fast     while you work
+  4. pnpm check:lesson ${lessonId} --block ${lesson.block}     before you push
+The page starts as \`status: draft\`: it is left out of the production build until you set \`ready\`.
 The step-by-step is the build-lesson skill; the golden example is m01_learning_from_data/l01_linear_regression.`);

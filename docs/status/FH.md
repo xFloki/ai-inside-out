@@ -10,7 +10,7 @@ Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-2
 | H1 `AGENTS.md` set                                                                  | root and `lessons/` done; `web/AGENTS.md` is written by FW with the kit                 |
 | H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | done                                                                                    |
 | H3 lesson doctor                                                                    | done: 29 rules, 59 tests of its own                                                     |
-| H4 scaffolder, `pnpm check`                                                         | done for Python; web templates follow the reference lesson                              |
+| H4 scaffolder, `pnpm check`                                                         | done: Python and web templates (`scripts/templates/`)                                   |
 | H5 lefthook, edit hook, CI, Pages                                                   | done; CI runs on pull requests and `main` only                                          |
 | H6 skills and reviewer agents                                                       | done                                                                                    |
 | H7 decision records                                                                 | done: 0001 to 0008                                                                      |
@@ -45,7 +45,8 @@ FW (W0, first kit commits), B01, B03, B06, B07 (Python sides). Waiting on a gree
 
 - `LocalLLM`, `OpenAICompatibleLLM` and `AnthropicLLM` are stubs with fixed constructors; block
   B06 implements them.
-- The repository's `.claude/` skills, agents and hooks are not loaded in cloud threads, which start
-  one folder above the repository. `AGENTS.md` tells threads to read those files directly.
-- `astro check` is red on the trunk until `web/` gets `@types/node` (asked of FW).
-- `web/AGENTS.md` and `docs/DESIGN.md` are linked from the docs but arrive with FW's W1.
+- The repository's `.claude/` skills and agents register once a session works inside the
+  repository folder; a session that starts one folder above may not have them at first, so
+  `AGENTS.md` tells threads to read those files directly when they are missing.
+- `docs/DESIGN.md` is linked from the docs but has not arrived from FW yet; the Markdown link
+  check in `pnpm check` stays red until it does (and until the reference lesson's GIF is captured).

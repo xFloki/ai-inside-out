@@ -251,6 +251,7 @@
   .readout {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--sp-3) var(--sp-6);
     padding: var(--sp-3) var(--sp-4);
     border-top: 1px solid var(--inst-edge);
@@ -337,8 +338,15 @@
     font-size: 15px;
   }
   .instrument.is-capture .foot,
-  .instrument.is-capture .prompt {
+  .instrument.is-capture .prompt,
+  .instrument.is-capture .controls {
     display: none;
+  }
+  .instrument.is-capture .screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--sp-5) var(--sp-6);
   }
   .instrument.is-capture .head {
     padding: var(--sp-4) var(--sp-5);
