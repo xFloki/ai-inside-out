@@ -1,0 +1,142 @@
+---
+/**
+ * At the foot of a lesson, for learners who follow a route: which stop this is and the next
+ * one. Every route is rendered hidden; the script shows the one being followed, if any. On a
+ * lesson that is not on the route it offers the way back.
+ */
+import { getRoutes } from './build';
+import { timeLabel } from './time';
+
+interface Props {
+  lessonId: string;
+}
+const { lessonId } = Astro.props;
+const views = (await getRoutes()).map((route) => {
+  const all = route.parts.flatMap((part) => part.stops);
+  const here = all.findIndex((stop) => stop.lesson === lessonId);
+  const index = route.stops.findIndex((stop) => stop.lesson === lessonId);
+  return { route, extra: all[here], index, next: here < 0 ? undefined : all[here + 1] };
+});
+---
+
+{views.map(({ route, extra, index, next }) => (
+  <aside
+    class="route-next"
+    data-route={route.spec.id}
+    data-stop={extra ? lessonId : undefined}
+    aria-label="Your route"
+    data-pagefind-ignore
+    hidden
+  >
+    <p class="where">
+      <span>
+        {index >= 0
+          ? `Stop ${index + 1} of ${route.stops.length} on your route, `
+          : extra
+            ? 'Warm-up for your route, '
+            : 'You left your route, '}
+        <a href={route.href}>{route.spec.title}</a>
+      </span>
+      <button type="button" data-route-leave>
+        Stop following
+      </button>
+    </p>
+    {next?.href && (
+      <a class="go" href={next.href}>
+        <span class="go-title">Next stop: {next.title}</span>
+        <span class="go-time">about {timeLabel(next.time.play)}</span>
+      </a>
+    )}
+    {extra && !next && (
+      <a class="go" href={`${route.href}#next`}>
+        <span class="go-title">That was the last stop. See where to go next</span>
+      </a>
+    )}
+    {!extra && (
+      <a class="go" href={route.href}>
+        <span class="go-title">Back to {route.spec.title}</span>
+      </a>
+    )}
+  </aside>
+))}
+
+<script>
+  import { follow, readFollowing } from './following';
+
+  const paint = () => {
+    const following = readFollowing();
+    for (const el of document.querySelectorAll<HTMLElement>('.route-next')) {
+      el.hidden = el.dataset.route !== following?.id;
+    }
+  };
+  const following = readFollowing();
+  const here = Array.from(document.querySelectorAll<HTMLElement>('.route-next')).find(
+    (el) => el.dataset.route === following?.id,
+  );
+  const stop = here?.dataset.stop;
+  if (following && stop && stop !== following.at) follow({ id: following.id, at: stop });
+  paint();
+  for (const button of document.querySelectorAll('[data-route-leave]')) {
+    button.addEventListener('click', () => {
+      follow(undefined);
+      paint();
+    });
+  }
+</script>
+
+<style>
+  .route-next {
+    width: min(100% - 2 * var(--gutter), var(--w-text));
+    margin: var(--sp-6) auto 0;
+    padding: var(--sp-4) var(--sp-5);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-page);
+  }
+  .route-next[hidden] {
+    display: none;
+  }
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--sp-4);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+  button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-1) var(--sp-4);
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .go-title {
+    font-family: var(--font-display);
+    font-size: var(--fs-4);
+    font-weight: 560;
+    line-height: 1.2;
+  }
+  .go:hover .go-title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.15em;
+  }
+  .go-time {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+</style>

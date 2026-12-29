@@ -1,0 +1,118 @@
+---
+/**
+ * What has become of one sentence at a stop of the "Open a GPT" route. Every number is real
+ * GPT-2 output, from the export of m04_transformer/l01_attention_intuition.
+ */
+import { loadSentence } from './sentence';
+
+interface Props {
+  lesson: string;
+}
+const { lesson } = Astro.props;
+const { tokens, source, target, weight, next } = loadSentence();
+const pct = (value: number) => `${Math.round(value * 100)}%`;
+const shown = (token: string) => (token.startsWith(' ') ? `·${token.slice(1)}` : token);
+---
+
+{lesson === 'm03_text_to_numbers/l01_tokenization' && (
+  <figure>
+    <p class="chips">
+      {tokens.map((token) => (
+        <span class="chip">{shown(token)}</span>
+      ))}
+    </p>
+    <figcaption>One sentence, cut into {tokens.length} tokens. A dot marks a space.</figcaption>
+  </figure>
+)}
+{lesson === 'm04_transformer/l01_attention_intuition' && (
+  <figure>
+    <p class="chips">
+      {tokens.map((token, i) => (
+        <span class:list={['chip', { source: i === source, target: i === target }]}>
+          {shown(token)}
+        </span>
+      ))}
+    </p>
+    <figcaption>
+      One attention head of GPT-2, reading “{tokens[source].trim()}”, puts {pct(weight)} of its
+      attention on “{tokens[target].trim()}”.
+    </figcaption>
+  </figure>
+)}
+{lesson === 'm04_transformer/l06_generation' && (
+  <figure>
+    <ul class="bars">
+      {next.map((option) => (
+        <li>
+          <span class="chip">{shown(option.token)}</span>
+          <span class="bar" style={`--share: ${option.prob / next[0].prob}`} />
+          <span class="num">{pct(option.prob)}</span>
+        </li>
+      ))}
+    </ul>
+    <figcaption>
+      What GPT-2 would write after “…{tokens.slice(-3).join('').trim()}”: its {next.length}{' '}
+      likeliest tokens.
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  figure {
+    margin: var(--sp-4) 0 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .chip {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--r-chip);
+    background: var(--paper-raised);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    line-height: 1.5;
+    color: var(--c-token);
+  }
+  .source {
+    border-color: var(--c-attention);
+    border-style: dashed;
+  }
+  .target {
+    border-color: var(--c-attention);
+    background: color-mix(in oklab, var(--c-attention) 28%, var(--paper-raised));
+    color: var(--ink);
+  }
+  .bars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.3rem;
+    max-width: 22rem;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: 4rem 1fr 3rem;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+    font-size: var(--fs-0);
+  }
+  .bars .chip {
+    justify-self: start;
+  }
+  .bar {
+    height: 0.6rem;
+    width: calc(var(--share) * 100%);
+    background: var(--c-prob);
+  }
+  figcaption {
+    margin-top: var(--sp-2);
+    font-size: var(--fs-0);
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+</style>
