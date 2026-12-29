@@ -76,3 +76,5 @@ first.
 - Leo Breiman, _Random Forests_ (2001): why a forest needs trees that are strong and disagree.
 - Léo Grinsztajn, Edouard Oyallon and Gaël Varoquaux, _Why do tree-based models still outperform
   deep learning on tabular data?_ (2022): a benchmark on medium-sized tables.
+- Noah Hollmann et al., _Accurate predictions on small data with a tabular foundation model_ (2025):
+  a challenge to that result on small tables.

@@ -37,7 +37,10 @@ class PolicyValueNet(nn.Module):
 
 # region: loss
 def alphazero_loss(logits, values, visit_shares, results) -> torch.Tensor:
-    """Copy the search (its visit shares) and predict the result (1 win, 0 draw, -1 loss)."""
+    """Copy the search (its visit shares) and predict the result.
+
+    results: 1 win, 0 draw, -1 loss, for the player to move.
+    """
     policy_loss = F.cross_entropy(logits, visit_shares)
     value_loss = F.mse_loss(values, results)
     return policy_loss + value_loss
