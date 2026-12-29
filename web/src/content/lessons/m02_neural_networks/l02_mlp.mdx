@@ -20,6 +20,8 @@ One neuron draws one straight line. How do you get a spiral out of straight line
 
 <MlpPlayground client:visible />
 
+The playground opens on two moons. The spiral is one click away, under Dataset.
+
 ## The idea in one sentence
 
 A multilayer perceptron stacks layers of neurons so that each layer builds its features out of the
@@ -41,17 +43,21 @@ separates them. Three lines do: fence the middle in with a triangle.
 
 That is what a network with three hidden neurons found after 3,000 steps of training. Each hidden
 neuron draws one soft edge across the plane and answers with a number between −1 and 1: which side
-of my edge is this point on? For the point (0.1, 0.2), in the middle, the three answers are −0.98,
-−0.69 and 0.99. The output neuron has learned the weights 6.14, 6.09 and −6.23 and the bias 9.67,
+of my edge is this point on? For the point (0.1, 0.2), in the middle, the three answers are −0.975,
+−0.690 and 0.993. The output neuron has learned the weights 6.14, 6.09 and −6.23 and the bias 9.67,
 so its weighted sum is
 
 $$
-z = 6.14 \cdot (-0.98) + 6.09 \cdot (-0.69) - 6.23 \cdot 0.99 + 9.67 \approx -6.7
+\begin{aligned}
+z &= 6.14 \cdot (-0.975) + 6.09 \cdot (-0.690) \\
+  &\quad - 6.23 \cdot 0.993 + 9.67 \\
+  &\approx -6.70
+\end{aligned}
 $$
 
 which a sigmoid turns into a probability of 0.001 for "ring". Now move to (0.8, 0.5), out on the
-ring. Only the second neuron changes its mind, from −0.69 to 0.99. That one flip moves the sum by
-about 10, to 3.36, and the probability to 0.97. The output neuron says "middle" only where all
+ring. Only the second neuron changes its mind, from −0.690 to 0.993. That one flip moves the sum by
+about 10, to 3.36, and the probability to 0.966. The output neuron says "middle" only where all
 three edges agree, and that region is a triangle with soft corners.
 
 A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network
@@ -74,9 +80,9 @@ $$
 
 In words: every neuron takes its weighted sum of the same input $\mathbf{x}$, and tanh is applied
 to each sum separately. For the ring network, $W$ has 3 rows and 2 columns. Its first row is
-$[-4.69, 1.43]$ with bias −2.0, so for the point (0.1, 0.2) the first neuron computes
-$-4.69 \cdot 0.1 + 1.43 \cdot 0.2 - 2.0 = -2.18$, and $\tanh(-2.18) = -0.98$: the first of the three
-answers above.
+$[-4.69, 1.43]$ with bias −2.00, so for the point (0.1, 0.2) the first neuron computes
+$-4.69 \cdot 0.1 + 1.43 \cdot 0.2 - 2.00 = -2.183$, and $\tanh(-2.183) = -0.975$: the first of the
+three answers above.
 
 ### The forward pass
 
@@ -84,9 +90,11 @@ Running an input through every layer in turn is called the forward pass. For a n
 hidden layers:
 
 $$
-\mathbf{h}_1 = \tanh(W_1 \mathbf{x} + \mathbf{b}_1), \qquad
-\mathbf{h}_2 = \tanh(W_2 \mathbf{h}_1 + \mathbf{b}_2), \qquad
-p = \sigma(W_3 \mathbf{h}_2 + b_3)
+\begin{aligned}
+\mathbf{h}_1 &= \tanh(W_1 \mathbf{x} + \mathbf{b}_1) \\
+\mathbf{h}_2 &= \tanh(W_2 \mathbf{h}_1 + \mathbf{b}_2) \\
+p &= \sigma(W_3 \mathbf{h}_2 + b_3)
+\end{aligned}
 $$
 
 Each layer's output is the next layer's input. The last layer here is a single sigmoid neuron, so
@@ -97,7 +105,10 @@ The network's size is written as the number of neurons per layer. The playground
 bias:
 
 $$
-(2 \cdot 4 + 4) + (4 \cdot 4 + 4) + (4 \cdot 1 + 1) = 12 + 20 + 5 = 37
+\begin{aligned}
+&(2 \cdot 4 + 4) + (4 \cdot 4 + 4) + (4 \cdot 1 + 1) \\
+&\quad = 12 + 20 + 5 = 37
+\end{aligned}
 $$
 
 In words: each layer has one weight per input per neuron, plus one bias per neuron. The spiral
@@ -117,8 +128,10 @@ In words: take the probability the network gave to the correct answer, and the l
 natural logarithm. A confident right answer costs almost nothing: the ring point above, with
 $p = 0.966$ and $y = 1$, costs $-\log 0.966 = 0.03$. A confident wrong answer is expensive: had the
 label been 0, the cost would be $-\log 0.034 = 3.4$. The loss of the network is the average over all 200
-points. An untrained network answers about 0.5 everywhere, which costs $-\log 0.5 = 0.69$ per
-point. That is why every loss curve on this page starts near 0.69.
+points. An untrained network has no reason to prefer either class, so most of its answers are
+close to 0.5, and an answer of 0.5 costs $-\log 0.5 = 0.69$ whatever the label is. That is why the
+five presets start with a loss between 0.69 and 0.76: near a coin flip, not exactly one, because
+random starting weights already lean one way.
 
 ### Training is the same loop as before
 
@@ -132,10 +145,9 @@ with more parameters:
 4. Step: move every parameter a little against its slope, $W \leftarrow W - \eta \, \partial \mathcal{L} / \partial W$,
    where $\eta$ is the <Term id="learning-rate">learning rate</Term>.
 
-Press play in the playground and watch the four steps run 1,500 times. On the two-moons dataset the
-loss falls from 0.758 to 0.040 and the network ends with 98% of the points on the right side. The
-dashed line in the loss chart is the same run in NumPy: the browser starts from the same weights
-and follows it step for step.
+Press play and the four steps run 1,500 times. On the two moons the loss falls from 0.758 to
+0.040, and 98% of the points end on the right side. The dashed line in the loss chart is the same
+run in NumPy, from the same starting weights.
 
 Step 3 is the only hard one, and it gets its own lesson, <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a>.
 For now, treat it as a function that returns one slope per parameter.
@@ -143,11 +155,25 @@ For now, treat it as a function that returns one slope per parameter.
 ### How wide, how deep
 
 A theorem from 1989 says that one hidden layer with enough neurons can approximate any continuous
-function as closely as you like. It does not say how many neurons are enough, and it does not say
-that gradient descent will find the weights. In practice, depth is the cheaper way to buy
-complexity: a second layer reuses the edges of the first instead of needing a fresh neuron for
-every bend. The spiral shows it. With one hidden layer of 8 neurons the network gets 83% of the
-points right after 4,000 steps. With two layers of 8 it gets all of them.
+function as closely as you like. It does not say how many neurons are enough, or that gradient
+descent will find the weights.
+
+The spiral shows the difference. Three networks, trained in NumPy on the same points from the same
+seed for 4,000 steps:
+
+| Network | Hidden layers | Parameters | Points right |
+| ------- | ------------- | ---------- | ------------ |
+| 2-8-1   | one of 8      | 33         | 83.5%        |
+| 2-26-1  | one of 26     | 105        | 91.5%        |
+| 2-8-8-1 | two of 8      | 105        | 100%         |
+
+At the same 105 parameters, two layers get every point right and one wide layer does not: a second
+layer reuses the edges of the first instead of spending a fresh neuron on every bend. These are
+single runs from one seed, an example and not a law.
+
+That answers the question at the top. The first layer draws 8 straight edges, the second combines
+them into bent bands, and the output neuron adds the bands up. Choose Spiral and hover over the
+second layer to see them.
 
 ## Code
 
@@ -216,14 +242,17 @@ check that its gradients and the ones from `backward` above agree to ten decimal
 
 - **A learning rate that is too small or too large.** On the moons, 1,500 steps at $\eta = 0.03$
   leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall
-  smoothly: partway through it spikes to 2.3, more than three times where it started, before it
-  recovers. Try both in the playground.
+  smoothly: around step 110 it spikes to 2.3, three times where it started, before it recovers.
+  The spiral preset does it even at 0.3: around step 520 its loss jumps from 0.48 to 0.92.
+- **A neuron that dies.** Choose Circles and switch to ReLU: the network stalls at 83%. One hidden
+  neuron outputs 0 for all 200 points, and a ReLU neuron that outputs 0 everywhere receives no
+  gradient, so it never recovers. That is bad luck in the starting weights, not a flaw of ReLU: the
+  moons and the spiral train with it.
 - **Reading 100% on the training points as success.** The playground scores the network on the
   same 200 points it trained on. Whether it would be right about new points is a different
-  question, with its own lesson on generalization.
-- **Adding neurons until the problem goes away.** A larger network is slower, and it fits noise
-  more easily. Start small and add capacity when the loss stops falling too early.
-- **Inputs on very different scales.** These datasets live between −1.3 and 1.3. An input in the
+  question, the one <a href={lessonHref('m01_learning_from_data/l03_generalization')}>generalization</a>
+  is about.
+- **Inputs on very different scales.** These datasets live roughly between −1.3 and 1.3. An input in the
   thousands saturates tanh in the first layer, and a saturated neuron barely learns.
 
 ## Check yourself
@@ -277,14 +306,14 @@ check that its gradients and the ones from `backward` above agree to ten decimal
 <Quiz
   client:visible
   id="mlp-starting-loss"
-  question="Before training, the loss is close to 0.69 on every dataset. Why that number?"
+  question="Choose Blobs. Before training, the loss is 0.694. Why is it so close to 0.69?"
   options={[
     'It is the learning rate plus the bias',
-    'The network answers about 0.5 for every point, and −log 0.5 = 0.69',
+    'The untrained network answers close to 0.5, and −log 0.5 = 0.69',
     'It is the share of points the network gets wrong',
   ]}
   answer={1}
-  explain="Small random weights give weighted sums near 0, and the sigmoid of 0 is 0.5. A coin-flip answer costs −log 0.5 = 0.693 whatever the label is."
+  explain="Before any training the network leans neither way, so its answers sit around 0.5. A coin-flip answer costs −log 0.5 = 0.693 whatever the label is. Other starting weights lean a little more: the moons preset starts at 0.758."
   explanations={[
     'The loss does not depend on the learning rate: it is measured before any step is taken.',
     '',

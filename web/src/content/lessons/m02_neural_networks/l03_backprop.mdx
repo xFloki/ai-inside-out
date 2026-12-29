@@ -22,14 +22,14 @@ in one pass?
 
 ## The idea in one sentence
 
-Backpropagation computes the slope of the loss with respect to every parameter in a single sweep
-from the loss back to the inputs, by applying the chain rule once per operation and reusing every
-intermediate result.
+Backpropagation computes the slope of the loss with respect to every parameter in one backward
+sweep, by applying the chain rule once per operation and reusing every intermediate result.
 
 ## Intuition
 
 Training needs one number per parameter: if I raise this weight a little, how much does the loss
-change? That number is the weight's slope, and the list of all the slopes is the <Term id="gradient">gradient</Term>.
+change? That number is the weight's slope, also called its gradient, and the list of all the
+slopes is the <Term id="gradient">gradient</Term> of the loss.
 
 There is an obvious way to get a slope. Nudge the weight, run the network again, and see how far
 the loss moved. It works, and it is how this lesson's tests check the real method. It is also
@@ -38,11 +38,15 @@ of <a href={lessonHref('m02_neural_networks/l02_mlp')}>the previous lesson</a>, 
 language model, at every step.
 
 The way out is to look at how a nudge travels. Take the smallest model there is, one weight, and
-its squared error: $L = (w \cdot x - y)^2$ with $w = 2$, $x = 3$ and $y = 10$. Computing it takes
-three small operations:
+its squared error: $\mathcal{L} = (w \cdot x - y)^2$ with $w = 2$, $x = 3$ and $y = 10$. Computing
+it takes three small operations:
 
 $$
-\hat{y} = w \cdot x = 6, \qquad e = \hat{y} - y = -4, \qquad L = e^2 = 16
+\begin{aligned}
+\hat{y} &= w \cdot x = 6 \\
+e &= \hat{y} - y = -4 \\
+\mathcal{L} &= e^2 = 16
+\end{aligned}
 $$
 
 Now nudge $w$ up by 0.001 and follow the nudge through. The prediction $\hat{y}$ moves 3 times
@@ -51,26 +55,29 @@ The loss moves $2e = -8$ times as much as $e$. Each operation scales the nudge b
 so the whole trip scales it by the product:
 
 $$
-\frac{\partial L}{\partial w} = 3 \cdot 1 \cdot (-8) = -24
+\frac{\partial \mathcal{L}}{\partial w} = 3 \cdot 1 \cdot (-8) = -24
 $$
 
 In words: raising $w$ by 0.001 lowers the loss by about 0.024. That is the chain rule, and it is
 the only calculus this lesson needs: along a chain of operations, slopes multiply.
 
 <Term id="backpropagation">Backpropagation</Term> is the chain rule plus one piece of bookkeeping.
-Start at the loss and walk backward. At $e$ you compute "how much does $L$ change per unit of $e$"
-once, and everything that feeds into $e$ reuses that number. Nothing is computed twice, so one
-backward walk prices every input of the formula. Choose "One weight" in the piece at the top and
-step through it: the forward pass fills in the values from left to right, and the backward pass
-fills in the slopes, marked ∂, from right to left.
+Start at the loss and walk backward. At $e$ you compute "how much does $\mathcal{L}$ change per unit
+of $e$" once, and everything that feeds into $e$ reuses that number. Nothing is computed twice, so
+one backward walk prices every input of the formula.
+
+<BackpropGraph id="backprop-one-weight" only="chain" client:visible />
+
+The forward pass fills in the values from the inputs to the loss. The backward pass fills in the
+slopes, marked ∂, from the loss back to the inputs. The pieces print the loss as a plain L.
 
 ## Inside
 
 ### Every formula is a graph
 
 Write any computation as a graph: one node per value, one arrow from each value to the operation
-that uses it. The loss of a whole network is such a graph. It is larger than the three nodes
-above, and it is made of the same few kinds of operation.
+that uses it. The loss of a whole network is such a graph. It is larger than the graph above, and
+it is made of the same few kinds of operation.
 
 Each operation knows one thing about calculus: its local slopes, meaning how much its output
 changes per unit of change in each input, at the current values.
@@ -88,31 +95,42 @@ other side. Nothing in this table knows about the loss or about the rest of the 
 
 ### One rule, applied at every arrow
 
-Write $\partial L / \partial v$ for the slope of the loss with respect to a node $v$. The backward
-pass starts with $\partial L / \partial L = 1$ and then visits the nodes from the loss back to the
-inputs. At each node it sends a share of the slope to each parent:
+Write $\partial \mathcal{L} / \partial v$ for the slope of the loss with respect to a node $v$.
+The backward pass starts with $\partial \mathcal{L} / \partial \mathcal{L} = 1$ and then visits the
+nodes from the loss back to the inputs. At each node it sends a share of the slope to each parent,
+meaning each value the node was computed from:
 
 $$
-\frac{\partial L}{\partial\,\text{parent}} \mathrel{+}= \frac{\partial\,\text{node}}{\partial\,\text{parent}} \cdot \frac{\partial L}{\partial\,\text{node}}
+\frac{\partial \mathcal{L}}{\partial\,\text{parent}} \mathrel{+}= \frac{\partial\,\text{node}}{\partial\,\text{parent}} \cdot \frac{\partial \mathcal{L}}{\partial\,\text{node}}
 $$
 
 In words: the parent's slope grows by the local slope of the arrow times the slope already known
 at the node. The order matters. A node must have received everything from the nodes after it
 before it passes anything on, which is what "from the loss backward" guarantees.
 
-Follow it on the neuron of the first lesson, now with a loss:
-$L = (\tanh(x_1 w_1 + x_2 w_2 + b) - y)^2$ with $\mathbf{x} = [2, 3]$, $\mathbf{w} = [0.5, -1]$,
-$b = 1$ and $y = 1$. The forward pass gives $z = -1$, $a = \tanh(-1) = -0.7616$,
-$e = a - y = -1.7616$ and $L = e^2 = 3.1032$. Backward:
+Follow it on <a href={lessonHref('m02_neural_networks/l01_neuron')}>the neuron</a> from two lessons
+ago, now with a loss. It is the graph in the piece at the top of the page:
 
-1. $\partial L / \partial e = 2e = -3.5232$.
-2. $\partial L / \partial a = 1 \cdot (-3.5232) = -3.5232$. A subtraction passes the slope on.
-3. $\partial L / \partial z = (1 - a^2) \cdot (-3.5232) = 0.42 \cdot (-3.5232) = -1.4796$. The tanh
-   shrinks it.
-4. The sum $z$ hands −1.4796 unchanged to $b$ and to the two products.
-5. $\partial L / \partial w_1 = x_1 \cdot (-1.4796) = -2.9593$ and
-   $\partial L / \partial w_2 = x_2 \cdot (-1.4796) = -4.4389$. A weight's slope is its own input
-   times the slope arriving from the right.
+$$
+\mathcal{L} = (\tanh(x_1 w_1 + x_2 w_2 + b) - y)^2
+$$
+
+with $\mathbf{x} = [2, 3]$, $\mathbf{w} = [0.5, -1]$, $b = 1$ and $y = 1$. The forward pass
+computes the two products $p_1 = 1$ and $p_2 = -3$, their sum $s = -2$, then $z = s + b = -1$,
+$a = \tanh(z) = -0.7616$, $e = a - y = -1.7616$ and $\mathcal{L} = e^2 = 3.1032$. Backward:
+
+1. $\partial \mathcal{L} / \partial e = 2e = -3.5232$.
+2. $\partial \mathcal{L} / \partial a = 1 \cdot (-3.5232) = -3.5232$. A subtraction passes the
+   slope on.
+3. $\partial \mathcal{L} / \partial z = (1 - a^2) \cdot (-3.5232) = 0.41997 \cdot (-3.5232) = -1.4796$.
+   The tanh shrinks it.
+4. The sum $z$ hands −1.4796 unchanged to $b$ and to $s$, and $s$ hands it unchanged to both
+   products.
+5. $\partial \mathcal{L} / \partial w_1 = x_1 \cdot (-1.4796) = -2.9593$ and
+   $\partial \mathcal{L} / \partial w_2 = x_2 \cdot (-1.4796) = -4.4389$.
+
+Each number is rounded to four decimals, and the code keeps full precision, which is why
+$2 \cdot (-1.4796)$ shows as −2.9593.
 
 Step 5 holds for every weight in every network: the gradient of a weight is the value that flowed
 in through it on the forward pass, times the slope that flows back to it on the backward pass.
@@ -120,20 +138,26 @@ That is why the forward pass has to store its values.
 
 ### A value used twice receives two contributions
 
-The rule says $\mathrel{+}=$, not $=$. In $L = (x + y) \cdot x$ the value $x$ feeds the sum and
-also the product. With $x = 3$ and $y = 2$, the product sends $x$ a slope of 5 directly, and the
-sum sends it another 3. The total is 8, which matches the algebra: $L = x^2 + xy$, so
-$\partial L / \partial x = 2x + y = 8$. Choose "A value used twice" in the piece to watch the two
-contributions arrive one after the other.
+The rule says $\mathrel{+}=$, not $=$. In $\mathcal{L} = (x + y) \cdot x$ the value $x$ feeds the
+sum and also the product. With $x = 3$ and $y = 2$, the product sends $x$ a slope of 5 directly,
+and the sum sends it another 3. The total is 8, which matches the algebra:
+$\mathcal{L} = x^2 + xy$, so $\partial \mathcal{L} / \partial x = 2x + y = 8$.
+
+<BackpropGraph id="backprop-value-used-twice" only="reuse" client:visible />
 
 In a network this happens everywhere. A hidden neuron feeds every neuron of the next layer, and
 its slope is the sum of what each of them sends back.
 
 ### From slopes to learning
 
-The gradient points uphill, so each parameter moves a small step the other way:
-$w \leftarrow w - \eta \, \partial L / \partial w$, with $\eta$ the learning rate. For the neuron,
-with $\eta = 0.1$:
+The gradient points uphill, so each parameter moves a small step the other way, with $\eta$ the
+learning rate:
+
+$$
+w \leftarrow w - \eta \, \frac{\partial \mathcal{L}}{\partial w}
+$$
+
+For the neuron, with $\eta = 0.1$:
 
 $$
 \begin{aligned}
@@ -143,9 +167,9 @@ b &= 1 - 0.1 \cdot (-1.4796) = 1.148
 \end{aligned}
 $$
 
-Run the forward pass again with these numbers and the loss is 0.0441, down from 3.1032. One
-backward pass, three slopes, one step. The button "Apply the update and start over" in the piece
-does exactly this.
+Run the forward pass again with the updated parameters and the loss is 0.0441, down from 3.1032.
+One backward pass, three slopes, one step. The button "Apply the update and start over" in the
+piece at the top does exactly this.
 
 ### The same walk, with arrays
 
@@ -203,7 +227,17 @@ from.
   title="Parents before children"
 />
 
-The array version has the same structure. Compare its `backward` with the one above.
+The array version has the same structure. Each operation stores a `backward_fn` that turns the
+gradient of its output into gradients for its inputs. Look for the matrix product: its two
+gradients, `g @ other.data.T` and `self.data.T @ g`, are the $G B^\top$ and $A^\top G$ of the text.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/tensor.py"
+  region="tensor"
+  title="An array with a memory"
+/>
+
+Its `backward` is the walk from above, with `backward_fn` in the place of the stored slopes.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l03_backprop/tensor.py"
@@ -212,7 +246,9 @@ The array version has the same structure. Compare its `backward` with the one ab
 />
 
 With it, the loss of a multilayer perceptron is ordinary code, and `loss.backward()` fills in the
-gradient of every weight matrix.
+gradient of every weight matrix. The last line uses $\operatorname{softplus}(z) = \log(1 + e^z)$:
+$\operatorname{softplus}(z) - y z$ is the cross-entropy of $\sigma(z)$ from the previous lesson,
+rearranged so that it cannot overflow. The tests check that the two are equal.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l03_backprop/tensor.py"
@@ -255,7 +291,7 @@ tests check this lesson's gradients against PyTorch's to twelve decimal places.
 <Quiz
   client:visible
   id="backprop-zero-input"
-  question="In the piece, choose 'One neuron', step to the end and drag x1 to 0. Which parameter stops receiving a gradient?"
+  question="In the piece at the top of the page, step to the end and drag x1 to 0. Which parameter stops receiving a gradient?"
   options={['w1', 'w2', 'b']}
   answer={0}
   explain="The slope of w1 is x1 times the slope arriving at the product. With x1 = 0 the product ignores w1, so changing w1 cannot change the loss, and its gradient is 0."
@@ -272,7 +308,7 @@ tests check this lesson's gradients against PyTorch's to twelve decimal places.
   question="In L = (w·x − y)² with w = 2 and y = 10, the input changes to x = 6. What is ∂L/∂w?"
   options={['−24', '12', '24']}
   answer={2}
-  explain="Forward: ŷ = 12, e = 2. Backward: ∂L/∂e = 2e = 4, the subtraction passes it on, and the product scales it by x = 6: 4 · 6 = 24. The prediction is now too high, so raising w raises the loss."
+  explain="Forward: ŷ = 12, e = 2. Backward: ∂L/∂e = 2e = 4, the subtraction passes it on, and the product scales it by x = 6: 4 · 6 = 24. The prediction is now too high, so raising w raises the loss. Drag x to 6 in the first piece of the Intuition to check."
   explanations={[
     'That was the answer for x = 3, where the prediction was too low.',
     'That is the prediction ŷ, a forward value. The slope is 2e times x.',

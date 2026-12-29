@@ -13,14 +13,6 @@ export const ACTIVATIONS: Record<ActivationName, (z: number) => number> = {
   relu: (z) => Math.max(0, z),
 };
 
-/** What each activation's output means as a yes/no answer: the output value at the boundary z = 0. */
-export const THRESHOLD: Record<ActivationName, number> = {
-  step: 0.5,
-  sigmoid: 0.5,
-  tanh: 0,
-  relu: 0,
-};
-
 /** The weighted sum z = w · x + b. */
 export function weightedSum(x: readonly number[], w: readonly number[], b: number): number {
   let z = b;

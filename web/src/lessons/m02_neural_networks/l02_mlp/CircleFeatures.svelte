@@ -140,16 +140,23 @@
             {points}
             {labels}
             radius={2.5}
-          />
-          {#if probe}
-            <!-- Drawn above the plane: its own overlay sits under the data points. -->
-            <span
-              class="probe is-large"
-              style:left={`${px(big)}px`}
-              style:top={`${py(big)}px`}
-              aria-hidden="true"
-            ></span>
-          {/if}
+          >
+            {#snippet marks(sx, sy)}
+              {#if probe}
+                {@const cx = sx(probe.x[0])}
+                {@const cy = sy(probe.x[1])}
+                <!-- Crosshair to the edges, so the point is found among 200 others. -->
+                <g class="probe-mark" aria-hidden="true">
+                  <line class="hair-back" x1={0} x2={big} y1={cy} y2={cy} />
+                  <line class="hair-back" x1={cx} x2={cx} y1={0} y2={big} />
+                  <line class="hair" x1={0} x2={big} y1={cy} y2={cy} />
+                  <line class="hair" x1={cx} x2={cx} y1={0} y2={big} />
+                  <circle class="ring-back" {cx} {cy} r="9" />
+                  <circle class="ring" {cx} {cy} r="9" />
+                </g>
+              {/if}
+            {/snippet}
+          </Plane>
         </div>
         <figcaption>
           <span class="name">output p</span>
@@ -183,7 +190,15 @@
       </div>
     {/if}
 
-    <ClassLegend one="class 1 (outer ring)" zero="class 0 (center)" field="P(class 1)" />
+    <div class="legends">
+      <ClassLegend one="class 1 (ring)" zero="class 0 (middle)" field="P(class 1)" />
+      <p class="ramp-legend">
+        h1, h2, h3: activation
+        <span class="end">−1</span>
+        <span class="ramp" aria-hidden="true"></span>
+        <span class="end">1</span>
+      </p>
+    </div>
   </div>
 
   {#snippet controls()}
@@ -239,12 +254,53 @@
     border: 2px solid var(--text);
     box-shadow: 0 0 0 2px var(--surface);
   }
-  .probe.is-large {
-    width: 22px;
-    height: 22px;
-    margin: -11px 0 0 -11px;
-    border-width: 2.5px;
+  .probe-mark {
     pointer-events: none;
+  }
+  .hair-back {
+    stroke: var(--surface);
+    stroke-width: 3;
+    opacity: 0.6;
+  }
+  .hair {
+    stroke: var(--text);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .ring-back {
+    fill: none;
+    stroke: var(--surface);
+    stroke-width: 6;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.5;
+  }
+  .legends {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-4);
+    align-items: center;
+  }
+  .ramp-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .ramp-legend .ramp {
+    width: 3.5rem;
+    height: 0.6rem;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--surface), var(--c-vector));
+  }
+  .ramp-legend .end {
+    color: var(--text-3);
   }
   figcaption {
     display: flex;

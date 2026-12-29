@@ -24,6 +24,7 @@
     offset?: number;
     stride?: number;
     version?: number;
+    strength?: number;
   }
 
   interface Props {
@@ -44,8 +45,13 @@
     ticks?: readonly number[];
     /** Radius of a data point, in pixels. */
     radius?: number;
-    /** Extra SVG, given the two scale functions. */
+    /** Names of the horizontal and vertical axes. Pass '' to leave one out. */
+    xName?: string;
+    yName?: string;
+    /** Extra SVG under the points, given the two scale functions. */
     overlay?: Snippet<[(x: number) => number, (y: number) => number]>;
+    /** Extra SVG above the points. */
+    marks?: Snippet<[(x: number) => number, (y: number) => number]>;
   }
 
   let {
@@ -59,13 +65,18 @@
     onselect,
     ticks = [],
     radius = 4,
+    xName = 'x1',
+    yName = 'x2',
     overlay,
+    marks,
   }: Props = $props();
 
   const span = $derived(domain[1] - domain[0]);
   const sx = $derived((x: number) => ((x - domain[0]) / span) * size);
   const sy = $derived((y: number) => size - ((y - domain[0]) / span) * size);
   const count = $derived(labels?.length ?? 0);
+  /** Width of the plate behind a label of mono text at the tick size. */
+  const plate = (text: string) => text.length * 7 + 6;
 </script>
 
 <div class="plane" style:width={`${size}px`} style:height={`${size}px`}>
@@ -76,13 +87,6 @@
     {#each ticks as t (t)}
       <line class="tick" x1={sx(t)} x2={sx(t)} y1={0} y2={size} class:is-zero={t === 0} />
       <line class="tick" x1={0} x2={size} y1={sy(t)} y2={sy(t)} class:is-zero={t === 0} />
-      {@const w = String(t).length * 7 + 6}
-      <rect class="tick-plate" x={sx(t) + 2} y={size - 16} width={w} height={14} rx="2" />
-      <text class="tick-label" x={sx(t) + 5} y={size - 5}>{t}</text>
-      {#if t !== ticks[0]}
-        <rect class="tick-plate" x={2} y={sy(t) - 16} width={w} height={14} rx="2" />
-        <text class="tick-label" x={5} y={sy(t) - 5}>{t}</text>
-      {/if}
     {/each}
 
     {#if overlay}{@render overlay(sx, sy)}{/if}
@@ -96,12 +100,38 @@
           <circle class="hit" {cx} {cy} r={radius + 8} onclick={() => onselect(i)} />
         {/if}
         {#if i === selected}
+          <circle class="halo-back" {cx} {cy} r={radius + 6} />
           <circle class="halo" {cx} {cy} r={radius + 6} />
         {/if}
         <circle class="halo-under" {cx} {cy} r={radius + 2} />
         <circle class="point" class:is-one={labels[i] === 1} {cx} {cy} r={radius} />
       {/each}
     {/if}
+
+    {#if marks}{@render marks(sx, sy)}{/if}
+
+    <!-- Tick and axis labels go last, on plates, so no point or field hides them. -->
+    <g class="labels" aria-hidden="true">
+      {#each ticks as t (t)}
+        {@const w = plate(String(t))}
+        <rect class="tick-plate" x={sx(t) + 2} y={size - 16} width={w} height={14} rx="2" />
+        <text class="tick-label" x={sx(t) + 5} y={size - 5}>{t}</text>
+        {#if t !== ticks[0]}
+          <rect class="tick-plate" x={2} y={sy(t) - 16} width={w} height={14} rx="2" />
+          <text class="tick-label" x={5} y={sy(t) - 5}>{t}</text>
+        {/if}
+      {/each}
+      {#if xName}
+        {@const w = plate(xName)}
+        <!-- One row above the tick labels, so the name never reads as part of a number. -->
+        <rect class="tick-plate" x={size - w - 2} y={size - 34} width={w} height={14} rx="2" />
+        <text class="axis-name" x={size - w + 1} y={size - 23}>{xName}</text>
+      {/if}
+      {#if yName}
+        <rect class="tick-plate" x={2} y={2} width={plate(yName)} height={14} rx="2" />
+        <text class="axis-name" x={5} y={13}>{yName}</text>
+      {/if}
+    </g>
   </svg>
 </div>
 
@@ -129,13 +159,21 @@
   .tick.is-zero {
     stroke: var(--grid-strong);
   }
-  .tick-label {
+  .labels {
+    pointer-events: none;
+  }
+  .tick-plate {
+    fill: var(--surface);
+    opacity: 0.85;
+  }
+  .tick-label,
+  .axis-name {
     font-family: var(--font-mono);
     font-size: var(--fs-00);
-    fill: var(--text-3);
-    paint-order: stroke;
-    stroke: var(--surface);
-    stroke-width: 3px;
+    fill: var(--text-2);
+  }
+  .axis-name {
+    fill: var(--text);
   }
   .halo-under {
     fill: var(--surface);
@@ -149,6 +187,12 @@
   }
   .point.is-one {
     fill: var(--text);
+  }
+  .halo-back {
+    fill: none;
+    stroke: var(--surface);
+    stroke-width: 4;
+    pointer-events: none;
   }
   .halo {
     fill: none;

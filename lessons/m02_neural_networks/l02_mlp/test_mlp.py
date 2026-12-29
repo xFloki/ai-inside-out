@@ -168,6 +168,7 @@ def test_export_is_reproducible_and_consistent(tmp_data_dir):
         "circle_features.json",
         "datasets.json",
         "reference_runs.json",
+        "width_vs_depth.json",
     ]
     first = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     export.main()
@@ -190,3 +191,8 @@ def test_export_is_reproducible_and_consistent(tmp_data_dir):
     assert features["probes"]["outside"]["p"] > 0.95
     assert np.sign(features["probes"]["inside"]["hidden"]).tolist() == [-1.0, -1.0, 1.0]
     assert np.sign(features["probes"]["outside"]["hidden"]).tolist() == [-1.0, 1.0, 1.0]
+
+    # "How wide, how deep": at the same 105 parameters, the deeper network solves the spiral.
+    narrow, wide, deep = read_json(export.LESSON, "width_vs_depth")["runs"]
+    assert [run["n_parameters"] for run in (narrow, wide, deep)] == [33, 105, 105]
+    assert narrow["accuracy"] < wide["accuracy"] < deep["accuracy"] == 1.0
