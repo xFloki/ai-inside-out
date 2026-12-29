@@ -4,8 +4,8 @@
 
 Needs the weights exported by the previous lesson (they are committed, so no training
 is required) and the Tiny Shakespeare corpus (downloaded once, to measure how many
-generated words are real). Takes about 7 minutes on 4 CPU cores, most of it in the
-widest beam search. Writes to
+generated words are real). Takes about 12 minutes on 4 CPU cores, most of it in the
+widest beam search and in ``tail.json``. Writes to
 ``web/public/data/m04_transformer/l06_generation/``:
 
 * ``weights.bin`` + ``weights.tensors.json`` + ``model.json``: this lesson's own copy of the
@@ -15,6 +15,7 @@ widest beam search. Writes to
 * ``examples.json``: two prompts, and what every sampling setting leaves of the model's
   distribution for each. The numbers quoted on the page.
 * ``sweep.json``: the same prompt generated at temperatures from 0 to 2, with measurements.
+* ``tail.json``: what unlikely characters do to the word they land in (see ``tail.py``).
 * ``beam.json``: beam search traces and how its output compares with sampling.
 """
 
@@ -37,6 +38,7 @@ from lessons.m04_transformer.l06_generation.sampling import (
     generate,
     next_token_probs,
 )
+from lessons.m04_transformer.l06_generation.tail import measure_tail
 from lessons.m04_transformer.l06_generation.tiny_gpt import TinyGPT
 
 LESSON = "m04_transformer/l06_generation"
@@ -194,6 +196,7 @@ def main() -> None:
     write_json(LESSON, "examples", {"examples": build_examples(model)}, seed=SEED, digits=8)
     sweep = build_sweep(model, known_words)
     write_json(LESSON, "sweep", sweep, seed=SEED)
+    write_json(LESSON, "tail", measure_tail(model, PROMPT, known_words), seed=SEED)
     beam = build_beam(model, known_words)
     write_json(LESSON, "beam", beam, seed=SEED)
 

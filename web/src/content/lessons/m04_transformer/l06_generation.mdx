@@ -67,7 +67,7 @@ After `ROMEO:` and a line break the model is unsure. Its favorite next character
 The simplest rule is to always write the favorite. That is greedy decoding, and you can try it with the Greedy preset: it writes "I will not see the sea of the sea of the sea". The most likely next character, again and again, walks into a loop and never leaves.
 
 <Spread>
-The other simple rule is to roll a die with 65 unequal faces, one per character, each as wide as its probability. The text varies and reads much better. But the long tail is on the die as well, and once in a while it lands on a character the model considered almost impossible. The model is then in a situation it never saw during training, and the next characters get worse.
+The other simple rule is to roll a die with 65 unequal faces, one per character, each as wide as its probability. The text varies and reads much better. But the long tail is on the die as well. We let the model write 12,000 characters this way, and 5.6% of them came from the tail: the characters left over once the likeliest ones add up to 90%. They often spoil the word they land in. Of the words with such a character, 75% exist in Shakespeare, against 98% of the rest. The damage stays there: the words right after are as good as any.
 
 Every setting in this lesson reshapes the die before you roll it. The <Term id="temperature">temperature</Term> makes the wide faces wider or narrower, <Term id="top-k">top-k</Term> and <Term id="top-p">top-p</Term> saw off the tail, and the repetition penalty shrinks the faces you landed on recently. None of them changes what the model knows.
 
@@ -338,7 +338,7 @@ Not every hosted model lets you set these. As of December 2026, recent Claude mo
 
 <Tiles>
 <Tile mark="pitfall" title="Temperature 0 is the safe, accurate setting">
-It is the repeatable setting. Greedy text loops (89% repeats here), and it is not even the most probable text: 8 beams found one that the model itself rates far higher.
+It is the most repeatable setting, though a hosted model can still vary a little between calls. Greedy text loops (89% repeats here), and it is not even the most probable text: 8 beams found one that the model itself rates far higher.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="The words the sea of, with an arrow that leads from the last word back to the first">
