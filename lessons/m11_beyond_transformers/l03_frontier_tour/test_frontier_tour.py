@@ -105,6 +105,17 @@ def test_messages_travel_one_edge_per_round():
     assert (message_passing(x, chain, rounds=2)[:, 0] > 0).tolist() == [True, True, True, False]
 
 
+def test_the_exercise_with_the_ring():
+    ring = np.array([[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]])
+    x = np.eye(6)[:, :1]
+
+    def rounds_needed(edges):
+        return next(r for r in range(9) if (message_passing(x, edges, r) > 0).all())
+
+    assert rounds_needed(ring) == 3
+    assert rounds_needed(np.vstack([ring, [[0, 3]]])) == 2
+
+
 def test_the_sparse_version_agrees():
     rng = seed_everything(0)
     edges = np.array([[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [1, 5]])

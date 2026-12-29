@@ -57,6 +57,13 @@
   const answer = $derived(round > 0 ? (maze?.answers[round - 1] ?? null) : null);
   const isWrong = (i: number) =>
     answer !== null && maze !== null && answer[i] > 50 !== (maze.route[i] === 1);
+  /** How many cells of one kind (1 = route, 0 = dead end) the model has lit, out of how many. */
+  function lit(kind: 0 | 1): [number, number] {
+    const cells = maze?.route.flatMap((r, i) => (r === kind && maze.maze[i] !== WALL ? [i] : []));
+    return [cells?.filter((i) => (answer?.[i] ?? 0) > 50).length ?? 0, cells?.length ?? 0];
+  }
+  const route = $derived(lit(1));
+  const deadEnds = $derived(lit(0));
   const wrong = $derived(maze && answer ? maze.route.filter((_, i) => isWrong(i)).length : null);
 </script>
 
@@ -144,7 +151,8 @@
         {:else if round === ROUNDS[size]}
           Not solved this time: {wrong} cells are still wrong.
         {:else if round <= 3}
-          A first guess. Most corridors still look possible, and parts of the route are faint.
+          A first guess: {route[0]} of {route[1]} route cells are lit, and so are {deadEnds[0]} of {deadEnds[1]}
+          dead-end cells.
         {:else}
           Every round corrects the last answer. Pieces of the real route can go dark on the way.
         {/if}

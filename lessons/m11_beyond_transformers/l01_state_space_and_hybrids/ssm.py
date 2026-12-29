@@ -23,7 +23,7 @@ class StateSpaceLayer(nn.Module):
     def __init__(self, d_model: int, n_state: int, selective: bool):
         super().__init__()
         self.selective = selective
-        # Decay rates, always negative: slow (-1) to fast (-n_state), as in Mamba.
+        # Decay rates, always positive: slow (1) to fast (n_state). `keep` adds the minus sign.
         self.log_rate = nn.Parameter(torch.arange(1.0, n_state + 1).log().repeat(d_model, 1))
         # Three quantities control the memory. A selective layer computes them from the token
         # it is reading; a plain one learns a single constant setting for all tokens.

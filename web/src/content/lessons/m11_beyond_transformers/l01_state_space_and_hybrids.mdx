@@ -7,7 +7,7 @@ block: B17
 level: advanced
 prerequisites:
   - m04_transformer/l07_modern_variants
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -108,7 +108,7 @@ Size is not the reason. The selective model above is the larger one, with 700 pa
 
 <Walkthrough label="How a state-space layer reads one token">
 <WalkStep title="The state fades, and the token is added">
-The state $\mathbf{h}$ is a small table of numbers. At every token the layer multiplies the old state by a factor $a_t$ between 0 and 1 and adds something new.
+The state $\mathbf{h}$ is a small table of numbers. At every token the layer multiplies every slot of the old state by a factor $a_t$ between 0 and 1, and adds something new. (Our model has 16 channels with 4 slots each, the 64 squares above.)
 
 The output is a readout of the state. There is no list of earlier tokens anywhere, so there is nothing to search and nothing that grows.
 
