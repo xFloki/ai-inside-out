@@ -26,6 +26,15 @@ from lessons.m09_generative_media.l05_vision_language.tiny_clip import (
 )
 
 
+@pytest.fixture(autouse=True)
+def one_thread():
+    """Tiny networks train fastest on one thread, above all when other tests run alongside."""
+    before = torch.get_num_threads()
+    torch.set_num_threads(1)
+    yield
+    torch.set_num_threads(before)
+
+
 def test_patchify_a_small_image_by_hand():
     image = np.arange(16).reshape(4, 4, 1)
     assert patchify(image, 2).tolist() == [
