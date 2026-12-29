@@ -41,6 +41,7 @@ TEMPERATURE = 0.8
 # validation text, which the model never trains on, and "u" follows every time.
 CONTEXT = "I pray yo"
 CONTEXT_NEXT = "u"
+WINDOW = CONTEXT + CONTEXT_NEXT  # one training window: 10 characters, 9 questions
 HARDWARE = "4 CPU cores, no GPU"
 
 
@@ -66,6 +67,25 @@ def next_token_probs(model: GPT, tokenizer: CharTokenizer, context: str) -> list
     return probs.tolist()
 
 
+def known_spans(sample: str, known_words: set[str]) -> list[list[int]]:
+    """``[start, end]`` of every word of ``sample`` that occurs in the corpus."""
+    return [
+        [match.start(), match.end()]
+        for match in re.finditer(r"[A-Za-z]+", sample)
+        if match.group().lower() in known_words
+    ]
+
+
+@torch.no_grad()
+def window_probs(model: GPT, tokenizer: CharTokenizer, window: str) -> list[float]:
+    """For each position of ``window``, the probability the model gives to the true next token."""
+    model.eval()
+    ids = torch.tensor([tokenizer.encode(window)], dtype=torch.long)
+    probs = F.softmax(model(ids[:, :-1])[0], dim=-1)  # (time, vocab_size)
+    model.train()
+    return probs.gather(1, ids[0, 1:, None])[:, 0].tolist()  # (time,)
+
+
 def run(
     text: str,
     gpt: dict | None = None,
@@ -74,6 +94,7 @@ def run(
     checkpoints: tuple[int, ...] = CHECKPOINTS,
     context: str = CONTEXT,
     context_next: str = CONTEXT_NEXT,
+    window: str = WINDOW,
     prompt: str = PROMPT,
     sample_chars: int = SAMPLE_CHARS,
 ) -> dict:
@@ -98,6 +119,8 @@ def run(
                 "step": step,
                 "sample": sample,
                 "word_rate": word_rate(sample[len(prompt) :], known_words),
+                "known_spans": known_spans(sample, known_words),
+                "window_probs": window_probs(model, tokenizer, window),
                 "probs": next_token_probs(model, tokenizer, context),
             }
         )
@@ -137,6 +160,7 @@ def run(
         "temperature": TEMPERATURE,
         "context": context,
         "context_next": context_next,
+        "window": window,
         "baselines": {
             "uniform": uniform_loss(tokenizer.vocab_size),
             "unigram": unigram_loss(ids[:n_train], ids[n_train:], tokenizer.vocab_size),

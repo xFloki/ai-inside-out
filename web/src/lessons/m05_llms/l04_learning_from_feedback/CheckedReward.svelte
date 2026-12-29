@@ -3,7 +3,7 @@
 
   Three recorded runs of REINFORCE from dpo.json (verifiable.runs): reward only, reward with a KL
   penalty toward the starting policy, and a start where the right answer is almost never sampled.
-  The learner picks a run and scrubs through its 200 steps.
+  The learner picks a run and scrubs through its 300 steps.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -33,6 +33,12 @@
     plain: 'Reward only',
     with_kl: 'With a KL penalty',
     rare: 'Rare right answer',
+  };
+
+  const OUTCOMES: Record<Run['id'], string> = {
+    plain: 'Every rewarded answer makes “42” more likely, so the next batch holds more of them.',
+    with_kl: 'The pull toward the starting model stops the climb near 80%.',
+    rare: '“42” is never sampled, every reward is 0, and there is nothing to learn from.',
   };
 
   let data = $state<Verifiable | null>(null);
@@ -85,7 +91,7 @@
   id="checked-reward"
   title="A reward that a program checks"
   data="real"
-  prompt="Pick “Rare right answer”, where “42” starts at 0.0004%, and look for the step where learning starts."
+  prompt="Pick “Rare right answer”, where “42” starts at 0.0004%. How many of the 9,600 tries get the reward?"
   source="lessons/m05_llms/l04_learning_from_feedback/rewards.py"
   width="text"
   grid={false}
@@ -113,6 +119,8 @@
       }}
       legend="legend"
     />
+    <p class="outcome">{OUTCOMES[chosen]}</p>
+    <p class="key">Bar: probability at step {step}. Outline: at step 0.</p>
     <BarList
       label={`The policy's probability for each answer at step ${step}`}
       items={data.answers.map((answer, i) => ({
@@ -168,6 +176,18 @@
     font-family: var(--font-mono);
     font-weight: 600;
     color: var(--text);
+  }
+  .outcome {
+    margin: var(--sp-3) 0;
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    color: var(--text);
+  }
+  .key {
+    margin: 0 0 var(--sp-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
   }
   .loading {
     margin: 0;
