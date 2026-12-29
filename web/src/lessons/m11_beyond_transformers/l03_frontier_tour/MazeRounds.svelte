@@ -64,7 +64,7 @@
   id="maze-rounds"
   title="Thinking in rounds"
   data="real"
-  prompt="Press play and watch the dead ends go dark. Then try the 21 × 21 mazes."
+  prompt="Press play and watch the first guess being corrected. Then try the 21 × 21 mazes."
   source="lessons/m11_beyond_transformers/l03_frontier_tour/recursive.py"
   onreset={() => choose('medium', 0)}
   grid={false}
@@ -144,9 +144,9 @@
         {:else if round === ROUNDS[size]}
           Not solved this time: {wrong} cells are still wrong.
         {:else if round <= 3}
-          Early rounds: most corridors still look possible.
+          A first guess. Most corridors still look possible, and parts of the route are faint.
         {:else}
-          News travels three cells per round. Dead ends go dark one by one.
+          Every round corrects the last answer. Pieces of the real route can go dark on the way.
         {/if}
       {/snippet}
       {#snippet position()}
@@ -163,7 +163,8 @@
 <style>
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 27rem) minmax(10rem, 1fr);
+    grid-template-columns: minmax(0, 28rem) minmax(10rem, 14rem);
+    justify-content: center;
     gap: var(--sp-5) var(--sp-6);
     align-items: center;
   }

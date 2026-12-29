@@ -81,7 +81,9 @@ Person 1 has one neighbor: (1 + 0) / 2 = 0.50. Person 2 has two: (1 + 0 + 0) / 3
 <WalkStep title="Recursion: think longer, not bigger">
 The tiny recursive model keeps three things: the puzzle $\mathbf{x}$, its current answer $\mathbf{y}$, and a scratchpad $\mathbf{z}$. One small network updates the scratchpad a few times and then rewrites the answer. That is one round.
 
-In our maze model every cell sees only its neighbors, so one round carries news about three cells far. Dead ends are filled from their tips inward, and what is left is the route. A longer maze needs more rounds, not more parameters: without reuse, sixty rounds would take 180 separate layers. It learned from 4,000 mazes that came with the finished route.
+In our maze model every cell sees only its neighbors, so one round carries news about three cells far. It learned from 4,000 mazes that came with the finished route. Nobody showed it a method.
+
+What it found is to guess and correct. After one round more than half of the dead-end cells are already dark, but so are pieces of the real route. The rounds after that repair the guess, and deep dead ends tend to take the longest. Bigger mazes need more rounds, and the same weights can supply them. Without reuse, sixty rounds would take 180 separate layers.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -112,7 +114,7 @@ There is a trap. If the encoder gives the same vector to everything, the predict
     <circle class="f-vector" cx="127.5" cy="70" r="5" />
     <circle class="f-vector" cx="90.1" cy="46" r="5" />
     <text x="80.8" y="112" text-anchor="middle">spread out: useful</text>
-    <circle class="f-grad" cx="255" cy="50" r="8" />
+    <circle class="f-vector" cx="255" cy="50" r="8" />
     <text x="255" y="84" text-anchor="middle">everything here</text>
     <text x="255" y="112" text-anchor="middle">collapsed: zero loss</text>
   </Sketch>
@@ -145,7 +147,7 @@ These are our judgments, not measurements. The facts behind them follow below.
 <Predict
   client:visible
   id="m11-l03-more-rounds"
-  question="We trained on 11 × 11 mazes, with at most 10 rounds. On 21 × 21 mazes the model solves about 1 in 7 with 10 rounds. What happens with 60 rounds?"
+  question="We trained on 11 × 11 mazes, with at most 10 rounds. On 21 × 21 mazes the model solves about 1 in 7 with 10 rounds. What happens with 60 rounds?"
   options={[
     'Nothing: it never practiced more than 10 rounds',
     'It solves more than half of them',
@@ -157,15 +159,15 @@ These are our judgments, not measurements. The facts behind them follow below.
 
 <RoundsCurve client:visible />
 
-When it fails, it has usually erased a piece of the real route, as if it were a dead end. And more rounds can spoil a right answer: 11 × 11 drops from 99% at round 10 to 97% at round 60.
+Long routes are where it fails. On 600 new 21 × 21 mazes, 84% of the routes of up to 20 cells are right at round 60, and 33% of those with more than 60 cells. At 200 rounds the long ones are still at 33%. A failed answer has usually erased a piece of the real route, as if it were a dead end. And more rounds can spoil a right answer: 11 × 11 drops from 99% at round 10 to 97% at round 60.
 
 ### What each bet has shown
 
 As of December 2026:
 
-- **Recursion.** The [Tiny Recursive Model](https://arxiv.org/abs/2510.04871) solves 87% of a set of extreme sudokus after training on 1,000 of them, and about 45% of the ARC-AGI-1 puzzles, with 5 to 7 million parameters. It is trained for one kind of puzzle at a time.
+- **Recursion.** The [Tiny Recursive Model](https://arxiv.org/abs/2510.04871) solves 87% of a set of extreme sudokus after training on 1,000 of them (each also shown in 1,000 shuffled versions), and about 45% of ARC-AGI-1, a set of small grid puzzles whose rule has to be guessed from a few examples, with 5 to 7 million parameters. It is trained for one kind of puzzle at a time.
 - **JEPA.** V-JEPA 2 learned from over a million hours of video. With 62 more hours of robot video, it could plan simple moves for robot arms in labs it had never seen.
-- **Graphs.** [GraphCast](https://arxiv.org/abs/2212.12794) (2022) forecasts ten days of global weather in under a minute, and beat the best physical forecast of its day on 90% of the targets, with 37 million parameters.
+- **Graphs.** [GraphCast](https://arxiv.org/abs/2212.12794) (2022) forecasts ten days of global weather in under a minute, and beat the most accurate single physical forecast of its day on 90% of the targets, with 37 million parameters.
 
 None of them can write you an email. And none of them needed to.
 
@@ -276,14 +278,14 @@ In most models a low loss is good news. In a JEPA it can mean collapse. Check th
 <Quiz
   client:visible
   id="m11-l03-reach"
-  question="In the first piece, choose the 21 × 21 mazes and step to round 1. Why can the model not know the route yet, even with perfect weights?"
+  question="In the first piece, choose the 21 × 21 mazes and step to round 1. Why can the model not know the route yet, even with perfect weights?"
   options={[
     'It has too few parameters for a maze that big',
     'After one round, each cell has only heard from cells up to three steps away',
     'It has not been trained on that size',
   ]}
   answer={1}
-  explain="Every pass of the network moves news by one cell, and a round has three passes. Whether a corridor is a dead end may be decided twenty cells away. (One normalization step averages over the whole grid, but an average does not say where anything is.)"
+  explain="Every pass of the network moves news by one cell, and a round has three passes. Whether a corridor is a dead end may be decided twenty steps along it. (The normalization in every pass averages over the whole grid, but an average does not say where anything is.)"
   explanations={[
     'With more rounds the same parameters solve more than half of these mazes.',
     '',

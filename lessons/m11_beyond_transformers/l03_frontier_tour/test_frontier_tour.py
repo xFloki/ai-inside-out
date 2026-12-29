@@ -21,7 +21,11 @@ from lessons.m11_beyond_transformers.l03_frontier_tour.maze import (
     make_mazes,
     solve_maze,
 )
-from lessons.m11_beyond_transformers.l03_frontier_tour.recursive import RecursiveModel, load_model
+from lessons.m11_beyond_transformers.l03_frontier_tour.recursive import (
+    RecursiveModel,
+    load_model,
+    solve,
+)
 from lessons.m11_beyond_transformers.l03_frontier_tour.train import solved_by_round
 from lessons.m11_beyond_transformers.l03_frontier_tour.with_pytorch import sparse_message_passing
 
@@ -75,6 +79,24 @@ def test_the_numbers_on_the_page():
     accuracy = read_json(export.LESSON, "accuracy")
     assert accuracy["n_params"] == sum(p.numel() for p in load_model().parameters())
     assert accuracy["trained_on"] == 5
+    sizes = {k: (round(v[9], 2), round(v[59], 2)) for k, v in accuracy["sizes"].items()}
+    assert sizes == {"11": (0.99, 0.97), "15": (0.75, 0.84), "21": (0.14, 0.60)}
+    by_route = accuracy["by_route"]
+    assert by_route["rounds"] == [10, 60, 200]
+    assert 0.55 < by_route["all"]["solved"][2] < 0.65  # "close to 6 in 10" after 200 rounds
+    assert round(by_route["up to 20 cells"]["solved"][1], 2) == 0.84
+    assert [round(s, 2) for s in by_route["over 60 cells"]["solved"][1:]] == [0.33, 0.33]
+
+
+def test_the_first_round_is_a_guess_that_later_rounds_correct():
+    mazes, routes = make_mazes(100, 10, seed_everything(5))
+    lit = (solve(load_model(), torch.tensor(mazes), 60) > 0.5).numpy()
+    route = routes.astype(bool)
+    dead_end = (mazes != 1) & ~route
+    assert 0.5 < (~lit[0])[dead_end].mean() < 0.7  # more than half are dark at once
+    assert 0.6 < lit[0][route].mean() < 0.75  # and so is a third of the real route
+    erased = (lit[:-1] & ~lit[1:] & route).any(axis=(0, 2, 3))
+    assert erased.mean() > 0.5  # pieces of the route go dark on the way
 
 
 def test_messages_travel_one_edge_per_round():

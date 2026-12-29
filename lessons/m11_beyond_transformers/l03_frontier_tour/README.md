@@ -8,14 +8,14 @@ improving its own answer.
 
 ## What is here
 
-| File | What it does |
-| --- | --- |
-| `recursive.py` | The recursive model. Start here. |
-| `maze.py` | Mazes with one route, and the classic way to find it. |
-| `train.py` | Trains on 11 × 11 mazes and tests on bigger ones (a few minutes). |
-| `graph.py` | Message passing, the core of a graph neural network, in one function. |
-| `with_pytorch.py` | Message passing with a sparse matrix, for graphs too large for a table. |
-| `export.py` | Writes `mazes.json` and `accuracy.json`. |
+| File                    | What it does                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------- |
+| `recursive.py`          | The recursive model. Start here.                                              |
+| `maze.py`               | Mazes with one route, and the classic way to find it.                         |
+| `train.py`              | Trains on 11 × 11 mazes and tests on bigger ones (a few minutes).             |
+| `graph.py`              | Message passing, the core of a graph neural network, in one function.         |
+| `with_pytorch.py`       | Message passing with a sparse matrix, for graphs too large for a table.       |
+| `export.py`             | Writes `mazes.json` and `accuracy.json`.                                      |
 | `test_frontier_tour.py` | Routes are unbroken, one round sees three cells away, more rounds solve more. |
 
 ## Run it
@@ -73,14 +73,15 @@ grid, but that carries no detail about where things are.)
 Training uses 11 × 11 mazes and between 3 and 10 rounds, and grades only the last three answers.
 At test time you can allow more rounds:
 
-| Maze | 10 rounds | 60 rounds |
-| --- | --- | --- |
-| 11 × 11 | 99% | 97% |
-| 15 × 15 | 75% | 84% |
-| 21 × 21 | 14% | 60% |
+| Maze    | 10 rounds | 60 rounds |
+| ------- | --------- | --------- |
+| 11 × 11 | 99%       | 97%       |
+| 15 × 15 | 75%       | 84%       |
+| 21 × 21 | 14%       | 60%       |
 
 The share counts a maze only if every cell is right. More time helps on mazes the model never
-trained on, up to a point.
+trained on, up to a point. Long routes are that point: on 600 other 21 × 21 mazes, routes of up
+to 20 cells reach 84% at round 60, and routes over 60 cells 33%, with no change at round 200.
 
 This is a miniature of the Tiny Recursive Model, which has 5 to 7 million parameters and works
 on sudokus, larger mazes and ARC-AGI puzzles. JEPA is explained on the page, without code.

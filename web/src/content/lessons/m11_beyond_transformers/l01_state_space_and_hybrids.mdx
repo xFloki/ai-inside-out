@@ -35,7 +35,7 @@ import MemoryGrowth from '@lessons/m11_beyond_transformers/l01_state_space_and_h
 import KeyTracker from '@lessons/m11_beyond_transformers/l01_state_space_and_hybrids/KeyTracker.svelte';
 import Forgetting from '@lessons/m11_beyond_transformers/l01_state_space_and_hybrids/Forgetting.svelte';
 
-A transformer never throws anything away: every token it has read stays in memory, whole, until the conversation ends. You read a novel without doing that. Can a model?
+While the text fits in its context window, a transformer throws nothing away: every token it has read stays in memory, whole. You read a novel without doing that. Can a model?
 
 <MemoryGrowth client:load />
 
@@ -98,7 +98,11 @@ Here is that difference in two trained models. A dungeon game sends 64 events. M
 
 Look at the squares while it plays. The plain model has 64 slots with different speeds, but the same speeds for every event, and none of them lasts. The selective one holds some slots almost still during noise, and lets most of them go when a key arrives. Nobody told it which events matter.
 
-At the last event, 52 after the blue key, the best slot of the plain model has 5% of it left. In the selective model it is 80%. (The selective model is also larger, with 700 parameters against 316. Size is not the reason: we also trained a plain model of 772 parameters, and after 40 events it is right only about two times in three.)
+At the last event, 52 after the blue key, the best slot of the plain model has 5% of it left. In the selective model it is 80%.
+
+Fading is only half of the trouble. The plain model also writes a little into its state at every noise event, and after 40 of them that sum is louder than the key. We took the trained plain model and silenced only those writes: 40 events after a key it went from 45% right to 85%.
+
+Size is not the reason. The selective model above is the larger one, with 700 parameters against 316, but one with only 292 still gets every answer right after 40 events.
 
 ## Inside
 
@@ -167,9 +171,9 @@ In the plain layer $\Delta$, $\mathbf{b}$ and $\mathbf{c}$ are learned once and 
 
 ### What a fixed state cannot do
 
-A page of fixed size cannot hold a book. If a question needs the exact seventh word of a contract, attention can look it up, and a state has probably blended it away. That is why most large models with state-space layers are **hybrids**: many cheap layers that carry the gist, and a few attention layers that can look things up.
+A page of fixed size cannot hold a book. If a question needs the exact seventh word of a contract, attention can look it up, and a state has probably blended it away. So a model can read a novel with one page of notes, and tell you what it is about. It cannot quote it. That is why most large models with state-space layers are **hybrids**: many cheap layers that carry the gist, and a few attention layers that can look things up.
 
-The mix sets the bill. At a million tokens our made-up model needs 206 GB with attention everywhere, and 52 GB with one attention layer in four.
+The mix sets the bill. At 1,048,576 tokens, the end of the slider in the first piece, our made-up model needs 206 GB with attention everywhere, and 52 GB with one attention layer in four.
 
 <LessonLink id="m04_transformer/l07_modern_variants">Linear attention</LessonLink> ends up in the
 same place from the other side. Drop the softmax and the cache turns into a running sum of fixed
