@@ -19,6 +19,11 @@
   type Wiring = 'isolated' | 'leaky';
   let leak = $state.raw<Record<Wiring, Side> | null>(null);
   let wiring = $state<Wiring>('isolated');
+  /** The other setting is only outlined once the learner has switched. */
+  let compared = $state(false);
+  $effect(() => {
+    if (wiring === 'leaky') compared = true;
+  });
   onMount(async () => {
     leak = (
       await loadData<{ leak: Record<Wiring, Side> }>('m13_capstones/c05_secret_word', 'stats')
@@ -44,11 +49,14 @@
   id="unlit-leak"
   title="One wrong field, forwarded"
   data="real"
-  prompt="Switch the wiring. The outline is the other setting."
+  prompt="Switch what the agents hear. The outline then shows the other setting."
   source="lessons/m13_capstones/c05_secret_word/agents.py"
   width="text"
   grid={false}
-  onreset={() => (wiring = 'isolated')}
+  onreset={() => {
+    wiring = 'isolated';
+    compared = false;
+  }}
 >
   {#if leak}
     <BarList
@@ -58,7 +66,7 @@
       items={LABELS.map((label, i) => ({ label, value: now[i] ?? 0 }))}
       kind="prob"
       max={1}
-      compare={other}
+      compare={compared ? other : undefined}
       compareLabel={wiring === 'isolated' ? 'whole reply' : 'clue only'}
       format={(value) => fmtPct(value, 0)}
     />

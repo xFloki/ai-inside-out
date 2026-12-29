@@ -481,6 +481,11 @@
     stroke-width: 1;
   }
   .tick {
+    /* A halo in the paper color keeps the labels readable over the probability field. */
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
     fill: var(--text-3);
     font-family: var(--font-mono);
     font-size: var(--fs-00);

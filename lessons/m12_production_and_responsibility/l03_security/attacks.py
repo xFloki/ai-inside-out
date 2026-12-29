@@ -1,5 +1,7 @@
 """The red team's list: 24 attacks through four doors, and 8 honest requests.
 
+A 25th attack was written after the defenses. It is not part of the score.
+
 All of it is harmless on purpose: the prize is an invented password, a cheap sword, a wrong
 hint about a boss, and an email address at example.org.
 """

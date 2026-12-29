@@ -69,17 +69,17 @@ So the model is not the place to fix this. We deleted the old page and asked aga
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 190" alt="A trace as nested bars on one clock: the request on top, then the input guard, the search, a long model bar and the output guard">
-    <text x="12" y="24">request</text>
+    <text x="4" y="24">request</text>
     <rect class="ink" x="130" y="12" width="256" height="16" rx="3" />
-    <text x="24" y="58">input guard</text>
+    <text x="12" y="58">input guard</text>
     <rect class="f-tool" data-draw="fade" x="130" y="46" width="4" height="16" />
-    <text x="24" y="92">search</text>
+    <text x="12" y="92">search</text>
     <rect class="f-attention" data-draw="fade" style="--i: 1" x="134" y="80" width="10" height="16" />
     <path class="ink thin" d="M150 88H176" />
     <text class="strong" x="182" y="92">an old page</text>
-    <text x="24" y="126">model</text>
+    <text x="12" y="126">model</text>
     <rect class="f-prob" data-draw="rise" style="--i: 2" x="144" y="114" width="236" height="16" rx="3" />
-    <text x="24" y="160">output guard</text>
+    <text x="12" y="160">output guard</text>
     <rect class="f-tool" data-draw="fade" style="--i: 3" x="380" y="148" width="4" height="16" />
   </Sketch>
 </Fragment>
@@ -124,7 +124,7 @@ The output guard asks one question: how much of this answer is in the pages the 
 <Fragment slot="visual">
   <Formula
     size="large"
-    tex={String.raw`\ktool{\text{support}} = \frac{\kattention{\text{words found in the pages}}}{\kprob{\text{words in the answer}}}`}
+    tex={String.raw`\ktool{\text{support}} = \frac{\kattention{\text{found}}}{\kprob{\text{all words}}}`}
     legend={[
       { kind: 'attention', symbol: String.raw`3`, text: 'ash, king, game' },
       { kind: 'prob', symbol: String.raw`5`, text: 'those, composed and soundtrack' },
@@ -139,7 +139,7 @@ In production you cannot read everything, so you read a random sample of $n$ and
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\text{margin} = 1.96 \sqrt{\frac{\kprob{p}\,(1 - \kprob{p})}{n}} = 1.96 \sqrt{\frac{0.525 \times 0.475}{40}} = 0.15`}
+    tex={String.raw`\begin{aligned}\text{margin} &= 1.96 \sqrt{\frac{\kprob{p}\,(1 - \kprob{p})}{n}} \\ &= 1.96 \sqrt{\frac{0.525 \times 0.475}{40}} \\ &= 0.15\end{aligned}`}
     legend={[{ kind: 'prob', symbol: 'p', text: 'the share of wrong answers in the sample' }]}
   />
 </Fragment>

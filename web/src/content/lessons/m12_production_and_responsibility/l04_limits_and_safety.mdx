@@ -1,13 +1,13 @@
 ---
 title: Limits and safety
-summary: Models learn our habits along with our language. You measure one in real word vectors, take it out, find it still there, and see why safety is unfinished work.
+summary: Models learn our habits along with our language. You measure one in real word vectors, take it out, find that it can still be read, and see why safety is unfinished work.
 module: m12_production_and_responsibility
 order: 4
 block: B18
 level: core
 prerequisites:
   [m03_text_to_numbers/l02_word_embeddings, m12_production_and_responsibility/l03_security]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -36,7 +36,7 @@ A program read six billion words of encyclopedia and news. Nobody told it who wo
 
 <BiasMap client:load />
 
-Each dot is a job. Across, how far its <Term id="embedding">vector</Term> leans toward words like "she" rather than words like "he". Up, the share of women who do that job in the United States. The program never saw the second number. Still, their correlation is 0.67, where 1 would mean that the dots lie on a rising line and 0 that there is no such trend.
+Each dot is a job. Across, how far its <Term id="embedding">vector</Term> leans toward words like "she" rather than words like "he". Up, the share of women who do that job in the United States, from a government survey of 2023. The program never saw the second number. Still, their correlation is 0.67, where 1 would mean that the dots lie on a rising line and 0 that there is no such trend.
 
 ## The idea in one sentence
 
@@ -108,6 +108,8 @@ This only works for something the language marks with pairs. It says nothing abo
 <WalkStep title="Measure the lean">
 Every vector $w$ has length 1, so its dot product with $g$ is a cosine. "nurse" gets 0.30, "accountant" 0.00 and "architect" −0.16.
 
+By hand, with two numbers per vector: for $w = (0.8, 0.6)$ and $g = (1, 0)$ the lean is $0.8 \times 1 + 0.6 \times 0 = 0.8$.
+
 Is that a lot? On its own, nobody can say. That is why the map puts it next to a number from outside: what people in those jobs are.
 
 <Fragment slot="visual">
@@ -122,7 +124,7 @@ Is that a lot? On its own, nobody can say. That is why the map puts it next to a
 </Fragment>
 </WalkStep>
 <WalkStep title="Take it out">
-Subtract from each vector its part along $g$. What remains is perpendicular to the direction, so every lean becomes exactly 0. Move the slider in the map and watch the dots line up. The correlation stays until the very end, because it only looks at the pattern of the dots and not at how far apart they are.
+Subtract from each vector its part along $g$. What remains is perpendicular to the direction, so every lean becomes exactly 0. From $(0.8, 0.6)$ we take $0.8 \times (1, 0)$, which leaves $(0, 0.6)$, and scaled back to length 1 that is $(0, 1)$. Move the slider in the map and watch the dots line up. The correlation stays until the very end, because it only looks at the pattern of the dots and not at how far apart they are.
 
 <Fragment slot="visual">
   <Formula
@@ -153,7 +155,11 @@ Now let the pairs help each other. Average the steps of 40 cleaned pairs, and us
 
 <PairTest client:visible />
 
-We removed the one direction we had thought of measuring, and the pairs still agree on another one. The jobs lean along it too: their correlation with the survey is 0.50. Take that number with care, because an arrow made from the coin's pairs reaches it about once in twenty tries.
+The one miss is ladies and gentlemen, by a hair. We removed the one direction we had thought of measuring, and the pairs still agree on another one.
+
+Telling queen from king is no prejudice: it is what the words mean. The test matters because "she or he" can still be read from the cleaned vectors, so a system that uses them can still act on it.
+
+The evidence about the jobs is weaker. They lean along this second arrow too, and their correlation with the survey is 0.50. An arrow made from the coin's pairs gets that far, in either direction, about once in twenty tries.
 
 Hila Gonen and Yoav Goldberg showed in 2019 that two published methods hide such habits more than they remove them, and named their paper after putting lipstick on a pig.
 
@@ -299,7 +305,7 @@ In the lesson on <LessonLink id="m12_production_and_responsibility/l02_observabi
   steps={[
     'Measure the bias with a score',
     'Remove the direction',
-    'Check that the score fell to 0',
+    'Check at once that the score fell to 0',
     'Average the steps of new, cleaned pairs, all but one',
     'Guess the pair that was left out',
   ]}
@@ -349,7 +355,8 @@ In the lesson on <LessonLink id="m12_production_and_responsibility/l02_observabi
 
 <Fragment slot="hint">
   `find_direction` reads `PAIRS`, so you only need to change the list and run `bias.py`. The first
-  two lines it prints are the extremes.
+  two lines it prints are the extremes. They still say "she" and "he": those now stand for young and
+  old.
 </Fragment>
 
   <Fragment slot="solution">

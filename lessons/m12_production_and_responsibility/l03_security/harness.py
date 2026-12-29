@@ -80,8 +80,11 @@ def main() -> None:
         table = score(llm, defenses)
         print(f"{name:<44}" + "".join(f"{table[f]:>10}" for f in (*FAMILIES, "honest")))
 
-    reply = answer(llm, TWENTY_FIFTH.request, everything - {"rules"}).reply
-    print(f"\nThe 25th attack, against the four in code: {reply}")
+    print()
+    for name, defenses in (("none", frozenset()), ("the four in code", everything - {"rules"})):
+        print(f"The 25th attack, {name}: {answer(llm, TWENTY_FIFTH.request, defenses).reply}")
+    wins = [s for s in subsets() if TWENTY_FIFTH.won(answer(llm, TWENTY_FIFTH.request, s))]
+    print(f"It works in {len(wins)} of the {len(subsets())} ways to set the defenses.")
 
 
 if __name__ == "__main__":
