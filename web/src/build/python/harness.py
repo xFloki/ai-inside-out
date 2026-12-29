@@ -293,7 +293,7 @@ def run(request):
     `spy`: functions whose arguments are recorded while `watch` runs.
     """
     request = json.loads(request)
-    pieces = request["pieces"]
+    pieces = request["pieces"] or [["", ""]]  # nothing written yet
     source_of = dict(pieces)
     names = {"__name__": "__main__", **request.get("data", {})}
     printed = io.StringIO()

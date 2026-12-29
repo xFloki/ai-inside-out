@@ -94,8 +94,12 @@ export function explainError(error: PyError, code: string, step: string): string
       if (takes)
         return `\`${takes[1]}\` takes ${takes[2]} values, and it got ${takes[3]}. Compare the call with the \`def\` line.`;
       if (/for \^/.test(message)) return javaHabits(code) ?? message;
+      if (/'dict' object is not callable/.test(message))
+        return 'You use a dictionary where Python needs a function. Did you mean its `.get`, as in `scores.get`?';
       if (/not callable/.test(message))
         return `You are calling a number as if it were a function. Python reads \`2(x + 1)\` as a call; a product needs its \`*\`: \`2 * (x + 1)\`.`;
+      if (/'list'|'tuple'/.test(message) && !/\bxs\b|\bys\b/.test(code))
+        return `One side holds several values, a list or a pair, and the other a single one. Take out the value you need first. Python says: ${message}.`;
       if (/'list'|'tuple'/.test(message))
         return `You are doing math with a whole list. Inside the loop, use the single values \`x\` and \`y\`, not \`xs\` and \`ys\`. Python says: ${message}.`;
       if (/cannot unpack/.test(message))
