@@ -162,7 +162,7 @@ def recursive(
 
     def split(start: int, end: int, level: int) -> list[Chunk]:
         chunks: list[Chunk] = []
-        small: list[Span] = []  # neighbouring pieces that fit, waiting to be packed together
+        small: list[Span] = []  # neighboring pieces that fit, waiting to be packed together
         for piece in spans(text, separators[level], start, end):
             if n_words(text[piece[0] : piece[1]]) <= size:
                 small.append(piece)

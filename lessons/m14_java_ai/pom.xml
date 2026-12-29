@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    The Java side of AI Inside Out: module 14, "AI for Java programmers".
+    One Maven module per lesson, plus `common` (helpers every lesson uses).
+
+      mvn -q -f lessons/m14_java_ai/pom.xml test                              every lesson
+      mvn -q -f lessons/m14_java_ai/pom.xml -pl l01_calling_models -am test   one lesson
+      mvn -q -f lessons/m14_java_ai/pom.xml -pl l01_calling_models -am compile exec:java   its demo
+
+    `pnpm check` and `pnpm check:lesson <lessonId>` run these for you.
+    Versions live here and nowhere else: a lesson's pom.xml never names one.
+  -->
+  <groupId>dev.aiinsideout</groupId>
+  <artifactId>java-ai</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>AI Inside Out: AI for Java programmers</name>
+
+  <modules>
+    <module>common</module>
+  </modules>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>6.1.3</junit.version>
+    <jackson.version>2.23.1</jackson.version>
+    <!-- `exec:java` runs only in the lesson you name: each lesson's pom sets exec.skip to false. -->
+    <exec.skip>true</exec.skip>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-databind</artifactId>
+        <version>${jackson.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>dev.aiinsideout</groupId>
+        <artifactId>common</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <!-- Every lesson gets JUnit without asking. -->
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.16.0</version>
+          <configuration>
+            <compilerArgs>
+              <arg>-Xlint:all</arg>
+              <arg>-Werror</arg>
+            </compilerArgs>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.7.0</version>
+          <configuration>
+            <!-- A module with no tests is a mistake here, not a detail. -->
+            <failIfNoTests>true</failIfNoTests>
+            <trimStackTrace>true</trimStackTrace>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>3.8.0</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

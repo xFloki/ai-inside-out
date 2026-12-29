@@ -1,0 +1,35 @@
+package {{javaPackage}};
+
+import aiinsideout.common.DataExport;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Exports the data that the "{{title}}" page shows.
+ *
+ * <p>Writes to web/public/data/{{lessonId}}/. Running it twice gives identical files.
+ */
+public final class Export {
+
+  static final String LESSON = "{{lessonId}}";
+  static final long SEED = 0;
+
+  private Export() {}
+
+  /** Computes everything the page needs. Separate from writing, so tests can call it. */
+  static Map<String, Object> build() {
+    Random random = new Random(SEED);
+    double[] x = random.doubles(8, -2.0, 2.0).toArray();
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("x", x);
+    data.put("y", {{componentName}}.example(x)); // TODO(scaffold): export what the piece really shows
+    return data;
+  }
+
+  public static void main(String[] args) {
+    Path file = DataExport.writeJson(LESSON, "example", build(), SEED, Export.class);
+    System.out.println("wrote " + file);
+  }
+}

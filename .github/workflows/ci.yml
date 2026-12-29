@@ -37,6 +37,13 @@ jobs:
         with:
           enable-cache: true
 
+      # Module 14 is Java: its lessons are tested with Maven (`pnpm check` runs it).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
       - name: Install (site, tooling, Python environment)
         run: |
           pnpm install --frozen-lockfile

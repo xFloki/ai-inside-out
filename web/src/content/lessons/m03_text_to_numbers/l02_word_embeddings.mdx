@@ -1,0 +1,258 @@
+---
+title: Word embeddings
+summary: Turn every word into a list of numbers so that words used alike sit close together. Explore 10,000 real vectors, do arithmetic on them, and watch a model learn its own.
+module: m03_text_to_numbers
+order: 2
+block: B02
+level: core
+prerequisites: [m03_text_to_numbers/l01_tokenization]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import EmbeddingMap from '@lessons/m03_text_to_numbers/l02_word_embeddings/EmbeddingMap.svelte';
+import AnalogyCalculator from '@lessons/m03_text_to_numbers/l02_word_embeddings/AnalogyCalculator.svelte';
+import OffsetArrows from '@lessons/m03_text_to_numbers/l02_word_embeddings/OffsetArrows.svelte';
+import Word2vecTraining from '@lessons/m03_text_to_numbers/l02_word_embeddings/Word2vecTraining.svelte';
+
+A token id is only a label: id 262 is no more similar to id 263 than to id 9,000. Yet a model has
+to know that "king" has more to do with "queen" than with "banana". Here are 10,000 words, each
+stored as 300 numbers that a program worked out from raw text. Nobody told it what any word means.
+How did the kings end up next to the queens?
+
+<EmbeddingMap client:load />
+
+## The idea in one sentence
+
+A word embedding is a list of numbers learned from which words appear near which, so that words
+used in the same way end up close together and a shared difference in meaning becomes a shared
+direction.
+
+## Intuition
+
+An <Term id="embedding" /> is a <Term id="vector" />, a fixed-length list of numbers, that stands
+for a word. To compare two words you compare their directions. Take three made-up vectors with 2
+numbers each:
+
+| Word | Vector    |
+| ---- | --------- |
+| cat  | $[2, 1]$  |
+| dog  | $[1, 2]$  |
+| car  | $[-1, 2]$ |
+
+Multiply matching entries and add them up. That is the <Term id="dot-product" />: cat · dog is
+$2 \times 1 + 1 \times 2 = 4$, and cat · car is $2 \times (-1) + 1 \times 2 = 0$. Divide by the
+lengths of the two vectors, here $\sqrt{5}$ each, and you get the
+
+<Term id="cosine-similarity" />: 0.80 for cat and dog, 0 for cat and car. It is 1 when two vectors
+point the same way, 0 when they are at a right angle, and −1 when they point in opposite directions.
+
+The real vectors on the map have 300 numbers instead of 2, and the same recipe gives:
+
+| Pair              | Cosine similarity |
+| ----------------- | ----------------- |
+| king, queen       | 0.63              |
+| king, man         | 0.33              |
+| king, banana      | 0.07              |
+| coffee, tea       | 0.67              |
+| coffee, democracy | 0.03              |
+
+Closeness is half of the story. The other half is direction. Going from "france" to "paris" and
+going from "japan" to "tokyo" are nearly the same step in the 300-dimensional space.
+
+<OffsetArrows client:visible />
+
+If a relation is a direction, you can borrow it: start at "king", take the step that leads from
+"man" to "woman", and look at which word is closest to where you land.
+
+<AnalogyCalculator client:visible />
+
+It does not always work. `big → bigger, small → ?` answers "larger" (0.78) just ahead of "smaller"
+(0.77). On 336 such questions from 6 families, these vectors get 290 right.
+
+## Inside
+
+Where do the numbers come from? The vectors above are GloVe vectors, trained by Stanford
+researchers on 6 billion words. The lesson trains its own with word2vec, an earlier method that
+is easier to take apart. Both rest on one observation: words that mean similar things appear
+next to the same words.
+
+**1. Make pairs.** Slide over the text and pair every word with its neighbors up to 5 positions
+away. From "the cat sat on the mat", the word "sat" gives the pairs (sat, the), (sat, cat),
+(sat, on), (sat, the), (sat, mat).
+
+**2. Give every word two vectors.** One table, $W_\text{in}$, holds the vector $\mathbf{v}$ a word
+uses as the center of a pair. A second table, $W_\text{out}$, holds the vector $\mathbf{u}$ it uses
+as a neighbor. Our model has 19,407 words and 64 numbers per vector, so 2,484,096
+
+<Term id="parameter">parameters</Term> in all. $W_\text{in}$ starts as small random numbers.
+
+**3. Score a pair with a dot product.** The model's belief that word $o$ really appeared next to
+word $c$ is
+
+$$
+p = \sigma(\mathbf{v}_c \cdot \mathbf{u}_o), \qquad \sigma(s) = \frac{1}{1 + e^{-s}}
+$$
+
+**4. Mix in fake pairs.** For every real pair the model also gets $K = 5$ made-up neighbors, drawn
+at random. It should say "real" to the first and "fake" to the others. The
+
+<Term id="loss" /> for one real pair is
+
+$$
+\mathcal{L} = -\log \sigma(\mathbf{v}_c \cdot \mathbf{u}_o) - \sum_{k=1}^{K} \log \sigma(-\mathbf{v}_c \cdot \mathbf{u}_k)
+$$
+
+At the start every score is 0 and every belief is 0.5, so the loss is $6 \times \ln 2 = 4.16$.
+
+**5. Nudge the vectors.** <Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$
+toward the vector of the real neighbor and away from the fake ones, by an amount proportional to
+how wrong the belief was. That is the whole rule. Two words that keep getting the same neighbors
+keep getting pulled toward the same places, and so they end up near each other. That is how the
+kings found the queens: both sit next to "throne", "crown" and "reign".
+
+<Word2vecTraining client:visible />
+
+The run above is real: 23,679 updates on WikiText-2, 1,639,937 words of Wikipedia, about 3 minutes
+on one CPU core. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
+"eight", "four" and "six".
+
+It is also a small model, and it shows. On the same 336 analogy questions it gets 20 right, where
+GloVe gets 290. GloVe saw about 3,700 times more text. Closeness is learned quickly. Consistent
+directions need much more data.
+
+## Code
+
+The pairs are made with array slices instead of a loop over words. Look at how `offset` shifts the
+text against itself.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l02_word_embeddings/word2vec.py"
+  region="pairs"
+  title="Pairs of neighbors, and where fake neighbors come from"
+/>
+
+The model is the two tables and one function. In `loss_and_gradients`, find `error = p - labels`:
+every update in this lesson is that number times a vector.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l02_word_embeddings/word2vec.py"
+  region="model"
+  title="Skip-gram with negative sampling"
+/>
+
+**With real libraries.** In practice you rarely train word vectors yourself. You download a table
+that someone trained on far more text and look words up in it.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
+  region="use"
+  title="Pretrained GloVe vectors: neighbors and analogies"
+/>
+
+## Pitfalls
+
+- **Reading distances off the map.** The map squeezes 300 dimensions into 2, and something has to
+  give. Neighbors are measured in 300 dimensions, which is why some links cross half the picture.
+- **Taking similar to mean the same.** "good" and "bad" have a cosine of 0.64, "hot" and "cold"
+  0.51. Opposites appear in the same sentences, so they get similar vectors. Similarity here
+  means "used alike", not "means the same".
+- **Forgetting that the analogy trick leaves words out.** The word closest to king − man + woman
+  is "king" itself (0.76). "queen" (0.67) wins only because the three input words are excluded.
+- **Expecting one meaning per word.** Each word has a single vector, whatever the sentence. The
+  neighbors of "mouse" are "mice", "keyboard", "cat" and "cartoon": three meanings averaged into
+  one point. Models that read the whole sentence fix this. The next lesson uses one.
+- **Assuming the vectors are neutral.** They record how words are used in the training text,
+  including its stereotypes. With these vectors, `man → woman, doctor → ?` puts "nurse" (0.60)
+  right behind "physician" (0.61).
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m03-l02-q1"
+  question="In the calculator, run france → paris, japan → ? and then switch off “Leave out the input words”. What changes?"
+  options={[
+    'Nothing at the top: tokyo still wins, and japan only enters in second place',
+    'japan becomes the answer, as king does in the first example',
+    'paris becomes the answer',
+    'The list stays exactly the same',
+  ]}
+  answer={0}
+  explain="tokyo scores 0.82 and japan 0.71, so here the answer survives without the exclusion. With man, woman, king it does not: king (0.76) beats queen (0.67). How much the trick depends on leaving words out varies from question to question."
+  explanations={[
+    '',
+    'That is what happens with king, but try it: for this question tokyo stays ahead of japan.',
+    'paris is far from the landing point: the step from france to paris was added to japan, not to paris.',
+    'One thing changes: japan, which was hidden, now shows up in second place.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m03-l02-q2"
+  question="In the training scene the loss starts at 4.16. Where does that number come from?"
+  options={[
+    'It is 6 × ln 2: the model answers 0.5 for the real pair and for each of the 5 fake ones',
+    'It is the logarithm of the vocabulary size',
+    'It is random and changes with the seed',
+    'It is the average distance between two word vectors',
+  ]}
+  answer={0}
+  explain="One table starts at zero, so every score is 0 and every belief is σ(0) = 0.5. Each of the 6 pairs then costs −ln 0.5 = 0.69."
+  explanations={[
+    '',
+    'ln 19,407 is 9.87. That would be the starting loss of a model that picks one word out of the whole vocabulary, which negative sampling avoids.',
+    'The first loss does not depend on the random numbers: the scores are all exactly 0.',
+    'The loss is computed from beliefs about pairs, not from distances.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m03-l02-q3"
+  question="“good” and “bad” have a cosine similarity of 0.64, higher than king and queen. Why?"
+  options={[
+    'The vectors are broken for adjectives',
+    'They appear next to the same words, and that is all the training rule can see',
+    'Cosine similarity cannot be negative',
+    'GloVe was trained on too little text',
+  ]}
+  answer={1}
+  explain="“a good idea”, “a bad idea”, “really good”, “really bad”: the two words keep the same company, so they are pulled toward the same places. The training rule never sees what a word means, only what stands next to it."
+  explanations={[
+    'They work as designed. The design measures use, not meaning.',
+    '',
+    'It can: it runs from −1 to 1. Opposite directions are just rare among word vectors.',
+    'More text does not help here. Opposites share contexts in any amount of text.',
+  ]}
+/>
+
+<Exercise title="Find a word with two lives" difficulty="practice">
+
+On the map, look up "apple". Do its neighbors come from the fruit or from the company? Then find
+another word whose neighbors mix two meanings. What does that tell you about the text the vectors
+were trained on?
+
+</Exercise>
+
+<Exercise title="Change the window" difficulty="stretch">
+
+In `train.py`, set `WINDOW` to 2, train, then set it to 10 and train again (each run takes about
+3 minutes). Compare the neighbors of "two" and of "france". Which window gives neighbors that could
+replace the word in a sentence, and which gives neighbors from the same topic? Why?
+
+</Exercise>
+
+## Go deeper
+
+- Mikolov et al., _Distributed Representations of Words and Phrases and their Compositionality_
+  (2013), [arXiv:1310.4546](https://arxiv.org/abs/1310.4546). Skip-gram with negative sampling,
+  the power of 3/4 for fake neighbors, and the analogy test.
+- Pennington, Socher and Manning, _GloVe: Global Vectors for Word Representation_ (2014),
+  [ACL Anthology D14-1162](https://aclanthology.org/D14-1162/). The vectors on the map, and a
+  different route to the same kind of space.
+- Bolukbasi et al., _Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word
+  Embeddings_ (2016). What else the vectors pick up from text, measured.
