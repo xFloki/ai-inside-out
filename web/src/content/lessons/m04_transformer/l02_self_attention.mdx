@@ -1,0 +1,464 @@
+---
+title: Self-attention
+summary: The full computation on four tokens, one matrix at a time. Where queries, keys and values come from, why the future is masked, and what several heads buy you.
+module: m04_transformer
+order: 2
+block: B03
+level: core
+prerequisites: [m04_transformer/l01_attention_intuition]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import ShapeRow from '@lessons/m04_transformer/l02_self_attention/ShapeRow.astro';
+import Quiz from '@kit/Quiz.svelte';
+import MatrixWalkthrough from '@lessons/m04_transformer/l02_self_attention/MatrixWalkthrough.svelte';
+import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
+
+In the <LessonLink id="m04_transformer/l01_attention_intuition">last lesson</LessonLink> someone wrote the query, the key and the value of
+each token by hand. A model has nobody to do that. All it has is one vector per token, and while
+it learns to predict the next token it must not be able to look at it. How do you get a full
+attention layer out of that? Press play and watch it happen on four tokens.
+
+<MatrixWalkthrough client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+  Self-attention derives each token's query, key and value from its own vector with <span class="k-param">three learned matrices</span>, then lets every token <span class="k-attention">blend the values</span> of the tokens it is allowed to see.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 210" alt="One token vector goes through three matrices and comes out as a query, a key and a value">
+      <path class="f-vector" d="M20 80h22v14h-22zM20 98h22v14h-22zM20 116h22v14h-22zM20 134h22v14h-22z" />
+      <text class="strong" x="31" y="68" text-anchor="middle">x</text>
+      <path class="ink" data-draw="fade" d="M52 104 130 44M52 112H130M52 120 130 178" />
+      <path class="t-param" d="M138 18h76v50h-76zM138 86h76v50h-76zM138 154h76v50h-76z" /><path class="s-param" d="M138 18h76v50h-76zM138 86h76v50h-76zM138 154h76v50h-76z" />
+      <text class="strong" x="176" y="47" text-anchor="middle">W_Q</text><text class="strong" x="176" y="115" text-anchor="middle">W_K</text><text class="strong" x="176" y="183" text-anchor="middle">W_V</text>
+      <path class="ink" data-draw="fade" style="--i: 1" d="M222 43H254M222 111H254M222 179H254" />
+      <path class="f-vector" data-draw="fade" style="--i: 2" d="M262 27h20v14h-20zM262 45h20v14h-20zM262 95h20v14h-20zM262 113h20v14h-20zM262 163h20v14h-20zM262 181h20v14h-20z" />
+      <text class="strong" x="294" y="47">query</text><text class="strong" x="294" y="115">key</text><text class="strong" x="294" y="183">value</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Follow one token, "cat", in the sequence "the cat sat down". It arrives as a vector of 4 numbers, $\mathbf{x} = [1, 0.5, -0.5, 0.5]$. The numbers of this example are small draws from a grid, not trained, so that you can do the arithmetic. The pattern they produce means nothing. The steps are the real ones.
+
+<Walkthrough label="One token through one head">
+<WalkStep title="Make a query">
+Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. In the <LessonLink id="m00_start_here/l02_math_you_need">math lesson</LessonLink> the matrix stood on the left of a column. Tokens are rows now, so the vector goes on the left, $\mathbf{x} W_Q$, and each number of the result is a dot product of $\mathbf{x}$ with one column. The first is $-1 + 0.5 + 0.5 - 0.5 = -0.5$. Out comes the query of "cat", $[-0.5, 1]$.
+
+Two more matrices, $W_K$ and $W_V$, turn the same $\mathbf{x}$ into its key and its value.
+
+Every token goes through the same three matrices. That is the "self" in the name: queries, keys and values all come from one sequence.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} &\kvector{\begin{pmatrix} 1 & 0.5 & -0.5 & 0.5 \end{pmatrix}} \kparam{\begin{pmatrix} -1 & 0 \\ 1 & 0 \\ -1 & -1 \\ -1 & 1 \end{pmatrix}} \\ &\quad = \kvector{\begin{pmatrix} -0.5 & 1 \end{pmatrix}} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{x}`, text: 'the vector of cat' },
+      { kind: 'param', symbol: 'W_Q', text: 'the same for every token' },
+    ]}
+  />
+
+| Token | Key            | Value      |
+| ----- | -------------- | ---------- |
+| the   | $[-0.5, -1.5]$ | $[-1, -1]$ |
+| cat   | $[-1.5, 1]$    | $[0, 2.5]$ |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Score">
+Compare the query of "cat" with the key of "the" and with its own key. Dot products, divided by $\sqrt{2}$ because the keys have 2 numbers.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \text{the:}\quad & (0.25 - 1.5) / \sqrt{2} = -0.88 \\[0.4em] \text{cat:}\quad & (0.75 + 1) / \sqrt{2} = 1.24 \end{aligned}`}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Mask">
+"sat" and "down" come after "cat". Their scores are replaced by $-\infty$.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 100" alt="The row of cat: scores for the and cat, minus infinity for sat and down">
+    <path class="t-attention" d="M12 34h88v36h-88zM106 34h88v36h-88z" />
+    <path class="ink-3 dashed" d="M200 34h88v36h-88zM294 34h88v36h-88z" />
+    <text x="56" y="22" text-anchor="middle">the</text><text x="150" y="22" text-anchor="middle">cat</text><text x="244" y="22" text-anchor="middle">sat</text><text x="338" y="22" text-anchor="middle">down</text>
+    <text class="strong" x="56" y="57" text-anchor="middle">−0.88</text><text class="strong" x="150" y="57" text-anchor="middle">1.24</text>
+    <text class="strong" data-draw="fade" style="--i: 1" x="244" y="57" text-anchor="middle">−∞</text><text class="strong" data-draw="fade" style="--i: 1" x="338" y="57" text-anchor="middle">−∞</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Blend">
+What is left goes through <Term id="softmax">softmax</Term>, which gives 0.107 for "the" and 0.893 for "cat". Mix the two values with those weights, and that is what "cat" takes home.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} &\kattention{0.107} \cdot \kvector{[-1, -1]} + \kattention{0.893} \cdot \kvector{[0, 2.5]} \\[0.4em] &\approx \kvector{[-0.11, 2.13]} \end{aligned}`}
+    legend={[
+      { kind: 'attention', symbol: 'w', text: 'the weights' },
+      { kind: 'vector', symbol: String.raw`\mathbf{v}`, text: 'the values' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+That is one row of one head. Pause the scene on step 6, "Blend", and point at the second row to find these numbers.
+
+## Inside
+
+The scene does the same for all tokens at once, with matrices. $T$ is the number of tokens (4), $d_\text{model}$ the width of a token vector (4) and $d_k$ the width of one head (2). The steps have the same numbers as in the scene, which colors scores by their sign.
+
+<Walkthrough label="The seven steps of the layer">
+<WalkStep title="Tokens">
+Stack the token vectors as the rows of $X$.
+
+<Fragment slot="visual">
+  <ShapeRow
+    alt="X has T rows and d_model columns"
+    parts={[{ rows: 4, cols: 4, kind: 'vector', name: 'X', note: '(T, d_model)' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Project">
+Three matrix products give every token its query, key and value. These three matrices are the only <Term id="parameter">parameters</Term> of a head, and training is what makes a query mean something.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{Q} &= \kvector{X} \kparam{W_Q} \\ \kvector{K} &= \kvector{X} \kparam{W_K} \\ \kvector{V} &= \kvector{X} \kparam{W_V} \end{aligned}`}
+  />
+  <ShapeRow
+    alt="X times W_Q gives Q, with T rows and d_k columns"
+    parts={[
+      { rows: 4, cols: 4, kind: 'vector', name: 'X' },
+      { rows: 4, cols: 2, kind: 'param', name: 'W_Q', op: '×' },
+      { rows: 4, cols: 2, kind: 'vector', name: 'Q', note: '(T, d_k)', op: '=' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Score">
+One product compares every query with every key. Row $i$ holds the scores that token $i$ gives to every token, itself included.
+
+For 4 tokens that is 16 numbers. For the 1,024 tokens that GPT-2 can read it is 1,048,576 per head, which is why long inputs are expensive: the cost grows with the square of the length.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`S = \frac{\kvector{Q} \kvector{K}^\top}{\sqrt{d_k}}`} />
+  <ShapeRow
+    alt="Q times the transpose of K gives a square of T by T scores"
+    parts={[
+      { rows: 4, cols: 2, kind: 'vector', name: 'Q' },
+      { rows: 2, cols: 4, kind: 'vector', name: 'Kᵀ', op: '×' },
+      { rows: 4, cols: 4, kind: 'attention', name: 'S', note: '(T, T)', op: '=' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Mask">
+Set $S_{ij} = -\infty$ wherever $j > i$. Token $i$ keeps its scores for tokens 0 to $i$ and loses the rest. This is the **causal mask**, the lower triangle you see in the scene.
+
+<Fragment slot="visual">
+  <ShapeRow
+    alt="The score matrix with everything above the diagonal crossed out"
+    parts={[{ rows: 4, cols: 4, kind: 'attention', name: 'S', note: 'later tokens are −∞', masked: true }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Softmax">
+Apply softmax to each row. Since $e^{-\infty} = 0$, a masked token gets a weight of exactly 0, and the rest of the row still sums to 1. Call the result $A$, the attention weights.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\kattention{A_{ij}} = \frac{e^{S_{ij}}}{\sum_{l} e^{S_{il}}}`} />
+</Fragment>
+</WalkStep>
+<WalkStep title="Blend">
+Row $i$ of $O = A V$ is the weighted mix of values that token $i$ collects.
+
+<Fragment slot="visual">
+  <ShapeRow
+    alt="A times V gives O, with T rows and d_k columns"
+    parts={[
+      { rows: 4, cols: 4, kind: 'attention', name: 'A', masked: true },
+      { rows: 4, cols: 2, kind: 'vector', name: 'V', op: '×' },
+      { rows: 4, cols: 2, kind: 'vector', name: 'O', note: '(T, d_k)', op: '=' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Combine heads">
+Steps 2 to 6 run in several **attention heads** side by side, each with its own three matrices. Their outputs are glued together into `(T, n_head * d_k)` and multiplied by one more learned matrix, $W_O$, to give the layer's output.
+
+The output has the shape of the input, so layers can be stacked.
+
+<Fragment slot="visual">
+  <ShapeRow
+    alt="The outputs of two heads side by side, times W_O, give the output, with T rows and d_model columns"
+    parts={[
+      { rows: 4, cols: 2, kind: 'vector', name: 'O₀' },
+      { rows: 4, cols: 2, kind: 'vector', name: 'O₁' },
+      { rows: 4, cols: 4, kind: 'param', name: 'W_O', op: '×' },
+      { rows: 4, cols: 4, kind: 'vector', name: 'output', note: '(T, d_model)', op: '=' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Why the future is masked
+
+<Predict
+  client:visible
+  id="m04-l02-peek"
+  question="Suppose you train a language model without the mask, so that “cat” can look at “sat”, the token it has to predict. What does it learn?"
+  options={[
+    'To predict better, because it has more context',
+    'To copy the next token, and nothing useful for writing',
+    'The same as with the mask, only faster',
+  ]}
+  answer={1}
+  explain="Copying the answer is the easiest way to a perfect training score. When the model has to write, there is no next token to copy."
+/>
+
+A language model learns by predicting, at every position, the token that comes next. In "the cat sat down", the row of "cat" is trained to predict "sat". If "cat" could attend to "sat", it would copy the answer and learn nothing. The mask closes that path, and with it one pass over a sentence of $T$ tokens gives $T$ honest predictions. In the scene, go to step 5, "Softmax", for head 0 and switch "Causal mask" off: "sat" now puts 0.85 of its weight on "down", a token it should not know about yet.
+
+The mask has a second effect. The output for a token cannot change when you append more tokens, so a model that writes text can keep its earlier results and compute only the new row.
+
+### Why several heads
+
+Softmax gives each token one distribution per head, and a token often needs several things at once: a verb wants its subject, and also the word just before it. With several heads it can ask several questions. The width is split between them, $d_k = d_\text{model} / n_\text{head}$, so 12 heads of width 64 cost about as much as one head of width 768. On step 5, compare the last row of the two heads: head 0 keeps 0.67 on "down" itself, and head 1 splits its weight evenly between "cat" and "sat".
+
+Here are 12 real ones: every head of layer 4 of GPT-2 small, reading the sentence from the last lesson.
+
+<HeadGallery client:visible />
+
+Head 3 is the one that links "it" to "animal". Head 11 puts every token's weight one step back, a diagonal line just under the main diagonal. Several others keep most of their weight in the first column, the start token. That is usually read as a head at rest: it found nothing to look at.
+
+## Code
+
+<Walkthrough label="The layer in code">
+<WalkStep title="One head">
+These are the seven steps above without step 7. Read the comments in the listing: each line is one step, with its shape. The code writes `d_head` for $d_k$.
+
+The mask is step 4: `np.where` keeps a score where the mask is `True` and puts $-\infty$ everywhere else, before the softmax sees it.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l02_self_attention/self_attention.py"
+    region="self_attention"
+    title="One head, from scratch"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The mask">
+It is a lower triangle of `True`.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l02_self_attention/self_attention.py"
+    region="causal_mask"
+    title="The causal mask"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Several heads">
+They are a loop, a concatenation and one more matrix. Look at the shapes: each head returns `d_head` columns, side by side they are `n_head * d_head` wide, and `w_o` takes that back to the width of a token vector.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l02_self_attention/self_attention.py"
+    region="multi_head"
+    title="Several heads"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Libraries do not loop. They store the matrices of all heads side by side and reshape, as the function `multi_head_attention_batched` in the same file does. A test checks that both versions give the same numbers.
+
+### With real libraries
+
+PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l02_self_attention/with_pytorch.py"
+  region="pytorch"
+  title="The same head with PyTorch"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Masking after the softmax">
+  If you zero the forbidden weights afterwards, the rows no longer sum to 1, and the forbidden
+  scores have already influenced the allowed ones. Mask the scores, with $-\infty$, before the
+  softmax.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Giving every head the full width">
+A head works in $d_k = d_\text{model} / n_\text{head}$ dimensions. Twelve heads of width 768 would be 12 times the parameters, not the same layer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="One wide bar, cut into twelve equal parts, one for each head">
+    <text x="20" y="28">768 numbers</text>
+    <path class="t-vector" d="M20 38h360v18h-360z" />
+    <path class="f-vector" data-draw="fade" style="--i: 1" d="M20 74h25v18h-25zM50 74h25v18h-25zM81 74h25v18h-25zM111 74h25v18h-25zM142 74h25v18h-25zM172 74h25v18h-25zM202 74h25v18h-25zM233 74h25v18h-25zM263 74h25v18h-25zM294 74h25v18h-25zM324 74h25v18h-25zM354 74h25v18h-25z" />
+    <text x="20" y="116">12 heads of 64</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting one clear job per head">
+Some heads have one. Many do not, and Michel, Levy and Neubig (2019) found that a large share of the heads of a trained model can be removed with little loss in quality.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Twelve heads as squares; a few are solid, the others are faint">
+    <path class="t-attention" d="M106 16h40v40h-40zM156 16h40v40h-40zM256 16h40v40h-40zM306 16h40v40h-40zM56 70h40v40h-40zM106 70h40v40h-40zM156 70h40v40h-40zM206 70h40v40h-40zM256 70h40v40h-40z" />
+    <path class="f-attention" data-draw="fade" d="M56 16h40v40h-40zM206 16h40v40h-40zM306 70h40v40h-40z" />
+    <text x="200" y="128" text-anchor="middle">solid: a clear job</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the quadratic cost">
+Doubling the input length makes four times as many scores per head. The parameters do not grow with the length, but the memory for the scores does.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A small square of scores, and one twice as wide and twice as tall">
+    <path class="f-attention" d="M70 62h48v48h-48z" /><path class="f-attention" data-draw="fade" style="--i: 1" d="M210 14h96v96h-96z" />
+    <text x="94" y="127" text-anchor="middle">T</text><text x="258" y="127" text-anchor="middle">2T</text><text class="strong" x="314" y="60">4 times</text><text class="strong" x="314" y="80">the scores</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Assuming that the mask gives a sense of order">
+The mask hides the future, but among the tokens it can see, a head still cannot tell which came first. That is the subject of the <LessonLink id="m04_transformer/l03_position">next lesson</LessonLink>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three visible tokens in a bag, without an order, and one hidden token behind a wall">
+    <path class="ink-2" d="M50 34C30 110 60 118 140 118S250 110 230 34" />
+    <path class="f-token" d="M78 78h36v18h-36zM166 84h36v18h-36z" /><path class="f-token" d="M122 52h36v18h-36z" />
+    <path class="ink" d="M280 16V118" />
+    <path class="ink-3 dashed" d="M316 64h40v20h-40z" />
+    <text x="140" y="26" text-anchor="middle">what it can see</text><text x="336" y="108" text-anchor="middle">hidden</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Follow the shapes from one vector per token to one blend per token.
+- Explain what the causal mask prevents, and why it uses minus infinity.
+- Say why a layer has several heads and what they cost.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="self-attention-shapes"
+  question="A sentence of 10 tokens goes through one head of GPT-2 small (width of the model 768, 12 heads). What is the shape of the score matrix of that head?"
+  options={['(10, 10)', '(10, 64)', '(10, 768)', '(12, 10, 10)']}
+  answer={0}
+  explain="Scores compare every query with every key, so there is one number per pair of tokens: 10 rows and 10 columns, whatever the width of the model."
+  explanations={[
+    '',
+    'That is the shape of the queries, keys and values of one head: 768 / 12 = 64 numbers per token.',
+    'That is the shape of the input and of the output of the whole layer.',
+    'That is the scores of all 12 heads stacked. One head has one (10, 10) matrix.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="self-attention-mask-off"
+  question="In the scene, switch the causal mask off and go to step 5, `Softmax`, for head 0. Where does `sat` put most of its weight?"
+  options={[
+    'On itself, with 0.68',
+    'On `the`, with 0.84',
+    'On `down`, with 0.85',
+    'Evenly on all four tokens',
+  ]}
+  answer={2}
+  explain="Without the mask `sat` can see `down`, the token after it, and its query happens to match that key best. During training this would be reading the answer."
+  explanations={[
+    'That is the row with the mask on: 0.68 on itself once `down` is hidden.',
+    'That is the row of `the`, which mostly looks at itself.',
+    '',
+    'A row is uniform only when all its scores are equal. These are not.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="self-attention-minus-infinity"
+  question="Why does the mask write minus infinity into the scores, instead of 0?"
+  options={[
+    'Because 0 would make the row sum to less than 1',
+    'A score of 0 still gets a positive weight after softmax, minus infinity gets exactly 0',
+    'Minus infinity is faster to compute',
+    'Because scores are never negative otherwise',
+  ]}
+  answer={1}
+  explain="Softmax turns a score s into e to the power s. For s = 0 that is 1, a perfectly normal weight. Only minus infinity gives 0."
+  explanations={[
+    'Softmax rows always sum to 1, whatever goes in.',
+    '',
+    'Speed is not the reason. The value has to make the weight vanish.',
+    'Scores are dot products and are often negative. Look at the scene.',
+  ]}
+/>
+
+<Exercise title="Show that the past does not depend on the future" difficulty="practice">
+  Run `self_attention` with the causal mask on the four-token example. Then replace the vector of
+  the last token with any other numbers and run it again. Which rows of the output change?
+
+  <Fragment slot="hint">
+    `ex = small_example()` gives the vectors as `ex["x"]` and the matrices of a head as
+    `ex["heads"][0]`. Change row 3 of the vectors and compare the two outputs row by row.
+  </Fragment>
+  <Fragment slot="solution">
+    Only the last row changes. Rows 0 to 2 give weight 0 to token 3, so nothing about it can reach
+    them. Without the mask every row changes. A test in `test_self_attention.py` checks both cases.
+  </Fragment>
+</Exercise>
+
+<OrderSteps
+  client:visible
+  id="m04-l02-one-head"
+  question="Put one masked attention head in order, from token vectors to output."
+  steps={[
+    'Multiply the token vectors by three matrices: queries, keys and values',
+    'Score every query against every key and divide by the square root of the head width',
+    'Write minus infinity over the scores of later tokens',
+    'Apply softmax to each row',
+    'Blend the values with the weights of each row',
+  ]}
+  explain="The mask has to come between the scores and the softmax: a forbidden score must be gone before it can influence the weights."
+/>
+
+## Go deeper
+
+- Vaswani et al., _Attention Is All You Need_ (2017),
+  [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Sections 3.2.1 and 3.2.2 define the
+  computation of this page and the heads. Figure 2 is the classic drawing of it.
+- Michel, Levy and Neubig, _Are Sixteen Heads Really Better than One?_ (2019),
+  [arXiv:1905.10650](https://arxiv.org/abs/1905.10650). Removes heads from trained models one by
+  one and measures what is lost. Read it before you trust a story about what a head "does".

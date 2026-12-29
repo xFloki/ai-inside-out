@@ -1,0 +1,414 @@
+---
+title: Tools and agents in Java
+summary: 'Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop.'
+module: m14_java_ai
+order: 3
+block: B22
+level: core
+prerequisites: [m14_java_ai/l01_calling_models]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import AgentLoop from '@lessons/m14_java_ai/l03_tools_and_agents/AgentLoop.svelte';
+import RecordToSchema from '@lessons/m14_java_ai/l03_tools_and_agents/RecordToSchema.svelte';
+
+Ada plays an online game and wants to craft a Frostblade. She asks a helper how much gold she still needs. The answer depends on a recipe, on what is in her bag, and on today's auction prices. A model knows none of the three. How does it get to 90?
+
+<AgentLoop client:load />
+
+The model never touched the game. It asked for four method calls, Java ran them, and each result went back into the conversation.
+
+## The idea in one sentence
+
+<KeyIdea>
+  An <Term id="agent">agent</Term> is a loop: the model <span class="k-prob">asks for a method call</span> as JSON, your
+  code <span class="k-tool">runs the method</span>, and the result joins the conversation, until a
+  reply asks for nothing.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One turn of an agent"
+      steps={[
+        { label: 'Send', note: 'all messages', kind: 'token' },
+        { label: 'Decide', note: 'call or answer', kind: 'prob' },
+        { label: 'Run', note: 'your method', kind: 'tool' },
+        { label: 'Add', note: 'call and result', kind: 'token' },
+      ]}
+      loop="until a reply has no call"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread>
+You have written dispatchers before: a request arrives with the name of an operation and a JSON body, you look the operation up in a map, bind the body to an object and call a method. A <Term id="tool-use">tool</Term> is an operation like that. The unusual part is the caller. It is a model, and it picks the operation by reading your description of it.
+
+Do Ada's question by hand. The recipe needs 3 iron bars and 2 ice cores. Her bag holds 5 iron bars and 0 ice cores. She is missing $2 - 0 = 2$ ice cores, and two cost 90 gold. You did not ask for the price yet, because you did not know how many were missing. But you could look up both counts together.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 340 190" alt="The recipe leads to two counts side by side, and the counts lead to one price">
+  <rect class="t-tool" x="100" y="8" width="140" height="34" rx="4" />
+  <text class="strong" x="170" y="30" text-anchor="middle">find_recipe</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M150 42 90 76" />
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M190 42 250 76" />
+  <rect class="t-tool" x="16" y="78" width="140" height="34" rx="4" />
+  <text class="strong" x="86" y="100" text-anchor="middle">count cores</text>
+  <rect class="t-tool" x="184" y="78" width="140" height="34" rx="4" />
+  <text class="strong" x="254" y="100" text-anchor="middle">count bars</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M90 112 150 146" />
+  <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M250 112 190 146" />
+  <rect class="t-tool" x="100" y="148" width="140" height="34" rx="4" />
+  <text class="strong" x="170" y="170" text-anchor="middle">auction_price</text>
+</Sketch>
+</Fragment>
+</Spread>
+
+That is the shape of the run above: three rounds of tools, the middle one with two calls. Nobody wrote that order down in Java. It came out of the replies.
+
+## Inside
+
+One turn has four steps.
+
+<Walkthrough label="One turn of the agent loop">
+<WalkStep title="Describe the tools">
+Every request carries a list of tools. Each has a name, a sentence that says what it does, and a JSON Schema: a JSON object that lists the arguments with their types and says which are required. In Java the arguments are a record, and reflection turns it into the schema. The model reads all of this as text, so a description is part of the prompt. Write it with the same care.
+
+<Fragment slot="visual">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Game.java"
+  region="records"
+/>
+
+</Fragment>
+</WalkStep>
+<WalkStep title="The model asks">
+The reply is a list of blocks, as in <LessonLink id="m14_java_ai/l01_calling_models">the first lesson</LessonLink>. Besides text it can now hold `tool_use` blocks, and the reply's stop reason is `tool_use`. A block is a request. Nothing has run yet.
+
+<Fragment slot="visual">
+
+```json
+{
+  "type": "tool_use",
+  "id": "toolu_2",
+  "name": "count_item",
+  "input": { "player": "Ada", "item": "ice core" }
+}
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Your code runs it">
+Look the name up, turn the input into a record, call the method. The calls in one reply do not need each other's results. When they only read, as here, they can run at the same time; run calls that change something one after the other. If something goes wrong, the message of the problem becomes the result, marked as an error.
+
+<Fragment slot="visual">
+
+```json
+{
+  "type": "tool_result",
+  "tool_use_id": "toolu_2",
+  "content": "{\"player\":\"Ada\",\"item\":\"ice core\",\"count\":0}",
+  "is_error": false
+}
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Both go into the conversation">
+Add two messages: the model's reply, unchanged, and one user message with the results of _all_ its calls. The ids pair each result with its call. Then send everything again. Ada's four requests carry 1, 3, 5 and 7 messages. By the estimate used in this module they cost 249, 271, 315 and 337 input tokens: 1,172 in total for one short answer.
+</WalkStep>
+</Walkthrough>
+
+Now look at the arguments up close.
+
+<RecordToSchema client:visible />
+
+The step that turns JSON into the record stops a wrong type, a missing argument and an extra one. (Our schema does not forbid extra arguments; the Java code does.) It lets "Ice Cores" and a quantity of 0 through, because both have the right type. Only the method knows better, so the method has to check, and its message should say what would be right. In the first piece, switch to "A wrong name": the list of items in the error is what the next call picks from.
+
+<Callout kind="note" title="What is real here">
+  The game is invented. The Java code, the messages, the schemas and the errors on this page are
+  real output. The model's decisions are scripted: a stand-in server reads the tool results and
+  picks the next call by rules written by hand. A real model decides for itself and can take another
+  route. Token counts are an estimate, one per 4 characters, and the call ids are shortened.
+</Callout>
+
+## Code
+
+The schema comes from the record's components. A type it does not know fails at once, before any model is involved:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Schemas.java"
+  region="schema"
+/>
+
+Turning the model's JSON into that record needs more care than Jackson takes by default. Without the check, an absent `quantity` would become 0, and without a stricter mapper than the default, `1.9` would become 1:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Tool.java"
+  region="parse"
+/>
+
+A tool is a record as well: name, description, the class of its arguments, and a function. The compiler checks that the lambda and the arguments belong together:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Game.java"
+  region="toolbox"
+/>
+
+No exception of a tool leaves this method. A `ToolError` carries a sentence written for the model, so it goes to the model. Any other exception goes to the log, and the model gets a fixed sentence:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Toolbox.java"
+  region="run"
+/>
+
+Then the loop. It is the whole agent. `answer` returns the text of a finished reply, and throws if the reply was cut off or refused:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Agent.java"
+  region="loop"
+/>
+
+The calls of one reply run on virtual threads, and leaving the `try` block waits for all of them:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Agent.java"
+  region="parallel"
+/>
+
+This lesson's tools only read. For a tool that buys or deletes, run the calls in a plain `for` loop instead.
+
+Try the loop from memory:
+
+<FillCode
+  client:visible
+  id="agent-loop-code"
+  lang="java"
+  question="Complete the loop. `answer`, `wantsTools` and `runTools` are methods that take a reply."
+  code={`
+    for (int step = 1; step <= maxSteps; step++) {
+      Message reply = client.messages().create(conversation.build());
+      if (!wantsTools(reply)) {
+        return {{1}};
+      }
+      conversation.addMessage({{2}});
+      conversation.addUserMessageOfContentBlockParams({{3}});
+    }
+    throw new TooManySteps(maxSteps);
+  `}
+  blanks={[
+    { accept: ['answer(reply)'], hint: 'No tool call means this reply is the answer.', width: 14 },
+    { accept: ['reply'], hint: 'The model must find its own call in the next request.', width: 10 },
+    { accept: ['runTools(reply)'], hint: 'The results of every call in this reply.', width: 18 },
+  ]}
+  explain="The reply goes in first and its results after it, because each result refers to a call by its id."
+/>
+
+### With real libraries
+
+Both libraries turn an annotated method into a tool, and run the loop for you:
+
+<Tabs label="The same agent with two libraries">
+<Tab label="LangChain4j 1.25.1">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/WithLangChain4j.java"
+  region="tools"
+/>
+
+</Tab>
+<Tab label="Spring AI 2.1.1">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/WithSpringAi.java"
+  region="tools"
+/>
+
+</Tab>
+</Tabs>
+
+The tests of this lesson run Ada's question through both: four requests each, and the same answer. They also show where the libraries differ from the loop above, and from each other:
+
+|                               | This lesson                   | LangChain4j 1.25.1                                          | Spring AI 2.1.1                                 |
+| ----------------------------- | ----------------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| Two calls in one reply        | at the same time              | in turn, unless you ask                                     | in turn                                         |
+| A method throws               | your sentence, or a fixed one | the model gets the exception's message                      | the same, but a checked exception ends the run  |
+| A required `int` is missing   | the model is told which one   | the run ends with an exception                              | the run ends with an exception                  |
+| The model never stops calling | throws after `maxSteps`       | throws after the round trips you set, plus one last request | after 40 calls of one tool, a message as answer |
+
+Running calls in turn is the safe default when a tool may change something: two purchases at the same time can both see the same full purse. The last cell deserves a second look too. Spring AI's limit does not raise an exception by default: `content()` returns "Tool call limit (40) exceeded for tool 'auction_price'…" as if the model had said it. The official SDK has a loop of its own too, `BetaToolRunner`, still in beta in version 3.27.0 (December 2026).
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="A missing int becomes 0">
+Jackson 2 fills an absent `int` with 0 by default, so `auction_price` without a quantity would ask for the price of nothing. Jackson 3 refuses instead. Check yourself that every argument is there, and tell the model which one is missing.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="JSON without a quantity turns into a record whose quantity is 0">
+  <text class="strong" x="8" y="34">{'{"item":"core"}'}</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M158 30H186M180 25 187 30 180 35" />
+  <text class="strong" x="196" y="34">quantity = 0</text>
+  <path class="s-grad" data-draw="stroke" pathLength="1" style="--i: 1" d="M196 42H282" />
+  <text x="196" y="62">never sent</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Exception messages that talk too much">
+The text of a tool error reaches the model, and may reach the user in its answer. A driver's message can name a host or a table. Decide which exceptions are written for the model and send a fixed sentence for the rest.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="A database error is held back and a fixed sentence goes to the model">
+  <text class="strong" x="60" y="26">jdbc://db-7/prod refused</text>
+  <path class="s-grad" data-draw="stroke" pathLength="1" d="M56 32H236" />
+  <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M80 40V60M75 54 80 61 85 54" />
+  <text class="strong" x="60" y="80">The tool failed.</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A tool that acts without asking">
+Reading a price is harmless. Buying is not, and the model may ask for it because of a sentence it read in a tool result. Your code sits between the request and the action: check permissions there, and ask a person before anything that cannot be undone.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="A call to buy_item stops at a gate until a person agrees">
+  <text class="strong" x="8" y="48">buy_item</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M92 44H142" />
+  <path class="s-tool" data-draw="stroke" pathLength="1" style="--i: 1" d="M150 18V70" />
+  <text x="124" y="84">your yes</text>
+  <path class="ink thin dashed" d="M158 44H206" />
+  <text class="strong" x="214" y="48">gold spent</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A loop without a limit you chose">
+Every turn is a paid request, and each one is longer than the last. A tool that keeps failing can keep a model trying. Set a limit from the longest run you consider normal, and decide what the caller sees when it is reached.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="Bars that grow with every request, cut off by a limit">
+  <rect class="t-token" x="62" y="56" width="26" height="20" />
+  <rect class="t-token" x="98" y="50" width="26" height="26" />
+  <rect class="t-token" x="134" y="44" width="26" height="32" />
+  <rect class="t-token" x="170" y="38" width="26" height="38" />
+  <path class="s-grad" data-draw="stroke" pathLength="1" d="M210 12V80" />
+  <text x="218" y="24">maxSteps</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Turn a Java record into the schema of a tool.
+- Write the agent loop, with the messages in the right order.
+- Return errors that a model can act on.
+- Say what LangChain4j and Spring AI do when a tool throws or the loop does not end.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="lowest-limit"
+  question="Ada's question needs 4 tool calls. What is the lowest `maxSteps` with which `Agent.run` still returns the answer?"
+  answer={4}
+  tolerance={0}
+  min={1}
+  max={8}
+  step={1}
+  format="int"
+  explain="A step is one request to the model. Three replies ask for tools, two of the calls share one reply, and the fourth reply is the answer. With a limit of 3 the last results are never read and the agent throws."
+/>
+
+<OrderSteps
+  client:visible
+  id="wrong-name-order"
+  question="The model is about to use a wrong name. Put what happens in order."
+  steps={[
+    'A reply asks for `auction_price` with the item `Ice Cores`',
+    'The method finds no such item and throws, with the known names in the message',
+    'The toolbox turns the exception into a result marked as an error',
+    'A request carries the question, the call and the error',
+    'A reply asks for `auction_price` with the item `ice core`',
+  ]}
+  explain="The model can only correct what it has read, so the error has to travel in a request before the second call can be right."
+/>
+
+<Quiz
+  client:visible
+  id="m14-l03-same-reply"
+  question="Why did the model not ask for the auction price in the same reply as the two counts?"
+  options={[
+    'A reply can hold two calls at most',
+    'It did not know yet how many ice cores were missing',
+    'Two different tools cannot be called in one reply',
+  ]}
+  answer={1}
+  explain="All calls of one reply are written before any of them runs. A call whose arguments depend on another result has to wait for the next request."
+  explanations={[
+    'There is no such limit in the loop: it runs every call it finds.',
+    '',
+    'They can. The loop looks up each call by its own name.',
+  ]}
+/>
+
+<Exercise title="Ask before buying" difficulty="practice">
+  Write `askFirst(tool, approve)`. It returns a tool with the same name, description and arguments,
+  which runs the original only when `approve` says yes to the arguments. When the answer is no, the
+  model should learn it.
+
+<Fragment slot="hint">
+  `Tool` is a record, so you can build a new one from the parts of the old one. The toolbox already
+  turns one kind of exception into a message for the model.
+</Fragment>
+
+  <Fragment slot="solution">
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l03_tools_and_agents/src/test/java/aiinsideout/m14_java_ai/l03_tools_and_agents/ApprovalExerciseTest.java"
+      region="ask-first"
+    />
+
+    The model cannot get around it, because the check runs in your process, after the model has
+    spoken:
+
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l03_tools_and_agents/src/test/java/aiinsideout/m14_java_ai/l03_tools_and_agents/ApprovalExerciseTest.java"
+      region="ask-first-test"
+    />
+
+    In a real application `approve` shows the order to a person and waits. LangChain4j and Spring AI
+    2.1 have this built in, as tool approval and tool call confirmation.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- <LessonLink id="m08_agents/l01_agent_loop">The agent loop</LessonLink>, in this course: the same
+  loop in Python, with recorded runs of a real model. Three of the five fail, each in an instructive
+  way.
+- Anthropic, [_Tool use with Claude_](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) and [_Parallel tool use_](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), documentation. The wire format used here, and why all results belong in one message.
+- LangChain4j, [_Tools_](https://docs.langchain4j.dev/tutorials/tools/), documentation. Error handlers, tools chosen at run time, and approval.
+- Spring, [_Tool Call Confirmation_](https://docs.spring.io/spring-ai/reference/tools/confirmation.html), Spring AI reference. Pausing the loop until a person agrees.

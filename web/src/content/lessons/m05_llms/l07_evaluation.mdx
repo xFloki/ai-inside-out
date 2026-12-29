@@ -1,0 +1,375 @@
+---
+title: Evaluation
+summary: Build a small benchmark, put error bars on the scores, read the mistakes, and find out whether a model knows when it does not know.
+module: m05_llms
+order: 7
+block: B10
+level: core
+prerequisites: [m04_transformer/l06_generation]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import EvalExplorer from '@lessons/m05_llms/l07_evaluation/EvalExplorer.svelte';
+import QuestionBrowser from '@lessons/m05_llms/l07_evaluation/QuestionBrowser.svelte';
+import Reliability from '@lessons/m05_llms/l07_evaluation/Reliability.svelte';
+
+Two small models sit the same exam of 200 questions. GPT-2, from 2019, gets 80% right. SmolLM2 135M, from 2024, gets 78%. Is GPT-2 the better model, or did it get lucky with these questions?
+
+<EvalExplorer client:load />
+
+The dot is the score. The band is the range of scores the model could plausibly have received with other questions of the same kind. With 200 questions the bands of the first two models overlap almost completely. With 20, the ranking itself changes from exam to exam.
+
+## The idea in one sentence
+
+<KeyIdea>
+  An evaluation is a measurement: fixed <span class="k-token">questions</span>, a rule for scoring the <span class="k-prob">answers</span>, and an error bar. Without all three you have an anecdote.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="An evaluation"
+      steps={[
+        { label: 'Questions', note: 'fixed, with known answers', kind: 'token' },
+        { label: 'Model', note: 'answers every one', kind: 'param' },
+        { label: 'Scoring rule', note: 'right or wrong', kind: 'prob' },
+        { label: 'Statistics', note: 'the score and its error bar' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Give a model a five-question quiz. It gets this:
+
+| Question | 1   | 2   | 3   | 4   | 5   |
+| -------- | --- | --- | --- | --- | --- |
+| Right?   | 1   | 1   | 0   | 1   | 0   |
+
+The score is 3 of 5, or 60%. How far can you trust it? You cannot write a thousand other quizzes, but you can imitate them with the one you have. Draw five questions at random from these five, putting each one back after you draw it. You might get questions 1, 1, 2, 4 and 5: that quiz scores 80%. Draw again and get 3, 5, 2, 3 and 1: 40%.
+
+Repeat this a thousand times and look at where the middle 95% of the scores fall. For five questions that range runs from 20% to 100%. The 60% was real, but it told you almost nothing. This trick is called the bootstrap, and the range is a confidence interval.
+
+## Inside
+
+<Walkthrough label="The four parts of an evaluation">
+<WalkStep title="Get an answer out of the model">
+A <Term id="llm">language model</Term> does not tick boxes, but it gives a probability to any text. So put each option after the question and ask how likely the model finds it. The most likely option is its answer. The models simply continue plain text here. Three of them were also trained to chat, which this exam does not use.
+
+The probability of a whole option is the product of the probabilities of its tokens. Products of many small numbers are awkward, so the code adds logarithms.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} &\log \kprob{P(\text{option})} \\ &= \sum_{t} \log \kprob{P(}\ktoken{w_t}\kprob{\mid \text{before})} \end{aligned}`}
+    legend={[
+      { kind: 'prob', symbol: 'P', text: 'probability from the model' },
+      { kind: 'token', symbol: 'w_t', text: 'token t of the option, given all the text before it' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Score it">
+A 1 when the chosen option is the right one, a 0 when it is not. The average is the accuracy. Compare it with blind guessing: that alone scores 30% on this exam, and 50% on the grammar questions, which have two options.
+
+<Fragment slot="visual">
+  
+| Task       | Blind guessing | GPT-2 |
+| ---------- | -------------- | ----- |
+| Capitals   | 25%            | 85%   |
+| Opposites  | 25%            | 92.5% |
+| Categories | 25%            | 97.5% |
+| Grammar    | 50%            | 97.5% |
+| Arithmetic | 25%            | 27.5% |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Put an error bar on the score">
+Resample the questions with replacement, as you did with five. A useful rule of thumb: the width of the interval shrinks with the square root of the number of questions. Four times as many questions, half the width.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\text{half-width} \approx 1.96 \sqrt{\frac{\kprob{p}\,(1 - \kprob{p})}{\ktoken{n}}}`}
+    legend={[
+      { kind: 'prob', symbol: 'p', text: 'accuracy' },
+      { kind: 'token', symbol: 'n', text: 'number of questions' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Compare two models on the same questions">
+Overlapping bands do not settle a comparison, because both models met the same hard questions. Resample the questions and look at the **difference** each time.
+
+GPT-2 leads SmolLM2 135M by 2.0 points, with an interval from −3.0 to +7.0. Zero is inside, so this exam cannot tell them apart. SmolLM2 360M leads its small sibling by 8.0 points, from +4.0 to +12.5. That lead is unlikely to be luck.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m05_llms/l07_evaluation/evaluation.py" region="statistics" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m05-l07-interval"
+  question="A model scores 80% on 100 questions. Its 95% interval is about 16 points wide. You want it 4 points wide. About how many questions do you need?"
+  answer={1600}
+  tolerance={80}
+  min={100}
+  max={3000}
+  step={50}
+  explain="The width shrinks with the square root of the number of questions. Four times narrower needs 4 × 4 = 16 times as many: 1,600."
+/>
+
+### Read the mistakes
+
+An average hides what a model is bad at. Qwen3 has the best total, and still loses to all the others on one task.
+
+<QuestionBrowser client:visible />
+
+GPT-2 misses one grammar question in 40 and scores 27.5% on arithmetic, where blind guessing scores 25%. Qwen3 misses one sum and fails 7 of 40 grammar questions, such as "The manager near the farmers …", where it picks "are". The total depends on how many questions of each kind you put in the exam. Change the mix and you change the winner's margin.
+
+### Does the model know when it does not know?
+
+Take the probabilities of the four options and divide each by their sum. The largest share is the model's confidence in its answer. For the capital of Switzerland, GPT-2 gives "Zurich" a probability of 0.55%, but the other three options get even less, so the share of Zurich is 88%.
+
+A model is **calibrated** when, of all the answers it gives with 80% confidence, 80% are right. The calibration error is the average gap between the two, weighted by the number of answers. This chart is called a reliability diagram:
+
+<Reliability client:visible />
+
+Mostly yes at the top: above 80% confidence, all four models are right about 99% of the time. Between 40% and 60% all four claim more than they deliver: GPT-2 claims 47% and is right 30% of the time, on only 23 answers. Between 60% and 80% it goes both ways: GPT-2 claims 71% and is right 91%, while Qwen3 claims more than it delivers.
+
+This matters for <Term id="hallucination">hallucination</Term>: a false statement produced with the same fluent confidence as a true one. Here the model only ranks options it is handed, but the same gap between sure and right appears when it writes freely. Ordinary exams make this worse. If a wrong answer and "I don't know" both score 0, guessing is never punished, and a model tuned on such scores learns to guess. An eval for hallucination has to score a confident mistake below an honest "I don't know".
+
+## Code
+
+Scoring multiple choice is one forward pass per question. Look for the double index: the output at position `t - 1` is the prediction for token `t`.
+
+<CodeFromRepo file="lessons/m05_llms/l07_evaluation/evaluation.py" region="score" />
+
+Now write the heart of the bootstrap:
+
+<FillCode
+  client:visible
+  id="m05-l07-bootstrap"
+  question="Complete the bootstrap. `correct` holds one 0 or 1 per question."
+  code={`
+    n, means = len(correct), []
+    for _ in range(2000):
+        i = rng.integers(
+            0, n, size={{1}})
+        m = correct[{{2}}].mean()
+        means.append(m)
+    low = np.quantile(means, 0.025)
+    high = np.quantile(
+        means, {{3}})
+  `}
+  blanks={[
+    {
+      accept: ['n', 'len(correct)', '(n,)'],
+      hint: 'Each imitation exam is as long as the real one.',
+    },
+    { accept: ['i'], hint: 'The questions you just drew, repeats included.' },
+    { accept: ['0.975', '.975', '1 - 0.025'], hint: 'The middle 95% leaves 2.5% out at each end.' },
+  ]}
+  explain="Every resample has the same length as the exam, so its scores vary as much as the scores of exams that long."
+/>
+
+Free text has no options to compare. Two ways to score it:
+
+<Tabs label="Scoring free text">
+<Tab label="Compare strings">
+Cheap and repeatable, and easily fooled. "It's Paris." fails the strict version. "Paris is a large city, but the capital is Marseille." passes the lenient one.
+
+<CodeFromRepo file="lessons/m05_llms/l07_evaluation/judge.py" region="exact" />
+</Tab>
+<Tab label="Ask a model to judge">
+A judge reads the meaning, so it can handle both cases. It is also a model with its own errors: judges have been shown to favor longer answers, the answer shown first, and answers from their own model family. Label a sample by hand and measure how often the judge agrees with you before you trust it.
+
+<CodeFromRepo file="lessons/m05_llms/l07_evaluation/judge.py" region="judge" />
+</Tab>
+</Tabs>
+
+Run `uv run python -m lessons.m05_llms.l07_evaluation.evaluation` to give all four models the exam (about 3 minutes on a CPU, after downloading 2.7 GB).
+
+### With real libraries
+
+EleutherAI's `lm-evaluation-harness` scores multiple choice by log-likelihood too, for hundreds of public benchmarks. For this task it reports `acc`, our rule, and `acc_norm`, which corrects for the length of the option. One command replaces our harness:
+
+```bash
+pip install "lm-eval[hf]"
+lm_eval --model hf --model_args pretrained=HuggingFaceTB/SmolLM2-135M-Instruct --tasks hellaswag --limit 200
+```
+
+What it cannot give you is an exam about **your** task. Fifty real cases from your own application, with answers you checked, usually tell you more than a public leaderboard.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Calling a small lead a win">
+A lead smaller than its error bar is not a result. Report the interval of the difference, or at least the number of questions.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A lead with a wide band that crosses the line of no difference">
+    <path class="hair" d="M20 70H300" />
+    <path class="ink-3 dashed" d="M120 20V84" />
+    <path class="s-prob" d="M92 50H232" opacity="0.4" stroke-width="12" />
+    <circle class="f-prob" cx="162" cy="50" r="6" />
+    <text x="120" y="100" text-anchor="middle">no difference</text>
+    <text x="162" y="34">the lead</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Testing on what it was trained on">
+Public benchmarks end up in training data. A model can then remember the answer instead of finding it. Write new questions, and keep some private.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two overlapping circles, training data and the exam; the overlap is marked">
+    <circle class="s-param t-param" cx="130" cy="54" r="44" />
+    <circle class="s-token t-token" cx="200" cy="54" r="36" />
+    <text x="122" y="58" text-anchor="middle">training</text>
+    <text x="212" y="58" text-anchor="middle">exam</text>
+    <text class="strong" x="169" y="58" text-anchor="middle">!</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing scoring rules">
+Adding logarithms penalizes long options. Dividing by the number of tokens can overcorrect: GPT-2 falls from 80% to 68.5%, all of it in the capitals, while SmolLM2 135M scores 77.5%. Compare scores only under the same rule.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Under one scoring rule GPT-2 is just ahead; under the other it is far behind">
+    <path class="s-prob" d="M90 34 230 74" />
+    <path class="s-param" d="M90 42 230 43" />
+    <circle class="f-prob" cx="90" cy="34" r="5" />
+    <circle class="f-prob" cx="230" cy="74" r="5" />
+    <circle class="f-param" cx="90" cy="42" r="5" />
+    <circle class="f-param" cx="230" cy="43" r="5" />
+    <text x="240" y="78">GPT-2</text>
+    <text x="240" y="47">SmolLM2</text>
+    <text x="90" y="102" text-anchor="middle">sum</text>
+    <text x="230" y="102" text-anchor="middle">per token</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Tuning until the exam is passed">
+If you change the prompt 50 times and keep the best score, you have fitted the exam. Keep a second set of questions that you use once, at the end.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The score on the tuned exam climbs with each attempt while the score on unseen questions stays flat">
+    <path class="hair" d="M30 96H290" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M34 76 90 62 150 46 210 32 280 22" />
+    <path class="s-prob dashed" data-draw="fade" d="M34 78 90 72 150 74 210 71 280 73" />
+    <text x="286" y="14" text-anchor="end">this exam</text>
+    <text x="286" y="90" text-anchor="end">new questions</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Turn a model's token probabilities into an answer to a multiple-choice question.
+- Compute a confidence interval by resampling, and say what makes it narrower.
+- Decide whether one model really beats another on the same questions.
+- Read a reliability diagram and say what calibrated means.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m05-l07-below-chance"
+  question="GPT-2 scores 27.5% on 40 arithmetic questions with 4 options. Its interval runs from 12.5% to 42.5%. What can you conclude?"
+  options={[
+    'It has learned a little arithmetic: it beats guessing',
+    'These questions give no evidence that it can add',
+    'It can do about one sum in four',
+  ]}
+  answer={1}
+  explain="Blind guessing scores 25%, which is well inside the interval. The result looks just like guessing."
+  explanations={[
+    'The lead over guessing is 2.5 points, and the interval reaches from far below 25% to far above it.',
+    '',
+    'With four options, a model that knows nothing also gets about one in four right.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l07-calibration"
+  question="In the last piece, look at Qwen3's answers with 60–80% confidence. What do they show?"
+  options={[
+    'In that band it was right less often than it claimed',
+    'In that band it was right more often than it claimed',
+    'It was right 72% of the time in that band',
+  ]}
+  answer={0}
+  explain="The dashed line sits at 72% and the bar ends at 55%. It is only 11 answers, though, so the gap itself has a wide error bar."
+  explanations={[
+    '',
+    'The bar ends below the dashed line, not above it.',
+    'That is its average confidence, the dashed line. The bar shows how often it was right.',
+  ]}
+/>
+
+<Exercise title="Add a task to the exam" difficulty="stretch">
+  Write 20 new questions about something you know well, in the format of `tasks.py`, and score them
+  with `evaluate`. Report the accuracy with its interval, and read every mistake before you decide
+  what the score means.
+
+<Fragment slot="hint">
+  A `Question` holds the task name, the prompt, the options (each begins with a space) and the index
+  of the right one. Make the wrong options tempting: same type, similar length.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.common.seeds import seed_everything
+    from lessons.m05_llms.l07_evaluation.evaluation import (
+        bootstrap_interval,
+        correct_answers,
+        evaluate,
+        make_scorer,
+    )
+    from lessons.m05_llms.l07_evaluation.tasks import Question
+
+    mine = [
+        Question("music", "A string quartet has two violins, a viola and a", (" cello", " harp", " flute", " drum"), 0),
+        # … 19 more
+    ]
+    probs = evaluate(make_scorer("HuggingFaceTB/SmolLM2-360M-Instruct"), mine)
+    correct = correct_answers(probs, mine)
+    print(correct.mean(), bootstrap_interval(correct, seed_everything(0)))
+    ```
+
+    With 20 questions, expect an interval 30 to 40 points wide unless the score is close to 0% or
+    100%. That is enough to find a disaster, and too little to choose between two similar models.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Evan Miller, _Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations_ (2024), [arXiv:2411.00640](https://arxiv.org/abs/2411.00640). Intervals, paired comparisons and how many questions you need.
+- Lianmin Zheng and others, _Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena_ (2023), [arXiv:2306.05685](https://arxiv.org/abs/2306.05685). How well model judges agree with people, and their biases.
+- Chuan Guo and others, _On Calibration of Modern Neural Networks_ (2017), [arXiv:1706.04599](https://arxiv.org/abs/1706.04599). The reliability diagram, and a one-parameter fix.
+- Adam Tauman Kalai and others, _Why Language Models Hallucinate_ (2025), [arXiv:2509.04664](https://arxiv.org/abs/2509.04664). The argument that exams which reward guessing produce models that guess.
+- EleutherAI, _lm-evaluation-harness_, [github.com/EleutherAI/lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). The tool behind many published scores.

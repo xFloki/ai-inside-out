@@ -1,0 +1,35 @@
+{
+  "name": "ai-inside-out",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Root scripts only. The site lives in web/ (its own package), the Python code in lessons/ (uv).",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "setup": "pnpm install && pnpm --dir web install && uv sync",
+    "dev": "pnpm --dir web run dev",
+    "build": "pnpm --dir web run build",
+    "check": "node scripts/check.mjs",
+    "check:lesson": "node scripts/check.mjs --lesson",
+    "new:lesson": "node scripts/new-lesson.mjs",
+    "verify": "pnpm --dir web run verify",
+    "capture": "pnpm --dir web run capture",
+    "test:py": "uv run pytest",
+    "test:web": "pnpm --dir web run test",
+    "lint": "node scripts/check.mjs --only lint",
+    "format": "node scripts/format.mjs"
+  },
+  "devDependencies": {
+    "lefthook": "^2.3.3",
+    "prettier": "^3.10.3",
+    "yaml": "^2.9.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "lefthook"
+    ]
+  }
+}

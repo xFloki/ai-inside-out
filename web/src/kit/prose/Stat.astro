@@ -1,0 +1,66 @@
+---
+/**
+ * Stat: one number of a `Stats` row. See Stats.astro for an example.
+ */
+import { DATA_KINDS, type DataKind } from '../kinds';
+
+interface Props {
+  /** The number, already formatted: "2", "0.60", "124 M". */
+  value: string;
+  /** What it counts, in a few words. */
+  label: string;
+  /** The kind of thing it measures; it sets the color of the small mark. */
+  kind?: DataKind;
+}
+
+const { value, label, kind } = Astro.props;
+if (kind && !DATA_KINDS.includes(kind)) {
+  throw new Error(`Stat: unknown kind "${kind}". Use one of: ${DATA_KINDS.join(', ')}.`);
+}
+---
+
+<div class="stat">
+  <dt>
+    <span class="swatch" style={kind ? `--k: var(--c-${kind})` : undefined}></span>
+    {label}
+  </dt>
+  <dd class="num">{value}</dd>
+</div>
+
+<style>
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end; /* numbers line up when the labels wrap differently */
+    gap: var(--sp-1);
+    min-width: 0;
+  }
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+    font-weight: 480;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-variation-settings:
+      'opsz' 144,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    font-size: var(--fs-1);
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+  .swatch {
+    flex: none;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 2px;
+    background: var(--k, var(--c-neutral));
+  }
+</style>

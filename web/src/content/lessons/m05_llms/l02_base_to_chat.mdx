@@ -1,0 +1,360 @@
+---
+title: From base model to chat
+summary: A chat is an illusion made of text. See the exact token stream behind a conversation, and how fine-tuning on that format turns a text continuer into an assistant.
+module: m05_llms
+order: 2
+block: B09
+level: core
+prerequisites: [m05_llms/l01_pretraining]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import ChatStream from '@lessons/m05_llms/l02_base_to_chat/ChatStream.svelte';
+import BaseVsChat from '@lessons/m05_llms/l02_base_to_chat/BaseVsChat.svelte';
+
+A <Term id="llm">language model</Term> does one thing: it continues text. It has no notion of you, of itself, or of whose turn it is. So how does it hold a conversation, and how does it know when to stop talking?
+
+<ChatStream client:load />
+
+The replies come from a real chat model with 135 million parameters. “What the model reads” is everything it ever receives: one sequence of <Term id="token">tokens</Term>, with no separate channel for you, for the system prompt or for itself. The other formats show the same conversation rewritten for other models; only SmolLM2 generates here.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A chat model is a base model <Term id="fine-tuning">fine-tuned</Term> on conversations written as <span class="k-token">one text</span> in a fixed format, with special tokens that mark who speaks and where <span class="k-prob">its own turn</span> ends.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One turn of a chat program"
+      steps={[
+        { label: 'Format', note: 'all messages, one text', kind: 'token' },
+        { label: 'Open a turn', note: 'the assistant marker' },
+        { label: 'Generate', note: 'token by token', kind: 'prob' },
+        { label: 'Stop', note: 'at the end-of-turn token', kind: 'prob' },
+      ]}
+      loop="your next message: send everything again"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Think of a play script. "ROMEO:" tells the actor who speaks, and the next name tells them to stop. A model that has read many scripts can continue one: give it a script that ends in "ASSISTANT:" and it writes what the assistant says.
+
+That is the whole trick, and it has three parts:
+
+1. **A format.** A chat program writes the messages as one text with a marker before and after each one. This is the **chat template**.
+2. **An open turn.** The program ends the text with the marker that starts an assistant turn. This is the **generation prompt**. The most natural continuation is now a reply.
+3. **A way to stop.** The model writes one token at a time. When the end-of-turn token comes up, the program stops asking.
+
+The markers are **special tokens**: entries of the <Term id="vocabulary">vocabulary</Term> with one id each, reserved for this job. In the piece they have a thick border. `<|im_start|>` looks like 12 characters, but the model sees one token, number 1.
+
+A model that comes straight out of <Term id="pretraining">pretraining</Term>, a **base model**, knows nothing of this format. Ask both kinds of model the same question:
+
+<BaseVsChat client:visible />
+
+In the chat format the input also holds a short system prompt, which the template adds by itself.
+
+The base model does know the capital of France. What it lacks is the habit of answering once and stopping. The chat model has that habit, but only inside the format it was tuned on. It also had a second round of training on preferences, the subject of <LessonLink id="m05_llms/l04_learning_from_feedback" />.
+
+## Inside
+
+SmolLM2 and Qwen3, among others, use a format called ChatML. Every message becomes
+
+```text
+<|im_start|>role
+content<|im_end|>
+```
+
+and the generation prompt is `<|im_start|>assistant` with a newline. Together with it, the two messages "You are a helpful assistant." and "What is the capital of France?" become 27 tokens, and 5 of them are special.
+
+<OrderSteps
+  client:visible
+  id="m05-l02-one-turn"
+  question="You press Enter in a chat. Put what happens next in order."
+  steps={[
+    'The program adds your message to the list of messages',
+    'The template writes the whole list as one text and opens an assistant turn',
+    'The model gives a probability to every possible next token',
+    'The program picks one, adds it to the end, and the model reads it all again',
+    'The program picks the end-of-turn token and hands the turn back to you',
+  ]}
+  explain="The model only supplies the probabilities. Everything else is the program around it, and the third and fourth steps repeat once per token."
+/>
+
+<Term id="instruction-tuning">Instruction tuning</Term> is what teaches a base model to use the
+format: more training, starting from the pretrained parameters, on thousands of example
+conversations written in the template. It uses the same loop and the same next-token
+<Term id="loss">loss</Term> as <LessonLink id="m05_llms/l01_pretraining">pretraining</LessonLink>.
+
+<Walkthrough label="Instruction tuning on one conversation">
+<WalkStep title="Write the conversation in the template">
+An example is a finished chat, with the good reply already in it. The template turns it into one stream, as in the piece.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m05_llms/l02_base_to_chat/base_to_chat.py" region="chatml" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Mark what the model should have written">
+One detail usually changes from pretraining: the loss counts only the assistant's words and its end-of-turn token. Some recipes grade every token instead. `-100` is the label that PyTorch's cross-entropy skips. Each label here sits at its own token's position, and the library moves the labels by one, as `transformers` did in the last lesson. If you call cross-entropy yourself, compare `logits[:-1]` with `labels[1:]`.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m05_llms/l02_base_to_chat/base_to_chat.py" region="loss_mask" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Grade only those tokens">
+The model reads the whole conversation and is graded only on its own lines. Go to the last step of the piece, in the SmolLM2 format with the system prompt on, and switch on "Show what training grades": 16 of the 63 tokens stay bright. The end-of-turn token is one of them in each reply. Leave it out and the model never learns to stop.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = -\frac{1}{|\kprob{A}|} \sum_{t \in \kprob{A}} \ln \kprob{p}(\ktoken{x_t} \mid \ktoken{x_{<t}})`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
+      { kind: 'prob', symbol: 'A', text: 'the positions the assistant writes' },
+      { kind: 'prob', symbol: 'p', text: "the model's probability" },
+      { kind: 'token', symbol: 'x_t', text: 'the token at position t' },
+      { kind: 'token', symbol: 'x_{<t}', text: 'everything before it' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+**The model has no memory of the chat.** For the second question, "And of Italy?", the program sends the whole stream again, first question and first answer included. That is the only reason the model can tell what "of Italy" refers to. In effect it reads everything again; a cache of keys and values, from <LessonLink id="m04_transformer/l07_modern_variants" />, saves much of the repeated work. A long chat is a long prompt, up to the size of the <Term id="context-window">context window</Term>.
+
+**Each model family has its own format.** With the system prompt on, the whole conversation takes 63 tokens for SmolLM2, 47 for Phi-3 and 78 for TinyLlama, whose role markers are plain text cut into pieces.
+
+<Predict
+  client:visible
+  id="m05-l02-no-system"
+  question="You switch the system prompt off in the SmolLM2 format, so you send only your question. What does the stream begin with?"
+  options={['Your question', 'A system prompt you did not write', 'An open assistant turn']}
+  answer={1}
+  explain="SmolLM2's template adds a default system prompt when you give none. Switch it off in the piece and go back to the first step to read it."
+/>
+
+## Code
+
+You have read the template and the mask. This is the loop that turns a model into a chat program. Complete it.
+
+<FillCode
+  client:visible
+  id="m05-l02-chat-loop"
+  question="Complete the loop, so that the reply grows and ends by itself."
+  code={`
+    stream = render_chatml(messages)
+    while True:
+        token = most_likely_next(model, stream)
+        if token == {{1}}:
+            break
+        stream = stream + {{2}}
+  `}
+  blanks={[
+    {
+      accept: ['"<|im_end|>"'],
+      hint: 'The marker that closes a ChatML message, as a string.',
+      width: 14,
+    },
+    {
+      accept: ['token'],
+      hint: 'What does the model have to read next time that it has not read yet?',
+      width: 7,
+    },
+  ]}
+  explain="The model only supplies probabilities. The program picks a token from them, and it stops when that token is the end-of-turn token."
+/>
+
+### With real libraries
+
+Every tokenizer of a chat model carries its own template, so you never write one by hand:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l02_base_to_chat/with_transformers.py"
+  region="apply_chat_template"
+/>
+
+And this is the same loop on the real model: pick the most likely token, append it, stop at the end of the turn. It also keeps the best candidates, which the piece draws as bars:
+
+<CodeFromRepo file="lessons/m05_llms/l02_base_to_chat/with_transformers.py" region="generate" />
+
+## Pitfalls
+
+<Callout kind="pitfall" title="The wrong format fails without an error">
+  Any text is valid input. Send plain text or another family's markers to a chat model and you get a
+  worse answer, or an empty one as in the second piece, and no warning. Use the template that ships
+  with the tokenizer.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Forgetting the generation prompt">
+If the stream ends after the user's message, the model has to write the assistant marker itself. SmolLM2 usually does, and the marker ends up in your reply. Nothing guarantees that another model will. In `transformers`, pass `add_generation_prompt=True`.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="A stream of two blocks: the user's message, then an open assistant block that the model will fill">
+    <rect class="s-token" x="10" y="34" width="130" height="34" />
+    <text x="75" y="55" text-anchor="middle">user message</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M310 34H156V68H310" />
+    <text x="168" y="55">assistant: …</text>
+    <text x="156" y="88">leave this open</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking the system prompt for a wall">
+It is text at the start of the stream. Tuning teaches the model to give it weight, but nothing forbids a later message from contradicting it. If a user types `<|im_start|>`, the tokenizer can even turn it into the real marker unless the program prevents it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Two blocks in one line, system and user, separated by a thin dashed line and not by a wall">
+    <rect class="s-token" x="10" y="34" width="140" height="34" />
+    <text x="80" y="55" text-anchor="middle">system</text>
+    <path class="ink-3 dashed" data-draw="fade" d="M160 20V84" />
+    <rect class="s-token" x="170" y="34" width="140" height="34" />
+    <text x="240" y="55" text-anchor="middle">user</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Counting only your words">
+Markers and role names are tokens too. In the 63-token stream of the piece, 10 are special and more are role names and line breaks.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="A bar of 63 tokens with 10 of them marked as special">
+    <rect class="ink-2" x="10" y="36" width="300" height="20" />
+    <rect class="fill-ink" data-draw="fade" x="10" y="36" width="48" height="20" />
+    <text x="10" y="26">10 special</text>
+    <text x="310" y="76" text-anchor="end">63 tokens</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Judging facts and behavior together">
+Tuning changes how the model answers much more than what it knows. The base model already had Paris.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Two arrows between the base and the chat model: a thin one for knowledge, a thick one for behavior">
+    <text x="10" y="54">base</text>
+    <text x="310" y="54" text-anchor="end">chat</text>
+    <path class="ink-3 thin" data-draw="stroke" pathLength="1" d="M56 36H266" />
+    <path class="ink" stroke-width="7" data-draw="stroke" pathLength="1" style="--i: 1" d="M56 66H266" />
+    <path class="ink-3 thin" d="M260 31 266 36 260 41" />
+    <path class="ink" d="M262 56 274 66 262 76" />
+    <text x="160" y="28" text-anchor="middle">what it knows</text>
+    <text x="160" y="90" text-anchor="middle">how it answers</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Write a conversation as the stream a model reads, markers included.
+- Explain why a reply ends, and which part of the system ends it.
+- Say which tokens instruction tuning grades and why.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m05-l02-stop"
+  question="In the first piece, step to the last token of the first reply. What does the model produce there?"
+  options={['The period after “Paris”', '<|im_end|>', 'Nothing: the program cuts it off']}
+  answer={1}
+  explain="The end-of-turn token is a candidate with a probability, like any other token. Here the model gives it the highest one, so the program picks it, and then stops."
+  explanations={[
+    'The period comes one step earlier. After it the model still has to choose a next token.',
+    '',
+    'A program does set a maximum length, but this reply ends because the end-of-turn token was the most likely one.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l02-memory"
+  question="You send a tenth message in a chat. What does the model receive?"
+  options={[
+    'Only the tenth message, plus a memory of the other nine',
+    'The whole conversation again, as one stream',
+    'A summary of the conversation that it wrote earlier',
+  ]}
+  answer={1}
+  explain="The model keeps nothing between replies. The program sends the full stream each time. When that no longer fits, the program has to drop or summarize old messages."
+  explanations={[
+    'The parameters do not change during a chat, so there is nowhere to keep such a memory.',
+    '',
+    'Some programs do this for very long chats, but it is their choice, not how the model works.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l02-mask"
+  question="What would happen if instruction tuning graded every token, the user's included?"
+  options={[
+    'Training would fail, because user tokens have no labels',
+    'The model would also learn to write user messages',
+    'Nothing: the user tokens are given anyway',
+  ]}
+  answer={1}
+  explain="Every token has a next token, so it could be graded. The model would then spend part of its training on imitating users, which is not the job you want it to do."
+  explanations={[
+    'At each token the right answer is the token that follows it, and user messages have those too.',
+    '',
+    'They are given when you chat, but in training every graded token pushes the parameters.',
+  ]}
+/>
+
+<Exercise title="Render a conversation by hand" difficulty="warm-up">
+  Write the ChatML stream for these two messages, ready for the model to reply: system "Be brief.",
+  user "Hi". How many special tokens does it have? Check it with `render_chatml`.
+
+<Fragment slot="hint">
+  Each complete message has two special tokens. The open assistant turn has one.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```text
+    <|im_start|>system
+    Be brief.<|im_end|>
+    <|im_start|>user
+    Hi<|im_end|>
+    <|im_start|>assistant
+    ```
+
+    It ends with a newline after `assistant`, and has 2 + 2 + 1 = 5 special tokens.
+
+    ```python
+    from lessons.m05_llms.l02_base_to_chat.base_to_chat import render_chatml
+
+    messages = [
+        {"role": "system", "content": "Be brief."},
+        {"role": "user", "content": "Hi"},
+    ]
+    print(render_chatml(messages))
+    ```
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Hugging Face, [Chat templates](https://huggingface.co/docs/transformers/chat_templating), Transformers documentation. How templates are stored with a tokenizer and applied.
+- Ouyang et al., _Training language models to follow instructions with human feedback_ (2022), [arXiv:2203.02155](https://arxiv.org/abs/2203.02155). Instruction tuning as the first of the steps that made GPT-3 follow instructions.
+- Allal et al., _SmolLM2: When Smol Goes Big. Data-Centric Training of a Small Language Model_ (2025), [arXiv:2502.02737](https://arxiv.org/abs/2502.02737). How the two models of this page were trained.

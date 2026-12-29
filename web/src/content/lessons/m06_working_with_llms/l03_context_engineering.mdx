@@ -1,0 +1,345 @@
+---
+title: Context engineering
+summary: A model knows only what is in the prompt of the current call. Four ways to decide what stays when the window is full, and what each one costs and forgets.
+module: m06_working_with_llms
+order: 3
+block: B11
+level: core
+prerequisites: [m06_working_with_llms/l01_prompting]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import ContextWindow from '@lessons/m06_working_with_llms/l03_context_engineering/ContextWindow.svelte';
+import Resend from '@lessons/m06_working_with_llms/l03_context_engineering/Resend.svelte';
+
+A customer has been chatting with a store's assistant for ten minutes. They agreed on a new delivery day. Then the customer asks: "Remind me, which day is the lamp coming?" The answer was on the screen, and the assistant has no way to know it. How can that happen?
+
+<ContextWindow client:load />
+
+Each block is one message, drawn as wide as it is long in tokens. The bar is everything the model sees in that call. The chat was written for this lesson. The token counts and the summaries come from a real model.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A model knows only what is in the <span class="k-token">prompt</span> of the current call, so somebody has to decide, before every call, which tokens deserve a place.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="What an application does before every call"
+      steps={[
+        { label: 'Count', note: 'the tokens so far', kind: 'token' },
+        { label: 'Cut', note: 'only if they do not fit', kind: 'grad' },
+        { label: 'Send', note: 'the whole context', kind: 'token' },
+        { label: 'Add', note: 'the answer, at the end', kind: 'prob' },
+      ]}
+      loop="again for the next message"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+A language model has no memory between calls. A chat feels continuous because the application sends the whole conversation again every time.
+
+Say the instructions take 500 tokens and each round of the chat adds 300. The first call sends 500 tokens, the second 800, the third 1,100. The conversation is 1,100 tokens long, and you have sent $500 + 800 + 1{,}100 = 2{,}400$.
+
+<Predict
+  client:visible
+  id="m06-l03-resend"
+  question="Same chat: 500 fixed tokens, 300 more per round. How many tokens have you sent in total after 10 calls?"
+  answer={18500}
+  tolerance={500}
+  explain="10 calls send the 500 fixed tokens each: 5,000. The rounds add 300 x (0 + 1 + … + 9) = 13,500. Together 18,500, for a conversation of 3,200 tokens."
+/>
+
+<Resend client:visible />
+
+With $F$ fixed tokens and $r$ tokens per round, $n$ calls send
+
+<Formula
+  tex={String.raw`F\,n + \ktoken{r}\,\frac{n (n - 1)}{2}`}
+  legend={[{ kind: 'token', symbol: 'r', text: 'tokens per round' }]}
+/>
+
+tokens in total. The $n^2$ is what hurts. At 20 calls you have sent 67,000 tokens to hold a conversation of 6,200. Twice as many calls send almost four times as much: 254,000.
+
+Two limits follow. The <Term id="context-window">context window</Term> caps a single prompt, and the bill grows with the sum of all of them. A window of a million tokens, which several models have as of December 2026, moves only the first limit.
+
+There is a third, softer limit. Models use a long prompt unevenly: Liu et al. (2023) found that the models they tested answered best when the relevant passage was near the start or the end, and worse when it sat in the middle. A token that does not help is not free, even when it fits.
+
+## Inside
+
+The conversation in the first piece has 12 rounds and 19 model calls. Before anyone speaks, the prompt holds 256 tokens of <Term id="prompt">system prompt</Term> and 305 of tool definitions. A tool is a function the model can ask the application to run, such as an order lookup; the result comes back as another message (<LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink> is the next lesson). The window is 2,048 tokens, small on purpose, and 256 of them are reserved for the answer. That leaves 1,792 for the prompt.
+
+<Walkthrough label="What happens before a call">
+<WalkStep title="Count">
+Add up the blocks and compare with 1,792. The largest are tool results: the first order lookup is 540 tokens, and the customer's question that caused it is 23.
+
+<Fragment slot="visual">
+<CodeFromRepo file="lessons/m06_working_with_llms/l03_context_engineering/context.py" region="block" />
+</Fragment>
+</WalkStep>
+<WalkStep title="If it fits, send everything">
+Calls 1 to 6 are the same under every strategy. The context only grows, and each prompt starts with the whole previous one.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 120" alt="Three bars, each one starting with the previous bar and a little longer; a dashed line marks the limit">
+    <rect class="t-token" x="10" y="16" width="110" height="20" />
+    <rect class="t-token" x="10" y="46" width="110" height="20" /><rect class="f-token" x="120" y="46" width="60" height="20" />
+    <rect class="t-token" x="10" y="76" width="170" height="20" /><rect class="f-token" x="180" y="76" width="60" height="20" />
+    <path class="s-grad dashed" d="M282 8V104" /><text x="282" y="117" text-anchor="middle">1,792</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="If it does not fit, choose what goes">
+At call 7 the prompt would be 2,035 tokens. Something has to leave, and here the strategies part ways. Each one is a function that takes the history and the room there is, and returns a shorter history.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 120" alt="A bar longer than the limit; a block near its start is taken out">
+    <rect class="t-token" x="10" y="50" width="50" height="22" /><rect class="s-grad dashed" x="62" y="50" width="70" height="22" /><rect class="f-token" x="134" y="50" width="170" height="22" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M97 46V18M90 26l7-9 7 9" />
+    <path class="s-grad dashed" d="M262 34V92" /><text x="262" y="110" text-anchor="middle">1,792</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+What each strategy does at call 7:
+
+| Strategy           | What it does                             | Prompt after | What it loses                 |
+| ------------------ | ---------------------------------------- | ------------ | ----------------------------- |
+| Keep everything    | nothing, so no answer fits, now or later | 2,035        | the conversation              |
+| Sliding window     | drops the oldest round                   | 1,410        | whatever was said in it       |
+| Clear tool results | blanks out the oldest tool result        | 1,503        | details nobody repeated       |
+| Compact            | summarizes old rounds, 926 tokens to 87  | 1,196        | whatever the summary left out |
+
+### Why the assistant forgot the day
+
+Select **Sliding window** and step to call 15. The delivery day was agreed in round 3. That round left the window at this very call, to make room for later ones, and with it went the day and the neighbor who would take the parcel. The model did not forget. It was never told, in the only prompt it can see.
+
+Clearing tool results keeps both facts, because the dialogue around the results stays. Losing the results did little harm here, because the assistant's own messages had already repeated most of what mattered. Most, and not all: the name of the lamp was only in the order lookup, and the recap at call 18 needs it.
+
+Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." It no longer says that 16 is a neighbor, so a model that reads it has to guess. (The piece tracks the five facts it lists, and counts one as gone when its wording is no longer in the prompt. The lamp is not one of them.)
+
+### What the order of the blocks costs
+
+A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. (It stores a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink>.) At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
+
+Stay on **Sliding window**, turn on **Prompt caching** and compare the two lines of the chart at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls would come from the cache (`demo.py` prints these totals). With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
+
+The totals for the whole conversation, at the Sonnet 5.6 prices in the piece:
+
+| Strategy                       | No cache | With cache | Answers missing a tracked fact |
+| ------------------------------ | -------- | ---------- | ------------------------------ |
+| Everything, in a larger window | 8.9¢     | 1.8¢       | 0                              |
+| Sliding window                 | 6.3¢     | 2.4¢       | 1                              |
+| Clear tool results             | 6.4¢     | 2.4¢       | 0                              |
+| Compact                        | 6.2¢     | 2.3¢       | 1                              |
+
+The 0 for clearing depends on what is tracked: the lamp's name is gone there too.
+
+Without a cache, trimming saves money. With one, all three strategies, as set up here, cost more than leaving the conversation alone. For the first two, the reason is the broken prefix you just saw. Compaction is different: its 19 calls cost 1.75¢, a little less than sending everything, and the two summary calls add 0.60¢. So edit the context when you must, remove a lot at once, and leave the start of the prompt untouched.
+
+## Code
+
+The sliding window drops whole rounds, so a tool result never stays behind without the call that asked for it:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l03_context_engineering/context.py"
+  region="sliding_window"
+/>
+
+Compaction is the only one that needs a model. Notice that it keeps the last two rounds word for word, and that the summary is an extra call you pay for:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l03_context_engineering/context.py"
+  region="compact"
+/>
+
+The cache rule is a loop that stops at the first difference:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l03_context_engineering/cost.py"
+  region="prefix"
+/>
+
+Run `uv run python -m lessons.m06_working_with_llms.l03_context_engineering.demo` to print the table above.
+
+### With real libraries
+
+Providers offer the same parts. With the Claude API you turn the cache on with one parameter, and each response reports what was read from it:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l03_context_engineering/with_libraries.py"
+  region="cache"
+/>
+
+Two of the strategies also exist on the server, as beta features (checked on December 29, 2026):
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l03_context_engineering/with_libraries.py"
+  region="server_side"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="A summary is a model's output, and it can be wrong">
+  The first real summary in this lesson says the order was "placed Dec 30" and "Delivered Dec 5".
+  The order was placed on November 30, and December 5 was a failed delivery attempt. From then on,
+  the summary is all the model knows about those rounds. Keep exact values (ids, dates, amounts)
+  outside it, in a block you never compact.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Putting a changing value at the top">
+A clock or a request id in the first line of the system prompt makes everything from there on new in every call. At most the tool definitions before it still match. Put it at the end.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="Two prompts that differ in a block at the start; everything after it is marked as new">
+    <rect class="f-grad" x="16" y="18" width="40" height="24" /><rect class="t-token" x="58" y="18" width="320" height="24" />
+    <rect class="f-grad" x="16" y="56" width="40" height="24" /><rect class="ink-3 dashed" x="58" y="56" width="320" height="24" />
+    <text x="16" y="100">14:03</text><text x="378" y="100" text-anchor="end">same text, paid again</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trimming a little on every call">
+Each edit breaks the cache from that point on. One large cut costs less than ten small ones.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A saw line with many small teeth next to one with a single deep cut">
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M16 78 40 34V48L64 34V48L88 34V48L112 34V48L136 34V48L160 34" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M226 78 330 26V74L384 48" />
+    <text x="16" y="102">many edits</text><text x="226" y="102">one large cut</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the answer">
+Prompt and answer share the window. Without a reserve, a prompt that fits can still leave the answer cut in half.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A window almost full of prompt; the answer runs past its end">
+    <rect class="ink" x="16" y="34" width="300" height="34" /><rect class="t-token" x="18" y="36" width="246" height="30" />
+    <rect class="f-prob" x="266" y="36" width="48" height="30" /><rect class="s-prob dashed" x="318" y="36" width="66" height="30" />
+    <text x="24" y="90">prompt</text><text x="266" y="90">answer</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Treating a larger window as memory">
+It ends with the conversation. Facts that must survive belong in storage that you search, which is what the <LessonLink id="m08_agents/l03_memory">memory lesson</LessonLink> builds.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="A long window that ends, and a small store below that goes on">
+    <rect class="ink" x="16" y="20" width="230" height="28" /><path class="ink-3 dashed" d="M252 34H384" /><text x="318" y="26" text-anchor="middle">gone</text>
+    <path class="s-tool" data-draw="stroke" pathLength="1" d="M16 80H384" /><text x="16" y="102">storage</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+What is simplified here: tokens are counted with the tokenizer of Qwen3-1.7B, which also wrote the summaries. Other models count differently. The customer, the store and the assistant's replies were written for this lesson and replayed the same way under every strategy. That is kind to the strategies: at call 15 the correct answer joins the conversation even when the model could not have given it, and brings the lost facts back. Real caches also have a minimum length and expire after some minutes.
+
+## Check yourself
+
+<Recap>
+
+- Explain why a chat costs more per message the longer it runs.
+- Compare four ways to shorten a context, by what each one loses.
+- Order a prompt so that a cache can reuse most of it.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m06-l03-compact-15"
+  question="In the first piece, choose Compact and step to call 15. One fact the answer needs is gone. How did it get lost?"
+  options={[
+    'Its round was dropped to make room',
+    'The model that wrote the summary left it out',
+    'It sat in a tool result that was cleared',
+  ]}
+  answer={1}
+  explain="At call 13 the first five rounds were replaced by a summary of 103 tokens. The summary kept the delivery day and reduced the neighbor to 'Fallback: 16'."
+  explanations={[
+    'That is the sliding window. Compaction replaces rounds with text about them.',
+    '',
+    'That is the third strategy, and the neighbor was in the dialogue, not in a tool result.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l03-cache-prefix"
+  question="An assistant without tools has a system prompt that starts with 'Current time: 14:03:27'. The rest of the prompt only ever grows. How much of each prompt can be read from the cache?"
+  options={['All of it except the time', 'Almost nothing', 'Everything up to the last message']}
+  answer={1}
+  explain="A cache matches from the first token to the first difference. The time changes within the first few tokens, so everything after it counts as new."
+  explanations={[
+    'The cache cannot skip over a difference and pick up again after it.',
+    '',
+    'That would be true without the time at the top.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l03-which-strategy"
+  question="A coding agent has read 40 files. Most of its context is file contents it has already acted on, and it can open any file again. What do you remove first?"
+  options={[
+    'The oldest rounds, including what the user asked for',
+    'The contents of the files it read long ago',
+    'The system prompt, because it is sent every time',
+  ]}
+  answer={1}
+  explain="Old tool results are large, already used and can be fetched again. Clearing them keeps the dialogue, where the decisions are."
+  explanations={[
+    'The first round usually holds the task itself.',
+    '',
+    'The system prompt is small, always needed, and the part the cache serves best.',
+  ]}
+/>
+
+<Exercise title="Find the smallest window that keeps the five facts" difficulty="practice">
+  `replay` takes a `window` argument. Using `sliding_window` and the recorded token counts, find
+  the smallest window in which no call is `blind`. Is it much larger than 2,048? (`blind` looks only at the five tracked facts.)
+
+<Fragment slot="hint">
+
+Copy the loop from `demo.py`. A call object has `.blind` (facts the answer needs that are gone) and `.fits`. Try windows one by one from 1,800 to 2,400.
+
+</Fragment>
+
+<Fragment slot="solution">
+
+It is 2,081, only 33 tokens more. At call 15 the prompt with one more round no longer overflows, so the delivery round stays one call longer, which is exactly when it is needed. The strategy has not become safer: that round goes at call 16, so a customer who asks one round later is out of luck again. A sliding window forgets by age, and age says nothing about importance.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic (2025). How the ideas on this page are applied to agents that run for hours: compaction, notes and sub-agents.
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172), Liu et al. (2023). The experiment behind the third limit. Look at the U-shaped curves.
+- [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and [context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing), Claude API documentation. Minimum lengths, lifetimes and what breaks a cache.
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing), Claude API documentation. The price lists in the piece, read on December 29, 2026.

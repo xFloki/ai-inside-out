@@ -1,0 +1,604 @@
+---
+/**
+ * Search: the dialog that searches the lessons and the glossary. SiteHeader renders it once
+ * per page, next to the button that opens it (any element with `data-search-open`).
+ *
+ * The index is built by Pagefind as the last step of `pnpm build` (settings in
+ * web/pagefind.yml, what is indexed in src/layouts/Lesson.astro and src/pages/glossary.astro).
+ * Nothing of it is fetched until the reader types: `astro dev` and the builds that
+ * `pnpm verify` and `pnpm capture` make have no index, and there the dialog says so.
+ *
+ * Keys: "/" or Ctrl/Cmd+K opens, Esc closes, the arrow keys move through the results, Enter
+ * opens the marked one.
+ */
+---
+
+<dialog class="search" id="site-search" aria-label="Search the course">
+  <div class="sheet">
+    <div class="field">
+      <label for="site-search-q">Search</label>
+      <input
+        id="site-search-q"
+        type="text"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="site-search-results"
+        aria-autocomplete="list"
+        aria-describedby="site-search-status"
+        placeholder="gradient, attention, RAG…"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        autofocus
+      />
+      <button type="button" class="close" data-search-close>
+        Close
+      </button>
+    </div>
+    <p class="status" id="site-search-status" role="status"></p>
+    <div class="scroll">
+      <ul class="results" id="site-search-results" role="listbox" aria-label="Results"></ul>
+      <button type="button" class="more" data-search-more hidden>
+        Show more results
+      </button>
+    </div>
+    <p class="keys" aria-hidden="true">
+      <kbd>↑</kbd>
+      <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close
+    </p>
+  </div>
+</dialog>
+
+<script>
+  import { asset } from '@core/paths';
+
+  // The parts of the Pagefind API used here (https://pagefind.app/docs/api/).
+  interface WeightedLocation {
+    balanced_score: number;
+  }
+  interface SubResult {
+    title: string;
+    url: string;
+    excerpt: string;
+    weighted_locations: WeightedLocation[];
+  }
+  interface PageData {
+    url: string;
+    excerpt: string;
+    meta: Record<string, string | undefined>;
+    sub_results: SubResult[];
+  }
+  interface PageResult {
+    data(): Promise<PageData>;
+  }
+  interface Pagefind {
+    options(options: Record<string, unknown>): Promise<void>;
+    init(): Promise<void>;
+    debouncedSearch(
+      query: string,
+      options?: Record<string, unknown>,
+      wait?: number,
+    ): Promise<{ results: PageResult[] } | null>;
+  }
+
+  /** Pages loaded per step of "Show more results". */
+  const PAGE_STEP = 8;
+  /** Sections listed under one lesson, and entries shown from one reference page. */
+  const SECTIONS_PER_LESSON = 3;
+  const ENTRIES_PER_PAGE = 6;
+  const DEBOUNCE_MS = 160;
+  const IDLE = 'Type to search the lessons and the glossary.';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#site-search');
+  const input = document.querySelector<HTMLInputElement>('#site-search-q');
+  const status = document.querySelector<HTMLElement>('#site-search-status');
+  const list = document.querySelector<HTMLElement>('#site-search-results');
+  const more = dialog?.querySelector<HTMLButtonElement>('[data-search-more]');
+
+  if (dialog && input && status && list && more) {
+    let engine: Promise<Pagefind | null> | undefined;
+    let ticket = 0;
+    let pageLimit = PAGE_STEP;
+    let found: PageResult[] = [];
+    let hits: HTMLAnchorElement[] = [];
+    let active = -1;
+
+    /**
+     * Loads Pagefind the first time it is needed. Resolves to null when the site has no
+     * index: always in `astro dev` (so nothing is even requested there), and in the builds
+     * that `pnpm verify` and `pnpm capture` make.
+     */
+    const loadEngine = (): Promise<Pagefind | null> => {
+      engine ??= import.meta.env.DEV
+        ? Promise.resolve(null)
+        : (import(/* @vite-ignore */ asset('/pagefind/pagefind.js')) as Promise<Pagefind>)
+            .then(async (pagefind) => {
+              await pagefind.options({ excerptLength: 22, excerptEllipsis: '…' });
+              await pagefind.init();
+              return pagefind;
+            })
+            .catch(() => null);
+      return engine;
+    };
+
+    const el = (tag: string, className: string, text?: string): HTMLElement => {
+      const node = document.createElement(tag);
+      node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+
+    const say = (...parts: (string | Node)[]) => status.replaceChildren(...parts);
+
+    const setActive = (index: number, reveal = true) => {
+      hits[active]?.setAttribute('aria-selected', 'false');
+      active = Math.max(-1, Math.min(index, hits.length - 1));
+      const hit = hits[active];
+      if (hit) {
+        hit.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', hit.id);
+        if (reveal) hit.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    };
+
+    const clear = () => {
+      list.replaceChildren();
+      hits = [];
+      active = -1;
+      more.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    };
+
+    /**
+     * The first words of a page are its title, and a glossary entry starts with its own
+     * term: do not print them again under the title.
+     */
+    const dropLeading = (excerpt: HTMLElement, title: string) => {
+      const text = excerpt.textContent ?? '';
+      if (!text.startsWith(title) || !/^\.? /.test(text.slice(title.length))) return;
+      let left = title.length + (text[title.length] === '.' ? 2 : 1);
+      while (left > 0 && excerpt.firstChild) {
+        const node = excerpt.firstChild;
+        const length = (node.textContent ?? '').length;
+        if (length <= left) node.remove();
+        else node.textContent = (node.textContent ?? '').slice(left);
+        left -= length;
+      }
+    };
+
+    /** One row of the list: a link with a title, where it is, and the words around the match. */
+    const hit = (
+      kind: 'page' | 'section',
+      url: string,
+      title: string,
+      where = '',
+      excerpt = '',
+    ) => {
+      const a = el('a', `hit is-${kind}`) as HTMLAnchorElement;
+      a.href = url;
+      a.id = `site-search-hit-${hits.length}`;
+      a.setAttribute('role', 'option');
+      a.setAttribute('aria-selected', 'false');
+      const head = el('span', 'hit-head');
+      head.append(el('span', 'hit-title', title));
+      if (where) head.append(el('span', 'hit-where', where));
+      a.append(head);
+      if (excerpt) {
+        // Pagefind escapes the page text and adds only <mark> around the matched words.
+        const body = el('span', 'hit-excerpt');
+        body.innerHTML = excerpt;
+        dropLeading(body, title);
+        a.append(body);
+      }
+      hits.push(a);
+      return a;
+    };
+
+    const score = (sub: SubResult) =>
+      sub.weighted_locations.reduce((sum, location) => sum + location.balanced_score, 0);
+
+    /**
+     * A page with a module is a lesson: its best sections are listed under its title, in
+     * reading order. Any other page (the glossary) is a list of entries, and each entry that
+     * matches stands on its own, best first.
+     */
+    const group = (page: PageData, query: string) => {
+      const item = el('li', 'group');
+      item.setAttribute('role', 'presentation');
+      const title = page.meta.title ?? page.url;
+      const whole = page.sub_results.find((sub) => !sub.url.includes('#'));
+      const parts = page.sub_results.filter((sub) => sub.url.includes('#'));
+      // An entry or a section named exactly like the query goes before richer matches.
+      const rank = (sub: SubResult) =>
+        score(sub) + (sub.title.toLowerCase() === query.toLowerCase() ? 1e6 : 0);
+      const best = (count: number) => [...parts].sort((a, b) => rank(b) - rank(a)).slice(0, count);
+
+      if (page.meta.module) {
+        item.append(hit('page', page.url, title, page.meta.module, whole?.excerpt));
+        const keep = new Set(best(SECTIONS_PER_LESSON));
+        for (const sub of parts) {
+          if (keep.has(sub)) item.append(hit('section', sub.url, sub.title, '', sub.excerpt));
+        }
+      } else if (parts.length > 0) {
+        for (const sub of best(ENTRIES_PER_PAGE)) {
+          item.append(hit('page', sub.url, sub.title, title, sub.excerpt));
+        }
+      } else {
+        item.append(hit('page', page.url, title, '', page.excerpt));
+      }
+      return item;
+    };
+
+    const show = async (query: string, mine: number) => {
+      const pages = await Promise.all(found.slice(0, pageLimit).map((result) => result.data()));
+      if (mine !== ticket) return;
+      const keepActive = active;
+      clear();
+      if (pages.length === 0) {
+        say(`Nothing matches “${query}”. Try a shorter or more common word.`);
+        return;
+      }
+      list.replaceChildren(...pages.map((page) => group(page, query)));
+      more.hidden = found.length <= pageLimit;
+      input.setAttribute('aria-expanded', 'true');
+      say(
+        `${hits.length} ${hits.length === 1 ? 'result' : 'results'} for “${query}”` +
+          (more.hidden ? '' : `, from the first ${pages.length} of ${found.length} pages`),
+      );
+      // The first result is marked, so Enter opens it; after "Show more" the mark stays put.
+      setActive(Math.max(0, keepActive), keepActive > 0);
+      if (keepActive <= 0) list.parentElement?.scrollTo(0, 0);
+    };
+
+    const search = async () => {
+      const mine = ++ticket;
+      const query = input.value.trim();
+      pageLimit = PAGE_STEP;
+      if (!query) {
+        found = [];
+        clear();
+        say(IDLE);
+        return;
+      }
+      try {
+        if (!engine) say('Loading the search index…');
+        const pagefind = await loadEngine();
+        if (mine !== ticket) return;
+        if (!pagefind) {
+          clear();
+          say(
+            'Search works on the built site. Run ',
+            el('code', '', 'pnpm build'),
+            ' to try it here.',
+          );
+          return;
+        }
+        const result = await pagefind.debouncedSearch(query, {}, DEBOUNCE_MS);
+        if (!result || mine !== ticket) return; // a newer keystroke took over
+        found = result.results;
+        active = -1;
+        await show(query, mine);
+      } catch {
+        if (mine !== ticket) return;
+        clear();
+        say('The search index could not be read. Reload the page and try again.');
+      }
+    };
+
+    const open = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      if (!input.value) say(IDLE);
+      input.focus();
+      input.select();
+    };
+
+    input.addEventListener('input', search);
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (hits.length > 0) setActive(Math.max(0, active + (event.key === 'ArrowDown' ? 1 : -1)));
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        hits[active]?.click();
+      }
+    });
+
+    more.addEventListener('click', () => {
+      pageLimit += PAGE_STEP;
+      input.focus();
+      void show(input.value.trim(), ticket).catch(() => {});
+    });
+
+    // The pointer marks the row it is over, so there is one mark, not a hover and a selection.
+    list.addEventListener('pointermove', (event) => {
+      const index = hits.indexOf((event.target as Element).closest<HTMLAnchorElement>('a.hit')!);
+      if (index !== -1 && index !== active) setActive(index, false);
+    });
+
+    dialog.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      // A click on the dimmed page around the sheet lands on the dialog itself.
+      if (target === dialog || target.closest('[data-search-close]')) {
+        dialog.close();
+        return;
+      }
+      // A result on this very page only scrolls, so the dialog has to get out of the way.
+      const plain = !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+      if (plain && target.closest('a.hit')) dialog.close();
+    });
+
+    for (const opener of document.querySelectorAll('[data-search-open]')) {
+      opener.addEventListener('click', open);
+    }
+
+    const isTyping = (target: EventTarget | null) =>
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target.matches(
+          'textarea, select, input:not([type=range], [type=checkbox], [type=radio], [type=button])',
+        ));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.defaultPrevented || event.isComposing) return;
+      const key = event.key.toLowerCase();
+      if (key === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
+        event.preventDefault();
+        if (dialog.open) dialog.close();
+        else open();
+      } else if (
+        key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !dialog.open &&
+        !isTyping(event.target)
+      ) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+</script>
+
+<style>
+  /* The dialog is a sheet of paper laid over the page: flat, hairline border, nearly square.
+     The rows are made by the script, so their rules are :global() under .search. */
+  .search {
+    --search-top: min(12vh, 6rem);
+    width: min(44rem, 100% - 2 * var(--gutter));
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--search-top));
+    margin: var(--search-top) auto auto;
+    padding: 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r-page);
+    background: var(--paper-raised);
+    color: var(--ink);
+    font-size: var(--fs-1);
+    line-height: 1.5;
+    overflow: hidden;
+  }
+  .search::backdrop {
+    background: color-mix(in oklab, var(--ink) 40%, transparent);
+  }
+  .search[open] {
+    display: flex;
+  }
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .field {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-5);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .field label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--ink-2);
+  }
+  .field input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-2);
+  }
+  .field input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  /* The whole field shows the focus: the rule under it is the input's underline. */
+  .field input:focus-visible {
+    outline: none;
+  }
+  .field:focus-within {
+    box-shadow: inset 0 -1px 0 var(--rule-strong);
+  }
+  .close,
+  .more {
+    padding: var(--sp-1) 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: var(--fs-0);
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.18em;
+    text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+    cursor: pointer;
+  }
+  .close:hover,
+  .more:hover {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  .status {
+    padding: var(--sp-3) var(--sp-5) var(--sp-2);
+    font-size: var(--fs-0);
+    color: var(--ink-2);
+  }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: var(--sp-3);
+  }
+  .scroll:has(.results:empty) {
+    padding-bottom: var(--sp-2);
+  }
+  .results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .more {
+    margin: var(--sp-2) var(--sp-5) 0;
+  }
+  .more[hidden] {
+    display: none;
+  }
+
+  .search :global(.group) {
+    padding-block: var(--sp-2);
+    margin-inline: var(--sp-5);
+  }
+  .search :global(.group + .group) {
+    border-top: 1px solid var(--rule);
+  }
+  /* A row. The marked row (arrow keys or pointer) gets an ink bar in the margin and an
+     underlined title, the same signs the glossary and the links use. */
+  .search :global(.hit) {
+    position: relative;
+    display: block;
+    padding-block: var(--sp-2);
+    color: inherit;
+    text-decoration: none;
+    scroll-margin-block: var(--sp-3);
+  }
+  .search :global(.hit.is-section) {
+    margin-left: var(--sp-4);
+    padding-block: var(--sp-1);
+  }
+  .search :global(.hit[aria-selected='true'])::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--sp-4));
+    top: var(--sp-2);
+    bottom: var(--sp-2);
+    width: 3px;
+    background: var(--ink);
+  }
+  .search :global(.hit.is-section[aria-selected='true'])::before {
+    left: calc(-2 * var(--sp-4));
+    top: var(--sp-1);
+    bottom: var(--sp-1);
+  }
+  .search :global(.hit:focus-visible) {
+    outline: var(--focus);
+    outline-offset: 2px;
+  }
+  .search :global(.hit-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--sp-4);
+  }
+  .search :global(.hit-title) {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+    overflow-wrap: anywhere;
+  }
+  .search :global(.is-section .hit-title) {
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    font-variation-settings: normal;
+    line-height: 1.4;
+  }
+  .search :global(.hit[aria-selected='true'] .hit-title) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+  }
+  .search :global(.hit-where) {
+    font-size: var(--fs-0);
+    color: var(--ink-3);
+  }
+  .search :global(.hit-excerpt) {
+    display: block;
+    margin-top: 1px;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  /* The matched words: ink on sunk paper. No hue, because hue means data. */
+  .search :global(mark) {
+    padding: 0.05em 0.2em;
+    border-radius: var(--r-page);
+    background: var(--paper-sunk);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .keys {
+    padding: var(--sp-2) var(--sp-5);
+    border-top: 1px solid var(--rule);
+    font-size: var(--fs-0);
+    color: var(--ink-3);
+  }
+  /* Key hints are for a keyboard: a phone gets the Close button instead. */
+  @media (hover: none), (max-width: 30rem) {
+    .keys {
+      display: none;
+    }
+  }
+  @media (max-width: 30rem) {
+    .search {
+      --search-top: var(--sp-4);
+      width: calc(100% - 2 * var(--sp-3));
+    }
+    .field {
+      padding-inline: var(--sp-4);
+    }
+    .status {
+      padding-inline: var(--sp-4);
+    }
+    .search :global(.group),
+    .more {
+      margin-inline: var(--sp-4);
+    }
+    .search :global(.hit[aria-selected='true'])::before {
+      left: calc(-1 * var(--sp-3));
+    }
+    .search :global(.hit.is-section[aria-selected='true'])::before {
+      left: calc(-1 * var(--sp-3) - var(--sp-4));
+    }
+  }
+</style>

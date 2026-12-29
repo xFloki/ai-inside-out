@@ -1,0 +1,418 @@
+---
+title: Diffusion
+summary: Destroy data with noise in small steps, train a network to spot the noise, and run it backwards to make new data out of nothing but noise.
+module: m09_generative_media
+order: 3
+block: B12
+level: core
+prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import DenoisingLab from '@lessons/m09_generative_media/l03_diffusion/DenoisingLab.svelte';
+import NoiseGuess from '@lessons/m09_generative_media/l03_diffusion/NoiseGuess.svelte';
+
+Shake a drawing made of sand and it turns into random grains in a few seconds. Shaking the grains back into a drawing sounds impossible. A diffusion model learns to do exactly that, and it is how many image generators make their pictures. How can a network turn random grains into something new that still looks like the data it learned from?
+
+<DenoisingLab client:load />
+
+The green points are not the amber points put back in place. They start somewhere else, at random, and a small network moves each of them until together they draw the shape.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Add <span class="k-grad">noise</span> to <span class="k-token">data</span> in small steps until nothing is left, train a network to predict that noise, and then start from pure noise and remove the predicted noise step by step.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Making new data with a trained network"
+      steps={[
+        { label: 'Noise', note: 'a random point' },
+        { label: 'Guess', note: 'which noise is in it?', kind: 'grad' },
+        { label: 'Remove', note: 'a part of the guess', kind: 'prob' },
+      ]}
+      loop="200 steps, then it is new data"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Making a picture from nothing in one go is hard: there are endless pictures, and the network would have to pick one. Cleaning up a slightly noisy picture is much easier. Diffusion turns the first problem into many copies of the second.
+
+Take the letters "AI" as our data: thousands of points along their strokes. One point plays the part of one whole picture, and the letters are the region where real pictures lie. An image model works on millions of numbers per picture instead of two, but every step below is the same.
+
+**Destroying is free.** Add a little random noise to every point, 200 times. No learning is needed, and at each moment we know exactly which noise we added. So we can make as many training examples as we like: a noisy point as the input, the noise in it as the answer.
+
+**Undoing is learned.** Show the network a noisy point and how noisy it is, and ask which noise it contains. It cannot know for sure, because many clean points could have ended up there. The best it can do is an average over all of them.
+
+<NoiseGuess client:visible />
+
+Drag the point and move the step. At step 10, near a letter, the guess lands on the closest stroke: little noise, little doubt. At step 120 it stays near the middle of the data wherever you drag, because a point that noisy could have come from anywhere. That is why sampling takes many small steps. The first ones only decide the rough region, and each step makes the next guess sharper.
+
+## Inside
+
+<Walkthrough label="From the noise schedule to new points">
+<WalkStep title="The schedule says how much noise each step adds">
+The numbers $\beta_1, \dots, \beta_T$ say how much noise each of the $T = 200$ steps adds. Here they grow in a line from 0.0005 to 0.1. One step shrinks the point a little and adds noise $\boldsymbol{\varepsilon} \sim \mathcal{N}(0, I)$, drawn from a bell curve with standard deviation 1:
+
+$$
+\mathbf{x}_t = \sqrt{1 - \beta_t}\, \mathbf{x}_{t-1} + \sqrt{\beta_t}\, \boldsymbol{\varepsilon}
+$$
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="schedule" />
+</Fragment>
+</WalkStep>
+<WalkStep title="A shortcut jumps to any step">
+Adding noise many times is the same as adding it once, with more of it. Multiply the shrink factors into $\bar{\alpha}_t = (1 - \beta_1)(1 - \beta_2) \cdots (1 - \beta_t)$ and jump straight from the clean point $\mathbf{x}_0$ to step $t$.
+
+In the formula of this step, the factor in front of $\mathbf{x}_0$ is the **signal** and the one in front of $\boldsymbol{\varepsilon}$ is the **noise**. They are the two curves in the first piece. Take the tip of the A, $\mathbf{x}_0 = (-0.55, 0.7)$, and the noise $\boldsymbol{\varepsilon} = (1, -0.5)$. At $t = 50$ the factors are 0.725 and 0.689:
+
+$$
+\begin{aligned}
+\mathbf{x}_{50} &= 0.725 \cdot (-0.55, 0.7) \\
+&\quad + 0.689 \cdot (1, -0.5) \\
+&= (0.29, 0.16)
+\end{aligned}
+$$
+
+At $t = 200$ the signal is 0.006. Nothing readable is left.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\, \ktoken{\mathbf{x}_0} + \sqrt{1 - \bar{\alpha}_t}\, \kgrad{\boldsymbol{\varepsilon}}`}
+    legend={[
+      { kind: 'token', symbol: String.raw`\mathbf{x}_0`, text: 'the clean point' },
+      { kind: 'grad', symbol: String.raw`\boldsymbol{\varepsilon}`, text: 'the noise' },
+    ]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="forward" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Training is guess-the-noise">
+Pick a random data point, a random step and a random $\boldsymbol{\varepsilon}$. Jump to $\mathbf{x}_t$, let the network $\boldsymbol{\varepsilon}_\theta$ predict the noise, and penalize the squared error.
+
+In the formula, $\mathbb{E}$ means the average over all those random picks. The code averages over the two coordinates instead of adding them, which only halves the number.
+
+For the point above the network answers $(0.37, 0.18)$, not $(1, -0.5)$. It has not failed. At $(0.29, 0.16)$ it sees a point between the two letters, and that is its average over everything that could have landed there. The second piece opens on this very point.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\mathcal{L} = \mathbb{E} \big[ \lVert \kgrad{\boldsymbol{\varepsilon}} - \kprob{\boldsymbol{\varepsilon}_\theta}(\mathbf{x}_t, t) \rVert^2 \big]`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\boldsymbol{\varepsilon}`, text: 'the noise we added' },
+      { kind: 'prob', symbol: String.raw`\boldsymbol{\varepsilon}_\theta`, text: 'the guess' },
+    ]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="train" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Sampling runs it backwards">
+Start from pure noise $\mathbf{x}_T$. At every step, take out a part of the predicted noise and add back a little fresh noise $\mathbf{z}$:
+
+$$
+\begin{aligned}
+\mathbf{x}_{t-1} &= \frac{1}{\sqrt{1 - \beta_t}} \Big( \mathbf{x}_t \\
+&\quad - \frac{\beta_t}{\sqrt{1 - \bar{\alpha}_t}}\, \boldsymbol{\varepsilon}_\theta(\mathbf{x}_t, t) \Big) \\
+&\quad + \sqrt{\beta_t}\, \mathbf{z}
+\end{aligned}
+$$
+
+For our point $\beta_{50}$ is 0.025, and the update without $\mathbf{z}$ gives $(0.28, 0.16)$. The full guess of the clean point is $(0.05, 0.05)$, so one step covers only a small part of the way.
+
+The fresh noise may look like a step back. But this update removes about twice as much noise as a rule without fresh noise would, and counts on $\mathbf{z}$ to put some back. Leave $\mathbf{z}$ out and all points end in the same spot: the last exercise lets you check. The last step adds none.
+
+That answers the opening question. The network learned where the data lies, and the random numbers drawn along the way decide where in it each point ends.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="sample" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Put one of these sampling steps together.
+
+<OrderSteps
+  client:visible
+  id="m09-l03-one-sampling-step"
+  question="A point is at step 50. In what order does the sampler do these?"
+  steps={[
+    'Give the point and the number 50 to the network',
+    'Get its guess of the noise in the point',
+    'Subtract a part of that guess and rescale',
+    'Add a little fresh noise: the point is now at step 49',
+  ]}
+  explain="The guess comes first, because the subtraction uses it. The fresh noise goes in last, and only the step from 1 to 0 leaves it out."
+/>
+
+### Fewer steps, larger strides
+
+Each step costs one run of the network, so 200 steps cost 200 runs. The same network can also visit only some of the steps. To measure the result we take the average distance from each point to the nearest point of the other cloud: 0.28 for pure noise, and 0.011 between two fresh sets of data. For the letters and both schedules:
+
+| Sampling steps | Linear | Cosine |
+| -------------- | ------ | ------ |
+| 5              | 0.087  | 1.574  |
+| 10             | 0.047  | 0.139  |
+| 25             | 0.030  | 0.022  |
+| 50             | 0.024  | 0.019  |
+| 200            | 0.021  | 0.018  |
+
+Ten steps already buy most of the quality. The **cosine schedule** destroys the signal more slowly, so less of the work falls on steps where the network can only guess the middle. For the letters it wins from 25 steps on and falls apart at 5, where the first stride throws the points far out. For the spiral and the moons it already wins at 10. Try both in the first piece.
+
+## Code
+
+You have read the four functions above. Write the two lines that make a training example.
+
+<FillCode
+  client:visible
+  id="m09-l03-training-pair"
+  question="Complete the training step: make the noisy points, then compare the network's answer with the right target."
+  code={`
+    eps = rng.normal(size=x0.shape)
+    x_t = signal * x0
+    x_t += noise * {{1}}
+    eps_pred = model(x_t, t)
+    error = eps_pred - {{2}}
+    loss = (error ** 2).mean()
+  `}
+  blanks={[
+    {
+      accept: ['eps'],
+      hint: 'The noise factor scales the random numbers drawn one line above.',
+      width: 5,
+    },
+    { accept: ['eps'], hint: 'The network predicts the noise, not the clean point.', width: 5 },
+  ]}
+  explain="The same `eps` appears twice: it goes into the point, and it is the answer the network should find."
+/>
+
+The network is a small <Term id="mlp">MLP</Term>. It gets the two coordinates and the step, written as sines and cosines so that nearby steps look alike and distant ones do not:
+
+<CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="model" />
+
+Run `uv run python -m lessons.m09_generative_media.l03_diffusion.diffusion` to train a short version and watch the distance fall.
+
+### With real libraries
+
+In Hugging Face `diffusers`, a scheduler object holds the betas and does the arithmetic of one step. Two of its defaults differ from our sampler, so we set them. The network stays yours. Here it drives the network of this lesson:
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l03_diffusion/with_libraries.py"
+  region="diffusers"
+/>
+
+For images, the MLP becomes a network that can look at a whole picture, a U-Net (a convolutional network) or a transformer. <LessonLink id="m09_generative_media/l04_latent_diffusion">Latent diffusion and guidance</LessonLink> shows how to run it on a compressed image and how to ask for something specific.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="The network must know the step">
+  A point at (0.55, 0.2) can be a clean point on the I or almost pure noise. If you forget to pass
+  $t$, the network has to average over every noise level that fits the point. Its guesses get worse,
+  most of all at the low-noise steps that draw the fine detail. Training still runs and the loss
+  still falls, just not far enough.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Off by one step">
+$\bar{\alpha}_t$ is the product up to and including step $t$. Many libraries count from 0 while papers count from 1. Our code keeps index 0 as “no noise yet”, so the formulas can be read as written.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two rows of numbered boxes that count the same steps, one from 0 and one from 1">
+    <path class="hair" d="M40 62H380" />
+    <text x="8" y="40">paper</text>
+    <text x="8" y="98">library</text>
+    <text class="strong" x="110" y="40">1</text>
+    <text class="strong" x="190" y="40">2</text>
+    <text class="strong" x="270" y="40">3</text>
+    <text class="strong" x="110" y="98">0</text>
+    <text class="strong" x="190" y="98">1</text>
+    <text class="strong" x="270" y="98">2</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M114 48V84" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M194 48V84" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M274 48V84" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Data on the wrong scale">
+The process ends at a bell curve with standard deviation 1. If your data spans 0 to 255, the noise is invisible next to it. Scale it to about −1 to 1 first.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A long bar of data from 0 to 255 beside a tiny bell curve">
+    <path class="hair" d="M20 100H390" />
+    <path class="s-token" stroke-width="8" d="M30 70H380" />
+    <text x="30" y="56">data: 0 to 255</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M24 100C30 100 31 82 34 82S38 100 44 100" />
+    <text x="30" y="120">noise</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Judging by the loss">
+The loss cannot reach zero, because the noise cannot be known exactly. Two models with nearly the same loss can produce very different samples. Look at the samples, or measure them.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A falling loss curve that levels off above a dashed zero line">
+    <path class="hair" d="M20 112H390" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M24 14C50 66 90 70 380 74" />
+    <text x="330" y="106">zero</text>
+    <text x="250" y="64">as low as it gets</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Fresh noise at the last step">
+With few sampling steps, adding $\mathbf{z}$ after the final update leaves visible grain: at 10 steps it doubles the distance to the data. At 200 steps the last noise is too small to matter much.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A clean row of dots on the left and the same row scattered on the right">
+    <path class="hair" d="M200 14V116" />
+    <circle class="f-prob" cx="20" cy="62" r="4" />
+    <circle class="f-prob" cx="38" cy="64" r="4" />
+    <circle class="f-prob" cx="56" cy="62" r="4" />
+    <circle class="f-prob" cx="74" cy="64" r="4" />
+    <circle class="f-prob" cx="92" cy="62" r="4" />
+    <circle class="f-prob" cx="110" cy="64" r="4" />
+    <circle class="f-prob" cx="128" cy="62" r="4" />
+    <circle class="f-prob" cx="146" cy="64" r="4" />
+    <circle class="f-prob" cx="164" cy="62" r="4" />
+    <circle class="f-prob" cx="222" cy="48" r="4" />
+    <circle class="f-prob" cx="240" cy="71" r="4" />
+    <circle class="f-prob" cx="258" cy="58" r="4" />
+    <circle class="f-prob" cx="276" cy="79" r="4" />
+    <circle class="f-prob" cx="294" cy="43" r="4" />
+    <circle class="f-prob" cx="312" cy="68" r="4" />
+    <circle class="f-prob" cx="330" cy="75" r="4" />
+    <circle class="f-prob" cx="348" cy="52" r="4" />
+    <circle class="f-prob" cx="366" cy="65" r="4" />
+    <text x="20" y="112">without z</text>
+    <text x="222" y="112">with z</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Jump from a clean point to any noise level with one formula.
+- Say what the network is trained to predict, and why its best answer is an average.
+- Describe one sampling step, and why it adds fresh noise.
+- Trade sampling steps against quality, and say when that breaks.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m09-l03-steps"
+  question="In the first piece, choose the Cosine schedule and 5 sampling steps, then 25. What do you see?"
+  options={[
+    'Both draw the letters, 25 a bit sharper',
+    'With 5 steps the points fly far outside the letters; with 25 they draw them',
+    'With 5 steps nothing moves',
+  ]}
+  answer={1}
+  explain="With 5 steps the first stride has a β of almost 1. The sampling formula divides by √(1 − β), a number near 0, and multiplies every small error in the guess by about 1,200. For the spiral and the moons the next strides bring most points back. For the letters many never return. The distance to the data is 1.57, more than five times that of the noise it started from. With 25 steps it is 0.022."
+  explanations={[
+    'Check that Cosine is selected. On the linear schedule 5 steps still give a rough shape.',
+    '',
+    'The points do move, and too far.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l03-guess"
+  question="In the second piece, set the step to 120 and drag the point around. Why does the guess stay near the middle of the letters?"
+  options={[
+    'The network was not trained on such noisy points',
+    'Almost any clean point could have produced this noisy one, so the best guess is close to the average of the data',
+    'At high steps the predicted noise is always zero',
+  ]}
+  answer={1}
+  explain="At step 120 the signal is down to 0.16. Squared error is smallest for the average of the possible answers, and here nearly the whole data set is possible."
+  explanations={[
+    'Every step from 1 to 200 is equally common in training.',
+    '',
+    'It is the opposite: nearly everything in the point is noise, and the network says so.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l03-signal"
+  question="At some step, the signal factor is 0.6. What is the noise factor?"
+  options={['0.4', '0.64', '0.8']}
+  answer={2}
+  explain="The squares add up to 1: the signal is the square root of ᾱ, so ᾱ = 0.36, and the noise is √(1 − 0.36) = √0.64 = 0.8."
+  explanations={[
+    'The two factors do not add up to 1. Their squares do.',
+    'That is 1 − ᾱ. The factor in the formula is its square root.',
+    '',
+  ]}
+/>
+
+<Exercise title="Sample without fresh noise" difficulty="practice">
+  In `sample`, `z` adds fresh noise at every step. Predict what the cloud looks like if `z` is
+  always zero. Then try it and compare the distance to the data.
+
+<Fragment slot="hint">
+  You do not need to edit the file. Pass an `rng` whose `normal(size=...)` returns zeros.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    import numpy as np
+    from lessons.common.seeds import seed_everything
+    from lessons.m09_generative_media.l03_diffusion.diffusion import (
+        Denoiser, alpha_bars, cloud_distance, linear_betas, predictor, sample, shape_points, train,
+    )
+
+    class NoNoise:
+        def normal(self, size):
+            return np.zeros(size)
+
+    rng = seed_everything(0)
+    data = shape_points("letters", 4000, rng)
+    alpha_bar = alpha_bars(linear_betas())
+    model = Denoiser()
+    train(model, data, alpha_bar, steps=3000, rng=rng)
+    x_T = rng.normal(size=(1000, 2))
+    for name, z in (("fresh noise", rng), ("no noise", NoNoise())):
+        points = sample(predictor(model), x_T, alpha_bar, z)[-1]
+        print(name, round(cloud_distance(points, data[:1000]), 3), points.std(axis=0).round(2))
+    ```
+
+    With fresh noise the distance is 0.102 after this short training. Without it, the distance is
+    0.428, worse than the 0.28 of pure noise: all 1,000 points end in the same spot, with a
+    standard deviation of 0.002. This update removes about twice as much noise as a rule without
+    fresh noise would, and counts on `z` to put some back. A sampler can do without fresh noise, but
+    it needs a different update rule: see DDIM below.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Jonathan Ho, Ajay Jain and Pieter Abbeel, _Denoising Diffusion Probabilistic Models_ (2020), [arXiv:2006.11239](https://arxiv.org/abs/2006.11239). The paper this lesson implements. Algorithms 1 and 2 are our `train` and `sample`.
+- Alex Nichol and Prafulla Dhariwal, _Improved Denoising Diffusion Probabilistic Models_ (2021), [arXiv:2102.09672](https://arxiv.org/abs/2102.09672). The cosine schedule, and sampling with fewer steps.
+- Jiaming Song, Chenlin Meng and Stefano Ermon, _Denoising Diffusion Implicit Models_ (2020), [arXiv:2010.02502](https://arxiv.org/abs/2010.02502). A sampler with no fresh noise that keeps its quality in far fewer steps.
+- Jascha Sohl-Dickstein and others, _Deep Unsupervised Learning using Nonequilibrium Thermodynamics_ (2015), [arXiv:1503.03585](https://arxiv.org/abs/1503.03585). Where the idea started.

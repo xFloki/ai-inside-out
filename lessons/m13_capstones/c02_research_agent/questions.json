@@ -1,0 +1,120 @@
+[
+  {
+    "id": "delay",
+    "question": "Why did Lanternfall come out four months late?",
+    "keys": [["save"]],
+    "hops": 1
+  },
+  {
+    "id": "oil",
+    "question": "How many seconds does the lantern oil last after patch 1.3?",
+    "keys": [["75"]],
+    "hops": 1
+  },
+  {
+    "id": "fishing",
+    "question": "In which patch did the fishing minigame come back?",
+    "keys": [["1.4"]],
+    "hops": 1
+  },
+  {
+    "id": "pool",
+    "question": "Where was the music of the game recorded?",
+    "keys": [["swimming pool", "pool"]],
+    "hops": 1
+  },
+  {
+    "id": "goose-name",
+    "question": "What do the developers call the goose, and who put it in the game?",
+    "keys": [["bernard"], ["tomas", "lind"]],
+    "hops": 1
+  },
+  {
+    "id": "warden-health",
+    "question": "How much health did the Tide Warden have by mistake?",
+    "keys": [["48,000", "48000"]],
+    "hops": 1,
+    "wrong": ["had 4,800"]
+  },
+  {
+    "id": "skip-record",
+    "question": "What was the speedrun record before the goose skip was removed, and which patch removed it?",
+    "keys": [["41:12"], ["1.3"]],
+    "hops": 1
+  },
+  {
+    "id": "hotfix-day",
+    "question": "On which day was the hotfix for the Tide Warden released?",
+    "keys": [["16 may", "may 16"]],
+    "hops": 1
+  },
+  {
+    "id": "lost-save",
+    "question": "Where in the game can a player find a lost save?",
+    "keys": [["lost property"]],
+    "hops": 1
+  },
+  {
+    "id": "current-record",
+    "question": "Who holds the speedrun record on the version without the goose skip?",
+    "keys": [["marta"]],
+    "hops": 1
+  },
+  {
+    "id": "safeguard",
+    "question": "What stops a mistake like the Tide Warden's health from happening again?",
+    "keys": [["double"]],
+    "hops": 1
+  },
+  {
+    "id": "porto",
+    "question": "In which city is the studio that makes the handheld version?",
+    "keys": [["porto"]],
+    "hops": 1
+  },
+  {
+    "id": "warden-patch",
+    "question": "Players say the Tide Warden became impossible to beat. Which patch really caused it?",
+    "keys": [["1.2"]],
+    "hops": 2
+  },
+  {
+    "id": "tortoise",
+    "question": "What pet does the programmer who fixed the Tide Warden bug have?",
+    "keys": [["tortoise"]],
+    "hops": 2
+  },
+  {
+    "id": "accordion",
+    "question": "Which instrument does the person who added the goose play?",
+    "keys": [["accordion"]],
+    "hops": 2
+  },
+  {
+    "id": "producer-owns",
+    "question": "What does the person who decided to delay the game own the only key to?",
+    "keys": [["biscuit"]],
+    "hops": 2
+  },
+  {
+    "id": "port",
+    "question": "Will the handheld version include the sixth lighthouse?",
+    "keys": [["yes", "will include", "it will"]],
+    "hops": 2
+  },
+  {
+    "id": "same-patch",
+    "question": "Which minigame was removed in the same patch that ended the goose skip?",
+    "keys": [["fishing"]],
+    "hops": 2
+  },
+  {
+    "id": "review-oil",
+    "question": "Did the reviewer have more or less time per lantern oil than a player has after patch 1.3?",
+    "keys": [["less", "fewer", "shorter"]],
+    "hops": 2
+  },
+  { "id": "sales", "question": "How many copies of Lanternfall were sold?", "keys": [], "hops": 0 },
+  { "id": "engine", "question": "Which game engine does Lanternfall use?", "keys": [], "hops": 0 },
+  { "id": "voice", "question": "Who is the voice actor of the lamplighter?", "keys": [], "hops": 0 }
+]

@@ -1,0 +1,529 @@
+---
+title: Generation
+summary: A model outputs probabilities, not text. Temperature, top-k, top-p, the repetition penalty and beam search are the rules that turn one into the other.
+module: m04_transformer
+order: 6
+block: B04
+level: core
+prerequisites: [m04_transformer/l05_build_a_gpt]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import SamplingLab from '@lessons/m04_transformer/l06_generation/SamplingLab.svelte';
+import TemperatureSweep from '@lessons/m04_transformer/l06_generation/TemperatureSweep.svelte';
+import BeamTree from '@lessons/m04_transformer/l06_generation/BeamTree.svelte';
+import BeamWidths from '@lessons/m04_transformer/l06_generation/BeamWidths.svelte';
+
+The model hands you 65 probabilities. Which character do you write? The playground below runs
+the GPT you met in <LessonLink id="m04_transformer/l05_build_a_gpt" /> in your browser. The model never changes
+here. Only the rule that picks from its probabilities does, and that rule decides whether the
+text loops, reads well or falls apart.
+
+<SamplingLab client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+A language model only produces <span class="k-prob">probabilities</span> for the next <span class="k-token">token</span>, and the text you read depends on the rule that picks one: every rule trades predictability against variety.
+
+<Fragment slot="visual">
+  <Pipeline
+    label="From the model to one character of text"
+    steps={[
+      { label: 'Model', note: '65 logits', kind: 'vector' },
+      { label: 'Reshape', note: 'your settings', kind: 'prob' },
+      { label: 'Roll', note: 'one character', kind: 'token' },
+    ]}
+    loop="add it to the text and ask again"
+  />
+</Fragment>
+</KeyIdea>
+
+## Intuition: reshape the die, then roll it
+
+After `ROMEO:` and a line break the model is unsure. Its favorite next character is `I` with 12.4%, then `T` with 12.1% and `W` with 11.6%. The 49 least likely characters share the last 7%.
+
+The simplest rule is to always write the favorite. That is greedy decoding, and you can try it with the Greedy preset: it writes "I will not see the sea of the sea of the sea". The most likely next character, again and again, walks into a loop and never leaves.
+
+<Spread>
+The other simple rule is to roll a die with 65 unequal faces, one per character, each as wide as its probability. The text varies and reads much better. But the long tail is on the die as well. We let the model write 12,000 characters this way, and 5.6% of them came from the tail: the characters left over once the likeliest ones add up to 90%. They often spoil the word they land in. Of the words with such a character, 75% exist in Shakespeare, against 98% of the rest. The damage stays there: the words right after are as good as any.
+
+Every setting in this lesson reshapes the die before you roll it. The <Term id="temperature">temperature</Term> makes the wide faces wider or narrower, <Term id="top-k">top-k</Term> and <Term id="top-p">top-p</Term> saw off the tail, and the repetition penalty shrinks the faces you landed on recently. None of them changes what the model knows.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 200" alt="Three strips divided into faces. The first has a few wide faces and a long tail of thin ones. In the second, at low temperature, the first face takes most of the strip. In the third the tail is gone and the remaining faces are wider.">
+    <text x="0" y="14">the model's die</text>
+    <rect class="t-prob s-prob" x="1" y="22" width="80" height="26" />
+    <rect class="t-prob s-prob" x="81" y="22" width="64" height="26" />
+    <rect class="t-prob s-prob" x="145" y="22" width="50" height="26" />
+    <rect class="t-prob s-prob" x="195" y="22" width="36" height="26" />
+    <rect class="t-prob" x="231" y="22" width="87" height="26" />
+    <path class="s-prob" d="M231 22H318V48H231M249 22V48M264 22V48M276 22V48M286 22V48M294 22V48M301 22V48M307 22V48M312 22V48" />
+    <text x="0" y="84">low temperature</text>
+    <rect class="t-prob s-prob" data-draw="fade" x="1" y="92" width="190" height="26" />
+    <rect class="t-prob s-prob" data-draw="fade" x="191" y="92" width="84" height="26" />
+    <rect class="t-prob s-prob" data-draw="fade" x="275" y="92" width="34" height="26" />
+    <rect class="t-prob s-prob" data-draw="fade" x="309" y="92" width="9" height="26" />
+    <text x="0" y="154">tail cut off</text>
+    <rect class="t-prob s-prob" data-draw="fade" x="1" y="162" width="110" height="26" />
+    <rect class="t-prob s-prob" data-draw="fade" x="111" y="162" width="88" height="26" />
+    <rect class="t-prob s-prob" data-draw="fade" x="199" y="162" width="69" height="26" />
+    <rect class="t-prob s-prob" data-draw="fade" x="268" y="162" width="50" height="26" />
+  </Sketch>
+</Fragment>
+</Spread>
+
+## Inside: four ways to edit a distribution, and one search
+
+All four edits work on the <Term id="logit">logits</Term>, the 65 numbers the model produces before <Term id="softmax">softmax</Term> turns them into probabilities. When several are on, they run in this order.
+
+<Walkthrough label="The four edits, in the order they run">
+<WalkStep title="The repetition penalty lowers what was just used">
+It takes every token that appeared in the recent text and pushes its logit down: divided by the penalty if it is positive, multiplied by it if it is negative. It is a patch for loops, and a blunt one, as you will see in the pitfalls.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l06_generation/sampling.py"
+    region="repetition_penalty"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Temperature stretches or flattens">
+Every logit is divided by $\tau$. Below 1 the gaps between logits grow and the favorites take more of the die. Above 1 they shrink and the die flattens: at $\tau = 2$, `I` falls to 7.3%, with `T` right behind at 7.2%.
+
+The order of the characters never changes. As $\tau$ goes to 0 the favorite gets everything, which is greedy decoding.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{p_i} = \frac{e^{\kvector{z_i} / \tau}}{\sum_j e^{\kvector{z_j} / \tau}}`}
+    legend={[
+      { kind: 'prob', symbol: 'p_i', text: 'the probability of token i' },
+      { kind: 'vector', symbol: 'z_i', text: 'its logit' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Top-k keeps a fixed number">
+It keeps the $k$ most likely tokens and rules the others out. The survivors are rescaled to sum to 1.
+
+At the start of Romeo's speech the model is unsure. In the middle of a word it can be fairly sure. Type `First Citizen:` and, on the next line, `We are accounted poor citizens, the p`. The text stops one letter into a word, and `r`, `e`, `o`, `a` and `l` hold 91% between them.
+
+Top-k with $k = 5$ keeps 5 characters both times.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 150" alt="Two bar charts with a cut after the fifth bar. For the unsure model the cut removes tall bars; for the sure model it removes almost nothing.">
+    <text x="0" y="14">unsure</text>
+    <path class="hair" d="M0 120H140M180 120H320" />
+    <rect class="f-prob" x="3" y="52" width="10" height="68" />
+    <rect class="f-prob" x="19" y="54" width="10" height="66" />
+    <rect class="f-prob" x="35" y="56" width="10" height="64" />
+    <rect class="f-prob" x="51" y="71" width="10" height="49" />
+    <rect class="f-prob" x="67" y="78" width="10" height="42" />
+    <rect class="fill-paper ink-3" x="83" y="89" width="10" height="31" />
+    <rect class="fill-paper ink-3" x="99" y="89" width="10" height="31" />
+    <rect class="fill-paper ink-3" x="115" y="91" width="10" height="29" />
+    <path class="ink dashed" data-draw="fade" d="M80 26V130" />
+    <text x="180" y="14">fairly sure</text>
+    <rect class="f-prob" x="183" y="28" width="10" height="92" />
+    <rect class="f-prob" x="199" y="40" width="10" height="80" />
+    <rect class="f-prob" x="215" y="50" width="10" height="70" />
+    <rect class="f-prob" x="231" y="71" width="10" height="49" />
+    <rect class="f-prob" x="247" y="96" width="10" height="24" />
+    <rect class="fill-paper ink-3" x="263" y="112" width="10" height="8" />
+    <rect class="fill-paper ink-3" x="279" y="114" width="10" height="6" />
+    <rect class="fill-paper ink-3" x="295" y="117" width="10" height="3" />
+    <path class="ink dashed" data-draw="fade" d="M260 26V130" />
+    <text x="0" y="146">keeps 5</text>
+    <text x="180" y="146">keeps 5</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Top-p keeps a fixed share">
+Top-p, also called nucleus sampling, keeps the smallest set of top tokens that together hold a share $p$ of the probability. With $p = 0.9$ it keeps 15 characters for Romeo and 5 for the First Citizen.
+
+It cuts deep when the model is sure and gently when it is not. That is the argument Holtzman et al. made for it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 150" alt="The same two charts with a cut at 90 percent of the probability. For the unsure model 15 bars stay, for the fairly sure model 5.">
+    <text x="0" y="14">unsure</text>
+    <rect class="f-prob" x="0" y="77" width="5" height="43" />
+    <rect class="f-prob" x="8" y="78" width="5" height="42" />
+    <rect class="f-prob" x="16" y="80" width="5" height="40" />
+    <rect class="f-prob" x="24" y="89" width="5" height="31" />
+    <rect class="f-prob" x="32" y="94" width="5" height="26" />
+    <rect class="f-prob" x="40" y="100" width="5" height="20" />
+    <rect class="f-prob" x="48" y="100" width="5" height="20" />
+    <rect class="f-prob" x="56" y="102" width="5" height="18" />
+    <rect class="f-prob" x="64" y="102" width="5" height="18" />
+    <rect class="f-prob" x="72" y="106" width="5" height="14" />
+    <rect class="f-prob" x="80" y="107" width="5" height="13" />
+    <rect class="f-prob" x="88" y="109" width="5" height="11" />
+    <rect class="f-prob" x="96" y="112" width="5" height="8" />
+    <rect class="f-prob" x="104" y="113" width="5" height="7" />
+    <rect class="f-prob" x="112" y="114" width="5" height="6" />
+    <rect class="fill-paper ink-3" x="120" y="114" width="5" height="6" />
+    <rect class="fill-paper ink-3" x="128" y="115" width="5" height="5" />
+    <rect class="fill-paper ink-3" x="136" y="116" width="5" height="4" />
+    <path class="ink dashed" data-draw="fade" d="M118.5 60V130" />
+    <text x="180" y="14">fairly sure</text>
+    <rect class="f-prob" x="180" y="25" width="5" height="95" />
+    <rect class="f-prob" x="188" y="42" width="5" height="78" />
+    <rect class="f-prob" x="196" y="52" width="5" height="68" />
+    <rect class="f-prob" x="204" y="71" width="5" height="49" />
+    <rect class="f-prob" x="212" y="96" width="5" height="24" />
+    <rect class="fill-paper ink-3" x="220" y="103" width="5" height="17" />
+    <rect class="fill-paper ink-3" x="228" y="107" width="5" height="13" />
+    <rect class="fill-paper ink-3" x="236" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="244" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="252" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="260" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="268" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="276" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="284" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="292" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="300" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="308" y="119" width="5" height="1" />
+    <rect class="fill-paper ink-3" x="316" y="119" width="5" height="1" />
+    <path class="ink dashed" data-draw="fade" d="M218.5 26V130" />
+    <text x="0" y="146">keeps 15</text>
+    <text x="180" y="146">keeps 5</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### How far can you turn the temperature?
+
+<Predict
+  client:visible
+  id="generation-low-temperature"
+  question="After `ROMEO:` and a line break, `I` has 12.4%, `T` 12.1% and `W` 11.6%. You set the temperature to 0.2. What is the new probability of `I`?"
+  answer={0.341}
+  min={0}
+  max={1}
+  step={0.01}
+  tolerance={0.05}
+  format="pct"
+  explain="It goes to 34%. The gaps grow, but `T` and `W` started almost level with `I`, so the three of them share 88%. Set Temperature to 0.2 in the playground to see it."
+/>
+
+The scene below wrote 600 characters at each of 9 temperatures and measured them.
+
+<TemperatureSweep client:visible />
+
+At 0 every word is a real word, and 89% of the text is repeated: runs of 12 characters that already appeared earlier in it. At 0.8 the loops are gone and 96% of the words are still real. At 2 fewer than half are. The useful range is narrow, and where it sits depends on the model.
+
+### Searching instead of rolling
+
+<Spread align="center">
+Greedy decoding picks the best next character, which is not the same as the best text. **Beam search** keeps several beginnings instead of one, say 3. That number is the beam width. At each step every beam proposes its continuations, all candidates are ranked by the log-probability of the whole text so far, and only the best 3 survive.
+
+The logarithm is the natural one. The probability of a text is the product of the probabilities of its characters. Adding their logarithms gives the same ranking without tiny numbers. The scores are negative, and closer to 0 means more probable.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\log \kprob{P}(\ktoken{c_1 \dots c_n}) = \sum_{t=1}^{n} \log \kprob{p}(\ktoken{c_t} \mid \ktoken{c_1 \dots c_{t-1}})`}
+    legend={[
+      { kind: 'prob', symbol: 'P', text: 'of the whole text' },
+      { kind: 'prob', symbol: 'p', text: 'of one character' },
+      { kind: 'token', symbol: 'c_t', text: 'the characters' },
+    ]}
+  />
+</Fragment>
+</Spread>
+
+<BeamTree client:visible />
+
+With one beam this model starts King Richard's speech with "Why". With three, "Wha" is only in
+third place after three characters, behind "The" and "Why". One character later "What" leads:
+after "Wha" the `t` is almost certain, so that beam loses nothing while the others pay for
+their fourth character. Greedy decoding had dropped it a step earlier.
+
+So does a wider beam write better text? Compare the same 60 characters written seven ways.
+
+<BeamWidths client:visible />
+
+One beam reaches a log-probability of −54.9. Eight beams reach −23.5, which makes their text
+about $e^{31}$ times more probable. It reads "Well, my lord." and then, as King Richard again,
+"My lord, my lord." The sampled texts
+score between −52 and −80 and look far more like the play. Text that people write is not the
+most probable text. Beam search fits tasks where the input leaves little freedom in the output,
+such as translation. For
+open-ended writing, sampling with the tail cut off is the usual choice.
+
+## Code
+
+Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try its key lines yourself.
+
+<FillCode
+  client:visible
+  id="generation-top-p-line"
+  question="`probs` is sorted, most likely first. Keep a token if the tokens ranked above it have not reached `p` yet."
+  code={`
+    above = np.cumsum(probs) - {{1}}
+    keep = order[above {{2}} p]
+  `}
+  blanks={[
+    {
+      accept: ['probs'],
+      hint: 'The cumulative sum includes the token itself. Take that part away.',
+      width: 7,
+    },
+    { accept: ['<'], hint: 'Has the mass above it reached `p`, or not yet?', width: 4 },
+  ]}
+  explain="The first token has no mass above it, so it always stays. The token that crosses `p` stays too, because the mass before it was still below."
+/>
+
+<Tabs label="Sampling and searching in code">
+<Tab label="Top-p">
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/sampling.py"
+  region="top_p"
+  title="Top-p: keep the smallest set that reaches p"
+/>
+</Tab>
+<Tab label="Pipeline">
+The edits run in order and the result is the die. Temperature 0 is handled apart, because dividing by zero is not a way to say "always the favorite".
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/sampling.py"
+  region="pipeline"
+  title="From logits to the distribution that is sampled"
+/>
+</Tab>
+<Tab label="Beams">
+Extend every beam, sort all candidates, keep the best.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/beam_search.py"
+  region="beam_search"
+  title="Beam search"
+/>
+</Tab>
+<Tab label="Library">
+In Transformers, `model.generate(do_sample=True, temperature=0.8, top_k=0, top_p=0.95)` builds a list of small objects that each edit the logits, in the same order as above. Mind the `top_k=0`: `generate()` keeps the top 50 tokens unless you turn that off. Its repetition penalty also looks at the whole text, while ours looks at the last 64 characters. A test checks that this list and our functions produce the same distribution.
+
+Not every hosted model lets you set these. As of December 2026, recent Claude models such as Opus 5.6 and Haiku 5.5 can answer a request that sets the temperature with an error. <LessonLink id="m06_working_with_llms/l05_prompting_claude" /> says what to do instead.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/with_transformers.py"
+  region="hf_pipeline"
+  title="What generate() builds from its arguments"
+/>
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Temperature 0 is the safe, accurate setting">
+It is the most repeatable setting, though a hosted model can still vary a little between calls. Greedy text loops (89% repeats here), and it is not even the most probable text: 8 beams found one that the model itself rates far higher.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="The words the sea of, with an arrow that leads from the last word back to the first">
+    <text x="80" y="62" class="strong" text-anchor="middle">the</text>
+    <text x="160" y="62" class="strong" text-anchor="middle">sea</text>
+    <text x="240" y="62" class="strong" text-anchor="middle">of</text>
+    <path class="ink-2" d="M98 58H140M134 53 140 58 134 63M180 58H226M220 53 226 58 220 63" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M240 72C236 112 84 112 80 74" />
+    <path class="s-grad" d="M74 82 80 73 86 82" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A repetition penalty on a character model">
+After the First Citizen's `the p`, a penalty of 1.5 makes `l` the favorite with 48%, up from 7%. `r`, `e`, `o` and `a` all occurred in the last 64 characters and `l` did not. Words reuse letters. The penalty was designed for models whose tokens are words or pieces of words.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Before the penalty r leads with 27 percent and l has 7 percent. After it, l has 48 percent and r 13 percent.">
+    <text x="0" y="22">before</text>
+    <text x="64" y="22">r</text>
+    <rect class="t-prob s-prob" x="80" y="11" width="97" height="14" />
+    <text x="184" y="22">27%</text>
+    <text x="64" y="44">l</text>
+    <rect class="t-prob s-prob" x="80" y="33" width="25" height="14" />
+    <text x="112" y="44">7%</text>
+    <path class="hair" d="M0 60H320" />
+    <text x="0" y="82">after</text>
+    <text x="64" y="82">r</text>
+    <rect class="t-prob s-prob" data-draw="fade" x="80" y="71" width="47" height="14" />
+    <text x="134" y="82">13%</text>
+    <text x="64" y="104">l</text>
+    <rect class="f-prob" data-draw="fade" x="80" y="93" width="173" height="14" />
+    <text x="260" y="104">48%</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Same settings, same text">
+Above temperature 0, only if the random numbers are the same too. The playground fixes them with a seed so you can compare settings on equal dice. Press New dice to see how much is luck.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="One box of settings leads to two dice, and each die leads to a different text">
+    <rect class="fill-paper ink-2" x="0" y="44" width="92" height="32" rx="3" />
+    <text x="46" y="64" text-anchor="middle">settings</text>
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M92 60 132 30M92 60 132 90" />
+    <rect class="t-prob s-prob" x="134" y="16" width="28" height="28" rx="4" />
+    <rect class="t-prob s-prob" x="134" y="76" width="28" height="28" rx="4" />
+    <circle class="fill-ink" cx="148" cy="30" r="3" />
+    <circle class="fill-ink" cx="142" cy="96" r="3" />
+    <circle class="fill-ink" cx="154" cy="84" r="3" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M162 30H204M162 90H204" />
+    <text x="212" y="34">one text</text>
+    <text x="212" y="94">another text</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A higher temperature makes a model creative">
+It makes unlikely tokens more likely, whether they are fresh ideas or spelling mistakes. At temperature 2 this model writes "oqueyxposies".
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="A steep row of bars becomes a nearly flat one">
+    <path class="hair" d="M8 96H132M188 96H312" />
+    <rect class="f-prob" x="15" y="18" width="11" height="78" />
+    <rect class="f-prob" x="33" y="44" width="11" height="52" />
+    <rect class="f-prob" x="51" y="62" width="11" height="34" />
+    <rect class="f-prob" x="69" y="76" width="11" height="20" />
+    <rect class="f-prob" x="87" y="84" width="11" height="12" />
+    <rect class="f-prob" x="105" y="89" width="11" height="7" />
+    <path class="ink-2" d="M144 58H174M168 52 174 58 168 64" />
+    <rect class="f-prob" data-draw="fade" x="195" y="52" width="11" height="44" />
+    <rect class="f-prob" data-draw="fade" x="213" y="57" width="11" height="39" />
+    <rect class="f-prob" data-draw="fade" x="231" y="61" width="11" height="35" />
+    <rect class="f-prob" data-draw="fade" x="249" y="65" width="11" height="31" />
+    <rect class="f-prob" data-draw="fade" x="267" y="68" width="11" height="28" />
+    <rect class="f-prob" data-draw="fade" x="285" y="71" width="11" height="25" />
+    <text x="8" y="114">τ low</text>
+    <text x="188" y="114">τ high</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what temperature, top-k, top-p and the repetition penalty each do to a distribution.
+- Explain why top-p adapts to how sure the model is and top-k does not.
+- Explain why greedy decoding misses more probable texts, and how beams find them.
+- Choose between sampling and beam search for a task.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="generation-temperature-order"
+  question="You raise the temperature from 0.5 to 1.5. What happens to the ranking of the characters, from most to least likely?"
+  options={[
+    'It reverses: the least likely becomes the most likely',
+    'It stays the same: only the gaps between them shrink',
+    'It becomes random',
+  ]}
+  answer={1}
+  explain="Dividing all logits by the same positive number keeps their order. The favorite stays the favorite, with a smaller lead. What changes is how often the die lands on something else."
+  explanations={[
+    'A reversal would need a negative temperature. Dividing by a positive number never swaps two logits.',
+    '',
+    'The probabilities change, but they are still computed from the same logits in the same order. The randomness is in the roll, not in the ranking.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="generation-top-p-count"
+  question="In the playground, press Reset, then set top‑p to 0.5. How many characters are still in play?"
+  options={['1', '5', '15', '33']}
+  answer={1}
+  explain="The five most likely characters, `I`, `T`, `W`, `A` and `S`, are the smallest set that holds at least half of the probability. Set top-p to 0.9 and 15 remain."
+  explanations={[
+    'One character would be greedy decoding. The favorite, `I`, only has 12%, far from 50%.',
+    '',
+    'Fifteen is what top-p 0.9 keeps. Look at the readout "characters in play".',
+    'Top-p counts probability, not characters: half of the probability sits on far fewer than half of the characters.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="generation-beam-greedy"
+  question="Beam search with 8 beams found a text that the model rates much more probable than the greedy one. Why did greedy decoding miss it?"
+  options={[
+    'Greedy decoding uses a different model',
+    'Greedy decoding commits to the best next character and can never go back to a start that looked second best',
+    'Greedy decoding has a temperature that is too high',
+  ]}
+  answer={1}
+  explain="The best first step does not have to lead to the best text. A beam keeps several beginnings alive, so one that starts slightly worse can win later, as 'Wha' did in the scene."
+  explanations={[
+    'Both searches ask the same model for the same probabilities. Only the way of choosing differs.',
+    '',
+    'Greedy decoding rolls no die, so it has no randomness to turn down. It is what temperature 0 means.',
+  ]}
+/>
+
+<Exercise title="Add a min-p filter" difficulty="practice">
+  A newer rule than top-p: keep every token whose probability is at least `min_p` times the
+  probability of the favorite. Write `min_p_filter(logits, min_p)` next to the other filters in
+  `sampling.py`. With `min_p = 0.5`, how many characters stay in play at the start of Romeo's
+  speech, where the favorite has 12.4%?
+
+  <Fragment slot="hint">
+    Turn the logits into probabilities with `softmax`, compare them with `min_p * probs.max()`,
+    and set the logits that fail to `-np.inf`.
+  </Fragment>
+  <Fragment slot="solution">
+
+    ```python
+    def min_p_filter(logits, min_p):
+        probs = softmax(logits)
+        return np.where(probs >= min_p * probs.max(), logits, -np.inf)
+    ```
+
+    The threshold is 0.5 × 12.4% = 6.2%. Five characters are above it: `I`, `T`, `W`, `A` and
+    `S` (7.6%). The next one, `M`, has 5.7%.
+
+  </Fragment>
+</Exercise>
+
+<Exercise title="Make beam search stop favoring short texts" difficulty="stretch">
+  Every extra character multiplies the probability by a number below 1, so a model that can end
+  its text will find short texts more probable. Our model never ends, so the problem does not
+  show here. How would you compare beams of different lengths fairly?
+
+  <Fragment slot="solution">
+    Divide the log-probability by the number of tokens (or by a power of it), which compares
+    the average log-probability per token. Libraries call this a length penalty.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Holtzman et al., [_The Curious Case of Neural Text Degeneration_](https://arxiv.org/abs/1904.09751)
+  (2020). Introduces top-p, and shows that the most probable text is repetitive and unlike what
+  people write.
+- Fan, Lewis and Dauphin, [_Hierarchical Neural Story Generation_](https://arxiv.org/abs/1805.04833)
+  (2018). The paper that made top-k sampling common.
+- Keskar et al., [_CTRL: A Conditional Transformer Language Model for Controllable Generation_](https://arxiv.org/abs/1909.05858)
+  (2019). The origin of the repetition penalty.
+- Hugging Face, [_Generation strategies_](https://huggingface.co/docs/transformers/generation_strategies).
+  The same settings as arguments of `generate()`, with a few more.

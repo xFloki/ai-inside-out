@@ -1,0 +1,183 @@
+---
+/**
+ * Formula: a displayed formula whose symbols wear the data colors, with a
+ * legend that names each one. The same color then means the same thing in the
+ * formula, in the piece next to it and in the prose.
+ *
+ *   import { Formula } from '@kit/prose';
+ *
+ *   <Formula
+ *     tex={String.raw`\kprob{\hat{y}} = \kparam{w}\,\ktoken{x} + \kparam{b}`}
+ *     legend={[
+ *       { kind: 'prob', symbol: String.raw`\hat{y}`, text: 'the prediction' },
+ *       { kind: 'param', symbol: 'w, b', text: 'the two knobs the program turns' },
+ *       { kind: 'token', symbol: 'x', text: 'the input' },
+ *     ]}
+ *   />
+ *
+ * Color a symbol by wrapping it in \ktoken{…}, \kvector{…}, \kattention{…},
+ * \kparam{…}, \kgrad{…}, \kprob{…} or \ktool{…}. Ask what the symbol is, not
+ * which one you want to stand out (docs/DESIGN.md, "The data palette").
+ * Hovering a legend entry marks its symbols in the formula.
+ *
+ * Write the TeX in a raw template string, tex={String.raw`\frac{1}{N}`}, so a
+ * backslash stays a backslash. (A quoted attribute may turn "\f" into a form
+ * feed and "\t" into a tab.)
+ */
+import katex from 'katex';
+import { DATA_KINDS, type DataKind } from '../kinds';
+
+interface LegendItem {
+  /** The kind of thing the symbol is; it sets the color. Leave out for a symbol that stays in ink. */
+  kind?: DataKind;
+  /** The symbol, in TeX, without color macros. */
+  symbol: string;
+  /** What it is, in a few words. */
+  text: string;
+}
+
+interface Props {
+  /** The formula in TeX, with \k<kind>{…} around the symbols to color. */
+  tex: string;
+  /** One entry per colored kind: its symbol and what it means. */
+  legend?: LegendItem[];
+  /** "large" for the formula a lesson is about, "normal" for the others. */
+  size?: 'normal' | 'large';
+  /** A sentence under the formula. */
+  caption?: string;
+  /** What the formula says in words, for screen readers. Defaults to the TeX source. */
+  alt?: string;
+}
+
+const { tex, legend = [], size = 'normal', caption, alt } = Astro.props;
+
+const macros = Object.fromEntries(
+  DATA_KINDS.map((kind) => [`\\k${kind}`, `\\htmlClass{k-${kind}}{#1}`]),
+);
+const options = {
+  throwOnError: true,
+  trust: (context: { command: string }) => context.command === '\\htmlClass',
+  strict: (code: string) => (code === 'htmlExtension' ? 'ignore' : 'warn'),
+  macros,
+} as const;
+
+function render(source: string, displayMode: boolean): string {
+  try {
+    return katex.renderToString(source, { ...options, displayMode });
+  } catch (error) {
+    throw new Error(
+      `Formula: KaTeX could not read "${source}" (on ${Astro.url.pathname}): ${(error as Error).message}`,
+    );
+  }
+}
+
+for (const item of legend) {
+  if (item.kind && !DATA_KINDS.includes(item.kind)) {
+    throw new Error(
+      `Formula: unknown kind "${item.kind}" in the legend. Use one of: ${DATA_KINDS.join(', ')}.`,
+    );
+  }
+}
+
+const formulaHtml = render(tex, true);
+const items = legend.map((item) => ({
+  ...item,
+  html: render(item.kind ? `\\k${item.kind}{${item.symbol}}` : item.symbol, false),
+}));
+---
+
+<figure class:list={['formula', `is-${size}`]}>
+  <div class="math" role="math" aria-label={alt ?? tex} set:html={formulaHtml} />
+  {items.length > 0 && (
+    <ul class="legend">
+      {items.map((item) => (
+        <li data-kind={item.kind} tabindex="0">
+          <span class="symbol" set:html={item.html} />
+          <span class="text">{item.text}</span>
+        </li>
+      ))}
+    </ul>
+  )}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .formula {
+    margin-block: var(--sp-5);
+    margin-inline: auto;
+    padding: 0;
+  }
+  .math {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: var(--sp-2);
+  }
+  .math :global(.katex-display) {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .is-large .math {
+    font-size: clamp(1.2rem, 1rem + 1vw, 1.6rem);
+  }
+  /* KaTeX's math faces have no semibold; the color alone carries the kind here. */
+  .formula :global(.katex [class*='k-']) {
+    font-weight: inherit;
+  }
+  .formula :global(.katex [class*='k-']) {
+    border-radius: 3px;
+    transition:
+      background-color var(--t-fast) var(--ease),
+      box-shadow var(--t-fast) var(--ease);
+  }
+  .legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-2) var(--sp-5);
+    margin: var(--sp-3) 0 0;
+    padding: var(--sp-3) 0 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-1);
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  .legend li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    margin: 0;
+    padding: 0.1em 0.35em;
+    border-radius: var(--r-chip);
+    cursor: default;
+  }
+  .legend li:hover,
+  .legend li:focus-visible {
+    background: var(--surface-sunk);
+    color: var(--text);
+  }
+  .symbol {
+    flex: none;
+  }
+  figcaption {
+    margin-top: var(--sp-3);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+    color: var(--text-2);
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  /* Pointing at a legend entry marks its symbols in the formula. */
+  .formula:has(li[data-kind='token']:is(:hover, :focus-visible)) .math :global(.k-token),
+  .formula:has(li[data-kind='vector']:is(:hover, :focus-visible)) .math :global(.k-vector),
+  .formula:has(li[data-kind='attention']:is(:hover, :focus-visible)) .math :global(.k-attention),
+  .formula:has(li[data-kind='param']:is(:hover, :focus-visible)) .math :global(.k-param),
+  .formula:has(li[data-kind='grad']:is(:hover, :focus-visible)) .math :global(.k-grad),
+  .formula:has(li[data-kind='prob']:is(:hover, :focus-visible)) .math :global(.k-prob),
+  .formula:has(li[data-kind='tool']:is(:hover, :focus-visible)) .math :global(.k-tool) {
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 16%, transparent);
+  }
+</style>

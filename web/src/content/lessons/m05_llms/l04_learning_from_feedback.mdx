@@ -1,0 +1,387 @@
+---
+title: Learning from feedback
+summary: Nobody can write the ideal reply, but anyone can say which of two is better. That judgment becomes a gradient, with a leash that keeps the model close to what it was.
+module: m05_llms
+order: 4
+block: B09
+level: core
+prerequisites: [m05_llms/l01_pretraining, m05_llms/l02_base_to_chat]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import PreferenceLab from '@lessons/m05_llms/l04_learning_from_feedback/PreferenceLab.svelte';
+import CheckedReward from '@lessons/m05_llms/l04_learning_from_feedback/CheckedReward.svelte';
+
+A model can answer this customer in six ways, and its favorite is two words long. Nobody wrote the ideal reply for it to copy. Four times, a person looked at two of the replies and pointed at the better one. Is that enough to change what the model says?
+
+<PreferenceLab client:load />
+
+The six replies are hand-written, and the model is the smallest one with the right shape: one <Term id="logit">logit</Term> per reply. The training rule is the real one, and it runs in your browser every time you change a pair.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Feedback such as "this output is better" becomes a <span class="k-grad">gradient</span> that makes preferred outputs <span class="k-prob">more likely</span>, usually measured against the starting model so that the new one does not drift too far.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Learning from feedback"
+      steps={[
+        { label: 'Answer', note: 'the model writes replies', kind: 'prob' },
+        { label: 'Judge', note: 'a person or a program' },
+        { label: 'Push', note: 'toward what was preferred', kind: 'grad' },
+        { label: 'Hold back', note: 'stay near the reference', kind: 'param' },
+      ]}
+      loop="many times"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Term id="fine-tuning">Fine-tuning</Term> on examples, as in
+<LessonLink id="m05_llms/l02_base_to_chat" />, needs someone to write the right answer. For "be
+helpful" or "do not make things up" there is no single right answer to write. Comparing two answers
+is much easier.
+
+Take the smallest case. Six replies, all equally likely at 16.7%. One annotator says that "Fixes it" beats "Blames you". The training rule asks one question about this pair: how much more does the model favor the winner over the loser **than it did before training**? Before training the answer is zero, so the pair is unsatisfied and it pushes:
+
+| Reply               | Before | After one step |
+| ------------------- | ------ | -------------- |
+| Fixes it (winner)   | 16.7%  | 21.2%          |
+| Blames you (loser)  | 16.7%  | 12.8%          |
+| Each of the other 4 | 16.7%  | 16.5%          |
+
+The winner's logit went up by 0.25 and the loser's went down by 0.25. Nothing pushed on the other four: they lost a little only because six probabilities must sum to 1. The comparison said nothing about them, so the model learned nothing about them.
+
+The words "than it did before training" matter. The starting model is kept as a frozen copy, the **reference**, and every pair is scored against it. A pair is not asked "is the winner likely?" but "did the winner gain on the loser?". The more it has gained, the weaker the push. The setting β decides how soon a pair counts as satisfied. In the first piece, drag it up: by the end of the run the model being trained, called the **policy**, has stayed closer to the outline, which is the reference.
+
+## Inside
+
+### DPO: straight from pairs
+
+**DPO**, direct preference optimization, is the rule the first piece runs. Here $\pi$ is the usual name for the policy, not the number 3.14, and $\pi(y)$ is the probability it gives to reply $y$. $\pi_\text{ref}$ is the frozen reference, $y_w$ is the winner and $y_l$ the loser. Every $\log$ here is the natural logarithm, $\ln$.
+
+<Walkthrough label="One DPO update for one pair">
+<WalkStep title="Measure who gained">
+The margin $h$ is how much more the winner gained than the loser since training began. At step 0 the two models are the same, so $h = 0$.
+
+<Fragment slot="visual">
+$$
+\begin{aligned}
+h &= \log \pi(y_w) - \log \pi_\text{ref}(y_w) \\
+  &\quad - \big(\log \pi(y_l) - \log \pi_\text{ref}(y_l)\big)
+\end{aligned}
+$$
+</Fragment>
+</WalkStep>
+<WalkStep title="Turn the margin into a loss">
+β is a number you choose, and $\sigma$ is the sigmoid, which squeezes any number into the range from 0 to 1. At step 0 the <Term id="loss">loss</Term> is $-\log \sigma(0) = \ln 2 = 0.693$ for every pair and every β.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = -\log \sigma(\kparam{\beta}\, h)`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss of one pair' },
+      { kind: 'param', symbol: String.raw`\beta`, text: 'how soon a pair is satisfied' },
+    ]}
+  />
+  <CodeFromRepo
+    file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
+    region="dpo_loss"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Push, and fade">
+The winner's logit goes up and the loser's goes down with strength $\beta\,(1 - \sigma(\beta h))$, which fades toward zero as $\beta h$ grows.
+
+A logit moves by the learning rate times this push. In the example above that is $0.5 \times 0.5 = 0.25$. With several pairs, their pushes are averaged.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
+    region="dpo_grad"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+So yes, four comparisons are enough here: with the default pairs, 200 steps take "Fixes it" from 12.5% to 71.2% and "Two words" from 34.0% to 2.3%. The loss ends at 0.011. This toy can only say six things. A real model can say anything, and needs far more pairs to cover it.
+
+<Predict
+  client:visible
+  id="m05-l04-beta"
+  question="With β = 1, 200 steps take “Fixes it” from 12.5% to 71.2%. You raise β to 4. Where does it end?"
+  options={['Higher than 71.2%', 'Lower than 71.2%', 'At the same place']}
+  answer={1}
+  explain="It ends at 36.8%. The first push is stronger, but the pair is satisfied with a much smaller margin."
+/>
+
+A larger β pushes harder at first ($\beta/2$ at step 0), but it is satisfied with a smaller margin, so by step 200 the policy has moved less. The last column measures how far it went with the KL divergence, $\sum_y \pi(y) \ln \frac{\pi(y)}{\pi_\text{ref}(y)}$: 0 when the two models agree, larger as they part.
+
+| β    | "Fixes it" after 200 steps | Distance from the reference (KL) |
+| ---- | -------------------------- | -------------------------------- |
+| 0.25 | 91.6%                      | 1.72                             |
+| 1    | 71.2%                      | 1.17                             |
+| 4    | 36.8%                      | 0.33                             |
+
+In a real <Term id="llm">LLM</Term> there is no logit per reply. The model gives a probability to each next token, and $\log \pi(y)$ of a whole reply is the sum of the log-probabilities of its tokens. A reply of three tokens with probabilities 0.5, 0.2 and 0.1 has $\log \pi = \ln 0.01 = -4.61$. The loss is the same; the gradient flows into every <Term id="parameter">parameter</Term> that produced those token probabilities.
+
+The push never reaches exactly zero. With β = 1 and 1,000 steps instead of 200, "Fixes it" reaches 79.9%. The number of steps is therefore part of the leash, and training longer moves the policy further.
+
+### RLHF: a score, then reinforcement learning
+
+**RLHF**, reinforcement learning from human feedback, is the older recipe.
+
+<Pipeline
+  label="The stages of RLHF"
+  steps={[
+    { label: 'Compare', note: 'people pick the better reply' },
+    { label: 'Fit a reward model', note: 'winners score above losers', kind: 'param' },
+    { label: 'Sample', note: 'the policy writes replies', kind: 'prob' },
+    { label: 'Update', note: 'reward minus β times KL', kind: 'grad' },
+  ]}
+/>
+
+First fit a **reward model** that gives each reply a score such that winners score above losers. On the four default pairs, with a small penalty that keeps the scores finite, it learns +1.49 for "Fixes it", +0.72 for "Sorry, no action" and −1.07 for "Blames you". Then use **reinforcement learning**: the policy tries replies, each gets a score, and the ones that score high become more likely. What it maximizes is the average reward minus β times its KL divergence from the reference.
+
+That best policy has a simple form: multiply each reference probability by $e^{r/\beta}$, then rescale so that they sum to 1. In symbols, $\pi \propto \pi_\text{ref}\, e^{r/\beta}$. With the rewards above and β = 1, "Fixes it" goes from 12.5% to 41.8%. Read backwards, the formula says $r = \beta \ln(\pi / \pi_\text{ref})$ plus a constant. Put that $r$ into the loss of the reward model, $-\log \sigma(r_w - r_l)$, and you get the DPO loss. That is why DPO needs no reward model and no sampling: the policy is its own reward model. The two routes end at different numbers here (71.2% against 41.8%) because of that small penalty on the scores.
+
+### A reward that a program checks
+
+A checker removes the annotator. If the task has a verifiable answer (a sum, a unit test that passes, a proof that checks), the model can try answers and a program can score them:
+
+This is the same kind of toy: six hand-written answers with one logit each and starting values chosen by hand. The sampling and the updates are real.
+
+<CheckedReward client:visible />
+
+The rule is called a **policy gradient**, and its simplest form is REINFORCE. The model samples an answer and the program scores it. From the score you subtract the **baseline**, the recent average reward, and the sampled answer's logit moves in proportion to what is left. If the recent average is 0.2, an answer that scores 1 is pushed up with strength 0.8, and one that scores 0 is pushed down with strength 0.2.
+
+<OrderSteps
+  client:visible
+  id="m05-l04-policy-gradient"
+  question="Put one step of this training in order."
+  steps={[
+    'Sample a batch of answers from the model',
+    'Let the program score each answer, 1 or 0',
+    'Subtract the recent average reward from each score',
+    'Make the answers above the average more likely, and those below it less likely',
+  ]}
+  explain="No answer is ever shown to the model. It only learns which of its own attempts did better than usual."
+/>
+
+The first run tries 9,600 answers, 8,417 of them get the reward, and the probability of "42" goes
+from 12.5% to 98.9%. With a KL penalty of β = 0.3 the second run settles near 80%, where the pull of the reward
+and the pull of the reference balance.
+
+## Code
+
+You have read the loss and the push of one pair. This is the training loop. It records every step, which is what the first piece plays back:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l04_learning_from_feedback/learning_from_feedback.py"
+  region="train_dpo"
+/>
+
+The policy gradient for a checked reward. `check_answer` is a few lines: it returns 1.0 when the answer parses as a number equal to 17 + 25.
+
+<CodeFromRepo
+  file="lessons/m05_llms/l04_learning_from_feedback/rewards.py"
+  region="policy_gradient"
+/>
+
+### With real libraries
+
+With a real model you need $\log \pi(y)$ of each reply from two models, the policy and the frozen reference. In PyTorch that is a `gather` over the token log-probabilities and a mask that keeps only the reply tokens. A language model's output at position $t$ predicts token $t + 1$, so pass it `logits[:, :-1]`, `tokens[:, 1:]` and `mask[:, 1:]`:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l04_learning_from_feedback/with_torch.py"
+  region="sequence_log_probs"
+/>
+
+<CodeFromRepo
+  file="lessons/m05_llms/l04_learning_from_feedback/with_torch.py"
+  region="dpo_loss_torch"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="The model learns the feedback, not what you meant">
+  In the first piece, switch on "Blames you beats Fixes it". One annotator now disagrees with
+  another, and the two pairs cancel. The surprise is what wins: "Sorry, no action" ends at 87.5% and
+  "Fixes it" at 4.6%. No pair says the empty apology is the best reply. It beats "Blames you" in one
+  pair, and "Blames you" is now tied with "Fixes it".
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Replies nobody compared still move">
+"Changes subject" is in no pair, and it falls from 4.6% to 1.1%. Real feedback covers a tiny part of what a model can say, and the rest shifts in ways nobody chose. The reference limits that; it does not remove it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Four bars before and after: one was preferred and grew, one that nobody judged shrank">
+    <path class="hair" d="M10 78H310" />
+    <rect class="t-prob" x="40" y="54" width="34" height="24" />
+    <rect class="f-prob" data-draw="fade" x="78" y="14" width="34" height="64" />
+    <rect class="t-prob" x="200" y="58" width="34" height="20" />
+    <rect class="f-prob" data-draw="fade" style="--i: 1" x="238" y="73" width="34" height="5" />
+    <text x="76" y="94" text-anchor="middle">preferred</text>
+    <text x="236" y="94" text-anchor="middle">never judged</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A reward the model never reaches">
+In the second piece, pick “Rare right answer”. It starts at 0.0004% and is not sampled once in 9,600 tries. Every reward is 0 and the bars do not move.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="A row of failed attempts, each with reward zero, and the right answer far away">
+    <text x="20" y="46">0</text>
+    <text x="50" y="46">0</text>
+    <text x="80" y="46">0</text>
+    <text x="110" y="46">0</text>
+    <text x="140" y="46">0</text>
+    <path class="ink-3 dashed" data-draw="fade" d="M160 42H270" />
+    <circle class="s-prob" data-draw="fade" style="--i: 1" cx="288" cy="42" r="12" />
+    <text x="310" y="78" text-anchor="end">never tried</text>
+    <text x="20" y="78">reward</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A checker rewards what it checks">
+A program that reads only the final number gives full reward to a lucky guess. The model moves toward whatever earns the reward, including flaws in the checker.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="Two routes to the same final number, one with crossed-out steps; the checker sees only the number">
+    <path class="ink-2" d="M20 28H200" />
+    <path class="ink-2 dashed" d="M20 72H200" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M96 60 120 84M120 60 96 84" />
+    <rect class="s-prob" x="216" y="22" width="60" height="56" />
+    <text class="strong" x="246" y="55" text-anchor="middle">42</text>
+    <text x="246" y="94" text-anchor="middle">all it reads</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking β as a detail">
+With β at 0.25 the policy gives "Fixes it" 91.6% and has almost forgotten the other replies. In a real model that is a model that writes one kind of answer to everything.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="One tall bar and five that are almost gone">
+    <path class="hair" d="M10 84H310" />
+    <rect class="f-prob" data-draw="fade" x="30" y="12" width="34" height="72" />
+    <rect class="f-prob" x="76" y="81" width="34" height="3" />
+    <rect class="f-prob" x="122" y="82" width="34" height="2" />
+    <rect class="f-prob" x="168" y="81" width="34" height="3" />
+    <rect class="f-prob" x="214" y="82" width="34" height="2" />
+    <rect class="f-prob" x="260" y="82" width="34" height="2" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Compute the margin and the loss of one pair by hand.
+- Explain what the reference model is for, and what β changes.
+- Say when a checked reward teaches nothing.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m05-l04-one-pair"
+  question="In the first piece, switch off every pair except “Fixes it beats Blames you” and play to step 200. Which reply is the second most likely?"
+  options={['Sorry, no action', 'Two words', 'Blames you']}
+  answer={1}
+  explain="“Two words” ends at 13.9%. It was the reference's favorite at 34.0% and no pair judges it now, so nothing pushes it down. It shrinks only because “Fixes it” grew to 72.1%."
+  explanations={[
+    'That is the answer with the four default pairs, where “Sorry, no action” ends at 24.5%. With one pair left it ends at 8.4%.',
+    '',
+    '“Blames you” is the loser of the only pair. It ends at 0.6%.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l04-first-loss"
+  question="You start DPO on a new model and a new dataset of pairs. What is the loss at step 0?"
+  options={[
+    'It depends on how good the starting model is',
+    '0.693, whatever the model, the pairs and β are',
+    '0, because the policy equals the reference',
+  ]}
+  answer={1}
+  explain="At step 0 the policy is a copy of the reference, so every margin h is 0 and every pair costs −log σ(0) = ln 2 = 0.693. A first loss far from 0.693 means the policy and the reference are not the same model."
+  explanations={[
+    'The loss compares the policy with the reference, not with the truth. At step 0 they are identical.',
+    '',
+    'h is 0, but the loss is −log σ(β·h), and σ(0) is one half.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l04-sparse-reward"
+  question="A model is trained with a checked reward on proofs. In the first 10,000 attempts no proof passes the checker. What has the policy gradient changed?"
+  options={[
+    'It has made the failed attempts less likely',
+    'Nothing: with every reward at 0 there is no gradient',
+    'It has moved the model toward shorter proofs',
+  ]}
+  answer={1}
+  explain="The update is (reward − average reward) times a direction. If every reward is 0, the average is 0 and every update is zero. This is why such training starts from a model that already succeeds sometimes, or from easier tasks."
+  explanations={[
+    'A failed attempt would be pushed down only if it scored below the average. Here everything scores the same.',
+    '',
+    'The reward says nothing about length, and it is 0 for every attempt.',
+  ]}
+/>
+
+<Exercise title="One pair by hand" difficulty="warm-up">
+  A policy gives the winner of a pair a probability of 0.4 and the loser 0.1. The reference gave both
+  of them 0.2. Compute the margin $h$ and the DPO loss for β = 1. Then do it again for β = 2 and say
+  which of the two still pushes harder.
+
+<Fragment slot="hint">
+  $h$ is a difference of two log-ratios: $\ln(0.4 / 0.2) - \ln(0.1 / 0.2)$. For the loss, use $-\log
+  \sigma(z) = \ln(1 + e^{-z})$.
+</Fragment>
+
+  <Fragment slot="solution">
+    $h = \ln 2 - \ln 0.5 = 2 \ln 2 = 1.386$.
+
+    For β = 1: $e^{-1.386} = 0.25$, so the loss is $\ln 1.25 = 0.223$. For β = 2: $e^{-2.773} =
+    0.0625$, so the loss is $\ln 1.0625 = 0.061$.
+
+    The strength of the push is $\beta\,(1 - \sigma(\beta h))$: $1 \times 0.2 = 0.2$ for β = 1 and
+    $2 \times 0.059 = 0.118$ for β = 2. The larger β is closer to satisfied and pushes less, which
+    is why it stays nearer to the reference.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Rafailov et al., _Direct Preference Optimization: Your Language Model is Secretly a Reward Model_ (2023), [arXiv:2305.18290](https://arxiv.org/abs/2305.18290). Where the loss of this lesson comes from, and why it equals the two-stage recipe.
+- Ouyang et al., _Training language models to follow instructions with human feedback_ (2022), [arXiv:2203.02155](https://arxiv.org/abs/2203.02155). RLHF at scale: demonstrations, a reward model trained on rankings, then reinforcement learning.
+- Christiano et al., _Deep Reinforcement Learning from Human Preferences_ (2017), [arXiv:1706.03741](https://arxiv.org/abs/1706.03741). The idea of fitting a reward to comparisons between pairs, before language models used it.
+- DeepSeek-AI, _DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning_ (2025), [arXiv:2501.12948](https://arxiv.org/abs/2501.12948). Reinforcement learning with a rule-based reward that checks whether the final answer is correct.

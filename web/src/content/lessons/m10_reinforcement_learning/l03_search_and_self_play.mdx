@@ -1,0 +1,427 @@
+---
+title: Search and self-play
+summary: Think ahead with a tree of imagined games, learn from playing yourself, and put the two together the way AlphaGo did.
+module: m10_reinforcement_learning
+order: 3
+block: B16
+level: core
+prerequisites:
+  [m10_reinforcement_learning/l01_q_learning, m10_reinforcement_learning/l02_policy_gradients]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import SearchTree from '@lessons/m10_reinforcement_learning/l03_search_and_self_play/SearchTree.svelte';
+import PlaySearch from '@lessons/m10_reinforcement_learning/l03_search_and_self_play/PlaySearch.svelte';
+import SelfPlayCurves from '@lessons/m10_reinforcement_learning/l03_search_and_self_play/SelfPlayCurves.svelte';
+
+X holds two opposite corners, O holds the center, and O is to move. Taking a third corner looks natural, and it loses. How can a program see that coming when all it knows is the rules?
+
+<SearchTree client:load />
+
+It plays hundreds of games in its head. Almost all of them are silly. Together they are not.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Before you move, <span class="k-tool">imagine</span> many games, spend most of them on the moves that <span class="k-prob">keep turning out well</span>, and then learn from what the thinking found.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Search and learning feed each other"
+      steps={[
+        { label: 'Judge', note: 'a quick opinion of a position', kind: 'param' },
+        { label: 'Search', note: 'think ahead with that opinion', kind: 'tool' },
+        { label: 'Play', note: 'against yourself, to the end', kind: 'token' },
+        { label: 'Learn', note: 'make the quick opinion match', kind: 'prob' },
+      ]}
+      loop="the opponent gets better as you do"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+You do this when you choose a queue at the supermarket. You look a little at each one, then keep an eye on the two that move. You do not study all of them equally, and you do not stare at the first one that looked good.
+
+<Spread>
+Suppose the search has thought 10 times about two moves:
+
+- **Move A** was tried 8 times and won 6. Average 0.75.
+- **Move B** was tried 2 times and won 1. Average 0.50.
+
+Which deserves thought number 11? A looks better, but you hardly know B. So each move gets its average plus a bonus that shrinks as you try it more:
+
+| move | average | bonus | total    |
+| ---- | ------- | ----- | -------- |
+| A    | 0.75    | 0.75  | 1.50     |
+| B    | 0.50    | 1.50  | **2.00** |
+
+B wins this round. If it loses twice in a row, the attention goes back to A. It is the same tension as the random moves in <LessonLink id="m10_reinforcement_learning/l01_q_learning">Q-learning</LessonLink>, explore or cash in, but the exploring is now aimed at what is least known.
+
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kprob{\frac{W}{N}} + c \sqrt{\frac{\ln \ktool{N_{\text{parent}}}}{\ktool{N}}}`}
+    legend={[
+      { kind: 'prob', symbol: 'W/N', text: 'how well the move has gone' },
+      { kind: 'tool', symbol: 'N', text: 'how often it was tried' },
+    ]}
+    caption="The rule is called UCB, upper confidence bound. The number c is the curiosity: 1.4 here."
+  />
+</Fragment>
+</Spread>
+
+## Inside
+
+**Monte Carlo tree search** (MCTS) repeats one cycle. "Monte Carlo" means it estimates by random trials, after the casino. Each cycle is one **simulation**, and it has four parts.
+
+<Walkthrough label="One simulation of Monte Carlo tree search">
+<WalkStep title="Walk down the tree">
+Start at the real position. While every move from here has been tried, follow the one with the highest UCB. Each player picks what is best for them, so the path is a line of play that both sides would accept.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l03_search_and_self_play/mcts.py"
+    region="ucb"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Add one position">
+At the edge of the tree there is a move nobody has tried. Try it and add the position it leads to. The tree grows by at most one dot per simulation (none if the walk ends in a finished game), so it stays small and gets deep only where the play is good.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 150" alt="A small tree in which the walked path ends in a new dot">
+  <path class="ink-3 thin" d="M160 20 80 65M160 20V65M160 20 240 65M80 65 50 110M80 65 100 110" />
+  <path class="s-tool" d="M160 20 240 65" />
+  <path class="s-tool dashed" data-draw="fade" d="M240 65 262 110" />
+  <circle class="fill-ink" cx="160" cy="20" r="7" />
+  <circle class="fill-ink" cx="80" cy="65" r="6" />
+  <circle class="fill-ink" cx="160" cy="65" r="4" />
+  <circle class="f-tool" cx="240" cy="65" r="6" />
+  <circle class="fill-ink" cx="50" cy="110" r="4" />
+  <circle class="fill-ink" cx="100" cy="110" r="4" />
+  <circle class="f-tool" data-draw="fade" cx="262" cy="110" r="5" />
+  <text x="240" y="138">new</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Finish the game at random">
+Is the new position any good? Play it to the end with random moves and see who wins. This is a **rollout**. The <LessonLink id="m09_generative_media/l07_video_and_world_models">world model</LessonLink> used the same word for running its own predictions forward; here the real rules run forward, with random players. One rollout says almost nothing. A hundred of them say which side has more ways to win.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l03_search_and_self_play/mcts.py"
+    region="rollout"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Report back">
+Every position on the path counts one more visit and adds the result: 1 for a win, 0.5 for a draw, 0 for a loss. What is good for X is bad for O, so the result flips at every level.
+
+When the time is up, play the move with the most **visits**. A high average can be luck. Visits are the search's own vote, cast again and again.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m10_reinforcement_learning/l03_search_and_self_play/mcts.py"
+    region="simulate"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Why the trap works, and stops working
+
+<Predict
+  client:visible
+  id="m10-l03-more-thinking"
+  question="With 10 simulations the search picks a losing corner in 33% of 200 tries. What happens with 100 simulations?"
+  options={['It drops to almost zero', 'It is about the same', 'It rises to more than half']}
+  answer={1}
+  explain="It is 34%. Two of the six free cells are corners, so a blind guess gets 33% too: this much thinking has not helped yet. At 300 simulations it is 3%, and at 1,000 it is 0%."
+/>
+
+This answers the opening question. After O takes the corner, X blocks, and now threatens two lines at once. Random games rarely find that reply, so the corner looks fine: with random play to the end O scores 0.58 on average after a corner, and 0.55 after an edge.
+
+At 100 simulations X's reply is already in the tree, but only about a quarter of the visits under a corner go to it, and X's weak replies hide it in the average. UCB keeps sending X there, because X keeps winning. At 1,000 simulations it gets more than half. The bad news travels up, and the attention moves to the edges. (The first piece opens on a run in which the corners tempt the search for longer than usual.)
+
+Try both sides of it yourself:
+
+<PlaySearch client:visible />
+
+### Learning from yourself
+
+The search forgets everything when the game ends. A player that learns keeps a value for each position, like the table in Q-learning. To improve it needs an opponent, and the cheapest one of exactly the right strength is itself. That is **self-play**.
+
+<Spread ratio="visual" align="center">
+Eight players start from zero and only ever meet themselves. Before the first game, a perfect opponent beats them 87% of the time. After 20,000 games, 11%.
+
+Now lend that judgment to the search. Instead of finishing the game at random, it asks the table who is ahead. With 30 simulations per move it loses 11% of its games, against 49% with random games. That only equals the table alone. With 100 simulations it loses 5%: now the search improves on the opinion it was given.
+
+At 300 simulations the advantage is gone. The table has not seen every position, and it says "a draw" when it does not know. That is what holds the deeper search back: with the true value filled in for those positions, it loses only 4%.
+
+<Fragment slot="visual">
+  <SelfPlayCurves client:visible />
+</Fragment>
+</Spread>
+
+Go has too many positions for a table, so a network gives the opinion. Close the circle and you have the recipe of **AlphaGo Zero** (2017). The search plays better than the network's quick opinion, so its games are good lessons for the network. A better network makes the next search better.
+
+<Stats label="AlphaGo Zero in numbers">
+  <Stat value="0" label="human games it learned from" kind="token" />
+  <Stat value="4.9 M" label="games against itself, in three days" kind="tool" />
+  <Stat value="1,600" label="simulations per move" kind="tool" />
+  <Stat value="100–0" label="against an earlier AlphaGo" kind="prob" />
+</Stats>
+
+### From boards to language models
+
+A language model that solves a math problem also makes moves, one <Term id="token">token</Term> at a time. The parts line up:
+
+|                  | Board game                 | Language model                                     |
+| ---------------- | -------------------------- | -------------------------------------------------- |
+| State            | the position               | the prompt and the text so far                     |
+| Action           | a move                     | the next token                                     |
+| Who says you won | the rules                  | a correct result, tests that pass, or a preference |
+| Learning         | copy what the search found | make the tokens of good answers more likely        |
+
+DeepSeek trained R1-Zero, a <LessonLink id="m05_llms/l05_reasoning">reasoning model</LessonLink>, this way in 2025, with a <LessonLink id="m10_reinforcement_learning/l02_policy_gradients">policy gradient</LessonLink> method and rewards from automatic checks: is the answer right, does the code pass. In the first version of the paper, on a set of competition problems (AIME 2024), it went from 15.6% to 71.0% correct.
+
+The parts do not line up perfectly. The same paper reports that tree search did not work well for them: a position in a game has a few dozen or a few hundred moves, while text has far more possible continuations. And a preference is not a rule. A model trained to please a judge learns to please the judge.
+
+## Code
+
+The search itself is short. Look at the `evaluate` argument: it is the door through which learning comes in.
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l03_search_and_self_play/mcts.py"
+  region="search"
+/>
+
+And here is self-play. One player makes both sides' moves. Complete the line that learns from the result:
+
+<FillCode
+  client:visible
+  id="m10-l03-self-play"
+  question="Move the value of each position a small step toward how the game ended for the player who moved there."
+  code={`
+    for position in seen:
+        mover = "O" if to_move(position) == "X" else "X"
+        outcome = 0.5 if result == "draw" else float(result == mover)
+        values[position] += alpha * ({{1}})
+  `}
+  blanks={[
+    {
+      accept: ['outcome - values[position]', '-values[position] + outcome'],
+      hint: 'The same shape as in Q-learning: target minus what you expected.',
+      width: 28,
+    },
+  ]}
+  explain="The outcome is the target. This is the Q-learning correction, with the end of the game in place of the next estimate."
+/>
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l03_search_and_self_play/self_play.py"
+  region="self_play"
+/>
+
+### With real libraries
+
+Tic-tac-toe fits in a table. Go does not, so AlphaGo Zero uses a network with two outputs. **AlphaZero** is its successor, which also plays chess and shogi. Here is a miniature of that network in PyTorch.
+
+<Tabs label="A miniature AlphaZero network">
+<Tab label="Two answers">
+The policy says which moves deserve attention: it scales the curiosity bonus of each move in the search. The value replaces the random finish. It speaks for the player to move, from −1 to 1, so before plugging it into this lesson's search you would turn it into `(1 - value) / 2`.
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l03_search_and_self_play/with_pytorch.py"
+  region="network"
+/>
+</Tab>
+<Tab label="Two lessons per game">
+The policy learns to copy the search's visits with <Term id="cross-entropy">cross-entropy</Term>. The value learns to predict who won.
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l03_search_and_self_play/with_pytorch.py"
+  region="loss"
+/>
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Forgetting whose turn it is">
+A win for X is a loss for O. If the result does not flip on the way up, the search counts the opponent's win as its own success. It still takes a win that is in front of it, but it does not block yours.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Three levels of a tree with the result alternating 1, 0, 1">
+  <path class="ink-3" d="M120 24V106" />
+  <circle class="f-prob" cx="120" cy="24" r="8" />
+  <circle class="fill-ink" cx="120" cy="65" r="8" />
+  <circle class="f-prob" cx="120" cy="106" r="8" />
+  <text x="142" y="28">X moved here: 1</text>
+  <text x="142" y="69">O moved here: 0</text>
+  <text x="142" y="110">X moved here: 1</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting a few simulations">
+More thinking is not steady progress. From 10 to 100 simulations the trap catches the search as often as a blind guess. Test a budget on positions where you know the answer.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="The share of mistakes stays flat and then drops">
+  <path class="hair" d="M30 106H300M30 16V106" />
+  <path class="s-grad" data-draw="stroke" pathLength="1" d="M40 44 100 40 170 43 230 100 290 105" />
+  <text x="40" y="30">mistakes</text>
+  <text x="190" y="124">more thinking</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="An echo chamber of one">
+A player that only meets itself can agree with itself about nonsense. Its table loses 0.4% of games against a random player and 11% against a perfect one. Keep some random moves, and test against somebody else.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="Two identical faces nodding at each other in a circle">
+  <circle class="ink" cx="75" cy="66" r="26" />
+  <circle class="ink" cx="245" cy="66" r="26" />
+  <path class="ink" d="M64 74q11 9 22 0M234 74q11 9 22 0" />
+  <circle class="fill-ink" cx="67" cy="60" r="2.5" />
+  <circle class="fill-ink" cx="83" cy="60" r="2.5" />
+  <circle class="fill-ink" cx="237" cy="60" r="2.5" />
+  <circle class="fill-ink" cx="253" cy="60" r="2.5" />
+  <path class="s-tool" d="M98 36q62-34 124 0l-9-1M222 36l-3-8M222 96q-62 34-124 0l9 1M98 96l3 8" />
+  <text x="160" y="72" text-anchor="middle">"good!"</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Looking for a referee that does not exist">
+Self-play works because the rules decide who won. A good essay has no such rule. A learned judge can stand in for one, and then the model gets better at the judge, which is not the same as better at essays.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 130" alt="A scale whose judge is drawn with a question mark">
+  <path class="ink" d="M160 44V104M130 104H190M90 44H230" />
+  <path class="ink-2" d="M90 44 72 76H108ZM230 44 212 76H248Z" />
+  <circle class="t-grad" cx="160" cy="24" r="14" />
+  <text class="strong" x="160" y="29" text-anchor="middle">?</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Walk through the four parts of one simulation.
+- Compute which of two moves UCB tries next.
+- Explain what search gives to learning, and learning to search.
+- Say which parts of the recipe carry over to language models, and which do not.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="m10-l03-alphazero-loop"
+  question="Put one round of the AlphaGo Zero recipe in order."
+  steps={[
+    'The network gives a quick opinion of each position',
+    'The search uses that opinion to choose better moves than the network alone',
+    'The search plays both sides until somebody wins',
+    'The network is trained to match the search and to predict the winner',
+  ]}
+  explain="The network guides the search, the search makes the games, and the games train the network. Then the round starts again with a better opinion."
+/>
+
+<Quiz
+  client:visible
+  id="m10-l03-no-curiosity"
+  question="In the first piece, set the curiosity to 0 and let it run. What does the tree look like after 500 simulations?"
+  options={[
+    'Every move gets about the same number of simulations',
+    'Nearly all simulations go to one move, and the others are abandoned after a few tries',
+    'They end up split evenly between the corners and the edges',
+  ]}
+  answer={1}
+  explain="Without the bonus only the average counts. A move whose first random game went badly is never looked at again, however good it is. The tree even stops growing: the search replays the same finished game again and again."
+  explanations={[
+    'That is what a very large c does.',
+    '',
+    'Look at the board: one cell has nearly everything.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m10-l03-why-table-helps"
+  question="With 30 simulations per move, why does the learned table help the search so much?"
+  options={[
+    'Because the table is faster to read than a random game',
+    'Because a random game is a noisy hint, and sometimes a misleading one, while the table already knows how such positions tend to end',
+    'Because the learned table contains the perfect move for every position',
+  ]}
+  answer={1}
+  explain="A handful of random games says little, and even their exact average can point the wrong way, as it does for the corners. A learned value starts out informed."
+  explanations={[
+    'It is faster, but the chart compares equal numbers of simulations, not equal time.',
+    '',
+    'Then it would never lose, and it loses about one game in ten to a perfect player.',
+  ]}
+/>
+
+<Exercise title="A better opponent in the rollouts" difficulty="stretch">
+  Random games miss X's winning reply. Write `careful_rollout`: if the player to move can win at
+  once, it does; otherwise it moves at random. Pass it to `search` as `evaluate` and repeat the
+  trap with 100 simulations. How often does it still pick a corner?
+
+<Fragment slot="hint">
+  Copy `rollout`. Before choosing a random move, look for a `move` with `winner(play(board, move))`
+  equal to `to_move(board)`.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    def careful_rollout(board, player, rng):
+        while (result := winner(board)) is None:
+            wins = [m for m in legal_moves(board) if winner(play(board, m)) == to_move(board)]
+            board = play(board, wins[0] if wins else random_move(board, rng))
+        return 0.5 if result == "draw" else float(result == player)
+    ```
+
+    Over 200 tries it picks a corner 8.5% of the time at 100 simulations, against 34% with random
+    games, and never at 300. The rollout still misses X's quiet reply four times out of five. What it
+    changes is what comes after: X never overlooks a win, so the average over all games now favors
+    the edges, 0.84 to 0.80, where random games favored the corners, 0.58 to 0.55. A little judgment inside the rollout is worth a lot of thinking. That
+    is the first step of the road to AlphaZero, which learns the judgment instead of writing it.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- David Silver and others, _Mastering the game of Go without human knowledge_ (2017), [PDF at Rose-Hulman](https://rose-hulman.edu/class/cs/csse313/schedule/day17/AlphaGoZero.pdf). The AlphaGo Zero paper. Figures 1 and 2 are this lesson, for Go.
+- David Silver and others, _Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm_ (2017), [arXiv:1712.01815](https://arxiv.org/abs/1712.01815). The same recipe for three games, from nothing but the rules.
+- Cameron Browne and others, _A Survey of Monte Carlo Tree Search Methods_ (2012), [PDF](https://turing.iimas.unam.mx/~luis/cursos/IA2022-1/lecturas/SurveyMCTS.pdf). Where UCB in trees comes from, and dozens of variants.
+- DeepSeek-AI, _DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning_ (2025), [arXiv:2501.12948v1](https://arxiv.org/abs/2501.12948v1). The first version, whose section 4.2 is a rare list of things that did not work.

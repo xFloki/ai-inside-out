@@ -1,0 +1,105 @@
+---
+/**
+ * Spread: words beside the picture they explain. A row as wide as a piece,
+ * with the text in one column and a visual in the other. On a phone the two
+ * stack, text first.
+ *
+ *   import { Spread } from '@kit/prose';
+ *
+ *   <Spread>
+ *     Try $w = 1$ and $b = 0$. The line predicts 0, 1 and 2, but the real
+ *     values are 1, 3 and 2.
+ *
+ *     <Fragment slot="visual">
+ *       <FitByHand client:visible />
+ *     </Fragment>
+ *   </Spread>
+ *
+ * The visual can be anything: a piece, a `Sketch`, a `Formula`, a table, a
+ * `CodeFromRepo`. Use it whenever a paragraph talks about something the
+ * reader should be looking at while they read.
+ */
+interface Props {
+  /** Which column is wider: "even" (1:1), "text" (3:2) or "visual" (2:3). */
+  ratio?: 'even' | 'text' | 'visual';
+  /** Put the visual on the left. Alternate sides down a page to give it rhythm. */
+  flip?: boolean;
+  /** Vertical alignment of the two columns. */
+  align?: 'start' | 'center';
+  /** Keep the visual in view while a longer text scrolls past it (wide screens only). */
+  pin?: boolean;
+}
+
+const { ratio = 'even', flip = false, align = 'start', pin = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    'spread',
+    'breakout',
+    `is-${ratio}`,
+    `is-${align}`,
+    { 'is-flip': flip, 'is-pin': pin },
+  ]}
+>
+  <div class="text paper-flow">
+    <slot />
+  </div>
+  <div class="visual paper-flow">
+    <slot name="visual" />
+  </div>
+</div>
+
+<style>
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+    margin-block: var(--sp-6);
+  }
+  .text {
+    max-width: var(--w-text);
+    width: 100%;
+    margin-inline: auto;
+  }
+  .visual {
+    min-width: 0;
+  }
+  /* A piece inside a spread fills its column. */
+  .visual > :global(astro-island) {
+    display: block;
+  }
+
+  @media (min-width: 60rem) {
+    .spread {
+      gap: clamp(var(--sp-5), 4vw, var(--sp-7));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .spread.is-text {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .spread.is-visual {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .spread.is-center {
+      align-items: center;
+    }
+    .text {
+      margin-inline: 0;
+    }
+    .spread.is-flip > .text {
+      order: 2;
+    }
+    .spread.is-flip.is-text {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+    .spread.is-flip.is-visual {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .spread.is-pin > .visual {
+      position: sticky;
+      top: calc(3.5rem + var(--sp-5));
+      align-self: start;
+    }
+  }
+</style>

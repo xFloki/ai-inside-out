@@ -1,0 +1,29 @@
+# Git hooks, installed by `pnpm install` at the repo root (lefthook's postinstall).
+# They format what you staged and run the fast checks on it. The full gate is `pnpm check`,
+# which CI runs; the hook only makes the feedback arrive sooner.
+pre-commit:
+  piped: true
+  commands:
+    1-ruff:
+      glob: '*.py'
+      run: uv run --no-sync ruff check --fix --quiet {staged_files} && uv run --no-sync ruff format --quiet {staged_files}
+      stage_fixed: true
+    2-prettier:
+      glob: '*.{md,json,yml,yaml,mjs,js}'
+      exclude:
+        - 'web/**'
+        - 'docs/PLAN.md'
+        - 'pnpm-lock.yaml'
+      run: pnpm exec prettier --write --ignore-unknown --log-level warn {staged_files}
+      stage_fixed: true
+    3-prettier-web:
+      root: 'web/'
+      glob: '*.{astro,svelte,ts,js,mjs,css,json,md,mdx}'
+      exclude:
+        - 'public/**'
+        - 'pnpm-lock.yaml'
+      run: test ! -x node_modules/.bin/prettier || node_modules/.bin/prettier --write --ignore-unknown --log-level warn {staged_files}
+      stage_fixed: true
+    4-lesson-doctor:
+      run: node scripts/check-lessons.mjs --quiet --files {staged_files}
+      fail_text: 'The lesson doctor found errors in the lessons you staged. Each one says how to fix it.'

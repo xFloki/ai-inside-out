@@ -1,0 +1,358 @@
+---
+title: Text diffusion
+summary: Generating text by iterative unmasking.
+module: m11_beyond_transformers
+order: 2
+block: B17
+level: advanced
+prerequisites:
+  - m04_transformer/l05_build_a_gpt
+status: reviewed
+updated: 2026-12-29
+---
+
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import UnmaskRace from '@lessons/m11_beyond_transformers/l02_text_diffusion/UnmaskRace.svelte';
+import QualityCurve from '@lessons/m11_beyond_transformers/l02_text_diffusion/QualityCurve.svelte';
+import FillGaps from '@lessons/m11_beyond_transformers/l02_text_diffusion/FillGaps.svelte';
+
+A GPT writes like a typewriter: one token after another, and never back. Why should text be written from left to right at all? Here is a model that starts with a line of blanks and fills them in whatever order it likes.
+
+<UnmaskRace client:load />
+
+Both models are the same small <Term id="transformer">transformer</Term>, with 156,637 parameters each. They learned one-line reports from a made-up fantasy game, such as "the archer casts ice on the fire golem."
+
+## The idea in one sentence
+
+<KeyIdea>
+  A masked-diffusion model starts from a line of <span class="k-token">hidden characters</span>, guesses all of them at once, keeps the guesses with the highest <span class="k-prob">probability</span>, and repeats until nothing is hidden.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One round of unmasking"
+      steps={[
+        { label: 'Look', note: 'at the whole line', kind: 'token' },
+        { label: 'Guess', note: 'every hidden character', kind: 'prob' },
+        { label: 'Keep', note: 'only the surest guesses', kind: 'token' },
+      ]}
+      loop="until nothing is hidden"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+You have done this with a crossword. You do not solve it from the top left corner. You fill the easy words first, and every letter you write makes its neighbors easier.
+
+Why not fill everything in one go? Take a game with two spells. Fire melts the ice golem, and ice freezes the fire golem. Hide both words:
+
+<Spread>
+> the archer casts **?** on the **?** golem
+
+Half of the correct sentences say fire, then ice. The other half say ice, then fire. So the best guess for each gap alone is 50/50.
+
+**Both gaps in one round.** Each gap flips its own coin, and neither sees the other. Four results are equally likely, and two of them are wrong.
+
+**One gap per round.** The first gap flips a coin: "fire". The model looks at the line again, now with "fire" in it, and the second gap has only one possible answer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 212" alt="In one round, four pairs of words are equally likely and two are wrong. In two rounds, only the two right pairs can happen.">
+    <text class="strong" x="0" y="16">one round</text>
+    <rect class="t-prob" x="0" y="28" width="164.9" height="28" rx="3" />
+    <rect class="t-prob" x="173.4" y="28" width="164.9" height="28" rx="3" />
+    <rect class="t-grad" x="0" y="62" width="164.9" height="28" rx="3" />
+    <rect class="t-grad" x="173.4" y="62" width="164.9" height="28" rx="3" />
+    <text class="strong" x="82.5" y="46" text-anchor="middle">fire, ice: 25%</text>
+    <text class="strong" x="255.8" y="46" text-anchor="middle">ice, fire: 25%</text>
+    <text class="strong" x="82.5" y="80" text-anchor="middle">fire, fire: 25%</text>
+    <text class="strong" x="255.8" y="80" text-anchor="middle">ice, ice: 25%</text>
+    <text x="169.2" y="110" text-anchor="middle">the lower two are wrong</text>
+    <text class="strong" x="0" y="150">two rounds</text>
+    <rect class="t-prob" x="0" y="162" width="164.9" height="28" rx="3" />
+    <rect class="t-prob" x="173.4" y="162" width="164.9" height="28" rx="3" />
+    <text class="strong" x="82.5" y="180" text-anchor="middle">fire, ice: 50%</text>
+    <text class="strong" x="255.8" y="180" text-anchor="middle">ice, fire: 50%</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+That is the trade. Each round costs one call to the model. Guesses made in the same round cannot see each other, so few rounds are fast and careless, and many rounds are slow and careful.
+
+## Inside
+
+<Walkthrough label="From training to a finished sentence">
+<WalkStep title="Training: hide some, ask for them back">
+Take a correct sentence. Pick a random share between 0% and 100%, and hide that share of its characters. The loss is the usual <Term id="cross-entropy">cross-entropy</Term>, counted only where something was hidden.
+
+The random share is the trick. The model practices with one gap, with a line half gone, and with a line that is entirely blank. Those are all the situations it will meet while it writes. (Image models are trained with <LessonLink id="m09_generative_media/l03_diffusion">numeric noise</LessonLink>, a little per pixel. A letter cannot be 30% noisy, so here whole characters are hidden.)
+
+In the formula, $H$ is the set of hidden characters in all sentences of the batch.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = -\frac{1}{|H|} \sum_{i \in H} \log \kprob{p}(\ktoken{x_i} \mid \text{visible})`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
+      { kind: 'prob', symbol: 'p', text: "the model's probability" },
+      { kind: 'token', symbol: 'x_i', text: 'the character that was there' },
+      { symbol: String.raw`\text{visible}`, text: 'the characters not hidden' },
+    ]}
+  />
+  <CodeFromRepo
+    file="lessons/m11_beyond_transformers/l02_text_diffusion/diffusion.py"
+    region="loss"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The network: a GPT without blinkers">
+A GPT needs a causal mask, because it must not see the character it is about to predict. Here the answer is already hidden in the input, so <Term id="attention">attention</Term> may look both ways. That one flag is the only difference between the two networks in the first piece.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 160" alt="Two attention grids. The left-to-right model sees only the lower triangle. The diffusion model sees the full square.">
+    <text class="strong" x="63.8" y="14" text-anchor="middle">left to right</text>
+    <text class="strong" x="259.2" y="14" text-anchor="middle">diffusion</text>
+    <rect class="hair" fill="none" x="17" y="24" width="93.5" height="110" />
+    <path class="t-attention" d="M17 24V134H110.5Z" />
+    <rect class="t-attention" x="212.5" y="24" width="93.5" height="110" />
+    <rect class="hair" fill="none" x="212.5" y="24" width="93.5" height="110" />
+    <text x="63.8" y="152" text-anchor="middle">only the past</text>
+    <text x="259.2" y="152" text-anchor="middle">everything</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Writing: keep the surest guesses">
+Start with a blank line. In every round the model gives each hidden position a probability for every character, and one character is drawn from each. The draws with the highest probability are written. The rest stay hidden and are guessed again in the next round, with more to go on.
+
+The number of rounds is yours to choose. With 11 rounds, each one writes 4 of the 44 characters. Watch the first rounds in the piece at the top: the surest guesses are spaces at the end, because most sentences are shorter than 44 characters.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m11_beyond_transformers/l02_text_diffusion/diffusion.py"
+    region="sampler"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m11-l02-half-the-rounds"
+  question="With 44 rounds, one per character, 95% of the sentences are correct. How many are still correct with half the rounds?"
+  answer={0.528}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="53%. Two characters that are written in the same round can clash. With 4 rounds it is below 1%."
+/>
+
+<Spread ratio="visual" align="center">
+We let both models write 1,000 sentences and checked each one against the list of all 305 correct ones.
+
+Read both numbers. With 44 rounds diffusion gets 95%, close to the 99% of its left-to-right twin. But its thousand lines hold only 19 different correct sentences, and 94% of the lines are about guards. The twin wrote 281 different ones.
+
+Keeping the surest guesses does that. It favors what is easy to say. Let the same model write at random places instead, and it finds 232 different sentences, with only 56% of the lines correct. Those mistakes are not clashes, because each round writes one character. The model's probabilities are not perfect, and now and then it draws an unlikely letter. Surest first rarely keeps such a draw.
+
+<Fragment slot="visual">
+  <QualityCurve client:visible />
+</Fragment>
+</Spread>
+
+So why is most text still written from left to right? Because every character then sees everything before it, no length has to be fixed in advance, and with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> each call is cheap. On this small language diffusion does not pay off: with as many calls as its twin it is still correct a little less often. What you get for giving it up is a choice of speed, and one thing a plain GPT cannot do: text on the right can decide text on the left.
+
+<FillGaps client:visible />
+
+### Where this stands
+
+As of December 2026, text diffusion is a small, fast-moving branch, not the default. [LLaDA](https://arxiv.org/abs/2502.09992) (2025) trained an 8-billion-parameter model this way and reported results close to a GPT-style model of the same size. Inception's commercial Mercury 2 is reported at about 1,200 tokens per second, and Google and NVIDIA have released open weights ([overview](https://kuleshov-group.github.io/blog/blog/2026/how-to-build-a-diffusion-language-model/)). Most of them write in blocks: left to right between blocks, diffusion inside each one.
+
+## Code
+
+`unmask` returns the line after every round, which is what the first piece plays. Try it:
+
+```bash
+uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.diffusion
+```
+
+It writes one sentence in 8 rounds, fills a gap between fixed words, and writes one line from left to right. The language is a list you can print, which is why "correct" can be measured here and not only judged:
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l02_text_diffusion/sentences.py"
+  region="language"
+/>
+
+### With real libraries
+
+Hiding words and asking for them back is older than text diffusion: it is how BERT was trained in 2018, with a fixed 15% hidden. So any masked language model in Hugging Face Transformers can take our training step. Labels of −100 mean "do not grade this position".
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l02_text_diffusion/with_transformers.py"
+  region="transformers"
+/>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Counting rounds as if they were tokens">
+A round reads the whole line, not one new token. A GPT with a <LessonLink id="m04_transformer/l07_modern_variants">KV cache</LessonLink> only computes the newest position. Fewer calls is not the same as less work.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 110" alt="A GPT call computes one cell of a row. A diffusion round computes every cell of the row.">
+    <text x="0" y="16">one GPT call, with a cache</text>
+    <rect class="t-token" x="0" y="24" width="307.7" height="20" rx="2" />
+    <rect class="f-token" x="309.4" y="24" width="27.2" height="20" rx="2" />
+    <text class="strong" x="153" y="38" text-anchor="middle">cached</text>
+    <text x="0" y="72">one round of diffusion</text>
+    <rect class="f-token" x="0" y="80" width="336.6" height="20" rx="2" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting it to fix its own mistakes">
+In this sampler a written character is final. A bad early guess stays, whatever the rest of the line turns into. Newer samplers may hide a doubtful character again.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 110" alt="The word gate with a wrong letter in it that stays from one round to the next">
+    <text class="strong" x="25.5" y="38">g ? ? ?</text>
+    <path class="ink thin" d="M95.2 34H120.7M115.6 29 120.7 34 115.6 39" />
+    <text class="strong" x="136" y="38">g r ? ?</text>
+    <path class="ink thin" d="M205.7 34H231.2M226.1 29 231.2 34 226.1 39" />
+    <text class="strong" x="246.5" y="38">g r t e</text>
+    <path class="s-grad" d="M151.3 48H161.5M261.8 48H272" />
+    <text x="136" y="76">the "r" was a bad guess,</text>
+    <text x="136" y="94">and nobody takes it back</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting that the length is fixed">
+The canvas has 44 cells before the first word exists. A short sentence has to spend the rest on spaces. Long answers need another plan, such as writing block after block.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 100" alt="A row of cells where the sentence ends early and the remaining cells are blanks">
+    <rect class="t-token" x="0" y="20" width="244.8" height="26" rx="2" />
+    <rect class="hair" fill="none" x="246.5" y="20" width="91.8" height="26" rx="2" />
+    <text class="strong" x="122.4" y="37" text-anchor="middle">one troll guards the exit.</text>
+    <text x="292.4" y="37" text-anchor="middle">18 spaces</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Counting correct sentences and nothing else">
+A model that writes one good sentence a thousand times is 100% correct. Keeping the surest guesses leans that way: the easiest pattern wins again and again. Always measure variety next to quality.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 100" alt="Share of each of the four sentence patterns. Diffusion with 44 rounds puts nearly everything in one, the left-to-right model spreads them evenly." caption="Each bar is one of the four sentence patterns; its height is its share of the 1,000 lines.">
+    <path class="hair" d="M8.5 70H153M187 70H331.5" />
+    <rect class="f-prob" x="17" y="69" width="25.5" height="1" />
+    <rect class="f-prob" x="51" y="69" width="25.5" height="1" />
+    <rect class="f-prob" x="85" y="69" width="25.5" height="1" />
+    <rect class="f-prob" x="119" y="10" width="25.5" height="60" />
+    <rect class="f-prob" x="195.5" y="55" width="25.5" height="15" />
+    <rect class="f-prob" x="229.5" y="54" width="25.5" height="16" />
+    <rect class="f-prob" x="263.5" y="54" width="25.5" height="16" />
+    <rect class="f-prob" x="297.5" y="55" width="25.5" height="15" />
+    <text x="80.8" y="90" text-anchor="middle">surest first</text>
+    <text x="259.2" y="90" text-anchor="middle">left to right</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Describe how a masked-diffusion model is trained, and why the hidden share is random.
+- Write a sentence in rounds: guess everything, keep the surest, repeat.
+- Explain why fewer rounds make more broken sentences, and why correct is not enough.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="m11-l02-one-round"
+  question="Put one round of unmasking in order."
+  steps={[
+    'Run the network once on the whole line, hidden cells included',
+    'Draw one character for every hidden cell from its probabilities',
+    'Rank the draws by the probability the model gave them',
+    'Write the top few and leave the other cells hidden',
+  ]}
+  explain="The draws that are not kept are thrown away. The next round guesses those cells again, from a line that says more."
+/>
+
+<Quiz
+  client:visible
+  id="m11-l02-clash"
+  question="In the first piece, choose 4 rounds. The first sentence comes out as “the lucky arcler has the beuekkyy”. Why are its mistakes mostly single letters inside words that almost exist?"
+  options={[
+    'The model never learned to spell',
+    'Letters of one word were guessed in the same round, without seeing each other',
+    'The model ran out of characters',
+  ]}
+  answer={1}
+  explain="Eleven characters are written per round. Two of them can belong to two different words that both fit, such as “blue” and “red”. With 44 rounds the same weights spell well."
+  explanations={[
+    'The same weights write 95% correct sentences when they get 44 rounds.',
+    '',
+    'All 44 cells are filled in every run. The mistakes are clashes, not missing letters.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m11-l02-both-sides"
+  question="A plain left-to-right model gets “the _____ key opens the green door.” and must fill the gap. What is its problem?"
+  options={[
+    'When it writes the gap, it has not seen “green” yet',
+    'It cannot write words of five letters',
+    'It has fewer parameters than the diffusion model',
+  ]}
+  answer={0}
+  explain="It predicts each character from the ones before it, and the clue comes after. In practice such models are trained on rearranged examples, with the text after the gap moved to the front."
+  explanations={[
+    '',
+    'Length is no obstacle: it writes “golden” in its own sentences.',
+    'Both have 156,637. Only the attention mask and the training differ.',
+  ]}
+/>
+
+<Exercise title="Beat the plain schedule" difficulty="stretch">
+  With 22 rounds the sampler writes 2 characters in each. Is that the best way to spend them? `unmask`
+  takes a `plan`, a list with the number of characters of every round. Write one with a slow start
+  and one with a fast start. Predict which wins, then compare `share_correct` on 1,000 lines.
+
+<Fragment slot="hint">
+  Twenty-two numbers that add up to 44, none of them zero. For example `[1] * 11 + [3] * 11`, and
+  the same list turned around.
+</Fragment>
+
+<Fragment slot="solution">
+  `schedules.py` does it. The even plan gets 53%, the slow start 51% and the fast start 58%. With
+  other seeds the first two swap places, and the fast start stayed ahead every time we tried. Why is
+  not obvious. The first characters written are mostly spaces, so you might hurry only those:
+  `[3] * 2 + even_plan(38, 20)`. Try it. It drops to about 25%.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Subham Sahoo and others, _Simple and Effective Masked Diffusion Language Models_ (2024), [arXiv:2406.07524](https://arxiv.org/abs/2406.07524). The training recipe of this lesson, and why it is a proper bound on the likelihood.
+- Shen Nie and others, _Large Language Diffusion Models_ (2025), [arXiv:2502.09992](https://arxiv.org/abs/2502.09992). LLaDA: the same idea with 8 billion parameters, and the sampler that keeps the surest guesses.
+- Kuleshov Group, _How to Build a Diffusion Language Model_ (2026), [blog post](https://kuleshov-group.github.io/blog/blog/2026/how-to-build-a-diffusion-language-model/). A clear tour of block diffusion, remasking and the open problems, by authors of the first paper.

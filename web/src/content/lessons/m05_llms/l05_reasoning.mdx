@@ -1,0 +1,346 @@
+---
+title: Reasoning
+summary: A model runs a fixed number of steps per token. Thinking tokens, thinking budgets and voting are ways to buy more computation at answer time.
+module: m05_llms
+order: 5
+block: B10
+level: core
+prerequisites: [m04_transformer/l04_transformer_block, m04_transformer/l06_generation]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import ThinkingBudget from '@lessons/m05_llms/l05_reasoning/ThinkingBudget.svelte';
+import VoteOrThink from '@lessons/m05_llms/l05_reasoning/VoteOrThink.svelte';
+
+A ball sits under one of five cups, and the cups trade places 12 times. A small GPT has to say where the ball ends up. Asked for the answer straight away, it is right about 20% of the time, about what a blind guess scores. Allowed to write three notes to itself first, the same model with the same weights is right 98% of the time. Why does writing help a model think?
+
+<ThinkingBudget client:load />
+
+The amber line is where the ball really is. Each large ringed circle is a position the model wrote down, green if right. With no thinking tokens there is one circle, the answer, and it is a guess. With 11 there is a circle after every swap, and the model never loses the ball.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A transformer runs a fixed number of steps, its blocks, per token, so letting it write <span class="k-token">intermediate results</span> before the <span class="k-prob">answer</span> gives it more steps to compute with.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Thinking before answering"
+      steps={[
+        { label: 'Question and notes so far', kind: 'token' },
+        { label: 'One pass', note: 'all blocks, once', kind: 'param' },
+        { label: 'One more written token', note: 'a note, or at the end the answer', kind: 'prob' },
+      ]}
+      loop="once per thinking token"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Play a short game by hand. Three things are given: five cups, a ball under cup 2, and four swaps.
+
+| Swap  | Cups that trade places | Ball is under |
+| ----- | ---------------------- | ------------- |
+| start |                        | 2             |
+| 1     | 1 and 2                | 1             |
+| 2     | 2 and 4                | 1             |
+| 3     | 1 and 3                | 3             |
+| 4     | 4 and 5                | 3             |
+
+The first swap moves the ball to 1. The second does not touch cup 1. The third moves it to 3. The answer is 3.
+
+Notice how you did it. You kept one number, the current position, and updated it four times. Each update needed the result of the one before. Followed one swap at a time, no row can be skipped: change the first swap and every later row may change.
+
+Now imagine 12 swaps and no paper, with one glance allowed. That is what the model faces when it must answer at once. The third column of the table is what the thinking tokens are: the model writes "1", then "1", then "3", and each number it writes is one update it no longer has to carry in its head.
+
+## Inside
+
+<Walkthrough label="From one pass to many">
+<WalkStep title="One token, one pass">
+To produce a token, the model runs its input through its blocks once, bottom to top. The model in the piece has 3 blocks, so the answer token gets 3 rounds of attention and MLP, however long the question is. The chain of swaps has 12 links, each depending on the last, and this model did not learn to follow it in 3 rounds.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 178" alt="Twelve linked swaps at the bottom, three blocks above them, one answer on top">
+    <path class="ink-3" d="M36 142H284" />
+    <path class="s-token" stroke-width="8" d="M36 135v14M58 135v14M80 135v14M102 135v14M124 135v14M146 135v14M168 135v14M190 135v14M212 135v14M234 135v14M256 135v14M278 135v14" />
+    <rect class="t-param s-param" x="90" y="104" width="136" height="20" rx="3" />
+    <rect class="t-param s-param" x="90" y="78" width="136" height="20" rx="3" />
+    <rect class="t-param s-param" x="90" y="52" width="136" height="20" rx="3" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M158 48V28" />
+    <circle class="f-prob" cx="158" cy="18" r="8" />
+    <text x="176" y="22">1 answer</text>
+    <text x="236" y="92">3 blocks</text>
+    <text x="36" y="172">12 swaps</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="A written token re-enters at the bottom">
+When the model writes "5", that token becomes input for the next pass. A result that took the whole stack to compute is now available at the first block. The text is the model's working memory.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="Two stacks of blocks; the output of the first goes down to the input of the second">
+    <rect class="t-param s-param" x="30" y="100" width="90" height="16" rx="3" />
+    <rect class="t-param s-param" x="30" y="78" width="90" height="16" rx="3" />
+    <rect class="t-param s-param" x="30" y="56" width="90" height="16" rx="3" />
+    <rect class="t-param s-param" x="200" y="100" width="90" height="16" rx="3" />
+    <rect class="t-param s-param" x="200" y="78" width="90" height="16" rx="3" />
+    <rect class="t-param s-param" x="200" y="56" width="90" height="16" rx="3" />
+    <circle class="f-token" cx="75" cy="28" r="9" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M88 28H160V146H245V122" />
+    <circle class="f-prob" data-draw="fade" style="--i: 3" cx="245" cy="28" r="9" />
+    <text x="75" y="146" text-anchor="middle">pass 1</text>
+    <text x="258" y="146">pass 2</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="A budget sets how much each pass must do">
+With 3 thinking tokens the model writes 4 tokens in total, the answer included. Twelve swaps shared by 4 tokens are 3 swaps each: $K$ swaps, $s$ per written token.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`s = \frac{K}{\ktoken{m} + 1}`}
+    legend={[
+      { kind: 'token', symbol: 'm', text: 'thinking tokens' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### What a budget buys
+
+This is what the models achieve on 1,000 problems they never saw. The chains are greedy: at every step the model writes its most likely token.
+
+| Thinking tokens $m$ | Swaps per token $s$ | Accuracy, 3 blocks | 2 blocks | 1 block |
+| ------------------- | ------------------- | ------------------ | -------- | ------- |
+| 0                   | 12                  | 19.5%              | 20.0%    | 22.1%   |
+| 1                   | 6                   | 48.4%              | 24.6%    | 21.1%   |
+| 2                   | 4                   | 84.1%              | 41.4%    | 21.6%   |
+| 3                   | 3                   | 98.2%              | 35.2%    | 19.5%   |
+| 5                   | 2                   | 99.9%              | 99.6%    | 27.3%   |
+| 11                  | 1                   | 100%               | 100%     | 87.2%   |
+
+Read the table along its diagonal. The 1-block model needs one written token per swap. The 2-block model manages 2 swaps per token, and the 3-block model manages 3. Below its limit a model does not improve smoothly: the 2-block model does a little worse with 3 thinking tokens than with 2. Depth and thinking tokens are two ways to buy the same thing: sequential steps. Depth is fixed when the model is built. Thinking tokens are chosen when the question is asked. The weights did not change, the number of passes through them did.
+
+### Where the thoughts come from
+
+This model learned to think because its training examples had the positions written out. One model learned all six budgets: a budget token at the start of the prompt says how many positions to write. <Term id="llm">Large language models</Term> get the habit from human text full of worked solutions, which is why adding "think step by step" to a <Term id="prompt">prompt</Term> helps a model that does not already think before it answers (see <LessonLink id="m06_working_with_llms/l05_prompting_claude" />). That is called chain-of-thought prompting. A reasoning model goes further: it is trained, usually with reinforcement learning on problems whose answers can be checked, to write a block of thinking before it answers. As of December 2026, the OpenAI, Anthropic and Google APIs expose this as an effort or thinking level (low, medium, high and so on), and open models such as Qwen3 have an on-off switch in their chat template. It is a looser version of the dial in the piece: it steers how much the model thinks, not an exact number of tokens.
+
+### Think longer, or ask several times?
+
+There is a second way to spend tokens at answer time. Sample several chains with <Term id="temperature">temperature</Term> above zero, so that they differ, and let their answers vote. This is called self-consistency.
+
+<VoteOrThink client:visible />
+
+With 2 thinking tokens, one sampled chain is right 76.9% of the time, less than the 84.1% of the greedy chain, because sampling sometimes picks an unlikely token. Twenty-five sampled chains voting reach 83.7%: 75 tokens to win back what sampling lost. One sampled chain with 3 thinking tokens writes 4 tokens and reaches 94.8%.
+
+A vote helps to the extent that wrong chains disagree with each other while right chains agree. Here many wrong chains agree. In the first piece, go to problem 4, set 2 thinking tokens and let 9 chains vote: all nine choose cup 4, and the ball is under cup 5. A vote cannot add a step that no chain computed. On problems with many different ways to go wrong, such as math word problems, it helps much more. Longer chains and more chains are both test-time compute: computation spent on a question after training is over.
+
+## Code
+
+The task is a few lines. `follow` is the table from the intuition section:
+
+<CodeFromRepo file="lessons/m05_llms/l05_reasoning/shell_game.py" region="task" />
+
+A problem becomes tokens. Look at `target_tokens`: the stride decides how many positions are written, and the last one is always the answer.
+
+<CodeFromRepo file="lessons/m05_llms/l05_reasoning/shell_game.py" region="tokens" />
+
+Thinking is ordinary generation. Look for the line that feeds each written token back in: that is step 2 above.
+
+<CodeFromRepo file="lessons/m05_llms/l05_reasoning/reasoning.py" region="think" />
+
+Self-consistency repeats the prompt, samples, and counts the last token of every chain:
+
+<CodeFromRepo file="lessons/m05_llms/l05_reasoning/reasoning.py" region="vote" />
+
+Train the models and print every number on this page with `uv run python -m lessons.m05_llms.l05_reasoning.reasoning` (roughly 15 minutes the first time on 4 CPU cores, no GPU).
+
+### With real libraries
+
+A real reasoning model has the same switch. Qwen3-0.6B, an open model with 0.6 billion parameters, writes its thoughts between two special tokens when its chat template is rendered with thinking enabled. The course's `LocalLLM` wrapper passes that flag and separates the thoughts from the answer:
+
+<CodeFromRepo file="lessons/m05_llms/l05_reasoning/with_a_real_model.py" region="real" />
+
+Asked "What is 23 + 48 + 19?", it answers 80 with thinking off, after writing 17 tokens. With thinking on it adds the numbers two at a time, writes 342 tokens, and answers 90, which is correct. Same weights, twenty times the tokens, and a different answer.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Reading the thoughts as the reason">
+  The text a model writes while thinking is input for its next pass, not a log of what happened
+  inside. Is a step true, and did it drive the answer? You can check the first. The second is
+  harder: models have been shown to give a tidy chain of reasoning for an answer that was in fact
+  steered by a hint in the prompt. Treat written reasoning as evidence, not as proof.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Thinking about everything">
+Thinking pays when the answer needs steps that depend on each other. A fact the model does not know is not improved by 500 tokens of thought.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="One curve rises with thinking tokens, another stays flat">
+    <path class="hair" d="M40 92H290M40 92V14" />
+    <path class="s-prob" d="M40 84C90 80 110 24 180 20H280" />
+    <path class="ink-3 dashed" d="M40 70H280" />
+    <text x="196" y="36">many steps</text>
+    <text x="196" y="64">one fact</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Voting over a shared mistake">
+Voting works when errors scatter. If most chains make the same mistake, the vote confirms it, as in problem 4 of the first piece.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Left: errors scatter and the right answer has the tallest pile. Right: errors agree and the wrong pile is tallest">
+    <path class="hair" d="M24 82H144M176 82H296" />
+    <rect class="f-prob" x="37" y="30" width="14" height="52" />
+    <rect class="f-prob" x="189" y="66" width="14" height="16" />
+    <rect class="f-grad" x="63" y="68" width="14" height="14" />
+    <rect class="f-grad" x="89" y="58" width="14" height="24" />
+    <rect class="f-grad" x="115" y="68" width="14" height="14" />
+    <rect class="f-grad" x="241" y="24" width="14" height="58" />
+    <text x="44" y="22" text-anchor="middle">right</text>
+    <text x="248" y="16" text-anchor="middle">wrong</text>
+    <text x="84" y="102" text-anchor="middle">scattered</text>
+    <text x="236" y="102" text-anchor="middle">shared</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading the table as a law">
+Depth moves the cliff, and a wider model or longer training may move it too. One swap per block is what these small models learned, not a limit of the architecture.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The same cliff at two positions with an arrow between them">
+    <path class="hair" d="M40 92H290" />
+    <path class="s-param" d="M40 84H150C176 84 176 22 200 22H280" />
+    <path class="s-param dashed" d="M40 84H76C100 84 100 22 126 22H200" />
+    <path class="ink thin" d="M158 54H112M120 48 112 54 120 60" />
+    <text x="204" y="66">these models</text>
+    <text x="30" y="16">more blocks</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the bill">
+Thinking tokens are generated one at a time like any others. 2,000 of them before a 50-token answer take about 40 times longer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A long bar of thinking and a very short bar of answer">
+    <path class="s-token" stroke-width="16" d="M24 46H290" />
+    <path class="s-prob" stroke-width="16" d="M290 46H297" />
+    <text x="24" y="78">2,000 thinking</text>
+    <text x="296" y="78" text-anchor="end">50 answer</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Explain why writing helps a model whose weights do not change.
+- Work out how much each written token must do for a given budget.
+- Say when a longer chain beats a vote, and when voting helps.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m05-l05-budget-two"
+  question="In the first piece, set thinking tokens to 2 and look at problem 3. The model writes two positions and then answers wrong. Which written position is the first wrong one, and why there?"
+  options={[
+    'The first: with 2 thinking tokens the model cannot start',
+    'The answer: the first two written positions are right, the third pass loses the ball',
+    'All three: once a budget is too small every token is a guess',
+  ]}
+  answer={1}
+  explain="Each token covers 4 swaps at this budget, which is at the edge of what 3 blocks can do. Two passes succeed and the third slips. A slip anywhere makes the answer wrong, because every later position builds on it."
+  explanations={[
+    'The first two circles are green: the model tracked the first 8 swaps correctly.',
+    '',
+    'Only the last circle carries a cross. Tokens are not all guesses: at this budget the model is right 84% of the time.',
+  ]}
+/>
+
+<Predict
+  client:visible
+  id="m05-l05-depth"
+  question="A 6-block model is trained the same way on the same game. How accurate is it at 1 thinking token, where each written token must cover 6 swaps?"
+  options={['About 20%, a blind guess', 'About 48%, like 3 blocks', 'Above 80%']}
+  answer={2}
+  explain="Trained with this lesson's code, it scores 83.6%. More blocks give more sequential steps per pass. With no thinking it still scores only 21.7%."
+/>
+
+<Quiz
+  client:visible
+  id="m05-l05-vote"
+  question="You have a budget of 12 written tokens per question. Which choice gives the best accuracy with the 3-block model?"
+  options={[
+    'Twelve chains with no thinking, voting',
+    'Four chains with 2 thinking tokens each, voting',
+    'One chain with 11 thinking tokens',
+  ]}
+  answer={2}
+  explain="One chain with 11 thinking tokens is right 100% of the time. Voting cannot repair chains that never did the computation."
+  explanations={[
+    'Each chain is a blind guess, so the vote is a vote among guesses: about 20%.',
+    'Around 80%: better than one sampled chain, still far below a single longer chain.',
+    '',
+  ]}
+/>
+
+<Exercise title="Find the cheapest budget that still works" difficulty="practice">
+  A thinking token costs time. Using the first piece, find the smallest budget at which the
+  3-block model is right at least 98% of the time, and say how many swaps each written token
+  covers there. Then check your answer in code and repeat it for the 2-block model.
+
+<Fragment slot="hint">
+  `greedy_accuracy(model, problems, stride)` returns the accuracy for one stride, and
+  `load_or_train(n_layer)` gives you each model.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.m05_llms.l05_reasoning.reasoning import greedy_accuracy, make_problems
+    from lessons.m05_llms.l05_reasoning.shell_game import STRIDES, THOUGHTS
+    from lessons.m05_llms.l05_reasoning.train import load_or_train
+
+    problems = make_problems(1000, seed=1)
+    for n_layer in (3, 2):
+        model = load_or_train(n_layer)
+        for stride in STRIDES:
+            print(n_layer, THOUGHTS[stride], greedy_accuracy(model, problems, stride))
+    ```
+
+    The 3-block model reaches 98.2% with 3 thinking tokens (3 swaps per token). The 2-block
+    model needs 5 thinking tokens (2 swaps per token) to reach 99.6%.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Jason Wei and others, _Chain-of-Thought Prompting Elicits Reasoning in Large Language Models_ (2022), [arXiv:2201.11903](https://arxiv.org/abs/2201.11903). The paper that showed worked examples in the prompt make large models much better at multi-step problems.
+- Xuezhi Wang and others, _Self-Consistency Improves Chain of Thought Reasoning in Language Models_ (2022), [arXiv:2203.11171](https://arxiv.org/abs/2203.11171). Sampling several chains and voting, measured on real benchmarks, where it helps more than it does in this lesson's toy.
+- Guhao Feng and others, _Towards Revealing the Mystery behind Chain of Thought: A Theoretical Perspective_ (2023), [arXiv:2305.15408](https://arxiv.org/abs/2305.15408). Proves, under a standard complexity assumption, that transformers of bounded depth cannot solve some problems directly unless they grow enormously with the problem, and that writing intermediate steps removes the obstacle.
+- Miles Turpin and others, _Language Models Don't Always Say What They Think_ (2023), [arXiv:2305.04388](https://arxiv.org/abs/2305.04388). The evidence behind the first pitfall: written reasoning that does not mention what really drove the answer.

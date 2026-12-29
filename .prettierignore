@@ -1,0 +1,10 @@
+# The site has its own Prettier setup (Astro and Svelte plugins); run it from web/.
+web/
+node_modules/
+.venv/
+.cache/
+pnpm-lock.yaml
+uv.lock
+docs/PLAN.md
+*.mdx
+README.md

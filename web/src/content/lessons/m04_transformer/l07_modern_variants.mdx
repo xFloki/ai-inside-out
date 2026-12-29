@@ -1,0 +1,390 @@
+---
+title: Modern variants
+summary: KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context.
+module: m04_transformer
+order: 7
+block: B17
+level: advanced
+prerequisites:
+  - m04_transformer/l06_generation
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import CacheRace from '@lessons/m04_transformer/l07_modern_variants/CacheRace.svelte';
+import SpeedChart from '@lessons/m04_transformer/l07_modern_variants/SpeedChart.svelte';
+import CacheBudget from '@lessons/m04_transformer/l07_modern_variants/CacheBudget.svelte';
+
+The GPT you built reads its whole text again for every single token it writes. The large models of 2026 are still that GPT at heart. What did they change to make it affordable?
+
+<CacheRace client:load />
+
+Four prompt tokens, eight new ones. Both versions write exactly the same tokens. One of them does it with 11 positions of work, the other with 60. (The model is tiny and its weights are random. How fast it runs does not depend on what it has learned.)
+
+## The idea in one sentence
+
+<KeyIdea>
+  Earlier tokens never change their <span class="k-vector">keys and values</span>, so a model can compute them once and keep them, and most modern variants exist to make that memory, or the work around it, smaller.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Generating with a cache"
+      steps={[
+        { label: 'New token', note: 'only this one', kind: 'token' },
+        { label: 'Its q, k, v', note: 'k and v go in the cache', kind: 'vector' },
+        { label: 'Attention', note: 'over the whole cache', kind: 'attention' },
+        { label: 'Next token', note: 'a prediction', kind: 'prob' },
+      ]}
+      loop="one token at a time"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Imagine that you write a letter, and before every word you read the letter again from the top. Your tenth word is no problem. Your thousandth is.
+
+<Spread>
+A plain <LessonLink id="m04_transformer/l05_build_a_gpt">GPT</LessonLink> works that way. To write token 5 it runs 4 positions through the network. To write token 6 it runs 5, and 4 of them are the same as before.
+
+| Call      | Without a cache | With a cache |
+| --------- | --------------- | ------------ |
+| 1         | 4               | 4            |
+| 2         | 5               | 1            |
+| 3         | 6               | 1            |
+| **Total** | **15**          | **6**        |
+
+Why may we reuse the old ones? Because of the causal mask. A token looks only at tokens before it, so nothing that comes later can change its vectors. The key and the value of token 3 are final the moment token 3 has been read.
+
+On our small NumPy model this turns 465 milliseconds per token into 2.9, at a text length of 512 (recorded once, on a cloud CPU).
+
+<Fragment slot="visual">
+  <SpeedChart client:visible />
+</Fragment>
+</Spread>
+
+The catch: the cache has to live somewhere. It grows with every token, and it sits in the most expensive memory of the machine.
+
+## Inside
+
+<Walkthrough label="Five changes to the original transformer">
+<WalkStep title="KV cache: remember keys and values">
+Only the newest token goes through the network. Its query is compared with all stored keys, and mixes all stored values. Its own key and value are added at the end of the lists.
+
+Nothing about the result changes, so every serious model does this. The first call, which reads the whole prompt, is called prefill.
+
+One limit: the text has to fit in the context window. <LessonLink id="m04_transformer/l05_build_a_gpt">The GPT you built</LessonLink> drops its oldest token when the window is full. Then every position shifts, and the whole cache has to be computed again.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
+    region="attention"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Grouped-query attention: share keys and values">
+With $H$ heads, <Term id="attention">multi-head attention</Term> stores $H$ keys and $H$ values per token. Grouped-query attention gives several query heads one common key head and value head. Eight queries per key makes the cache eight times smaller. With one key head for everybody it is called multi-query, which saves the most and tends to cost some quality.
+
+In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what goes in the cache. After that, `repeat` lends each of them to several query heads. The bill for the whole cache:
+
+**2 × key heads × head size × layers × tokens × bytes per number**
+
+The 2 is there because a key and a value are stored.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 122" caption="Top: the query heads. Bottom: what the cache stores." alt="Multi-head attention: four queries with a key each. Grouped-query: four queries share two keys. Multi-query: four queries share one key.">
+    <text class="strong" x="42.5" y="14" text-anchor="middle">multi-head</text>
+    <text class="strong" x="161.5" y="14" text-anchor="middle">grouped</text>
+    <text class="strong" x="280.5" y="14" text-anchor="middle">multi-query</text>
+    <path class="ink-3 thin" d="M9.3 52V98M31.4 52V98M53.5 52V98M75.6 52V98M128.3 52 139.4 98M150.4 52 139.4 98M172.5 52 183.6 98M194.7 52 183.6 98M247.3 52 280.5 98M269.4 52 280.5 98M291.6 52 280.5 98M313.6 52 280.5 98" />
+    <rect class="f-attention" x="1.7" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="23.8" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="45.9" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="68" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="120.7" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="142.8" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="164.9" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="187" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="239.7" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="261.8" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="283.9" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="306" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="1.7" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="23.8" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="45.9" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="68" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="131.8" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="175.9" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="272.8" y="98" width="15.3" height="20" rx="2" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Latent attention: store a summary">
+DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores that. Every head has its own matrices that turn it back into a key and a value.
+
+For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Old keys are never rebuilt: the matrix can be applied to the new query instead, once, and the query then meets the summaries directly.
+
+Another 64 numbers hold a small separate key for the position. <LessonLink id="m04_transformer/l03_position">Rotating</LessonLink> the keys would work too, but it breaks that shortcut: every old key would have to be rebuilt for every new token.
+
+In the bill, these 576 numbers take the place of 2 × 128 key heads × 128 = 32,768. Layers, tokens and bytes stay the same.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{c}} &= \kparam{W_{\text{down}}}\, \mathbf{x} \\[0.3em] \mathbf{k} &= \kparam{W^K_{\text{up}}}\, \kvector{\mathbf{c}} \\[0.3em] \mathbf{v} &= \kparam{W^V_{\text{up}}}\, \kvector{\mathbf{c}} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{c}`, text: 'stored, with a small position key' },
+      { kind: 'param', symbol: 'W', text: 'learned matrices' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Mixture of experts: many MLPs, few at work">
+This one changes the MLP, not the attention. Instead of one large MLP there are many small ones, called experts, and a router picks a few for every token. The model can own a huge number of <Term id="parameter">parameters</Term> and use a small part of them at a time. DeepSeek-V3 has 671 billion and uses 37 billion per token.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l07_modern_variants/variants.py"
+    region="moe"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Flash and linear attention: two cures for the big table">
+Attention compares every token with every other: twice the text, four times the table. Two very different ideas are often confused here.
+
+**Flash attention** gives the same numbers. It works through the table in small tiles that fit in the chip's fastest memory, and never stores the whole table.
+
+**Linear attention** gives different numbers. It drops the softmax, so the whole past can be folded into two running sums of fixed size. That is cheaper and also less precise. It leads straight to <LessonLink id="m11_beyond_transformers/l01_state_space_and_hybrids">state-space models</LessonLink>.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l07_modern_variants/variants.py"
+    region="linear"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Before you switch one of them on in a model, ask whether the answers stay the same:
+
+| Same model, same answers  | A different model, trained that way                            |
+| ------------------------- | -------------------------------------------------------------- |
+| KV cache, flash attention | Grouped-query, latent and linear attention, mixture of experts |
+
+<Predict
+  client:visible
+  id="m04-l07-latent-cache"
+  question="With plain multi-head attention, the cache of a model shaped like DeepSeek-V3 needs about 4,000 GB for one text of a million tokens. How many GB does its latent attention need?"
+  answer={70}
+  explain="It stores 512 + 64 = 576 numbers instead of 32,768, which is 57 times fewer: about 70 GB. That fits on one large card."
+/>
+
+The piece uses the shape of DeepSeek-V3: 61 layers, 128 heads of 128 numbers. Only the latent bar is the real model. The other three show what the same shape would need.
+
+<CacheBudget client:visible />
+
+### Long context is a memory problem
+
+Now you can read an announcement like a mechanic. [DeepSeek-V4](https://arxiv.org/abs/2606.19348), from April 2026, takes a million tokens of context. Its report says that at that length it needs about 10% of the cache of the previous version. The network owns 1.6 trillion parameters and uses 49 billion per token. Cache and experts: the two levers of this lesson.
+
+## Code
+
+The loop of a cached GPT feeds the network the tokens it has not seen yet. Fill in the two blanks.
+
+<FillCode
+  client:visible
+  id="m04-l07-cached-loop"
+  question="Complete the loop so that each call after the first one processes a single token."
+  code={`
+    tokens = list(prompt)
+    unseen = tokens
+    for _ in range(n_new):
+        logits = model({{1}}, caches)
+        tokens.append(int(logits[-1].argmax()))
+        unseen = {{2}}
+  `}
+  blanks={[
+    { accept: ['unseen'], hint: 'The cache already knows the rest.', width: 9 },
+    {
+      accept: ['tokens[-1:]', '[tokens[-1]]'],
+      hint: 'A list with only the newest token.',
+      width: 14,
+    },
+  ]}
+  explain="The first call reads the whole prompt. After that there is one new token per call."
+/>
+
+<Tabs label="Code of the lesson">
+<Tab label="Generate">
+The two branches return the same tokens. Tests check it for 8, 2 and 1 key heads, and compare all the logits too.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
+  region="generate"
+/>
+</Tab>
+<Tab label="Flash attention">
+The softmax needs the largest score of a whole row, but we only see one tile at a time. So we carry a running maximum and correct the sums when it changes.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l07_modern_variants/variants.py"
+  region="tiled"
+/>
+</Tab>
+<Tab label="The memory bill">
+All sizes in the last piece come from here.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
+  region="budget"
+/>
+</Tab>
+<Tab label="With real libraries">
+In Hugging Face Transformers the cache is on by default, and `num_key_value_heads` turns multi-head into grouped-query attention. The cache comes back as `cache` (`past_key_values` in older versions). Here it has 2 key heads for 8 query heads.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l07_modern_variants/with_transformers.py"
+  region="transformers"
+/>
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Expecting the cache to change the answer">
+It is bookkeeping. If your cached model gives other logits than the plain one, beyond rounding, look for a bug. The usual one: positions that restart at 0 for every call.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 90" alt="New token with position 5 is right; with position 0 it is a bug">
+    <rect class="t-vector" x="0" y="14" width="161.5" height="26" rx="3" />
+    <text class="strong" x="80.8" y="31" text-anchor="middle">cached: 0 1 2 3 4</text>
+    <rect class="f-token" x="166.6" y="14" width="25.5" height="26" rx="3" />
+    <text class="strong" x="204" y="31">position 5 ✓</text>
+    <text x="204" y="66">position 0 ✗</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Buying memory for the weights only">
+A model that fits on your card can still fail in the middle of a long chat, because the cache grows with the text and with every user served at once. Plan for both.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 90" alt="A memory bar. The weights take a fixed part, and the cache grows until it hits the limit.">
+    <rect class="t-param" x="0" y="20" width="178.5" height="30" />
+    <rect class="t-vector" x="180.2" y="20" width="127.5" height="30" />
+    <path class="s-grad" d="M307.7 8V62" />
+    <text class="strong" x="89.2" y="39" text-anchor="middle">weights</text>
+    <text class="strong" x="243.9" y="39" text-anchor="middle">cache, growing</text>
+    <text x="307.7" y="80" text-anchor="end">memory full</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Sizing a mixture of experts by its active part">
+“37 billion active” sets the speed. All 671 billion still have to be in memory, because the next token may need any expert.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 90" alt="Eight experts in memory, two of them at work">
+    <rect class="t-param" x="0" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="42.5" y="20" width="35.7" height="28" />
+    <rect class="f-param" x="85" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="127.5" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="170" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="212.5" y="20" width="35.7" height="28" />
+    <rect class="f-param" x="255" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="297.5" y="20" width="35.7" height="28" />
+    <text x="170" y="74" text-anchor="middle">all in memory, two at work for this token</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking a long context for a good memory">
+A context of a million tokens means that the model accepts them. Whether it finds one sentence in the middle is a separate question, and it has to be tested.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 340 90" alt="A very long text with one marked sentence in the middle and a question mark over it">
+    <rect class="t-token" x="0" y="34" width="336.6" height="24" />
+    <rect class="f-token" x="166.6" y="34" width="6.8" height="24" />
+    <text class="strong" x="170" y="24" text-anchor="middle">?</text>
+    <text x="0" y="80">token 1</text>
+    <text x="336.6" y="80" text-anchor="end">token 1,000,000</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Explain why the keys and values of old tokens can be reused.
+- Compute the size of a cache from layers, heads and text length.
+- Tell which variants change the result of attention and which only change the cost.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m04-l07-last-column"
+  question="In the first piece, stop at call 8. How many positions does each version compute in that one call?"
+  options={['60 and 11', '11 and 1', '8 and 8']}
+  answer={1}
+  explain="The text has 11 tokens by then. Without a cache all 11 go through the network again, with a cache only the newest."
+  explanations={[
+    'Those are the totals of all eight calls together.',
+    '',
+    'The call number is not the text length: the prompt had 4 tokens.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m04-l07-same-result"
+  question="Which of these gives a different output from ordinary attention with the same weights?"
+  options={['A KV cache', 'Flash attention', 'Linear attention']}
+  answer={2}
+  explain="Linear attention replaces the softmax with another function, so it is a different model and has to be trained as one."
+  explanations={[
+    'The cache stores numbers that would be computed again, exactly the same.',
+    'It changes the order of the work. The result is the same up to rounding.',
+    '',
+  ]}
+/>
+
+<Exercise title="Your own memory bill" difficulty="practice">
+  A model has 32 layers, 32 query heads of size 128 and 8 key heads. Numbers take 2 bytes. How large
+  is the cache for 32,000 tokens? And for 20 users at once?
+
+<Fragment slot="hint">
+  One token stores a key and a value for every key head, in every layer: `2 * 8 * 128 * 32` numbers.
+</Fragment>
+
+<Fragment slot="solution">
+  65,536 numbers per token, or 131 kB. For 32,000 tokens that is 4.2 GB, and for 20 users 84 GB.
+  The number of query heads does not matter: queries are never stored.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Joshua Ainslie and others, _GQA_ (2023), [arXiv:2305.13245](https://arxiv.org/abs/2305.13245). Grouped-query attention, and how to turn an existing model into one.
+- Tri Dao and others, _FlashAttention_ (2022), [arXiv:2205.14135](https://arxiv.org/abs/2205.14135). Why moving data, not computing, was the slow part.
+- DeepSeek-AI, _DeepSeek-V2_ (2024), [arXiv:2405.04434](https://arxiv.org/abs/2405.04434). Where latent attention was introduced, next to a mixture of experts.
+- Sebastian Raschka, [_The Big LLM Architecture Comparison_](https://magazine.sebastianraschka.com/p/the-big-llm-architecture-comparison). Which open model uses which of these parts, with drawings.

@@ -1,0 +1,16 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*", "scripts/**/*"],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@kit": ["src/kit/index.ts"],
+      "@kit/*": ["src/kit/*"],
+      "@core/*": ["src/lib/core/*"],
+      "@lessons/*": ["src/lessons/*"],
+      "@/*": ["src/*"]
+    },
+    "verbatimModuleSyntax": true
+  }
+}

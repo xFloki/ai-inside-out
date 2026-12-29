@@ -1,0 +1,196 @@
+/*
+ * Design tokens — "paper and instruments".
+ *
+ * Two surfaces:
+ *   paper       the calm page that prose sits on
+ *   instrument  the dark framed panel every interactive piece lives in
+ *
+ * Rule of the system: chrome is monochrome (ink on paper); hue always means
+ * data. The seven --c-* hues each stand for one kind of thing across the whole
+ * course. Components use tokens only, never raw color values.
+ *
+ * Reference: docs/DESIGN.md
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ── Paper ─────────────────────────────────────────────── */
+  --paper: #eeece1;
+  --paper-sunk: #e4e1d3;
+  --paper-raised: #f7f5ee;
+  --ink: #18212b;
+  --ink-2: #47525f;
+  --ink-3: #616b77;
+  --rule: #d0ccbc;
+  --rule-strong: #18212b;
+
+  /* ── Instrument (same in both themes; only the bezel changes) ── */
+  --inst-bg: #0e1519;
+  --inst-panel: #162026;
+  --inst-raised: #1f2c33;
+  --inst-edge: #2c3a42;
+  --inst-ink: #e2ebec;
+  --inst-ink-2: #a3b3b8;
+  --inst-ink-3: #71828a;
+  --inst-grid: rgb(150 195 205 / 0.07);
+  --inst-grid-strong: rgb(150 195 205 / 0.16);
+  --inst-shadow:
+    0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -28px rgb(14 21 25 / 0.7),
+    0 2px 6px rgb(14 21 25 / 0.18);
+
+  /* ── Data palette on an instrument (luminous) ────────────
+     Validated on #0e1519 with the dataviz validator, all pairs:
+     worst color-blind ΔE 9.2 (target ≥ 8), contrast ≥ 4.6:1. */
+  --lum-token: #d1a741; /* text, tokens, raw input */
+  --lum-vector: #6de5f6; /* embeddings, activations, hidden states */
+  --lum-attention: #c754a7; /* attention, connections, retrieval links */
+  --lum-param: #4f82f9; /* weights, parameters */
+  --lum-grad: #e25a2d; /* loss, error, gradients */
+  --lum-prob: #5bf47b; /* probabilities, outputs, predictions */
+  --lum-tool: #c19fe9; /* tools, external systems, agents' actions */
+
+  /* ── Data palette as ink on paper (for words in prose) ─── */
+  --pap-token: #8a5a00;
+  --pap-vector: #00708a;
+  --pap-attention: #a62d88;
+  --pap-param: #2f5fd6;
+  --pap-grad: #bb3006;
+  --pap-prob: #246f3b;
+  --pap-tool: #7334cf;
+
+  /* ── Contextual aliases: what components actually use ─────
+     On the page they resolve to paper values; inside .instrument
+     (and in the dark theme) they resolve to luminous values. */
+  --surface: var(--paper);
+  --surface-raised: var(--paper-raised);
+  --surface-sunk: var(--paper-sunk);
+  --text: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --line: var(--rule);
+  --line-strong: var(--rule-strong);
+  --grid: rgb(24 33 43 / 0.08);
+  --grid-strong: rgb(24 33 43 / 0.18);
+
+  --c-token: var(--pap-token);
+  --c-vector: var(--pap-vector);
+  --c-attention: var(--pap-attention);
+  --c-param: var(--pap-param);
+  --c-grad: var(--pap-grad);
+  --c-prob: var(--pap-prob);
+  --c-tool: var(--pap-tool);
+  /* Sign of a value (diverging scales): negative is cool, positive is warm. */
+  --c-neg: var(--c-param);
+  --c-pos: var(--c-grad);
+  /* Neutral data: context marks that carry no category. */
+  --c-neutral: var(--text-3);
+
+  /* ── Type ──────────────────────────────────────────────── */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body:
+    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Scale: 1.2 minor third on a 18px body, snapped to the classical sizes. */
+  --fs-00: 0.75rem; /* 12 instrument fine print */
+  --fs-0: 0.8125rem; /* 13 instrument labels */
+  --fs-1: 0.9375rem; /* 15 captions, meta */
+  --fs-2: 1.125rem; /* 18 body */
+  --fs-3: 1.3125rem; /* 21 lead, h4 */
+  --fs-4: 1.5rem; /* 24 h3 */
+  --fs-5: 2rem; /* 32 h2 */
+  --fs-6: clamp(2.25rem, 1.6rem + 3vw, 3.5rem); /* h1 */
+  --fs-7: clamp(2.75rem, 1.5rem + 6vw, 5.5rem); /* landing display */
+  --lh-body: 1.62;
+  --lh-tight: 1.12;
+
+  /* ── Space (4px base) ──────────────────────────────────── */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+
+  /* ── Measure ───────────────────────────────────────────── */
+  --w-text: 41rem; /* about 68 characters of body text */
+  --w-piece: 68.75rem; /* 1100px: how far a piece may break out */
+  --w-page: 76rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  /* ── Shape ─────────────────────────────────────────────── */
+  --r-inst: 14px; /* the instrument: the only big radius on the site */
+  --r-ctl: 6px; /* controls inside instruments */
+  --r-chip: 4px; /* chips, cells, code */
+  --r-page: 2px; /* things printed on paper stay nearly square */
+
+  /* ── Motion ────────────────────────────────────────────── */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 240ms;
+
+  --focus: 2px solid var(--text);
+}
+
+/* Dark theme: the page goes dark, instruments stay themselves and gain a lit bezel. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #171c20;
+  --paper-sunk: #111619;
+  --paper-raised: #1e252a;
+  --ink: #e6eaeb;
+  --ink-2: #b1bbc0;
+  --ink-3: #88949b;
+  --rule: #303a41;
+  --rule-strong: #e6eaeb;
+  --grid: rgb(220 235 240 / 0.07);
+  --grid-strong: rgb(220 235 240 / 0.16);
+
+  --inst-bg: #0a0f12;
+  --inst-panel: #121a1f;
+  --inst-raised: #1b272e;
+  --inst-edge: #3a4a53;
+  --inst-shadow:
+    0 1px 0 rgb(255 255 255 / 0.08) inset, 0 0 0 1px rgb(0 0 0 / 0.6),
+    0 28px 56px -28px rgb(0 0 0 / 0.9);
+
+  --c-token: var(--lum-token);
+  --c-vector: var(--lum-vector);
+  --c-attention: var(--lum-attention);
+  --c-param: var(--lum-param);
+  --c-grad: var(--lum-grad);
+  --c-prob: var(--lum-prob);
+  --c-tool: var(--lum-tool);
+}
+
+/* Anything inside an instrument reads the instrument surface, in both themes. */
+.instrument,
+.on-instrument {
+  color-scheme: dark;
+  --surface: var(--inst-bg);
+  --surface-raised: var(--inst-raised);
+  --surface-sunk: var(--inst-panel);
+  --text: var(--inst-ink);
+  --text-2: var(--inst-ink-2);
+  --text-3: var(--inst-ink-3);
+  --line: var(--inst-edge);
+  --line-strong: var(--inst-ink-2);
+  --grid: var(--inst-grid);
+  --grid-strong: var(--inst-grid-strong);
+
+  --c-token: var(--lum-token);
+  --c-vector: var(--lum-vector);
+  --c-attention: var(--lum-attention);
+  --c-param: var(--lum-param);
+  --c-grad: var(--lum-grad);
+  --c-prob: var(--lum-prob);
+  --c-tool: var(--lum-tool);
+  --c-neg: var(--c-param);
+  --c-pos: var(--c-grad);
+  --c-neutral: var(--text-3);
+  --focus: 2px solid var(--inst-ink);
+}

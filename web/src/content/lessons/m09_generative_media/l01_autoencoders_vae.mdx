@@ -1,0 +1,365 @@
+---
+title: Autoencoders and VAEs
+summary: Squeeze an image into two numbers and draw it back. A VAE arranges those numbers so that almost any point you pick decodes to something plausible.
+module: m09_generative_media
+order: 1
+block: B12
+level: core
+prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import LatentExplorer from '@lessons/m09_generative_media/l01_autoencoders_vae/LatentExplorer.svelte';
+import EncodeDecode from '@lessons/m09_generative_media/l01_autoencoders_vae/EncodeDecode.svelte';
+
+A handwritten digit is 784 pixel values. Can two numbers hold enough of it to draw it back? And if you pick two numbers that no digit ever produced, what does the network draw?
+
+<LatentExplorer client:load />
+
+Every decoded image is computed from the two numbers under the green ring, in your browser. The dashed rings mark 1, 2 and 3 standard deviations of a **standard normal**, written N(0, I): each number is drawn on its own from a bell curve centered at 0 with standard deviation 1. Almost everywhere inside the rings you get a digit, or a blend of two neighbors. The plain autoencoder's map looks very different.
+
+## The idea in one sentence
+
+<KeyIdea>
+  An autoencoder squeezes each <span class="k-token">input</span> into a <span class="k-vector">few numbers</span> and <span class="k-prob">rebuilds</span> it from them; a VAE also packs those numbers into a bell curve around zero, so that points sampled there decode to something plausible.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="An image goes through an autoencoder"
+      steps={[
+        { label: 'Image', note: '784 pixels', kind: 'token' },
+        { label: 'Encoder', note: 'what matters most?' },
+        { label: 'Code', note: '2 numbers', kind: 'vector' },
+        { label: 'Decoder', note: 'draws from the code', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Take one image from the MNIST test set, a handwritten 7. It is 28 × 28 pixels, so 784 numbers between 0 and 1.
+
+An **autoencoder** is two networks trained together. The **encoder** reads the 784 pixels and outputs a short list of numbers, the **code**. The **decoder** reads only the code and outputs 784 pixels again. The <Term id="loss">loss</Term> compares the output with the input. Nobody labels anything: the image is its own target.
+
+The code here has two numbers, so the decoder must rebuild the image from a 392 times smaller description. The only way to do well is to spend those two numbers on what matters most: which digit it is, how it leans, how wide it is.
+
+Follow one digit through both models. The VAE adds a little random noise, $\boldsymbol{\varepsilon}$, to its code, and pays an extra cost called KL; the next section explains both.
+
+<EncodeDecode client:visible />
+
+For the 7, the plain autoencoder's code is $(-9.52, 8.87)$. The VAE describes the same 7 with a center $\boldsymbol{\mu} = (-1.43, 0.93)$ and a small spread $\boldsymbol{\sigma} = (0.058, 0.042)$, then draws the code from around that center. Both rebuilt images are a soft, generic 7: two numbers cannot hold the exact pen stroke. Sometimes they even lose which digit it was: pick the 5, and both models draw something closer to a 4 or a 9.
+
+The plane of all possible codes is the **latent space**, and the first piece is a map of it. "Latent" means hidden: these numbers are not in the data, the network invented them.
+
+## Inside
+
+Both models trained for 30 epochs on the 60,000 training digits, about two minutes each on a CPU. Here $\mathbf{z}$ is the code, not the logits of earlier lessons.
+
+<Walkthrough label="From an autoencoder to a VAE">
+<WalkStep title="The loss compares the image with its copy">
+The encoder and decoder are two small <Term id="mlp">MLPs</Term>. The decoder's last layer gives one <Term id="logit">logit</Term> per pixel, a sigmoid turns it into a brightness between 0 and 1, and the loss is the <Term id="cross-entropy">cross-entropy</Term> between each output pixel $\hat{x}_i$ and the input pixel $x_i$, added up over the image. Here $\log$ is the natural logarithm.
+
+The piece above shows it for the 7: 92.1 for the plain autoencoder and 87.8 for the VAE. Averaged over the 10,000 test digits, the plain autoencoder does slightly better, at 133.6.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} &\kgrad{\mathcal{L}_{\text{rec}}} = -\sum_{i=1}^{784} \big[ \, \ktoken{x_i} \log \kprob{\hat{x}_i} \\ &\quad + (1 - \ktoken{x_i}) \log (1 - \kprob{\hat{x}_i}) \, \big] \end{aligned}`}
+    legend={[
+      { kind: 'token', symbol: 'x_i', text: 'pixel in' },
+      { kind: 'prob', symbol: String.raw`\hat{x}_i`, text: 'pixel out' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The plain autoencoder’s map has no plan">
+Nothing in that loss says where codes should go. Switch the first piece to the plain autoencoder: the codes run from −26 to 24, in streaks with empty space between them. To generate a new digit you must pick a code, and you do not know where the good ones are. If you sample from a standard normal $\mathcal{N}(0, I)$, the dashed ring, you land in the crowded middle. Most of these samples still look like digits. What goes wrong is which ones: of 10,000 samples, 0.2% fall nearest to a 1 and 2.9% nearest to a 7, although each makes up about a tenth of the data.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 200" alt="Codes in long streaks with empty gaps, and a small dashed circle in the crowded middle">
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M190 96 60 30" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M196 108 120 184" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M210 92 330 24" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M212 104 350 150" />
+    <circle class="s-prob dashed" cx="202" cy="100" r="22" />
+    <text x="232" y="96">you sample here</text>
+    <text x="20" y="120">nothing here</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="A VAE encodes each image as a cloud">
+The encoder of a **variational autoencoder** outputs two things per dimension: a center $\boldsymbol{\mu}$ and a spread $\boldsymbol{\sigma}$ for its cloud. The code is a random draw from it, one dimension at a time.
+
+With the 7 and $\boldsymbol{\varepsilon} = (1, -0.5)$: $\mathbf{z} = (-1.434 + 0.058 \cdot 1,\; 0.925 + 0.042 \cdot (-0.5)) = (-1.376, 0.904)$. The decoder must now rebuild the 7 from any point of the cloud, so nearby codes are forced to decode to similar images. Writing the draw this way, with the randomness $\boldsymbol{\varepsilon}$ coming from outside, is the **reparameterization trick**: $\mathbf{z}$ is an ordinary function of $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$, and <Term id="backpropagation">backpropagation</Term> can pass through it.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{gathered} \kvector{\mathbf{z}} = \boldsymbol{\mu} + \boldsymbol{\sigma} \cdot \boldsymbol{\varepsilon} \\ \boldsymbol{\varepsilon} \sim \mathcal{N}(0, I) \end{gathered}`}
+    legend={[{ kind: 'vector', symbol: String.raw`\mathbf{z}`, text: 'the code' }]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py" region="reparameterize" />
+</Fragment>
+</WalkStep>
+<WalkStep title="A penalty keeps the clouds near the origin">
+Left alone, the encoder would shrink every $\boldsymbol{\sigma}$ to zero and be a plain autoencoder again. The second term of the loss measures how far each cloud is from the standard normal, with the Kullback–Leibler divergence.
+
+It is zero only when $\mu = 0$ and $\sigma = 1$. Each $\mu_j^2$ pulls centers toward the origin, and $-\log \sigma_j^2$ punishes clouds that are too narrow. For the 7 the two dimensions cost $3.37 + 3.09 = 6.46$, most of it for being so narrow: in the first, with $\sigma = 0.058$, the part $\frac{1}{2}(-\log \sigma^2)$ alone is 2.84 of the 3.37.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}_{\text{KL}}} = \frac{1}{2} \sum_{j=1}^{2} \big( \mu_j^2 + \sigma_j^2 - 1 - \log \sigma_j^2 \big)`}
+    legend={[{ kind: 'grad', symbol: String.raw`\mathcal{L}_{\text{KL}}`, text: 'the cost of the cloud' }]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py" region="loss" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m09-l01-kl-of-seven"
+  question="An encoder gets lazy and outputs `μ = 0` and `σ = 1` for every image, in both dimensions. What is the KL term then?"
+  answer={0}
+  tolerance={0.01}
+  explain="Each dimension costs ½ (0 + 1 − 1 − log 1) = 0. The penalty is as low as it can be, and the code says nothing about the image. Only the reconstruction loss keeps the encoder from doing this."
+/>
+
+### Two terms that pull against each other
+
+The VAE minimizes $\mathcal{L}_{\text{rec}} + \mathcal{L}_{\text{KL}}$. Reconstruction wants clouds far apart and tiny, so digits do not get confused. The KL term wants them all on top of each other at the origin. The compromise is the map you explored: many small clouds packed side by side. Together, their centers have a standard deviation of 1.02 and 1.05 along the two axes, close to the 1 of a standard normal.
+
+That is the answer to the opening question. In the VAE, nearly all codes lie where $\mathcal{N}(0, I)$ samples, so two numbers drawn from it can reach all ten digits: each is the nearest one for between 6.8% and 13.5% of the samples. Some samples are still blends of two neighbors. The price is small here: the test reconstruction loss goes from 133.6 to 135.0, or 134.0 if you decode $\boldsymbol{\mu}$ without the noise.
+
+## Code
+
+The model is an encoder with two output heads and a decoder. Look for `variational`, the only switch between the two models: here it adds the noise, and in the training loop it adds the KL term to the loss.
+
+<CodeFromRepo file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py" region="model" />
+
+The network outputs $\log \sigma^2$ instead of $\boldsymbol{\sigma}$, so that any real number is a valid output. Turn that into a code:
+
+<FillCode
+  client:visible
+  id="m09-l01-draw"
+  question="Complete the draw of `z`. The encoder gave `mu` and `log_var`, the logarithm of σ²."
+  code={`
+    sigma = torch.exp({{1}} * log_var)
+    eps = torch.randn_like(mu)
+    z = mu + {{2}}
+  `}
+  blanks={[
+    { accept: ['0.5', '1 / 2', '(1 / 2)', '.5'], hint: 'σ is the square root of σ².', width: 6 },
+    { accept: ['sigma * eps', 'eps * sigma'], hint: 'Scale the noise by the spread.', width: 13 },
+  ]}
+  explain="Half of log σ² is log σ, and `exp` undoes the logarithm. The noise is scaled by the spread and moved to the center."
+/>
+
+In the loss, `beta` weighs the KL term; 1 is the standard VAE.
+
+Once trained, the decoder is three matrix multiplications. This NumPy function is what the page runs, ported line for line to TypeScript and tested against it:
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py"
+  region="decode_numpy"
+/>
+
+Run `uv run python -m lessons.m09_generative_media.l01_autoencoders_vae.vae` for a five-second version on 8 × 8 digits.
+
+### With real libraries
+
+`torch.distributions` has both pieces. `rsample()` is the reparameterized draw, and `kl_divergence` knows the closed form for two normal distributions. The tests check that it matches the hand-written formula.
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l01_autoencoders_vae/with_libraries.py"
+  region="torch_distributions"
+/>
+
+Image generators use the same idea at a larger size: a convolutional VAE that turns a picture into a small grid of latent numbers. <LessonLink id="m09_generative_media/l04_latent_diffusion" /> builds on it.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="The KL term wins and the code goes dead">
+  If the KL term is weighted too heavily, the encoder outputs $\mu = 0$, $\sigma = 1$ for every
+  image and the decoder learns to ignore the code. This is posterior collapse. On the 8 × 8 digits,
+  `beta=8` gives codes with a standard deviation of 0.01 and the same blurry image for every input.
+  Watch the KL value during training: near zero means collapse.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Expecting sharp images">
+A point of the latent space must stand for every image encoded near it, and the best single answer to “one of these” is their average. Blur is what this loss asks for, not a bug.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three sharp strokes at slightly different angles become one wide soft stroke">
+    <path class="s-token" d="M50 100 80 24" />
+    <path class="s-token" d="M100 100 118 24" />
+    <path class="s-token" d="M150 100 154 24" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M190 62H246M238 55 246 62 238 69" />
+    <path class="t-prob" d="M290 100 312 24H342L332 100Z" />
+    <path class="s-prob thin" d="M311 100 327 24" />
+    <text x="284" y="122">average</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Sampling from a plain autoencoder">
+It reconstructs slightly better, and single samples can look fine, but you do not know where its codes live, so some digits almost never appear: here, the 1s. Use it to compress, not to generate.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Half of the codes lie in or near the circle where samples are drawn, and two groups lie far away">
+    <circle class="s-prob dashed" cx="200" cy="62" r="22" />
+    <circle class="f-vector" cx="50" cy="30" r="4" />
+    <circle class="f-vector" cx="58" cy="54" r="4" />
+    <circle class="f-vector" cx="330" cy="96" r="4" />
+    <circle class="f-vector" cx="346" cy="104" r="4" />
+    <circle class="f-vector" cx="338" cy="84" r="4" />
+    <circle class="f-vector" cx="190" cy="72" r="4" />
+    <circle class="f-vector" cx="212" cy="54" r="4" />
+    <circle class="f-vector" cx="228" cy="66" r="4" />
+    <circle class="f-vector" cx="174" cy="60" r="4" />
+    <circle class="f-vector" cx="202" cy="42" r="4" />
+    <circle class="f-vector" cx="66" cy="40" r="4" />
+    <circle class="f-vector" cx="196" cy="56" r="4" />
+    <circle class="f-vector" cx="206" cy="70" r="4" />
+    <text x="162" y="112">samples</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading meaning into the axes">
+Which digit lands where depends on the random starting weights. Train again with another seed and the map is rotated and rearranged.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The same three groups of codes in two maps, in different places">
+    <path class="hair" d="M200 12V118M20 65H180M100 14V116M220 65H380M300 14V116" />
+    <text class="strong" x="56" y="44">1</text>
+    <text class="strong" x="140" y="50">7</text>
+    <text class="strong" x="118" y="102">0</text>
+    <text class="strong" x="336" y="98">1</text>
+    <text class="strong" x="250" y="96">7</text>
+    <text class="strong" x="262" y="42">0</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing a summed loss with an averaged one">
+Here both terms are summed per image. If you average the reconstruction over 784 pixels and keep the KL summed, the KL term becomes 784 times stronger and the model collapses.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A scale tipped to one side by the KL term">
+    <path class="ink-2" d="M200 112V60M170 112H230" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M90 34 310 86" />
+    <circle class="s-prob" cx="90" cy="22" r="8" />
+    <circle class="f-grad" cx="310" cy="62" r="22" />
+    <text x="110" y="22">average</text>
+    <text x="340" y="66">sum</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Follow an image through the encoder, the code and the decoder.
+- Say why sampling from a plain autoencoder gives the wrong mix of digits.
+- Draw a code from a center and a spread, and say why it is written that way.
+- Name the two terms of the VAE loss and what each one wants.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m09-l01-gap"
+  question="In the first piece, switch to the plain autoencoder and press Sample several times. Where do the samples land, and why does that matter?"
+  options={[
+    'All over the map, so every digit is equally likely',
+    'In a small region at the center, so digits whose codes are far away are almost never generated',
+    'Outside the map, so the decoder cannot draw anything',
+  ]}
+  answer={1}
+  explain="N(0, I) reaches about 3 units from the origin, and this model's codes spread over more than 20. The 1s sit around z1 = −13: a standard normal sample is nearest to a 1 only 0.2% of the time."
+  explanations={[
+    'The samples stay inside the dashed ring, a small part of this map.',
+    '',
+    'The decoder always draws something. The samples are inside the map, in its crowded middle, but far from nearly all the 1s.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l01-reparam"
+  question="Why is z computed as μ + σ·ε instead of asking a random number generator for a sample from N(μ, σ²)?"
+  options={[
+    'It is faster to compute',
+    'It makes z a plain function of μ and σ, so gradients can reach the encoder',
+    'It makes the samples less random',
+  ]}
+  answer={1}
+  explain="Both give the same distribution. Written as μ + σ·ε, the randomness is an input, and the derivative of z with respect to μ is 1 and with respect to σ is ε."
+  explanations={[
+    'Speed is the same. The point is what backpropagation can pass through.',
+    '',
+    'The distribution of z is identical in both cases.',
+  ]}
+/>
+
+<Exercise title="Turn the KL knob" difficulty="practice">
+  The `train` function takes `beta`, the weight of the KL term. Train on the 8 × 8 digits with
+  `beta` set to 0, 1 and 8, and print the standard deviation of the codes each time. Predict the
+  three results before you run it.
+
+<Fragment slot="hint">
+  Use `load_small_digits()`, `VAE(n_pixels=64)` and `train(model, images, epochs=60, batch_size=64,
+  beta=...)`. Encode all images with `model.encode` and take `mu.std(dim=0)`.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    import torch
+    from lessons.common.seeds import seed_everything
+    from lessons.m09_generative_media.l01_autoencoders_vae.vae import (
+        VAE, load_small_digits, train,
+    )
+
+    images, _ = load_small_digits()
+    for beta in (0.0, 1.0, 8.0):
+        seed_everything(0)
+        model = VAE(n_pixels=64)
+        history = train(model, images, epochs=60, batch_size=64, beta=beta)
+        with torch.no_grad():
+            mu, _ = model.encode(torch.from_numpy(images))
+        print(beta, round(history[-1]["recon"], 2), mu.std(dim=0).numpy().round(2))
+    ```
+
+    With `beta=0` the codes spread out (standard deviation 3.66 and 4.42) and the reconstruction
+    loss is the lowest, 19.64: this is a plain autoencoder with noise it has learned to switch
+    off. With `beta=1` the codes match the standard normal (0.97 and 0.98) at a loss of 21.98.
+    With `beta=8` the codes collapse to the origin (0.01 and 0.00) and the loss rises to 27.16.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Diederik Kingma and Max Welling, _Auto-Encoding Variational Bayes_ (2013), [arXiv:1312.6114](https://arxiv.org/abs/1312.6114). The paper that introduced the VAE and the reparameterization trick.
+- Carl Doersch, _Tutorial on Variational Autoencoders_ (2016), [arXiv:1606.05908](https://arxiv.org/abs/1606.05908). Derives the loss from the probability of the data, which this lesson skipped, with little background assumed.
+- Irina Higgins and others, _beta-VAE: Learning Basic Visual Concepts with a Constrained Variational Framework_ (ICLR 2017), [openreview.net](https://openreview.net/forum?id=Sy2fzU9gl). What changes when the KL term gets a weight other than 1.
+- Robin Rombach and others, _High-Resolution Image Synthesis with Latent Diffusion Models_ (2022), [arXiv:2112.10752](https://arxiv.org/abs/2112.10752). Where the VAE went next: as the compressor in front of a diffusion model.

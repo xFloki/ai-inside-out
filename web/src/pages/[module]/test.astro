@@ -1,0 +1,100 @@
+---
+/**
+ * The test at the end of a module: /<module-slug>/test/.
+ *
+ * A module gets this page when at least one of its lessons that is built has a
+ * `web/src/lessons/<module>/<lesson>/questions.ts` (see @kit/exercises/questions).
+ * Search does not index it: only pages with data-pagefind-body are indexed.
+ */
+import Base from '@/layouts/Base.astro';
+import ModuleTest from '@kit/exercises/ModuleTest.svelte';
+import { PASS_SHARE_LABEL, passMark, type ModuleQuestion } from '@kit/exercises/module-test';
+import { getCourse, getModuleQuestions, type CourseModule } from '@/lib/course';
+import { moduleNumber, type ModuleSpec } from '@/data/curriculum';
+import { href, moduleHref, slugPart } from '@core/paths';
+
+export async function getStaticPaths() {
+  const course = await getCourse();
+  const pages = [];
+  for (const [i, m] of course.entries()) {
+    const questions = await getModuleQuestions(m.spec.id);
+    if (questions.length === 0) continue;
+    // After a pass the learner goes on to the next module that has something to read.
+    const next = course.slice(i + 1).find((later) => later.availableCount > 0);
+    pages.push({
+      params: { module: slugPart(m.spec.id) },
+      props: { module: m, questions, next: next?.spec },
+    });
+  }
+  return pages;
+}
+
+interface Props {
+  module: CourseModule;
+  questions: ModuleQuestion[];
+  next?: ModuleSpec;
+}
+const { module: m, questions, next } = Astro.props;
+// Two digits, as the module is numbered everywhere else on the site.
+const number = moduleNumber(m.spec.id);
+const count = questions.length;
+const lessons = new Set(questions.map((q) => q.lessonId)).size;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+---
+
+<Base
+  title={`Module ${number} test: ${m.spec.title}`}
+  description={`Test yourself on module ${number}, ${m.spec.title}: ${plural(count, 'question')} from its lessons, checked in your browser.`}
+>
+  <div class="page test-page" data-module={m.spec.id} data-pagefind-ignore="all">
+    <header class="head">
+      <p class="crumb">
+        <a href={moduleHref(m.spec.id)}>
+          Module {number}, {m.spec.title}
+        </a>
+      </p>
+      <h1>
+        Module {number} test: {m.spec.title}
+      </h1>
+      <p class="lead">
+        {plural(count, 'question')} from {plural(lessons, 'lesson')} of this module.{' '}
+        {passMark(count) === count
+          ? `You pass with all ${count} right.`
+          : `You pass with ${PASS_SHARE_LABEL} right, which is ${passMark(count)} of ${count}.`}{' '}
+        Your answers and your score stay in this browser.
+      </p>
+    </header>
+
+    <ModuleTest
+      client:load
+      moduleId={m.spec.id}
+      questions={questions}
+      nextHref={next && moduleHref(next.id)}
+      nextTitle={next && `Module ${moduleNumber(next.id)}, ${next.title}`}
+      courseHref={href('/') + '#course'}
+    />
+  </div>
+</Base>
+
+<style>
+  .test-page {
+    max-width: var(--w-text);
+  }
+  .head {
+    padding-block: var(--sp-7) var(--sp-6);
+  }
+  .crumb {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+    margin-bottom: var(--sp-4);
+  }
+  .crumb a {
+    color: var(--ink-2);
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+</style>

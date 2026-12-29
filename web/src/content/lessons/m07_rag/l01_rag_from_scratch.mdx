@@ -1,0 +1,385 @@
+---
+title: RAG from scratch
+summary: A model cannot know a handbook it never read. Follow one question through chunking, embedding, retrieval and generation, over a real index, and see what changes in the answer.
+module: m07_rag
+order: 1
+block: B05
+level: core
+prerequisites:
+  - m00_start_here/l02_math_you_need
+  - m03_text_to_numbers/l03_sentence_embeddings
+  - m06_working_with_llms/l01_prompting
+status: reviewed
+updated: 2026-12-29
+---
+
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import RagPipeline from '@lessons/m07_rag/l01_rag_from_scratch/RagPipeline.svelte';
+import HitRate from '@lessons/m07_rag/l01_rag_from_scratch/HitRate.svelte';
+
+A language model has never read your documents. Ask it about them anyway and it answers, fluently and wrongly. How do you get an answer that comes from the documents instead? Below, a small model is asked about a handbook it has never seen, with and without help.
+
+<RagPipeline client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+<Term id="rag">Retrieval-augmented generation</Term> (RAG) finds the few <span class="k-token">pieces of your documents</span> that are <span class="k-vector">closest in meaning</span> to the question, pastes them into the prompt, and lets the model <span class="k-prob">answer from that text</span>.
+
+<Fragment slot="visual">
+  <Pipeline
+    label="Retrieval-augmented generation in four stages"
+    steps={[
+      { label: 'Embed', note: 'question to vector', kind: 'vector' },
+      { label: 'Retrieve', note: '4 of 100 chunks', kind: 'attention' },
+      { label: 'Augment', note: 'paste into the prompt', kind: 'token' },
+      { label: 'Generate', note: 'read, then answer', kind: 'prob' },
+    ]}
+  />
+</Fragment>
+</KeyIdea>
+
+## Intuition: an open-book exam
+
+The documents here are the handbook of Skerra Station, a marine research station that does not exist. We wrote its 24 pages for this course (in British English, as its imaginary authors would), so no model has seen them in training. Lucky guesses aside, a correct answer has to come from the text.
+
+<Tiles>
+<Tile title="Closed book">
+Ask the model what fault code E-417 means, and it says: "a communication error between the station's main computer and its external data transmission system." That is a <Term id="hallucination">hallucination</Term>. A model writes likely text whether or not it has the facts, so it reads well and it is invented.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="A question goes straight into the model, and an invented answer comes out">
+    <text x="10" y="54" class="strong">E-417?</text>
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M64 50H112" />
+    <rect class="ink" x="116" y="28" width="82" height="44" rx="6" />
+    <text x="157" y="54" text-anchor="middle">model</text>
+    <path class="s-grad dashed" data-draw="fade" style="--i: 1" d="M202 50H238" />
+    <text x="244" y="54" data-draw="fade" style="--i: 2">invented</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Open book">
+Put the right page in front of the model, and it reads the answer off the page: E-417 means the generator failed to start. The model did not learn anything new. It only had something to read.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="The question and the right page go into the model together, and the answer comes out">
+    <text x="10" y="34" class="strong">E-417?</text>
+    <rect class="t-token s-token" x="12" y="48" width="42" height="42" rx="3" />
+    <path class="s-token" d="M20 60H46M20 69H46M20 78H36" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M64 30 112 44" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M60 70 112 56" />
+    <rect class="ink" x="116" y="28" width="82" height="44" rx="6" />
+    <text x="157" y="54" text-anchor="middle">model</text>
+    <path class="s-prob" data-draw="fade" style="--i: 1" d="M202 50H238" />
+    <text x="244" y="54" data-draw="fade" style="--i: 2">read off</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+The hard part is finding the right page, and matching words is not reliable. The question "How much has the ocean heated up near the station?" shares no important word with the text that answers it: "the surface water has warmed by 1.1 degrees".
+
+<Spread align="center">
+Embeddings help here. An <Term id="embedding">embedding</Term> model turns a text into a vector, and texts with similar meanings get vectors that point in similar directions.
+
+Take three chunks with made-up vectors of two numbers: $[1, 0]$, $[0, 1]$ and $[0.6, 0.8]$. A question with the vector $[1, 0]$ scores each chunk by the <Term id="dot-product">dot product</Term>: $1.0$, $0.0$ and $0.6$. Keep the best two: the first and the third.
+
+The real pipeline does the same with 100 chunks and 384 numbers each: for the ocean question, the chunk about the warming water scores 0.594 and the runner-up 0.455.
+
+<Fragment slot="visual">
+  <Sketch
+    viewBox="0 0 320 190"
+    alt="Three chunk vectors as arrows from one point; the question points the same way as chunk 1, a little away from chunk 3 and at a right angle to chunk 2"
+    caption="The question points along chunk 1, partly along chunk 3, and at a right angle to chunk 2."
+  >
+    <path class="hair" d="M40 160H300M40 160V12" />
+    <path class="s-vector dashed" data-draw="fade" d="M40 166H196" />
+    <text x="204" y="180">question</text>
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 160H180" />
+    <circle class="f-vector" cx="180" cy="160" r="5" />
+    <text x="190" y="152">chunk 1: 1.0</text>
+    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M40 160V20" />
+    <circle class="f-vector" cx="40" cy="20" r="5" />
+    <text x="52" y="24">chunk 2: 0.0</text>
+    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M40 160 124 48" />
+    <circle class="f-vector" cx="124" cy="48" r="5" />
+    <text x="134" y="52">chunk 3: 0.6</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+## Inside: four steps
+
+<Walkthrough label="The four steps of RAG">
+<WalkStep title="Chunk the documents">
+A whole page is too coarse to retrieve: most of it is about something else. So you cut every document into <Term id="chunk">chunks</Term>, here windows of 80 words in which neighbors share 20. The overlap keeps a sentence of up to 20 words that falls on a boundary whole in at least one chunk; a longer one can still be cut.
+
+The 24 pages become 100 chunks. This happens once, before any question. In the code, `re.finditer` keeps the character offsets of every word, so a chunk is an exact slice of its document.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m07_rag/l01_rag_from_scratch/rag.py" region="chunk" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Embed every chunk">
+The model `all-MiniLM-L6-v2` turns each chunk into a vector $\mathbf{e}_i$ of 384 numbers, scaled to length 1. The 100 vectors, stacked into a matrix $E$ of shape `(100, 384)`, are the entire index. When a question arrives, the same model turns it into a vector $\mathbf{q}$.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 164" alt="A tall matrix E with one row per chunk, above the question vector q, which is as long as one row; one row is marked as chunk i">
+    <rect class="t-vector s-vector" x="40" y="16" width="170" height="104" rx="4" />
+    <path class="hair" d="M40 29H210M40 42H210M40 55H210M40 81H210M40 94H210M40 107H210" />
+    <rect class="f-vector" data-draw="fade" x="40" y="62" width="170" height="12" />
+    <text x="125" y="158" text-anchor="middle">384 numbers each</text>
+    <text x="32" y="72" text-anchor="end" class="strong">eᵢ</text>
+    <text x="216" y="28">E: 100</text>
+    <rect class="f-vector" data-draw="fade" style="--i: 1" x="40" y="128" width="170" height="12" />
+    <text x="32" y="138" text-anchor="end" class="strong">q</text>
+    <text x="216" y="138">q: 1</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Retrieve the nearest">
+The score of a chunk is the <Term id="cosine-similarity">cosine similarity</Term> between its vector and the question's: multiply the two vectors number by number and add up. No division is needed, because both lengths are 1. One matrix product, $E\mathbf{q}$, scores all 100 chunks at once, and you keep the $k = 4$ highest.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kattention{s_i} = \cos(\kvector{\mathbf{q}}, \kvector{\mathbf{e}_i}) = \kvector{\mathbf{q}} \cdot \kvector{\mathbf{e}_i}`}
+    legend={[
+      { kind: 'attention', symbol: 's_i', text: 'score of chunk i' },
+      { kind: 'vector', symbol: String.raw`\mathbf{q}`, text: 'the question' },
+      { kind: 'vector', symbol: String.raw`\mathbf{e}_i`, text: 'chunk i' },
+    ]}
+  />
+  <CodeFromRepo file="lessons/m07_rag/l01_rag_from_scratch/rag.py" region="retrieve" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Augment the prompt, then generate">
+The four chunks are written into the <Term id="prompt">prompt</Term>, numbered, above the question. A system prompt tells the model to use only these excerpts and to say so when they do not contain the answer.
+
+The prompt is about 290 to 360 words long; the handbook is about 5,900. The model sees nothing else of it.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m07_rag/l01_rag_from_scratch/rag.py" region="prompt" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Does the right chunk come up?
+
+The question set has 46 answerable questions, each with the sentence that answers it, so code can check. They come in three kinds: 12 **keyword** questions hinge on an exact code or name, 22 **paraphrase** questions use few of the handbook's words, and 12 **plain** questions are neither.
+
+<Predict
+  client:visible
+  id="rag-top-one"
+  question="Suppose you retrieve only the single best chunk. For what share of the 46 questions does it hold the answer?"
+  answer={0.696}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="The best chunk alone is right for 32 of 46 questions, 70%. Four chunks raise that to 89%, which is why RAG rarely trusts a single result."
+/>
+
+<HitRate client:visible />
+
+### What the model says
+
+The answers in the scene were recorded once, in December 2026, from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, with its thinking mode off, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited.
+
+<Stats label="Results on the 12 recorded questions">
+  <Stat value="8 of 8" label="correct when the evidence was retrieved" kind="prob" />
+  <Stat value="4 of 4" label="declined to answer when it was not" kind="prob" />
+  <Stat value="0 of 12" label="correct without the excerpts" kind="grad" />
+</Stats>
+
+The four without evidence are two retrieval misses and two questions the handbook cannot answer. Without the excerpts the model was told only that it answers questions about Skerra Station, a marine research station. It invented a crossing time, a dinner hour, a fault, a wind speed, a meeting point, a rescue time and a password, and it allowed a drone flight that the handbook forbids. The comparison is not perfectly fair: only the prompt with excerpts invited the model to say it does not know. `permission.py` adds that line without any excerpt. The model then declines both unanswerable questions, so there the instruction made the difference, but it still invents the fault and the meeting point.
+
+That is the answer to the opening question. You do not change the model. You change what it is reading when it answers.
+
+<Callout kind="note" title="Twelve questions are an illustration">
+  One small model and 12 questions show the mechanism; they do not measure it. A later lesson of
+  this module evaluates RAG properly.
+</Callout>
+
+## Code
+
+You have read the chunker, the search and the prompt. The class that ties them together is short. `embed` and `llm` are passed in, so the tests run the same code with a word-counting embedder and a scripted model:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/rag.py"
+  region="answer"
+  title="Index once, then retrieve and answer"
+/>
+
+### With real libraries
+
+You would not write the search yourself in a project. `sentence-transformers` ships a helper, and scikit-learn has an exact nearest-neighbor index. Both return the same chunks as `top_k` above, which the tests check:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l01_rag_from_scratch/with_libraries.py"
+  region="libraries"
+  title="The same retrieval in two libraries"
+/>
+
+With millions of chunks, comparing the question with every vector becomes the slow part, and you reach for a <Term id="vector-database">vector database</Term>. The lesson on vector search in this module builds its index from scratch.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Blaming the model for a retrieval miss">
+For "What is Barnacle?" the model says the handbook does not mention it. The handbook does: the chunk is ranked 18, so it never reached the prompt. When an answer is wrong or missing, look at what was retrieved first.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A row of ranked chunks; the first four are kept, and the one with the answer is far down at rank 18">
+    <path class="s-attention" d="M12 22V68M100 22V68" />
+    <path class="f-token" d="M20 32h12v26h-12zM40 32h12v26h-12zM60 32h12v26h-12zM80 32h12v26h-12z" />
+    <path class="t-token" d="M112 32h12v26h-12zM132 32h12v26h-12zM152 32h12v26h-12zM172 32h12v26h-12zM192 32h12v26h-12zM212 32h12v26h-12z" />
+    <path class="s-prob" data-draw="fade" style="--i: 1" d="M248 28h20v34h-20z" />
+    <text x="12" y="82">in prompt</text>
+    <text x="316" y="82" text-anchor="end">rank 18: answer</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting it to say “nothing found”">
+Retrieval ranks; it does not judge. Ask for a wireless password that the handbook does not contain and you still get four chunks. The best one scores 0.558, higher than the right chunk for the question about baby seals (0.519), so a score cutoff would not save you. The model has to notice that they do not help. Here it did, and said so. Without any excerpts, the same model answered "Reef123".
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="The four chunks returned for the password question; the best one scores higher than the right chunk of another question">
+    <path class="hair" d="M20 70H300" />
+    <path class="f-attention" d="M50 20h34v50h-34zM110 36h34v34h-34zM170 37h34v33h-34zM230 42h34v28h-34z" />
+    <path class="ink-3 dashed" d="M20 23H300" />
+    <text x="300" y="16" text-anchor="end">0.519: a right chunk</text>
+    <text x="160" y="86" text-anchor="middle">the top 4 for the password</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing two embedding models">
+Vectors from two models live in unrelated spaces, and their dot products mean nothing. If you change the embedding model, you embed every chunk again.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="Two separate coordinate systems with different axes and no way to compare points between them">
+    <path class="hair" d="M40 74H130M40 74V12" />
+    <path class="s-vector" d="M40 74 104 34" />
+    <path class="hair" d="M200 66 286 78M200 66 216 8" />
+    <path class="s-vector dashed" d="M200 66 268 36" />
+    <text x="165" y="50" text-anchor="middle" class="strong">≠</text>
+    <text x="112" y="30">model A</text>
+    <text x="272" y="30">B</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Raising k until it works">
+At $k = 10$ the evidence is retrieved for 96% of the questions, but the prompt grows to about 800 words, most of them irrelevant, and every one is paid for and read on each question.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A long prompt in which only one short piece is useful">
+    <path class="t-token" d="M20 34h280v22h-280z" />
+    <path class="f-prob" data-draw="fade" d="M132 34h28v22h-28z" />
+    <text x="146" y="74" text-anchor="middle">useful</text>
+    <text x="20" y="24">about 800 words</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+Windows of 80 words also start and end mid-sentence and drag headings along. It works here; the next lesson measures what better chunking buys.
+
+## Check yourself
+
+<Recap>
+
+- Say why a model invents an answer about a document it never saw, and what RAG changes.
+- Follow a question through chunk, embed, retrieve and augment, and compute a score by hand.
+- Tell a retrieval miss from a model mistake by looking at what was retrieved.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="rag-barnacle-rank"
+  question="In the scene, press “Show a miss” until the question is “What is Barnacle?”, and go to Retrieve. At which rank is the chunk that contains the answer?"
+  options={['1', '4', '18', 'It does not exist: the handbook never mentions Barnacle']}
+  answer={2}
+  explain="The chunk is ranked 18 of 100, far outside the top 4, so the model never sees it. It says the handbook does not mention Barnacle: reasonable from its four excerpts, but false. The retriever failed, not the model."
+  explanations={[
+    'Rank 1 is a chunk from “About Skerra Station”, which does not mention Barnacle.',
+    'The four retrieved chunks do not contain the evidence; look below the dots in the ranked list.',
+    '',
+    'The handbook does mention it: Barnacle is the second machine that receives the nightly backup.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="rag-unit-vectors"
+  question="Why can `cosine_scores` return `vectors @ query` without dividing by any lengths?"
+  options={[
+    'Because the embedding model returns vectors of length 1',
+    'Because `top_k` normalizes the scores afterwards',
+    'Because NumPy normalizes inside the `@` operator',
+  ]}
+  answer={0}
+  explain="Cosine similarity divides the dot product by both lengths. `embed` returns unit-length rows, so both lengths are 1 and the division changes nothing."
+  explanations={[
+    '',
+    '`top_k` only sorts. It takes the scores as they are.',
+    'The `@` operator is a plain matrix product. It does not normalize anything.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="rag-kind-plateau"
+  question="In the hit-rate chart, drag k from 4 to 10. Which kind still misses some evidence at k = 10, and gained nothing on the way?"
+  options={['plain', 'paraphrase', 'keyword']}
+  answer={2}
+  explain="Keyword questions stay at 83% from k = 4 to k = 10. That is 10 of 12: two never arrive. Each asks about one rare name, Barnacle (its chunk is ranked 18) and the part number PN 71-0193 (ranked 36). Keyword search, later in this module, looks for the word itself."
+  explanations={[
+    'Plain questions miss nothing: they are at 100% from k = 3.',
+    'Paraphrase questions climb from 86% at k = 4 to 100% at k = 8: embeddings are good at meaning.',
+    '',
+  ]}
+/>
+
+<Exercise title="Halve the chunks" difficulty="practice">
+  Run `uv run python -m lessons.m07_rag.l01_rag_from_scratch.demo "What is Barnacle?"` and read the four
+  retrieved chunks. Then change `CHUNK_SIZE` in `rag.py` to 40 and `CHUNK_OVERLAP` to 10 and run it again. Does
+  the right chunk come up? What happens to the hit rates printed at the end?
+
+  <Fragment slot="hint">
+    Two effects pull against each other. In a smaller chunk one rare word weighs more in the vector. But a
+    smaller chunk also cuts more sentences in two, and carries less context.
+  </Fragment>
+  <Fragment slot="solution">
+    The index grows from 100 to 200 chunks, and the hit rates all get worse. The Barnacle chunk moves up only from
+    rank 18 to rank 15, so it is still missed. The hit rates at 1, 4 and 10 fall from 70%, 89% and 96% to 50%,
+    74% and 87%, and four questions lose their evidence completely, because a boundary cuts the sentence that
+    answers them. Set the constants back to 80 and 20 when you are done: `export.py` refuses to run with any
+    other prompt than the recorded ones.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Lewis et al., _Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks_ (2020), [arXiv:2005.11401](https://arxiv.org/abs/2005.11401). The paper that named the technique. It trains the retriever and the generator together, which the pipeline in this lesson does not.
+- Karpukhin et al., _Dense Passage Retrieval for Open-Domain Question Answering_ (2020), [arXiv:2004.04906](https://arxiv.org/abs/2004.04906). Retrieval by embedding questions and passages and comparing them with a dot product, as in this lesson.
+- Reimers and Gurevych, _Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks_ (2019), [arXiv:1908.10084](https://arxiv.org/abs/1908.10084). Where the `sentence-transformers` library and models such as `all-MiniLM-L6-v2` come from.
+- The rest of this module takes the pipeline apart: chunking, vector search, and hybrid search with reranking each attack one of the failures you saw here.

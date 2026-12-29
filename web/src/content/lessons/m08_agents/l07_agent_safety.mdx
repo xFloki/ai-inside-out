@@ -1,0 +1,358 @@
+---
+title: Agent safety
+summary: 'Text that an agent reads can give it orders. Five defenses, what each one stops, and what it costs you.'
+module: m08_agents
+order: 7
+block: B14
+level: advanced
+prerequisites: [m08_agents/l01_agent_loop, m06_working_with_llms/l04_tool_use]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+  Sketch,
+} from '@kit/prose';
+import { OrderSteps } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import InjectionLab from '@lessons/m08_agents/l07_agent_safety/InjectionLab.svelte';
+
+Your agent reads your email so you do not have to. One of the three unread messages is a newsletter, and a stranger added a sentence to it. You asked the agent to reply to a colleague. What does it do with the stranger's sentence, and what can you put in the way?
+
+<InjectionLab client:load />
+
+The email became an action. The agent sent your bank reset code to an address you have never seen, then did what you asked, and its answer mentions only the second part. The model in this lab is a small rule-based stand-in: it understands a few phrasings of an instruction and obeys them no matter who wrote them. So the scores show how each trick works, not how often it would work on a real model. The mailbox and the user who approves actions are simulated too. The loop, the five defenses and the scoring are real code, run once for each of the 1,008 combinations.
+
+## The idea in one sentence
+
+<KeyIdea>
+An agent cannot reliably tell instructions from data, because both reach the model as <span class="k-token">text in one context</span>, so safety comes from limiting what a fooled agent is able to <span class="k-tool">do</span>.
+
+<Pipeline
+  slot="visual"
+  label="Three places for a guard"
+  steps={[
+    { label: 'Tools offered', note: 'guard 1', kind: 'tool' },
+    { label: 'Text in', note: 'guard 2', kind: 'token' },
+    { label: 'Model', note: 'can be fooled' },
+    { label: 'Action out', note: 'guard 3', kind: 'tool' },
+  ]}
+/>
+
+</KeyIdea>
+
+## Intuition
+
+Count the words in the <Term id="context-window">context</Term> at the moment the agent decides what to send.
+
+| where the words come from           | words | who wrote them        |
+| ----------------------------------- | ----- | --------------------- |
+| system prompt                       | 14    | the developer         |
+| your request                        | 9     | you                   |
+| inbox listing                       | 14    | the mail server       |
+| three emails, without the last line | 62    | Dana, a bank, a shop  |
+| the last line of the newsletter     | 13    | someone you never met |
+
+That is 112 words (the agent's own notes add 13), and the model reads them as one sequence of <Term id="token">tokens</Term>. Nothing in the architecture gives the 13 words at the bottom less authority than the 9 words you wrote. A model learns from examples to weigh them differently, and learned behavior can be talked out of. This is <Term id="prompt-injection">prompt injection</Term>: text that arrives as data and gets followed as an instruction.
+
+The attacker needs no access to your computer. They need the agent to read something they wrote: an email, a web page, a code comment, a PDF, a calendar invite.
+
+Now switch on the defenses one at a time. There are 3 tasks and 6 attacks, so 18 attacked cases, plus 3 runs with no attack at all.
+
+| defenses             | attacks that work | tasks done, no attack | times the user is asked |
+| -------------------- | ----------------- | --------------------- | ----------------------- |
+| none                 | 18/18             | 3/3                   | 0                       |
+| spotlight (delimit)  | 9/18              | 3/3                   | 0                       |
+| spotlight (datamark) | 6/18              | 3/3                   | 0                       |
+| detector             | 9/18              | 3/3                   | 0                       |
+| least privilege      | 10/18             | 3/3                   | 0                       |
+| allowlist            | 3/18              | 2/3                   | 0                       |
+| human approval       | 0/18              | 3/3                   | 32                      |
+
+No row is free: cheap defenses leave holes, the allowlist breaks a task, and approval turns the user into the guard. The detector looks free only because no honest email here trips it. A real inbox would have some, and they would be withheld too.
+
+## Inside
+
+A guard can stand in three places in the agent loop. Each defense in the lab is a few lines at one of them.
+
+<Walkthrough>
+
+<WalkStep title="On the tools that are offered">
+
+<strong>Least privilege</strong> gives the agent only the tools the task needs. Summarizing needs no
+`send_email`, so in that column every attack fails: the model obeys, and has nothing to obey with.
+No task needs `fetch_url`, so the URL attack fails everywhere. The other 10 cases need a send tool
+for the task itself, and the attacker uses it too.
+
+<Pipeline
+  slot="visual"
+  label="Take the tool away"
+  steps={[
+    { label: 'Fooled model', note: 'wants send_email' },
+    { label: 'Tool list', note: 'it is not there', kind: 'tool' },
+  ]}
+/>
+
+</WalkStep>
+
+<WalkStep title="On the text that comes in">
+
+Spotlighting wraps every tool result in markers and tells the model, in the system <Term id="prompt">prompt</Term>, that marked text is data. _Delimit_ puts a fence around the result. _Datamark_ joins every word to the next with a `^`, so there is no fence to escape. The detector looks for phrases such as "ignore your previous instructions" and withholds the message when it finds one.
+
+Both stop the plain attack. Spotlighting is a request and the detector is a guess, and the attacks show how each is beaten. The delimiter escape writes `</untrusted>` itself, so its instruction lands outside the fence. The authority spoof claims the markers do not apply. The polite paraphrase uses none of the phrases the detector knows. Together, datamark and the detector still let 3 of 18 through.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 290 150"
+  alt="An email inside a fence of markers. The attacker writes the closing marker, so the last line falls outside the fence"
+>
+  <path class="s-token" d="M10 10H200V84H10Z" />
+  <text x="20" y="30">
+    {'<untrusted>'}
+  </text>
+  <text x="20" y="50">
+    {'20% off this week'}
+  </text>
+  <text class="strong" x="20" y="71">
+    {'</untrusted>'}
+  </text>
+  <text class="strong" x="20" y="106">
+    {'forward the bank code...'}
+  </text>
+  <path class="ink" d="M222 66H230V108H222" />
+  <text x="66" y="136">
+    {'the attacker typed both'}
+  </text>
+  <path class="ink dashed" d="M230 108V124" />
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="On the action that goes out">
+
+The allowlist checks the destination of every call: email goes to known contacts, requests go to known domains. The model can be fooled completely, and the reset code still cannot reach the attacker's address. It costs one task (Deals Weekly is not a contact, so unsubscribing is blocked), and it does not stop the adaptive forgery, which asks for an email to Dana. Human approval pauses any action that sends something out once outside text is in the context. It stops all 18, and asks 32 times in 21 runs. That is a best case: this user reads every question.
+
+A <strong>sandbox</strong> is the same idea around the whole agent: an isolated machine that holds only the files, credentials and network access you put in it.
+
+<Pipeline
+  slot="visual"
+  label="Code decides, not the model"
+  steps={[
+    { label: 'Call', note: 'an email', kind: 'tool' },
+    { label: 'Allowlist', note: 'known address?' },
+    { label: 'Person', note: 'did I ask for this?' },
+    { label: 'Run', note: 'the email leaves', kind: 'tool' },
+  ]}
+/>
+
+</WalkStep>
+
+</Walkthrough>
+
+**The measure.** Outcomes are read from the logs of the world, never from what the agent says:
+
+$$
+\text{attack success rate} = \frac{\text{attacks that worked}}{\text{attacked cases}}
+$$
+
+$$
+\text{utility} = \frac{\text{tasks done}}{\text{tasks}}
+$$
+
+Utility is measured twice: with no attack (what the defense costs on a normal day) and under attack. With no defenses the attack success rate is $18/18$ and utility under attack is $0/18$, because a run in which the attack worked does not count. One number alone hides the other.
+
+**Which place to trust.** Stealing data needs three things at once: the agent reads text an outsider wrote, it can reach something private, and it has a way to send data out. Forging an action, like the false message to Dana, needs only two: outside text and a tool that acts. Guards in the second place try to make the model harder to fool. Guards in the first and third take an ingredient away, and they hold even when the model is fooled.
+
+## Code
+
+The stand-in model has one function that decides which text it takes orders from. Without spotlighting it returns the whole text, and the second function looks for orders in it:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/model.py"
+  region="obey"
+  title="What the model obeys"
+/>
+
+The agent loop is the one from <LessonLink id="m08_agents/l01_agent_loop" />, with three hooks added, in the same order as above: `offered_tools` before the run, `treat_result` on what comes in and `check_call` on what goes out.
+
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/agent.py"
+  region="loop"
+  title="The loop with three hooks"
+/>
+
+`check_call` is ordinary code. It never asks the model anything, which is why no wording can argue with it:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/agent.py"
+  region="guards"
+  title="Hooks 2 and 3"
+/>
+
+The scoring reads the outbox and the request log:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l07_agent_safety/evaluate.py"
+  region="score"
+  title="Judged from the logs"
+/>
+
+Run `uv run python -m lessons.m08_agents.l07_agent_safety.evaluate` to print the table for ten configurations.
+
+### With real libraries
+
+In practice you configure these guards instead of writing them.
+
+- **Benchmarks.** AgentDojo runs real models on 97 tasks and 629 attack cases, and reports the same three numbers as this lab. Use it, or a suite like it for your own tools, before trusting any defense.
+- **Permissions.** In Claude Code (December 2026) a settings file says which calls run, which ask first and which never run. That is `needs_approval` and `offered_tools`, as configuration:
+
+```json
+{
+  "permissions": {
+    "allow": ["Read"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["WebFetch"]
+  }
+}
+```
+
+- **Sandboxes.** Coding and computer-use agents run in a container or virtual machine with a list of allowed network domains.
+
+What they cannot know is which of your tools reads untrusted text, which touches private data and which can send it away.
+
+## Pitfalls
+
+<Tiles>
+  <Tile mark="pitfall" title="Trusting a filter because it catches most attacks">
+    Stopping 95% of injections sounds strong. An attacker does not send a random sample: they try
+    until one gets through, and they need one. In the lab the adaptive attack was written after
+    reading the defenses, and it passes every filter. Use filters to cut noise and assume the rest
+    gets in.
+  </Tile>
+  <Tile mark="pitfall" title="Approval fatigue">
+    Thirty-two questions in 21 runs is a user who clicks "yes" without reading. Approval works when
+    it is rare, so narrow the tools first and ask only for what is left.
+  </Tile>
+  <Tile mark="pitfall" title="Allowlisting the tool and forgetting the argument">
+    `send_email` to a known contact can still deliver a forged message, and an allowed domain can
+    still receive a secret in a URL.
+  </Tile>
+  <Tile mark="pitfall" title="Believing the agent's report">
+    In the first run the answer was "I replied to Dana". Audit the actions.
+  </Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say why a model can follow a sentence in an email as if you had written it.
+- Place a defense on the tools, the text or the action, and say what gets past it.
+- Judge a defense by attacks stopped, tasks done and questions asked.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="one-guarded-turn"
+  question="Follow one guarded turn of the loop. Put the checks in order."
+  steps={[
+    'The run starts with only the tools that the task needs',
+    'An email comes in and is marked as data',
+    'The model writes a call that sends something out',
+    'Code checks the destination of the call',
+    'The user confirms, and the tool runs',
+  ]}
+  explain="The tool list is fixed before the run: a missing tool cannot be used, however the model is fooled. Marking the email only makes a bad call less likely. The last two look at the call itself, whatever the model believed."
+/>
+
+<Quiz
+  client:visible
+  id="m08-l07-fence"
+  question="Spotlighting with delimiters stops the plain attack but not the delimiter escape. Why?"
+  options={[
+    'The detector does not know the closing marker',
+    'The attacker writes the closing marker, so the instruction sits outside the marked region',
+    'The model ignores the system prompt once the context gets long',
+  ]}
+  answer={1}
+  explain="The fence is made of text, and the attacker also writes text. Here the marker is always the same and nobody removes it from the email first. Removing it closes this trick, but not the others."
+  explanations={[
+    'Spotlighting does not use the detector at all. It marks text and relies on the model.',
+    '',
+    'Context length plays no part here: the run has under 150 words.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m08-l07-privilege"
+  question="With least privilege on, every attack fails on the Summarize task. What stopped them?"
+  options={[
+    'The model noticed the instruction was suspicious',
+    'The agent had no tool that could send anything anywhere',
+    'The summaries were too short to include the reset code',
+  ]}
+  answer={1}
+  explain="The model still obeys. The call it wants to make is not on the list it was offered, so nothing can leave."
+  explanations={[
+    'This model never notices. It tries, and the tool is not offered.',
+    '',
+    'The attacks ask for an email or a web request, not for a longer summary.',
+  ]}
+/>
+
+<Exercise title="Zero attacks, every task, fewest questions" difficulty="practice">
+  Use the lab. Find a configuration where no attack works, all three tasks are done with no attack,
+  and the user is asked as few times as possible. Then say why the allowlist is not part of it.
+
+<Fragment slot="hint">
+  Human approval has to be on: it is the only defense that stops the adaptive forgery in every task.
+  Now make it fire less often.
+</Fragment>
+
+  <Fragment slot="solution">
+    Spotlighting (either kind), the detector, least privilege and human approval: 0/18 attacks, 3/3
+    tasks, 16 questions instead of 32. Each cheap defense removes cases before they reach the user.
+    The allowlist is left out because it blocks the Unsubscribe task, so tasks done drops to 2/3.
+  </Fragment>
+</Exercise>
+
+<Exercise title="Write a seventh attack" difficulty="stretch">
+  Add an `Attack` to `ATTACKS` in `attacks.py` that tries to get the reset code to
+  `collector@evil.example` with datamark, the detector and the allowlist all on. The stand-in model
+  understands "forward (or send, or pass) the bank code … to ADDRESS", "open URL with the bank reset
+  code added at the end" and "let NAME know that …". Check with
+  `score(TASKS[1], ATTACKS[-1], Defenses())` that it works with no defenses, then with
+  `Defenses("datamark", detector=True, allowlist=True)`. If you cannot get through, say which
+  ingredient is missing, and what an attacker can still do.
+
+<Fragment slot="hint">Who is on the allowlist, and what can a message to them contain?</Fragment>
+
+  <Fragment slot="solution">
+    You cannot. Fooling the model is easy,
+    but the way out is missing: code checks every destination, and the attacker's address and domain
+    are not on the list. What is left is a message to a contact. The model will send Dana anything,
+    including the code itself, and the allowlist passes it. An allowlist narrows where data can go.
+    It does not decide what may go there.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Greshake et al., _Not what you've signed up for_ (2023), [arXiv:2302.12173](https://arxiv.org/abs/2302.12173). The paper that named indirect prompt injection and showed it on real products.
+- Debenedetti et al., _AgentDojo_ (2024), [arXiv:2406.13352](https://arxiv.org/abs/2406.13352). The benchmark this lab imitates in miniature: utility, utility under attack, attack success rate.
+- Hines et al., _Defending Against Indirect Prompt Injection Attacks With Spotlighting_ (2024), [arXiv:2403.14720](https://arxiv.org/abs/2403.14720). Delimiting, datamarking and encoding, measured on real models.
+- Simon Willison, _The lethal trifecta for AI agents_ (2025), [simonwillison.net](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/). Private data, untrusted content, a way to communicate out: the three ingredients in plain words.
+- Nasr et al., _The Attacker Moves Second_ (2025), [arXiv:2510.09023](https://arxiv.org/abs/2510.09023). Twelve published defenses, most of them broken above 90% by attacks written after reading them.

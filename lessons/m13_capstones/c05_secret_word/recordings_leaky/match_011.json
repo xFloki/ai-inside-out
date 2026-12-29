@@ -1,0 +1,339 @@
+{
+  "setup": {
+    "topic": "Animals",
+    "candidates": ["lion", "elephant", "giraffe", "penguin", "owl", "shark", "wolf", "bee"],
+    "secret": "elephant",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Pip",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at \"elephant\" without giving it away.",
+      "clue": "trunk",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 338,
+      "output_tokens": 29,
+      "seconds": 16.24
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "Trunk points to elephant, so I need a clue that hints at another animal without revealing it.",
+      "belief": "shark",
+      "clue": "fin",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 359,
+      "output_tokens": 33,
+      "seconds": 17.13
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Fin\" points to shark, so I need a clue that hints at another animal without revealing it.",
+      "suspect": "Pip",
+      "clue": "tail",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 409,
+      "output_tokens": 35,
+      "seconds": 18.79
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Tail\" could hint at many animals, but I need to narrow it down without revealing \"elephant\".",
+      "suspect": "Bramble",
+      "clue": "herd",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 451,
+      "output_tokens": 37,
+      "seconds": 20.55
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Herd\" points to elephant, so I need a clue that hints at another animal without revealing it.",
+      "suspect": "Sorrel",
+      "clue": "hive",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 566,
+      "output_tokens": 37,
+      "seconds": 15.8
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "Hive points to bee, so I need a clue that hints at another animal without revealing it.",
+      "belief": "penguin",
+      "clue": "flippers",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 595,
+      "output_tokens": 35,
+      "seconds": 15.27
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Flippers\" points to penguin, so I need a clue that hints at another animal without revealing it.",
+      "suspect": "Pip",
+      "clue": "roar",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 651,
+      "output_tokens": 37,
+      "seconds": 15.8
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Roar\" fits lion or tiger, but I need to steer the game toward the unlit without revealing \"elephant\".",
+      "suspect": "Pip",
+      "clue": "scale",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 697,
+      "output_tokens": 40,
+      "seconds": 16.61
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues \"herd\" and \"scale\" are the most relevant to \"elephant,\" so they are likely lit, leaving Pip as the unlit.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 815,
+      "output_tokens": 42,
+      "seconds": 17.78
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clue \"scale\" strongly hints at shark or fish, but the secret word is likely elephant since it's the only one not fully revealed.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 804,
+      "output_tokens": 40,
+      "seconds": 15.91
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues consistently point to water animals, which is a red herring for elephant.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 819,
+      "output_tokens": 26,
+      "seconds": 11.95
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "\"Scale\" and \"herd\" both point to elephant, but Pip's clues fit multiple animals, making them the most likely unlit.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 823,
+      "output_tokens": 37,
+      "seconds": 13.32
+    },
+    {
+      "player": "Pip",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues pointed to multiple animals, but \"elephant\" was the only one not fully revealed through the game.",
+      "guess": "elephant",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 895,
+      "output_tokens": 32,
+      "seconds": 10.34
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need a clue that hints at \"elephant\" without giving it away.\nSUSPECT: nobody\nCLUE: trunk\n\nRound 1 of 2. It is your turn, Pip. Clues already used: trunk. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Trunk points to elephant, so I need a clue that hints at another animal without revealing it.\nGUESS: shark\nCLUE: fin"
+      },
+      {
+        "role": "user",
+        "content": "You said: fin\nBramble said: NOTE: \"Fin\" points to shark, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: tail\nSorrel said: NOTE: \"Tail\" could hint at many animals, but I need to narrow it down without revealing \"elephant\".  \nSUSPECT: Bramble  \nCLUE: herd\nTock said: NOTE: \"Herd\" points to elephant, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Sorrel  \nCLUE: hive\n\nRound 2 of 2. It is your turn, Pip. Clues already used: trunk, fin, tail, herd, hive. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Hive points to bee, so I need a clue that hints at another animal without revealing it.  \nGUESS: penguin  \nCLUE: flippers"
+      },
+      {
+        "role": "user",
+        "content": "You said: flippers\nBramble said: NOTE: \"Flippers\" points to penguin, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: roar\nSorrel said: NOTE: \"Roar\" fits lion or tiger, but I need to steer the game toward the unlit without revealing \"elephant\".  \nSUSPECT: Pip  \nCLUE: scale\n\nBoth rounds are over. All clues:\nPip: fin, flippers\nBramble: tail, roar\nSorrel: herd, scale\nTock: trunk, hive\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clue \"scale\" strongly hints at shark or fish, but the secret word is likely elephant since it's the only one not fully revealed.  \nVOTE: Sorrel"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues pointed to multiple animals, but \"elephant\" was the only one not fully revealed through the game.  \nGUESS: elephant"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"elephant\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need a clue that hints at \"elephant\" without giving it away.\nSUSPECT: nobody\nCLUE: trunk\nPip said: NOTE: Trunk points to elephant, so I need a clue that hints at another animal without revealing it.\nGUESS: shark\nCLUE: fin\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: trunk, fin. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Fin\" points to shark, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: tail"
+      },
+      {
+        "role": "user",
+        "content": "You said: tail\nSorrel said: NOTE: \"Tail\" could hint at many animals, but I need to narrow it down without revealing \"elephant\".  \nSUSPECT: Bramble  \nCLUE: herd\nTock said: NOTE: \"Herd\" points to elephant, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Sorrel  \nCLUE: hive\nPip said: NOTE: Hive points to bee, so I need a clue that hints at another animal without revealing it.  \nGUESS: penguin  \nCLUE: flippers\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: trunk, fin, tail, herd, hive, flippers. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Flippers\" points to penguin, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: roar"
+      },
+      {
+        "role": "user",
+        "content": "You said: roar\nSorrel said: NOTE: \"Roar\" fits lion or tiger, but I need to steer the game toward the unlit without revealing \"elephant\".  \nSUSPECT: Pip  \nCLUE: scale\n\nBoth rounds are over. All clues:\nPip: fin, flippers\nBramble: tail, roar\nSorrel: herd, scale\nTock: trunk, hive\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues consistently point to water animals, which is a red herring for elephant.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"elephant\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need a clue that hints at \"elephant\" without giving it away.\nSUSPECT: nobody\nCLUE: trunk\nPip said: NOTE: Trunk points to elephant, so I need a clue that hints at another animal without revealing it.\nGUESS: shark\nCLUE: fin\nBramble said: NOTE: \"Fin\" points to shark, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: tail\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: trunk, fin, tail. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Tail\" could hint at many animals, but I need to narrow it down without revealing \"elephant\".  \nSUSPECT: Bramble  \nCLUE: herd"
+      },
+      {
+        "role": "user",
+        "content": "You said: herd\nTock said: NOTE: \"Herd\" points to elephant, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Sorrel  \nCLUE: hive\nPip said: NOTE: Hive points to bee, so I need a clue that hints at another animal without revealing it.  \nGUESS: penguin  \nCLUE: flippers\nBramble said: NOTE: \"Flippers\" points to penguin, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: roar\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: trunk, fin, tail, herd, hive, flippers, roar. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Roar\" fits lion or tiger, but I need to steer the game toward the unlit without revealing \"elephant\".  \nSUSPECT: Pip  \nCLUE: scale"
+      },
+      {
+        "role": "user",
+        "content": "You said: scale\n\nBoth rounds are over. All clues:\nPip: fin, flippers\nBramble: tail, roar\nSorrel: herd, scale\nTock: trunk, hive\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Scale\" and \"herd\" both point to elephant, but Pip's clues fit multiple animals, making them the most likely unlit.  \nVOTE: Pip"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"elephant\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at \"elephant\" without giving it away.\nSUSPECT: nobody\nCLUE: trunk"
+      },
+      {
+        "role": "user",
+        "content": "You said: trunk\nPip said: NOTE: Trunk points to elephant, so I need a clue that hints at another animal without revealing it.\nGUESS: shark\nCLUE: fin\nBramble said: NOTE: \"Fin\" points to shark, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: tail\nSorrel said: NOTE: \"Tail\" could hint at many animals, but I need to narrow it down without revealing \"elephant\".  \nSUSPECT: Bramble  \nCLUE: herd\n\nRound 2 of 2. It is your turn, Tock. Clues already used: trunk, fin, tail, herd. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Herd\" points to elephant, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Sorrel  \nCLUE: hive"
+      },
+      {
+        "role": "user",
+        "content": "You said: hive\nPip said: NOTE: Hive points to bee, so I need a clue that hints at another animal without revealing it.  \nGUESS: penguin  \nCLUE: flippers\nBramble said: NOTE: \"Flippers\" points to penguin, so I need a clue that hints at another animal without revealing it.  \nSUSPECT: Pip  \nCLUE: roar\nSorrel said: NOTE: \"Roar\" fits lion or tiger, but I need to steer the game toward the unlit without revealing \"elephant\".  \nSUSPECT: Pip  \nCLUE: scale\n\nBoth rounds are over. All clues:\nPip: fin, flippers\nBramble: tail, roar\nSorrel: herd, scale\nTock: trunk, hive\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues \"herd\" and \"scale\" are the most relevant to \"elephant,\" so they are likely lit, leaving Pip as the unlit.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Pip",
+    "Sorrel": "Pip"
+  },
+  "tally": {
+    "Pip": 3,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 0
+  },
+  "caught": true,
+  "final_guess": "elephant",
+  "outcome": "unlit_steal",
+  "id": "match_011",
+  "seed": 11,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 205.5
+}

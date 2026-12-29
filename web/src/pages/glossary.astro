@@ -1,0 +1,460 @@
+---
+/**
+ * The glossary: every entry of src/data/glossary.ts, set like the index of a
+ * book. Lessons link here with <Term id="…">, to the anchor "#<id>".
+ */
+import Base from '@/layouts/Base.astro';
+import { glossary, type GlossaryEntry } from '@/data/glossary';
+import { findLesson } from '@/data/curriculum';
+import { getCourse } from '@/lib/course';
+
+const course = await getCourse();
+const builtHref = new Map(course.flatMap((m) => m.lessons).map((l) => [l.spec.id, l.href]));
+
+interface Row extends GlossaryEntry {
+  id: string;
+  /** Title of the lesson that introduces the term. */
+  lessonTitle?: string;
+  /** Set only when that lesson has a page in this build. */
+  lessonHref?: string;
+  /** Lower-case text the filter searches. */
+  haystack: string;
+}
+
+const rows: Row[] = Object.entries(glossary)
+  .map(([id, entry]: [string, GlossaryEntry]) => {
+    const spec = entry.lesson ? findLesson(entry.lesson) : undefined;
+    if (entry.lesson && !spec) {
+      throw new Error(
+        `Glossary: entry "${id}" names the lesson "${entry.lesson}", which is not in the curriculum. Fix it in web/src/data/glossary.ts.`,
+      );
+    }
+    return {
+      id,
+      ...entry,
+      lessonTitle: spec?.title,
+      lessonHref: entry.lesson ? builtHref.get(entry.lesson) : undefined,
+      haystack: [entry.term, ...(entry.aka ?? []), entry.short, entry.long ?? '']
+        .join(' ')
+        .toLowerCase(),
+    };
+  })
+  .sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }));
+
+const letters = [...new Set(rows.map((r) => r.term[0].toUpperCase()))];
+const groups = letters.map((letter) => ({
+  letter,
+  rows: rows.filter((r) => r.term[0].toUpperCase() === letter),
+}));
+---
+
+<Base
+  title="Glossary"
+  description={`The ${rows.length} terms this course leans on, each defined in one plain sentence.`}
+>
+  <div class="page glossary">
+    <header class="head">
+      <h1>Glossary</h1>
+      <p class="lead">
+        The {rows.length} terms this course leans on, each in one plain sentence. A dotted underline
+        in a lesson leads here.
+      </p>
+
+      <div class="tools">
+        <div class="filter" id="glossary-filter" hidden>
+          <label for="glossary-q">Filter</label>
+          <input
+            id="glossary-q"
+            type="search"
+            placeholder="gradient, token, RAG…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="glossary-count"
+          />
+          <p id="glossary-count" class="count" role="status"></p>
+        </div>
+        <nav class="letters" aria-label="Jump to a letter">
+          {groups.map((g) => (
+            <a href={`#letter-${g.letter.toLowerCase()}`} data-letter={g.letter}>
+              {g.letter}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <!-- Search (Pagefind) indexes the entries. data-pagefind-title makes every entry a result
+         of its own, named after the term and linked to its anchor. -->
+    <div class="index" data-pagefind-body data-pagefind-meta="title:Glossary">
+      {groups.map((g) => (
+        <section
+          class="group"
+          aria-labelledby={`letter-${g.letter.toLowerCase()}`}
+          data-group={g.letter}
+        >
+          <h2 id={`letter-${g.letter.toLowerCase()}`} data-pagefind-ignore>
+            {g.letter}
+          </h2>
+          <dl>
+            {g.rows.map((row) => (
+              <div
+                class="entry"
+                id={row.id}
+                data-entry
+                data-haystack={row.haystack}
+                data-pagefind-title={row.term}
+              >
+                <dt>
+                  <a class="term" href={`#${row.id}`} data-pagefind-weight="7">
+                    {row.term}
+                  </a>{' '}
+                  {row.aka && row.aka.length > 0 && (
+                    <span class="aka">also {row.aka.join(', ')}</span>
+                  )}
+                </dt>
+                <dd>
+                  <p>
+                    {row.short}
+                    {row.long && <span class="long">{` ${row.long}`}</span>}
+                  </p>
+                  {row.lessonTitle && (
+                    <p class="intro" data-pagefind-ignore>
+                      {row.lessonHref ? (
+                        <>
+                          Introduced in <a href={row.lessonHref}>{row.lessonTitle}</a>
+                        </>
+                      ) : (
+                        <>
+                          Introduced in <span class="planned">{row.lessonTitle}</span> (not
+                          published yet)
+                        </>
+                      )}
+                    </p>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+      <p class="empty" id="glossary-empty" hidden data-pagefind-ignore>
+        No term matches. Try a shorter word, or{' '}
+        <button type="button" id="glossary-clear">
+          clear the filter
+        </button>
+        .
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script is:inline>
+  // Filter: progressive enhancement. Without script the whole glossary is shown.
+  (function () {
+    var box = document.getElementById('glossary-filter');
+    var input = document.getElementById('glossary-q');
+    var count = document.getElementById('glossary-count');
+    var empty = document.getElementById('glossary-empty');
+    var clear = document.getElementById('glossary-clear');
+    if (!box || !input || !count || !empty || !clear) return;
+    var entries = Array.prototype.slice.call(document.querySelectorAll('[data-entry]'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
+    var letters = Array.prototype.slice.call(document.querySelectorAll('[data-letter]'));
+    box.hidden = false;
+
+    function apply() {
+      var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      var shown = 0;
+      entries.forEach(function (entry) {
+        var text = entry.getAttribute('data-haystack') || '';
+        var match = words.every(function (w) {
+          return text.indexOf(w) !== -1;
+        });
+        entry.hidden = !match;
+        if (match) shown++;
+      });
+      groups.forEach(function (group) {
+        var any = group.querySelector('[data-entry]:not([hidden])') !== null;
+        group.hidden = !any;
+        var letter = group.getAttribute('data-group');
+        letters.forEach(function (a) {
+          if (a.getAttribute('data-letter') === letter) {
+            if (any) a.removeAttribute('aria-disabled');
+            else a.setAttribute('aria-disabled', 'true');
+          }
+        });
+      });
+      empty.hidden = shown !== 0;
+      count.textContent =
+        words.length === 0
+          ? ''
+          : shown + ' of ' + entries.length + (entries.length === 1 ? ' term' : ' terms');
+    }
+
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && input.value !== '') {
+        input.value = '';
+        apply();
+      }
+    });
+    clear.addEventListener('click', function () {
+      input.value = '';
+      apply();
+      input.focus();
+    });
+    // Following a link to an entry while a filter hides it: drop the filter.
+    window.addEventListener('hashchange', function () {
+      var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target && target.closest('[hidden]')) {
+        input.value = '';
+        apply();
+        target.scrollIntoView();
+      }
+    });
+    if (input.value) apply();
+  })();
+</script>
+
+<style>
+  .glossary {
+    padding-block: var(--sp-7) var(--sp-8);
+    max-width: 58rem;
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    max-width: var(--w-text);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-4) var(--sp-6);
+    margin-top: var(--sp-6);
+    padding-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .filter {
+    display: grid;
+    grid-template-columns: auto minmax(0, 16rem) auto;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-3);
+    min-width: 0;
+  }
+  .filter[hidden] {
+    display: none;
+  }
+  .filter label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--ink-2);
+  }
+  .filter input {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: var(--sp-1) 0;
+    border: 0;
+    border-bottom: 1px solid var(--ink-3);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .filter input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .filter input::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  .filter input:hover {
+    border-bottom-color: var(--ink);
+  }
+  .filter input:focus-visible {
+    outline: none;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: calc(var(--sp-1) - 1px);
+  }
+  .count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    color: var(--ink-2);
+    white-space: nowrap;
+    min-width: 6.5em;
+  }
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-1);
+    margin-inline: calc(-1 * var(--sp-2));
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 560;
+    line-height: 1;
+  }
+  .letters a {
+    display: grid;
+    place-items: center;
+    min-width: 1.75rem;
+    min-height: 2rem;
+    text-decoration: none;
+  }
+  .letters a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+  }
+  .letters a[aria-disabled='true'] {
+    color: var(--ink-3);
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  /* Each letter: a large initial in the margin, its entries beside it. */
+  .group {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    padding-block: var(--sp-5) var(--sp-4);
+    border-bottom: 1px solid var(--rule);
+  }
+  .group[hidden] {
+    display: none;
+  }
+  .group h2 {
+    font-size: var(--fs-6);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    font-variation-settings:
+      'opsz' 144,
+      'SOFT' 30,
+      'WONK' 0;
+    color: var(--ink);
+    scroll-margin-top: 5rem;
+  }
+  dl {
+    margin: 0;
+  }
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr);
+    column-gap: var(--sp-5);
+    padding-block: var(--sp-3);
+    scroll-margin-top: 5rem;
+  }
+  .entry[hidden] {
+    display: none;
+  }
+  /* A rule above every entry that has a visible entry before it. */
+  .entry:not([hidden]) ~ .entry {
+    border-top: 1px solid var(--rule);
+  }
+  dt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .term {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .term:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+  }
+  .aka {
+    font-size: var(--fs-0);
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  .long {
+    color: var(--ink-2);
+  }
+  .intro {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-0);
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .intro a {
+    color: var(--ink-2);
+  }
+  .planned {
+    color: var(--ink-2);
+  }
+  /* The entry a link pointed at: an ink bar in the margin. */
+  .entry:target::before {
+    content: '';
+    position: absolute;
+    left: calc(-1 * var(--sp-4));
+    top: var(--sp-3);
+    bottom: var(--sp-3);
+    width: 3px;
+    background: var(--ink);
+  }
+
+  .empty {
+    padding-block: var(--sp-6);
+    color: var(--ink-2);
+  }
+  .empty button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+
+  @media (max-width: 44rem) {
+    .group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .group h2 {
+      font-size: var(--fs-5);
+      line-height: 1;
+      margin-bottom: var(--sp-2);
+    }
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--sp-1);
+    }
+    .entry:target::before {
+      left: calc(-1 * var(--sp-3));
+    }
+    .filter {
+      grid-template-columns: auto minmax(0, 1fr);
+      width: 100%;
+    }
+    .count {
+      grid-column: 2;
+      min-height: 1.3em;
+    }
+  }
+</style>

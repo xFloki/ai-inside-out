@@ -1,0 +1,131 @@
+---
+# The structure of this page is the contract (docs/WRITING.md, "Anatomy of a lesson"): keep the
+# seven headings and their order. The golden example is m01_learning_from_data/l01_linear_regression.
+# Set `status: ready` only when no TODO(scaffold) is left and `pnpm check:lesson` passes.
+title: {{titleYaml}}
+summary: {{summaryYaml}}
+module: {{module}}
+order: {{order}}
+block: {{block}}
+level: core # TODO(scaffold): intro, core or advanced
+prerequisites: [] # TODO(scaffold): lesson ids, e.g. [m01_learning_from_data/l01_linear_regression]
+status: draft
+updated: {{today}}
+---
+
+import { CodeFromRepo, Exercise, Formula, KeyIdea, Pipeline, Recap, Sketch, Term, Tile, Tiles, Walkthrough, WalkStep } from '@kit/prose';
+import { Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import {{componentName}}Piece from '@lessons/{{lessonId}}/{{componentName}}Piece.svelte';
+
+TODO(scaffold): the hook. Two or three sentences that pose one concrete question the piece below answers. No definitions yet.
+
+<{{componentName}}Piece client:load />
+
+TODO(scaffold): one or two sentences that tell the learner what they just saw.
+
+## The idea in one sentence
+
+<KeyIdea>
+  TODO(scaffold): one sentence, no jargon that has not been introduced. Color each kind of thing once: <span class="k-param">parameters</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="TODO(scaffold): what this flow is"
+      steps={[
+        { label: 'TODO(scaffold)', note: 'what comes out', kind: 'token' },
+        { label: 'TODO(scaffold)', note: 'what comes out', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+TODO(scaffold): a worked example small enough to do by hand, with real numbers. Introduce each new term once with `<Term id="...">term</Term>` (the ids live in web/src/data/glossary.ts).
+
+TODO(scaffold): what the reader is about to see, then let them commit to a guess before the answer. Where order or code matters more than a guess, use `OrderSteps` or `FillCode` instead (all three are on /kit/).
+
+<Predict
+  client:visible
+  id="{{shortId}}-guess"
+  question="TODO(scaffold): what happens to one thing when you change another?"
+  options={['TODO(scaffold): a tempting wrong guess', 'TODO(scaffold): the right guess', 'TODO(scaffold): another wrong guess']}
+  answer={1}
+  explain="TODO(scaffold): what happens, with the number that shows it."
+/>
+
+## Inside
+
+TODO(scaffold): one sentence that says how many steps the mechanism has.
+
+<Walkthrough label="TODO(scaffold): what the steps are">
+<WalkStep title="TODO(scaffold): what happens first">
+TODO(scaffold): what this step does to the numbers from the intuition section.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\kprob{y} = f(\ktoken{x})`} legend={[{ kind: 'prob', symbol: 'y', text: 'TODO(scaffold)' }]} />
+</Fragment>
+</WalkStep>
+<WalkStep title="TODO(scaffold): what happens next">
+TODO(scaffold): the next step, beside its formula, its code region or a `Sketch`.
+</WalkStep>
+</Walkthrough>
+
+## Code
+
+TODO(scaffold): walk through the from-scratch code. Show it from the repository, never pasted:
+
+<CodeFromRepo file="{{codeFile}}" region="core" />
+
+### With real libraries
+
+TODO(scaffold): the same thing with the library people use in practice, and what it hides.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="TODO(scaffold): the most common mistake">
+TODO(scaffold): what goes wrong, how to notice it, what to do instead.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="TODO(scaffold): what the drawing shows">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M20 100H380" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="TODO(scaffold): a second pitfall">
+TODO(scaffold): two or three sentences, and a sketch.
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- TODO(scaffold): something the reader can do now, starting with a verb.
+- TODO(scaffold): another.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="{{shortId}}-first"
+  question="TODO(scaffold): a question that needs the mechanism, not a definition"
+  options={['TODO(scaffold): a tempting wrong answer', 'TODO(scaffold): the right answer', 'TODO(scaffold): another wrong answer']}
+  answer={1}
+  explain="TODO(scaffold): why the right answer is right."
+  explanations={['TODO(scaffold): why this one is wrong.', '', 'TODO(scaffold): why this one is wrong.']}
+/>
+
+<Exercise title="TODO(scaffold): something to do with the piece or the code" difficulty="practice">
+  TODO(scaffold): the task.
+
+  <Fragment slot="hint">TODO(scaffold): a hint.</Fragment>
+
+  <Fragment slot="solution">TODO(scaffold): the solution, with code if it needs code.</Fragment>
+</Exercise>
+
+## Go deeper
+
+- TODO(scaffold): author, _title_ (year), [link](https://example.org). One sentence on what it adds.

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+web/dist/
+web/.astro/
+.pnpm-store/
+
+# Regenerable: downloads, checkpoints, screenshots written by verify
+.cache/
+web/.verify/
+*.part
+
+# Local agent and editor state
+.claude/settings.local.json
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.env
+.env.*
+
+# Java (module 14)
+target/
+*.class

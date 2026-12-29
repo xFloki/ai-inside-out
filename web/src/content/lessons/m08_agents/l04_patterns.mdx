@@ -1,0 +1,354 @@
+---
+title: Agent patterns
+summary: 'Five ways to wire model calls together with ordinary code, what each one costs, and when to let the model choose the path instead.'
+module: m08_agents
+order: 4
+block: B14
+level: core
+prerequisites: [m08_agents/l01_agent_loop]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  Term,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+  Sketch,
+} from '@kit/prose';
+import { Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import PatternGallery from '@lessons/m08_agents/l04_patterns/PatternGallery.svelte';
+
+A job is too big for one prompt: turn a changelog into a release announcement in Spanish, answer support tickets of three kinds, review a function for three kinds of problems. You could hand a model some tools and let it loop until it says it is done. Or you could write the steps yourself and call the model at each one. When is fixed code the better choice, and what does each way of wiring the calls cost?
+
+<PatternGallery client:load />
+
+Each diagram is a few lines of ordinary code around model calls. The amber boxes are model calls, the gray boxes are code, and in every pattern the code decides at least part of the path. The model's replies are written by hand, mistakes included, so the runs are the same every time. The prompts and the plumbing are real. Tokens are estimated at 4 characters each, and the clock is simulated: every call costs 0.4 s plus 0.02 s per token it writes.
+
+## The idea in one sentence
+
+<KeyIdea>
+You can build many systems on a language model from a few fixed shapes of <span class="k-token">model calls</span>, wired together by code, and the first design decision is whether your code or the model chooses the next step.
+
+<Pipeline
+  slot="visual"
+  label="From fixed steps to free ones"
+  steps={[
+    { label: 'Workflow', note: 'your code picks the step' },
+    { label: 'Agent', note: 'the model picks the step', kind: 'token' },
+  ]}
+/>
+
+</KeyIdea>
+
+## Intuition
+
+An <Term id="agent">agent</Term> lets the model choose every next step. A **workflow** fixes the steps in code and uses the model inside them. The agent is flexible. The workflow is predictable, cheaper and easier to test, and when you can see the steps in advance, that is the better trade.
+
+Take the support desk. Tickets come in three kinds, and each kind has a prompt that knows its details. Watch the ticket "Do you offer a student discount?" in the Route pattern:
+
+1. **Classify** is a model call. It is asked for one of `billing`, `technical`, `general`, and it answers `sales`.
+2. **Dispatch** is one `if` in your code. It has no branch called `sales`, so it uses the fallback, `general`.
+3. **General** is a second model call, with the prompt for general questions. It gives the right answer.
+
+The model made a mistake, and the code kept it from leading anywhere you did not write. The reply is right because `general` happens to suit this question. A billing ticket with an unknown label would go to `general` too, and get a worse answer. That is the trade: you give up flexibility, and a wrong step has fewer places to go.
+
+Here is every pattern on one input each, from the same runs the gallery plays.
+
+| pattern      | input             | model calls | tokens | clock |
+| ------------ | ----------------- | ----------- | ------ | ----- |
+| chaining     | a clear changelog | 3           | 215    | 3.0 s |
+| chaining     | a vague changelog | 1           | 46     | 0.8 s |
+| routing      | charged twice     | 2           | 103    | 1.4 s |
+| sectioning   | a function        | 3           | 208    | 0.9 s |
+| voting       | an insult         | 3           | 108    | 0.4 s |
+| orchestrator | a FAQ entry       | 4           | 294    | 2.6 s |
+| orchestrator | a migration guide | 6           | 504    | 3.5 s |
+| evaluator    | offline mode      | 6           | 392    | 3.9 s |
+
+In routing, sectioning and voting you know the number of calls before the run. In the others you only know a maximum: a gate can end a chain early, an orchestrator writes its own list of workers, and an evaluator decides when the text is good enough. The more the model decides, the less you can predict the bill.
+
+## Inside
+
+<Walkthrough>
+
+<WalkStep title="Prompt chaining">
+
+Each call's output is the next call's input: summarize, draft, translate. Calls wait for each other, so time adds up:
+
+$$
+T_{\text{chain}} = t_1 + t_2 + \dots + t_n
+$$
+
+For the clear changelog that is $0.82 + 1.04 + 1.12 = 2.98$ s. Errors compound too. If each step is right 95% of the time and mistakes are independent, three steps are all right $0.95^3 \approx 86\%$ of the time. A **gate** is a plain check between steps: here, that the summary names a version number. The vague changelog says "Tern 2.4.1", the prompt asks to keep the number, and the model drops it anyway. One regular expression notices, and the chain stops after 46 tokens, before a wrong announcement is drafted and translated.
+
+<Pipeline
+  slot="visual"
+  label="A chain with a gate"
+  steps={[
+    { label: 'Summary', note: '0.82 s', kind: 'token' },
+    { label: 'Gate', note: 'has a version number?' },
+    { label: 'Draft', note: '1.04 s', kind: 'token' },
+    { label: 'Translate', note: '1.12 s', kind: 'token' },
+  ]}
+/>
+
+</WalkStep>
+
+<WalkStep title="Routing">
+
+One call classifies, then code sends the input to the prompt written for that class. Each branch can use a different prompt, different tools or a cheaper model. The classifier's answer is data to check, never a command: that is the `sales` example above.
+
+<Pipeline
+  slot="visual"
+  label="An unknown label takes the fallback"
+  steps={[
+    { label: 'Classify', note: 'says sales', kind: 'token' },
+    { label: 'Dispatch', note: 'no such branch' },
+    { label: 'General', note: 'answers', kind: 'token' },
+  ]}
+/>
+
+</WalkStep>
+
+<WalkStep title="Parallelization">
+
+When calls do not need each other's answers, run them at once. The tokens are the same and the wait is the longest call:
+
+$$
+T_{\text{parallel}} = \max(t_1, \dots, t_n)
+$$
+
+The three reviews of the function take 0.80, 0.88 and 0.76 s. One after another that is 2.44 s. Together it is 0.88 s. This is _sectioning_: different questions about one input. _Voting_ asks the same question several ways and counts. If each of three voters is right with probability $p$ and their mistakes are independent, the majority is right with probability
+
+$$
+p^3 + 3p^2(1 - p)
+$$
+
+which is 0.90 for $p = 0.8$. Below $p = 0.5$ voting makes it worse. In the gallery, "Only an idiot would design sync this way" is hidden by 2 votes of 3, and harsh feedback about the update stays: the Rules voter alone would have hidden it, and the other two outvote it.
+
+<Sketch
+  slot="visual"
+  viewBox="0 0 320 130"
+  alt="Three reviews run at the same time. The wait is the length of the longest bar"
+>
+  <rect class="t-token s-token" x="96" y="14" width="184" height="20" rx="3" />
+  <rect class="t-token s-token" x="96" y="44" width="202" height="20" rx="3" />
+  <rect class="t-token s-token" x="96" y="74" width="175" height="20" rx="3" />
+  <path class="ink dashed" d="M298 6V104" />
+  <text x="8" y="28">
+    {'Security'}
+  </text>
+  <text x="8" y="58">
+    {'Speed'}
+  </text>
+  <text x="8" y="88">
+    {'Bugs'}
+  </text>
+  <text class="strong" x="180" y="122">
+    {'done at 0.88 s'}
+  </text>
+</Sketch>
+
+</WalkStep>
+
+<WalkStep title="Orchestrator-workers">
+
+The first call writes a plan: a list of subtasks, one per line. Code reads the list and starts one worker per line, in parallel. A last call combines the results. The shape is fixed and the size is not: the FAQ entry needed 2 workers and the migration guide 4. You pay for that freedom with a bill you cannot predict, which is why the code caps the list at 4. Later subtasks are dropped, and a real system should say so.
+
+<Pipeline
+  slot="visual"
+  label="A plan, workers and a merge"
+  steps={[
+    { label: 'Plan', note: 'a list of subtasks', kind: 'token' },
+    { label: 'Workers', note: 'one per line, at most 4', kind: 'token' },
+    { label: 'Merge', note: 'one result', kind: 'token' },
+  ]}
+/>
+
+</WalkStep>
+
+<WalkStep title="Evaluator-optimizer">
+
+One call writes, a second judges against stated criteria, and the critique goes back to the writer. The description of offline mode passes in round 3. The description of encryption never passes, because every draft contains some word the evaluator rejects, and the loop ends only because the code allows 3 rounds.
+
+<Pipeline
+  slot="visual"
+  label="Write, judge, write again"
+  steps={[
+    { label: 'Write', note: 'a draft', kind: 'token' },
+    { label: 'Judge', note: 'against criteria', kind: 'token' },
+    { label: 'Check', note: 'pass, or round 3?' },
+  ]}
+  loop="not yet: send the critique back"
+/>
+
+</WalkStep>
+
+</Walkthrough>
+
+An agent is the next step on this ladder: the model also chooses which tool to call and when to stop, as in <LessonLink id="m08_agents/l01_agent_loop" />. Use the lowest rung that solves the task. Often that is a single call with a good prompt.
+
+## Code
+
+Every pattern is one short function in `patterns.py`, two for parallelization. `ask(llm, node, prompt)` is one model call, and `note` records what the code decided.
+
+A chain is a loop with an optional gate:
+
+<CodeFromRepo file="lessons/m08_agents/l04_patterns/patterns.py" region="chain" />
+
+A router is a call, a lookup and a fallback:
+
+<CodeFromRepo file="lessons/m08_agents/l04_patterns/patterns.py" region="route" />
+
+The evaluator loop keeps the critiques and stops at `max_rounds`:
+
+<CodeFromRepo file="lessons/m08_agents/l04_patterns/patterns.py" region="evaluate" />
+
+The others are in the same file. Run `uv run python -m lessons.m08_agents.l04_patterns.demo` to print every run of the gallery.
+
+### With real libraries
+
+You do not need a framework for these. The functions take any `LLM` from `lessons/common/llm.py`, and `get_llm()` returns the backend named in the `AIO_LLM` environment variable, so a local or hosted model runs the same code. What changes with a hosted model is the waiting. `parallel_sections` only tells the simulated clock that its calls overlap. With an async client they really do, and `asyncio.gather` is the whole pattern:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l04_patterns/async_sections.py"
+  region="gather"
+  title="Sectioning with the Anthropic client"
+/>
+
+Frameworks such as LangGraph give you nodes and edges to wire these shapes yourself, plus state that survives a crash. <LessonLink id="m08_agents/l08_agent_graphs" /> builds that part. The shapes stay as small as they are here: a loop, a dictionary lookup, a list comprehension.
+
+## Pitfalls
+
+<Tiles>
+  <Tile mark="pitfall" title="Reaching for an agent when a chain would do">
+    An agent that picks its own steps looks general, but it reads its whole transcript again at
+    every step, and its path is harder to test. If you can write the steps on paper before seeing
+    the input, write them in code. Keep the agent for tasks where the number and kind of steps
+    depend on what it finds.
+  </Tile>
+  <Tile mark="pitfall" title="Voters that agree for the wrong reason">
+    At temperature 0, three calls with one prompt nearly always give the same answer, so the extra
+    votes add almost nothing. Sampling makes the answers differ and voting starts to help, but the
+    mistakes are still related, so the gain is smaller than the formula says. Vary the prompt, the
+    model or the evidence each voter sees.
+  </Tile>
+  <Tile mark="pitfall" title="A loop without a cap">
+    The encryption run would revise forever. Every loop the model controls needs a limit that your
+    code enforces, and a plan for what to return when it is hit.
+  </Tile>
+  <Tile mark="pitfall" title="Trusting the label">
+    A classifier can answer outside the list, with other casing, or with a sentence. Validate, and
+    decide the fallback on purpose.
+  </Tile>
+  <Tile mark="pitfall" title="Parallel work that is not independent">
+    If section B needs section A's answer, running them together gives you two answers that
+    contradict each other.
+  </Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what makes a system a workflow and what makes it an agent.
+- Pick one of the five patterns for a task, and say what it costs in calls and in waiting.
+- Name the check or the limit that your code must keep in each pattern.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="three-subtasks"
+  question="An orchestrator answers a request with a list of 3 subtasks. How many model calls does the whole run make?"
+  options={['3', '4', '5']}
+  answer={2}
+  explain="One call writes the plan, three workers do the parts, and one call merges them. Reading the list is code. Play Orchestrate: with 2 subtasks it makes 4 calls, and with 4 it makes 6."
+/>
+
+<Quiz
+  client:visible
+  id="m08-l04-parallel"
+  question="Three independent reviews take 0.80, 0.88 and 0.76 s and use 208 tokens in total. You run them in parallel instead of one after another. What changes?"
+  options={[
+    'Time drops to 0.88 s and tokens drop to about a third',
+    'Time drops to 0.88 s and tokens stay at 208',
+    'Time stays at 2.44 s and tokens stay at 208',
+  ]}
+  answer={1}
+  explain="Parallel calls overlap in time, so you wait for the slowest one. Every call still reads its prompt and writes its answer, so the tokens you pay for do not change."
+  explanations={[
+    'Each call still processes its own prompt. Parallelism saves waiting, not tokens.',
+    '',
+    'That is the sequential time. Calls that overlap finish when the slowest one does.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m08-l04-route"
+  question="In the Route pattern, the classifier answers 'sales' for the student discount ticket. What keeps the unknown label from breaking the run?"
+  options={[
+    'The model corrected itself on the second call',
+    'The dispatch code accepts only labels it knows and sends anything else to a fallback',
+    'The classifier was asked again until it gave a valid label',
+  ]}
+  answer={1}
+  explain="The label is checked against the branches that exist. An unknown label is not followed. It goes to the general prompt, which this time is also the right one."
+  explanations={[
+    'The second call never sees the label. It only gets the ticket and the general prompt.',
+    '',
+    'There is one classify call in the replay. Asking again is a valid design, but not this one.',
+  ]}
+/>
+
+<Exercise title="Find the run that never finishes" difficulty="warm-up">
+  In the gallery, choose Evaluate and play all three inputs. One is accepted in round 1, one in
+  round 3 and one is never accepted. For the last one, say what the evaluator objects to in each
+  round, and what stopped the loop.
+
+<Fragment slot="hint">Step through the Encryption input and read each Evaluate reply.</Fragment>
+
+  <Fragment slot="solution">
+    Encryption: the evaluator rejects jargon three times ("e2ee, zero-knowledge", then
+    "client-side", then "zero-knowledge" again). The writer fixes the word it was told about and
+    brings back an old one. Nothing in the two models ends this. The `max_rounds=3` argument does,
+    and the function returns the last draft with `accepted=False` so the caller can decide what to
+    do with it.
+  </Fragment>
+</Exercise>
+
+<Exercise title="Add a gate to the chain" difficulty="practice">
+  The chain publishes whatever the translator returns. Add a second gate after `translate` that
+  stops the chain when the translation is more than twice as long as the draft, then write a test
+  for it with `ScriptedLLM`.
+
+<Fragment slot="hint">
+  `gates` maps a step name to a function of that step's output. To compare with the draft, the gate
+  needs to remember it: a closure or a small class will do.
+</Fragment>
+
+  <Fragment slot="solution">
+    Keep the draft in a closure: a gate on `draft` that stores its text and returns `True`, and a
+    gate on `translate` that returns `len(text) <= 2 * len(stored)`. In the test, script the three
+    replies with a very long third one, call `chain`, and assert that it returns `None` and that the
+    model was called exactly three times.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Erik Schluntz and Barry Zhang, _Building effective agents_ (Anthropic, 2024), [anthropic.com](https://www.anthropic.com/engineering/building-effective-agents). The article that named these five patterns and the workflow and agent distinction.
+- Yao et al., _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The loop at the top of the ladder: the model reasons, acts and reads the result.
+- Wang et al., _Self-Consistency Improves Chain of Thought Reasoning in Language Models_ (2022), [arXiv:2203.11171](https://arxiv.org/abs/2203.11171). Voting over several samples of one model, with measurements of when it helps.
+- Madaan et al., _Self-Refine: Iterative Refinement with Self-Feedback_ (2023), [arXiv:2303.17651](https://arxiv.org/abs/2303.17651). The evaluator-optimizer loop studied on seven tasks.

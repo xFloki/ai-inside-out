@@ -1,0 +1,494 @@
+---
+title: Linear regression
+summary: A model is a function with knobs. Loss measures how wrong it is, and gradient descent turns the knobs until it is less wrong.
+module: m01_learning_from_data
+order: 1
+block: FW
+level: intro
+prerequisites: []
+status: reviewed
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import GradientDescentLab from '@lessons/m01_learning_from_data/l01_linear_regression/GradientDescentLab.svelte';
+import FitByHand from '@lessons/m01_learning_from_data/l01_linear_regression/FitByHand.svelte';
+import BowlSteps from '@lessons/m01_learning_from_data/l01_linear_regression/BowlSteps.astro';
+import LearningRates from '@lessons/m01_learning_from_data/l01_linear_regression/LearningRates.svelte';
+
+Here are 20 points. One straight line fits them better than any other. How does a program find that line when nobody tells it where to look, and why does the search fall apart if you make it too eager?
+
+<GradientDescentLab client:load />
+
+The ball on the loss map is the program's current guess. It never sees the whole map. It only knows which way is downhill from where it stands.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A model is a function with <span class="k-param">adjustable numbers</span>, the <span class="k-grad">loss</span> says how wrong it is, and gradient descent nudges those numbers downhill until it stops improving.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One step of training"
+      steps={[
+        { label: 'Predict', note: 'a value for every point', kind: 'prob' },
+        { label: 'Score', note: 'one number: the loss', kind: 'grad' },
+        { label: 'Find downhill', note: 'the gradient', kind: 'grad' },
+        { label: 'Nudge', note: 'both numbers, a little', kind: 'param' },
+      ]}
+      loop="until it stops improving"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Take three points: $(0, 1)$, $(1, 3)$ and $(2, 2)$. You want a line that predicts $y$ from $x$:
+
+<Formula
+  size="large"
+  tex={String.raw`\kprob{\hat{y}} = \kparam{w}\,\ktoken{x} + \kparam{b}`}
+  legend={[
+    { kind: 'prob', symbol: String.raw`\hat{y}`, text: 'the prediction' },
+    { kind: 'param', symbol: 'w, b', text: 'the two knobs' },
+    { kind: 'token', symbol: 'x', text: 'the input' },
+  ]}
+/>
+
+That line is the <Term id="model">model</Term>. The knob $w$ tilts it and $b$ moves it up and down. Numbers like these, which the program is allowed to change, are called <Term id="parameter">parameters</Term>.
+
+<Spread>
+Try $w = 1$ and $b = 0$. The line predicts 0, 1 and 2, but the real values are 1, 3 and 2.
+
+| $x$ | real $y$ | predicted $\hat{y}$ | error $\hat{y} - y$ | squared |
+| --- | -------- | ------------------- | ------------------- | ------- |
+| 0   | 1        | 0                   | −1                  | 1       |
+| 1   | 3        | 1                   | −2                  | 4       |
+| 2   | 2        | 2                   | 0                   | 0       |
+
+The average of the last column is $(1 + 4 + 0) / 3 = 1.67$. That number is the <Term id="loss">loss</Term>: one score for the whole line, lower is better. Squaring does two jobs. It makes a miss of −2 count the same as a miss of +2, and it makes big misses cost more: one miss of 2 costs 4, twice as much as two misses of 1.
+
+Now do the program's job yourself. Each square in the piece is one point's squared error. The lowest loss you can reach is 0.50, at $w = 0.5$ and $b = 1.5$. It is not zero, because no straight line passes through all three points.
+
+<Fragment slot="visual">
+  <FitByHand client:visible />
+</Fragment>
+</Spread>
+
+With two knobs you can search by eye. A large language model has billions of knobs, and nobody can drag those. You need a rule that looks at the current knobs and says which way to turn each one.
+
+## Inside
+
+The rule has four parts. Each one is a line of math and a line of code.
+
+<Walkthrough label="The four parts of one training step">
+<WalkStep title="The model makes predictions">
+For every input $x_i$ it computes $\hat{y}_i = w x_i + b$. With $w = 1$, $b = 0$ and $x = 1$, the prediction is 1.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l01_linear_regression/linear_regression.py"
+    region="model"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The loss scores them">
+The usual choice for predicting numbers is the <Term id="mse">mean squared error</Term>. It is the average you computed in the table: 1.67 for the three points.
+
+The data is fixed, so the loss depends only on $w$ and $b$. Every possible line has a loss, and that is the loss map in the first piece: $w$ across, $b$ up, darker where the loss is lower. For a straight-line model the map is always a single bowl.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = \frac{1}{N} \sum_{i=1}^{N} (\kprob{\hat{y}_i} - \ktoken{y_i})^2`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
+      { kind: 'prob', symbol: String.raw`\hat{y}_i`, text: 'predicted' },
+      { kind: 'token', symbol: 'y_i', text: 'real' },
+    ]}
+  />
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l01_linear_regression/linear_regression.py"
+    region="loss"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The gradient says which way is uphill">
+The <Term id="gradient">gradient</Term> is the slope of the loss along each knob. Each point pulls on the knobs in proportion to its error.
+
+The slope of a squared error is twice the error. Raising $b$ moves a prediction by the same amount, so that point's slope along $b$ is $2 \cdot \text{error}$. Raising $w$ moves it $x$ times as much, so its slope along $w$ is $2 \cdot \text{error} \cdot x$.
+
+For the three points at $w = 1$, $b = 0$ the errors are −1, −2 and 0, so the gradient is $-1.33$ along $w$ and $-2$ along $b$. Both are negative: raising either knob lowers the loss.
+
+Look for the one difference between the two lines of code: the slope's gradient multiplies each error by its `x`.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kgrad{\frac{\partial \mathcal{L}}{\partial w}} &= \frac{2}{N} \sum_{i=1}^{N} \kgrad{(\hat{y}_i - y_i)}\, \ktoken{x_i} \\[0.6em] \kgrad{\frac{\partial \mathcal{L}}{\partial b}} &= \frac{2}{N} \sum_{i=1}^{N} \kgrad{(\hat{y}_i - y_i)} \end{aligned}`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\hat{y}_i - y_i`, text: 'the error' },
+      { kind: 'token', symbol: 'x_i', text: 'the input' },
+    ]}
+  />
+  <CodeFromRepo
+    file="lessons/m01_learning_from_data/l01_linear_regression/linear_regression.py"
+    region="gradients"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The update steps the other way">
+<Term id="gradient-descent">Gradient descent</Term> moves each knob against its slope. The <Term id="learning-rate">learning rate</Term> $\eta$ sets how far one step goes.
+
+With $\eta = 0.1$ the knobs move to $w = 1.13$ and $b = 0.2$, and the loss drops from 1.67 to 1.21. Repeat the four parts and you get the path of the ball.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kparam{w} &\leftarrow \kparam{w} - \eta\, \kgrad{\frac{\partial \mathcal{L}}{\partial w}} \\[0.4em] \kparam{b} &\leftarrow \kparam{b} - \eta\, \kgrad{\frac{\partial \mathcal{L}}{\partial b}} \end{aligned}`}
+    legend={[
+      { kind: 'param', symbol: 'w, b', text: 'the knobs' },
+      { kind: 'grad', symbol: String.raw`\partial \mathcal{L}`, text: 'their slopes' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Follow the numbers of that one step, without looking up.
+
+<OrderSteps
+  client:visible
+  id="m01-l01-one-step"
+  question="One step on the three points, from `w = 1` and `b = 0`. In what order does the program compute these?"
+  steps={[
+    'The predictions 0, 1 and 2',
+    'The loss, 1.67',
+    'The gradient, −1.33 along `w` and −2 along `b`',
+    'The new knobs, `w = 1.13` and `b = 0.2`',
+  ]}
+  explain="The loss and the gradient both need the predictions, and the new knobs need the gradient. The program records the loss first, so you can watch it fall. Then the loop starts again: with the new knobs the loss is 1.21."
+/>
+
+### How large can a step be?
+
+<Predict
+  client:visible
+  id="m01-l01-raise-the-rate"
+  question="On the 20 points, a learning rate of 0.1 reaches the bottom within 40 steps. You raise it to 0.65. What happens to the loss?"
+  options={[
+    'It reaches the bottom in fewer steps',
+    'It jumps across the valley, but still settles at the bottom',
+    'It grows without limit',
+  ]}
+  answer={2}
+  explain="A larger step helps only up to a point. At 0.65 every jump lands higher up the other side of the valley, and the four runs below show it."
+/>
+
+<Spread ratio="visual" align="center">
+Here are four runs on the 20 points, all starting from the same bad line.
+
+At 0.02 the run is still far from the bottom after 40 steps. At 0.1 it arrives. At 0.55 it also arrives, by jumping from one side of the valley to the other. At 0.65 the loss passes one million.
+
+<Fragment slot="visual">
+  <LearningRates client:visible />
+</Fragment>
+</Spread>
+
+The bowl explains all four. Its curvature $\lambda$ is how fast the slope grows as you move away from the bottom: at distance $d$ the slope is $\lambda d$. One step moves you $\eta \lambda d$ back toward the bottom, so the new distance is $(1 - \eta\lambda)\, d$. Along the bowl's steepest direction $\lambda$ is 3.32 for this data. Three learning rates give three different walks:
+
+<Tiles columns={3}>
+<Tile title="η = 0.1: closer">
+The factor is 0.67. Each step lands on the same side, a third closer.
+
+<Fragment slot="visual">
+  <BowlSteps
+    factor={0.67}
+    start={-0.92}
+    alt="A ball walking down one side of a bowl in steps that shrink"
+  />
+</Fragment>
+</Tile>
+<Tile title="η = 0.55: across, but closer">
+The factor is −0.83. The sign flips, so the ball changes sides, and it still closes in.
+
+<Fragment slot="visual">
+  <BowlSteps
+    factor={-0.83}
+    start={-0.92}
+    alt="A ball jumping from side to side of a bowl, a little lower each time"
+  />
+</Fragment>
+</Tile>
+<Tile title="η = 0.65: across, and farther">
+The factor is −1.16. Every jump ends higher up the other side.
+
+<Fragment slot="visual">
+  <BowlSteps
+    factor={-1.16}
+    start={-0.52}
+    alt="A ball jumping from side to side of a bowl, higher each time"
+  />
+</Fragment>
+</Tile>
+</Tiles>
+
+Once the factor is below −1, every step ends farther away along the steep direction. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. The first steps can still lower the loss, because the ball also closes in along the flatter direction. After that, every step lands higher than the last, forever.
+
+## Code
+
+You have already read three of the four functions. The fourth is training itself: a loop around them. Write its two key lines before you read it.
+
+<FillCode
+  client:visible
+  id="m01-l01-update"
+  question="Complete the update, so that each step moves `w` and `b` downhill."
+  code={`
+    for _ in range(steps):
+        grad_w, grad_b = gradients(x, y, w, b)
+        w = {{1}}
+        b = b - lr * {{2}}
+  `}
+  blanks={[
+    {
+      accept: ['w - lr * grad_w', 'w - grad_w * lr', 'w - (lr * grad_w)', 'w - (grad_w * lr)'],
+      hint: 'The gradient points uphill. Step the other way, scaled by `lr`.',
+      width: 16,
+    },
+    { accept: ['grad_b'], hint: 'Each knob moves along its own slope.', width: 7 },
+  ]}
+  explain="The gradient points uphill, so the update subtracts it, scaled by the learning rate."
+/>
+
+The function in the repository does the same, and also records every step so that the piece can draw the path:
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l01_linear_regression/gradient_descent.py"
+  region="gradient_descent"
+/>
+
+Run `uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo` to see it reach $w = 0.74$, $b = 0.53$ in 60 steps.
+
+### With real libraries
+
+<Tabs label="The same line with two libraries">
+<Tab label="PyTorch">
+PyTorch keeps the loop but writes the gradient for you. `loss.backward()` computes the same two numbers as the `gradients` function above, and `optimizer.step()` is the update rule. This is the shape of every training loop in the rest of the course.
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l01_linear_regression/with_libraries.py"
+  region="pytorch"
+/>
+</Tab>
+<Tab label="scikit-learn">
+For a straight line you do not need a loop at all: there is an exact formula, and scikit-learn uses it.
+
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l01_linear_regression/with_libraries.py"
+  region="sklearn"
+/>
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Reading a slow run as a finished one">
+  At a learning rate of 0.02 the loss is still 0.23 after 40 steps, three times the best possible
+  0.07. The loss alone does not tell you that. Compare against a known answer when you have one,
+  like the exact formula here.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Inputs on very different scales">
+If one input is measured in thousands and another in fractions, the bowl becomes a long, thin valley. The steep direction forces a tiny learning rate, and the flat one then takes thousands of steps. Rescale each input to a similar range before training.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 140" alt="A long thin valley seen from above; the path bounces between its walls and hardly moves along it">
+    <ellipse class="s-grad thin" cx="200" cy="66" rx="186" ry="50" />
+    <ellipse class="s-grad thin" cx="200" cy="66" rx="134" ry="35" />
+    <ellipse class="s-grad thin" cx="200" cy="66" rx="82" ry="20" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M44 44 58 92 72 42 86 88 99 46 112 85 124 49 136 82" />
+    <circle class="f-param" data-draw="fade" cx="44" cy="44" r="5" />
+    <path class="ink thin" d="M194 66H206M200 60V72" />
+    <text x="200" y="135" text-anchor="middle">lowest loss</text>
+    <path class="hair" d="M200 78V120" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting the line outside the data">
+The points cover $x$ from −2 to 2. The model will answer for $x = 50$ just as confidently, with nothing to back it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 140" alt="Points on the left; the line continues far to the right of them, dashed, to a question mark">
+    <path class="hair" d="M12 116H388" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 100 130 72" />
+    <path class="s-prob dashed" data-draw="fade" style="--i: 4" d="M130 72 350 16" />
+    <circle class="f-token" cx="32" cy="92" r="4.5" />
+    <circle class="f-token" cx="54" cy="98" r="4.5" />
+    <circle class="f-token" cx="74" cy="80" r="4.5" />
+    <circle class="f-token" cx="98" cy="86" r="4.5" />
+    <circle class="f-token" cx="120" cy="70" r="4.5" />
+    <text class="strong" x="360" y="20" data-draw="fade" style="--i: 6">?</text>
+    <text x="236" y="106">no data here</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting that one far point dominates">
+Squared error makes a miss of 4 cost 16. In the first piece, let the run finish, then drag the leftmost point to the top and watch the line tilt toward it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A row of points close to a flat line, and one far point that tilts the fitted line towards itself">
+    <path class="hair" d="M12 116H388" />
+    <path class="ink-3 dashed" d="M20 98 380 84" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" style="--i: 2" d="M20 112 380 44" />
+    <circle class="f-token" cx="40" cy="94" r="4.5" />
+    <circle class="f-token" cx="92" cy="99" r="4.5" />
+    <circle class="f-token" cx="144" cy="89" r="4.5" />
+    <circle class="f-token" cx="196" cy="95" r="4.5" />
+    <circle class="f-token" cx="248" cy="87" r="4.5" />
+    <circle class="f-token" cx="300" cy="91" r="4.5" />
+    <circle class="f-token" data-draw="fade" cx="352" cy="14" r="5.5" />
+    <path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M352 22V48" />
+    <text x="338" y="18" text-anchor="end">one far point</text>
+    <text x="206" y="112">without it</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Fitting a line to a curve">
+With a learning rate that works and enough steps, gradient descent finds the best line, even when a line is the wrong shape. A low loss compared with other lines says nothing about whether a line was a good idea.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Points that rise and fall along an arch, with a flat line through the middle of them">
+    <path class="hair" d="M12 116H388" />
+    <circle class="f-token" cx="40" cy="106" r="4.5" />
+    <circle class="f-token" cx="80" cy="74" r="4.5" />
+    <circle class="f-token" cx="120" cy="48" r="4.5" />
+    <circle class="f-token" cx="160" cy="32" r="4.5" />
+    <circle class="f-token" cx="200" cy="26" r="4.5" />
+    <circle class="f-token" cx="240" cy="31" r="4.5" />
+    <circle class="f-token" cx="280" cy="49" r="4.5" />
+    <circle class="f-token" cx="320" cy="75" r="4.5" />
+    <circle class="f-token" cx="360" cy="105" r="4.5" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 61H380" />
+    <text x="314" y="54">best line</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what a model, a parameter and a loss are, with a straight line as the example.
+- Compute one step of gradient descent by hand and check that the loss went down.
+- Explain why a learning rate above $2 / \lambda$ makes every step land farther away along the steep direction.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m01-l01-gradient-sign"
+  question="At the current knobs, the gradient along w is +3. What does one step of gradient descent do to w?"
+  options={[
+    'It increases w',
+    'It decreases w',
+    'It leaves w alone until the gradient along b is zero',
+  ]}
+  answer={1}
+  explain="A positive gradient means the loss rises when w rises. The update subtracts the gradient times the learning rate, so w goes down."
+  explanations={[
+    'That would walk uphill: the loss grows when w grows here.',
+    '',
+    'Both knobs are updated in the same step, each from its own slope.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m01-l01-zigzag"
+  question="In the first piece, set the learning rate to about 0.55 and press play. The loss still reaches the bottom. What does the ball do on the way?"
+  options={[
+    'It slides down one side of the valley in smaller and smaller steps',
+    'It jumps across the valley on every step, landing a little closer each time',
+    'It circles the lowest point without getting closer',
+  ]}
+  answer={1}
+  explain="At 0.55 each step multiplies the distance along the steep direction by about −0.83: the sign flips, so the ball changes sides, and the size shrinks, so it still closes in."
+  explanations={[
+    'That is what you see at 0.1, where the factor is positive.',
+    '',
+    'It does get closer: the factor is smaller than 1 in size. At exactly the limit, 0.60, it would bounce between two points forever.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m01-l01-stable-limit"
+  question="Suppose every x value in the data were doubled. What happens to the largest learning rate that still works?"
+  options={[
+    'It goes up',
+    'It goes down',
+    'It stays at 0.60, because it depends on the model, not the data',
+  ]}
+  answer={1}
+  explain="Points farther from x = 0 pull harder on the slope, so the bowl gets steeper along w. A steeper bowl has a larger curvature λ, and the limit is 2 / λ."
+  explanations={[
+    'Points farther from x = 0 make the bowl steeper, and a steeper bowl only tolerates smaller steps.',
+    '',
+    'The limit comes from the curvature of the loss, and the curvature is computed from the x values.',
+  ]}
+/>
+
+<Exercise title="Predict the limit, then cross it" difficulty="practice">
+  Press **New data** in the first piece. Raise the learning rate a little at a time and watch each
+  run. From how the ball behaves, predict the limit to two decimals before you cross it. Then push
+  the learning rate past the limit and the caption names it. Last, compute the limit for the
+  lesson's own dataset with `stable_learning_rate_limit` and compare: for that data the caption
+  names 0.60 (press **Reset** first, then raise the learning rate past 0.6).
+
+<Fragment slot="hint">
+  The caption under the piece names the limit only while the learning rate is above it. In Python,
+  build the dataset the same way `export.py` does: `make_dataset(seed_everything(0))`.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.common.seeds import seed_everything
+    from lessons.m01_learning_from_data.l01_linear_regression import (
+        data,
+        gradient_descent,
+    )
+
+    x, y = data.make_dataset(seed_everything(0))
+    print(gradient_descent.stable_learning_rate_limit(x))  # 0.6025...
+    ```
+
+    The limit is $2 / \lambda_{\max}$, where $\lambda_{\max}$ is the largest eigenvalue of the
+    loss's matrix of second derivatives (an eigenvalue here is the curvature along one of the
+    bowl's two axes). It depends on the $x$ values only.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Sebastian Ruder, _An overview of gradient descent optimization algorithms_ (2016), [arXiv:1609.04747](https://arxiv.org/abs/1609.04747). What changes when the data is too large to use all of it in every step, and the variants (momentum, Adam) that later lessons build on.
+- Gabriel Goh, _Why Momentum Really Works_, Distill (2017), [distill.pub/2017/momentum](https://distill.pub/2017/momentum/). Its first sections analyze plain gradient descent on a bowl like this one and derive the $2 / \lambda$ limit with interactive figures.
+- Ian Goodfellow, Yoshua Bengio and Aaron Courville, _Deep Learning_ (2016), section 4.3, "Gradient-Based Optimization", free at [deeplearningbook.org](https://www.deeplearningbook.org/). The same idea stated for any number of knobs.

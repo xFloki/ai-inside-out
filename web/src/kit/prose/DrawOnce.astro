@@ -1,0 +1,50 @@
+---
+/**
+ * DrawOnce: makes the element just before it draw itself once, in reading
+ * order, the first time the reader scrolls to it. Used by the paper patterns
+ * (Pipeline, Sketch, Formula, Walkthrough); lessons rarely need it directly.
+ *
+ *   <figure class="my-drawing">
+ *     <path data-draw="stroke" pathLength="1" style="--i: 0" … />
+ *     <g data-draw="fade" style="--i: 1">…</g>
+ *   </figure>
+ *   <DrawOnce />
+ *
+ * Inside the element, mark the parts with `data-draw`:
+ *   "stroke"  an SVG path or line with pathLength="1": the stroke is traced
+ *   "fade"    any part of a diagram: it appears
+ *   "grow"    a bar: it grows from its left edge (or bottom, with data-draw="rise")
+ * and order them with `style="--i: n"` (n × 140 ms). The styles live in
+ * styles/base.css under "Paper patterns".
+ *
+ * Without JavaScript, with reduced motion, in capture mode and in an automated
+ * browser (so that `pnpm verify` screenshots show finished drawings) nothing
+ * is hidden and nothing moves: the drawing is simply there. Add `?draw=1` to
+ * the URL to see the motion in an automated browser. Only parts of a
+ * diagram may use this. Text and layout never animate in (docs/PATTERNS.md).
+ */
+---
+
+<script is:inline>
+  (function (el) {
+    if (!el || !('IntersectionObserver' in window)) return;
+    var root = document.documentElement;
+    if (root.classList.contains('is-capture')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (navigator.webdriver && !/[?&]draw=1/.test(location.search)) return;
+    var io =
+      window.__aioDrawOnce ||
+      (window.__aioDrawOnce = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-seen');
+            window.__aioDrawOnce.unobserve(entry.target);
+          });
+        },
+        { rootMargin: '0px 0px -14% 0px' },
+      ));
+    el.classList.add('will-draw');
+    io.observe(el);
+  })(document.currentScript.previousElementSibling);
+</script>

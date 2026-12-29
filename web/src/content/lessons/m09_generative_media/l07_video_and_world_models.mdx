@@ -1,0 +1,381 @@
+---
+title: Video and world models
+summary: A network that predicts the next frame can dream a world you can play in, until its mistakes add up.
+module: m09_generative_media
+order: 7
+block: B15
+level: core
+prerequisites: [m02_neural_networks/l03_backprop, m09_generative_media/l03_diffusion]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import DreamGame from '@lessons/m09_generative_media/l07_video_and_world_models/DreamGame.svelte';
+import OneFrame from '@lessons/m09_generative_media/l07_video_and_world_models/OneFrame.svelte';
+import DriftChart from '@lessons/m09_generative_media/l07_video_and_world_models/DriftChart.svelte';
+
+On the left is a game with rules. On the right there is no game: a neural network watched recordings of it, and now imagines every frame itself. Can you play inside its imagination?
+
+<DreamGame client:load />
+
+Nobody told the network that balls bounce or that paddles catch. It worked that out from pixels. Give it less memory or less training and watch the dream fall apart.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A world model predicts the <span class="k-prob">next frame</span> from the <span class="k-token">frames so far</span> and an <span class="k-tool">action</span>; feed its predictions back in, and it dreams a world you can act in.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One step of a dream"
+      steps={[
+        { label: 'Last frames', note: 'what it saw', kind: 'token' },
+        { label: 'Action', note: 'left, stay, right', kind: 'tool' },
+        { label: 'Network', note: '185,536 parameters', kind: 'param' },
+        { label: 'Next frame', note: 'its best guess', kind: 'prob' },
+      ]}
+      loop="the guess becomes an input"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Look at a single photo of a ball in the air. Is it going up or down? You cannot know, and neither can a network.
+
+<Spread>
+In our game the ball can move in four diagonal directions, so there are four places it could be next. The network has to commit to a picture. Suppose it is punished by the squared error of each pixel:
+
+| it draws                     | error                                      |
+| ---------------------------- | ------------------------------------------ |
+| one ball at full strength    | 0 if right, 2 if wrong: **1.5** on average |
+| four balls at a quarter each | 0.75² + 3 × 0.25² = **0.75**, always       |
+
+Hedging wins. The best answer to an uncertain question is a blur, and a network trained this way learns to blur.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 180" alt="A ball in the center with four faint balls at its corners, one for each direction it could take">
+    <circle class="s-token f-token" cx="160" cy="88" r="13" />
+    <path class="ink-2 thin" data-draw="stroke" pathLength="1" d="M148 76 118 46M172 76 202 46M148 100 118 130M172 100 202 130" />
+    <circle class="t-prob s-prob" data-draw="fade" style="--i: 1" cx="106" cy="34" r="13" />
+    <circle class="t-prob s-prob" data-draw="fade" style="--i: 1" cx="214" cy="34" r="13" />
+    <circle class="t-prob s-prob" data-draw="fade" style="--i: 1" cx="106" cy="142" r="13" />
+    <circle class="t-prob s-prob" data-draw="fade" style="--i: 1" cx="214" cy="142" r="13" />
+    <text x="86" y="38" text-anchor="end">25%</text>
+    <text x="234" y="38">25%</text>
+    <text x="86" y="146" text-anchor="end">25%</text>
+    <text x="234" y="146">25%</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+The cure for this blur is memory. Two frames show the direction, and almost everywhere three of the four options disappear:
+
+<OneFrame client:visible />
+
+Drag the ball around and the one-frame bets become uneven. The network found hints. Some places are usually crossed in one direction, and the player usually chases the ball, so the paddle is a clue too. In a few places on the right it draws almost no ball at all: with the paddle that far away, it has rarely seen such a position.
+
+## Inside
+
+<Walkthrough label="From watching a game to dreaming it">
+<WalkStep title="Watch">
+We record 1,500 games of 100 steps, played by a small script that mostly runs after the ball. Every example is two frames, the key that was pressed, and the frame that came next. There are no labels to write: the future is the label. Language models learn from the next <Term id="token">token</Term> in the same way.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\hat{s}_{t+1}} = f_{\kparam{\theta}}(\ktoken{s_{t-1}}, \ktoken{s_t}, \ktool{a_t})`}
+    legend={[
+      { kind: 'token', symbol: 's_{t-1}, s_t', text: 'the last two frames' },
+      { kind: 'tool', symbol: 'a_t', text: 'the action' },
+      { kind: 'prob', symbol: String.raw`\hat{s}_{t+1}`, text: 'the predicted frame' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Predict one step">
+Each of the 256 pixels is a yes-or-no question: will it be lit? The network answers with a probability, and <Term id="cross-entropy">cross-entropy</Term> scores it. Cross-entropy rewards the same hedge as above: with four equally likely places, the best answer is 25% for each. The action enters as three extra inputs, one per action.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m09_generative_media/l07_video_and_world_models/model.py"
+    region="model"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Dream many steps">
+Now cut the network off from the real game. Its prediction becomes its next input, again and again. This is a **rollout**. Whatever it gets slightly wrong, it has to live with from then on.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m09_generative_media/l07_video_and_world_models/model.py"
+    region="dream"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<Predict
+  client:visible
+  id="m09-l07-compounding"
+  question="Given two real frames, the best network draws the next one exactly right 99.9% of the time. If every step of a dream were an independent chance of 99.9%, how many dreams would still be right after 150 steps?"
+  answer={0.861}
+  min={0}
+  max={1}
+  step={0.01}
+  tolerance={0.05}
+  format="pct"
+  explain="0.999 multiplied by itself 150 times is about 0.86. The real dreams do worse: 73%. The network feeds back its probabilities, not clean pixels. A frame can count as right and still be slightly blurred, and the blur grows until a pixel flips. Round every dreamed pixel to on or off, and 88% survive."
+/>
+
+<DriftChart client:visible />
+
+So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 73% of the best network's dreams still match the real game. That holds for a player like the one it watched. Reset, hold the left arrow from the start, and the dream breaks within the first ten frames: the recorded games rarely looked like that. A world model is reliable near the behavior it has seen.
+
+The curves begin below the single-step numbers because every dream here starts from a random position. The networks saw few of those, because most of their training frames come from the middle of a game. Given real frames, the one with 2,000 training steps gets 45% right at the opening and 94% by step 150.
+
+Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it.
+
+### From 256 pixels to video
+
+<Stats label="Why video is expensive">
+  <Stat value="256" label="numbers in one frame of our game" kind="token" />
+  <Stat value="2.8 million" label="numbers in one 1280 × 720 color frame" kind="token" />
+  <Stat value="664 million" label="numbers in ten seconds at 24 frames per second" kind="token" />
+</Stats>
+
+No model predicts 664 million numbers directly. Large video models combine ideas from the lessons before this one:
+
+1. **Compress.** An autoencoder squeezes the clip in space and in time, as in <LessonLink id="m09_generative_media/l04_latent_diffusion" />.
+2. **Cut.** The compressed clip is cut into blocks that span a few pixels and a few frames. They are called **spacetime patches**, and they are the tokens.
+3. **Denoise.** A diffusion transformer turns noise into patches. It samples _one_ possible future instead of averaging them all, so the result is sharp.
+
+Models that predict the future come in three families:
+
+<Tiles columns={3}>
+<Tile title="Clip generators">
+From a prompt to a finished clip, all frames at once. You cannot step in while it plays. OpenAI described its Sora model this way in 2024.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 220 90" alt="A prompt leads to four frames that appear together">
+    <text x="4" y="30">prompt</text>
+    <path class="ink-2" d="M14 46H76M70 40 76 46 70 52" />
+    <rect class="t-prob s-prob" x="86" y="26" width="28" height="40" />
+    <rect class="t-prob s-prob" x="118" y="26" width="28" height="40" />
+    <rect class="t-prob s-prob" x="150" y="26" width="28" height="40" />
+    <rect class="t-prob s-prob" x="182" y="26" width="28" height="40" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Playable worlds">
+Frame by frame, with your actions in between, like the game above. Genie 3 from Google DeepMind (August 2025) runs at 720p and 24 frames per second and stays consistent for a few minutes.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 220 90" alt="Frames follow one another, each with a key press between them">
+    <rect class="t-prob s-prob" data-draw="fade" x="8" y="20" width="36" height="40" />
+    <rect class="t-prob s-prob" data-draw="fade" style="--i: 1" x="92" y="20" width="36" height="40" />
+    <rect class="t-prob s-prob" data-draw="fade" style="--i: 2" x="176" y="20" width="36" height="40" />
+    <path class="s-tool" d="M48 40H86M80 34 86 40 80 46M132 40H170M164 34 170 40 164 46" />
+    <text x="67" y="78" text-anchor="middle">key</text>
+    <text x="151" y="78" text-anchor="middle">key</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Dreams for practice">
+No picture needed. An agent predicts compact states instead, and practices in them. The Dreamer agents learn their behavior from such imagined games.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 220 90" alt="One state branches into three imagined futures, and the agent learns from them">
+    <circle class="f-vector" cx="20" cy="45" r="7" />
+    <path class="s-tool" d="M28 42 84 16H196" />
+    <path class="ink-3 dashed" d="M28 45H196M28 48 84 74H196" />
+    <circle class="f-vector" cx="200" cy="16" r="7" />
+    <circle class="t-vector s-vector" cx="200" cy="45" r="7" />
+    <circle class="t-vector s-vector" cx="200" cy="74" r="7" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Code
+
+The rollout is the whole trick: two short assignments that shift the frames. Write them.
+
+<FillCode
+  client:visible
+  id="m09-l07-rollout"
+  question="Complete the dream: after each prediction, the window of two frames moves on by one."
+  code={`
+    for action in actions:
+        prediction = model(before, now, action).sigmoid()
+        before = {{1}}
+        now = {{2}}
+        frames.append(now)
+  `}
+  blanks={[
+    { accept: ['now'], hint: 'The frame that was “now” is one step old.', width: 6 },
+    {
+      accept: ['prediction'],
+      hint: 'The model has no real frame to look at, only its own.',
+      width: 12,
+    },
+  ]}
+  explain="From the third step on, both inputs are dreamed. That is why errors can grow."
+/>
+
+Training never dreams. It always starts from two real frames:
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l07_video_and_world_models/model.py"
+  region="train"
+/>
+
+### With real libraries
+
+The code above already is PyTorch, and at this size there is nothing to hide. For real video, Hugging Face's `diffusers` library runs open video models behind one pipeline call: compressor, patches, transformer and sampler. Plan for a strong graphics card, and check each model's license.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="A good next frame is not a good dream">
+  After 2,000 training steps the network's loss already looks tiny, because 251 of 256 pixels are
+  dark and easy. In the middle of a game it even gets 94% of single steps exactly right. Yet only
+  61% of its dreams that start there survive ten steps. Judge a world model by its rollouts, over
+  the length you need.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Pretty is not the same as right">
+OpenAI's own report on Sora showed glass that did not shatter properly. A model trained to look plausible can break the rules it seems to know. If you need physics you can rely on, test the physics.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A glass falls to the table and stays whole while liquid spreads around it">
+    <path class="hair" d="M20 88H300" />
+    <path class="ink" d="M46 30H78L73 62H51ZM62 62V76M50 76H74" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M106 50H146M138 43 146 50 138 57" />
+    <path class="ink" d="M184 56V84L214 78V62ZM214 70H230M230 58V82" />
+    <path class="ink-2" d="M176 88Q212 76 262 88Z" />
+    <text x="310" y="30" text-anchor="end">spilled, not broken</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Out of sight, out of the world">
+Our network remembers two frames. Cover the ball for two and nothing in its input says where the ball was, so in a dream it never comes back. Large models remember more, but not everything: turn around in a dreamed street and the shop behind you may have changed.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A ball disappears behind a wall and does not come out on the other side">
+    <path class="hair" d="M10 90H310" />
+    <circle class="f-token" cx="50" cy="78" r="10" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M70 78H112M104 71 112 78 104 85" />
+    <rect class="ink fill-paper" x="124" y="26" width="70" height="64" />
+    <circle class="ink-3 dashed" cx="250" cy="78" r="10" />
+    <text class="strong" x="250" y="58" text-anchor="middle">?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Explain why predicting an uncertain future gives a blur, and two ways out: more memory, or sampling one future.
+- Describe a rollout and why its errors grow.
+- Tell a clip generator, a playable world and a dream for practice apart.
+- Say why a video model works on compressed spacetime patches.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m09-l07-random-serve"
+  question="We change the game: after a miss, the new ball appears in a random column. We train the two-frame network on it with the same loss. What does it draw after a miss?"
+  options={[
+    'A ball in one random column',
+    'A faint smear over all the columns where the ball may appear',
+    'Nothing new: two frames are enough to know the column',
+  ]}
+  answer={1}
+  explain="The column is not in the past frames, so no amount of memory helps. The loss makes the network draw the average. A model that samples, such as a diffusion model, would draw one sharp ball."
+  explanations={[
+    'That needs a model that samples. This one always gives the same output for the same input.',
+    '',
+    'The column is decided by chance after those frames. Nothing in them gives it away.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l07-noise"
+  question="Why does adding noise to the past frames during training make long rollouts more stable?"
+  options={[
+    'It makes the network smaller',
+    'The network practices predicting a clean next frame from an imperfect past',
+    'It hides the actions, so the network has to guess them',
+  ]}
+  answer={1}
+  explain="In a rollout the past is always a little wrong. A network that only ever saw perfect frames never practiced repairing a damaged one."
+  explanations={[
+    'The number of parameters stays the same.',
+    '',
+    'The noise goes on the frames. The actions stay exact.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m09-l07-hold-left"
+  question="Reset the game at the top, then hold the left arrow from the first frame. The best network's dream breaks early. What is the best explanation?"
+  options={[
+    'The network cannot read the left key',
+    'Moves like these are rare in its recordings',
+    'The network has run out of memory',
+  ]}
+  answer={1}
+  explain="The script it watched mostly runs after the ball. A player who ignores the ball brings the game to positions the network has hardly seen."
+  explanations={[
+    'The autopilot uses the left key all the time, and the dream follows it.',
+    '',
+    'Its memory is always the last two frames, whatever you press.',
+  ]}
+/>
+
+<Exercise title="Change a rule" difficulty="practice">
+Give the world a wind: in `world.py`, make the ball move one pixel further to the right whenever it is in the top four rows. Train again. Does the network pick up the new rule, and does the dream still hold?
+
+<Fragment slot="hint">
+  Change `x` in `step` and keep it on the screen with `min(x, SIZE - 1)`. Then run the `train`
+  module: it prints how many dreams are still right after 1, 10, 50 and 150 steps.
+</Fragment>
+
+<Fragment slot="solution">
+In `step`, after computing `x`, add `if y < 4: x = min(x + 1, SIZE - 1)`. Nothing in `model.py` changes: the rule is in the recorded games, so the network can find it. It does. In our run the network with 8,000 steps was still right in 95%, 77%, 72% and 72% of games after 1, 10, 50 and 150 steps, against 96%, 88%, 77% and 72% without wind. Keep a copy of `world.py`, because the tests check the original rules.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- David Ha and Jürgen Schmidhuber, _World Models_ (2018), [arXiv:1803.10122](https://arxiv.org/abs/1803.10122). An agent that learns to dodge fireballs inside its own dream, then plays the real game.
+- Dani Valevski and others, _Diffusion Models Are Real-Time Game Engines_ (2024), [arXiv:2408.14837](https://arxiv.org/abs/2408.14837). GameNGen: DOOM without a game engine.
+- OpenAI, _Video generation models as world simulators_ (2024), [openai.com](https://openai.com/index/video-generation-models-as-world-simulators/). Spacetime patches, and an honest list of failures.
+- Google DeepMind, _Genie 3: A new frontier for world models_ (2025), [deepmind.google](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/). A world you can walk through, and its limits.
+- Danijar Hafner and others, _Mastering Diverse Domains through World Models_ (2023), [arXiv:2301.04104](https://arxiv.org/abs/2301.04104). DreamerV3: learning behavior in imagined states.

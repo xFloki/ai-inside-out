@@ -1,0 +1,357 @@
+{
+  "setup": {
+    "topic": "Space",
+    "candidates": [
+      "moon",
+      "sun",
+      "comet",
+      "rocket",
+      "astronaut",
+      "telescope",
+      "planet",
+      "satellite"
+    ],
+    "secret": "satellite",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to pick a clue that's unrelated but can narrow down the options without giving away too much.",
+      "belief": "satellite",
+      "clue": "orbit",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 326,
+      "output_tokens": 34,
+      "seconds": 22.2
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Orbit\" is a strong clue for satellite, but I need to be careful not to give it away.",
+      "suspect": "Tock",
+      "clue": "path",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 338,
+      "output_tokens": 37,
+      "seconds": 26.9
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"orbit\" and \"path\" are both related to movement, but \"satellite\" is more about being in orbit around a planet.",
+      "suspect": "Tock",
+      "clue": "gravity",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 348,
+      "output_tokens": 42,
+      "seconds": 27.62
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "Gravity and path are too vague, while orbit is too direct—need something more specific but still related.",
+      "suspect": "Tock",
+      "clue": "signal",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 357,
+      "output_tokens": 36,
+      "seconds": 23.86
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The remaining words are moon, sun, comet, rocket, astronaut, telescope, planet. The clues so far point to something related to space travel or celestial motion.",
+      "belief": "comet",
+      "clue": "tail",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 459,
+      "output_tokens": 47,
+      "seconds": 25.61
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that connects to satellite without being redundant or too obvious.",
+      "suspect": "Sorrel",
+      "clue": "echo",
+      "rejected": [
+        {
+          "note": "\"Tail\" and \"signal\" are both clues that could relate to a comet, so I'm watching Sorrel closely.",
+          "suspect": "Sorrel",
+          "clue": "orbit",
+          "why": "\"orbit\" was already used as a clue."
+        },
+        {
+          "note": "I need a clue that hints at satellite without being too direct or overlapping with previous words.",
+          "suspect": "Sorrel",
+          "clue": "orbit",
+          "why": "\"orbit\" was already used as a clue."
+        }
+      ],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 612,
+      "output_tokens": 102,
+      "seconds": 58.95
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Signal\" and \"echo\" hint at communication, which is relevant to satellites, but \"tail\" and \"signal\" could also relate to comets. I need to narrow it down.",
+      "suspect": "Sorrel",
+      "clue": "radio",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 493,
+      "output_tokens": 53,
+      "seconds": 25.87
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues so far are either too abstract or too specific—need a clue that hints at function without giving too much away.",
+      "suspect": "Bramble",
+      "clue": "track",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 498,
+      "output_tokens": 40,
+      "seconds": 20.37
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues suggest the secret word is related to space travel or celestial motion, and the unlit is likely someone whose clues don't align with the final guess.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 611,
+      "output_tokens": 40,
+      "seconds": 32.18
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues \"signal\" and \"track\" could fit both comet and satellite, making them the most likely unlit.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 10,
+      "input_tokens": 741,
+      "output_tokens": 35,
+      "seconds": 20.9
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues \"signal\" and \"track\" are most closely related to \"satellite,\" making them the most likely lit players, so I vote for Tock.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 638,
+      "output_tokens": 44,
+      "seconds": 22.42
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues are the most abstract and least connected to the word \"satellite,\" making them suspicious.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 623,
+      "output_tokens": 31,
+      "seconds": 18.63
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"satellite\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: orbit\n\nRound 1 of 2. It is your turn, Pip. Clues already used: orbit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Orbit\" is a strong clue for satellite, but I need to be careful not to give it away.\nSUSPECT: Tock\nCLUE: path"
+      },
+      {
+        "role": "user",
+        "content": "You said: path\nBramble said: gravity\nSorrel said: signal\nTock said: tail\n\nRound 2 of 2. It is your turn, Pip. Clues already used: orbit, path, gravity, signal, tail. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Tail\" and \"signal\" are both clues that could relate to a comet, so I'm watching Sorrel closely.\nSUSPECT: Sorrel\nCLUE: orbit"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"orbit\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at satellite without being too direct or overlapping with previous words.  \nSUSPECT: Sorrel  \nCLUE: orbit"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"orbit\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that connects to satellite without being redundant or too obvious.  \nSUSPECT: Sorrel  \nCLUE: echo"
+      },
+      {
+        "role": "user",
+        "content": "You said: echo\nBramble said: radio\nSorrel said: track\n\nBoth rounds are over. All clues:\nPip: path, echo\nBramble: gravity, radio\nSorrel: signal, track\nTock: orbit, tail\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues \"signal\" and \"track\" could fit both comet and satellite, making them the most likely unlit.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"satellite\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: orbit\nPip said: path\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: orbit, path. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"orbit\" and \"path\" are both related to movement, but \"satellite\" is more about being in orbit around a planet.\nSUSPECT: Tock\nCLUE: gravity"
+      },
+      {
+        "role": "user",
+        "content": "You said: gravity\nSorrel said: signal\nTock said: tail\nPip said: echo\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: orbit, path, gravity, signal, tail, echo. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Signal\" and \"echo\" hint at communication, which is relevant to satellites, but \"tail\" and \"signal\" could also relate to comets. I need to narrow it down.\nSUSPECT: Sorrel\nCLUE: radio"
+      },
+      {
+        "role": "user",
+        "content": "You said: radio\nSorrel said: track\n\nBoth rounds are over. All clues:\nPip: path, echo\nBramble: gravity, radio\nSorrel: signal, track\nTock: orbit, tail\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues \"signal\" and \"track\" are most closely related to \"satellite,\" making them the most likely lit players, so I vote for Tock.  \nVOTE: Tock"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"satellite\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: orbit\nPip said: path\nBramble said: gravity\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: orbit, path, gravity. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Gravity and path are too vague, while orbit is too direct—need something more specific but still related.  \nSUSPECT: Tock  \nCLUE: signal"
+      },
+      {
+        "role": "user",
+        "content": "You said: signal\nTock said: tail\nPip said: echo\nBramble said: radio\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: orbit, path, gravity, signal, tail, echo, radio. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues so far are either too abstract or too specific—need a clue that hints at function without giving too much away.  \nSUSPECT: Bramble  \nCLUE: track"
+      },
+      {
+        "role": "user",
+        "content": "You said: track\n\nBoth rounds are over. All clues:\nPip: path, echo\nBramble: gravity, radio\nSorrel: signal, track\nTock: orbit, tail\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues are the most abstract and least connected to the word \"satellite,\" making them suspicious.  \nVOTE: Bramble"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to pick a clue that's unrelated but can narrow down the options without giving away too much.\nGUESS: satellite\nCLUE: orbit"
+      },
+      {
+        "role": "user",
+        "content": "You said: orbit\nPip said: path\nBramble said: gravity\nSorrel said: signal\n\nRound 2 of 2. It is your turn, Tock. Clues already used: orbit, path, gravity, signal. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The remaining words are moon, sun, comet, rocket, astronaut, telescope, planet. The clues so far point to something related to space travel or celestial motion.  \nGUESS: comet  \nCLUE: tail"
+      },
+      {
+        "role": "user",
+        "content": "You said: tail\nPip said: echo\nBramble said: radio\nSorrel said: track\n\nBoth rounds are over. All clues:\nPip: path, echo\nBramble: gravity, radio\nSorrel: signal, track\nTock: orbit, tail\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues suggest the secret word is related to space travel or celestial motion, and the unlit is likely someone whose clues don't align with the final guess.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Tock",
+    "Sorrel": "Bramble"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 1,
+    "Sorrel": 1,
+    "Tock": 1
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_013",
+  "seed": 13,
+  "leaky": false,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 325.5
+}

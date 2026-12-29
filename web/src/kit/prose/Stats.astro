@@ -1,0 +1,39 @@
+---
+/**
+ * Stats: two to four numbers that frame a lesson, set large. Use it when the
+ * numbers themselves are the point: how many parameters, how many steps, how
+ * large the limit.
+ *
+ *   import { Stats, Stat } from '@kit/prose';
+ *
+ *   <Stats>
+ *     <Stat value="2" label="knobs the program turns" kind="param" />
+ *     <Stat value="20" label="points to fit" kind="token" />
+ *     <Stat value="0.60" label="learning rate where it breaks" kind="grad" />
+ *   </Stats>
+ *
+ * Every number must come from the lesson's code or data, like any other
+ * number on the page.
+ */
+interface Props {
+  /** What the numbers are about, for screen readers. */
+  label?: string;
+}
+
+const { label } = Astro.props;
+---
+
+<dl class="stats breakout" aria-label={label}>
+  <slot />
+</dl>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--sp-5) var(--sp-6);
+    margin-block: var(--sp-6);
+    padding-block: var(--sp-5);
+    border-block: 1px solid var(--line);
+  }
+</style>

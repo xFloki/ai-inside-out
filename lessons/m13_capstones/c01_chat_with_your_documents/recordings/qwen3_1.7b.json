@@ -1,0 +1,49 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "replies": {
+    "1ab5bfb2a948c5f1": {
+      "prompt_end": "n it?\nAssistant: You may bring up to 30 kilograms of luggage on the ferry [1].\nLast message: What should I do when the dashboard shows E-520?\nComplete question:",
+      "reply": "What should I do when the dashboard shows E-520?"
+    },
+    "287decbb6f4afd6b": {
+      "prompt_end": "ry leave Port Aldous?\nAssistant: The ferry leaves Port Aldous on Tuesdays and Fridays from March to October [2].\nLast message: And in winter?\nComplete question:",
+      "reply": "Complete question: When does the ferry leave Port Aldous in winter?"
+    },
+    "42c61d3f2c43e024": {
+      "prompt_end": "2].\nUser: And in winter?\nAssistant: In winter, the ferry leaves Port Aldous on Fridays [1].\nLast message: How much luggage can I bring on it?\nComplete question:",
+      "reply": "How much luggage can I bring on the ferry?"
+    },
+    "594f064cbb36d070": {
+      "prompt_end": "sistant: The person who calls the technical officer is the duty officer [3].\nLast message: What is the password of the Reef wireless network?\nComplete question:",
+      "reply": "What is the password of the Reef wireless network?"
+    },
+    "6ddb0dde29c79420": {
+      "prompt_end": "y from sunlight, and everyone at the station is expected to understand the basics of how it works.\n\nQuestion: What is the password of the Reef wireless network?",
+      "reply": "I could not find that in your documents."
+    },
+    "730be8c2e436cbfe": {
+      "prompt_end": "ve on the Friday ferry. Put outgoing post in the red box in the common room before Thursday evening.\n\nQuestion: When does the ferry leave Port Aldous in winter?",
+      "reply": "In winter, the ferry leaves Port Aldous on Fridays [1]."
+    },
+    "8398066037d43015": {
+      "prompt_end": "pter pad behind the Boathouse is reserved for medical evacuations and may not be used for passenger transfers.\n\nQuestion: When does the ferry leave Port Aldous?",
+      "reply": "The ferry leaves Port Aldous on Tuesdays and Fridays from March to October [2]."
+    },
+    "9a012f103848269e": {
+      "prompt_end": "d shows E-520, you should switch off the Boathouse breaker and call the technical officer. [2]\nLast message: What is the name of that person?\nComplete question:",
+      "reply": "What is the name of the person who calls the technical officer?"
+    },
+    "b021caf45d83578f": {
+      "prompt_end": "sing at sea or because the weather is turning. When you hear either signal, stop what you are doing.\n\nQuestion: What should I do when the dashboard shows E-520?",
+      "reply": "When the dashboard shows E-520, you should switch off the Boathouse breaker and call the technical officer. [2]"
+    },
+    "c091cb6fa7e52370": {
+      "prompt_end": "d arrive on the Friday ferry. Put outgoing post in the red box in the common room before Thursday evening.\n\nQuestion: How much luggage can I bring on the ferry?",
+      "reply": "You may bring up to 30 kilograms of luggage on the ferry [1]."
+    },
+    "df2d56e6984ea65a": {
+      "prompt_end": "h the year. Knowing who does what will save you a lot of wandering between buildings.\n\nQuestion: What is the name of the person who calls the technical officer?",
+      "reply": "The person who calls the technical officer is the duty officer [3]."
+    }
+  }
+}

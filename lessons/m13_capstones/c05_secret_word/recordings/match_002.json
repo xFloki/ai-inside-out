@@ -1,0 +1,332 @@
+{
+  "setup": {
+    "topic": "Musical instruments",
+    "candidates": ["piano", "violin", "drum", "flute", "guitar", "trumpet", "harp", "accordion"],
+    "secret": "harp",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Bramble",
+    "order": ["Pip", "Bramble", "Sorrel", "Tock"]
+  },
+  "turns": [
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to hint at \"harp\" without giving it away, so I'll use a related word that's not on the table.",
+      "clue": "string",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 336,
+      "output_tokens": 41,
+      "seconds": 17.17
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "String is a clue for multiple instruments, so I need a more specific clue that narrows it down without revealing my own.",
+      "belief": "harp",
+      "clue": "pluck",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "seconds": 15.85
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to harp but isn't too obvious.",
+      "suspect": "Pip",
+      "clue": "resonant",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 354,
+      "output_tokens": 30,
+      "seconds": 14.67
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I suspect Sorrel because \"resonant\" could fit multiple instruments.",
+      "suspect": "Sorrel",
+      "clue": "wooden",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 365,
+      "output_tokens": 30,
+      "seconds": 14.68
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Harp\" can be played with fingers, not just strings, so I'll hint at the playing method.",
+      "suspect": "Bramble",
+      "clue": "fingers",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 480,
+      "output_tokens": 38,
+      "seconds": 12.53
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues point to a stringed instrument made of wood, so I'll give a clue that fits the remaining possibilities without revealing my own.",
+      "belief": "guitar",
+      "clue": "metal",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 478,
+      "output_tokens": 42,
+      "seconds": 13.85
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "I should give a clue that narrows it down without giving it away.",
+      "suspect": "Bramble",
+      "clue": "soft",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 490,
+      "output_tokens": 30,
+      "seconds": 11.25
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a new clue that hints at \"harp\" without revealing it, focusing on its unique qualities.",
+      "suspect": "Sorrel",
+      "clue": "curved",
+      "rejected": [
+        {
+          "note": "\"Soft\" and \"wooden\" suggest a wooden instrument, but \"harp\" is unique in being plucked and having strings.",
+          "suspect": "Pip",
+          "clue": "pluck",
+          "why": "\"pluck\" was already used as a clue."
+        }
+      ],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 578,
+      "output_tokens": 80,
+      "seconds": 24.6
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "The unlit likely hasn't narrowed down the word, so I'll vote for the player with the least relevant clues.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 625,
+      "output_tokens": 33,
+      "seconds": 12.19
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues suggest the secret word is a stringed, wooden instrument with a curved shape, so I'll vote for the player who hasn't given clues pointing to that.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 620,
+      "output_tokens": 42,
+      "seconds": 14.22
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "I think Bramble's clues don't fit the harp well.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 613,
+      "output_tokens": 23,
+      "seconds": 8.75
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The unlit likely doesn't know the word, and \"harp\" fits the clues about strings, pluck, and wooden.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 702,
+      "output_tokens": 35,
+      "seconds": 12.8
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"harp\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Pip. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to hint at \"harp\" without giving it away, so I'll use a related word that's not on the table.\nSUSPECT: nobody\nCLUE: string"
+      },
+      {
+        "role": "user",
+        "content": "You said: string\nBramble said: pluck\nSorrel said: resonant\nTock said: wooden\n\nRound 2 of 2. It is your turn, Pip. Clues already used: string, pluck, resonant, wooden. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Harp\" can be played with fingers, not just strings, so I'll hint at the playing method.  \nSUSPECT: Bramble  \nCLUE: fingers"
+      },
+      {
+        "role": "user",
+        "content": "You said: fingers\nBramble said: metal\nSorrel said: soft\nTock said: curved\n\nBoth rounds are over. All clues:\nPip: string, fingers\nBramble: pluck, metal\nSorrel: resonant, soft\nTock: wooden, curved\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The unlit likely hasn't narrowed down the word, so I'll vote for the player with the least relevant clues.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: string\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: string. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: String is a clue for multiple instruments, so I need a more specific clue that narrows it down without revealing my own.\nGUESS: harp\nCLUE: pluck"
+      },
+      {
+        "role": "user",
+        "content": "You said: pluck\nSorrel said: resonant\nTock said: wooden\nPip said: fingers\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: string, pluck, resonant, wooden, fingers. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to a stringed instrument made of wood, so I'll give a clue that fits the remaining possibilities without revealing my own.  \nGUESS: guitar  \nCLUE: metal"
+      },
+      {
+        "role": "user",
+        "content": "You said: metal\nSorrel said: soft\nTock said: curved\n\nBoth rounds are over. All clues:\nPip: string, fingers\nBramble: pluck, metal\nSorrel: resonant, soft\nTock: wooden, curved\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues suggest the secret word is a stringed, wooden instrument with a curved shape, so I'll vote for the player who hasn't given clues pointing to that.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"harp\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: string\nBramble said: pluck\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: string, pluck. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to harp but isn't too obvious.  \nSUSPECT: Pip  \nCLUE: resonant"
+      },
+      {
+        "role": "user",
+        "content": "You said: resonant\nTock said: wooden\nPip said: fingers\nBramble said: metal\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: string, pluck, resonant, wooden, fingers, metal. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I should give a clue that narrows it down without giving it away.  \nSUSPECT: Bramble  \nCLUE: soft"
+      },
+      {
+        "role": "user",
+        "content": "You said: soft\nTock said: curved\n\nBoth rounds are over. All clues:\nPip: string, fingers\nBramble: pluck, metal\nSorrel: resonant, soft\nTock: wooden, curved\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I think Bramble's clues don't fit the harp well.  \nVOTE: Bramble"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"harp\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: string\nBramble said: pluck\nSorrel said: resonant\n\nRound 1 of 2. It is your turn, Tock. Clues already used: string, pluck, resonant. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I suspect Sorrel because \"resonant\" could fit multiple instruments.  \nSUSPECT: Sorrel  \nCLUE: wooden"
+      },
+      {
+        "role": "user",
+        "content": "You said: wooden\nPip said: fingers\nBramble said: metal\nSorrel said: soft\n\nRound 2 of 2. It is your turn, Tock. Clues already used: string, pluck, resonant, wooden, fingers, metal, soft. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Soft\" and \"wooden\" suggest a wooden instrument, but \"harp\" is unique in being plucked and having strings.  \nSUSPECT: Pip  \nCLUE: pluck"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"pluck\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a new clue that hints at \"harp\" without revealing it, focusing on its unique qualities.  \nSUSPECT: Sorrel  \nCLUE: curved"
+      },
+      {
+        "role": "user",
+        "content": "You said: curved\n\nBoth rounds are over. All clues:\nPip: string, fingers\nBramble: pluck, metal\nSorrel: resonant, soft\nTock: wooden, curved\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The unlit likely doesn't know the word, and \"harp\" fits the clues about strings, pluck, and wooden.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Pip": "Tock",
+    "Bramble": "Pip",
+    "Sorrel": "Bramble",
+    "Tock": "Pip"
+  },
+  "tally": {
+    "Pip": 2,
+    "Bramble": 1,
+    "Sorrel": 0,
+    "Tock": 1
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_002",
+  "seed": 2,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 172.6
+}
