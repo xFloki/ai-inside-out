@@ -6,7 +6,7 @@ order: 6
 block: B04
 level: core
 prerequisites: [m04_transformer/l05_build_a_gpt]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -127,12 +127,7 @@ The order of the characters never changes. As $\tau$ goes to 0 the favorite gets
 <WalkStep title="Top-k keeps a fixed number">
 It keeps the $k$ most likely tokens and rules the others out. The survivors are rescaled to sum to 1.
 
-At the start of Romeo's speech the model is unsure. In the middle of a word it can be fairly sure. This text stops one letter into a word, and `r`, `e`, `o`, `a` and `l` hold 91% between them:
-
-```text
-First Citizen:
-We are accounted poor citizens, the p
-```
+At the start of Romeo's speech the model is unsure. In the middle of a word it can be fairly sure. Type `First Citizen:` and, on the next line, `We are accounted poor citizens, the p`. The text stops one letter into a word, and `r`, `e`, `o`, `a` and `l` hold 91% between them.
 
 Top-k with $k = 5$ keeps 5 characters both times.
 
@@ -244,7 +239,7 @@ At 0 every word is a real word, and 89% of the text is repeated: runs of 12 char
 <Spread align="center">
 Greedy decoding picks the best next character, which is not the same as the best text. **Beam search** keeps several beginnings instead of one, say 3. That number is the beam width. At each step every beam proposes its continuations, all candidates are ranked by the log-probability of the whole text so far, and only the best 3 survive.
 
-The probability of a text is the product of the probabilities of its characters. Adding their logarithms gives the same ranking without tiny numbers. The scores are negative, and closer to 0 means more probable.
+The logarithm is the natural one. The probability of a text is the product of the probabilities of its characters. Adding their logarithms gives the same ranking without tiny numbers. The scores are negative, and closer to 0 means more probable.
 
 <Fragment slot="visual">
   <Formula
@@ -286,8 +281,8 @@ Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try
   id="generation-top-p-line"
   question="`probs` is sorted, most likely first. Keep a token if the tokens ranked above it have not reached `p` yet."
   code={`
-    mass_before = np.cumsum(probs) - {{1}}
-    keep = order[mass_before {{2}} p]
+    above = np.cumsum(probs) - {{1}}
+    keep = order[above {{2}} p]
   `}
   blanks={[
     {
@@ -308,7 +303,7 @@ Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try
   title="Top-p: keep the smallest set that reaches p"
 />
 </Tab>
-<Tab label="The pipeline">
+<Tab label="Pipeline">
 The edits run in order and the result is the die. Temperature 0 is handled apart, because dividing by zero is not a way to say "always the favorite".
 
 <CodeFromRepo
@@ -317,7 +312,7 @@ The edits run in order and the result is the die. Temperature 0 is handled apart
   title="From logits to the distribution that is sampled"
 />
 </Tab>
-<Tab label="Beam search">
+<Tab label="Beams">
 Extend every beam, sort all candidates, keep the best.
 
 <CodeFromRepo
@@ -326,8 +321,10 @@ Extend every beam, sort all candidates, keep the best.
   title="Beam search"
 />
 </Tab>
-<Tab label="Hugging Face">
+<Tab label="Library">
 In Transformers, `model.generate(do_sample=True, temperature=0.8, top_k=0, top_p=0.95)` builds a list of small objects that each edit the logits, in the same order as above. Mind the `top_k=0`: `generate()` keeps the top 50 tokens unless you turn that off. Its repetition penalty also looks at the whole text, while ours looks at the last 64 characters. A test checks that this list and our functions produce the same distribution.
+
+Not every hosted model lets you set these. As of December 2026, recent Claude models such as Opus 5.6 and Haiku 5.5 can answer a request that sets the temperature with an error. <LessonLink id="m06_working_with_llms/l05_prompting_claude" /> says what to do instead.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l06_generation/with_transformers.py"
@@ -378,7 +375,7 @@ After the First Citizen's `the p`, a penalty of 1.5 makes `l` the favorite with 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Same settings, same text">
-Only if the random numbers are the same too. The playground fixes them with a seed so you can compare settings on equal dice. Press New dice to see how much is luck.
+Above temperature 0, only if the random numbers are the same too. The playground fixes them with a seed so you can compare settings on equal dice. Press New dice to see how much is luck.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="One box of settings leads to two dice, and each die leads to a different text">
