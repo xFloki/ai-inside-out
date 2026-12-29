@@ -102,6 +102,25 @@ def target_names(node):
     return []
 
 
+def place_of(node):
+    """`seen[word]` in `seen[word] = 1`: the target, when it is one place in a list or a dict."""
+    targets = getattr(node, "targets", None) or [getattr(node, "target", None)]
+    if len(targets) == 1 and isinstance(targets[0], ast.Subscript):
+        place = targets[0]
+        if isinstance(place.value, ast.Name) and isinstance(place.slice, (ast.Name, ast.Constant)):
+            return place
+    return None
+
+
+def look(place, names):
+    """What is in that place now, or None if nothing is there yet."""
+    try:
+        at = place.slice.value if isinstance(place.slice, ast.Constant) else names[place.slice.id]
+        return names[place.value.id][at]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+
 def statements(tree):
     """The statement that starts on each line."""
     return {node.lineno: node for node in ast.walk(tree) if isinstance(node, ast.stmt)}
@@ -173,6 +192,12 @@ class Recorder:
             entry["filled"] = filled(node.test, names)
         elif isinstance(node, ast.Expr):
             entry["filled"] = filled(node.value, names)
+        place = place_of(node) if isinstance(node, (ast.Assign, ast.AugAssign)) else None
+        if place:
+            entry["names"] = [place.value.id]
+            entry["place"] = ast.unparse(place)
+            if isinstance(node, ast.AugAssign):
+                entry["before"] = short(look(place, names))
         entry["where"] = frame.f_code.co_name.replace("<module>", "")
         self.frames.append(entry)
         self.open[frame] = entry
@@ -188,6 +213,10 @@ class Recorder:
             # The loop line runs once more after the last turn, and then it changes nothing.
             entry["done"] = event != "line" or not self.inside(entry["line"], frame)
             entry["result"] = short(here.get(entry["names"][0])) if entry["names"] else ""
+        elif "place" in entry:
+            # The key is read now: `d[k] = v` cannot change `k` itself.
+            place = place_of(self.lines[entry["line"]])
+            entry["result"] = short(look(place, {**frame.f_globals, **here}))
         elif entry["names"]:
             entry["result"] = ", ".join(short(here.get(n)) for n in entry["names"])
         entry["locals"] = (
@@ -199,7 +228,11 @@ class Recorder:
             if entry["where"]
             else {}
         )
-        entry["shown"] = {k: short(here[k]) for k in entry["locals"]}
+        entry["shown"] = {
+            k: short(v)
+            for k, v in here.items()
+            if entry["where"] and k[0] != "_" and isinstance(v, (int, float, str, list, dict))
+        }
 
     def inside(self, line, frame):
         node = self.lines[line]

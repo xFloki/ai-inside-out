@@ -28,8 +28,12 @@
     lesson: string;
     next: string;
     nextLabel: string;
+    /** False when the lesson's folder does not hold these functions, so there is nothing to link. */
+    inRepo?: boolean;
+    /** What to do with the finished program. It gets the code of every step, and which are done. */
+    after?: Snippet<[code: Record<string, string>, finished: boolean]>;
   }
-  let { exercise, stage, lesson, next, nextLabel }: Props = $props();
+  let { exercise, stage, lesson, next, nextLabel, inRepo = true, after }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const { steps } = exercise;
@@ -63,10 +67,10 @@
   let error = $state<{ line: number } | null>(null);
 
   const request = (upTo: number) => ({
-    pieces: [['0', ''], ...steps.slice(0, upTo).map((s) => [s.id, text[s.id]])] as [
-      string,
-      string,
-    ][],
+    pieces: [
+      ['0', exercise.before ?? ''],
+      ...steps.slice(0, upTo).map((s) => [s.id, text[s.id]]),
+    ] as [string, string][],
     data: step.data,
   });
 
@@ -412,11 +416,16 @@
       <div class="next">
         <Button onclick={copy}>{copied ? 'Copied' : 'Copy the program'}</Button>
         <a href={lessonHref(lesson)}>The lesson behind it</a>
-        <a href={`${REPO_URL}/tree/main/lessons/${lesson}`}>The same functions in the repository</a>
+        {#if inRepo}
+          <a href={`${REPO_URL}/tree/main/lessons/${lesson}`}>
+            The same functions in the repository
+          </a>
+        {/if}
         <a href={lessonHref(next)}>{nextLabel}</a>
       </div>
     </section>
   {/if}
+  {@render after?.(text, finished)}
 </div>
 
 <style>
@@ -614,6 +623,7 @@
   }
   .teacher {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: var(--sp-3);
   }
@@ -622,6 +632,7 @@
   }
   .log {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3);
     width: 100%;
     max-height: 26rem;
@@ -648,7 +659,7 @@
     padding: var(--sp-3) var(--sp-4);
     background: var(--surface-raised);
     border: 1px solid var(--rule);
-    overflow-x: auto;
+    white-space: pre-wrap;
     font-size: var(--fs-0);
     line-height: 1.6;
   }

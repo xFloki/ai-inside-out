@@ -16,7 +16,7 @@ const minus = (text: string) => text.replace(/(^|[\s(,[*/+])-(?=\d|inf)/g, '$1âˆ
 export function javaHabits(code: string): string | null {
   const lines = code.split('\n').map((l) => l.replace(/#.*/, '').replace(/(["']).*?\1/g, '""'));
   const has = (pattern: RegExp) => lines.some((l) => pattern.test(l));
-  if (has(/\w(\+\+|--)\s*;?\s*$/)) return 'Python has no `++` or `--`. Write `i += 1` instead.';
+  if (has(/[\w\]](\+\+|--)\s*;?\s*$/)) return 'Python has no `++` or `--`. Write `i += 1` instead.';
   if (has(/\^/)) return 'In Python `^` is not a power, it works on bits. A square is `error ** 2`.';
   if (has(/&&|\|\|/)) return 'Python spells these out: `and`, `or`, `not`.';
   if (has(/^\s*(int|float|double|var|let|const|final)\s+\w+\s*=/))
@@ -104,6 +104,8 @@ export function explainError(error: PyError, code: string, step: string): string
       return `The number of names on the left is not the number of values on the right. Python says: ${message}.`;
     if (type === 'ZeroDivisionError')
       return 'This line divides by zero. Look at what is below the `/`.';
+    if (type === 'KeyError')
+      return `The dictionary has nothing under ${message || 'this name'} yet. \`d.get(key, 0)\` gives 0 in that case; \`d[key]\` stops the program.`;
     if (type === 'IndexError')
       return 'This position does not exist in the list. Python counts from 0, so the last of three is number 2.';
     if (type === 'OverflowError')
@@ -127,7 +129,7 @@ const OPS: Record<string, [string, string]> = {
 /** One sentence for a line that ran: "Adds `(-2) ** 2` to `total`, which goes from 1 to 5." */
 export function tellFrame(frame: Frame): string {
   const { kind, names, filled, result, before, op, done, shown = {} } = frame;
-  const list = names.map((n) => `\`${n}\``).join(' and ');
+  const list = (frame.place ? [frame.place] : names).map((n) => `\`${n}\``).join(' and ');
   if (result === undefined && kind !== 'If' && kind !== 'While' && kind !== 'Expr')
     return 'This line did not finish.';
   const out = minus(result ?? '');
