@@ -71,8 +71,8 @@
 
   {#snippet readout()}
     {#if at && file}
-      <Readout label="characters per token" value={fmt(at.chars_per_token, 2)} large />
-      <Readout label="merges" value={exact(at.merges)} kind="token" />
+      <Readout label="characters per token" value={fmt(at.chars_per_token, 2)} kind="token" large />
+      <Readout label="merges" value={exact(at.merges)} />
       <Readout label="vocabulary size" value={exact(at.vocab_size)} />
       <Readout
         label="tokens for the whole text"

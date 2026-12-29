@@ -9,9 +9,13 @@
   import { fmt, fmtPct } from '@core/format';
   import { LESSON, type AnalogiesFile } from './data';
 
-  const HEIGHT = 340;
+  const HEIGHT = 440;
   const PAD = 40;
   const LINE = 15;
+  interface Point {
+    x: number;
+    y: number;
+  }
   const TITLES: Record<string, string> = {
     capital: 'country → capital',
     gender: 'male → female',
@@ -21,6 +25,8 @@
   let failed = $state('');
   let family = $state('capital');
   let width = $state(560);
+  /** The pair under the pointer, or tapped. The others are dimmed. */
+  let focus = $state<string | null>(null);
 
   onMount(() => {
     loadData<AnalogiesFile>(LESSON, 'analogies')
@@ -53,47 +59,65 @@
     return out;
   });
 
+  /** Does the segment p-q pass through the box around (x, y)? */
+  function crosses(p: Point, q: Point, x: number, y: number, w: number, h: number): boolean {
+    for (let i = 0; i <= 24; i++) {
+      const cx = p.x + ((q.x - p.x) * i) / 24;
+      const cy = p.y + ((q.y - p.y) * i) / 24;
+      if (Math.abs(cx - x) < w / 2 && Math.abs(cy - y) < h / 2) return true;
+    }
+    return false;
+  }
+
   /**
-   * One label per word. Each takes the free spot closest to its point, starting on the side
-   * away from the arrow, so that no two labels overlap and none covers a point.
+   * One label per word. Of all spots around its point, each label takes the one with the lowest
+   * cost: far from its own point, on an arrow, or closer to another point all cost something.
+   * Overlapping another label is ruled out. A label that had to move away gets a leader line.
    */
   const labels = $derived.by(() => {
     const ends = arrows.flatMap((arrow) => [
-      { word: arrow.a, at: arrow.from, away: arrow.to.y > arrow.from.y ? -1 : 1 },
-      { word: arrow.b, at: arrow.to, away: arrow.to.y > arrow.from.y ? 1 : -1 },
+      { word: arrow.a, pair: arrow.a, at: arrow.from, other: arrow.to },
+      { word: arrow.b, pair: arrow.a, at: arrow.to, other: arrow.from },
     ]);
-    const placed: { word: string; x: number; y: number; w: number }[] = [];
-    for (const end of ends.toSorted((p, q) => p.at.x - q.at.x)) {
+    const placed: { word: string; pair: string; at: Point; x: number; y: number; w: number }[] = [];
+    // The most crowded points choose first.
+    const crowd = (e: (typeof ends)[number]) =>
+      ends.filter((o) => Math.hypot(o.at.x - e.at.x, o.at.y - e.at.y) < 60).length;
+    for (const end of ends.toSorted((p, q) => crowd(q) - crowd(p))) {
       const w = end.word.length * 7.4;
-      const side = w / 2 + 9;
-      // Offsets of the label's center from the point, nearest first.
-      const spots: [number, number][] = [];
-      for (const rows of [1, 2, 3, 4]) {
-        spots.push([0, end.away * rows * LINE], [0, -end.away * rows * LINE]);
-        if (rows === 1) spots.push([side, 0], [-side, 0]);
-        spots.push([side, end.away * rows * LINE], [-side, end.away * rows * LINE]);
-        spots.push([side, -end.away * rows * LINE], [-side, -end.away * rows * LINE]);
-      }
-      let spot = { x: end.at.x, y: end.at.y + end.away * LINE };
-      for (const [dx, dy] of spots) {
-        const x = end.at.x + dx;
-        const y = end.at.y + dy;
-        const inside = x - w / 2 > 2 && x + w / 2 < width - 2 && y > 12 && y < HEIGHT - 8;
-        const clearOfLabels = placed.every(
-          (p) => Math.abs(p.y - y) >= LINE - 1 || Math.abs(p.x - x) >= (p.w + w) / 2 + 4,
-        );
-        const clearOfPoints = ends.every(
-          (other) =>
-            other === end || Math.abs(other.at.y - y) >= 9 || Math.abs(other.at.x - x) >= w / 2 + 5,
-        );
-        if (inside && clearOfLabels && clearOfPoints) {
-          spot = { x, y };
-          break;
+      let best = { x: end.at.x, y: end.at.y - LINE, cost: Infinity };
+      for (const gap of [0, 10, 20, 32, 46, 62]) {
+        for (let a = 0; a < 16; a++) {
+          const angle = (a / 16) * 2 * Math.PI;
+          const x = end.at.x + Math.cos(angle) * (w / 2 + 9 + gap);
+          const y = end.at.y + Math.sin(angle) * (LINE + gap);
+          if (x - w / 2 < 2 || x + w / 2 > width - 2 || y < 10 || y > HEIGHT - 10) continue;
+          const onLabel = placed.some(
+            (p) => Math.abs(p.y - y) < LINE && Math.abs(p.x - x) < (p.w + w) / 2 + 5,
+          );
+          if (onLabel) continue;
+          let cost = gap * 1.2;
+          for (const arrow of arrows) {
+            if (crosses(arrow.from, arrow.to, x, y, w + 4, 13)) cost += 60;
+          }
+          const own = Math.hypot(end.at.x - x, end.at.y - y);
+          for (const o of ends) {
+            if (o === end) continue;
+            const d = Math.hypot(o.at.x - x, o.at.y - y);
+            if (Math.abs(o.at.x - x) < w / 2 + 6 && Math.abs(o.at.y - y) < 11) cost += 80;
+            else if (d < own) cost += 25;
+          }
+          if (cost < best.cost) best = { x, y, cost };
         }
       }
-      placed.push({ word: end.word, ...spot, w });
+      placed.push({ word: end.word, pair: end.pair, at: end.at, x: best.x, y: best.y, w });
     }
-    return placed;
+    return placed.map((p) => {
+      // Where the leader meets the label: the closest point of its box.
+      const lx = Math.max(p.x - p.w / 2, Math.min(p.x + p.w / 2, p.at.x));
+      const ly = p.y + (p.at.y > p.y ? 7 : p.at.y < p.y ? -6 : 0);
+      return { ...p, lx, ly, far: Math.hypot(lx - p.at.x, ly - p.at.y) > 14 };
+    });
   });
 </script>
 
@@ -105,6 +129,7 @@
   source="lessons/m03_text_to_numbers/l02_word_embeddings/export.py"
   onreset={() => (family = 'capital')}
   width="text"
+  grid={false}
 >
   {#if failed}
     <p class="status">{failed}</p>
@@ -119,19 +144,48 @@
         role="img"
         aria-label={`Eight word pairs for the relation ${TITLES[family]}, each drawn as an arrow from the first word to the second.`}
       >
+        {#each labels as label (label.word)}
+          {#if label.far}
+            <line
+              class="leader"
+              class:is-dim={focus !== null && focus !== label.pair}
+              x1={label.at.x}
+              y1={label.at.y}
+              x2={label.lx}
+              y2={label.ly}
+            />
+          {/if}
+        {/each}
         {#each arrows as arrow (arrow.a)}
-          <line
-            class="shaft"
-            x1={arrow.from.x}
-            y1={arrow.from.y}
-            x2={arrow.base.x}
-            y2={arrow.base.y}
-          />
-          <polygon class="head" points={arrow.head} />
-          <circle class="from" cx={arrow.from.x} cy={arrow.from.y} r="3.5" />
+          <!-- Pointing at an arrow only adds emphasis. The picture is complete without it. -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <g
+            class:is-dim={focus !== null && focus !== arrow.a}
+            onpointerenter={() => (focus = arrow.a)}
+            onpointerleave={() => (focus = null)}
+          >
+            <line class="hit" x1={arrow.from.x} y1={arrow.from.y} x2={arrow.to.x} y2={arrow.to.y} />
+            <line
+              class="shaft"
+              x1={arrow.from.x}
+              y1={arrow.from.y}
+              x2={arrow.base.x}
+              y2={arrow.base.y}
+            />
+            <polygon class="head" points={arrow.head} />
+            <circle class="from" cx={arrow.from.x} cy={arrow.from.y} r="3.5" />
+          </g>
         {/each}
         {#each labels as label (label.word)}
-          <text class="word" x={label.x} y={label.y + 4} text-anchor="middle">{label.word}</text>
+          <text
+            class="word"
+            class:is-dim={focus !== null && focus !== label.pair}
+            x={label.x}
+            y={label.y + 4}
+            text-anchor="middle"
+          >
+            {label.word}
+          </text>
         {/each}
       </svg>
     </div>
@@ -164,6 +218,20 @@
   svg {
     display: block;
   }
+  .hit {
+    stroke: transparent;
+    stroke-width: 18;
+  }
+  .leader {
+    stroke: var(--text-3);
+    stroke-width: 1;
+  }
+  .is-dim {
+    opacity: 0.25;
+  }
+  .word {
+    pointer-events: none;
+  }
   .shaft {
     stroke: var(--c-vector);
     stroke-width: 2;
@@ -186,8 +254,8 @@
   }
   .note {
     margin: var(--sp-2) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-00);
-    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
 </style>
