@@ -18,6 +18,7 @@
     Timeline,
     ElementSize,
     kindVar,
+    niceTicks,
     type ColorKind,
   } from '@kit';
   import { loadData } from '@core/data';
@@ -41,7 +42,7 @@
   type Choice = 'ravine' | 'saddle' | 'banana' | 'regression';
 
   // All three trails are the same kind of thing, a pair of parameters on the move, so they share
-  // the parameter color: plain SGD is the gray baseline, and a dashed stroke tells Adam from momentum.
+  // the parameter color: plain SGD is the gray baseline, and a dashed stroke with a hollow dot tells Adam from momentum.
   // `dx`, `dy` place each name beside its dot without covering the other two.
   const RACERS: {
     name: OptimizerName;
@@ -145,6 +146,45 @@
     if (x < -8 || x > W + 8 || y < -8 || y > H + 8) return null;
     return { x, y };
   }
+
+  /** Names beside the dots, kept inside the picture and pushed apart when the racers converge. */
+  const names = $derived.by(() => {
+    const placed = runs
+      .flatMap((run) => {
+        const at = head(run.path, step);
+        if (!at) return [];
+        const width = run.label.length * 7.4;
+        const left = run.dx < 0 ? at.x - width + run.dx : at.x + run.dx;
+        // A name that does not fit on its side goes to the other one.
+        const x = left < 4 ? at.x + 10 : left + width > W - 4 ? at.x - 10 - width : left;
+        return [{ label: run.label, x, y: clamp(at.y + run.dy, 14, H - 8), width }];
+      })
+      .sort((a, b) => a.y - b.y);
+    for (let i = 1; i < placed.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const [a, b] = [placed[j], placed[i]];
+        const overlap = a.x < b.x + b.width && b.x < a.x + a.width;
+        if (overlap && b.y - a.y < 15) b.y = a.y + 15;
+      }
+    }
+    return placed;
+  });
+
+  // Ticks along the bottom (x) and the right edge (y), clear of the axis names in the corners.
+  const xTicks = $derived(
+    info
+      ? niceTicks(info.domain[0][0], info.domain[0][1], 5).filter(
+          (v) => sx(v) > axes.x.length * 7.4 + 40 && sx(v) < W - 40,
+        )
+      : [],
+  );
+  const yTicks = $derived(
+    info
+      ? niceTicks(info.domain[1][0], info.domain[1][1], 5).filter(
+          (v) => sy(v) > 30 && sy(v) < H - 26,
+        )
+      : [],
+  );
 
   const series = $derived(
     runs.map((run) => ({
@@ -266,7 +306,7 @@
                 rows={ROWS}
                 cols={COLS}
                 kind="grad"
-                max={1.6}
+                max={2.4}
                 label="Loss surface as a contour map"
               />
               {#if info}
@@ -295,19 +335,14 @@
                         cx={at.x}
                         cy={at.y}
                         r="5"
-                        fill={kindVar(run.kind)}
-                        stroke="var(--surface)"
+                        fill={run.dashed ? 'var(--surface)' : kindVar(run.kind)}
+                        stroke={run.dashed ? kindVar(run.kind) : 'var(--surface)'}
                         stroke-width="2"
                       />
-                      <text
-                        x={at.x + run.dx}
-                        y={at.y + run.dy}
-                        class="name"
-                        text-anchor={run.dx < 0 ? 'end' : 'start'}
-                      >
-                        {run.label}
-                      </text>
                     {/if}
+                  {/each}
+                  {#each names as item (item.label)}
+                    <text x={item.x} y={item.y} class="name">{item.label}</text>
                   {/each}
                   <circle
                     cx={sx(origin[0])}
@@ -318,7 +353,15 @@
                     stroke-width="2"
                   />
                   <text x="6" y={H - 6} class="axis">{axes.x} →</text>
-                  <text x="6" y="14" class="axis">↑ {axes.y}</text>
+                  <text x={W - 6} y="14" class="axis" text-anchor="end">↑ {axes.y}</text>
+                  {#each xTicks as v (v)}
+                    <path d={`M${sx(v)},${H}v-5`} stroke="var(--text)" />
+                    <text x={sx(v)} y={H - 8} class="axis" text-anchor="middle">{fmtAuto(v)}</text>
+                  {/each}
+                  {#each yTicks as v (v)}
+                    <path d={`M${W},${sy(v)}h-5`} stroke="var(--text)" />
+                    <text x={W - 9} y={sy(v) + 4} class="axis" text-anchor="end">{fmtAuto(v)}</text>
+                  {/each}
                 </svg>
               {/if}
             </div>
@@ -343,6 +386,9 @@
             />
           </div>
         </div>
+      {/snippet}
+      {#snippet position()}
+        <span class="position">step {step}/{STEPS}</span>
       {/snippet}
     </Scene>
   {/if}
@@ -454,10 +500,12 @@
     inset: 0;
     pointer-events: none;
   }
-  .axis {
-    font-size: var(--fs-00);
-    fill: var(--text-2);
+  .position {
+    font-size: var(--fs-0);
+    color: var(--text-2);
+    white-space: nowrap;
   }
+  .axis,
   .name {
     font-size: var(--fs-00);
     fill: var(--text);

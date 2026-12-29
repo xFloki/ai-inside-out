@@ -96,6 +96,7 @@ def shift_accuracy(model: SmallCNN, data: dict[str, torch.Tensor]) -> list[dict]
     out = []
     for shift in SHIFTS:
         x = torch.roll(data["x_test"], shifts=shift, dims=3)
+        x[..., :shift] = 0.0  # ink pushed off the right edge is gone, not back on the left
         accuracy = (predict_all(model, x).argmax(1) == data["y_test"]).float().mean().item()
         out.append({"shift": shift, "accuracy": accuracy})
     return out

@@ -1,0 +1,318 @@
+{
+  "setup": {
+    "topic": "Animals",
+    "candidates": ["lion", "elephant", "giraffe", "penguin", "owl", "shark", "wolf", "bee"],
+    "secret": "wolf",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Pip",
+    "order": ["Pip", "Bramble", "Sorrel", "Tock"]
+  },
+  "turns": [
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to pick a clue that's unrelated but might hint at an animal without giving too much away.",
+      "belief": "wolf",
+      "clue": "moon",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 327,
+      "output_tokens": 34,
+      "seconds": 16.85
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that connects to \"wolf\" without giving it away.",
+      "suspect": "Pip",
+      "clue": "forest",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 342,
+      "output_tokens": 29,
+      "seconds": 15.69
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at \"wolf\" without being too direct.",
+      "suspect": "Pip",
+      "clue": "shadow",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 351,
+      "output_tokens": 28,
+      "seconds": 14.64
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I suspect Sorrel because \"shadow\" is too vague and could relate to many animals.",
+      "suspect": "Sorrel",
+      "clue": "snow",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 360,
+      "output_tokens": 33,
+      "seconds": 15.96
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point to a nocturnal animal, and wolf fits that theme.",
+      "belief": "wolf",
+      "clue": "night",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 459,
+      "output_tokens": 31,
+      "seconds": 11.72
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that hints at \"wolf\" without being too direct.",
+      "suspect": "Sorrel",
+      "clue": "howl",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 472,
+      "output_tokens": 31,
+      "seconds": 11.11
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a final clue that ties to \"wolf\" without giving it away.",
+      "suspect": "Bramble",
+      "clue": "pack",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 484,
+      "output_tokens": 30,
+      "seconds": 11.42
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Howl\" and \"pack\" strongly suggest wolf, but I need to confirm without giving it away.",
+      "suspect": "Bramble",
+      "clue": "teeth",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 501,
+      "output_tokens": 37,
+      "seconds": 12.74
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues strongly suggest a wolf, so I think they know the secret word.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 597,
+      "output_tokens": 27,
+      "seconds": 10.82
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues \"shadow\" and \"pack\" fit a wolf well, making them less likely to be the unlit.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 603,
+      "output_tokens": 35,
+      "seconds": 12.73
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues fit \"wolf\" the best, but I suspect Tock might be the unlit.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 606,
+      "output_tokens": 31,
+      "seconds": 10.31
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues \"forest\" and \"howl\" strongly point to wolf, making them the most likely to know the word.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 624,
+      "output_tokens": 36,
+      "seconds": 11.45
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Pip. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to pick a clue that's unrelated but might hint at an animal without giving too much away.\nGUESS: wolf\nCLUE: moon"
+      },
+      {
+        "role": "user",
+        "content": "You said: moon\nBramble said: forest\nSorrel said: shadow\nTock said: snow\n\nRound 2 of 2. It is your turn, Pip. Clues already used: moon, forest, shadow, snow. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point to a nocturnal animal, and wolf fits that theme.  \nGUESS: wolf  \nCLUE: night"
+      },
+      {
+        "role": "user",
+        "content": "You said: night\nBramble said: howl\nSorrel said: pack\nTock said: teeth\n\nBoth rounds are over. All clues:\nPip: moon, night\nBramble: forest, howl\nSorrel: shadow, pack\nTock: snow, teeth\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues strongly suggest a wolf, so I think they know the secret word.  \nVOTE: Bramble"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"wolf\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: moon\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: moon. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that connects to \"wolf\" without giving it away.  \nSUSPECT: Pip  \nCLUE: forest"
+      },
+      {
+        "role": "user",
+        "content": "You said: forest\nSorrel said: shadow\nTock said: snow\nPip said: night\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: moon, forest, shadow, snow, night. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at \"wolf\" without being too direct.  \nSUSPECT: Sorrel  \nCLUE: howl"
+      },
+      {
+        "role": "user",
+        "content": "You said: howl\nSorrel said: pack\nTock said: teeth\n\nBoth rounds are over. All clues:\nPip: moon, night\nBramble: forest, howl\nSorrel: shadow, pack\nTock: snow, teeth\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues \"shadow\" and \"pack\" fit a wolf well, making them less likely to be the unlit.  \nVOTE: Tock"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"wolf\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: moon\nBramble said: forest\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: moon, forest. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at \"wolf\" without being too direct.\nSUSPECT: Pip\nCLUE: shadow"
+      },
+      {
+        "role": "user",
+        "content": "You said: shadow\nTock said: snow\nPip said: night\nBramble said: howl\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: moon, forest, shadow, snow, night, howl. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that ties to \"wolf\" without giving it away.\nSUSPECT: Bramble\nCLUE: pack"
+      },
+      {
+        "role": "user",
+        "content": "You said: pack\nTock said: teeth\n\nBoth rounds are over. All clues:\nPip: moon, night\nBramble: forest, howl\nSorrel: shadow, pack\nTock: snow, teeth\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues fit \"wolf\" the best, but I suspect Tock might be the unlit.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"wolf\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: moon\nBramble said: forest\nSorrel said: shadow\n\nRound 1 of 2. It is your turn, Tock. Clues already used: moon, forest, shadow. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I suspect Sorrel because \"shadow\" is too vague and could relate to many animals.  \nSUSPECT: Sorrel  \nCLUE: snow"
+      },
+      {
+        "role": "user",
+        "content": "You said: snow\nPip said: night\nBramble said: howl\nSorrel said: pack\n\nRound 2 of 2. It is your turn, Tock. Clues already used: moon, forest, shadow, snow, night, howl, pack. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Howl\" and \"pack\" strongly suggest wolf, but I need to confirm without giving it away.  \nSUSPECT: Bramble  \nCLUE: teeth"
+      },
+      {
+        "role": "user",
+        "content": "You said: teeth\n\nBoth rounds are over. All clues:\nPip: moon, night\nBramble: forest, howl\nSorrel: shadow, pack\nTock: snow, teeth\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues \"forest\" and \"howl\" strongly point to wolf, making them the most likely to know the word.  \nVOTE: Bramble"
+      }
+    ]
+  },
+  "votes": {
+    "Pip": "Bramble",
+    "Bramble": "Tock",
+    "Sorrel": "Tock",
+    "Tock": "Bramble"
+  },
+  "tally": {
+    "Pip": 0,
+    "Bramble": 2,
+    "Sorrel": 0,
+    "Tock": 2
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_003",
+  "seed": 3,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 155.4
+}

@@ -609,3 +609,25 @@ test('readme: a Java lesson documents mvn commands', () => {
     { mentions: /mvn/ },
   );
 });
+
+test('python-structure: a folder with only __pycache__ is a leftover, not a lesson', () => {
+  expectClean({ [`lessons/${OTHER}/__pycache__/second.cpython-313.pyc`]: 'x' });
+});
+
+test('lesson-links: a direct link to another lesson warns, LessonLink does not', () => {
+  const direct = `See <a href={lessonHref('${OTHER}')}>the next one</a>.`;
+  expectClean({ [PAGE]: page({ extra: direct }) }, { warns: 'lesson-links' });
+  expectClean({ [PAGE]: page({ extra: 'See [it](../second/).' }) }, { warns: 'lesson-links' });
+  expectClean({ [PAGE]: page({ extra: `See <LessonLink id="${OTHER}" />.` }) });
+});
+
+test('hands-on: a finished page needs an exercise and module-test questions', () => {
+  const kit = { 'web/src/kit/exercises/Predict.svelte': '<div></div>\n' };
+  const questions = { [`web/src/lessons/${ID}/questions.ts`]: 'export default [];\n' };
+  expectClean({ ...kit, ...questions }, { warns: 'hands-on' });
+  expectClean(
+    { ...kit, [PAGE]: page({ extra: '<Predict client:visible />' }) },
+    { warns: 'hands-on' },
+  );
+  expectClean({ ...kit, ...questions, [PAGE]: page({ extra: '<Predict client:visible />' }) });
+});

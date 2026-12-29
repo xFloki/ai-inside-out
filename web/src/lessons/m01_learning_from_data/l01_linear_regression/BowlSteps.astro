@@ -1,0 +1,59 @@
+---
+/**
+ * BowlSteps: the same bowl drawn with a different learning rate. Gradient
+ * descent on a bowl multiplies the distance to the bottom by one factor per
+ * step, 1 − ηλ, so the whole path follows from that number. The positions are
+ * computed from it, not drawn by eye.
+ *
+ *   <BowlSteps factor={-0.83} start={0.92} steps={4} alt="…" />
+ */
+import { Sketch } from '@kit/prose';
+
+interface Props {
+  /** What one step multiplies the distance to the bottom by: 1 − ηλ. */
+  factor: number;
+  /** Distance to the bottom at the start, between −1 and 1 (the rim of the drawing). */
+  start: number;
+  /** How many steps to draw. */
+  steps?: number;
+  /** What the drawing shows, in a sentence. */
+  alt: string;
+}
+
+const { factor, start, steps = 4, alt } = Astro.props;
+
+const W = 320;
+const H = 150;
+const cx = W / 2;
+const px = (x: number) => cx + x * 140;
+const py = (x: number) => 130 - x * x * 112;
+
+const xs = Array.from({ length: steps + 1 }, (_, k) => start * factor ** k);
+const bowl = Array.from({ length: 41 }, (_, i) => -1 + i / 20)
+  .map((x, i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(x).toFixed(1)}`)
+  .join('');
+---
+
+<Sketch viewBox={`0 0 ${W} ${H}`} alt={alt}>
+  <path class="s-grad" d={bowl}></path>
+  <path class="hair" d={`M${cx} 134V142`}></path>
+  {xs.slice(1).map((x, k) => (
+    <path
+      class="s-param thin"
+      data-draw="stroke"
+      pathLength="1"
+      style={`--i: ${k * 2 + 1}`}
+      d={`M${px(xs[k]).toFixed(1)} ${py(xs[k]).toFixed(1)}L${px(x).toFixed(1)} ${py(x).toFixed(1)}`}
+    />
+  ))}
+  {xs.map((x, k) => (
+    <circle
+      class={k === 0 ? 's-param fill-paper' : 'f-param'}
+      data-draw="fade"
+      style={`--i: ${k * 2}`}
+      cx={px(x).toFixed(1)}
+      cy={py(x).toFixed(1)}
+      r={k === 0 ? 5 : 4.5}
+    />
+  ))}
+</Sketch>

@@ -53,7 +53,7 @@ learning rate $\eta$. On a ravine that is 100 times steeper across than along, t
 limits the learning rate (above 0.02 the steps across grow instead of shrinking), and at that
 learning rate the flat direction barely moves.
 
-Momentum keeps a running sum of past gradients, $v \leftarrow \mu v + g$, and steps along $v$:
+Momentum keeps a running sum of past gradients, $v \leftarrow \beta v + g$, and steps along $v$:
 gradients that keep their sign add up, gradients that flip sign cancel. Adam keeps two running
 averages, of the gradient ($m$) and of its square ($v$), corrects both for starting at zero, and
 divides one by the root of the other:

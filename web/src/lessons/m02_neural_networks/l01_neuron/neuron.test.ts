@@ -141,6 +141,11 @@ describe('geometry helpers', () => {
     expect(classify([1, 0.9], [1, 1], -2)).toBe(0);
   });
 
+  it('floating-point dust does not push a point off the line', () => {
+    expect(weightedSum([1, 1], [1.15, 0.35], -1.5)).toBe(0);
+    expect(classify([1, 1], [1.15, 0.35], -1.5)).toBe(1);
+  });
+
   it('decision segment crosses the square where the weighted sum is zero', () => {
     const seg = decisionSegment([1, 2], -1, -2, 2)!; // x1 + 2 x2 - 1 = 0
     for (const [x, y] of seg) expect(x + 2 * y - 1).toBeCloseTo(0, 12);

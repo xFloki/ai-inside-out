@@ -47,6 +47,9 @@
   const tail = (xs: number[], n = 25) =>
     xs.slice(-n).reduce((a, b) => a + b, 0) / Math.min(n, xs.length);
 
+  const bestStep = (run: { step: number[]; val: number[] }) =>
+    run.step[run.val.indexOf(Math.min(...run.val))];
+
   interface View {
     series: LineSeries[];
     xLabel: string;
@@ -109,7 +112,7 @@
         says:
           `The same two-moons data, with the second input in awkward units (multiplied by 20, shifted by 50). ` +
           `With raw inputs and lr 0.1 the loss sticks at ${fmt(last(rawFast.loss), 3)}, which is ln 2: the network answers 0.5 for every point. ` +
-          `A learning rate small enough to be stable barely moves. Standardized to mean 0 and standard deviation 1, the same network reaches ${fmt(last(standardized.loss), 3)}.`,
+          `At lr ${rawSlow.lr} it zigzags across a ravine and is still at ${fmt(last(rawSlow.loss), 3)} at the end. Standardized to mean 0 and standard deviation 1, the same network reaches ${fmt(last(standardized.loss), 3)}.`,
       };
     }
     if (tab === 'batch_size') {
@@ -139,8 +142,8 @@
         label: 'Training loss by step for three batch sizes',
         says:
           `Same network, same learning rate; only the number of points behind each gradient changes. ` +
-          `A batch of ${small.batch_size} jitters but ends at ${fmt(last(small.loss), 3)}, close to the ${fmt(last(full.loss), 3)} of the full batch, ` +
-          `and each of its steps costs ${full.batch_size / small.batch_size} times less. That trade is why nobody trains on the full dataset at once.`,
+          `A batch of ${small.batch_size} jitters and averages ${fmt(tail(small.loss), 3)} at the end, against ${fmt(tail(full.loss), 3)} for the full batch, ` +
+          `but each of its steps costs ${full.batch_size / small.batch_size} times less. That trade is why large datasets are trained in mini-batches.`,
       };
     }
     if (tab === 'schedule') {
@@ -193,7 +196,7 @@
         says:
           `A network with 4,417 parameters and only ${data.dropout.n_train} noisy training points. Without dropout it memorizes them (training loss ${fmtAuto(last(plain.train))}) ` +
           `and its validation loss climbs to ${fmt(last(plain.val), 2)}. With half of the hidden units silenced at every step it ends at ${fmt(last(dropped.val), 2)}. ` +
-          `Dropout slows overfitting; it does not stop it. The best validation loss of both runs came early, near step ${plain.step[plain.val.indexOf(Math.min(...plain.val))]}.`,
+          `Dropout slows overfitting; it does not stop it. The best validation loss came early in both: at step ${bestStep(plain)} without dropout, at step ${bestStep(dropped)} with it.`,
       };
     }
     // The same marks as in the race above: gray SGD, solid momentum, dashed Adam.
@@ -224,7 +227,7 @@
   id="training-lab"
   title="One change at a time"
   data="real"
-  prompt="Open “Normalization”, then “Dropout”. In each chart, one line is the fix and the others are what it fixes."
+  prompt="Open “Normalization”, then “Dropout”. The colored lines are the fix, the gray ones are what it fixes."
   source="lessons/m02_neural_networks/l04_training_in_practice/experiments.py"
   onreset={() => (tab = 'initialization')}
 >

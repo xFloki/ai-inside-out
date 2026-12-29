@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Scatter, BarList, Button, Readout } from '@kit';
+  import { Piece, Scatter, BarList, Button, Readout, Legend } from '@kit';
   import { loadData, loadTensors } from '@core/data';
   import { fmt } from '@core/format';
   import { LESSON, type GloveMapFile } from './data';
@@ -105,6 +105,16 @@
           bind:selected
           label="Ten thousand GloVe word vectors placed by t-SNE. The selected word and its nearest neighbors are emphasized."
         />
+        <Legend
+          items={[
+            { kind: 'vector', label: 'a word', mark: 'dot' },
+            { kind: 'attention', label: 'link to one of its 8 nearest neighbors', mark: 'line' },
+          ]}
+        />
+        <p class="hint">
+          Positions come from t-SNE, a method that keeps close words close when it flattens 300
+          dimensions into 2. Its axes mean nothing, and long distances on the map are not reliable.
+        </p>
       </div>
       <figure class="side">
         {#if selected !== null}
@@ -130,7 +140,7 @@
 
   {#snippet readout()}
     <Readout label="words on the map" value="10,000" />
-    <Readout label="dimensions per word" value="300" kind="vector" hint="drawn in 2" />
+    <Readout label="dimensions per word" value="300" hint="drawn in 2" />
     {#if near.length > 0}
       <Readout
         label={`nearest to ${word}`}
@@ -253,6 +263,6 @@
     margin: 0;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
-    color: var(--c-grad);
+    color: var(--text-2);
   }
 </style>
