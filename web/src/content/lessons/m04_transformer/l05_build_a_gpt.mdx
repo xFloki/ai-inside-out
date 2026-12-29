@@ -96,7 +96,7 @@ Training is the same question on text where the answer is known. Take 128 charac
 
 ## Inside: from characters to probabilities and back
 
-Every part comes from an earlier lesson. Here they become one function.
+Every part comes from an earlier lesson.
 
 <Walkthrough label="The path of one character through the model">
 <WalkStep title="In: a character becomes a vector">
@@ -172,8 +172,6 @@ The four blocks hold 793,088 of them, 96%.
 
 ### What training changes
 
-From step 0 to step 8,000 only the numbers change.
-
 <Predict
   client:visible
   id="gpt-learns-first"
@@ -213,7 +211,7 @@ The forward pass is the first three steps above. It stops at the logits: the los
   title="The whole model: embed, run the blocks, read out"
 />
 
-Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, which makes 4,096 predictions. The optimizer is AdamW, a gradient descent that adapts the step for each parameter. The learning rate rises for 100 steps, then falls. Clipping limits how far one batch can move the parameters, and `dropout` sets random values to zero so the model does not lean on any one.
+Training repeats one short loop 8,000 times. Each step draws a <Term id="batch">batch</Term> of 32 windows of 128 characters, which makes 4,096 predictions. `loss.backward()` finds how each parameter affects the loss (<LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>), and the <Term id="optimizer">optimizer</Term>, AdamW, takes a step whose size it adapts for each parameter. The <Term id="learning-rate">learning rate</Term> rises for 100 steps, then falls. Clipping shrinks an unusually large gradient, and <Term id="dropout">dropout</Term> sets random values to zero so the model does not lean on any one.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/train.py"
@@ -221,7 +219,7 @@ Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 c
   title="One training step"
 />
 
-Writing is a loop around the forward pass. Complete it first.
+Writing is a loop around the forward pass. Complete it first. If you come from Java, read `idx[:, -n:]` as "every row, last `n` columns" and an index of `-1` as "the last one". `torch.cat` returns a new, longer array.
 
 <FillCode
   client:visible
@@ -252,8 +250,6 @@ Writing is a loop around the forward pass. Complete it first.
 
 <Tabs label="The same model, three ways">
 <Tab label="Our loop">
-Notice that the model never sees more than its last 128 characters.
-
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/model.py"
   region="generate"
@@ -261,7 +257,7 @@ Notice that the model never sees more than its last 128 characters.
 />
 </Tab>
 <Tab label="Hugging Face">
-With real libraries you would not write the model class. Our five numbers are a valid configuration of the GPT-2 class in Transformers. `with_transformers.py` copies our trained parameters into it and gets the same logits, to within 0.00001.
+Our five numbers are a valid configuration of the GPT-2 class in Transformers. `with_transformers.py` copies our trained parameters into it and gets the same logits, to within 0.00001.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/with_transformers.py"
