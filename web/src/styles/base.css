@@ -564,7 +564,10 @@ html.is-capture .site-footer {
   fill: var(--text-2);
   stroke: none;
 }
-/* The first column of a table names things: a name in code stays in one piece. */
+/* A name in code stays in one piece inside a table: it breaks at spaces, never inside a word. */
+.prose td code {
+  overflow-wrap: normal;
+}
 .prose td:first-child code {
   white-space: nowrap;
 }
