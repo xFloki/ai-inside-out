@@ -13,7 +13,7 @@ context window behind a tool), what it buys, what it costs, and what it was neve
 | `agents.py`           | The agent loop, the `delegate` tool that starts a subagent, a trace with a simulated clock |
 | `tasks.py`            | The two tasks, the scripted model, the six runs and the demo                               |
 | `a2a.py`              | An Agent Card and one `SendMessage` round trip in the shape of the A2A protocol            |
-| `with_agent_sdk.py` | The same helper as a subagent of the Claude Agent SDK (needs a key, not run by the tests) |
+| `with_agent_sdk.py`   | The same helper as a subagent of the Claude Agent SDK (needs a key, not run by the tests)  |
 | `export.py`           | Writes the runs and the A2A exchange to `web/public/data/m08_agents/l05_multi_agent/`      |
 | `test_multi_agent.py` | Fresh contexts, the clock, token accounting, the trade-offs, the real check of the code    |
 
@@ -41,7 +41,8 @@ tokens = input + output over every model call. seconds are simulated.
 ```
 
 The model is scripted and the three embedding models are made up. The loop, the delegation and
-the final check are real, and tokens are estimated at 4 characters each: the coupled task executes the code the agents wrote.
+the final check are real: the coupled task executes the code the agents wrote. Tokens are estimated
+at 4 characters each.
 
 ## How it works
 

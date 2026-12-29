@@ -292,7 +292,7 @@
     </p>
     <Legend
       items={[
-        { kind: 'token', label: 'model call', mark: 'box' },
+        { kind: 'token', label: 'model call (scripted)', mark: 'box' },
         { kind: 'neutral', label: 'input or code', mark: 'box' },
         { kind: 'prob', label: 'output', mark: 'box' },
       ]}
