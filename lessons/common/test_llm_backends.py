@@ -63,6 +63,7 @@ def test_parse_tool_call_tags_handles_several_and_broken_json():
 def test_split_thinking():
     assert split_thinking("<think>\n2+2 is 4\n</think>\n\nFour.") == ("2+2 is 4", "Four.")
     assert split_thinking("Four.") == ("", "Four.")
+    assert split_thinking("<think>Let me see, 2+2") == ("Let me see, 2+2", "")
 
 
 def test_backends_default_models(monkeypatch):
