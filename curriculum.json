@@ -21,6 +21,14 @@
           "block": "B07",
           "star": true,
           "summary": "Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions."
+        },
+        {
+          "id": "m00_start_here/l03_python_for_java",
+          "title": "Python for Java readers",
+          "order": 3,
+          "block": "B04",
+          "star": false,
+          "summary": "The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward."
         }
       ]
     },

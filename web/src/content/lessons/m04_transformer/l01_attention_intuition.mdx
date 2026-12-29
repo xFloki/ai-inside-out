@@ -33,8 +33,8 @@ import AttentionExplorer from '@lessons/m04_transformer/l01_attention_intuition/
 import SoftLookup from '@lessons/m04_transformer/l01_attention_intuition/SoftLookup.svelte';
 
 Read this sentence: _The animal didn't cross the street because it was too tired._ You know at
-once what "it" is. A language model reads a list of <Term id="token">tokens</Term>, and the token
-"it" is the same in every sentence ever written. So how can the model connect "it" to the words
+once what "it" is. A language model reads a list of <Term id="token">tokens</Term> and turns each one into
+a <Term id="vector">vector</Term>, a list of numbers. The token "it" starts from the same numbers in every sentence ever written. So how can the model connect "it" to the words
 around it? Below, watch where GPT-2 looks when it reads "it". Press play.
 
 <AttentionExplorer client:visible />
@@ -58,7 +58,7 @@ around it? Below, watch where GPT-2 looks when it reads "it". Press play.
 
 ## Intuition
 
-A Python dictionary answers a lookup in the strictest way there is. You hand it a key, it finds the one entry whose key is identical, and it returns that entry's value. A key that is off by one letter gets you a `KeyError`. Attention is a dictionary with soft edges.
+A Python dictionary answers a lookup in the strictest way there is. You hand it a key, it finds the one entry whose key is identical, and it returns that entry's value. A key that is off by one letter gets you a `KeyError` (in Java, `map.get` would return `null`). Attention is a dictionary with soft edges.
 
 <Tiles columns={3}>
 <Tile title="A dictionary">
@@ -137,7 +137,7 @@ In a real model all three are computed from the token's current vector, at first
 <WalkStep title="Score">
 Compare the query with every key. This is the dot product from the table, divided by the square root of the key width $d_k$. The keys here have 2 numbers, so "animal" scores $4 / \sqrt{2} = 2.83$, and the others 0, −1.41 and −2.83.
 
-The division keeps the scores in the same range whatever the width. "Pitfalls" says what happens without it.
+The division keeps the scores in about the same range whatever the width. "Pitfalls" says what happens without it.
 
 <Fragment slot="visual">
   <Formula
@@ -254,7 +254,7 @@ So this is how the model connects "it" to the words around it: "it" asks, "anima
 ## Code
 
 <Spread ratio="visual">
-The whole mechanism is three lines of NumPy, one per step. Look at the shapes in the comments: one row per query, one column per key.
+The whole mechanism is three lines of NumPy, one per step. `@` is the <LessonLink id="m00_start_here/l02_math_you_need">matrix product</LessonLink>: it computes all the dot products at once, without a loop. `.T` swaps rows and columns. Look at the shapes in the comments: one row per query, one column per key.
 
 <Fragment slot="visual">
   <CodeFromRepo
