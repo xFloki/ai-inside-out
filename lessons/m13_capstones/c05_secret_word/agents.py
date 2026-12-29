@@ -13,7 +13,7 @@ import re
 import time
 from dataclasses import dataclass, field
 
-from lessons.common.llm import LLM, Message
+from lessons.common.llm import LLM, Completion, Message
 from lessons.m13_capstones.c05_secret_word.game import Clue, Move, View
 
 RULES = """\
@@ -28,11 +28,15 @@ Rules
 # region: role_prompts
 LIT = """\
 Your lantern is LIT. The secret word is "{secret}".
-Your clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly."""
+Your clues must show the other lit players that you know the \
+word. Do not make them so obvious that the unlit can work the \
+word out. Watch for a player whose clues fit the word badly."""
 
 UNLIT = """\
 Your lantern is UNLIT. You were not told the secret word.
-Hide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you."""
+Hide it. Use the other players' clues to work out which word on \
+the table is the secret, and give clues that fit it so nobody \
+suspects you."""
 # endregion
 
 CLUE_FORMAT = {
@@ -162,6 +166,19 @@ class LLMPlayer:
             self.messages.append(Message.system(system_prompt(view)))
         self.messages.append(Message.user(self._user_turn(view, error)))
 
+        reply = self._complete()
+
+        # The whole reply, private note included, goes back
+        # into this player's own context and into no other.
+        self.messages.append(Message.assistant(reply.text))
+        if view.phase == "clue":
+            self.clue_replies[view.round] = reply.text
+        return parse_reply(reply.text, view)
+
+    # endregion
+
+    def _complete(self) -> Completion:
+        """One request with everything this player knows, timed and counted."""
         started = time.perf_counter()
         seed = None if self.seed is None else self.seed + len(self.calls)
         reply = self.llm.chat(
@@ -175,13 +192,7 @@ class LLMPlayer:
                 time.perf_counter() - started,
             )
         )
-        # The whole reply, private note included, goes back into this player's context only.
-        self.messages.append(Message.assistant(reply.text))
-        if view.phase == "clue":
-            self.clue_replies[view.round] = reply.text
-        return parse_reply(reply.text, view)
-
-    # endregion
+        return reply
 
     def give_clue(self, view: View, error: str | None = None) -> Move:
         return self._act(view, error)

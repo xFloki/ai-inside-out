@@ -68,7 +68,7 @@
       <div class:is-public={heard}>
         <dt>{line.label.toLowerCase() || 'text'}</dt>
         <dd>{line.text}</dd>
-        <dd class="scope">{heard ? 'heard by all' : 'private'}</dd>
+        <dd class="scope">{!heard ? 'private' : turn.phase === 'vote' ? 'opened at the end' : 'heard by all'}</dd>
       </div>
     {/each}
   </dl>

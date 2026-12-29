@@ -45,8 +45,8 @@
     label="Share of 800 bot matches that end each way, by caution of the lit bots"
     series={[
       { name: 'lit win', kind: 'prob', points: line('lit_win') },
-      { name: 'unlit guesses it', kind: 'token', points: line('unlit_steal') },
-      { name: 'unlit escapes', kind: 'neutral', points: line('unlit_escape'), dashed: true },
+      { name: 'unlit guesses it', kind: 'prob', points: line('unlit_steal'), dashed: true },
+      { name: 'unlit escapes', kind: 'neutral', points: line('unlit_escape') },
     ]}
     xLabel="caution"
     yLabel="share of matches"
@@ -55,7 +55,7 @@
   />
   {#snippet readout()}
     <Readout label="lit win" value={fmtPct(near?.lit_win ?? 0, 0)} kind="prob" />
-    <Readout label="unlit guesses it" value={fmtPct(near?.unlit_steal ?? 0, 0)} kind="token" />
+    <Readout label="unlit guesses it" value={fmtPct(near?.unlit_steal ?? 0, 0)} kind="prob" />
     <Readout label="unlit escapes" value={fmtPct(near?.unlit_escape ?? 0, 0)} kind="neutral" />
   {/snippet}
   {#snippet controls()}

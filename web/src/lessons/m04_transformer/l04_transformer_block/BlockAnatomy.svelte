@@ -45,7 +45,7 @@
         case 'attention':
           return {
             title: 'Self-attention',
-            text: 'The only place where tokens exchange information. Every token collects a weighted blend of what the other tokens offer, as you built in the previous lessons.',
+            text: 'The only place where tokens exchange information. Every token collects a weighted blend of what it and the earlier tokens offer, as you built in the previous lessons.',
             formula: 'softmax(Q Kᵀ / √d_k) V, then a projection',
             params: `${millions(count.attention)} (4 · d² + 4 · d)`,
           };

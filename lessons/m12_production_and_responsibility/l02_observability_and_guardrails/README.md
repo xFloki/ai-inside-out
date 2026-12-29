@@ -78,4 +78,5 @@ and the answer is right.
 ## Go deeper
 
 - Benjamin Sigelman et al., [_Dapper, a Large-Scale Distributed Systems Tracing Infrastructure_](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) (2010)
-- OpenTelemetry, [_Generative AI attributes_](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/registry/attributes/gen-ai.md)
+- OpenTelemetry, [_Generative AI attributes_](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/README.md)
+- NVIDIA, [_Rail types_](https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types.md), NeMo Guardrails documentation

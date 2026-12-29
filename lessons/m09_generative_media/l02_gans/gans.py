@@ -11,8 +11,6 @@ Run the demo from the repository root (about 20 seconds on a CPU):
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -195,18 +193,6 @@ def xy_game(
 # endregion
 
 
-@contextmanager
-def one_thread():
-    """Run PyTorch on one CPU thread. With several, sums are added in another order, the last
-    digits change, and a GAN blows such differences up into a different result."""
-    before = torch.get_num_threads()
-    torch.set_num_threads(1)
-    try:
-        yield
-    finally:
-        torch.set_num_threads(before)
-
-
 def main() -> None:
     path = xy_game(1.0, 1.0, lr=0.5, steps=4)
     print("The x*y game, both players stepping at once with learning rate 0.5:")
@@ -229,8 +215,7 @@ def main() -> None:
                 f"  {step:5d}   {d:6.3f}   {g:6.3f}   {r['covered']:8d} of 8   {r['on_target']:12.0%}"
             )
 
-    with one_thread():
-        train_gan(generator, discriminator, steps=5000, rng=rng, lr_d=3e-3, on_step=report)
+    train_gan(generator, discriminator, steps=5000, rng=rng, lr_d=3e-3, on_step=report)
     print(
         "\nAt perfect balance D outputs 0.5 everywhere: D loss = 2 ln 2 = 1.386, G loss = ln 2 = 0.693"
     )

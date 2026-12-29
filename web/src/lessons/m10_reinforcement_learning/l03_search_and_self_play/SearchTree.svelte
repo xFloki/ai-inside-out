@@ -167,7 +167,7 @@
               {/each}
               {#if counted < SLOW}
                 <text class="root" x={px(growth.nodes[0].x) + 14} y={py(0) + 4}>
-                  the position on the board
+                  the board now
                 </text>
               {/if}
               {#each growth.nodes as node (node.id)}
@@ -247,7 +247,7 @@
         500 simulations. The most visited move is {isCorner ? 'still a corner' : 'an edge'}. {isCorner
           ? 'With this setting the search has not seen through the trap.'
           : cornersSeen >= 60
-            ? 'The tree is now deep enough to show how the corners lose.'
+            ? "X's best reply now gets enough simulations to show how the corners lose."
             : 'But it hardly looked at the corners, so this is luck more than insight.'}
       {/if}
     {/snippet}

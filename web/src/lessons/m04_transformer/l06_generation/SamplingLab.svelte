@@ -118,8 +118,22 @@
     if (!view?.isFull) writing.goToStep(n + 1);
   }
 
+  /** Write or pause. A full context starts again from the prompt. */
+  function write() {
+    if (view?.isFull) clear();
+    writing.toggle();
+  }
+
   function clear() {
     writing.reset();
+  }
+
+  /** Clear disables its own button, so the keyboard focus moves to Write, the first in the row. */
+  async function clearFromButton(event: MouseEvent) {
+    const row = (event.currentTarget as HTMLElement).closest('.buttons');
+    clear();
+    await tick();
+    row?.querySelector('button')?.focus();
   }
 
   function reset() {
@@ -172,6 +186,17 @@
   });
 </script>
 
+{#snippet topPSlider()}
+  <Slider
+    label="Top-p"
+    bind:value={topP}
+    min={0.05}
+    max={1}
+    step={0.05}
+    format={(v) => (v >= 1 ? 'off' : fmt(v, 2))}
+  />
+{/snippet}
+
 {#snippet temperatureSlider()}
   <Slider
     label="Temperature"
@@ -216,7 +241,7 @@
           chosen={view.chosen}
         />
         <!-- On a narrow screen the controls strip is far below, so the main knob sits with the bars. -->
-        <div class="narrow-only">{@render temperatureSlider()}</div>
+        <div class="narrow-only">{@render temperatureSlider()}{@render topPSlider()}</div>
       </section>
 
       <section class="panel">
@@ -232,7 +257,7 @@
         </div>
         <p class="note">
           The dim character at the end is the one the die has picked next.
-          {#if view.isFull}The context is full: clear it to write again.{/if}
+          {#if view.isFull}The context is full: Write starts again.{/if}
         </p>
       </section>
     </div>
@@ -264,11 +289,11 @@
         onchange={(name) => apply(PRESETS.find((p) => p.name === name)!.config)}
       />
       <div class="buttons">
-        <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
+        <Button onclick={write} disabled={!view}>
           {writing.playing ? 'Pause' : 'Write'}
         </Button>
         <Button variant="quiet" onclick={step} disabled={!view || view.isFull}>+1 character</Button>
-        <Button variant="quiet" onclick={clear} disabled={n === 0}>Clear</Button>
+        <Button variant="quiet" onclick={clearFromButton} disabled={n === 0}>Clear</Button>
         <Button variant="quiet" onclick={() => (seed += 1)}>New dice</Button>
       </div>
     </div>
@@ -281,14 +306,7 @@
       step={1}
       format={(v) => (v === 0 ? 'off' : `keep ${v}`)}
     />
-    <Slider
-      label="Top-p"
-      bind:value={topP}
-      min={0.05}
-      max={1}
-      step={0.05}
-      format={(v) => (v >= 1 ? 'off' : fmt(v, 2))}
-    />
+    <div class="wide-only">{@render topPSlider()}</div>
     <Slider
       label="Repetition penalty"
       bind:value={penalty}

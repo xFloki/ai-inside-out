@@ -773,7 +773,7 @@ export const curriculum: ModuleSpec[] = [
     ],
   ),
 
-  mod('m13_capstones', 'Capstones', 'Four projects that put the pieces together.', [
+  mod('m13_capstones', 'Capstones', 'Projects that put the pieces together.', [
     [
       'c01_chat_with_your_documents',
       'Chat with your documents',

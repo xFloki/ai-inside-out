@@ -6,7 +6,7 @@ order: 9
 block: B14
 level: core
 prerequisites: [m08_agents/l01_agent_loop, m08_agents/l06_coding_and_computer_use]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -20,6 +20,7 @@ import {
   Recap,
   Tab,
   Tabs,
+  Term,
   Tile,
   Tiles,
   WalkStep,
@@ -38,7 +39,7 @@ Every square is one run of a small coding task. The model is dice: we chose how 
 ## The idea in one sentence
 
 <KeyIdea>
-The harness is everything around the model: what it is told, what it may do, and <span class="k-prob">what checks its work and sends the result back</span>.
+The <Term id="harness">harness</Term> is everything around the model: what it is told, what it may do, and <span class="k-prob">what checks its work and sends the result back</span>.
 
 <Pipeline
   slot="visual"
@@ -125,7 +126,7 @@ The report goes back into the context, so it is a prompt. A linter is a program 
 
 <WalkStep title="Evals: find out whether it helped">
 
-An **eval** runs the agent on tasks with a known way to judge the result. A task runs several times, because the same model gives different answers. Each run is a **trial**. A **grader** looks at what was produced, and not at the agent's report about it. Ours also has cases that the agent never saw. That is why it catches `median`: its bug passes the visible tests, so no loop repairs it.
+An <Term id="eval">eval</Term> runs the agent on tasks with a known way to judge the result. A task runs several times, because the same model gives different answers. Each run is a **trial**. A **grader** looks at what was produced, and not at the agent's report about it. Ours also has cases that the agent never saw. That is why it catches `median`: its bug passes the visible tests, so no loop repairs it.
 
 <CodeFromRepo
   slot="visual"
@@ -140,7 +141,7 @@ An **eval** runs the agent on tasks with a known way to judge the result. A task
 
 ### How sure are you?
 
-Go back to 89% and 90%. They are 214 and 217 passes out of 240. An interval shows which true rates would explain a result well. Here they are 85% to 92% and 86% to 94%.
+Go back to 89% and 90%. They are 214 and 217 passes out of 240. An interval shows which true rates would explain a result well (<LessonLink id="m05_llms/l07_evaluation" /> builds one by resampling). Here they are 85% to 92% and 86% to 94%.
 
 Two ranges that overlap do not settle a comparison. Compare run by run instead. Trial 7 rolls the same dice in both harnesses, so only the runs that changed matter. Between these two, 3 runs went from fail to pass and none went back. Three coin flips land on the same side one time in four, so this eval cannot tell the two apart, although we know from the code that they differ: the grader saw 11 changed tests in the first and none in the second. Read the failures, and not only the score.
 
@@ -156,18 +157,18 @@ The interval shrinks slowly:
   ]}
 />
 
-Four times as many runs make it half as wide. With 5 runs per task, 30 in total, a pass rate of 80% comes with a range of almost 30 points.
+This is a rule of thumb. The bench draws Wilson intervals, which also work with few runs or a rate near 0% or 100%. Four times as many runs make the range half as wide. With 5 runs per task, 30 in total, a pass rate of 80% comes with a range of almost 30 points.
 
 One more number hides in the average. If your users need the agent to work every time, ask how often it succeeds three times in a row: $p^3$. Cube the rate of each task, then average the six. The best harness here goes from 90% for one run to 78% for three. About half of that drop is `median`, which passes 63% of single runs and only 24% of triples.
 
 ### A harness you can open
 
-This course was written by agents, and its harness is in the same repository. Each loop catches what the one before it cannot see:
+This course was written by agents, and its harness is in the same repository. Each loop is slower than the one before it, and sees more:
 
 | loop                | what runs                                    | how long it takes |
 | ------------------- | -------------------------------------------- | ----------------- |
-| after every edit    | formatter, linter, lesson rules on that file | about a second    |
-| before every commit | the same on everything that changed          | seconds           |
+| after every edit    | Python linter, or lesson rules, on that file | about a second    |
+| before every commit | linters, formatters, rules on all changes    | seconds           |
 | before every push   | tests, types, the page in a real browser     | about a minute    |
 | after every lesson  | two reviewers with a fresh context           | minutes           |
 

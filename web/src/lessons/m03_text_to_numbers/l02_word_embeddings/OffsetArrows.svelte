@@ -42,7 +42,9 @@
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     // Each axis fills its side of the picture. Stretching one axis changes angles but keeps
     // parallel arrows parallel, which is the thing to look at.
-    const px = (x: number) => PAD + ((x - x0) / (x1 - x0 || 1)) * (width - 2 * PAD);
+    // The labels of the leftmost words need a margin of their own.
+    const left = PAD + 26;
+    const px = (x: number) => left + ((x - x0) / (x1 - x0 || 1)) * (width - left - PAD);
     const py = (y: number) => HEIGHT - PAD - ((y - y0) / (y1 - y0 || 1)) * (HEIGHT - 2 * PAD);
     const out = [];
     for (let i = 0; i + 1 < figure.words.length; i += 2) {
@@ -69,6 +71,14 @@
     return false;
   }
 
+  /** Do the segment p-q and an arrow cut each other? */
+  function meets(p: Point, q: Point, arrow: { from: Point; to: Point }): boolean {
+    const side = (a: Point, b: Point, c: Point) =>
+      Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+    const { from, to } = arrow;
+    return side(p, q, from) !== side(p, q, to) && side(from, to, p) !== side(from, to, q);
+  }
+
   /**
    * One label per word. Of all spots around its point, each label takes the one with the lowest
    * cost: far from its own point, on an arrow, or closer to another point all cost something.
@@ -86,7 +96,7 @@
     for (const end of ends.toSorted((p, q) => crowd(q) - crowd(p))) {
       const w = end.word.length * 7.4;
       let best = { x: end.at.x, y: end.at.y - LINE, cost: Infinity };
-      for (const gap of [0, 10, 20, 32, 46, 62]) {
+      for (const gap of [0, 5, 10, 20, 32, 46, 62]) {
         for (let a = 0; a < 16; a++) {
           const angle = (a / 16) * 2 * Math.PI;
           const x = end.at.x + Math.cos(angle) * (w / 2 + 9 + gap);
@@ -98,7 +108,9 @@
           if (onLabel) continue;
           let cost = gap * 1.2;
           for (const arrow of arrows) {
-            if (crosses(arrow.from, arrow.to, x, y, w + 4, 13)) cost += 60;
+            if (crosses(arrow.from, arrow.to, x, y, w + 4, 13)) cost += 90;
+            // A leader that crosses another arrow points at the wrong one.
+            else if (gap > 0 && arrow.a !== end.pair && meets(end.at, { x, y }, arrow)) cost += 45;
           }
           const own = Math.hypot(end.at.x - x, end.at.y - y);
           for (const o of ends) {
@@ -125,7 +137,7 @@
   id="offset-arrows"
   title="A relation is a direction"
   data="real"
-  prompt="Compare the two families. Which arrows are close to parallel, and which pair breaks the pattern?"
+  prompt="Compare the two families. Which arrows are close to parallel, and which arrow is much shorter than the rest?"
   source="lessons/m03_text_to_numbers/l02_word_embeddings/export.py"
   onreset={() => (family = 'capital')}
   width="text"
@@ -190,9 +202,11 @@
       </svg>
     </div>
     <p class="note">
-      16 real vectors, drawn on their 2 main axes, which keep {fmtPct(figure.explained, 0)} of the spread.
-      The picture flatters the pattern: measured in all 300 dimensions, two of these steps have a cosine
-      similarity of {fmt(figure.offset_cosine_mean, 2)} on average, not 1.
+      16 real vectors, flattened to the 2 directions in which they spread most, which keep {fmtPct(
+        figure.explained,
+        0,
+      )} of the spread. The picture flatters the pattern: measured in all 300 dimensions, two of these
+      steps have a cosine similarity of {fmt(figure.offset_cosine_mean, 2)} on average, not 1.
     </p>
   {/if}
 

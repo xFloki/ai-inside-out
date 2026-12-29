@@ -106,8 +106,8 @@ export function collapse(net: TinyNetwork): { w: number[]; b: number } {
 
 /**
  * One pass of Rosenblatt's perceptron rule over the data, starting from (w, b):
- * for every point the neuron gets wrong, move the line towards it. Same loop
- * as train_perceptron in neuron.py.
+ * every point the neuron gets wrong pushes the weighted sum there in the right
+ * direction. Same loop as train_perceptron in neuron.py.
  */
 export function perceptronPass(
   points: readonly (readonly number[])[],
