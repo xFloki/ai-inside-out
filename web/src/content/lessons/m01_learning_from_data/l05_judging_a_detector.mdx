@@ -7,7 +7,7 @@ block: B19
 level: core
 prerequisites:
   [m01_learning_from_data/l02_classification, m01_learning_from_data/l03_generalization]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -128,7 +128,7 @@ The filter in the piece is the logistic regression of <LessonLink id="m01_learni
   explain="In 1,000 messages there is 1 spam, caught 0.82 times on average. The 999 real ones give 3.5 false alarms. So 0.82 of 4.4 alarms are right, 19%."
 />
 
-Recall looks only at the spam. The share of real messages lost looks only at the real ones. Neither notices how large the other group is. Precision mixes both groups, so it falls.
+Recall looks only at the spam. The share of real messages lost looks only at the real ones. Neither notices how large the other group is. The pieces use this: they keep both measured shares and change only the size of the groups, which assumes that rarer spam is still the same kind of spam. Precision mixes both groups, so it falls.
 
 That answers the question at the top. At 1 in 1,000 this filter is right 99.6% of the time, but four of every five messages in its spam folder are real, and its bill is 35.5. Doing nothing is right 99.9% of the time and costs 1.
 
@@ -153,11 +153,11 @@ Say a message has probability $p$ of being spam. Letting it through costs the pr
 
 With equal prices this gives 50%. If missing is what hurts, as with a tumor, the threshold falls: at 100 to 1 you act above 1%.
 
-"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects for the rarity. It takes the rest of $p$ on trust.
+"Honest" means that of the messages with $p = 0.8$, about 80% are spam. It also means honest _here_: a model trained where 12.6% was spam says too much where 0.1% is. `for_new_rarity`, below, corrects for the rarity. It works on the **odds**, $p / (1 - p)$: how many spam for each real message. Spam about 145 times rarer means odds 145 times smaller, so a $p$ of 99% becomes 41%.
 
 ### Choose on one set, pay on another
 
-The piece finds the cheapest threshold by trying them all on 1,282 messages. With spam at 1 in 1,000 it finds a perfect one: no real message lost, a bill of 0.2. On the new messages the same threshold costs 9.1, nine times more than doing nothing. A single real message did it.
+The piece finds the cheapest threshold by trying every stop of the slider on 1,282 messages. With spam at 1 in 1,000 it finds a perfect one: no real message lost, a bill of 0.2. On the new messages the same threshold costs 9.1, nine times more than doing nothing. A single real message did it.
 
 That was one shuffle of the data. Here are the averages of 20, with prices 1 and 10:
 
@@ -173,7 +173,7 @@ With plenty of spam, searching works. With rare spam, one unlucky message sinks 
 
 The rule never lost, but at 1 in 1,000 it saves almost nothing, because this model's $p$ is not honest. It is too cautious: of the messages it scores between 70% and 80%, 95% are spam. So the rule hardly ever raises an alarm, and catches 5% of the spam.
 
-The last row first learns, on the messages to choose on, how far to stretch $p$ so that it means what it says. This is **calibration**. The same model then catches 33%.
+The last row first learns, on the messages to choose on, how far to stretch $p$ so that it means what it says. This is **calibration**. The same model then catches 33%, although it lost to doing nothing once, at 1 in 100.
 
 All this judges a yes or a no. For a model that predicts a number, start with the average miss, the **mean absolute error**: misses of 1, 2 and 9 minutes average 4.
 
@@ -231,6 +231,7 @@ No false alarm in 1,129 real messages does not mean none ever. The true rate can
     <path class="s-grad" data-draw="stroke" pathLength="1" d="M30 60H250M250 52v16" />
     <text x="30" y="40">seen: 0</text>
     <text x="250" y="88" text-anchor="middle">up to 0.27%</text>
+    <text x="30" y="88">false alarms</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -282,6 +283,11 @@ These messages are from before 2012. Spam changes on purpose to pass the filter,
   question="In the piece, set the missed spam to 10 and the lost message to 1, with 12 in 100. Where does the cheapest threshold go?"
   options={['Down to about 12%', 'It stays at 73%', 'Up to about 91%']}
   answer={0}
+  explanations={[
+    '',
+    '73% is the choice for the old prices, 1 and 10. The threshold follows the prices.',
+    'That is what the rule says for the opposite prices, when the lost message is the dear one.',
+  ]}
   explain="Missing is now the dear mistake, so the filter should raise the alarm on a weak suspicion. The rule says 1 / (1 + 10) = 9%, and the search on these messages lands on the stop at 12%."
 />
 
@@ -295,6 +301,11 @@ These messages are from before 2012. Spam changes on purpose to pass the filter,
     'No: 99% recall is always enough',
   ]}
   answer={1}
+  explanations={[
+    'Wrong alarms only matter for what they cost. A cheap second exam sorts them out.',
+    '',
+    'An alarm for everybody has a recall of 100%, and is worth nothing.',
+  ]}
   explain="Each case found costs about 19 needless exams. If the exam is cheap and harmless, that can be a bargain. If it is a risky operation, it is not. Precision and recall do not decide; the prices do."
 />
 

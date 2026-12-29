@@ -3,7 +3,7 @@
   sets the price of both mistakes, makes spam rarer, and then tries the choice on new messages.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { Button, ElementSize, Goal, Piece, Readout, Segmented, Slider, Tooltip } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
@@ -65,6 +65,11 @@
       i < caught ? 'caught' : i < spam ? 'missed' : i < spam + alarms ? 'false' : 'fine',
     );
   });
+  /** The threshold when the learner switched to the new messages: moving it after that is peeking. */
+  let settled = $state(0);
+  $effect(() => {
+    if (set === 'test') settled = untrack(() => z);
+  });
   const lostHere = $derived(groups.real.filter((v) => v > z).length);
   const few = (n: number) => (n > 0 && n < 10 ? fmt(n, 1) : fmt(n, 0));
   /** Never round a small mistake away: 99.98% is not 100%. */
@@ -108,12 +113,11 @@
           <text class="row" x="0" y={base - PLOT - 6}>{row.name}</text>
           {#if !row.isSpam && lostHere > 0}
             <text class="lost" x={width} y={base - PLOT - 6} text-anchor="end">
-              {fmt(lostHere, 0)} lost
+              {fmt(lostHere, 0)} of {fmt(groups.real.length, 0)} lost
             </text>
           {/if}
           {#each row.bins as n, i (i)}
-            {@const least = !row.isSpam && STOPS[i] >= z ? 8 : 2}
-            {@const height = n ? Math.max(least, (n / row.top) * (PLOT - 6)) : 0}
+            {@const height = n ? Math.max(3, (n / row.top) * (PLOT - 6)) : 0}
             <rect
               class="bar"
               class:is-spam={row.isSpam}
@@ -124,6 +128,15 @@
               {height}
             />
           {/each}
+          {#if !row.isSpam}
+            {#each row.bins as n, i (i)}
+              {#if n && STOPS[i] >= z}
+                {@const top = base - Math.max(3, (n / row.top) * (PLOT - 6)) - 4}
+                {@const mid = x(STOPS[i]) + width / 72}
+                <path class="mark" d={`M${mid - 5} ${top - 8}h10l-5 8z`} />
+              {/if}
+            {/each}
+          {/if}
           {#each row.bins as n, i (i)}
             <rect
               class="hit"
@@ -215,8 +228,9 @@
         set === 'test' &&
         missed === '1' &&
         lost !== '1' &&
+        z === settled &&
         bill < 0.9 * nothing}
-      label="With rare spam and a dear lost message, cut the bill of doing nothing by a tenth or more on the new messages"
+      label="With rare spam and a dear lost message, choose a threshold first. Then switch to the new messages and beat doing nothing by a tenth or more"
     />
   {/snippet}
 
@@ -269,8 +283,11 @@
   .hit {
     fill: transparent;
   }
-  .lost {
+  .mark {
     fill: var(--c-grad);
+  }
+  .lost {
+    fill: var(--text-2);
   }
   .plot {
     position: relative;

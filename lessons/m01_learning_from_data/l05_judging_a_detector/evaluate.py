@@ -37,7 +37,7 @@ def bill(p: np.ndarray, part: Part, threshold: float, share: float) -> float:
 
 # region: calibrate
 def calibrate(p_val: np.ndarray, is_spam: np.ndarray):
-    """Learn on validation how far to stretch and shift the logit, so that p means what it says."""
+    """Learn on validation how far to stretch the logit."""
     from sklearn.linear_model import LogisticRegression
 
     def logit(p: np.ndarray) -> np.ndarray:
