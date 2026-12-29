@@ -211,8 +211,12 @@ export function resetProgress(): void {
   if (!store) return;
   try {
     store.removeItem(PROGRESS_KEY);
+    // The answers kept for this tab go too, or a reset lesson would still look solved.
+    for (const key of Object.keys(sessionStorage)) {
+      if (/^aio-(quiz|predict|order|fill):/.test(key)) sessionStorage.removeItem(key);
+    }
   } catch {
-    return;
+    // Storage is blocked: there is nothing to clear.
   }
   window.dispatchEvent(new CustomEvent(PROGRESS_EVENT));
 }
