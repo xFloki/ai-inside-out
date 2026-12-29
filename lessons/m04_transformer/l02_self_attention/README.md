@@ -13,6 +13,7 @@ The full computation, masking and multiple heads.
 | File                     | What it does                                                                                                         |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | `self_attention.py`      | One head (`self_attention`), the causal mask, several heads in a loop, the batched version libraries use, an example |
+| `with_pytorch.py`        | The same head in one call to `torch.nn.functional.scaled_dot_product_attention` |
 | `gpt2_heads.py`          | The 12 heads of GPT-2 small's layer 4 on one sentence                                                                |
 | `export.py`              | Writes the data the page shows to `web/public/data/m04_transformer/l02_self_attention/`                              |
 | `test_self_attention.py` | Hand-computed scores, masking, loop against batched, agreement with `torch.nn.MultiheadAttention`                    |
