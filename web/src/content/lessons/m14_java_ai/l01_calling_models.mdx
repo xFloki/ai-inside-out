@@ -49,9 +49,9 @@ Request 2 repeats request 1 and its answer, word for word, before it adds the ne
 
 ## Inside
 
-**1. The request is one POST.** For Claude it goes to `/v1/messages` with three headers: `content-type`, your key in `x-api-key`, and `anthropic-version`, which names the version of the wire format. Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs that starts with `user`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
+**1. The request is one POST.** For Claude it goes to `/v1/messages` with three headers: `content-type`, your key in `authorization` (as `Bearer …`; older code uses `x-api-key`), and `anthropic-version`, which names the version of the wire format. Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs that starts with `user`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
 
-**2. The response is one message.** Its `content` is a list of blocks. Here it holds one text block; in the lesson on tools it will also hold tool calls. A real reply may contain `thinking` blocks too. They count toward `max_tokens`, and this client keeps only the text. `stop_reason` says why the model stopped: `end_turn` when it was done, `max_tokens` when it hit your cap in the middle of a sentence. `usage` reports `input_tokens` and `output_tokens`.
+**2. The response is one message.** Its `content` is a list of blocks. Here it holds one text block; in the lesson on tools it will also hold tool calls, requests to run one of your methods. A real reply may contain `thinking` blocks too. They count toward `max_tokens`, and this client keeps only the text. `stop_reason` says why the model stopped: `end_turn` when it was done, `max_tokens` when it hit your cap in the middle of a sentence. `usage` reports `input_tokens` and `output_tokens`.
 
 **3. Memory is a list in your process.** To continue, append the reply to your list, append the next question, and send the whole list. By default the API stores nothing between requests. (As of December 2026 Claude has a beta feature, message threads, that keeps a conversation for a short time.) Turn $n$ sends $2n - 1$ messages, and all but the last one are earlier turns, so the total input of a conversation grows roughly with the square of its length. The list cannot grow forever either: a model reads at most its <Term id="context-window">context window</Term> in one request.
 
@@ -97,7 +97,7 @@ Run `mvn -q -f lessons/m14_java_ai/pom.xml -pl l01_calling_models -am compile ex
 
 ### With real libraries
 
-You will not write that client at work. As of December 2026, Java teams reach for one of three libraries, and this lesson's tests run all three against the same scripted server, where each one ends in the same POST. One header differs: SDK 3.27.0 sends the key as `authorization: Bearer …`, which the API accepts as well as `x-api-key`.
+You will not write that client at work. As of December 2026, Java teams reach for one of three libraries, and this lesson's tests run all three against the same scripted server, where each one ends in the same POST. Compare the headers and you find one difference: LangChain4j 1.25.1 still sends the older `x-api-key` and `anthropic-version: 2023-06-01`.
 
 The official SDK (`com.anthropic:anthropic-java`, 3.27.0) is a typed client for one provider. It adds builders, typed errors, streaming helpers and retries: in the test, it retried a 429 by itself.
 
@@ -132,7 +132,7 @@ Which one? If your application is a Spring Boot service, start with Spring AI. I
 
 - **Letting the history grow without limit.** Every turn pays for all earlier turns, and at some point the list no longer fits the context window. Keep the last N messages, or replace old turns with a summary. `MessageWindowChatMemory.withMaxMessages(20)` above is the first option.
 - **Retrying a 400.** The same request fails the same way. Retry 429 and 5xx responses, with a pause, a few times.
-- **Copying `temperature` from an old tutorial.** With the API version used here (`2026-10-21`), a request to any Claude model that sets <Term id="temperature">`temperature`</Term>, `top_p` or `top_k` gets a 400. (They control how randomly the next token is picked.) Other providers still accept them, which is one more reason to read the error body.
+- **Copying `temperature` from an old tutorial.** With the API version used here (`2026-10-21`), a request to any Claude model that sets <Term id="temperature">`temperature`</Term>, `top_p` or `top_k` gets a 400. (They control how randomly the next token is picked.) Under the older version that LangChain4j sends, the answer depends on the model, and some other providers still accept them, which is one more reason to read the error body.
 - **Two versions of one SDK on the classpath.** Spring AI 2.1.1 depends on an older official SDK than 3.27.0. Without a pin in `dependencyManagement` this lesson's build mixed the two and failed at run time with `NoClassDefFoundError`.
 - **A key in the source code.** Read it from the environment or a secret store, and keep request headers out of your logs.
 
@@ -217,7 +217,7 @@ Which one? If your application is a Spring Boot service, start with Spring AI. I
 ## Go deeper
 
 - Anthropic, [_Messages_](https://platform.claude.com/docs/en/api/messages), Claude API reference. Every field of the request and the response, and every streaming event.
-- Anthropic, [_anthropic-sdk-java_](https://github.com/anthropics/anthropic-sdk-java), GitHub. The official SDK: its README covers client setup, streaming and error types.
+- Anthropic, [_anthropic-sdk-java_](https://github.com/anthropics/anthropic-sdk-java), GitHub. The official SDK, with installation, a first call and links to its full documentation.
 - LangChain4j, [_AI Services_](https://docs.langchain4j.dev/tutorials/ai-services), documentation. How an interface becomes model calls, with chat memory.
 - Spring, [_Chat Client API_](https://docs.spring.io/spring-ai/reference/api/chatclient.html), Spring AI reference 2.1.1. The fluent client used above.
 - WHATWG, [_HTML Standard_, section 9.2, "Server-sent events"](https://html.spec.whatwg.org/multipage/server-sent-events.html). The full line format, including the parts model APIs do not use.

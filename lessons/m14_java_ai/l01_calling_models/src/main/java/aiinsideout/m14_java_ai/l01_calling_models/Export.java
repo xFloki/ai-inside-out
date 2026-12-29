@@ -81,7 +81,7 @@ public final class Export {
 
       // The three headers the from-scratch client sent, as the server received them.
       Map<String, String> headers = new TreeMap<>(server.exchanges().get(0).requestHeaders());
-      headers.keySet().retainAll(List.of("content-type", "x-api-key", "anthropic-version"));
+      headers.keySet().retainAll(List.of("content-type", "authorization", "anthropic-version"));
 
       return new Wire(
           WithSdk.MODEL,

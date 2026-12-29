@@ -217,7 +217,7 @@ public final class ScriptedModelServer implements AutoCloseable {
       return new QueuedError(404, "not_found_error", "Only POST /v1/messages exists here.");
     }
     if (!headers.containsKey("x-api-key") && !headers.containsKey("authorization")) {
-      return new QueuedError(401, "authentication_error", "x-api-key header is required");
+      return new QueuedError(401, "authentication_error", "authorization header is required");
     }
     if (!headers.containsKey("anthropic-version")) {
       return new QueuedError(

@@ -205,7 +205,7 @@
         <Step at={3}>The model has never seen the first turn, so “them” means nothing to it.</Step>
         <Step at={4}>Again one message. The list in your process is not part of the request.</Step>
         <Step at={5}>
-          Nothing went wrong on the wire: 200 OK, a fluent reply, the wrong answer.
+          Nothing went wrong on the wire: 200 OK, a fluent reply, and no answer to your question.
         </Step>
       {/if}
     {/snippet}

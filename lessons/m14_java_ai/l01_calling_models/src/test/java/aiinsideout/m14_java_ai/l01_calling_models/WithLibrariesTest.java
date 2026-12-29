@@ -44,8 +44,7 @@ class WithLibrariesTest {
     assertEquals("user", body.get("messages").get(0).get("role").asText());
     Map<String, String> headers = server.exchanges().get(0).requestHeaders();
     assertEquals(MessagesClient.API_VERSION, headers.get("anthropic-version"));
-    // SDK 3.27.0 sends the credential as "authorization: Bearer …"; the API accepts both forms.
-    assertTrue((headers.get("x-api-key") + headers.get("authorization")).contains("test-key"));
+    assertEquals("Bearer test-key", headers.get("authorization"));
   }
 
   @Test
@@ -84,6 +83,10 @@ class WithLibrariesTest {
     assertEquals("Java 21 made virtual threads a final feature, through JEP 444.", second);
     assertEquals(1, requestBody(0).get("messages").size());
     assertEquals(3, requestBody(1).get("messages").size(), "question, answer, question");
+    // LangChain4j 1.25.1 still sends the older key header and an older API version.
+    Map<String, String> headers = server.exchanges().get(0).requestHeaders();
+    assertEquals("test-key", headers.get("x-api-key"));
+    assertEquals("2023-06-01", headers.get("anthropic-version"));
   }
 
   @Test

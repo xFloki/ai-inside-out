@@ -54,8 +54,8 @@ describe('body lines', () => {
     expect(headLines(wire)).toEqual([
       'POST /v1/messages',
       'anthropic-version: 2026-10-21',
+      'authorization: Bearer YOUR_API_KEY',
       'content-type: application/json',
-      'x-api-key: YOUR_API_KEY',
     ]);
   });
 

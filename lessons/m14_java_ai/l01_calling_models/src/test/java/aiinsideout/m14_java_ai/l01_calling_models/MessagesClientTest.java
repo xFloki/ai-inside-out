@@ -41,7 +41,7 @@ class MessagesClientTest {
 
     Exchange exchange = server.exchanges().get(0);
     assertEquals("application/json", exchange.requestHeaders().get("content-type"));
-    assertEquals("test-key", exchange.requestHeaders().get("x-api-key"));
+    assertEquals("Bearer test-key", exchange.requestHeaders().get("authorization"));
     assertEquals(MessagesClient.API_VERSION, exchange.requestHeaders().get("anthropic-version"));
 
     JsonNode body = MessagesClient.parse(exchange.requestBody(), JsonNode.class);
