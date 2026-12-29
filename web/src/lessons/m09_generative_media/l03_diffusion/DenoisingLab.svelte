@@ -221,21 +221,24 @@
             xLabel="noise step t"
             xDomain={[0, T]}
             yDomain={[0, 1]}
-            height={capturing ? 165 : wide ? 205 : 190}
+            height={capturing ? 165 : wide ? 205 : 130}
             cursor={t}
           />
-          <h4 class="second">Quality of the finished points, by sampling steps</h4>
-          <LineChart
-            series={quality}
-            label={`Distance to the data after sampling the ${shape} with 5 to 200 steps. ${qualityText}`}
-            xLabel="sampling steps"
-            yLabel="distance"
-            logX
-            logY
-            showPoints
-            height={capturing ? 160 : wide ? 215 : 190}
-            cursor={nSteps}
-          />
+          {#if wide}
+            <h4 class="second">Quality of the finished points, by sampling steps</h4>
+            <LineChart
+              series={quality}
+              label={`Distance to the data after sampling the ${shape} with 5 to 200 steps. ${qualityText}`}
+              xLabel="sampling steps"
+              yLabel="distance"
+              logX
+              xDomain={[4.6, 215]}
+              logY
+              showPoints
+              height={capturing ? 160 : 215}
+              cursor={nSteps}
+            />
+          {/if}
         </section>
       </div>
     {/snippet}
@@ -280,14 +283,14 @@
   {/snippet}
 
   {#snippet controls()}
-    <Segmented label="Shape" bind:value={shape} options={SHAPES} />
-    <Segmented label="Noise schedule" bind:value={schedule} options={SCHEDULES} />
     <Segmented
       label="Sampling steps"
       bind:value={nSteps}
       options={STEP_OPTIONS}
       onchange={replay}
     />
+    <Segmented label="Shape" bind:value={shape} options={SHAPES} />
+    <Segmented label="Noise schedule" bind:value={schedule} options={SCHEDULES} />
     <Button
       variant="quiet"
       onclick={() => {

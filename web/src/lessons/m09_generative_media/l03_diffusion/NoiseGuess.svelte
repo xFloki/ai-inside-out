@@ -94,6 +94,7 @@
       for (let i = 0; i < FIELD * FIELD; i++) {
         const cx = p.x(centers[i * 2]);
         const cy = p.y(centers[i * 2 + 1]);
+        if (cx < 26 || cy > p.size - 22) continue; // keep the axis labels readable
         const ex = field[i * 2];
         const ey = field[i * 2 + 1];
         const reach = (Math.min(1, Math.hypot(ex, ey)) * p.size) / FIELD / 2.4;
@@ -114,10 +115,30 @@
     const py = p.y(x[1]);
     const gx = p.x(guess[0]);
     const gy = p.y(guess[1]);
-    ctx.lineWidth = 6;
-    arrow(p, px, py, gx, gy, p.token('--surface'));
-    ctx.lineWidth = 2.5;
-    arrow(p, px, py, gx, gy, p.color('prob'));
+    // From the edge of one dot to the edge of the other; a head only when there is room.
+    const length = Math.hypot(gx - px, gy - py);
+    if (length > 20) {
+      const ux = (gx - px) / length;
+      const uy = (gy - py) / length;
+      const [ax, ay] = [px + 9 * ux, py + 9 * uy];
+      const [bx, by] = [gx - 9 * ux, gy - 9 * uy];
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = p.token('--surface');
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.lineWidth = 2.5;
+      if (length > 36) arrow(p, ax, ay, bx, by, p.color('prob'));
+      else {
+        ctx.strokeStyle = p.color('prob');
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+      }
+    }
     ctx.lineWidth = 3;
     for (const [cx, cy, color, r] of [
       [px, py, p.token('--text'), 7],
@@ -140,7 +161,7 @@
   id="noise-guess"
   title="One noisy point, one guess"
   data="real"
-  prompt="Drag the white point, then move the step from 10 to 180 and watch where the guess goes."
+  prompt="Drag the white point, then move the step from 10 to 120 and watch where the guess goes."
   source="lessons/m09_generative_media/l03_diffusion/diffusion.py"
   grid={false}
   onreset={reset}
@@ -161,12 +182,14 @@
       <dd>noise = {eps ? pair(eps) : '…'}</dd>
       <dt>3. Take that noise out</dt>
       <dd>
-        (<b>x</b><sub>t</sub> − {fmt(Math.sqrt(1 - alphaBar))} · noise) / {fmt(
+        (<b>x</b><sub>t</sub> − {fmt(Math.sqrt(1 - alphaBar), 3)} · noise) / {fmt(
           Math.sqrt(alphaBar),
           3,
         )}
       </dd>
-      <dd class="result">= {guess ? pair(guess) : '…'}</dd>
+      <dd class="result">
+        <span class="dot" aria-hidden="true"></span>= {guess ? pair(guess) : '…'}
+      </dd>
     </dl>
   </div>
 
@@ -187,7 +210,7 @@
       label="Noise step t"
       bind:value={t}
       min={5}
-      max={190}
+      max={130}
       step={5}
       width="20rem"
       format={(v) => String(v)}
@@ -225,7 +248,14 @@
     margin: var(--sp-1) 0 0;
   }
   .result {
-    color: var(--c-prob);
     font-weight: 600;
+  }
+  .dot {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    background: var(--c-prob);
   }
 </style>
