@@ -6,6 +6,10 @@
  * gradient_descent.py), so the piece can recompute everything live when you drag a
  * point or change the learning rate. gd.test.ts checks this port against the
  * numbers the Python export wrote, which is what lets the piece say "real data".
+ *
+ * The last part of the file is not in the Python: three small helpers the pieces
+ * need to show a run that diverges (where the loss starts to rise, how to print
+ * a number like 1e15, how to cut a line at the edge of a plot).
  */
 
 export type Point = readonly [x: number, y: number];
@@ -142,4 +146,89 @@ export function contourRadii(
     steep: Math.sqrt((2 * excess) / lambdaMax),
     shallow: Math.sqrt((2 * excess) / Math.max(lambdaMin, 1e-9)),
   };
+}
+
+// ── Showing a run that diverges ──
+
+/**
+ * The first step from which every step lands higher than the one before it:
+ * 1 when the loss rises from the very first step, null when the last step of
+ * the run still went down. `loss[k]` is the loss after k steps.
+ */
+export function risingFrom(loss: readonly number[]): number | null {
+  let first: number | null = null;
+  for (let step = loss.length - 1; step >= 1; step--) {
+    if (!(loss[step] > loss[step - 1])) break;
+    first = step;
+  }
+  return first;
+}
+
+/**
+ * Prints a value that may have left any sensible range. Below 100,000 it is
+ * `small(x)`; above, two significant digits and a power of ten, the way Python
+ * prints it: 1.1e15. Infinity and NaN print as "∞" and "–".
+ */
+export function fmtHuge(x: number, small: (x: number) => string): string {
+  if (Number.isNaN(x)) return '–';
+  if (!Number.isFinite(x)) return x > 0 ? '∞' : '−∞';
+  if (Math.abs(x) < 1e5) return small(x);
+  return x.toExponential(1).replace('-', '−').replace('e+', 'e');
+}
+
+/** A rectangle in data units: the part of a plot that is in view. */
+export interface Box {
+  x: readonly [number, number];
+  y: readonly [number, number];
+}
+
+/** Whether the point lies inside the box, edges included. */
+export function inBox(p: readonly [number, number], box: Box): boolean {
+  return p[0] >= box.x[0] && p[0] <= box.x[1] && p[1] >= box.y[0] && p[1] <= box.y[1];
+}
+
+/**
+ * The part of the segment a → b that lies inside the box, or null when none of
+ * it does. This is drawing geometry, not part of the Python: a diverging run
+ * reaches values like 1e15, which no renderer can place, so the pieces cut
+ * every line at the edge of the plot in data units and draw only what is left.
+ * An end that was cut sits exactly on the edge it was cut at.
+ */
+export function clipSegment(
+  a: readonly [number, number],
+  b: readonly [number, number],
+  box: Box,
+): [[number, number], [number, number]] | null {
+  if (![a[0], a[1], b[0], b[1]].every(Number.isFinite)) return null;
+  const d = [b[0] - a[0], b[1] - a[1]];
+  let t0 = 0;
+  let t1 = 1;
+  let enter: [axis: number, value: number] | null = null;
+  let leave: [axis: number, value: number] | null = null;
+  for (const axis of [0, 1]) {
+    const [lo, hi] = axis === 0 ? box.x : box.y;
+    if (d[axis] === 0) {
+      if (a[axis] < lo || a[axis] > hi) return null;
+      continue;
+    }
+    // Where the segment crosses into and out of this axis's range, as fractions of a → b.
+    const [near, far] = d[axis] > 0 ? [lo, hi] : [hi, lo];
+    const tIn = (near - a[axis]) / d[axis];
+    const tOut = (far - a[axis]) / d[axis];
+    if (tIn > t0) {
+      t0 = tIn;
+      enter = [axis, near];
+    }
+    if (tOut < t1) {
+      t1 = tOut;
+      leave = [axis, far];
+    }
+  }
+  if (t0 > t1) return null;
+  const at = (t: number, cut: [number, number] | null): [number, number] => {
+    const p: [number, number] = [a[0] + t * d[0], a[1] + t * d[1]];
+    if (cut) p[cut[0]] = cut[1];
+    return p;
+  };
+  return [at(t0, enter), at(t1, leave)];
 }

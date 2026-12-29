@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import Base from '@/layouts/Base.astro';
+import LessonProgress from '@/components/LessonProgress.astro';
 import { estimateMinutes, getBuiltLessons, getNeighbors, type LessonEntry } from '@/lib/course';
 import { findLesson, findModule, lessonNumber, moduleNumber } from '@/data/curriculum';
 import { lessonHref, moduleHref, repoUrl } from '@core/paths';
@@ -49,13 +50,16 @@ const updated = data.updated.toLocaleDateString('en-GB', {
 ---
 
 <Base title={data.title} description={data.summary}>
-  <article data-lesson={entry.id} data-status={data.status}>
+  <!-- Search (Pagefind, see web/pagefind.yml) indexes this article: the title, the summary and
+       the body. The crumb, the meta line and the footer are navigation, so they are left out;
+       the module link is still read as the "module" shown with each search result. -->
+  <article data-lesson={entry.id} data-status={data.status} data-pagefind-body>
     <div class="lesson-progress" aria-hidden="true"></div>
     <header class="prose lesson-head">
-      <div class="head-top breakout">
+      <div class="head-top breakout" data-pagefind-ignore>
         <p class="crumb">
           {mod && (
-            <a href={moduleHref(mod.id)}>
+            <a href={moduleHref(mod.id)} data-pagefind-meta="module">
               Module {moduleNumber(mod.id)}, {mod.title}
             </a>
           )}
@@ -96,7 +100,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       <div class="head-main breakout">
         <div class="head-text">
           <p class="summary">{data.summary}</p>
-          <ul class="meta">
+          <ul class="meta" data-pagefind-ignore>
             <li>{levelLabel}</li>
             <li>about {minutes} min</li>
             {data.status === 'draft' && <li class="draft">draft, not published</li>}
@@ -114,7 +118,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
           </ul>
         </div>
         {inside.length > 0 && (
-          <dl class="inside" aria-label="In this lesson">
+          <dl class="inside" aria-label="In this lesson" data-pagefind-ignore>
             {inside.map((item) => (
               <div>
                 <dd class="num">{item.n}</dd>
@@ -130,7 +134,8 @@ const updated = data.updated.toLocaleDateString('en-GB', {
       <slot />
     </div>
 
-    <footer class="prose lesson-foot">
+    <LessonProgress lessonId={entry.id} />
+    <footer class="prose lesson-foot" data-pagefind-ignore>
       <div class="next-prev">
         {prev ? (
           <a class="np prev" href={prev.href}>
