@@ -68,4 +68,4 @@ The cache of `T` tokens takes `2 × blocks × heads × head size × T × bytes p
 ## Go deeper
 
 - Reiner Pope and others, _Efficiently Scaling Transformer Inference_ (2022), [arXiv:2211.05102](https://arxiv.org/abs/2211.05102).
-- Hugging Face, [_Caching_](https://huggingface.co/docs/transformers/cache_explanation).
+- Hugging Face, [_How caching works_](https://huggingface.co/docs/transformers/cache_explanation).

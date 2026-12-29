@@ -77,7 +77,7 @@
           <section>
             <header>
               <h4>{title}</h4>
-              <Readout label="letters read" value={total(cached)} kind="vector" />
+              <Readout label="letters read" value={total(cached)} kind="token" />
             </header>
             <div class="screen" use:box.observe>
               <svg width="100%" {height} role="img" aria-label={`${title}: call ${call + 1} of 8`}>
@@ -117,10 +117,11 @@
       </div>
       <Legend
         items={[
-          { kind: 'vector', label: 'read (bright: in this call)' },
-          { kind: 'neutral', label: 'kept in the cache' },
+          { kind: 'token', label: 'read (bright: in this call)' },
+          { kind: 'vector', label: 'kept in the cache' },
         ]}
       />
+      <p class="note">The eighth new letter is not in the rows: it is written, but never read.</p>
     {/snippet}
     {#snippet position()}
       call {call + 1}/{N_CALLS}
@@ -129,6 +130,11 @@
 </Piece>
 
 <style>
+  .note {
+    margin: var(--sp-3) 0 0;
+    color: var(--text-2);
+    font-size: var(--fs-0);
+  }
   .panels {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
@@ -166,15 +172,15 @@
     font-weight: 600;
   }
   .computed {
-    fill: var(--c-vector);
+    fill: var(--c-token);
     opacity: 0.6;
   }
   .computed.is-now {
     opacity: 1;
   }
   .reused {
-    fill: var(--c-neutral);
-    opacity: 0.55;
+    fill: var(--c-vector);
+    opacity: 0.4;
   }
   .none {
     fill: var(--surface-sunk);

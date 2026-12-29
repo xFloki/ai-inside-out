@@ -118,6 +118,28 @@ def test_memory_formula_matches_the_recorded_cache():
         )
 
 
+def test_the_library_cache_by_hand_matches_generate():
+    """A tiny random model of the same family, so nothing is downloaded."""
+    torch = pytest.importorskip("torch")
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    torch.manual_seed(0)
+    config = LlamaConfig(
+        vocab_size=50,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=2,
+        num_attention_heads=4,
+        eos_token_id=None,
+    )
+    model = LlamaForCausalLM(config).eval()
+    prompt = [3, 14, 15, 9]
+    slow = list(prompt)
+    for _ in range(8):
+        slow.append(chat.next_token(model, slow))  # no cache: reads everything each time
+    assert chat.write(model, prompt, 8) == slow[4:]
+
+
 def test_export_is_reproducible(tmp_data_dir):
     export.main()
     files = [tmp_data_dir / export.LESSON / f"{name}.json" for name in ("race", "edits", "chat")]

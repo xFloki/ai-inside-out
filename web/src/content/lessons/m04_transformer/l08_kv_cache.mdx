@@ -12,6 +12,7 @@ updated: 2026-12-29
 
 import { FillCode, Predict } from '@kit';
 import {
+  Callout,
   CodeFromRepo,
   Exercise,
   Formula,
@@ -62,7 +63,7 @@ Four letters to read, eight to write. Both versions write "e so muc". One reads 
 Imagine that you write a letter, and before every word you read the letter again from the top. Your tenth word is no problem. Your thousandth is.
 
 <Spread>
-The loop in <LessonLink id="m04_transformer/l06_generation">the last lesson</LessonLink> works that way: add a token to the text and ask again. To write three tokens after a prompt of four, it reads 4, then 5, then 6 tokens. Most of them it has read before.
+The loop in <LessonLink id="m04_transformer/l06_generation" /> works that way: add a token to the text and ask again. To write three tokens after a prompt of four, it reads 4, then 5, then 6 tokens. Most of them it has read before.
 
 What does the model need from an old token? Think back to <LessonLink id="m04_transformer/l02_self_attention" />. The new token brings a query. It compares the query with the key of every earlier token, and mixes their values. So a key and a value per token are all it takes. The old queries are not needed: each did its work when its own token was the newest.
 
@@ -128,9 +129,9 @@ This is what happens when a text outgrows the <Term id="context-window">context 
     <rect class="t-vector" x="110" y="14" width="34" height="28" rx="3" />
     <rect class="t-vector" x="150" y="14" width="34" height="28" rx="3" />
     <rect class="t-vector" x="190" y="14" width="34" height="28" rx="3" />
-    <rect class="t-grad" x="70" y="62" width="34" height="28" rx="3" />
-    <rect class="t-grad" x="110" y="62" width="34" height="28" rx="3" />
-    <rect class="t-grad" x="150" y="62" width="34" height="28" rx="3" />
+    <rect class="ink-3 dashed" x="70" y="62" width="34" height="28" rx="3" />
+    <rect class="ink-3 dashed" x="110" y="62" width="34" height="28" rx="3" />
+    <rect class="ink-3 dashed" x="150" y="62" width="34" height="28" rx="3" />
     <text x="4" y="33">before</text>
     <text x="4" y="81">now</text>
     <text class="strong" x="87" y="33" text-anchor="middle">T</text>
@@ -149,7 +150,9 @@ This is what happens when a text outgrows the <Term id="context-window">context 
 
 Now the question from the start. Before the first word, the model has to read the whole prompt. That pass is called the <Term id="prefill">prefill</Term>. After it, each call reads a single token.
 
-We timed it with a real chat model, SmolLM2 with 360 million parameters, on four processor cores. The prompt is the rules of a small board game and a first question, 453 tokens. The first token of the answer took 0.95 seconds, each one after it 0.05. Five more questions follow.
+We timed it with a real chat model, SmolLM2 with 360 million parameters, on four processor cores. The prompt is the rules of a small board game and a first question, 453 tokens. The first token of the answer took 0.95 seconds, each one after it 0.05. Per token the prompt was the cheaper part, about 2 milliseconds. Its tokens are all known, so they go through the network together, in one pass. The answer needs a pass for every token.
+
+Five more questions follow.
 
 <Predict
   client:visible
@@ -162,14 +165,14 @@ We timed it with a real chat model, SmolLM2 with 360 million parameters, on four
 
 <ChatWait client:visible />
 
-Turn the cache off, and at every question the model reads the rules again, with all that was said since. The wait grows with the chat, to over a second here. The first token of every answer is the same either way. (The answers are not all right, by the way. Asked how much oil you start with, this small model says 10. The rules say five.)
+Stop keeping the cache between questions, and at every question the model reads the rules again, with all that was said since. (Within an answer it still uses a cache.) The wait grows with the chat, to over a second here. The first token of every answer is the same either way. (The answers are not all right, by the way. Asked how much oil you start with, this small model says 10. The rules say five.)
 
 ### What it costs
 
 The cache has to live in fast memory, and it grows with every token. Its size:
 
 <Formula
-  tex={String.raw`\kvector{\text{bytes}} = 2 \cdot \kparam{\text{blocks}} \cdot \kparam{\text{heads}} \cdot \kparam{\text{head size}} \cdot \ktoken{\text{tokens}} \cdot \text{bytes per number}`}
+  tex={String.raw`\begin{aligned} \kvector{\text{bytes}} = {} & 2 \cdot \kparam{\text{blocks}} \cdot \kparam{\text{heads}} \\ & \cdot \kparam{\text{head size}} \cdot \ktoken{\text{tokens}} \\ & \cdot \text{bytes per number} \end{aligned}`}
   legend={[
     { kind: 'param', symbol: String.raw`\text{heads}`, text: 'those that make keys and values' },
     { kind: 'token', symbol: String.raw`\text{tokens}`, text: 'everything read so far' },
@@ -190,8 +193,9 @@ The 2 is there because a key and a value are stored. SmolLM2 has 32 blocks with 
     read before cost less. See <LessonLink id="m06_working_with_llms/l03_context_engineering" />.
   </Tile>
   <Tile title="On a server">
-    Every conversation needs a cache of its own, so memory limits how many people a machine can
-    serve. See <LessonLink id="m12_production_and_responsibility/l01_serving" />.
+    Every conversation adds a cache of its own, apart from a beginning it shares with others, so
+    memory limits how many people a machine can serve. See{' '}
+    <LessonLink id="m12_production_and_responsibility/l01_serving" />.
   </Tile>
   <Tile title="In plain Java">
     The same list, written by hand, with the multiplications counted. See{' '}
@@ -201,9 +205,13 @@ The 2 is there because a key and a value are stored. SmolLM2 has 32 blocks with 
 
 ## Code
 
-Attention with a cache is attention with two extra lines, the ones that append. Note that `x` holds only the new tokens:
+In the attention, two lines are new, the ones that append. Note that `x` holds only the new tokens, while the mask covers the stored ones too:
 
 <CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/kv_cache.py" region="attention" />
+
+Around it, one thing changes. The first new token does not stand at position 0. It continues where the cache ends:
+
+<CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/kv_cache.py" region="read" />
 
 The loop then has one slow call and many fast ones:
 
@@ -234,26 +242,19 @@ The loop then has one slow call and many fast ones:
 
 ### With real libraries
 
-In Hugging Face Transformers the cache is an object that you pass along. `generate` does it for you. By hand it looks like this, and it is the function behind the measurements above:
+In Hugging Face Transformers the cache is an object that you pass along. `generate` does it for you. By hand it looks like this. `next_token` is the function behind the measurements above:
 
 <CodeFromRepo file="lessons/m04_transformer/l08_kv_cache/chat.py" region="real" />
 
 ## Pitfalls
 
-<Tiles>
-<Tile mark="pitfall" title="Expecting other answers">
-The cache saves work and changes nothing else. If your cached model gives other logits than the plain one, beyond rounding, look for a bug. The usual one: positions that start at 0 again for every new token.
+<Callout kind="pitfall" title="Expecting other answers">
+  The cache saves work and changes nothing else. If your cached model gives other logits than the
+  plain one, beyond rounding, look for a bug. The usual one: positions that start at 0 again for
+  every new token.
+</Callout>
 
-<Fragment slot="visual">
-  <Sketch viewBox="0 0 340 90" alt="A new token with position 5 is right, with position 0 it is a bug">
-    <rect class="t-vector" x="0" y="14" width="162" height="26" rx="3" />
-    <text class="strong" x="81" y="31" text-anchor="middle">cached: 0 1 2 3 4</text>
-    <rect class="f-token" x="167" y="14" width="26" height="26" rx="3" />
-    <text class="strong" x="204" y="31">position 5 ✓</text>
-    <text x="204" y="66">position 0 ✗</text>
-  </Sketch>
-</Fragment>
-</Tile>
+<Tiles>
 <Tile mark="pitfall" title="Taking it for a memory">
 The cache holds nothing that is not in the text. Delete it and the model gives the same answer, later. What the model can know about your chat is decided by the text you send.
 
@@ -274,9 +275,9 @@ A small change early in a long prompt costs a full read of everything after it. 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 340 90" alt="Two prompts. With the change at the start almost all is read again, with the change at the end almost nothing.">
     <rect class="t-vector" x="0" y="14" width="24" height="22" />
-    <rect class="t-grad" x="26" y="14" width="300" height="22" />
+    <rect class="ink-3 dashed" x="26" y="14" width="300" height="22" />
     <rect class="t-vector" x="0" y="54" width="300" height="22" />
-    <rect class="t-grad" x="302" y="54" width="24" height="22" />
+    <rect class="ink-3 dashed" x="302" y="54" width="24" height="22" />
     <text x="176" y="30" text-anchor="middle">read again</text>
     <text x="150" y="70" text-anchor="middle">kept</text>
   </Sketch>
@@ -344,4 +345,4 @@ A small change early in a long prompt costs a full read of everything after it. 
 ## Go deeper
 
 - Reiner Pope and others, _Efficiently Scaling Transformer Inference_ (2022), [arXiv:2211.05102](https://arxiv.org/abs/2211.05102). Reading the prompt and writing the answer, treated as two different jobs.
-- Hugging Face, [_Caching_](https://huggingface.co/docs/transformers/cache_explanation). How the library stores keys and values, with the shapes.
+- Hugging Face, [_How caching works_](https://huggingface.co/docs/transformers/cache_explanation). How the library stores keys and values, with the shapes.

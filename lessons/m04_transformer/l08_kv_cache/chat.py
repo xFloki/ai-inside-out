@@ -73,6 +73,16 @@ def next_token(model, ids, cache=None):
     return int(out.logits[0, -1].argmax())
 
 
+def write(model, prompt: list, n_new: int) -> list:
+    from transformers import DynamicCache
+
+    cache = DynamicCache()  # it fills up as tokens are read
+    written = [next_token(model, prompt, cache)]
+    while len(written) < n_new:
+        written.append(next_token(model, written[-1:], cache))
+    return written
+
+
 # endregion
 
 
