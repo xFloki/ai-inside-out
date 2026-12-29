@@ -55,7 +55,7 @@
 
   const count = $derived(clip?.tokens.length ?? 1);
   const written = $derived(Math.min(count, Math.floor(tl.progress * count * 1.0001 + 0.35)));
-  const current = $derived(clip?.tokens[Math.max(0, written - 1)]);
+  const current = $derived(written > 0 ? clip?.tokens[written - 1] : undefined);
   const text = $derived(
     clip?.tokens
       .slice(0, written)
@@ -91,7 +91,8 @@
       label="Log-mel spectrogram of the {LABELS[name]} clip, the picture Whisper reads"
     />
     <p class="name">
-      Where the model looks while it writes <b>{current ? showWhitespace(current.text) : ''}</b>
+      {#if current}Where the model looks while it writes <b>{showWhitespace(current.text)}</b>
+      {:else}Where the model looks while it writes{/if}
     </p>
     <svg
       viewBox="0 0 {current?.attention.length ?? 1} 1"

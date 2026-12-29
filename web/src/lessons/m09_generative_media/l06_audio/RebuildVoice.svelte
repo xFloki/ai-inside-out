@@ -58,6 +58,20 @@
       x: (i / SAMPLE_RATE) * 1000,
       y: s?.[FROM + i] ?? 0,
     }));
+  /** One scale for all five voices: the tallest wave in the window, rounded up. */
+  const peak = $derived(
+    Math.ceil(
+      10 *
+        Math.max(
+          0.1,
+          ...Object.keys(LABELS).flatMap((key) =>
+            Array.from(sounds?.[key]?.data.slice(FROM, FROM + COUNT) ?? [], (v) =>
+              Math.abs(v / 32768),
+            ),
+          ),
+        ),
+    ) / 10,
+  );
 </script>
 
 <Piece
@@ -91,7 +105,7 @@
       ]}
       xLabel="milliseconds"
       yLabel="pressure"
-      yDomain={[-0.6, 0.6]}
+      yDomain={[-peak, peak]}
       height={170}
       legend="legend"
     />
@@ -136,6 +150,7 @@
     color: var(--inst-ink-2);
   }
   .says {
+    font-family: var(--font-body);
     color: var(--inst-ink);
     min-height: 3em;
   }

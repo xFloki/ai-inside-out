@@ -1,6 +1,6 @@
 ---
 title: Vision and language
-summary: ViT patches, CLIP and vision-language models.
+summary: Cut a photo into patches and a transformer can read it. Match photos with captions, and it knows a cat it was never told to look for.
 module: m09_generative_media
 order: 5
 block: B15
@@ -79,9 +79,9 @@ The similarities look almost the same. CLIP multiplies them by 100 before the <T
   <Sketch viewBox="0 0 320 200" alt="Arrows from one point: the cat photo's arrow lies close to the arrow for a photo of a cat and far from the arrow for breakfast" caption="Photos and captions are arrows in one space. A small angle means a good match. The angles are exaggerated.">
     <circle class="fill-ink" cx="30" cy="170" r="3" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 170 205 60" />
-    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 1" d="M30 170 180 45" />
-    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M30 170 215 106" />
-    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 3" d="M30 170 236 176" />
+    <path class="s-vector dashed" data-draw="stroke" pathLength="1" style="--i: 1" d="M30 170 180 45" />
+    <path class="s-vector dashed" data-draw="stroke" pathLength="1" style="--i: 2" d="M30 170 215 106" />
+    <path class="s-vector dashed" data-draw="stroke" pathLength="1" style="--i: 3" d="M30 170 236 176" />
     <text class="strong" x="210" y="60">the photo</text>
     <text x="150" y="34">“a cat”</text>
     <text x="318" y="104" text-anchor="end">“a tiger”</text>

@@ -38,6 +38,7 @@
         ? null
         : `color-mix(in oklab, ${kindVar(kind)} ${(v * 100).toFixed(1)}%, var(--off))`}
       class:is-ghost={i === ghost}
+      class:is-bright={v > 0.5}
     >
       {#if numbers && v > 0.05 && v < 0.95}{Math.round(v * 100)}{/if}
     </i>
@@ -49,6 +50,7 @@
     --off: color-mix(in oklab, var(--inst-ink) 5%, var(--surface));
     display: grid;
     grid-template-columns: repeat(16, minmax(0, 1fr));
+    grid-template-rows: repeat(16, minmax(0, 1fr));
     gap: 1px;
     width: 100%;
     aspect-ratio: 1;
@@ -65,6 +67,7 @@
     display: grid;
     place-items: center;
     min-width: 0;
+    min-height: 0;
     background: var(--off);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
@@ -73,6 +76,9 @@
     color: var(--inst-ink);
     white-space: nowrap;
     overflow: visible;
+  }
+  .is-bright {
+    color: var(--surface);
   }
   .is-ghost {
     outline: 1.5px dashed var(--inst-ink-2);

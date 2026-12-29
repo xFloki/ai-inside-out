@@ -67,6 +67,7 @@ def main() -> None:
     write_tensors(LESSON, "weights", weights, seed=SEED)
 
     games = record_games(1000, 151, rng)
+    single = {name: one_step_accuracy(model, games) for name, model in models.items()}
     drift = {name: still_correct(model, games) for name, model in models.items()}
     write_json(
         LESSON,
@@ -74,7 +75,9 @@ def main() -> None:
         {
             "games": 1000,
             "parameters": sum(p.numel() for p in models["long"].parameters()),
-            "one_step": {k: one_step_accuracy(model, games) for k, model in models.items()},
+            "one_step": {k: float(v.mean()) for k, v in single.items()},
+            "one_step_opening": {k: float(v[0]) for k, v in single.items()},
+            "one_step_late": {k: float(v[-1]) for k, v in single.items()},
             "still_correct": {k: np.asarray(v, dtype=float) for k, v in drift.items()},
         },
         seed=SEED,

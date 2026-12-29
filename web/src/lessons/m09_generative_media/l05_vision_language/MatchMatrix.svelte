@@ -107,8 +107,8 @@
           ></i><span>+1</span>
         </p>
         <p class="note">
-          <span class="key-match"></span> the right pair
-          <span class="key-new"></span> pair never shown in training
+          <span class="key"><i class="key-match"></i> the right pair</span>
+          <span class="key"><i class="key-new"></i> pair never shown in training</span>
         </p>
         {#if run && frame}
           <LineChart
@@ -137,7 +137,6 @@
     <Readout
       label="“{captions[cell.r] ?? ''}” drawing × “{captions[cell.c] ?? ''}”"
       value={fmtSigned(frame?.cosines[cell.r]?.[cell.c] ?? 0)}
-      kind="attention"
       large
     />
     <Readout label="loss" value={fmt(frame?.loss ?? 0)} kind="grad" />
@@ -260,6 +259,10 @@
   .key-new {
     box-shadow: none;
     border: 1px dashed var(--inst-ink-3);
-    margin-left: var(--sp-2);
+  }
+  .key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
   }
 </style>

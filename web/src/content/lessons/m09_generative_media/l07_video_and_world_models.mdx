@@ -1,6 +1,6 @@
 ---
 title: Video and world models
-summary: Video generation and world models, at overview level.
+summary: A network that predicts the next frame can dream a world you can play in, until its mistakes add up.
 module: m09_generative_media
 order: 7
 block: B15
@@ -44,7 +44,7 @@ Nobody told the network that balls bounce or that paddles catch. It worked that 
 ## The idea in one sentence
 
 <KeyIdea>
-  A world model predicts the <span class="k-prob">next frame</span> from the <span class="k-token">frames so far and an action</span>; feed its predictions back in, and it dreams a world you can act in.
+  A world model predicts the <span class="k-prob">next frame</span> from the <span class="k-token">frames so far</span> and an <span class="k-tool">action</span>; feed its predictions back in, and it dreams a world you can act in.
 
   <Fragment slot="visual">
     <Pipeline
@@ -151,6 +151,8 @@ Now cut the network off from the real game. Its prediction becomes its next inpu
 <DriftChart client:visible />
 
 So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game.
+
+The curves begin below the single-step numbers because every dream here starts from a random position. The networks saw few of those, because most of their training frames come from the middle of a game. Given real frames, the one with 2,000 training steps gets 42% right at the opening and 96% by step 150.
 
 Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it. At our toy size we tried that too, and simply training longer worked as well.
 
@@ -270,7 +272,7 @@ OpenAI's own report on Sora showed glass that did not shatter properly. A model 
     <path class="ink" d="M46 30H78L73 62H51ZM62 62V76M50 76H74" />
     <path class="ink-2" data-draw="stroke" pathLength="1" d="M106 50H146M138 43 146 50 138 57" />
     <path class="ink" d="M184 56V84L214 78V62ZM214 70H230M230 58V82" />
-    <path class="s-grad t-grad" d="M176 88Q212 76 262 88Z" />
+    <path class="ink-2" d="M176 88Q212 76 262 88Z" />
     <text x="310" y="30" text-anchor="end">spilled, not broken</text>
   </Sketch>
 </Fragment>

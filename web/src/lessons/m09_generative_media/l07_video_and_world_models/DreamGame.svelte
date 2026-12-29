@@ -34,7 +34,8 @@
   let player = $state<'auto' | 'you'>('auto');
   let held = $state<Action>(0);
   let covered = $state(false);
-  let coveredAt = $state(0);
+  /** The frame since which a person plays with the real game covered. */
+  let blindSince = $state(0);
 
   onMount(async () => {
     const loaded = await loadTensors(LESSON, 'weights');
@@ -61,20 +62,25 @@
   const caught = $derived(view?.events.filter((e) => e === 'caught').length ?? 0);
   const missed = $derived(view?.events.filter((e) => e === 'missed').length ?? 0);
   const caughtBlind = $derived(
-    covered ? (view?.events.filter((e, i) => e === 'caught' && i > coveredAt).length ?? 0) : 0,
+    covered && player === 'you'
+      ? (view?.events.filter((e, i) => e === 'caught' && i > blindSince).length ?? 0)
+      : 0,
   );
 
   function restart() {
     if (!tensors) return;
     rollout = new Rollout(START, pickNetwork(tensors, model));
-    coveredAt = 0;
+    blindSince = 0;
     version++;
     tl.reset();
   }
 
   function press(action: Action) {
     if (action === held && player === 'you') return;
-    if (player === 'auto') player = 'you';
+    if (player === 'auto') {
+      player = 'you';
+      blindSince = frame;
+    }
     held = action;
     rollout?.rewind(frame);
     version++;
@@ -153,8 +159,8 @@
     <Readout label="missed" value={String(missed)} kind="token" />
     <Goal
       id="m09-l07-play-blind"
-      label="Cover the real game and catch 3 balls, playing only from the dream."
-      met={covered && player === 'you' && caughtBlind >= 3}
+      label="Take the paddle, cover the real game and catch 3 balls, playing only from the dream."
+      met={caughtBlind >= 3}
       progress={caughtBlind / 3}
       success="You steered by a picture that no game engine drew. That is what a world model is for."
     />
@@ -162,7 +168,7 @@
 
   {#snippet controls()}
     <div class="pad" role="group" aria-label="Move the paddle">
-      {#each [{ a: -1, t: '◀', n: 'left' }, { a: 1, t: '▶', n: 'right' }] as const as b (b.a)}
+      {#each [{ a: -1, t: '←', n: 'left' }, { a: 1, t: '→', n: 'right' }] as const as b (b.a)}
         <button
           type="button"
           class:is-held={held === b.a}
@@ -188,6 +194,7 @@
         { value: 'you', label: 'you' },
       ]}
       onchange={() => {
+        blindSince = frame;
         rollout?.rewind(frame);
         version++;
       }}
@@ -208,7 +215,7 @@
     <Toggle
       label="Cover the real game"
       bind:checked={covered}
-      onchange={() => (coveredAt = frame)}
+      onchange={() => (blindSince = frame)}
     />
   {/snippet}
 </Piece>

@@ -117,9 +117,11 @@
       ctx.strokeStyle = cyan;
       ctx.lineWidth = 1;
       ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
-      if (size >= 20) {
+      ctx.font = `${text.length > 2 ? 11 : 12}px ${readToken(el, '--font-mono')}`;
+      // Past 99 tokens the numbers no longer fit side by side, so only every tenth is written.
+      const crowded = text !== '★' && Number(text) % 10 !== 0 && size < 28;
+      if (size >= 20 && !crowded) {
         ctx.fillStyle = ink;
-        ctx.font = `12px ${readToken(el, '--font-mono')}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(text, x + size / 2, y + size / 2 + 1);

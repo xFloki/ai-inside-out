@@ -108,5 +108,7 @@ def test_numbers_quoted_on_the_page():
     assert right["short"][9] == pytest.approx(0.05, abs=0.005)
     assert right["short"][-1] == pytest.approx(0.01, abs=0.005)
     assert right["long"][-1] == pytest.approx(0.70, abs=0.005)
+    assert drift["one_step_opening"]["short"] == pytest.approx(0.42, abs=0.005)
+    assert drift["one_step_late"]["short"] == pytest.approx(0.96, abs=0.005)
     assert drift["one_step"]["short"] == pytest.approx(0.886, abs=0.001)
     assert drift["one_step"]["long"] == pytest.approx(0.999, abs=0.0005)

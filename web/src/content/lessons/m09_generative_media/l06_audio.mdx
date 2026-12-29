@@ -1,6 +1,6 @@
 ---
 title: Audio
-summary: Spectrograms, speech recognition (Whisper) and speech synthesis.
+summary: Turn a sound into a picture of pitch over time. A transformer reads that picture as text, and a vocoder turns one back into a voice.
 module: m09_generative_media
 order: 6
 block: B15
@@ -82,13 +82,14 @@ When sound and probe swing together, every product is positive and the sum grows
     <path class="hair" d="M4 56H150M4 146H150M176 56H316M176 146H316" />
     <path class="s-token" data-draw="stroke" pathLength="1" d="M4 56C22 12 40 12 58 56S94 100 112 56 136 26 150 34" />
     <path class="s-param dashed" d="M4 60C22 16 40 16 58 60S94 104 112 60 136 30 150 38" />
-    <path class="t-prob s-prob" data-draw="fade" style="--i: 1" d="M4 146C18 104 44 104 58 146 72 104 98 104 112 146 124 112 138 108 150 122V146Z" />
-    <text x="4" y="178">it adds up</text>
+    <path data-draw="fade" style="--i: 1; fill: var(--c-pos)" d="M4 146C18 104 44 104 58 146 72 104 98 104 112 146 124 112 138 108 150 122V146Z" />
+    <text x="4" y="184">it adds up</text>
     <text x="176" y="16">other pitch</text>
     <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M176 56C194 12 212 12 230 56S266 100 284 56 306 28 316 32" />
     <path class="s-param dashed" d="M176 56C183 22 192 22 199 56S215 90 222 56 238 22 245 56 261 90 268 56 284 22 291 56 307 90 314 56" />
-    <path class="t-grad s-grad" data-draw="fade" style="--i: 3" d="M176 146C183 118 192 118 199 146S215 174 222 146 238 172 245 146 261 118 268 146 284 172 291 146 307 122 314 146Z" />
-    <text x="176" y="178">it cancels out</text>
+    <path data-draw="fade" style="--i: 3; fill: var(--c-pos)" d="M176 146q11.5-36 23 0M222 146q11.5-36 23 0M268 146q11.5-36 23 0" />
+    <path data-draw="fade" style="--i: 3; fill: var(--c-neg)" d="M199 146q11.5 36 23 0M245 146q11.5 36 23 0M291 146q11.5 36 23 0" />
+    <text x="176" y="184">it cancels out</text>
   </Sketch>
 </Fragment>
 </Spread>
