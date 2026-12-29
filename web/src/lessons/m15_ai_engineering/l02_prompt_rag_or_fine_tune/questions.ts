@@ -17,13 +17,13 @@ export default defineQuestions([
     ],
     answer: 0,
     explain:
-      'A style that must hold on every request is a habit, and habits belong in the weights. Training with the retrieved documents in the prompt keeps the model reading them; without that, our fine-tune ignored the facts it was given.',
+      'A style that must hold on every request is a habit, and habits belong in the weights. Training with the retrieved documents in the prompt keeps the model reading them; without that, our fine-tune copied the wrong retrieved fact.',
   },
   {
     type: 'choice',
     id: 'new-wording-test',
     question:
-      'A fine-tuned support bot answers 98% of your test questions. The test questions were taken from the training set and reworded slightly. What does that score tell you?',
+      'A fine-tuned support bot answers 98% of your test questions. The test questions were copied from the training set. What does that score tell you?',
     options: [
       'The bot knows the facts: 98% is excellent',
       'Little: test on questions and topics that were kept out of training',

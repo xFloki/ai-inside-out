@@ -1,4 +1,4 @@
-"""Record the lesson's experiment on a real model. Slow: about 40 minutes on 4 CPU cores.
+"""Record the lesson's experiment on a real model. Slow: about an hour on 4 CPU cores.
 
     uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record
 

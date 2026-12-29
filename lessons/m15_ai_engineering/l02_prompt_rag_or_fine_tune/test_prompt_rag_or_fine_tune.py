@@ -145,6 +145,8 @@ def test_committed_data_shows_what_the_page_claims():
     assert methods["rag"]["paraphrase"]["found"] == 25
     missed = [r for r in data["replies"]["rag"] if r["wording"] == "paraphrase" and not r["right"]]
     assert all(r["fact"] not in r["retrieved"] for r in missed)
+    assert len(missed) == 5
+    assert sum(not r["right"] for r in data["replies"]["rag"]) == 6  # "five of RAG's six"
     # The house format, out of 60 replies, and the prompt lengths.
     assert {
         m: methods[m]["question"]["format"] + methods[m]["paraphrase"]["format"] for m in methods

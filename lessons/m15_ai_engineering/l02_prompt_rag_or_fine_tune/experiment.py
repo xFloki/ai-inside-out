@@ -41,7 +41,7 @@ def load_recorded() -> dict:
 
 # region: score
 def score(rows: list[dict], facts) -> dict:
-    """Count right answers, wrong ones that do not decline, and the house format, per wording."""
+    """Per wording: right, wrong without declining, and in the house format."""
     by_id = {f.id: f for f in facts}
     out = {}
     for wording in ("question", "paraphrase"):

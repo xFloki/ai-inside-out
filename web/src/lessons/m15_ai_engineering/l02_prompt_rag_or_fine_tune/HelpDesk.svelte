@@ -186,7 +186,7 @@
       bind:value={wording}
     />
     <Segmented
-      label="Fine-tune recipe"
+      label={weights ? 'Fine-tune recipe' : 'Fine-tune recipe (pick a fine-tune method)'}
       options={[
         { value: 'first', label: 'shop questions only', disabled: !weights },
         { value: 'careful', label: 'careful mix', disabled: !weights },
@@ -194,7 +194,7 @@
       bind:value={recipe}
     />
     <Segmented
-      label="Help page"
+      label={method === 'prompt' ? 'Help page (not used by the prompt alone)' : 'Help page'}
       options={[
         { value: 'before', label: 'as written' },
         { value: 'after', label: 'after six changes', disabled: method === 'prompt' },
@@ -285,7 +285,7 @@
   .truth {
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-0);
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .chip {
     border: 1px solid var(--line);

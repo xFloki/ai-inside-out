@@ -34,19 +34,22 @@ def facts_block(facts: Sequence[Fact]) -> str:
 
 
 # region: messages
-def build_messages(method: str, question: str, context: Sequence[Fact] = ()) -> list[dict]:
-    """The chat each method sends. ``context`` is the whole page or the retrieved facts."""
+def build_messages(method: str, question: str, context: Sequence[Fact] = ()):
+    """The chat a method sends. ``context``: the whole page or retrieved facts."""
     if method == "prompt":
         system = LONG_SYSTEM
     elif method in ("whole_page", "rag"):
         system = f"{LONG_SYSTEM}\n\n{facts_block(context)}"
     elif method == "fine_tune":
-        system = SHORT_SYSTEM  # the format and the facts are meant to be in the weights now
+        system = SHORT_SYSTEM  # format and facts: in the weights now
     elif method == "fine_tune_rag":
         system = f"{SHORT_SYSTEM}\n\n{facts_block(context)}"
     else:
         raise ValueError(f"unknown method {method!r}")
-    return [{"role": "system", "content": system}, {"role": "user", "content": question}]
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": question},
+    ]
 
 
 # endregion
@@ -88,10 +91,10 @@ def parse_reply(text: str) -> dict:
 
 # region: retrieve
 def retrieve(question_vector, fact_vectors, k: int = 3) -> list[int]:
-    """Indexes of the k facts whose embeddings are closest to the question (cosine)."""
+    """Indexes of the k facts closest to the question, by cosine."""
     import numpy as np
 
-    scores = fact_vectors @ question_vector  # rows are unit length, so this is the cosine
+    scores = fact_vectors @ question_vector  # unit rows: this is the cosine
     return [int(i) for i in np.argsort(-scores, kind="stable")[:k]]
 
 
@@ -100,15 +103,17 @@ def retrieve(question_vector, fact_vectors, k: int = 3) -> list[int]:
 
 # region: lora
 class LoRALinear:
-    """Wrap a frozen nn.Linear: y = W x + (alpha / r) * B (A x). Only A and B learn."""
+    """A frozen nn.Linear plus a low-rank change: W x + (alpha / r) B A x."""
 
     def __init__(self, base, rank: int, alpha: float, generator):
         import torch
 
         self.base = base
         self.scale = alpha / rank
-        self.A = torch.nn.Parameter(torch.randn(rank, base.in_features, generator=generator) / rank)
-        self.B = torch.nn.Parameter(torch.zeros(base.out_features, rank))  # starts as no change
+        a = torch.randn(rank, base.in_features, generator=generator) / rank
+        self.A = torch.nn.Parameter(a)
+        # B starts at zero, so the wrapped layer starts as no change
+        self.B = torch.nn.Parameter(torch.zeros(base.out_features, rank))
         base.weight.requires_grad_(False)
 
     def __call__(self, x):
@@ -116,9 +121,13 @@ class LoRALinear:
 
 
 def attach_lora(
-    model, rank: int = 8, alpha: float = 16.0, targets=("q_proj", "v_proj"), seed: int = 0
+    model,
+    rank: int = 8,
+    alpha: float = 16.0,
+    targets=("q_proj", "k_proj", "v_proj", "o_proj"),
+    seed: int = 0,
 ):
-    """Freeze the model and put LoRA adapters on the named projections of every layer."""
+    """Freeze the model; add LoRA to the named projections of every layer."""
     import torch
 
     for p in model.parameters():
@@ -130,7 +139,8 @@ def attach_lora(
         for name in targets:
             wrapped = LoRALinear(getattr(attention, name), rank, alpha, generator)
             params += [wrapped.A, wrapped.B]
-            object.__setattr__(attention, name, wrapped)  # bypass nn.Module registration on purpose
+            # set it plainly: it is not an nn.Module, on purpose
+            object.__setattr__(attention, name, wrapped)
     return params
 
 
