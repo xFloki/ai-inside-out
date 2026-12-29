@@ -1,0 +1,110 @@
+---
+/**
+ * PieceGallery: the captured star pieces of the lessons that are already
+ * built, as a wall of small instruments. Each one links to its lesson and
+ * plays its film while the pointer or the keyboard focus is on it.
+ *
+ * Nothing is listed by hand: it reads web/public/media/<lessonId>/*.png (the
+ * poster `pnpm capture` writes) and joins it with the built lessons, so a
+ * lesson appears here as soon as its piece has been filmed.
+ */
+import { getCourse } from '@/lib/course';
+import { moduleNumber } from '@/data/curriculum';
+import { findFilm } from '@/lib/films';
+import FilmThumb from '@/components/FilmThumb.astro';
+
+interface Props {
+  /** Show at most this many pieces. */
+  limit?: number;
+}
+
+const { limit = 12 } = Astro.props;
+
+const course = await getCourse();
+const all = course
+  .flatMap((m) => m.lessons.map((lesson) => ({ lesson, module: m.spec })))
+  .filter(({ lesson }) => lesson.state === 'available' && lesson.href)
+  .flatMap(({ lesson, module }) => {
+    const film = findFilm(lesson.spec.id);
+    if (!film) return [];
+    return [
+      {
+        title: lesson.spec.title,
+        href: lesson.href!,
+        module: `Module ${moduleNumber(module.id)}, ${module.title}`,
+        film,
+      },
+    ];
+  })
+  .map((piece, order) => ({ ...piece, order }));
+
+// Every module gets a turn before any module gets a second piece, then the
+// chosen ones are put back in course order.
+const turn = new Map<string, number>();
+const pieces = all
+  .map((piece) => {
+    const n = turn.get(piece.module) ?? 0;
+    turn.set(piece.module, n + 1);
+    return { ...piece, n };
+  })
+  .sort((a, b) => a.n - b.n || a.order - b.order)
+  .slice(0, limit)
+  .sort((a, b) => a.order - b.order);
+---
+
+{pieces.length > 0 && (
+  <ul class="gallery">
+    {pieces.map((piece) => (
+      <li>
+        <a href={piece.href} data-film>
+          <FilmThumb film={piece.film} />
+          <span class="title">{piece.title}</span>
+          <span class="module">{piece.module}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .gallery {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: var(--sp-5) var(--sp-4);
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 40rem) {
+    .gallery {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: var(--sp-6) var(--sp-5);
+    }
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .title {
+    margin-top: var(--sp-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-3);
+    font-weight: 560;
+    line-height: 1.2;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  a:hover .title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.15em;
+  }
+  .module {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+  }
+</style>

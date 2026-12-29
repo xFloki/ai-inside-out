@@ -222,7 +222,7 @@
     width: 6.2em;
   }
   thead th:nth-child(2) {
-    width: 8.6em;
+    width: 9.2em;
   }
   thead th:nth-child(3),
   thead th:nth-child(4) {
@@ -239,6 +239,9 @@
     height: 10px;
     border-radius: 0 2px 2px 0;
     background: var(--c-attention);
+  }
+  .blend-row .pct {
+    text-align: right;
   }
   .pct {
     margin-left: var(--sp-2);
@@ -293,19 +296,20 @@
       display: none;
     }
     thead th:nth-child(1) {
-      width: 5.6em;
+      width: 6.4em;
     }
     thead th:nth-child(2) {
       width: 5.4em;
     }
     thead th:nth-child(4) {
-      width: 3.4em;
+      width: 3.9em;
     }
     .num {
       padding-right: var(--sp-2);
     }
     .dims {
-      display: none;
+      display: block;
+      white-space: normal;
     }
     .cell {
       min-width: 2.1em;

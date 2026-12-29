@@ -32,6 +32,7 @@ from lessons.m03_text_to_numbers.l03_sentence_embeddings.embed import (
     load_corpus,
     load_model,
     mean_pool,
+    normalize,
     search,
 )
 
@@ -42,7 +43,10 @@ TOP_K = 5
 # Preset queries. "note" says what the query is there to show.
 QUERIES = [
     ("How do I get my money back?", "No word in common with the best answer."),
-    ("feline nap time", "Three words, none of them in the corpus."),
+    (
+        "feline nap time",
+        "No sentence says feline or nap. Several say time, which misleads word search.",
+    ),
     ("Why is the sky so loud during a storm?", "A question finds the sentence that answers it."),
     ("my parcel never showed up", "Parcel, package and delivery land in the same place."),
     ("how to make dough puff up", "Everyday wording against textbook wording."),
@@ -140,6 +144,8 @@ def export_pipeline(tokenizer, model) -> None:
     pooled = mean_pool(token_vectors, mask)
     norms = np.linalg.norm(pooled, axis=1)
     unit = pooled / norms[:, None]
+    # What goes wrong when the mask is forgotten: padding rows are averaged in as well.
+    careless = normalize(token_vectors.mean(axis=1))
     steps = []
     for i, sentence in enumerate(PIPELINE_SENTENCES):
         steps.append(
@@ -159,6 +165,7 @@ def export_pipeline(tokenizer, model) -> None:
         "shown_dims": SHOWN_DIMS,
         "sentences": steps,
         "cosine": float(unit[0] @ unit[1]),
+        "cosine_if_padding_averaged": float(careless[1] @ unit[1]),
         "parameters": sum(p.numel() for p in model.parameters()),
         "layers": model.config.num_hidden_layers,
         "max_tokens": 256,

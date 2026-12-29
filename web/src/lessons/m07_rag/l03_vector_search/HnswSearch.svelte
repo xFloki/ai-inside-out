@@ -114,7 +114,7 @@
   // size that keeps every radius positive.
   const big = $derived(
     wide
-      ? Math.min(430, (box.width - GAP / 2 + LABEL / 2) / 1.5)
+      ? Math.min(450, (box.width - GAP / 2 + LABEL / 2) / 1.5)
       : Math.max(120, Math.min(box.width, 400)),
   );
   const small = $derived(
@@ -243,7 +243,7 @@
   id="hnsw-search"
   title="One search through a layered graph"
   data="real"
-  prompt="Press play and watch the count of distance computations. Then click anywhere on a layer to ask your own query, and lower ef until a true neighbor is missed."
+  prompt="Press play and watch the count of distance computations. Then choose preset 7 and lower ef to 3: the search misses two of the three true neighbors."
   source={`${SOURCE_DIR}/hnsw.py`}
   onreset={reset}
 >
@@ -274,10 +274,7 @@
                   {@const view = layers[panel.layer]}
                   {@const active = frame.layer === panel.layer}
                   {@const radius = keptRadius(panel)}
-                  {@const r = panel.size < 300 || !wide ? 3.4 : 4}
-                  <text class="panel-label" class:is-active={active} x={panel.x} y={panel.y - 7}>
-                    layer {panel.layer} · {graph.nodes_per_layer[panel.layer]} nodes
-                  </text>
+                  {@const r = 4}
                   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                   <g
                     class="panel"
@@ -440,6 +437,17 @@
                     {/if}
                   {/if}
                 {/each}
+
+                {#each panels as panel (panel.layer)}
+                  <text
+                    class="panel-label"
+                    class:is-active={frame.layer === panel.layer}
+                    x={panel.x}
+                    y={panel.y - 7}
+                  >
+                    layer {panel.layer} · {graph.nodes_per_layer[panel.layer]} nodes
+                  </text>
+                {/each}
               </svg>
             {:else}
               <p class="status" style:height={`${height}px`}>Loading the graph…</p>
@@ -514,23 +522,25 @@
     {#if graph && run}
       <Readout
         label="distance computations"
-        value={`${run.nDist} of ${total}`}
-        hint="whole search"
+        value={`${frame?.nDist ?? 0} of ${total}`}
+        hint={atAnswer ? 'whole search' : 'so far'}
         kind="attention"
       />
       <Readout
         label="true neighbors found"
-        value={`${found} of ${k}`}
-        kind={found === k ? 'prob' : 'grad'}
+        value={atAnswer ? `${found} of ${k}` : '–'}
+        hint={atAnswer ? undefined : 'known at the end'}
+        kind={!atAnswer ? 'neutral' : found === k ? 'prob' : 'grad'}
       />
       <Legend
         items={[
           { kind: 'token', label: 'query', mark: 'dot' },
           { kind: 'vector', label: 'measured', mark: 'dot' },
-          { kind: 'attention', label: 'expanding', mark: 'line' },
+          { kind: 'attention', label: 'expanding, expanded (ring)', mark: 'line' },
           { kind: 'prob', label: 'kept', mark: 'dot' },
           { kind: 'neutral', label: 'true neighbor (ring)', mark: 'dash' },
-          { kind: 'grad', label: 'missed', mark: 'dot' },
+          { kind: 'prob', label: 'found (ring)', mark: 'line' },
+          { kind: 'grad', label: 'missed (ring)', mark: 'line' },
         ]}
       />
     {/if}
@@ -597,6 +607,8 @@
   }
   .layout.two {
     grid-template-columns: minmax(0, 1fr) 17rem;
+    max-width: 62rem;
+    margin-inline: auto;
   }
   .drawing {
     min-width: 0;
@@ -609,6 +621,9 @@
     cursor: crosshair;
   }
   .panel-label {
+    paint-order: stroke;
+    stroke: var(--inst-bg);
+    stroke-width: 5px;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
     fill: var(--text-3);

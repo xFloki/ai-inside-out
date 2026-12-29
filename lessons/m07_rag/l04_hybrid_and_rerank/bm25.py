@@ -1,7 +1,8 @@
 """BM25 from scratch: rank documents by the words they share with the query.
 
-The variant is the one Lucene, Elasticsearch and OpenSearch use (Okapi BM25 with an IDF that
-can never go negative). For a query q and a document d:
+This is Okapi BM25 with Lucene's IDF, which can never go negative. Lucene itself, and with it
+Elasticsearch and OpenSearch, leaves out the constant factor (k1 + 1): the scores are smaller, the
+ranking is the same. For a query q and a document d:
 
     score(q, d) = sum over the distinct query terms t that occur in d of
 

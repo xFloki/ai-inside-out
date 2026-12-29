@@ -339,6 +339,8 @@ export function demoInk(t: number): Float32Array {
   const half = DEMO_DURATION / 2;
   const digit = t < half ? '2' : '7';
   const local = t < half ? t : t - half;
-  strokePath(ink, DEMO_PATHS[digit], local / (half * 0.7)); // draw for 70% of the slot, then hold
+  const progress = local / (half * 0.7); // draw for 70% of the slot, then hold
+  // The first digit starts with a quarter of its stroke: a film should not open on a blank pad.
+  strokePath(ink, DEMO_PATHS[digit], digit === '2' ? 0.25 + 0.75 * progress : progress);
   return ink;
 }

@@ -2,7 +2,9 @@
 
 > Module 4, The transformer · lesson 3 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/position/)
 
-Why order needs encoding, and three ways to do it: sinusoidal, learned and RoPE.
+You see why attention cannot tell "dog bites man" from "man bites dog", and build the three usual
+fixes: a fixed table of sines and cosines, a learned table, and RoPE, which rotates queries and
+keys.
 
 ## What is here
 
@@ -93,5 +95,9 @@ three schemes reach 100%, RoPE first and the learned table last.
 - Su et al., _RoFormer: Enhanced Transformer with Rotary Position Embedding_ (2021),
   [arXiv:2104.09864](https://arxiv.org/abs/2104.09864). The paper that introduced RoPE.
 - Touvron et al., _LLaMA: Open and Efficient Foundation Language Models_ (2023),
-  [arXiv:2302.13971](https://arxiv.org/abs/2302.13971). Section 2.1 replaces the position table
+  [arXiv:2302.13971](https://arxiv.org/abs/2302.13971). Section 2.2 replaces the position table
   with RoPE.
+- Liu et al., _Beyond Real: Imaginary Extension of Rotary Position Embeddings for Long-Context
+  LLMs_ (December 2025), [arXiv:2512.07525](https://arxiv.org/abs/2512.07525). Calls RoPE a standard.
+- Haviv et al., _Transformer Language Models without Positional Encodings Still Learn Positional
+  Information_ (2022), [arXiv:2203.16634](https://arxiv.org/abs/2203.16634).

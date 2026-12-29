@@ -41,6 +41,7 @@ TOP_K = 3
 SAMPLE_LENGTH = 200
 FADING_WINDOWS = 200
 FADING_LENGTH = 64
+SPACE_UNIT_CHARS = 5000
 CELL_NAMES = {"rnn": "RNN", "gru": "GRU", "lstm": "LSTM"}
 
 
@@ -157,6 +158,30 @@ def fading(models: dict, val_ids: torch.Tensor) -> dict:
     return out
 
 
+def space_unit(model: training.CharModel, chars: list[str], val_ids: torch.Tensor) -> dict:
+    """The hidden unit that best tells whether the character just read was a space.
+
+    Nobody asked the network for such a unit. It is there because knowing that a
+    word just ended helps to predict the next character.
+    """
+    ids = val_ids[:SPACE_UNIT_CHARS]
+    with torch.no_grad():
+        _, hidden = model(ids[None])
+    states = hidden[0].numpy()  # (SPACE_UNIT_CHARS, hidden)
+    after_space = (ids == chars.index(" ")).numpy()
+    centered = states - states.mean(axis=0)
+    flag = after_space - after_space.mean()
+    correlation = (centered * flag[:, None]).mean(axis=0) / (centered.std(axis=0) * flag.std())
+    unit = int(np.abs(correlation).argmax())
+    return {
+        "unit": unit,
+        "correlation": float(correlation[unit]),
+        "mean_after_space": float(states[after_space, unit].mean()),
+        "mean_elsewhere": float(states[~after_space, unit].mean()),
+        "n_chars": SPACE_UNIT_CHARS,
+    }
+
+
 def sample(model: training.CharModel, chars: list[str], generator: torch.Generator) -> str:
     """Let a model write: feed it "\\n", draw the next character from its probabilities, repeat."""
     ids = [chars.index("\n")]
@@ -189,6 +214,7 @@ def build() -> dict:
             "val_loss": log["val_loss"][-1],
             "curve": {"step": log["step"], "val_loss": log["val_loss"]},
             "sample": sample(model, chars, torch.Generator().manual_seed(SEED)),
+            "space_unit": space_unit(model, chars, val_ids),
         }
     return {
         "models": {

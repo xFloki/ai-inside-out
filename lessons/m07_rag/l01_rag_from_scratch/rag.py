@@ -48,12 +48,11 @@ class Chunk:
 def chunk_corpus(
     documents: Sequence[Document], size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP
 ) -> list[Chunk]:
-    """Cut every document into windows of ``size`` words. Neighbours share ``overlap`` words."""
+    """Cut every document into windows of ``size`` words. Neighbors share ``overlap`` words."""
     chunks: list[Chunk] = []
     for document in documents:
-        words = list(
-            re.finditer(r"\S+", document.text)
-        )  # each match knows where it starts and ends
+        # each match knows where its word starts and ends
+        words = list(re.finditer(r"\S+", document.text))
         for first in range(0, len(words), size - overlap):
             window = words[first : first + size]
             start, end = window[0].start(), window[-1].end()

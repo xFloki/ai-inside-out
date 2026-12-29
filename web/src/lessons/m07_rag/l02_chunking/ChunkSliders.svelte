@@ -9,7 +9,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Slider, Segmented, Readout, Heatmap, Legend } from '@kit';
+  import { Piece, Slider, Segmented, Readout, Heatmap, ElementSize } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
   import {
@@ -18,12 +18,14 @@
     countWords,
     evidenceState,
     findSpan,
+    holders,
     overlapWords,
     segments,
     toSpans,
     type DocumentFile,
     type MetricId,
     type StrategyId,
+    type Segment,
     type SweepFile,
   } from './chunking';
 
@@ -55,6 +57,8 @@
   let questionIdx = $state(START.question);
   let metric = $state<ShownMetric>(START.metric);
   let box: HTMLDivElement | undefined = $state();
+  const frame = new ElementSize(1060, 0);
+  const wide = $derived(frame.width >= 780);
 
   onMount(() => {
     Promise.all([loadData<SweepFile>(LESSON, 'sweep'), loadData<DocumentFile>(LESSON, 'document')])
@@ -79,6 +83,7 @@
     page && question ? segments(page.text.length, spans, question.evidence) : [],
   );
   const evidence = $derived(question ? evidenceState(spans, question.evidence) : null);
+  const holding = $derived(question ? holders(spans, question.evidence) : []);
   const rank = $derived(question ? question.rank[strategy][sizeIdx][overlapIdx] : 0);
 
   /** Where the best-scored chunk for this question is: a chunk of this page, or another page. */
@@ -96,6 +101,15 @@
   );
   const strategyLabel = $derived(sweep?.strategies.find((s) => s.id === strategy)?.label ?? '');
   const metricLabel = $derived(METRICS.find((m) => m.value === metric)?.long ?? '');
+  const chunksPhrase = $derived(
+    strategy === 'fixed'
+      ? 'windows of fixed size'
+      : strategy === 'sentence'
+        ? 'chunks of whole sentences'
+        : strategy === 'recursive'
+          ? 'recursive chunks'
+          : 'structure-aware chunks',
+  );
   const chunkWords = $derived(page ? spans.map(([a, b]) => countWords(page.text.slice(a, b))) : []);
 
   // Keep the evidence sentence in view inside the scrolling page, whatever changes.
@@ -121,11 +135,29 @@
   }
 </script>
 
+<!-- The sheet is pre-wrap, so white space between these tags would show up in the page text. -->
+<!-- prettier-ignore -->
+{#snippet segment(seg: Segment)}{@const blank = page!.text.slice(seg.start, seg.end).trim() === ''}{#each seg.starts as index (index)}<span
+      class="mark"
+      class:is-holder={holding.includes(index)}
+      class:is-top={top?.here && index === top.chunk}
+      title={`chunk ${index + 1}: ${chunkWords[index]} words`}
+    >{index + 1}{#if contexts}<span class="path">{contexts[index]}</span>{/if}</span>{/each}<span
+      class="seg"
+      class:is-gap={seg.chunks.length === 0 || blank}
+      class:is-odd={!blank && seg.chunks.length === 1 && seg.chunks[0] % 2 === 1}
+      class:is-even={!blank && seg.chunks.length === 1 && seg.chunks[0] % 2 === 0}
+      class:is-overlap={!blank && seg.chunks.length > 1}
+      class:is-evidence={seg.marked && !blank}
+      class:is-cut={seg.marked && !blank && evidence?.holder === null}
+      data-evidence={seg.marked ? '' : undefined}
+    >{page!.text.slice(seg.start, seg.end)}</span>{/snippet}
+
 <Piece
   id="chunk-sliders"
   title="Where you cut decides what can be found"
   data="real"
-  prompt="The sentence that answers the selected question is cut in two. Raise the overlap until it is whole, then set the overlap back to 0 and switch the chunker to Sentences."
+  prompt="The sentence that answers the selected question is cut in two. Switch the chunker to Sentences and watch it become whole."
   source={SOURCE}
   onreset={reset}
 >
@@ -134,7 +166,7 @@
   {:else if !sweep || !doc || !page || !question || !evidence}
     <p class="status">Loading…</p>
   {:else}
-    <div class="wrap">
+    <div class="wrap" use:frame.observe>
       <div class="layout">
         <section class="doc" aria-label="The page and its chunks">
           <div class="questions" role="radiogroup" aria-label="Question to follow">
@@ -159,7 +191,10 @@
               <strong>Cut.</strong> A boundary falls inside the underlined text that answers this question,
               so no chunk holds all of it and retrieval cannot return it.
             {:else}
-              <strong>Whole</strong>, in chunk {evidence.holder + 1}. Retrieval returns that chunk
+              <strong>Whole</strong>, in
+              {holding.length > 1
+                ? `chunks ${holding.map((h) => h + 1).join(' and ')}. The better one is returned`
+                : `chunk ${evidence.holder + 1}. It is returned`}
               at rank {rank} of {fmt(cell('n_chunks'), 0)}.
               {#if rank > 1 && top}
                 {#if top.here && top.chunk >= 0}
@@ -179,45 +214,25 @@
             role="region"
             aria-label={`${page.title}, cut into ${spans.length} chunks`}
           >
-            {#each segs as seg (seg.start)}
-              {#each seg.starts as index (index)}
-                <span
-                  class="mark"
-                  class:is-holder={index === evidence.holder}
-                  class:is-top={top?.here && index === top.chunk}
-                  title={`chunk ${index + 1}: ${chunkWords[index]} words`}
-                >
-                  {index + 1}{#if contexts}<span class="path">{contexts[index]}</span>{/if}
-                </span>
-              {/each}
-              <span
-                class="seg"
-                class:is-gap={seg.chunks.length === 0}
-                class:is-odd={seg.chunks.length === 1 && seg.chunks[0] % 2 === 1}
-                class:is-even={seg.chunks.length === 1 && seg.chunks[0] % 2 === 0}
-                class:is-overlap={seg.chunks.length > 1}
-                class:is-evidence={seg.marked}
-                class:is-cut={seg.marked && evidence.holder === null}
-                data-evidence={seg.marked ? '' : undefined}
-              >
-                {page.text.slice(seg.start, seg.end)}
-              </span>
-            {/each}
+            <!-- No whitespace between the tags: the sheet is pre-wrap, so it would show. -->
+            {#each segs as seg (seg.start)}{@render segment(seg)}{/each}
           </div>
 
-          <Legend
-            items={[
-              { kind: 'token', label: 'chunk (alternating shade)' },
-              { kind: 'vector', label: 'overlap: text in two chunks' },
-              { kind: 'attention', label: 'evidence, whole', mark: 'line' },
-              { kind: 'grad', label: 'evidence, cut', mark: 'dash' },
-            ]}
-          />
+          <ul class="key">
+            <li><span class="mark">n</span>a chunk starts here</li>
+            <li><span class="mark is-holder">n</span>holds the evidence</li>
+            <li><span class="mark is-top">n</span>top hit</li>
+            <li><span class="seg is-even">text</span><span class="seg is-odd">text</span>chunks</li>
+            <li><span class="seg is-overlap">text</span>in two chunks</li>
+            <li><span class="seg is-evidence">text</span>evidence, whole</li>
+            <li><span class="seg is-evidence is-cut">text</span>evidence, cut</li>
+          </ul>
         </section>
 
-        <section class="grid" aria-label="All 46 questions">
+        <details class="grid" open={wide}>
+          <summary>Results for every size and overlap</summary>
           <p class="grid-title">
-            {metricLabel} over all {sweep.questions.length} questions, {strategyLabel.toLowerCase()} chunks
+            {metricLabel} over all {sweep.questions.length} questions, {chunksPhrase}
           </p>
           <Segmented label="Metric" hideLabel bind:value={metric} options={METRICS} />
           <Heatmap
@@ -227,8 +242,8 @@
             rowTitle="size (words)"
             colTitle="overlap"
             kind={metric === 'cut' ? 'grad' : 'attention'}
-            domain={[0, 1]}
-            format={(v) => fmt(v, 2)}
+            domain={metric === 'cut' ? [0, 0.6] : [0, 1]}
+            format={(v) => (metric === 'cut' ? fmtPct(v, 0) : fmt(v, 2))}
             showValues
             cellSize={62}
             aspect={1.9}
@@ -246,9 +261,11 @@
           />
           <p class="grid-note">
             The ringed cell is the setting of the sliders. Click a cell to jump to it. One question
-            is {fmt(1 / sweep.questions.length, 3)}.
+            moves a cell by {metric === 'cut'
+              ? fmtPct(1 / sweep.questions.length, 0)
+              : fmt(1 / sweep.questions.length, 2)}.
           </p>
-        </section>
+        </details>
       </div>
     </div>
   {/if}
@@ -298,7 +315,7 @@
         max={sweep.overlaps.length - 1}
         step={1}
         format={() => `${fmtPct(fraction, 0)} · ${overlapWords(size, fraction)} words`}
-        kind="vector"
+        kind="token"
         width="12rem"
       />
       <Segmented
@@ -330,11 +347,56 @@
       grid-template-columns: minmax(0, 1fr) 21rem;
     }
   }
-  .doc,
-  .grid {
+  .doc {
     display: grid;
     gap: var(--sp-3);
     min-width: 0;
+  }
+  .grid {
+    min-width: 0;
+  }
+
+  .grid summary {
+    padding: var(--sp-2) 0;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .grid summary:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+  }
+  .grid > :global(* + *) {
+    margin-top: var(--sp-3);
+  }
+  @container (min-width: 780px) {
+    .grid summary {
+      display: none;
+    }
+    .questions {
+      min-height: 11.5rem;
+      align-content: start;
+    }
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-00);
+    line-height: 1.9;
+    color: var(--text-2);
+  }
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+  }
+  .key .seg {
+    padding: 0 0.3em;
+    color: var(--text);
   }
 
   .questions {
@@ -408,7 +470,7 @@
 
   .sheet {
     position: relative;
-    max-height: 27rem;
+    max-height: 15rem;
     overflow-y: auto;
     padding: var(--sp-3) var(--sp-4);
     border: 1px solid var(--line);
@@ -420,6 +482,11 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--text);
+  }
+  @container (min-width: 780px) {
+    .sheet {
+      max-height: 22rem;
+    }
   }
   .sheet:focus-visible {
     outline: var(--focus);
@@ -437,10 +504,14 @@
     background: color-mix(in oklab, var(--c-token) 40%, transparent);
   }
   .seg.is-odd {
-    background: color-mix(in oklab, var(--c-token) 14%, transparent);
+    background: color-mix(in oklab, var(--c-token) 20%, transparent);
   }
   .seg.is-overlap {
-    background: color-mix(in oklab, var(--c-vector) 30%, transparent);
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--c-token) 58%, transparent) 0 4px,
+      color-mix(in oklab, var(--c-token) 26%, transparent) 4px 8px
+    );
   }
   .seg.is-evidence {
     text-decoration: underline solid var(--c-attention) 3px;
@@ -485,7 +556,8 @@
   .grid-title {
     color: var(--text);
   }
-  .grid-note {
+  .grid > .grid-note {
+    margin-top: var(--sp-3);
     font-family: var(--font-body);
     font-size: var(--fs-0);
     line-height: 1.45;

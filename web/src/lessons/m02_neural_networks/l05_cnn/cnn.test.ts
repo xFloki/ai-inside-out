@@ -132,7 +132,7 @@ describe('drawing helpers', () => {
       const { probs } = forward(weights, centerLikeMnist(demoInk(t)));
       return probs.indexOf(Math.max(...probs));
     };
-    expect(total(demoInk(0))).toBe(0);
+    expect(total(demoInk(0))).toBeGreaterThan(0); // the film does not open on a blank pad
     expect(read(DEMO_DURATION / 2 - 0.1)).toBe(2);
     expect(read(DEMO_DURATION - 0.1)).toBe(7);
   });

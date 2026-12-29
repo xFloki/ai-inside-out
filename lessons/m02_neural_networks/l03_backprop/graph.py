@@ -100,7 +100,13 @@ def neuron_example(
     x1, w1 = Value(x1, label="x1"), Value(w1, label="w1")
     x2, w2 = Value(x2, label="x2"), Value(w2, label="w2")
     b, y = Value(b, label="b"), Value(y, label="y")
-    z = x1 * w1 + x2 * w2 + b
+    p1 = x1 * w1
+    p1.label = "p1"
+    p2 = x2 * w2
+    p2.label = "p2"
+    s = p1 + p2
+    s.label = "s"
+    z = s + b
     z.label = "z"
     a = z.tanh()
     a.label = "a"

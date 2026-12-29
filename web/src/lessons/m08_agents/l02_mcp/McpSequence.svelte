@@ -81,7 +81,7 @@
 
 <Piece
   id={ID}
-  title="One question, twelve messages"
+  title="One question, every message"
   data="real"
   prompt="Press play, or step with the arrow keys. Stop on tools/call and read the JSON: which party wrote it?"
   source="lessons/m08_agents/l02_mcp/record.py"
@@ -120,7 +120,8 @@
                   The server is a separate process that knows the shop’s prices and orders.
                 </p>
                 <p class="intro">
-                  Every message that crosses a line will be printed here, exactly as it was sent.
+                  Every message will be printed here: the JSON-RPC exactly as it was sent, and the
+                  chat messages the host builds for the model.
                 </p>
               {/if}
             </div>
@@ -142,12 +143,13 @@
 
   {#snippet readout()}
     <Readout label="MCP messages so far" value={String(counts.rpc)} kind="tool" />
-    <Readout label="model calls so far" value={String(counts.model)} kind="prob" />
+    <Readout label="prompts sent to the model" value={String(counts.model)} kind="token" />
     <Legend
       items={[
-        { kind: 'token', label: 'text for a person or a model' },
-        { kind: 'prob', label: 'written by the model' },
-        { kind: 'tool', label: 'MCP request (solid), response (dashed)' },
+        { kind: 'token', label: 'text for a person or a model', mark: 'line' },
+        { kind: 'prob', label: 'written by the model', mark: 'line' },
+        { kind: 'tool', label: 'MCP request', mark: 'line' },
+        { kind: 'tool', label: 'MCP response', mark: 'dash' },
       ]}
     />
   {/snippet}
@@ -172,7 +174,7 @@
   }
   .detail {
     min-width: 0;
-    height: 29rem;
+    height: 32rem;
     overflow-y: auto;
     padding: var(--sp-3);
     border: 1px solid var(--line);
@@ -196,7 +198,7 @@
   }
   /* The captured frame is 1280 by 720: a slightly shorter panel keeps the readouts in it. */
   :global(html.is-capture) .detail {
-    height: 26rem;
+    height: 29rem;
   }
   @media (max-width: 820px) {
     .layout {
@@ -204,7 +206,7 @@
       gap: var(--sp-4);
     }
     .detail {
-      height: 15rem;
+      height: 26rem;
     }
   }
 </style>
