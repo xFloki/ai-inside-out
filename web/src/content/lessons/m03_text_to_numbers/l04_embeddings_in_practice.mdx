@@ -145,9 +145,8 @@ For each dimension, find the smallest and the largest value over the whole colle
 The piece below opens on one such number: the range runs from −0.156 to 0.159 and the value is −0.088. That is $(-0.088 + 0.156) / 0.315 \times 255 \approx 55$, and $55 - 128 = -73$.
 
 <Fragment slot="visual">
-<Formula size="normal" tex={String.raw`\kvector{q} = \operatorname{round}\!\left(\frac{\kvector{x} - l}{h - l} \cdot 255\right) - 128`} legend={[
-{ kind: 'vector', symbol: String.raw`x, q`, text: 'the number and its code' }
-]} />
+<Formula size="normal" tex={String.raw`\kvector{q} = \operatorname{round}\!\left(\frac{\kvector{x} - \kparam{l}}{\kparam{h} - \kparam{l}} \cdot 255\right) - 128`} legend={[
+{ kind: 'vector', symbol: String.raw`x, q`, text: 'the number and its code' }, { kind: 'param', symbol: 'l, h', text: 'smallest and largest value' }]} />
 <Sketch viewBox="0 0 320 130" alt="A scale from low to high cut into 255 equal steps, with the value x near the left">
 <path class="ink-2" d="M20 60H300" />
 <path class="ink-3 thin" d="M20 54V66M40 54V66M60 54V66M80 54V66M100 54V66M120 54V66M140 54V66M160 54V66M180 54V66M200 54V66M220 54V66M240 54V66M260 54V66M280 54V66M300 54V66" />
@@ -192,33 +191,26 @@ After cutting, scale the vector to length 1 again.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 160" alt="One row of numbers with nested brackets: the first 64, the first 128, the first 256, and all of them">
-<rect class="t-vector s-vector thin" x="4" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="20" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="36" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="52" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="68" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="84" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="100" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="116" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="132" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="148" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="164" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="180" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="196" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="212" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="228" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="244" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="260" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="276" y="14" width="14" height="22" />
-<rect class="t-vector s-vector thin" x="292" y="14" width="14" height="22" />
-<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 0" d="M4 46V52H34V46" />
-<text x="40" y="56">loss on the first 64</text>
-<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M4 70V76H66V70" />
-<text x="72" y="80">loss on 128</text>
-<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 2" d="M4 94V100H130V94" />
-<text x="136" y="104">loss on 256</text>
-<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 3" d="M4 118V124H306V118" />
-<text x="250" y="154">on all</text>
+<rect class="t-vector s-vector thin" x="4" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="28" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="52" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="76" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="100" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="124" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="148" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="172" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="196" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="220" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="244" y="14" width="22" height="22" />
+<rect class="t-vector s-vector thin" x="268" y="14" width="22" height="22" />
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 0" d="M4 46V52H50V46" />
+<text x="58" y="56">loss on the first 64</text>
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M4 72V78H98V72" />
+<text x="106" y="82">loss on 128</text>
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 2" d="M4 98V104H194V98" />
+<text x="202" y="108">loss on 256</text>
+<path class="s-grad thin" data-draw="stroke" pathLength="1" style="--i: 3" d="M4 124V130H290V124" />
+<text x="4" y="148">loss on all 384</text>
 </Sketch>
 </Fragment>
 </Spread>
@@ -384,18 +376,18 @@ Dimension 7 of one model has nothing to do with dimension 7 of another. Changing
 <rect class="t-vector s-vector thin" x="248" y="12" width="14" height="18" />
 <rect class="t-vector s-vector thin" x="264" y="12" width="14" height="18" />
 <text x="4" y="77">model B</text>
-<rect class="t-param s-param thin" x="88" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="104" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="120" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="136" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="152" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="168" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="184" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="200" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="216" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="232" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="248" y="62" width="14" height="18" />
-<rect class="t-param s-param thin" x="264" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="88" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="104" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="120" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="136" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="152" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="168" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="184" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="200" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="216" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="232" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="248" y="62" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="264" y="62" width="14" height="18" />
 <path class="s-grad thin dashed" data-draw="stroke" pathLength="1" d="M191 32V60" />
 <text x="200" y="50">unrelated</text>
 </Sketch>
@@ -410,9 +402,9 @@ Several models expect a fixed prefix before each query, arctic-m among them. Lea
 <rect class="f-vector" x="110" y="12" width="144.6" height="16" />
 <text x="262.6" y="25">0.964</text>
 <text class="strong" x="100" y="55" text-anchor="end">without</text>
-<rect class="f-grad" x="110" y="42" width="100.05" height="16" />
+<rect class="f-vector" x="110" y="42" width="100.05" height="16" />
 <text x="218.05" y="55">0.667</text>
-<text x="6" y="88">arctic-m and its query prefix</text>
+<text x="6" y="88">arctic-m recall@10, prefix</text>
 </Sketch>
 </Fragment>
 </Tile>

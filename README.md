@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**67 of 78 lessons** have their interactive page (25 of them passed the full review loop), and 68 have runnable code and tests. Lessons not built yet are listed as planned.
+**70 of 78 lessons** have their interactive page (30 of them passed the full review loop), and 71 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -92,14 +92,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(3/4)</sub></summary>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(4/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/) | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
 | ● | Classification | Logistic regression, decision boundaries and cross-entropy. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classification/) | [code](lessons/m01_learning_from_data/l02_classification/) |
 | ● | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/) | [code](lessons/m01_learning_from_data/l03_generalization/) |
-| ○ | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | planned | planned |
+| ● | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classic-algorithms/) | [code](lessons/m01_learning_from_data/l04_classic_algorithms/) |
 
 </details>
 
@@ -242,14 +242,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(2/4)</sub></summary>
+<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(4/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Serving | Latency, throughput, batching, streaming and cost. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/serving/) | [code](lessons/m12_production_and_responsibility/l01_serving/) |
 | ● | Observability and guardrails | Tracing, production evals and guardrails. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/observability-and-guardrails/) | [code](lessons/m12_production_and_responsibility/l02_observability_and_guardrails/) |
-| ○ | Security | Jailbreaks, injection, poisoning and privacy. | planned | planned |
-| ○ | Limits and safety | Bias, limits, and alignment and safety as open problems. | planned | planned |
+| ● | Security | Jailbreaks, injection, poisoning and privacy. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/security/) | [code](lessons/m12_production_and_responsibility/l03_security/) |
+| ● | Limits and safety | Bias, limits, and alignment and safety as open problems. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/limits-and-safety/) | [code](lessons/m12_production_and_responsibility/l04_limits_and_safety/) |
 
 </details>
 

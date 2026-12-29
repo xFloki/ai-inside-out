@@ -13,6 +13,7 @@ change from step 0 to step 3,000.
 | `pretraining.py`      | The anatomy of the loop: tokenizer, batches, the next-token loss, the learning-rate schedule, one step, the loop, and three baselines without a network |
 | `gpt.py`              | The model being trained: a small decoder-only transformer (the one `m04_transformer/l05_build_a_gpt` builds) |
 | `train.py`            | The full run: 3,000 steps, stopping at 16 checkpoints to sample text and record one prediction             |
+| `gap.py`              | Splits the gap between training and held-back loss into its two causes                                     |
 | `with_transformers.py` | The same loss from the `transformers` library on SmolLM2-135M (Apache-2.0, downloads 270 MB on the first run) |
 | `export.py`           | Writes the data the page shows to `web/public/data/m05_llms/l01_pretraining/`                              |
 | `test_pretraining.py` | Hand-computed losses and baselines, the shifted targets, a tiny run that learns, the committed export      |
@@ -21,7 +22,8 @@ change from step 0 to step 3,000.
 
 ```bash
 uv run python -m lessons.m05_llms.l01_pretraining.pretraining   # demo: 300 steps, about 20 s
-uv run python -m lessons.m05_llms.l01_pretraining.train         # the full run: 155 s on 4 CPU cores, no GPU
+uv run python -m lessons.m05_llms.l01_pretraining.train         # the full run: about 2 minutes on 4 CPU cores, no GPU
+uv run python -m lessons.m05_llms.l01_pretraining.gap           # why unseen text costs more: about 2.5 minutes
 uv run python -m lessons.m05_llms.l01_pretraining.export        # regenerate the page's data
 uv run pytest lessons/m05_llms/l01_pretraining                  # tests, offline
 ```
@@ -50,16 +52,17 @@ training a GPT with 354,336 parameters for 300 steps:
 sample after 300 steps:
 ROMEO:
 Thremhis kess selle, oo a meaman youd I tle fend cofursy hif therer? hath gooo berellese.
+…
 ```
 
 The full run ends at a validation loss of 1.62, and by then 87% of the words it writes are
 words that occur in the plays:
 
 ```text
-step     0  train 4.166  val 4.164  real words 0%
-step   100  train 2.477  val 2.483  real words 16%
-step   500  train 1.902  val 2.010  real words 66%
-step  1000  train 1.670  val 1.834  real words 85%
+step     0  train 4.166  val 4.164  real words 4%
+step   100  train 2.477  val 2.483  real words 23%
+step   500  train 1.902  val 2.010  real words 64%
+step  1000  train 1.670  val 1.834  real words 78%
 step  3000  train 1.424  val 1.622  real words 87%
 ```
 
@@ -83,12 +86,14 @@ The loss has landmarks you can compute without a network. Guessing uniformly cos
 $\ln 65 = 4.17$ nats per character, which is where the untrained model starts. Knowing only
 letter frequencies gives 3.35; knowing the previous character gives 2.48. The GPT passes the
 bigram table by step 150 and ends at 1.62 on text it never trained on. The gap
-between the training loss (1.42) and the validation loss (1.62) is the start of overfitting: a
-354k-parameter model sees its 1 million training characters about 6 times in 3,000 steps.
+between the training loss (1.42) and the validation loss (1.62) has two causes, and `gap.py` measures
+them apart by also holding back blocks from the training plays. In that run, unseen text from the
+same plays costs 0.06 more than the training text (1.48 against 1.42), and text from other plays
+costs another 0.15 (1.62). Most of the gap is a change of play; the smaller part is memorization.
 
 Large models run this same loop. What changes is scale: subword tokens instead of characters,
 trillions of tokens instead of a million, billions of parameters, and thousands of GPUs for
-weeks instead of 4 CPU cores for 155 seconds.
+weeks instead of 4 CPU cores for two minutes.
 
 ## Go deeper
 
