@@ -83,21 +83,31 @@ const groups = letters.map((letter) => ({
       </div>
     </header>
 
-    <div class="index">
+    <!-- Search (Pagefind) indexes the entries. data-pagefind-title makes every entry a result
+         of its own, named after the term and linked to its anchor. -->
+    <div class="index" data-pagefind-body data-pagefind-meta="title:Glossary">
       {groups.map((g) => (
         <section
           class="group"
           aria-labelledby={`letter-${g.letter.toLowerCase()}`}
           data-group={g.letter}
         >
-          <h2 id={`letter-${g.letter.toLowerCase()}`}>{g.letter}</h2>
+          <h2 id={`letter-${g.letter.toLowerCase()}`} data-pagefind-ignore>
+            {g.letter}
+          </h2>
           <dl>
             {g.rows.map((row) => (
-              <div class="entry" id={row.id} data-entry data-haystack={row.haystack}>
+              <div
+                class="entry"
+                id={row.id}
+                data-entry
+                data-haystack={row.haystack}
+                data-pagefind-title={row.term}
+              >
                 <dt>
-                  <a class="term" href={`#${row.id}`}>
+                  <a class="term" href={`#${row.id}`} data-pagefind-weight="7">
                     {row.term}
-                  </a>
+                  </a>{' '}
                   {row.aka && row.aka.length > 0 && (
                     <span class="aka">also {row.aka.join(', ')}</span>
                   )}
@@ -108,7 +118,7 @@ const groups = letters.map((letter) => ({
                     {row.long && <span class="long">{` ${row.long}`}</span>}
                   </p>
                   {row.lessonTitle && (
-                    <p class="intro">
+                    <p class="intro" data-pagefind-ignore>
                       {row.lessonHref ? (
                         <>
                           Introduced in <a href={row.lessonHref}>{row.lessonTitle}</a>
@@ -127,7 +137,7 @@ const groups = letters.map((letter) => ({
           </dl>
         </section>
       ))}
-      <p class="empty" id="glossary-empty" hidden>
+      <p class="empty" id="glossary-empty" hidden data-pagefind-ignore>
         No term matches. Try a shorter word, or{' '}
         <button type="button" id="glossary-clear">
           clear the filter

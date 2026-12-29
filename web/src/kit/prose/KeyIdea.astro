@@ -1,0 +1,79 @@
+---
+/**
+ * KeyIdea: the one sentence of the lesson, set large like a poster, with the
+ * parts it names drawn beside it. It goes under the heading "The idea in one
+ * sentence".
+ *
+ *   import { KeyIdea, Pipeline } from '@kit/prose';
+ *
+ *   <KeyIdea>
+ *     A model is a function with <span class="k-param">adjustable numbers</span>,
+ *     the <span class="k-grad">loss</span> says how wrong it is, and gradient
+ *     descent nudges the numbers downhill.
+ *
+ *     <Pipeline slot="visual" steps={[…]} loop="repeat" />
+ *   </KeyIdea>
+ *
+ * Give each kind of thing its data color once, with the `k-…` classes. The
+ * visual is optional; a `Pipeline`, a `Formula` or a `Sketch` all fit.
+ */
+const hasVisual = Astro.slots.has('visual');
+---
+
+<div class:list={['key-idea', 'breakout', { 'has-visual': hasVisual }]}>
+  <div class="statement">
+    <slot />
+  </div>
+  {hasVisual && (
+    <div class="visual">
+      <slot name="visual" />
+    </div>
+  )}
+</div>
+
+<style>
+  .key-idea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-6);
+    margin-block: var(--sp-5) var(--sp-7);
+    padding-block: var(--sp-6);
+    border-block: 1px solid var(--line);
+  }
+  .statement {
+    max-width: 34rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.25rem);
+    font-weight: 480;
+    line-height: 1.22;
+    letter-spacing: -0.014em;
+    font-variation-settings:
+      'opsz' 72,
+      'SOFT' 30,
+      'WONK' 0;
+    text-wrap: balance;
+  }
+  .statement > :global(p) {
+    margin: 0;
+  }
+  .statement :global([class*='k-']) {
+    font-weight: 560;
+  }
+  .visual {
+    min-width: 0;
+    align-self: center;
+  }
+  .visual > :global(*) {
+    margin-block: 0;
+  }
+  @media (min-width: 60rem) {
+    .key-idea.has-visual {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      gap: clamp(var(--sp-6), 5vw, var(--sp-8));
+      align-items: center;
+    }
+    .key-idea:not(.has-visual) .statement {
+      max-width: 46rem;
+    }
+  }
+</style>

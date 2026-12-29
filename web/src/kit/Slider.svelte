@@ -54,9 +54,37 @@
 
   const pos = $derived(Math.min(RES, Math.max(0, toPos(value))));
 
-  function handle(event: Event) {
-    value = fromPos(Number((event.currentTarget as HTMLInputElement).value));
+  function set(next: number) {
+    if (next === value) return;
+    value = next;
     oninput?.(value);
+  }
+
+  function handle(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    set(fromPos(Number(input.value)));
+    // When the value snaps back to the step it was on, the thumb must snap back too.
+    input.value = String(pos);
+  }
+
+  /** Arrow keys move one `step` (a hundredth of the scale with `log`), Page Up/Down ten. */
+  function onkeydown(event: KeyboardEvent) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const moves: Record<string, number> = {
+      ArrowRight: 1,
+      ArrowUp: 1,
+      ArrowLeft: -1,
+      ArrowDown: -1,
+      PageUp: 10,
+      PageDown: -10,
+    };
+    const move = moves[event.key];
+    if (!move) return;
+    event.preventDefault();
+    const next = log
+      ? fromPos(toPos(value) + (move * RES) / 100)
+      : (Math.round(value / step) + move) * step;
+    set(Math.min(max, Math.max(min, Number(next.toFixed(10)))));
   }
 </script>
 
@@ -79,6 +107,7 @@
     value={pos}
     {disabled}
     oninput={handle}
+    {onkeydown}
     aria-valuetext={format(value)}
   />
 </label>

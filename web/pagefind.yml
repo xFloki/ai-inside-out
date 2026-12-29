@@ -1,0 +1,14 @@
+# Settings for the search index. `pagefind` reads this file when it runs from web/, which is the
+# last step of `pnpm build`. Pages choose what is indexed with data-pagefind-body (the lesson
+# article in src/layouts/Lesson.astro, the entries in src/pages/glossary.astro); these selectors
+# remove what is inside those bodies but is not prose.
+exclude_selectors:
+  - '.instrument' # the interface of a piece: labels, readouts, buttons
+  - '.quiz' # questions and answer options
+  - '.term-note' # the glossary definition that pops up over a <Term>
+  - '.callout > .kind' # the label of a callout ("Pitfall", "Note")
+  - '.exercise > .kind' # the label of an exercise and its difficulty
+  - '.exercise summary' # "Show a hint", "Hide the solution"
+  - '.code-from-repo .source' # the file path and line range above a code block
+  - '.katex-mathml' # KaTeX prints every formula twice; keep the visible copy only
+  - '.katex-display' # a displayed equation reads as noise once it is flattened to words
