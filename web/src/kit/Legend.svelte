@@ -10,8 +10,8 @@
   interface Item {
     kind: ColorKind;
     label: string;
-    /** "line" draws a stroke, "dot" a round mark, "box" (default) a filled square. */
-    mark?: 'box' | 'line' | 'dot' | 'dash';
+    /** "line", "dash" and "dots" draw a stroke, "dot" a round mark, "box" (default) a filled square. */
+    mark?: 'box' | 'line' | 'dot' | 'dash' | 'dots';
   }
 
   interface Props {
@@ -73,5 +73,10 @@
     width: 1.1rem;
     height: 2px;
     background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px);
+  }
+  .mark.is-dots {
+    width: 1.1rem;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--c) 0 2px, transparent 2px 5px);
   }
 </style>

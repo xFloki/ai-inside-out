@@ -59,8 +59,15 @@
   );
   const maxIdf = $derived(index ? Math.log(1 + (index.n_docs - 0.5) / 1.5) : 1);
 
-  const weightsOf = (hit: Bm25Hit) =>
-    new Map((result?.terms ?? []).map((term, j) => [term.term, hit.contributions[j]]));
+  /** The terms worth marking in a snippet: not "the", which adds almost nothing. */
+  const weightsOf = (hit: Bm25Hit) => {
+    const enough = 0.1 * Math.max(...hit.contributions);
+    return new Map(
+      (result?.terms ?? []).flatMap((term, j): [string, number][] =>
+        hit.contributions[j] >= enough ? [[term.term, hit.contributions[j]]] : [],
+      ),
+    );
+  };
 
   function reset() {
     query = DEFAULT_QUERY;

@@ -168,11 +168,8 @@
   @media (max-width: 30rem) {
     .equation {
       display: grid;
-      grid-template-columns: 1fr;
-      align-items: start;
-    }
-    .op {
-      padding-bottom: 0;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+      align-items: end;
     }
     input {
       width: 100%;
@@ -185,7 +182,7 @@
     color: var(--text-3);
   }
   .formula code {
-    color: var(--c-vector);
+    color: var(--text);
     font-size: var(--fs-0);
     background: none;
   }

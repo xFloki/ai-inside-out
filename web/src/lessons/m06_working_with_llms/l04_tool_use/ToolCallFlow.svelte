@@ -204,7 +204,7 @@
                 <div class="pane is-read">
                   <p class="pane-title">
                     <span class="swatch" aria-hidden="true"></span>
-                    The model reads
+                    The model reads <span class="markers">(role markers not shown)</span>
                     <span class="pane-meta">{fmtCount(call.inputTokens)} tokens</span>
                   </p>
                   {#each segments as segment, i (i)}
@@ -528,6 +528,11 @@
     color: var(--text-2);
     font-size: var(--fs-00);
     line-height: 1.5;
+  }
+
+  .markers {
+    color: var(--text-2);
+    font-weight: 400;
   }
 
   /* ── The raw text ────────────────────────────────────────── */

@@ -66,8 +66,9 @@ export function toBeats(run: LaneRun): Beat[] {
   }
   const finish = run.summary.seconds;
   const beats = groups.map((group, i) => ({
-    start: group[0].t_start,
-    end: groups[i + 1]?.[0].t_start ?? finish,
+    // From the last thing to start, so everything in earlier beats is over by then.
+    start: group.at(-1)!.t_start,
+    end: groups[i + 1]?.at(-1)!.t_start ?? finish,
     events: group,
   }));
   return [...beats, { start: finish, end: finish, events: [] }];
@@ -109,6 +110,7 @@ export function describe(
   const out: { who: string; kind: string; text: string }[] = [];
   const tools = new Map<string, LaneEvent[]>();
   // When briefs go out, they are the news: the helpers' first calls only ask for their pages.
+  let first: LaneEvent | null = null;
   const briefs = events.some((e) => e.kind === 'delegate');
   for (const e of events) {
     if (briefs && e.kind === 'model') continue;
@@ -117,7 +119,14 @@ export function describe(
     } else if (e.kind === 'model') {
       out.push({ who: e.agent, kind: 'model call', text: shortCalls(e.text) });
     } else if (e.kind === 'delegate') {
-      out.push({ who: `${e.agent} to ${e.to}`, kind: 'brief', text: shortCalls(e.text) });
+      const text = shortCalls(e.text);
+      const same = first !== null && e.to && text.replaceAll(e.to, first.to!) === first.text;
+      first ??= { ...e, text };
+      out.push({
+        who: `${e.agent} to ${e.to}`,
+        kind: 'brief',
+        text: same ? `The same brief, for ${e.to}.` : text,
+      });
     } else {
       out.push({ who: `${e.agent} to ${e.to}`, kind: 'summary', text: shortCalls(e.text) });
     }
