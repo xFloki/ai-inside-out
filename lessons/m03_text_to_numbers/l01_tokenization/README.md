@@ -81,7 +81,7 @@ in Russian, because GPT-2's merges were learned from mostly English text.
 ## Go deeper
 
 - Sennrich, Haddow and Birch, _Neural Machine Translation of Rare Words with Subword Units_
-  (2016). The paper that brought BPE to language modeling.
+  (2016). The paper that brought BPE to neural networks for text, there for machine translation.
 - Radford et al., _Language Models are Unsupervised Multitask Learners_ (2019). GPT-2, which
   introduced the byte-level variant used here.
 - Andrej Karpathy's [minbpe](https://github.com/karpathy/minbpe): a compact, well-commented BPE

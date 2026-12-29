@@ -122,7 +122,7 @@ class Value:
         for node in order:
             node.grad = 0.0
         self.grad = 1.0  # d(self) / d(self)
-        for node in reversed(order):  # from the output back towards the inputs
+        for node in reversed(order):  # from the output back toward the inputs
             for parent, local_grad in zip(node.parents, node.local_grads):
                 parent.grad += local_grad * node.grad  # the chain rule, one edge at a time
 

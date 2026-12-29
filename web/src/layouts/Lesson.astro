@@ -172,7 +172,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
   </article>
 
   {sections.length > 2 && (
-    <nav class="toc" aria-label="On this page">
+    <nav class="toc" aria-label="On this page" data-pagefind-ignore>
       <ol>
         {sections.map((h) => (
           <li>

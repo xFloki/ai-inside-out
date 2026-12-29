@@ -188,7 +188,7 @@ def run_agent(llm: LLM, task: str, tools: list[Tool], *, max_steps: int = 8) -> 
 
 # ------------------------------------------------------------- a small world to act in
 #
-# A pretend shop with four files. Small enough to read in a minute, big enough that the
+# A pretend shop with five files. Small enough to read in a minute, big enough that the
 # answer to a question is spread over several files and needs arithmetic.
 
 FILES = {

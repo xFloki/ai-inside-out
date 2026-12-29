@@ -40,18 +40,24 @@ def train(steps: int = 300) -> list[float]:
     X, y = toy_2d("moons", n=256, noise=0.1, seed=0)
     X, y = torch.from_numpy(X), torch.from_numpy(y).float()
     X = (X - X.mean(0)) / X.std(0)  # normalize the inputs
-    model = nn.Sequential(  # PyTorch's default initialization is scaled by 1 / sqrt(n_in)
-        nn.Linear(2, 16), nn.ReLU(), nn.Dropout(0.1),
-        nn.Linear(16, 16), nn.ReLU(), nn.Dropout(0.1),
+    # PyTorch's default initialization is already scaled by 1 / sqrt(n_in).
+    model = nn.Sequential(
+        nn.Linear(2, 16),
+        nn.ReLU(),
+        nn.Dropout(0.1),
+        nn.Linear(16, 16),
+        nn.ReLU(),
+        nn.Dropout(0.1),
         nn.Linear(16, 1),
-    )  # fmt: skip
+    )
     optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=steps)
     generator = torch.Generator().manual_seed(0)
     losses = []
     for _ in range(steps):
         batch = torch.randperm(len(X), generator=generator)[:32]  # a mini-batch
-        loss = nn.functional.binary_cross_entropy_with_logits(model(X[batch])[:, 0], y[batch])
+        logits = model(X[batch])[:, 0]
+        loss = nn.functional.binary_cross_entropy_with_logits(logits, y[batch])
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()

@@ -82,7 +82,11 @@ def learn_word_scores(examples: list[tuple[str, str]]) -> dict[str, float]:
 
 
 def learned(message: str, word_scores: dict[str, float]) -> str:
-    """Program 2, prediction. Add up the scores of the words. Unknown words count 0."""
+    """Program 2, prediction. Add up the scores of the words. Unknown words count 0.
+
+    Naive Bayes would also add log(spam messages / ham messages). That is 0 here,
+    because the examples hold as many of one as of the other.
+    """
     total = sum(word_scores.get(word, 0.0) for word in message.split())
     return "spam" if total > 0 else "ham"
 

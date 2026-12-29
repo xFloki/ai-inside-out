@@ -181,7 +181,7 @@ export function captionFor(steps: readonly FlowStep[], index: number): string {
       }
       return position === 0
         ? 'Your code checks the arguments, runs the function, and sends what it returned back to the model as text.'
-        : `The second result goes back too, labeled ${step.id} so the model knows which request it answers.`;
+        : `The second result goes back too, in the same order as the calls. Your code tracks it as ${step.id}.`;
     case 'answer':
       return step.llmCall === 0
         ? 'The model answers directly. It wrote no tool call, so your code ran nothing.'

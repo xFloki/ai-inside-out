@@ -498,7 +498,7 @@
     background: var(--k);
   }
   .call-id {
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .error {
     padding: 0 0.4em;
@@ -565,7 +565,7 @@
   }
   .pane-meta {
     margin-left: auto;
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .segment {
     margin-top: var(--sp-2);
@@ -581,7 +581,7 @@
   .role {
     display: block;
     font-size: var(--fs-00);
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .role-note {
     margin-left: 0.6em;
@@ -640,7 +640,7 @@
   }
   .note.is-pending {
     margin-top: 0;
-    color: var(--text-3);
+    color: var(--text-2);
   }
 
   .caption-text {
@@ -650,10 +650,19 @@
     white-space: nowrap;
   }
 
-  /* Stacked layout: do not hold room for messages that have not been sent yet. */
+  /* Stacked layout: the raw text first, in boxes of a fixed height, then the messages, so the
+     arrows that play moves are right above the play button and nothing jumps. */
   @media (max-width: 46rem) {
-    .is-hidden {
-      display: none;
+    .raw {
+      order: -1;
+    }
+    .pane.is-read {
+      height: 15rem;
+      overflow-y: auto;
+    }
+    .pane.is-write {
+      height: 9rem;
+      overflow-y: auto;
     }
   }
   @media (max-width: 30rem) {

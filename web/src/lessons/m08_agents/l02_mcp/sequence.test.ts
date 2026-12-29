@@ -51,7 +51,7 @@ group('labels and captions, on the recorded session', () => {
       'tool call get_price',
       'tools/call',
       'result',
-      'prompt + 2 tools',
+      'prompt + result',
       'answer',
       'answer',
     ]);
