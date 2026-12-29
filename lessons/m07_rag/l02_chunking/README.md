@@ -45,8 +45,8 @@ fixed        60       0    111  0.20  0.59  0.65  0.64     164
 fixed        60      15    136  0.00  0.59  0.83  0.72     170
 sentence     60       0    121  0.02  0.65  0.78  0.73     154
 recursive    60       0    168  0.00  0.72  0.87  0.80     124
-structure    60       0    137  0.00  0.72  0.87  0.80     127
-structure   120       0    114  0.00  0.72  0.85  0.80     157
+structure    60       0    137  0.00  0.72  0.87  0.80     142
+structure   120       0    114  0.00  0.72  0.85  0.80     171
 fixed       320       0     24  0.00  0.57  0.85  0.72     740
 ```
 
@@ -100,7 +100,7 @@ miss in both metrics.
 ## What the numbers say
 
 Measured with all-MiniLM-L6-v2. There are 46 questions, so one question is 2.2 points: treat
-differences under about 5 points as noise.
+differences under about 10 points as noise.
 
 - **Tiny blind windows destroy evidence.** Fixed windows of 20 words cut the evidence of 59% of the
   questions (MRR 0.28). At 60 words it is still 20%.
@@ -109,11 +109,12 @@ differences under about 5 points as noise.
   index 1.94 times larger) leaves 28% of the evidence cut.
 - **Respecting sentences is nearly free.** Sentence packing at 60 words loses one question, whose
   evidence spans two sentences.
-- **Structure wins at small sizes.** Recursive and structure-aware chunks of 60 words reach
-  recall@1 0.72 and recall@3 0.87 with about 125 words of context. The best cell of the grid by MRR
-  is structure-aware, 40 words, 50% overlap: recall@1 0.80, MRR 0.86, and only 90 words of context.
+- **Structure works without overlap.** Recursive and structure-aware chunks of 60 words reach
+  recall@1 0.72 and recall@3 0.87 with 124 and 142 words of context (heading paths are counted).
+  Sentence packing with 50% overlap matches them, with an index 1.5 times larger. The best cell of the grid by MRR
+  is structure-aware, 40 words, 50% overlap: recall@1 0.80, MRR 0.86, and only 105 words of context.
 - **Whole pages find less and cost more.** One chunk per page: recall@1 0.57, and the top 3 hand
-  740 words to the language model. More than half of the gap to structure-aware chunks is the next
+  740 words to the language model. About half of the gap to structure-aware chunks is the next
   point: with a limit of 512 tokens, whole pages reach recall@1 0.65 and recall@3 0.89.
 - **The model stops reading at 256 tokens.** 23 of the 24 pages are longer. For the 7 questions
   whose evidence lies beyond that point, recall@1 is 2 of 7 with the default limit and 4 of 7 when

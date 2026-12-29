@@ -7,7 +7,7 @@ Writes three files to web/public/data/m07_rag/l03_vector_search/ (schemas in the
 * ``graph.json``      300 points in the plane, the HNSW graph built on them, and recorded
                       searches for eight preset queries. The page replays them and runs its
                       own TypeScript search for queries the learner places.
-* ``cells.json``      the same points cut into IVF cells, and a two-piece product quantizer.
+* ``cells.json``      the same points cut into IVF cells.
 * ``benchmark.json``  recall against cost on 10,000 real sentence embeddings.
 
 The first two take a second. The benchmark takes minutes the first time and is read from

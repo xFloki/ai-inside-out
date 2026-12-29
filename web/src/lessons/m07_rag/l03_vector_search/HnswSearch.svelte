@@ -114,7 +114,7 @@
   // size that keeps every radius positive.
   const big = $derived(
     wide
-      ? Math.min(430, (box.width - GAP / 2 + LABEL / 2) / 1.5)
+      ? Math.min(450, (box.width - GAP / 2 + LABEL / 2) / 1.5)
       : Math.max(120, Math.min(box.width, 400)),
   );
   const small = $derived(
@@ -275,9 +275,6 @@
                   {@const active = frame.layer === panel.layer}
                   {@const radius = keptRadius(panel)}
                   {@const r = 4}
-                  <text class="panel-label" class:is-active={active} x={panel.x} y={panel.y - 7}>
-                    layer {panel.layer} · {graph.nodes_per_layer[panel.layer]} nodes
-                  </text>
                   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
                   <g
                     class="panel"
@@ -440,6 +437,17 @@
                     {/if}
                   {/if}
                 {/each}
+
+                {#each panels as panel (panel.layer)}
+                  <text
+                    class="panel-label"
+                    class:is-active={frame.layer === panel.layer}
+                    x={panel.x}
+                    y={panel.y - 7}
+                  >
+                    layer {panel.layer} · {graph.nodes_per_layer[panel.layer]} nodes
+                  </text>
+                {/each}
               </svg>
             {:else}
               <p class="status" style:height={`${height}px`}>Loading the graph…</p>
@@ -528,10 +536,11 @@
         items={[
           { kind: 'token', label: 'query', mark: 'dot' },
           { kind: 'vector', label: 'measured', mark: 'dot' },
-          { kind: 'attention', label: 'expanding', mark: 'line' },
+          { kind: 'attention', label: 'expanding, expanded (ring)', mark: 'line' },
           { kind: 'prob', label: 'kept', mark: 'dot' },
           { kind: 'neutral', label: 'true neighbor (ring)', mark: 'dash' },
-          { kind: 'grad', label: 'missed', mark: 'dot' },
+          { kind: 'prob', label: 'found (ring)', mark: 'line' },
+          { kind: 'grad', label: 'missed (ring)', mark: 'line' },
         ]}
       />
     {/if}
@@ -612,6 +621,9 @@
     cursor: crosshair;
   }
   .panel-label {
+    paint-order: stroke;
+    stroke: var(--inst-bg);
+    stroke-width: 5px;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
     fill: var(--text-3);

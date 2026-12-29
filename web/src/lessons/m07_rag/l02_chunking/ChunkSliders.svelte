@@ -25,6 +25,7 @@
     type DocumentFile,
     type MetricId,
     type StrategyId,
+    type Segment,
     type SweepFile,
   } from './chunking';
 
@@ -134,6 +135,24 @@
   }
 </script>
 
+<!-- The sheet is pre-wrap, so white space between these tags would show up in the page text. -->
+<!-- prettier-ignore -->
+{#snippet segment(seg: Segment)}{@const blank = page!.text.slice(seg.start, seg.end).trim() === ''}{#each seg.starts as index (index)}<span
+      class="mark"
+      class:is-holder={holding.includes(index)}
+      class:is-top={top?.here && index === top.chunk}
+      title={`chunk ${index + 1}: ${chunkWords[index]} words`}
+    >{index + 1}{#if contexts}<span class="path">{contexts[index]}</span>{/if}</span>{/each}<span
+      class="seg"
+      class:is-gap={seg.chunks.length === 0 || blank}
+      class:is-odd={!blank && seg.chunks.length === 1 && seg.chunks[0] % 2 === 1}
+      class:is-even={!blank && seg.chunks.length === 1 && seg.chunks[0] % 2 === 0}
+      class:is-overlap={!blank && seg.chunks.length > 1}
+      class:is-evidence={seg.marked && !blank}
+      class:is-cut={seg.marked && !blank && evidence?.holder === null}
+      data-evidence={seg.marked ? '' : undefined}
+    >{page!.text.slice(seg.start, seg.end)}</span>{/snippet}
+
 <Piece
   id="chunk-sliders"
   title="Where you cut decides what can be found"
@@ -195,31 +214,8 @@
             role="region"
             aria-label={`${page.title}, cut into ${spans.length} chunks`}
           >
-            {#each segs as seg (seg.start)}
-              {#each seg.starts as index (index)}
-                <span
-                  class="mark"
-                  class:is-holder={holding.includes(index)}
-                  class:is-top={top?.here && index === top.chunk}
-                  title={`chunk ${index + 1}: ${chunkWords[index]} words`}
-                >
-                  {index + 1}{#if contexts}<span class="path">{contexts[index]}</span>{/if}
-                </span>
-              {/each}
-              {@const blank = page.text.slice(seg.start, seg.end).trim() === ''}
-              <span
-                class="seg"
-                class:is-gap={seg.chunks.length === 0 || blank}
-                class:is-odd={!blank && seg.chunks.length === 1 && seg.chunks[0] % 2 === 1}
-                class:is-even={!blank && seg.chunks.length === 1 && seg.chunks[0] % 2 === 0}
-                class:is-overlap={!blank && seg.chunks.length > 1}
-                class:is-evidence={seg.marked}
-                class:is-cut={seg.marked && evidence.holder === null}
-                data-evidence={seg.marked ? '' : undefined}
-              >
-                {page.text.slice(seg.start, seg.end)}
-              </span>
-            {/each}
+            <!-- No whitespace between the tags: the sheet is pre-wrap, so it would show. -->
+            {#each segs as seg (seg.start)}{@render segment(seg)}{/each}
           </div>
 
           <ul class="key">
@@ -489,7 +485,7 @@
   }
   @container (min-width: 780px) {
     .sheet {
-      max-height: 27rem;
+      max-height: 22rem;
     }
   }
   .sheet:focus-visible {
@@ -560,7 +556,8 @@
   .grid-title {
     color: var(--text);
   }
-  .grid-note {
+  .grid > .grid-note {
+    margin-top: var(--sp-3);
     font-family: var(--font-body);
     font-size: var(--fs-0);
     line-height: 1.45;

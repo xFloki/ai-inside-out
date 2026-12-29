@@ -86,6 +86,48 @@ export function tokenize(text: string): string[] {
 }
 // endregion
 
+export interface SnippetPart {
+  text: string;
+  hit: boolean;
+}
+
+/**
+ * A chunk's text from just before its best passage, split at the matched terms. The best passage
+ * is the first stretch of `span` characters whose distinct terms contribute the most.
+ */
+export function snippet(
+  text: string,
+  weights: ReadonlyMap<string, number>,
+  span = 60,
+  lead = 40,
+): SnippetPart[] {
+  const matches = [...text.matchAll(/[a-z0-9]+/gi)]
+    .map((m) => ({ start: m.index, end: m.index + m[0].length, term: m[0].toLowerCase() }))
+    .filter((m) => (weights.get(m.term) ?? 0) > 0);
+  let from = 0;
+  let best = 0;
+  for (const first of matches) {
+    const near = matches.filter((m) => m.start >= first.start && m.end <= first.start + span);
+    const total = [...new Set(near.map((m) => m.term))].reduce((a, t) => a + weights.get(t)!, 0);
+    if (total > best + 1e-9) {
+      best = total;
+      from = first.start;
+    }
+  }
+  // Start at the beginning when that is near enough, else at a word boundary.
+  let at = 0;
+  if (from > 2 * lead) at = text.indexOf(' ', from - lead) + 1;
+  const parts: SnippetPart[] = at > 0 ? [{ text: '… ', hit: false }] : [];
+  for (const m of matches) {
+    if (m.start < at) continue;
+    if (m.start > at) parts.push({ text: text.slice(at, m.start), hit: false });
+    parts.push({ text: text.slice(m.start, m.end), hit: true });
+    at = m.end;
+  }
+  if (at < text.length) parts.push({ text: text.slice(at), hit: false });
+  return parts;
+}
+
 export interface Bm25Hit {
   chunk: number;
   score: number;

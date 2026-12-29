@@ -98,6 +98,61 @@ export interface Point {
   y: number;
 }
 
+function distanceToSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length2 = dx * dx + dy * dy;
+  const t = length2 === 0 ? 0 : ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2;
+  const s = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - a.x - s * dx, p.y - a.y - s * dy);
+}
+
+/**
+ * Where to print the word beside the question's mark: right, left, above or below, whichever
+ * keeps clear of the links to the retrieved chunks and of the other marks. Returns the center.
+ */
+export function placeQuestionLabel(
+  question: Point,
+  linked: readonly Point[],
+  others: readonly Point[],
+  bounds: { width: number; height: number },
+  size = { width: 58, height: 12 },
+): Point {
+  const side = 13 + size.width / 2;
+  const spots: Point[] = [
+    { x: question.x + side, y: question.y },
+    { x: question.x - side, y: question.y },
+    { x: question.x, y: question.y - 20 },
+    { x: question.x, y: question.y + 20 },
+  ];
+  let best = spots[0];
+  let bestScore = -Infinity;
+  for (const spot of spots) {
+    const inside =
+      spot.x - size.width / 2 > 2 &&
+      spot.x + size.width / 2 < bounds.width - 2 &&
+      spot.y - size.height / 2 > 2 &&
+      spot.y + size.height / 2 < bounds.height - 2;
+    const samples = [-0.5, -0.25, 0, 0.25, 0.5].map((f) => ({
+      x: spot.x + f * size.width,
+      y: spot.y,
+    }));
+    const room = Math.min(
+      ...samples.flatMap((s) => [
+        ...linked.map((target) => distanceToSegment(s, question, target)),
+        ...[...linked, ...others].map((o) => Math.hypot(o.x - s.x, o.y - s.y) - 8),
+      ]),
+      13, // enough: as far as the mark itself
+    );
+    const score = room - (inside ? 0 : 100);
+    if (score > bestScore + 0.5) {
+      best = spot;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
 /**
  * Where to print the rank of each retrieved chunk on the map: beside its dot, on the side that
  * faces away from the question, moved around the dot when that spot is close to the question,

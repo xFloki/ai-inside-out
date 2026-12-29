@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { unwrapData } from '@core/data';
 import {
   countWords,
+  dodge,
   evidenceState,
   findSpan,
   holders,
@@ -184,5 +185,18 @@ describe('holders', () => {
     expect(holders(spans, [12, 28])).toEqual([1, 2]); // overlap: two chunks hold it
     expect(holders(spans, [14, 35])).toEqual([2]);
     expect(holders(spans, [5, 20])).toEqual([]); // cut by every boundary
+  });
+});
+
+describe('dodge', () => {
+  it('moves only the dots that would overlap, and only within a row', () => {
+    const dots = [
+      { x: 10, row: 1 },
+      { x: 14, row: 1 },
+      { x: 17, row: 1 },
+      { x: 60, row: 1 },
+      { x: 12, row: 2 },
+    ];
+    expect(dodge(dots, 10, 9)).toEqual([0, -9, 9, 0, 0]);
   });
 });

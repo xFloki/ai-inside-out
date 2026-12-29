@@ -32,6 +32,7 @@
     excerpt,
     outcome,
     placeLabels,
+    placeQuestionLabel,
     ranks,
     sceneState,
     splitPrompt,
@@ -131,12 +132,16 @@
   const linkAt = (i: number) => easeInOut(phase(p, 0.42 + i * 0.07, 0.62 + i * 0.07));
   const rowAt = (i: number) => phase(p, 0.5 + i * 0.07, 0.6 + i * 0.07);
   const goldIn = $derived(phase(p, 0.82, 0.95));
-  /** The label of the question goes on the side away from the chunks it is linked to. */
-  const labelLeft = $derived.by(() => {
-    if (!trace || !index) return false;
-    const chunks = index.chunks;
-    const pull = top.reduce((sum, id) => sum + (chunks[id].x - trace.x), 0);
-    return trace.x > 0.6 || (pull > 0 && trace.x > -0.6);
+  /** The word "question" goes where it covers neither the links nor the evidence ring. */
+  const questionLabel = $derived.by(() => {
+    if (!trace || !index) return { x: 0, y: 0 };
+    const at = (id: number) => ({ x: px(index!.chunks[id].x), y: py(index!.chunks[id].y) });
+    return placeQuestionLabel(
+      { x: px(trace.x), y: py(trace.y) },
+      top.map(at),
+      missedGold !== null ? [at(missedGold)] : [],
+      { width: mapW, height: mapH },
+    );
   });
   const labels = $derived(
     trace && index
@@ -150,6 +155,14 @@
   const shown = $derived(picked ?? hovered ?? top[0] ?? null);
   const shownChunk = $derived(index && shown !== null ? index.chunks[shown] : null);
   const hoverDoc = $derived(index && hovered !== null ? index.chunks[hovered].doc : null);
+
+  /** The last stage ends with the handbook's own words, so its button goes to the very end. */
+  function goToStage(i: number) {
+    if (i === VIEWS.length - 1) {
+      tl.pause();
+      tl.seek(tl.duration);
+    } else tl.goToStep(i);
+  }
 
   // ── Augment and generate ─────────────────────────────────────────────
   const excerptAt = (i: number) => easeOut(phase(p, 0.08 + i * 0.16, 0.26 + i * 0.16));
@@ -189,7 +202,7 @@
   id={ID}
   title="One question through the pipeline"
   data="real"
-  prompt="Press play and follow the question to its answer. Then press “Show a miss” and step to Generate: what does the model say when retrieval fails?"
+  prompt="Press play and follow the question to its answer. Then press “Show a miss” and step to 5, Generate: what does the model say when retrieval fails?"
   source="lessons/m07_rag/l01_rag_from_scratch/export.py"
   onreset={reset}
 >
@@ -210,7 +223,7 @@
                   class:is-done={i < view}
                   class:is-current={i === view}
                   aria-current={i === view ? 'step' : undefined}
-                  onclick={() => tl.goToStep(i)}
+                  onclick={() => goToStage(i)}
                 >
                   <span class="stage-n">{i + 1}</span><span class="stage-name">{name}</span>
                 </button>
@@ -398,9 +411,9 @@
                     {/each}
                     <text
                       class="q-label"
-                      x={px(trace.x) + (labelLeft ? -13 : 13)}
-                      y={py(trace.y) + 4}
-                      text-anchor={labelLeft ? 'end' : 'start'}
+                      x={questionLabel.x}
+                      y={questionLabel.y + 4}
+                      text-anchor="middle"
                       opacity={queryIn}
                     >
                       question

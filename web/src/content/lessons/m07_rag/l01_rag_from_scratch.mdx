@@ -34,9 +34,9 @@ The documents here are the handbook of Skerra Station, a marine research station
 
 Ask the model what fault code E-417 means, and it says: "a communication error between the station's main computer and its external data transmission system." That is a <Term id="hallucination">hallucination</Term>: it reads well and it is invented. The handbook says E-417 means the generator failed to start. A closed-book exam tests memory, and the model has no memory of this handbook.
 
-So make it an open-book exam. Put the right page in front of the model, and it reads the answer off the page. The hard part is finding the right page, and you cannot do it by matching words. The question "How long does the boat trip from the mainland take?" shares no important word with the sentence that answers it: "The crossing takes 2 hours and 15 minutes in normal conditions."
+So make it an open-book exam. Put the right page in front of the model, and it reads the answer off the page. The hard part is finding the right page, and matching words is not reliable. The question "How much has the ocean heated up near the station?" shares no important word with the text that answers it: "the surface water has warmed by 1.1 degrees".
 
-Embeddings solve this. An <Term id="embedding">embedding</Term> model turns a text into a vector, and texts with similar meanings get vectors that point in similar directions. Take three chunks with made-up vectors of two numbers: $[1, 0]$, $[0, 1]$ and $[0.6, 0.8]$. A question with the vector $[1, 0]$ scores each chunk by the <Term id="dot-product">dot product</Term>: $1.0$, $0.0$ and $0.6$. Keep the best two: the first and the third chunk, in that order. The real pipeline does the same with 100 chunks and 384 numbers each: for the boat question, the chunk about the crossing scores 0.630 and the runner-up 0.475.
+Embeddings help here. An <Term id="embedding">embedding</Term> model turns a text into a vector, and texts with similar meanings get vectors that point in similar directions. Take three chunks with made-up vectors of two numbers: $[1, 0]$, $[0, 1]$ and $[0.6, 0.8]$. A question with the vector $[1, 0]$ scores each chunk by the <Term id="dot-product">dot product</Term>: $1.0$, $0.0$ and $0.6$. Keep the best two: the first and the third chunk, in that order. The real pipeline does the same with 100 chunks and 384 numbers each: for the ocean question, the chunk about the warming water scores 0.594 and the runner-up 0.455.
 
 ## Inside: four steps
 
@@ -52,15 +52,15 @@ $$
 
 In plain words: multiply the two vectors number by number and add up. The division disappears because both lengths are 1. In the two-number example, $[1, 0] \cdot [0.6, 0.8] = 0.6$. One matrix product, $E\mathbf{q}$, scores all 100 chunks at once, and you keep the $k = 4$ highest.
 
-How often is the chunk with the answer among those four? The question set has 46 answerable questions, each with the sentence that answers it, so code can check.
+How often is the chunk with the answer among those four? The question set has 46 answerable questions, each with the sentence that answers it, so code can check. The questions come in three kinds: 12 _keyword_ questions hinge on an exact code or name, 22 _paraphrase_ questions use few of the handbook's words, and 12 _plain_ questions are neither.
 
 <HitRate client:visible />
 
 With $k = 4$ the evidence is retrieved for 89% of the questions; the best chunk alone is right for 70%.
 
-**4. Augment and generate.** The four chunks are written into the <Term id="prompt">prompt</Term>, numbered, above the question. A system prompt tells the model to use only these excerpts and to say so when they do not contain the answer. The prompt is about 330 words; the handbook is about 5,900. The model sees nothing else of it.
+**4. Augment and generate.** The four chunks are written into the <Term id="prompt">prompt</Term>, numbered, above the question. A system prompt tells the model to use only these excerpts and to say so when they do not contain the answer. The prompt is about 290 to 360 words long; the handbook is about 5,900. The model sees nothing else of it.
 
-The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited. Of the 12 recorded questions, the evidence was retrieved for 8, and the model answered all 8 correctly. For the other 4 (two retrieval misses and two questions the handbook cannot answer) it said the handbook does not say. Then it got the same 12 questions without the excerpts, told only that it answers questions about Skerra Station, a marine research station. It got none right. It invented a crossing time, a dinner hour, a fault and a password, and where it did not invent, it stayed vague.
+The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited. Of the 12 recorded questions, the evidence was retrieved for 8, and the model answered all 8 correctly. For the other 4 (two retrieval misses and two questions the handbook cannot answer) it said the handbook does not say. Then it got the same 12 questions without the excerpts, told only that it answers questions about Skerra Station, a marine research station. It got none right. It invented a crossing time, a dinner hour, a fault and a password, and where it did not invent, it stayed vague. The comparison is not perfectly fair: only the prompt with excerpts invited the model to say it does not know, so part of the difference on the two unanswerable questions comes from that instruction.
 
 That is the answer to the opening question. You do not change the model. You change what it is reading when it answers.
 
@@ -161,12 +161,12 @@ With millions of chunks, comparing the question with every vector becomes the sl
 <Quiz
   client:visible
   id="rag-kind-plateau"
-  question="In the hit-rate chart, drag k from 4 to 10. Which kind of question does not improve at all?"
+  question="In the hit-rate chart, drag k from 4 to 10. Which kind still misses some evidence at k = 10, and gained nothing on the way?"
   options={['plain', 'paraphrase', 'keyword']}
   answer={2}
   explain="Keyword questions stay at 83% from k = 4 to k = 10. They hinge on one rare word, such as a part number, and a sentence embedding blurs rare words. Keyword search, later in this module, fixes exactly these."
   explanations={[
-    'Plain questions are already at 100% from k = 3.',
+    'Plain questions miss nothing: they are at 100% from k = 3.',
     'Paraphrase questions climb from 86% at k = 4 to 100% at k = 8: embeddings are good at meaning.',
     '',
   ]}

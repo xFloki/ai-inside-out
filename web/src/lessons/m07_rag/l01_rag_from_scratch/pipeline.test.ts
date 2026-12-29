@@ -7,6 +7,7 @@ import {
   hitRateRows,
   outcome,
   placeLabels,
+  placeQuestionLabel,
   rankOrder,
   ranks,
   sceneState,
@@ -186,5 +187,28 @@ describe('hitRateRows', () => {
     // A weighted mean of the kinds gives the overall rate back.
     const mean = rows.slice(1).reduce((sum, r) => sum + r.rate * r.n, 0) / rows[0].n;
     expect(mean).toBeCloseTo(rows[0].rate, 3);
+  });
+});
+
+describe('placeQuestionLabel', () => {
+  const bounds = { width: 300, height: 300 };
+  const question = { x: 150, y: 150 };
+  it('stays on the right when nothing is there', () => {
+    expect(placeQuestionLabel(question, [{ x: 50, y: 150 }], [], bounds).x).toBeGreaterThan(150);
+  });
+  it('leaves both sides when links run left and right', () => {
+    const spot = placeQuestionLabel(
+      question,
+      [
+        { x: 50, y: 150 },
+        { x: 250, y: 150 },
+      ],
+      [],
+      bounds,
+    );
+    expect(spot.x).toBe(150);
+  });
+  it('keeps the word inside the map', () => {
+    expect(placeQuestionLabel({ x: 290, y: 150 }, [], [], bounds).x).toBeLessThan(290);
   });
 });
