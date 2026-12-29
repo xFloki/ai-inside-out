@@ -40,7 +40,7 @@ def summarize(correct: np.ndarray, rng: np.random.Generator) -> dict:
     return {"accuracy": float(correct.mean()), "low": low, "high": high, "n": len(correct)}
 
 
-def build(scorers: dict[str, Scorer]) -> dict:
+def build(scorers: dict[str, Scorer], per_token: dict[str, Scorer] | None = None) -> dict:
     """Run every model on the benchmark and compute everything the page shows."""
     rng = seed_everything(SEED)
     questions = build_benchmark()
@@ -78,12 +78,20 @@ def build(scorers: dict[str, Scorer]) -> dict:
         "probs": {key: np.round(p, 3) for key, p in probs.items()},
         "summary": summary,
         "comparisons": comparisons,
+        # The same exam with another scoring rule: log-probability per token.
+        "accuracy_per_token": {
+            key: float(correct_answers(evaluate(scorer, questions), questions).mean())
+            for key, scorer in (per_token or {}).items()
+        },
     }
 
 
 def main() -> None:
     scorers = {key: make_scorer(model_id) for key, model_id, _, _ in MODELS}
-    write_json(LESSON, "results", build(scorers), seed=SEED, digits=4, meta={"kind": "real"})
+    per_token = {key: make_scorer(model_id, per_token=True) for key, model_id, _, _ in MODELS}
+    write_json(
+        LESSON, "results", build(scorers, per_token), seed=SEED, digits=4, meta={"kind": "real"}
+    )
     print(f"Exported data for {LESSON}")
 
 
