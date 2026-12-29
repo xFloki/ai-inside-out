@@ -6,9 +6,7 @@ A language model continues text. This lesson shows what turns that into an assis
 template that flattens the conversation into one token stream with special tokens, and a round
 of fine-tuning on conversations written in that format.
 
-<!-- TODO(scaffold): once `pnpm capture m05_llms/l02_base_to_chat` has run, embed the GIF here:
-![From base model to chat](../../../web/public/media/m05_llms/l02_base_to_chat/PIECE.gif)
--->
+![A chat on the left and the token stream the model reads on the right: each message is appended between markers, the assistant turn is left open, and the model adds one token at a time until it picks the end-of-turn token](../../../web/public/media/m05_llms/l02_base_to_chat/chat-stream.gif)
 
 ## What is here
 

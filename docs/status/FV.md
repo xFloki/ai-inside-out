@@ -1,6 +1,6 @@
 # FV status (visual layer: prose patterns, lesson shell, landing page)
 
-Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 03:15 Europe/Madrid
+Branch: `claude/project-thread-najmzu` · Updated: 2026-12-29 04:45 Europe/Madrid
 
 Started on alejandro's request of 02:42: the site should have life and movement and not read as a
 long column of markdown. FV shares `web/` with FW; the split is below.
@@ -13,7 +13,8 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 | Paper patterns in `web/src/kit/prose/`, gallery `/kit/patterns/`, guide `docs/PATTERNS.md` | done        |
 | Lesson shell: header, what is inside, progress line, section rail (`layouts/Lesson.astro`) | done        |
 | Landing page with a live piece on real GPT-2 data, three ways, piece gallery, palette      | done        |
-| Reference lesson page rebuilt with the patterns                                            | waiting, FW |
+| Reference lesson page rebuilt with the patterns, FW exercises placed, two reviews applied  | done        |
+| Module pages with captured pieces (`lib/films.ts`, `components/FilmThumb.astro`)           | done        |
 | Patterns into the lesson template, conventions and doctor (with FH)                        | not started |
 | Finished lessons brought to the new level (with their blocks)                              | not started |
 
@@ -58,7 +59,14 @@ long column of markdown. FV shares `web/` with FW; the split is below.
 - `web/src/styles/base.css`: one appended section, "Paper patterns".
 - `web/src/kit/prose/index.ts`: appended exports.
 - `web/src/layouts/Lesson.astro`: header, progress line, section rail, next-lesson summary.
+- `web/src/styles/tokens.css`: light `--ink-3` darkened to `#616b77` (4.6:1 on paper; it was 3.7:1).
+- `web/src/styles/base.css`: `pre > code` no longer shrinks twice, so listings are 12 to 14px.
 - `web/src/pages/index.astro`: replaced FW's placeholder (agreed).
+
+## Review of the reference lesson
+
+One round with `lesson-reviewer` (0 must-fix) and `visual-reviewer` (2 must-fix, both fixed: code
+size, sketch labels on phones). Findings inside the three piece components went to FW.
 
 ## Known gaps
 

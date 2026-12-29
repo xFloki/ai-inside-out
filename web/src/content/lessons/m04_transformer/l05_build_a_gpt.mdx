@@ -42,14 +42,16 @@ in many ways, and the model spreads its bet: `I` 12.4%, `T` 12.1%, `W` 11.6%, `A
 prompts into the lab above and you will see these numbers.
 
 Writing is that question in a loop. Pick one character from the probabilities, add it to the
-text, ask again. The lab does this when you press Write.
+text, ask again. The lab does this when you press Write. It first sharpens
+the probabilities a little (temperature 0.8), while the bars show them as the model gave them. The
+[next lesson](../generation/) explains temperature.
 
 Training is the same question on text where the answer is known. Take 128 characters of real
 Shakespeare. At every position the model predicts the next character while the causal mask hides
-the rest, so one window is 128 questions answered at once. The
-
-<Term id="loss">loss</Term> says how surprised the model was by the real answers, and
-<Term id="gradient-descent">gradient descent</Term> turns all 826,368 parameters a little so that it
+the rest, so one window is 128 questions
+answered at once. Each answer is scored by the <Term id="loss">loss</Term>, which says how
+surprised the model was by the character that really came next.
+Then <Term id="gradient-descent">gradient descent</Term> turns all 826,368 parameters a little so that it
 is less surprised next time. Nobody tells the model what a word is, or that names are followed by a
 colon. Everything you see it do comes from that one pressure.
 
@@ -57,11 +59,10 @@ colon. Everything you see it do comes from that one pressure.
 
 Every part was built in the earlier lessons of this module. Here they become one function.
 
-**In.** Each character becomes its id (`R` is 30, `O` is 27) and each id picks a row of the
-
-<Term id="embedding">embedding</Term> table `wte`. The position picks a row of a second table,
-`wpe`, and the two are added. Position $t$ of the
-<Term id="residual-stream">residual stream</Term> starts as
+**In.** Each character becomes its id (`R` is 30, `O` is 27) and each id picks a row of `wte`, the
+token <Term id="embedding">embedding</Term> table. The position picks a row of a second table,
+`wpe`, and the two are added. Position $t$ of
+the <Term id="residual-stream">residual stream</Term> starts as
 
 $$
 \mathbf{x}_t = \text{wte}[c_t] + \text{wpe}[t]
@@ -73,7 +74,10 @@ a vector of 128 numbers that says which character this is and where it sits.
 and adds to it twice, first with attention and then with its <Term id="mlp">MLP</Term>:
 
 $$
-\mathbf{x} \leftarrow \mathbf{x} + \text{Attention}(\text{LN}(\mathbf{x})), \qquad
+\mathbf{x} \leftarrow \mathbf{x} + \text{Attention}(\text{LN}(\mathbf{x}))
+$$
+
+$$
 \mathbf{x} \leftarrow \mathbf{x} + \text{MLP}(\text{LN}(\mathbf{x}))
 $$
 
@@ -82,12 +86,14 @@ position alone. Nothing is ever overwritten, only added, which is why the lab ca
 stream after each of the 8 additions.
 
 **Out.** One last layer normalization, then a matrix with one row per character turns the vector
-at each position into 65 <Term id="logit">logits</Term>, and
-
-<Term id="softmax">softmax</Term> turns those into probabilities:
+at each position into 65 <Term id="logit">logits</Term>. A final
+step, <Term id="softmax">softmax</Term>, turns those into probabilities:
 
 $$
-\mathbf{p}_t = \mathrm{softmax}\big(W_U \, \text{LN}(\mathbf{x}_t)\big), \qquad
+\mathbf{p}_t = \mathrm{softmax}\big(W_U \, \text{LN}(\mathbf{x}_t)\big)
+$$
+
+$$
 \mathcal{L} = -\frac{1}{T} \sum_{t=1}^{T} \log p_t(c_{t+1})
 $$
 
@@ -114,7 +120,7 @@ English is in these numbers.
 ### What training changes
 
 The architecture is the same at step 0 and at step 8,000. Only the numbers differ. Here is the
-same prompt, written with the same random choices, at 9 moments of training.
+same prompt, written with the same random choices and at temperature 0.8, at 9 moments of training.
 
 <TrainingStory client:visible />
 
@@ -143,7 +149,7 @@ attention widely and have no simple description.
 The bars on the right read the stream early, as the lab does in its "if it stopped here" column.
 With the embedding alone the guess is right 10% of the time. After 4 blocks it is right 57% of
 the time. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an
-attention step (2 or 3 points). Attention fetches the evidence, and the MLP turns it into a
+attention step (1 to 3 points). Attention fetches the evidence, and the MLP turns it into a
 better guess.
 
 ## Code
@@ -156,7 +162,7 @@ The model is one class. The forward pass is the three steps above, in the same o
   title="The whole model: embed, run the blocks, read out"
 />
 
-Training repeats five lines 8,000 times. Each step draws 32 windows of 128 characters, so the
+Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, so the
 loss is an average over 4,096 predictions.
 
 <CodeFromRepo
@@ -180,7 +186,7 @@ on the same input.
 
 With real libraries you would not write the model class. Our five numbers are a valid
 configuration of the GPT-2 class in Hugging Face Transformers. `with_transformers.py` copies our
-trained parameters into it and gets the same logits, to within 0.000001.
+trained parameters into it and gets the same logits, to within 0.00001.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/with_transformers.py"
@@ -311,11 +317,12 @@ was already at 2.10. Same model, same data, same 500 steps: what differs?
 ## Go deeper
 
 - Vaswani et al., [_Attention Is All You Need_](https://arxiv.org/abs/1706.03762) (2017). The
-  transformer. A GPT keeps only its decoder half, without the attention to an encoder.
+  transformer. The original has an encoder and a decoder. A GPT is a stack of decoder blocks
+  without the attention to an encoder.
 - Radford et al., _Language Models are Unsupervised Multitask Learners_ (OpenAI, 2019). The GPT-2
   paper: the layout used here, with layer normalization before each sublayer. The sizes of
   GPT-2 small quoted above are from its
-  [model card](https://huggingface.co/openai-community/gpt2).
+  [model card](https://huggingface.co/openai-community/gpt2) and its `config.json`.
 - Andrej Karpathy, [nanoGPT](https://github.com/karpathy/nanoGPT) and the lecture
   [_Let's build GPT: from scratch, in code, spelled out_](https://karpathy.ai/zero-to-hero.html).
   The same model on the same data, built step by step on video.

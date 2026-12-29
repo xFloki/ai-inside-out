@@ -38,7 +38,7 @@
   id="window-questions"
   title="One window of text is nine questions"
   data="real"
-  prompt="Move the slider from step 0 to step 3,000 and watch the cost of each answer fall."
+  prompt="Move the slider from step 0 to step 3,000. Which answers become cheap, and which stay expensive?"
   source="lessons/m05_llms/l01_pretraining/train.py"
   width="text"
   onreset={() => (chosen = 0)}
@@ -54,7 +54,7 @@
           <th scope="col">the model has read</th>
           <th scope="col">next</th>
           <th scope="col" class="num">p(next)</th>
-          <th scope="col" class="num">cost, −ln p</th>
+          <th scope="col" class="num">cost, −ln&nbsp;p</th>
         </tr>
       </thead>
       <tbody>
@@ -146,7 +146,7 @@
   /* The bar and its number sit side by side, so a long bar never runs under the number. */
   .track {
     display: inline-block;
-    width: calc(100% - 6ch);
+    width: calc(100% - 8ch);
     height: 0.9em;
     vertical-align: middle;
     text-align: left;

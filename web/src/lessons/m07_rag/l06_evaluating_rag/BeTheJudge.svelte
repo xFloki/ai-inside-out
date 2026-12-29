@@ -85,16 +85,16 @@
       </ol>
 
       <div>
-        <p class="tag">question</p>
+        <p class="tag">Question</p>
         <p class="question">{item.question}</p>
       </div>
       <div class="pair">
         <div>
-          <p class="tag">the excerpt with the evidence</p>
+          <p class="tag">The excerpt with the evidence</p>
           <p class="text is-excerpt">{item.excerpt}</p>
         </div>
         <div>
-          <p class="tag">answer to check</p>
+          <p class="tag">Answer to check</p>
           <p class="text is-answer">{item.answer}</p>
         </div>
       </div>
@@ -122,7 +122,7 @@
   {/if}
 
   {#snippet readout()}
-    <Readout label="Right verdicts, you" value={judged ? `${myRight} of ${judged}` : '–'} large />
+    <Readout label="Right verdicts, you" value={judged ? `${myRight} of ${judged}` : '–'} />
     <Readout
       label="Right verdicts, judge model"
       value={judged ? `${judgeRight} of ${judged}` : '–'}

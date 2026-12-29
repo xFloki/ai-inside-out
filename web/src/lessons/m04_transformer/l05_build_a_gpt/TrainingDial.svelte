@@ -32,7 +32,7 @@
     </span>
   </div>
 
-  <LossCurve {info} {index} onpick={onchange} />
+  <LossCurve {info} {index} even onpick={onchange} />
 
   <input
     id={uid}

@@ -6,7 +6,7 @@ order: 1
 block: B09
 level: core
 prerequisites: [m04_transformer/l04_transformer_block]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -36,7 +36,7 @@ For each question the model outputs a probability for every one of the 65 charac
 
 At step 0 the model spreads its bets evenly, so each answer gets about $1/65 = 1.5\%$ and costs about $-\ln(1/65) = 4.17$. Move the slider to step 3,000. After `I pray yo` the model now gives `u` a probability of 98.7%, which costs $-\ln 0.987 = 0.01$. The second question stays expensive at every step: after `I` and a space, dozens of verbs can follow, so `p` still gets only 2.7% and costs 3.60. No amount of training fixes that, because the text itself is not predictable there.
 
-The average cost over the nine questions is the <Term id="loss">loss</Term> of this window. <Term id="pretraining">Pretraining</Term> is the search for parameters that make this average small, over every window of a very large text. No person labels anything, which is why it scales to all the text you can collect.
+The average cost over the nine questions is the <Term id="loss">loss</Term> of this window. One window is a noisy measure, so its loss goes up now and then on the way; the average over many windows falls steadily. <Term id="pretraining">Pretraining</Term> is the search for parameters that make this average small, over every window of a very large text. No person labels anything, which is why it scales to all the text you can collect.
 
 ## Inside
 
@@ -47,22 +47,25 @@ One training step has four parts. The run above repeats them 3,000 times.
 **2. A batch of windows.** Each step cuts 32 random windows of 64 tokens out of the training text. The inputs are a window $x_1 \dots x_T$, and the targets are the same window moved one position:
 
 $$
-\text{input } x_1, x_2, \dots, x_T \qquad \text{target } x_2, x_3, \dots, x_{T+1}
+\begin{aligned}
+\text{input } & x_1, x_2, \dots, x_T \\
+\text{target } & x_2, x_3, \dots, x_{T+1}
+\end{aligned}
 $$
 
-For `I pray you` the input is `I pray yo` and the target is ` pray you`. One step therefore asks $32 \times 64 = 2{,}048$ questions at once. The attention mask of the transformer guarantees that the answer to question $t$ only uses tokens 1 to $t$.
+For `I pray you` the input is `I·pray·yo` and the target is `·pray·you`, with `·` for a space. One step therefore asks $32 \times 64 = 2{,}048$ questions at once. The attention mask of the transformer guarantees that the answer to question $t$ only uses tokens 1 to $t$.
 
 **3. The loss scores every answer.** The model turns the batch into <Term id="logit">logits</Term>, one per vocabulary entry at each position. A softmax turns them into probabilities, and the loss is the average cost of the true next tokens, the <Term id="cross-entropy">cross-entropy</Term>:
 
 $$
-\mathcal{L}(\theta) = -\frac{1}{B\,T} \sum_{b=1}^{B} \sum_{t=1}^{T} \ln p_\theta\big(x^{(b)}_{t+1} \mid x^{(b)}_{1}, \dots, x^{(b)}_{t}\big)
+\mathcal{L}(\theta) = -\frac{1}{B\,T} \sum_{b=1}^{B} \sum_{t=1}^{T} \ln p_\theta\big(x^{(b)}_{t+1} \mid x^{(b)}_{\le t}\big)
 $$
 
-This is the average of the last column in the table above, taken over 2,048 rows instead of 9. The loss has landmarks that need no network, and they are the dashed lines in the first piece. A uniform guess costs $\ln 65 = 4.17$. A model that only knows how common each character is reaches 3.35. A table of which character follows which reaches 2.48.
+Here $x^{(b)}_{\le t}$ are the first $t$ tokens of window $b$. This is the average of the last column in the table above, taken over 2,048 rows instead of 9. The loss has landmarks that need no network, and they are the dashed lines in the first piece. A uniform guess costs $\ln 65 = 4.17$. A model that only knows how common each character is reaches 3.35. A table of which character follows which reaches 2.48.
 
 **4. The parameters move.** Backpropagation gives the gradient of the loss with respect to all 354,336 parameters, and the optimizer, AdamW, a version of gradient descent that adapts the step size for each parameter, moves each one a little against its gradient. The <Term id="learning-rate">learning rate</Term> $\eta$ is not constant: it climbs to 0.003 during the first 100 steps, so that the random start does not cause wild updates, and then decays along a cosine to a tenth of that.
 
-Now the opening question has an answer. The run passes the letter-frequency line within 25 steps and the character-pair line by step 150, when a quarter of what it writes are real words, most of them short ones it could hit by chance. To go lower, the model has to use several characters of context, and a few characters of context is what a word is. By step 1,000 the loss on unseen text is 1.83 and 85% of the words are real. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
+Now the opening question has an answer. Count a word as real if it occurs anywhere in the plays, in one sample of 240 characters per checkpoint, about 50 words. A table of character pairs already writes 23% real words by chance, most of them short. The model passes the letter-frequency line within 25 steps and the character-pair line by step 150, and there it is still at that level of chance: 25%. It leaves it by step 300, with 43%, and reaches 85% by step 1,000, when the loss on unseen text is 1.83. To go below the character-pair line it has to use several characters of context, and a few characters of context is what a word is. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
 
 ### What scale changes
 
@@ -108,8 +111,8 @@ The `transformers` library computes the same loss when you pass the tokens as th
 
 - **Comparing losses across tokenizers.** 1.62 is nats per character. A model with subword tokens reports nats per token, and one token covers several characters. The two numbers measure different things.
 - **Expecting the text to improve when the loss does.** The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. The share of real words doubles between steps 300 and 1,000, from 43% to 85%, while the loss moves only from 2.17 to 1.83.
-- **Forgetting the shift.** If the targets are the inputs themselves, the model learns to copy its input. Within about 100 steps the loss is almost zero (0.01) and the model has learned nothing about what comes next.
-- **Taking a pretrained model for an assistant.** This model continues text. Give it a question and it writes more play. Turning a text continuer into something that answers is the subject of the next lesson.
+- **Forgetting the shift.** If the targets are the inputs themselves, the model learns to copy its input. Within about 100 steps the loss is close to zero and the model has learned nothing about what comes next.
+- **Taking a pretrained model for an assistant.** This model continues text. Give it a question and it writes more play. Turning a text continuer into something that answers is the subject of <a href={lessonHref('m05_llms/l02_base_to_chat')}>the next lesson</a>.
 
 ## Check yourself
 

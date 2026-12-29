@@ -44,7 +44,7 @@ The new memory depends on the new character and on the old memory, squeezed betw
 
 <UnrolledSteps client:visible />
 
-The guess for the next character is read from the hidden state alone. In the piece at the top, step through "I have": after "v" the RNN gives "e" 92%, after "e" it gives a space 87%. Inside a word the 64 numbers are enough. After the space that follows, its best guess, "t", gets 16%: nothing on the card says which word comes next.
+The guess for the next character is read from the hidden state alone. In the piece at the top, step through "I have": after "v" the RNN gives "e" 92%, after "e" it gives a space 87%. The second one takes memory: overall, a space follows an "e" only 29% of the time. Near the end of a common word the 64 numbers are often enough. After the space that follows, its best guess, "t", gets 16%: nothing on the card says which word comes next.
 
 ## Inside
 
@@ -64,7 +64,7 @@ Each step back multiplies it by $W_{hh}$ and by the slope of tanh, $1 - h^2$, wh
 
 Multiply by the same kind of factor again and again and the result shrinks or grows exponentially. In the trained RNN of this page the factor is about 0.62 per character. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth. This is the **vanishing gradient**: the network is never told that something far back mattered, so it never learns to keep it.
 
-The chart measures it. **Influence** here is the length of the gradient of one prediction's loss with respect to an earlier character: how strongly that loss reacts to a change there. It is averaged over 200 passages the models did not train on, relative to the character just read.
+The chart measures it. **Influence** here is the length of the gradient of one prediction's loss with respect to an earlier character: how strongly that loss reacts to a change there. The chart shows the geometric mean over 200 passages the models did not train on, relative to the character just read. That describes a typical passage; a few reach much further.
 
 <FadingReach client:visible />
 
@@ -81,9 +81,9 @@ The chart shows what that buys. Up to about 5 characters back the three models a
 
 The GRU's curve is the surprise: it falls almost as fast as the RNN's. Gates make a long memory possible, and training decides whether it is used. Yet the GRU predicts best of the three (the table below), so most of what these small models gain from gates is not long reach.
 
-Back to the first question: after 40 characters, about one part in 130 million of the RNN's first character is left, and one part in 8,700 of the LSTM's. Those are averages. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
+Back to the first question: after 40 characters, about one part in 130 million of the RNN's first character is left, and one part in 8,700 of the LSTM's. Those are typical values. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
 
-**Step 5: the bottleneck.** In 2014, translation systems were built from two recurrent networks: an encoder read the source sentence into its last hidden state, and a decoder wrote the translation from that one vector. A sentence of any length had to fit into a fixed number of values, and in several of those systems long sentences came out worse. The fix was to let the decoder look back at _all_ the encoder's hidden states and take a weighted mix of them at every word. That mechanism is <a href={lessonHref('m04_transformer/l01_attention_intuition')}>attention</a>, and three years later the Transformer kept the attention and dropped the recurrence.
+**Step 5: the bottleneck.** In 2014, translation systems were built from two recurrent networks, a design called **sequence-to-sequence** (seq2seq): an encoder read the source sentence into its last hidden state, and a decoder wrote the translation from that one vector. A sentence of any length had to fit into a fixed number of values, and in several of those systems long sentences came out worse. The fix was to let the decoder look back at _all_ the encoder's hidden states and take a weighted mix of them at every word. That mechanism is <a href={lessonHref('m04_transformer/l01_attention_intuition')}>attention</a>, and three years later the Transformer kept the attention and dropped the recurrence.
 
 ## Code
 
@@ -117,10 +117,10 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
 
 ## Pitfalls
 
-- **An LSTM does not remember forever.** It forgets more slowly. On average, the influence of a character 40 steps back is about a ten-thousandth of the most recent character's.
+- **An LSTM does not remember forever.** It forgets more slowly. Typically, the influence of a character 40 steps back is about a ten-thousandth of the most recent character's.
 - **Gradients can also explode.** If the factor per step is above 1, the gradient grows exponentially and one update wrecks the weights. The standard fix is **gradient clipping**: when the gradient is longer than a limit (1.0 in `train.py`), scale it down to that limit.
 - **The fill in the top piece is relative.** A character at 100% is the most influential one for that guess, not an important one in absolute terms. When the model is nearly sure of its guess, and right, all influences are small.
-- **A hidden unit rarely has a meaning you can name.** Turn on "Point out the space unit": the RNN's unit 12 averages −0.90 right after a space and +0.43 elsewhere, where it varies a lot. Nobody asked for that. Most of the other 63 rows have no such reading.
+- **A hidden unit rarely has a meaning you can name.** Turn on "Point out the space unit": the RNN's unit 12 averages −0.90 right after a space and +0.43 elsewhere, where it varies a lot. Nobody asked for that. But it is only the clearest of 13 units that react to spaces, so no single row is "the" space detector, and most rows have no such reading at all.
 - **More parameters did not decide this comparison.** The GRU has fewer than the LSTM and a slightly lower loss here. With one training run each, a difference of 0.016 is not evidence for either.
 
 ## Check yourself
@@ -156,18 +156,18 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
 <Quiz
   client:visible
   id="sequences-comma"
-  question="In the piece at the top, choose the LSTM and step to the comma after “daughter” (18 characters read). Which character has the strongest influence on the next guess?"
+  question="In the piece at the top, choose the LSTM and step to the comma after “daughter” (18 characters read). Compared with the RNN at the same place, what happens to the first character of the line?"
   options={[
-    'The comma it just read',
-    'The “I” at the very start of the line',
-    'The “d” of “daughter”',
+    'Nothing: it has faded in both',
+    'It goes from no influence to the strongest of all',
+    'It counts a little in both',
   ]}
   answer={1}
-  explain="The first character is at 100%, and 14 of the 18 characters count. Switch to the RNN at the same place: the first character is at 0%. A plausible reading, not tested here: after a comma the line might end, and to judge that the LSTM keeps track of how long the line has run, which started at the first character."
+  explain="In the RNN the “I” is at 0%. In the LSTM it is at 100%, just ahead of the comma (96%), and 14 of the 18 characters count. A plausible reading, not tested here: after a comma the line might end, and to judge that the LSTM keeps track of how long the line has run, which started at the first character."
   explanations={[
-    'For the RNN, yes. The LSTM at this position reaches all the way back.',
+    'In the RNN it has faded. Switch to the LSTM and look at the fill of the first tile.',
     '',
-    'It counts, but the fill of the first character is stronger.',
+    'Hover the first tile: 0% of the strongest in the RNN, 100% in the LSTM.',
   ]}
 />
 

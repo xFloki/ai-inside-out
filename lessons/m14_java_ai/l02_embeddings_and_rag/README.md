@@ -19,7 +19,7 @@ Under `src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/`:
 | `Runbook.java`           | Loads `runbook.md` (13 sections about a service that does not exist) and cuts it into chunks     |
 | `Embedder.java`          | The interface: text in, `float[]` out                                                            |
 | `WordCountEmbedder.java` | An embedder without a model: counts words, so it only matches equal words                        |
-| `MiniLmEmbedder.java`    | `all-MiniLM-L6-v2` with 8-bit weights, run by ONNX Runtime inside the JVM                        |
+| `MiniLmEmbedder.java`    | `all-MiniLM-L6-v2` (Apache-2.0) with 8-bit weights, run by ONNX Runtime inside the JVM                        |
 | `VectorStore.java`       | A list of vectors and a search that scores every one                                             |
 | `Rag.java`               | Search, build the prompt, ask the model                                                          |
 | `WithLangChain4j.java`   | The same pipeline with an `InMemoryEmbeddingStore` and a content retriever                       |
@@ -27,7 +27,7 @@ Under `src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/`:
 | `RunbookReader.java`     | The questions, and the scripted stand-in for the model                                           |
 | `Demo.java`, `Export.java` | Print every question; write the page's data                                                    |
 
-The tests are in `src/test/java`: 19 of them, including both libraries, the score scale of each
+The tests are in `src/test/java`: 21 of them, including both libraries, the score scale of each
 library (`ScoreScaleTest`) and the page's exercise (`MinScoreExerciseTest`).
 
 ## Run it
@@ -52,7 +52,7 @@ How do I undo a bad release?
   MiniLM 0.35  Rolling back
   answer Run `larkctl undo`. It takes about 90 seconds and does not revert database migrations.
 What does LK-207 mean?
-  words  0.38  Error LK-207
+  words  0.39  Error LK-207
   MiniLM 0.49  Error LK-207
   answer A request waited 3 seconds for a database connection and got none. Usually a slow report query is holding one.
 The service ran out of RAM. Where do I find a snapshot?
@@ -103,4 +103,6 @@ higher than the best score of a question that does (0.21), so no minimum score s
 
 - [LangChain4j: RAG](https://docs.langchain4j.dev/tutorials/rag/)
 - [Spring AI: Retrieval Augmented Generation](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
+- [all-MiniLM-L6-v2 model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+- Patrick Lewis et al., [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) (2020)
 - [RAG from scratch](../../m07_rag/l01_rag_from_scratch/README.md), the same idea in Python over a larger document
