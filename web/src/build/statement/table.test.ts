@@ -107,6 +107,30 @@ describe('reading a statement', () => {
     ]);
   });
 
+  it('reads amounts with the currency attached', () => {
+    expect(readAmounts(['-34,20EUR', '1.200,00EUR'])).toEqual([-34.2, 1200]);
+  });
+
+  it('goes by the name of the column that holds the shop', () => {
+    const text = (raw: string) => read(raw).map((e) => e.text);
+    expect(
+      text(
+        'Type,Product,Started Date,Description,Amount,Fee\nCARD_PAYMENT,Current account,2026-09-01 10:00:00,Lidl,-12.10,0.00\nCARD_PAYMENT,Current account,2026-09-02 10:00:00,Bar Koi,-3.10,0.00',
+      ),
+    ).toEqual(['Lidl', 'Bar Koi']);
+    expect(
+      text(
+        'Buchungsdatum;Zahlungsempfänger*in;Verwendungszweck;Betrag\n01.09.26;LIDL;VISA Debitkartenumsatz vom 31.08.2026;-12,10\n02.09.26;BAR KOI;VISA Debitkartenumsatz vom 01.09.2026;-3,10',
+      ),
+    ).toEqual(['LIDL', 'BAR KOI']);
+  });
+
+  it('does not take the bank’s own categories for answers', () => {
+    const card =
+      'Date,Description,Category,Amount\n9/1/2026,WHOLE FOODS,Groceries,-20.00\n9/2/2026,CITY CAB,Travel,-8.00';
+    expect(read(card).map((e) => e.category)).toEqual([null, null]);
+  });
+
   it('loses no row without saying so', () => {
     const table = parseTable(
       'Date;Description;Amount;Note\n1/9/2026;RENT;-500\n2/9/2026;;-90;x\n3/9/2026;CAFE;-3;y\n4/9/2026;PARIS; TEXAS DINER;-20;z\n5/9/2026;BAR;-4;',
@@ -124,6 +148,7 @@ describe('reading a statement', () => {
     const key = (text: string, amount = -1) =>
       shopOf({ date: '', text, amount, category: null }).key;
     expect(key('CARD 4471 CAFE LUNA')).toBe(key('Card 9921 Cafe Luna'));
+    expect(key('COMPRA 5540XXXX1234 LIDL')).toBe(key('COMPRA 5540XXXX9876 LIDL'));
     expect(key('PAYPAL *SPOTIFY')).not.toBe(key('PAYPAL *IKEA'));
     expect(key('TRANSFER 20-11-33')).not.toBe(key('TRANSFER J.SMITH'));
     expect(key('TRANSFER 20-11-33', -700)).not.toBe(key('TRANSFER 20-11-33', 900));
@@ -153,6 +178,7 @@ describe('reading a statement', () => {
     const plain = entries.map(({ by, ...e }) => (by === 'you' ? e : { ...e, category: null }));
     expect(read(toCsv(entries))).toEqual(plain);
     expect(read(toCsv(entries, '\t'))).toEqual(plain);
+    expect(read(toCsv(entries, ';', true))).toEqual(plain);
   });
 
   it('writes no text a spreadsheet would run as a formula', () => {

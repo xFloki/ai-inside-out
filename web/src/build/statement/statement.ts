@@ -505,6 +505,11 @@ const guessing: BuildStep<StatementStageSpec> = {
         right: true,
         say: `It sorts. Each square is one of the lines that nobody sorted, from the most sure to the least. Move “Sure enough”: above it the program decides, below it the line is yours.`,
       };
+    if (pairs.every(([a, b]) => typeof a === 'number' && typeof b === 'string'))
+      return {
+        right: false,
+        say: 'The two are swapped. The category comes first: `return best, sure`.',
+      };
     const alphabet = Object.keys(tally(TINY)).sort().at(-1);
     const known: [boolean, string][] = [
       [
@@ -557,6 +562,9 @@ const guessing: BuildStep<StatementStageSpec> = {
 const QUEUE = ['CAFE LUNA', 'FRESCO MARKET', 'MARKET CAFE', 'LUNA CAFE CENTRAL'];
 const bySure = [...QUEUE].sort((a, b) => guessOf(a)[1] - guessOf(b)[1]);
 
+/** The right line first, then up and down: comparing only with the line before picks another. */
+const MIXED = [0, 3, 1, 2].map((i) => bySure[i]);
+
 const asking: BuildStep<StatementStageSpec> = {
   id: '5',
   short: 'Ask',
@@ -603,13 +611,17 @@ const asking: BuildStep<StatementStageSpec> = {
       a: 'Yes. It loves odd lines, and one that you will never see again teaches nothing about the rest. Real systems often mix unsure lines with typical ones.',
     },
   ],
-  data: { examples: EXAMPLES, tiny: TINY, queue: QUEUE },
-  calls: ['next_question(queue, learn(tiny))', 'next_question(queue[::-1], learn(tiny))'],
+  data: { examples: EXAMPLES, tiny: TINY, queue: QUEUE, mixed: MIXED },
+  calls: [
+    'next_question(queue, learn(tiny))',
+    'next_question(queue[::-1], learn(tiny))',
+    'next_question(mixed, learn(tiny))',
+  ],
   watch: 'next_question(queue, learn(tiny))',
   stage: 'ask',
   check(result, code) {
-    const [got, back] = this.calls.map((c) => value(result, c));
-    if (got === bySure[0] && back === bySure[0])
+    const [got, back, mixed] = this.calls.map((c) => value(result, c));
+    if (got === bySure[0] && back === bySure[0] && mixed === bySure[0])
       return {
         right: true,
         say: 'Now it chooses its own questions. The picture lets your code ask about the made-up statement, one line at a time, next to someone who sorts it from the top. Then scroll down: the tool below runs your five functions on a real statement.',
@@ -626,6 +638,14 @@ const asking: BuildStep<StatementStageSpec> = {
       [
         got === QUEUE[0] && back === QUEUE.at(-1),
         'It always asks about the first line. Compare `sure` with `lowest` inside the loop, and if it is lower, change `pick`. If you did, check that the `return` is not inside the loop.',
+      ],
+      [
+        got === QUEUE.at(-1) && back === QUEUE[0] && /lowest\s*=\s*sure/.test(code),
+        'It always ends with the last line. Change `pick` only inside the `if`, and give back `pick` at the end, not `line`.',
+      ],
+      [
+        got === bySure[0] && back === bySure[0],
+        'It works in two of my three tries. In the third it compares each line only with the one before. Store `lowest = sure` inside the `if`, so that it keeps the lowest of all.',
       ],
       [
         got === QUEUE.at(-1) && back === QUEUE[0],

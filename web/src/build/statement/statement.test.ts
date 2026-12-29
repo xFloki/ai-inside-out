@@ -82,6 +82,11 @@ describe('the exercise', () => {
       '        if n > 0:\n            chance = chance * share',
       /never seen/,
     ],
+    ['4', 'return best, sure', 'return sure, best', /swapped/],
+    ['4', 'key=scores.get', 'key=scores', /Did you mean its `.get`/],
+    ['5', 'return pick', 'return line', /give back `pick`/],
+    ['5', '            lowest = sure', '        lowest = sure', /only with the one before/],
+    ['5', 'best, sure = guess', 'sure = guess', /a list or a pair/],
     ['4', 'sum(scores.values())', 'sum(scores.values()) // 0.001 / 1000', /and yours gives/],
     [
       '4',
@@ -201,6 +206,10 @@ describe('what the texts claim', () => {
     const told = attempt('2', steps[1].solution).result.frames.map(tellFrame);
     expect(told).not.toContain('This line did not finish.');
     expect(told.find((t) => t.includes('seen[word]'))).toMatch(/keeps 1 in `seen\[word\]`/);
+  });
+
+  it('answers before anything is written, which is how step 1 opens', () => {
+    expect(run({ given: GIVEN, pieces: [], data: {} })).toMatchObject({ ok: true });
   });
 
   it('says whether an if was true', () => {

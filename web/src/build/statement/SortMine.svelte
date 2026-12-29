@@ -45,19 +45,37 @@
 
   /** `old`: from a file this tool wrote before. Such a line teaches, and is not new spending. */
   type Line = Entry & { order: number; old: boolean };
+  const idOf = (e: Entry) => `${e.date}|${e.text}|${e.amount}`;
   const read = $derived(
     sources.map((s) =>
       readEntries(s.table, s.columns).map((e) => ({ ...e, old: s.columns.by !== null })),
     ),
   );
-  const entries = $derived<Line[]>(read.flat().map((e, order) => ({ ...e, order })));
+  /** Lines of an old file that a new one brings again: they teach, and are counted once. */
+  const repeated = $derived.by(() => {
+    const fresh = new Map<string, number>();
+    for (const e of read.flat()) if (!e.old) fresh.set(idOf(e), (fresh.get(idOf(e)) ?? 0) + 1);
+    return new Set(
+      read.flat().filter((e) => {
+        const left = e.old ? (fresh.get(idOf(e)) ?? 0) : 0;
+        if (left) fresh.set(idOf(e), left - 1);
+        return left > 0;
+      }),
+    );
+  });
+  const everything = $derived<Line[]>(read.flat().map((e, order) => ({ ...e, order })));
+  const entries = $derived(everything.filter((_, i) => !repeated.has(read.flat()[i])));
   const onlyOld = $derived(entries.every((e) => e.old));
 
   /** Per file: what was read, so that a wrong column shows before the first question. */
   const reading = $derived(
     read.map((lines, i) => {
-      const id = (e: Entry) => `${e.date}|${e.text}|${e.amount}`;
-      const before = new Set(read.slice(0, i).flat().map(id));
+      const before = new Set(
+        read
+          .filter((r, k) => k < i && r[0]?.old === lines[0]?.old)
+          .flat()
+          .map(idOf),
+      );
       const sum = (sign: number) =>
         lines.reduce((n, e) => n + Math.max(0, sign * (e.amount ?? 0)), 0);
       return {
@@ -65,7 +83,8 @@
         lines: lines.length,
         spent: sum(-1),
         into: sum(1),
-        again: lines.filter((e) => before.has(id(e))).length,
+        again: lines.filter((e) => before.has(idOf(e))).length,
+        amounts: lines.some((e) => e.amount !== null),
         unread: sources[i].table.unread,
         first: lines.slice(0, 3),
       };
@@ -156,7 +175,7 @@
   let groups = $state.raw<Group[]>([]);
   let answers = $state.raw<Record<string, string>>({});
   /** The questions answered here, in order, for "Undo". */
-  let given = $state.raw<string[]>([]);
+  let given = $state.raw<{ key: string; before: string | undefined }[]>([]);
   let skipped = $state.raw<string[]>([]);
   /** Shops the person has split: each way of writing them is then its own question. */
   let split = $state.raw<string[]>([]);
@@ -178,9 +197,23 @@
     try {
       const all = new Map<string, Group>();
       const found: Record<string, string> = {};
+      // Two answers under one name in an old file: the person had taken that shop apart.
+      const said = new Map<string, string>();
+      const apart = new Set(split);
+      for (const e of everything) {
+        if (!e.category) continue;
+        const { key } = shopOf(e);
+        if (said.has(key) && said.get(key) !== e.category) apart.add(key);
+        said.set(key, e.category);
+      }
+      const keyOf = (e: Entry) => {
+        const { key } = shopOf(e);
+        return apart.has(key) ? `${key} = ${e.text}` : key;
+      };
+      for (const e of everything) if (e.category) found[keyOf(e)] = e.category;
       for (const e of entries) {
         const shop = shopOf(e);
-        const key = split.includes(shop.key) ? `${shop.key} = ${e.text}` : shop.key;
+        const key = keyOf(e);
         const group = all.get(key) ?? {
           key,
           pieces: shop.pieces,
@@ -191,7 +224,6 @@
         group.entries.push(e);
         if (e.text !== group.text && !group.also.includes(e.text)) group.also.push(e.text);
         all.set(key, group);
-        if (e.category) found[key] = e.category;
       }
       groups = [...all.values()].sort((a, b) => b.entries.length - a.entries.length);
       answers = { ...found, ...answers };
@@ -226,9 +258,14 @@
     // Who paid you says nothing about where a transfer of yours went, so the two are kept apart.
     const isIn = (g: Group) => (g.entries[0].amount ?? 0) > 0;
     const about = (side: Group[]) =>
-      evidence(side.map((g) => ({ words: g.pieces, category: answers[g.key] })));
-    const proofIn = about(known.filter(isIn));
-    const proofOut = about(known.filter((g) => !isIn(g)));
+      evidence(
+        side
+          .filter((g) => answers[g.key])
+          .map((g) => ({ words: g.pieces, category: answers[g.key] })),
+        side.map((g) => g.pieces),
+      );
+    const proofIn = about(groups.filter(isIn));
+    const proofOut = about(groups.filter((g) => !isIn(g)));
     const next: Record<string, Guess> = {};
     for (const part of chunks(rest, size)) {
       const got = await py.draw({
@@ -279,14 +316,15 @@
   }
   function answer(key: string, category: string) {
     if (working) return;
-    given = [...given.filter((k) => k !== key), key];
+    given = [...given, { key, before: answers[key] }];
     answers = { ...answers, [key]: category };
     again();
   }
   function undo() {
     if (working) return;
-    const { [given.at(-1)!]: _, ...rest } = answers;
-    answers = rest;
+    const { key, before } = given.at(-1)!;
+    const { [key]: _, ...rest } = answers;
+    answers = before === undefined ? rest : { ...rest, [key]: before };
     given = given.slice(0, -1);
     again();
   }
@@ -356,10 +394,12 @@
     now.rows
       .flatMap((r) => r.entries.map((e) => ({ ...e, category: r.category, by: r.by })))
       .sort((a, b) => a.order - b.order);
+  /** Whether this person's spreadsheet writes 3,20. */
+  const comma = (1.5).toLocaleString(navigator.language).includes(',');
   let copied = $state('');
   async function copyRows() {
     try {
-      await navigator.clipboard.writeText(toCsv(sorted(), '\t'));
+      await navigator.clipboard.writeText(toCsv(sorted(), '\t', comma));
       copied = 'Copied. Paste them into a spreadsheet.';
     } catch {
       copied = 'This browser did not let me copy.';
@@ -367,7 +407,9 @@
   }
   function download() {
     const rows = sorted();
-    const url = URL.createObjectURL(new Blob(['\ufeff' + toCsv(rows)], { type: 'text/csv' }));
+    const url = URL.createObjectURL(
+      new Blob(['\ufeff' + toCsv(rows, comma ? ';' : ',', comma)], { type: 'text/csv' }),
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = 'sorted-statement.csv';
@@ -424,6 +466,11 @@
             {euros(r.into)} came in.
             {#if reading.length > 1}
               <button type="button" class="plain" onclick={() => removeFile(i)}>Remove it</button>
+            {/if}
+            {#if !r.amounts}
+              <p class="problem">
+                I found no amounts in this file. Open the line below and choose the column.
+              </p>
             {/if}
             {#if r.again}
               <p class="problem">
@@ -669,8 +716,9 @@
           />
         </div>
         <p class="tag foot-note">
-          It decides alone when it is sure enough and has seen most of the words that set a line
-          apart. The file you download remembers which answers were yours.
+          It decides alone when it is sure enough and has already seen the rarest word of the line,
+          usually the shop’s name, in that category. The file you download remembers which answers
+          were yours.
         </p>
       {/if}
     {/if}

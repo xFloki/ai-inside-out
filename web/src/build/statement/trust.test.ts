@@ -17,17 +17,21 @@ interface Shop {
   times: number;
 }
 
-it('does not back a guess about words it has never seen', () => {
-  const proof = evidence([
+it('does not back a guess about a name it has never seen', () => {
+  const told = [
     { words: ['card', 'cafe'], category: 'Eating out' },
-    { words: ['card', 'market'], category: 'Groceries' },
     { words: ['card', 'pharmacy'], category: 'Health' },
-  ]);
-  expect(proof.backs(['debit', 'rent', 'flat'], 'Health')).toBe(false);
+    { words: ['direct', 'debit', 'sepa', 'energy'], category: 'Home' },
+  ];
+  const netflix = ['direct', 'debit', 'sepa', 'netflix'];
+  const shops = [...told.map((t) => t.words), netflix, ['card', 'pharmacy', 'plaza'], ['card']];
+  const proof = evidence(told, shops);
+  // Three of its four words are known under Home, and none of them is the name.
+  expect(proof.backs(netflix, 'Home')).toBe(false);
   expect(proof.backs(['card'], 'Health')).toBe(false);
-  expect(proof.backs(['card', 'pharmacy', '4b', 'plaza'], 'Health')).toBe(false);
+  expect(proof.backs(['card', 'pharmacy', 'plaza'], 'Health')).toBe(false);
   expect(proof.backs(['card', 'pharmacy'], 'Health')).toBe(true);
-  expect(evidence([{ words: ['cafe'], category: 'Fun' }]).enough).toBe(false);
+  expect(evidence(told.slice(0, 2), shops).backs(['card', 'pharmacy'], 'Health')).toBe(false);
 });
 
 /** Statements whose lines end in a town, which many shops share. The hard case for a guess. */
@@ -59,9 +63,47 @@ function withTowns(seed: number) {
   );
 }
 
+/** A short Spanish statement, where the bank's own words are longer than the shop's name. */
+function withBankWords(seed: number) {
+  const rng = createRng(seed);
+  const shops: Record<string, string> = {
+    MERCADONA: 'Groceries',
+    LIDL: 'Groceries',
+    'PANADERIA LOPEZ': 'Groceries',
+    'BAR MANOLO': 'Eating out',
+    TELEPIZZA: 'Eating out',
+    REPSOL: 'Transport',
+    RENFE: 'Transport',
+    'FARMACIA SOL': 'Health',
+    'CINES YELMO': 'Fun',
+    IKEA: 'Home',
+  };
+  const bills: Record<string, string> = {
+    'RECIBO DOMICILIADO SEPA IBERDROLA CLIENTES': 'Home',
+    'RECIBO DOMICILIADO SEPA NETFLIX': 'Fun',
+    'RECIBO DOMICILIADO SEPA GIMNASIO METROPOLITAN': 'Health',
+    'TRANSFERENCIA A FAVOR DE MARIA PEREZ ALQUILER': 'Home',
+    'TRANSFERENCIA A FAVOR DE JUAN LOPEZ': 'Fun',
+    'BIZUM ENVIADO A ANA': 'Fun',
+    'BIZUM ENVIADO A LUIS GARCIA': 'Eating out',
+  };
+  const cards = Object.entries(shops).flatMap(([shop, category]) =>
+    Array.from({ length: Math.floor(rng() * 5) }, () => ({
+      text: `COMPRA TARJ. 5540XXXXXXXX${1000 + Math.floor(rng() * 9000)} ${shop} MADRID`,
+      category,
+    })),
+  );
+  const all = [...cards, ...Object.entries(bills).map(([text, category]) => ({ text, category }))];
+  return all
+    .map((l) => ({ l, at: rng() }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ l }) => l);
+}
+
 it.each([
-  ['the usual made-up statements', makeSample, 0.9],
+  ['the usual made-up statements', makeSample, 0.95],
   ['lines that end in a town', withTowns, 1],
+  ['lines with more bank than shop', withBankWords, 1],
 ])(
   'never decides wrongly on %s',
   async (_, make, most) => {
@@ -98,7 +140,10 @@ it.each([
         const left = [...rest];
         const texts = left.map((s) => s.text);
         const guesses = draw({ s: ['sort_all', [[examples, texts]]] }).s[0] as [string, number][];
-        const proof = evidence(answered);
+        const proof = evidence(
+          answered,
+          [...shops.values()].map((s) => s.words),
+        );
         const alone = left.filter(
           (s, i) => guesses[i][1] >= 0.5 && proof.backs(s.words, guesses[i][0]),
         );

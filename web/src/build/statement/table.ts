@@ -20,7 +20,7 @@ export interface Columns {
   /** Card statements often write a purchase without a minus. Then every amount changes its sign. */
   flip: boolean;
   date: number | null;
-  /** A column this tool wrote before. Its values count as answers. */
+  /** A column this tool wrote before. A bank's own categories are not the person's answers. */
   category: number | null;
   /** Who chose that category. Only the person's own choices are answers. */
   by: number | null;
@@ -79,7 +79,7 @@ const DATES = [
 ];
 const isDate = (c: string) => DATES.some((d) => d.test(c));
 const CURRENCY =
-  /\p{Sc}|\b(EUR|USD|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|CAD|AUD|NZD|MXN|ARS|CLP|COP|BRL|JPY|INR)\b/giu;
+  /\p{Sc}|(?<!\p{L})(EUR|USD|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|CAD|AUD|NZD|MXN|ARS|CLP|COP|BRL|JPY|INR)(?!\p{L})/giu;
 const bare = (c: string) =>
   c
     .replace(CURRENCY, '')
@@ -94,6 +94,8 @@ const share = (rows: string[][], i: number, test: (c: string) => boolean) => {
   const full = rows.map((r) => r[i] ?? '').filter(Boolean);
   return full.length ? full.filter(test).length / full.length : 0;
 };
+
+const filledIn = (rows: string[][], i: number) => rows.filter((r) => r[i]).length / rows.length;
 
 export function parseTable(raw: string): Table | null {
   const text = raw.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
@@ -137,6 +139,12 @@ const MONEY_OUT =
 const AMOUNT =
   /amount|importe|betrag|umsatz|montant|importo|bedrag|monto|cantidad|valor|value|total/i;
 const NOT_AMOUNT = /balance|saldo|solde|\bid\b|\bref|number|n[úu]mero|konto|account|iban/i;
+/** The shop's name is best, then what the bank calls the description, then a note. */
+const TEXT = [
+  /payee|merchant|empf[äa]nger|partner name|counter ?party|beneficiar|^name$/i,
+  /descri|concepto|detail|libell|omschrijving|narrative/i,
+  /memo|reference|verwendungszweck|buchungstext/i,
+];
 const CATEGORY = /^(category|categor[ií]a|kategorie|cat[ée]gorie)$/i;
 const OUT = /^(s|d|dr|soll|debit|debe|cargo)$/i;
 const IN = /^(h|c|cr|haben|credit|haber|abono)$/i;
@@ -144,8 +152,8 @@ const IN = /^(h|c|cr|haben|credit|haber|abono)$/i;
 /** The most likely job of each column. Null if no column holds text. */
 export function guessColumns({ names, rows }: Table): Columns | null {
   const all = names.map((_, i) => i);
-  const category = all.find((i) => CATEGORY.test(names[i])) ?? null;
   const by = names.indexOf(BY) < 0 ? null : names.indexOf(BY);
+  const category = all.find((i) => CATEGORY.test(names[i])) ?? null;
   const date = all.find((i) => share(rows, i, isDate) > 0.7) ?? null;
   const way =
     all.find((i) => i !== category && share(rows, i, (c) => OUT.test(c) || IN.test(c)) > 0.95) ??
@@ -176,12 +184,25 @@ export function guessColumns({ names, rows }: Table): Columns | null {
     }
 
   const size = (i: number) => rows.reduce((sum, r) => sum + letters(r[i] ?? ''), 0) / rows.length;
-  const text = all
+  const texts = all
     .filter((i) => ![category, by, date, way].includes(i) && !numbers.includes(i))
     .filter((i) => share(rows, i, isDate) < 0.7)
-    .sort((a, b) => size(b) - size(a))[0];
-  if (text === undefined || size(text) < 2) return null;
-  const guess = { text, amount, moneyIn, way, date, category, by, flip: false };
+    .filter((i) => size(i) >= 2)
+    .sort((a, b) => size(b) - size(a));
+  const full = texts.filter((i) => filledIn(rows, i) > 0.7);
+  const named = TEXT.map((name) => full.find((i) => name.test(names[i])));
+  const text = named.find((i) => i !== undefined) ?? texts[0];
+  if (text === undefined) return null;
+  const guess = {
+    text,
+    amount,
+    moneyIn,
+    way,
+    date,
+    by,
+    flip: false,
+    category: by === null ? null : category,
+  };
   // Most lines of a statement are money that left. This tool's own files already have it right.
   const known = readEntries({ names, rows, unread: [] }, guess).map((e) => e.amount ?? 0);
   const onlyIn = amount !== null && MONEY_IN.test(names[amount]);
@@ -224,7 +245,7 @@ export function readEntries({ rows }: Table, columns: Columns): Entry[] {
     date: date === null ? '' : r[date],
     text: (r[text] ?? '').replace(/\s+/g, ' ') || '(no description)',
     amount: amounts[i] ?? null,
-    category: (category !== null && (by === null || r[by] === 'you') && r[category]) || null,
+    category: (category !== null && by !== null && r[by] === 'you' && r[category]) || null,
   }));
 }
 
@@ -236,7 +257,9 @@ export function shopOf({ text, amount }: Entry): { key: string; pieces: string[]
   const pieces = text
     .toLowerCase()
     .split(/\s+/)
-    .filter((w) => /\p{L}/u.test(w));
+    .filter((w) => /\p{L}/u.test(w))
+    // Card and reference numbers change; "3b" and "4a" are not worth two questions.
+    .map((w) => w.replace(/\d+/g, '#'));
   const kept = pieces.length ? pieces : [text.toLowerCase()];
   return { key: `${kept.join(' ')}${(amount ?? 0) > 0 ? ' (in)' : ''}`, pieces: kept };
 }
@@ -244,16 +267,19 @@ export function shopOf({ text, amount }: Entry): { key: string; pieces: string[]
 /** A cell as CSV. A text that starts like a formula gets a quote mark, so a spreadsheet leaves it. */
 const cell = (v: string) => {
   const safe = /^[=+@-]/.test(v) ? `'${v}` : v;
-  return /[",\t\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  return /[",;\t\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 };
 export type SortedEntry = Entry & { by: 'you' | 'program' | null };
-/** With a tab as the separator, the rows can be pasted into a spreadsheet. */
-export function toCsv(entries: readonly SortedEntry[], separator = ','): string {
+/**
+ * With a tab as the separator, the rows can be pasted into a spreadsheet. `comma` writes 3,20, for
+ * the countries whose spreadsheets read 3.20 as a text or a date.
+ */
+export function toCsv(entries: readonly SortedEntry[], separator = ',', comma = false): string {
   const rows = entries.map((e) =>
     [
       cell(e.date),
       cell(e.text),
-      e.amount === null ? '' : String(e.amount),
+      e.amount === null ? '' : comma ? String(e.amount).replace('.', ',') : String(e.amount),
       cell(e.category ?? ''),
       e.by ?? '',
     ].join(separator),
