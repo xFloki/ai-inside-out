@@ -176,7 +176,7 @@ It passes the slope on.
 It shrinks the slope, by $1 - a^2 = 0.41997$.
 
 <Fragment slot="visual">
-  <Formula tex={String.raw`\kgrad{\frac{\partial \mathcal{L}}{\partial z}} = 0.41997 \cdot (-3.5232) = -1.4796`} />
+  <Formula tex={String.raw`\begin{aligned} \kgrad{\frac{\partial \mathcal{L}}{\partial z}} &= 0.41997 \cdot (-3.5232) \\ &= -1.4796 \end{aligned}`} />
 </Fragment>
 </WalkStep>
 <WalkStep title="The sums">
@@ -367,7 +367,7 @@ The code then works on every formula in which no value is used twice, and silent
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two slopes, 5 and 3, arrive at the same value. Added they make 8; overwritten, one is lost">
-    <circle class="f-token" cx="110" cy="65" r="17" /><text x="110" y="106" text-anchor="middle">x</text>
+    <circle class="f-param" cx="110" cy="65" r="17" /><text x="110" y="106" text-anchor="middle">x</text>
     <path class="s-grad" data-draw="fade" d="M240 30 134 58M143 50 134 58 145 62M240 100 134 72M145 68 134 72 143 80" />
     <text x="250" y="34">5</text><text x="250" y="106">3</text><text class="strong" x="290" y="70">5 + 3 = 8</text>
   </Sketch>
@@ -391,6 +391,7 @@ Compare it with the nudge method on a few random inputs. The two should agree to
   <Sketch viewBox="0 0 400 130" alt="A curve with a tangent line, and two nearby points whose connecting line has the same slope">
     <path class="ink" data-draw="stroke" pathLength="1" d="M60 20C110 120 190 130 340 30" />
     <path class="s-grad" data-draw="fade" style="--i: 1" d="M210 112 340 38" /><circle class="f-param" cx="256" cy="84" r="6" /><circle class="f-param" cx="300" cy="58" r="6" />
+  <text x="76" y="24">loss</text><text x="264" y="112">nudge the weight</text>
   </Sketch>
 </Fragment>
 </Tile>

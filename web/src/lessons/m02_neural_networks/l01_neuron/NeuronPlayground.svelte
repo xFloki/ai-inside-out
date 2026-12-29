@@ -212,7 +212,7 @@
   const fmtOut = (v: number) => fmt(v, activation === 'step' ? 0 : 2);
   const edgeWidth = (weight: number) => 1 + (Math.abs(weight) / W_MAX) * 4;
   const prompt =
-    'Choose AND and drag the blue arrow until all four points are right. Then try the same with XOR.';
+    'Choose AND (1 only when both inputs are 1) and drag the blue arrow until all four points are right. Then try XOR (1 when exactly one is).';
 </script>
 
 <Piece

@@ -33,7 +33,7 @@ import Activations from '@lessons/m02_neural_networks/l01_neuron/Activations.sve
 import XorByHand from '@lessons/m02_neural_networks/l01_neuron/XorByHand.svelte';
 
 Every network in this course, from a digit reader to a language model, is built out of one small
-part repeated millions of times. What can a single one of those parts decide, and what can it
+part repeated many times. What can a single one of those parts decide, and what can it
 never decide?
 
 <NeuronPlayground client:visible />
@@ -166,7 +166,7 @@ None of them moves the line. The line is where $z = 0$, and that is fixed by the
 
 ### One neuron can learn, up to a point
 
-You found weights for AND, which outputs 1 only when both inputs are 1, by dragging. A neuron can also find them itself. The perceptron rule looks at one point at a time. If the neuron says 0 and the target is 1, add the point to the weights and 1 to the bias. If it says 1 and the target is 0, subtract them. Each correction moves the line toward the point it got wrong.
+You found weights for AND, which outputs 1 only when both inputs are 1, by dragging. A neuron can also find them itself. The perceptron rule looks at one point at a time. If the neuron says 0 and the target is 1, add the point to the weights and 1 to the bias. If it says 1 and the target is 0, subtract them. Each correction pushes the weighted sum at that point in the right direction: up if the neuron said 0, down if it said 1.
 
 Try it. Choose AND, press "Set weights to zero", then press "One pass of the perceptron rule" and count.
 
@@ -181,17 +181,17 @@ A pass without a correction is how the rule knows it is done.
 <Predict
   client:visible
   id="m02-l01-xor-line"
-  question="Now XOR: the target is 1 when exactly one of the two inputs is 1. What will the perceptron rule do?"
+  question="Now XOR: the target is 1 when exactly one of the two inputs is 1. What will the perceptron rule do, starting from zero?"
   options={[
     'Find a line after a few more passes',
-    'Go in circles, correcting four times in every pass',
+    'Go in circles, soon correcting four times in every pass',
     'Stop at 3 points out of 4, without further corrections',
   ]}
   answer={1}
   explain="After two passes the line stops moving, but the readout still counts 4 corrections per pass: each of the four points pushes the line, and the four pushes cancel out exactly."
 />
 
-After two passes the line stops moving, with 2 points right out of 4. It has not settled. Every pass ends where it began, so the neuron is going in circles. The tests run the Python version for 200 passes, and the last pass still makes mistakes.
+Check it in the playground: choose XOR, press "Set weights to zero" and run a few passes. After two passes the line stops moving, with 2 points right out of 4. It has not settled. Every pass ends where it began, so the neuron is going in circles. The tests run the Python version for 200 passes, and the last pass still makes mistakes.
 
 <Spread>
 The rule is not at fault. XOR puts its two 1s on opposite corners of the square and its two 0s on the other two corners. No single straight line has both 1s on one side and both 0s on the other. The best any line can do is 3 points out of 4.
