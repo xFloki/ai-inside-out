@@ -53,6 +53,9 @@
 
   /** The surest mark is often within a hair of 100%, and "100.0%" would hide that. */
   const percent = (p: number) => (p > 0.9995 ? 'over 99.9%' : `${(p * 100).toFixed(1)}%`);
+  /** Rounded down, so the limit shown is never above the real one. */
+  const limit = (p: number) =>
+    p > 0.9999 ? '99.99%' : `${(Math.floor(p * 1000) / 10).toFixed(1)}%`;
   const threshold = $derived(rows[handed]?.confidence ?? 1);
 
   function answerOf(which: 'small' | 'large'): string {
@@ -150,7 +153,7 @@
     <Readout label="average time" value={now ? seconds(now.ms) : ''} />
     <Readout
       label="handed over below"
-      value={handed === 0 ? 'nothing' : handed === 40 ? 'everything' : percent(threshold)}
+      value={handed === 0 ? 'nothing' : handed === 40 ? 'everything' : limit(threshold)}
     />
     <Readout label="kept and wrong" value={String(missed)} kind="grad" />
   {/snippet}

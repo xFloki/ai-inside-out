@@ -80,7 +80,7 @@ def peak_memory_mb(process: subprocess.Popen) -> int:
 
 # region: ask
 def ask(prompt: str, text: str) -> dict:
-    """One message, greedy. The prompt is read from the start every time, so times compare."""
+    """One message, always taking the most likely token."""
     reply = post(
         "/v1/chat/completions",
         {
@@ -89,14 +89,15 @@ def ask(prompt: str, text: str) -> dict:
             "temperature": 0,
             "logprobs": True,
             "top_logprobs": TOP,
-            "cache_prompt": False,
+            "cache_prompt": False,  # read all of it every time
         },
     )
     choice, timings = reply["choices"][0], reply["timings"]
     first = choice["logprobs"]["content"][0]["top_logprobs"]
+    chances = [(t["token"], math.exp(t["logprob"])) for t in first]
     return {
         "output": choice["message"]["content"],
-        "first": [[t["token"], round(math.exp(t["logprob"]), 8)] for t in first],
+        "first": [(token, round(p, 8)) for token, p in chances],
         "ms": round(timings["prompt_ms"] + timings["predicted_ms"]),
         "prompt_tokens": timings["prompt_n"],
         "tokens": timings["predicted_n"],

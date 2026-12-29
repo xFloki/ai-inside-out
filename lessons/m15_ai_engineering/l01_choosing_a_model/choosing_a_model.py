@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import inf
 from statistics import mean, median
 
@@ -41,10 +41,15 @@ class Result:
 
 
 def measure(
-    model: str, answers: list[Answer], messages: Iterable[Message], memory_mb: int
+    model: str,
+    answers: list[Answer],
+    messages: Iterable[Message],
+    memory_mb: int,
 ) -> Result:
-    right = sum(a.queue == m.queue for a, m in zip(answers, messages, strict=True))
-    return Result(model, right, median(a.ms for a in answers), memory_mb)
+    pairs = zip(answers, messages, strict=True)
+    right = sum(a.queue == m.queue for a, m in pairs)
+    ms = median(a.ms for a in answers)
+    return Result(model, right, ms, memory_mb)
 
 
 # endregion
@@ -52,12 +57,13 @@ def measure(
 
 # region: choose
 def choose(
-    results: list[Result], bar: int, max_ms: float = inf, max_memory_mb: float = inf
+    results: list[Result],
+    bar: int,
+    max_memory_mb: float = inf,
 ) -> Result | None:
-    """The fastest candidate that clears the bar and fits. None if nobody does."""
-    passing = [
-        r for r in results if r.right >= bar and r.ms <= max_ms and r.memory_mb <= max_memory_mb
-    ]
+    """The fastest that clears the bar and fits, if any."""
+    fits = [r for r in results if r.memory_mb <= max_memory_mb]
+    passing = [r for r in fits if r.right >= bar]
     return min(passing, key=lambda r: r.ms, default=None)
 
 
@@ -78,14 +84,19 @@ def compare(a: list[Answer], b: list[Answer], messages: Iterable[Message]) -> tu
 
 
 # region: cascade
-def cascade(small: list[Answer], large: list[Answer], threshold: float) -> list[Answer]:
-    """Keep the small model's answer when it is sure enough. Otherwise ask the large one too."""
+def cascade(
+    small: list[Answer],
+    large: list[Answer],
+    threshold: float,
+) -> list[Answer]:
+    """Keep the small model's answer when it is sure enough."""
     answers = []
-    for s, big in zip(small, large, strict=True):
-        if s.confidence >= threshold:
-            answers.append(s)
-        else:
-            answers.append(Answer(big.queue, big.confidence, s.ms + big.ms))
+    for first, second in zip(small, large, strict=True):
+        if first.confidence >= threshold:
+            answers.append(first)
+        else:  # ask the large model too, and pay for both
+            ms = first.ms + second.ms
+            answers.append(replace(second, ms=ms))
     return answers
 
 

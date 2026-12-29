@@ -251,7 +251,7 @@
     font-variant-numeric: tabular-nums;
   }
   .wrong {
-    min-height: 13rem;
+    min-height: 11rem;
     margin-top: var(--sp-3);
     padding-top: var(--sp-3);
     border-top: 1px solid var(--line);
@@ -306,6 +306,9 @@
     .why {
       grid-column: 1 / -1;
       grid-row: 3;
+    }
+    .wrong {
+      min-height: 17rem;
     }
     .wrong li {
       grid-template-columns: minmax(0, 1fr);
