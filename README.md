@@ -79,7 +79,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**71 of 78 lessons** have their interactive page (43 of them passed the full review loop), and 72 have runnable code and tests. Lessons not built yet are listed as planned.
+**75 of 78 lessons** have their interactive page (44 of them passed the full review loop), and 75 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -209,7 +209,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(4/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(7/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -217,9 +217,9 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | GANs | Generator versus discriminator, and why training is unstable. | [open](https://xfloki.github.io/ai-inside-out/generative-media/gans/) | [code](lessons/m09_generative_media/l02_gans/) |
 | ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
 | ● | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | [open](https://xfloki.github.io/ai-inside-out/generative-media/latent-diffusion/) | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
-| ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
-| ○ | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | planned | planned |
-| ○ | Video and world models | Video generation and world models, at overview level. | planned | planned |
+| ● | Vision and language | ViT patches, CLIP and vision-language models. | [open](https://xfloki.github.io/ai-inside-out/generative-media/vision-language/) | [code](lessons/m09_generative_media/l05_vision_language/) |
+| ● | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | [open](https://xfloki.github.io/ai-inside-out/generative-media/audio/) | [code](lessons/m09_generative_media/l06_audio/) |
+| ● | Video and world models | Video generation and world models, at overview level. | [open](https://xfloki.github.io/ai-inside-out/generative-media/video-and-world-models/) | [code](lessons/m09_generative_media/l07_video_and_world_models/) |
 
 </details>
 
@@ -258,7 +258,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(1/5)</sub></summary>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(2/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -266,7 +266,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
 | ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
 | ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
-| ◐ | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | draft | [code](lessons/m13_capstones/c05_secret_word/) |
+| ● | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | [open](https://xfloki.github.io/ai-inside-out/capstones/secret-word/) | [code](lessons/m13_capstones/c05_secret_word/) |
 
 </details>
 
