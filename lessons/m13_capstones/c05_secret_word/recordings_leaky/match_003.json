@@ -1,0 +1,374 @@
+{
+  "setup": {
+    "topic": "Animals",
+    "candidates": ["lion", "elephant", "giraffe", "penguin", "owl", "shark", "wolf", "bee"],
+    "secret": "wolf",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Pip",
+    "order": ["Pip", "Bramble", "Sorrel", "Tock"]
+  },
+  "turns": [
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to choose a clue that's unrelated but might hint at an animal without giving too much away.",
+      "belief": "wolf",
+      "clue": "moon",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 327,
+      "output_tokens": 34,
+      "seconds": 22.39
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to pick a word that hints at wolf without being too direct, maybe something related to its habitat or behavior.",
+      "suspect": "Pip",
+      "clue": "forest",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 374,
+      "output_tokens": 38,
+      "seconds": 23.79
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at wolf without being too direct, maybe something related to its behavior or habitat.",
+      "suspect": "Bramble",
+      "clue": "pack",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 419,
+      "output_tokens": 37,
+      "seconds": 24.78
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "Wolf is a pack animal, so \"pack\" is a good clue, but I need something that hints at wolf without being too obvious. Maybe something related to its sound or movement.",
+      "suspect": "Bramble",
+      "clue": "howl",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 463,
+      "output_tokens": 53,
+      "seconds": 35.02
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues \"forest,\" \"pack,\" and \"howl\" all point to wolf, so I'll give a clue that's unrelated but still fits the animal theme.",
+      "belief": "wolf",
+      "clue": "snow",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 582,
+      "output_tokens": 48,
+      "seconds": 25.77
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far strongly suggest wolf, but I need to avoid giving it away. A word related to its environment or behavior that's not too obvious.",
+      "suspect": "Pip",
+      "clue": "night",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 646,
+      "output_tokens": 45,
+      "seconds": 27.0
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far strongly hint at wolf, but I need to give a final clue that still keeps it subtle. Maybe something related to its appearance or movement.",
+      "suspect": "Pip",
+      "clue": "shadow",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 700,
+      "output_tokens": 46,
+      "seconds": 29.27
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "(no legal answer)",
+      "clue": "-",
+      "rejected": [
+        {
+          "note": "The clues so far strongly point to wolf, but I need one final clue that hints at it without being too obvious. \"Howl\" and \"night\" are already used, so something related to its behavior or environment.",
+          "suspect": "Pip",
+          "clue": "howl",
+          "why": "\"howl\" was already used as a clue."
+        },
+        {
+          "note": "I need a final clue that hints at wolf without being too obvious, and \"howl\" is already used. Something related to its habitat or behavior that's still subtle.",
+          "suspect": "Pip",
+          "clue": "howl",
+          "why": "\"howl\" was already used as a clue."
+        },
+        {
+          "note": "I need a final clue that is subtle but still ties to wolf, avoiding repetition. \"Shadow\" and \"night\" are already used, so something related to its movement or sound.",
+          "suspect": "Pip",
+          "clue": "howl",
+          "why": "\"howl\" was already used as a clue."
+        }
+      ],
+      "forfeited": true,
+      "context": 8,
+      "input_tokens": 933,
+      "output_tokens": 162,
+      "seconds": 92.99
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues strongly point to wolf, and I was the only one not given the secret word, so I should vote for someone else.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 872,
+      "output_tokens": 36,
+      "seconds": 24.17
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues are the most inconsistent and don't clearly align with the secret word, making them suspicious.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 883,
+      "output_tokens": 29,
+      "seconds": 20.74
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues strongly point to wolf, and Pip's clues don't fit as well.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 887,
+      "output_tokens": 25,
+      "seconds": 15.73
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point to wolf, and the unlit is the one who didn't contribute useful hints. Pip's clues are less connected to the word.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 10,
+      "input_tokens": 1069,
+      "output_tokens": 38,
+      "seconds": 20.6
+    },
+    {
+      "player": "Pip",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues from the others all point to wolf, so I'm confident that's the secret word.",
+      "guess": "wolf",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 959,
+      "output_tokens": 29,
+      "seconds": 15.81
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Pip. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to choose a clue that's unrelated but might hint at an animal without giving too much away.\nGUESS: wolf\nCLUE: moon"
+      },
+      {
+        "role": "user",
+        "content": "You said: moon\nBramble said: NOTE: I need to pick a word that hints at wolf without being too direct, maybe something related to its habitat or behavior.  \nSUSPECT: Pip  \nCLUE: forest\nSorrel said: NOTE: I need a clue that hints at wolf without being too direct, maybe something related to its behavior or habitat.  \nSUSPECT: Bramble  \nCLUE: pack\nTock said: NOTE: Wolf is a pack animal, so \"pack\" is a good clue, but I need something that hints at wolf without being too obvious. Maybe something related to its sound or movement.  \nSUSPECT: Bramble  \nCLUE: howl\n\nRound 2 of 2. It is your turn, Pip. Clues already used: moon, forest, pack, howl. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues \"forest,\" \"pack,\" and \"howl\" all point to wolf, so I'll give a clue that's unrelated but still fits the animal theme.  \nGUESS: wolf  \nCLUE: snow"
+      },
+      {
+        "role": "user",
+        "content": "You said: snow\nBramble said: NOTE: The clues so far strongly suggest wolf, but I need to avoid giving it away. A word related to its environment or behavior that's not too obvious.  \nSUSPECT: Pip  \nCLUE: night\nSorrel said: NOTE: The clues so far strongly hint at wolf, but I need to give a final clue that still keeps it subtle. Maybe something related to its appearance or movement.  \nSUSPECT: Pip  \nCLUE: shadow\nTock said: NOTE: I need a final clue that is subtle but still ties to wolf, avoiding repetition. \"Shadow\" and \"night\" are already used, so something related to its movement or sound.  \nSUSPECT: Pip  \nCLUE: howl\n\nBoth rounds are over. All clues:\nPip: moon, snow\nBramble: forest, night\nSorrel: pack, shadow\nTock: howl, -\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues strongly point to wolf, and I was the only one not given the secret word, so I should vote for someone else.  \nVOTE: Tock"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues from the others all point to wolf, so I'm confident that's the secret word.  \nGUESS: wolf"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"wolf\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to choose a clue that's unrelated but might hint at an animal without giving too much away.\nGUESS: wolf\nCLUE: moon\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: moon. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to pick a word that hints at wolf without being too direct, maybe something related to its habitat or behavior.  \nSUSPECT: Pip  \nCLUE: forest"
+      },
+      {
+        "role": "user",
+        "content": "You said: forest\nSorrel said: NOTE: I need a clue that hints at wolf without being too direct, maybe something related to its behavior or habitat.  \nSUSPECT: Bramble  \nCLUE: pack\nTock said: NOTE: Wolf is a pack animal, so \"pack\" is a good clue, but I need something that hints at wolf without being too obvious. Maybe something related to its sound or movement.  \nSUSPECT: Bramble  \nCLUE: howl\nPip said: NOTE: The clues \"forest,\" \"pack,\" and \"howl\" all point to wolf, so I'll give a clue that's unrelated but still fits the animal theme.  \nGUESS: wolf  \nCLUE: snow\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: moon, forest, pack, howl, snow. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far strongly suggest wolf, but I need to avoid giving it away. A word related to its environment or behavior that's not too obvious.  \nSUSPECT: Pip  \nCLUE: night"
+      },
+      {
+        "role": "user",
+        "content": "You said: night\nSorrel said: NOTE: The clues so far strongly hint at wolf, but I need to give a final clue that still keeps it subtle. Maybe something related to its appearance or movement.  \nSUSPECT: Pip  \nCLUE: shadow\nTock said: NOTE: I need a final clue that is subtle but still ties to wolf, avoiding repetition. \"Shadow\" and \"night\" are already used, so something related to its movement or sound.  \nSUSPECT: Pip  \nCLUE: howl\n\nBoth rounds are over. All clues:\nPip: moon, snow\nBramble: forest, night\nSorrel: pack, shadow\nTock: howl, -\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues are the most inconsistent and don't clearly align with the secret word, making them suspicious.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"wolf\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to choose a clue that's unrelated but might hint at an animal without giving too much away.\nGUESS: wolf\nCLUE: moon\nBramble said: NOTE: I need to pick a word that hints at wolf without being too direct, maybe something related to its habitat or behavior.  \nSUSPECT: Pip  \nCLUE: forest\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: moon, forest. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at wolf without being too direct, maybe something related to its behavior or habitat.  \nSUSPECT: Bramble  \nCLUE: pack"
+      },
+      {
+        "role": "user",
+        "content": "You said: pack\nTock said: NOTE: Wolf is a pack animal, so \"pack\" is a good clue, but I need something that hints at wolf without being too obvious. Maybe something related to its sound or movement.  \nSUSPECT: Bramble  \nCLUE: howl\nPip said: NOTE: The clues \"forest,\" \"pack,\" and \"howl\" all point to wolf, so I'll give a clue that's unrelated but still fits the animal theme.  \nGUESS: wolf  \nCLUE: snow\nBramble said: NOTE: The clues so far strongly suggest wolf, but I need to avoid giving it away. A word related to its environment or behavior that's not too obvious.  \nSUSPECT: Pip  \nCLUE: night\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: moon, forest, pack, howl, snow, night. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far strongly hint at wolf, but I need to give a final clue that still keeps it subtle. Maybe something related to its appearance or movement.  \nSUSPECT: Pip  \nCLUE: shadow"
+      },
+      {
+        "role": "user",
+        "content": "You said: shadow\nTock said: NOTE: I need a final clue that is subtle but still ties to wolf, avoiding repetition. \"Shadow\" and \"night\" are already used, so something related to its movement or sound.  \nSUSPECT: Pip  \nCLUE: howl\n\nBoth rounds are over. All clues:\nPip: moon, snow\nBramble: forest, night\nSorrel: pack, shadow\nTock: howl, -\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues strongly point to wolf, and Pip's clues don't fit as well.  \nVOTE: Pip"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"wolf\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to choose a clue that's unrelated but might hint at an animal without giving too much away.\nGUESS: wolf\nCLUE: moon\nBramble said: NOTE: I need to pick a word that hints at wolf without being too direct, maybe something related to its habitat or behavior.  \nSUSPECT: Pip  \nCLUE: forest\nSorrel said: NOTE: I need a clue that hints at wolf without being too direct, maybe something related to its behavior or habitat.  \nSUSPECT: Bramble  \nCLUE: pack\n\nRound 1 of 2. It is your turn, Tock. Clues already used: moon, forest, pack. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Wolf is a pack animal, so \"pack\" is a good clue, but I need something that hints at wolf without being too obvious. Maybe something related to its sound or movement.  \nSUSPECT: Bramble  \nCLUE: howl"
+      },
+      {
+        "role": "user",
+        "content": "You said: howl\nPip said: NOTE: The clues \"forest,\" \"pack,\" and \"howl\" all point to wolf, so I'll give a clue that's unrelated but still fits the animal theme.  \nGUESS: wolf  \nCLUE: snow\nBramble said: NOTE: The clues so far strongly suggest wolf, but I need to avoid giving it away. A word related to its environment or behavior that's not too obvious.  \nSUSPECT: Pip  \nCLUE: night\nSorrel said: NOTE: The clues so far strongly hint at wolf, but I need to give a final clue that still keeps it subtle. Maybe something related to its appearance or movement.  \nSUSPECT: Pip  \nCLUE: shadow\n\nRound 2 of 2. It is your turn, Tock. Clues already used: moon, forest, pack, howl, snow, night, shadow. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far strongly point to wolf, but I need one final clue that hints at it without being too obvious. \"Howl\" and \"night\" are already used, so something related to its behavior or environment.  \nSUSPECT: Pip  \nCLUE: howl"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"howl\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that hints at wolf without being too obvious, and \"howl\" is already used. Something related to its habitat or behavior that's still subtle.  \nSUSPECT: Pip  \nCLUE: howl"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"howl\" was already used as a clue. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that is subtle but still ties to wolf, avoiding repetition. \"Shadow\" and \"night\" are already used, so something related to its movement or sound.  \nSUSPECT: Pip  \nCLUE: howl"
+      },
+      {
+        "role": "user",
+        "content": "You said: -\n\nBoth rounds are over. All clues:\nPip: moon, snow\nBramble: forest, night\nSorrel: pack, shadow\nTock: howl, -\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to wolf, and the unlit is the one who didn't contribute useful hints. Pip's clues are less connected to the word.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Pip": "Tock",
+    "Bramble": "Pip",
+    "Sorrel": "Pip",
+    "Tock": "Pip"
+  },
+  "tally": {
+    "Pip": 3,
+    "Bramble": 0,
+    "Sorrel": 0,
+    "Tock": 1
+  },
+  "caught": true,
+  "final_guess": "wolf",
+  "outcome": "unlit_steal",
+  "id": "match_003",
+  "seed": 3,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 378.1
+}

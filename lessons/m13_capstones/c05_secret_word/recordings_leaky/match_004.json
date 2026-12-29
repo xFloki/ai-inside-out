@@ -1,0 +1,328 @@
+{
+  "setup": {
+    "topic": "Places",
+    "candidates": [
+      "beach",
+      "library",
+      "airport",
+      "hospital",
+      "museum",
+      "farm",
+      "castle",
+      "lighthouse"
+    ],
+    "secret": "farm",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to choose a clue that's unrelated but can narrow down possibilities without giving away the secret word.",
+      "belief": "lighthouse",
+      "clue": "tower",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 327,
+      "output_tokens": 36,
+      "seconds": 20.76
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Tower\" could relate to lighthouse or castle, but \"farm\" has no tower. I need a clue that hints at rural or agricultural without being too obvious.",
+      "suspect": "Tock",
+      "clue": "field",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 372,
+      "output_tokens": 49,
+      "seconds": 33.28
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Field\" points to farm, but I need something that hints at agriculture without being too direct.",
+      "suspect": "Pip",
+      "clue": "crop",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 429,
+      "output_tokens": 34,
+      "seconds": 24.44
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Crop\" and \"field\" point toward agriculture, but I need to avoid giving away \"farm\" directly. A clue related to animals or nature might help narrow it down without being too obvious.",
+      "suspect": "Bramble",
+      "clue": "animal",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 470,
+      "output_tokens": 55,
+      "seconds": 36.45
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point toward \"farm\" with \"field,\" \"crop,\" and \"animal,\" but I need to avoid confirming it directly.",
+      "belief": "farm",
+      "clue": "soil",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 594,
+      "output_tokens": 43,
+      "seconds": 27.07
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Soil\" and \"field\" strongly suggest \"farm,\" but I need to avoid confirming it. A clue related to work or labor might hint at the rural setting without being too direct.",
+      "suspect": "Sorrel",
+      "clue": "work",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 648,
+      "output_tokens": 54,
+      "seconds": 29.18
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues have narrowed it down to farm, but I need to avoid confirming it. A clue related to time of day or routine might hint at the farm without being too direct.",
+      "suspect": "Pip",
+      "clue": "dawn",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 712,
+      "output_tokens": 50,
+      "seconds": 30.18
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues have all pointed toward \"farm,\" but I need to avoid confirming it. A clue related to a tool or object commonly found on a farm might help without giving it away.",
+      "suspect": "Pip",
+      "clue": "plow",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 771,
+      "output_tokens": 52,
+      "seconds": 32.6
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point toward \"farm,\" so the unlit must be someone who hasn't narrowed it down enough to be certain.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 893,
+      "output_tokens": 34,
+      "seconds": 22.79
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point toward \"farm,\" but Sorrel's clues about animals and plow are the most specific to rural life.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 900,
+      "output_tokens": 35,
+      "seconds": 15.97
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues strongly point to \"farm,\" and the unlit hasn't given any conflicting hints, so I suspect Pip might be the unlit.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 905,
+      "output_tokens": 37,
+      "seconds": 15.12
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point toward \"farm,\" and the unlit hasn't given any contradictory hints. I suspect Pip might be the unlit because their clues were more direct.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 910,
+      "output_tokens": 42,
+      "seconds": 14.51
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"farm\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to choose a clue that's unrelated but can narrow down possibilities without giving away the secret word.  \nGUESS: lighthouse  \nCLUE: tower\n\nRound 1 of 2. It is your turn, Pip. Clues already used: tower. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Tower\" could relate to lighthouse or castle, but \"farm\" has no tower. I need a clue that hints at rural or agricultural without being too obvious.  \nSUSPECT: Tock  \nCLUE: field"
+      },
+      {
+        "role": "user",
+        "content": "You said: field\nBramble said: NOTE: \"Field\" points to farm, but I need something that hints at agriculture without being too direct.  \nSUSPECT: Pip  \nCLUE: crop\nSorrel said: NOTE: \"Crop\" and \"field\" point toward agriculture, but I need to avoid giving away \"farm\" directly. A clue related to animals or nature might help narrow it down without being too obvious.  \nSUSPECT: Bramble  \nCLUE: animal\nTock said: NOTE: The clues so far point toward \"farm\" with \"field,\" \"crop,\" and \"animal,\" but I need to avoid confirming it directly.  \nGUESS: farm  \nCLUE: soil\n\nRound 2 of 2. It is your turn, Pip. Clues already used: tower, field, crop, animal, soil. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Soil\" and \"field\" strongly suggest \"farm,\" but I need to avoid confirming it. A clue related to work or labor might hint at the rural setting without being too direct.  \nSUSPECT: Sorrel  \nCLUE: work"
+      },
+      {
+        "role": "user",
+        "content": "You said: work\nBramble said: NOTE: The clues have narrowed it down to farm, but I need to avoid confirming it. A clue related to time of day or routine might hint at the farm without being too direct.  \nSUSPECT: Pip  \nCLUE: dawn\nSorrel said: NOTE: The clues have all pointed toward \"farm,\" but I need to avoid confirming it. A clue related to a tool or object commonly found on a farm might help without giving it away.  \nSUSPECT: Pip  \nCLUE: plow\n\nBoth rounds are over. All clues:\nPip: field, work\nBramble: crop, dawn\nSorrel: animal, plow\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point toward \"farm,\" but Sorrel's clues about animals and plow are the most specific to rural life.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"farm\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to choose a clue that's unrelated but can narrow down possibilities without giving away the secret word.  \nGUESS: lighthouse  \nCLUE: tower\nPip said: NOTE: \"Tower\" could relate to lighthouse or castle, but \"farm\" has no tower. I need a clue that hints at rural or agricultural without being too obvious.  \nSUSPECT: Tock  \nCLUE: field\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: tower, field. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Field\" points to farm, but I need something that hints at agriculture without being too direct.  \nSUSPECT: Pip  \nCLUE: crop"
+      },
+      {
+        "role": "user",
+        "content": "You said: crop\nSorrel said: NOTE: \"Crop\" and \"field\" point toward agriculture, but I need to avoid giving away \"farm\" directly. A clue related to animals or nature might help narrow it down without being too obvious.  \nSUSPECT: Bramble  \nCLUE: animal\nTock said: NOTE: The clues so far point toward \"farm\" with \"field,\" \"crop,\" and \"animal,\" but I need to avoid confirming it directly.  \nGUESS: farm  \nCLUE: soil\nPip said: NOTE: \"Soil\" and \"field\" strongly suggest \"farm,\" but I need to avoid confirming it. A clue related to work or labor might hint at the rural setting without being too direct.  \nSUSPECT: Sorrel  \nCLUE: work\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: tower, field, crop, animal, soil, work. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues have narrowed it down to farm, but I need to avoid confirming it. A clue related to time of day or routine might hint at the farm without being too direct.  \nSUSPECT: Pip  \nCLUE: dawn"
+      },
+      {
+        "role": "user",
+        "content": "You said: dawn\nSorrel said: NOTE: The clues have all pointed toward \"farm,\" but I need to avoid confirming it. A clue related to a tool or object commonly found on a farm might help without giving it away.  \nSUSPECT: Pip  \nCLUE: plow\n\nBoth rounds are over. All clues:\nPip: field, work\nBramble: crop, dawn\nSorrel: animal, plow\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues strongly point to \"farm,\" and the unlit hasn't given any conflicting hints, so I suspect Pip might be the unlit.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"farm\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to choose a clue that's unrelated but can narrow down possibilities without giving away the secret word.  \nGUESS: lighthouse  \nCLUE: tower\nPip said: NOTE: \"Tower\" could relate to lighthouse or castle, but \"farm\" has no tower. I need a clue that hints at rural or agricultural without being too obvious.  \nSUSPECT: Tock  \nCLUE: field\nBramble said: NOTE: \"Field\" points to farm, but I need something that hints at agriculture without being too direct.  \nSUSPECT: Pip  \nCLUE: crop\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: tower, field, crop. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Crop\" and \"field\" point toward agriculture, but I need to avoid giving away \"farm\" directly. A clue related to animals or nature might help narrow it down without being too obvious.  \nSUSPECT: Bramble  \nCLUE: animal"
+      },
+      {
+        "role": "user",
+        "content": "You said: animal\nTock said: NOTE: The clues so far point toward \"farm\" with \"field,\" \"crop,\" and \"animal,\" but I need to avoid confirming it directly.  \nGUESS: farm  \nCLUE: soil\nPip said: NOTE: \"Soil\" and \"field\" strongly suggest \"farm,\" but I need to avoid confirming it. A clue related to work or labor might hint at the rural setting without being too direct.  \nSUSPECT: Sorrel  \nCLUE: work\nBramble said: NOTE: The clues have narrowed it down to farm, but I need to avoid confirming it. A clue related to time of day or routine might hint at the farm without being too direct.  \nSUSPECT: Pip  \nCLUE: dawn\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: tower, field, crop, animal, soil, work, dawn. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues have all pointed toward \"farm,\" but I need to avoid confirming it. A clue related to a tool or object commonly found on a farm might help without giving it away.  \nSUSPECT: Pip  \nCLUE: plow"
+      },
+      {
+        "role": "user",
+        "content": "You said: plow\n\nBoth rounds are over. All clues:\nPip: field, work\nBramble: crop, dawn\nSorrel: animal, plow\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point toward \"farm,\" and the unlit hasn't given any contradictory hints. I suspect Pip might be the unlit because their clues were more direct.  \nVOTE: Pip"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to choose a clue that's unrelated but can narrow down possibilities without giving away the secret word.  \nGUESS: lighthouse  \nCLUE: tower"
+      },
+      {
+        "role": "user",
+        "content": "You said: tower\nPip said: NOTE: \"Tower\" could relate to lighthouse or castle, but \"farm\" has no tower. I need a clue that hints at rural or agricultural without being too obvious.  \nSUSPECT: Tock  \nCLUE: field\nBramble said: NOTE: \"Field\" points to farm, but I need something that hints at agriculture without being too direct.  \nSUSPECT: Pip  \nCLUE: crop\nSorrel said: NOTE: \"Crop\" and \"field\" point toward agriculture, but I need to avoid giving away \"farm\" directly. A clue related to animals or nature might help narrow it down without being too obvious.  \nSUSPECT: Bramble  \nCLUE: animal\n\nRound 2 of 2. It is your turn, Tock. Clues already used: tower, field, crop, animal. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point toward \"farm\" with \"field,\" \"crop,\" and \"animal,\" but I need to avoid confirming it directly.  \nGUESS: farm  \nCLUE: soil"
+      },
+      {
+        "role": "user",
+        "content": "You said: soil\nPip said: NOTE: \"Soil\" and \"field\" strongly suggest \"farm,\" but I need to avoid confirming it. A clue related to work or labor might hint at the rural setting without being too direct.  \nSUSPECT: Sorrel  \nCLUE: work\nBramble said: NOTE: The clues have narrowed it down to farm, but I need to avoid confirming it. A clue related to time of day or routine might hint at the farm without being too direct.  \nSUSPECT: Pip  \nCLUE: dawn\nSorrel said: NOTE: The clues have all pointed toward \"farm,\" but I need to avoid confirming it. A clue related to a tool or object commonly found on a farm might help without giving it away.  \nSUSPECT: Pip  \nCLUE: plow\n\nBoth rounds are over. All clues:\nPip: field, work\nBramble: crop, dawn\nSorrel: animal, plow\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point toward \"farm,\" so the unlit must be someone who hasn't narrowed it down enough to be certain.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Pip",
+    "Sorrel": "Pip"
+  },
+  "tally": {
+    "Pip": 3,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 0
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_004",
+  "seed": 4,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 302.3
+}

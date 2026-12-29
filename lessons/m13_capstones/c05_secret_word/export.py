@@ -43,7 +43,14 @@ CAUTION_SWEEP = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 OUTCOMES = ("lit_win", "unlit_steal", "unlit_escape")
 
 #: Recordings shown in full on the page, in this order. The first one opens the lesson.
-SHOWCASE: tuple[str, ...] = ()
+SHOWCASE: tuple[str, ...] = (
+    "match_000",  # pan: the unlit opens with the model's favorite word
+    "match_003",  # wolf: Tock says who knows the word, then votes for them
+    "match_004",  # farm: caught, and guesses it
+    "match_001",  # thunder: caught, and guesses wrong
+    "match_011",  # elephant: caught, and guesses it
+    "match_015",  # words from this course
+)
 MAX_SHOWN = 6
 
 

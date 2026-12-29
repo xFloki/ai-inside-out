@@ -76,6 +76,9 @@ The text in brackets is private: the other players never receive it.
   test checks that it never appears in that player's prompt as anything but one of the eight words.
 - **Speaking has a price.** A clear clue convinces the other lit players and informs the unlit.
   `bots.py` writes that as `fit - caution · leak`.
+- **One forwarded field changes the game.** On the same 16 deals, passing on whole replies instead
+  of clues raises the lit votes that hit the unlit from 14 to 36 out of 48. The lit still win none
+  of those matches: their notes name the secret word, and every caught unlit reads it back.
 - **A right guess is not always a leak.** An unlit that speaks first often names the secret at
   once. `first_guess.py` asks the same question with no secret chosen, and the model has favorites.
 
