@@ -23,7 +23,7 @@
     type Net,
   } from './latent';
 
-  const DOMAIN = [-2.4, 2.4, -2.4, 2.4] as const;
+  const DOMAIN = [-3.2, 3.2, -3.2, 3.2] as const;
   const DIGITS = Array.from({ length: 10 }, (_, i) => ({ value: i, label: String(i) }));
 
   let net = $state.raw<Net | null>(null);
@@ -59,7 +59,7 @@
   });
 
   function draw(p: Painter) {
-    p.grid([-2, -1, 0, 1, 2]);
+    p.grid([-3, -2, -1, 0, 1, 2, 3]);
     p.dots(target, target.length / 2, p.color('vector'), 2, 0.55);
     if (!without || !withLabel || !result) return;
     const { ctx } = p;

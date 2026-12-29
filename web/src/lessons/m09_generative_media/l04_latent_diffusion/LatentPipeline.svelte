@@ -75,7 +75,7 @@
     { from: 'prompt', to: 'text' },
     { from: 'text', to: 'net', label: 'condition' },
     { from: 'noise', to: 'net' },
-    { from: 'net', to: 'net', label: 'a bit less noise' },
+    { from: 'net', to: 'net', label: 'repeat' },
     { from: 'net', to: 'decoder', label: 'latent' },
     { from: 'decoder', to: 'image' },
   ];
@@ -105,6 +105,7 @@
   title="From a prompt to a picture"
   data="illustrative"
   prompt="Press play and count how often each network runs."
+  source="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
   onreset={() => tl.reset()}
 >
   <Scene timeline={tl} autoplay>

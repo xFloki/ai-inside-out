@@ -21,7 +21,7 @@ Image generators have a slider called guidance. Turn it down and the picture ign
 
 <GuidedPaths client:load />
 
-This is a complete image generator, small enough to run in your browser. The green dots start as noise, two networks take over from there, and nothing on the right was drawn by a person.
+This is a complete image generator, small enough to run in your browser. The green dots start as noise, and two networks do the rest.
 
 ## The idea in one sentence
 
@@ -58,12 +58,15 @@ The difference in the brackets is what the label changes. With $w = 0$ the label
 The piece opens with a code at $(0.5, 0.5)$, halfway through the process, and the label 3. The network predicts the noise $(0.48, 0.50)$ without the label and $(0.08, 0.58)$ with it. The difference is $(-0.40, 0.08)$, and with $w = 3$:
 
 $$
-\hat{\boldsymbol{\varepsilon}} = (0.48, 0.50) + 3 \cdot (-0.40, 0.08) = (-0.73, 0.73)
+\begin{aligned}
+\hat{\boldsymbol{\varepsilon}} &= (0.48, 0.50) + 3 \cdot (-0.40, 0.08) \\
+&= (-0.73, 0.73)
+\end{aligned}
 $$
 
 Those are rounded; the piece computes with all digits. Sampling moves against the noise, so the code now moves right, to where the 3s are.
 
-**4. What the scale costs.** We asked for each digit 200 times at every scale and checked where the codes ended. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
+**4. What the scale costs.** We asked the diffusion model for each digit 200 times at every scale, with 20 steps, and checked where the codes ended. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
 
 | Guidance $w$ | Hits | Spread |
 | ------------ | ---- | ------ |
@@ -73,7 +76,7 @@ Those are rounded; the piece computes with all digits. Sampling moves against th
 | 4            | 91%  | 0.27   |
 | 8            | 85%  | 0.29   |
 
-At 1 the codes spread almost as widely as real ones, but one in four lands among other digits. At 2 most are right, and the variety is already smaller than in the data. More guidance keeps cutting variety and stops helping. At 8, codes overshoot their region and hits go down. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
+At 1 the codes spread almost as widely as real ones, but one in four lands among other digits. At 2 most are right, and the variety is already smaller than in the data. More guidance keeps cutting variety and stops helping. At 8 hits go down, mostly because the 2s and the 9s overshoot their region. With flow matching (step 5) hits reach 98% there, while the spread falls to 0.29. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
 
 **5. A straighter road: flow matching.** Diffusion sampling follows curved paths, which need many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line:
 
@@ -81,7 +84,7 @@ $$
 \mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \boldsymbol{\varepsilon}, \qquad \mathbf{v} = \boldsymbol{\varepsilon} - \mathbf{x}_0
 $$
 
-Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predicted $\mathbf{v}$. The paths are not perfectly straight, because many lines cross at every place and the network predicts their average. They are straight enough to pay off when steps are few. The table shows the average distance between generated and real codes of a class, at $w = 1$:
+Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predicted $\mathbf{v}$. The paths are not perfectly straight, because many lines cross at every place and the network predicts their average. They are straight enough to pay off when steps are few. The table shows the average distance from each generated code to the nearest real code of its class, and back, at $w = 1$:
 
 | Sampling steps | Diffusion | Flow matching |
 | -------------- | --------- | ------------- |
@@ -91,9 +94,9 @@ Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predic
 | 8              | 0.079     | 0.072         |
 | 20             | 0.073     | 0.073         |
 
-With 20 steps there is no difference. With 1 to 4 there is a large one. In the first piece, set Steps to 2 and switch between the models.
+With 2 and 4 the straighter paths win clearly. At 1 step diffusion fails for one more reason: its single stride divides by the signal factor of the last step, which multiplies every small error in the prediction by about 180. In the first piece, set Steps to 2 and switch between the models.
 
-**6. From this miniature to a real one.** Three things grow. The latent becomes a grid with thousands of numbers. The label becomes a sequence of vectors from a text encoder, and the denoiser reads it through <Term id="attention">attention</Term>. And the network becomes a U-Net or a **diffusion transformer**, which cuts the latent grid into patches and treats them as <Term id="token">tokens</Term>. Stable Diffusion 3, published in 2024, combines that transformer with a form of flow matching. The loop, the two predictions and the scale stay as they are here.
+**6. From this miniature to a real one.** Three things grow. The latent becomes a grid with thousands of numbers. The label becomes a sequence of vectors from a text encoder, and the denoiser reads it through <Term id="attention">attention</Term>. And the network becomes a U-Net, a convolutional network that shrinks the grid and grows it back, or a **diffusion transformer**, which cuts the latent grid into patches and treats them as <Term id="token">tokens</Term>. Stable Diffusion 3, published in 2024, combines that transformer with a form of flow matching. The loop, the two predictions and the scale stay as they are here.
 
 ## Code
 
@@ -146,22 +149,23 @@ image = pipe(
     generator=torch.Generator("cuda").manual_seed(0),  # our starting noise
 ).images[0]
 
-pipe.vae, pipe.text_encoder, pipe.unet, pipe.scheduler  # the boxes of the diagram
+pipe.vae, pipe.text_encoder, pipe.unet, pipe.scheduler  # the networks, and the loop's arithmetic
 ```
 
 ## Pitfalls
 
 <Callout kind="pitfall" title="Guidance doubles the work">
   Every step needs two predictions, with and without the condition. Libraries usually put both in
-  one batch, which hides the cost in the memory and the time per step. Some newer models are
-  distilled: they take the scale as an input and predict the guided result in one run.
+  one batch, which hides the cost in the memory and the time per step. Some models are distilled to
+  avoid it, such as FLUX.1 [dev] (August 2024): they take the scale as an input and predict the
+  guided result in one run.
 </Callout>
 
 - **Forgetting to hide labels in training.** Without the hidden labels, the network has never seen "no label" and its prediction for it is garbage. Guidance then exaggerates garbage.
 - **Treating the scale as quality.** It trades variety for obedience. If pictures look burnt or all alike, lower it. A good value for one model means nothing for another.
 - **Two conventions.** Some papers write the formula so that 0 means plain conditional prediction. Then their $w$ is ours minus 1.
 - **Blaming diffusion for the decoder's faults.** The decoder draws every pixel. If small text or faces come out broken, check first whether the VAE can rebuild a real picture of them.
-- **Skipping the scaling of the codes.** Diffusion expects data with a spread of about 1. Our VAE's codes already have it. Real pipelines multiply theirs by a fixed number, and leaving it out gives gray mush.
+- **Skipping the scaling of the codes.** Diffusion expects data with a spread of about 1. Our VAE's codes already have it. Real pipelines multiply theirs by a fixed number, and if you leave it out, the codes no longer match the noise levels the network was trained on.
 
 ## Check yourself
 
@@ -270,7 +274,7 @@ pipe.vae, pipe.text_encoder, pipe.unet, pipe.scheduler  # the boxes of the diagr
 
 ## Go deeper
 
-- Robin Rombach and others, _High-Resolution Image Synthesis with Latent Diffusion Models_ (2022), [arXiv:2112.10752](https://arxiv.org/abs/2112.10752). The paper behind Stable Diffusion. Compares how much to compress.
+- Robin Rombach and others, _High-Resolution Image Synthesis with Latent Diffusion Models_ (2022), [arXiv:2112.10752](https://arxiv.org/abs/2112.10752). The paper behind Stable Diffusion.
 - Jonathan Ho and Tim Salimans, _Classifier-Free Diffusion Guidance_ (2022), [arXiv:2207.12598](https://arxiv.org/abs/2207.12598). The guidance formula, in the convention where 0 means no guidance.
 - Yaron Lipman and others, _Flow Matching for Generative Modeling_ (2022), [arXiv:2210.02747](https://arxiv.org/abs/2210.02747). The straight-line training target.
 - William Peebles and Saining Xie, _Scalable Diffusion Models with Transformers_ (2022), [arXiv:2212.09748](https://arxiv.org/abs/2212.09748). Replaces the U-Net with a transformer on latent patches.
