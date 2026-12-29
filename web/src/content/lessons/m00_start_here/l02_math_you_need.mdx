@@ -138,8 +138,6 @@ That is the answer to the opening question. A model decides that two things are 
 
 ## Inside
 
-The other three tools, each on one small example.
-
 ### A matrix transforms vectors
 
 A **matrix** is a table of numbers. Multiplying it by a vector gives a new vector, and each entry of the result is a dot product of one row with the input:
@@ -168,7 +166,7 @@ The **determinant** says what happens to areas. For a matrix with rows $(a, b)$ 
 </Fragment>
 </Spread>
 
-Doing one transformation after another is again a single matrix, called their **product**. Follow the two unit arrows to find it:
+Doing one transformation after another is again a single matrix, called their **product**. Follow the two unit arrows:
 
 <Tiles>
 <Tile title="Rotate by 90°, then stretch x by 2">
@@ -199,7 +197,28 @@ The same two steps in the other order give rows $(0, -1)$ and $(2, 0)$. The orde
 </Tile>
 </Tiles>
 
-A layer of a neural network is this operation, a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
+Without arrows, use dot products again. The entry in row $i$ and column $j$ of $AB$ is row $i$ of $A$ times column $j$ of $B$:
+
+<Formula
+  tex={String.raw`\kparam{\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \end{pmatrix}} \ktoken{\begin{pmatrix} 2 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}} = \begin{pmatrix} 2 & 3 \\ 3 & 1 \end{pmatrix}`}
+/>
+
+The 2 in the corner is $1 \cdot 2 + 2 \cdot 0 + 0 \cdot 1$. The 3 beside it uses the same row and the next column: $1 \cdot 1 + 2 \cdot 1 + 0 \cdot 0$.
+
+A matrix with 2 rows and 3 columns has the **shape** $(2, 3)$. Here $(2, 3)$ times $(3, 2)$ gives $(2, 2)$. The inner numbers must match, so that rows and columns are equally long. The outer ones are the shape of the result.
+
+<Predict
+  client:visible
+  id="m00-l02-product-shape"
+  question="Matrix A has shape (4, 3) and B has shape (3, 5). What is the shape of AB?"
+  options={['(4, 5)', '(3, 3)', '(5, 4)']}
+  answer={0}
+  explain="The inner 3s match and disappear. There are 4 rows in A and 5 columns in B, so there are 4 × 5 dot products."
+/>
+
+When the shapes do not fit, one matrix is often turned on its side. The **transpose** $A^\top$ has the rows of $A$ as its columns, so $(2, 3)$ becomes $(3, 2)$. For two column vectors, $a^\top b$ is a row times a column: the dot product once more.
+
+A layer of a neural network is a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
 
 ### A derivative is a slope
 
@@ -296,8 +315,6 @@ To produce a word, the model draws one at random with those odds, which is calle
 
 Ten draws tell you little: in the seeded run of `probability.py`, mat comes up 5 times in 10 and moon never. After 10,000 draws the frequencies are 0.611, 0.225, 0.134 and 0.030.
 
-Two more quantities come from the same list.
-
 <Tiles>
 <Tile title="Expected value">
 The average you would get over many draws, each outcome weighted by its probability: $(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5$ for a fair die.
@@ -337,7 +354,7 @@ The dot product is written twice, as the loop you would do by hand and as the op
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/vectors.py" region="dot" />
 </Tab>
 <Tab label="Matrices">
-A matrix times a vector. `apply` builds the result from the columns, the way the piece draws it, and returns the same numbers as `M @ v`. `apply_to_points` moves a whole grid in one call: it holds one point per row, so it multiplies by the transpose, `M.T`, which is `M` with rows and columns swapped.
+A matrix times a vector. `apply` builds the result from the columns, the way the piece draws it, and returns the same numbers as `M @ v`. `apply_to_points` moves a whole grid in one call: it holds one point per row, so it multiplies by the transpose, `M.T`.
 
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/matrices.py" region="matvec" />
 </Tab>
@@ -362,7 +379,7 @@ NumPy does each piece of linear algebra in one expression. It has no softmax, so
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/with_libraries.py" region="numpy" />
 </Tab>
 <Tab label="PyTorch autograd">
-From here on, PyTorch can do this for you. You will still write a few gradients by hand, to see what it does. PyTorch records every operation and works out the exact gradient from the record. For $x^2$ at 1 it returns 2, and for the bowl at $(3, 0)$ it returns $(4, 8)$, the numbers above.
+PyTorch records every operation and works out the exact gradient from the record. For $x^2$ at 1 it returns 2, and for the bowl at $(3, 0)$ it returns $(4, 8)$, the numbers above.
 
 <CodeFromRepo file="lessons/m00_start_here/l02_math_you_need/with_libraries.py" region="autograd" />
 </Tab>
@@ -424,7 +441,7 @@ Ten draws can put moon at 0%, or at 20%, when its probability is 3%. Frequencies
 
 <Callout kind="pitfall" title="Mixing up matrix products">
 
-In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix product. Both run without an error on square matrices and give different results. Order matters too: $AB$ and $BA$ are usually different, and for non-square matrices one of them may not exist. Write the shapes next to the code: `(2, 3) @ (3,)` gives `(2,)`.
+In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix product. Both run without an error on square matrices and give different results. Write the shapes next to the code: `(2, 3) @ (3,)` gives `(2,)`.
 
 </Callout>
 

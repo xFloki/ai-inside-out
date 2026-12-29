@@ -51,6 +51,7 @@
   id="what-it-learned"
   title="What each part learned"
   data="real"
+  grid={false}
   prompt="Find the head that only looks one character back, and the head that looks for line breaks. Then see which sublayers improve the guess most."
   source="lessons/m04_transformer/l05_build_a_gpt/anatomy.py"
   onreset={reset}

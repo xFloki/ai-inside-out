@@ -124,8 +124,9 @@ def orchestrate(llm: LLM, task: str, *, max_workers: int = 4) -> str:
         f"Reply with one subtask per line and nothing else.\n\nTask: {task}",
     )
     subtasks = [line.strip("-* ").strip() for line in plan.splitlines() if line.strip()]
-    subtasks = subtasks[:max_workers]
-    note(llm, "plan", f"{len(subtasks)} subtasks")
+    listed, subtasks = len(subtasks), subtasks[:max_workers]
+    dropped = f", {listed - max_workers} dropped" if listed > max_workers else ""
+    note(llm, "plan", f"{len(subtasks)} subtasks{dropped}")
     with parallel(llm):
         results = [
             ask(

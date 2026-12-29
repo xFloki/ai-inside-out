@@ -127,7 +127,7 @@ LANDMARKS = (
         "trees",
         "Trees and clustering",
         "ml",
-        "Decision trees, random forests, k-means: still the best choice for many tables of data.",
+        "Decision trees, random forests, k-means. On tables of data, tree ensembles are hard to beat.",
         "m01_learning_from_data/l04_classic_algorithms",
     ),
     Landmark(
@@ -263,7 +263,8 @@ MILESTONES = (
         1989,
         "A network reads handwriting",
         "Yann LeCun and colleagues train a convolutional network to read handwritten zip codes.",
-        "The first deep network doing a real job, decades before the hardware caught up.",
+        "An early network with several learned layers, trained on real mail, long before the hardware "
+        "for large ones existed.",
         "dl",
         'LeCun et al., "Backpropagation Applied to Handwritten Zip Code Recognition" (1989)',
         lessons=("m02_neural_networks/l05_cnn",),

@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LineChart, Piece } from '@kit';
+  import { LineChart, Piece, Readout, Slider } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
   import { LESSON, type Tracker } from './types';
@@ -15,16 +15,23 @@
   onMount(async () => {
     data = await loadData<Tracker>(LESSON, 'tracker');
   });
-  const line = (values: number[]) => values.map((v, i) => [i, v] as const);
+  const START = 20;
+  let age = $state(START);
+  /** The curves are drawn up to the slider, so the reader sees the end by going there. */
+  const line = (values: number[]) => values.slice(0, age + 1).map((v, i) => [i, v] as const);
+  const at = (name: 'plain' | 'selective') =>
+    data ? fmtPct(data.models[name].accuracy_by_age[age], 0) : '–';
 </script>
 
 <Piece
   id="forgetting"
   title="How long a key stays in memory"
   data="real"
-  prompt="Read the plain model's line at 20 events, and then at 40."
+  prompt="Drag the wait to 40 events. When does the plain model start to fall?"
   source="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/experiment.py"
   width="text"
+  onreset={() => (age = START)}
+  grid={false}
 >
   <LineChart
     label="Share of right answers against events since the key, for the plain and the selective model"
@@ -45,10 +52,27 @@
       : []}
     xLabel="events since the key was picked up"
     yLabel="right answers"
+    xDomain={[0, 40]}
     yDomain={[0, 1.02]}
+    cursor={age}
     xFormat={(v) => fmt(v, 0)}
     yFormat={(v) => fmtPct(v, 0)}
     height={240}
     legend="legend"
   />
+  {#snippet readout()}
+    <Readout label="selective" value={at('selective')} kind="vector" />
+    <Readout label="plain" value={at('plain')} kind="neutral" />
+  {/snippet}
+  {#snippet controls()}
+    <Slider
+      label="Events since the key"
+      bind:value={age}
+      min={0}
+      max={40}
+      step={1}
+      format={String}
+      width="16rem"
+    />
+  {/snippet}
 </Piece>

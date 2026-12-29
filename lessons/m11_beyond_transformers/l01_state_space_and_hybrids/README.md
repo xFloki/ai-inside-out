@@ -11,6 +11,7 @@ A minimal selective state-space layer, the idea behind Mamba, and a game that sh
 | --- | --- |
 | `ssm.py` | The layer, plain and selective, and the memory arithmetic. Start here. |
 | `experiment.py` | The dungeon game: two tiny models must remember which key the player holds. |
+| `with_transformers.py` | A real Mamba layer from Hugging Face Transformers, tiny and untrained. |
 | `export.py` | Trains both models and writes `memory.json` and `tracker.json`. |
 | `test_state_space_and_hybrids.py` | One step by hand, no look into the future, the numbers on the page. |
 
@@ -21,6 +22,7 @@ From the repository root:
 ```bash
 uv run python -m lessons.m11_beyond_transformers.l01_state_space_and_hybrids.ssm   # the layer and the memory bill
 uv run python -m lessons.m11_beyond_transformers.l01_state_space_and_hybrids.experiment   # train and compare, about a minute
+uv run python -m lessons.m11_beyond_transformers.l01_state_space_and_hybrids.with_transformers   # the library version
 uv run python -m lessons.m11_beyond_transformers.l01_state_space_and_hybrids.export   # regenerate the page's data
 uv run pytest lessons/m11_beyond_transformers/l01_state_space_and_hybrids   # tests
 ```
@@ -61,10 +63,12 @@ are learned constants. In the selective layer a linear map computes them from th
 the token decide: a step near zero freezes the state, a large one wipes it.
 
 The game sends 64 events. About 8% are keys, and each key replaces the one before. The plain
-model has to use one fading speed for everything, so it forgets during long waits: 40 events after
-a key it is right 45% of the time. The selective model learns to keep about 9% of the state when
-a key arrives and most of it for noise, and is right every time. It has more parameters (700
-against 316), all of them in the map that computes the settings.
+model has to use the same fading speeds for every event, so it forgets during long waits: 40 events after
+a key it is right 45% of the time. The selective model learns to clear most of its state when a
+key arrives and to hold some slots almost still for noise, and is right every time. After 52 events
+of noise its best slot still has 80% of the key, against 5% in the plain model. It has more
+parameters (700 against 316), all of them in the map that computes the settings. A plain model with
+`D_MODEL = 40` (772 parameters) still forgets: right about two times in three after 40 events.
 
 The memory numbers are arithmetic for a made-up 48-layer model, at 2 bytes per number. A
 state-space layer there holds 1,048,576 numbers, as many as an attention cache of 512 tokens.

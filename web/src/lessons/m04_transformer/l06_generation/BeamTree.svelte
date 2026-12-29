@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Scene, Timeline, prefersReducedMotion } from '@kit';
+  import { Legend, Piece, Scene, Timeline, prefersReducedMotion } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import { showChar } from '@lessons/m04_transformer/_shared/gpt';
@@ -51,6 +51,17 @@
       texts = nextTexts;
     }
     return texts.map((text, i) => ({ text, score: scores[i] }));
+  });
+
+  // When the new leader comes from a beam that was not leading, the caption says so.
+  const overtaker = $derived.by(() => {
+    const lead = steps[tl.step]?.[0];
+    if (!lead || lead.parent === 0) return null;
+    return {
+      text: beams[0].text.slice(0, -1),
+      char: showChar(lead.char),
+      rank: lead.parent + 1,
+    };
   });
 
   // Which kept candidates lie on the path of the current best beam.
@@ -161,6 +172,12 @@
             {/each}
           </svg>
         </div>
+        <Legend
+          items={[
+            { kind: 'prob', label: 'best beam so far', mark: 'line' },
+            { kind: 'neutral', label: 'dropped', mark: 'dash' },
+          ]}
+        />
         <ol class="beams" aria-label="Surviving beams, best first">
           {#each beams as beam, i (i)}
             <li class={{ best: i === 0 }}>
@@ -182,6 +199,10 @@
             Each of the {width} beams proposes its {width} most likely next characters. All
             {steps[tl.step]?.length ?? 0} candidates are scored by the log-probability of the whole sequence
             so far.
+          {:else if overtaker}
+            “{overtaker.text}” was ranked {overtaker.rank} of {width}. With “{overtaker.char}” it
+            takes the lead: it lost less probability on this character than the beams that were
+            ahead.
           {:else}
             Only the {width} best candidates survive. The rest are dropped for good, even if they would
             have led somewhere better.

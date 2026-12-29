@@ -1,0 +1,358 @@
+---
+title: A model inside the JVM
+summary: What happens when a model runs locally. Load a small GPT in plain Java, write with it, and see what a runtime does to make it fast.
+module: m14_java_ai
+order: 5
+block: B22
+level: advanced
+prerequisites: [m14_java_ai/l01_calling_models, m04_transformer/l05_build_a_gpt]
+status: reviewed
+updated: 2026-12-29
+---
+
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import CacheLab from '@lessons/m14_java_ai/l05_local_inference/CacheLab.svelte';
+
+Here is a file with 826,368 bytes. It has no code in it, only numbers. Java reads it, multiplies for a while, and writes "Then chose dears of your soul with Capulet." Where does the sentence come from?
+
+<CacheLab client:load />
+
+The file is the small GPT from <LessonLink id="m04_transformer/l05_build_a_gpt">module 4</LessonLink>, trained in Python on Shakespeare's plays. The text above was written by about 300 lines of Java that use no machine learning library at all.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A model file is a set of <span class="k-param">arrays</span>, and a runtime is the program that
+  multiplies them in the right order, without doing any work twice, to
+  get <span class="k-prob">a score for every possible next token</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="How a model writes"
+      steps={[
+        { label: 'Read', note: 'one token', kind: 'token' },
+        { label: 'Multiply', note: 'by every array', kind: 'param' },
+        { label: 'Score', note: 'every next token', kind: 'prob' },
+        { label: 'Pick', note: 'one of them', kind: 'prob' },
+      ]}
+      loop="the picked token is read next"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread>
+In <LessonLink id="m14_java_ai/l01_calling_models">the first lesson</LessonLink> a model was an address you send JSON to. Behind such an address runs a program like this one: load the arrays once, then repeat the same calculation for each <Term id="token">token</Term>. In this small model a token is one character.
+
+You can estimate its cost without running it. To read one token, the program uses almost every weight once. (Here "weights" means all <Term id="parameter">parameters</Term>, the few biases included.) So one token costs about as many multiplications as the model has weights: here 0.8 million, for a model with 8 billion weights about 8 billion. That holds while the text is short: attention adds a little work for every token already read, and in very long texts that part grows as large as the rest. The size of the weights in memory tells you how much the program has to read for each token.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 340 170" alt="A token passes through the arrays of the model and comes out as logits">
+  <rect class="t-token" x="4" y="60" width="66" height="40" rx="4" />
+  <text class="strong" x="37" y="85" text-anchor="middle">token</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M74 80H98M92 75 98 80 92 85" />
+  <rect class="t-param" x="104" y="24" width="24" height="112" rx="3" />
+  <rect class="t-param" x="136" y="24" width="24" height="112" rx="3" />
+  <rect class="t-param" x="168" y="24" width="24" height="112" rx="3" />
+  <rect class="t-param" x="200" y="24" width="24" height="112" rx="3" />
+  <text x="164" y="160" text-anchor="middle">826,368 weights</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" style="--i: 1" d="M230 80H254M248 75 254 80 248 85" />
+  <rect class="t-prob" x="260" y="60" width="76" height="40" rx="4" />
+  <text class="strong" x="298" y="85" text-anchor="middle">logits</text>
+</Sketch>
+</Fragment>
+</Spread>
+
+## Inside
+
+<Walkthrough label="From the file to the next character">
+<WalkStep title="Load the arrays">
+An index says where each array starts and what shape it has. Each weight is one signed byte, and each array has a scale. Java's `byte` is signed too, so a weight is `bytes[i] * scale`. This is <Term id="quantization">quantization</Term>: the file is a quarter of the size of 32-bit floats. This program turns the weights into floats when it loads them, so in memory they take 3.3 MB.
+
+<Fragment slot="visual">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/ModelFile.java"
+  region="load"
+/>
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Read one token">
+The token picks one row of the first array, and its position picks a row of a second one. Their sum is a vector. Four blocks then add to it, one after the other. Each block has an attention part, which looks at the earlier tokens, and a part that works on this token alone.
+
+<Fragment slot="visual">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/Gpt.java"
+  region="read"
+/>
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Keep what will be needed again">
+Attention compares the new token's _query_ with the _key_ of every earlier token, and collects their _values_. A token only looks at earlier tokens, never at later ones (the <LessonLink id="m04_transformer/l02_self_attention">causal mask</LessonLink>). So its key and value stay the same when more text follows, and the program keeps them in a list. This list is the <Term id="kv-cache">KV cache</Term>. Without it, the program has to read the whole text again for every character.
+
+<Fragment slot="visual">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/Gpt.java"
+  region="attention"
+/>
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Pick a character">
+The scores are the <Term id="logit">logits</Term> of module 4. Softmax turns them into probabilities, and a random number picks one character. <Term id="temperature">Temperature</Term> 0.8 makes the likely ones a little likelier. In the piece above, the first character was most likely "I" (14.6%), but the draw gave "T" (14.2%).
+
+<Fragment slot="visual">
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/Writer.java"
+  region="pick"
+/>
+
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+So the sentence about Capulet is not stored in the file. It is a chain of picks, each made with probabilities that the weights computed from the text so far.
+
+With the cache, each new character costs 0.8 to 0.9 million multiplications. Without it, the cost grows with the text: 44.0 million for the last of the 48 characters. Over the whole text that is 1,180 million against 44 million, 27 times as much, for exactly the same characters. (The two 44s are no accident: the last character without the cache, and the whole text with it, both mean reading 54 characters once.)
+
+The next step makes the multiplications themselves faster. The plain loop adds one product at a time. The compiler may not change that, because with floats the order matters: `(1e8f - 1e8f) + 1f` is 1, but `1e8f + (-1e8f + 1f)` is 0. With the _Vector API_ you say yourself that several sums may run side by side:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/Matrix.java"
+  region="lanes"
+/>
+
+| One text of 120 characters | Characters per second |
+| -------------------------- | --------------------- |
+| Plain loop, nothing kept   | 29                    |
+| Plain loop, KV cache       | 1,775                 |
+| Vector API, KV cache       | 3,812                 |
+
+This text has 120 characters, not 48, so the cache saves more here: 61 times the multiplications, and about 61 times the time. One 512 × 128 matrix alone takes 4.9 microseconds instead of 22.9. The whole program gains less, because attention, GELU and the rest still run as before.
+
+<Callout kind="note" title="What is real here">
+  The piece shows what the Java program wrote, and a test compares its logits with Python's. The
+  times were measured on 2026-12-29 with `Benchmark.java` on a cloud machine with 4 virtual
+  processors and JDK 21. Yours will differ. The counts of multiplications will not.
+</Callout>
+
+## Code
+
+Writing is a loop around the two methods you saw, `read` and `logitsAfter`:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/Writer.java"
+  region="write"
+/>
+
+And this is the loop that nearly all of the counted work goes through. A matrix times a vector, one row after the other:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/Matrix.java"
+  region="plain"
+/>
+
+Write the generating loop yourself:
+
+<FillCode
+  client:visible
+  id="writing-loop"
+  lang="java"
+  question="Complete the loop. `x` is what `session.read` returned for the last character of the prompt."
+  code={`
+    for (int i = 0; i < length; i++) {
+      float[] logits = {{1}};
+      int next = pick(logits, temperature, random);
+      text.append(vocabulary.charAt({{2}}));
+      x = {{3}};
+    }
+  `}
+  blanks={[
+    { accept: ['session.logitsAfter(x)'], hint: 'The logits that follow from x.', width: 18 },
+    { accept: ['next'], hint: 'The token that was picked.', width: 8 },
+    { accept: ['session.read(next)'], hint: 'The model has to read what it wrote.', width: 16 },
+  ]}
+  explain="Only the new character is read. The session has kept the keys and values of all the others."
+/>
+
+### With real libraries
+
+[Jlama](https://github.com/tjake/Jlama) runs real open models inside the JVM, and LangChain4j puts them behind the `ChatModel` interface you know from lesson 1:
+
+<CodeFromRepo
+  file="lessons/m14_java_ai/l05_local_inference/src/main/java/aiinsideout/m14_java_ai/l05_local_inference/WithJlama.java"
+  region="jlama"
+/>
+
+We ran this with LangChain4j 1.25.1 and Jlama 0.8.4 on the machine from the table. The model has about half a billion weights in a file of 309 MB. That is 5 bits per weight: 4 for the weight itself, and a 32-bit scale shared by every 32 of them. Asked to explain in two sentences what a JVM is, it answered:
+
+> A JVM is an acronym for Java Virtual Machine, which is a software program that translates Java code into bytecode, which can be executed by a computer.
+
+That is one sentence, not two, and it is wrong: the compiler makes the bytecode, and the JVM runs it. A model this small is good for trying things out, not for facts. The question and the answer have 69 tokens. They took 12.1 seconds with Jlama's Java code, and 2.6 seconds with its optional native library, a jar of 104 KB with such loops in C. On JDK 21 that library needs the flag `--enable-preview`. Without it Jlama says nothing and runs its Java code.
+
+Jlama 0.8.4 was published in January 2025 and is still the newest release in December 2026, so look at the project's state before you build on it. There are two other ways. ONNX Runtime has a Java API and runs models exported to the ONNX format; the embedding model in <LessonLink id="m14_java_ai/l02_embeddings_and_rag">lesson 2</LessonLink> uses it. Or let a separate program such as Ollama run the model, and call it over HTTP as in lesson 1. Then a model that runs out of memory does not take your application with it.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="A flag at startup, not in the code">
+In JDK 21 the Vector API is an incubator module. Without `--add-modules jdk.incubator.vector`, Jlama stops with a `NoClassDefFoundError`. Put the flag in the script that starts your application, and in the one that runs its tests.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="Without the flag, the class FloatVector is not found">
+  <path class="s-grad" data-draw="stroke" pathLength="1" d="M40 21 56 37M56 21 40 37" />
+  <text class="strong" x="70" y="34">java -jar app.jar</text>
+  <text x="70" y="66">no class FloatVector</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Heap is not the whole bill">
+You need room for the weights, for the KV cache, which grows with every token of every conversation, and for the rest of your application. Libraries may keep weights outside the heap, where `-Xmx` does not count them. Watch the memory of the whole process.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="Weights, a growing cache and the application share the memory">
+  <rect class="t-param" x="8" y="14" width="140" height="30" rx="3" />
+  <text class="strong" x="78" y="34" text-anchor="middle">weights</text>
+  <rect class="t-vector" x="152" y="14" width="70" height="30" rx="3" />
+  <text class="strong" x="187" y="34" text-anchor="middle">cache</text>
+  <path class="ink thin" data-draw="stroke" pathLength="1" d="M226 29H252M246 24 252 29 246 34" />
+  <text x="8" y="72">your application: the rest</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Measuring too early">
+The first runs include loading and the work of the JIT compiler. Our Jlama run took 13.8 seconds the first time, 12.4 the second and 12.1 the third. Warm up first, then measure several runs and take the middle one.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="The first bar is longer than the following ones">
+  <path class="ink" data-draw="stroke" pathLength="1" d="M8 20H238" />
+  <text x="248" y="25">13.8 s</text>
+  <path class="ink-3" data-draw="stroke" pathLength="1" d="M8 46H215" />
+  <text x="248" y="51">12.4 s</text>
+  <path class="ink-3" data-draw="stroke" pathLength="1" d="M8 72H210" />
+  <text x="248" y="77">12.1 s</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Local does not mean good enough">
+A model that fits in your process is far smaller than the ones behind an API. It keeps data on your machine and needs no network, but it makes more mistakes. Test it with your own questions before you decide.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 90" alt="A model with 0.5 billion weights is a small square beside one with 8 billion">
+  <rect class="t-param" x="60" y="42" width="16" height="16" rx="2" />
+  <text x="68" y="80" text-anchor="middle">0.5 billion</text>
+  <rect class="t-param" x="190" y="2" width="64" height="64" rx="3" />
+  <text x="222" y="84" text-anchor="middle">8 billion</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what is in a model file, and what a runtime does with it.
+- Estimate the size and the cost per token of a model from its number of weights.
+- Explain what a KV cache keeps, and why the result stays the same.
+- Run a small open model inside a Java application.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="eight-billion"
+  question="A model has 8 billion weights, stored with 4 bits each. How many gigabytes do the weights take? (1 GB is a billion bytes.)"
+  answer={4}
+  tolerance={0.1}
+  min={0}
+  max={40}
+  step={0.5}
+  format="auto"
+  explain="Four bits are half a byte: 8 billion × 0.5 = 4 billion bytes. As 32-bit floats they would take 32 GB."
+/>
+
+<OrderSteps
+  client:visible
+  id="one-new-character"
+  question="The model has just picked a character. Put the next steps in order."
+  steps={[
+    'Read the new character: take its row from the first array',
+    'Compute its query, key and value, and keep the key and the value',
+    'Compare the query with all the keys, and mix the values',
+    'Turn the last vector into a logit for each possible character',
+    'Pick one of them',
+  ]}
+  explain="Steps 2 and 3 happen in each of the four blocks, followed by the part that works on this token alone. The logits are only needed after the last block."
+/>
+
+<Quiz
+  client:visible
+  id="m14-l05-first-character"
+  question="In the piece, the first character costs the same with and without the cache. Why?"
+  options={[
+    'The first character is always the easiest one',
+    'Nothing has been read yet, so both read the whole prompt',
+    'The cache only starts to work after 16 characters',
+  ]}
+  answer={1}
+  explain="The cache holds keys and values of tokens that were read before. At the start there are none, and all 7 characters of the prompt have to be read. With a long prompt, this is the wait before the first word appears."
+  explanations={[
+    'The work does not depend on how easy the choice is, only on how many characters are read.',
+    '',
+    'It already helps at the second character: 0.8 against 6.3 million multiplications.',
+  ]}
+/>
+
+<Exercise title="One byte per weight in memory too" difficulty="stretch">
+  `ModelFile` turns every byte into a float, which takes four times the memory. Write a `Matrix` that
+  keeps one `byte` per weight and one scale, and let the GPT run with it.
+
+<Fragment slot="hint">
+  The scale is the same for the whole matrix, so you can multiply by it once per row, after the sum.
+  `Gpt` takes a function that turns a `Matrix.Plain` into any other `Matrix`.
+</Fragment>
+
+  <Fragment slot="solution">
+    <CodeFromRepo
+      file="lessons/m14_java_ai/l05_local_inference/src/test/java/aiinsideout/m14_java_ai/l05_local_inference/BytesExerciseTest.java"
+      region="bytes"
+    />
+
+    Run it with `new Gpt(file, Bytes::of)`. The floats still take their memory while anything holds the `ModelFile`, so `Writer` keeps only the vocabulary. Once the file is garbage, the heap goes from 3.4 to 0.9 MB. A test checks that all logits stay within 0.01 of the
+    ones with floats. Real runtimes go down to 4 bits, with a scale for every small group of weights.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- <LessonLink id="m05_llms/l06_efficient_inference">Efficient inference</LessonLink>, in this
+  course: what fewer bits do to the answers, and more ways to save work.
+- <LessonLink id="m04_transformer/l05_build_a_gpt">Build a GPT</LessonLink>, in this course: how
+  this very model was trained, and every number inside it.
+- OpenJDK, [_JEP 448: Vector API (Sixth Incubator)_](https://openjdk.org/jeps/448). The version in JDK 21, with the reasons behind it.
+- Jake Luciani, [_Jlama_](https://github.com/tjake/Jlama), source code. A complete runtime in Java, from tokenizer to quantized kernels.

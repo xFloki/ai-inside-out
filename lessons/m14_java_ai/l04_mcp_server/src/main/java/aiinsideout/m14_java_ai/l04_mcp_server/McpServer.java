@@ -1,6 +1,7 @@
 package aiinsideout.m14_java_ai.l04_mcp_server;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -23,7 +24,8 @@ public final class McpServer {
   static final int UNSUPPORTED_VERSION = -32022;
 
   private static final System.Logger LOG = System.getLogger(McpServer.class.getName());
-  private static final ObjectMapper JSON = new ObjectMapper();
+  private static final ObjectMapper JSON =
+      new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
   /** The request itself is wrong. It becomes a JSON-RPC error, for the client program to handle. */
   static final class RpcError extends Exception {
@@ -115,7 +117,7 @@ public final class McpServer {
       return result;
     } catch (ToolError e) {
       return text(e.getMessage(), true); // for the model, which can try again
-    } catch (IllegalStateException e) {
+    } catch (RuntimeException e) {
       LOG.log(System.Logger.Level.ERROR, "A tool failed", e); // for you
       return text("The tool failed. Its log has the details.", true);
     }

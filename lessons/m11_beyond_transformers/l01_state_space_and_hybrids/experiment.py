@@ -9,6 +9,8 @@ the color of the key in hand. The model has one state-space layer and no other m
 
 from __future__ import annotations
 
+from math import isnan
+
 import torch
 import torch.nn.functional as F
 from torch import nn
@@ -95,7 +97,9 @@ def main() -> None:
         result = evaluate(model)
         n_params = sum(p.numel() for p in model.parameters())
         name = "selective" if selective else "plain"
-        ages = " ".join(f"{result['accuracy_by_age'][a]:.0%}" for a in (0, 5, 10, 20, 40))
+        by_age = result["accuracy_by_age"]
+        # With frequent keys nobody waits 40 events, and an empty bucket is nan.
+        ages = " ".join("-" if isnan(by_age[a]) else f"{by_age[a]:.0%}" for a in (0, 5, 10, 20, 40))
         print(f"{name:10s} {n_params:4d} parameters  accuracy {result['accuracy']:.1%}")
         print(f"           0, 5, 10, 20 and 40 events after the key: {ages}")
 

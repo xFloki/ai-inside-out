@@ -111,7 +111,7 @@ public class JavaTools {
     if (type == String.class && given.isTextual()) {
       return given.textValue();
     }
-    if (type == int.class && given.isInt()) {
+    if (type == int.class && given.canConvertToExactIntegral() && given.canConvertToInt()) {
       return given.intValue();
     }
     return null;

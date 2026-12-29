@@ -4,6 +4,7 @@
 //   node scripts/check-lessons.mjs                       every lesson that has any file
 //   node scripts/check-lessons.mjs <lessonId> [...]      only those lessons
 //   node scripts/check-lessons.mjs --block B04           also: this branch only changed B04's paths
+//                                                          (a thread with two blocks: --block B01,B17)
 //   node scripts/check-lessons.mjs --files <path> [...]  the lessons those files belong to (commit hook)
 //   node scripts/check-lessons.mjs --block B04 --changed <path> [...]   ownership of exactly these files
 //   node scripts/check-lessons.mjs --rules               list every rule
@@ -1736,15 +1737,18 @@ function ownedBy(block) {
   return patterns;
 }
 
-function checkOwnership(block) {
+/** `blocks`: usually one; a thread that holds two passes both, as `--block B01,B17`. */
+function checkOwnership(blocks) {
+  const block = blocks.join(' and ');
   const known = new Set([...[...lessonsById.values()].map((l) => l.block), ...PLATFORM_BLOCKS]);
-  if (!known.has(block))
+  const stranger = blocks.find((b) => !known.has(b));
+  if (stranger !== undefined)
     usage(
-      `--block ${block}: no lesson in curriculum.json belongs to that block (known: ${[...known].sort().join(', ')})`,
+      `--block ${stranger}: no lesson in curriculum.json belongs to that block (known: ${[...known].sort().join(', ')})`,
     );
   if (options.changed) {
     // The caller (the integrator's merge tool) already knows which files a merge would change.
-    const patterns = ownedBy(block);
+    const patterns = blocks.flatMap(ownedBy);
     for (const file of options.changed) {
       if (!patterns.some((p) => p.test(file))) {
         error(
@@ -1753,7 +1757,7 @@ function checkOwnership(block) {
           file,
           null,
           `Block ${block} changed this file, but does not own it.`,
-          `A block edits only its own lesson paths and docs/status/${block}.md (docs/CONVENTIONS.md, section 3).`,
+          `A block edits only its own lesson paths and docs/status/${blocks[0]}.md (docs/CONVENTIONS.md, section 3).`,
         );
       }
     }
@@ -1783,7 +1787,7 @@ function checkOwnership(block) {
       return;
     }
     const mergeBase = git('merge-base', 'HEAD', base);
-    const patterns = ownedBy(block);
+    const patterns = blocks.flatMap(ownedBy);
     const owns = (file) => patterns.some((p) => p.test(file));
     const outside = new Map(); // file -> where it was changed
     const exempt = new Map();
@@ -1827,8 +1831,8 @@ function checkOwnership(block) {
         null,
         `Block ${block} changed this file (${where}), but does not own it.`,
         isLock
-          ? `Lockfiles are committed by the integrator (uv.lock) or by FW (web/pnpm-lock.yaml). Restore it with \`git checkout ${base} -- ${file}\`. If you really added a dependency, say so under "Dependencies added" in docs/status/${block}.md.`
-          : `A block edits only its own lesson paths and docs/status/${block}.md (docs/CONVENTIONS.md, section 3). Restore the file with \`git checkout ${base} -- ${file}\`, or, if a shared bug blocks you, put the smallest fix in a commit of its own whose subject starts with "fix(kit): " or "fix(harness): " and note it in your status file.`,
+          ? `Lockfiles are committed by the integrator (uv.lock) or by FW (web/pnpm-lock.yaml). Restore it with \`git checkout ${base} -- ${file}\`. If you really added a dependency, say so under "Dependencies added" in docs/status/${blocks[0]}.md.`
+          : `A block edits only its own lesson paths and docs/status/${blocks[0]}.md (docs/CONVENTIONS.md, section 3). Restore the file with \`git checkout ${base} -- ${file}\`, or, if a shared bug blocks you, put the smallest fix in a commit of its own whose subject starts with "fix(kit): " or "fix(harness): " and note it in your status file.`,
       );
     }
     for (const [file, where] of exempt) {
@@ -1838,7 +1842,7 @@ function checkOwnership(block) {
         file,
         null,
         `Shared file changed by a declared fix (${where}).`,
-        `Make sure docs/status/${block}.md lists it under "Shared files touched".`,
+        `Make sure docs/status/${blocks[0]}.md lists it under "Shared files touched".`,
       );
     }
   } catch (e) {
@@ -1910,7 +1914,7 @@ for (const id of targets) {
   if (files.length) checkComponents(`${moduleId}/_shared`, files, { shared: true });
 }
 
-if (options.block) checkOwnership(options.block);
+if (options.block) checkOwnership(options.block.split(','));
 
 // ---------------------------------------------------------------------------- output
 

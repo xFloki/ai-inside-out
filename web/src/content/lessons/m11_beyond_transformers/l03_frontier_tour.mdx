@@ -34,7 +34,7 @@ import MazeRounds from '@lessons/m11_beyond_transformers/l03_frontier_tour/MazeR
 import RoundsCurve from '@lessons/m11_beyond_transformers/l03_frontier_tour/RoundsCurve.svelte';
 import BetsMap from '@lessons/m11_beyond_transformers/l03_frontier_tour/BetsMap.svelte';
 
-The network below has 5,977 <Term id="parameter">parameters</Term>. A large language model has millions of times more. The small one finds its way out of a maze. What does it do that size cannot buy?
+The network below has 5,977 <Term id="parameter">parameters</Term>. A large language model has millions of times more. The small one finds its way out of a maze. What does it do instead of being big?
 
 <MazeRounds client:load />
 
@@ -64,11 +64,16 @@ Large language models make one bet: take one general network, make it very large
 
 You make the same kind of choice when you pack for a trip. You can carry everything, or you can know where you are going.
 
-Four approaches, four problems. Match them:
+Here is the smallest example of an idea built in: things that only talk to their neighbors. Four people stand in a line, and the first one knows a secret, written as 1. In each round everybody takes the average of what they and their neighbors hold.
 
-<BetsMap client:visible />
+| Round | Person 1 | Person 2 | Person 3 | Person 4 |
+| ----- | -------- | -------- | -------- | -------- |
+| 0     | 1        | 0        | 0        | 0        |
+| 1     | 0.50     | 0.33     | 0        | 0        |
+| 2     | 0.42     | 0.28     | 0.11     | 0        |
+| 3     | 0.35     | 0.27     | 0.13     | 0.06     |
 
-These are our judgments, not measurements. The next section shows where they come from.
+Person 1 has one neighbor: (1 + 0) / 2 = 0.50. Person 2 has two: (1 + 0 + 0) / 3 = 0.33. The news moves one place per round, so person 4 has to wait for the third. No larger brain would help. More rounds do.
 
 ## Inside
 
@@ -76,7 +81,7 @@ These are our judgments, not measurements. The next section shows where they com
 <WalkStep title="Recursion: think longer, not bigger">
 The tiny recursive model keeps three things: the puzzle $\mathbf{x}$, its current answer $\mathbf{y}$, and a scratchpad $\mathbf{z}$. One small network updates the scratchpad a few times and then rewrites the answer. That is one round.
 
-In our maze model every cell sees only its neighbors, so one round carries news about three cells far. Dead ends are filled from their tips inward, and what is left is the route. A longer maze needs more rounds, not more parameters.
+In our maze model every cell sees only its neighbors, so one round carries news about three cells far. Dead ends are filled from their tips inward, and what is left is the route. A longer maze needs more rounds, not more parameters: without reuse, sixty rounds would take 180 separate layers. It learned from 4,000 mazes that came with the finished route.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -86,7 +91,7 @@ In our maze model every cell sees only its neighbors, so one round carries news 
 </Fragment>
 </WalkStep>
 <WalkStep title="JEPA: predict the meaning, not the pixels">
-Hide a part of a video and ask a model to fill it in. If it must paint every pixel, it spends its effort on leaves in the wind. A joint-embedding predictive architecture (JEPA) turns both parts into <Term id="embedding">embeddings</Term> first, and predicts the embedding of the hidden part.
+Hide a part of a video and ask a model to fill it in. If it must paint every pixel, it spends its effort on leaves in the wind. In a joint-embedding predictive architecture (JEPA), a network called the encoder first turns both parts into <Term id="embedding">embeddings</Term>. A second one predicts the embedding of the hidden part.
 
 There is a trap. If the encoder gives the same vector to everything, the prediction is always perfect and the model has learned nothing. This is called collapse. [V-JEPA 2](https://arxiv.org/abs/2506.09985) avoids it with a second encoder that follows the first one slowly and gets no gradient, and [LeJEPA](https://arxiv.org/abs/2511.08544) with a penalty that keeps the vectors spread out.
 
@@ -99,24 +104,24 @@ There is a trap. If the encoder gives the same vector to everything, the predict
       { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'distance between embeddings' },
     ]}
   />
-  <Sketch viewBox="0 0 400 130" alt="Healthy embeddings are spread over the plane. Collapsed ones all sit on the same point.">
-    <circle class="f-vector" cx="40" cy="30" r="5" />
-    <circle class="f-vector" cx="86" cy="74" r="5" />
-    <circle class="f-vector" cx="130" cy="28" r="5" />
-    <circle class="f-vector" cx="62" cy="54" r="5" />
-    <circle class="f-vector" cx="150" cy="70" r="5" />
-    <circle class="f-vector" cx="106" cy="46" r="5" />
-    <text x="95" y="112" text-anchor="middle">spread out: useful</text>
-    <circle class="f-grad" cx="300" cy="50" r="8" />
-    <text x="300" y="84" text-anchor="middle">everything here</text>
-    <text x="300" y="112" text-anchor="middle">collapsed: zero loss</text>
+  <Sketch viewBox="0 0 340 130" alt="Healthy embeddings are spread over the plane. Collapsed ones all sit on the same point.">
+    <circle class="f-vector" cx="34" cy="30" r="5" />
+    <circle class="f-vector" cx="73.1" cy="74" r="5" />
+    <circle class="f-vector" cx="110.5" cy="28" r="5" />
+    <circle class="f-vector" cx="52.7" cy="54" r="5" />
+    <circle class="f-vector" cx="127.5" cy="70" r="5" />
+    <circle class="f-vector" cx="90.1" cy="46" r="5" />
+    <text x="80.8" y="112" text-anchor="middle">spread out: useful</text>
+    <circle class="f-grad" cx="255" cy="50" r="8" />
+    <text x="255" y="84" text-anchor="middle">everything here</text>
+    <text x="255" y="112" text-anchor="middle">collapsed: zero loss</text>
   </Sketch>
 </Fragment>
 </WalkStep>
 <WalkStep title="Graph networks: wire the network like the problem">
 Some data comes as things and the links between them: atoms and bonds, places and their neighbors, people and friendships. In a graph neural network every node holds a vector. In each round it receives the vectors of its neighbors, mixes them with its own, and updates itself.
 
-Compare it with <Term id="attention">attention</Term>. There every token may look at every other, and the model has to learn who matters. Here the graph says so from the start.
+Compare it with <Term id="attention">attention</Term>. There a token may look at any other one (in a GPT, any earlier one), and the model has to learn who matters. Here the graph says so from the start.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -126,6 +131,14 @@ Compare it with <Term id="attention">attention</Term>. There every token may loo
 </Fragment>
 </WalkStep>
 </Walkthrough>
+
+### Place your bets
+
+Four approaches, four problems. Match them:
+
+<BetsMap client:visible />
+
+These are our judgments, not measurements. The facts behind them follow below.
 
 ### Does thinking longer really help?
 
@@ -139,10 +152,12 @@ Compare it with <Term id="attention">attention</Term>. There every token may loo
     'It solves all of them',
   ]}
   answer={1}
-  explain="About 6 in 10. The weights did not change; only the time to think did. It is no miracle either: the rest stay wrong, however long it runs."
+  explain="About 6 in 10. The weights did not change; only the time to think did. It is no miracle either: we let it run on for 200 rounds, and the share stayed close to 6 in 10."
 />
 
 <RoundsCurve client:visible />
+
+When it fails, it has usually erased a piece of the real route, as if it were a dead end. And more rounds can spoil a right answer: 11 × 11 drops from 99% at round 10 to 97% at round 60.
 
 ### What each bet has shown
 
@@ -162,7 +177,16 @@ Solve a maze in the terminal and watch it improve:
 uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.recursive
 ```
 
-`train.py` trains the model in a few minutes on a laptop. It grades the last three rounds only, so early answers are allowed to be wrong. The classic, exact way to get the route is also there, as `solve_maze` in `maze.py`: fill dead ends until none is left. The network was never told about it.
+`train.py` trains the model in a few minutes on a laptop. It grades the last three rounds only, so early answers are allowed to be wrong. The classic, exact way to get the route is also there, as `solve_maze` in `maze.py`: fill dead ends until none is left. The network never saw this method, only its results.
+
+### With real libraries
+
+Graph libraries store only the links, not a table of all pairs. PyTorch can do that alone, with a sparse matrix. A test checks that it gives the same numbers as `message_passing`.
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l03_frontier_tour/with_pytorch.py"
+  region="pytorch"
+/>
 
 ## Pitfalls
 
@@ -171,17 +195,17 @@ uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.recursive
 Our maze model is tiny, but it runs its network three times per round. Sixty rounds are 180 passes. Count the work, not only the weights.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 90" alt="One big block used once, next to a small block used many times">
-    <rect class="t-param" x="10" y="8" width="70" height="50" />
-    <text x="45" y="80" text-anchor="middle">large, once</text>
-    <rect class="f-param" x="180" y="28" width="16" height="16" />
-    <rect class="t-param" x="204" y="28" width="16" height="16" />
-    <rect class="t-param" x="228" y="28" width="16" height="16" />
-    <rect class="t-param" x="252" y="28" width="16" height="16" />
-    <rect class="t-param" x="276" y="28" width="16" height="16" />
-    <rect class="t-param" x="300" y="28" width="16" height="16" />
-    <rect class="t-param" x="324" y="28" width="16" height="16" />
-    <text x="260" y="80" text-anchor="middle">small, again and again</text>
+  <Sketch viewBox="0 0 340 100" alt="One big block used once, next to a small block used many times">
+    <rect class="t-param" x="34" y="8" width="59.5" height="50" />
+    <text x="63.8" y="84" text-anchor="middle">large, once</text>
+    <rect class="f-param" x="153" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="173.4" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="193.8" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="214.2" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="234.6" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="255" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="275.4" y="28" width="13.6" height="16" />
+    <text x="221" y="84" text-anchor="middle">small, again and again</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -189,40 +213,40 @@ Our maze model is tiny, but it runs its network three times per round. Sixty rou
 A model trained on one kind of puzzle can win at that puzzle against a model that also speaks forty languages. It is a real result, about a narrow task.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="A narrow, tall bar for the specialist and a wide, lower band for the generalist">
-    <path class="hair" d="M10 80H390" />
-    <rect class="t-vector" x="20" y="46" width="350" height="34" />
-    <rect class="f-param" x="120" y="10" width="14" height="70" />
-    <text class="strong" x="142" y="22">specialist: one task</text>
-    <text class="strong" x="260" y="68" text-anchor="middle">generalist: many tasks</text>
+  <Sketch viewBox="0 0 340 100" alt="A narrow, tall bar for the specialist and a wide, lower band for the generalist">
+    <path class="hair" d="M8.5 80H331.5" />
+    <rect class="t-vector" x="17" y="46" width="297.5" height="34" />
+    <rect class="f-param" x="102" y="10" width="11.9" height="70" />
+    <text class="strong" x="120.7" y="22">specialist: one task</text>
+    <text class="strong" x="221" y="68" text-anchor="middle">generalist: many tasks</text>
   </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Too many rounds in a graph network">
-Averaging with your neighbors again and again makes everybody equal. After many rounds the nodes can no longer be told apart. Most graph networks stay shallow.
+Averaging with your neighbors again and again makes everybody equal. After many rounds the nodes can no longer be told apart. Most graph networks stay shallow. (Our maze model runs for many rounds, but it reads the maze again in each one and has trained weights. Plain averaging has neither.)
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="Four connected nodes with different shades become the same shade after many rounds">
-    <path class="ink thin" d="M24 40H150M250 40H376" />
-    <circle class="fill-paper" cx="24" cy="40" r="13" />
-    <circle class="f-vector" cx="24" cy="40" r="12" />
-    <circle class="fill-paper" cx="66" cy="40" r="13" />
-    <circle class="t-vector" cx="66" cy="40" r="12" />
-    <circle class="fill-paper" cx="108" cy="40" r="13" />
-    <circle class="f-vector" cx="108" cy="40" r="12" />
-    <circle class="fill-paper" cx="150" cy="40" r="13" />
-    <circle class="t-vector" cx="150" cy="40" r="12" />
-    <path class="ink thin" d="M184 40H216M210 35 216 40 210 45" />
-    <circle class="fill-paper" cx="250" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="250" cy="40" r="12" />
-    <circle class="fill-paper" cx="292" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="292" cy="40" r="12" />
-    <circle class="fill-paper" cx="334" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="334" cy="40" r="12" />
-    <circle class="fill-paper" cx="376" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="376" cy="40" r="12" />
-    <text x="87" y="84" text-anchor="middle">before</text>
-    <text x="313" y="84" text-anchor="middle">after many rounds</text>
+  <Sketch viewBox="0 0 340 100" alt="Four connected nodes with different shades become the same shade after many rounds">
+    <path class="ink thin" d="M20.4 40H127.5M212.5 40H319.6" />
+    <circle class="fill-paper" cx="20.4" cy="40" r="13" />
+    <circle class="f-vector" cx="20.4" cy="40" r="12" />
+    <circle class="fill-paper" cx="56.1" cy="40" r="13" />
+    <circle class="t-vector" cx="56.1" cy="40" r="12" />
+    <circle class="fill-paper" cx="91.8" cy="40" r="13" />
+    <circle class="f-vector" cx="91.8" cy="40" r="12" />
+    <circle class="fill-paper" cx="127.5" cy="40" r="13" />
+    <circle class="t-vector" cx="127.5" cy="40" r="12" />
+    <path class="ink thin" d="M156.4 40H183.6M178.5 35 183.6 40 178.5 45" />
+    <circle class="fill-paper" cx="212.5" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="212.5" cy="40" r="12" />
+    <circle class="fill-paper" cx="248.2" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="248.2" cy="40" r="12" />
+    <circle class="fill-paper" cx="283.9" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="283.9" cy="40" r="12" />
+    <circle class="fill-paper" cx="319.6" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="319.6" cy="40" r="12" />
+    <text x="74" y="84" text-anchor="middle">before</text>
+    <text x="266.1" y="84" text-anchor="middle">after many rounds</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -230,10 +254,10 @@ Averaging with your neighbors again and again makes everybody equal. After many 
 In most models a low loss is good news. In a JEPA it can mean collapse. Check that different inputs still get different embeddings.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="A loss curve that falls to zero, next to a question mark">
-    <path class="hair" d="M20 80H380M20 80V10" />
-    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 16 60 50 100 68 160 77 380 79" />
-    <text class="strong" x="250" y="66">learned, or collapsed?</text>
+  <Sketch viewBox="0 0 340 100" alt="A loss curve that falls to zero, next to a question mark">
+    <path class="hair" d="M17 80H323M17 80V10" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M17 16 51 50 85 68 136 77 323 79" />
+    <text class="strong" x="323" y="60" text-anchor="end">learned, or collapsed?</text>
   </Sketch>
 </Fragment>
 </Tile>
