@@ -20,7 +20,7 @@ Here are 20 points. One straight line fits them better than any other. How does 
 
 <GradientDescentLab client:load />
 
-The ball on the right is the program's current guess. It never sees the whole map. It only knows which way is downhill from where it stands.
+The ball on the loss map is the program's current guess. It never sees the whole map. It only knows which way is downhill from where it stands.
 
 ## The idea in one sentence
 
@@ -44,7 +44,7 @@ Try $w = 1$ and $b = 0$. The line predicts 0, 1 and 2, but the real values are 1
 | 1   | 3        | 1                   | −2                  | 4             |
 | 2   | 2        | 2                   | 0                   | 0             |
 
-The average of the last column is $(1 + 4 + 0) / 3 = 1.67$. That number is the <Term id="loss">loss</Term>: one score for the whole line, lower is better. Squaring does two jobs. It makes a miss of −2 count the same as a miss of +2, and it makes one big miss cost more than several small ones.
+The average of the last column is $(1 + 4 + 0) / 3 = 1.67$. That number is the <Term id="loss">loss</Term>: one score for the whole line, lower is better. Squaring does two jobs. It makes a miss of −2 count the same as a miss of +2, and it makes big misses cost more: one miss of 2 costs 4, twice as much as two misses of 1.
 
 Now do the program's job yourself. Each square below is one point's squared error.
 
@@ -66,14 +66,15 @@ $$
 \mathcal{L}(w, b) = \frac{1}{N} \sum_{i=1}^{N} (\hat{y}_i - y_i)^2
 $$
 
-This is the average you computed in the table: 1.67 for the three points. The data is fixed, so the loss depends only on $w$ and $b$. Every possible line has a loss, and that is the map on the right of the first piece: $w$ across, $b$ up, darker where the loss is lower. For a straight-line model the map is always a single bowl.
+This is the average you computed in the table: 1.67 for the three points. The data is fixed, so the loss depends only on $w$ and $b$. Every possible line has a loss, and that is the loss map in the first piece: $w$ across, $b$ up, darker where the loss is lower. For a straight-line model the map is always a single bowl.
 
 **3. The gradient says which way is uphill.** The <Term id="gradient">gradient</Term> is the slope of the loss along each knob:
 
 $$
-\frac{\partial \mathcal{L}}{\partial w} = \frac{2}{N} \sum_{i=1}^{N} (\hat{y}_i - y_i)\, x_i
-\qquad
-\frac{\partial \mathcal{L}}{\partial b} = \frac{2}{N} \sum_{i=1}^{N} (\hat{y}_i - y_i)
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial w} &= \frac{2}{N} \sum_{i=1}^{N} (\hat{y}_i - y_i)\, x_i \\[1em]
+\frac{\partial \mathcal{L}}{\partial b} &= \frac{2}{N} \sum_{i=1}^{N} (\hat{y}_i - y_i)
+\end{aligned}
 $$
 
 Each point pulls on the knobs in proportion to its error. For the three points at $w = 1$, $b = 0$ the errors are −1, −2 and 0, so the gradient is $-1.33$ along $w$ and $-2$ along $b$. Both are negative: raising either knob lowers the loss.
@@ -81,9 +82,10 @@ Each point pulls on the knobs in proportion to its error. For the three points a
 **4. The update steps the other way.** <Term id="gradient-descent">Gradient descent</Term> moves each knob against its slope:
 
 $$
-w \leftarrow w - \eta\, \frac{\partial \mathcal{L}}{\partial w}
-\qquad
-b \leftarrow b - \eta\, \frac{\partial \mathcal{L}}{\partial b}
+\begin{aligned}
+w &\leftarrow w - \eta\, \frac{\partial \mathcal{L}}{\partial w} \\[1em]
+b &\leftarrow b - \eta\, \frac{\partial \mathcal{L}}{\partial b}
+\end{aligned}
 $$
 
 The <Term id="learning-rate">learning rate</Term> $\eta$ sets how far one step goes. With $\eta = 0.1$ the knobs move to $w = 1.13$ and $b = 0.2$, and the loss drops from 1.67 to 1.21. Repeat steps 1 to 4 and you get the path of the ball.
@@ -96,7 +98,7 @@ Here are four runs on the 20 points, all starting from the same bad line.
 
 At 0.02 the run is still far from the bottom after 40 steps. At 0.1 it arrives. At 0.55 it also arrives, by jumping from one side of the valley to the other. At 0.65 the loss passes one million.
 
-The bowl explains all four. Along its steepest direction the bowl has a curvature $\lambda$, which is 3.32 for this data. One step multiplies the distance to the bottom along that direction by $1 - \eta\lambda$:
+The bowl explains all four. Its curvature $\lambda$ is how fast the slope grows as you move away from the bottom: at distance $d$ the slope is $\lambda d$. One step moves you $\eta \lambda d$ back toward the bottom, so the new distance is $(1 - \eta\lambda)\, d$. Along the bowl's steepest direction $\lambda$ is 3.32 for this data, so each step multiplies the distance by:
 
 | $\eta$ | $1 - \eta\lambda$ | each step lands…           |
 | ------ | ----------------- | -------------------------- |
@@ -104,7 +106,7 @@ The bowl explains all four. Along its steepest direction the bowl has a curvatur
 | 0.55   | −0.83             | on the other side, closer  |
 | 0.65   | −1.16             | on the other side, farther |
 
-Once the factor is below −1, every step ends farther away than it started. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy, it gets worse on every step, forever.
+Once the factor is below −1, every step ends farther away than it started. That happens when $\eta > 2 / \lambda$, which is 0.60 here. It is the answer to the opening question: past 0.6 the search does not get sloppy. After the first step or two, every step lands higher than the last, forever.
 
 ## Code
 
@@ -160,7 +162,7 @@ PyTorch keeps the loop but writes the gradient for you. `loss.backward()` comput
   thousands of steps. Rescale each input to a similar range before training.
 </Callout>
 
-- **Reading a slow run as a finished one.** At a learning rate of 0.02 the loss curve flattens long before it reaches the bottom. Compare against a known answer when you have one, like the exact formula here.
+- **Reading a slow run as a finished one.** At a learning rate of 0.02 the loss is still 0.23 after 40 steps, three times the best possible 0.07. The loss alone does not tell you that. Compare against a known answer when you have one, like the exact formula here.
 - **Trusting the line outside the data.** The points cover $x$ from −2 to 2. The model will answer for $x = 50$ just as confidently, with nothing to back it.
 - **Forgetting that one far point dominates.** Squared error makes a miss of 4 cost 16. Drag a single point to the top of the first piece and watch the whole line follow it.
 - **Fitting a line to a curve.** Gradient descent always finds the best line, even when a line is the wrong shape. A low loss compared with other lines says nothing about whether a line was a good idea.
@@ -221,31 +223,33 @@ PyTorch keeps the loop but writes the gradient for you. `loss.backward()` comput
   ]}
 />
 
-<Exercise title="Find the limit by experiment, then compute it" difficulty="practice">
-  Press **New data** in the first piece. Find the largest learning rate that still converges,
-  to two decimals, using only the slider and the play button. Then compute the limit for the
-  lesson's own dataset with `stable_learning_rate_limit` and check that it matches the 0.60 the
-  piece reports after you press **Reset**.
+<Exercise title="Predict the limit, then cross it" difficulty="practice">
+  Press **New data** in the first piece. Raise the learning rate a little at a time and watch each
+  run. From how the ball behaves, predict the limit to two decimals before you cross it. Then push
+  the learning rate past the limit and the caption names it. Last, compute the limit for the
+  lesson's own dataset with `stable_learning_rate_limit` and compare: for that data the caption
+  names 0.60 (press **Reset** first, then raise the learning rate past 0.6).
 
 <Fragment slot="hint">
-  The caption under the piece tells you the limit for the points on screen. In Python, build the
-  dataset the same way `export.py` does: `make_dataset(seed_everything(0))`.
+  The caption under the piece names the limit only while the learning rate is above it. In Python,
+  build the dataset the same way `export.py` does: `make_dataset(seed_everything(0))`.
 </Fragment>
 
   <Fragment slot="solution">
     ```python
     from lessons.common.seeds import seed_everything
-    from lessons.m01_learning_from_data.l01_linear_regression.data import make_dataset
-    from lessons.m01_learning_from_data.l01_linear_regression.gradient_descent import (
-        stable_learning_rate_limit,
+    from lessons.m01_learning_from_data.l01_linear_regression import (
+        data,
+        gradient_descent,
     )
 
-    x, y = make_dataset(seed_everything(0))
-    print(stable_learning_rate_limit(x))  # 0.6025...
+    x, y = data.make_dataset(seed_everything(0))
+    print(gradient_descent.stable_learning_rate_limit(x))  # 0.6025...
     ```
 
     The limit is $2 / \lambda_{\max}$, where $\lambda_{\max}$ is the largest eigenvalue of the
-    loss's matrix of second derivatives. It depends on the $x$ values only.
+    loss's matrix of second derivatives (an eigenvalue here is the curvature along one of the
+    bowl's two axes). It depends on the $x$ values only.
 
   </Fragment>
 </Exercise>

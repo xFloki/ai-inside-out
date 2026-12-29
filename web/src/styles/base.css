@@ -227,7 +227,9 @@ hr {
 .prose ol {
   padding-left: 1.3em;
 }
-.prose li + li {
+/* Lists written in prose only. A component's own list (a legend, the meta line, the rows of a
+   chart) has a class and spaces its items itself. */
+.prose :where(ul, ol):not([class]) > li + li {
   margin-top: var(--sp-2);
 }
 .prose li::marker {

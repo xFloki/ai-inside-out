@@ -4,7 +4,7 @@
   single number to minimize is useful.
 -->
 <script lang="ts">
-  import { Piece, Slider, Readout, Legend, ElementSize } from '@kit';
+  import { Piece, Slider, Readout, Legend, Goal, ElementSize } from '@kit';
   import { fmt } from '@core/format';
   import { clamp } from '@core/math';
   import { fitClosedForm, mseLoss, type Point } from './gd';
@@ -35,7 +35,13 @@
   const sy = (y: number) => PAD.top + (Y[1] - y) * unit;
 
   const loss = $derived(mseLoss(POINTS, w, b));
-  const found = $derived(loss < bestLoss + 0.02);
+  const TARGET = 0.51;
+  const startLoss = mseLoss(POINTS, START.w, START.b);
+  const found = $derived(loss < TARGET);
+  // On a log scale, so the bar keeps moving through the last, slow part of the search.
+  const closeness = $derived(
+    clamp(Math.log(startLoss / loss) / Math.log(startLoss / TARGET), 0, 1),
+  );
   const errors = $derived(
     POINTS.map(([x, y]) => {
       const prediction = w * x + b;
@@ -62,7 +68,7 @@
   id="fit-by-hand"
   title="Fit the line by hand"
   data="illustrative"
-  prompt="Move w and b until the loss is as low as you can get it. Can you get below 0.51?"
+  prompt="Move w and b, watch the three squares, and make the loss as small as you can."
   source="web/src/lessons/m01_learning_from_data/l01_linear_regression/FitByHand.svelte"
   width="text"
   grid={false}
@@ -98,25 +104,40 @@
         <text class="tick" x={sx(X[0]) - 7} y={sy(t) + 4} text-anchor="end">{t}</text>
       {/each}
 
-      {#each errors as e (e.x)}
-        <rect
-          class="square"
-          x={e.rect.x}
-          y={e.rect.y}
-          width={e.rect.side}
-          height={e.rect.side}
-          rx="2"
+      <defs>
+        <clipPath id="fit-by-hand-clip">
+          <rect
+            x={sx(X[0])}
+            y={sy(Y[1])}
+            width={Math.max(0, sx(X[1]) - sx(X[0]))}
+            height={Math.max(0, sy(Y[0]) - sy(Y[1]))}
+          />
+        </clipPath>
+      </defs>
+      <!-- Squares, error lines and the model's line stop at the plot's edge, clear of the tick labels. -->
+      <g clip-path="url(#fit-by-hand-clip)">
+        {#each errors as e (e.x)}
+          <rect
+            class="square"
+            x={e.rect.x}
+            y={e.rect.y}
+            width={e.rect.side}
+            height={e.rect.side}
+            rx="2"
+          />
+        {/each}
+        <line
+          class="model"
+          x1={sx(X[0])}
+          x2={sx(X[1])}
+          y1={clamp(sy(w * X[0] + b), -2000, 2000)}
+          y2={clamp(sy(w * X[1] + b), -2000, 2000)}
         />
-      {/each}
-      <line
-        class="model"
-        x1={sx(X[0])}
-        x2={sx(X[1])}
-        y1={clamp(sy(w * X[0] + b), -2000, 2000)}
-        y2={clamp(sy(w * X[1] + b), -2000, 2000)}
-      />
+        {#each errors as e (e.x)}
+          <line class="error" x1={sx(e.x)} x2={sx(e.x)} y1={sy(e.y)} y2={sy(e.prediction)} />
+        {/each}
+      </g>
       {#each errors as e (e.x)}
-        <line class="error" x1={sx(e.x)} x2={sx(e.x)} y1={sy(e.y)} y2={sy(e.prediction)} />
         <circle class="dot" cx={sx(e.x)} cy={sy(e.y)} r="6" />
         <text
           class="label"
@@ -133,15 +154,6 @@
   {#snippet readout()}
     <Readout label="loss" hint="mean of the squares" value={fmt(loss)} kind="grad" large />
     <Readout label="lowest possible" value={fmt(bestLoss)} />
-    <p class="verdict" aria-live="polite">
-      {#if found}
-        That is the best line there is for these three points.
-      {:else if loss < 1}
-        Close. Each square is one point's error, squared.
-      {:else}
-        The big square is the point the line misses most.
-      {/if}
-    </p>
     <Legend
       items={[
         { kind: 'token', label: 'data', mark: 'dot' },
@@ -149,11 +161,34 @@
         { kind: 'grad', label: 'squared error', mark: 'box' },
       ]}
     />
+    <Goal
+      id="m01-l01-fit-by-hand"
+      label="Get the loss below 0.51. The best possible is 0.50."
+      met={found}
+      progress={closeness}
+      success="The best line touches none of the three points. It passes between them, so that no single error is large."
+    />
   {/snippet}
 
   {#snippet controls()}
-    <Slider label="w, the slope" bind:value={w} min={-1} max={2} step={0.05} kind="param" />
-    <Slider label="b, the height" bind:value={b} min={-1} max={3} step={0.05} kind="param" />
+    <Slider
+      label="w, the slope"
+      bind:value={w}
+      min={-1}
+      max={2}
+      step={0.05}
+      format={(v) => fmt(v)}
+      kind="param"
+    />
+    <Slider
+      label="b, the height"
+      bind:value={b}
+      min={-1}
+      max={3}
+      step={0.05}
+      format={(v) => fmt(v)}
+      kind="param"
+    />
   {/snippet}
 </Piece>
 
@@ -199,13 +234,5 @@
     fill: var(--c-token);
     stroke: var(--surface);
     stroke-width: 2;
-  }
-  .verdict {
-    flex: 1 1 14rem;
-    margin: 0;
-    align-self: center;
-    font-family: var(--font-body);
-    font-size: var(--fs-1);
-    color: var(--text);
   }
 </style>
