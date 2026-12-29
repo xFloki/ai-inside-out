@@ -6,7 +6,7 @@ order: 4
 block: B02
 level: core
 prerequisites: [m03_text_to_numbers/l03_sentence_embeddings]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -185,7 +185,7 @@ In the second pass each stored bit is read as +1 or −1 and multiplied with the
 ### Fewer dimensions
 
 <Spread>
-Dropping the tail of a vector works for any model a little, and well for a model trained for it. In Matryoshka training, named after the nested Russian dolls, the loss is computed several times, on the first 64 numbers, the first 128, and so on up to all of them. The model learns to put what matters most at the front.
+Dropping the tail of a vector costs any model something. Matryoshka training is meant to make it cheap. In this training, named after the nested Russian dolls, the loss is computed several times, on the first 64 numbers, the first 128, and so on up to all of them. The model learns to put what matters most at the front.
 
 After cutting, scale the vector to length 1 again.
 
@@ -224,7 +224,7 @@ dimensions, and the data agrees: 768 dimensions give 0.964, 256 give 0.960. Then
 arctic-m cut to 256 dimensions in int8 takes 256 bytes and reaches 0.960. MiniLM at full size takes
 1,536 bytes and reaches 0.916. No setting of MiniLM reaches 0.960. The
 price is paid elsewhere: arctic-m has 109 million parameters and embedded 12 paragraphs per second
-on our 4 CPU cores, against 58 for MiniLM and 72 for mxbai-xsmall.
+on our 4 CPU cores, against roughly 60 to 70 for either small model.
 
 </Callout>
 
@@ -488,11 +488,9 @@ change your mind? Use the speeds given above to estimate how long embedding take
 
 <Fragment slot="solution">
 
-64 GB over 200 million vectors is 320 bytes each. In int8 that allows 256 dimensions of any of the three; in binary, all their
-dimensions fit. arctic-m at 256 dimensions in int8 takes 51 GB and has the best recall, 0.960, but at 12
-paragraphs per second the server needs about 190 days. mxbai-xsmall at the same setting reaches 0.907 in about
-32 days, so with this one server it is the realistic choice. A GPU, more servers or fewer documents would change that. These
-speeds are for paragraphs of about 120 words; longer documents take longer.
+64 GB over 200 million vectors is 320 bytes each. In int8 that allows 256 dimensions of any of the three; in float32, only 64, with a recall of about 0.8; in binary, all their dimensions fit. arctic-m at 256 dimensions in int8 takes 51 GB and has the best recall, 0.960, but at 12
+paragraphs per second the server needs about 190 days. Either small model at the same setting reaches about 0.91 in about 5 weeks, so with this one server they are the realistic choice, and the two are level. A GPU, more servers or fewer documents would change that. These
+speeds are for paragraphs of about 120 words; longer documents take longer. The recalls come from 2,067 paragraphs: among 200 million, expect lower ones, so test on a larger sample before you decide.
 
 </Fragment>
 
@@ -508,7 +506,7 @@ binary search left out?
 
 <Fragment slot="solution">
 
-Little. For MiniLM, recall@10 goes from 0.883 in plain binary to 0.899 with 40 candidates and 0.902 with 100. Float32 reaches
+Little. For MiniLM, recall@10 goes from 0.883 in plain binary to 0.898 with 40 candidates and 0.901 with 100. Float32 reaches
 0.916. Rescoring only reorders the candidates it receives, so a paragraph that is not among them cannot come back. More
 candidates lower that risk, but a second limit stays: the stored paragraphs are still single bits, and only
 the question keeps its real numbers.
