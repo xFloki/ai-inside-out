@@ -6,7 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const DIST = process.env.AIO_DIST ? path.resolve(process.env.AIO_DIST) : path.join(WEB_ROOT, 'dist');
+export const DIST = process.env.AIO_DIST
+  ? path.resolve(process.env.AIO_DIST)
+  : path.join(WEB_ROOT, 'dist');
 export const BASE = (process.env.BASE_PATH ?? '/ai-inside-out').replace(/\/+$/, '');
 
 const TYPES = {
@@ -45,7 +47,8 @@ export function serveDist({ port = 0 } = {}) {
       res.writeHead(403).end();
       return;
     }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory())
+      file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) {
       res.writeHead(404, { 'content-type': 'text/plain' }).end(`Not found: ${pathname}`);
       return;

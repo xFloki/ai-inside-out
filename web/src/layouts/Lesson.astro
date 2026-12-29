@@ -22,21 +22,25 @@ const levelLabel = { intro: 'Introductory', core: 'Core', advanced: 'Advanced' }
 const prerequisites = data.prerequisites
   .map((id) => ({ id, spec: findLesson(id) }))
   .filter((p) => p.spec);
-const updated = data.updated.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+const updated = data.updated.toLocaleDateString('en-GB', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
 ---
 
 <Base title={data.title} description={data.summary}>
   <article data-lesson={entry.id} data-status={data.status}>
     <header class="prose lesson-head">
       <p class="crumb">
-        {
-          mod && (
-            <a href={moduleHref(mod.id)}>
-              Module {moduleNumber(mod.id)}, {mod.title}
-            </a>
-          )
-        }
-        <span class="of">Lesson {number} of {total}</span>
+        {mod && (
+          <a href={moduleHref(mod.id)}>
+            Module {moduleNumber(mod.id)}, {mod.title}
+          </a>
+        )}
+        <span class="of">
+          Lesson {number} of {total}
+        </span>
       </p>
       <h1>{data.title}</h1>
       <p class="summary">{data.summary}</p>
@@ -44,19 +48,17 @@ const updated = data.updated.toLocaleDateString('en-GB', { year: 'numeric', mont
         <li>{levelLabel}</li>
         <li>about {minutes} min</li>
         {data.status === 'draft' && <li class="draft">draft, not published</li>}
-        {
-          prerequisites.length > 0 && (
-            <li>
-              builds on{' '}
-              {prerequisites.map((p, i) => (
-                <>
-                  {i > 0 && ', '}
-                  <a href={lessonHref(p.id)}>{p.spec!.title}</a>
-                </>
-              ))}
-            </li>
-          )
-        }
+        {prerequisites.length > 0 && (
+          <li>
+            builds on{' '}
+            {prerequisites.map((p, i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={lessonHref(p.id)}>{p.spec!.title}</a>
+              </>
+            ))}
+          </li>
+        )}
       </ul>
     </header>
 
@@ -66,53 +68,50 @@ const updated = data.updated.toLocaleDateString('en-GB', { year: 'numeric', mont
 
     <footer class="prose lesson-foot">
       <div class="next-prev">
-        {
-          prev ? (
-            <a class="np prev" href={prev.href}>
-              <span class="np-label">Previous</span>
-              <span class="np-title">{prev.spec.title}</span>
+        {prev ? (
+          <a class="np prev" href={prev.href}>
+            <span class="np-label">Previous</span>
+            <span class="np-title">{prev.spec.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a class="np next" href={next.href}>
+            <span class="np-label">Next</span>
+            <span class="np-title">{next.spec.title}</span>
+          </a>
+        ) : (
+          mod && (
+            <a class="np next" href={moduleHref(mod.id)}>
+              <span class="np-label">Back to</span>
+              <span class="np-title">{mod.title}</span>
             </a>
-          ) : (
-            <span />
           )
-        }
-        {
-          next ? (
-            <a class="np next" href={next.href}>
-              <span class="np-label">Next</span>
-              <span class="np-title">{next.spec.title}</span>
-            </a>
-          ) : (
-            mod && (
-              <a class="np next" href={moduleHref(mod.id)}>
-                <span class="np-label">Back to</span>
-                <span class="np-title">{mod.title}</span>
-              </a>
-            )
-          )
-        }
+        )}
       </div>
       <p class="colophon">
         Code for this lesson lives in{' '}
-        <a href={repoUrl(`lessons/${entry.id}`)}><code>lessons/{entry.id}</code></a>. Last updated {updated}. Found a mistake?{' '}
+        <a href={repoUrl(`lessons/${entry.id}`)}>
+          <code>lessons/{entry.id}</code>
+        </a>
+        . Last updated {updated}. Found a mistake?{' '}
         <a href={repoUrl(`web/src/content/lessons/${entry.id}.mdx`)}>Edit this page</a>.
       </p>
     </footer>
   </article>
 
-  {
-    sections.length > 2 && (
-      <nav class="toc" aria-label="On this page">
-        <ol>
-          {sections.map((h) => (
-            <li>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    )
-  }
+  {sections.length > 2 && (
+    <nav class="toc" aria-label="On this page">
+      <ol>
+        {sections.map((h) => (
+          <li>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )}
 </Base>
 
 <script>

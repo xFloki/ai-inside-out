@@ -60,7 +60,13 @@
   }
 </script>
 
-<label class="slider" class:is-disabled={disabled} style:--w={width} style:--p={pos / RES} style:--fill={kind ? `var(--c-${kind})` : 'var(--text)'}>
+<label
+  class="slider"
+  class:is-disabled={disabled}
+  style:--w={width}
+  style:--p={pos / RES}
+  style:--fill={kind ? `var(--c-${kind})` : 'var(--text)'}
+>
   <span class="row">
     <span class="label">{label}</span>
     <output class="value">{format(value)}</output>

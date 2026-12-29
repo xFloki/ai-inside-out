@@ -23,7 +23,14 @@
     onchange?: (value: T) => void;
   }
 
-  let { label, options, value = $bindable(), hideLabel = false, disabled = false, onchange }: Props = $props();
+  let {
+    label,
+    options,
+    value = $bindable(),
+    hideLabel = false,
+    disabled = false,
+    onchange,
+  }: Props = $props();
 
   const uid = $props.id();
   const items = $derived(

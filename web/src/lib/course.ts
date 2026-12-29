@@ -49,8 +49,18 @@ export async function getCourse(): Promise<CourseModule[]> {
   return curriculum.map((spec) => {
     const lessons = spec.lessons.map((lesson, i): CourseLesson => {
       const entry = byId.get(lesson.id);
-      const state: LessonState = !entry ? 'planned' : entry.data.status === 'draft' ? 'draft' : 'available';
-      return { spec: lesson, entry, state, href: entry ? lessonHref(lesson.id) : undefined, number: i + 1 };
+      const state: LessonState = !entry
+        ? 'planned'
+        : entry.data.status === 'draft'
+          ? 'draft'
+          : 'available';
+      return {
+        spec: lesson,
+        entry,
+        state,
+        href: entry ? lessonHref(lesson.id) : undefined,
+        number: i + 1,
+      };
     });
     return { spec, lessons, availableCount: lessons.filter((l) => l.state !== 'planned').length };
   });

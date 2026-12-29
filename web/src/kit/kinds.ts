@@ -3,7 +3,15 @@
  * Components take a `kind` and resolve it to a CSS variable; they never take
  * a raw colour.
  */
-export const DATA_KINDS = ['token', 'vector', 'attention', 'param', 'grad', 'prob', 'tool'] as const;
+export const DATA_KINDS = [
+  'token',
+  'vector',
+  'attention',
+  'param',
+  'grad',
+  'prob',
+  'tool',
+] as const;
 
 /** A kind of data with a reserved colour. */
 export type DataKind = (typeof DATA_KINDS)[number];

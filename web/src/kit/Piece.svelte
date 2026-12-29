@@ -118,16 +118,16 @@
     <footer class="foot">
       {#if source}
         <a class="source" href={repoUrl(source)} title="The code that produced what you see">
-          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"
-            ><path
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path
               d="M5.5 4 1.5 8l4 4M10.5 4l4 4-4 4"
               fill="none"
               stroke="currentColor"
               stroke-width="1.5"
               stroke-linecap="round"
               stroke-linejoin="round"
-            /></svg
-          >
+            />
+          </svg>
           <span>{source.split('/').slice(-1)[0]}</span>
         </a>
       {:else}
@@ -135,16 +135,16 @@
       {/if}
       {#if onreset}
         <button type="button" class="reset" onclick={onreset}>
-          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"
-            ><path
+          <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+            <path
               d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.5V5H5"
               fill="none"
               stroke="currentColor"
               stroke-width="1.5"
               stroke-linecap="round"
               stroke-linejoin="round"
-            /></svg
-          >
+            />
+          </svg>
           Reset
         </button>
       {/if}

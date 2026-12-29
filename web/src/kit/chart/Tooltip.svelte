@@ -27,7 +27,13 @@
 </script>
 
 {#if visible}
-  <div class="tooltip" class:is-flipped={flip} style:left={`${x}px`} style:top={`${y}px`} role="status">
+  <div
+    class="tooltip"
+    class:is-flipped={flip}
+    style:left={`${x}px`}
+    style:top={`${y}px`}
+    role="status"
+  >
     {@render children()}
   </div>
 {/if}

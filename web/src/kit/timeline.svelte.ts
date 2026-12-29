@@ -115,7 +115,10 @@ export class Timeline {
     const d = this.stepDuration;
     const boundary = Math.round(this.t / d) * d;
     const onBoundary = Math.abs(this.t - boundary) < 1e-6;
-    const target = Math.min(this.duration, onBoundary ? boundary + d : Math.ceil(this.t / d - 1e-9) * d);
+    const target = Math.min(
+      this.duration,
+      onBoundary ? boundary + d : Math.ceil(this.t / d - 1e-9) * d,
+    );
     this.pause();
     if (instant || prefersReducedMotion()) {
       this.t = target;
@@ -172,7 +175,9 @@ export class Timeline {
 }
 
 export function prefersReducedMotion(): boolean {
-  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 /**
