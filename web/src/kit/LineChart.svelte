@@ -583,6 +583,8 @@
 
   /** The dot that closes each line, where its name is written. */
   const endMarks = $derived.by(() => {
+    // Without names, a dot at the end would read as a second cursor.
+    if (naming === 'none' && cursor !== null) return [];
     const all = paths.flatMap((s, i) => {
       const end = ends[i];
       if (!end) return [];

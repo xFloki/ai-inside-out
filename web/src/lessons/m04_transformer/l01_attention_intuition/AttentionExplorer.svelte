@@ -227,11 +227,7 @@
                 {@const weight = weights ? weights[j] : null}
                 <li class:is-top={top === j && weight !== null && weight > 0.2}>
                   <span class="chip is-plain" class:is-start={j === 0}>{label(token)}</span>
-                  <span
-                    class="bar"
-                    class:is-off={weight === null}
-                    style:--w={(weight ?? 0) * reveal}
-                  ></span>
+                  <span class="bar" class:is-off={weight === null} style:--w={weight ?? 0}></span>
                   <span
                     class="num"
                     class:is-off={weight === null}
@@ -244,58 +240,7 @@
             </ul>
           </div>
 
-          <div class="heads">
-            <p class="col-head">144 heads: layer {view.layer}, head {view.head} selected</p>
-            <svg
-              width={gridSize}
-              height={gridSize}
-              viewBox={`0 0 ${gridSize} ${gridSize}`}
-              role="img"
-              aria-label={`Grid of 12 layers by 12 heads. Layer ${view.layer}, head ${view.head} is selected.`}
-            >
-              {#each [0, 3, 6, 9, 11] as n (n)}
-                <text class="tick" x={GRID_PAD + (n + 0.5) * CELL} y="12" text-anchor="middle">
-                  {n}
-                </text>
-                <text
-                  class="tick"
-                  x={GRID_PAD - 6}
-                  y={GRID_PAD + (n + 0.5) * CELL + 4}
-                  text-anchor="end"
-                >
-                  {n}
-                </text>
-              {/each}
-              {#if focus}
-                {#each focus as row, layer (layer)}
-                  {#each row as strength, head (head)}
-                    {@const selected = layer === view.layer && head === view.head}
-                    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-                    <rect
-                      class="cell"
-                      class:is-selected={selected}
-                      x={GRID_PAD + head * CELL + 1}
-                      y={GRID_PAD + layer * CELL + 1}
-                      width={CELL - 2}
-                      height={CELL - 2}
-                      rx="2"
-                      fill={kindMix('attention', 0.08 + 0.92 * strength)}
-                      onclick={() => set({ layer, head })}
-                    >
-                      <title>
-                        layer {layer}, head {head}: strongest weight on a word {fmt(strength, 2)}
-                      </title>
-                    </rect>
-                  {/each}
-                {/each}
-              {/if}
-            </svg>
-            <p class="grid-note">
-              Rows are layers, columns are heads. A bright cell is a head that points firmly at a
-              word{source !== null ? ` from “${label(tokens[source]).trim()}”` : ''}; a dark one
-              spreads its weight thinly or is parked on ‹start›.
-            </p>
-          </div>
+          <div class="heads is-beside">{@render headGrid()}</div>
         </div>
       {/if}
     {/snippet}
@@ -319,6 +264,62 @@
       {/if}
     {/snippet}
   </Scene>
+
+  {#if view}
+    <!-- On a phone the grid goes below the player, so that the wires stay in sight. -->
+    <div class="heads is-below">{@render headGrid()}</div>
+  {/if}
+
+  {#snippet headGrid()}
+    {#if view}
+      <p class="col-head">144 heads: layer {view.layer}, head {view.head} selected</p>
+      <svg
+        width={gridSize}
+        height={gridSize}
+        viewBox={`0 0 ${gridSize} ${gridSize}`}
+        role="img"
+        aria-label={`Grid of 12 layers by 12 heads. Layer ${view.layer}, head ${view.head} is selected.`}
+      >
+        {#each [0, 3, 6, 9, 11] as n (n)}
+          <text class="tick" x={GRID_PAD + (n + 0.5) * CELL} y="12" text-anchor="middle">
+            {n}
+          </text>
+          <text class="tick" x={GRID_PAD - 6} y={GRID_PAD + (n + 0.5) * CELL + 4} text-anchor="end">
+            {n}
+          </text>
+        {/each}
+        {#if focus}
+          {#each focus as row, layer (layer)}
+            {#each row as strength, head (head)}
+              {@const selected = layer === view.layer && head === view.head}
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+              <rect
+                class="cell"
+                class:is-selected={selected}
+                x={GRID_PAD + head * CELL + 1}
+                y={GRID_PAD + layer * CELL + 1}
+                width={CELL - 2}
+                height={CELL - 2}
+                rx="2"
+                fill={kindMix('attention', 0.08 + 0.92 * strength)}
+                onclick={() => set({ layer, head })}
+              >
+                <title>
+                  layer {layer}, head {head}: strongest weight on a word {fmt(strength, 2)}
+                </title>
+              </rect>
+            {/each}
+          {/each}
+        {/if}
+      </svg>
+      <p class="grid-note">
+        Rows are layers, columns are heads. A bright cell is a head that points firmly at a word{source !==
+        null
+          ? ` from “${label(tokens[source]).trim()}”`
+          : ''}; a dark one spreads its weight thinly or is parked on ‹start›.
+      </p>
+    {/if}
+  {/snippet}
 
   {#snippet readout()}
     {#if view && sentence && source !== null && weights && top !== null}
@@ -524,12 +525,22 @@
     color: var(--text-2);
     max-width: 16rem;
   }
+  .heads.is-below {
+    display: none;
+    padding: var(--sp-4) var(--sp-4) 0;
+  }
   .note {
     margin: 0;
     min-height: 3.2em;
   }
 
   @media (max-width: 30rem) {
+    .heads.is-beside {
+      display: none;
+    }
+    .heads.is-below {
+      display: block;
+    }
     .chip.is-plain {
       min-width: 6.2em;
     }

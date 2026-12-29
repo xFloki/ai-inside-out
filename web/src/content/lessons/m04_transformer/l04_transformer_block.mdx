@@ -115,7 +115,7 @@ The model gives its final answer, and it is less sure than it was at block 10.
     'The stream grew, so the same lead counts for less when it is read out',
   ]}
   answer={2}
-  explain="In the last two blocks the stream grows from a length of 173 to 478. The read-out divides by that size, so the same lead over the other tokens counts for less. Nothing was erased."
+  explain="In the last two blocks the stream grows from a length of 173 to 478. The read-out divides by that size, so the lead of “Mary” over “them” counts for less, although in the stream itself that lead is a little larger than at block 10."
 />
 
 The analogy is exact about the rule: every part only adds. It stops being true in two places. An editor can cancel earlier text by adding its opposite, so an addition can also remove. And the document has a fixed width, 768 numbers in GPT-2 small, so everything the model knows about a token has to share that space.
@@ -135,6 +135,10 @@ A block has two sublayers. Each reads a normalized copy of the stream and adds i
       text: 'moves information between tokens',
     },
     { kind: 'param', symbol: String.raw`\mathrm{MLP}`, text: 'works on each token alone' },
+    {
+      symbol: String.raw`\mathrm{LN}_1, \mathrm{LN}_2`,
+      text: 'layer normalization, explained below',
+    },
   ]}
 />
 
@@ -189,7 +193,7 @@ Attention gathers information at a token. The MLP is where the token gets to com
 <WalkStep title="Add">
 Neither output replaces the stream. This has two consequences.
 
-During training, gradients reach the first block through a chain of plain additions, which is what makes a stack of 12 or 100 blocks trainable. And any block can read what any earlier block wrote, because it is all still in the stream.
+During training, gradients reach the first block through a chain of plain additions, which is what makes a stack of 12 or 100 blocks trainable. And a later block can read what an earlier block wrote, unless a block in between has canceled it, because nothing is overwritten on the way.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="One straight line runs past three blocks from end to end; each block branches off and adds back">
@@ -225,7 +229,8 @@ After the last block, the model applies one more LayerNorm and multiplies by the
   <Tile title="Try “Keys”">
     It starts at `" cabinet"` with 100%: early on, the lens often returns the token itself. Before
     block 1 the stream is only the token's embedding plus its position, and the read-out multiplies
-    by the same embedding matrix, so a token matches itself well.
+    by the same embedding matrix, so a word like `cabinet` matches itself well. For `to`, in the
+    Mary sentence, the same read-out gives noise.
   </Tile>
 </Tiles>
 
@@ -332,7 +337,7 @@ The guesses under the river are what the final read-out makes of an unfinished s
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Calling a decoder half a transformer">
-"Decoder-only" means that there is no separate encoder to read from, so the blocks have no cross-attention either. Nothing is missing for the job of predicting the next token: the block of this page, with its causal mask, is the whole model.
+"Decoder-only" means that there is no separate encoder to read from, so the blocks have no cross-attention either. Nothing is missing for the job of predicting the next token: a stack of the blocks on this page, with their causal mask, between an embedding and a read-out, is the whole model.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="A complete stack of decoder blocks, with no encoder next to it: tokens go in below, the next token comes out on top">

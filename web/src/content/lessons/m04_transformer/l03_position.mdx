@@ -41,7 +41,7 @@ import RopeRotation from '@lessons/m04_transformer/l03_position/RopeRotation.sve
 ## The idea in one sentence
 
 <KeyIdea>
-  Attention treats its input as a bag of tokens, without order, so it has to be told where each token stands: by <span class="k-vector">adding a position vector</span> to the token, or by <span class="k-attention">rotating its queries and keys</span>.
+  Attention treats its input as a bag of tokens, without order, so it has to be told where each token stands: by <span class="k-vector">adding a position vector</span> to the token, or by <span class="k-vector">rotating its queries and keys</span>.
 
   <Fragment slot="visual">
     <Sketch viewBox="0 0 400 200" alt="Two ways to mark a position. On top, a position vector is added to a token vector. Below, an arrow is rotated by an angle">
@@ -55,7 +55,7 @@ import RopeRotation from '@lessons/m04_transformer/l03_position/RopeRotation.sve
       <text class="strong" x="16" y="160">rotate</text>
       <circle class="hair" cx="140" cy="154" r="36" /><path class="s-vector" d="M140 154H174" />
       <path class="ink" data-draw="fade" style="--i: 1" d="M198 154H232M224 148 232 154 224 160" />
-      <circle class="hair" cx="290" cy="154" r="36" /><path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 2" d="M290 154 276 123" />
+      <circle class="hair" cx="290" cy="154" r="36" /><path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M290 154 276 123" />
     </Sketch>
   </Fragment>
 </KeyIdea>
@@ -70,10 +70,10 @@ Attention sees a bag of tokens.
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 180" alt="Dog bites man and man bites dog both fall into the same bag of three tokens">
     <text class="strong" x="16" y="42">dog bites man</text><text class="strong" x="16" y="142">man bites dog</text>
-    <path class="ink" data-draw="fade" d="M142 40 206 76M142 136 206 104" />
-    <path class="ink-2" d="M236 40C214 130 222 156 300 156S386 130 364 40" />
-    <path class="t-token" data-draw="fade" style="--i: 1" d="M250 62h50v26h-50zM306 84h50v26h-50zM256 110h50v26h-50z" />
-    <text class="strong" data-draw="fade" style="--i: 1" x="275" y="80" text-anchor="middle">man</text><text class="strong" data-draw="fade" style="--i: 1" x="331" y="102" text-anchor="middle">bites</text><text class="strong" data-draw="fade" style="--i: 1" x="281" y="128" text-anchor="middle">dog</text>
+    <path class="ink" data-draw="fade" d="M166 40 212 72M166 136 212 108" />
+    <path class="ink-2" d="M230 40C208 130 216 156 300 156S392 130 370 40" />
+    <path class="t-token" data-draw="fade" style="--i: 1" d="M244 62h56v26h-56zM304 84h60v26h-60zM252 112h56v26h-56z" />
+    <text class="strong" data-draw="fade" style="--i: 1" x="272" y="80" text-anchor="middle">man</text><text class="strong" data-draw="fade" style="--i: 1" x="334" y="102" text-anchor="middle">bites</text><text class="strong" data-draw="fade" style="--i: 1" x="280" y="130" text-anchor="middle">dog</text>
   </Sketch>
 </Fragment>
 </Spread>
@@ -135,14 +135,10 @@ For position $t$ and pair $i$, the original transformer computes two numbers:
 
 <Formula
   size="large"
-  tex={String.raw`\begin{aligned} \kvector{p_{t,\,2i}} &= \sin(t\,\kattention{\omega_i}) \\ \kvector{p_{t,\,2i+1}} &= \cos(t\,\kattention{\omega_i}) \\ \kattention{\omega_i} &= 10000^{-2i/d_\text{model}} \end{aligned}`}
+  tex={String.raw`\begin{aligned} \kvector{p_{t,\,2i}} &= \sin(t\,\omega_i) \\ \kvector{p_{t,\,2i+1}} &= \cos(t\,\omega_i) \\ \omega_i &= 10000^{-2i/d_\text{model}} \end{aligned}`}
   legend={[
     { kind: 'vector', symbol: String.raw`p_{t,\cdot}`, text: 'the stamp of position t' },
-    {
-      kind: 'attention',
-      symbol: String.raw`\omega_i`,
-      text: 'the speed of hand i, in radians per position',
-    },
+    { symbol: String.raw`\omega_i`, text: 'the speed of hand i, in radians per position' },
   ]}
 />
 
@@ -192,8 +188,8 @@ Rotating a pair $(a, b)$ by an angle $\theta$ is the formula from school geometr
 <Fragment slot="visual">
   <Formula
     size="large"
-    tex={String.raw`\begin{aligned} a' &= a\cos\kattention{\theta} - b\sin\kattention{\theta} \\ b' &= a\sin\kattention{\theta} + b\cos\kattention{\theta} \end{aligned}`}
-    legend={[{ kind: 'attention', symbol: String.raw`\theta = m\,\omega_i`, text: 'position times speed' }]}
+    tex={String.raw`\begin{aligned} a' &= a\cos\theta - b\sin\theta \\ b' &= a\sin\theta + b\cos\theta \end{aligned}`}
+    legend={[{ symbol: String.raw`\theta = m\,\omega_i`, text: 'position times speed' }]}
   />
 </Fragment>
 </WalkStep>
@@ -204,7 +200,7 @@ Take the pair $(1, 0)$ of a token at position 2, with speed $\omega_i = 1$. The 
   <Sketch viewBox="0 0 400 200" alt="An arrow from the center to the right, and the same arrow turned by 2 radians, pointing up and to the left">
     <circle class="hair" cx="200" cy="112" r="78" />
     <path class="ink-3 dashed" d="M200 112H278" />
-    <path class="s-attention" data-draw="stroke" pathLength="1" d="M224 112A24 24 0 0 0 190 90.2" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M224 112A24 24 0 0 0 190 90.2" />
     <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1; stroke-width: 4" d="M200 112 167.5 41.1" />
     <text x="290" y="117">(1, 0)</text><text class="strong" x="156" y="30" text-anchor="end">(−0.42, 0.91)</text><text x="230" y="92">2 rad</text>
   </Sketch>
@@ -302,7 +298,7 @@ RoPE turns queries and keys, the two vectors that are compared. The two rotation
   <Sketch viewBox="0 0 400 120" alt="Three dials. The arrows of query and key are turned, the arrow of the value stays where it was">
     <circle class="hair" cx="80" cy="50" r="34" /><circle class="hair" cx="200" cy="50" r="34" /><circle class="hair" cx="320" cy="50" r="34" />
     <path class="ink-3 dashed" d="M80 50H112M200 50H232" />
-    <path class="s-attention" data-draw="stroke" pathLength="1" d="M80 50 64 22M200 50 222 27" /><path class="s-vector" d="M320 50H352" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M80 50 64 22M200 50 222 27" /><path class="s-vector" d="M320 50H352" />
     <text x="80" y="110" text-anchor="middle">query</text><text x="200" y="110" text-anchor="middle">key</text><text x="320" y="110" text-anchor="middle">value</text>
   </Sketch>
 </Fragment>

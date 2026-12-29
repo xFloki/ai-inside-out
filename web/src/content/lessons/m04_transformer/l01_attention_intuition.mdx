@@ -213,7 +213,7 @@ It ignores meaning. Every token looks at the token just before it.
 </Fragment>
 </Tile>
 <Tile title="Layer 9, head 9 finds the missing name">
-It looks from the final "to" back at "Mary", with 0.67. That is the name the sentence has not repeated, and GPT-2 goes on to predict `" Mary"` with probability 0.68.
+It looks from the final "to" back at "Mary", with 0.67. That is the name the sentence has not repeated, and GPT-2 goes on to predict `" Mary"` with probability 0.68.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 110" alt="An arc from the final to back to Mary, passing over John twice">
@@ -294,7 +294,7 @@ To compute attention instead of reading it, PyTorch has `F.scaled_dot_product_at
 <Callout kind="pitfall" title="Reading a weight as an explanation">
   A weight says where a head looked, not what the model did with what it found. From the final "to"
   of the "Mary and John" sentence, layer 10, head 7 puts 0.82 on "Mary", and Wang et al. (2022) show
-  that this head lowers the probability of `" Mary"`. An attention map is a clue to test, not a
+  that this head lowers the probability of `" Mary"`. An attention map is a clue to test, not a
   proof.
 </Callout>
 
@@ -311,7 +311,7 @@ A head with nothing useful to find still has to spend its weight somewhere. Trai
   </Sketch>
 </Fragment>
 </Tile>
-<Tile mark="pitfall" title="Dropping the square root of d_k">
+<Tile mark="pitfall" title="Forgetting to scale the scores">
 Dot products grow with the width of the vectors. Large scores push softmax to a single 1 and a row of 0s, where gradients are close to 0 and learning stalls. Drag "Query strength" to 4 in the second piece and watch the weights collapse onto one token.
 
 <Fragment slot="visual">
@@ -329,7 +329,7 @@ The key decides whether a token is picked. The value decides what it hands over.
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A query meets the key of a token; what comes out is the value of the same token">
     <path class="ink" d="M150 20H270V110H150Z" />
-    <path class="t-attention" d="M162 32h96v28h-96z" /><path class="t-vector" d="M162 70h96v28h-96z" />
+    <path class="t-vector" d="M162 32h96v28h-96z" /><path class="t-vector" d="M162 70h96v28h-96z" />
     <text class="strong" x="210" y="51" text-anchor="middle">key</text><text class="strong" x="210" y="89" text-anchor="middle">value</text>
     <path class="ink" data-draw="fade" style="--i: 1" d="M86 46H142M133 40 142 46 133 52" /><text x="78" y="50" text-anchor="end">query</text>
     <path class="ink" data-draw="fade" style="--i: 2" d="M278 84H334M325 78 334 84 325 90" /><text x="342" y="88">out</text>
@@ -365,7 +365,7 @@ Nothing in the three steps uses the position of a token. Shuffle the keys togeth
 <Quiz
   client:visible
   id="attention-softmax"
-  question="A query scores three keys 2.0, 2.0 and -10. Which weights come out of softmax, rounded to two digits?"
+  question="A query scores three keys 2.0, 2.0 and −10. Which weights come out of softmax, rounded to two digits?"
   options={['0.33, 0.33, 0.33', '1.00, 0.00, 0.00', '0.50, 0.50, 0.00', '0.40, 0.40, 0.20']}
   answer={2}
   explain="Equal scores get equal weights. The third score is 12 lower, and e to the power of -12 is about 0.000006, so its weight rounds to 0 without being exactly 0."

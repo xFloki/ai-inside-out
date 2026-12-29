@@ -164,8 +164,8 @@
         becomes a weight of exactly 0.
       </Step>
       <Step at={5}>
-        Each token takes a weighted average of the values. This is the only step where information
-        moves from one token to another.
+        Each token takes a weighted average of the values. This is the step where it collects what
+        the other tokens hand over.
       </Step>
       <Step at={6}>
         The second head did the same with its own three matrices. Put both outputs side by side and
