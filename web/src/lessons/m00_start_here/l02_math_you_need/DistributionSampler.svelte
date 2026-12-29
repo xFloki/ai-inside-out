@@ -70,7 +70,7 @@
           min={-3}
           max={3}
           step={0.1}
-          kind="token"
+          kind="vector"
           width="9rem"
           format={(v) => fmt(v, 1)}
         />
@@ -93,9 +93,9 @@
     <Readout label="largest gap" value={fmtPct(worstGap)} hint="frequency vs probability" />
     <Legend
       items={[
-        { kind: 'token', label: 'logit', mark: 'line' },
+        { kind: 'vector', label: 'logit', mark: 'line' },
         { kind: 'prob', label: 'probability', mark: 'box' },
-        { kind: 'neutral', label: 'share of the draws', mark: 'line' },
+        { kind: 'neutral', label: 'share of the draws', mark: 'dot' },
       ]}
     />
   {/snippet}
@@ -156,13 +156,13 @@
   }
   .mark {
     position: absolute;
-    top: -4px;
-    bottom: -4px;
-    width: 3px;
-    margin-left: -1.5px;
-    border-radius: 2px;
-    background: var(--text);
-    box-shadow: 0 0 0 1.5px var(--surface);
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--c-neutral);
+    box-shadow: 0 0 0 2px var(--surface);
   }
   .pct {
     font-family: var(--font-mono);

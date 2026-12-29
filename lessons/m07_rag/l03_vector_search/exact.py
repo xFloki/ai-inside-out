@@ -1,4 +1,4 @@
-"""Exact nearest-neighbour search: compare the query with every vector.
+"""Exact nearest-neighbor search: compare the query with every vector.
 
 This is the baseline every other index in this lesson is measured against. It is always
 right, and its cost is exactly ``n`` distance computations per query.
@@ -55,5 +55,5 @@ class ExactIndex:
 
 
 def recall_at_k(found: np.ndarray, truth: np.ndarray) -> float:
-    """Fraction of the true nearest neighbours that an approximate search returned."""
+    """Fraction of the true nearest neighbors that an approximate search returned."""
     return len(set(found.tolist()) & set(truth.tolist())) / len(truth)

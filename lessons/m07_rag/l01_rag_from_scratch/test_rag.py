@@ -98,7 +98,7 @@ def test_offsets_reproduce_the_text_and_cover_every_document():
         own = [chunk for chunk in chunks if chunk.doc == document.id]
         assert own[0].start == 0
         assert own[-1].end == len(document.text.rstrip())
-        assert all(a.end > b.start for a, b in itertools.pairwise(own))  # neighbours overlap
+        assert all(a.end > b.start for a, b in itertools.pairwise(own))  # neighbors overlap
 
 
 # -------------------------------------------------------------------------- retrieval

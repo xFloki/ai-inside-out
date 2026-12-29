@@ -5,22 +5,25 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ElementSize, Legend, Piece, Readout, Scene, Timeline, kindVar } from '@kit';
+  import { ElementSize, Legend, Piece, Readout, Scene, Timeline, kindVar, phase } from '@kit';
+  import { easeInOut, lerp } from '@core/math';
   import { loadData } from '@core/data';
   import { moduleHref } from '@core/paths';
   import {
     LESSON,
     RING_KIND,
     RING_SHORT,
+    milestoneAt,
     moduleNumber,
     moduleOf,
+    staggerOffsets,
     type Field,
     type RingId,
   } from './field';
 
   const YEARS: [number, number] = [1940, 2028];
   const LANES: RingId[] = ['ai', 'ml', 'dl', 'genai'];
-  const SECONDS_PER_MILESTONE = 2.5;
+  const SECONDS_PER_MILESTONE = 1.2;
 
   let field = $state<Field | null>(null);
   let tl = $state<Timeline | null>(null);
@@ -38,7 +41,7 @@
   const width = $derived(Math.max(280, box.width));
   const compact = $derived(width < 560);
   const H = 190;
-  const P = { left: 20, right: 14, top: 14, bottom: 26 };
+  const P = { left: 22, right: 16, top: 18, bottom: 28 };
   const laneGap = (H - P.top - P.bottom) / LANES.length;
 
   const sx = (year: number) =>
@@ -50,8 +53,29 @@
       : [1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020],
   );
 
-  const index = $derived(tl?.step ?? 0);
+  // The card shows the milestone a step is heading to from the moment the step starts.
+  // The cursor travels there during the first part of the step.
+  const pos = $derived(tl ? tl.t / tl.stepDuration : 0);
+  const index = $derived(milestoneAt(pos, field?.milestones.length ?? 1));
   const current = $derived(field?.milestones[index] ?? null);
+  const cursorYear = $derived.by(() => {
+    if (!field) return YEARS[0];
+    const from = field.milestones[Math.min(Math.floor(pos + 1e-6), index)].year;
+    const travel = easeInOut(phase(pos - Math.floor(pos + 1e-6), 0, 0.6));
+    return index > pos ? lerp(from, field.milestones[index].year, travel) : from;
+  });
+
+  const radius = $derived(compact ? 3.5 : 5);
+  const offsets = $derived(
+    field
+      ? staggerOffsets(
+          field.milestones.map((m) => sx(m.year)),
+          field.milestones.map((m) => m.ring),
+          radius * 2 + 2,
+          radius + 1.5,
+        )
+      : [],
+  );
   const sincePrevious = $derived(
     field && index > 0 ? field.milestones[index].year - field.milestones[index - 1].year : null,
   );
@@ -65,7 +89,7 @@
   id="timeline"
   title="Turning points, 1943 to 2025"
   data="real"
-  prompt="Step through with the arrow buttons. How many of the 20 turning points fall after 2010?"
+  prompt="Step through with the arrow buttons, or select a dot. How many of the 20 milestones fall after 2010?"
   source="lessons/m00_start_here/l01_map_of_ai/field.py"
   grid={false}
   onreset={reset}
@@ -107,9 +131,6 @@
                 y1={laneY(ring)}
                 y2={laneY(ring)}
               />
-              <text class="lane-label" x={P.left + 2} y={laneY(ring) - 7}>
-                {RING_SHORT[ring]}
-              </text>
             {/each}
             {#each ticks as year (year)}
               <text class="tick" x={sx(year)} y={H - 8} text-anchor="middle">{year}</text>
@@ -121,15 +142,18 @@
                 y2={H - P.bottom + 4}
               />
             {/each}
-            {#if current}
-              <line
-                class="cursor"
-                x1={sx(current.year)}
-                x2={sx(current.year)}
-                y1={P.top}
-                y2={H - P.bottom}
-              />
-            {/if}
+            <line
+              class="cursor"
+              x1={sx(cursorYear)}
+              x2={sx(cursorYear)}
+              y1={P.top}
+              y2={H - P.bottom}
+            />
+            {#each LANES as ring (ring)}
+              <text class="lane-label" x={P.left + 2} y={laneY(ring) - 9}>
+                {RING_SHORT[ring]}
+              </text>
+            {/each}
             {#each field!.milestones as milestone, i (milestone.title)}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
               <circle
@@ -137,9 +161,9 @@
                 class:is-current={i === index}
                 class:is-past={i < index}
                 cx={sx(milestone.year)}
-                cy={laneY(milestone.ring)}
-                r={milestone.major ? 7 : 4.5}
-                fill={kindVar(RING_KIND[milestone.ring])}
+                cy={laneY(milestone.ring) + offsets[i]}
+                r={radius}
+                style:--ring={kindVar(RING_KIND[milestone.ring])}
                 onclick={() => tl!.goToStep(i)}
               >
                 <title>{milestone.year}: {milestone.title}</title>
@@ -191,6 +215,7 @@
         { kind: 'param', label: 'machine learning', mark: 'dot' },
         { kind: 'vector', label: 'deep learning', mark: 'dot' },
         { kind: 'prob', label: 'generative AI', mark: 'dot' },
+        { kind: 'neutral', label: 'AI winter', mark: 'box' },
       ]}
     />
   {/snippet}
@@ -207,16 +232,21 @@
   .tick {
     fill: var(--text-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
   }
   .lane {
     stroke: var(--grid-strong);
     stroke-width: 1;
   }
+  /* Drawn over the cursor, with a halo in the surface color, so the line never crosses the words. */
   .lane-label {
     fill: var(--text-2);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--fs-00);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 5px;
+    stroke-linejoin: round;
   }
   .tick-mark {
     stroke: var(--text-3);
@@ -226,24 +256,27 @@
     stroke-width: 1;
     stroke-dasharray: 2 3;
   }
+  /* Not reached yet: a ring. Reached: filled. Current: filled, with a ring in the text color. */
   .event {
-    stroke: var(--surface);
-    stroke-width: 1.5;
-    opacity: 0.45;
+    --ring: var(--c-neutral);
+    fill: var(--surface);
+    stroke: var(--ring);
+    stroke-width: 2;
     cursor: pointer;
-    transition: opacity var(--t-fast) var(--ease);
   }
   .event.is-past {
-    opacity: 0.8;
+    fill: var(--ring);
+    stroke: var(--surface);
+    stroke-width: 1.5;
   }
   .event.is-current {
-    opacity: 1;
+    fill: var(--ring);
     stroke: var(--text);
     stroke-width: 2.5;
   }
   .card {
     --ring: var(--c-neutral);
-    min-height: 15.5rem;
+    min-height: 17rem;
     margin-top: var(--sp-3);
     padding: var(--sp-3) var(--sp-4);
     border-left: 3px solid var(--ring);
@@ -256,7 +289,7 @@
   }
   @media (max-width: 560px) {
     .card {
-      min-height: 24rem;
+      min-height: 31rem;
     }
   }
   .card p {

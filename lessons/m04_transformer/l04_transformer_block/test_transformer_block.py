@@ -170,7 +170,7 @@ def test_exported_stream():
     last = n_tokens - 1
     answer_prob = np.array(mary["answer_prob"])[:, last]
     assert mary["answer"][last] == " Mary"
-    assert answer_prob[9] < 0.01  # before block 9 the stream does not say "Mary"
+    assert answer_prob[9] < 0.01  # after block 9 the stream does not say "Mary" yet
     assert answer_prob[10] > 0.9  # one block later it does
     assert answer_prob[12] == pytest.approx(0.677, abs=0.005)  # the model's real output
     assert np.allclose(np.array(mary["cosine_to_final"])[12], 1.0, atol=1e-3)

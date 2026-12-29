@@ -6,7 +6,7 @@ that answers it (the evidence). So for any chunking we can ask, with no human in
     is there a chunk that contains the whole evidence?     if not, chunking cut it in two
     at which rank does retrieval return that chunk?        1 is best
 
-and summarise the ranks of all 46 questions as recall@k and MRR.
+and summarize the ranks of all 46 questions as recall@k and MRR.
 
 Run the comparison from the repository root (downloads all-MiniLM-L6-v2 on first use):
 

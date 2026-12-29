@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Readout } from '@kit';
+  import { Piece, Readout, Slider } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import HeatCanvas from './HeatCanvas.svelte';
@@ -43,7 +43,7 @@
   id="learned-positions"
   title="How alike are two positions?"
   data="real"
-  prompt="Move along the bright diagonal of the right map, then away from it. Then look at its first row."
+  prompt="Tap or point at the bright diagonal of the right map, then away from it. Or set two positions with the sliders: try 20 and 21, then 20 and 60, then 0 and anything."
   source="lessons/m04_transformer/l03_position/gpt2_positions.py"
   onreset={() => (hover = { row: 20, col: 21 })}
 >
@@ -88,15 +88,38 @@
       />
       <Readout
         label="sinusoidal"
-        value={fmt(file.sinusoidal[hover.row][hover.col], 2)}
+        value={fmt(file.sinusoidal[hover.row][hover.col], 3)}
         kind="vector"
       />
       <Readout
         label="GPT-2 learned"
-        value={fmt(file.learned[hover.row][hover.col], 2)}
+        value={fmt(file.learned[hover.row][hover.col], 3)}
         kind="vector"
       />
     {/if}
+  {/snippet}
+
+  {#snippet controls()}
+    <Slider
+      label="First position (row)"
+      value={hover.row}
+      min={0}
+      max={(file?.n_positions ?? 64) - 1}
+      step={1}
+      format={(v) => String(v)}
+      kind="vector"
+      oninput={(v) => (hover = { row: v, col: hover.col })}
+    />
+    <Slider
+      label="Second position (column)"
+      value={hover.col}
+      min={0}
+      max={(file?.n_positions ?? 64) - 1}
+      step={1}
+      format={(v) => String(v)}
+      kind="vector"
+      oninput={(v) => (hover = { row: hover.row, col: v })}
+    />
   {/snippet}
 </Piece>
 
