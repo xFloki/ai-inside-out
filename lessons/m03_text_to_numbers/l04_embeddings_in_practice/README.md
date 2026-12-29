@@ -142,9 +142,15 @@ squares with triangles in 3 of 16 exact captions.
 
 ## Go deeper
 
-- Kusupati et al., _Matryoshka Representation Learning_ (2022). Training one embedding that
-  works at many sizes.
-- Radford et al., _Learning Transferable Visual Models From Natural Language Supervision_ (2021).
-  CLIP.
+- Kusupati et al., _Matryoshka Representation Learning_ (2022),
+  [arXiv:2205.13147](https://arxiv.org/abs/2205.13147). Training one embedding that works at many
+  sizes.
+- Hugging Face,
+  [_Binary and Scalar Embedding Quantization for Significantly Faster & Cheaper Retrieval_](https://huggingface.co/blog/embedding-quantization)
+  (2024). int8, binary and rescoring at the scale of millions of texts.
+- Radford et al., _Learning Transferable Visual Models From Natural Language Supervision_ (2021),
+  [arXiv:2103.00020](https://arxiv.org/abs/2103.00020). CLIP.
+- Muennighoff et al., _MTEB: Massive Text Embedding Benchmark_ (2022),
+  [arXiv:2210.07316](https://arxiv.org/abs/2210.07316). Comparing embedding models over many tasks.
 - Rajpurkar et al., _SQuAD: 100,000+ Questions for Machine Comprehension of Text_ (2016). The
   dataset used as the retrieval task.

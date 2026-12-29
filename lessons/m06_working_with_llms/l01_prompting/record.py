@@ -1,4 +1,4 @@
-"""Record the lesson's experiment on a real model. Slow: about 25 minutes on 4 CPU cores.
+"""Record the lesson's experiment on a real model. Slow: about 40 minutes on 4 CPU cores.
 
     uv run python -m lessons.m06_working_with_llms.l01_prompting.record
 

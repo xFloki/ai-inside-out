@@ -53,6 +53,12 @@ Now move one control at a time in the piece above:
 
 The last two lines are the surprise. 384 rough numbers beat 64 exact ones.
 
+These figures belong to a search among 2,067 paragraphs. A larger collection holds more near misses,
+so every recall falls and saving costs more. We measured it on smaller samples of the same
+paragraphs: among 200, binary costs MiniLM 0.002 of recall, and among all 2,067 it costs about 0.03.
+Cutting to 64 dimensions costs 0.03 and 0.12. Among a hundred million texts, expect a higher
+price than this chart shows.
+
 ## Inside
 
 **int8.** For each dimension, find the smallest and the largest value over the whole collection,
@@ -62,6 +68,9 @@ byte. With range $[l, h]$, the code of a value $x$ is
 $$
 q = \operatorname{round}\!\left(\frac{x - l}{h - l} \cdot 255\right) - 128
 $$
+
+The piece below opens on one such number: the range runs from −0.156 to 0.159 and the value is
+−0.088. That is $(-0.088 + 0.156) / 0.315 \times 255 \approx 55$, and $55 - 128 = -73$.
 
 **Binary.** Keep only the sign: 1 if the number is positive, 0 if not. Eight dimensions fit in one
 byte. Storing numbers with less precision like this
@@ -91,9 +100,12 @@ dimensions, and the data agrees: 768 dimensions give 0.964, 256 give 0.960. Then
 arctic-m cut to 256 dimensions in int8 takes 256 bytes and reaches 0.960. MiniLM at full size takes
 1,536 bytes and reaches 0.916. No setting of MiniLM reaches 0.960. The
 price is paid elsewhere: arctic-m has 109 million parameters and embedded 12 paragraphs per second
-on our 4 CPU cores, against 58 for MiniLM.
+on our 4 CPU cores, against 58 for MiniLM and 72 for mxbai-xsmall.
 
 </Callout>
+
+Back to the 154 GB. int8 throws away three quarters of it: 38 GB are left, at no measurable cost on
+this test. Binary with rescoring leaves 4.8 GB and costs about 2 points of recall.
 
 ### Not only text
 

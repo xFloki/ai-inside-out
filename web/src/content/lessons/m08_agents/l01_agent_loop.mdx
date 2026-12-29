@@ -23,7 +23,7 @@ The model never opened a file. It wrote a line of text that asked for one, and a
 
 ## The idea in one sentence
 
-An <Term id="agent">agent</Term> is a model, tools and a loop: the model writes its next action as text, your code carries it out, and the result is added to the conversation, again and again, until the model writes a final answer.
+An <Term id="agent">agent</Term> is a model, tools and a loop: the model writes its next action as text, your code carries it out, and the result goes back in, until the model writes a final answer.
 
 ## Intuition
 
@@ -31,7 +31,7 @@ Take the first run and follow it by hand. The task is: "How many bells were sold
 
 | Step | The model writes          | Your code returns                          |
 | ---- | ------------------------- | ------------------------------------------ |
-| 1    | `list_files({})`          | five file names                            |
+| 1    | `list_files`              | five file names                            |
 | 2    | `read_file` on March      | the March orders, with a line for 5 bells  |
 | 3    | `read_file` on April      | the April orders, with a line for 10 bells |
 | 4    | `calculate` with `5 + 10` | `15`                                       |
@@ -47,7 +47,7 @@ It stops being accurate in two places. The contractor does the work, while the m
 
 ### The format
 
-The model can only write text, so the loop needs a format that code can read. This lesson uses the one from the ReAct paper (reason, then act). The system <Term id="prompt">prompt</Term> lists the tools and tells the model to write every reply like this:
+The model can only write text, so the loop needs a format that code can read. This lesson follows the pattern of the ReAct paper (reason, then act), with the arguments written as JSON so that code can parse them. The system <Term id="prompt">prompt</Term> lists the tools and tells the model to write every reply like this:
 
 ```text
 Thought: what you know so far and what you still need
@@ -61,7 +61,7 @@ When it has everything, it writes `Final Answer:` in place of the action. The pr
 
 Play the piece and watch the Think, Act and Observe boxes. Each step has three phases.
 
-**Think.** The model reads the whole transcript (the system prompt, the task and every step so far) and writes a thought and an action. In step 2 of the first run it writes 58 tokens, counting the stop word that is cut off, and the text ends in `Action Input: {"path": "orders/march.csv"}`. Nothing has happened yet. It is text.
+**Think.** The model reads the whole transcript (the system prompt, the task and every step so far) and writes a thought and an action. In step 2 of the first run it writes a reply that ends in `Action Input: {"path": "orders/march.csv"}`. Nothing has happened yet. It is text.
 
 **Act.** Your code parses that text with three regular expressions, looks the tool up by name and calls it with the arguments. The model is not running during this phase.
 
@@ -69,7 +69,7 @@ Play the piece and watch the Think, Act and Observe boxes. Each step has three p
 
 ### Why the model must stop at "Observation:"
 
-A language model continues text. After writing an action, the most likely continuation is an observation, and nothing stops the model from writing one itself. Here is what this model wrote for the phone number task when we removed the stop sequence, in a single reply:
+A language model continues text. After writing an action, the most likely continuation is an observation, and nothing stops the model from writing one itself. So the loop passes a stop sequence: a piece of text that ends generation the moment the model writes it. Here it is `Observation:`. This is a single reply to the phone number task with the stop sequence removed:
 
 ```text
 Thought: I need to find Mara's phone number. I don't have any information about it yet.
@@ -85,7 +85,7 @@ Thought: Mara's phone number is 555-1234.
 Final Answer: Mara's phone number is 555-1234.
 ```
 
-No tool ran. The file, its contents and the number are all invented. That is a <Term id="hallucination">hallucination</Term> with a direct path into the answer. The loop therefore passes `Observation:` as a stop sequence. Generation is cut the moment the model starts that word, and the real result takes its place.
+No tool ran. The file, its contents and the number are all invented. That is a <Term id="hallucination">hallucination</Term> with a direct path into the answer. With the stop sequence in place, the real result takes the invented one's place.
 
 ### The transcript is the memory
 
@@ -93,7 +93,7 @@ The model keeps nothing between calls. Each step sends the system prompt, the ta
 
 ### Two ways out
 
-The loop ends when the model writes a final answer, or when it has used its eight steps. Pick **Phone number**: the answer is in no file, the model lists the files four times in a row, and in step 8 it writes `Action: Final Answer: …`. The parser reads that as a tool named `Final`, which does not exist. The step limit ends the run.
+The loop ends when the model writes a final answer, or when it has used its eight steps. Pick **Phone number**: the answer is in no file, the model lists the files four times in a row, and in step 8 it writes `Action: Final Answer: …`. The parser reads that as a tool named `Final`, which does not exist, and the step limit ends the run. The model also claims to have checked all the files. The transcript shows it opened three of five.
 
 ### What the five runs show
 
@@ -291,5 +291,5 @@ There is no parser and no stop sequence, because the API returns each call as da
 
 ## Go deeper
 
-- Shunyu Yao and others, _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The paper behind the Thought, Action, Observation format, with the experiments that show thoughts and actions help each other.
+- Shunyu Yao and others, _ReAct: Synergizing Reasoning and Acting in Language Models_ (2022), [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The paper behind the Thought, Action, Observation pattern, with the experiments that show thoughts and actions help each other.
 - Anthropic, _Building effective agents_ (December 2024), [anthropic.com/engineering/building-effective-agents](https://www.anthropic.com/engineering/building-effective-agents). Draws the line between workflows, where code decides the path, and agents, where the model does, and argues for the simplest design that works.

@@ -62,7 +62,7 @@ model calls, whichever comes first.
 
 Three details carry most of the weight. The model's arguments are text it generated, so they are
 validated before anything runs. A failing tool does not raise: the error goes back to the model as
-a result it can read, and it often recovers by itself. And the loop has a limit, because a model
+a result it can read, so it can explain the problem or try again. And the loop has a limit, because a model
 that keeps calling tools would otherwise never stop.
 
 Under the API there is no special channel. `lessons/common/llm.py` shows it for a local model: the

@@ -39,6 +39,8 @@ export interface TradeoffFile {
   };
   precisions: Precision[];
   models: ModelResult[];
+  /** MiniLM's recall@10 inside random samples of the paragraphs, one entry per size. */
+  minilm_recall_by_collection_size: Record<'sizes' | 'float32' | 'binary' | '64 dims', number[]>;
   /** The first 8 numbers of one real vector, with the range of each dimension over the corpus. */
   sample_vector: {
     float32: number[];
