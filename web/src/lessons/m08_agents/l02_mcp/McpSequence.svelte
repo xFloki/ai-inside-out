@@ -206,7 +206,7 @@
       gap: var(--sp-4);
     }
     .detail {
-      height: 26rem;
+      height: 17rem;
     }
   }
 </style>
