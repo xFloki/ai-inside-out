@@ -1,6 +1,6 @@
 # Prompting
 
-A prompt is all a model knows about your task. This lesson takes one task, sending customer messages
+A prompt is all you tell a model about your task. This lesson takes one task, sending customer messages
 to one of four support queues, and builds the prompt from five parts: a role, an instruction,
 definitions, examples and a format rule. All 32 combinations were run on the same 40 messages with
 Qwen3-1.7B, so you can see what each part does to the answers instead of guessing.
@@ -47,7 +47,7 @@ Set AIO_LLM=local to run three of the prompts live on your machine.
 ```
 
 `usable` means the answer is exactly one queue name. `correct` means it is also the right one.
-`mentions` counts answers whose first queue name is the right one, as a patient reader would accept
+`mentions` counts answers whose first queue name is the right one, even inside a quote of the customer's message
 (answers are cut at 16 tokens, so long explanations often end before they name a queue).
 
 ## Files
@@ -59,7 +59,7 @@ Set AIO_LLM=local to run three of the prompts live on your machine.
 | `experiment.py`     | Strict scoring, running a prompt over all messages, and the recorded results.    |
 | `controls.py` | Four control prompts: is it the facts, or only the list? |
 | `with_libraries.py` | The chat template that turns messages into text, and a router for any model.     |
-| `record.py`         | Runs the 32 prompts, and 4 orders of the queue names, on Qwen3-1.7B.             |
+| `record.py`         | Runs the 32 prompts, 4 orders of the queue names and the 4 controls, on Qwen3-1.7B.             |
 | `export.py`         | Writes `grid.json` and `label_order.json`, the data the interactive page shows.  |
 | `test_prompting.py` | The prompt builder, the scoring, and the numbers the page quotes.                |
 
