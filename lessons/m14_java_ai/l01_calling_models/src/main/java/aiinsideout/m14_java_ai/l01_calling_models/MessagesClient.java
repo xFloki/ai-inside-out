@@ -144,9 +144,13 @@ public final class MessagesClient {
                   case "message_delta" -> reply.finish(data);
                   // The 200 was already sent, so a failure from here on is an event.
                   case "error" -> throw error(response.statusCode(), event.data());
-                  default -> {} // content_block_start, content_block_stop, ping, message_stop
+                  case "message_stop" -> reply.complete = true;
+                  default -> {} // content_block_start, content_block_stop, ping
                 }
               });
+      if (!reply.complete) {
+        throw new IllegalStateException("The stream ended before the reply was complete.");
+      }
       return reply.toResponse();
     }
   }
@@ -159,6 +163,7 @@ public final class MessagesClient {
     private String id;
     private String model;
     private String stopReason;
+    private boolean complete;
     private int inputTokens;
     private int outputTokens;
 

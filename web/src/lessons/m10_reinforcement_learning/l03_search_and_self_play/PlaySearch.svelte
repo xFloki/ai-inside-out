@@ -58,7 +58,8 @@
     <Board
       {board}
       size={228}
-      onpick={result ? undefined : pick}
+      onpick={pick}
+      over={result !== null}
       label={`Your board. You play ${you}.`}
     />
     <div class="side">

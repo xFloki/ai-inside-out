@@ -12,6 +12,7 @@ linear attention.
 | --- | --- |
 | `kv_cache.py` | A mini GPT with a KV cache and grouped-query attention, and the memory a cache needs. Start here. |
 | `variants.py` | Mixture of experts, tiled attention and linear attention. |
+| `with_transformers.py` | The same cache in Hugging Face Transformers, on a tiny random model. |
 | `measure.py` | Times one token with and without the cache and records `measured.json`. |
 | `export.py` | Writes `race.json`, `budget.json` and `measured.json`, the data of the page. |
 | `test_modern_variants.py` | Cached and plain models agree, tiled attention is exact, idle experts do no work. |
@@ -23,6 +24,7 @@ From the repository root:
 ```bash
 uv run python -m lessons.m04_transformer.l07_modern_variants.kv_cache   # the cache, and its size
 uv run python -m lessons.m04_transformer.l07_modern_variants.variants   # the other three
+uv run python -m lessons.m04_transformer.l07_modern_variants.with_transformers   # the same with a library
 uv run python -m lessons.m04_transformer.l07_modern_variants.measure   # time it on your machine
 uv run python -m lessons.m04_transformer.l07_modern_variants.export   # regenerate the page's data
 uv run pytest lessons/m04_transformer/l07_modern_variants   # tests
@@ -33,6 +35,7 @@ Each command takes a few seconds, `measure` about a minute. Nothing is downloade
 Expected output of `kv_cache`:
 
 ```text
+the first 12 tokens: [63, 52, 55, 52, 0, 3, 45, 38, 55, 52, 0, 38]
 same tokens with and without the cache: True
 positions computed without cache: 2010
 positions computed with cache:    63

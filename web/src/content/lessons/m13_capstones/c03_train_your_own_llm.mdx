@@ -1,0 +1,332 @@
+---
+title: Train your own LLM
+summary: Take 22,000 children's stories, build a tokenizer, train a two-million-parameter GPT on a laptop in an hour, and find out what it learned. Then let it write in your browser.
+module: m13_capstones
+order: 3
+block: B19
+level: advanced
+prerequisites: [m03_text_to_numbers/l01_tokenization, m04_transformer/l05_build_a_gpt]
+status: ready
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import EndingJudge from '@lessons/m13_capstones/c03_train_your_own_llm/EndingJudge.svelte';
+import StoryWriter from '@lessons/m13_capstones/c03_train_your_own_llm/StoryWriter.svelte';
+import TrainingRun from '@lessons/m13_capstones/c03_train_your_own_llm/TrainingRun.svelte';
+
+This model learned the English of a children's story in one hour, on four CPU cores, from 22,000 stories. It is running in your browser now. What does it take to make one, and how do you know if it is any good?
+
+<StoryWriter client:visible />
+
+The model picks one token at a time. The colored patches show where one token ends and the next begins.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A language model is a pipeline you can run yourself: clean <span class="k-token">text</span>, cut it into tokens, train a small Transformer to lower its <span class="k-grad">loss</span>, and test what the loss does not tell you.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From text to a working model"
+      steps={[
+        { label: 'Data', note: '21,979 clean stories', kind: 'token' },
+        { label: 'Tokenizer', note: '1,024 tokens', kind: 'token' },
+        { label: 'Training', note: '12,000 steps', kind: 'param' },
+        { label: 'Evaluation', note: 'four tests', kind: 'grad' },
+        { label: 'Sampling', note: 'one token at a time', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Follow one sentence through the pipeline, with the real numbers of this run.
+
+<Walkthrough label="One sentence through the pipeline">
+<WalkStep title="Text becomes tokens">
+"Once upon a time, a hippopotamus wanted to dance." has 49 characters and becomes **19 tokens**. The common words are one token each. The hippopotamus is in none of the training stories, so it is spelled out in eight pieces.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="The word wanted is one token, hippopotamus is eight">
+    <rect class="s-token" x="10" y="10" width="74" height="28" />
+    <text x="47" y="29" text-anchor="middle">wanted</text>
+    <path class="s-token" d="M10 50h26v28h-26zM40 50h26v28h-26zM70 50h30v28h-30zM104 50h30v28h-30zM138 50h30v28h-30zM172 50h34v28h-34zM210 50h26v28h-26zM240 50h26v28h-26z" />
+    <text x="23" y="69" text-anchor="middle">h</text>
+    <text x="53" y="69" text-anchor="middle">i</text>
+    <text x="85" y="69" text-anchor="middle">pp</text>
+    <text x="119" y="69" text-anchor="middle">op</text>
+    <text x="153" y="69" text-anchor="middle">ot</text>
+    <text x="189" y="69" text-anchor="middle">am</text>
+    <text x="223" y="69" text-anchor="middle">u</text>
+    <text x="253" y="69" text-anchor="middle">s</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Every token is a question">
+Hide the token that comes next and ask for it. Our 20,979 training stories hold 5,654,732 tokens, so they are more than five million questions, with the answers included.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 96" alt="The input tokens in one row, and the same tokens one place to the left as targets">
+    <text x="10" y="28">sees</text>
+    <path class="s-token" d="M64 10h60v28h-60zM128 10h60v28h-60zM192 10h60v28h-60z" />
+    <text x="94" y="29" text-anchor="middle">Once</text>
+    <text x="158" y="29" text-anchor="middle">upon</text>
+    <text x="222" y="29" text-anchor="middle">a</text>
+    <text x="10" y="76">next</text>
+    <path class="s-prob" d="M64 58h60v28h-60zM128 58h60v28h-60zM192 58h60v28h-60z" />
+    <text x="94" y="77" text-anchor="middle">upon</text>
+    <text x="158" y="77" text-anchor="middle">a</text>
+    <text x="222" y="77" text-anchor="middle">time</text>
+    <path class="ink-3" d="M94 38v20M158 38v20M222 38v20" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The score of a blind guess is known">
+Before training, all 1,024 tokens look about equally likely. The loss of that guess is $\ln 1024 = 6.93$. Our untrained model scores 6.97. If your first number is far from this, stop and look for a bug.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\kgrad{\mathcal{L}} = -\ln \kprob{\tfrac{1}{1024}} = 6.93`} />
+</Fragment>
+</WalkStep>
+<WalkStep title="An hour later">
+The loss on stories the model never saw is **1.87**. Turn it back into a number of choices: $e^{1.87} = 6.5$. On average the model is as unsure as if it had to pick among 6.5 equally likely tokens, not 1,024.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`e^{\kgrad{1.873}} = 6.5`} />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+That last number is the <Term id="perplexity">perplexity</Term>.
+
+## Inside
+
+### Data: the part that decides most
+
+The stories come from **TinyStories**, written by GPT-3.5 and GPT-4 with the vocabulary of a small child. A narrow world is what makes a small model possible: two million parameters cannot hold the internet, but they can hold this. About 61% of the stories even begin with the same four words, "Once upon a time".
+
+Cleaning removes little here: 1 story that is too short and 10 with stray characters, out of 21,990. Then 1,000 whole stories are put aside as the <Term id="validation-set">validation set</Term>. Splitting by story matters. If you cut inside a story, its ending is in the exam and its beginning in the lesson.
+
+### Tokenizer: 941 merges
+
+<Term id="bpe">Byte-pair encoding</Term> starts from the 82 characters of the corpus and joins the
+most frequent neighbors, 941 times. The first merge is `h` + `e`. The last ones are `first`, `Look`
+and `Sara`: by then it is learning this particular corpus. The result is 3.2 characters per token,
+so the model's 192-token context holds about 620 characters.
+
+### Training: the same loop as always
+
+The model is the GPT from <LessonLink id="m04_transformer/l05_build_a_gpt">the lesson where you built one</LessonLink>, with 4 layers, 6 heads and 192 numbers per token. One change saves 196,608 parameters: the output layer reuses the <Term id="embedding">embedding</Term> table, so a token's score is how well the final vector matches the token's own vector.
+
+<TrainingRun client:visible />
+
+Each step reads 16 windows of 192 tokens. After 12,000 steps the model has seen every story about 6.5 times. The two curves stay close, 1.73 against 1.89, so there is little sign of memorizing. (The curves use 40 random batches per point. Measured over all the held-out stories, the final loss is the 1.87 you saw above.)
+
+### Evaluation: what the loss hides
+
+**Against simple counting.** A loss means nothing alone. A table that only knows which token usually follows which already gets far below a blind guess:
+
+| Model                     | Loss | Perplexity |
+| ------------------------- | ---- | ---------- |
+| Blind guess               | 6.93 | 1,024      |
+| How common each token is  | 5.85 | 346        |
+| What usually follows what | 3.48 | 32.5       |
+| Our GPT                   | 1.87 | 6.5        |
+
+**Which ending is right?** Give the model a beginning and two endings that differ in one place. Compare their probabilities:
+
+<Formula
+  tex={String.raw`\text{margin} = \log \kprob{P}(\text{right}) - \log \kprob{P}(\text{wrong})`}
+  legend={[
+    { kind: 'prob', symbol: 'P', text: 'the product of the probabilities of the ending’s tokens' },
+  ]}
+/>
+
+<EndingJudge client:visible />
+
+Skills do not arrive together. This is the number of right endings, out of 8:
+
+| Model after step           | Grammar | Everyday facts | Who is who | One step of thinking |
+| -------------------------- | ------- | -------------- | ---------- | -------------------- |
+| 0                          | 5       | 3              | 4          | 4                    |
+| 300                        | 8       | 2              | 4          | 4                    |
+| 1,000                      | 8       | 5              | 4          | 5                    |
+| 12,000                     | 8       | 7              | 5          | 4                    |
+| Counting what follows what | 8       | 4              | 4          | 4                    |
+
+Read it from the bottom. Grammar this simple needs no Transformer: counting pairs is enough. Everyday facts are what an hour of training added. In the last two columns the model is no better than a coin.
+
+We nearly missed that. Our first version of this test gave the model 24 of 24 in the first three skills. Then a reviewer swapped the roles: "Sue pushed Tim. Mom was angry with…" and the model still said Tim. It was not following the story. It had a favorite word, and our stories happened to agree with it. Now every story in those two columns appears twice, once per role, so a favorite word wins exactly one of the two.
+
+**Is it copying?** We looked for the longest run of words each new story shares with the training stories. At temperature 0.8 the median is 9 words. For the held-out stories of the dataset it is 11: stories like these share many phrases. So the model does not copy more than its dataset repeats itself.
+
+### Sampling: the last dial
+
+The model gives probabilities, and you choose how to pick. At <Term id="temperature">temperature</Term> 0 it always takes the best token, and loops: 13.5% of its four-word runs repeat, against 0.4% in held-out stories. At 1.3 it stops looping and starts inventing: 7% of its words exist in no training story, like "snaker" and "wastoom". Around 0.8 is a good middle for this model.
+
+## Code
+
+Training a tokenizer. Look for the line that picks the most frequent pair:
+
+<CodeFromRepo file="lessons/m13_capstones/c03_train_your_own_llm/tokenizer.py" region="train" />
+
+The questions and answers. The two returned arrays are the same text, one place apart:
+
+<CodeFromRepo file="lessons/m13_capstones/c03_train_your_own_llm/train.py" region="batches" />
+
+And the judge of endings:
+
+<CodeFromRepo file="lessons/m13_capstones/c03_train_your_own_llm/evaluate.py" region="pairs" />
+
+### With real libraries
+
+The model already is PyTorch. This is the whole of it, apart from the blocks:
+
+<CodeFromRepo file="lessons/m13_capstones/c03_train_your_own_llm/model.py" region="gpt" />
+
+Run it all yourself. The first command is a taste of a few minutes, and the second is the full hour:
+
+```bash
+uv run python -m lessons.m13_capstones.c03_train_your_own_llm.train \
+  --steps 300
+uv run python -m lessons.m13_capstones.c03_train_your_own_llm.train
+uv run python -m lessons.m13_capstones.c03_train_your_own_llm.evaluate
+```
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Judging by one good story">
+Samples are easy to pick. The model on this page also wrote that "Lily flew away and the bird flew away". Read many, from fixed seeds, and keep a test with numbers.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A row of story pages, one of them picked out">
+    <path class="ink-3" d="M30 20h34v48h-34zM76 20h34v48h-34zM122 20h34v48h-34zM214 20h34v48h-34zM260 20h34v48h-34z" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M168 10h34v48h-34z" />
+    <text x="185" y="82" text-anchor="middle">the one you show</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Comparing losses across tokenizers">
+Loss is per token. With a bigger vocabulary each token covers more text and is harder to guess, so the loss goes up even if the model is as good. Compare per character, or keep the tokenizer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="The same text cut into many small tokens or a few large ones">
+    <path class="s-token" d="M20 14h20v22h-20zM44 14h20v22h-20zM68 14h20v22h-20zM92 14h20v22h-20zM116 14h20v22h-20zM140 14h20v22h-20zM164 14h20v22h-20zM188 14h20v22h-20z" />
+    <path class="s-token" d="M20 54h68v22h-68zM92 54h44v22h-44zM140 54h68v22h-68z" />
+    <text x="222" y="30">8 easy guesses</text>
+    <text x="222" y="70">3 hard guesses</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the end-of-story token">
+Without it the model never learns to stop, and one story runs into the next. It is also how the model knows that a story begins.
+</Tile>
+<Tile mark="pitfall" title="Expecting a small ChatGPT">
+This model continues stories. It does not answer questions, because nobody showed it an answer. That needs a second training, as in <LessonLink id="m05_llms/l02_base_to_chat">the lesson on base and chat models</LessonLink>.
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<OrderSteps
+  client:visible
+  id="m13-c03-order"
+  question="Put the project in order."
+  steps={[
+    'Clean the stories',
+    'Set 1,000 whole stories aside for validation',
+    'Learn the tokenizer from the training stories',
+    'Turn both sides into token ids',
+    'Train, and measure the loss on both sides',
+    'Compare with counting baselines and read samples',
+  ]}
+  explain="Cleaning comes first because it removes duplicates, which could otherwise land on both sides of the split. The split comes before anything is learned, the tokenizer included, so that the exam stays unseen."
+/>
+
+<Predict
+  client:visible
+  id="m13-c03-first-loss"
+  question="You train the same model with a vocabulary of 4,096 tokens. What loss should it show before the first step?"
+  options={['About 6.9', 'About 8.3', 'About 1.9']}
+  answer={1}
+  explain="An untrained model is close to a blind guess, and the loss of a blind guess is the natural logarithm of the number of options: ln 4096 = 8.32."
+/>
+
+<FillCode
+  client:visible
+  id="m13-c03-shift"
+  question="Complete the training pairs: the target of every position is the next token."
+  code={`
+    windows = np.stack([ids[s : s + block_size + 1] for s in starts])
+    x = windows[:, :-1]
+    y = windows[:, {{1}}]
+  `}
+  blanks={[
+    {
+      accept: ['1:', '1:block_size + 1', '1:block_size+1'],
+      hint: 'x leaves out the last token. What must y leave out?',
+      width: 10,
+    },
+  ]}
+  explain="Both arrays have block_size columns, and y[:, t] is the token that follows x[:, t]."
+/>
+
+<Quiz
+  client:visible
+  id="m13-c03-gap"
+  question="You keep training. The training loss falls to 0.9 and the validation loss climbs from 1.87 to 2.4. What do you do?"
+  options={[
+    'Keep going: the training loss is what we optimize',
+    'Go back to the checkpoint with the lowest validation loss',
+    'Lower the temperature',
+  ]}
+  answer={1}
+  explain="The model has started to memorize its stories. That is overfitting: better on what it has seen, worse on what it has not. More data is the real cure, and the full TinyStories file is about a hundred times larger."
+/>
+
+<Exercise title="Your own corpus" difficulty="stretch">
+  Train the model on something else: song lyrics you wrote, the text of a public-domain author, or your own notes. Aim for at least 5 MB of plain text. What changes in `data.py`, and what do you check first?
+
+  <Fragment slot="hint">Training receives two lists of strings and does not care what they are. The test in `evaluate.py` does.</Fragment>
+  <Fragment slot="solution">
+    Return your documents from `load_corpus`, and cut long texts into chapters or pages: `split`
+    holds back 1,000 documents, so lower `N_VAL` to about 5% of what you have. `clean` drops every
+    text that is not plain ASCII, so change that rule if your language has accents. Copy the old
+    run out of `.cache` first, because a full run overwrites it. In `evaluate.py`, write new pairs
+    and new beginnings. Check the first loss against ln 1024, then the gap between training and
+    validation: a small corpus starts to overfit early.
+  </Fragment>
+</Exercise>
+
+<Recap>
+
+- Run every stage yourself: data, tokenizer, training, evaluation, sampling.
+- Know the loss of a blind guess before you start.
+- Compare with counting models, and build tests that a favorite word cannot win.
+- Choose a temperature by measuring loops and invented words.
+
+</Recap>
+
+## Go deeper
+
+- Ronen Eldan and Yuanzhi Li, _TinyStories: How Small Can Language Models Be and Still Speak Coherent English?_ (2023), [arXiv:2305.07759](https://arxiv.org/abs/2305.07759). The dataset, and models even smaller than ours.
+- Andrej Karpathy, [nanochat](https://github.com/karpathy/nanochat). The same pipeline for a rented machine with GPUs, through to a model you can chat with (as of December 2026).

@@ -5,16 +5,18 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LineChart, Piece } from '@kit';
+  import { LineChart, Piece, Segmented } from '@kit';
   import { loadData } from '@core/data';
-  import { fmtAuto } from '@core/format';
 
   interface Row {
     length: number;
     without_ms: number;
     with_ms: number;
   }
+  type Scale = 'linear' | 'logarithmic';
   let rows = $state<Row[]>([]);
+  let scale = $state<Scale>('logarithmic');
+  const ms = (v: number) => Number(v.toPrecision(3)).toLocaleString('en-US');
   onMount(async () => {
     rows = (await loadData<{ rows: Row[] }>('m04_transformer/l07_modern_variants', 'measured'))
       .rows;
@@ -25,9 +27,11 @@
   id="cache-speed"
   title="One more token, on the clock"
   data="real"
-  prompt="Follow both lines from 8 tokens to 512. The vertical axis is logarithmic."
+  prompt="Switch the scale to linear. What happens to the line of the cache?"
   source="lessons/m04_transformer/l07_modern_variants/measure.py"
   width="text"
+  onreset={() => (scale = 'logarithmic')}
+  grid={false}
 >
   <LineChart
     label="Milliseconds to produce one token against the length of the text, with and without a cache"
@@ -49,10 +53,17 @@
     xLabel="tokens in the text"
     yLabel="milliseconds"
     xDomain={[0, 520]}
-    logY
-    yFormat={fmtAuto}
+    logY={scale === 'logarithmic'}
+    yFormat={ms}
     height={250}
     showPoints
     legend="legend"
   />
+  {#snippet controls()}
+    <Segmented
+      label="Scale of the time axis"
+      options={['linear', 'logarithmic']}
+      bind:value={scale}
+    />
+  {/snippet}
 </Piece>

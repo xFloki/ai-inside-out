@@ -4,7 +4,7 @@
 
 Writes memory.json and tracker.json to
 web/public/data/m11_beyond_transformers/l01_state_space_and_hybrids/. It trains two tiny models
-on the way (about a minute). Running it twice on one machine gives identical files.
+on the way (about a minute). Running it twice gives identical files.
 """
 
 from __future__ import annotations
@@ -52,9 +52,17 @@ def build_memory() -> dict:
 
 @torch.no_grad()
 def trace(model, events: torch.Tensor) -> dict:
-    """What the model believes, and how much of its memory it keeps, after every event."""
+    """What the model believes after every event, and what each memory slot keeps."""
     logits, keep = model(events)
-    return {"beliefs": logits.softmax(-1)[0], "keep": keep[0].mean(dim=(1, 2))}
+    slots = keep[0].flatten(1)  # (T, 64): the share every slot keeps at every event
+    slots = slots[:, slots.mean(0).argsort(descending=True)]
+    # What is left of the last key in the slot that holds it best.
+    left, share = [], torch.ones(slots.shape[1])
+    for event, kept in zip(events[0], slots, strict=True):
+        share = torch.ones_like(share) if event < len(KEYS) else share * kept
+        left.append(share.max())
+    left = torch.stack(left)
+    return {"beliefs": logits.softmax(-1)[0], "keep": slots.round(decimals=3), "left": left}
 
 
 def build_tracker(steps: int | None = None) -> dict:
@@ -89,6 +97,7 @@ def final_wait(stream: torch.Tensor) -> int:
 
 
 def main() -> None:
+    torch.set_num_threads(1)  # the last digits depend on it
     for name, data in (("memory", build_memory()), ("tracker", build_tracker())):
         print(f"wrote {write_json(LESSON, name, data, seed=SEED)}")
 

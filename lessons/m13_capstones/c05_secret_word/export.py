@@ -31,6 +31,7 @@ from lessons.m13_capstones.c05_secret_word.bots import (
     AssociationBot,
     make_bots,
 )
+from lessons.m13_capstones.c05_secret_word.first_guess import RESULTS as FIRST_GUESS
 from lessons.m13_capstones.c05_secret_word.game import PLAYERS, ROUNDS, deal, play_match
 from lessons.m13_capstones.c05_secret_word.record import LEAKY, RECORDINGS
 from lessons.m13_capstones.c05_secret_word.words import PACKS
@@ -42,7 +43,14 @@ CAUTION_SWEEP = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 OUTCOMES = ("lit_win", "unlit_steal", "unlit_escape")
 
 #: Recordings shown in full on the page, in this order. The first one opens the lesson.
-SHOWCASE: tuple[str, ...] = ()
+SHOWCASE: tuple[str, ...] = (
+    "match_000",  # pan: the unlit opens with the guess it nearly always makes
+    "match_003",  # wolf: Tock says who knows the word, then votes for them
+    "match_004",  # farm: caught, and guesses it
+    "match_001",  # thunder: caught, and guesses wrong
+    "match_011",  # elephant: caught, and guesses it
+    "match_015",  # words from this course
+)
 MAX_SHOWN = 6
 
 
@@ -134,6 +142,8 @@ def build_stats(
     same_deals = {record["seed"] for record in leaky}
     return {
         "llm": llm_stats(recordings),
+        # What the unlit answers before any clue, from first_guess.py.
+        "first_guess": json.loads(FIRST_GUESS.read_text(encoding="utf-8")),
         # The leak experiment: the same deals with and without private notes forwarded to all.
         "leak": {
             "isolated": llm_stats([r for r in recordings if r["seed"] in same_deals]),

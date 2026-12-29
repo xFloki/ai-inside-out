@@ -36,6 +36,7 @@ const M06 = 'm06_working_with_llms';
 const M07 = 'm07_rag';
 const M08 = 'm08_agents';
 const M09 = 'm09_generative_media';
+const M10 = 'm10_reinforcement_learning';
 const M12 = 'm12_production_and_responsibility';
 
 const entries = {
@@ -717,13 +718,14 @@ const entries = {
   'recall-at-k': {
     term: 'Recall@k',
     short: 'The share of the relevant passages that appear among the first k results.',
-    lesson: `${M07}/l06_evaluating_rag`,
+    long: 'For an approximate index it is measured against exact search: the share of the true k nearest vectors that the index also returns.',
+    lesson: `${M07}/l02_chunking`,
   },
   mrr: {
     term: 'Mean reciprocal rank',
     short:
       'The average, over many queries, of one divided by the position of the first right result.',
-    lesson: `${M07}/l06_evaluating_rag`,
+    lesson: `${M07}/l02_chunking`,
     aka: ['MRR'],
   },
   hnsw: {
@@ -752,6 +754,14 @@ const entries = {
     short:
       'Grouping points into k clusters by repeating two steps: assign each point to its nearest center, then move each center to the mean of its points.',
     lesson: `${M01}/l04_classic_algorithms`,
+  },
+
+  hyde: {
+    term: 'HyDE',
+    short:
+      'Asking a model to write a made-up answer and searching with that text, because it looks more like the documents than the question does.',
+    aka: ['hypothetical document embeddings'],
+    lesson: `${M07}/l05_advanced_rag`,
   },
 
   // ── Agents ──
@@ -885,6 +895,68 @@ const entries = {
     short:
       'Getting a system to pursue what people actually want from it, also in situations nobody wrote down.',
     lesson: `${M12}/l04_limits_and_safety`,
+  },
+  // ── Reinforcement learning ──
+  'reinforcement-learning': {
+    term: 'Reinforcement learning',
+    short: 'Learning by acting: nobody shows the right move, and all that comes back is a score.',
+    aka: ['RL'],
+    lesson: `${M10}/l01_q_learning`,
+  },
+  reward: {
+    term: 'Reward',
+    short:
+      'The number a learner gets back after an action; training tries to collect as much of it as possible.',
+    lesson: `${M10}/l01_q_learning`,
+  },
+  discount: {
+    term: 'Discount',
+    short:
+      'A factor, usually a little below 1, that makes a reward count for less the later it comes.',
+    aka: ['gamma', 'discount factor'],
+    lesson: `${M10}/l01_q_learning`,
+  },
+  'q-value': {
+    term: 'Q-value',
+    short:
+      'The total discounted reward to expect from taking one action in one state and playing well afterwards.',
+    aka: ['action value'],
+    lesson: `${M10}/l01_q_learning`,
+  },
+  'epsilon-greedy': {
+    term: 'Epsilon-greedy',
+    short:
+      'Taking a random action with a small probability, and the best-looking one the rest of the time, so that nothing goes untried.',
+    lesson: `${M10}/l01_q_learning`,
+  },
+  policy: {
+    term: 'Policy',
+    short: 'The rule by which an agent acts: from what it sees to a probability for each action.',
+    lesson: `${M10}/l02_policy_gradients`,
+  },
+  advantage: {
+    term: 'Advantage',
+    short: 'How much better an action turned out than what was to be expected in that situation.',
+    lesson: `${M10}/l02_policy_gradients`,
+  },
+  'monte-carlo-tree-search': {
+    term: 'Monte Carlo tree search',
+    short:
+      'A way to choose a move by simulating many games from here, and spending more of them on the moves that look promising.',
+    aka: ['MCTS'],
+    lesson: `${M10}/l03_search_and_self_play`,
+  },
+  rollout: {
+    term: 'Rollout',
+    short:
+      'Running forward from a state, one step after another, to see where it ends. In a game: playing a position to the end, often with random moves, to estimate how good it is. In a world model: feeding each prediction back in as the next input.',
+    lesson: `${M10}/l03_search_and_self_play`,
+  },
+  'self-play': {
+    term: 'Self-play',
+    short:
+      'Learning a game by playing against yourself, so the opponent is always about as strong as you are.',
+    lesson: `${M10}/l03_search_and_self_play`,
   },
 } satisfies Record<string, GlossaryEntry>;
 

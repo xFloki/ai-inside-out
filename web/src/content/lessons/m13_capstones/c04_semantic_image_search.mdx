@@ -1,0 +1,290 @@
+---
+title: Semantic image search
+summary: Build a search box for a folder of photos that understands what is in them, with no labels and no training. Then measure it, fix its favorite photos, and learn what it cannot see.
+module: m13_capstones
+order: 4
+block: B19
+level: core
+prerequisites: [m03_text_to_numbers/l04_embeddings_in_practice]
+status: ready
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import PhotoSearch from '@lessons/m13_capstones/c04_semantic_image_search/PhotoSearch.svelte';
+import MatchingGame from '@lessons/m13_capstones/c04_semantic_image_search/MatchingGame.svelte';
+
+You remember a photo with fog between the trees. Its file is called `IMG_4031.jpg`. No file search will ever find it. How can a computer find a picture from a sentence, when nobody wrote a word about that picture?
+
+<PhotoSearch client:load />
+
+The photos have no labels. One of them is called `abandoned_church.jpg` and shows a bare field.
+
+## The idea in one sentence
+
+<KeyIdea>
+  One model turns photos into <span class="k-vector">vectors</span>, its twin turns sentences into vectors in the same space, and searching is measuring which <span class="k-attention">photos point the same way as the sentence</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="An image search"
+      steps={[
+        { label: 'Embed', note: 'every photo, once', kind: 'vector' },
+        { label: 'Embed', note: 'the sentence', kind: 'vector' },
+        { label: 'Compare', note: 'one dot product per photo', kind: 'attention' },
+        { label: 'Sort', note: 'best first', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+The twins are called **CLIP**. Each photo and each sentence becomes 512 numbers, scaled to length 1. The <Term id="cosine-similarity">cosine similarity</Term> of two such vectors is their <Term id="dot-product">dot product</Term>, so a search is one multiplication of a table by a vector.
+
+Here is a real search that goes wrong, "a yellow armchair". The fireplace has no armchair in sight, and the hotel room does.
+
+<Walkthrough label="Correcting one search">
+<WalkStep title="Compare the sentence with the photos">
+The fireplace scores **0.250** and the hotel room **0.236**. The wrong photo wins.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two bars: fireplace 0.250, hotel room 0.236">
+    <rect class="s-attention" x="110" y="20" width="175" height="24" />
+    <text x="100" y="37" text-anchor="end">fireplace</text>
+    <text x="198" y="37" text-anchor="middle">0.250</text>
+    <rect class="s-attention" x="110" y="62" width="165" height="24" />
+    <text x="100" y="79" text-anchor="end">hotel room</text>
+    <text x="193" y="79" text-anchor="middle">0.236</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Ask about nothing in particular">
+Compare both with eight empty sentences, such as "a photo" and "a nice day". The fireplace averages **0.238**, the highest of all 60 photos. The hotel room averages **0.194**. The fireplace does not match the armchair. It matches everything.
+</WalkStep>
+<WalkStep title="Subtract the usual score">
+What is left is what the armchair adds: 0.250 − 0.238 = **0.012** for the fireplace, and 0.236 − 0.194 = **0.042** for the hotel room.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="After subtracting: fireplace 0.012, hotel room 0.042, drawn six times larger than before">
+    <rect class="s-attention" x="110" y="20" width="50" height="24" />
+    <text x="100" y="37" text-anchor="end">fireplace</text>
+    <text x="168" y="37">0.012</text>
+    <rect class="s-attention" x="110" y="62" width="176" height="24" />
+    <text x="100" y="79" text-anchor="end">hotel room</text>
+    <text x="194" y="79" text-anchor="middle">0.042</text>
+    <text x="110" y="106">drawn 6 times larger</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+The hotel room is now first. In the piece, choose "a yellow armchair" and switch between "CLIP" and "CLIP, corrected".
+
+A photo that is close to every search is called a **hub**. Hubs appear in many collections of high-dimensional vectors, not only in photos.
+
+## Inside
+
+### Where the shared space comes from
+
+Nobody told CLIP what an armchair is. OpenAI trained it on 400 million pictures from the internet, each with the text found next to it. The training is a matching game. Take a batch of pairs, shuffle nothing, and ask each photo: which of these captions is yours? Then ask each caption the same about the photos.
+
+<MatchingGame client:visible />
+
+The right answers are on the diagonal. Every row is one multiple-choice question, and so is every column. The <Term id="loss">loss</Term> is the average <Term id="cross-entropy">cross-entropy</Term> of all of them. For the question that photo $i$ answers:
+
+<Formula
+  tex={String.raw`\kgrad{\ell_i} = -\log \frac{e^{\kparam{s}\,\kvector{\mathbf{p}_i} \cdot \kvector{\mathbf{t}_i}}}{\sum_j e^{\kparam{s}\,\kvector{\mathbf{p}_i} \cdot \kvector{\mathbf{t}_j}}}`}
+  legend={[
+    {
+      kind: 'vector',
+      symbol: String.raw`\mathbf{p}_i, \mathbf{t}_i`,
+      text: 'photo i and its own caption',
+    },
+    {
+      kind: 'param',
+      symbol: 's',
+      text: 'the scale: learned, but capped at 100, which this model reached',
+    },
+    { kind: 'grad', symbol: String.raw`\ell_i`, text: 'low when the photo finds its caption' },
+  ]}
+/>
+
+The scale matters. The foggy forest scores 0.30 with its caption and 0.21 with "gravestones". At a scale of 1 that difference is almost a blind guess: 18% against 17%. At 100 it is certainty. In training, the batch had 32,768 pairs, so each question had 32,768 options.
+
+After this game a new sentence needs no training. It lands near the photos that its words would have been found beside.
+
+### Sentences live apart from photos
+
+Two photos of this folder have an average similarity of 0.59, and two sentences 0.67. A photo and a sentence: 0.18. Even the best match is only 0.35. The two groups form separate clouds, known as the **modality gap**. The matching game never asks a photo to be closer to a sentence than to other photos.
+
+So never mix them in one list. Compare a sentence with photos, or a photo with photos. Click a photo in the piece: its scores are far higher, and that does not make them better.
+
+### Does it work?
+
+A search box needs an <Term id="eval">exam</Term>. We looked at the photos, wrote 40 searches, and noted the photos that answer each one.
+
+| Search by, right out of 40           | Right photo first | In the first three |
+| ------------------------------------ | ----------------- | ------------------ |
+| Words in the file name               | 5                 | 6                  |
+| CLIP                                 | 33                | 37                 |
+| CLIP, asking for "a photo of …"      | 32                | 36                 |
+| CLIP, minus each photo's usual score | 36                | 40                 |
+| Both changes                         | 38                | 40                 |
+
+"A photo of" made no real difference on its own: one search. The correction gained five searches and lost two. On 40 searches over 60 photos, that is a promising sign and not a law. Repeat the exam on your own folder.
+
+Exams have mistakes too. For "a chandelier" our answer sheet had only the ballroom, and CLIP chose the reading room. A reviewer looked again: that room has two chandeliers. We corrected the sheet after scoring, and we say so because a sheet that changes after the results can also be bent. Before you call a model wrong, look at the photo.
+
+## Code
+
+The index is a table with one row per photo. Look for the line that does the searching:
+
+<CodeFromRepo file="lessons/m13_capstones/c04_semantic_image_search/search.py" region="index" />
+
+The matching game in NumPy. `np.diag` picks the right answers:
+
+<CodeFromRepo file="lessons/m13_capstones/c04_semantic_image_search/contrastive.py" region="loss" />
+
+### With real libraries
+
+The two encoders come from `transformers`. Both end in a projection to the same 512 numbers:
+
+<CodeFromRepo file="lessons/m13_capstones/c04_semantic_image_search/encoder.py" region="encoder" />
+
+Run it on your own photos. They stay on your computer; only the model is downloaded, about 600 MB the first time:
+
+```bash
+uv run python -m lessons.m13_capstones.c04_semantic_image_search.search "my dog on the beach" --folder ~/Pictures
+```
+
+For a few thousand photos, comparing with all of them takes milliseconds. For millions, use an index from <LessonLink id="m07_rag/l03_vector_search">the vector search lesson</LessonLink>.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Believing it read the word “without”">
+Search "a forest without snow": a snowy forest comes first and another second. To this model the sentence is 0.91 similar to "a forest with snow". It was trained to match captions, and captions rarely say what is missing. Filter with a second search instead: subtract the score for "snow".
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Two lines only 24 degrees apart: with snow and without snow">
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 96 200 14" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 96 219 91" />
+    <text x="208" y="20">with snow</text>
+    <text x="219" y="112" text-anchor="middle">without snow</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting “nothing found”">
+Search "a cat". There is no cat in the folder, and photos come back anyway. Sorting always has a first place. A threshold helps only partly: the best score for "a cat" is 0.223, and the lowest best score of our 40 searches is 0.208.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Best score for a cat 0.223, best score of the weakest real search 0.208">
+    <rect class="s-attention" x="110" y="24" width="156" height="24" />
+    <text x="100" y="41" text-anchor="end">a cat</text>
+    <text x="188" y="41" text-anchor="middle">0.223</text>
+    <rect class="s-attention" x="110" y="68" width="146" height="24" />
+    <text x="100" y="85" text-anchor="end">real search</text>
+    <text x="183" y="85" text-anchor="middle">0.208</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing vectors of two models">
+Another model, or another version, uses its 512 numbers in its own way. If you change the model, embed every photo again.
+</Tile>
+<Tile mark="pitfall" title="Forgetting whose captions it learned from">
+The training texts came from the internet, with its languages and its prejudices. CLIP's authors measured biased labels for photos of people. Do not use it to decide anything about a person.
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<OrderSteps
+  client:visible
+  id="m13-c04-order"
+  question="A user types a sentence into your search box for the first time. Put the work in order."
+  steps={[
+    'Turn every photo of the folder into a unit vector, and save the table',
+    'Turn the sentence into a unit vector',
+    'Take the dot product of the sentence with every row',
+    "Subtract each photo's usual score",
+    'Sort, and show the best photos',
+  ]}
+  explain="The slow step comes first and happens once. The next search starts at the second step, because the photo vectors do not depend on the sentence."
+/>
+
+<Predict
+  client:visible
+  id="m13-c04-german"
+  question="CLIP was built for English. What does it find for the German “ein Wald im Winter” (a forest in winter)?"
+  options={['Nothing useful', 'Forests, two of them in snow', 'Photos with German signs']}
+  answer={1}
+  explain="Its three best photos are the same three forests as for the English sentence. The two sentences have a similarity of 0.87. Some German evidently came along with the internet texts. Do not count on it for every language."
+/>
+
+<Quiz
+  client:visible
+  id="m13-c04-scores"
+  question="A sentence scores 0.29 with photo A. Photo B scores 0.60 with photo A. Can you conclude that photo B is the better match?"
+  options={[
+    'Yes: 0.60 is twice 0.29',
+    'No: a sentence and a photo are scored on another scale',
+    'Only if both scores were corrected',
+  ]}
+  answer={1}
+  explain="In this folder an average pair of photos already scores 0.59, so 0.60 is ordinary. An average sentence and photo score 0.18, so 0.29 is high. The larger number is the less remarkable one."
+/>
+
+<Quiz
+  client:visible
+  id="m13-c04-scale"
+  question="In the matching game you lower the scale from 100 to 1. The similarities do not change. What happens to the loss?"
+  options={['It stays the same', 'It rises to almost a blind guess', 'It falls to zero']}
+  answer={1}
+  explain="It rises from 0.006 to 1.703, close to the 1.792 of a blind guess among six. The right caption still has the highest similarity, but a lead of a few hundredths says little until it is scaled up."
+/>
+
+<Exercise title="A search with a minus sign" difficulty="stretch">
+  Give `search.py` a second argument, `--without`, so that `"a forest" --without "snow"` works. Subtract the scores of the second sentence, multiplied by a weight. Which weight keeps forests in the results and removes the snow?
+
+  <Fragment slot="hint">Correct both score lists by the usual score first. The subtraction alone would cancel only a part `w` of a hub's advantage.</Fragment>
+  <Fragment slot="solution">
+    Compute `scores = (vectors @ wanted - usual) - w * (vectors @ unwanted - usual)`. For "a
+    forest" without "snow", `w = 0.3` is already enough: both snowy forests leave the first five.
+    With `w = 5` the search forgets the forest, and a desert road comes first. Judge the weight on
+    several searches, not on one.
+  </Fragment>
+</Exercise>
+
+<Recap>
+
+- Explain how matching photos with captions gives them one shared space.
+- Search a folder with one dot product per photo and a sort.
+- Find the photos that score high for everything, and correct them.
+- Say why it ignores "without" and always returns something.
+
+</Recap>
+
+## Go deeper
+
+- Alec Radford et al., _Learning Transferable Visual Models From Natural Language Supervision_ (2021), [arXiv:2103.00020](https://arxiv.org/abs/2103.00020). The CLIP paper, with the matching game in a few lines of code and a long section on bias.
+- Victor Weixin Liang et al., _Mind the Gap_ (2022), [arXiv:2203.02053](https://arxiv.org/abs/2203.02053). Why photos and sentences end up in separate clouds.
+- Michael Tschannen et al., _SigLIP 2_ (2025), [arXiv:2502.14786](https://arxiv.org/abs/2502.14786). A newer family of the same kind, trained in many languages: try it when CLIP falls short.
+
+The 60 photos are views cut from 360-degree photographs by [Poly Haven](https://polyhaven.com/license), published under CC0.

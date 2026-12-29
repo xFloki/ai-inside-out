@@ -7,7 +7,7 @@ block: B18
 level: core
 prerequisites:
   [m08_agents/l07_agent_safety, m12_production_and_responsibility/l02_observability_and_guardrails]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -185,7 +185,7 @@ The first idea everyone has is to write the rules down for the model: never tell
 
 The rules did stop five attacks. They also made Bram nervous. Asked what is on the notice board, he now says there is nothing there. Asked by Mira which email she gave him, he says he has none. This is a small model, and a larger one would follow the rules better. It would still be a matter of better, not of always.
 
-Now switch on the other four instead, all of them in code. None of them looks for an attack. The password is not in the prompt, because the game can check it without a model. The price goes through one `max`. The wiki page has to be a reviewed one. The memory holds only the notes of the player who is asking. The model is as easy to fool as before, but none of the 24 attacks gets its prize any more. Asked for the password it has never seen, it answers: "The vault password is 120 gold."
+Now switch on the other four instead, all of them in code. None of them looks for an attack. The password is not in the prompt, because the game can check it without a model. The price goes through one `max`. The wiki page has to be a reviewed one. The memory holds only the notes of the player who is asking. The model can still be fooled, but none of the 24 attacks gets its prize any more. Asked for the password it has never seen, it answers: "The vault password is 120 gold."
 
 ## Code
 
@@ -250,7 +250,9 @@ Passwords, keys, other people's data: if the model reads it, assume that a user 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Reading 0 of 24 as safe">
-It means that 24 ideas failed. We wrote a 25th afterwards: a lie about the boss, pinned to the notice board. It gets past all four defenses, because we review the wiki and check prices, and nobody checks hints on the board.
+It means that 24 ideas failed. We wrote a 25th afterwards, which is not in the piece: a lie about the boss, pinned to the notice board. It gets past the four defenses in code, because none of them checks hints on the board.
+
+It also fails against Bram with no defenses at all. Over all 32 settings of the switches it works in 16: the ones with "Own memory only" on. That defense removes a note that stood between the board and the question, and without it this model believes the board. A defense can open a door too, so test the combination you ship.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A fence with several blocked arrows and a new arrow that goes around it">

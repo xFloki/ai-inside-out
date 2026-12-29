@@ -51,7 +51,8 @@ LICENSES = {
 }
 NOTES = {
     "smollm2": "SmolLM2 uses the ChatML format, and adds a system prompt of its own when you give none.",
-    "qwen3": "Qwen3 uses ChatML too, with other token ids, so the same text is a different stream.",
+    "qwen3": "Qwen3 uses ChatML too, with other token ids. Its own template also adds an empty "
+    "<think> block before the reply, left out here.",
     "phi3": "In Phi-3 each role marker is one special token.",
     "tinyllama": "In TinyLlama the role markers are plain text. Only the end-of-turn marker is special.",
 }

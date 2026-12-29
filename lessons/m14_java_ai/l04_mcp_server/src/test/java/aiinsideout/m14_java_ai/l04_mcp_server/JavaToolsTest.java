@@ -51,6 +51,12 @@ class JavaToolsTest {
   }
 
   @Test
+  void aWholeNumberMayBeWrittenWithADecimalPoint() throws Exception {
+    JsonNode given = JSON.readTree("{\"item\": \"oak log\", \"quantity\": 2.0}");
+    assertEquals(2, tools.call("auctionPrice", given).path("quantity").asInt());
+  }
+
+  @Test
   void twoToolsCannotShareAName() {
     assertThrows(IllegalArgumentException.class, () -> new JavaTools(new Overloaded()));
   }

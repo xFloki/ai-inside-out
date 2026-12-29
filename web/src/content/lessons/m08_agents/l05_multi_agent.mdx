@@ -6,7 +6,7 @@ order: 5
 block: B14
 level: advanced
 prerequisites: [m08_agents/l01_agent_loop, m08_agents/l04_patterns]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -209,7 +209,7 @@ In the third mode the lead waits for `parse_line` and puts the code into the sec
 
 </Walkthrough>
 
-So the question to ask is how much the parts need to know about each other. If they are independent and the reading is too much for one context, split. If they are independent and it fits, one agent with parallel calls is cheaper and faster. If the parts must agree, keep them in one context. So four agents are better than one only in the first case.
+So the question to ask is how much the parts need to know about each other. If they are independent and the reading is too much for one context, split. If they are independent and it fits, one agent with parallel calls is cheaper, and here it was also faster. Helpers can win on time when each part needs a lot of writing, because they write at the same time. If the parts must agree, keep them in one context, or settle what they share before you split.
 
 ### Agents that belong to someone else
 
@@ -349,8 +349,8 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 
 <Exercise title="Write the brief that would have saved it" difficulty="practice">
   In the coupled task, keep the two helpers parallel, with no code passed between them. Change only
-  the two briefs, in `_lead_coder` in `tasks.py`, so that the program works. The scripted model takes
-  the first field name it finds in quotes or backticks. What did you have to decide before delegating?
+  the two briefs, in `_lead_coder` in `tasks.py`, so that the program works. Each scripted
+  helper uses the first field name it finds in quotes or backticks in its own brief. What did you have to decide before delegating?
 
 <Fragment slot="hint">Which word did each helper have to invent?</Fragment>
 

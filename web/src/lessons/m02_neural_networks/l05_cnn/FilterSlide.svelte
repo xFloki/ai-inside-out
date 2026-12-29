@@ -91,7 +91,7 @@
   id="filter-slide"
   title="One filter, every position"
   data="real"
-  prompt="Press play, or step with the arrow keys to check one sum. Then switch to the horizontal-edge filter: the same digit, a different map."
+  prompt="Press play, or move one step at a time to check a sum. Then switch to the horizontal-edge filter: the same digit, a different map."
   source="lessons/m02_neural_networks/l05_cnn/conv.py"
   onreset={reset}
 >
@@ -129,7 +129,7 @@
               <div class="grid3" aria-label="The 3 by 3 patch under the filter">
                 {#each here.patch as v, i (i)}
                   <span class="cell" style:background={kindMix('token', v * 0.45)}>
-                    {fmt(v, 1)}
+                    {fmt(v, 2)}
                   </span>
                 {/each}
               </div>
@@ -137,7 +137,15 @@
               <div class="grid3" aria-label="The filter's nine weights">
                 {#each kernel as w, i (i)}
                   <span class="cell" style:background={signMix((w / kernelPeak) * 0.8)}>
-                    {fmt(w, 1)}
+                    {fmt(w, 2)}
+                  </span>
+                {/each}
+              </div>
+              <span class="op">=</span>
+              <div class="grid3" aria-label="The nine products">
+                {#each here.products as p, i (i)}
+                  <span class="cell" style:background={signMix((p / kernelPeak) * 0.8)}>
+                    {fmt(p, 2)}
                   </span>
                 {/each}
               </div>
@@ -192,8 +200,8 @@
     <Legend
       items={[
         { kind: 'token', label: 'pixels' },
-        { kind: 'pos', label: 'pattern found' },
-        { kind: 'neg', label: 'its opposite' },
+        { kind: 'pos', label: 'positive: like the filter' },
+        { kind: 'neg', label: 'negative: its opposite' },
       ]}
     />
   {/snippet}
@@ -248,6 +256,7 @@
   }
   .grids {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-2);
   }

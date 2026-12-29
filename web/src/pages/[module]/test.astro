@@ -57,9 +57,11 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
         Module {number} test: {m.spec.title}
       </h1>
       <p class="lead">
-        {plural(count, 'question')} from {plural(lessons, 'lesson')} of this module. You pass with{' '}
-        {PASS_SHARE_LABEL} right, which is {passMark(count)} of {count}. Your answers and your score
-        stay in this browser.
+        {plural(count, 'question')} from {plural(lessons, 'lesson')} of this module.{' '}
+        {passMark(count) === count
+          ? `You pass with all ${count} right.`
+          : `You pass with ${PASS_SHARE_LABEL} right, which is ${passMark(count)} of ${count}.`}{' '}
+        Your answers and your score stay in this browser.
       </p>
     </header>
 

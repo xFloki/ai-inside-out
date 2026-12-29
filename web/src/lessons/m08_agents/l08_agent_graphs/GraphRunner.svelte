@@ -173,7 +173,7 @@
 <Piece
   id="graph-runner"
   title="An agent as a graph"
-  data="real"
+  data="scripted"
   prompt="Step through the chair ticket until the graph stops and waits. Then change what the person says."
   source="lessons/m08_agents/l08_agent_graphs/export.py"
   onreset={reset}

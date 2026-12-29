@@ -45,9 +45,31 @@ class McpServerTest {
     assertFalse(result.toString().contains("overflow"), result.toString());
   }
 
+  public static final class Broken {
+    public record Order(String item) {
+      public int getTotal() {
+        throw new IllegalStateException("secret table name");
+      }
+    }
+
+    @Expose("Fails while its result becomes JSON")
+    public Order order() {
+      return new Order("oak log");
+    }
+  }
+
+  @Test
+  void aResultThatCannotBecomeJsonDoesNotStopTheServer() {
+    var broken = new McpServer(new JavaTools(new Broken()));
+    JsonNode result = broken.answer(Messages.call(1, "order", "", 0)).path("result");
+    assertTrue(result.path("isError").asBoolean());
+    assertFalse(result.toString().contains("secret"), result.toString());
+  }
+
   @Test
   void wrongRequestsAreProtocolErrors() {
     assertEquals(McpServer.PARSE_ERROR, code("hello?"));
+    assertEquals(McpServer.PARSE_ERROR, code("{} and more"));
     assertEquals(McpServer.INVALID_REQUEST, code("[]"));
     assertEquals(McpServer.INVALID_REQUEST, code(""));
     assertEquals(

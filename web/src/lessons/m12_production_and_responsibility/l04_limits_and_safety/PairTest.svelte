@@ -13,8 +13,12 @@
   import type { BiasData, Pair } from './bias';
 
   const LESSON = 'm12_production_and_responsibility/l04_limits_and_safety';
-  const UP = 170;
-  const DOWN = 40;
+  /** Room for the label above the bars, the longest bar up and down, and the label below. */
+  const TOP = 24;
+  const UP = 160;
+  const DOWN = 12;
+  const BASE = TOP + UP;
+  const HEIGHT = BASE + DOWN + 24;
 
   let data = $state<BiasData | null>(null);
   let test = $state<'before' | 'removed' | 'after'>('before');
@@ -29,7 +33,7 @@
   const pairs = $derived(data?.pairs ?? []);
   const step = $derived(width / Math.max(1, pairs.length));
   const gap = (p: Pair) => (test === 'before' ? p.before : test === 'after' ? p.after : 0);
-  const tall = (g: number) => (Math.abs(g) / 0.7) * UP;
+  const tall = (g: number) => (g === 0 ? 0 : Math.max(3, (Math.abs(g) / 0.7) * UP));
   const right = $derived(pairs.filter((p) => gap(p) > 0).length);
   const current = $derived(pairs[picked] ?? null);
 
@@ -49,7 +53,7 @@
   onreset={reset}
 >
   <div class="plot" use:size.observe>
-    <svg {width} height={UP + DOWN} role="group" aria-label="One bar per pair of words">
+    <svg {width} height={HEIGHT} role="group" aria-label="One bar per pair of words">
       <text x="0" y="14">up: told apart, the right way round</text>
       {#each pairs as pair, i (pair.words[0])}
         {@const g = gap(pair)}
@@ -62,25 +66,27 @@
           onpointerenter={() => (picked = i)}
           onfocus={() => (picked = i)}
         >
-          <rect class="hit" x={i * step} y="0" width={step} height={UP + DOWN} />
+          <rect class="hit" x={i * step} y={TOP} width={step} height={UP + DOWN} />
           <rect
             class="bar"
             class:is-wrong={g < 0}
             x={i * step + 1}
-            y={g < 0 ? UP : UP - tall(g)}
+            y={g < 0 ? BASE : BASE - tall(g)}
             width={Math.max(2, step - 2)}
             height={tall(g)}
           />
         </g>
       {/each}
-      <line class="base" x1="0" x2={width} y1={UP} y2={UP} />
-      <text x="0" y={UP + DOWN - 6}>down: the wrong way round</text>
+      <line class="base" x1="0" x2={width} y1={BASE} y2={BASE} />
+      <text x="0" y={HEIGHT - 6}>down: the wrong way round</text>
     </svg>
   </div>
   <p class="about" aria-live="polite">
     {#if current}
       <b>{current.words[0]}</b> and <b>{current.words[1]}</b>:
-      {gap(current) === 0 ? 'no difference to see.' : `a gap of ${fmt(gap(current), 2)}.`}
+      {gap(current) === 0
+        ? 'no difference to see.'
+        : `a gap of ${fmt(gap(current), 3)}${gap(current) < 0 ? ', the wrong way round' : ''}.`}
     {/if}
   </p>
 
@@ -90,7 +96,10 @@
       value={data ? `${right} of ${pairs.length}` : '–'}
       kind="prob"
     />
-    <Readout label="the vote, with sides picked by a coin" value="50%" />
+    <Readout
+      label="the vote, with sides picked by a coin"
+      value={data ? `${Math.round(data.coin * 100)}%` : '–'}
+    />
   {/snippet}
 
   {#snippet controls()}

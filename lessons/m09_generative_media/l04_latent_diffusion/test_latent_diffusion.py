@@ -204,6 +204,13 @@ def test_committed_measurements_show_what_the_page_says():
             g["real_spread"], abs=0.1
         )  # scale 1 is as varied as the data
         assert spread[4.0] < 0.8 * spread[1.0]  # more guidance, less variety
+    assert g["real_hit_rate"] == pytest.approx(0.8, abs=0.02)
+    strongest = g["diffusion"]["hit_rate_by_class"][scales.index(8.0)]
+    assert max(strongest[2], strongest[9]) < 0.25  # most 2s and 9s do not count as such at 8
+    patient = g["diffusion"]["hit_rate_more_steps_by_class"]
+    assert g["diffusion"]["hit_rate_more_steps"] > 0.93  # shorter steps repair most of it
+    assert patient[2] > 0.95  # the 2s recover
+    assert patient[9] < 0.7  # the 9s do not
     steps = g["few_steps"]
     flow = dict(zip(steps, g["flow"]["distance_by_steps"]))
     diffusion = dict(zip(steps, g["diffusion"]["distance_by_steps"]))

@@ -19,14 +19,24 @@
   import { setPieceContext } from './context';
   import { repoUrl } from '@core/paths';
 
+  const BADGE = {
+    real: 'real data',
+    scripted: 'scripted model',
+    illustrative: 'illustrative',
+  };
+
   interface Props {
     /** Unique on the page, kebab-case. Used for the anchor and for capture. */
     id: string;
     title: string;
     /** One line that tells the learner what to try first. */
     prompt?: string;
-    /** "real": numbers come from code in the repo. "illustrative": hand-made for clarity. */
-    data: 'real' | 'illustrative';
+    /**
+     * "real": numbers come from code in the repo. "scripted": the code really ran, but a hand-written
+     * stand-in plays the language model, so nothing here measures a model. "illustrative": hand-made
+     * for clarity.
+     */
+    data: 'real' | 'scripted' | 'illustrative';
     /** Repo path of the code that produced what is shown, e.g. "lessons/m01_x/l01_y/export.py". */
     source?: string;
     /** Shows a reset button and is called when it is pressed. */
@@ -92,9 +102,9 @@
 >
   <header class="head">
     <h3 class="title">{title}</h3>
-    <span class="badge" class:is-real={data === 'real'}>
+    <span class="badge" class:is-real={data === 'real'} class:is-scripted={data === 'scripted'}>
       <span class="lamp" aria-hidden="true"></span>
-      {data === 'real' ? 'real data' : 'illustrative'}
+      {BADGE[data]}
     </span>
   </header>
 
@@ -206,6 +216,10 @@
     height: 0.5rem;
     border-radius: 50%;
     border: 1.5px solid var(--text-3);
+  }
+  .is-scripted .lamp {
+    border-color: var(--text);
+    background: linear-gradient(90deg, var(--text) 50%, transparent 50%);
   }
   .is-real .lamp {
     border-color: var(--text);

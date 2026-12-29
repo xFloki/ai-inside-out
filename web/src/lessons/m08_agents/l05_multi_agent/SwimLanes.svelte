@@ -153,7 +153,7 @@
 <Piece
   id="swim-lanes"
   title="One agent or several"
-  data="real"
+  data="scripted"
   prompt="Play the nine lookups. Then switch to the two functions that must agree, and find the word that breaks them."
   source="lessons/m08_agents/l05_multi_agent/export.py"
   grid={false}

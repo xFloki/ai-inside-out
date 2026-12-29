@@ -6,12 +6,31 @@ order: 2
 block: B22
 level: core
 prerequisites: [m14_java_ai/l01_calling_models]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
-import { lessonHref } from '@core/paths';
+import {
+  Callout,
+  Term,
+  CodeFromRepo,
+  Exercise,
+  LessonLink,
+  KeyIdea,
+  Spread,
+  Walkthrough,
+  WalkStep,
+  Formula,
+  Sketch,
+  Stats,
+  Stat,
+  Tabs,
+  Tab,
+  Tiles,
+  Tile,
+  Recap,
+} from '@kit/prose';
+import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import RunbookSearch from '@lessons/m14_java_ai/l02_embeddings_and_rag/RunbookSearch.svelte';
 import RagFlow from '@lessons/m14_java_ai/l02_embeddings_and_rag/RagFlow.svelte';
@@ -24,37 +43,128 @@ The model answers when the right section is in its prompt, and says so when it i
 
 ## The idea in one sentence
 
-An <Term id="embedding">embedding</Term> model turns each text into a `float[]`, texts with similar meanings get arrays that point in similar directions, and <Term id="rag">retrieval-augmented generation</Term> (RAG) pastes the closest texts into the prompt.
+<KeyIdea>
+  An <Term id="embedding">embedding</Term> model turns each <span class="k-token">text</span> into a `float[]`, texts with similar meanings get arrays that point in <span class="k-vector">similar directions</span>, and <Term id="rag">retrieval-augmented generation</Term> (RAG) pastes the closest texts into the prompt.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 190" alt="Three arrows from one point. The question and the section about a heap dump point almost the same way; the section about payments points elsewhere">
+      <path class="hair" d="M90 160H390M90 160V48" />
+      <path class="s-vector" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M90 160 262 62M244 63 262 62 255 78" />
+      <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1" d="M90 160 242 34M226 38 242 34 236 49" />
+      <path class="ink-3" data-draw="stroke" pathLength="1" style="--i: 2" d="M90 160 118 44M107 56 118 44 124 60" />
+      <text class="strong" x="272" y="66">out of RAM?</text><text x="252" y="32">heap dump</text><text x="92" y="32" text-anchor="middle">payments</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
 You know how to search by equality: `text.contains("snapshot")`. It fails here because the author of the runbook wrote "dump". What you want is a search by meaning, and for that you need a distance between texts.
 
-An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that _similar_ strings get _similar_ numbers. You then compare two texts by comparing the directions these arrays point in.
+An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that strings with _similar meanings_ get similar numbers. You then compare two texts by comparing the directions these arrays point in.
 
-Take arrays of two numbers. The question is $[3, 4]$, and three chunks of text are $[6, 8]$, $[4, 3]$ and $[-4, 3]$. The first points in the same direction as the question, only longer. The second leans a little away. The third is at a right angle. <Term id="cosine-similarity">Cosine similarity</Term> turns that into scores of $1$, $0.96$ and $0$. For the second:
+<Spread>
+Take arrays of two numbers. The question is $[3, 4]$, and three chunks of text are $[6, 8]$, $[4, 3]$ and $[-4, 3]$. The first points in the same direction as the question, only longer. The second leans a little away. The third is at a right angle. <Term id="cosine-similarity">Cosine similarity</Term> turns that into scores of $1$, $0.96$ and $0$.
 
-$$
-\cos = \frac{3 \cdot 4 + 4 \cdot 3}{5 \cdot 5} = \frac{24}{25} = 0.96
-$$
+In plain words: multiply the arrays number by number, add up, and divide by both lengths. An array read this way, as a direction, is called a <Term id="vector">vector</Term>. The real ones in this lesson hold 384 numbers, and nothing else changes.
 
-In plain words: multiply the arrays number by number, add up, and divide by both lengths. The real arrays in this lesson hold 384 numbers, and nothing else changes. An array read this way, as a direction, is called a <Term id="vector">vector</Term>.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 190" alt="The question 3, 4 and the chunks 6, 8 on the same line, 4, 3 close to it, and minus 4, 3 at a right angle">
+    <path class="hair" d="M20 176H300M130 176V6" />
+    <path class="ink-3" data-draw="fade" d="M130 176 242 26M236 41 242 26 228 32" />
+    <path class="ink-3" data-draw="fade" d="M130 176 205 120M189 122 205 120 199 135" />
+    <path class="ink-3" data-draw="fade" d="M130 176 55 120M71 122 55 120 61 135" />
+    <path class="s-vector" style="stroke-width: 4" d="M130 176 186 101M172 107 186 101 184 116" />
+    <text class="strong" x="138" y="94">[3, 4]</text><text x="248" y="24">[6, 8]</text><text x="212" y="122">[4, 3]</text><text x="20" y="108">[−4, 3]</text>
+  </Sketch>
+  <Formula
+    tex={String.raw`\cos = \frac{\kvector{3} \cdot 4 + \kvector{4} \cdot 3}{\kvector{5} \cdot 5} = \frac{24}{25} = 0.96`}
+    legend={[{ kind: 'vector', symbol: '[3, 4]', text: 'the question, of length 5' }, { symbol: '[4, 3]', text: 'the second chunk' }]}
+  />
+</Fragment>
+</Spread>
 
 ## Inside
 
 <RagFlow client:visible />
 
-**1. Index.** This happens once, at startup. You search for passages, not for whole documents, so the runbook is cut into <Term id="chunk">chunks</Term>. Here each section is one chunk, 13 in all. Its author already decided what belongs together. Each chunk goes through the embedding model and comes out as a `float[384]`, scaled to length 1. The store keeps the text and the vector.
+<Walkthrough label="From a runbook to an answer">
+<WalkStep title="Index">
+This happens once, at startup. You search for passages, not for whole documents, so the runbook is cut into <Term id="chunk">chunks</Term>. Here each section is one chunk, 13 in all. Its author already decided what belongs together. Each chunk goes through the embedding model and comes out as a `float[384]`, scaled to length 1. The store keeps the text and the vector.
 
-**2. Ask.** The question goes through the _same_ model. Vectors from two different models have nothing to do with each other, even when their lengths match.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="A document is cut into sections, and each section gets its own vector">
+    <path class="ink" d="M20 12h70v96h-70z" /><path class="f-token" d="M30 22h50v18h-50zM30 50h50v18h-50zM30 78h50v18h-50z" />
+    <path class="ink" d="M106 31H146M138 25 146 31 138 37M106 59H146M138 53 146 59 138 65M106 87H146M138 81 146 87 138 93" />
+    <path class="f-vector" data-draw="fade" d="M162 24h12v14h-12zM178 24h12v14h-12zM194 24h12v14h-12zM210 24h12v14h-12zM162 52h12v14h-12zM178 52h12v14h-12zM194 52h12v14h-12zM210 52h12v14h-12zM162 80h12v14h-12zM178 80h12v14h-12zM194 80h12v14h-12zM210 80h12v14h-12z" />
+    <text x="234" y="63">float[384]</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Ask">
+The question goes through the _same_ model. Vectors from two different models have nothing to do with each other, even when their lengths match.
 
-**3. Search.** With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. Scoring all 13 chunks takes $13 \times 384 = 4{,}992$ multiplications. A <Term id="vector-database">vector database</Term> does the same job for millions of vectors without looking at each one; <a href={lessonHref('m07_rag/l03_vector_search')}>vector search</a> shows how.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The chunks and the question go through one and the same embedding model">
+    <path class="ink" d="M130 30h80v50h-80z" /><text x="170" y="60" text-anchor="middle">model</text>
+    <path class="ink" d="M84 36H122M114 30 122 36 114 42M84 74H122M114 68 122 74 114 80" /><text x="20" y="40">chunks</text><text x="12" y="78">question</text>
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M218 36H256M248 30 256 36 248 42M218 74H256M248 68 256 74 248 80" /><text x="264" y="59">vectors</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Search">
+With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. A <Term id="vector-database">vector database</Term> does the same job for millions of vectors without looking at each one; <LessonLink id="m07_rag/l03_vector_search">vector search</LessonLink> shows how.
 
-**4. Augment.** The text of the $k$ best chunks goes into the <Term id="prompt">prompt</Term>, above the question. The vectors do not: the chat model never sees them. With $k = 1$ the RAM question costs 120 input tokens and with $k = 3$ it costs 212. Pasting the whole runbook under a question costs about 700, and a real runbook is far longer than this one.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\text{score} = \kvector{\mathbf{q}} \cdot \kvector{\mathbf{c}} = \sum_{i=1}^{384} \kvector{q_i}\,\kvector{c_i}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{q}`, text: 'the question' },
+      { kind: 'vector', symbol: String.raw`\mathbf{c}`, text: 'a chunk' },
+      { symbol: String.raw`13 \times 384 = 4{,}992`, text: 'multiplications for all 13 chunks' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Augment">
+The text of the $k$ best chunks goes into the <Term id="prompt">prompt</Term>, above the question. The vectors do not: the chat model never sees them. The table shows what the RAM question costs. A real runbook is far longer than this one.
 
-**5. Answer.** The system prompt tells the model to use only the excerpts and to admit when the answer is not there.
+<Fragment slot="visual">
 
-Compare the two embedders in the first piece. Counting equal words puts the right chunk first for 3 of the 7 questions that the runbook can answer. The counter skips common words such as "the" and "of". For the RAM question no other word is equal, so the right chunk scores 0.00. The embedding model puts it first in all 7.
+| What goes above the question | Input tokens, whole request     |
+| ---------------------------- | ------------------------------- |
+| the best chunk ($k = 1$)     | 120                             |
+| the best three ($k = 3$)     | 212                             |
+| the whole runbook            | about 700 for the runbook alone |
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Answer">
+The system prompt tells the model to use only the excerpts and to admit when the answer is not there.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A prompt with an excerpt above the question leads to an answer; without the excerpt the model says the runbook does not say">
+    <path class="ink" d="M20 10h84v36h-84zM20 62h84v36h-84z" /><path class="f-token" d="M28 17h68v9h-68z" /><path class="ink-3" d="M30 36H94M30 80H94" />
+    <path class="ink" d="M112 28H146M138 22 146 28 138 34M112 80H146M138 74 146 80 138 86" /><text class="strong" x="156" y="32">the answer</text><text x="156" y="84">“it does not say”</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Words or meaning
+
+Compare the two embedders in the first piece. This is how often each one puts the right chunk first for the 7 questions that the runbook can answer:
+
+<Stats>
+  <Stat
+    value="3 of 7"
+    label="counting equal words, without common ones such as “the” and “of”"
+    kind="vector"
+  />
+  <Stat value="7 of 7" label="the embedding model" kind="vector" />
+</Stats>
+
+The right chunk shares no counted word with the RAM question, so the counter gives it 0.00. The embedding model gives the same chunk 0.39, the highest of the 13. That is how the program finds it: it compares directions, not words.
 
 <Callout kind="note" title="What is real here">
   The runbook, its service and the questions are invented for this lesson. The scores come from
@@ -65,51 +175,77 @@ Compare the two embedders in the first piece. Counting equal words puts the righ
 
 ## Code
 
-All the math fits in one class:
+<Walkthrough label="RAG in plain Java">
+<WalkStep title="The math">
+All of it fits in one class.
 
-<CodeFromRepo
-  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Vectors.java"
-  region="vectors"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Vectors.java"
+    region="vectors"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The store">
+A list and a sort. Look at `search`: it scores every entry, and it always returns $k$ hits, however bad they are.
 
-A vector store is a list and a sort. Look at `search`: it scores every entry, and it always returns $k$ hits, however bad they are:
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/VectorStore.java"
+    region="store"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The embedding model">
+It runs inside your JVM. The artifact `langchain4j-embeddings-all-minilm-l6-v2-q` packs the weights of `all-MiniLM-L6-v2` in a jar, and ONNX Runtime executes them. There is no Python, no server and no key, and no text leaves the process.
 
-<CodeFromRepo
-  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/VectorStore.java"
-  region="store"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MiniLmEmbedder.java"
+    region="minilm"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="RAG">
+String concatenation and the model call from <LessonLink id="m14_java_ai/l01_calling_models">the previous lesson</LessonLink>.
 
-The embedding model runs inside your JVM. The artifact `langchain4j-embeddings-all-minilm-l6-v2-q` packs the weights of `all-MiniLM-L6-v2` in a jar, and ONNX Runtime executes them. There is no Python, no server and no key, and no text leaves the process:
-
-<CodeFromRepo
-  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MiniLmEmbedder.java"
-  region="minilm"
-/>
-
-RAG itself is string concatenation and the model call from <a href={lessonHref('m14_java_ai/l01_calling_models')}>the previous lesson</a>:
-
-<CodeFromRepo
-  file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Rag.java"
-  region="rag"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Rag.java"
+    region="rag"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
-LangChain4j (1.25.1) calls the search a content retriever and plugs it into the interface it implements for you:
+The tests send the same question through both and check that the same excerpt reaches the model.
+
+<Tabs label="The same RAG with two libraries">
+<Tab label="LangChain4j 1.25.1">
+
+It calls the search a content retriever and plugs it into the interface it implements for you.
 
 <CodeFromRepo
   file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/WithLangChain4j.java"
   region="retriever"
 />
 
-Spring AI (2.1.1) does it with an advisor, a filter around the chat call that searches and rewrites the prompt:
+</Tab>
+<Tab label="Spring AI 2.1.1">
+
+It uses an advisor, a filter around the chat call that searches and rewrites the prompt.
 
 <CodeFromRepo
   file="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/WithSpringAi.java"
   region="advisor"
 />
 
-The tests send the same question through both and check that the same excerpt reaches the model. In production you swap the in-memory store for one that survives a restart. If you already run PostgreSQL, its `pgvector` extension is a common first step, and both frameworks support it.
+</Tab>
+</Tabs>
+
+In production you swap the in-memory store for one that survives a restart. If you already run PostgreSQL, its `pgvector` extension is a common first step, and both frameworks support it.
 
 ## Pitfalls
 
@@ -121,12 +257,62 @@ The tests send the same question through both and check that the same excerpt re
   say" has to do that work.
 </Callout>
 
-- **Carrying a threshold from one library to another.** For the same two vectors with a cosine of 0.6, LangChain4j's in-memory store reports 0.8, because it maps $[-1, 1]$ to $[0, 1]$. Spring AI's reports 0.6. This lesson's tests check both.
-- **Changing the embedding model and keeping the stored vectors.** Old and new vectors do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
-- **Chunks longer than the model reads.** The jar used here cuts its input at 128 tokens, two of them special, although the model card says 256. A test in this lesson checks the limit. The rest of a longer chunk is ignored without a warning.
-- **Expecting embeddings to handle codes and names.** `LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <a href={lessonHref('m07_rag/l04_hybrid_and_rerank')}>hybrid search</a> combines both.
+<Tiles>
+<Tile mark="pitfall" title="Carrying a threshold from one library to another">
+For the same two vectors, LangChain4j's in-memory store and Spring AI's report different scores, because LangChain4j maps $[-1, 1]$ to $[0, 1]$. This lesson's tests check both.
+
+<Fragment slot="visual">
+
+| Where                  | Score |
+| ---------------------- | ----- |
+| the cosine             | 0.6   |
+| LangChain4j, in memory | 0.8   |
+| Spring AI              | 0.6   |
+
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Changing the model and keeping the stored vectors">
+Old and new vectors do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The same arrow over two sets of axes that are turned differently: it means something else in each">
+    <path class="hair" d="M50 106H170M50 106V16" /><path class="s-vector" d="M50 106 126 44M110 47 126 44 121 59" />
+    <path class="hair" d="M250 100 356 72M250 100 224 14" /><path class="s-vector" data-draw="stroke" pathLength="1" d="M250 100 326 38M310 41 326 38 321 53" />
+    <text x="110" y="126" text-anchor="middle">old model</text><text x="290" y="126" text-anchor="middle">new model</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Chunks longer than the model reads">
+The jar used here cuts its input at 128 tokens, two of them special, although the model card says 256. A test in this lesson checks the limit. The rest of a longer chunk is ignored without a warning.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A long chunk: the first part is read, the rest is ignored">
+    <path class="f-token" d="M30 48h190v30h-190z" /><path class="ink-3 dashed" d="M224 48h146v30h-146z" /><path class="ink" data-draw="stroke" pathLength="1" d="M222 30V96" />
+    <text x="125" y="108" text-anchor="middle">read</text><text x="297" y="108" text-anchor="middle">ignored</text><text x="222" y="22" text-anchor="middle">128 tokens</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting embeddings to handle codes and names">
+`LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <LessonLink id="m07_rag/l04_hybrid_and_rerank">hybrid search</LessonLink> combines both.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Many codes that differ in one digit point in similar directions">
+    <path class="ink-3" d="M60 112 304 48M60 112 294 28" /><path class="s-vector" style="stroke-width: 4" data-draw="stroke" pathLength="1" d="M60 112 308 66" />
+    <text x="302" y="28">LK-206</text><text class="strong" x="316" y="72">LK-207</text><text x="312" y="50">LK-208</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Score two vectors by hand and say what the score means.
+- Follow a question from the runbook to the prompt, and say what the chat model receives.
+- Name three ways a search can go wrong without an exception.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -182,6 +368,15 @@ The tests send the same question through both and check that the same excerpt re
   ]}
 />
 
+<Predict
+  client:visible
+  id="m14-l02-cosine"
+  question="The question is [3, 4], of length 5, and a chunk is [0, 5]. What is their cosine similarity?"
+  answer={0.8}
+  tolerance={0.01}
+  explain="3 · 0 + 4 · 5 = 20, divided by both lengths, 5 · 5 = 25, gives 0.8."
+/>
+
 <Exercise title="A search that may come back empty" difficulty="warm-up">
   Write `search(store, question, k, minScore)`, which drops every hit below `minScore`. Then look
   for a value that rejects the Wi-Fi question and still finds the chunk for "Who do I wake up at 3
@@ -193,7 +388,7 @@ The tests send the same question through both and check that the same excerpt re
 </Fragment>
 
   <Fragment slot="solution">
-    The method is one line. The value does not exist, as these two tests show:
+    The method is one line. The value does not exist: it would have to be above 0.28 to reject the Wi-Fi question and at most 0.21 to keep the other. These two tests show one attempt, 0.32:
 
     <CodeFromRepo
       file="lessons/m14_java_ai/l02_embeddings_and_rag/src/test/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/MinScoreExerciseTest.java"
@@ -213,7 +408,7 @@ The tests send the same question through both and check that the same excerpt re
 
 ## Go deeper
 
-- <a href={lessonHref('m07_rag/l01_rag_from_scratch')}>RAG from scratch</a>, in this course: the
+- <LessonLink id="m07_rag/l01_rag_from_scratch">RAG from scratch</LessonLink>, in this course: the
   same pipeline over a larger document, with answers recorded from a real model.
 - LangChain4j, [_RAG_](https://docs.langchain4j.dev/tutorials/rag/), documentation. Splitters, retrievers and the more advanced pipelines.
 - Spring, [_Retrieval Augmented Generation_](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), Spring AI reference. The advisor used above and the modules it is made of.

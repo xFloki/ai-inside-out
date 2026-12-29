@@ -8,7 +8,7 @@
 //
 // Options: --only <group>[,<group>]  groups: lint, py, doctor, web, verify
 //          --skip <group>[,<group>]
-//          --block <Bxx>             also check that changed files stay inside that block's paths
+//          --block <Bxx>             also check that changed files stay inside that block's paths (two: B01,B17)
 //
 // Every step runs even if an earlier one failed, so one run shows everything that is broken.
 

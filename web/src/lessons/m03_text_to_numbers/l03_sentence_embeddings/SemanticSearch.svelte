@@ -5,7 +5,7 @@
   The map places the sentences with t-SNE; any dot can become the query.
 -->
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { Piece, Scatter, Readout, Legend, Button } from '@kit';
   import { loadData, loadTensors } from '@core/data';
   import { fmt } from '@core/format';
@@ -22,6 +22,7 @@
   /** A prepared query (0 and up) or, when `sentence` is set, a corpus sentence used as the query. */
   let preset = $state(0);
   let sentence = $state<number | null>(null);
+  let columns = $state<HTMLElement>();
 
   onMount(() => {
     Promise.all([
@@ -93,6 +94,14 @@
   const highlight = $derived([queryPoint, ...byMeaning.map((hit) => hit.index)]);
   const links = $derived(byMeaning.map((hit) => [queryPoint, hit.index] as const));
 
+  /** Search with a result. Its row leaves the list, so the keyboard focus moves to the new first row. */
+  async function useResult(index: number, list: Element | null) {
+    useSentence(index);
+    await tick();
+    if (document.activeElement !== document.body) return;
+    const row = list?.querySelector('button') ?? columns?.querySelector('button');
+    row?.focus({ preventScroll: true });
+  }
   function useSentence(index: number | null) {
     if (index === null || index >= texts.length) return;
     sentence = index;
@@ -107,13 +116,17 @@
 </script>
 
 {#snippet results(hits: Hit[], kind: 'vector' | 'token', digits: number)}
-  <ol class="hits" style:--mark={kind === 'vector' ? 'var(--c-vector)' : 'var(--c-token)'}>
+  <ol
+    class="hits"
+    class:words={kind === 'token'}
+    style:--mark={kind === 'vector' ? 'var(--c-vector)' : 'var(--c-token)'}
+  >
     {#each hits as hit (hit.index)}
       {@const s = (corpus as CorpusFile).sentences[hit.index]}
       <li>
         <button
           type="button"
-          onclick={() => useSentence(hit.index)}
+          onclick={(event) => useResult(hit.index, event.currentTarget.closest('ol'))}
           title="Search with this sentence"
         >
           <span class="score">{fmt(hit.score, digits)}</span>
@@ -167,7 +180,7 @@
       <p class="query-note">{query.note}</p>
     </div>
     <div class="layout">
-      <div class="columns">
+      <div class="columns" bind:this={columns}>
         <section>
           <h4>By meaning <span>cosine similarity of sentence vectors</span></h4>
           {@render results(byMeaning, 'vector', 2)}
@@ -286,6 +299,7 @@
   }
   h4 span {
     display: block;
+    margin-top: var(--sp-1);
     font-size: var(--fs-00);
     font-weight: 400;
     color: var(--text-3);
@@ -328,7 +342,7 @@
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     font-variant-numeric: tabular-nums;
-    color: var(--mark);
+    color: var(--text);
   }
   .text {
     font-size: var(--fs-1);
@@ -365,7 +379,7 @@
   }
   select {
     width: 100%;
-    height: 2.25rem;
+    height: 2rem;
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -379,8 +393,8 @@
     outline-offset: 2px;
   }
   @media (max-width: 40rem) {
-    /* Three results per list on a phone, so that a new query and its answers fit on one screen. */
-    .hits li:nth-child(n + 4) {
+    /* Three results by words on a phone. By meaning, all five: the map lights five dots. */
+    .hits.words li:nth-child(n + 4) {
       display: none;
     }
   }

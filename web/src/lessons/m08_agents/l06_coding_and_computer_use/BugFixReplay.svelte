@@ -77,7 +77,7 @@
 <Piece
   id="bug-fix-replay"
   title="A coding agent fixes a bug"
-  data="real"
+  data="scripted"
   prompt="Step to call 5, read the edit, and guess how many tests will pass. Then step once more."
   source="lessons/m08_agents/l06_coding_and_computer_use/export.py"
   grid={false}
@@ -277,12 +277,22 @@
     overflow-wrap: anywhere;
   }
   @media (max-width: 820px) {
-    .result {
-      max-height: 11rem;
+    /* Short windows, so that the edit, the call and the buttons fit on one phone screen.
+       The shadow at the lower edge says that there is more, and goes away at the end. */
+    .result,
+    .code {
       overflow-y: auto;
+      background:
+        linear-gradient(var(--inst-bg), var(--inst-bg)) bottom / 100% 14px no-repeat local,
+        linear-gradient(transparent, color-mix(in oklab, var(--text) 30%, transparent)) bottom /
+          100% 14px no-repeat scroll;
+    }
+    .result {
+      height: calc(8 * 1.5em);
     }
     .code {
       min-height: 0;
+      height: calc(11.5 * 1.55em);
     }
   }
 

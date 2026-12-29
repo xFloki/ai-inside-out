@@ -55,7 +55,7 @@
 <Piece
   id="screen-replay"
   title="The same loop on a screen"
-  data="real"
+  data="scripted"
   prompt="Step to action 4. The click misses. Which later action finds out?"
   source="lessons/m08_agents/l06_coding_and_computer_use/export.py"
   grid={false}
@@ -91,7 +91,7 @@
           </figure>
         </div>
         <p class="thought">{step.thought}</p>
-        <p class="call">{actionText(step)}</p>
+        <p class="call">{actionText(step)}{step.action === 'screenshot' ? '' : ' → OK'}</p>
       {/if}
     {/snippet}
 

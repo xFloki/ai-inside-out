@@ -202,9 +202,11 @@
       </svg>
     </div>
     <p class="note">
-      16 real vectors, drawn on their 2 main axes, which keep {fmtPct(figure.explained, 0)} of the spread.
-      The picture flatters the pattern: measured in all 300 dimensions, two of these steps have a cosine
-      similarity of {fmt(figure.offset_cosine_mean, 2)} on average, not 1.
+      16 real vectors, flattened to the 2 directions in which they spread most, which keep {fmtPct(
+        figure.explained,
+        0,
+      )} of the spread. The picture flatters the pattern: measured in all 300 dimensions, two of these
+      steps have a cosine similarity of {fmt(figure.offset_cosine_mean, 2)} on average, not 1.
     </p>
   {/if}
 

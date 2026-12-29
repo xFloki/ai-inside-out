@@ -34,7 +34,7 @@
     LESSON,
     decodeAll,
     gaussianPoints,
-    nearestLabels,
+    neighborhood,
     netFrom,
     samplePath,
     spread,
@@ -49,7 +49,7 @@
     { value: 'diffusion', label: 'Diffusion' },
     { value: 'flow', label: 'Flow matching' },
   ] as const;
-  const STEP_OPTIONS = [1, 2, 4, 8, 20] as const;
+  const STEP_OPTIONS = [1, 2, 4, 8, 20, 50] as const;
 
   let nets = $state.raw<Record<string, Tensor> | null>(null);
   let decoder = $state.raw<Dense[] | null>(null);
@@ -92,9 +92,8 @@
   const images = $derived(decoder && codes ? decodeAll(decoder, codes.slice(0, SHOWN * 2)) : null);
   // Judged on the finished codes, so the numbers describe the settings, not the moment.
   const end = $derived(path ? path[nSteps] : null);
-  const hits = $derived(
-    end && latents ? nearestLabels(end, latents).filter((l) => l === digit).length : 0,
-  );
+  const ends = $derived(end && latents ? neighborhood(end, latents, digit) : null);
+  const hits = $derived(ends?.hits ?? 0);
   const finalSpread = $derived(end ? spread(end) : 0);
 
   const others = $derived(latents ? split(latents, digit, false) : null);
@@ -211,17 +210,27 @@
         Loading the networks…
       {:else if progress === 0}
         {N} random codes. The decoder turns each into some digit, but nobody asked for these.
+      {:else if !finished && scale === 0}
+        At guidance 0 the difference between the two predictions is multiplied by 0, so the label
+        {digit} changes nothing.
       {:else if !finished}
         At every step the network looks at each code twice, with the label {digit} and without it, and
         the difference pulls the codes towards the {digit}s.
       {:else if hits < 0.7 * N && scale < 1}
         With so little guidance the label hardly counts: only {hits} of {N} codes ended among the
         {digit}s.
+      {:else if hits < 0.7 * N && ends && ends.missDistance < 0.15}
+        Only {hits} of {N} codes count as {digit}s. Most of the others are close to real {digit}s
+        too, in a part of the map where other digits, above all {ends.rival}s, are more common.
       {:else if hits < 0.7 * N && scale > 3}
-        Only {hits} of {N} codes ended among the {digit}s. Guidance this strong pushed many of the
-        others past the region.
+        Only {hits} of {N} codes ended among the {digit}s. Most of the others are far from any real
+        {digit}.{nSteps < 50 ? ' Strong guidance takes long steps: try more, shorter ones.' : ''}
       {:else if hits < 0.7 * N}
-        {hits} of {N} codes ended among the {digit}s. Try more steps, or a different guidance.
+        {hits} of {N} codes ended among the {digit}s. Try {nSteps < 20 ? 'more steps, or ' : ''}a
+        different guidance.
+      {:else if ends && ends.share < 0.67}
+        {hits} of {N} codes count as {digit}s, but in a part of the map shared with other digits,
+        above all {ends.rival}s. Some images may look like those.
       {:else if finalSpread < 0.8 * realSpread}
         {hits} of {N} codes ended among the {digit}s, but they fill only part of the region: their
         spread is {fmt(finalSpread)}, against {fmt(realSpread)} for real {digit}s.

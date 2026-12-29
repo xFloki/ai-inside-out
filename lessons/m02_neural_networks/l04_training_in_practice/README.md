@@ -62,7 +62,8 @@ $$
 \theta \leftarrow \theta - \eta \, \frac{\hat{m}}{\sqrt{\hat{v}} + \epsilon}
 $$
 
-so every parameter takes steps of about the same size, $\eta$, whatever the scale of its gradient.
+so the scale of a parameter's gradient cancels: while the gradient keeps its sign, each parameter
+moves about $\eta$ per step, and less when the sign keeps changing.
 The code follows PyTorch's conventions, and the tests compare 150 steps of each optimizer with
 `torch.optim`.
 
@@ -87,3 +88,7 @@ tested against 36 runs exported from Python.
   [arXiv:1412.6980](https://arxiv.org/abs/1412.6980).
 - Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun, "Delving Deep into Rectifiers", 2015,
   [arXiv:1502.01852](https://arxiv.org/abs/1502.01852).
+- Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever and Ruslan Salakhutdinov,
+  "Dropout: A Simple Way to Prevent Neural Networks from Overfitting", 2014.
+- Sergey Ioffe and Christian Szegedy, "Batch Normalization: Accelerating Deep Network Training by
+  Reducing Internal Covariate Shift", 2015, [arXiv:1502.03167](https://arxiv.org/abs/1502.03167).
