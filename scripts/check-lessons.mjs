@@ -5,6 +5,7 @@
 //   node scripts/check-lessons.mjs <lessonId> [...]      only those lessons
 //   node scripts/check-lessons.mjs --block B04           also: this branch only changed B04's paths
 //   node scripts/check-lessons.mjs --files <path> [...]  the lessons those files belong to (commit hook)
+//   node scripts/check-lessons.mjs --block B04 --changed <path> [...]   ownership of exactly these files
 //   node scripts/check-lessons.mjs --rules               list every rule
 //
 // Options: --base <git ref>   what --block compares against (default: the trunk)
@@ -176,13 +177,23 @@ const RULES = {
 // ------------------------------------------------------------------------- set-up
 
 const argv = process.argv.slice(2);
-const options = { lessons: [], block: null, base: null, root: null, quiet: false, files: null };
+const options = {
+  lessons: [],
+  block: null,
+  base: null,
+  root: null,
+  quiet: false,
+  files: null,
+  changed: null,
+};
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--block') options.block = argv[++i];
   else if (a === '--base') options.base = argv[++i];
   else if (a === '--root') options.root = argv[++i];
   else if (a === '--quiet') options.quiet = true;
+  else if (a === '--changed')
+    ((options.changed = argv.slice(i + 1).filter((f) => !f.startsWith('-'))), (i = argv.length));
   else if (a === '--files')
     ((options.files = argv.slice(i + 1).filter((f) => !f.startsWith('-'))), (i = argv.length));
   else if (a === '--rules') {
@@ -1600,6 +1611,23 @@ function checkOwnership(block) {
     usage(
       `--block ${block}: no lesson in curriculum.json belongs to that block (known: ${[...known].sort().join(', ')})`,
     );
+  if (options.changed) {
+    // The caller (the integrator's merge tool) already knows which files a merge would change.
+    const patterns = ownedBy(block);
+    for (const file of options.changed) {
+      if (!patterns.some((p) => p.test(file))) {
+        error(
+          'ownership',
+          null,
+          file,
+          null,
+          `Block ${block} changed this file, but does not own it.`,
+          `A block edits only its own lesson paths and docs/status/${block}.md (docs/CONVENTIONS.md, section 3).`,
+        );
+      }
+    }
+    return;
+  }
   let base = options.base;
   try {
     if (!base) {

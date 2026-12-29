@@ -1,30 +1,40 @@
 #!/usr/bin/env node
 // Integrator tool: merge the thread branches into the trunk.
 //
-//   node scripts/integrate.mjs            show what every thread branch has that the trunk lacks
-//   node scripts/integrate.mjs --merge    merge every branch that is clean, then run the gate once
+//   node scripts/integrate.mjs                    show what each thread branch would bring
+//   node scripts/integrate.mjs --merge            merge every clean branch, then run the gate once
+//   node scripts/integrate.mjs --merge --allow-shared <branch>   also accept its declared shared fixes
 //
-// For each remote branch `claude/project-thread-*` with new commits it works out the block
-// (from docs/status/<block>.md or the commit scopes), runs the lesson doctor's ownership check
-// on the branch in a temporary worktree, and merges it if nothing is outside the block's paths
-// and the merge has no conflicts. Branches with problems are reported and left alone.
-// Only the integrator runs this; it must be run on the trunk branch.
+// For each remote branch `claude/project-thread-*` that has commits the trunk lacks, it computes
+// what a merge would change in the trunk, works out the block (docs/status/<block>.md or commit
+// scopes), and refuses the branch if the merge conflicts, touches files outside the block's
+// paths, or leaves the lesson doctor with errors. Refused branches are reported and left alone.
+// Only the integrator runs this, on the trunk branch, with a clean working tree.
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MERGE = process.argv.includes('--merge');
+const argv = process.argv.slice(2);
+const MERGE = argv.includes('--merge');
+const allowShared = new Set(argv.flatMap((a, i) => (a === '--allow-shared' ? [argv[i + 1]] : [])));
+const SHARED_FIX = /^fix\((kit|harness|web|docs)\)!?: /;
+
 const git = (...args) =>
   execFileSync('git', args, {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
   }).trim();
-const tryGit = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+const tryGit = (...args) =>
+  spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const doctor = (...args) =>
+  spawnSync('node', ['scripts/check-lessons.mjs', '--quiet', ...args], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
 
 const trunk = git('rev-parse', '--abbrev-ref', 'HEAD');
 if (git('status', '--porcelain', '--untracked-files=no')) {
@@ -45,96 +55,114 @@ const branches = git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/
 
 const report = [];
 for (const branch of branches) {
-  const ahead = Number(git('rev-list', '--count', `HEAD..${branch}`));
-  if (ahead === 0) continue;
+  if (Number(git('rev-list', '--count', `HEAD..${branch}`)) === 0) continue;
   const short = branch.replace('origin/', '');
-  const base = git('merge-base', 'HEAD', branch);
-  const files = git('diff', '--name-only', `${base}..${branch}`).split('\n').filter(Boolean);
-  const subjects = git('log', '--no-merges', '--format=%s', `HEAD..${branch}`)
+
+  // What would merging this branch change in the trunk?
+  const merged = tryGit('merge-tree', '--write-tree', '--name-only', 'HEAD', branch);
+  const tree = merged.stdout.split('\n')[0];
+  if (merged.status !== 0) {
+    const conflicts = merged.stdout.split('\n\n')[0].split('\n').slice(1).filter(Boolean);
+    report.push({
+      branch: short,
+      blocks: [],
+      files: 0,
+      problems: [`merge conflict in: ${[...new Set(conflicts)].join(', ')}`],
+    });
+    continue;
+  }
+  const files = git('diff', '--name-only', 'HEAD', tree).split('\n').filter(Boolean);
+  if (files.length === 0) continue; // only merge commits: nothing new for the trunk
+
+  const commits = git('log', '--no-merges', '--format=%H%x09%s', `HEAD..${branch}`)
     .split('\n')
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((l) => l.split('\t'));
   const blocks = new Set();
   for (const file of files) {
     const match = /^docs\/status\/([A-Z][A-Z0-9]+)\.md$/.exec(file);
     if (match) blocks.add(match[1]);
   }
-  for (const subject of subjects) {
+  for (const [, subject] of commits) {
     const match = /^[a-z]+\(([A-Z][A-Z0-9]+)\)/.exec(subject);
     if (match) blocks.add(match[1]);
-    else if (
-      /^[a-z]+\((kit|web)\)/.test(subject) &&
-      files.every((f) => f.startsWith('web/') || f.startsWith('docs/'))
-    )
-      blocks.add('FW');
   }
+  if (blocks.size === 0 && files.every((f) => f.startsWith('web/') || f === 'docs/DESIGN.md'))
+    blocks.add('FW');
+  if (
+    blocks.has('FW') &&
+    blocks.size > 1 &&
+    files.every((f) => f.startsWith('web/') || f.startsWith('docs/'))
+  ) {
+    blocks.clear();
+    blocks.add('FW');
+  }
+
   const entry = {
     branch: short,
-    ahead,
-    files: files.length,
     blocks: [...blocks],
+    files: files.length,
     problems: [],
+    notes: [],
     merged: false,
   };
   report.push(entry);
-
   if (blocks.size !== 1) {
     entry.problems.push(
       blocks.size === 0
         ? 'cannot tell which block this is (no docs/status/<block>.md, no commit scope)'
         : `commits from several blocks: ${[...blocks].join(', ')}`,
     );
+    continue;
   }
   const block = entry.blocks[0];
 
-  // Ownership, checked by the trunk's doctor against the branch's tree.
-  if (block && !['FH', 'X1'].includes(block)) {
-    const worktree = mkdtempSync(path.join(tmpdir(), 'aio-integrate-'));
-    try {
-      git('worktree', 'add', '--quiet', '--detach', worktree, branch);
-      const doctor = spawnSync(
-        'node',
-        [
-          path.join(ROOT, 'scripts', 'check-lessons.mjs'),
-          '--root',
-          worktree,
-          '--block',
-          block,
-          '--base',
-          base,
-          '--quiet',
-        ],
-        { encoding: 'utf8' },
-      );
-      const ownership = [...doctor.stdout.matchAll(/\[ownership\] (\S+)/g)].map((m) => m[1]);
-      if (ownership.length)
-        entry.problems.push(`outside ${block}'s paths: ${ownership.join(', ')}`);
-      const others = (doctor.stdout.match(/error\s+\[(?!ownership)[a-z-]+\]/g) ?? []).length;
-      if (others)
-        entry.problems.push(
-          `${others} lesson doctor error(s) on the branch (run \`node scripts/check-lessons.mjs\` there); the trunk must stay green`,
-        );
-    } finally {
-      tryGit('worktree', 'remove', '--force', worktree);
-      rmSync(worktree, { recursive: true, force: true });
+  // Ownership of exactly the files the merge would change.
+  if (!['FH', 'X1'].includes(block)) {
+    const result = doctor('--block', block, '--changed', ...files);
+    const outside = [...result.stdout.matchAll(/\[ownership\] (\S+)/g)].map((m) => m[1]);
+    if (outside.length) {
+      const declared = new Set();
+      for (const [sha, subject] of commits) {
+        if (!SHARED_FIX.test(subject)) continue;
+        for (const f of git('diff-tree', '--no-commit-id', '--name-only', '-r', sha).split('\n'))
+          declared.add(f);
+      }
+      const undeclared = outside.filter((f) => !declared.has(f));
+      const shared = outside.filter((f) => declared.has(f));
+      if (undeclared.length)
+        entry.problems.push(`outside ${block}'s paths: ${undeclared.join(', ')}`);
+      if (shared.length) {
+        if (allowShared.has(short)) entry.notes.push(`shared fix accepted: ${shared.join(', ')}`);
+        else
+          entry.problems.push(
+            `declared shared fix to review (then --allow-shared ${short}): ${shared.join(', ')}`,
+          );
+      }
     }
   }
+  if (!MERGE || entry.problems.length) continue;
 
-  if (MERGE && entry.problems.length === 0) {
-    const merge = tryGit(
-      'merge',
-      '--no-ff',
-      '--no-edit',
-      '-m',
-      `merge(${block}): ${short} into the trunk`,
-      branch,
-    );
-    if (merge.status === 0) entry.merged = true;
-    else {
-      const conflicts = git('diff', '--name-only', '--diff-filter=U');
-      tryGit('merge', '--abort');
-      entry.problems.push(`merge conflict in: ${conflicts.split('\n').join(', ')}`);
-    }
+  // Merge without committing, let the doctor look at the result, then commit or back out.
+  const merge = tryGit('merge', '--no-ff', '--no-commit', branch);
+  if (merge.status !== 0) {
+    tryGit('merge', '--abort');
+    entry.problems.push('merge failed');
+    continue;
   }
+  const check = doctor();
+  if (check.status !== 0) {
+    tryGit('merge', '--abort');
+    const errors = [...check.stdout.matchAll(/error\s+\[([a-z-]+)\] (\S*)/g)].map(
+      (m) => `${m[1]} ${m[2]}`,
+    );
+    entry.problems.push(
+      `the lesson doctor fails after merging: ${errors.slice(0, 6).join('; ')}${errors.length > 6 ? ` … (${errors.length} errors)` : ''}`,
+    );
+    continue;
+  }
+  git('commit', '--no-verify', '-q', '-m', `merge(${block}): ${short} into the trunk`);
+  entry.merged = true;
 }
 
 if (report.length === 0) {
@@ -144,9 +172,10 @@ if (report.length === 0) {
 for (const entry of report) {
   const state = entry.merged ? 'MERGED ' : entry.problems.length ? 'BLOCKED' : 'ready  ';
   console.log(
-    `${state} ${entry.branch}  block ${entry.blocks.join('+') || '?'}  ${entry.ahead} commit(s), ${entry.files} file(s)${entry.notes ? `  (${entry.notes})` : ''}`,
+    `${state} ${entry.branch}  block ${entry.blocks.join('+') || '?'}  ${entry.files} file(s)`,
   );
   for (const problem of entry.problems) console.log(`          - ${problem}`);
+  for (const note of entry.notes ?? []) console.log(`          · ${note}`);
 }
 
 if (MERGE && report.some((e) => e.merged)) {
