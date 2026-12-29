@@ -18,6 +18,7 @@ from lessons.m08_agents.l09_harness_and_loops import harness as rules
 from lessons.m08_agents.l09_harness_and_loops.evals import (
     TRIALS,
     all_harnesses,
+    compare,
     evaluate,
     interval,
     name,
@@ -34,8 +35,9 @@ def main() -> None:
     logs: dict[str, int] = {}
     runs: dict[str, dict[str, list]] = {}
     summary = {}
+    trials = {}
     for harness in all_harnesses():
-        results = evaluate(harness)
+        results = trials[name(harness)] = evaluate(harness)
         by_task: dict[str, list] = {task.name: [] for task in TASKS}
         for trial in results:
             log = logs.setdefault(json.dumps(trial.log), len(logs))
@@ -61,6 +63,9 @@ def main() -> None:
         "logs": [json.loads(log) for log in logs],
         "runs": runs,
         "summary": summary,
+        "compared": {
+            f"{a}>{b}": compare(trials[a], trials[b]) for a in trials for b in trials if a < b
+        },
     }
     path = write_json(LESSON, "evals", data, seed=SEED, digits=6)
     print(f"wrote {path} ({path.stat().st_size / 1024:.0f} KB)")
