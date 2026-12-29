@@ -160,17 +160,10 @@
 
   let fields = $state<(HTMLInputElement | null)[]>([]);
 
-  /** True while a line is wider than the block: the block then takes focus, so keys can scroll it. */
-  let scrolls = $state(false);
-  function watchOverflow(node: HTMLElement) {
-    void marks; // A mark beside a field makes its line longer: measure again.
-    const measure = () => {
-      scrolls = node.scrollWidth > node.clientWidth + 1;
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    return () => observer.disconnect();
+  /** How far a line is indented: when it wraps, the rest continues two characters further in. */
+  function indentOf(line: (typeof lines)[number]): number {
+    const [first] = line;
+    return first && first.kind !== 'blank' ? first.text.length - first.text.trimStart().length : 0;
   }
 
   const storageKey = $derived(`aio-fill:${id}`);
@@ -301,22 +294,18 @@
 >
   <form id={formId} class="fill" onsubmit={check} novalidate>
     <p class="lang">{lang}</p>
-    <!-- A region that scrolls must be reachable with the keyboard, so it takes focus while it does. -->
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
       class="code"
       role="group"
-      tabindex={scrolls ? 0 : undefined}
-      {@attach watchOverflow}
       aria-label={`Code to complete, ${count} ${count === 1 ? 'blank' : 'blanks'}`}
     >
       {#each lines as line, n (n)}
-        <div class="line">
+        <div class="line" style:--in={indentOf(line)}>
           {#each line as segment, s (s)}
             {#if segment.kind === 'blank'}
               {@render field(segment.index)}
             {:else}
-              <span class={segment.kind}>{segment.text}</span>
+              <span class={segment.kind}>{s === 0 ? segment.text.trimStart() : segment.text}</span>
             {/if}
           {/each}
         </div>
@@ -413,15 +402,8 @@
     line-height: 1.6;
     color: var(--text-2);
   }
-  /* Long lines scroll inside the block; the page never does. */
+  /* Long lines wrap: nothing in here scrolls. */
   .code {
-    overflow-x: auto;
-    /* A soft edge shows where a long line goes on, as in the code blocks of base.css. */
-    background:
-      linear-gradient(to left, var(--surface-raised) 40%, transparent) right / 2.5rem 100% no-repeat
-        local,
-      linear-gradient(to left, color-mix(in oklab, var(--text) 22%, transparent), transparent)
-        right / 0.75rem 100% no-repeat scroll;
     padding: var(--sp-3) var(--sp-4);
     font-family: var(--font-mono);
     font-size: 0.875rem;
@@ -430,19 +412,16 @@
     tab-size: 4;
     color: var(--text);
   }
-  .code:focus-visible {
-    outline: var(--focus);
-    outline-offset: -2px;
-  }
   .line {
-    width: max-content;
-    min-width: 100%;
     min-height: 2.2em;
-    white-space: nowrap;
+    /* The indentation is padding: as spaces, a long word after it could leave them alone on a row. */
+    padding-left: calc((var(--in) + 2) * 1ch);
+    text-indent: -2ch;
   }
   .text,
   .comment {
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .comment {
     color: var(--text-2);
@@ -450,9 +429,11 @@
 
   .slot {
     white-space: nowrap;
+    text-indent: 0;
   }
   .blank {
     box-sizing: border-box;
+    max-width: calc(100% - 1.5rem);
     width: calc(var(--w) * 1ch + 0.75rem + 3px);
     height: 1.625rem;
     margin: 0;

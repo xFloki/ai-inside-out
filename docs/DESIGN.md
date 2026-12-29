@@ -129,6 +129,9 @@ Sizes are tokens: `--fs-00` 13px and `--fs-0` 14px (labels inside instruments), 
   it; `--r-chip` 4px for chips, cells and code; `--r-page` 2px for things printed on paper.
 - Every piece works at 360px wide with no horizontal scrolling of the page. On phones an
   instrument goes full-bleed and its panels stack. `pnpm verify` fails a page that overflows.
+- **Code never scrolls.** A long line gets more room first: a block in the reading column grows to
+  the right, and beside text it takes the larger column or goes under the text. What still does not
+  fit wraps, continuing under its own indentation (`web/src/lib/code-lines.ts`).
 - A lesson page is `.prose`: text blocks are held to the reading column, islands size themselves.
   A section heading (`h2`) is large and has space above it, no rule.
 
