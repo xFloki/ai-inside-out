@@ -66,6 +66,22 @@ const webScripts = existsSync(webPackagePath)
   : null;
 const webInstalled = existsSync(path.join(ROOT, 'web', 'node_modules'));
 
+// web/ is installed on its own (it is not a workspace of the root package), so a merge that changes
+// web/pnpm-lock.yaml leaves web/node_modules behind and the type check fails in confusing ways.
+// pnpm keeps a copy of the lockfile it installed from: when the two differ, install first.
+function refreshWebDependencies() {
+  const lock = path.join(ROOT, 'web', 'pnpm-lock.yaml');
+  const installed = path.join(ROOT, 'web', 'node_modules', '.pnpm', 'lock.yaml');
+  if (!webInstalled || !existsSync(lock) || !existsSync(installed)) return;
+  if (readFileSync(lock, 'utf8') === readFileSync(installed, 'utf8')) return;
+  console.log('\nweb/pnpm-lock.yaml changed since the last install: installing web dependencies.');
+  spawnSync('pnpm', ['--dir', 'web', 'install', '--frozen-lockfile'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+}
+if (wanted('web') || wanted('verify')) refreshWebDependencies();
+
 const results = [];
 
 function run(name, command, commandArgs, { okCodes = [0], hint = null } = {}) {
