@@ -43,9 +43,9 @@ from lessons.m00_start_here.l02_math_you_need.vectors import (
 LESSON = "m00_start_here/l02_math_you_need"
 SEED = 0
 START_A = np.array([3.0, 1.0])
-START_B = np.array([2.0, 2.0])
+START_B = np.array([1.0, 3.0])
 PROBE = np.array([1.0, 2.0])  # the vector the matrix presets are applied to
-SECANT_AT = 2.0
+SECANT_AT = 1.0
 SECANT_STEPS = (1.0, 0.5, 0.1, 0.01, 0.001)
 DRAW_COUNTS = (10, 100, 1_000, 10_000)
 
@@ -77,9 +77,9 @@ def build_playground() -> dict:
 
 
 def build_derivative() -> dict:
-    x = np.linspace(-2.5, 2.5, 101)
+    x = np.linspace(-3.0, 3.0, 121)
     return {
-        "formula": "x^3 - 3x",
+        "formula": "x^2",
         "x": x,
         "f": curve(x),
         "slope": curve_derivative(x),

@@ -61,10 +61,10 @@ def project(a: np.ndarray, onto: np.ndarray) -> np.ndarray:
 
 def main() -> None:
     a = np.array([3.0, 1.0])
-    b = np.array([2.0, 2.0])
+    b = np.array([1.0, 3.0])
     print(f"a = {a}, b = {b}")
     print(f"a + b = {a + b}      2 * a = {2 * a}")
-    print(f"a · b = 3*2 + 1*2 = {dot_by_hand(a, b):g}   (NumPy: {dot(a, b):g})")
+    print(f"a · b = 3*1 + 1*3 = {dot_by_hand(a, b):g}   (NumPy: {dot(a, b):g})")
     print(f"|a| = {norm(a):.3f}   |b| = {norm(b):.3f}")
     print(f"cosine similarity = {cosine_similarity(a, b):.3f}   angle = {angle_degrees(a, b):.1f}°")
     print(f"projection of a onto b = {project(a, b)}")
