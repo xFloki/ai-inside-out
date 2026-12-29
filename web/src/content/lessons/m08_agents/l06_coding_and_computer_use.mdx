@@ -6,7 +6,7 @@ order: 6
 block: B14
 level: core
 prerequisites: [m08_agents/l01_agent_loop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -56,12 +56,12 @@ A coding agent is the agent loop with <span class="k-tool">tools for files and t
 
 The project splits a list into pages. Its function `page_count(n_items, per_page)` should say how many pages are needed. Work it by hand for 3 items per page:
 
-| items | pages needed | `n // 3` | `n // 3 + 1` | `(n + 2) // 3` |
-| ----- | ------------ | -------- | ------------ | -------------- |
-| 6     | 2            | 2        | **3**        | 2              |
-| 7     | 3            | **2**    | 3            | 3              |
+| items | pages needed | `n//3` | `n//3+1` | `(n+2)//3` |
+| ----- | ------------ | ------ | -------- | ---------- |
+| 6     | 2            | 2      | **3**    | 2          |
+| 7     | 3            | **2**  | 3        | 3          |
 
-The original code uses the first formula and is wrong for 7. The agent's first fix is the second formula. It is right for 7, which is the case in the error message, and wrong for 6, which was fine before. Only the last formula, which rounds up, is right for both.
+The original code uses the first formula and is wrong for 7. The agent's first fix is the second formula. It is right for 7, which is the case in the error message, and wrong for 6, which was fine before. Only the last formula, which rounds up, is right for both. Wrong answers are in bold.
 
 Look at what the agent had to go on. After the first edit nothing in its <Term id="context-window">context</Term> said that anything was wrong. The next test run added two lines that contain the answer: `assert 3 == 2` and `where 3 = page_count(6, 3)`. For 6 items the code returns 3 and should return 2. A failing test is a short, exact description of a mistake, written by something that cannot be persuaded.
 
@@ -73,14 +73,14 @@ That is one reason <Term id="agent">agents</Term> took hold in coding early. The
 
 <WalkStep title="The loop does not change">
 
-The model reads the context, asks for a tool, your code runs it, and the result goes back into the context. The replay has 9 model calls. The context grows from 156 to 1,147 tokens (estimated at 4 characters each), because every file and every test report stays in it.
+The model reads the context, asks for a tool, your code runs it, and the result goes back into the context. The replay has 9 model calls. The context grows from 328 tokens after the first call to 1,147 at the last, because every file and every test report stays in it. That is an estimate at 4 characters per token, without the tool definitions, which are sent with every call.
 
 <Pipeline
   slot="visual"
   label="One turn"
   steps={[
-    { label: 'Context', note: '156 to 1,147 tokens', kind: 'token' },
-    { label: 'Model', note: 'asks for a tool', kind: 'prob' },
+    { label: 'Context', note: '328 to 1,147 tokens', kind: 'token' },
+    { label: 'Model', note: 'asks for a tool', kind: 'token' },
     { label: 'Your code', note: 'runs it', kind: 'tool' },
   ]}
   loop="add the result to the context"
@@ -170,7 +170,7 @@ A test run says what is wrong. A screenshot only shows how things are, and the m
 
 ## Code
 
-The loop is the one from <LessonLink id="m08_agents/l01_agent_loop" />, with a log of the context size:
+The loop is the one from <LessonLink id="m08_agents/l01_agent_loop" />. Here the tool calls arrive as data, so there is no text to parse and no stop sequence, and each step logs the context size:
 
 <CodeFromRepo
   file="lessons/m08_agents/l06_coding_and_computer_use/agent.py"
@@ -205,10 +205,8 @@ What they do not give you is the check. An agent in a project without tests is t
   </Tile>
   <Tile mark="pitfall" title="Reading green as correct">
     Passing tests say that the tested cases work. Without the test for 6 items, the wrong `+ 1` fix
-    would be all green.
-  </Tile>
-  <Tile mark="pitfall" title="Rerunning only the test that failed">
-    Call 6 found the new failure because the whole suite ran. A narrower run would have shown green.
+    would be all green. The same happens if you rerun only the test that failed: call 6 found the
+    new failure because the whole suite ran.
   </Tile>
   <Tile mark="pitfall" title="Treating the working folder as a sandbox">
     Tests are code, and code can read any file and open any connection its process can. Run agents
@@ -228,7 +226,7 @@ What they do not give you is the check. An agent in a project without tests is t
 <Recap>
 
 - Follow a coding agent through read, edit and run, and say what each result adds.
-- Explain why a failing test helps the model more than a longer prompt.
+- Explain what a failing test tells the model that its own edit does not.
 - Say why a click needs a second look, and when to prefer a file or a command.
 
 </Recap>
@@ -284,8 +282,7 @@ What they do not give you is the check. An agent in a project without tests is t
 />
 
 <Exercise title="Take the feedback away" difficulty="practice">
-  In `coding_agent.py`, remove `run_tests` from the tools the agent gets, and think through the run
-  call by call. Which wrong statement would the final answer contain? Then name one thing other than
+  Imagine that the agent had no `run_tests`, and think through the run call by call. (The scripted model cannot play this: it always asks for the tests.) Which wrong statement would the final answer contain? Then name one thing other than
   tests that could play the same role in a project that has none.
 
 <Fragment slot="hint">
@@ -293,8 +290,7 @@ What they do not give you is the check. An agent in a project without tests is t
 </Fragment>
 
   <Fragment slot="solution">
-    After `n_items // per_page + 1` nothing contradicts the agent, so it would report the bug as
-    fixed while 6 items now give 3 pages. Other checks that answer back: running the program on one
+    After `n_items // per_page + 1` no result contradicts the agent, unless it reads the test file and works out the case of 6 items itself. It would probably report the bug as fixed while 6 items now give 3 pages. Other checks that answer back: running the program on one
     example, a type checker, a linter, a compiler, comparing with the previous output, or a small
     script the agent writes to reproduce the bug first.
   </Fragment>
@@ -303,7 +299,7 @@ What they do not give you is the check. An agent in a project without tests is t
 <Exercise title="Write a skill" difficulty="stretch">
   Add a folder `skills/add-a-test/` with a `SKILL.md` that tells the agent how to write a failing
   test before fixing a bug. Keep the description to one sentence that says when to use it. Run the
-  coding agent and check how many tokens the system prompt gained.
+  coding agent and compare the first `[context: …]` number with the 328 it was before.
 
 <Fragment slot="hint">
   Copy the format of `skills/fix-failing-test/SKILL.md`. The folder name and the `name` field must
@@ -320,6 +316,6 @@ What they do not give you is the check. An agent in a project without tests is t
 
 ## Go deeper
 
-- Yang et al., _SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering_ (2024), [arXiv:2405.15793](https://arxiv.org/abs/2405.15793). Shows that the design of the tools changes the results as much as many people expect only from the model.
+- Yang et al., _SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering_ (2024), [arXiv:2405.15793](https://arxiv.org/abs/2405.15793). Shows that the design of the tools, with the same model, changes how many problems the agent solves.
 - [Agent Skills specification](https://agentskills.io/specification). The `SKILL.md` format and its three levels: description, instructions, extra files.
 - Anthropic, [Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool). The real set of actions, and the advice to run it in an isolated machine with a person confirming important steps.

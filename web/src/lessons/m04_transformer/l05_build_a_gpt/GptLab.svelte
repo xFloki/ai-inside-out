@@ -107,9 +107,23 @@
     if (!view?.isFull) writing.goToStep(n + 1);
   }
 
+  /** Write or pause. A full context starts again from the prompt. */
+  function write() {
+    if (view?.isFull) clear();
+    writing.toggle();
+  }
+
   function clear() {
     writing.reset();
     pinned = null;
+  }
+
+  /** Clear disables its own button, so the keyboard focus moves to Write, the first in the row. */
+  async function clearFromButton(event: MouseEvent) {
+    const row = (event.currentTarget as HTMLElement).closest('.buttons');
+    clear();
+    await tick();
+    row?.querySelector('button')?.focus();
   }
 
   function reset() {
@@ -184,13 +198,24 @@
   </label>
 {/snippet}
 
+{#snippet temperatureSlider()}
+  <Slider
+    label="Temperature"
+    bind:value={temperature}
+    min={0}
+    max={1.5}
+    step={0.1}
+    format={(v) => (v === 0 ? '0 (always the top one)' : fmt(v, 1))}
+  />
+{/snippet}
+
 {#snippet buttons()}
   <div class="buttons">
-    <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
+    <Button onclick={write} disabled={!view}>
       {writing.playing ? 'Pause' : 'Write'}
     </Button>
     <Button variant="quiet" onclick={step} disabled={!view || view.isFull}>+1 character</Button>
-    <Button variant="quiet" onclick={clear} disabled={n === 0}>Clear</Button>
+    <Button variant="quiet" onclick={clearFromButton} disabled={n === 0}>Clear</Button>
     <Button
       variant="quiet"
       onclick={() => {
@@ -249,8 +274,6 @@
             {weights}
             onselect={(t) => (pinned = t)}
           />
-          <!-- On a narrow screen the controls strip is far below the text, so the buttons sit here. -->
-          <div class="narrow-only">{@render buttons()}{@render promptBox()}</div>
           <p class="legend">
             {#if mode === 'attention'}
               <span class="swatch is-attention"></span>
@@ -264,6 +287,9 @@
               how likely the model found each character just before writing it.
             {/if}
           </p>
+          <div class="under-text">{@render buttons()}</div>
+          <!-- On a narrow screen the controls strip is far below, so its knobs sit here too. -->
+          <div class="narrow-only">{@render temperatureSlider()}{@render promptBox()}</div>
         </div>
 
         <div class="panel">
@@ -307,15 +333,7 @@
   {/if}
 
   {#snippet controls()}
-    <div class="wide-only">{@render buttons()}</div>
-    <Slider
-      label="Temperature"
-      bind:value={temperature}
-      min={0}
-      max={1.5}
-      step={0.1}
-      format={(v) => (v === 0 ? '0 (always the top one)' : fmt(v, 1))}
-    />
+    <div class="wide-only knob">{@render temperatureSlider()}</div>
     <div class="wide-only prompt-slot">{@render promptBox()}</div>
   {/snippet}
 </Piece>
@@ -392,6 +410,10 @@
   .narrow-only {
     display: none;
   }
+  :global(html.is-capture) .under-text {
+    display: none;
+  }
+  .knob,
   .prompt-slot {
     flex: 1 1 14rem;
   }

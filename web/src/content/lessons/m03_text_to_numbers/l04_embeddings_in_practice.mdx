@@ -486,6 +486,16 @@ You have 64 GB of memory for the vectors of 200 million documents, and one CPU s
 them. Which settings of the three models fit? Which one would you choose, and what would make you
 change your mind? Use the speeds given above to estimate how long embedding takes.
 
+<Fragment slot="solution">
+
+64 GB over 200 million vectors is 320 bytes each. In int8 that allows 256 dimensions of any of the three; in binary, all their
+dimensions fit. arctic-m at 256 dimensions in int8 takes 51 GB and has the best recall, 0.960, but at 12
+paragraphs per second the server needs about 190 days. mxbai-xsmall at the same setting reaches 0.907 in about
+32 days, so with this one server it is the realistic choice. A GPU, more servers or fewer documents would change that. These
+speeds are for paragraphs of about 120 words; longer documents take longer.
+
+</Fragment>
+
 </Exercise>
 
 <Exercise title="More candidates" difficulty="stretch">
@@ -495,6 +505,15 @@ best. Change the default to 10 and run
 `uv run python -m lessons.m03_text_to_numbers.l04_embeddings_in_practice.benchmark`. The first run
 downloads about 620 MB and takes about 6 minutes on 4 CPU cores. After that the vectors are cached. How much more of the loss comes back? Why can rescoring never return a paragraph that the
 binary search left out?
+
+<Fragment slot="solution">
+
+Little. For MiniLM, recall@10 goes from 0.883 in plain binary to 0.899 with 40 candidates and 0.902 with 100. Float32 reaches
+0.916. Rescoring only reorders the candidates it receives, so a paragraph that is not among them cannot come back. More
+candidates lower that risk, but a second limit stays: the stored paragraphs are still single bits, and only
+the question keeps its real numbers.
+
+</Fragment>
 
 </Exercise>
 

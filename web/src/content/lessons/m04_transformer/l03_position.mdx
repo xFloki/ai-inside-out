@@ -147,7 +147,11 @@ The first hand turns once every 6.28 positions and each next one is slower. Row 
 <Formula
   tex={String.raw`\mathbf{x}_t = \ktoken{\mathbf{e}_t} + \kvector{\mathbf{p}_t}`}
   legend={[
-    { kind: 'token', symbol: String.raw`\mathbf{e}_t`, text: 'the embedding of the token' },
+    {
+      kind: 'token',
+      symbol: String.raw`\mathbf{e}_t`,
+      text: 'the embedding, in the token color to tell it from the stamp',
+    },
     { kind: 'vector', symbol: String.raw`\mathbf{p}_t`, text: 'the stamp of its position' },
   ]}
 />
