@@ -78,11 +78,13 @@ compact             call 15 needs a fact that is gone: neighbor as fallback
   the time the customer asks for it at call 15. The summary kept the day and lost the neighbor who
   would take the parcel. Clearing tool results kept both, because the dialogue had already
   repeated what mattered from them.
+- **A summary is an extra call.** The two compactions read 2,041 tokens and are billed, but the
+  "prompt tokens" column counts only the 19 calls of the conversation.
 - **Trimming breaks the cache.** Without a cache every strategy is cheaper than sending everything.
   With one, sending everything in a larger window is the cheapest, because each prompt then starts
   with the whole previous prompt. An edit near the start makes everything after it new again.
 - **Summaries make mistakes.** The first recorded summary says the order was delivered on
-  December 5. It was a failed attempt. After compaction, that sentence is all the model knows.
+  December 5. It was a failed attempt. After compaction, that sentence is all the model knows about those rounds.
 
 Simplifications: the replies were written for the lesson and are the same under every strategy,
 the cache works on whole blocks, and it has no minimum length or expiry. Prices are Anthropic's

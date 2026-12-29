@@ -74,7 +74,7 @@ Compaction keeps the day and loses the neighbor. The second summary says "New de
 
 A provider can store the work it did on the start of a prompt and reuse it when the next prompt starts with the same tokens. This is **prompt caching**, and it matches from the first token to the first difference. At the Sonnet 5.6 prices in the piece, a token read from the cache costs a twentieth of a normal input token (a tenth for Haiku 5.5), and a token written to it costs a quarter more.
 
-Turn on **Prompt caching**. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens come from the cache. With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
+Turn on **Prompt caching** and compare the two costs at call 19. When a conversation only grows, each prompt starts with the whole previous one, so 92% of the tokens of all 19 calls come from the cache. With the three strategies that edit the context it is 78% to 85%. To see why, look at call 7 under the sliding window. Dropping the first round moves everything after the system prompt, so only 561 of its 1,410 tokens match. In a window with no limit, the longer prompt of 2,035 would match for 1,567. The shorter prompt costs 0.22 cents to read, the longer one 0.13.
 
 That repeats over the whole conversation, at the Sonnet 5.6 prices in the piece:
 
@@ -140,11 +140,11 @@ Two of the strategies also exist on the server, as beta features (checked on Dec
 <Callout kind="pitfall" title="A summary is a model's output, and it can be wrong">
   The first real summary in this lesson says the order was "placed Dec 30" and "Delivered Dec 5".
   The order was placed on November 30, and December 5 was a failed delivery attempt. From then on,
-  the summary is all the model knows. Keep exact values (ids, dates, amounts) outside it, in a block
-  you never compact.
+  the summary is all the model knows about those rounds. Keep exact values (ids, dates, amounts)
+  outside it, in a block you never compact.
 </Callout>
 
-- **Putting a changing value at the top.** A clock or a request id in the first line of the system prompt makes every prompt different from its first tokens on, and the cache never matches. Put it at the end.
+- **Putting a changing value at the top.** A clock or a request id in the first line of the system prompt makes everything from there on new in every call. At most the tool definitions before it still match. Put it at the end.
 - **Trimming a little on every call.** Each edit breaks the cache from that point on. One large cut costs less than ten small ones.
 - **Forgetting the answer.** Prompt and answer share the window. Without a reserve, a prompt that fits can still leave the answer cut in half.
 - **Treating a larger window as memory.** It ends with the conversation. Facts that must survive belong in storage that you search, which is what the memory lesson in module 8 builds.
@@ -174,7 +174,7 @@ What is simplified here: tokens are counted with the tokenizer of Qwen3-1.7B, wh
 <Quiz
   client:visible
   id="m06-l03-cache-prefix"
-  question="An assistant's system prompt starts with 'Current time: 14:03:27'. The rest of the prompt only ever grows. How much of each prompt can be read from the cache?"
+  question="An assistant without tools has a system prompt that starts with 'Current time: 14:03:27'. The rest of the prompt only ever grows. How much of each prompt can be read from the cache?"
   options={['All of it except the time', 'Almost nothing', 'Everything up to the last message']}
   answer={1}
   explain="A cache matches from the first token to the first difference. The time changes within the first few tokens, so everything after it counts as new."

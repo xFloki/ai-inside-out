@@ -146,10 +146,18 @@
     return out;
   });
 
+  // The label of a block that crosses the limit sits in the part before the limit.
+  const labelRoom = (part: Part) =>
+    rejected && part.x < limit * tokenPx
+      ? Math.min(part.width, limit * tokenPx - part.x)
+      : part.width;
+
   const kindOf = (id: string): BlockKind => replay?.blocks[id]?.kind ?? 'user';
   // The verdict waits for the picture: it is given once the growing bar passes the limit.
   const tooLong = $derived(Math.round(promptNow) > limit);
   const rejected = $derived(call !== null && !call.fits && tooLong);
+  // The first call that could not be made. Everything after it is what would have happened.
+  const stoppedAt = $derived(calls.findIndex((c) => !c.fits) + 1);
   const pending = $derived(call !== null && !call.fits && !tooLong);
 
   // ── The bill ──
@@ -200,7 +208,9 @@
     });
     return out.map((marker, i) => {
       const room = ((out[i + 1]?.x ?? CALLS) - marker.x) * perCall;
-      return room >= marker.label.length * 7.2 + 9 ? marker : { ...marker, label: '' };
+      const width = marker.label.length * 7.2 + 9;
+      const underCursor = state_ > marker.x && (state_ - marker.x) * perCall < width;
+      return room >= width && !underCursor ? marker : { ...marker, label: '' };
     });
   });
 
@@ -303,11 +313,11 @@
                 opacity={part.segment.change === 'leaving' ? 1 - progress * 0.6 : 1}
                 onpointermove={(event) => onHover(event, part.segment)}
               />
-              {#if part.width >= 46 && part.height === ROW_H && part.segment.change !== 'leaving'}
+              {#if labelRoom(part) >= 46 && part.height === ROW_H && part.segment.change !== 'leaving'}
                 <text
                   class="in-block"
                   class:is-dim={DIM.has(kindOf(part.segment.id))}
-                  x={part.x + part.width / 2}
+                  x={part.x + labelRoom(part) / 2}
                   y={part.y + ROW_H / 2 + 4}
                 >
                   {tokenCount(Math.round(part.segment.tokens))}
@@ -383,7 +393,9 @@
                 </span>
                 <span class="said">
                   {rejected
-                    ? 'The call cannot be made: too little room is left for the answer.'
+                    ? call!.prompt <= window_
+                      ? `The application stops here: only ${window_ - call!.prompt} tokens are left for the answer.`
+                      : 'The prompt alone is longer than the window.'
                     : answer.text}
                 </span>
               </p>
@@ -391,8 +403,8 @@
                 <p class="blind">
                   <span class="mark" aria-hidden="true"></span>
                   The recorded answer gives {list(blindFacts.map((f) => `the ${f}`))}. This prompt
-                  no longer says {blindFacts.length === 1 ? 'so' : 'either'}, so a model that sees
-                  only this prompt has to guess.
+                  no longer says {blindFacts.length === 1 ? 'that' : 'either'} in full, so a model that
+                  sees only this prompt has to guess.
                 </p>
               {/if}
             {:else}
@@ -454,14 +466,19 @@
         prompt and the definitions of three tools. They are sent again with every call.
       {:else if pending}
         Call {state_}. The next message joins the context, and nothing is removed.
-      {:else if rejected}
+      {:else if rejected && state_ === stoppedAt}
         Call {state_}. The prompt is {tokenCount(call.prompt)} tokens. With {reserve} reserved for the
         answer it no longer fits in {tokenCount(window_)}, and nothing is ever removed, so the
         conversation ends here.
+      {:else if rejected}
+        Call {state_}. Still too long: {tokenCount(call.prompt)} tokens. The conversation ended at call
+        {stoppedAt}, and this is how it would have grown.
       {:else if call.note.startsWith('dropped')}
         Call {state_}. The prompt would not fit, so the oldest
-        {call.note.startsWith('dropped 1 ') ? 'round is' : 'rounds are'} dropped. Everything after the
-        system prompt shifts, so none of it is read from the cache.
+        {call.note.startsWith('dropped 1 ') ? 'round is' : 'rounds are'} dropped.
+        {#if caching}
+          Everything after the system prompt shifts, so none of it is read from the cache.
+        {/if}
       {:else if call.note.startsWith('cleared')}
         Call {state_}. The prompt would not fit, so the oldest tool result is replaced by a short
         placeholder. The dialogue around it stays.
@@ -475,8 +492,8 @@
         tokens joins the context, and the whole prompt is sent again:
         {tokenCount(call.prompt)} tokens.
       {:else}
-        Call {state_}. The customer writes, and the model is sent everything again:
-        {tokenCount(call.prompt)} tokens to produce {tokenCount(call.output)}.
+        Call {state_}. The customer writes, and the whole prompt is sent: {tokenCount(call.prompt)}
+        tokens to produce {tokenCount(call.output)}.
       {/if}
     {/snippet}
 
@@ -491,7 +508,7 @@
     <Readout label="sent so far" hint="tokens" value={tokenCount(sentNow)} />
     <Readout
       label="read from cache"
-      value={caching && call && call.fits ? fmtPct(call.cached / call.prompt, 0) : 'off'}
+      value={!caching ? 'off' : call?.fits ? fmtPct(call.cached / call.prompt, 0) : '–'}
     />
     <Readout label="billed so far" value={cents(billedNow)} />
     <Legend
@@ -548,6 +565,8 @@
     font-weight: 600;
   }
   .verdict {
+    display: inline-block;
+    white-space: nowrap;
     margin-left: var(--sp-2);
     padding: 0 var(--sp-2);
     border: 1px solid var(--c-grad);
@@ -711,8 +730,8 @@
     border: 1.5px solid var(--text-3);
   }
   .is-kept .dot {
-    background: var(--c-prob);
-    border-color: var(--c-prob);
+    background: var(--text-2);
+    border-color: var(--text-2);
   }
   .is-lost .dot {
     border-radius: 2px;
@@ -746,7 +765,11 @@
       gap: 0;
     }
     .turn {
-      min-height: 10rem;
+      min-height: 7rem;
+    }
+    /* On a phone the bar and the play controls must be on screen together. */
+    .chart {
+      display: none;
     }
   }
   /* The film is about the window. Without the chart, the readouts and the legend fit the frame. */

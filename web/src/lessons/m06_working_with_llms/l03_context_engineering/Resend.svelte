@@ -3,7 +3,7 @@
   new is solid, the part the model has been sent before is pale.
 -->
 <script lang="ts">
-  import { Piece, Slider, Readout, Legend, ElementSize } from '@kit';
+  import { Piece, Slider, Readout, Legend, Tooltip, ElementSize } from '@kit';
   import { fmtPct } from '@core/format';
   import { resend } from './resend';
 
@@ -16,6 +16,7 @@
   let perRound = $state(START.perRound);
 
   const result = $derived(resend(calls, FIXED, perRound));
+  let hover = $state<{ call: number; prompt: number; x: number } | null>(null);
   const box = new ElementSize(560, 240);
   const HEIGHT = 240;
   const PAD = { top: 22, bottom: 24 };
@@ -41,7 +42,8 @@
     }),
   );
   // When the columns are thin, only the last one is labeled: other labels would run into their neighbor.
-  const labeled = (call: number) => slot >= 44 || call === calls;
+  const labeled = (call: number) => slot >= 40 || call === calls;
+  const ticked = (call: number) => slot >= 40 || call === 1 || call % 5 === 0;
   const labelX = (x: number) => Math.min(x + barWidth / 2, box.width - 20);
 
   function reset() {
@@ -60,13 +62,14 @@
   grid={false}
   onreset={reset}
 >
-  <div use:box.observe>
+  <div class="chart" use:box.observe>
     <svg
       width={box.width}
       height={HEIGHT}
       role="img"
       aria-label={`${calls} calls. The last prompt has ${result.written} tokens. All prompts together have ${result.sent} tokens.`}
     >
+      <text class="tick" x="0" y="10">tokens in the prompt of each call</text>
       <line class="base" x1="0" x2={box.width} y1={base} y2={base} />
       {#each columns as c (c.call)}
         <rect
@@ -92,12 +95,31 @@
           >
             {c.prompt.toLocaleString('en-US')}
           </text>
+        {/if}
+        {#if ticked(c.call)}
           <text class="tick" x={c.x + barWidth / 2} y={HEIGHT - 7} text-anchor="middle">
             {c.call}
           </text>
         {/if}
       {/each}
+      {#each columns as c (c.call)}
+        <rect
+          class="hit"
+          role="presentation"
+          x={left + slot * (c.call - 1)}
+          y="0"
+          width={slot}
+          height={HEIGHT}
+          onpointerenter={() => (hover = { call: c.call, prompt: c.prompt, x: c.x + barWidth / 2 })}
+          onpointerleave={() => (hover = null)}
+        />
+      {/each}
     </svg>
+    <Tooltip x={hover?.x ?? 0} y={40} visible={hover !== null} bound={box.width}>
+      {#if hover}
+        call {hover.call}: {hover.prompt.toLocaleString('en-US')} tokens
+      {/if}
+    </Tooltip>
   </div>
 
   {#snippet readout()}
@@ -135,6 +157,12 @@
 </Piece>
 
 <style>
+  .chart {
+    position: relative;
+  }
+  .hit {
+    fill: transparent;
+  }
   svg {
     display: block;
   }
