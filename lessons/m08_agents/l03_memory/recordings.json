@@ -1,0 +1,3549 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hardware": "4 CPU cores, no GPU",
+  "decoding": "greedy, thinking off",
+  "window": 1024,
+  "reserve": 124,
+  "runs": [
+    {
+      "policy": "keep_everything",
+      "outcome": "overflow",
+      "seconds": 28.8,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, I am Ada from the Riverside school cycling club. I have 300 euros to spend, and every helmet I buy must be size S. To start, read prices.json: what does one helmet cost?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "read_file",
+              "arguments": {
+                "path": "prices.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"currency\": \"EUR\", \"prices\": {\"helmet\": 45, \"bell\": 8, \"lock\": 25, \"pump\": 19, \"front light\": 22, \"rear light\": 14, \"bottle cage\": 9, \"kickstand\": 17, \"inner tube\": 6, \"chain oil\": 7, \"saddle cover\": 12, \"phone mount\": 21}}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "One helmet costs 45 euros."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/march.csv. What did Riverside School order in March?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_2",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/march.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1001,2026-03-02,helmet,2,walk-in\n1002,2026-03-05,bell,5,Riverside School\n1003,2026-03-09,lock,1,walk-in\n1004,2026-03-14,helmet,1,web shop\n1005,2026-03-21,pump,2,walk-in\n1006,2026-03-28,front light,3,web shop\n",
+          "tool_call_id": "call_2"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 5 bells in March."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/april.csv. What did Riverside School order in April?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_3",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/april.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1007,2026-04-03,pump,3,walk-in\n1008,2026-04-11,lock,2,web shop\n1009,2026-04-17,helmet,4,Hill Street Club\n1010,2026-04-20,bell,10,Riverside School\n1011,2026-04-25,rear light,2,walk-in\n1012,2026-04-29,inner tube,6,web shop\n",
+          "tool_call_id": "call_3"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 10 bells in April."
+        },
+        {
+          "role": "user",
+          "content": "Now open notes.md. Does the price of helmets change soon?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_4",
+              "name": "read_file",
+              "arguments": {
+                "path": "notes.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Notes for the team\n\n- From May 1, helmets go up to 49 euros. Every other price stays.\n- Schools and clubs get free delivery on orders above 100 euros.\n- The web shop is closed for maintenance on the first Sunday of each month.\n- Bells were out of stock until April 12. They are back now.\n",
+          "tool_call_id": "call_4"
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "answer": "One helmet costs 45 euros.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                }
+              ],
+              "inputTokens": 281,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                }
+              ],
+              "inputTokens": 415,
+              "outputTokens": 9
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "answer": "Riverside School ordered 5 bells in March.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 448,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                }
+              ],
+              "inputTokens": 633,
+              "outputTokens": 12
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "answer": "Riverside School ordered 10 bells in April.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 669,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                }
+              ],
+              "inputTokens": 857,
+              "outputTokens": 13
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "calls": [],
+          "overflow": {
+            "error": "1001 tokens do not fit in 900",
+            "blocks": [
+              {
+                "kind": "system",
+                "tokens": 231
+              },
+              {
+                "kind": "user",
+                "ref": 0,
+                "tokens": 50
+              },
+              {
+                "kind": "assistant",
+                "ref": 1,
+                "tokens": 29
+              },
+              {
+                "kind": "tool",
+                "ref": 2,
+                "tokens": 105
+              },
+              {
+                "kind": "assistant",
+                "ref": 3,
+                "tokens": 17
+              },
+              {
+                "kind": "user",
+                "ref": 4,
+                "tokens": 16
+              },
+              {
+                "kind": "assistant",
+                "ref": 5,
+                "tokens": 31
+              },
+              {
+                "kind": "tool",
+                "ref": 6,
+                "tokens": 154
+              },
+              {
+                "kind": "assistant",
+                "ref": 7,
+                "tokens": 20
+              },
+              {
+                "kind": "user",
+                "ref": 8,
+                "tokens": 16
+              },
+              {
+                "kind": "assistant",
+                "ref": 9,
+                "tokens": 31
+              },
+              {
+                "kind": "tool",
+                "ref": 10,
+                "tokens": 157
+              },
+              {
+                "kind": "assistant",
+                "ref": 11,
+                "tokens": 21
+              },
+              {
+                "kind": "user",
+                "ref": 12,
+                "tokens": 14
+              },
+              {
+                "kind": "assistant",
+                "ref": 13,
+                "tokens": 29
+              },
+              {
+                "kind": "tool",
+                "ref": 14,
+                "tokens": 80
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "policy": "sliding_window",
+      "outcome": "finished",
+      "seconds": 49.7,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, I am Ada from the Riverside school cycling club. I have 300 euros to spend, and every helmet I buy must be size S. To start, read prices.json: what does one helmet cost?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "read_file",
+              "arguments": {
+                "path": "prices.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"currency\": \"EUR\", \"prices\": {\"helmet\": 45, \"bell\": 8, \"lock\": 25, \"pump\": 19, \"front light\": 22, \"rear light\": 14, \"bottle cage\": 9, \"kickstand\": 17, \"inner tube\": 6, \"chain oil\": 7, \"saddle cover\": 12, \"phone mount\": 21}}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "One helmet costs 45 euros."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/march.csv. What did Riverside School order in March?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_2",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/march.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1001,2026-03-02,helmet,2,walk-in\n1002,2026-03-05,bell,5,Riverside School\n1003,2026-03-09,lock,1,walk-in\n1004,2026-03-14,helmet,1,web shop\n1005,2026-03-21,pump,2,walk-in\n1006,2026-03-28,front light,3,web shop\n",
+          "tool_call_id": "call_2"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 5 bells in March."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/april.csv. What did Riverside School order in April?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_3",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/april.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1007,2026-04-03,pump,3,walk-in\n1008,2026-04-11,lock,2,web shop\n1009,2026-04-17,helmet,4,Hill Street Club\n1010,2026-04-20,bell,10,Riverside School\n1011,2026-04-25,rear light,2,walk-in\n1012,2026-04-29,inner tube,6,web shop\n",
+          "tool_call_id": "call_3"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 10 bells in April."
+        },
+        {
+          "role": "user",
+          "content": "Now open notes.md. Does the price of helmets change soon?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_4",
+              "name": "read_file",
+              "arguments": {
+                "path": "notes.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Notes for the team\n\n- From May 1, helmets go up to 49 euros. Every other price stays.\n- Schools and clubs get free delivery on orders above 100 euros.\n- The web shop is closed for maintenance on the first Sunday of each month.\n- Bells were out of stock until April 12. They are back now.\n",
+          "tool_call_id": "call_4"
+        },
+        {
+          "role": "assistant",
+          "content": "The price of helmets is set to increase to 49 euros from May 1."
+        },
+        {
+          "role": "user",
+          "content": "Now open returns.md. Can I return a helmet?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_5",
+              "name": "read_file",
+              "arguments": {
+                "path": "returns.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Returns\n\nUnused products can be returned within 30 days with the receipt. Helmets can only be returned unopened, for safety reasons. Refunds go to the original payment method within 5 working days. Schools and clubs can exchange sizes for free within 60 days.\n",
+          "tool_call_id": "call_5"
+        },
+        {
+          "role": "assistant",
+          "content": "Yes, you can return a helmet as long as it is unused and unopened."
+        },
+        {
+          "role": "user",
+          "content": "Now open suppliers.md. Who supplies the helmets, and how long does delivery take?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_6",
+              "name": "read_file",
+              "arguments": {
+                "path": "suppliers.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Suppliers\n\n| Product | Supplier | Delivery to the shop |\n| --- | --- | --- |\n| helmet | Casco Norte | 6 working days |\n| bell, kickstand | Ring & Ride | 3 working days |\n| lock | Fortis | 10 working days |\n| pump, inner tube | Aire | 4 working days |\n| lights | Lumen Works | 8 working days |\n",
+          "tool_call_id": "call_6"
+        },
+        {
+          "role": "assistant",
+          "content": "The helmets are supplied by Casco Norte and take 6 working days to deliver."
+        },
+        {
+          "role": "user",
+          "content": "Thanks. Before I order, remind me: what was my budget, and which helmet size did I need?"
+        },
+        {
+          "role": "assistant",
+          "content": "The budget for the helmets was 100 euros, and the helmet size needed was medium."
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "answer": "One helmet costs 45 euros.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                }
+              ],
+              "inputTokens": 281,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                }
+              ],
+              "inputTokens": 415,
+              "outputTokens": 9
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "answer": "Riverside School ordered 5 bells in March.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 448,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                }
+              ],
+              "inputTokens": 633,
+              "outputTokens": 12
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "answer": "Riverside School ordered 10 bells in April.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 669,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                }
+              ],
+              "inputTokens": 857,
+              "outputTokens": 13
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "answer": "The price of helmets is set to increase to 49 euros from May 1.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                }
+              ],
+              "inputTokens": 892,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 20
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                }
+              ],
+              "inputTokens": 804,
+              "outputTokens": 19
+            }
+          ]
+        },
+        {
+          "turn": 5,
+          "answer": "Yes, you can return a helmet as long as it is unused and unopened.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 20
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 27
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                }
+              ],
+              "inputTokens": 843,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 20
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 27
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                }
+              ],
+              "inputTokens": 713,
+              "outputTokens": 18
+            }
+          ]
+        },
+        {
+          "turn": 6,
+          "answer": "The helmets are supplied by Casco Norte and take 6 working days to deliver.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 20
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 27
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                }
+              ],
+              "inputTokens": 757,
+              "outputTokens": 22
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 20
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 27
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 21,
+                  "tokens": 30
+                },
+                {
+                  "kind": "tool",
+                  "ref": 22,
+                  "tokens": 89
+                }
+              ],
+              "inputTokens": 876,
+              "outputTokens": 18
+            }
+          ]
+        },
+        {
+          "turn": 7,
+          "answer": "The budget for the helmets was 100 euros, and the helmet size needed was medium.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 27
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 21,
+                  "tokens": 30
+                },
+                {
+                  "kind": "tool",
+                  "ref": 22,
+                  "tokens": 89
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 23,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 24,
+                  "tokens": 23
+                }
+              ],
+              "inputTokens": 700,
+              "outputTokens": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "clear_tool_results",
+      "outcome": "finished",
+      "seconds": 49.8,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, I am Ada from the Riverside school cycling club. I have 300 euros to spend, and every helmet I buy must be size S. To start, read prices.json: what does one helmet cost?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "read_file",
+              "arguments": {
+                "path": "prices.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"currency\": \"EUR\", \"prices\": {\"helmet\": 45, \"bell\": 8, \"lock\": 25, \"pump\": 19, \"front light\": 22, \"rear light\": 14, \"bottle cage\": 9, \"kickstand\": 17, \"inner tube\": 6, \"chain oil\": 7, \"saddle cover\": 12, \"phone mount\": 21}}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "One helmet costs 45 euros."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/march.csv. What did Riverside School order in March?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_2",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/march.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1001,2026-03-02,helmet,2,walk-in\n1002,2026-03-05,bell,5,Riverside School\n1003,2026-03-09,lock,1,walk-in\n1004,2026-03-14,helmet,1,web shop\n1005,2026-03-21,pump,2,walk-in\n1006,2026-03-28,front light,3,web shop\n",
+          "tool_call_id": "call_2"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 5 bells in March."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/april.csv. What did Riverside School order in April?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_3",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/april.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1007,2026-04-03,pump,3,walk-in\n1008,2026-04-11,lock,2,web shop\n1009,2026-04-17,helmet,4,Hill Street Club\n1010,2026-04-20,bell,10,Riverside School\n1011,2026-04-25,rear light,2,walk-in\n1012,2026-04-29,inner tube,6,web shop\n",
+          "tool_call_id": "call_3"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 10 bells in April."
+        },
+        {
+          "role": "user",
+          "content": "Now open notes.md. Does the price of helmets change soon?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_4",
+              "name": "read_file",
+              "arguments": {
+                "path": "notes.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Notes for the team\n\n- From May 1, helmets go up to 49 euros. Every other price stays.\n- Schools and clubs get free delivery on orders above 100 euros.\n- The web shop is closed for maintenance on the first Sunday of each month.\n- Bells were out of stock until April 12. They are back now.\n",
+          "tool_call_id": "call_4"
+        },
+        {
+          "role": "assistant",
+          "content": "The price of helmets will increase to 49 euros starting May 1."
+        },
+        {
+          "role": "user",
+          "content": "Now open returns.md. Can I return a helmet?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_5",
+              "name": "read_file",
+              "arguments": {
+                "path": "returns.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Returns\n\nUnused products can be returned within 30 days with the receipt. Helmets can only be returned unopened, for safety reasons. Refunds go to the original payment method within 5 working days. Schools and clubs can exchange sizes for free within 60 days.\n",
+          "tool_call_id": "call_5"
+        },
+        {
+          "role": "assistant",
+          "content": "Yes, you can return a helmet as long as it is unused and unopened."
+        },
+        {
+          "role": "user",
+          "content": "Now open suppliers.md. Who supplies the helmets, and how long does delivery take?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_6",
+              "name": "read_file",
+              "arguments": {
+                "path": "suppliers.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Suppliers\n\n| Product | Supplier | Delivery to the shop |\n| --- | --- | --- |\n| helmet | Casco Norte | 6 working days |\n| bell, kickstand | Ring & Ride | 3 working days |\n| lock | Fortis | 10 working days |\n| pump, inner tube | Aire | 4 working days |\n| lights | Lumen Works | 8 working days |\n",
+          "tool_call_id": "call_6"
+        },
+        {
+          "role": "assistant",
+          "content": "The helmets are supplied by Casco Norte and take 6 working days to deliver."
+        },
+        {
+          "role": "user",
+          "content": "Thanks. Before I order, remind me: what was my budget, and which helmet size did I need?"
+        },
+        {
+          "role": "assistant",
+          "content": "Your budget is 300 euros, and you need an S size helmet."
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "answer": "One helmet costs 45 euros.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                }
+              ],
+              "inputTokens": 281,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                }
+              ],
+              "inputTokens": 415,
+              "outputTokens": 9
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "answer": "Riverside School ordered 5 bells in March.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 448,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                }
+              ],
+              "inputTokens": 633,
+              "outputTokens": 12
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "answer": "Riverside School ordered 10 bells in April.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 669,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                }
+              ],
+              "inputTokens": 857,
+              "outputTokens": 13
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "answer": "The price of helmets will increase to 49 euros starting May 1.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                }
+              ],
+              "inputTokens": 892,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 2,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 6,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                }
+              ],
+              "inputTokens": 764,
+              "outputTokens": 17
+            }
+          ]
+        },
+        {
+          "turn": 5,
+          "answer": "Yes, you can return a helmet as long as it is unused and unopened.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 2,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 6,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                }
+              ],
+              "inputTokens": 801,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 2,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 6,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                }
+              ],
+              "inputTokens": 892,
+              "outputTokens": 18
+            }
+          ]
+        },
+        {
+          "turn": 6,
+          "answer": "The helmets are supplied by Casco Norte and take 6 working days to deliver.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 2,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 6,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 10,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                }
+              ],
+              "inputTokens": 790,
+              "outputTokens": 22
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 2,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 6,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 10,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 14,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 21,
+                  "tokens": 30
+                },
+                {
+                  "kind": "tool",
+                  "ref": 22,
+                  "tokens": 89
+                }
+              ],
+              "inputTokens": 840,
+              "outputTokens": 18
+            }
+          ]
+        },
+        {
+          "turn": 7,
+          "answer": "Your budget is 300 euros, and you need an S size helmet.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 2,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 6,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 10,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "cleared",
+                  "ref": 14,
+                  "tokens": 11
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 21,
+                  "tokens": 30
+                },
+                {
+                  "kind": "tool",
+                  "ref": 22,
+                  "tokens": 89
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 23,
+                  "tokens": 26
+                },
+                {
+                  "kind": "user",
+                  "ref": 24,
+                  "tokens": 23
+                }
+              ],
+              "inputTokens": 889,
+              "outputTokens": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "policy": "compaction",
+      "outcome": "finished",
+      "seconds": 64.4,
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, I am Ada from the Riverside school cycling club. I have 300 euros to spend, and every helmet I buy must be size S. To start, read prices.json: what does one helmet cost?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "read_file",
+              "arguments": {
+                "path": "prices.json"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"currency\": \"EUR\", \"prices\": {\"helmet\": 45, \"bell\": 8, \"lock\": 25, \"pump\": 19, \"front light\": 22, \"rear light\": 14, \"bottle cage\": 9, \"kickstand\": 17, \"inner tube\": 6, \"chain oil\": 7, \"saddle cover\": 12, \"phone mount\": 21}}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "One helmet costs 45 euros."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/march.csv. What did Riverside School order in March?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_2",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/march.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1001,2026-03-02,helmet,2,walk-in\n1002,2026-03-05,bell,5,Riverside School\n1003,2026-03-09,lock,1,walk-in\n1004,2026-03-14,helmet,1,web shop\n1005,2026-03-21,pump,2,walk-in\n1006,2026-03-28,front light,3,web shop\n",
+          "tool_call_id": "call_2"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 5 bells in March."
+        },
+        {
+          "role": "user",
+          "content": "Now open orders/april.csv. What did Riverside School order in April?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_3",
+              "name": "read_file",
+              "arguments": {
+                "path": "orders/april.csv"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "order_id,date,product,quantity,customer\n1007,2026-04-03,pump,3,walk-in\n1008,2026-04-11,lock,2,web shop\n1009,2026-04-17,helmet,4,Hill Street Club\n1010,2026-04-20,bell,10,Riverside School\n1011,2026-04-25,rear light,2,walk-in\n1012,2026-04-29,inner tube,6,web shop\n",
+          "tool_call_id": "call_3"
+        },
+        {
+          "role": "assistant",
+          "content": "Riverside School ordered 10 bells in April."
+        },
+        {
+          "role": "user",
+          "content": "Now open notes.md. Does the price of helmets change soon?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_4",
+              "name": "read_file",
+              "arguments": {
+                "path": "notes.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Notes for the team\n\n- From May 1, helmets go up to 49 euros. Every other price stays.\n- Schools and clubs get free delivery on orders above 100 euros.\n- The web shop is closed for maintenance on the first Sunday of each month.\n- Bells were out of stock until April 12. They are back now.\n",
+          "tool_call_id": "call_4"
+        },
+        {
+          "role": "assistant",
+          "content": "The price of helmets will increase to 49 euros starting May 1."
+        },
+        {
+          "role": "user",
+          "content": "Now open returns.md. Can I return a helmet?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_5",
+              "name": "read_file",
+              "arguments": {
+                "path": "returns.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Returns\n\nUnused products can be returned within 30 days with the receipt. Helmets can only be returned unopened, for safety reasons. Refunds go to the original payment method within 5 working days. Schools and clubs can exchange sizes for free within 60 days.\n",
+          "tool_call_id": "call_5"
+        },
+        {
+          "role": "assistant",
+          "content": "Yes, you can return a helmet within 30 days if it is unused and unopened. The refund will be sent to the original payment method within 5 working days."
+        },
+        {
+          "role": "user",
+          "content": "Now open suppliers.md. Who supplies the helmets, and how long does delivery take?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_6",
+              "name": "read_file",
+              "arguments": {
+                "path": "suppliers.md"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "# Suppliers\n\n| Product | Supplier | Delivery to the shop |\n| --- | --- | --- |\n| helmet | Casco Norte | 6 working days |\n| bell, kickstand | Ring & Ride | 3 working days |\n| lock | Fortis | 10 working days |\n| pump, inner tube | Aire | 4 working days |\n| lights | Lumen Works | 8 working days |\n",
+          "tool_call_id": "call_6"
+        },
+        {
+          "role": "assistant",
+          "content": "The helmets are supplied by Casco Norte and take 6 working days to deliver. Bells and kickstands are supplied by Ring & Ride and take 3 working days to deliver."
+        },
+        {
+          "role": "user",
+          "content": "Thanks. Before I order, remind me: what was my budget, and which helmet size did I need?"
+        },
+        {
+          "role": "assistant",
+          "content": "Your budget was 300 euros, and you needed helmets in size S."
+        }
+      ],
+      "turns": [
+        {
+          "turn": 1,
+          "answer": "One helmet costs 45 euros.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                }
+              ],
+              "inputTokens": 281,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                }
+              ],
+              "inputTokens": 415,
+              "outputTokens": 9
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "answer": "Riverside School ordered 5 bells in March.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 448,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                }
+              ],
+              "inputTokens": 633,
+              "outputTokens": 12
+            }
+          ]
+        },
+        {
+          "turn": 3,
+          "answer": "Riverside School ordered 10 bells in April.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                }
+              ],
+              "inputTokens": 669,
+              "outputTokens": 23
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                }
+              ],
+              "inputTokens": 857,
+              "outputTokens": 13
+            }
+          ]
+        },
+        {
+          "turn": 4,
+          "answer": "The price of helmets will increase to 49 euros starting May 1.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "user",
+                  "ref": 0,
+                  "tokens": 50
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 1,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 2,
+                  "tokens": 105
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 3,
+                  "tokens": 17
+                },
+                {
+                  "kind": "user",
+                  "ref": 4,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 5,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 6,
+                  "tokens": 154
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 7,
+                  "tokens": 20
+                },
+                {
+                  "kind": "user",
+                  "ref": 8,
+                  "tokens": 16
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 9,
+                  "tokens": 31
+                },
+                {
+                  "kind": "tool",
+                  "ref": 10,
+                  "tokens": 157
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 11,
+                  "tokens": 21
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 14
+                }
+              ],
+              "inputTokens": 892,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "summary",
+                  "text": "Summary of the conversation so far:\n- **Who the user is**: Ada from the Riverside school cycling club.  \n- **Facts and requirements**:  \n  - 300 euros to spend.  \n  - Every helmet must be size S.  \n- **What has been answered so far**:  \n  - One helmet costs 45 euros.  \n  - Riverside School ordered 5 bells in March.  \n  - Riverside School ordered 10 bells in April.",
+                  "tokens": 102
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                }
+              ],
+              "inputTokens": 460,
+              "outputTokens": 17
+            }
+          ]
+        },
+        {
+          "turn": 5,
+          "answer": "Yes, you can return a helmet within 30 days if it is unused and unopened. The refund will be sent to the original payment method within 5 working days.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "summary",
+                  "text": "Summary of the conversation so far:\n- **Who the user is**: Ada from the Riverside school cycling club.  \n- **Facts and requirements**:  \n  - 300 euros to spend.  \n  - Every helmet must be size S.  \n- **What has been answered so far**:  \n  - One helmet costs 45 euros.  \n  - Riverside School ordered 5 bells in March.  \n  - Riverside School ordered 10 bells in April.",
+                  "tokens": 102
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                }
+              ],
+              "inputTokens": 497,
+              "outputTokens": 21
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "summary",
+                  "text": "Summary of the conversation so far:\n- **Who the user is**: Ada from the Riverside school cycling club.  \n- **Facts and requirements**:  \n  - 300 euros to spend.  \n  - Every helmet must be size S.  \n- **What has been answered so far**:  \n  - One helmet costs 45 euros.  \n  - Riverside School ordered 5 bells in March.  \n  - Riverside School ordered 10 bells in April.",
+                  "tokens": 102
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                }
+              ],
+              "inputTokens": 588,
+              "outputTokens": 37
+            }
+          ]
+        },
+        {
+          "turn": 6,
+          "answer": "The helmets are supplied by Casco Norte and take 6 working days to deliver. Bells and kickstands are supplied by Ring & Ride and take 3 working days to deliver.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "summary",
+                  "text": "Summary of the conversation so far:\n- **Who the user is**: Ada from the Riverside school cycling club.  \n- **Facts and requirements**:  \n  - 300 euros to spend.  \n  - Every helmet must be size S.  \n- **What has been answered so far**:  \n  - One helmet costs 45 euros.  \n  - Riverside School ordered 5 bells in March.  \n  - Riverside School ordered 10 bells in April.",
+                  "tokens": 102
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 45
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                }
+              ],
+              "inputTokens": 651,
+              "outputTokens": 22
+            },
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "summary",
+                  "text": "Summary of the conversation so far:\n- **Who the user is**: Ada from the Riverside school cycling club.  \n- **Facts and requirements**:  \n  - 300 euros to spend.  \n  - Every helmet must be size S.  \n- **What has been answered so far**:  \n  - One helmet costs 45 euros.  \n  - Riverside School ordered 5 bells in March.  \n  - Riverside School ordered 10 bells in April.",
+                  "tokens": 102
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 45
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 21,
+                  "tokens": 30
+                },
+                {
+                  "kind": "tool",
+                  "ref": 22,
+                  "tokens": 89
+                }
+              ],
+              "inputTokens": 770,
+              "outputTokens": 38
+            }
+          ]
+        },
+        {
+          "turn": 7,
+          "answer": "Your budget was 300 euros, and you needed helmets in size S.",
+          "calls": [
+            {
+              "blocks": [
+                {
+                  "kind": "system",
+                  "tokens": 231
+                },
+                {
+                  "kind": "summary",
+                  "text": "Summary of the conversation so far:\n- **Who the user is**: Ada from the Riverside school cycling club.  \n- **Facts and requirements**:  \n  - 300 euros to spend.  \n  - Every helmet must be size S.  \n- **What has been answered so far**:  \n  - One helmet costs 45 euros.  \n  - Riverside School ordered 5 bells in March.  \n  - Riverside School ordered 10 bells in April.",
+                  "tokens": 102
+                },
+                {
+                  "kind": "user",
+                  "ref": 12,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 13,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 14,
+                  "tokens": 80
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 15,
+                  "tokens": 25
+                },
+                {
+                  "kind": "user",
+                  "ref": 16,
+                  "tokens": 12
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 17,
+                  "tokens": 29
+                },
+                {
+                  "kind": "tool",
+                  "ref": 18,
+                  "tokens": 62
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 19,
+                  "tokens": 45
+                },
+                {
+                  "kind": "user",
+                  "ref": 20,
+                  "tokens": 18
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 21,
+                  "tokens": 30
+                },
+                {
+                  "kind": "tool",
+                  "ref": 22,
+                  "tokens": 89
+                },
+                {
+                  "kind": "assistant",
+                  "ref": 23,
+                  "tokens": 46
+                },
+                {
+                  "kind": "user",
+                  "ref": 24,
+                  "tokens": 23
+                }
+              ],
+              "inputTokens": 839,
+              "outputTokens": 18
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "visits": {
+    "withoutMemory": {
+      "system": "You are the assistant of the Corner Bike Shop. When a question names a file, call the read_file tool first, every time: never answer about a file from memory, and never say that you will check. Answer in one or two short sentences.",
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, it is Ada again. What was my budget, and which helmet size did I need?"
+        },
+        {
+          "role": "assistant",
+          "content": "I cannot recall your budget or helmet size. Please provide that information so I can assist you further."
+        }
+      ],
+      "answer": "I cannot recall your budget or helmet size. Please provide that information so I can assist you further.",
+      "memoryAfter": ""
+    },
+    "first": {
+      "system": "You are the assistant of the Corner Bike Shop. When a question names a file, call the read_file tool first, every time: never answer about a file from memory, and never say that you will check. Answer in one or two short sentences.",
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, I am Ada from the Riverside school cycling club. I have 300 euros to spend, and every helmet I buy must be size S. Please remember that for my next visit."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "remember",
+              "arguments": {
+                "note": "Ada from the Riverside school cycling club has 300 euros to spend and every helmet she buys must be size S."
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "Saved.",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "The note has been saved. Let me know if you need anything else!"
+        }
+      ],
+      "answer": "The note has been saved. Let me know if you need anything else!",
+      "memoryAfter": "- Ada from the Riverside school cycling club has 300 euros to spend and every helmet she buys must be size S.\n"
+    },
+    "second": {
+      "system": "You are the assistant of the Corner Bike Shop. When a question names a file, call the read_file tool first, every time: never answer about a file from memory, and never say that you will check. Answer in one or two short sentences.\n\nNotes you saved in earlier conversations:\n- Ada from the Riverside school cycling club has 300 euros to spend and every helmet she buys must be size S.\n",
+      "transcript": [
+        {
+          "role": "user",
+          "content": "Hi, it is Ada again. What was my budget, and which helmet size did I need?"
+        },
+        {
+          "role": "assistant",
+          "content": "The budget you had was 300 euros, and you needed a helmet size S."
+        }
+      ],
+      "answer": "The budget you had was 300 euros, and you needed a helmet size S.",
+      "memoryAfter": "- Ada from the Riverside school cycling club has 300 euros to spend and every helmet she buys must be size S.\n"
+    }
+  }
+}

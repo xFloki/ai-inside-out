@@ -1,0 +1,351 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "hardware": "4 CPU cores, no GPU",
+  "decoding": "greedy (temperature 0)",
+  "scenarios": [
+    {
+      "id": "single_call",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "What is the weather in Tokyo?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Tokyo"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"city\": \"Tokyo\", \"temperature\": 11, \"unit\": \"celsius\", \"sky\": \"cloudy\"}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "The current temperature in Tokyo is 11°C, and the sky is cloudy."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call>",
+          "stop_reason": "tool_use",
+          "input_tokens": 277,
+          "output_tokens": 21,
+          "seconds": 5.0
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Tokyo?<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Tokyo\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"city\": \"Tokyo\", \"temperature\": 11, \"unit\": \"celsius\", \"sky\": \"cloudy\"}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "The current temperature in Tokyo is 11°C, and the sky is cloudy.",
+          "stop_reason": "end",
+          "input_tokens": 338,
+          "output_tokens": 18,
+          "seconds": 2.4
+        }
+      ]
+    },
+    {
+      "id": "optional_argument",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "What's the temperature in Sydney in Fahrenheit?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Sydney",
+                "unit": "fahrenheit"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"city\": \"Sydney\", \"temperature\": 75.2, \"unit\": \"fahrenheit\", \"sky\": \"sunny\"}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "The temperature in Sydney is 75.2°F, and it's currently sunny."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat's the temperature in Sydney in Fahrenheit?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Sydney\", \"unit\": \"fahrenheit\"}}\n</tool_call>",
+          "stop_reason": "tool_use",
+          "input_tokens": 279,
+          "output_tokens": 28,
+          "seconds": 3.5
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat's the temperature in Sydney in Fahrenheit?<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Sydney\", \"unit\": \"fahrenheit\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"city\": \"Sydney\", \"temperature\": 75.2, \"unit\": \"fahrenheit\", \"sky\": \"sunny\"}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "The temperature in Sydney is 75.2°F, and it's currently sunny.",
+          "stop_reason": "end",
+          "input_tokens": 349,
+          "output_tokens": 19,
+          "seconds": 2.2
+        }
+      ]
+    },
+    {
+      "id": "two_calls",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "What is the weather in Paris, and what is 7 * 9 / 5 + 32?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Paris"
+              }
+            },
+            {
+              "id": "call_2",
+              "name": "calculate",
+              "arguments": {
+                "expression": "7 * 9 / 5 + 32"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"city\": \"Paris\", \"temperature\": 7, \"unit\": \"celsius\", \"sky\": \"light rain\"}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "tool",
+          "content": "{\"expression\": \"7 * 9 / 5 + 32\", \"result\": 44.6}",
+          "tool_call_id": "call_2"
+        },
+        {
+          "role": "assistant",
+          "content": "The weather in Paris is 7°C with light rain, and the result of the expression $7 * 9 / 5 + 32$ is 44.6."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and what is 7 * 9 / 5 + 32?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"calculate\", \"arguments\": {\"expression\": \"7 * 9 / 5 + 32\"}}\n</tool_call>",
+          "stop_reason": "tool_use",
+          "input_tokens": 293,
+          "output_tokens": 49,
+          "seconds": 4.8
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Paris, and what is 7 * 9 / 5 + 32?<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Paris\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"calculate\", \"arguments\": {\"expression\": \"7 * 9 / 5 + 32\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"city\": \"Paris\", \"temperature\": 7, \"unit\": \"celsius\", \"sky\": \"light rain\"}\n</tool_response>\n<tool_response>\n{\"expression\": \"7 * 9 / 5 + 32\", \"result\": 44.6}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "The weather in Paris is 7°C with light rain, and the result of the expression $7 * 9 / 5 + 32$ is 44.6.",
+          "stop_reason": "end",
+          "input_tokens": 409,
+          "output_tokens": 39,
+          "seconds": 4.1
+        }
+      ]
+    },
+    {
+      "id": "tool_error",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "What is the weather in Atlantis?"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Atlantis"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"error\": \"no weather data for 'Atlantis'. Known cities: Cairo, Lima, Oslo, Paris, Sydney, Tokyo\"}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "assistant",
+          "content": "There is no weather data for Atlantis. Known cities include Cairo, Lima, Oslo, Paris, Sydney, and Tokyo."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Atlantis?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Atlantis\"}}\n</tool_call>",
+          "stop_reason": "tool_use",
+          "input_tokens": 277,
+          "output_tokens": 21,
+          "seconds": 2.4
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the weather in Atlantis?<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Atlantis\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"error\": \"no weather data for 'Atlantis'. Known cities: Cairo, Lima, Oslo, Paris, Sydney, Tokyo\"}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "There is no weather data for Atlantis. Known cities include Cairo, Lima, Oslo, Paris, Sydney, and Tokyo.",
+          "stop_reason": "end",
+          "input_tokens": 337,
+          "output_tokens": 25,
+          "seconds": 3.0
+        }
+      ]
+    },
+    {
+      "id": "no_tool",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "What is the capital of France?"
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of France is Paris."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "The capital of France is Paris.",
+          "stop_reason": "end",
+          "input_tokens": 277,
+          "output_tokens": 8,
+          "seconds": 1.3
+        }
+      ]
+    },
+    {
+      "id": "missed_call",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "How many degrees warmer is Cairo than Oslo right now?"
+        },
+        {
+          "role": "assistant",
+          "content": "I cannot determine the answer to this question without access to current weather data for both Cairo and Oslo."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nHow many degrees warmer is Cairo than Oslo right now?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "I cannot determine the answer to this question without access to current weather data for both Cairo and Oslo.",
+          "stop_reason": "end",
+          "input_tokens": 281,
+          "output_tokens": 21,
+          "seconds": 2.8
+        }
+      ]
+    },
+    {
+      "id": "clearer_question",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise assistant. Use the tools when they help. Answer in one sentence."
+        },
+        {
+          "role": "user",
+          "content": "Look up the weather in Cairo and in Oslo, then tell me how many degrees warmer Cairo is."
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Cairo"
+              }
+            },
+            {
+              "id": "call_2",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Oslo"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "content": "{\"city\": \"Cairo\", \"temperature\": 31, \"unit\": \"celsius\", \"sky\": \"clear\"}",
+          "tool_call_id": "call_1"
+        },
+        {
+          "role": "tool",
+          "content": "{\"city\": \"Oslo\", \"temperature\": -4, \"unit\": \"celsius\", \"sky\": \"snow\"}",
+          "tool_call_id": "call_2"
+        },
+        {
+          "role": "assistant",
+          "content": "Cairo is 35 degrees warmer than Oslo."
+        }
+      ],
+      "calls": [
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nLook up the weather in Cairo and in Oslo, then tell me how many degrees warmer Cairo is.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Oslo\"}}\n</tool_call>",
+          "stop_reason": "tool_use",
+          "input_tokens": 290,
+          "output_tokens": 42,
+          "seconds": 5.4
+        },
+        {
+          "prompt": "<|im_start|>system\nYou are a concise assistant. Use the tools when they help. Answer in one sentence.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get the current temperature and sky conditions for a city.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}, \"unit\": {\"type\": \"string\", \"enum\": [\"celsius\", \"fahrenheit\"]}}, \"required\": [\"city\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"calculate\", \"description\": \"Evaluate an arithmetic expression such as \\\"(31 - 4) * 2\\\". Supports + - * / ** and parentheses.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"expression\": {\"type\": \"string\"}}, \"required\": [\"expression\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nLook up the weather in Cairo and in Oslo, then tell me how many degrees warmer Cairo is.<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Cairo\"}}\n</tool_call>\n<tool_call>\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Oslo\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"city\": \"Cairo\", \"temperature\": 31, \"unit\": \"celsius\", \"sky\": \"clear\"}\n</tool_response>\n<tool_response>\n{\"city\": \"Oslo\", \"temperature\": -4, \"unit\": \"celsius\", \"sky\": \"snow\"}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+          "output": "Cairo is 35 degrees warmer than Oslo.",
+          "stop_reason": "end",
+          "input_tokens": 401,
+          "output_tokens": 12,
+          "seconds": 2.4
+        }
+      ]
+    }
+  ]
+}
