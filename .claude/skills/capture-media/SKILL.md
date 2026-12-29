@@ -21,12 +21,22 @@ every machine.
 ## Capture
 
 ```bash
-pnpm capture <lessonId>            # every registered scene of the lesson
+pnpm capture <lessonId>                       # the first capturable piece on the page
+pnpm capture <lessonId> --piece <pieceId>     # one piece by its id
+pnpm capture <lessonId> --all-pieces          # every capturable piece
 ```
 
-Output goes to `web/public/media/<lessonId>/`: `<piece>.gif`, `<piece>.mp4` and `<piece>.png`
-(the poster frame). Options and the exact file names are documented in `web/scripts/capture.mjs`
-and `web/AGENTS.md`.
+Output: `web/public/media/<lessonId>/<pieceId>.gif`, `.mp4` (1280×720) and `.png` (the poster
+frame). A scene longer than 8 seconds is played faster to fit, never cut; use `--from` and `--to`
+to film only the part that shows the mechanism, and `--poster <s>` to choose the poster frame.
+All options, the capture contract and troubleshooting are in `web/scripts/README.md`.
+
+The script seeks back to three moments after filming and warns if a picture changed. That
+warning means the scene is not a pure function of its time (a timer, `Math.random()`, a CSS
+transition on a data mark, or state kept between seeks): fix the scene, do not ignore it.
+
+If another agent is working in the same checkout, give the run its own build folder:
+`AIO_DIST=/tmp/<name>/dist pnpm capture <lessonId>`.
 
 ## Check what you captured
 
