@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**49 of 78 lessons** have their interactive page (16 of them passed the full review loop), and 55 have runnable code and tests. Lessons not built yet are listed as planned.
+**54 of 78 lessons** have their interactive page (20 of them passed the full review loop), and 58 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -161,12 +161,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(2/5)</sub></summary>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(4/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | [code](lessons/m06_working_with_llms/l01_prompting/) |
-| ◐ | ★ Structured output | JSON schemas and constrained decoding. | planned | [code](lessons/m06_working_with_llms/l02_structured_output/) |
+| ● | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting/) | [code](lessons/m06_working_with_llms/l01_prompting/) |
+| ● | ★ Structured output | JSON schemas and constrained decoding. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/structured-output/) | [code](lessons/m06_working_with_llms/l02_structured_output/) |
 | ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l03_context_engineering/) |
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l04_tool_use/) |
 | ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
@@ -219,14 +219,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(0/3)</sub></summary>
+<details open>
+<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(3/3)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | ★ Q-learning | States, actions, rewards and exploration. | planned | planned |
-| ○ | Policy gradients | REINFORCE and actor-critic. | planned | planned |
-| ○ | Search and self-play | MCTS and self-play, from AlphaGo to RL for language models. | planned | planned |
+| ● | ★ Q-learning | States, actions, rewards and exploration. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/q-learning/) | [code](lessons/m10_reinforcement_learning/l01_q_learning/) |
+| ● | Policy gradients | REINFORCE and actor-critic. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/policy-gradients/) | [code](lessons/m10_reinforcement_learning/l02_policy_gradients/) |
+| ● | Search and self-play | MCTS and self-play, from AlphaGo to RL for language models. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/search-and-self-play/) | [code](lessons/m10_reinforcement_learning/l03_search_and_self_play/) |
 
 </details>
 
