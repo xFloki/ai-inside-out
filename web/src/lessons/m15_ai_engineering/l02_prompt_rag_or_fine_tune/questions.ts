@@ -17,7 +17,7 @@ export default defineQuestions([
     ],
     answer: 0,
     explain:
-      'A style that must hold on every request is a habit, and habits belong in the weights. Training with the retrieved documents in the prompt keeps the model reading them; without that, our fine-tune copied the wrong retrieved fact.',
+      'A style that must hold on every request is a habit, and habits belong in the weights. Training with the retrieved documents in the prompt keeps the model reading them; our first fine-tune, trained without them, often copied the wrong retrieved fact.',
   },
   {
     type: 'choice',

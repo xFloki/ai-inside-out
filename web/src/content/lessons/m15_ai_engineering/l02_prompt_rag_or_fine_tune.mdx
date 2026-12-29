@@ -7,7 +7,7 @@ block: B09
 level: core
 prerequisites:
   [m06_working_with_llms/l01_prompting, m07_rag/l01_rag_from_scratch, m05_llms/l03_fine_tuning_lora]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -99,8 +99,8 @@ The same <Term id="lora">LoRA</Term> as in <LessonLink id="m05_llms/l03_fine_tun
   <Formula
     tex={String.raw`h = \kparam{W_0}x + \tfrac{\alpha}{r}\,\kparam{B}\kparam{A}\,x`}
     legend={[
-      { kind: 'param', symbol: 'W_0', text: 'frozen weights of one projection; α = 16' },
-      { kind: 'param', symbol: 'B\\,A', text: 'the two thin matrices, rank r = 8, the only ones trained' },
+      { kind: 'param', symbol: 'W_0', text: 'frozen weights of one projection' },
+      { kind: 'param', symbol: 'B\\,A', text: 'the two thin matrices, rank r = 8, scaled by α/r = 2, the only ones trained' },
     ]}
   />
   <CodeFromRepo file="lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/methods.py" region="lora" />
@@ -136,7 +136,7 @@ The surprise is fine-tune plus RAG. With the new facts in its prompt, it gave th
 
 ### What the fine-tune broke
 
-Before any fine-tune the model answers all 20 of our questions about the world, such as "What is the capital of France?". After it, 6 of 20. It answers in the shop's JSON and moves the shop into the answers: "The capital of France is Lake Mirren." Thirty examples, eight passes and a loss near zero taught it one thing, which it now does everywhere. This is often called catastrophic forgetting; here it is closer to <Term id="overfitting">overfitting</Term>, since the old knowledge is still in the frozen weights.
+Before any fine-tune the model answers all 20 of our questions about the world, such as "What is the capital of France?". After it, 6 of 20. It answers in the shop's JSON and moves the shop into the answers: "The capital of France is Lake Mirren." Thirty examples and eight passes taught it one thing, which it does everywhere. This is called catastrophic forgetting. With LoRA it can be undone: the old weights are still there, frozen, and removing the adapters brings them back.
 
 So we trained a careful fine-tune from the base model again. It sees the 30 questions twice, once alone and once with the three retrieved facts in the prompt, plus 30 other questions about the world with the base model's own answers, for four passes, in 367 seconds.
 
@@ -261,7 +261,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
     'Better facts',
   ]}
   answer={1}
-  explain="With retrieval, the fine-tuned model wrote the house format in 60 of 60 replies with 96 prompt tokens; RAG with full instructions managed 46 of 60 with 148. Train it with the retrieved facts in the prompt, or it reads them worse: 14 of 30 in the new wording, against 24."
+  explain="With retrieval, the fine-tuned model wrote the house format in 60 of 60 replies with 96 prompt tokens; RAG with full instructions managed 46 of 60 with 148. The careful recipe, which trained with the retrieved facts in the prompt, got 24 of 30 in the new wording; the first fine-tune, trained without them, got 14."
   explanations={[
     'The small model with full instructions broke the format in 14 of 60 RAG replies.',
     '',
@@ -297,8 +297,8 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
 
   <Fragment slot="solution">
     Add the wordings as extra `(messages, answer)` pairs with the same `training_target(fact)`. Then
-    compare, per fact, the `right` field of the `fine_tune` rows with wording `paraphrase` in
-    `helpdesk.json`, before and after. We have not run it: the published
+    copy `helpdesk.json` aside, run `record --fresh` and `export`, and compare, per fact, the
+    `right` field of the `fine_tune` rows with wording `paraphrase` in the two files. We have not run it: the published
     results say that more wordings help the facts they cover, so expect most of the gain on those ten.
 
   </Fragment>
