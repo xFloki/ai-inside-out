@@ -90,7 +90,7 @@
     <Legend
       items={[
         { kind: 'vector', label: 'key and value as before' },
-        { kind: 'grad', label: 'different now' },
+        { kind: 'neutral', label: 'different now' },
         { kind: 'token', label: 'a new letter' },
       ]}
     />
@@ -106,13 +106,12 @@
       label="to read"
       value={gpt ? `${after.length - kept}` : '–'}
       hint="letters, from the line on"
-      kind="token"
     />
     <Goal
       id="read-five-again"
       label="Edit the text so that exactly 5 letters have to be read."
       met={gpt !== null && after.length - kept === 5}
-      success="Only the place of the first difference counts, not how much you changed after it."
+      success="Everything from the first difference to the end is read again, whether you changed it or not."
     />
   {/snippet}
 
@@ -148,22 +147,30 @@
   .cell {
     height: 1.4rem;
     border-radius: 3px;
-    background: var(--c-grad);
-    opacity: 0.8;
+    outline: 1px dashed var(--c-neutral);
+    outline-offset: -1px;
+    background: color-mix(in srgb, var(--c-neutral) 35%, transparent);
   }
   .cell.is-same {
+    outline: 0;
     background: var(--c-vector);
-    opacity: 1;
   }
   .cell.is-new {
+    outline: 0;
     background: var(--c-token);
-    opacity: 1;
   }
   .cell.is-none {
-    background: var(--surface-sunk);
+    visibility: hidden;
   }
   .is-cut {
-    box-shadow: -2px 0 0 0 var(--c-token);
+    position: relative;
+  }
+  .is-cut::before {
+    content: '';
+    position: absolute;
+    inset: -3px auto -3px -2px;
+    width: 2px;
+    background: var(--text);
   }
   .loading {
     margin: 0;

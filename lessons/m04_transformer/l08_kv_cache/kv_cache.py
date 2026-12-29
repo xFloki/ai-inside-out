@@ -62,15 +62,21 @@ def is_future(n_new: int, n_all: int) -> np.ndarray:
     return np.triu(np.ones((n_new, n_all), dtype=bool), k=n_all - n_new + 1)
 
 
-def read(p: Params, new_ids: list[int], cache: Cache, n_head: int) -> np.ndarray:
-    """Read tokens the cache has not seen, and add them to it. Logits after the last: (V,)."""
-    start = len(cache[0]["k"])  # the first new token continues where the cache ends
-    x = p["wte.weight"][new_ids] + p["wpe.weight"][start : start + len(new_ids)]  # (N, C)
+# region: read
+def read(p: Params, new: list, cache: Cache, n_head: int):
+    """Read new tokens into the cache. Logits after the last."""
+    start = len(cache[0]["k"])  # tokens already read
+    places = p["wpe.weight"][start : start + len(new)]
+    x = p["wte.weight"][new] + places  # (N, C)
     for i, stored in enumerate(cache):
         h = f"blocks.{i}"
-        x = x + attend(layer_norm(x, p, f"{h}.ln1"), stored, p, f"{h}.attn", n_head)
+        normed = layer_norm(x, p, f"{h}.ln1")
+        x = x + attend(normed, stored, p, f"{h}.attn", n_head)
         x = x + mlp(layer_norm(x, p, f"{h}.ln2"), p, f"{h}.mlp")
-    return unembed(x[-1:], p)[0]
+    return unembed(x[-1:], p)[0]  # (V,)
+
+
+# endregion
 
 
 # region: generate

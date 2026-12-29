@@ -66,11 +66,21 @@ def next_token(model, ids, cache=None):
     with torch.no_grad():
         out = model(
             torch.tensor([ids]),
-            past_key_values=cache,
+            cache=cache,  # past_key_values in older versions
             use_cache=cache is not None,
             logits_to_keep=1,
         )
     return int(out.logits[0, -1].argmax())
+
+
+def write(model, prompt: list, n_new: int) -> list:
+    from transformers import DynamicCache
+
+    cache = DynamicCache()  # it fills up as tokens are read
+    written = [next_token(model, prompt, cache)]
+    while len(written) < n_new:
+        written.append(next_token(model, written[-1:], cache))
+    return written
 
 
 # endregion

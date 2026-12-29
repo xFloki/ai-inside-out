@@ -31,6 +31,9 @@
 
   const now = $derived(turns[tl.step]);
   const longest = $derived(Math.max(1, ...turns.map((turn) => turn.tokens)));
+  /** Nothing is cached before the first question: both ways do the same work there. */
+  const wait = (turn: Turn) =>
+    keep || turn.new_tokens === turn.tokens ? turn.read_new_s : turn.read_all_s;
   const read = (turn: Turn) => (keep ? turn.new_tokens : turn.tokens);
 </script>
 
@@ -57,14 +60,14 @@
               ></span>
               <span class="new" style:width={`${(read(turn) / longest) * 100}%`}></span>
             </span>
-            <span class="count">reads {read(turn)}</span>
+            <span class="count">reads {read(turn)}<br />kept {turn.tokens - read(turn)}</span>
           </li>
         {/each}
       </ol>
       <Legend
         items={[
           { kind: 'token', label: 'tokens read in this turn' },
-          { kind: 'neutral', label: 'tokens kept in the cache' },
+          { kind: 'vector', label: 'tokens kept in the cache' },
         ]}
       />
     {/snippet}
@@ -76,7 +79,7 @@
   {#snippet readout()}
     <Readout
       label="wait for the first token"
-      value={now ? `${fmt(keep ? now.read_new_s : now.read_all_s, 2)} s` : '–'}
+      value={now ? `${fmt(wait(now), 2)} s` : '–'}
       kind="token"
     />
     <Readout label="each token after it" value={now ? `${fmt(now.step_s, 2)} s` : '–'} />
@@ -112,13 +115,15 @@
   li.is-now {
     color: var(--text);
   }
-  li.is-later .bar,
-  li.is-later .count {
+  li.is-later .count,
+  li.is-later .bar > span {
     visibility: hidden;
   }
   .bar {
     display: flex;
     height: 0.9rem;
+    background: var(--surface-sunk);
+    border-radius: 2px;
   }
   .new {
     min-width: 3px;
@@ -126,9 +131,12 @@
     border-radius: 2px;
   }
   .old {
-    background: var(--c-neutral);
-    opacity: 0.5;
+    background: var(--c-vector);
+    opacity: 0.8;
     border-radius: 2px;
+  }
+  .question {
+    font-family: var(--font-body);
   }
   .count {
     font-family: var(--font-mono);

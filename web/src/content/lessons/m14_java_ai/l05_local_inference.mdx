@@ -109,7 +109,7 @@ The token picks one row of the first array, and its position picks a row of a se
 </Fragment>
 </WalkStep>
 <WalkStep title="Keep what will be needed again">
-Attention compares the new token's _query_ with the _key_ of every earlier token, and collects their _values_. A token only looks at earlier tokens, never at later ones (the <LessonLink id="m04_transformer/l02_self_attention">causal mask</LessonLink>). So its key and value stay the same when more text follows, and the program keeps them in a list. This list is the <Term id="kv-cache">KV cache</Term>. Without it, the program has to read the whole text again for every character.
+Attention compares the new token's _query_ with the _key_ of every earlier token, and collects their _values_. A token only looks at earlier tokens, never at later ones (the <LessonLink id="m04_transformer/l02_self_attention">causal mask</LessonLink>). So its key and value stay the same when more text follows, and the program keeps them in a list. This list is the <Term id="kv-cache">KV cache</Term>. Without it, the program has to read the whole text again for every character. <LessonLink id="m04_transformer/l08_kv_cache">The KV cache</LessonLink> shows what happens to it when you edit the text.
 
 <Fragment slot="visual">
 

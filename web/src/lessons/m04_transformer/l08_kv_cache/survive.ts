@@ -7,7 +7,7 @@
 import type { GPT } from '@lessons/m04_transformer/_shared/gpt';
 
 export const LESSON = 'm04_transformer/l08_kv_cache';
-/** Rounding can move the last digits; a real change is thousands of times larger. */
+/** Rounding moves the last digits. The smallest real change found, over every one-letter edit, is 4e-4. */
 const TOLERANCE = 1e-4;
 
 /** The vectors that enter every block at every position, for one text read from scratch. */

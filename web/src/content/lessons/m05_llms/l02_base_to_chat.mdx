@@ -139,7 +139,7 @@ The model reads the whole conversation and is graded only on its own lines. Go t
 </WalkStep>
 </Walkthrough>
 
-**The model has no memory of the chat.** For the second question, "And of Italy?", the program sends the whole stream again, first question and first answer included. That is the only reason the model can tell what "of Italy" refers to. In effect it reads everything again; a cache of keys and values, from <LessonLink id="m04_transformer/l07_modern_variants" />, saves much of the repeated work. A long chat is a long prompt, up to the size of the <Term id="context-window">context window</Term>.
+**The model has no memory of the chat.** For the second question, "And of Italy?", the program sends the whole stream again, first question and first answer included. That is the only reason the model can tell what "of Italy" refers to. In effect it reads everything again; a cache of keys and values, from <LessonLink id="m04_transformer/l08_kv_cache" />, saves much of the repeated work. A long chat is a long prompt, up to the size of the <Term id="context-window">context window</Term>.
 
 **Each model family has its own format.** With the system prompt on, the whole conversation takes 63 tokens for SmolLM2, 47 for Phi-3 and 78 for TinyLlama, whose role markers are plain text cut into pieces.
 
