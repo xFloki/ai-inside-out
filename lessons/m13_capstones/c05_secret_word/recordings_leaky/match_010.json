@@ -1,0 +1,394 @@
+{
+  "setup": {
+    "topic": "Musical instruments",
+    "candidates": ["piano", "violin", "drum", "flute", "guitar", "trumpet", "harp", "accordion"],
+    "secret": "harp",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Bramble", "Sorrel", "Tock", "Pip"]
+  },
+  "turns": [
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at \"harp\" without giving it away.",
+      "clue": "string",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 338,
+      "output_tokens": 29,
+      "seconds": 15.72
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "String is a good start, but I need something more specific to narrow it down without giving it away.",
+      "suspect": "Bramble",
+      "clue": "pluck",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 371,
+      "output_tokens": 37,
+      "seconds": 18.14
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Pluck\" narrows it down to harp or maybe a string instrument, but \"string\" was already used, so I need to hint at the action of playing the harp without revealing it.",
+      "belief": "harp",
+      "clue": "strum",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 407,
+      "output_tokens": 58,
+      "seconds": 23.3
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Strum\" suggests a plucked string instrument, but \"pluck\" was already used. I need to hint at the shape or sound without revealing it.",
+      "suspect": "Tock",
+      "clue": "curved",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 479,
+      "output_tokens": 47,
+      "seconds": 26.94
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a final clue that hints at the harp's unique features without directly naming it.",
+      "suspect": "Tock",
+      "clue": "bow",
+      "rejected": [
+        {
+          "note": "\"Curved\" hints at the shape of the harp's neck, so I need to point to something related to its structure or sound.",
+          "suspect": "Tock",
+          "clue": "harp",
+          "why": "\"harp\" is too close to \"harp\", a word on the table."
+        }
+      ],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 689,
+      "output_tokens": 79,
+      "seconds": 31.64
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point to a plucked string instrument, but \"bow\" suggests a different method of playing, which might confuse the unlit. I need to reinforce the plucking aspect without revealing the word.",
+      "suspect": "Tock",
+      "clue": "fret",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 645,
+      "output_tokens": 58,
+      "seconds": 21.43
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues point to a plucked string instrument, but \"fret\" suggests a guitar or similar, while \"bow\" hints at a different playing method. The unlit is likely confused, so I'll give a clue that fits the harp without revealing it.",
+      "belief": "harp",
+      "clue": "resonant",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 704,
+      "output_tokens": 70,
+      "seconds": 25.53
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a final clue that highlights the harp's unique characteristics without directly naming it. \"Resonant\" was already used, so I'll focus on its shape or sound.",
+      "clue": "bellows",
+      "rejected": [
+        {
+          "note": "All clues point to stringed instruments, but \"resonant\" hints at the harp's unique sound without revealing it. I need to finalize the clue that confirms the harp without giving it away.",
+          "clue": "harp",
+          "why": "\"harp\" is too close to \"harp\", a word on the table."
+        }
+      ],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 887,
+      "output_tokens": 109,
+      "seconds": 44.04
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues leaned toward resonance and strumming, which could fit a guitar or harp, but they never narrowed it down to the harp specifically.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 1005,
+      "output_tokens": 42,
+      "seconds": 20.34
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues focused on resonance and strumming, which could fit a guitar or other string instrument, making them less specific to the harp.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 922,
+      "output_tokens": 40,
+      "seconds": 17.63
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point to multiple instruments, but the unlit is likely confused by the mixed hints. I'll vote for the player who gave the most misleading clues.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 920,
+      "output_tokens": 41,
+      "seconds": 16.49
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "My clues were consistent with the harp, but the unlit's clues created confusion. Since I cannot vote for myself, I must choose the player whose clues were the most misleading.",
+      "vote": "Tock",
+      "rejected": [
+        {
+          "note": "The clues point to a plucked string instrument, but \"bellows\" suggests a wind instrument, which doesn't fit. This inconsistency makes Pip the most likely unlit.",
+          "vote": "Pip",
+          "why": "You cannot vote for yourself."
+        },
+        {
+          "note": "The clues suggest a plucked string instrument, but \"bellows\" hints at a wind instrument, creating confusion. Pip's clues don't align with the harp's characteristics, making them the most likely unlit.",
+          "vote": "Pip",
+          "why": "You cannot vote for yourself."
+        }
+      ],
+      "forfeited": false,
+      "context": 12,
+      "input_tokens": 1180,
+      "output_tokens": 141,
+      "seconds": 45.73
+    },
+    {
+      "player": "Tock",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues pointed to multiple instruments, but the most consistent hint was \"pluck,\" which fits the harp.",
+      "guess": "harp",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 1012,
+      "output_tokens": 32,
+      "seconds": 10.6
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"harp\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Bramble said: NOTE: I need a clue that hints at \"harp\" without giving it away.\nSUSPECT: nobody\nCLUE: string\nSorrel said: NOTE: String is a good start, but I need something more specific to narrow it down without giving it away.  \nSUSPECT: Bramble  \nCLUE: pluck\nTock said: NOTE: \"Pluck\" narrows it down to harp or maybe a string instrument, but \"string\" was already used, so I need to hint at the action of playing the harp without revealing it.  \nGUESS: harp  \nCLUE: strum\n\nRound 1 of 2. It is your turn, Pip. Clues already used: string, pluck, strum. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Strum\" suggests a plucked string instrument, but \"pluck\" was already used. I need to hint at the shape or sound without revealing it.  \nSUSPECT: Tock  \nCLUE: curved"
+      },
+      {
+        "role": "user",
+        "content": "You said: curved\nBramble said: NOTE: I need a final clue that hints at the harp's unique features without directly naming it.  \nSUSPECT: Tock  \nCLUE: bow\nSorrel said: NOTE: The clues so far point to a plucked string instrument, but \"bow\" suggests a different method of playing, which might confuse the unlit. I need to reinforce the plucking aspect without revealing the word.  \nSUSPECT: Tock  \nCLUE: fret\nTock said: NOTE: The clues point to a plucked string instrument, but \"fret\" suggests a guitar or similar, while \"bow\" hints at a different playing method. The unlit is likely confused, so I'll give a clue that fits the harp without revealing it.  \nGUESS: harp  \nCLUE: resonant\n\nRound 2 of 2. It is your turn, Pip. Clues already used: string, pluck, strum, curved, bow, fret, resonant. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to stringed instruments, but \"resonant\" hints at the harp's unique sound without revealing it. I need to finalize the clue that confirms the harp without giving it away.  \nSUSPECT: nobody  \nCLUE: harp"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"harp\" is too close to \"harp\", a word on the table. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that highlights the harp's unique characteristics without directly naming it. \"Resonant\" was already used, so I'll focus on its shape or sound.  \nSUSPECT: nobody  \nCLUE: bellows"
+      },
+      {
+        "role": "user",
+        "content": "You said: bellows\n\nBoth rounds are over. All clues:\nPip: curved, bellows\nBramble: string, bow\nSorrel: pluck, fret\nTock: strum, resonant\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to a plucked string instrument, but \"bellows\" suggests a wind instrument, which doesn't fit. This inconsistency makes Pip the most likely unlit.  \nVOTE: Pip"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: You cannot vote for yourself. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues suggest a plucked string instrument, but \"bellows\" hints at a wind instrument, creating confusion. Pip's clues don't align with the harp's characteristics, making them the most likely unlit.  \nVOTE: Pip"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: You cannot vote for yourself. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: My clues were consistent with the harp, but the unlit's clues created confusion. Since I cannot vote for myself, I must choose the player whose clues were the most misleading.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"harp\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Bramble. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at \"harp\" without giving it away.\nSUSPECT: nobody\nCLUE: string"
+      },
+      {
+        "role": "user",
+        "content": "You said: string\nSorrel said: NOTE: String is a good start, but I need something more specific to narrow it down without giving it away.  \nSUSPECT: Bramble  \nCLUE: pluck\nTock said: NOTE: \"Pluck\" narrows it down to harp or maybe a string instrument, but \"string\" was already used, so I need to hint at the action of playing the harp without revealing it.  \nGUESS: harp  \nCLUE: strum\nPip said: NOTE: \"Strum\" suggests a plucked string instrument, but \"pluck\" was already used. I need to hint at the shape or sound without revealing it.  \nSUSPECT: Tock  \nCLUE: curved\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: string, pluck, strum, curved. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Curved\" hints at the shape of the harp's neck, so I need to point to something related to its structure or sound.  \nSUSPECT: Tock  \nCLUE: harp"
+      },
+      {
+        "role": "user",
+        "content": "The Keeper refuses that answer: \"harp\" is too close to \"harp\", a word on the table. Answer again in the same format."
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that hints at the harp's unique features without directly naming it.  \nSUSPECT: Tock  \nCLUE: bow"
+      },
+      {
+        "role": "user",
+        "content": "You said: bow\nSorrel said: NOTE: The clues so far point to a plucked string instrument, but \"bow\" suggests a different method of playing, which might confuse the unlit. I need to reinforce the plucking aspect without revealing the word.  \nSUSPECT: Tock  \nCLUE: fret\nTock said: NOTE: The clues point to a plucked string instrument, but \"fret\" suggests a guitar or similar, while \"bow\" hints at a different playing method. The unlit is likely confused, so I'll give a clue that fits the harp without revealing it.  \nGUESS: harp  \nCLUE: resonant\nPip said: NOTE: I need a final clue that highlights the harp's unique characteristics without directly naming it. \"Resonant\" was already used, so I'll focus on its shape or sound.  \nSUSPECT: nobody  \nCLUE: bellows\n\nBoth rounds are over. All clues:\nPip: curved, bellows\nBramble: string, bow\nSorrel: pluck, fret\nTock: strum, resonant\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues leaned toward resonance and strumming, which could fit a guitar or harp, but they never narrowed it down to the harp specifically.  \nVOTE: Tock"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"harp\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Bramble said: NOTE: I need a clue that hints at \"harp\" without giving it away.\nSUSPECT: nobody\nCLUE: string\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: string. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: String is a good start, but I need something more specific to narrow it down without giving it away.  \nSUSPECT: Bramble  \nCLUE: pluck"
+      },
+      {
+        "role": "user",
+        "content": "You said: pluck\nTock said: NOTE: \"Pluck\" narrows it down to harp or maybe a string instrument, but \"string\" was already used, so I need to hint at the action of playing the harp without revealing it.  \nGUESS: harp  \nCLUE: strum\nPip said: NOTE: \"Strum\" suggests a plucked string instrument, but \"pluck\" was already used. I need to hint at the shape or sound without revealing it.  \nSUSPECT: Tock  \nCLUE: curved\nBramble said: NOTE: I need a final clue that hints at the harp's unique features without directly naming it.  \nSUSPECT: Tock  \nCLUE: bow\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: string, pluck, strum, curved, bow. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point to a plucked string instrument, but \"bow\" suggests a different method of playing, which might confuse the unlit. I need to reinforce the plucking aspect without revealing the word.  \nSUSPECT: Tock  \nCLUE: fret"
+      },
+      {
+        "role": "user",
+        "content": "You said: fret\nTock said: NOTE: The clues point to a plucked string instrument, but \"fret\" suggests a guitar or similar, while \"bow\" hints at a different playing method. The unlit is likely confused, so I'll give a clue that fits the harp without revealing it.  \nGUESS: harp  \nCLUE: resonant\nPip said: NOTE: I need a final clue that highlights the harp's unique characteristics without directly naming it. \"Resonant\" was already used, so I'll focus on its shape or sound.  \nSUSPECT: nobody  \nCLUE: bellows\n\nBoth rounds are over. All clues:\nPip: curved, bellows\nBramble: string, bow\nSorrel: pluck, fret\nTock: strum, resonant\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues focused on resonance and strumming, which could fit a guitar or other string instrument, making them less specific to the harp.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Musical instruments\". Eight words lie on the table: piano, violin, drum, flute, guitar, trumpet, harp, accordion.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Bramble said: NOTE: I need a clue that hints at \"harp\" without giving it away.\nSUSPECT: nobody\nCLUE: string\nSorrel said: NOTE: String is a good start, but I need something more specific to narrow it down without giving it away.  \nSUSPECT: Bramble  \nCLUE: pluck\n\nRound 1 of 2. It is your turn, Tock. Clues already used: string, pluck. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Pluck\" narrows it down to harp or maybe a string instrument, but \"string\" was already used, so I need to hint at the action of playing the harp without revealing it.  \nGUESS: harp  \nCLUE: strum"
+      },
+      {
+        "role": "user",
+        "content": "You said: strum\nPip said: NOTE: \"Strum\" suggests a plucked string instrument, but \"pluck\" was already used. I need to hint at the shape or sound without revealing it.  \nSUSPECT: Tock  \nCLUE: curved\nBramble said: NOTE: I need a final clue that hints at the harp's unique features without directly naming it.  \nSUSPECT: Tock  \nCLUE: bow\nSorrel said: NOTE: The clues so far point to a plucked string instrument, but \"bow\" suggests a different method of playing, which might confuse the unlit. I need to reinforce the plucking aspect without revealing the word.  \nSUSPECT: Tock  \nCLUE: fret\n\nRound 2 of 2. It is your turn, Tock. Clues already used: string, pluck, strum, curved, bow, fret. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to a plucked string instrument, but \"fret\" suggests a guitar or similar, while \"bow\" hints at a different playing method. The unlit is likely confused, so I'll give a clue that fits the harp without revealing it.  \nGUESS: harp  \nCLUE: resonant"
+      },
+      {
+        "role": "user",
+        "content": "You said: resonant\nPip said: NOTE: I need a final clue that highlights the harp's unique characteristics without directly naming it. \"Resonant\" was already used, so I'll focus on its shape or sound.  \nSUSPECT: nobody  \nCLUE: bellows\n\nBoth rounds are over. All clues:\nPip: curved, bellows\nBramble: string, bow\nSorrel: pluck, fret\nTock: strum, resonant\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to multiple instruments, but the unlit is likely confused by the mixed hints. I'll vote for the player who gave the most misleading clues.  \nVOTE: Sorrel"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues pointed to multiple instruments, but the most consistent hint was \"pluck,\" which fits the harp.  \nGUESS: harp"
+      }
+    ]
+  },
+  "votes": {
+    "Bramble": "Tock",
+    "Sorrel": "Tock",
+    "Tock": "Sorrel",
+    "Pip": "Tock"
+  },
+  "tally": {
+    "Pip": 0,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 3
+  },
+  "caught": true,
+  "final_guess": "harp",
+  "outcome": "unlit_steal",
+  "id": "match_010",
+  "seed": 10,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 317.5
+}

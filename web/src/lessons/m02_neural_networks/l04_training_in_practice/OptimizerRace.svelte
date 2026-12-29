@@ -17,6 +17,7 @@
     LineChart,
     Timeline,
     ElementSize,
+    PixelMap,
     kindVar,
     niceTicks,
     type ColorKind,
@@ -24,7 +25,6 @@
   import { loadData } from '@core/data';
   import { clamp } from '@core/math';
   import { fmt, fmtAuto } from '@core/format';
-  import PixelMap from './PixelMap.svelte';
   import {
     LESSON,
     contourBands,
@@ -41,8 +41,8 @@
 
   type Choice = 'ravine' | 'saddle' | 'banana' | 'regression';
 
-  // All three trails are the same kind of thing, a pair of parameters on the move, so they share
-  // the parameter color: plain SGD is the gray baseline, and a dashed stroke with a hollow dot tells Adam from momentum.
+  // Three trails need three colors to be told apart: gray for the plain baseline, the vector color
+  // for momentum (it carries a velocity vector), the parameter color and a dash for Adam.
   // `dx`, `dy` place each name beside its dot without covering the other two.
   const RACERS: {
     name: OptimizerName;
@@ -53,7 +53,7 @@
     dy: number;
   }[] = [
     { name: 'sgd', label: 'SGD', kind: 'neutral', dashed: false, dx: -10, dy: -10 },
-    { name: 'momentum', label: 'momentum', kind: 'param', dashed: false, dx: 10, dy: -10 },
+    { name: 'momentum', label: 'momentum', kind: 'vector', dashed: false, dx: 10, dy: -10 },
     { name: 'adam', label: 'Adam', kind: 'param', dashed: true, dx: 10, dy: 18 },
   ];
   const STEPS = 150;

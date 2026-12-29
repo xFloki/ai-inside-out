@@ -1,0 +1,339 @@
+{
+  "setup": {
+    "topic": "In the kitchen",
+    "candidates": ["kettle", "toaster", "fridge", "oven", "blender", "sink", "pan", "knife"],
+    "secret": "sink",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Bramble",
+    "order": ["Pip", "Bramble", "Sorrel", "Tock"]
+  },
+  "turns": [
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that helps the others narrow down the word without giving it away.",
+      "clue": "stainless",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 334,
+      "output_tokens": 32,
+      "seconds": 14.63
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "Stainless could refer to a sink or a knife, so I need to eliminate one of those.",
+      "belief": "sink",
+      "clue": "metal",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 363,
+      "output_tokens": 32,
+      "seconds": 15.85
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Metal\" narrows it down to sink, knife, or toaster, so I need something that points to a kitchen item without being too obvious.",
+      "suspect": "Pip",
+      "clue": "heat",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 410,
+      "output_tokens": 44,
+      "seconds": 19.29
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Heat\" relates to toaster, oven, and kettle, so I need a clue that points to something involving water or cleaning.",
+      "suspect": "Sorrel",
+      "clue": "water",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 461,
+      "output_tokens": 41,
+      "seconds": 19.91
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need to eliminate remaining possibilities while still hinting at the sink without being too direct.",
+      "suspect": "Sorrel",
+      "clue": "clean",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 576,
+      "output_tokens": 33,
+      "seconds": 14.55
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues point to sink being the most likely, and I need to confirm without revealing it.",
+      "belief": "sink",
+      "clue": "glass",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 607,
+      "output_tokens": 33,
+      "seconds": 14.58
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Glass\" points to blender or sink, but I need to eliminate the blender without giving away the sink.",
+      "suspect": "Bramble",
+      "clue": "drain",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 658,
+      "output_tokens": 37,
+      "seconds": 15.25
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Drain\" points to sink or blender, but I need a clue that narrows it down to sink without being too obvious.",
+      "suspect": "Bramble",
+      "clue": "cold",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 705,
+      "output_tokens": 42,
+      "seconds": 16.85
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Bramble's clues were too direct and may have given away the word too early.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 820,
+      "output_tokens": 28,
+      "seconds": 13.78
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point strongly to sink, and I'm the only one who hasn't guessed it, so I should vote for someone else to throw off suspicion.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 813,
+      "output_tokens": 39,
+      "seconds": 15.45
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point most strongly to sink, and Bramble has the most direct hints without revealing it.",
+      "vote": "Bramble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 826,
+      "output_tokens": 29,
+      "seconds": 12.12
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The unlit is likely the one whose clues don't align with the sink, and Sorrel's clues seem the least connected.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 832,
+      "output_tokens": 35,
+      "seconds": 13.06
+    },
+    {
+      "player": "Bramble",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues and votes all point to the sink being the secret word.",
+      "guess": "sink",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 903,
+      "output_tokens": 23,
+      "seconds": 8.34
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"sink\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Pip. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that helps the others narrow down the word without giving it away.\nSUSPECT: nobody\nCLUE: stainless"
+      },
+      {
+        "role": "user",
+        "content": "You said: stainless\nBramble said: NOTE: Stainless could refer to a sink or a knife, so I need to eliminate one of those.\nGUESS: sink\nCLUE: metal\nSorrel said: NOTE: \"Metal\" narrows it down to sink, knife, or toaster, so I need something that points to a kitchen item without being too obvious.  \nSUSPECT: Pip  \nCLUE: heat\nTock said: NOTE: \"Heat\" relates to toaster, oven, and kettle, so I need a clue that points to something involving water or cleaning.  \nSUSPECT: Sorrel  \nCLUE: water\n\nRound 2 of 2. It is your turn, Pip. Clues already used: stainless, metal, heat, water. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to eliminate remaining possibilities while still hinting at the sink without being too direct.  \nSUSPECT: Sorrel  \nCLUE: clean"
+      },
+      {
+        "role": "user",
+        "content": "You said: clean\nBramble said: NOTE: The clues point to sink being the most likely, and I need to confirm without revealing it.  \nGUESS: sink  \nCLUE: glass\nSorrel said: NOTE: \"Glass\" points to blender or sink, but I need to eliminate the blender without giving away the sink.  \nSUSPECT: Bramble  \nCLUE: drain\nTock said: NOTE: \"Drain\" points to sink or blender, but I need a clue that narrows it down to sink without being too obvious.  \nSUSPECT: Bramble  \nCLUE: cold\n\nBoth rounds are over. All clues:\nPip: stainless, clean\nBramble: metal, glass\nSorrel: heat, drain\nTock: water, cold\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Bramble's clues were too direct and may have given away the word too early.  \nVOTE: Bramble"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to give a clue that helps the others narrow down the word without giving it away.\nSUSPECT: nobody\nCLUE: stainless\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: stainless. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Stainless could refer to a sink or a knife, so I need to eliminate one of those.\nGUESS: sink\nCLUE: metal"
+      },
+      {
+        "role": "user",
+        "content": "You said: metal\nSorrel said: NOTE: \"Metal\" narrows it down to sink, knife, or toaster, so I need something that points to a kitchen item without being too obvious.  \nSUSPECT: Pip  \nCLUE: heat\nTock said: NOTE: \"Heat\" relates to toaster, oven, and kettle, so I need a clue that points to something involving water or cleaning.  \nSUSPECT: Sorrel  \nCLUE: water\nPip said: NOTE: I need to eliminate remaining possibilities while still hinting at the sink without being too direct.  \nSUSPECT: Sorrel  \nCLUE: clean\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: stainless, metal, heat, water, clean. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to sink being the most likely, and I need to confirm without revealing it.  \nGUESS: sink  \nCLUE: glass"
+      },
+      {
+        "role": "user",
+        "content": "You said: glass\nSorrel said: NOTE: \"Glass\" points to blender or sink, but I need to eliminate the blender without giving away the sink.  \nSUSPECT: Bramble  \nCLUE: drain\nTock said: NOTE: \"Drain\" points to sink or blender, but I need a clue that narrows it down to sink without being too obvious.  \nSUSPECT: Bramble  \nCLUE: cold\n\nBoth rounds are over. All clues:\nPip: stainless, clean\nBramble: metal, glass\nSorrel: heat, drain\nTock: water, cold\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point strongly to sink, and I'm the only one who hasn't guessed it, so I should vote for someone else to throw off suspicion.  \nVOTE: Pip"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 2 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues and votes all point to the sink being the secret word.  \nGUESS: sink"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"sink\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to give a clue that helps the others narrow down the word without giving it away.\nSUSPECT: nobody\nCLUE: stainless\nBramble said: NOTE: Stainless could refer to a sink or a knife, so I need to eliminate one of those.\nGUESS: sink\nCLUE: metal\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: stainless, metal. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Metal\" narrows it down to sink, knife, or toaster, so I need something that points to a kitchen item without being too obvious.  \nSUSPECT: Pip  \nCLUE: heat"
+      },
+      {
+        "role": "user",
+        "content": "You said: heat\nTock said: NOTE: \"Heat\" relates to toaster, oven, and kettle, so I need a clue that points to something involving water or cleaning.  \nSUSPECT: Sorrel  \nCLUE: water\nPip said: NOTE: I need to eliminate remaining possibilities while still hinting at the sink without being too direct.  \nSUSPECT: Sorrel  \nCLUE: clean\nBramble said: NOTE: The clues point to sink being the most likely, and I need to confirm without revealing it.  \nGUESS: sink  \nCLUE: glass\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: stainless, metal, heat, water, clean, glass. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Glass\" points to blender or sink, but I need to eliminate the blender without giving away the sink.  \nSUSPECT: Bramble  \nCLUE: drain"
+      },
+      {
+        "role": "user",
+        "content": "You said: drain\nTock said: NOTE: \"Drain\" points to sink or blender, but I need a clue that narrows it down to sink without being too obvious.  \nSUSPECT: Bramble  \nCLUE: cold\n\nBoth rounds are over. All clues:\nPip: stainless, clean\nBramble: metal, glass\nSorrel: heat, drain\nTock: water, cold\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point most strongly to sink, and Bramble has the most direct hints without revealing it.  \nVOTE: Bramble"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"In the kitchen\". Eight words lie on the table: kettle, toaster, fridge, oven, blender, sink, pan, knife.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"sink\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: NOTE: I need to give a clue that helps the others narrow down the word without giving it away.\nSUSPECT: nobody\nCLUE: stainless\nBramble said: NOTE: Stainless could refer to a sink or a knife, so I need to eliminate one of those.\nGUESS: sink\nCLUE: metal\nSorrel said: NOTE: \"Metal\" narrows it down to sink, knife, or toaster, so I need something that points to a kitchen item without being too obvious.  \nSUSPECT: Pip  \nCLUE: heat\n\nRound 1 of 2. It is your turn, Tock. Clues already used: stainless, metal, heat. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Heat\" relates to toaster, oven, and kettle, so I need a clue that points to something involving water or cleaning.  \nSUSPECT: Sorrel  \nCLUE: water"
+      },
+      {
+        "role": "user",
+        "content": "You said: water\nPip said: NOTE: I need to eliminate remaining possibilities while still hinting at the sink without being too direct.  \nSUSPECT: Sorrel  \nCLUE: clean\nBramble said: NOTE: The clues point to sink being the most likely, and I need to confirm without revealing it.  \nGUESS: sink  \nCLUE: glass\nSorrel said: NOTE: \"Glass\" points to blender or sink, but I need to eliminate the blender without giving away the sink.  \nSUSPECT: Bramble  \nCLUE: drain\n\nRound 2 of 2. It is your turn, Tock. Clues already used: stainless, metal, heat, water, clean, glass, drain. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Drain\" points to sink or blender, but I need a clue that narrows it down to sink without being too obvious.  \nSUSPECT: Bramble  \nCLUE: cold"
+      },
+      {
+        "role": "user",
+        "content": "You said: cold\n\nBoth rounds are over. All clues:\nPip: stainless, clean\nBramble: metal, glass\nSorrel: heat, drain\nTock: water, cold\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The unlit is likely the one whose clues don't align with the sink, and Sorrel's clues seem the least connected.  \nVOTE: Sorrel"
+      }
+    ]
+  },
+  "votes": {
+    "Pip": "Bramble",
+    "Bramble": "Pip",
+    "Sorrel": "Bramble",
+    "Tock": "Sorrel"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 2,
+    "Sorrel": 1,
+    "Tock": 0
+  },
+  "caught": true,
+  "final_guess": "sink",
+  "outcome": "unlit_steal",
+  "id": "match_008",
+  "seed": 8,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 193.7
+}

@@ -208,7 +208,7 @@
       {:else}
         <div class="layout">
           <figure class="cloud" bind:clientWidth={width}>
-            <figcaption>71 words, drawn on the two main axes of the final vectors</figcaption>
+            <figcaption>71 words, flattened to the 2 directions of widest spread</figcaption>
             <svg
               {width}
               height={HEIGHT}

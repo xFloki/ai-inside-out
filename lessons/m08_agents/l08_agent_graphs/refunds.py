@@ -104,7 +104,7 @@ def build(llm: LLM, payments: Payments) -> Graph:
         return {"notes": [f"earlier refunds: {PAST_REFUNDS[state['order']]}"]}
 
     def decide(state: State) -> State:
-        auto = state["details"]["amount"] <= AUTO_LIMIT
+        auto = state["details"]["amount"] <= AUTO_LIMIT and "too late" not in state["notes"]
         return {"decision": "approved" if auto else "needs a person"}
 
     def approve(state: State) -> State:

@@ -36,7 +36,7 @@ from scratch. From a single neuron to transformers, RAG and agents.
 | | Where | What it is |
 | --- | --- | --- |
 | **The site** | [`web/`](web/) | The main way to learn. One page per lesson: you play with the piece first, then read how it works. Static, runs anywhere. |
-| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. It also produces every number the site shows. |
+| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. Module 14 is in Java. It also produces every number the site shows. |
 | **The READMEs** | next to each lesson | A technical summary, how to run it, and what to expect. |
 
 Three rules shape every lesson:
@@ -49,7 +49,7 @@ Three rules shape every lesson:
 
 ## Quick start
 
-You need [Node](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
+You need [Node](https://nodejs.org) 22.23.4 or newer, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
 No GPU and no API key.
 
 ```bash
@@ -58,8 +58,12 @@ cd ai-inside-out
 pnpm run setup      # site dependencies and the Python environment (includes PyTorch: a few GB)
 
 pnpm dev            # the interactive site at http://localhost:4321/ai-inside-out/
-uv run pytest       # the tests behind every lesson
+uv run pytest       # the tests of every Python lesson
 ```
+
+Until the site is published, the "open" links in the course map lead nowhere: use `pnpm dev`.
+
+Module 14 also needs JDK 21 and Maven 3.9. Its tests run with `mvn -f lessons/m14_java_ai/pom.xml test`.
 
 Run the code of any lesson directly:
 
@@ -75,7 +79,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**70 of 78 lessons** have their interactive page (34 of them passed the full review loop), and 71 have runnable code and tests. Lessons not built yet are listed as planned.
+**71 of 78 lessons** have their interactive page (43 of them passed the full review loop), and 72 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -267,7 +271,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(4/5)</sub></summary>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(5/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -275,7 +279,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | [open](https://xfloki.github.io/ai-inside-out/java-ai/embeddings-and-rag/) | [code](lessons/m14_java_ai/l02_embeddings_and_rag/) |
 | ● | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | [open](https://xfloki.github.io/ai-inside-out/java-ai/tools-and-agents/) | [code](lessons/m14_java_ai/l03_tools_and_agents/) |
 | ● | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | [open](https://xfloki.github.io/ai-inside-out/java-ai/mcp-server/) | [code](lessons/m14_java_ai/l04_mcp_server/) |
-| ○ | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | planned | planned |
+| ● | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | [open](https://xfloki.github.io/ai-inside-out/java-ai/local-inference/) | [code](lessons/m14_java_ai/l05_local_inference/) |
 
 </details>
 <!-- course-map:end -->
@@ -305,7 +309,7 @@ agents and people can keep extending it without it drifting apart:
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md): the contract (layout, ownership, definition of done).
 - The **lesson doctor** ([`scripts/check-lessons.mjs`](scripts/check-lessons.mjs)): a structural
   linter whose messages say how to fix what it finds.
-- One gate, `pnpm check`, run at commit, in CI, and by hand; a scaffolder (`pnpm new:lesson`) and a
+- One gate, `pnpm check`, run in CI and by hand, with its fast checks also run at every commit; a scaffolder (`pnpm new:lesson`) and a
   reference lesson to copy; reviewer agents that rerun the code and look at the screenshots.
 
 Why each of these exists is written down in [`docs/decisions/`](docs/decisions/), starting with

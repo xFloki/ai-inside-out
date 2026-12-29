@@ -31,7 +31,7 @@ import Quiz from '@kit/Quiz.svelte';
 import TraceViewer from '@lessons/m12_production_and_responsibility/l02_observability_and_guardrails/TraceViewer.svelte';
 import GuardThreshold from '@lessons/m12_production_and_responsibility/l02_observability_and_guardrails/GuardThreshold.svelte';
 
-The support assistant of a game told a player: "You have 30 days to ask for a refund." The rule says 14. Nothing crashed, no error was logged, and every step finished in time. Where do you look?
+The support assistant of a game told a player: "You have 30 days from the purchase to ask for a refund." The rule says 14. Nothing crashed, no error was logged, and every step finished in time. Where do you look?
 
 <TraceViewer client:load />
 
@@ -133,9 +133,9 @@ The output guard asks one question: how much of this answer is in the pages the 
 </Fragment>
 </WalkStep>
 <WalkStep title="A person reads a sample">
-No score replaces reading. We read all 40 answers against the help pages: 21 were wrong. That is an error rate of 52%, and a reason not to run a support desk on a 0.6-billion-parameter model.
+No score replaces reading. We read all 40 answers against the help pages: 21 were wrong. That is an error rate of 52%. Look closer before you blame the model: 12 of the 21 are questions that the pages do not answer, and our prompt never says that it may answer "I don't know".
 
-In production you cannot read everything, so you read a random sample of $n$ and accept a margin. For 40 answers it is 15 percentage points. To halve it you have to read four times as many. Often a larger model does a first pass and people check its verdicts, as in <LessonLink id="m05_llms/l07_evaluation" />.
+In production you cannot read everything, so you read a random sample of $n$ and accept a margin. For 40 answers it is 15 percentage points. (Ours were chosen for this lesson, so the 52% describes them and no real support desk.) To halve it you have to read four times as many. Often a larger model does a first pass and people check its verdicts, as in <LessonLink id="m05_llms/l07_evaluation" />.
 
 <Fragment slot="visual">
   <Formula
@@ -163,7 +163,7 @@ So far the output guard only took notes. Now let it act: below the threshold, th
 
 At 0.7 the guard holds back 14 of the 21 wrong answers, and 3 right ones with them. At 0.9 it catches 18, and 10 of the 19 right answers go to a person for nothing. The threshold is a decision about which mistake costs you more.
 
-The dots at the far right of the top row are the guard's blind spot. "Yes, the Ash King is weak to fire" uses only words from the page, which says he is immune to it. This guard counts words. It does not read.
+The dots at the far right of the top row are the guard's blind spot. "Yes, the Ash King is weak to fire" uses words from the page, which says he is immune to it. This guard counts words. It does not read.
 
 ## Code
 
@@ -256,7 +256,7 @@ The refund answer looked like a model making things up. The trace showed an old 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Tuning a guard only on what it catches">
-One right answer has a support of 0: "I don't have a cheat code for infinite gold." It is honest, and none of its words are in the pages. Count what a guard blocks by mistake, or it will quietly silence your best answers.
+One right answer has a support of 0: "I don't have a cheat code for infinite gold…" It is honest, and apart from small words nothing of it is in the pages. Count what a guard blocks by mistake, or it will quietly silence your best answers.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A guard as a line: two wrong answers and one right one are stopped in front of it">
@@ -308,7 +308,7 @@ Traces are useful because they hold real questions, and dangerous for the same r
     'The output guard: a support of 1 means the answer is true',
   ]}
   answer={1}
-  explain="The first page of the search says that he is immune to fire. The model turned that around, and the guard passed it because every word of the answer is on the page."
+  explain="The first page of the search says that he is immune to fire. The model turned that around, and the guard passed it because every word that carries meaning is on the page."
   explanations={[
     'Open the search: the first page is the one about the Ash King, and it has the answer.',
     '',
@@ -376,6 +376,14 @@ Traces are useful because they hold real questions, and dangerous for the same r
             print(f"{best:.2f}", "right" if question.right else "wrong", question.text)
     ```
 
+    The guard itself goes right after the search span:
+
+    ```python
+    if scores[best[0]] < 0.3:
+        request.attributes["answer"] = FALLBACK
+        return FALLBACK
+    ```
+
     It stops 8 questions: the expansion, the dragon, the discount, the wedding, the mobile version,
     the music, the soundtrack and the villain. The assistant got all 8 wrong, so on this sample the
     guard costs nothing, and each one saves a model call.
@@ -386,7 +394,7 @@ Traces are useful because they hold real questions, and dangerous for the same r
 ## Go deeper
 
 - Benjamin Sigelman et al., [_Dapper, a Large-Scale Distributed Systems Tracing Infrastructure_](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) (2010). Google's paper on tracing requests across thousands of machines, built on the same trees of spans.
-- OpenTelemetry, [_Generative AI attributes_](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/registry/attributes/gen-ai.md). The list of standard names used in the code above.
+- OpenTelemetry, [_Generative AI attributes_](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/README.md). The list of standard names used in the code above.
 - NVIDIA, [_Rail types_](https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types.md) in the NeMo Guardrails documentation. The places in a pipeline where a guard can stand.
 - <LessonLink id="m07_rag/l06_evaluating_rag" /> measures retrieval and answers separately, with
   labels.

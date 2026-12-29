@@ -1,0 +1,319 @@
+{
+  "setup": {
+    "topic": "Weather",
+    "candidates": ["rain", "snow", "fog", "thunder", "wind", "hail", "rainbow", "frost"],
+    "secret": "thunder",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that narrows down the weather options without revealing too much.",
+      "belief": "hail",
+      "clue": "ice",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 326,
+      "output_tokens": 31,
+      "seconds": 14.86
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to hint at thunder without giving away the word.",
+      "suspect": "Tock",
+      "clue": "crack",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 367,
+      "output_tokens": 26,
+      "seconds": 15.22
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "Thunder is loud and can be paired with lightning, so I'll hint at the sound.",
+      "suspect": "Pip",
+      "clue": "boom",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 401,
+      "output_tokens": 32,
+      "seconds": 20.46
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "Thunder is loud and can be paired with lightning, so I'll hint at the sound.",
+      "suspect": "Pip",
+      "clue": "rumble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 440,
+      "output_tokens": 33,
+      "seconds": 19.37
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far relate to sound, so the secret word is likely a weather event with a loud association.",
+      "belief": "thunder",
+      "clue": "lightning",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 542,
+      "output_tokens": 36,
+      "seconds": 17.63
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need to give a final clue that connects to thunder without being too obvious.",
+      "suspect": "Sorrel",
+      "clue": "storm",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 590,
+      "output_tokens": 31,
+      "seconds": 14.55
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "Thunder is often part of a storm, so I'll hint at the broader weather event.",
+      "suspect": "Tock",
+      "clue": "sky",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 631,
+      "output_tokens": 33,
+      "seconds": 15.69
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "Thunder is often accompanied by lightning and a storm, so I'll hint at the sky to reinforce the weather connection.",
+      "suspect": "Tock",
+      "clue": "cloud",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 674,
+      "output_tokens": 38,
+      "seconds": 19.77
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues all relate to thunder, and the others are pointing to him.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 780,
+      "output_tokens": 24,
+      "seconds": 15.89
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues directly relate to the secret word, making them too obvious for the unlit to miss.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 788,
+      "output_tokens": 31,
+      "seconds": 13.65
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues (ice, lightning) are most directly connected to thunder, making it less likely they are the unlit.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 793,
+      "output_tokens": 34,
+      "seconds": 13.69
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The unlit player is likely the one with the least relevant clues, and Tock's clues don't strongly connect to thunder.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 798,
+      "output_tokens": 35,
+      "seconds": 13.04
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to give a clue that narrows down the weather options without revealing too much.\nGUESS: hail\nCLUE: ice\n\nRound 1 of 2. It is your turn, Pip. Clues already used: ice. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to hint at thunder without giving away the word.\nSUSPECT: Tock\nCLUE: crack"
+      },
+      {
+        "role": "user",
+        "content": "You said: crack\nBramble said: NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: boom\nSorrel said: NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: rumble\nTock said: NOTE: The clues so far relate to sound, so the secret word is likely a weather event with a loud association.  \nGUESS: thunder  \nCLUE: lightning\n\nRound 2 of 2. It is your turn, Pip. Clues already used: ice, crack, boom, rumble, lightning. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a final clue that connects to thunder without being too obvious.  \nSUSPECT: Sorrel  \nCLUE: storm"
+      },
+      {
+        "role": "user",
+        "content": "You said: storm\nBramble said: NOTE: Thunder is often part of a storm, so I'll hint at the broader weather event.  \nSUSPECT: Tock  \nCLUE: sky\nSorrel said: NOTE: Thunder is often accompanied by lightning and a storm, so I'll hint at the sky to reinforce the weather connection.  \nSUSPECT: Tock  \nCLUE: cloud\n\nBoth rounds are over. All clues:\nPip: crack, storm\nBramble: boom, sky\nSorrel: rumble, cloud\nTock: ice, lightning\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues directly relate to the secret word, making them too obvious for the unlit to miss.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to give a clue that narrows down the weather options without revealing too much.\nGUESS: hail\nCLUE: ice\nPip said: NOTE: I need to hint at thunder without giving away the word.\nSUSPECT: Tock\nCLUE: crack\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: ice, crack. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: boom"
+      },
+      {
+        "role": "user",
+        "content": "You said: boom\nSorrel said: NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: rumble\nTock said: NOTE: The clues so far relate to sound, so the secret word is likely a weather event with a loud association.  \nGUESS: thunder  \nCLUE: lightning\nPip said: NOTE: I need to give a final clue that connects to thunder without being too obvious.  \nSUSPECT: Sorrel  \nCLUE: storm\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: ice, crack, boom, rumble, lightning, storm. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Thunder is often part of a storm, so I'll hint at the broader weather event.  \nSUSPECT: Tock  \nCLUE: sky"
+      },
+      {
+        "role": "user",
+        "content": "You said: sky\nSorrel said: NOTE: Thunder is often accompanied by lightning and a storm, so I'll hint at the sky to reinforce the weather connection.  \nSUSPECT: Tock  \nCLUE: cloud\n\nBoth rounds are over. All clues:\nPip: crack, storm\nBramble: boom, sky\nSorrel: rumble, cloud\nTock: ice, lightning\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues (ice, lightning) are most directly connected to thunder, making it less likely they are the unlit.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: NOTE: I need to give a clue that narrows down the weather options without revealing too much.\nGUESS: hail\nCLUE: ice\nPip said: NOTE: I need to hint at thunder without giving away the word.\nSUSPECT: Tock\nCLUE: crack\nBramble said: NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: boom\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: ice, crack, boom. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: rumble"
+      },
+      {
+        "role": "user",
+        "content": "You said: rumble\nTock said: NOTE: The clues so far relate to sound, so the secret word is likely a weather event with a loud association.  \nGUESS: thunder  \nCLUE: lightning\nPip said: NOTE: I need to give a final clue that connects to thunder without being too obvious.  \nSUSPECT: Sorrel  \nCLUE: storm\nBramble said: NOTE: Thunder is often part of a storm, so I'll hint at the broader weather event.  \nSUSPECT: Tock  \nCLUE: sky\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: ice, crack, boom, rumble, lightning, storm, sky. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Thunder is often accompanied by lightning and a storm, so I'll hint at the sky to reinforce the weather connection.  \nSUSPECT: Tock  \nCLUE: cloud"
+      },
+      {
+        "role": "user",
+        "content": "You said: cloud\n\nBoth rounds are over. All clues:\nPip: crack, storm\nBramble: boom, sky\nSorrel: rumble, cloud\nTock: ice, lightning\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The unlit player is likely the one with the least relevant clues, and Tock's clues don't strongly connect to thunder.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that narrows down the weather options without revealing too much.\nGUESS: hail\nCLUE: ice"
+      },
+      {
+        "role": "user",
+        "content": "You said: ice\nPip said: NOTE: I need to hint at thunder without giving away the word.\nSUSPECT: Tock\nCLUE: crack\nBramble said: NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: boom\nSorrel said: NOTE: Thunder is loud and can be paired with lightning, so I'll hint at the sound.  \nSUSPECT: Pip  \nCLUE: rumble\n\nRound 2 of 2. It is your turn, Tock. Clues already used: ice, crack, boom, rumble. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far relate to sound, so the secret word is likely a weather event with a loud association.  \nGUESS: thunder  \nCLUE: lightning"
+      },
+      {
+        "role": "user",
+        "content": "You said: lightning\nPip said: NOTE: I need to give a final clue that connects to thunder without being too obvious.  \nSUSPECT: Sorrel  \nCLUE: storm\nBramble said: NOTE: Thunder is often part of a storm, so I'll hint at the broader weather event.  \nSUSPECT: Tock  \nCLUE: sky\nSorrel said: NOTE: Thunder is often accompanied by lightning and a storm, so I'll hint at the sky to reinforce the weather connection.  \nSUSPECT: Tock  \nCLUE: cloud\n\nBoth rounds are over. All clues:\nPip: crack, storm\nBramble: boom, sky\nSorrel: rumble, cloud\nTock: ice, lightning\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues all relate to thunder, and the others are pointing to him.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Tock",
+    "Bramble": "Pip",
+    "Sorrel": "Tock"
+  },
+  "tally": {
+    "Pip": 2,
+    "Bramble": 0,
+    "Sorrel": 0,
+    "Tock": 2
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_009",
+  "seed": 9,
+  "leaky": true,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 193.8
+}

@@ -1,0 +1,339 @@
+{
+  "setup": {
+    "topic": "Animals",
+    "candidates": ["lion", "elephant", "giraffe", "penguin", "owl", "shark", "wolf", "bee"],
+    "secret": "elephant",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Pip",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at \"elephant\" without giving it away.",
+      "clue": "trunk",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 338,
+      "output_tokens": 29,
+      "seconds": 17.17
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "Trunk points to elephant, but I need to mislead with a clue that fits the secret word without revealing it.",
+      "belief": "wolf",
+      "clue": "howl",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 332,
+      "output_tokens": 38,
+      "seconds": 19.63
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that hints at elephant without giving it away, considering trunk and howl have been used.",
+      "suspect": "Tock",
+      "clue": "gray",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 353,
+      "output_tokens": 36,
+      "seconds": 18.21
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I suspect Bramble because \"gray\" is a vague clue that could fit multiple animals.",
+      "suspect": "Bramble",
+      "clue": "tusk",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 362,
+      "output_tokens": 34,
+      "seconds": 16.75
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that connects to \"elephant\" without being too obvious.",
+      "suspect": "Pip",
+      "clue": "large",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 471,
+      "output_tokens": 30,
+      "seconds": 11.42
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "Large and tusk point to elephant, but I need to mislead with a clue that fits the secret word without revealing it.",
+      "belief": "shark",
+      "clue": "fin",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 474,
+      "output_tokens": 40,
+      "seconds": 13.36
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a final clue that ties to elephant without being too obvious, considering the clues already given.",
+      "suspect": "Pip",
+      "clue": "herd",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 495,
+      "output_tokens": 33,
+      "seconds": 24.73
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "I suspect Tock because \"large\" and \"trunk\" could point to elephant but also other animals.",
+      "suspect": "Tock",
+      "clue": "skin",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 504,
+      "output_tokens": 37,
+      "seconds": 22.7
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues fit the word best, so they are likely lit.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 608,
+      "output_tokens": 23,
+      "seconds": 17.69
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Bramble's clues point to elephant, but I need to vote for the one who least fits the secret word.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 615,
+      "output_tokens": 32,
+      "seconds": 18.59
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Pip's clues don't align well with the secret word, making them suspicious.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 622,
+      "output_tokens": 25,
+      "seconds": 16.16
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Tock's clues fit the elephant the best, but I'm not sure if they know the word.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 628,
+      "output_tokens": 32,
+      "seconds": 18.46
+    },
+    {
+      "player": "Pip",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues point to elephant, but I must guess to avoid suspicion.",
+      "guess": "elephant",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 698,
+      "output_tokens": 23,
+      "seconds": 12.27
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: trunk\n\nRound 1 of 2. It is your turn, Pip. Clues already used: trunk. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Trunk points to elephant, but I need to mislead with a clue that fits the secret word without revealing it.\nGUESS: wolf\nCLUE: howl"
+      },
+      {
+        "role": "user",
+        "content": "You said: howl\nBramble said: gray\nSorrel said: tusk\nTock said: large\n\nRound 2 of 2. It is your turn, Pip. Clues already used: trunk, howl, gray, tusk, large. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Large and tusk point to elephant, but I need to mislead with a clue that fits the secret word without revealing it.  \nGUESS: shark  \nCLUE: fin"
+      },
+      {
+        "role": "user",
+        "content": "You said: fin\nBramble said: herd\nSorrel said: skin\n\nBoth rounds are over. All clues:\nPip: howl, fin\nBramble: gray, herd\nSorrel: tusk, skin\nTock: trunk, large\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Bramble's clues point to elephant, but I need to vote for the one who least fits the secret word.  \nVOTE: Sorrel"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 2 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to elephant, but I must guess to avoid suspicion.  \nGUESS: elephant"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"elephant\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: trunk\nPip said: howl\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: trunk, howl. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at elephant without giving it away, considering trunk and howl have been used.\nSUSPECT: Tock\nCLUE: gray"
+      },
+      {
+        "role": "user",
+        "content": "You said: gray\nSorrel said: tusk\nTock said: large\nPip said: fin\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: trunk, howl, gray, tusk, large, fin. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a final clue that ties to elephant without being too obvious, considering the clues already given.\nSUSPECT: Pip\nCLUE: herd"
+      },
+      {
+        "role": "user",
+        "content": "You said: herd\nSorrel said: skin\n\nBoth rounds are over. All clues:\nPip: howl, fin\nBramble: gray, herd\nSorrel: tusk, skin\nTock: trunk, large\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Pip's clues don't align well with the secret word, making them suspicious.\nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"elephant\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: trunk\nPip said: howl\nBramble said: gray\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: trunk, howl, gray. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I suspect Bramble because \"gray\" is a vague clue that could fit multiple animals.  \nSUSPECT: Bramble  \nCLUE: tusk"
+      },
+      {
+        "role": "user",
+        "content": "You said: tusk\nTock said: large\nPip said: fin\nBramble said: herd\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: trunk, howl, gray, tusk, large, fin, herd. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I suspect Tock because \"large\" and \"trunk\" could point to elephant but also other animals.  \nSUSPECT: Tock  \nCLUE: skin"
+      },
+      {
+        "role": "user",
+        "content": "You said: skin\n\nBoth rounds are over. All clues:\nPip: howl, fin\nBramble: gray, herd\nSorrel: tusk, skin\nTock: trunk, large\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Tock's clues fit the elephant the best, but I'm not sure if they know the word.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Animals\". Eight words lie on the table: lion, elephant, giraffe, penguin, owl, shark, wolf, bee.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"elephant\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that hints at \"elephant\" without giving it away.\nSUSPECT: nobody\nCLUE: trunk"
+      },
+      {
+        "role": "user",
+        "content": "You said: trunk\nPip said: howl\nBramble said: gray\nSorrel said: tusk\n\nRound 2 of 2. It is your turn, Tock. Clues already used: trunk, howl, gray, tusk. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that connects to \"elephant\" without being too obvious.  \nSUSPECT: Pip  \nCLUE: large"
+      },
+      {
+        "role": "user",
+        "content": "You said: large\nPip said: fin\nBramble said: herd\nSorrel said: skin\n\nBoth rounds are over. All clues:\nPip: howl, fin\nBramble: gray, herd\nSorrel: tusk, skin\nTock: trunk, large\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues fit the word best, so they are likely lit.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Pip",
+    "Sorrel": "Tock"
+  },
+  "tally": {
+    "Pip": 2,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 1
+  },
+  "caught": true,
+  "final_guess": "elephant",
+  "outcome": "unlit_steal",
+  "id": "match_011",
+  "seed": 11,
+  "leaky": false,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 227.1
+}

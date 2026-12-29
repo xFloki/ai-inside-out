@@ -7,7 +7,7 @@ block: B16
 level: core
 prerequisites:
   [m10_reinforcement_learning/l01_q_learning, m10_reinforcement_learning/l02_policy_gradients]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -207,7 +207,7 @@ A language model that solves a math problem also makes moves, one <Term id="toke
 | Who says you won | the rules                  | a correct result, tests that pass, or a preference |
 | Learning         | copy what the search found | make the tokens of good answers more likely        |
 
-DeepSeek trained R1-Zero this way in 2025, with a <LessonLink id="m10_reinforcement_learning/l02_policy_gradients">policy gradient</LessonLink> method and rewards from automatic checks: is the answer right, does the code pass. In the first version of the paper, on a set of competition problems (AIME 2024), it went from 15.6% to 71.0% correct.
+DeepSeek trained R1-Zero, a <LessonLink id="m05_llms/l05_reasoning">reasoning model</LessonLink>, this way in 2025, with a <LessonLink id="m10_reinforcement_learning/l02_policy_gradients">policy gradient</LessonLink> method and rewards from automatic checks: is the answer right, does the code pass. In the first version of the paper, on a set of competition problems (AIME 2024), it went from 15.6% to 71.0% correct.
 
 The parts do not line up perfectly. The same paper reports that tree search did not work well for them: a position in a game has a few dozen or a few hundred moves, while text has far more possible continuations. And a preference is not a rule. A model trained to please a judge learns to please the judge.
 
@@ -234,7 +234,7 @@ And here is self-play. One player makes both sides' moves. Complete the line tha
   `}
   blanks={[
     {
-      accept: ['outcome - values[position]'],
+      accept: ['outcome - values[position]', '-values[position] + outcome'],
       hint: 'The same shape as in Q-learning: target minus what you expected.',
       width: 28,
     },
@@ -274,7 +274,7 @@ The policy learns to copy the search's visits with <Term id="cross-entropy">cros
 
 <Tiles>
 <Tile mark="pitfall" title="Forgetting whose turn it is">
-A win for X is a loss for O. If the result does not flip on the way up, the search imagines an opponent who wants to help. It still takes a win that is in front of it, but it does not block yours.
+A win for X is a loss for O. If the result does not flip on the way up, the search counts the opponent's win as its own success. It still takes a win that is in front of it, but it does not block yours.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Three levels of a tree with the result alternating 1, 0, 1">
@@ -411,7 +411,9 @@ Self-play works because the rules decide who won. A good essay has no such rule.
     ```
 
     Over 200 tries it picks a corner 8.5% of the time at 100 simulations, against 34% with random
-    games, and never at 300. A little judgment inside the rollout is worth a lot of thinking. That
+    games, and never at 300. The rollout still misses X's quiet reply four times out of five. What it
+    changes is what comes after: X never overlooks a win, so the average over all games now favors
+    the edges, 0.84 to 0.80, where random games favored the corners, 0.58 to 0.55. A little judgment inside the rollout is worth a lot of thinking. That
     is the first step of the road to AlphaZero, which learns the judgment instead of writing it.
 
   </Fragment>

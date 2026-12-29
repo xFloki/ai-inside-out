@@ -17,6 +17,7 @@ from lessons.m13_capstones.c05_secret_word.agents import (
     system_prompt,
 )
 from lessons.m13_capstones.c05_secret_word.bots import AssociationBot, belief, make_bots
+from lessons.m13_capstones.c05_secret_word.first_guess import first_guesses
 from lessons.m13_capstones.c05_secret_word.game import (
     PASS,
     PLAYERS,
@@ -90,6 +91,13 @@ def test_private_notes_stay_in_their_own_context():
         told = "\n".join(m.content for m in players[other].messages if m.role == "user")
         assert pips_note not in told
         assert "Pip said: steam" in told  # the clue itself is public
+
+
+def test_first_guesses_start_every_sample_from_a_fresh_context():
+    llm = ScriptedLLM(["NOTE: x\nGUESS: Pan\nCLUE: heat", "NOTE: x\nGUESS: pan\nCLUE: metal", "?"])
+    assert first_guesses(llm, KITCHEN, 3) == {"pan": 2, "no answer": 1}
+    prompts = [[m.content for m in call.messages] for call in llm.calls]
+    assert prompts[0] == prompts[1] == prompts[2]
 
 
 def test_forwarding_whole_replies_leaks_the_secret():

@@ -6,7 +6,7 @@ order: 5
 block: B04
 level: core
 prerequisites: [m04_transformer/l04_transformer_block]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -116,7 +116,7 @@ Each character becomes its id (`R` is 30, `O` is 27), and each id picks a row of
 <WalkStep title="Through: four blocks add to it">
 Four blocks follow, the ones from <LessonLink id="m04_transformer/l04_transformer_block" />. Each adds to the stream twice. Attention is the only step where positions exchange information. The <Term id="mlp">MLP</Term> then works on each position alone.
 
-Nothing is overwritten, only added. That is why the lab can show you the stream after each of the 8 additions.
+Nothing is overwritten, only added. The stream stays one running sum from start to end, which is why the lab can read a guess from it after any of the 8 additions.
 
 <Fragment slot="visual">
   <Formula
@@ -142,7 +142,7 @@ After one last layer normalization, a matrix with one row per character turns th
 </Fragment>
 </WalkStep>
 <WalkStep title="In training: the loss scores them">
-The loss is the average of minus the log of the probability given to the character that really came next. A model that knows nothing gives each character $1/65$, a loss of $\ln 65 = 4.17$. Ours starts at 4.22. After training it reaches 1.48 on text it never saw, the loss of giving the right character 23% every time.
+The loss is the average of minus the natural log of the probability given to the character that really came next. A model that knows nothing gives each character $1/65$, a loss of $\ln 65 = 4.17$. Ours starts at 4.22. After training it reaches 1.48 on text it never saw, the loss of giving the right character 23% every time.
 
 <Fragment slot="visual">
   <Formula
@@ -177,21 +177,21 @@ The architecture is the same at step 0 and at step 8,000. Only the numbers diffe
 <Predict
   client:visible
   id="gpt-learns-first"
-  question="At step 100 of 8,000 the model has only seen a little text. Which part of a play does it already write in the right place?"
+  question="At step 100 of 8,000 the parameters have been adjusted only 100 times. Which part of a play does it already write in the right place?"
   options={[
     'Sentences that make sense',
     'Mostly real words',
     'Capital letters and a colon at the start of a line, like a speaker name',
   ]}
   answer={2}
-  explain="The layout repeats every few lines, so it is easier to predict than spelling. Most words are real only from step 1,000, and the meaning never arrives. Step through the scene below to check."
+  explain="The layout repeats every few lines, so it is easier to predict than spelling. About half the words are real at step 500 and three quarters at step 1,000, and the meaning never arrives. Step through the scene below to check."
 />
 
 Here is the same prompt, written with the same random choices and at temperature 0.8, at 9 moments of training.
 
 <TrainingStory client:visible />
 
-Things appear in the order of how easy they are to predict. At step 25, spaces, line breaks and common letters such as `e` are already more likely, but their order is still random. At step 100 comes the shape of a play, and at step 500 syllables you could pronounce ("wit wick sere"). From step 1,000 on, most words are real and speakers have names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
+Things appear in the order of how easy they are to predict. At step 25, spaces, line breaks and common letters such as `e` are already more likely, but their order is still random. At step 100 comes the shape of a play, and at step 500 syllables you could pronounce ("wit wick sere"). At step 1,000 about three quarters of the words are real and speakers have names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
 
 ### What it learned
 
@@ -199,13 +199,13 @@ You can measure what the trained numbers do. The piece below averages over 5,120
 
 <Anatomy client:visible />
 
-**It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1 they hand every position its last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 have no simple description.
+**It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1, which looks mostly 3 back, they hand most positions their last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 have no simple description.
 
 **Attention fetches, the MLP decides.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points).
 
 ## Code
 
-The model is one class. The forward pass is the first three steps above, in the same order.
+The model is one class. The forward pass is the first three steps above. It stops at the logits: the loss and the writing loop apply the softmax.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/model.py"
@@ -226,7 +226,7 @@ Writing is a loop around the forward pass. Complete it before you read ours.
 <FillCode
   client:visible
   id="gpt-writing-loop"
-  question="The model returns logits for every position, shaped `(batch, position, vocabulary)`. Complete the loop so that it writes one character at a time."
+  question="The model returns logits for every position, shaped `(batch, time, vocabulary)`. Complete the loop so that it writes one character at a time."
   code={`
     for _ in range(max_new_tokens):
         context = idx[:, -block_size:]
@@ -327,7 +327,7 @@ The output matrix was trained to read the stream after the last block. Pointing 
 </Fragment>
 </Tile>
 <Tile title="The model in this page is rounded">
-The page loads each parameter as one byte (int8) instead of four. On 64 windows of unseen text the loss is 1.448 before and after rounding.
+The page loads each parameter as one byte (int8) instead of four. On 64 windows of unseen text the loss is 1.448 before and after rounding (a smaller sample than the one behind the 1.48 above).
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="One parameter takes four bytes in training and one byte on this page">

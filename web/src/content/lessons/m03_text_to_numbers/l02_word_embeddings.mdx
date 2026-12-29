@@ -243,7 +243,7 @@ For every real pair the model also gets $K = 5$ made-up neighbors, drawn at rand
 The trick is called negative sampling, and this variant of word2vec is called skip-gram. Because $W_\text{out}$ starts at zero, every score is 0 and every probability is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
 
 <Fragment slot="visual">
-<Formula size="normal" tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}} = {} & -\log \sigma(\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_o}) \\ & - \sum_{k=1}^{K} \log \sigma(-\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_k}) \end{aligned}`} legend={[
+<Formula size="normal" tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}} = {} & -\ln \sigma(\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_o}) \\ & - \sum_{k=1}^{K} \ln \sigma(-\kvector{\mathbf{v}_c} \cdot \kparam{\mathbf{u}_k}) \end{aligned}`} legend={[
 { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss of one real pair' },
 { kind: 'param', symbol: String.raw`\mathbf{u}_k`, text: 'a fake neighbor' }
 ]} />
@@ -420,7 +420,7 @@ Each word has a single vector, whatever the sentence. The neighbors of "mouse" a
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Assuming the vectors are neutral">
-They record how words are used in the training text, including its stereotypes. Ask `man → woman, doctor → ?` and "nurse" comes 2nd. Ask `woman → man, doctor → ?` and it drops to 87th.
+They record how words are used in the training text, including its stereotypes. Ask `man → woman, doctor → ?` and "nurse" comes 2nd. Ask `woman → man, doctor → ?` and it drops to 87th. We measure this in <LessonLink id="m12_production_and_responsibility/l04_limits_and_safety" />.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 120" alt="Rank of nurse for doctor: 2nd after the step from man to woman, 87th after the opposite step">
