@@ -90,9 +90,11 @@ nits were left.
 Module 2 (l04, l05) and module 14 (l01, l02): eight reports, one round per page. Must-fix findings on the
 pages are fixed; those in pieces, Python and Java went to Momento and Moka, who report them fixed.
 
+A later fresh review of the reference lesson (Delta) found one false claim in a quiz: that points more
+spread along x always lower the largest learning rate. Fixed and checked, and the clip was recorded again.
+
 ## Known gaps
 
-- m04 l07: one phone label is longer than its whole drawing ("top: query heads…"); it needs shorter text.
 - m04 l03, accuracy chart: colors tell four methods apart, which `docs/DESIGN.md` discourages.
 - m04 l02, scene on phones: its height changes from step to step.
 - The progress line needs CSS scroll-driven animations (Chrome 115, Safari 26, Firefox 159);
