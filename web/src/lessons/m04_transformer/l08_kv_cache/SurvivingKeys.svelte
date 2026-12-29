@@ -147,14 +147,16 @@
   .cell {
     height: 1.4rem;
     border-radius: 3px;
-    border: 1px dashed var(--c-neutral);
+    outline: 1px dashed var(--c-neutral);
+    outline-offset: -1px;
+    background: color-mix(in srgb, var(--c-neutral) 35%, transparent);
   }
   .cell.is-same {
-    border: 0;
+    outline: 0;
     background: var(--c-vector);
   }
   .cell.is-new {
-    border: 0;
+    outline: 0;
     background: var(--c-token);
   }
   .cell.is-none {
@@ -166,8 +168,8 @@
   .is-cut::before {
     content: '';
     position: absolute;
-    inset: -3px auto -3px -3px;
-    width: 3px;
+    inset: -3px auto -3px -2px;
+    width: 2px;
     background: var(--text);
   }
   .loading {

@@ -119,13 +119,11 @@
   li.is-later .bar > span {
     visibility: hidden;
   }
-  li.is-later .bar {
-    background: var(--surface-sunk);
-    border-radius: 2px;
-  }
   .bar {
     display: flex;
     height: 0.9rem;
+    background: var(--surface-sunk);
+    border-radius: 2px;
   }
   .new {
     min-width: 3px;
@@ -134,8 +132,11 @@
   }
   .old {
     background: var(--c-vector);
-    opacity: 0.4;
+    opacity: 0.8;
     border-radius: 2px;
+  }
+  .question {
+    font-family: var(--font-body);
   }
   .count {
     font-family: var(--font-mono);

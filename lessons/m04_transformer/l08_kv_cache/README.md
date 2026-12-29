@@ -19,7 +19,7 @@ Why the first word of an answer is slow and the rest is fast, and what may be re
 
 ```bash
 uv run python -m lessons.m04_transformer.l08_kv_cache.kv_cache     # demo
-uv run python -m lessons.m04_transformer.l08_kv_cache.chat         # time the chat again (downloads 0.7 GB)
+uv run python -m lessons.m04_transformer.l08_kv_cache.chat         # time the chat again (downloads SmolLM2-360M, Apache-2.0, 0.7 GB)
 uv run python -m lessons.m04_transformer.l08_kv_cache.export       # regenerate the page's data
 uv run pytest lessons/m04_transformer/l08_kv_cache           # tests
 ```

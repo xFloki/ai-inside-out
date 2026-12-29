@@ -131,6 +131,7 @@
 
 <style>
   .note {
+    font-family: var(--font-body);
     margin: var(--sp-3) 0 0;
     color: var(--text-2);
     font-size: var(--fs-0);
@@ -180,7 +181,7 @@
   }
   .reused {
     fill: var(--c-vector);
-    opacity: 0.4;
+    opacity: 0.8;
   }
   .none {
     fill: var(--surface-sunk);

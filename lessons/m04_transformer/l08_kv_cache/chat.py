@@ -66,7 +66,7 @@ def next_token(model, ids, cache=None):
     with torch.no_grad():
         out = model(
             torch.tensor([ids]),
-            past_key_values=cache,
+            cache=cache,  # past_key_values in older versions
             use_cache=cache is not None,
             logits_to_keep=1,
         )
