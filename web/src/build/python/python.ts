@@ -20,6 +20,8 @@ export interface Frame {
   kind: string;
   /** The names the line gives a value to. */
   names: string[];
+  /** `seen[word]`, when the line fills one place in a list or a dict. */
+  place?: string;
   /** The expression of the line with every name replaced by its value: "(-2) ** 2". */
   filled: string;
   /** What came out, rounded for reading. Missing if the line failed. */
@@ -50,6 +52,10 @@ export interface RunRequest {
   /** [step, code] pairs that run in order in one namespace. The last one is recorded. */
   pieces: [step: string, code: string][];
   data?: Record<string, unknown>;
+  /** Python the learner's code may call. It is neither shown line by line nor counted. */
+  given?: string;
+  /** Lines a program may run before it is stopped. Default: 200,000. */
+  limit?: number;
   calls?: string[];
   watch?: string;
   spy?: string[];
@@ -70,6 +76,7 @@ export interface RunResult {
 
 export interface DrawRequest {
   ask: Record<string, [fn: string, rows: unknown[][]]>;
+  limit?: number;
 }
 export type DrawResult = Record<string, Value[]>;
 

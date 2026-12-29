@@ -102,6 +102,25 @@ def target_names(node):
     return []
 
 
+def place_of(node):
+    """`seen[word]` in `seen[word] = 1`: the target, when it is one place in a list or a dict."""
+    targets = getattr(node, "targets", None) or [getattr(node, "target", None)]
+    if len(targets) == 1 and isinstance(targets[0], ast.Subscript):
+        place = targets[0]
+        if isinstance(place.value, ast.Name) and isinstance(place.slice, (ast.Name, ast.Constant)):
+            return place
+    return None
+
+
+def look(place, names):
+    """What is in that place now, or None if nothing is there yet."""
+    try:
+        at = place.slice.value if isinstance(place.slice, ast.Constant) else names[place.slice.id]
+        return names[place.value.id][at]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+
 def statements(tree):
     """The statement that starts on each line."""
     return {node.lineno: node for node in ast.walk(tree) if isinstance(node, ast.stmt)}
@@ -110,7 +129,8 @@ def statements(tree):
 class Recorder:
     """Follows the code line by line. A line's result is only known once the next event arrives."""
 
-    def __init__(self, filename, tree, record):
+    def __init__(self, filename, tree, record, limit=MAX_LINES):
+        self.limit = limit
         self.filename = filename
         self.lines = statements(tree) if tree else {}
         self.record = record
@@ -126,7 +146,7 @@ class Recorder:
         if event == "line":
             self.count += 1
             self.last = (frame.f_code.co_filename, frame.f_lineno, frame.f_locals)
-            if self.count > MAX_LINES:
+            if self.count > self.limit:
                 raise TooLong
         if self.record and self.tells_something(frame, event):
             self.close(frame, event, arg)
@@ -173,6 +193,12 @@ class Recorder:
             entry["filled"] = filled(node.test, names)
         elif isinstance(node, ast.Expr):
             entry["filled"] = filled(node.value, names)
+        place = place_of(node) if isinstance(node, (ast.Assign, ast.AugAssign)) else None
+        if place:
+            entry["names"] = [place.value.id]
+            entry["place"] = ast.unparse(place)
+            if isinstance(node, ast.AugAssign):
+                entry["before"] = short(look(place, names))
         entry["where"] = frame.f_code.co_name.replace("<module>", "")
         self.frames.append(entry)
         self.open[frame] = entry
@@ -188,6 +214,14 @@ class Recorder:
             # The loop line runs once more after the last turn, and then it changes nothing.
             entry["done"] = event != "line" or not self.inside(entry["line"], frame)
             entry["result"] = short(here.get(entry["names"][0])) if entry["names"] else ""
+        elif entry["kind"] in ("If", "While"):
+            body = self.lines[entry["line"]].body
+            if event == "line" and body[0].lineno > entry["line"]:
+                entry["result"] = "yes" if self.inside(entry["line"], frame) else "no"
+        elif "place" in entry:
+            # The key is read now: `d[k] = v` cannot change `k` itself.
+            place = place_of(self.lines[entry["line"]])
+            entry["result"] = short(look(place, {**frame.f_globals, **here}))
         elif entry["names"]:
             entry["result"] = ", ".join(short(here.get(n)) for n in entry["names"])
         entry["locals"] = (
@@ -199,7 +233,11 @@ class Recorder:
             if entry["where"]
             else {}
         )
-        entry["shown"] = {k: short(here[k]) for k in entry["locals"]}
+        entry["shown"] = {
+            k: short(v)
+            for k, v in here.items()
+            if entry["where"] and k[0] != "_" and isinstance(v, (int, float, str, list, dict))
+        }
 
     def inside(self, line, frame):
         node = self.lines[line]
@@ -248,23 +286,27 @@ def run(request):
     """
     `pieces`: [[step, code], ...], the last one being the step on screen.
     `data`: names given to the code, such as xs and ys.
+    `given`: ready-made functions the code may call. Their lines are neither shown nor counted.
+    `limit`: how many lines a program may run, if the usual number is too few.
     `calls`: expressions to evaluate afterwards, such as "predict(1, 1, 0)".
     `watch`: an expression whose lines are recorded, for "Watch it run".
     `spy`: functions whose arguments are recorded while `watch` runs.
     """
     request = json.loads(request)
-    pieces = request["pieces"]
+    pieces = request["pieces"] or [["", ""]]  # nothing written yet
     source_of = dict(pieces)
     names = {"__name__": "__main__", **request.get("data", {})}
     printed = io.StringIO()
     result = {"ok": False, "error": None, "calls": {}, "frames": [], "cut": False, "spied": []}
     last = pieces[-1][0]
+    limit = request.get("limit", MAX_LINES)
     recorder = Recorder(name_of(last), None, False)
     try:
         with contextlib.redirect_stdout(printed):
+            exec(compile(request.get("given", ""), "given", "exec"), names)
             for step, code in pieces:
                 tree = ast.parse(code, name_of(step))
-                recorder = Recorder(name_of(last), tree, step == last)
+                recorder = Recorder(name_of(last), tree, step == last, limit)
                 sys.settrace(recorder.trace)
                 try:
                     exec(compile(tree, name_of(step), "exec"), names)
@@ -280,7 +322,7 @@ def run(request):
         result["error"] = explain(error, source_of, recorder)
     if result["error"] is None:
         for call in request.get("calls", []):
-            guard = Recorder("", None, False)
+            guard = Recorder("", None, False, limit)
             sys.settrace(guard.trace)
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -309,7 +351,7 @@ def watch(request, names, tree, last, result):
         if callable(names.get(name)):
             originals[name] = names[name]
             names[name] = spy(name, names[name])
-    recorder = Recorder(name_of(last), tree, True)
+    recorder = Recorder(name_of(last), tree, True, request.get("limit", MAX_LINES))
     result["recorder"] = recorder
     sys.settrace(recorder.trace)
     try:
@@ -336,7 +378,7 @@ def draw(request):
         for key, (function, rows) in request["ask"].items():
             if not callable(names.get(function)):
                 continue
-            guard = Recorder("", None, False)
+            guard = Recorder("", None, False, request.get("limit", MAX_LINES))
             sys.settrace(guard.trace)
             try:
                 out[key] = [plain(names[function](*row)) for row in rows]

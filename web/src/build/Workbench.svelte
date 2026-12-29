@@ -15,6 +15,7 @@
   import { REPO_URL, lessonHref } from '@core/paths';
   import Editor from './Editor.svelte';
   import type { Bench, BuildExercise } from './exercise';
+  import Code from './Code.svelte';
   import Rich from './Rich.svelte';
   import { PythonRunner, type Frame, type RunnerState, type RunResult } from './python/python';
   import { load, save, type Saved } from './store';
@@ -28,8 +29,12 @@
     lesson: string;
     next: string;
     nextLabel: string;
+    /** False when the lesson's folder does not hold these functions, so there is nothing to link. */
+    inRepo?: boolean;
+    /** What to do with the finished program. It gets the code of every step, and which are done. */
+    after?: Snippet<[code: Record<string, string>, finished: boolean]>;
   }
-  let { exercise, stage, lesson, next, nextLabel }: Props = $props();
+  let { exercise, stage, lesson, next, nextLabel, inRepo = true, after }: Props = $props();
 
   // svelte-ignore state_referenced_locally
   const { steps } = exercise;
@@ -42,6 +47,10 @@
     Object.fromEntries(steps.map((s) => [s.id, stored.text[s.id] ?? s.starter.trimEnd()])),
   );
   let done = $state<string[]>(stored.done);
+  /** The code each step passed with. The finished program is made of these. */
+  let passed = $state<Record<string, string>>(
+    Object.fromEntries(stored.done.map((id) => [id, stored.passed[id] ?? stored.text[id] ?? ''])),
+  );
   let at = $state(Math.max(0, ids.indexOf(stored.at ?? '1')));
   const step = $derived(steps[at]);
   const reachable = $derived(
@@ -51,7 +60,12 @@
   );
   const finished = $derived(done.length === steps.length);
   function remember() {
-    const saved: Saved = { text: $state.snapshot(text), done: [...done], at: step.id };
+    const saved: Saved = {
+      text: $state.snapshot(text),
+      done: [...done],
+      passed: $state.snapshot(passed),
+      at: step.id,
+    };
     save(exercise.id, saved);
   }
 
@@ -63,11 +77,9 @@
   let error = $state<{ line: number } | null>(null);
 
   const request = (upTo: number) => ({
-    pieces: [['0', ''], ...steps.slice(0, upTo).map((s) => [s.id, text[s.id]])] as [
-      string,
-      string,
-    ][],
+    pieces: [...steps.slice(0, upTo).map((s) => [s.id, text[s.id]])] as [string, string][],
     data: step.data,
+    given: exercise.given,
   });
 
   // ── The teacher ──
@@ -78,7 +90,11 @@
   async function add(...more: Note[]) {
     notes = [...notes, ...more].slice(-30);
     await tick();
-    if (log) log.scrollTop = log.scrollHeight;
+    const last = log?.lastElementChild as HTMLElement | null;
+    if (!log || !last) return;
+    log.scrollTop = last.offsetTop - log.offsetTop;
+    // On a small screen the answer can be below the edge, and then Run seems to do nothing.
+    last.scrollIntoView({ block: 'nearest' });
   }
   function hint() {
     if (hinted < step.hints.length) {
@@ -141,6 +157,7 @@
   async function run() {
     if (busy || runner.kind !== 'ready') return;
     const { id, calls, watch, spy } = step;
+    notes = [];
     const code = text[id];
     clearRun();
     busy = true;
@@ -168,7 +185,10 @@
           say: explainError(failed, code, id),
         })
       : step.check(got, code);
-    if (verdict.right && !done.includes(id)) done = [...done, id];
+    if (verdict.right) {
+      passed[id] = code;
+      if (!done.includes(id)) done = [...done, id];
+    }
     remember();
     add({
       from: 'teacher',
@@ -215,7 +235,7 @@
     return () => python.close();
   });
 
-  const program = $derived(steps.map((s) => text[s.id].trim()).join('\n\n\n'));
+  const program = $derived(steps.map((s) => (passed[s.id] ?? text[s.id]).trim()).join('\n\n\n'));
   let copied = $state(false);
   async function copy() {
     try {
@@ -294,20 +314,6 @@
 
         {#if frame && watching !== null}
           <div class="watch">
-            <p aria-live="polite">
-              <strong>Line {frame.line}.</strong>
-              <Rich text={tellFrame(frame)} />
-            </p>
-            {#if Object.keys(frame.shown ?? {}).length}
-              <dl>
-                {#each Object.entries(frame.shown ?? {}) as [name, value] (name)}
-                  <div class:is-new={frame.names.includes(name)}>
-                    <dt class={exercise.inks[name] ? `k-${exercise.inks[name]}` : ''}>{name}</dt>
-                    <dd>{value.replace(/^-/, '−')}</dd>
-                  </div>
-                {/each}
-              </dl>
-            {/if}
             <div class="controls">
               <Button
                 variant="quiet"
@@ -327,6 +333,20 @@
               </span>
               <button type="button" class="plain" onclick={() => (watching = null)}>Close</button>
             </div>
+            <p aria-live="polite">
+              <strong>Line {frame.line}.</strong>
+              <Rich text={tellFrame(frame)} />
+            </p>
+            {#if Object.keys(frame.shown ?? {}).length}
+              <dl>
+                {#each Object.entries(frame.shown ?? {}) as [name, value] (name)}
+                  <div class:is-new={frame.names.includes(name)}>
+                    <dt class={exercise.inks[name] ? `k-${exercise.inks[name]}` : ''}>{name}</dt>
+                    <dd>{value.replace(/^-/, '−')}</dd>
+                  </div>
+                {/each}
+              </dl>
+            {/if}
           </div>
         {/if}
         {#if printed}
@@ -359,7 +379,7 @@
           <div class="note" class:is-you={note.from === 'you'} class:is-right={note.tone}>
             <p><Rich text={note.text} /></p>
             {#if note.code}
-              <pre>{note.code.trimEnd()}</pre>
+              <Code code={note.code} />
               <Button
                 variant="quiet"
                 onclick={() => {
@@ -408,15 +428,20 @@
     <section class="end">
       <h2>{exercise.end.title}</h2>
       <p><Rich text={exercise.end.text} /></p>
-      <pre>{program}</pre>
+      <Code code={program} />
       <div class="next">
         <Button onclick={copy}>{copied ? 'Copied' : 'Copy the program'}</Button>
         <a href={lessonHref(lesson)}>The lesson behind it</a>
-        <a href={`${REPO_URL}/tree/main/lessons/${lesson}`}>The same functions in the repository</a>
+        {#if inRepo}
+          <a href={`${REPO_URL}/tree/main/lessons/${lesson}`}>
+            The same functions in the repository
+          </a>
+        {/if}
         <a href={lessonHref(next)}>{nextLabel}</a>
       </div>
     </section>
   {/if}
+  {@render after?.(passed, finished)}
 </div>
 
 <style>
@@ -614,6 +639,7 @@
   }
   .teacher {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: var(--sp-3);
   }
@@ -626,12 +652,14 @@
   }
   .log {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-3);
     width: 100%;
     max-height: 26rem;
     overflow-y: auto;
   }
   .note {
+    scroll-margin-block: 5rem 4rem;
     font-size: 1.0625rem;
     line-height: 1.55;
   }
@@ -645,17 +673,6 @@
   .note.is-right p::before {
     content: '✓ ';
     font-weight: 700;
-  }
-  .note pre,
-  .end pre {
-    margin: var(--sp-3) 0;
-    padding: var(--sp-3) var(--sp-4);
-    background: var(--surface-raised);
-    border: 1px solid var(--rule);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: var(--fs-0);
-    line-height: 1.6;
   }
   .asks {
     display: flex;
@@ -702,5 +719,18 @@
     align-items: center;
     gap: var(--sp-3) var(--sp-5);
     font-size: var(--fs-1);
+  }
+  /* On one column: the task, what the teacher says, the picture, and then the questions. */
+  @media (max-width: 63.99rem) {
+    .teacher {
+      display: contents;
+    }
+    .see {
+      order: 1;
+    }
+    .asks,
+    .who {
+      order: 2;
+    }
   }
 </style>

@@ -105,6 +105,32 @@
     );
   }
 
+  /** A long line wraps to the right of where it starts, because the margin means something in Python. */
+  function hanging(v: EditorView): DecorationSet {
+    const lines = [];
+    for (const { from, to } of v.visibleRanges)
+      for (let at = from; at <= to;) {
+        const line = v.state.doc.lineAt(at);
+        const wide = line.text.search(/\S|$/) + 2;
+        const style = `text-indent: -${wide}ch; padding-left: calc(6px + ${wide}ch)`;
+        lines.push(Decoration.line({ attributes: { style } }).range(line.from));
+        at = line.to + 1;
+      }
+    return Decoration.set(lines);
+  }
+  const wrapped = ViewPlugin.fromClass(
+    class {
+      set: DecorationSet;
+      constructor(v: EditorView) {
+        this.set = hanging(v);
+      }
+      update(u: ViewUpdate) {
+        if (u.docChanged || u.viewportChanged) this.set = hanging(u.view);
+      }
+    },
+    { decorations: (p) => p.set },
+  );
+
   const look = HighlightStyle.define([
     { tag: [tags.keyword, tags.definitionKeyword, tags.controlKeyword], class: 'cm-word' },
     { tag: tags.comment, class: 'cm-note' },
@@ -124,11 +150,12 @@
           highlightActiveLine(),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
-          EditorView.lineWrapping,
           python(),
           syntaxHighlighting(look),
           inked(),
           marked,
+          EditorView.lineWrapping,
+          wrapped,
           EditorView.contentAttributes.of({
             'aria-label': label,
             'aria-describedby': describedby,
