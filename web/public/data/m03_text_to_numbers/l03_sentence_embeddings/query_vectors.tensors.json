@@ -1,0 +1,1 @@
+{"meta":{"format":"aio-tensors/1","lesson":"m03_text_to_numbers/l03_sentence_embeddings","generator":"lessons.m03_text_to_numbers.l03_sentence_embeddings.export","seed":0},"file":"query_vectors.bin","byteLength":19968,"littleEndian":true,"tensors":{"vectors":{"dtype":"float32","shape":[13,384],"offset":0,"byteLength":19968}}}

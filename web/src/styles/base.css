@@ -287,7 +287,7 @@ pre.astro-code {
   color: var(--shiki-dark);
 }
 
-/* KaTeX: display maths may scroll sideways on phones instead of overflowing. */
+/* KaTeX: display math may scroll sideways on phones instead of overflowing. */
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
