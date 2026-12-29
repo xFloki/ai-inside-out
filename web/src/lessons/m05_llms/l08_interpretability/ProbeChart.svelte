@@ -54,7 +54,8 @@
       {series}
       xLabel="after block (0 = embeddings)"
       yLabel="accuracy on 100 new sentences"
-      yDomain={[0, 1]}
+      xDomain={[-0.4, 12.4]}
+      yDomain={[0, 1.06]}
       yFormat={(v) => fmtPct(v, 0)}
       xTicks={[0, 2, 4, 6, 8, 10, 12]}
       height={240}
@@ -69,8 +70,8 @@
   {#snippet readout()}
     {#if probe}
       <Readout label="embeddings" value={fmtPct(probe.real[0], 0)} kind="vector" />
-      <Readout label="after block 2" value={fmtPct(probe.real[2], 0)} kind="vector" />
-      <Readout label="after block 4" value={fmtPct(probe.real[4], 0)} kind="vector" />
+      <Readout label="after block 1" value={fmtPct(probe.real[1], 0)} kind="vector" />
+      <Readout label="after block 3" value={fmtPct(probe.real[3], 0)} kind="vector" />
     {/if}
   {/snippet}
 

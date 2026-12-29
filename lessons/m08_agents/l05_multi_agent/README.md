@@ -13,6 +13,7 @@ context window behind a tool), what it buys, what it costs, and what it was neve
 | `agents.py`           | The agent loop, the `delegate` tool that starts a subagent, a trace with a simulated clock |
 | `tasks.py`            | The two tasks, the scripted model, the six runs and the demo                               |
 | `a2a.py`              | An Agent Card and one `SendMessage` round trip in the shape of the A2A protocol            |
+| `with_agent_sdk.py` | The same helper as a subagent of the Claude Agent SDK (needs a key, not run by the tests) |
 | `export.py`           | Writes the runs and the A2A exchange to `web/public/data/m08_agents/l05_multi_agent/`      |
 | `test_multi_agent.py` | Fresh contexts, the clock, token accounting, the trade-offs, the real check of the code    |
 
@@ -39,8 +40,8 @@ coupled  lead + 2 subagents, context passed on      5     989      352      8.1 
 tokens = input + output over every model call. seconds are simulated.
 ```
 
-The model is scripted and the three embedding models are made up. The loop, the delegation, the
-token counts and the final check are real: the coupled task executes the code the agents wrote.
+The model is scripted and the three embedding models are made up. The loop, the delegation and
+the final check are real, and tokens are estimated at 4 characters each: the coupled task executes the code the agents wrote.
 
 ## How it works
 
@@ -56,7 +57,7 @@ total tokens = Σ over model calls (input tokens + output tokens)
 
 and every call sends its whole context again. On the broad task the three subagents read the nine
 pages and return one line each, so the lead's context peaks at 416 tokens instead of about 1,000.
-Each subagent pays for its own system prompt and brief, and the lead needs two extra round trips,
+Each subagent pays for its own system prompt and brief, and makes two model calls of its own,
 so the run costs 2,232 tokens against 1,166 for one agent that asks for all nine pages in one turn,
 and it is slower. It is still cheaper than one agent that reads a page per turn (5,555 tokens),
 because that agent re-sends an ever longer context ten times.

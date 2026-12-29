@@ -20,6 +20,7 @@ import {
   Recap,
   Tab,
   Tabs,
+  Term,
   Tile,
   Tiles,
   WalkStep,
@@ -38,7 +39,7 @@ Every square is one run of a small coding task. The model is dice: we chose how 
 ## The idea in one sentence
 
 <KeyIdea>
-The harness is everything around the model: what it is told, what it may do, and <span class="k-prob">what checks its work and sends the result back</span>. You improve it as you would improve code, by changing one part and measuring.
+The <Term id="harness">harness</Term> is everything around the model: what it is told, what it may do, and <span class="k-prob">what checks its work and sends the result back</span>.
 
 <Pipeline
   slot="visual"
@@ -55,9 +56,15 @@ The harness is everything around the model: what it is told, what it may do, and
 
 ## Intuition
 
-Think of a good cook who starts today in your restaurant. They can cook. They do not know that table four is allergic to nuts, where the pans are, or that you taste the sauce before it goes out. None of that is about talent, and all of it changes the dinner.
+Think of a good cook who starts today in your restaurant. They can cook. They do not know that table four is allergic to nuts, where the pans are, or that you taste the sauce before it goes out. None of that is about talent, and all of it changes the dinner. The comparison stops at the end of the day: the cook remembers tomorrow, and the model starts every session new. What it should know has to be written down.
 
-Now read the numbers from the bench, with 40 runs of each task:
+Here is one run of `page_count` with only the loop switched on (press run 3 in the bench):
+
+1. The model writes the function with the typical bug, one page too many.
+2. The check answers `FAIL page_count(6, 3) returned 3, expected 2`. That line goes back to the model.
+3. The model writes it again without the bug. The check says `OK`, and the loop ends.
+
+The model did not get better between steps 1 and 3. It got information. Now read the numbers from the bench, with 40 runs of each task:
 
 | harness                             | runs passed | model calls per run |
 | ----------------------------------- | ----------- | ------------------- |
@@ -69,7 +76,7 @@ Now read the numbers from the bench, with 40 runs of each task:
 
 The model is the same in every row. Instructions prevent mistakes and cost no extra calls. The loop repairs mistakes and needs a second call to do it. Together they are better _and_ cheaper than the loop alone, because there is less to repair.
 
-The last row is the interesting one. Is 90% better than 89%? Keep that question for the end of the next section.
+The last row is the interesting one. Is 90% better than 89%? Keep that question for the end of the next section. You improve a harness as you improve code: change one part, then measure.
 
 ## Inside
 
@@ -106,7 +113,7 @@ Turn on the loop without read-only tests and look for tilted violet squares. Aft
 
 <WalkStep title="Checks: answer in words the model can use">
 
-The report goes back into the context, so it is a prompt. "Error 1" wastes the round. "LINT median has no docstring. Fix: add one line that says what it does" names the place, the problem and the repair.
+The report goes back into the context, so it is a prompt. A linter is a program that checks code against style rules. "Error 1" wastes the round. "LINT median has no docstring. Fix: add one line that says what it does" names the place, the problem and the repair.
 
 <CodeFromRepo
   slot="visual"
@@ -119,7 +126,7 @@ The report goes back into the context, so it is a prompt. "Error 1" wastes the r
 
 <WalkStep title="Evals: find out whether it helped">
 
-An **eval** runs the agent on tasks with a known way to judge the result. A task runs several times, because the same model gives different answers. Each run is a **trial**. A **grader** looks at what was produced, and not at the agent's report about it. Ours also has cases that the agent never saw. That is why it catches `median`: its bug passes the visible tests, so no loop repairs it.
+An <Term id="eval">eval</Term> runs the agent on tasks with a known way to judge the result. A task runs several times, because the same model gives different answers. Each run is a **trial**. A **grader** looks at what was produced, and not at the agent's report about it. Ours also has cases that the agent never saw. That is why it catches `median`: its bug passes the visible tests, so no loop repairs it.
 
 <CodeFromRepo
   slot="visual"
@@ -134,7 +141,11 @@ An **eval** runs the agent on tasks with a known way to judge the result. A task
 
 ### How sure are you?
 
-Go back to 89% and 90%. They are 214 and 217 passes out of 240. An interval shows which true rates would explain a result well. Here they are 85% to 92% and 86% to 94%, nearly the same range. This eval cannot tell the two apart, although we know from the code that they differ: the grader saw 11 changed tests in the first and none in the second. Read the failures, and not only the score.
+Go back to 89% and 90%. They are 214 and 217 passes out of 240. An interval shows which true rates would explain a result well (<LessonLink id="m05_llms/l07_evaluation" /> builds one by resampling). Here they are 85% to 92% and 86% to 94%.
+
+Two ranges that overlap do not settle a comparison. Compare run by run instead. Trial 7 rolls the same dice in both harnesses, so only the runs that changed matter. Between these two, 3 runs went from fail to pass and none went back. Three coin flips land on the same side one time in four, so this eval cannot tell the two apart, although we know from the code that they differ: the grader saw 11 changed tests in the first and none in the second. Read the failures, and not only the score.
+
+Now add instructions to the loop: 23 runs got better and 3 got worse. A fair coin almost never does that. With a real model the dice are not shared, so you compare the two pass rates task by task and need more runs.
 
 The interval shrinks slowly:
 
@@ -146,18 +157,18 @@ The interval shrinks slowly:
   ]}
 />
 
-Four times as many runs make it half as wide. With 5 runs per task, 30 in total, a pass rate of 80% comes with a range of almost 30 points.
+This is a rule of thumb. The bench draws Wilson intervals, which also work with few runs or a rate near 0% or 100%. Four times as many runs make the range half as wide. With 5 runs per task, 30 in total, a pass rate of 80% comes with a range of almost 30 points.
 
-One more number hides in the average. If your users need the agent to work every time, ask how often it succeeds three times in a row: $p^3$. For the best harness here the average is 90% for one run and 78% for three, because `median` succeeds in 63% of its runs and in only 24% of its triples.
+One more number hides in the average. If your users need the agent to work every time, ask how often it succeeds three times in a row: $p^3$. Cube the rate of each task, then average the six. The best harness here goes from 90% for one run to 78% for three. About half of that drop is `median`, which passes 63% of single runs and only 24% of triples.
 
 ### A harness you can open
 
-This course was written by agents, and its harness is in the same repository. Each loop catches what the one before it cannot see:
+This course was written by agents, and its harness is in the same repository. Each loop is slower than the one before it, and sees more:
 
 | loop                | what runs                                    | how long it takes |
 | ------------------- | -------------------------------------------- | ----------------- |
-| after every edit    | formatter, linter, lesson rules on that file | about a second    |
-| before every commit | the same on everything that changed          | seconds           |
+| after every edit    | Python linter, or lesson rules, on that file | about a second    |
+| before every commit | linters, formatters, rules on all changes    | seconds           |
 | before every push   | tests, types, the page in a real browser     | about a minute    |
 | after every lesson  | two reviewers with a fresh context           | minutes           |
 
@@ -174,6 +185,15 @@ The evaluation is a loop over tasks and trials. Trial number `n` rolls the same 
   file="lessons/m08_agents/l09_harness_and_loops/evals.py"
   region="evaluate"
   title="Every task, many times, with an interval"
+/>
+
+  </Tab>
+  <Tab label="The comparison">
+
+<CodeFromRepo
+  file="lessons/m08_agents/l09_harness_and_loops/evals.py"
+  region="compare"
+  title="Only the runs that changed count"
 />
 
   </Tab>
@@ -223,7 +243,7 @@ For evals you need no library to begin. Anthropic's advice from January 2026 is 
 
 - Name the parts of a harness, and say which mistakes each one prevents or repairs.
 - Write a check whose message helps the next attempt.
-- Read a pass rate together with its interval, and say when two harnesses cannot be told apart.
+- Read a pass rate together with its interval, and compare two harnesses run by run.
 
 </Recap>
 
@@ -245,7 +265,7 @@ For evals you need no library to begin. Anthropic's advice from January 2026 is 
     'Measure the harness you have, with several runs per task',
     'Read the failed runs and pick the most common cause',
     'Change the one part that addresses that cause',
-    'Measure again and compare the ranges',
+    'Measure again and compare the two versions run by run',
   ]}
   explain="Without the first measurement you cannot tell whether the change helped, and without reading the failures you are guessing which part to change."
 />

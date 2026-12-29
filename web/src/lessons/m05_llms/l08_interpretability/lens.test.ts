@@ -55,10 +55,18 @@ describe('claims the page makes', () => {
     expect(depths.filter((d) => d === last('hamlet').settles)).toHaveLength(1);
   });
 
-  it('the probe finds the subject from block 4 on and the control finds nothing', () => {
+  it('the probe finds the subject from block 3 on and the control finds nothing', () => {
     const { real, control } = read<ProbeData>('probe.json');
-    expect(real.slice(4).every((a) => a === 1)).toBe(true);
+    expect(real[0]).toBe(0.5);
+    expect(Math.min(...real.slice(3))).toBe(0.98);
     expect(Math.max(...control)).toBeLessThan(0.6);
+  });
+
+  it('swapping block 10 breaks the answer, swapping block 9 does not', () => {
+    const { original, patched } = read<{ original: number; patched: number[] }>('patch.json');
+    expect(original).toBeCloseTo(0.68, 2);
+    expect(patched[9]).toBeCloseTo(0.185, 3); // 18% before rounding to three digits
+    expect(patched[8]).toBeCloseTo(0.66, 2);
   });
 
   it('the dictionary explains 85% with about 20 features per token', () => {

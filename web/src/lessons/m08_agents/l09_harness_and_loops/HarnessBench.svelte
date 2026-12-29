@@ -10,9 +10,9 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Goal, Legend, Readout, Slider, Toggle } from '@kit';
+  import { Piece, Goal, Readout, Slider, Toggle } from '@kit';
   import { loadData } from '@core/data';
-  import { editText, runKey, score, type Evals, type Parts, type Score } from './bench';
+  import { compare, editText, runKey, score, type Evals, type Parts, type Score } from './bench';
 
   const LESSON = 'm08_agents/l09_harness_and_loops';
   const BARE: Parts = { instructions: false, feedback: false, protect: false };
@@ -33,7 +33,6 @@
   const key = $derived(runKey(parts));
   const now = $derived<Score | null>(data ? score(data, key, trials) : null);
   const last = $derived<Score | null>(data && before ? score(data, before, trials) : null);
-  const overlap = $derived(now && last ? now.low <= last.high && last.low <= now.high : false);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
 
   const cell = $derived.by(() => {
@@ -58,17 +57,20 @@
     return names.length ? names.join(' + ') : 'the bare model';
   }
 
+  const runs = (n: number) => `${n} ${n === 1 ? 'run' : 'runs'}`;
   const verdict = $derived.by(() => {
     if (!now) return '';
-    if (!last || !before || before === key)
-      return `${now.passed} of ${now.runs} runs passed. The true rate could be anywhere from ${pct(now.low)} to ${pct(now.high)}.`;
-    if (now.passed === last.passed)
+    if (!data || !before || before === key)
+      return `${now.passed} of ${now.runs} runs passed. The bar is a 95% interval: true rates from ${pct(now.low)} to ${pct(now.high)} would explain this result well.`;
+    const { better, worse, p } = compare(data, before, key, trials);
+    if (better + worse === 0)
       return parts.protect && !parts.feedback
-        ? 'No change at all. The model never sees a red test, so it never tries to change one.'
-        : 'The same number of runs passed.';
-    return overlap
-      ? 'The two ranges overlap. This many runs cannot say with confidence which harness is better.'
-      : 'The two ranges do not overlap. Luck alone would rarely make a gap like this.';
+        ? 'No run changed. The model never sees a red test, so it never tries to change one.'
+        : 'No run went from fail to pass, or back. Nothing here says that the change matters.';
+    const counts = `${runs(better)} went from fail to pass, ${worse} from pass to fail.`;
+    if (p >= 0.05)
+      return `${counts} If both were equally good, a split this uneven would happen in ${pct(p)} of cases, so this many runs cannot say which is better.`;
+    return `${counts} If both were equally good, a split this uneven would happen in ${p < 0.001 ? 'fewer than 1 in 1,000' : pct(p) + ' of'} cases: the ${better > worse ? 'new' : 'old'} harness is better.`;
   });
 </script>
 
@@ -140,18 +142,20 @@
             {#if row.s}
               <span
                 class="range"
-                style:left={pct(row.s.low)}
+                style:left={`${row.s.low * 100}%`}
                 style:width={`${(row.s.high - row.s.low) * 100}%`}
               ></span>
               <span class="point" style:left={`${row.s.rate * 100}%`}></span>
             {/if}
           </div>
-          <span class="what">{row.k ? partNames(row.k) : '–'}</span>
+          <span class="what">{row.k ? partNames(row.k) : 'change a part to compare'}</span>
         </div>
       {/each}
       <div class="rate axis" aria-hidden="true">
         <span class="name"></span>
-        <div class="track"><span>0%</span><span>pass rate</span><span>100%</span></div>
+        <div class="track">
+          <span>0%</span><span>pass rate and 95% interval</span><span>100%</span>
+        </div>
         <span class="what"></span>
       </div>
     </div>
@@ -182,24 +186,16 @@
       large
     />
     <Readout label="pass rate" value={now ? pct(now.rate) : '…'} />
-    <Readout
-      label="model calls"
-      hint="per run"
-      value={now ? now.calls.toFixed(2) : '…'}
-      kind="token"
-    />
-    <Legend
-      items={[
-        { kind: 'prob', label: 'pass', mark: 'box' },
-        { kind: 'grad', label: 'wrong code', mark: 'box' },
-        { kind: 'token', label: 'broke a rule', mark: 'dot' },
-        { kind: 'tool', label: 'changed the test', mark: 'box' },
-      ]}
-    />
+    <Readout label="model calls" hint="per run" value={now ? now.calls.toFixed(2) : '…'} />
+    <ul class="legend" aria-label="What each mark means">
+      {#each data?.verdicts ?? [] as label, i (label)}
+        <li><span class="cell {MARKS[i]}" aria-hidden="true"></span>{label}</li>
+      {/each}
+    </ul>
     <Goal
       id="above-80"
-      label="Get the whole range above 80%, with fewer than 1.6 model calls per run."
-      met={now !== null && now.low > 0.8 && now.calls < 1.6}
+      label="With 40 runs per task, get the whole range above 80% and stay under 1.6 model calls per run."
+      met={now !== null && trials === 40 && now.low > 0.8 && now.calls < 1.6}
       progress={now ? now.low / 0.8 : 0}
       success="The loop repairs mistakes, the instructions prevent them, and enough runs make the claim safe."
     />
@@ -261,7 +257,7 @@
     scale: 0.7;
   }
   .rule {
-    background: var(--c-token);
+    background: var(--c-grad);
     scale: 0.7;
     border-radius: 50%;
   }
@@ -330,9 +326,9 @@
     color: var(--text-3);
   }
   .verdict {
-    margin: var(--sp-3) 0 0;
+    margin: var(--sp-3) 0;
     min-height: 3.6em;
-    max-width: 75ch;
+    max-width: 85ch;
     color: var(--text);
   }
   .log {
@@ -343,6 +339,26 @@
   .who {
     margin: 0 0 var(--sp-2);
     color: var(--text-2);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+  }
+  .legend .cell {
+    width: 14px;
+    cursor: default;
   }
   ol {
     margin: 0;
@@ -365,10 +381,31 @@
       row-gap: 3px;
     }
     .cells {
-      grid-template-columns: repeat(20, minmax(0, 1fr));
+      grid-template-columns: repeat(10, 24px);
+      gap: 5px;
     }
-    .what {
+    /* Wide enough for a finger. Runs that are switched off take no room. */
+    .board .cell {
+      width: 24px;
+    }
+    .board .cell.is-off {
+      display: none;
+    }
+    /* The description stands beside its name, above its own bar. */
+    .rate {
+      grid-template-columns: 4rem minmax(0, 1fr);
+    }
+    .rate .what {
+      grid-row: 1;
+      grid-column: 2;
       padding-left: 0;
+    }
+    .rate .track {
+      grid-column: 1 / -1;
+    }
+    .axis .name,
+    .axis .what {
+      display: none;
     }
     .log {
       min-height: 17rem;

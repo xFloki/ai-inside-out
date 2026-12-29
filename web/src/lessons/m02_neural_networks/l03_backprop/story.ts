@@ -210,6 +210,9 @@ export function updateSentence(graph: Graph, update: Update): string {
   if (update.loss_after > update.loss_before) {
     return `${moved} This step is too large: a new forward pass gives ${root} = ${after}, higher than ${before}. Lower the learning rate.`;
   }
+  if (graph.nodes.some((n) => n.label in update.params && n.grad !== 0)) {
+    return `${moved} This step jumped over the minimum and landed at the same loss, ${root} = ${after}. Lower the learning rate.`;
+  }
   return `${moved} Every gradient is 0 here, so nothing moves and ${root} stays at ${before}.`;
 }
 

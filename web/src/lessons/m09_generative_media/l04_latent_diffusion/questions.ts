@@ -1,44 +1,28 @@
-/** Questions this lesson adds to the test at the end of module 9. None is a quiz of the page. */
+/** Questions this lesson adds to the test at the end of the generative media module. */
 import { defineQuestions } from '@kit/exercises/questions';
 
 export default defineQuestions([
   {
     type: 'number',
-    id: 'how-much-smaller',
+    id: 'guided',
     question:
-      'A generator shrinks a 1,024 × 1,024 color image (3 numbers per pixel) into a latent grid of 128 × 128 × 16. How many times fewer numbers does the denoiser work on?',
-    answer: 12,
-    tolerance: 0.01,
-    unit: 'times',
-    explain:
-      '1,024 × 1,024 × 3 = 3,145,728 numbers become 128 × 128 × 16 = 262,144. The first divided by the second is 12.',
+      'For one number, the network predicts 1.0 without the prompt and 0.6 with it. What is the guided prediction at a guidance scale of 5?',
+    answer: -1,
+    tolerance: 0.001,
+    explain: '1.0 + 5 · (0.6 − 1.0) = 1.0 − 2.0 = −1.0. Guidance goes well past both predictions.',
   },
   {
     type: 'choice',
-    id: 'scale-zero',
+    id: 'cost-of-a-step',
     question:
-      'You ask a class-conditional model for a 7 and set the guidance scale to 0 by mistake, with w multiplying the difference between the two predictions. What do you get?',
+      'An image generator makes 30 denoising steps with ordinary classifier-free guidance. How many predictions does the denoiser make, and how often does the VAE decoder run?',
     options: [
-      'Pure noise',
-      'A 7, but a blurry one',
-      'Some digit, whichever the starting noise leads to',
+      '60 predictions, decoder once',
+      '30 predictions, decoder 30 times',
+      '30 predictions, decoder once',
     ],
-    answer: 2,
+    answer: 0,
     explain:
-      'With the difference multiplied by 0, only the prediction without the label is left. That is still a working model of digits. It just has not heard your request.',
-  },
-  {
-    type: 'choice',
-    id: 'labels-never-hidden',
-    question:
-      'A colleague trained a conditional diffusion model but forgot to hide the label in some of the examples. Which part of guidance breaks?',
-    options: [
-      'The prediction with the label',
-      'The prediction without the label',
-      'The VAE decoder',
-    ],
-    answer: 1,
-    explain:
-      'The network never met the "no label" input, so what it predicts for it means nothing. Guidance measures its difference from that prediction, so it breaks too. Asking with the label and scale 1 still works.',
+      'Each step needs one prediction with the prompt and one without it. The decoder only turns the finished latent into pixels.',
   },
 ]);

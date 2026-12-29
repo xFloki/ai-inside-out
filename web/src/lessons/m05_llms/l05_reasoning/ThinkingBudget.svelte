@@ -204,7 +204,9 @@
         <header>
           <h4>Accuracy on {budget.n_problems.toLocaleString('en-US')} new problems</h4>
           <p class="note">
-            {voting ? `3 blocks: ${VOTERS} chains vote` : 'one greedy chain, by model depth'}
+            {voting
+              ? `3 blocks: ${VOTERS} chains vote; others: one greedy chain`
+              : 'one greedy chain, by model depth'}
           </p>
         </header>
         <LineChart
@@ -212,7 +214,7 @@
           {series}
           xLabel="thinking tokens"
           yLabel="accuracy"
-          yDomain={[0, 1]}
+          yDomain={[0, 1.06]}
           xDomain={[-0.12, budget.budgets.length - 0.88]}
           xTicks={budget.budgets.map((_, i) => i)}
           xFormat={(i) => `${budget?.budgets[Math.round(i)]?.thinking_tokens ?? ''}`}
@@ -229,7 +231,7 @@
               kind: 'prob',
             },
             { x: 3, y: budget.budgets[3].greedy['2'], label: '2 blocks', kind: 'neutral' },
-            { x: 4, y: budget.budgets[4].greedy['1'], label: '1 block', kind: 'neutral' },
+            { x: 3, y: budget.budgets[3].greedy['1'], label: '1 block', kind: 'neutral' },
           ]}
           legend="none"
         />

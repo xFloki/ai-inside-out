@@ -25,9 +25,10 @@ the checks behave. To replace them with real replies from Claude, use your own A
 
 ```bash
 AIO_ANTHROPIC_KEY=... uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.record --spend
+uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.export
 ```
 
-The key is read from the environment and is not written anywhere.
+The second command puts the new replies on the page. The key is read from the environment and is not written anywhere.
 
 ## Expected output
 
@@ -35,11 +36,11 @@ The key is read from the environment and is not written anywhere.
 
 ```text
 before: 8 problems
-  error   sampling  temperature, top_p and top_k are not accepted
-  error   prefill   the last message can't be the start of Claude's answer
   advice  role      the system prompt does not say who reads the answer or where it goes
+  error   sampling  temperature, top_p and top_k are not accepted
   advice  reason    a rule in capitals, without a reason
   advice  positive  the format says only what not to do
+  error   prefill   the last message can't be the start of Claude's answer
   advice  tags      documents and question are not marked
   advice  last      the question comes before the documents
   advice  examples  no examples of a good answer
@@ -96,3 +97,4 @@ no tracking   ok          ok          ok          ok
 - [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), Claude API documentation.
 - [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), what changes with this model.
 - [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide), which parameters return an error.
+- [Effort](https://platform.claude.com/docs/en/build-with-claude/effort), what each level is for.

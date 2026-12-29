@@ -35,16 +35,19 @@ POLICIES = {
 # region: role
 GENERIC_ROLE = "You are a helpful assistant."
 ROLE = (
-    "You answer customers of Fern & Clay, a small shop that sells pottery online. "
-    "Your reply is sent as an email, exactly as you write it."
+    "You answer customers of Fern & Clay, a small shop "
+    "that sells pottery online. Your reply is sent as an "
+    "email, exactly as you write it."
 )
 # endregion
 
 # region: rules
 SHOUTED_RULE = "CRITICAL: You MUST ALWAYS follow the policy. NEVER make things up!!!"
 REASONED_RULE = (
-    "Follow the shop's policies, because the shop has to honor whatever your reply promises. "
-    "If they do not answer the question, say that a person will write back within a day."
+    "Follow the shop's policies, because the shop has to "
+    "honor whatever your reply promises. If they do not "
+    "answer the question, say that a person will write "
+    "back within a day."
 )
 # endregion
 
@@ -56,22 +59,26 @@ DO_FORMAT = "Write one or two short paragraphs of plain text, 80 words at most."
 # region: examples
 EXAMPLES = """<examples>
 <example>
-<question>Can I return a plate I have not used?</question>
-<reply>Yes, within 30 days of delivery. Return postage is $4.90, and it comes off your refund.</reply>
+<question>Can I return a plate I have used?</question>
+<reply>I'm sorry, but no. We can only take back
+items that have not been used.</reply>
 </example>
 <example>
 <question>Can you engrave a name on a mug?</question>
-<reply>I can't tell from here, so I have passed your question on. A person will write back within a day.</reply>
+<reply>I can't tell from here, so I have passed your
+question about engraving on. A person will write back
+within a day.</reply>
 </example>
 <example>
-<question>My parcel has not left yet. Is that normal?</question>
-<reply>It is for the first 2 working days, which is how long we take to send an order. If more time has passed, reply to this email.</reply>
+<question>My order has not left yet. Is that normal?</question>
+<reply>It is for the first 2 working days. If more
+time has passed, please reply to this email.</reply>
 </example>
 </examples>"""
 # endregion
 
 #: The repairs, in the order the page lists them.
-FIXES = ("sampling", "prefill", "role", "reason", "positive", "tags", "last", "examples")
+FIXES = ("role", "sampling", "reason", "positive", "prefill", "tags", "last", "examples")
 
 
 # region: documents
