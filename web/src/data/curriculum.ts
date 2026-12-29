@@ -1,5 +1,5 @@
 /**
- * The whole course, in learning order: 14 modules, 69 lessons.
+ * The whole course, in learning order: 14 modules, 72 lessons.
  *
  * This manifest is the single source for the course map, module pages and
  * "planned" placeholders. A lesson becomes available when its MDX exists in
@@ -425,6 +425,15 @@ export const curriculum: ModuleSpec[] = [
         'A tool-calling loop from scratch.',
         'The message flow between model and tools.',
       ],
+      [
+        'l05_prompting_claude',
+        'Prompting Claude',
+        'B11',
+        0,
+        'Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing.',
+        'A prompt test bench that scores prompt variants on a small eval set.',
+        'A prompt built up layer by layer, with the measured effect of each layer.',
+      ],
     ],
   ),
 
@@ -557,6 +566,24 @@ export const curriculum: ModuleSpec[] = [
         'Prompt injection, sandboxing, permissions, human approval and evaluating agents.',
         'An injection attempt and defenses on a simulated tool.',
         'An injection demo with defenses you can switch on and off.',
+      ],
+      [
+        'l08_agent_graphs',
+        'Agent graphs',
+        'B14',
+        1,
+        'Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.',
+        'A small graph runtime from scratch, with state and conditional edges.',
+        'A graph that lights up node by node as a recorded run moves through it.',
+      ],
+      [
+        'l09_harness_and_loops',
+        'Harnesses and loops',
+        'B14',
+        0,
+        'The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better.',
+        'A tiny harness with a check-and-retry loop, and an eval suite scored over many runs.',
+        'A loop of attempt, check and feedback, with the pass rate over rounds.',
       ],
     ],
   ),

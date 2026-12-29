@@ -65,7 +65,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**10 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 23 have runnable code and tests. Lessons not built yet are listed as planned.
+**10 of 72 lessons** have their interactive page (0 of them passed the full review loop), and 23 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -151,7 +151,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(0/4)</sub></summary>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(0/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -159,6 +159,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | ★ Structured output | JSON schemas and constrained decoding. | planned | planned |
 | ○ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | planned | planned |
 | ○ | Tool use | Function calling as a loop of structured messages. | planned | planned |
+| ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
 
 </details>
 
@@ -177,7 +178,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(0/7)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(0/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -188,6 +189,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | planned |
 | ○ | Coding agents and computer use | Coding agents, computer use and skills. | planned | planned |
 | ○ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | planned |
+| ○ | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | planned | planned |
+| ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
 
 </details>
 
