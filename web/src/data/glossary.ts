@@ -38,6 +38,7 @@ const M08 = 'm08_agents';
 const M09 = 'm09_generative_media';
 const M10 = 'm10_reinforcement_learning';
 const M12 = 'm12_production_and_responsibility';
+const M15 = 'm15_ai_engineering';
 
 const entries = {
   // ── Learning from data ────────────────────────────────────
@@ -615,6 +616,19 @@ const entries = {
     term: 'Benchmark',
     short: 'A public set of tasks with an agreed score, used to compare models with each other.',
     lesson: `${M05}/l07_evaluation`,
+  },
+  'model-card': {
+    term: 'Model card',
+    short:
+      'The page its makers publish with a model: what it is for, what it is not for, its license, its size and how it was tested.',
+    lesson: `${M15}/l01_choosing_a_model`,
+  },
+  cascade: {
+    term: 'Cascade',
+    short:
+      'Asking a small, cheap model first and passing on to a larger one only the requests the small one is unsure about.',
+    lesson: `${M15}/l01_choosing_a_model`,
+    aka: ['model cascade'],
   },
 
   // ── Prompting and context ──
