@@ -120,7 +120,7 @@
 <style>
   .beginning {
     margin: 0 0 var(--sp-4);
-    min-height: 4.8em;
+    min-height: 3.2em;
     font-family: var(--font-body);
     font-size: var(--fs-2);
     line-height: 1.6;

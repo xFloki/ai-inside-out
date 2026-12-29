@@ -76,7 +76,8 @@ def get_batch(ids: np.ndarray, block_size: int, batch_size: int, rng: np.random.
     """Random windows. The target of every position is the token one place to the right."""
     starts = rng.integers(0, len(ids) - block_size, size=batch_size)
     windows = np.stack([ids[s : s + block_size + 1] for s in starts])
-    return torch.from_numpy(windows[:, :-1]), torch.from_numpy(windows[:, 1:])
+    x, y = windows[:, :-1], windows[:, 1:]
+    return torch.from_numpy(x), torch.from_numpy(y)
 
 
 # endregion
