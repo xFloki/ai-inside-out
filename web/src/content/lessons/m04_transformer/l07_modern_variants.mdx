@@ -40,7 +40,7 @@ The GPT you built reads its whole text again for every single token it writes. T
 
 <CacheRace client:load />
 
-Four prompt tokens, eight new ones. Both versions write exactly the same text. One of them does it with 11 positions of work, the other with 60.
+Four prompt tokens, eight new ones. Both versions write exactly the same tokens. One of them does it with 11 positions of work, the other with 60. (The model is tiny and its weights are random. How fast it runs does not depend on what it has learned.)
 
 ## The idea in one sentence
 
@@ -77,7 +77,7 @@ A plain <LessonLink id="m04_transformer/l05_build_a_gpt">GPT</LessonLink> works 
 
 Why may we reuse the old ones? Because of the causal mask. A token looks only at tokens before it, so nothing that comes later can change its vectors. The key and the value of token 3 are final the moment token 3 has been read.
 
-On our small NumPy model this turns 465 milliseconds per token into 2.9, at a text length of 512.
+On our small NumPy model this turns 465 milliseconds per token into 2.9, at a text length of 512 (recorded once, on a cloud CPU).
 
 <Fragment slot="visual">
   <SpeedChart client:visible />
@@ -102,12 +102,12 @@ Nothing about the result changes, so every serious model does this. The first ca
 </Fragment>
 </WalkStep>
 <WalkStep title="Grouped-query attention: share keys and values">
-With $h$ heads, <Term id="attention">multi-head attention</Term> stores $h$ keys and $h$ values per token. Grouped-query attention gives several query heads one common key head and value head. Eight queries per key makes the cache eight times smaller. With one key head for everybody it is called multi-query, which saves the most and tends to cost some quality.
+With $H$ heads, <Term id="attention">multi-head attention</Term> stores $H$ keys and $H$ values per token. Grouped-query attention gives several query heads one common key head and value head. Eight queries per key makes the cache eight times smaller. With one key head for everybody it is called multi-query, which saves the most and tends to cost some quality.
 
-In the code above it is a single line: `k.repeat(share, axis=1)`.
+In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what goes in the cache. After that, `repeat` lends each of them to several query heads.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 150" alt="Multi-head attention: four queries with a key each. Grouped-query: four queries share two keys. Multi-query: four queries share one key.">
+  <Sketch viewBox="0 0 400 122" caption="Top: the query heads. Bottom: what the cache stores." alt="Multi-head attention: four queries with a key each. Grouped-query: four queries share two keys. Multi-query: four queries share one key.">
     <text class="strong" x="50" y="14" text-anchor="middle">multi-head</text>
     <text class="strong" x="190" y="14" text-anchor="middle">grouped</text>
     <text class="strong" x="330" y="14" text-anchor="middle">multi-query</text>
@@ -131,20 +131,19 @@ In the code above it is a single line: `k.repeat(share, axis=1)`.
     <rect class="f-vector" x="155" y="98" width="18" height="20" rx="2" />
     <rect class="f-vector" x="207" y="98" width="18" height="20" rx="2" />
     <rect class="f-vector" x="321" y="98" width="18" height="20" rx="2" />
-    <text x="190" y="142" text-anchor="middle">top: query heads · bottom: what the cache stores</text>
   </Sketch>
 </Fragment>
 </WalkStep>
 <WalkStep title="Latent attention: store a summary">
-DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores only that. Every head rebuilds its own key and value from it when they are needed. Each head keeps its own view, and the cache is still small.
+DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores that. Every head rebuilds its own key and value from it when they are needed, with its own matrices.
 
-For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary and 64 more for the position. Plain multi-head attention would need 32,768.
+For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Another 64 hold a small separate key for the position, because <LessonLink id="m04_transformer/l03_position">rotary positions</LessonLink> do not survive the squeeze. Plain multi-head attention would need 32,768.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kvector{\mathbf{c}} = \kparam{W_{\text{down}}}\, \mathbf{x} \qquad \mathbf{k} = \kparam{W^K_{\text{up}}}\, \kvector{\mathbf{c}} \qquad \mathbf{v} = \kparam{W^V_{\text{up}}}\, \kvector{\mathbf{c}}`}
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{c}} &= \kparam{W_{\text{down}}}\, \mathbf{x} \\[0.3em] \mathbf{k} &= \kparam{W^K_{\text{up}}}\, \kvector{\mathbf{c}} \\[0.3em] \mathbf{v} &= \kparam{W^V_{\text{up}}}\, \kvector{\mathbf{c}} \end{aligned}`}
     legend={[
-      { kind: 'vector', symbol: String.raw`\mathbf{c}`, text: 'all that is stored' },
+      { kind: 'vector', symbol: String.raw`\mathbf{c}`, text: 'stored, with a small position key' },
       { kind: 'param', symbol: 'W', text: 'learned matrices' },
     ]}
   />
@@ -176,13 +175,21 @@ Attention compares every token with every other: twice the text, four times the 
 </WalkStep>
 </Walkthrough>
 
+Before you switch one of them on in a model, ask whether the answers stay the same:
+
+| Same model, same answers  | A different model, trained that way                            |
+| ------------------------- | -------------------------------------------------------------- |
+| KV cache, flash attention | Grouped-query, latent and linear attention, mixture of experts |
+
 <Predict
   client:visible
   id="m04-l07-latent-cache"
-  question="With plain multi-head attention, the cache of a model shaped like DeepSeek-V3 needs 512 GB for one text of 128,000 tokens. How many GB does its latent attention need?"
-  answer={9}
-  explain="512 GB × 576 / 32,768 = 9 GB. It is 57 times smaller, and it fits on one card."
+  question="With plain multi-head attention, the cache of a model shaped like DeepSeek-V3 needs about 4,000 GB for one text of a million tokens. How many GB does its latent attention need?"
+  answer={70}
+  explain="It stores 512 + 64 = 576 numbers instead of 32,768, which is 57 times fewer: about 70 GB. That fits on one large card."
 />
+
+The piece uses the shape of DeepSeek-V3: 61 layers, 128 heads of 128 numbers. Only the latent bar is the real model. The other three show what the same shape would need.
 
 <CacheBudget client:visible />
 
@@ -199,7 +206,8 @@ The loop of a cached GPT feeds the network the tokens it has not seen yet. Fill 
   id="m04-l07-cached-loop"
   question="Complete the loop so that each call after the first one processes a single token."
   code={`
-    unseen = prompt
+    tokens = list(prompt)
+    unseen = tokens
     for _ in range(n_new):
         logits = model({{1}}, caches)
         tokens.append(int(logits[-1].argmax()))
@@ -218,7 +226,7 @@ The loop of a cached GPT feeds the network the tokens it has not seen yet. Fill 
 
 <Tabs label="Code of the lesson">
 <Tab label="Generate">
-The two branches return the same tokens. A test checks it for 8, 2 and 1 key heads.
+The two branches return the same tokens. Tests check it for 8, 2 and 1 key heads, and compare all the logits too.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
@@ -241,13 +249,21 @@ All sizes in the last piece come from here.
   region="budget"
 />
 </Tab>
+<Tab label="With real libraries">
+In Hugging Face Transformers the cache is on by default, and `num_key_value_heads` turns multi-head into grouped-query attention. The cache comes back as `past_key_values`. Here it has 2 key heads for 8 query heads.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l07_modern_variants/with_transformers.py"
+  region="transformers"
+/>
+</Tab>
 </Tabs>
 
 ## Pitfalls
 
 <Tiles>
 <Tile mark="pitfall" title="Expecting the cache to change the answer">
-It is bookkeeping. If your cached model writes other tokens than the plain one, look for a bug. The usual one: positions that restart at 0 for every call.
+It is bookkeeping. If your cached model gives other logits than the plain one, beyond rounding, look for a bug. The usual one: positions that restart at 0 for every call.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 90" alt="New token with position 5 is right; with position 0 it is a bug">
@@ -256,7 +272,6 @@ It is bookkeeping. If your cached model writes other tokens than the plain one, 
     <rect class="f-token" x="196" y="14" width="30" height="26" rx="3" />
     <text class="strong" x="240" y="31">position 5 ✓</text>
     <text x="240" y="66">position 0 ✗</text>
-    <path class="s-grad" d="M238 62H326" />
   </Sketch>
 </Fragment>
 </Tile>
@@ -278,7 +293,7 @@ A model that fits on your card can still fail in the middle of a long chat, beca
 “37 billion active” sets the speed. All 671 billion still have to be in memory, because the next token may need any expert.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 90" alt="Sixteen experts in memory, two of them at work">
+  <Sketch viewBox="0 0 400 90" alt="Eight experts in memory, two of them at work">
     <rect class="t-param" x="0" y="20" width="42" height="28" />
     <rect class="t-param" x="50" y="20" width="42" height="28" />
     <rect class="f-param" x="100" y="20" width="42" height="28" />

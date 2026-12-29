@@ -199,6 +199,15 @@ It writes one sentence in 8 rounds, fills a gap between fixed words, and writes 
   region="language"
 />
 
+### With real libraries
+
+Hiding words and asking for them back is older than text diffusion: it is how BERT was trained in 2018, with a fixed 15% hidden. So any masked language model in Hugging Face Transformers can take our training step. Labels of −100 mean "do not grade this position".
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l02_text_diffusion/with_transformers.py"
+  region="transformers"
+/>
+
 ## Pitfalls
 
 <Tiles>

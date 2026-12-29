@@ -20,6 +20,7 @@ from lessons.m11_beyond_transformers.l03_frontier_tour.maze import (
 )
 from lessons.m11_beyond_transformers.l03_frontier_tour.recursive import RecursiveModel, load_model
 from lessons.m11_beyond_transformers.l03_frontier_tour.train import solved_by_round
+from lessons.m11_beyond_transformers.l03_frontier_tour.with_pytorch import sparse_message_passing
 
 
 def test_a_maze_solved_by_hand():
@@ -75,6 +76,14 @@ def test_messages_travel_one_edge_per_round():
     chain = np.array([[0, 1], [1, 2], [2, 3]])  # 0 - 1 - 2 - 3
     x = np.array([[1.0], [0.0], [0.0], [0.0]])
     assert (message_passing(x, chain, rounds=2)[:, 0] > 0).tolist() == [True, True, True, False]
+
+
+def test_the_sparse_version_agrees():
+    rng = seed_everything(0)
+    edges = np.array([[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [1, 5]])
+    x = rng.normal(size=(6, 3))
+    sparse = sparse_message_passing(torch.tensor(x), torch.tensor(edges), rounds=3)
+    assert np.allclose(sparse.numpy(), message_passing(x, edges, rounds=3))
 
 
 def test_message_passing_ignores_the_order_of_the_nodes():

@@ -9,7 +9,7 @@ import torch
 
 from lessons.common.export import read_json
 from lessons.common.seeds import seed_everything
-from lessons.m11_beyond_transformers.l02_text_diffusion import diffusion, export
+from lessons.m11_beyond_transformers.l02_text_diffusion import diffusion, export, with_transformers
 from lessons.m11_beyond_transformers.l02_text_diffusion.model import TinyTransformer
 from lessons.m11_beyond_transformers.l02_text_diffusion.sentences import (
     LENGTH,
@@ -90,3 +90,11 @@ def test_the_numbers_on_the_page():
 
 def test_export_is_reproducible():
     assert export.build_runs() == export.build_runs() == read_json(export.LESSON, "runs")
+
+
+def test_a_masked_language_model_can_take_the_same_step():
+    seed_everything(0)
+    model = with_transformers.tiny_bert()
+    text = torch.tensor([encode(s) for s in all_sentences()[:8]])
+    loss = with_transformers.diffusion_step_loss(model, text)
+    assert 2 < loss.item() < 5  # an untrained model guesses among VOCAB characters

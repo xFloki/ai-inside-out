@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LineChart, Piece } from '@kit';
+  import { LineChart, Piece, Readout, Segmented } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
 
@@ -16,7 +16,10 @@
     diffusion: number[];
     left_to_right: number;
   }
+  const START = 44;
   let q = $state<Quality | null>(null);
+  let rounds = $state(START);
+  const chosen = $derived(q ? fmtPct(q.diffusion[q.rounds.indexOf(rounds)], 0) : '–');
   onMount(async () => {
     q = await loadData<Quality>('m11_beyond_transformers/l02_text_diffusion', 'quality');
   });
@@ -26,9 +29,11 @@
   id="rounds-against-quality"
   title="Fewer rounds, more broken sentences"
   data="real"
-  prompt="Follow the green line back to 22 rounds. How many sentences still come out right?"
+  prompt="Go down from 44 rounds, one step at a time. When does it stop being useful?"
   source="lessons/m11_beyond_transformers/l02_text_diffusion/export.py"
   width="text"
+  onreset={() => (rounds = START)}
+  grid={false}
 >
   <LineChart
     label="Share of correct sentences against the number of rounds, for the diffusion model and for the left-to-right model"
@@ -37,7 +42,10 @@
           {
             name: 'diffusion',
             kind: 'prob',
-            points: q.rounds.map((r, i) => [r, q!.diffusion[i]] as const),
+            // Drawn from the right down to the chosen setting: going there reveals the curve.
+            points: q.rounds
+              .map((r, i) => [r, q!.diffusion[i]] as const)
+              .filter(([r]) => r >= rounds),
           },
           {
             name: 'left to right, 44 calls',
@@ -60,4 +68,15 @@
     showPoints
     legend="legend"
   />
+  {#snippet readout()}
+    <Readout label="diffusion, correct" value={chosen} kind="prob" />
+    <Readout label="left to right" value={q ? fmtPct(q.left_to_right, 0) : '–'} kind="neutral" />
+  {/snippet}
+  {#snippet controls()}
+    <Segmented
+      label="Rounds of diffusion"
+      options={[4, 8, 11, 16, 22, 30, 44]}
+      bind:value={rounds}
+    />
+  {/snippet}
 </Piece>

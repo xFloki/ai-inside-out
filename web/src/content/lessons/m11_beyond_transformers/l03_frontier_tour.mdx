@@ -164,6 +164,15 @@ uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.recursive
 
 `train.py` trains the model in a few minutes on a laptop. It grades the last three rounds only, so early answers are allowed to be wrong. The classic, exact way to get the route is also there, as `solve_maze` in `maze.py`: fill dead ends until none is left. The network was never told about it.
 
+### With real libraries
+
+Graph libraries store only the links, not a table of all pairs. PyTorch can do that alone, with a sparse matrix. A test checks that it gives the same numbers as `message_passing`.
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l03_frontier_tour/with_pytorch.py"
+  region="pytorch"
+/>
+
 ## Pitfalls
 
 <Tiles>

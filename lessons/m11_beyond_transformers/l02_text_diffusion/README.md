@@ -15,6 +15,7 @@ from left to right. Both speak a toy language of 305 sentences, so "correct" can
 | `model.py` | One transformer; a flag decides whether it may look ahead. |
 | `diffusion.py` | The training loss and the sampler. Start here. |
 | `train.py` | Trains both models (about 6 minutes each on 2 CPU cores). |
+| `with_transformers.py` | The training loss with a BERT from Hugging Face Transformers. |
 | `export.py` | Writes `runs.json`, `quality.json` and `reference.json`. |
 | `test_text_diffusion.py` | What each round writes, gaps that agree with their context, more rounds against fewer. |
 
@@ -25,6 +26,7 @@ From the repository root:
 ```bash
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.diffusion   # a few sentences from the trained models
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.sentences   # the language
+uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.with_transformers   # the same loss with a library
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.train   # train both models again
 uv run python -m lessons.m11_beyond_transformers.l02_text_diffusion.export   # regenerate the page's data, about a minute
 uv run pytest lessons/m11_beyond_transformers/l02_text_diffusion   # tests
