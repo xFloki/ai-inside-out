@@ -82,3 +82,36 @@ export function ringPath(rings: readonly Ring[], id: RingId): RingId[] {
   }
   return path;
 }
+
+/**
+ * Which milestone the timeline shows at position `pos`, counted in steps: the one it is
+ * heading to. The card changes as soon as a step starts, so a press of "next" is answered
+ * at once and the cursor travels while the learner already reads.
+ */
+export function milestoneAt(pos: number, count: number): number {
+  return Math.min(count - 1, Math.max(0, Math.ceil(pos - 1e-6)));
+}
+
+/**
+ * Vertical offsets that keep neighbors in the same lane from sitting on top of each other.
+ * Marks closer than `minGap` to the previous mark of their lane alternate above and below
+ * the lane line.
+ */
+export function staggerOffsets(
+  xs: readonly number[],
+  lanes: readonly string[],
+  minGap: number,
+  offset: number,
+): number[] {
+  const out = xs.map(() => 0);
+  const last = new Map<string, number>();
+  xs.forEach((x, i) => {
+    const previous = last.get(lanes[i]);
+    if (previous !== undefined && x - xs[previous] < minGap) {
+      if (out[previous] === 0) out[previous] = -offset;
+      out[i] = -out[previous];
+    }
+    last.set(lanes[i], i);
+  });
+  return out;
+}

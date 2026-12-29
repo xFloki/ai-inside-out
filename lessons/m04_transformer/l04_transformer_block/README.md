@@ -60,13 +60,14 @@ training stable. Because every part only adds, the vectors form a **residual str
 from the embeddings to the output, and each of the model's blocks reads from it and writes into it.
 
 `Block(causal=True)` is a decoder block as in GPT: tokens cannot look ahead. `causal=False` gives
-an encoder block as in BERT. `CrossBlock` adds a second attention step that reads another
+an encoder block. BERT's has the same parts, with the normalization after each addition
+(post-norm) instead of before. `CrossBlock` adds a second attention step that reads another
 sequence, which is how the decoder of an encoder-decoder model (T5) sees its input.
 
 `gpt2_stream.py` shows that this is the real thing: GPT-2 small's weights loaded into 12 of
 these blocks reproduce the original model's output (a test checks it to three decimals). On
 "When Mary and John went to the store, John gave a drink to", the stream of the last token gives
-" Mary" a probability below 0.001 before block 9 and 0.998 right after it.
+" Mary" a probability below 0.001 after block 9 and 0.998 after block 10.
 
 ## Go deeper
 

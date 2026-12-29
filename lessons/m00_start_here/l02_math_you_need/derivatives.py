@@ -26,12 +26,12 @@ def curve_derivative(x):
 
 # region: slope
 def secant_slope(f: Callable, x: float, h: float) -> float:
-    """Slope of the straight line through the curve at x and at x + h: rise over run."""
+    """Slope of the straight line through the curve at x and at x + h."""
     return (f(x + h) - f(x)) / h
 
 
 def numerical_derivative(f: Callable, x: float, h: float = 1e-5) -> float:
-    """The slope at x itself: step a little to both sides and divide the rise by the run."""
+    """The slope at x itself: step a little to both sides, then rise over run."""
     return (f(x + h) - f(x - h)) / (2 * h)
 
 

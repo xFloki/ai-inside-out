@@ -46,8 +46,31 @@ export function fromColumns(first: Vec2, second: Vec2): Mat2 {
   ];
 }
 
-/** Entry-by-entry blend from the identity (t = 0) to m (t = 1): the transformation "happening". */
+/**
+ * The transformation "happening": the identity at t = 0, m at t = 1.
+ *
+ * A rotation turns by a growing angle and a stretch along the axes grows by a growing
+ * exponent, so the picture in between is still a rotation or a stretch (and keeps its
+ * area when m does). Every other matrix is blended entry by entry.
+ */
 export function blendFromIdentity(m: Mat2, t: number): Mat2 {
+  if (t <= 0) return IDENTITY;
+  if (t >= 1) return m;
+  const [[a, b], [c, d]] = m;
+  const near = (x: number, y: number) => Math.abs(x - y) < 1e-4;
+  if (near(a, d) && near(b, -c) && near(a * a + c * c, 1)) {
+    const angle = Math.atan2(c, a) * t;
+    return [
+      [Math.cos(angle), -Math.sin(angle)],
+      [Math.sin(angle), Math.cos(angle)],
+    ];
+  }
+  if (near(b, 0) && near(c, 0) && a > 0 && d > 0) {
+    return [
+      [a ** t, 0],
+      [0, d ** t],
+    ];
+  }
   return [
     [lerp(1, m[0][0], t), lerp(0, m[0][1], t)],
     [lerp(0, m[1][0], t), lerp(1, m[1][1], t)],

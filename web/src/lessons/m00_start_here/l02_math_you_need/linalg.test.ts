@@ -67,16 +67,37 @@ describe('matrix helpers', () => {
   });
 
   it('blends from the identity to the matrix', () => {
-    const m: Mat2 = [
+    const shear: Mat2 = [
+      [1, 1],
+      [0, 1],
+    ];
+    expect(blendFromIdentity(shear, 0)).toEqual(IDENTITY);
+    expect(blendFromIdentity(shear, 1)).toEqual(shear);
+    expect(blendFromIdentity(shear, 0.5)).toEqual([
+      [1, 0.5],
+      [0, 1],
+    ]);
+  });
+
+  it('a rotation stays a rotation and a stretch keeps its area on the way', () => {
+    const quarterTurn: Mat2 = [
       [0, -1],
       [1, 0],
     ];
-    expect(blendFromIdentity(m, 0)).toEqual(IDENTITY);
-    expect(blendFromIdentity(m, 1)).toEqual(m);
-    expect(blendFromIdentity(m, 0.5)).toEqual([
-      [0.5, -0.5],
-      [0.5, 0.5],
-    ]);
+    const half = blendFromIdentity(quarterTurn, 0.5);
+    expect(half[0][0]).toBeCloseTo(Math.SQRT1_2, 9);
+    expect(half[1][0]).toBeCloseTo(Math.SQRT1_2, 9);
+    expect(determinant(half)).toBeCloseTo(1, 9);
+    expect(blendFromIdentity(quarterTurn, 1)).toEqual(quarterTurn);
+
+    const stretch: Mat2 = [
+      [2, 0],
+      [0, 0.5],
+    ];
+    for (const t of [0.25, 0.5, 0.75]) {
+      expect(determinant(blendFromIdentity(stretch, t))).toBeCloseTo(1, 9);
+    }
+    expect(blendFromIdentity(stretch, 0.5)[0][0]).toBeCloseTo(Math.SQRT2, 9);
   });
 
   it('snaps to a quarter', () => {
