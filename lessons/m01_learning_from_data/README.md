@@ -8,6 +8,7 @@ Classic machine learning: models, loss, and generalization. Each lesson has runn
 | [l02_classification](l02_classification/) | Logistic regression, decision boundaries and cross-entropy. | [Classification](https://xfloki.github.io/ai-inside-out/learning-from-data/classification/) |
 | [l03_generalization](l03_generalization/) | Overfitting, train/validation/test splits, bias and variance, and regularization. | [Generalization](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/) |
 | [l04_classic_algorithms](l04_classic_algorithms/) | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | [Classic algorithms](https://xfloki.github.io/ai-inside-out/learning-from-data/classic-algorithms/) |
+| [l05_judging_a_detector](l05_judging_a_detector/) | When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs. | [Judging a detector](https://xfloki.github.io/ai-inside-out/learning-from-data/judging-a-detector/) |
 
 Everything later in the course is a version of this module: a model with parameters, a loss that
 measures how wrong it is, and a way to lower that loss without fooling yourself. The last lesson shows

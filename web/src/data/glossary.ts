@@ -134,6 +134,20 @@ const entries = {
     lesson: `${M01}/l02_classification`,
     aka: ['log loss', 'negative log-likelihood'],
   },
+  recall: {
+    term: 'Recall',
+    short: 'Of all the cases a detector should find, the share that it does find.',
+    long: 'It does not change when those cases become rarer. Also called sensitivity or the true positive rate.',
+    lesson: `${M01}/l05_judging_a_detector`,
+    aka: ['sensitivity', 'true positive rate'],
+  },
+  precision: {
+    term: 'Precision',
+    short: 'Of all the alarms a detector raises, the share that is right.',
+    long: 'It falls when the cases to find become rarer, even if the detector itself does not change.',
+    lesson: `${M01}/l05_judging_a_detector`,
+    aka: ['positive predictive value'],
+  },
   overfitting: {
     term: 'Overfitting',
     short:
