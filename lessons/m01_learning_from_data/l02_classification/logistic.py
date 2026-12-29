@@ -28,7 +28,8 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
 
 # region: predict
 def logits(X: np.ndarray, w: np.ndarray, b: float) -> np.ndarray:
-    """The raw score of every point: positive on one side of the boundary, negative on the other."""
+    """The logit of every point: positive on one side of the boundary, negative on the
+    other."""
     return X @ w + b  # (n,)
 
 
@@ -42,7 +43,7 @@ def predict_proba(X: np.ndarray, w: np.ndarray, b: float) -> np.ndarray:
 
 # region: loss
 def cross_entropy(p: np.ndarray, y: np.ndarray) -> float:
-    """Average surprise: -log of the probability the model gave to the true class."""
+    """Average surprise: -log of the probability the model gave the true class."""
     p = np.clip(p, 1e-12, 1 - 1e-12)  # log(0) is -inf; keep it finite
     return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
 
@@ -60,7 +61,11 @@ def cross_entropy_from_logits(z: np.ndarray, y: np.ndarray) -> float:
 
 
 # region: gradient
-def gradients(X: np.ndarray, y: np.ndarray, p: np.ndarray) -> tuple[np.ndarray, float]:
+def gradients(
+    X: np.ndarray,
+    y: np.ndarray,
+    p: np.ndarray,
+) -> tuple[np.ndarray, float]:
     """Slope of the cross-entropy with respect to the weights and the bias."""
     error = p - y  # (n,) how far each probability is from its label
     grad_w = X.T @ error / len(y)  # (n_features,)
@@ -91,13 +96,14 @@ class Snapshot:
 def train(
     X: np.ndarray, y: np.ndarray, *, lr: float = 1.0, steps: int = 200
 ) -> tuple[np.ndarray, float, list[Snapshot]]:
-    """Gradient descent from w = 0, b = 0. Returns the final model and every step on the way."""
+    """Gradient descent from w = 0, b = 0. Returns the final model and every step."""
     w = np.zeros(X.shape[1])
     b = 0.0
     history = []
     for step in range(steps + 1):
         p = predict_proba(X, w, b)
-        history.append(Snapshot(step, w.copy(), b, cross_entropy(p, y), accuracy(p, y)))
+        snapshot = Snapshot(step, w.copy(), b, cross_entropy(p, y), accuracy(p, y))
+        history.append(snapshot)
         grad_w, grad_b = gradients(X, y, p)
         w = w - lr * grad_w
         b = b - lr * grad_b

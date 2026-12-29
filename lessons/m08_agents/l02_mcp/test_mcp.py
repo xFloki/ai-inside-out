@@ -267,5 +267,14 @@ def test_export_is_reproducible(tmp_data_dir):
         ("model", "host", "answer"),
         ("host", "user", "answer"),
     ]
+    # The second prompt holds what the model read: four chat messages and no JSON-RPC.
+    prompts = [e["messages"] for e in price["events"] if e["kind"] == "prompt"]
+    assert [m["role"] for m in prompts[0]] == ["system", "user"]
+    assert [m["role"] for m in prompts[1]] == ["system", "user", "assistant", "tool"]
+    assert prompts[1][3]["content"] == '{"product": "helmet", "price_eur": 45}'
+    assert "jsonrpc" not in json.dumps(prompts)
+    attached = data["sessions"][3]["events"]
+    system = next(e["messages"][0]["content"] for e in attached if e["kind"] == "prompt")
+    assert "Attached document shop://notes.md:" in system
     codes = [case["response"].get("error", {}).get("code") for case in data["errors"]]
     assert codes == [-32602, None, -32602, -32022, -32602, -32601, -32601]

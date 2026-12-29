@@ -14,11 +14,18 @@ from lessons.m01_learning_from_data.l03_generalization.polyfit import fit_ridge,
 
 
 # region: sklearn
-def fit_with_sklearn(x: np.ndarray, y: np.ndarray, degree: int, lam: float) -> np.ndarray:
-    """Polynomial features followed by ridge regression. Returns the weights, bias first."""
+def fit_with_sklearn(
+    x: np.ndarray,
+    y: np.ndarray,
+    degree: int,
+    lam: float,
+) -> np.ndarray:
+    """Polynomial features, then ridge regression. Returns the weights, intercept first."""
     model = make_pipeline(
-        PolynomialFeatures(degree, include_bias=False),  # columns x, x², ..., x^degree
-        Ridge(alpha=lam),  # alpha is our lam; the intercept is fitted without a penalty
+        # Columns x, x², ..., x^degree.
+        PolynomialFeatures(degree, include_bias=False),
+        # alpha is our lam. The intercept is fitted without a penalty.
+        Ridge(alpha=lam),
     )
     model.fit(x.reshape(-1, 1), y)
     ridge = model[-1]

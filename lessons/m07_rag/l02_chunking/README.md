@@ -24,6 +24,7 @@ retrieval finds on the Skerra Station handbook (24 pages, 46 answerable question
 uv run python -m lessons.m07_rag.l02_chunking.chunkers        # the four chunkers on one paragraph, no model needed
 uv run python -m lessons.m07_rag.l02_chunking.evaluate        # compare nine configurations (downloads MiniLM, 90 MB)
 uv run python -m lessons.m07_rag.l02_chunking.with_libraries  # count tokens, chunk by tokens
+uv run python -m lessons.m07_rag.l02_chunking.with_libraries --evaluate  # score chunks of 32, 64, 128 tokens
 uv run python -m lessons.m07_rag.l02_chunking.export          # regenerate the page's data
 uv run pytest lessons/m07_rag/l02_chunking                    # tests
 ```
@@ -60,6 +61,16 @@ embedded whole, the model reads 1159 of its 1619 characters and stops after:
   …'e inverter room and reduce the load. E-311 means the battery'
 ```
 
+Expected output of `with_libraries --evaluate`, the solution of the exercise on the page (token
+windows are as blind as word windows):
+
+```text
+tokens chunks words   cut   R@1   R@3   MRR
+    32    235    25  0.33  0.39  0.52  0.47
+    64    123    48  0.20  0.46  0.61  0.56
+   128     71    84  0.09  0.52  0.74  0.65
+```
+
 ## How it works
 
 Every chunker answers one question: which units may a chunk not cut through?
@@ -69,7 +80,7 @@ Every chunker answers one question: which units may a chunk not cut through?
 - `by_sentence` splits the text into sentences and packs whole sentences until the next one would
   not fit. Overlap repeats whole sentences, as many as fit in the overlap budget.
 - `recursive` splits at headings. Only the pieces that are still too big are split again at
-  paragraphs, then at sentences, then at words, and neighbouring small pieces are packed together.
+  paragraphs, then at sentences, then at words, and neighboring small pieces are packed together.
 - `by_structure` chunks every Markdown section on its own and gives each chunk the path of its
   headings (`Power system > Fault codes`). The path is embedded with the chunk.
 
