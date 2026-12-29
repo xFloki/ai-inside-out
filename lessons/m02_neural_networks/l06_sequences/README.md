@@ -61,8 +61,8 @@ $c_t = f_t \odot c_{t-1} + i_t \odot g_t$, so where the forget gate $f_t$ is clo
 gradient passes almost unchanged.
 
 `export.py` measures the effect on the trained models: the length of the gradient of one
-prediction's loss with respect to each earlier character, averaged over 200 windows of held-out
-text. Relative to the most recent character, one that lies 20 characters back keeps 0.009% in the
+prediction's loss with respect to each earlier character, as a geometric mean over 200 windows of
+held-out text. Relative to the most recent character, one that lies 20 characters back keeps 0.009% in the
 RNN, 0.014% in the GRU and 0.21% in the LSTM. It also runs the trained weights through the NumPy
 steps of `rnn.py` and `gates.py` and stops if they disagree with PyTorch.
 
@@ -71,6 +71,10 @@ Karpathy; the plays are in the public domain.
 
 ## Go deeper
 
+- Andrej Karpathy, "The Unreasonable Effectiveness of Recurrent Neural Networks", 2015,
+  [karpathy.github.io](https://karpathy.github.io/2015/05/21/rnn-effectiveness/).
 - Sepp Hochreiter and Jürgen Schmidhuber, "Long Short-Term Memory", 1997.
+- Ilya Sutskever, Oriol Vinyals and Quoc Le, "Sequence to Sequence Learning with Neural Networks",
+  2014, [arXiv:1409.3215](https://arxiv.org/abs/1409.3215).
 - Dzmitry Bahdanau, Kyunghyun Cho and Yoshua Bengio, "Neural Machine Translation by Jointly Learning
   to Align and Translate", 2014, [arXiv:1409.0473](https://arxiv.org/abs/1409.0473).

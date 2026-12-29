@@ -99,13 +99,24 @@
    * Labels of the highlighted words. Each one takes the free spot closest to its dot:
    * right of it, left of it, then one line up or down, and so on.
    */
+  /** While the highlighted words sit on top of each other, one label stands for all of them. */
+  const huddled = $derived.by(() => {
+    const own = dots.filter((d) => d.on);
+    const xs = own.map((d) => d.x);
+    const ys = own.map((d) => d.y);
+    const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    return own.length > 0 && size < 3.5 * LINE;
+  });
   const labels = $derived.by(() => {
     const placed: { word: string; x: number; y: number; w: number; dotX: number; dotY: number }[] =
       [];
     const charWidth = filming ? 10.5 : 7.5;
     const line = filming ? LINE + 6 : LINE;
     const shifts = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
-    for (const dot of dots.filter((d) => d.on).sort((p, q) => p.y - q.y || p.x - q.x)) {
+    const named = huddled
+      ? [{ ...dots.filter((d) => d.on)[0], word: group }]
+      : dots.filter((d) => d.on);
+    for (const dot of named.sort((p, q) => p.y - q.y || p.x - q.x)) {
       const w = dot.word.length * charWidth;
       let spot = { x: dot.x + 9, y: dot.y + 4 };
       search: for (const shift of shifts) {
@@ -126,6 +137,29 @@
     return placed;
   });
 
+  /** Topic names keep clear of the word labels and of each other, or wait until they can. */
+  const topicLabels = $derived.by(() => {
+    const charWidth = filming ? 10.5 : 7.5;
+    const line = filming ? LINE + 6 : LINE;
+    const taken = labels.map((l) => ({ x: l.x + l.w / 2, y: l.y, w: l.w }));
+    const out: { name: string; x: number; y: number }[] = [];
+    for (const topic of topics) {
+      const w = topic.name.length * charWidth;
+      for (const shift of [0, -1, 1, -2, 2, -3, 3]) {
+        const y = topic.y - 12 + shift * line;
+        const free = taken.every(
+          (p) => Math.abs(p.y - y) >= line || Math.abs(p.x - topic.x) >= (p.w + w) / 2 + 6,
+        );
+        if (free && y > line && y < HEIGHT - 4) {
+          out.push({ name: topic.name, x: topic.x, y });
+          taken.push({ x: topic.x, y, w });
+          break;
+        }
+      }
+    }
+    return out;
+  });
+
   const lossPoints = $derived(
     file ? file.loss.values.map((v, i) => [i * file!.loss.every, v] as const) : [],
   );
@@ -137,8 +171,11 @@
     if (s < 1.5) {
       return `Before training every vector is random. The words closest to "${probe}" mean nothing, and the loss is 4.16, the score of a coin flip on each of 6 guesses.`;
     }
-    if (s < 7.5) {
-      return 'First every vector swings into the same direction and the cloud shrinks to a dot. All similarities are close to 1.00: at this stage every word looks like every other.';
+    if (s < 2.5) {
+      return 'The loss drops fast, and the vectors begin to swing the same way.';
+    }
+    if (s < 6.5) {
+      return 'Every vector now points almost the same way and the cloud has shrunk to a dot. All similarities are close to 1.00: at this stage every word looks like every other.';
     }
     return `Then the differences grow. Words that keep the same company drift together: follow the highlighted ${group}.`;
   });
@@ -181,8 +218,8 @@
                   <circle class="dot" cx={dot.x} cy={dot.y} r="3.5" />
                 {/if}
               {/each}
-              {#each topics as topic (topic.name)}
-                <text class="topic" x={topic.x} y={topic.y - 12} opacity={topicInk}>
+              {#each topicLabels as topic (topic.name)}
+                <text class="topic" x={topic.x} y={topic.y} opacity={topicInk}>
                   {topic.name}
                 </text>
               {/each}

@@ -17,7 +17,6 @@
     NODES,
     STAGES,
     STAGE_SECONDS,
-    sourceName,
     sourceNumber,
     splitCitations,
     wasRewritten,
@@ -49,6 +48,13 @@
   });
 
   const turn = $derived(data ? data.turns[turnIndex] : null);
+
+  /** " (another part)" when a chunk higher in the list sits under the same heading. */
+  function partOf(ids: number[], id: number, conv: Conversation): string {
+    const heading = conv.chunks[String(id)].headings;
+    const above = ids.slice(0, ids.indexOf(id));
+    return above.some((i) => conv.chunks[String(i)].headings === heading) ? ' (another part)' : '';
+  }
 
   function selectTurn(index: number) {
     turnIndex = index;
@@ -141,7 +147,9 @@
                             {@const chunk = conv.chunks[String(id)]}
                             {@const n = sourceNumber(turn, id)}
                             <li class:is-kept={n !== null}>
-                              <span class="place">{chunk.headings}</span>
+                              <span class="place">
+                                {chunk.headings}{partOf(ranking.ids, id, conv)}
+                              </span>
                               {#if n !== null}<span class="kept">source {n}</span>{/if}
                             </li>
                           {:else}
@@ -186,7 +194,7 @@
                     <li class:is-cited={step >= 4 && turn.cited.includes(i + 1)}>
                       <span class="n">[{i + 1}]</span>
                       <span>
-                        <span class="place">{sourceName(chunk.source)} · {chunk.headings}</span>
+                        <span class="place">{chunk.headings}</span>
                         <span
                           class="source-text"
                           class:is-short={step >= 4 && !turn.cited.includes(i + 1)}
@@ -218,7 +226,8 @@
                     Cites no source.
                   {/if}
                   {#if turn.uncited.length}
-                    {turn.uncited.length} sentence{turn.uncited.length > 1 ? 's' : ''} without a citation.
+                    {turn.uncited.length} sentence{turn.uncited.length > 1 ? 's' : ''} without a valid
+                    citation.
                   {/if}
                 </p>
               </div>
@@ -317,7 +326,6 @@
     color: var(--text-3);
   }
   .tag.is-upcoming {
-    opacity: 0.6;
     padding-bottom: var(--sp-2);
     border-bottom: 1px dashed var(--line);
   }
@@ -334,6 +342,9 @@
   .bubble.is-model {
     border-left-color: var(--c-prob);
     background: color-mix(in oklab, var(--c-prob) 12%, transparent);
+  }
+  .bubble.is-model .aside {
+    color: var(--text-2);
   }
   .bubble.is-plain {
     border-left-color: var(--line-strong);
@@ -451,6 +462,10 @@
     color: var(--text-2);
   }
   @media (max-width: 40rem) {
+    .source-text.is-short {
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
     .rankings {
       grid-template-columns: minmax(0, 1fr);
     }

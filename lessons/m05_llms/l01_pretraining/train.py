@@ -15,6 +15,7 @@ import re
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -65,6 +66,25 @@ def word_rate(sample: str, known_words: set[str]) -> float:
     if not words:
         return 0.0
     return sum(word in known_words for word in words) / len(words)
+
+
+def chance_word_rate(text: str, *, n_chars: int = 60_000, seed: int = 0) -> float:
+    """Share of real words in text written by a table of character pairs.
+
+    The yardstick for ``word_rate``: this table knows nothing beyond the previous character, so
+    the short words it hits are hits by chance. Same sampling temperature as the samples.
+    """
+    tokenizer = CharTokenizer(text)
+    ids = np.asarray(tokenizer.encode(text))
+    ids = ids[: int(0.9 * len(ids))]
+    counts = np.ones((tokenizer.vocab_size, tokenizer.vocab_size))
+    np.add.at(counts, (ids[:-1], ids[1:]), 1.0)
+    weights = counts ** (1 / TEMPERATURE)
+    cumulative = np.cumsum(weights / weights.sum(axis=1, keepdims=True), axis=1)
+    out = [int(ids[0])]
+    for u in np.random.default_rng(seed).random(n_chars):
+        out.append(min(int(np.searchsorted(cumulative[out[-1]], u)), tokenizer.vocab_size - 1))
+    return word_rate(tokenizer.decode(out), words_of(text))
 
 
 @torch.no_grad()
@@ -176,6 +196,7 @@ def run(
             "unigram": unigram_loss(ids[:n_train], ids[n_train:], tokenizer.vocab_size),
             "bigram": bigram_loss(ids[:n_train], ids[n_train:], tokenizer.vocab_size),
         },
+        "chance_word_rate": chance_word_rate(text),
         "steps": history["steps"],
         "train_loss": history["train_loss"],
         "lr": history["lr"],

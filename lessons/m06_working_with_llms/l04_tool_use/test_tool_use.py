@@ -201,7 +201,9 @@ def test_export_is_reproducible(tmp_data_dir):
     assert len(data["scenarios"]) == len(export.SCENARIOS)
 
 
-@pytest.mark.parametrize("expression", ["(-8) ** 0.5", "10 ** 5000", "9 ** 9 ** 9", "1 / 0"])
+@pytest.mark.parametrize(
+    "expression", ["(-8) ** 0.5", "10 ** 5000", "9 ** 9 ** 9", "1 / 0", "1e999"]
+)
 def test_a_result_that_cannot_be_sent_back_is_an_error_too(expression):
     tools = {t.spec.name: t for t in DEMO_TOOLS}
     result = json.loads(execute(ToolCall("call_1", "calculate", {"expression": expression}), tools))

@@ -35,7 +35,8 @@ nearest to the query. If every number is off by a tiny amount, the order of the 
 barely moves. So there is room to save, in two directions:
 
 - **Fewer numbers per vector.** Keep the first 256 of 384 and drop the rest.
-- **Fewer bits per number.** Store each number in 1 byte instead of 4, or in a single bit.
+- **Fewer bits per number.** Store each number in 1 byte (int8) instead of 4 (float32, the usual
+  format), or in a single bit (binary).
 
 To know what a saving costs, you need a test with known answers. This one takes 2,067 paragraphs
 from Wikipedia and 2,000 questions that people wrote about them (the SQuAD dataset). For each
@@ -52,6 +53,12 @@ Now move one control at a time in the piece above:
 
 The last two lines are the surprise. 384 rough numbers beat 64 exact ones.
 
+These figures belong to a search among 2,067 paragraphs. A larger collection holds more near misses,
+so every recall falls and saving costs more. We measured it on smaller samples of the same
+paragraphs: among 200, binary costs MiniLM 0.002 of recall, and among all 2,067 it costs about 0.03.
+Cutting to 64 dimensions costs 0.03 and 0.12. Among a hundred million texts, expect a higher
+price than this chart shows.
+
 ## Inside
 
 **int8.** For each dimension, find the smallest and the largest value over the whole collection,
@@ -62,10 +69,12 @@ $$
 q = \operatorname{round}\!\left(\frac{x - l}{h - l} \cdot 255\right) - 128
 $$
 
-**Binary.** Keep only the sign: 1 if the number is positive, 0 if not. Eight dimensions fit in one
-byte. This way of storing numbers with less precision is called
+The piece below opens on one such number: the range runs from −0.156 to 0.159 and the value is
+−0.088. That is $(-0.088 + 0.156) / 0.315 \times 255 \approx 55$, and $55 - 128 = -73$.
 
-<Term id="quantization">quantization</Term>. Take a real vector and see what survives.
+**Binary.** Keep only the sign: 1 if the number is positive, 0 if not. Eight dimensions fit in one
+byte. Storing numbers with less precision like this
+is called <Term id="quantization">quantization</Term>. Take a real vector and see what survives.
 
 <OneNumber client:visible />
 
@@ -73,8 +82,8 @@ Two binary vectors are compared by counting the bits in which they differ, the H
 processor does that with two of its simplest operations.
 
 **Rescoring.** Binary search is coarse, but the right paragraph is usually near the top. So use it
-to pick 40 candidates, then sort only those with the full-precision query. The stored vectors stay
-at 1 bit per number. For MiniLM this lifts the recall from 0.883 to 0.898, about half of what was
+to pick 40 candidates, then sort only those more carefully: read each stored bit as +1 or −1 and
+multiply it with the real numbers of the query. Nothing else has to be stored. For MiniLM this lifts the recall from 0.883 to 0.898, about half of what was
 lost.
 
 **Truncation.** Dropping the tail of a vector works for any model a little, and well for a model
@@ -89,11 +98,14 @@ dimensions, and the data agrees: 768 dimensions give 0.964, 256 give 0.960. Then
 <Callout kind="key" title="The choice of model comes first">
 
 arctic-m cut to 256 dimensions in int8 takes 256 bytes and reaches 0.960. MiniLM at full size takes
-1,536 bytes and reaches 0.916. No setting of the smaller model catches up with the better one. The
+1,536 bytes and reaches 0.916. No setting of MiniLM reaches 0.960. The
 price is paid elsewhere: arctic-m has 109 million parameters and embedded 12 paragraphs per second
-on our 4 CPU cores, against 58 for MiniLM.
+on our 4 CPU cores, against 58 for MiniLM and 72 for mxbai-xsmall.
 
 </Callout>
+
+Back to the 154 GB. int8 throws away three quarters of it: 38 GB are left, at no measurable cost on
+this test. Binary with rescoring leaves 4.8 GB and costs about 2 points of recall.
 
 ### Not only text
 
@@ -110,9 +122,8 @@ tomato" goes to the green circle.
 
 ## Code
 
-Each way to save is one or two lines of NumPy. Truncation is a slice, followed by scaling to length
-
-1.
+Each way to save is a few lines of NumPy. Truncation is a slice, then a division by the length of
+what is left.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l04_embeddings_in_practice/compress.py"
@@ -138,6 +149,14 @@ that differ. The table `BITS_SET` counts them.
   title="One bit per number"
 />
 
+Rescoring reads the bits of the 40 candidates back as +1 and −1. Only those rows are unpacked.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l04_embeddings_in_practice/compress.py"
+  region="rescore"
+  title="Search in binary, then rescore"
+/>
+
 ### With real libraries
 
 `transformers` runs CLIP. The processor prepares both kinds of input, and the model returns one
@@ -156,14 +175,16 @@ databases offer the same options as settings.
 ## Pitfalls
 
 - **Choosing by a description.** mxbai-xsmall is described as trained for truncation and MiniLM is
-  not. On this task they are level: 0.800 against 0.792 at 64 dimensions. Test the claim on your
+  not. On this task they are level: 0.800 against 0.792 at 64 dimensions. (mxbai-xsmall was built by
+  training MiniLM further.) Test the claim on your
   own questions.
 - **Forgetting to scale again after cutting.** The first 64 numbers of a unit vector have a length
   below 1, and a different one for each vector. Dot products are then no longer cosines.
 - **Comparing vectors from two models.** Dimension 7 of one model has nothing to do with dimension
   7 of another. Changing the model means embedding every document again.
 - **Ignoring the instructions of a model.** Several models expect a fixed prefix before each query,
-  arctic-m among them. Leaving it out raises no error. It only makes the results worse.
+  arctic-m among them. Leaving it out raises no error, but here it drops the recall@10 of
+  arctic-m from 0.964 to 0.667, far below MiniLM.
 - **Counting only the numbers.** The sizes in the piece are the vectors alone. A database also
   stores an index, ids and the texts themselves.
 
@@ -174,16 +195,16 @@ databases offer the same options as settings.
   id="m03-l04-q1"
   question="In the first piece, find the smallest vector, over all models and settings, that keeps recall@10 at 0.90 or more. What is it?"
   options={[
-    '48 bytes: 384 dimensions, binary with rescoring',
     '256 bytes: 64 dimensions in float32',
+    '48 bytes: 384 dimensions, binary with rescoring',
     '384 bytes: 384 dimensions in int8',
     '128 bytes: 128 dimensions in int8',
   ]}
-  answer={0}
+  answer={1}
   explain="arctic-m with 384 dimensions, binary with rescoring, reaches 0.918 in 48 bytes. mxbai-xsmall reaches 0.903 with the same setting. The full arctic-m vector takes 3,072 bytes, 64 times more."
   explanations={[
-    '',
     'With 64 dimensions no model gets past 0.800, even at full precision.',
+    '',
     'All models get past 0.90 there, but it is eight times larger than the smallest one that does.',
     'arctic-m reaches 0.906 with 128 bytes, a good setting. Keeping more dimensions with fewer bits does it in 48.',
   ]}
@@ -194,18 +215,18 @@ databases offer the same options as settings.
   id="m03-l04-q2"
   question="48 bytes can hold 384 dimensions in binary or 48 dimensions in int8. MiniLM reaches 0.883 with the first and 0.748 with the second. Why?"
   options={[
-    'For the order of neighbors, many rough numbers carry more than a few exact ones',
     'Binary vectors are more precise than int8 vectors',
     'int8 loses a large part of the recall of any vector',
     'The Hamming distance is a better measure than the cosine',
+    'For the order of neighbors, many rough numbers carry more than a few exact ones',
   ]}
-  answer={0}
+  answer={3}
   explain="The rounding errors of 384 signs point in all directions and largely cancel in the sum. A dimension that was dropped is gone. At equal size, on this task, it pays to give up bits before dimensions."
   explanations={[
-    '',
     'A single number is far less precise in binary: one bit against 256 levels. The gain comes from having eight times as many numbers.',
     'At equal dimensions int8 costs almost nothing: 0.747 in float32 and 0.748 in int8 at 48 dimensions.',
     'The Hamming distance on signs is a rough stand-in for the cosine. That is why rescoring with real numbers improves the result.',
+    '',
   ]}
 />
 
@@ -214,17 +235,17 @@ databases offer the same options as settings.
   id="m03-l04-q3"
   question="A shop has 10 million product texts as 768-dimensional float32 vectors. How much do they take, and how much in int8?"
   options={[
-    '30.7 GB, and 7.7 GB in int8',
     '7.7 GB, and 1.9 GB in int8',
     '30.7 GB, and 0.96 GB in int8',
+    '30.7 GB, and 7.7 GB in int8',
     '3.1 GB, and 0.8 GB in int8',
   ]}
-  answer={0}
+  answer={2}
   explain="768 numbers × 4 bytes = 3,072 bytes per vector. Times 10 million that is 30.7 GB. int8 uses 1 byte per number, a quarter of that."
   explanations={[
-    '',
     '7.7 GB is the int8 size. A float32 number takes 4 bytes, not 1.',
     '0.96 GB is the binary size: 1 bit per number, 32 times smaller than float32.',
+    '',
     'That is the size for one million vectors. The shop has ten million.',
   ]}
 />
@@ -240,7 +261,9 @@ change your mind? Use the speeds given above to estimate how long embedding take
 <Exercise title="More candidates" difficulty="stretch">
 
 `search_binary_rescored` in `compress.py` takes `oversample=4`, which is 40 candidates for the ten
-best. Change the default to 10 and run the benchmark again (the vectors are cached). How much more of the loss comes back? Why can rescoring never return a paragraph that the
+best. Change the default to 10 and run
+`uv run python -m lessons.m03_text_to_numbers.l04_embeddings_in_practice.benchmark`. The first run
+downloads about 620 MB and takes about 6 minutes on 4 CPU cores. After that the vectors are cached. How much more of the loss comes back? Why can rescoring never return a paragraph that the
 binary search left out?
 
 </Exercise>

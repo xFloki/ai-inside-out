@@ -10,19 +10,49 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import LoraLab from '@lessons/m05_llms/l03_fine_tuning_lora/LoraLab.svelte';
 
-This small model has 212,480 parameters and has read the plays of Shakespeare. Now you want it to write them IN CAPITAL LETTERS, which it has only seen in the names of the speakers. How many of its parameters do you have to change?
+This small model has 212,480 parameters and has read the plays of Shakespeare. Now you want it to write whole words IN CAPITALS, which it has hardly seen outside the names of the speakers. How many of its parameters do you have to change?
 
 <LoraLab client:load />
 
-Every stop is a real run: the same pretrained model, the same 1,000 training steps on the same new text. Only the numbers that were allowed to move are different.
+Every stop after the first is a real run: the same pretrained model, trained for 1,000 steps on the same new text. What differs is which numbers may move, and the learning rate: 0.003 for LoRA, 0.001 for full fine-tuning.
 
 ## The idea in one sentence
 
-LoRA freezes the pretrained matrices and learns the change to each one as the product of two thin matrices, so you train a small share of the numbers and can remove the change later.
+<KeyIdea>
+  LoRA freezes the pretrained matrices and learns the change to each one as the product of <span class="k-param">two thin matrices</span>, so you train a small share of the numbers and can remove the change later.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The life of an adapter"
+      steps={[
+        { label: 'Freeze', note: 'every pretrained number' },
+        { label: 'Attach', note: 'A and B to some layers', kind: 'param' },
+        { label: 'Train', note: 'only A and B', kind: 'grad' },
+        { label: 'Merge or remove', note: 'one step either way', kind: 'param' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -32,16 +62,34 @@ model instead of from random numbers. **Full fine-tuning** lets every
 and the optimizer's bookkeeping for every parameter, which takes several times the memory of the
 model itself. And you end up with a second complete copy of the model.
 
+<Spread>
 Now look at one weight matrix $W_0$. Full fine-tuning turns it into $W_0 + \Delta W$, where $\Delta W$ is the change. LoRA, low-rank adaptation, asks: does the change need to be as big as the matrix? Take a 4 × 4 change built from one column $B$ and one row $A$:
 
 $$
-\underbrace{\begin{bmatrix} 1 \\ 0 \\ -1 \\ 2 \end{bmatrix}}_{B}
-\underbrace{\begin{bmatrix} 2 & 1 & 0 & -1 \end{bmatrix}}_{A}
-=
-\underbrace{\begin{bmatrix} 2 & 1 & 0 & -1 \\ 0 & 0 & 0 & 0 \\ -2 & -1 & 0 & 1 \\ 4 & 2 & 0 & -2 \end{bmatrix}}_{\Delta W}
+B = \begin{bmatrix} 1 \\ 0 \\ -1 \\ 2 \end{bmatrix}, \quad
+A = \begin{bmatrix} 2 & 1 & 0 & -1 \end{bmatrix}
 $$
 
-Eight numbers describe a change to sixteen. There is a price: every row of $\Delta W$ is a multiple of the same row $A$. This is a change of **rank** 1. With two columns in $B$ and two rows in $A$ you get rank 2, a richer change for 16 numbers. In the piece, $B$ is the thin strip on the left, $A$ the thin strip on top, and the square is their product. At rank 1 you can see the pattern: stripes that repeat in every row and every column.
+$$
+\Delta W = BA = \begin{bmatrix} 2 & 1 & 0 & -1 \\ 0 & 0 & 0 & 0 \\ -2 & -1 & 0 & 1 \\ 4 & 2 & 0 & -2 \end{bmatrix}
+$$
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 210" alt="A thin column B on the left and a thin row A on top; where they meet, a full square, their product">
+    <rect class="t-param" x="96" y="14" width="160" height="22" />
+    <rect class="s-param" data-draw="stroke" pathLength="1" x="96" y="14" width="160" height="22" />
+    <rect class="t-param" x="62" y="44" width="22" height="150" />
+    <rect class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" x="62" y="44" width="22" height="150" />
+    <rect class="ink-2 dashed" data-draw="fade" style="--i: 2" x="96" y="44" width="160" height="150" />
+    <text class="strong" x="268" y="30">A</text>
+    <text class="strong" x="40" y="124">B</text>
+    <text x="176" y="116" text-anchor="middle">the change</text>
+    <text x="176" y="134" text-anchor="middle">B times A</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+Eight numbers describe a change to sixteen. There is a price: every row of $\Delta W$ is a multiple of the same row $A$. This is a change of **rank** 1. With two columns in $B$ and two rows in $A$ you get rank 2, a richer change for 16 numbers. In the piece, $B$ is the thin strip on the left, $A$ the thin strip on top, and the square is their product, times a fixed scale explained below. At rank 1 you can see the pattern: stripes that repeat in every row and every column.
 
 A 4 × 4 matrix saves little. For the 4,096 × 4,096 matrices of a <Term id="llm">large language model</Term> with 7 billion parameters, the saving is the point:
 
@@ -53,22 +101,76 @@ A 4 × 4 matrix saves little. For the 4,096 × 4,096 matrices of a <Term id="llm
 
 ## Inside
 
-For a matrix with $d_\text{in}$ inputs and $d_\text{out}$ outputs, LoRA computes
+For a matrix with $d_\text{in}$ inputs and $d_\text{out}$ outputs, $A$ is $r \times d_\text{in}$ and $B$ is $d_\text{out} \times r$. LoRA uses
 
+<Formula
+  size="large"
+  tex={String.raw`W = W_0 + \frac{\alpha}{r}\, \kparam{B}\,\kparam{A}`}
+  legend={[{ kind: 'param', symbol: 'A, B', text: 'the thin matrices, the only numbers trained' }]}
+/>
+
+$W_0$ is the frozen pretrained matrix. $r$ is the rank. $\alpha$ is a fixed scale, 8 in these runs; dividing it by $r$ keeps the size of the change comparable when you try another rank.
+
+<Walkthrough label="From a pretrained layer to an adapted one">
+<WalkStep title="Attach the adapter">
+$B$ starts at zero and $A$ starts small and random. The product is zero, so training starts from exactly the pretrained model.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
+    region="lora_linear"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Run both paths and add them">
+The layer never builds the big product while it trains. It computes $B(A\mathbf{x})$: down to $r$ numbers, then back up to $d_\text{out}$. Take the $B$ and $A$ from above, a scale of 1, the $W_0$ shown here and the input $\mathbf{x} = (1, 0, 2, 1)$.
+
+$A\mathbf{x} = 1$, so $B(A\mathbf{x}) = (1, 0, -1, 2)$. The frozen part gives $W_0 \mathbf{x} = (4, -2, 3, 3)$, and the sum is $(5, -2, 2, 5)$.
+
+<Fragment slot="visual">
 $$
-W = W_0 + \frac{\alpha}{r}\, B A,
-\qquad B \in \mathbb{R}^{d_\text{out} \times r},
-\quad A \in \mathbb{R}^{r \times d_\text{in}}
+W_0 = \begin{bmatrix} 1 & 0 & 2 & -1 \\ 0 & 1 & -1 & 0 \\ 2 & -1 & 0 & 1 \\ -1 & 0 & 1 & 2 \end{bmatrix}
 $$
+</Fragment>
+</WalkStep>
+<WalkStep title="Train only A and B">
+Gradients flow to $r\,(d_\text{in} + d_\text{out})$ numbers. The model of the piece has 4 blocks, and its query and value projections are 64 × 64, so rank 1 on those two trains 4 × 2 × 128 = 1,024 numbers.
 
-- **$W_0$ is frozen.** Only $A$ and $B$ get gradients: $r\,(d_\text{in} + d_\text{out})$ numbers.
-- **$r$ is the rank.** It limits how rich the change can be.
-- **$\alpha$ is a fixed scale**, 8 in these runs. Dividing by $r$ keeps the size of the change comparable when you try another rank.
-- **$B$ starts at zero** and $A$ starts small and random. At step 0 the product is zero, so training starts from exactly the pretrained model.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
+    region="add_lora"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Merge it or take it off">
+Merging computes $W$ once and stores it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears. Removing puts $W_0$ back.
 
-The layer never builds the big product while it trains. It computes $B(Ax)$: first $r$ numbers, then back up to $d_\text{out}$. With the example above and $x = (1, 0, 2, 1)$, $Ax = 1$, so $B(Ax) = (1, 0, -1, 2)$. The frozen part gives $W_0 x = (4, -2, 3, 3)$ for the $W_0$ in the code, and the sum is $(5, -2, 2, 5)$.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
+    region="merge_remove"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-Here is what the runs in the piece reached. The <Term id="loss">loss</Term> is measured on held-out text in capitals. The third column says how much of the distance between no fine-tuning (4.65) and full fine-tuning (1.71) each run covers.
+### What the runs reached
+
+<Predict
+  client:visible
+  id="m05-l03-where-or-rank"
+  question="You can raise the rank from 1 to 16 on query and value, or keep rank 1 and put adapters on every linear layer. Which reaches the lower loss on the new task?"
+  options={[
+    'Rank 16 on query and value, by far: it trains more numbers',
+    'Both reach about the same loss',
+    'Neither improves on rank 1 on query and value',
+  ]}
+  answer={1}
+  explain="Rank 16 on two matrices reaches 2.10 with 16,384 numbers. Rank 1 everywhere reaches 2.09 with 4,608."
+/>
+
+The <Term id="loss">loss</Term> is measured on held-out text in capitals. “Every linear layer” means the six in each block: query, key, value, the attention output and the two of the MLP. The third column says how much of the distance between no fine-tuning (4.65) and full fine-tuning (1.71) each run covers.
 
 | Trained                           | Numbers trained | Distance covered | Loss |
 | --------------------------------- | --------------- | ---------------- | ---- |
@@ -78,32 +180,38 @@ Here is what the runs in the piece reached. The <Term id="loss">loss</Term> is m
 | Rank 16, every linear layer       | 73,728 (34.7%)  | 96%              | 1.81 |
 | Everything, full fine-tuning      | 212,480 (100%)  | 100%             | 1.71 |
 
-So the answer to the opening question is: none of them. 1,024 new numbers beside the frozen ones already make the model write in capitals. The two middle rows hold a second lesson. Rank 1 in every linear layer does as well as rank 16 in two matrices per block, with a quarter of the numbers. **Where** you put the adapters matters more here than how thick they are. The authors of QLoRA report the same for large models: adapting only query and value did not match full fine-tuning, and adapting all linear layers did.
+So the answer to the opening question is: none of them. 1,024 new numbers beside the frozen ones already make the model write in capitals. The two middle rows hold a second lesson. Rank 1 in every linear layer does about as well as rank 16 in two matrices per block, with a quarter of the numbers. **Where** you put the adapters matters more here than how thick they are. Each run has one seed and one learning rate, so read small differences with care. The authors of QLoRA report the same for large models: adapting only query and value did not match full fine-tuning, and adapting all linear layers did.
 
 The adapter is also a separate object. Look at the readout for the old task, the plays as written. Full fine-tuning takes that loss from 1.74 to 6.58, and the old model is gone. With LoRA the loss on the old task gets worse too, while the adapter is on. Take it off and the loss is 1.74 again, exactly, because $W_0$ never moved. One large model can serve many tasks, each with its own small file.
-
-When you do not need to switch, you can **merge**: compute $W_0 + \frac{\alpha}{r} BA$ once and store it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears.
 
 **QLoRA** goes one step further on memory. The frozen matrices do not need to be precise, since nobody trains them, so it stores them with 4 bits per number (<Term id="quantization">quantization</Term>) and trains the adapters in 16 bits on top.
 
 ## Code
 
-The layer. It wraps a normal `nn.Linear`, freezes it and adds the two thin matrices:
+You have read the layer, the attaching and the merging above. The heart of it is one line. Write it yourself:
 
-<CodeFromRepo
-  file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
-  region="lora_linear"
-/>
-
-Attaching it to a model means freezing everything and replacing the layers you name:
-
-<CodeFromRepo file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py" region="add_lora" />
-
-Merging and removing are each one replacement:
-
-<CodeFromRepo
-  file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
-  region="merge_remove"
+<FillCode
+  client:visible
+  id="m05-l03-forward"
+  question="Complete the forward pass of a layer with an adapter. `self.base` is the frozen layer."
+  code={`
+    def forward(self, x):
+        change = (x @ self.A.T) @ {{1}}
+        return self.base(x) + {{2}} * change
+  `}
+  blanks={[
+    {
+      accept: ['self.B.T'],
+      hint: 'First down to r numbers with A, then back up with the other matrix.',
+      width: 9,
+    },
+    {
+      accept: ['self.scale'],
+      hint: 'The fixed factor, alpha over r. The layer above keeps it as `self.scale`.',
+      width: 11,
+    },
+  ]}
+  explain="The input goes down to r numbers, back up to the output size, and is added to what the frozen layer says."
 />
 
 ### With real libraries
@@ -123,24 +231,83 @@ On SmolLM2-135M, with 30 blocks, rank 8 on query and value adds 460,800 trainabl
   more behind.
 </Callout>
 
-- **Raising the rank when the adapters are in the wrong place.** From rank 1 to rank 16 on query and value, the loss falls by 0.26. Moving from those two matrices to every linear layer at rank 1 gains 0.27 for far fewer numbers.
-- **Assuming the true change has low rank.** The change that full fine-tuning made to the matrix in the piece does not: the best rank-4 copy of it holds only 48% of its size (squared). LoRA does not find that change. It finds another one that also solves the task.
-- **Reusing the learning rate of full fine-tuning.** The adapters here train at 0.003 and full fine-tuning at 0.001. $B$ starts at zero and has to grow, and nothing pretrained can be damaged.
-- **Loading an adapter on the wrong base model.** $A$ and $B$ are a change to one exact $W_0$. On any other model with the same shapes they load without an error and produce nonsense.
+<Tiles>
+<Tile mark="pitfall" title="Raising the rank in the wrong place">
+From rank 1 to rank 16 on query and value, the loss falls by 0.26. Keeping rank 1 and covering every linear layer gains 0.27, for far fewer numbers.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two bars of numbers trained that reach the same loss: a long one for rank 16 on two matrices, a short one for rank 1 on every layer">
+    <rect class="f-param" data-draw="fade" x="10" y="26" width="284" height="14" />
+    <rect class="f-param" data-draw="fade" style="--i: 1" x="10" y="78" width="80" height="14" />
+    <text x="10" y="18">rank 16, two matrices: 16,384</text>
+    <text x="10" y="70">rank 1, every layer: 4,608</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Assuming the true change has low rank">
+The change full fine-tuning made to the matrix in the piece does not: its best rank-4 copy holds only 48% of its size (squared). LoRA finds another change that also solves the task.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A bar filled a little less than half: what a rank-4 copy keeps of the full change">
+    <rect class="t-param" x="10" y="40" width="300" height="22" />
+    <rect class="f-param" data-draw="fade" x="10" y="40" width="144" height="22" />
+    <text x="10" y="30">kept by rank 4: 48%</text>
+    <text x="310" y="82" text-anchor="end">the full change</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking the learning rate for granted">
+The best value for an adapter depends on the rank, on $\alpha$ and on which layers carry one, and it is often higher than for full fine-tuning. Two ranks compared at one learning rate tell you less than it seems.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two valleys of loss against learning rate, with their lowest points at different places">
+    <path class="hair" d="M10 92H310" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M24 26Q92 136 164 26" />
+    <path class="s-param" data-draw="stroke" pathLength="1" style="--i: 1" d="M144 26Q216 136 288 26" />
+    <text x="94" y="18" text-anchor="middle">full</text>
+    <text x="216" y="18" text-anchor="middle">adapter</text>
+    <text x="310" y="106" text-anchor="end">learning rate</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Loading an adapter on the wrong base">
+$A$ and $B$ are a change to one exact $W_0$. On another model with the same shapes they load without an error and can produce nonsense. On a close relative they may work, but measure it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="An adapter fits its own base model; next to it, the same adapter on another model with a question mark">
+    <rect class="ink-2" x="20" y="44" width="100" height="44" />
+    <rect class="s-param" data-draw="fade" x="40" y="24" width="60" height="16" />
+    <text x="70" y="70" text-anchor="middle">its base</text>
+    <rect class="ink-2 dashed" x="190" y="44" width="100" height="44" />
+    <rect class="s-param" data-draw="fade" style="--i: 1" x="210" y="24" width="60" height="16" />
+    <text x="240" y="70" text-anchor="middle">another</text>
+    <text class="strong" x="298" y="38">?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
 
+<Recap>
+
+- Count the numbers an adapter trains from the shape of the matrix and the rank.
+- Explain why the pretrained model comes back exactly when the adapter goes.
+- Choose where to put adapters before you raise their rank.
+
+</Recap>
+
 <Quiz
   client:visible
-  id="m05-l03-rank-one-everywhere"
-  question="In the piece, choose “every linear layer” and step to rank 1. Which run on “query and value only” reaches about the same loss on the new task?"
-  options={['Rank 1', 'Rank 4', 'Rank 16']}
-  answer={2}
-  explain="Rank 1 in every linear layer reaches 2.09 with 4,608 numbers. Query and value need rank 16 and 16,384 numbers to reach 2.10."
+  id="m05-l03-below-two"
+  question="In the piece, choose “every linear layer”. At which rank does the loss on the new task first go below 2.00, and does “query and value only” ever get there?"
+  options={['Rank 1, and yes at rank 16', 'Rank 2, and no', 'Rank 8, and no']}
+  answer={1}
+  explain="Every linear layer reaches 1.985 at rank 2. Query and value stop at 2.10, even at rank 16."
   explanations={[
-    'Rank 1 on query and value reaches 2.35.',
-    'Rank 4 on query and value reaches 2.19.',
+    'Rank 1 everywhere stays at 2.09, and query and value stop at 2.10.',
     '',
+    'By rank 8 it is already at 1.86. It crossed 2.00 earlier.',
   ]}
 />
 

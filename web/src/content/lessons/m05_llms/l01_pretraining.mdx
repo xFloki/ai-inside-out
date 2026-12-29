@@ -6,13 +6,28 @@ order: 1
 block: B09
 level: core
 prerequisites: [m04_transformer/l04_transformer_block]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import PretrainingLab from '@lessons/m05_llms/l01_pretraining/PretrainingLab.svelte';
 import WindowQuestions from '@lessons/m05_llms/l01_pretraining/WindowQuestions.svelte';
 
@@ -24,7 +39,22 @@ The curve and the text are one real run: a transformer with 354,336 parameters, 
 
 ## The idea in one sentence
 
-Pretraining repeats one step many times: take a window of text, let the model predict the token after every position, and nudge the parameters so that the tokens that really came next become more likely.
+<KeyIdea>
+  Pretraining repeats one step many times: take a <span class="k-token">window of text</span>, let the model predict the token after every position, and nudge the <span class="k-param">parameters</span> so that the tokens that really came next become <span class="k-prob">more likely</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One step of pretraining"
+      steps={[
+        { label: 'Take windows', note: '32 pieces of text', kind: 'token' },
+        { label: 'Predict', note: 'every next token', kind: 'prob' },
+        { label: 'Score', note: 'the loss', kind: 'grad' },
+        { label: 'Update', note: 'all parameters, a little', kind: 'param' },
+      ]}
+      loop="3,000 times in this lesson"
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -36,33 +66,79 @@ For each question the model outputs a probability for every one of the 65 charac
 
 At step 0 the model spreads its bets evenly, so each answer gets about $1/65 = 1.5\%$ and costs about $-\ln(1/65) = 4.17$. Move the slider to step 3,000. After `I pray yo` the model now gives `u` a probability of 98.7%, which costs $-\ln 0.987 = 0.01$. The second question stays expensive at every step: after `I` and a space, dozens of verbs can follow, so `p` still gets only 2.7% and costs 3.60. No amount of training fixes that, because the text itself is not predictable there.
 
-The average cost over the nine questions is the <Term id="loss">loss</Term> of this window. <Term id="pretraining">Pretraining</Term> is the search for parameters that make this average small, over every window of a very large text. No person labels anything, which is why it scales to all the text you can collect.
+The average cost over the nine questions is the <Term id="loss">loss</Term> of this window. One window is a noisy measure, so its loss goes up now and then on the way; the average over many windows falls steadily. <Term id="pretraining">Pretraining</Term> is the search for parameters that make this average small, over every window of a very large text. No person labels anything, which is why it scales to all the text you can collect.
 
 ## Inside
 
 One training step has four parts. The run above repeats them 3,000 times.
 
-**1. Text becomes tokens.** The corpus has 1,115,394 characters and 65 distinct ones. Here a <Term id="token">token</Term> is one character, so the text becomes a list of 1,115,394 numbers from 0 to 64. The first 90% is for training. The last 10% is held back and never trained on. Real models use subword tokens, as in <a href={lessonHref('m03_text_to_numbers/l01_tokenization')}>the tokenization lesson</a>, and nothing else in the loop changes.
+<Walkthrough label="The four parts of one pretraining step">
+<WalkStep title="Text becomes tokens">
+The corpus has 1,115,394 characters and 65 distinct ones. Here a <Term id="token">token</Term> is one character, so the text becomes a list of 1,115,394 numbers from 0 to 64. The first 90% is for training. The last 10% is held back and never trained on. Real models use subword tokens, as in <LessonLink id="m03_text_to_numbers/l01_tokenization">the tokenization lesson</LessonLink>, and nothing else in the loop changes.
 
-**2. A batch of windows.** Each step cuts 32 random windows of 64 tokens out of the training text. The inputs are a window $x_1 \dots x_T$, and the targets are the same window moved one position:
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="The corpus as one long bar: the first 90 percent is for training, the last 10 percent is held back">
+    <rect class="t-token" x="10" y="44" width="300" height="26" />
+    <rect class="s-token" data-draw="fade" x="10" y="44" width="270" height="26" />
+    <rect class="ink-2 dashed" data-draw="fade" style="--i: 1" x="280" y="44" width="30" height="26" />
+    <text x="10" y="34">90% for training</text>
+    <text x="310" y="92" text-anchor="end">10% held back</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="A batch of windows">
+Each step cuts 32 random windows of 64 tokens out of the training text. The targets are the same windows moved one position. For `I pray you` the input is `I·pray·yo` and the target is `·pray·you`, with `·` for a space.
 
-$$
-\text{input } x_1, x_2, \dots, x_T \qquad \text{target } x_2, x_3, \dots, x_{T+1}
-$$
+One step therefore asks $32 \times 64 = 2{,}048$ questions at once. The attention mask of the transformer guarantees that the answer to question $t$ only uses tokens 1 to $t$. In the code, look at `y`: it starts one token later than `x`.
 
-For `I pray you` the input is `I pray yo` and the target is ` pray you`. One step therefore asks $32 \times 64 = 2{,}048$ questions at once. The attention mask of the transformer guarantees that the answer to question $t$ only uses tokens 1 to $t$.
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="batch" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The loss scores every answer">
+The model turns the batch into <Term id="logit">logits</Term>, one per vocabulary entry at each position. A softmax turns them into probabilities, and the loss is the average cost of the true next tokens, the <Term id="cross-entropy">cross-entropy</Term>. It is the average you met in the window above, over $B \times T = 2{,}048$ questions instead of 9.
 
-**3. The loss scores every answer.** The model turns the batch into <Term id="logit">logits</Term>, one per vocabulary entry at each position. A softmax turns them into probabilities, and the loss is the average cost of the true next tokens, the <Term id="cross-entropy">cross-entropy</Term>:
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = -\frac{1}{B\,T} \sum_{b=1}^{B} \sum_{t=1}^{T} \ln \kprob{p}\big(\ktoken{x^{(b)}_{t+1}} \mid \ktoken{x^{(b)}_{\le t}}\big)`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
+      { kind: 'prob', symbol: 'p', text: "the model's probability" },
+      { kind: 'token', symbol: String.raw`x^{(b)}_{\le t}`, text: 'the first t tokens of window b' },
+    ]}
+  />
+  <CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="objective" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The parameters move">
+Backpropagation gives the gradient of the loss for all 354,336 parameters. AdamW, a version of gradient descent that adapts the step size for each parameter, moves each one a little against its gradient.
 
-$$
-\mathcal{L}(\theta) = -\frac{1}{B\,T} \sum_{b=1}^{B} \sum_{t=1}^{T} \ln p_\theta\big(x^{(b)}_{t+1} \mid x^{(b)}_{1}, \dots, x^{(b)}_{t}\big)
-$$
+The <Term id="learning-rate">learning rate</Term> climbs to 0.003 during the first 100 steps, so that the random start does not cause wild updates, and then decays along a cosine to a tenth of that.
 
-This is the average of the last column in the table above, taken over 2,048 rows instead of 9. The loss has landmarks that need no network, and they are the dashed lines in the first piece. A uniform guess costs $\ln 65 = 4.17$. A model that only knows how common each character is reaches 3.35. A table of which character follows which reaches 2.48.
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="step" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-**4. The parameters move.** Backpropagation gives the gradient of the loss with respect to all 354,336 parameters, and the optimizer, AdamW, a version of gradient descent that adapts the step size for each parameter, moves each one a little against its gradient. The <Term id="learning-rate">learning rate</Term> $\eta$ is not constant: it climbs to 0.003 during the first 100 steps, so that the random start does not cause wild updates, and then decays along a cosine to a tenth of that.
+### Landmarks for the loss
 
-Now the opening question has an answer. The run passes the letter-frequency line within 25 steps and the character-pair line by step 150, when a quarter of what it writes are real words, most of them short ones it could hit by chance. To go lower, the model has to use several characters of context, and a few characters of context is what a word is. By step 1,000 the loss on unseen text is 1.83 and 85% of the words are real. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
+Some values need no network. They are the dashed lines in the first piece. A uniform guess costs $\ln 65 = 4.17$. A model that only knows how common each character is reaches 3.35. A table of which character follows which reaches 2.48.
+
+<Predict
+  client:visible
+  id="m05-l01-words-at-300"
+  question="By chance, 23% of the words that a table of character pairs writes are real. The model passes that table's loss at step 150. What share of the words it writes occur in the plays by step 1,000?"
+  answer={0.85}
+  tolerance={0.05}
+  min={0}
+  max={1}
+  step={0.01}
+  format="pct"
+  explain="85%. It is 25% at step 150, 43% at step 300 and 85% at step 1,000."
+/>
+
+Now the opening question has an answer. Count a word as real if it occurs anywhere in the plays, in one sample of 240 characters per checkpoint, about 50 words. A table of character pairs already writes 23% real words by chance, most of them short. The model passes the letter-frequency line within 25 steps and the character-pair line by step 150, and there it is still at that level of chance: 25%. It leaves it by step 300, with 43%, and reaches 85% by step 1,000, when the loss on unseen text is 1.83. To go below the character-pair line it has to use several characters of context, and a few characters of context is what a word is. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
 
 ### What scale changes
 
@@ -78,19 +154,37 @@ The figures for GPT-3 and Llama 3 come from their papers, listed under "Go deepe
 
 ## Code
 
-The batch is two slices of the same text. Look at `y`: it starts one token later than `x`.
+You have read the three functions of a step. A pretraining run of any size is these lines in a loop. Write the two that carry the idea:
 
-<CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="batch" />
+<FillCode
+  client:visible
+  id="m05-l01-shift"
+  question="Complete the batch and the update. `ids` is the whole text as numbers and `T` is the window length."
+  code={`
+    x = ids[start : start + T]
+    y = ids[{{1}} : start + T + 1]
+    loss = cross_entropy(model(x), {{2}})
+    optimizer.zero_grad()
+    loss.{{3}}
+    optimizer.step()
+  `}
+  blanks={[
+    {
+      accept: ['start + 1', '1 + start'],
+      hint: 'The answer to the first question is the second token.',
+      width: 11,
+    },
+    {
+      accept: ['y'],
+      hint: 'The loss compares the predictions with the true next tokens.',
+      width: 3,
+    },
+    { accept: ['backward()'], hint: 'The PyTorch call that computes every gradient.', width: 12 },
+  ]}
+  explain="The targets are the inputs moved one position. Everything else is an ordinary training step."
+/>
 
-The loss is one call, applied to every position of every window at once:
-
-<CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="objective" />
-
-After it sets the learning rate, one training step is five lines, one of which clips very large gradients. A pretraining run of any size is these lines in a loop:
-
-<CodeFromRepo file="lessons/m05_llms/l01_pretraining/pretraining.py" region="step" />
-
-Run `uv run python -m lessons.m05_llms.l01_pretraining.train` to reproduce the run on this page. The model itself is in `gpt.py`; <a href={lessonHref('m04_transformer/l04_transformer_block')}>the transformer block lesson</a> explains its parts.
+Run `uv run python -m lessons.m05_llms.l01_pretraining.train` to reproduce the run on this page. The model itself is in `gpt.py`; <LessonLink id="m04_transformer/l04_transformer_block">the transformer block lesson</LessonLink> explains its parts.
 
 ### With real libraries
 
@@ -106,12 +200,74 @@ The `transformers` library computes the same loss when you pass the tokens as th
   to memorize them. Only the loss on held-out text says how well the model predicts new text.
 </Callout>
 
-- **Comparing losses across tokenizers.** 1.62 is nats per character. A model with subword tokens reports nats per token, and one token covers several characters. The two numbers measure different things.
-- **Expecting the text to improve when the loss does.** The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. The share of real words doubles between steps 300 and 1,000, from 43% to 85%, while the loss moves only from 2.17 to 1.83.
-- **Forgetting the shift.** If the targets are the inputs themselves, the model learns to copy its input. Within about 100 steps the loss is almost zero (0.01) and the model has learned nothing about what comes next.
-- **Taking a pretrained model for an assistant.** This model continues text. Give it a question and it writes more play. Turning a text continuer into something that answers is the subject of the next lesson.
+<Tiles>
+<Tile mark="pitfall" title="Comparing losses across tokenizers">
+1.62 is nats per character. A model with subword tokens reports nats per token, and one token covers several characters. The two numbers measure different things.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="The same word cut into seven characters above and into two subword tokens below">
+    <path class="s-token" data-draw="fade" d="M20 18H300V40H20ZM60 18V40M100 18V40M140 18V40M180 18V40M220 18V40M260 18V40" />
+    <text x="20" y="54">7 characters</text>
+    <path class="s-token" data-draw="fade" style="--i: 1" d="M20 64H300V84H20ZM180 64V84" />
+    <text x="20" y="97">2 subword tokens</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting text and loss to improve together">
+The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. Real words double between steps 300 and 1,000, from 43% to 85%, while the loss moves only from 2.17 to 1.83.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="The loss falls early and flattens; the share of real words rises later">
+    <path class="hair" d="M10 92H310" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M14 12C34 66 60 74 306 84" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" style="--i: 1" d="M14 88C70 88 90 30 170 26S260 22 306 20" />
+    <text x="190" y="72">loss</text>
+    <text x="190" y="16">real words</text>
+    <text x="310" y="107" text-anchor="end">steps</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Forgetting the shift">
+If the targets are the inputs themselves, the model learns to copy. Within about 100 steps the loss is close to zero and the model has learned nothing about what comes next.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Input letters with arrows to the letter one position to the right, not to themselves">
+    <text class="strong" x="60" y="30" text-anchor="middle">y</text>
+    <text class="strong" x="120" y="30" text-anchor="middle">o</text>
+    <text class="strong" x="180" y="30" text-anchor="middle">u</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M64 38 116 74" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" style="--i: 1" d="M124 38 176 74" />
+    <text class="strong" x="120" y="92" text-anchor="middle">o</text>
+    <text class="strong" x="180" y="92" text-anchor="middle">u</text>
+    <text x="214" y="30">input</text>
+    <text x="214" y="92">target</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Taking a pretrained model for an assistant">
+This model continues text. Give it a question and it writes more play. Turning it into something that answers is the subject of <LessonLink id="m05_llms/l02_base_to_chat">the next lesson</LessonLink>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 100" alt="A question followed by an arrow to more text, not to an answer">
+    <rect class="s-token" x="10" y="32" width="110" height="34" />
+    <text x="65" y="53" text-anchor="middle">a question?</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M126 49H176" />
+    <text x="188" y="45">more text,</text>
+    <text x="188" y="62">not an answer</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Turn any piece of text into next-token questions and their answers.
+- Predict the first loss of an untrained model from the size of its vocabulary.
+- Say why words appear although nothing in the loss mentions words.
+
+</Recap>
 
 <Quiz
   client:visible

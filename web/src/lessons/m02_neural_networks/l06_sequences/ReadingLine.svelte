@@ -159,8 +159,10 @@
             <div class="split">
               <section class="memory" bind:clientWidth={memoryWidth}>
                 <p class="caption">
-                  its memory · {hiddenSize} hidden units (rows) after each character (columns), blue below
-                  zero, orange above
+                  {cell === 'lstm'
+                    ? 'its hidden state h (its cell state c, 64 more numbers, is not shown)'
+                    : 'its memory'} · {hiddenSize} hidden units (rows) after each character (columns),
+                  blue below zero, orange above
                 </p>
                 <Heatmap
                   label={`Hidden state of the ${info?.name} after each character of the line`}
@@ -186,7 +188,8 @@
                     {fmtSigned(spaceUnit.mean_after_space, 2)} right after a space and
                     {fmtSigned(spaceUnit.mean_elsewhere, 2)} after any other character, over
                     {spaceUnit.n_chars.toLocaleString('en-US')} characters of text it never trained on.
-                    Nobody told it to keep track of spaces.
+                    Nobody told it to keep track of spaces. It is the clearest of {spaceUnit.n_tracking}
+                    units that do.
                   </p>
                 {/if}
               </section>

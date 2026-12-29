@@ -43,7 +43,7 @@
   id="one-number"
   title="One number, stored three ways"
   data="real"
-  prompt="Drag the value across zero. When does the bit change, and how often does the int8 code change on the way?"
+  prompt="Move the slider across zero. When does the bit change, and how often does the int8 code change on the way?"
   source="lessons/m03_text_to_numbers/l04_embeddings_in_practice/compress.py"
   onreset={reset}
   width="text"
@@ -54,37 +54,42 @@
   {:else if !sample}
     <p class="status">Loading…</p>
   {:else}
-    <div class="scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">dimension</th>
-            {#each values as _, i (i)}
-              <th scope="col" class:is-on={i === chosen}>
-                <button type="button" aria-pressed={i === chosen} onclick={() => (chosen = i)}>
-                  {i + 1}
-                </button>
-              </th>
-            {/each}
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">float32 <span>4 bytes</span></th>
-            {#each values as v, i (i)}<td class:is-on={i === chosen}>{fmt(v, 3)}</td>{/each}
-          </tr>
-          <tr>
-            <th scope="row">int8 <span>1 byte</span></th>
-            {#each values as v, i (i)}
-              <td class:is-on={i === chosen}>{fmt(toInt8(v, sample.low[i], sample.high[i]), 0)}</td>
-            {/each}
-          </tr>
-          <tr>
-            <th scope="row">binary <span>1 bit</span></th>
-            {#each values as v, i (i)}<td class:is-on={i === chosen}>{toBit(v)}</td>{/each}
-          </tr>
-        </tbody>
-      </table>
+    <div class="tables">
+      {#each [0, 4] as first (first)}
+        {@const block = [0, 1, 2, 3].map((k) => first + k)}
+        <table class:is-second={first > 0}>
+          <thead>
+            <tr>
+              <th scope="col" class="name">dimension</th>
+              {#each block as i (i)}
+                <th scope="col" class:is-on={i === chosen}>
+                  <button type="button" aria-pressed={i === chosen} onclick={() => (chosen = i)}>
+                    {i + 1}
+                  </button>
+                </th>
+              {/each}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" class="name">float32 <span>4 bytes</span></th>
+              {#each block as i (i)}<td class:is-on={i === chosen}>{fmt(values[i], 3)}</td>{/each}
+            </tr>
+            <tr>
+              <th scope="row" class="name">int8 <span>1 byte</span></th>
+              {#each block as i (i)}
+                <td class:is-on={i === chosen}>
+                  {fmt(toInt8(values[i], sample.low[i], sample.high[i]), 0)}
+                </td>
+              {/each}
+            </tr>
+            <tr>
+              <th scope="row" class="name">binary <span>1 bit</span></th>
+              {#each block as i (i)}<td class:is-on={i === chosen}>{toBit(values[i])}</td>{/each}
+            </tr>
+          </tbody>
+        </table>
+      {/each}
     </div>
 
     <div
@@ -141,8 +146,24 @@
     color: var(--text-2);
     text-align: center;
   }
-  .scroll {
-    overflow-x: auto;
+  .tables {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  @media (min-width: 40rem) {
+    .tables {
+      flex-direction: row;
+      gap: 0;
+    }
+    /* Side by side, one column of row names is enough. */
+    .is-second .name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   table {
     width: 100%;
@@ -172,6 +193,9 @@
   }
   tbody tr {
     border-top: 1px solid var(--line);
+  }
+  .is-on button {
+    border-color: var(--text);
   }
   .is-on {
     background: color-mix(in oklab, var(--c-vector) 14%, var(--surface));
@@ -227,9 +251,9 @@
   .dot {
     position: absolute;
     top: 50%;
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 50%;
+    width: 4px;
+    height: 2rem;
+    border-radius: 2px;
     background: var(--c-vector);
     transform: translate(-50%, -50%);
   }
@@ -243,8 +267,8 @@
   }
   .hint {
     margin: var(--sp-3) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-00);
-    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
 </style>

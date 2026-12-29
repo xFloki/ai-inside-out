@@ -6,9 +6,7 @@ A language model continues text. This lesson shows what turns that into an assis
 template that flattens the conversation into one token stream with special tokens, and a round
 of fine-tuning on conversations written in that format.
 
-<!-- TODO(scaffold): once `pnpm capture m05_llms/l02_base_to_chat` has run, embed the GIF here:
-![From base model to chat](../../../web/public/media/m05_llms/l02_base_to_chat/PIECE.gif)
--->
+![A chat on the left and the token stream the model reads on the right: each message is appended between markers, the assistant turn is left open, and the model adds one token at a time until it picks the end-of-turn token](../../../web/public/media/m05_llms/l02_base_to_chat/chat-stream.gif)
 
 ## What is here
 
@@ -90,8 +88,9 @@ list of messages as that sequence. In ChatML, each turn is
 ```
 
 and the prompt ends with an assistant turn left open, `<|im_start|>assistant\n`. `<|im_start|>`
-and `<|im_end|>` are special tokens: one id each (1 and 2 in SmolLM2), never produced by
-tokenizing ordinary text. `render_chatml` is five lines, and the tests check it, character for
+and `<|im_end|>` are special tokens: one id each (1 and 2 in SmolLM2), reserved for this
+job. If a user's text contains `<|im_start|>`, the tokenizer turns it into the real marker unless the
+program prevents it. `render_chatml` is five lines, and the tests check it, character for
 character, against what `tokenizer.apply_chat_template` produced for the exported conversations.
 
 The model never "replies". It continues the stream after the open assistant turn, one token at

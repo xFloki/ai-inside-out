@@ -90,7 +90,7 @@
 <Piece
   id="checked-reward"
   title="A reward that a program checks"
-  data="real"
+  data="illustrative"
   prompt="Pick “Rare right answer”, where “42” starts at 0.0004%. How many of the 9,600 tries get the reward?"
   source="lessons/m05_llms/l04_learning_from_feedback/rewards.py"
   width="text"

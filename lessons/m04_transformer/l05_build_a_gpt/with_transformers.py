@@ -12,7 +12,10 @@ from __future__ import annotations
 import torch
 from transformers import GPT2Config, GPT2LMHeadModel
 
+from lessons.m04_transformer.l05_build_a_gpt.inference import load_exported
 from lessons.m04_transformer.l05_build_a_gpt.model import GPT, GPTConfig
+
+TEXT = "First Citizen:\nBefore we proceed any further, hear me speak.\n\nAll:\nSpeak, speak.\n"
 
 
 # region: hf_config
@@ -65,12 +68,18 @@ def to_hf_gpt2(model: GPT) -> GPT2LMHeadModel:
     return hf.eval()
 
 
+def load_trained() -> tuple[GPT, list[str]]:
+    """The trained model as a PyTorch module, from the weights the lesson page runs."""
+    params, info = load_exported("final")
+    model = GPT(GPTConfig(**info["config"]))
+    model.load_state_dict({name: torch.from_numpy(array) for name, array in params.items()})
+    return model.eval(), info["vocab"]
+
+
 def main() -> None:
-    ours = GPT(GPTConfig()).eval()
+    ours, vocab = load_trained()
     theirs = to_hf_gpt2(ours)
-    idx = torch.randint(
-        0, ours.config.vocab_size, (1, 32), generator=torch.Generator().manual_seed(0)
-    )
+    idx = torch.tensor([[vocab.index(ch) for ch in TEXT]])
     with torch.no_grad():
         difference = (ours(idx)[0] - theirs(idx).logits).abs().max().item()
     tied = GPT2LMHeadModel(hf_config(ours.config))

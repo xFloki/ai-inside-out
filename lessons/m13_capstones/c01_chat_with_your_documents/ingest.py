@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -44,31 +44,47 @@ def load_folder(folder: Path) -> dict[str, str]:
 
 
 def split_sentences(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Þ¿¡])", text) if s.strip()]
 
 
 # region: chunking
+def paragraphs(text: str) -> Iterator[tuple[str, str]]:
+    """Every paragraph of a Markdown text with the path of headings above it."""
+    path: list[tuple[int, str]] = []  # (level, title) of the open headings, outermost first
+    lines: list[str] = []
+    in_code = False  # inside a ``` block, a line that starts with # is not a heading
+    for line in [*text.splitlines(), ""]:
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+        heading = None if in_code else re.match(r"(#{1,6})\s+(.*)", line)
+        if (heading or not line.strip()) and lines:
+            yield " > ".join(title for _, title in path), " ".join(" ".join(lines).split())
+            lines = []
+        if heading:  # it closes every open heading of the same level or deeper
+            level = len(heading.group(1))
+            path = [h for h in path if h[0] < level] + [(level, heading.group(2).strip())]
+        elif line.strip():
+            lines.append(line)
+
+
 def chunk_document(
     source: str, text: str, max_words: int = MAX_WORDS
 ) -> list[tuple[str, str, str]]:
     """Cut one Markdown file into (source, heading path, text) pieces of whole sentences."""
     pieces: list[tuple[str, str, str]] = []
-    path: list[str] = []  # the headings above the current paragraph, outermost first
-    for block in re.split(r"\n\s*\n", text):
-        block = block.strip()
-        heading = re.match(r"^(#{1,6})\s+(.*)", block)
-        if heading:
-            level = len(heading.group(1))
-            path = [*path[: level - 1], heading.group(2).strip()]
-            block = block[heading.end() :].strip()  # text right under the heading, if any
-        current: list[str] = []
-        for sentence in split_sentences(" ".join(block.split())):
-            if current and len(" ".join([*current, sentence]).split()) > max_words:
-                pieces.append((source, " > ".join(path), " ".join(current)))
+    for headings, paragraph in paragraphs(text):
+        current: list[str] = []  # the words of the chunk being filled
+        for sentence in split_sentences(paragraph):
+            words = sentence.split()
+            if current and len(current) + len(words) > max_words:
+                pieces.append((source, headings, " ".join(current)))
                 current = []
-            current.append(sentence)
+            current += words
+            while len(current) > max_words:  # one endless "sentence", such as a long list
+                pieces.append((source, headings, " ".join(current[:max_words])))
+                current = current[max_words:]
         if current:
-            pieces.append((source, " > ".join(path), " ".join(current)))
+            pieces.append((source, headings, " ".join(current)))
     return pieces
 
 
@@ -79,7 +95,7 @@ def chunk_document(
 class Index:
     chunks: list[Chunk]
     vectors: np.ndarray  # (n_chunks, dim), unit length
-    fingerprint: str  # changes when any file in the folder changes
+    fingerprint: str  # changes when the text of any chunk changes
 
     def save(self, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
@@ -94,32 +110,35 @@ class Index:
         return Index(chunks, np.load(folder / "vectors.npy"), document["fingerprint"])
 
 
-def fingerprint(files: dict[str, str]) -> str:
+def fingerprint(chunks: list[Chunk]) -> str:
     digest = hashlib.sha256()
-    for name, text in files.items():
-        digest.update(name.encode("utf-8") + b"\0" + text.encode("utf-8") + b"\0")
+    for chunk in chunks:
+        digest.update(f"{chunk.source}\0{chunk.indexed_text}\0".encode())
     return digest.hexdigest()[:16]
 
 
 # region: ingest
+def make_chunks(files: dict[str, str]) -> list[Chunk]:
+    pieces = [p for name, text in files.items() for p in chunk_document(name, text, MAX_WORDS)]
+    return [Chunk(i, *piece) for i, piece in enumerate(pieces)]
+
+
 def build_index(files: dict[str, str], embed: Embedder) -> Index:
-    chunks: list[Chunk] = []
-    for source, text in files.items():
-        for piece in chunk_document(source, text):
-            chunks.append(Chunk(len(chunks), *piece))
+    chunks = make_chunks(files)
     vectors = embed([c.indexed_text for c in chunks])  # (n_chunks, dim)
-    return Index(chunks, vectors, fingerprint(files))
+    return Index(chunks, vectors, fingerprint(chunks))
 
 
 def open_index(docs: Path, index_dir: Path, embed: Embedder) -> tuple[Index, bool]:
-    """Load the saved index if the documents have not changed; otherwise build and save it.
+    """Load the saved index if its chunks are still the right ones; otherwise build and save it.
 
-    Returns the index and whether it was rebuilt.
+    Cutting the files is fast and embedding them is slow, so the chunks are made every time and
+    compared. Returns the index and whether it was rebuilt.
     """
     files = load_folder(docs)
     if (index_dir / "chunks.json").exists():
         index = Index.load(index_dir)
-        if index.fingerprint == fingerprint(files):
+        if index.fingerprint == fingerprint(make_chunks(files)):
             return index, False
     index = build_index(files, embed)
     index.save(index_dir)

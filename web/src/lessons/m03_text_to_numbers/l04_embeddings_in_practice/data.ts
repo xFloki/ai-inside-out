@@ -24,6 +24,8 @@ export interface ModelResult {
   parameters: number;
   paragraphs_per_second: number;
   settings: Setting[];
+  /** Full-size recall when the prefix the model expects before a query is left out. */
+  without_query_prompt: { recall_at_1: number; recall_at_10: number } | null;
 }
 
 /** tradeoff.json: retrieval quality of every model, dimension and precision. */
@@ -37,6 +39,8 @@ export interface TradeoffFile {
   };
   precisions: Precision[];
   models: ModelResult[];
+  /** MiniLM's recall@10 inside random samples of the paragraphs, one entry per size. */
+  minilm_recall_by_collection_size: Record<'sizes' | 'float32' | 'binary' | '64 dims', number[]>;
   /** The first 8 numbers of one real vector, with the range of each dimension over the corpus. */
   sample_vector: {
     float32: number[];

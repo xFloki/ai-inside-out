@@ -34,12 +34,11 @@ The last lesson gave every word one vector. A sentence needs more than a bag of 
 a single vector for the animal and the device, and nothing in a table of words can tell which one a
 sentence is about.
 
-A sentence embedding model reads the whole sentence first. It is a small
-
-<Term id="transformer" />, the kind of network module 4 opens up. For now, treat it as a box with
-one property: it takes the tokens of a sentence and returns one vector per token, and each of those
-vectors has been adjusted by all the other tokens around it. The vectors are then averaged into one,
-which stands for the sentence.
+A sentence embedding model reads the whole sentence first. It does so
+with a small neural network, a <Term id="transformer">transformer</Term>, which module 4 opens up. For now, treat it
+as a box with one property. It takes the tokens of a sentence and returns one vector per token, and
+each of those vectors has been adjusted by all the other tokens around it. The vectors are then
+averaged into one, which stands for the sentence.
 
 Search by meaning needs nothing else:
 
@@ -53,11 +52,17 @@ when two vectors point the same way, 0 when they have nothing in common.
 Step through the prepared queries in the piece above. "feline nap time" finds "Cats sleep for up to
 sixteen hours a day" with a score of 0.55, although that sentence contains none of the three words.
 The misspelled query, "wehn did peopel land on teh moon", still finds the first walk on the Moon
-(0.56). Word search fails on both. It can only count words that are written the same, so it returns
-a sentence about basketball because of "time", and one about elephants because of "land".
+(0.56).
 
-The map shows why this works. Each dot is a sentence, and sentences on one subject sit together.
-A query lands somewhere on the same map, and its answer is whatever lies nearest.
+Word search divides the number of shared words by the number of different words in both texts, and
+ignores common words such as "the". For the nap query it returns a sentence about basketball,
+because of "time". For the Moon query only "land" and "moon" survive the typos, so a sentence about
+elephants that live on land scores the same 0.10 as the right answer.
+
+The map gives a feeling for this space. Each dot is a sentence, and sentences on one subject sit
+together. But it is a flattened picture: 384 dimensions squeezed into 2. The ranking never uses it.
+It compares all 384 numbers, so the best match is usually the nearest dot, not always. Query 12, in
+Spanish, has its best match far away on the map.
 
 ## Inside
 
@@ -83,21 +88,30 @@ $$
 \mathbf{s} = \frac{\sum_t m_t \, \mathbf{h}_t}{\sum_t m_t}
 $$
 
+With two numbers per token you can do it by hand. Take the tokens $[2, 0]$ and $[4, 2]$ and one row
+of padding, $[100, 100]$. With the mask the average is $[3, 1]$. Without it, it would be
+$[35.3, 34]$: the padding would drown the sentence.
+
 Switch the scene to "Cats nap." and go to the third step. The four padding rows fade out and the
 average runs over 5 rows, not 9.
 
 **Length 1.** Divide $\mathbf{s}$ by its length. The first sentence has length 6.18 before this
-step and 1 after it. The direction does not change, which is why the row keeps its pattern of
-colors. Once every vector has length 1, the cosine similarity of two sentences is their
-
-<Term id="dot-product">dot product</Term>: multiply matching entries and add up.
+step and 1 after it. Every number shrinks by the same factor, so the direction stays. The scene
+uses a finer color scale for the last row, so that you can see the pattern is the same. Once every
+vector has length 1, cosine similarity needs no division: it is
+the <Term id="dot-product">dot product</Term> of the two vectors. Multiply matching entries and add
+up.
 
 Nothing in that arithmetic knows about meaning. The meaning comes from training. The makers of the
-model collected more than a billion pairs of texts that belong together: a question and its answer,
-a title and its article, two questions marked as duplicates. Training runs in batches of 1,024
+model collected more than a billion pairs of texts that belong together: a comment and its reply on Reddit
+(the largest source), a question and its answer, a title and its article, two questions marked as duplicates. Training runs in batches of 1,024
 pairs. The model is rewarded for giving each text a higher cosine with its own partner than with
 the other texts of the batch. After 100,000 such steps, texts that belong together point the same
 way.
+
+That is how the customer's question finds its answer. The model has seen a great many questions
+paired with the texts that answer them, so "How do I get my money back?" points toward text about
+refunds, with no word in common.
 
 <Callout kind="key" title="The model only knows what its pairs taught it">
 
@@ -117,7 +131,7 @@ near 0. Now read the last two pairs. "The dog bit the man" and "The man bit the 
 
 ## Code
 
-The pooling and the normalization are two functions of one line each. Look at how the mask gets a
+The pooling and the normalization are two short functions. Look at how the mask gets a
 third axis so that it can multiply every one of the 384 numbers of a token.
 
 <CodeFromRepo
@@ -163,14 +177,14 @@ difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e
   sauce with 0.48. That is higher than the 0.43 of the correct refund answer. No score threshold
   separates right from wrong across queries.
 - **Trusting it with negation and word order.** "Which planet is not hot?" returns "Venus is the
-  hottest planet" with 0.77. Who bit whom changes the score by 0.02. An average of token vectors
-  keeps the subject of a sentence and loses much of its logic.
+  hottest planet" with 0.77. Who bit whom changes the score by 0.02. Its training pairs mostly
+  reward a shared subject, so a flipped order or a "not" moves the vector very little.
 - **Using a model outside its language.** This one was trained on English. The Spanish query
   about a cat's sleep scores 0.14 at best, and its top result is about bread dough. Multilingual
   models exist. Check before you use one.
 - **Embedding long documents whole.** This model reads at most 256 tokens and drops the rest
   without a warning. Even below that limit, one average over many subjects describes none of them
-  well. Splitting documents into passages is part of the module on retrieval.
+  well. Splitting documents into chunks is part of the module on retrieval.
 - **Comparing scores between models.** A cosine of 0.5 is a strong match for one model and a weak
   one for another. Compare the order of results, not raw scores across models.
 
@@ -181,17 +195,17 @@ difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e
   id="m03-l03-q1"
   question="In the search piece, choose query 11, “Which planet is not hot?”. What does search by meaning put first?"
   options={[
-    'The sentence about Venus being the hottest planet, with a high score',
     'A sentence about a cold planet, because the model understands “not”',
     'Nothing: the score falls below a threshold and no result is shown',
+    'The sentence about Venus being the hottest planet, with a high score',
     'The same sentence that word search puts first',
   ]}
-  answer={0}
+  answer={2}
   explain="The top result is “Venus is the hottest planet…” with 0.77, the highest score of all thirteen prepared queries. The vector of the query is mostly about planets and heat. The word “not” moves it very little."
   explanations={[
-    '',
     'The collection has no better match on “planet” and “hot” than the Venus sentence, and “not” barely changes the query vector.',
     'There is no threshold in the search. It sorts all 144 sentences and shows the best five, whatever their scores.',
+    '',
     'Word search puts the sentence about Jupiter first, because it shares the word “planet” and has fewer other words.',
   ]}
 />
@@ -201,16 +215,16 @@ difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e
   id="m03-l03-q2"
   question="“Cats nap.” is embedded in a batch with a longer sentence, so it gets four [PAD] tokens. What would happen if mean pooling averaged all nine rows instead of five?"
   options={[
-    'The vector of “Cats nap.” would depend on how long the other sentence in the batch is',
     'Nothing, because the vectors of padding tokens are all zeros',
+    'The vector of “Cats nap.” would depend on how long the other sentence in the batch is',
     'The vector would get shorter, and normalization would undo that exactly',
     'The model would raise an error, since padding has no token id',
   ]}
-  answer={0}
+  answer={1}
   explain="Padding positions also come out of the transformer with a vector. Averaging them in would mix those vectors into the sentence, and how many there are depends on the longest sentence of the batch. The same text would get different vectors in different batches. Here the wrong average has a cosine of only 0.85 with the right one."
   explanations={[
-    '',
     'The transformer returns a vector for every position, padding included, and those vectors are not zero. Only the mask says which rows to ignore.',
+    '',
     'Normalization fixes the length of a vector, not its direction. Mixing in other rows changes the direction.',
     '[PAD] is an ordinary entry of the vocabulary with its own id. Nothing fails, which is what makes this mistake easy to miss.',
   ]}
@@ -221,18 +235,18 @@ difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e
   id="m03-l03-q3"
   question="A query about growing tomatoes gets a best score of 0.48. The refund query gets 0.43 for the correct answer. What follows?"
   options={[
-    'A score says how a result ranks for its own query, not whether it answers it',
     'The tomato result is the better answer, because 0.48 is more than 0.43',
     'The model is broken and should be retrained',
     'Any result under 0.5 should be thrown away',
+    'A score says how a result ranks for its own query, not whether it answers it',
   ]}
-  answer={0}
+  answer={3}
   explain="The collection holds a correct answer to the refund question and none to the tomato question, and the scores do not show it. Systems that must not answer from an irrelevant text add a second check on top of the search."
   explanations={[
-    '',
     'Scores of different queries are not on a common scale. The sentence about tomato sauce is near the query and still does not answer it.',
     'It behaves as trained: texts on the same subject get similar vectors. Tomatoes and tomato sauce are the same subject.',
     'That rule would throw away the correct refund answer (0.43) as well.',
+    '',
   ]}
 />
 

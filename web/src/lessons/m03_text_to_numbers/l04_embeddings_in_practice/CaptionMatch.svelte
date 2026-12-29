@@ -43,7 +43,7 @@
   id="caption-match"
   title="One space for words and pictures"
   data="real"
-  prompt="Try “a Christmas tree”, then “a red square”. Where does the model get it right, and where not?"
+  prompt="Pick “a Christmas tree”, then “a red square”. Where does the model get it right, and where not?"
   source="lessons/m03_text_to_numbers/l04_embeddings_in_practice/multimodal.py"
   onreset={() => (caption = START)}
   width="text"
@@ -184,9 +184,9 @@
   }
   .hint {
     margin: var(--sp-3) 0 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-00);
-    color: var(--text-3);
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
   }
   .pick {
     display: flex;

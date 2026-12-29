@@ -1,1 +1,1 @@
-{"meta":{"format":"aio-data/1","lesson":"m13_capstones/c01_chat_with_your_documents","generator":"lessons.m13_capstones.c01_chat_with_your_documents.export","seed":0},"data":{"n":46,"ks":[1,3,5],"hits":{"dense":[33,39,40],"bm25":[22,32,35],"hybrid":[31,39,42]}}}
+{"meta":{"format":"aio-data/1","lesson":"m13_capstones/c01_chat_with_your_documents","generator":"lessons.m13_capstones.c01_chat_with_your_documents.export","seed":0},"data":{"n":46,"ks":[1,3,4,5],"hits":{"dense":[33,39,40,40],"bm25":[22,32,34,35],"hybrid":[31,39,41,42]}}}

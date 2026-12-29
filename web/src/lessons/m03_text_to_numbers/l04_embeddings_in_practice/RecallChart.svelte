@@ -68,10 +68,14 @@
       <text class="tick" x={x(tick)} y={HEIGHT - M.bottom + 16} text-anchor="middle">{tick}</text>
     {/each}
     <text class="title" x={width - M.right} y={HEIGHT - 6} text-anchor="end">
-      bytes per vector →
+      bytes per vector (log scale) →
     </text>
     <text class="title" x={M.left + 6} y={M.top + 12}>recall@10</text>
 
+    <line class="target" x1={M.left} x2={width - M.right} y1={y(0.9)} y2={y(0.9)} />
+    <text class="title target-label" x={width - M.right} y={y(0.9)} dy="1.25em" text-anchor="end">
+      0.90
+    </text>
     <line class="now" x1={x(current.bytes)} x2={x(current.bytes)} y1={y(0)} y2={y(1)} />
     {#each ordered as line (line.id)}
       <g class:is-on={line.selected}>
@@ -84,7 +88,13 @@
               {line.name}, {s.dim} dimensions: {s.bytes} bytes, recall {fmt(s.recall_at_10, 3)}
             </title>
             <circle class="hit" cx={x(s.bytes)} cy={y(s.recall_at_10)} r="9" />
-            <circle class="dot" cx={x(s.bytes)} cy={y(s.recall_at_10)} r="3.5" />
+            <circle
+              class="dot"
+              class:is-below={s.recall_at_10 < 0.9}
+              cx={x(s.bytes)}
+              cy={y(s.recall_at_10)}
+              r="4"
+            />
           </g>
         {/each}
       </g>
@@ -136,6 +146,10 @@
   .grid {
     stroke: var(--grid);
   }
+  .target {
+    stroke: var(--text-3);
+    stroke-dasharray: 2 3;
+  }
   .now {
     stroke: var(--grid-strong);
     stroke-dasharray: 3 3;
@@ -156,10 +170,25 @@
     fill: transparent;
   }
   .dot {
+    stroke: var(--surface);
+    stroke-width: 1.5;
     fill: var(--text-3);
   }
   .is-on .dot {
     fill: var(--c-vector);
+  }
+  .dot.is-below {
+    fill: var(--surface);
+    stroke: var(--text-3);
+  }
+  .is-on .dot.is-below {
+    fill: var(--surface);
+    stroke: var(--c-vector);
+  }
+  .target-label {
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
   }
   .point:hover .dot {
     fill: var(--text);

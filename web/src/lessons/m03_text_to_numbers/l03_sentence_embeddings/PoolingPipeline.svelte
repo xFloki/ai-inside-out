@@ -8,7 +8,7 @@
   import { onMount } from 'svelte';
   import { Piece, Scene, Step, Segmented, Readout, Legend, Timeline, phase, signMix } from '@kit';
   import { loadData } from '@core/data';
-  import { fmt, fmtCount } from '@core/format';
+  import { fmt } from '@core/format';
   import { clamp } from '@core/math';
   import { LESSON, type PipelineFile } from './data';
 
@@ -16,6 +16,7 @@
   /** Values at the strong end of the color scale, before and after normalizing. */
   const RAW_SCALE = 1.2;
   const UNIT_SCALE = 0.2;
+  const PRODUCT_SCALE = 0.02;
 
   let file = $state<PipelineFile | null>(null);
   let failed = $state('');
@@ -35,22 +36,24 @@
 
   const raw = (v: number) => signMix(clamp(v / RAW_SCALE, -1, 1));
   const unit = (v: number) => signMix(clamp(v / UNIT_SCALE, -1, 1));
-  const product = (v: number) => signMix(clamp(v / (UNIT_SCALE * UNIT_SCALE), -1, 1));
+  const product = (v: number) => signMix(clamp(v / PRODUCT_SCALE, -1, 1));
   const products = $derived(
     file
       ? file.sentences[0].unit.map((v, d) => v * (file as PipelineFile).sentences[1].unit[d])
       : [],
   );
 
-  /** How visible the vector of token `r` is. Rows appear one after another in step 1. */
+  /**
+   * Each step's result is drawn at the end of the step before it, so that a reader who steps
+   * with the buttons lands on a finished picture that matches the caption.
+   */
+  const inkOf = (due: number) => (step >= due ? 1 : step === due - 1 ? phase(t, 0.55, 0.95) : 0);
   function rowInk(r: number, rows: number, isPad: boolean): number {
-    if (step === 0) return 0;
-    if (step === 1) return phase(t, (r / rows) * 0.6, (r / rows) * 0.6 + 0.3);
-    return isPad ? 0.2 : 1;
+    if (step === 0) return phase(t, 0.3 + (r / rows) * 0.45, 0.5 + (r / rows) * 0.45);
+    return isPad ? 1 - 0.8 * inkOf(2) : 1;
   }
-  const pooledInk = $derived(step < 2 ? 0 : step === 2 ? phase(t, 0.25, 0.8) : 1);
-  const unitInk = $derived(step < 3 ? 0 : step === 3 ? phase(t, 0.25, 0.8) : 1);
-  const compareInk = $derived(step < 4 ? 0 : phase(t, 0.3, 0.8));
+  const pooledInk = $derived(inkOf(2));
+  const unitInk = $derived(inkOf(3));
 
   function reset() {
     which = 0;
@@ -59,9 +62,12 @@
 </script>
 
 {#snippet cells(values: number[], color: (v: number) => string, ink: number)}
-  <span class="cells" style:opacity={ink}>
+  <span class="cells">
     {#each values as v, d (d)}
-      <i style:background={color(v)} title={fmt(v, 2)}></i>
+      <i
+        style:background={`color-mix(in oklab, ${color(v)} ${ink * 100}%, var(--surface))`}
+        title={fmt(v, 2)}
+      ></i>
     {/each}
     <span class="more">…</span>
   </span>
@@ -71,7 +77,7 @@
   id="pooling-pipeline"
   title="From a sentence to one vector"
   data="real"
-  prompt="Step through with the arrow keys. Then switch to “Cats nap.” and watch what happens to the padding."
+  prompt="Step through the scene. Then switch to “Cats nap.” and watch what happens to the padding."
   source="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
   onreset={reset}
 >
@@ -90,7 +96,7 @@
           <div class="row head">
             <span class="name">token</span>
             <span class="cells-head">
-              its vector: the first {file.shown_dims} of {file.dim} numbers
+              the first {file.shown_dims} of {file.dim} numbers, full color at ±{RAW_SCALE}
             </span>
           </div>
           {#each sentence.tokens as token, r (r)}
@@ -106,11 +112,11 @@
               )}
             </div>
           {/each}
-          <div class="row sum" style:opacity={Math.max(0.25, pooledInk)}>
+          <div class="row sum" style:opacity={Math.max(0.6, pooledInk)}>
             <span class="name">average of {real} rows</span>
             {@render cells(sentence.pooled, raw, pooledInk)}
           </div>
-          <div class="row sum" style:opacity={Math.max(0.25, unitInk)}>
+          <div class="row sum" style:opacity={Math.max(0.6, unitInk)}>
             <span class="name">÷ {fmt(sentence.norm, 2)}, so length 1</span>
             {@render cells(sentence.unit, unit, unitInk)}
           </div>
@@ -124,20 +130,20 @@
           <div class="row head">
             <span class="name">sentence</span>
             <span class="cells-head">
-              its vector: the first {file.shown_dims} of {file.dim} numbers
+              the first {file.shown_dims} of {file.dim} numbers, full color at ±{UNIT_SCALE}
             </span>
           </div>
           {#each file.sentences as s (s.text)}
-            <div class="row">
+            <div class="row stacked">
               <span class="name wide">{s.text}</span>
               {@render cells(s.unit, unit, 1)}
             </div>
           {/each}
-          <div class="row sum" style:opacity={compareInk}>
-            <span class="name">entry times entry</span>
+          <div class="row sum stacked">
+            <span class="name">entry times entry, full color at ±{PRODUCT_SCALE}</span>
             {@render cells(products, product, 1)}
           </div>
-          <p class="compare" style:opacity={compareInk}>
+          <p class="compare">
             add up all {file.dim} products:
             <strong>{fmt(file.cosine, 2)}</strong>
           </p>
@@ -159,8 +165,9 @@
         sentences would be dragged toward the padding.
       </Step>
       <Step at={3}>
-        Divide by the vector's length so that it becomes 1. After that a dot product of two sentence
-        vectors is their cosine similarity.
+        Divide by the vector's length so that it becomes 1. The numbers shrink, the pattern stays
+        (this row reaches full color at ±{UNIT_SCALE}). A dot product of two such vectors is their
+        cosine similarity.
       </Step>
       <Step at={4}>
         Two sentences, two vectors, one number. “The cat sleeps on the sofa.” and “Cats nap.” share
@@ -174,12 +181,6 @@
       <Readout label="tokens" value={String(real)} kind="token" hint="without padding" />
       <Readout label="numbers per token" value={String(file.dim)} kind="vector" />
       <Readout label="length before scaling" value={fmt(sentence.norm, 2)} />
-      <Readout
-        label="model"
-        value={`${fmtCount(file.parameters)} parameters`}
-        kind="param"
-        hint={`${file.layers} layers`}
-      />
     {/if}
     <Legend
       items={[
@@ -211,7 +212,7 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    min-height: 21rem;
+    min-height: 23.5rem;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
   }
@@ -265,7 +266,6 @@
   }
   .cells i {
     flex: 1 1 0;
-    max-width: 2.2rem;
     height: 1.35rem;
     border-radius: 2px;
     outline: 1px solid var(--grid);
@@ -293,11 +293,14 @@
     font-size: 0.92em;
   }
   @media (max-width: 30rem) {
+    .table {
+      min-height: 26.5rem;
+    }
     .row {
       grid-template-columns: 5.2rem minmax(0, 1fr);
       gap: var(--sp-2);
     }
-    .row:has(.name.wide) {
+    .row.stacked {
       grid-template-columns: minmax(0, 1fr);
     }
   }

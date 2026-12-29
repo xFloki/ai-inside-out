@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Readout } from '@kit';
+  import { Legend, Piece, Readout } from '@kit';
   import { loadData } from '@core/data';
   import SequenceRows from './SequenceRows.svelte';
   import MessagePanel from './MessagePanel.svelte';
@@ -69,7 +69,7 @@
   id="mcp-handshake"
   title="Opening a connection, before and after 2026-07-28"
   data="real"
-  prompt="Click initialize on the left, then tools/call on the right. Where did the protocol version go?"
+  prompt="Click tools/call in the 2026-07-28 diagram and compare it with initialize. Where did the protocol version go?"
   source="lessons/m08_agents/l02_mcp/record.py"
   grid={false}
   onreset={() => (picked = { side: 'old', index: 0 })}
@@ -126,6 +126,12 @@
         label={`opening messages, ${file.protocolVersion}`}
         value={String(before(newer))}
         kind="tool"
+      />
+      <Legend
+        items={[
+          { kind: 'tool', label: 'request or notification', mark: 'line' },
+          { kind: 'tool', label: 'response', mark: 'dash' },
+        ]}
       />
     {/if}
   {/snippet}

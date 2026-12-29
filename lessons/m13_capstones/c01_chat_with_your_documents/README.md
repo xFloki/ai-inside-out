@@ -8,6 +8,22 @@ no framework: four short files and NumPy.
 
 **Interactive lesson:** <https://xfloki.github.io/ai-inside-out/capstones/chat-with-your-documents/>
 
+## What is here
+
+| File                                 | What it is                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| `chat.py`                            | One turn: rewrite, search, prompt, answer, citation check. Start here.            |
+| `ingest.py`                          | Folder to chunks to vectors, saved on disk with a fingerprint.                    |
+| `retrieve.py`                        | Vector search, BM25 and reciprocal rank fusion.                                   |
+| `app.py`                             | The command line.                                                                 |
+| `embedder.py`                        | The real embedder (MiniLM) and a bag-of-words one for the tests.                  |
+| `recorded.py`                        | `RecordedLLM`: replays recorded replies, or asks a live model and records.        |
+| `recordings/`                        | The 11 replies of Qwen3-1.7B behind the demo.                                     |
+| `record.py`                          | Records the demo conversation again (about a minute).                             |
+| `with_libraries.py`                  | The two searches with scikit-learn and sentence-transformers.                     |
+| `export.py`                          | Writes `conversation.json` and `retrieval.json`, the data of the interactive page. |
+| `test_chat_with_your_documents.py`   | Hand-computed BM25 and fusion, a full turn with scripted replies, exported data.  |
+
 ## Run it
 
 From the repository root:
@@ -25,17 +41,18 @@ uv run python -m lessons.m13_capstones.c01_chat_with_your_documents.with_librari
 uv run pytest lessons/m13_capstones/c01_chat_with_your_documents                    # the tests
 ```
 
-The demo downloads the embedding model `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB) on
+The demo downloads the embedding model `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB, license Apache-2.0) on
 first use and then takes a few seconds. A live chat also downloads the language model (about 4 GB
-for Qwen3-1.7B) and needs a few seconds per answer on 4 CPU cores. `AIO_LLM=openai` talks to any
+for Qwen3-1.7B, license Apache-2.0) and needs a few seconds per answer on 4 CPU cores. `AIO_LLM=openai` talks to any
 compatible server, such as Ollama, and `AIO_LLM=anthropic` to Claude; with a hosted model, the
 chunks of every question leave your computer. See `lessons/common/llm.py`.
 
-The index is saved under `.cache/c01_chat/` and rebuilt when a file in the folder changes.
+The index is saved under `.cache/c01_chat/` and rebuilt when a file in the folder or the chunking code
+changes. After changing the embedding model, delete that folder.
 
 ## Expected output
 
-`--demo` prints this, with the full path of the folder in the first line:
+`--demo` prints this, with the full path of the folder in the first line (the first run says "Indexed"):
 
 ```text
 Loaded 118 chunks from 24 files in lessons/m07_rag/l01_rag_from_scratch/corpus
@@ -97,22 +114,6 @@ I could not find that in your documents.
   [4] 04_power_system.md · Power system
 ```
 
-## Files
-
-| File                                 | What it is                                                                        |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| `chat.py`                            | One turn: rewrite, search, prompt, answer, citation check. Start here.            |
-| `ingest.py`                          | Folder to chunks to vectors, saved on disk with a fingerprint.                    |
-| `retrieve.py`                        | Vector search, BM25 and reciprocal rank fusion.                                   |
-| `app.py`                             | The command line.                                                                 |
-| `embedder.py`                        | The real embedder (MiniLM) and a bag-of-words one for the tests.                  |
-| `recorded.py`                        | `RecordedLLM`: replays recorded replies, or asks a live model and records.        |
-| `recordings/`                        | The 11 replies of Qwen3-1.7B behind the demo.                                     |
-| `record.py`                          | Records the demo conversation again (about a minute).                             |
-| `with_libraries.py`                  | The two searches with scikit-learn and sentence-transformers.                     |
-| `export.py`                          | Writes `conversation.json` and `retrieval.json`, the data of the interactive page. |
-| `test_chat_with_your_documents.py`   | Hand-computed BM25 and fusion, a full turn with scripted replies, exported data.  |
-
 ## How it works
 
 `ingest.py` cuts each file at its headings into chunks of at most 80 words and embeds each chunk
@@ -150,3 +151,5 @@ opens each turn of the demo step by step.
   (2020), [arXiv:2005.11401](https://arxiv.org/abs/2005.11401).
 - Gordon Cormack, Charles Clarke and Stefan Büttcher, _Reciprocal Rank Fusion outperforms Condorcet
   and individual Rank Learning Methods_ (SIGIR 2009).
+- Stephen Robertson and Hugo Zaragoza, _The Probabilistic Relevance Framework: BM25 and Beyond_
+  (2009).

@@ -39,7 +39,7 @@ Three rules follow from this and decide most questions:
 | ---------------------------------------------- | ------------------------------- | --------- | --------------------------------------- |
 | `--paper`                                      | `#eeece1`                       | `#171c20` | page background                         |
 | `--paper-raised`, `--paper-sunk`               | `#f7f5ee`, `#e4e1d3`            | dark pair | code blocks, inline code                |
-| `--ink`, `--ink-2`, `--ink-3`                  | `#18212b`, `#47525f`, `#6f7985` | light set | text, secondary text, captions          |
+| `--ink`, `--ink-2`, `--ink-3`                  | `#18212b`, `#47525f`, `#616b77` | light set | text, secondary text, captions          |
 | `--rule`, `--rule-strong`                      | `#d0ccbc`, ink                  |           | hairlines; section rules                |
 | `--inst-bg`                                    | `#0e1519`                       | `#0a0f12` | instrument screen                       |
 | `--inst-panel`, `--inst-raised`, `--inst-edge` |                                 |           | instrument faceplate, controls, borders |
@@ -251,6 +251,7 @@ Keep a scene at 8 seconds or less at normal speed where you can, so the GIF need
 - Rounded cards with drop shadows, gradient washes, glass effects.
 - All-caps labels, letter-spaced eyebrows, emoji as icons, arrows appended to link text.
 - A hue used as an accent or to make something "pop".
-- Decorative animation, parallax, entrance effects on scroll.
+- Decorative animation, parallax, entrance effects on scroll. The one exception: a diagram on paper
+  may draw itself once, in reading order, when first seen (`docs/PATTERNS.md`). Text never animates.
 - Charts with two y axes, rainbow color scales, a number printed on every point.
 - UI libraries and utility-class frameworks: plain CSS with these tokens, so the look is ours.

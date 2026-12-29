@@ -274,13 +274,23 @@ hr {
 pre.astro-code {
   margin-block: var(--sp-5);
   padding: var(--sp-4) var(--sp-5);
-  background: var(--paper-raised) !important;
+  /* A soft edge shows where a long line goes on; it disappears at the end of the scroll. */
+  background:
+    linear-gradient(to left, var(--paper-raised) 40%, transparent) right / 2.5rem 100% no-repeat
+      local,
+    linear-gradient(to left, color-mix(in oklab, var(--ink) 22%, transparent), transparent) right /
+      0.75rem 100% no-repeat scroll,
+    var(--paper-raised) !important;
   border: 1px solid var(--rule);
   border-radius: var(--r-page);
   overflow-x: auto;
   font-size: 0.875rem;
   line-height: 1.6;
   tab-size: 4;
+}
+/* The size is set on the block; without this the code inside shrinks a second time. */
+pre > code {
+  font-size: inherit;
 }
 .astro-code,
 .astro-code span {
@@ -522,25 +532,25 @@ html.is-capture .site-footer {
   stroke: none;
 }
 .sketch-svg .t-token {
-  fill: color-mix(in oklab, var(--c-token) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-token) 26%, transparent);
 }
 .sketch-svg .t-vector {
-  fill: color-mix(in oklab, var(--c-vector) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-vector) 26%, transparent);
 }
 .sketch-svg .t-attention {
-  fill: color-mix(in oklab, var(--c-attention) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-attention) 26%, transparent);
 }
 .sketch-svg .t-param {
-  fill: color-mix(in oklab, var(--c-param) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-param) 26%, transparent);
 }
 .sketch-svg .t-grad {
-  fill: color-mix(in oklab, var(--c-grad) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-grad) 26%, transparent);
 }
 .sketch-svg .t-prob {
-  fill: color-mix(in oklab, var(--c-prob) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-prob) 26%, transparent);
 }
 .sketch-svg .t-tool {
-  fill: color-mix(in oklab, var(--c-tool) 16%, transparent);
+  fill: color-mix(in oklab, var(--c-tool) 26%, transparent);
 }
 .sketch-svg text,
 .sketch-svg .label {
@@ -548,6 +558,13 @@ html.is-capture .site-footer {
   font-size: 12px;
   fill: var(--text-2);
   stroke: none;
+}
+/* On a phone a drawing shrinks to the column: larger units keep its text near 12px. */
+@media (max-width: 40rem) {
+  .sketch-svg text,
+  .sketch-svg .label {
+    font-size: 16px;
+  }
 }
 .sketch-svg text.strong {
   fill: var(--text);

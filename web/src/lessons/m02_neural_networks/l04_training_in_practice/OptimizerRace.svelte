@@ -199,6 +199,12 @@
     })),
   );
 
+  /** Loss above the minimum, as in the chart, which ends at one millionth. */
+  function above(loss: number): string {
+    const value = loss - (info?.min_loss ?? 0);
+    return value < 1e-6 ? '< 1e-6' : fmtAuto(value);
+  }
+
   /** What a racer has achieved by the current step: nothing is announced before it happens. */
   function status(run: (typeof runs)[number], at: number): string {
     if (!Number.isFinite(run.losses[at]) || run.losses[at] > 1e6) return 'diverged';
@@ -274,9 +280,10 @@
   id="optimizer-race"
   title="Three optimizers, one loss surface"
   data="real"
-  prompt="Press play. Then raise the first learning rate past 0.02 and watch what happens to SGD."
+  prompt="Press play. Then, on the ravine, raise the first learning rate past 0.02 and watch what happens to SGD."
   source="lessons/m02_neural_networks/l04_training_in_practice/optimizers.py"
   onreset={reset}
+  grid={false}
 >
   {#if failed}
     <p class="status">{failed}</p>
@@ -368,7 +375,9 @@
           </div>
 
           <div class="chart-col">
-            <p class="cap">loss above the minimum, at every step (log scale)</p>
+            <p class="cap">
+              loss above the minimum, at every step (log scale) · arrived: it stays under 0.01
+            </p>
             <LineChart
               label="Loss above the minimum for each optimizer, by step"
               {series}
@@ -376,7 +385,7 @@
               logY
               xDomain={[0, STEPS]}
               yDomain={[1e-6, 100]}
-              height={Math.max(220, Math.min(340, H - 30))}
+              height={Math.max(220, Math.min(460, H - 4))}
               yFormat={fmtAuto}
               xFormat={(v) => fmt(v, 0)}
               cursor={step}
@@ -399,7 +408,7 @@
       <Readout
         label={run.label}
         value={Number.isFinite(run.losses[step]) && run.losses[step] < 1e6
-          ? fmtAuto(run.losses[step])
+          ? above(run.losses[step])
           : 'off the map'}
         kind={run.kind}
         hint={status(run, step)}
