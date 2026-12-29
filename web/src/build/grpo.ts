@@ -113,6 +113,8 @@ const pay: BuildStep<GrpoStageSpec> = {
   data: { PRICES, replies: CASES.map((c) => c.words), customers: CASES.map((c) => c.customer) },
   calls: CASES.map((_, i) => `reward(replies[${i}], customers[${i}])`),
   watch: 'reward(replies[0], customers[0])',
+  watchNote:
+    'The customer wants a sword and hears “the sword costs 30 gold .”. The item and its price are both there, so the right answer is 2.',
   stage: { show: 'pay', beta: 0, leash: false },
   check(result, code) {
     const got = this.calls.map((c) => points(result, c));
@@ -228,6 +230,8 @@ const compare: BuildStep<GrpoStageSpec> = {
   data: { PRICES, group: GROUPS[1] },
   calls: [...GROUPS, [2, 2, 2, 2]].map((g) => `advantages([${g.join(', ')}])`),
   watch: 'advantages([3, 1, 1, 3])',
+  watchNote:
+    'Four replies got 3, 1, 1 and 3 points. The mean is 2 and the spread is 1, so the right answer is 1, −1, −1 and 1.',
   stage: { show: 'push', beta: 0, leash: false },
   check(result, code) {
     const got = GROUPS.map((_, i) => list(result, this.calls[i]));
@@ -343,7 +347,9 @@ const train: BuildStep<GrpoStageSpec> = {
   ],
   data: { PRICES, replies: GROUP },
   calls: ['pushes(replies, "shield")', 'pushes(replies[1:4], "shield")'],
-  watch: 'pushes(replies, "shield")',
+  watch: 'pushes(replies[1:4], "shield")',
+  watchNote:
+    'Three replies to a customer who wants a shield. They earn 1, 2 and 2 points, so the right answer is about −1.41, 0.71 and 0.71: the first one is pushed down.',
   stage: { show: 'train', beta: 0, leash: false },
   check(result, code) {
     const [all, three] = this.calls.map((c) => list(result, c));
@@ -422,6 +428,8 @@ const leash: BuildStep<GrpoStageSpec> = {
   data: { PRICES },
   calls: LEASHES.map((l) => `leash(${l.join(', ')})`),
   watch: 'leash(0.8, 0.2, 1)',
+  watchNote:
+    'This word went from a chance of 0.2 to 0.8, and the leash is tight: `beta` is 1. The right answer is 0.75, a pull back down.',
   stage: { show: 'train', beta: 1, leash: true },
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
@@ -544,6 +552,8 @@ const improve: BuildStep<GrpoStageSpec> = {
   },
   calls: [...GOOD, ...TRICKS].map((_, i) => `reward(replies[${i}], customers[${i}])`),
   watch: 'reward(replies[4], customers[4])',
+  watchNote:
+    'The reply is a trick, “the sword costs 30 gold . the sword .”: it names the item twice. The right answer is anything below what you pay for a good reply, such as 0. The old reward gives it 2, the full pay.',
   stage: { show: 'train', beta: 0, leash: true },
   check(result, code) {
     const got = this.calls.map((c) => points(result, c));
