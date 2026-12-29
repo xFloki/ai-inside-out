@@ -116,7 +116,11 @@
 </script>
 
 {#snippet results(hits: Hit[], kind: 'vector' | 'token', digits: number)}
-  <ol class="hits" style:--mark={kind === 'vector' ? 'var(--c-vector)' : 'var(--c-token)'}>
+  <ol
+    class="hits"
+    class:words={kind === 'token'}
+    style:--mark={kind === 'vector' ? 'var(--c-vector)' : 'var(--c-token)'}
+  >
     {#each hits as hit (hit.index)}
       {@const s = (corpus as CorpusFile).sentences[hit.index]}
       <li>
@@ -295,6 +299,7 @@
   }
   h4 span {
     display: block;
+    margin-top: var(--sp-1);
     font-size: var(--fs-00);
     font-weight: 400;
     color: var(--text-3);
@@ -337,7 +342,7 @@
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     font-variant-numeric: tabular-nums;
-    color: var(--mark);
+    color: var(--text);
   }
   .text {
     font-size: var(--fs-1);
@@ -374,7 +379,7 @@
   }
   select {
     width: 100%;
-    height: 2.25rem;
+    height: 2rem;
     padding: 0 var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
@@ -388,8 +393,8 @@
     outline-offset: 2px;
   }
   @media (max-width: 40rem) {
-    /* Three results per list on a phone, so that a new query and its answers fit on one screen. */
-    .hits li:nth-child(n + 4) {
+    /* Three results by words on a phone. By meaning, all five: the map lights five dots. */
+    .hits.words li:nth-child(n + 4) {
       display: none;
     }
   }
