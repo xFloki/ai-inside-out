@@ -35,7 +35,7 @@ import PlaneDivider from '@lessons/m01_learning_from_data/l04_classic_algorithms
 import KMeansSteps from '@lessons/m01_learning_from_data/l04_classic_algorithms/KMeansSteps.svelte';
 import FlowerShadow from '@lessons/m01_learning_from_data/l04_classic_algorithms/FlowerShadow.svelte';
 
-A straight line cannot separate these two moons. Three methods without a single <Term id="neuron">neuron</Term> can. How do they do it, and why do people still reach for them when neural networks exist?
+No straight line follows the shape of these two moons: a line fitted by logistic regression gets 84% of new points right. Three methods without a single <Term id="neuron">neuron</Term> can bend around them. How do they do it, and when are they worth trying before a neural network?
 
 <PlaneDivider client:load />
 
@@ -142,7 +142,7 @@ One such tree gets 80.7% of new points. A hundred get 87.5%, although every one 
 
 ### Finding structure without answers
 
-The methods above learn from labels. The next two get only the points, which is called unsupervised learning. **k-means** looks for groups by repeating two steps: each point joins its closest center, then each center moves to the middle of its points.
+The methods above learn from labels. The next two get only the points, which is called unsupervised learning. **k-means** looks for groups by repeating two steps: each point joins its closest center, then each center moves to the middle of its points. The 160 points below were generated around four centers, so the right answer is known.
 
 <KMeansSteps client:visible />
 
@@ -152,7 +152,7 @@ Neither step can increase the sum of squared distances, so the process always se
 
 <FlowerShadow client:visible />
 
-With 2 numbers per flower that is a curiosity. With 64 it is a tool: the 8 × 8 images of handwritten digits that ship with scikit-learn keep 90% of their variance in 21 numbers. The angle is not found by trial. A matrix factorization, the singular value decomposition, gives all the directions at once, best first.
+With 2 numbers per flower that is a curiosity. With 64 it is a tool: the 8 × 8 images of handwritten digits that ship with scikit-learn keep 90% of their spread in 21 numbers. (The technical name of this spread is variance too, but it is the points that vary here, not the model.) The angle is not found by trial. A matrix factorization, the singular value decomposition, gives all the directions at once, best first.
 
 ## Code
 
@@ -225,7 +225,7 @@ The last one is a small neural network of 64 neurons, which <LessonLink id="m02_
 | k-NN without scaling      | 93.0%                    |
 | One decision tree         | 92.8%                    |
 
-The winner is one of the simplest models of the list, and the top two are too close to call. One table proves little, but the habit it teaches is good: **try the simple model first**. Classic methods still earn their place when the data is a table, when there is little of it, or when someone has to read the decision. For images, sound and text, where the raw numbers mean little one by one, neural networks win.
+The winner is one of the simplest models of the list, and the top two are too close to call. Here the network also beats the tree, the forest and k‑NN. One table proves little, but the habit it teaches is good: **try the simple model first**. The case for forests and boosting comes from larger benchmarks on tables (see Go deeper), and a single small tree has another strength: a person can read its decision. For images, sound and text, where the raw numbers mean little one by one, neural networks win.
 
 ## Pitfalls
 
@@ -334,7 +334,7 @@ PCA keeps what varies most, not what matters most. If two classes differ only al
     'No: with one center per point the sum is 0 and nothing was learned',
   ]}
   answer={1}
-  explain="The best sum falls with every extra center, whether or not the data has that many groups. On these points it drops from 6.1 with 3 centers to 3.7 with 4, and only to 3.2 with 5. People look for that bend, then check whether the groups make sense."
+  explain="The best sum falls with every extra center, whether or not the data has that many groups. People look for the bend where the gain gets small. On these points the sum goes 81, 37, 6.1, 3.7, 3.2: the sharpest bend is at 3, although the points were drawn around 4 centers, because two of the clouds almost touch. So the bend is a hint, and you still check whether the groups make sense."
   explanations={['The sum is only comparable between runs with the same number of centers.', '']}
 />
 

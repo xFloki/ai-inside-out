@@ -69,6 +69,19 @@ def split_lines(node: Node, box=(-EXTENT, EXTENT, -EXTENT, EXTENT), depth: int =
     return [here, *left, *split_lines(node.right, boxes[1], depth + 1)]
 
 
+def leaf_boxes(node: Node, box=(-EXTENT, EXTENT, -EXTENT, EXTENT)) -> list[list[float]]:
+    """Every region of the plane with its answer: x from, x to, y from, y to, percent of class 1."""
+    if node.left is None or node.right is None:
+        return [[*box, round(100 * node.share)]]
+    x0, x1, y0, y1 = box
+    t = node.threshold
+    if node.feature == 0:
+        boxes = (x0, t, y0, y1), (t, x1, y0, y1)
+    else:
+        boxes = (x0, x1, y0, t), (x0, x1, t, y1)
+    return [*leaf_boxes(node.left, boxes[0]), *leaf_boxes(node.right, boxes[1])]
+
+
 def build_plane() -> dict:
     X_train, y_train, X_test, y_test = moons()
     cells = grid()
@@ -85,7 +98,7 @@ def build_plane() -> dict:
     knn = [setting(k, lambda X, k=k: knn_proba(X_train, y_train, X, k)) for k in K_VALUES]
     grown = {depth: grow(X_train, y_train, depth) for depth in DEPTHS}
     tree = [
-        setting(d, lambda X, t=t: tree_proba(t, X), leaves=count_leaves(t))
+        setting(d, lambda X, t=t: tree_proba(t, X), leaves=count_leaves(t), boxes=leaf_boxes(t))
         for d, t in grown.items()
     ]
     forest = grow_forest(X_train, y_train, max(FOREST_SIZES), FOREST_DEPTH, SEED)
