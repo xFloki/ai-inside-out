@@ -112,7 +112,7 @@ the handbook.
 **How well it works.** With these settings a chunk containing the evidence is the top result
 for 70% of the 46 answerable questions, in the top 4 for 89% and in the top 10 for 96%. The
 misses are instructive: "What is Barnacle?" (rank 18) and "Which instrument has part number
-PN 71-0193?" (rank 36) hinge on one rare word that a sentence embedding blurs. Lessons 2 to 4
+PN 71-0193?" (rank 36) hinge on one rare word that a sentence embedding blurs. The next lessons
 attack those failures with better chunking, faster search, and keyword search with reranking.
 
 **Recorded answers.** `record.py` asked `Qwen/Qwen3-1.7B` (temperature 0) each of the 12

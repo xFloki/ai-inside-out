@@ -1,0 +1,50 @@
+{
+  "modules": {
+    "m01_learning_from_data": [
+      "l01_linear_regression",
+      "l02_classification",
+      "l03_generalization",
+      "l05_judging_a_detector",
+      "l04_classic_algorithms"
+    ],
+    "m05_llms": [
+      "l01_pretraining",
+      "l09_scaling",
+      "l02_base_to_chat",
+      "l03_fine_tuning_lora",
+      "l04_learning_from_feedback",
+      "l05_reasoning",
+      "l06_efficient_inference",
+      "l07_evaluation",
+      "l08_interpretability"
+    ],
+    "m06_working_with_llms": [
+      "l01_prompting",
+      "l02_structured_output",
+      "l04_tool_use",
+      "l03_context_engineering",
+      "l05_prompting_claude"
+    ],
+    "m07_rag": [
+      "l01_rag_from_scratch",
+      "l07_text_from_files",
+      "l02_chunking",
+      "l03_vector_search",
+      "l04_hybrid_and_rerank",
+      "l05_advanced_rag",
+      "l06_evaluating_rag"
+    ]
+  },
+  "sentences": [
+    {
+      "file": "web/src/content/lessons/m07_rag/l06_evaluating_rag.mdx",
+      "from": "On the chunks of lesson 4,",
+      "to": "On the chunks of lesson 5,"
+    },
+    {
+      "file": "lessons/m06_working_with_llms/README.md",
+      "from": "Lessons 1 to 3 use answers",
+      "to": "Lessons 1, 2 and 4 use answers"
+    }
+  ]
+}
