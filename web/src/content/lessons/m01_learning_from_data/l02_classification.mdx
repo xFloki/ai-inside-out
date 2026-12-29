@@ -33,12 +33,12 @@ Every point in the piece above has two coordinates, $x_1$ and $x_2$, and a class
 
 The same three steps on four points:
 
-| Point        | Class | Logit $z$ | $P(\text{class 1})$ | Given to the true class | Loss |
-| ------------ | ----- | --------- | ------------------- | ----------------------- | ---- |
-| $(1, 1)$     | 1     | 1.5       | 0.82                | 0.82                    | 0.20 |
-| $(2, 0.5)$   | 1     | 4.0       | 0.98                | 0.98                    | 0.02 |
-| $(-1, 0.5)$  | 0     | −2.0      | 0.12                | 0.88                    | 0.13 |
-| $(0.5, 2.5)$ | 1     | −1.0      | 0.27                | 0.27                    | 1.31 |
+| Point        | Class | Logit $z$ | p(class 1) | p(true class) | Loss |
+| ------------ | ----- | --------- | ---------- | ------------- | ---- |
+| $(1, 1)$     | 1     | 1.5       | 0.82       | 0.82          | 0.20 |
+| $(2, 0.5)$   | 1     | 4.0       | 0.98       | 0.98          | 0.02 |
+| $(-1, 0.5)$  | 0     | −2.0      | 0.12       | 0.88          | 0.13 |
+| $(0.5, 2.5)$ | 1     | −1.0      | 0.27       | 0.27          | 1.31 |
 
 The mean loss is 0.41. Three points are on the correct side and cost little. The fourth is on the wrong side and pays 1.31, which is 79% of the total. That is the design: the loss is small when the model is right and sure, and it grows fast when the model is wrong and sure.
 
@@ -60,12 +60,15 @@ $$
 
 It maps any number into the range from 0 to 1: $\sigma(0) = 0.5$, $\sigma(4) = 0.98$, $\sigma(-4) = 0.02$. It never reaches 0 or 1, so the model is never completely certain.
 
-**The decision boundary is where $z = 0$.** There the model says 50%. With two inputs, the points where $2x_1 - x_2 + 0.5 = 0$ form a straight line. The weights set its direction, because $\mathbf{w}$ is perpendicular to the line and points to the class 1 side, and the bias slides it. Multiplying $\mathbf{w}$ and $b$ by 10 leaves the line where it is and makes every probability more extreme. In the piece, that is the colored band around the line getting narrower as training goes on.
+**The decision boundary is where $z = 0$.** There the model says 50%. With two inputs, the points where $2x_1 - x_2 + 0.5 = 0$ form a straight line. The weights set its direction, because $\mathbf{w}$ is perpendicular to the line and points to the class 1 side, and the bias slides it. Multiplying $\mathbf{w}$ and $b$ by 10 leaves the line where it is and makes every probability more extreme. In the piece, that is the band where the green fades in, around the line, getting narrower as training goes on.
 
-**The loss is the <Term id="cross-entropy">cross-entropy</Term>.** For $N$ points with labels $y_i$:
+**The loss is the <Term id="cross-entropy">cross-entropy</Term>.** For $N$ points with labels $y_i$, it is the average of one loss $\ell_i$ per point:
 
 $$
-\mathcal{L} = -\frac{1}{N} \sum_{i=1}^{N} \bigl[ y_i \ln p_i + (1 - y_i) \ln (1 - p_i) \bigr]
+\begin{aligned}
+\mathcal{L} &= \frac{1}{N} \sum_{i=1}^{N} \ell_i \\[6pt]
+\ell_i &= -\bigl[ y_i \ln p_i + (1 - y_i) \ln(1 - p_i) \bigr]
+\end{aligned}
 $$
 
 Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class, averaged over the points. Move the logit below and watch that single number.
@@ -77,20 +80,23 @@ Sure and right costs almost nothing. A shrug ($p = 0.5$) costs $\ln 2 = 0.69$. S
 **The gradient is the error times the input.**
 
 $$
-\frac{\partial \mathcal{L}}{\partial \mathbf{w}} = \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)\, \mathbf{x}_i
-\qquad
-\frac{\partial \mathcal{L}}{\partial b} = \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial \mathbf{w}} &= \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)\, \mathbf{x}_i \\[6pt]
+\frac{\partial \mathcal{L}}{\partial b} &= \frac{1}{N} \sum_{i=1}^{N} (p_i - y_i)
+\end{aligned}
 $$
 
 Each point pulls on the weights with a strength equal to its error, $p_i - y_i$. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
 
 **<Term id="gradient-descent">Gradient descent</Term> does the rest.** Start at $\mathbf{w} = (0, 0)$, $b = 0$. Every probability is 0.5, so the loss starts at 0.69 on any dataset. Then repeat $\mathbf{w} \leftarrow \mathbf{w} - \eta\, \partial \mathcal{L} / \partial \mathbf{w}$, and the same for $b$, where $\eta$ is the <Term id="learning-rate">learning rate</Term>. On Blobs with $\eta = 1$, 200 steps bring the loss to 0.07 with 117 of 120 points on the correct side.
 
-**And that is the limit of this model.** Whatever the weights, the boundary is a straight line. Switch the piece to Moons and the best it can do is 101 of 120. On Circles, where one class surrounds the other, it gets 71 of 120 and a loss of 0.68, hardly better than the 0.69 of knowing nothing. More steps do not help, because no straight line separates a ring from its center. Bending the boundary takes a model that can bend, and that is the neural network of module 2.
+**More than two classes need one more idea.** With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function you met in the lesson "The math you need", turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
+
+**And that is the limit of this model.** Whatever the weights, the boundary is a straight line. Switch the piece to Moons and it stops at 101 of 120 (102 with more training). No straight line gets more than 106. On Circles, where one class surrounds the other, it gets 71 of 120 and a loss of 0.68, hardly better than the 0.69 of knowing nothing. More steps do not help, because no straight line separates a ring from its center. Bending the boundary takes a model that can bend, and that is the neural network of module 2.
 
 ## Code
 
-The whole model is five short functions in `logistic.py`. The sigmoid, and the two functions that use it. Look for the single `@`: it computes the logits of every point at once.
+The whole model is six short functions in `logistic.py`. The sigmoid, and the two functions that use it. Look for the single `@`: it computes the logits of every point at once.
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l02_classification/logistic.py"
@@ -119,14 +125,14 @@ Training is the loop from linear regression, with a history of every step that t
 
 ### With real libraries
 
-scikit-learn fits the same model in two lines. It adds a penalty on large weights by default (the subject of the next lesson), so `alpha=0.0` switches the penalty off to solve exactly the same problem. The argument is named `alpha` in scikit-learn 1.10, the version this repository uses; before that it was `C`, its inverse.
+scikit-learn fits the same model in two lines. It adds a penalty on large weights by default (the subject of the next lesson), so `alpha=0.0` switches the penalty off to solve exactly the same problem. The argument is named `alpha` from scikit-learn 1.10 on. Older versions call its inverse `C`, and the code handles both.
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l02_classification/with_sklearn.py"
   region="sklearn"
 />
 
-On Moons, 3,000 steps of the from-scratch version give $\mathbf{w} = (1.928, -6.423)$ and scikit-learn gives $(1.929, -6.446)$. Libraries also compute the loss straight from the logits and skip the probability, which is exact for any size of logit. `cross_entropy_from_logits` in the same file shows how.
+On Moons, 3,000 steps of the from-scratch version and scikit-learn land on the same weights, $\mathbf{w} = (1.928, -6.423)$. Libraries also compute the loss straight from the logits and skip the probability, which is exact for any size of logit. `cross_entropy_from_logits` in the same file shows how.
 
 ## Pitfalls
 
@@ -134,7 +140,7 @@ On Moons, 3,000 steps of the from-scratch version give $\mathbf{w} = (1.928, -6.
 - **Using squared error on a probability.** With squared error, the gradient through the sigmoid is multiplied by $p(1 - p)$. For a point of class 0 with a logit of 6, that factor is 0.0025, so the model learns slowest where it is most wrong. With cross-entropy the same point has a gradient of 0.9975.
 - **Reading the probability as a measured frequency.** A value of 0.98 says the point is far from the line. It matches "98 of 100 such points are class 1" only if the model is calibrated, and you find that out by checking on data the model did not train on.
 - **Turning the learning rate up to go faster.** On Circles with $\eta = 10$ the loss ends at 0.93, above the 0.69 it started from, and the accuracy is back at 50%. The steps overshoot.
-- **Expecting more training to fix the wrong model.** The 59% on Circles is not a training problem. Check whether the model can represent the answer at all before tuning anything.
+- **Expecting more training to fix the wrong model.** On Circles no straight line gets more than 91 of 120, however long you train. Check whether the model can represent the answer at all before tuning anything.
 
 ## Check yourself
 
@@ -161,11 +167,11 @@ On Moons, 3,000 steps of the from-scratch version give $\mathbf{w} = (1.928, -6.
 </Exercise>
 
 <Exercise title="Three learning rates on a problem with no solution" difficulty="practice">
-  In the first piece, choose Circles and play each of the three learning rates to the end. Which one ends with the lowest loss, and why does none of them get far above 59% accuracy?
+  In the first piece, choose Circles and play each of the three learning rates to the end. Which one ends with the lowest loss, and why does none of them end above 59% accuracy?
 
   <Fragment slot="hint">Compare the final loss with 0.69, the loss of a model that knows nothing.</Fragment>
   <Fragment slot="solution">
-    The middle one, 1, ends at 0.676. With 0.1 the model is still on its way (0.679), and with 10 it overshoots and ends at 0.93. None gets far above 59% because the boundary is a straight line and the classes are a ring and its center. The learning rate changes how the model moves, not what it can represent.
+    The middle one, 1, ends at 0.676. With 0.1 the model is still on its way (0.679), and with 10 it overshoots and ends at 0.93. None ends above 59% (71 of 120) because the boundary is a straight line and the classes are a ring and its center. With 10 the model touches 73% at step 6 and throws it away. The best straight line gets 91 of 120, but the model minimizes the loss and not the count of errors, so it settles lower. The learning rate changes how the model moves, not what it can represent.
   </Fragment>
 </Exercise>
 
@@ -189,6 +195,6 @@ On Moons, 3,000 steps of the from-scratch version give $\mathbf{w} = (1.928, -6.
 
 ## Go deeper
 
-- Cox, _The Regression Analysis of Binary Sequences_ (1958): the paper that introduced this model, under the name logistic regression.
+- Cox, _The Regression Analysis of Binary Sequences_ (1958): an early and influential statistical treatment of this model. Berkson had introduced the logit model in 1944.
 - Murphy, _Probabilistic Machine Learning: An Introduction_ (2022), chapter 10: the full treatment, including more than two classes, where the sigmoid becomes the softmax.
 - Guo et al., _On Calibration of Modern Neural Networks_ (2017): what it means for a predicted probability to be trustworthy, and how to measure it.

@@ -327,6 +327,14 @@
           "block": "B06",
           "star": false,
           "summary": "Function calling as a loop of structured messages."
+        },
+        {
+          "id": "m06_working_with_llms/l05_prompting_claude",
+          "title": "Prompting Claude",
+          "order": 5,
+          "block": "B11",
+          "star": false,
+          "summary": "Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing."
         }
       ]
     },
@@ -445,6 +453,22 @@
           "block": "B14",
           "star": true,
           "summary": "Prompt injection, sandboxing, permissions, human approval and evaluating agents."
+        },
+        {
+          "id": "m08_agents/l08_agent_graphs",
+          "title": "Agent graphs",
+          "order": 8,
+          "block": "B14",
+          "star": true,
+          "summary": "Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints."
+        },
+        {
+          "id": "m08_agents/l09_harness_and_loops",
+          "title": "Harnesses and loops",
+          "order": 9,
+          "block": "B14",
+          "star": false,
+          "summary": "The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better."
         }
       ]
     },
@@ -648,6 +672,66 @@
           "block": "B19",
           "star": false,
           "summary": "CLIP-based search over a folder of images."
+        },
+        {
+          "id": "m13_capstones/c05_secret_word",
+          "title": "The odd one out: agents with hidden information",
+          "order": 5,
+          "block": "B21",
+          "star": true,
+          "summary": "Several agents share a secret word and one does not: deduction, bluffing and voting between language models."
+        }
+      ]
+    },
+    {
+      "id": "m14_java_ai",
+      "title": "AI for Java programmers",
+      "summary": "The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java.",
+      "lessons": [
+        {
+          "id": "m14_java_ai/l01_calling_models",
+          "title": "Calling a model from Java",
+          "order": 1,
+          "block": "B22",
+          "star": false,
+          "language": "java",
+          "summary": "A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK."
+        },
+        {
+          "id": "m14_java_ai/l02_embeddings_and_rag",
+          "title": "Embeddings and RAG in Java",
+          "order": 2,
+          "block": "B22",
+          "star": false,
+          "language": "java",
+          "summary": "Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use."
+        },
+        {
+          "id": "m14_java_ai/l03_tools_and_agents",
+          "title": "Tools and agents in Java",
+          "order": 3,
+          "block": "B22",
+          "star": true,
+          "language": "java",
+          "summary": "Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop."
+        },
+        {
+          "id": "m14_java_ai/l04_mcp_server",
+          "title": "An MCP server in Java",
+          "order": 4,
+          "block": "B22",
+          "star": false,
+          "language": "java",
+          "summary": "What an MCP server is on the wire, and how to expose Java code as tools any client can call."
+        },
+        {
+          "id": "m14_java_ai/l05_local_inference",
+          "title": "A model inside the JVM",
+          "order": 5,
+          "block": "B22",
+          "star": false,
+          "language": "java",
+          "summary": "Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you."
         }
       ]
     }

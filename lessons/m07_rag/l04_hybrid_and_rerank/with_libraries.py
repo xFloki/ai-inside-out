@@ -16,26 +16,26 @@ import sys
 from sentence_transformers import CrossEncoder, SentenceTransformer, util
 
 from lessons.m07_rag.l04_hybrid_and_rerank.bm25 import BM25
-from lessons.m07_rag.l04_hybrid_and_rerank.corpus import load_passages
+from lessons.m07_rag.l04_hybrid_and_rerank.corpus import load_chunks
 from lessons.m07_rag.l04_hybrid_and_rerank.fusion import ranking, reciprocal_rank_fusion
 
 
 def main() -> None:
     query = " ".join(sys.argv[1:]) or "Who prepares the food?"
-    passages = load_passages()
-    texts = [p.search_text for p in passages]
+    chunks = load_chunks()
+    texts = [p.search_text for p in chunks]
 
     # region: libraries
     bi_encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", device="cpu")
     cross_encoder = CrossEncoder("cross-encoder/ms-marco-MiniLM-L6-v2", device="cpu")
 
-    # Offline, once: embed every passage and build the lexical index.
-    passage_vectors = bi_encoder.encode(texts, normalize_embeddings=True)  # (114, 384)
+    # Offline, once: embed every chunk and build the lexical index.
+    chunk_vectors = bi_encoder.encode(texts, normalize_embeddings=True)  # (114, 384)
     bm25 = BM25(texts)
 
     # Online, per query: two retrievers, each returning its top 20.
     query_vector = bi_encoder.encode(query, normalize_embeddings=True)  # (384,)
-    hits = util.semantic_search(query_vector, passage_vectors, top_k=20)[0]
+    hits = util.semantic_search(query_vector, chunk_vectors, top_k=20)[0]
     dense = [hit["corpus_id"] for hit in hits]
     lexical = ranking(bm25.scores(query), positive_only=True)[:20]
 
@@ -46,8 +46,8 @@ def main() -> None:
 
     print(f"query: {query}\n")
     for position, item in enumerate(reranked, start=1):
-        passage = passages[fused[item["corpus_id"]]]
-        print(f"{position}. {item['score']:7.3f}  [{passage.id}] {passage.text[:80]}...")
+        chunk = chunks[fused[item["corpus_id"]]]
+        print(f"{position}. {item['score']:7.3f}  [{chunk.id}] {chunk.text[:80]}...")
 
 
 if __name__ == "__main__":

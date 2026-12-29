@@ -1,27 +1,259 @@
 ---
 title: The transformer block
-summary: 'The residual stream, normalization and the MLP: the unit that every transformer repeats, and the three families built from it.'
+summary: 'The unit that every transformer repeats: a residual stream that attention and an MLP read from and add to. Watch a prediction form inside GPT-2, block by block.'
 module: m04_transformer
 order: 4
 block: B03
 level: core
 prerequisites: [m04_transformer/l02_self_attention, m04_transformer/l03_position]
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
 import ResidualRiver from '@lessons/m04_transformer/l04_transformer_block/ResidualRiver.svelte';
 import BlockAnatomy from '@lessons/m04_transformer/l04_transformer_block/BlockAnatomy.svelte';
 import MaskFamilies from '@lessons/m04_transformer/l04_transformer_block/MaskFamilies.svelte';
 
-Draft.
+GPT-2 small is 12 blocks of the same design in a row, each with its own weights. Each block takes one vector per token and hands
+on one vector per token, of the same shape. So what does a block add, and at which point in the
+stack does the model know its answer? Follow the last token of a sentence through all 12, and
+watch the guess for the next token form. Press play.
 
 <ResidualRiver client:visible />
 
 ## The idea in one sentence
 
-Draft.
+A transformer block reads the residual stream twice, with attention to move information between
+tokens and with an MLP to work on each token alone, and adds both results back.
+
+## Intuition
+
+Picture one shared document per token. It starts as the token's <Term id="embedding">embedding</Term> plus its position. Then 24 editors go through it in a fixed
+order: an attention layer, an <Term id="mlp">MLP</Term>, an attention layer, an MLP, 12 times. The
+rule for every editor is the same. Read the document, work out a contribution, and add it. No editor
+replaces what is there.
+
+That document is the <Term id="residual-stream">residual stream</Term>, and in the river above it
+is the cyan band. Follow it above the final "to" of "When Mary and John went to the store, John
+gave a drink to":
+
+- After the embeddings, the three most likely next tokens are noise.
+- After block 9, the stream says a recipient is coming, but not who: `" them"` leads with 73%.
+- Block 10 adds two vectors, one from attention and one from the MLP. After it, `" Mary"` is at
+  99.8%.
+- The last two blocks pull that back to 68%, the model's final answer.
+
+One block out of 12 moved the answer from under 0.1% to 99.8%. It is the block that holds the
+head you met in [the first lesson of this module](../attention-intuition/), the one that looks
+from "to" back at "Mary". There it was called layer 9, because papers count from 0.
+
+The analogy is exact about the rule: every part only adds. It stops being true in two places. An
+editor can cancel earlier text by adding its opposite, which is what the last two blocks partly do
+here. And the document has a fixed width, 768 numbers in GPT-2 small, so everything the model
+knows about a token has to share that space.
+
+## Inside
+
+A block has two sublayers. Each reads a normalized copy of the stream and adds its output to the
+stream. With $\mathbf{x}$ for the stream:
+
+$$
+\begin{aligned}
+\mathbf{x} &\leftarrow \mathbf{x} + \mathrm{Attention}(\mathrm{LN}_1(\mathbf{x})) \\
+\mathbf{x} &\leftarrow \mathbf{x} + \mathrm{MLP}(\mathrm{LN}_2(\mathbf{x}))
+\end{aligned}
+$$
+
+Select each part in the diagram to see what it computes and what it costs.
 
 <BlockAnatomy client:visible />
 
+Doubling the width makes a block about 4 times as large, because every weight matrix has width
+times width entries.
+
+**Layer normalization (LayerNorm).** Each token's vector is shifted to mean 0 and scaled to
+variance 1, then multiplied by a learned gain and shifted by a learned bias:
+
+$$
+\mathrm{LN}(\mathbf{x}) = \mathbf{g} \odot \frac{\mathbf{x} - \mu}{\sigma} + \mathbf{b}
+$$
+
+$\mu$ is the mean of the numbers in the vector and $\sigma$ their standard deviation, the square
+root of the variance. For $\mathbf{x} = [1, 2, 3, 6]$ the mean is 3 and the variance 3.5, so
+$\sigma = \sqrt{3.5} \approx 1.87$ and the result before gain and bias is
+$[-1.07, -0.53, 0, 1.60]$. The stream itself grows a lot on its way: in the river its
+length goes from 4.5 to 478. LayerNorm gives each sublayer an input of a steady size anyway.
+
+**Attention.** The self-attention of the [second lesson](../self-attention/), with a causal mask.
+It is the only part of the block where a token receives anything from another token.
+
+**The MLP.** A small network applied to each token separately, with the same weights at every
+position:
+
+$$
+\mathrm{MLP}(\mathbf{h}) = W_2\,\mathrm{GELU}(W_1 \mathbf{h} + \mathbf{b}_1) + \mathbf{b}_2
+$$
+
+$W_1$ widens the vector to 4 times its size, 3,072 numbers in GPT-2 small. GELU is a smooth
+version of ReLU, and $W_2$ brings the result back to 768. Attention gathers information at a
+token. The MLP is where the token gets to compute with it.
+
+**Add.** Neither output replaces the stream. This has two consequences. During training,
+gradients reach the first block through a chain of plain additions, which is what makes a stack
+of 12 or 100 blocks trainable. And any block can read what any earlier block wrote, because it is
+all still in the stream.
+
+A block of GPT-2 small has 7,087,872 <Term id="parameter">parameters</Term>: 2,362,368 in
+attention, 4,722,432 in the MLP and 3,072 in the two LayerNorms. Two thirds are in the MLP. The 12
+blocks hold 85 million of the model's 124 million.
+
+### Reading the stream early
+
+After the last block, the model applies one more LayerNorm and multiplies by the embedding matrix
+to get <Term id="logit">logits</Term>. The river applies that same read-out after every block, as
+if the model stopped there. It is a rough instrument, since the early blocks were never trained to
+be read this way, but it shows when an answer becomes readable. Researchers call this instrument
+the logit lens. Try the sentence "Counting": `" etc"` leads from block 4 until block 9, and
+`" five"` from block 10 on. Then try "Obama", where the lens shows a wrong answer forming: GPT-2
+small ends on `" Illinois"`, and Obama was born in Hawaii.
+
+### Three families from one block
+
+Change the mask and the wiring between stacks, and the same block gives the three families of
+transformer.
+
 <MaskFamilies client:visible />
+
+An encoder block is the block of this page without the causal mask. A decoder block in an
+encoder-decoder model has a third sublayer, cross-attention, whose queries come from the decoder
+and whose keys and values come from the encoder's output.
+
+## Code
+
+The block is two lines of `forward`. Each line is "read a normalized copy, compute, add".
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
+  region="block"
+  title="One transformer block"
+/>
+
+LayerNorm and the MLP are a few lines each:
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
+  region="layer_norm"
+  title="Layer normalization"
+/>
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
+  region="mlp"
+  title="The MLP"
+/>
+
+### With real libraries
+
+The proof that this small class is the real thing: copy the weights of GPT-2 from `transformers`
+into 12 of these blocks. A test in `test_transformer_block.py` checks that the logits agree with
+the library's to 3 decimal places. The river was drawn from those 12 blocks.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l04_transformer_block/gpt2_stream.py"
+  region="load"
+  title="Loading GPT-2 into the block of this lesson"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Thinking that the MLP mixes tokens">
+  It sees one token at a time. If information has to get from "Mary" to "to", only attention can
+  carry it.
+</Callout>
+
+- **Normalizing the stream itself.** In this design, called pre-norm, LayerNorm is applied to the
+  copy that a sublayer reads. The stream is never normalized inside a block, which is why the model
+  needs a final LayerNorm before it reads out logits. The original transformer normalized after
+  each addition instead (post-norm), which is harder to train when the stack is deep.
+- **Forgetting the factor of 4.** The MLP is not a small appendix to attention. It holds two thirds
+  of every block's parameters.
+- **Treating an early read-out as the model's belief.** The guesses under the river are what the
+  final read-out makes of an unfinished stream. Use them to see when something becomes readable,
+  not to claim what the model "thinks" at block 3.
+- **Calling a decoder half a transformer.** "Decoder-only" means that there is no separate encoder
+  to read from, so the blocks have no cross-attention either. Nothing is missing for the job of
+  predicting the next token: the block of this page, with its causal mask, is the whole model.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="block-who-moves-information"
+  question="In the Mary sentence, the answer appears above the final `to`, but the name is 12 tokens earlier. Which part of a block can bring it over?"
+  options={['Attention', 'The MLP', 'LayerNorm', 'The addition']}
+  answer={0}
+  explain="Attention is the only sublayer in which a token reads from other tokens. Everything else in the block works on one token at a time."
+  explanations={[
+    '',
+    'The MLP is applied to each token separately. It can transform what is at `to`, not fetch from `Mary`.',
+    'LayerNorm rescales one token vector using only that vector.',
+    'The addition writes a result into the stream of the same token. It does not move anything sideways.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="block-keys-depth"
+  question="In the river, choose the sentence `Keys` and step through the depths. When does `are`, the verb that agrees with `keys`, become the top guess?"
+  options={['After block 11', 'After block 4', 'After block 8', 'It never does']}
+  answer={0}
+  explain="Until block 10 the top guesses are things like `cabinet` and `room`. The verb only wins in the last two blocks, and with a modest 0.25 at the end: many continuations are plausible here."
+  explanations={[
+    '',
+    'At block 4 the chance of `are` is still under 0.1%.',
+    'After block 8 it is still under 1%. Keep stepping.',
+    'It does: the final answer of the model is `are`, with 25%.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="block-parameters-scale"
+  question="In the block diagram, drag the width from 768 to 1536. By about how much do the parameters of one block grow?"
+  options={['4 times', '2 times', '8 times', 'They stay the same']}
+  answer={0}
+  explain="Almost all parameters sit in matrices whose two sides both scale with the width, so doubling the width multiplies them by 4: from 7.09 million to 28.33 million."
+  explanations={[
+    '',
+    'Only the biases and the LayerNorms grow in proportion to the width, and they are a tiny share.',
+    'That would need three sides that scale with the width. A matrix has two.',
+    'Every matrix in the block has the width on at least one side.',
+  ]}
+/>
+
+<Exercise title="Check that a block only adds" difficulty="practice">
+  Run a `Block` on random input. Then use `block_writes` to get what attention and the MLP wrote,
+  and rebuild the output of the block from the input and those two vectors.
+
+  <Fragment slot="hint">
+    `block_writes(block, x)` returns a dictionary with the keys `attn`, `mlp` and `out`.
+  </Fragment>
+  <Fragment slot="solution">
+    `x + writes["attn"] + writes["mlp"]` equals `block(x)` up to rounding. Note that the MLP's write
+    is computed from the stream after attention has added to it, not from `x`. A test in `test_transformer_block.py` does this check.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Vaswani et al., _Attention Is All You Need_ (2017),
+  [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). The original block, an encoder-decoder with
+  the normalization after each addition. Figure 1 is the diagram that everybody redraws.
+- Elhage et al., _A Mathematical Framework for Transformer Circuits_ (2021),
+  [transformer-circuits.pub](https://transformer-circuits.pub/2021/framework/). Where the term
+  "residual stream" comes from, and the clearest account of blocks as readers and writers of it.
+- Ba, Kiros and Hinton, _Layer Normalization_ (2016),
+  [arXiv:1607.06450](https://arxiv.org/abs/1607.06450). The paper that introduced LayerNorm, before
+  transformers existed.

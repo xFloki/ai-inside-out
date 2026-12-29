@@ -1,6 +1,6 @@
 # Writing guide
 
-How lessons are written, so that 69 lessons by many hands read as one course. The structure rules
+How lessons are written, so that 78 lessons by many hands read as one course. The structure rules
 here are checked by the lesson doctor; the rest is checked by reviewers with the rubric in the
 `review-lesson` skill.
 

@@ -21,7 +21,8 @@ LOGITS = np.array([2.0, 1.0, 0.5, -1.0])
 # region: softmax
 def softmax(logits: np.ndarray) -> np.ndarray:
     """Turn any list of logits into probabilities: positive, and adding up to 1."""
-    exps = np.exp(logits - logits.max())  # subtracting the max avoids overflow, same result
+    # Subtracting the largest logit first avoids overflow and gives the same result.
+    exps = np.exp(logits - logits.max())
     return exps / exps.sum()
 
 

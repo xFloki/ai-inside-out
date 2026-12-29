@@ -1,5 +1,5 @@
 /**
- * The whole course, in learning order: 14 modules, 69 lessons.
+ * The whole course, in learning order: 15 modules, 78 lessons.
  *
  * This manifest is the single source for the course map, module pages and
  * "planned" placeholders. A lesson becomes available when its MDX exists in
@@ -425,6 +425,15 @@ export const curriculum: ModuleSpec[] = [
         'A tool-calling loop from scratch.',
         'The message flow between model and tools.',
       ],
+      [
+        'l05_prompting_claude',
+        'Prompting Claude',
+        'B11',
+        0,
+        'Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing.',
+        'A prompt test bench that scores prompt variants on a small eval set.',
+        'A prompt built up layer by layer, with the measured effect of each layer.',
+      ],
     ],
   ),
 
@@ -557,6 +566,24 @@ export const curriculum: ModuleSpec[] = [
         'Prompt injection, sandboxing, permissions, human approval and evaluating agents.',
         'An injection attempt and defenses on a simulated tool.',
         'An injection demo with defenses you can switch on and off.',
+      ],
+      [
+        'l08_agent_graphs',
+        'Agent graphs',
+        'B14',
+        1,
+        'Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.',
+        'A small graph runtime from scratch, with state and conditional edges.',
+        'A graph that lights up node by node as a recorded run moves through it.',
+      ],
+      [
+        'l09_harness_and_loops',
+        'Harnesses and loops',
+        'B14',
+        0,
+        'The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better.',
+        'A tiny harness with a check-and-retry loop, and an eval suite scored over many runs.',
+        'A loop of attempt, check and feedback, with the pass rate over rounds.',
       ],
     ],
   ),
@@ -783,7 +810,69 @@ export const curriculum: ModuleSpec[] = [
       'The full search tool.',
       'Search results for free-text queries.',
     ],
+    [
+      'c05_secret_word',
+      'The odd one out: agents with hidden information',
+      'B21',
+      1,
+      'Several agents share a secret word and one does not: deduction, bluffing and voting between language models.',
+      'A game engine, agents with private information and recorded matches.',
+      'The match replayed in a small 3D world: who said what, who suspects whom, who gets voted out.',
+    ],
   ]),
+
+  mod(
+    'm14_java_ai',
+    'AI for Java programmers',
+    'The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java.',
+    [
+      [
+        'l01_calling_models',
+        'Calling a model from Java',
+        'B22',
+        0,
+        'A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK.',
+        'A chat client on java.net.http with streaming, and the same call through an SDK.',
+        'A request and its streamed response, event by event.',
+      ],
+      [
+        'l02_embeddings_and_rag',
+        'Embeddings and RAG in Java',
+        'B22',
+        0,
+        'Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use.',
+        'An in-memory vector index and a complete RAG pipeline in Java.',
+        'A question followed through retrieval, with the scores Java computed.',
+      ],
+      [
+        'l03_tools_and_agents',
+        'Tools and agents in Java',
+        'B22',
+        1,
+        'Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop.',
+        'A tool-calling agent in Java with records, annotations and a loop.',
+        'The messages between the JVM and the model as a sequence that plays step by step.',
+      ],
+      [
+        'l04_mcp_server',
+        'An MCP server in Java',
+        'B22',
+        0,
+        'What an MCP server is on the wire, and how to expose Java code as tools any client can call.',
+        'A minimal MCP server in Java and a client that calls it.',
+        'Protocol messages between client and server.',
+      ],
+      [
+        'l05_local_inference',
+        'A model inside the JVM',
+        'B22',
+        0,
+        'Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you.',
+        'A forward pass in plain Java, then the same model on a JVM inference runtime.',
+        'The numbers flowing through the forward pass Java ran.',
+      ],
+    ],
+  ),
 ];
 
 export const allLessons: LessonSpec[] = curriculum.flatMap((m) => m.lessons);

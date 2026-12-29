@@ -33,7 +33,7 @@ from lessons.m07_rag.l03_vector_search.with_libraries import clustered_vectors, 
 
 @pytest.fixture(scope="module")
 def data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """1,500 clustered unit vectors in 32 dimensions, 40 queries, and their true neighbours."""
+    """1,500 clustered unit vectors in 32 dimensions, 40 queries, and their true neighbors."""
     rng = make_rng(1)
     vectors, queries = clustered_vectors(rng, 1500), clustered_vectors(rng, 40)
     return vectors, queries, ground_truth(vectors, queries, 10)
@@ -154,7 +154,7 @@ def test_hnsw_recall_is_high_rises_with_ef_and_costs_less_than_brute_force(data,
         costs.append(hnsw.n_dist / len(queries))
     assert recalls == sorted(recalls)
     assert costs == sorted(costs)
-    assert recalls[0] > 0.5  # even a beam of 10 finds most neighbours
+    assert recalls[0] > 0.5  # even a beam of 10 finds most neighbors
     assert recalls[-1] > 0.97
     assert costs[1] < len(vectors) / 2  # ef = 40 looks at well under half of the vectors
 
@@ -172,7 +172,7 @@ def test_hnsw_results_are_sorted_and_distances_are_true(data, hnsw):
     assert distances.tolist() == sorted(distances.tolist())
 
 
-def test_select_neighbours_prefers_spread_over_closeness():
+def test_select_neighbors_prefers_spread_over_closeness():
     # Query at the origin. Nodes 0 and 1 are close to each other on the right; node 2 is on the
     # left and farther. Taking the two nearest would pick 0 and 1; the heuristic drops 1,
     # because 1 is closer to 0 than to the query, and keeps the link that points the other way.
@@ -180,7 +180,7 @@ def test_select_neighbours_prefers_spread_over_closeness():
     index = HNSW(vectors, make_rng(0), M=2)
     query = np.zeros(2)
     candidates = sorted(zip(squared_distances(query, vectors).tolist(), range(3)))
-    assert [node for _, node in index.select_neighbours(candidates, 2)] == [0, 2]
+    assert [node for _, node in index.select_neighbors(candidates, 2)] == [0, 2]
 
 
 def test_recorded_trace_matches_the_search(data):
@@ -192,7 +192,7 @@ def test_recorded_trace_matches_the_search(data):
     assert trace[-1]["results"][:5] == result
     counts = [step["n_dist"] for step in trace]
     assert counts == sorted(counts)
-    assert counts[0] == 1 + len(trace[0]["evaluated"])  # the entry point, then its neighbours
+    assert counts[0] == 1 + len(trace[0]["evaluated"])  # the entry point, then its neighbors
     layers = [step["layer"] for step in trace]
     assert layers == sorted(layers, reverse=True)
     assert layers[-1] == 0
@@ -266,8 +266,8 @@ def test_voronoi_cells_tile_the_unit_square():
         polygon = np.array(export.voronoi_cell(centroids, c))
         x, y = polygon[:, 0], polygon[:, 1]
         total += 0.5 * abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))  # shoelace
-        centre = polygon.mean(axis=0)
-        assert squared_distances(centre, centroids).argmin() == c
+        center = polygon.mean(axis=0)
+        assert squared_distances(center, centroids).argmin() == c
     assert total == pytest.approx(1.0, abs=2e-3)
 
 
