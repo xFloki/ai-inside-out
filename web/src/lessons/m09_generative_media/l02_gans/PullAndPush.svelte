@@ -33,7 +33,7 @@
   let penalty = $state(0);
   let start = $state<[number, number]>([1, 1]);
 
-  const tl = new Timeline({ duration: 6 });
+  const tl = new Timeline({ duration: 8, steps: STEPS });
   const stage = new ElementSize(900, 420);
   const wide = $derived(stage.width >= 700);
 
@@ -99,7 +99,7 @@
   grid={false}
   onreset={reset}
 >
-  <Scene timeline={tl} autoplay>
+  <Scene timeline={tl} autoplay speeds>
     {#snippet children()}
       <div class="panels" class:is-wide={wide} use:stage.observe>
         <Plot
@@ -170,7 +170,7 @@
       label="Learning rate"
       bind:value={lr}
       min={0.05}
-      max={0.4}
+      max={0.5}
       step={0.05}
       kind="param"
       format={(v) => fmt(v)}
