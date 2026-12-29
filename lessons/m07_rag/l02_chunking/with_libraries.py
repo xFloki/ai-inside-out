@@ -41,7 +41,7 @@ def token_spans(text: str, tokenizer: Tokenizer) -> list[tuple[int, int]]:
 
 
 def by_tokens(text: str, tokenizer: Tokenizer, size: int = 128, overlap: int = 0) -> list[Chunk]:
-    """Windows of ``size`` tokens, each starting ``size - overlap`` tokens after the last."""
+    """Windows of ``size`` tokens, one every ``size - overlap`` tokens."""
     tokens = token_spans(text, tokenizer)
     chunks = []
     for first in range(0, len(tokens), size - overlap):

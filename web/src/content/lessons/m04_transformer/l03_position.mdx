@@ -10,173 +10,264 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import ClockHands from '@lessons/m04_transformer/l03_position/ClockHands.astro';
 import Quiz from '@kit/Quiz.svelte';
 import SinusoidalClocks from '@lessons/m04_transformer/l03_position/SinusoidalClocks.svelte';
 import PositionExperiment from '@lessons/m04_transformer/l03_position/PositionExperiment.svelte';
 import LearnedPositions from '@lessons/m04_transformer/l03_position/LearnedPositions.svelte';
 import RopeRotation from '@lessons/m04_transformer/l03_position/RopeRotation.svelte';
 
-"Dog bites man" and "man bites dog" are made of the same three tokens. An attention head from the
-[last lesson](../self-attention/), with its mask off, blends the same three vectors in both cases:
-nothing in it looks at where a token stands. So how does a transformer know which one bit the
-other? It stamps every token with its position. Below is the stamp that the first transformer
-used, called a positional encoding. Press play.
+"Dog bites man" and "man bites dog" are made of the same three tokens. An attention head from the <LessonLink id="m04_transformer/l02_self_attention">last lesson</LessonLink>, with its mask off, blends the same three vectors in both cases: nothing in it looks at where a token stands. So how does a transformer know which one bit the other? It stamps every token with its position. Below is the stamp that the first transformer used, called a positional encoding. Press play.
 
 <SinusoidalClocks client:visible />
 
 ## The idea in one sentence
 
-Attention treats its input as an unordered set, so the model has to be told where each token
-stands, by adding a position vector to the token or by rotating its queries and keys.
+<KeyIdea>
+  Attention treats its input as a bag of tokens, without order, so it has to be told where each token stands: by <span class="k-vector">adding a position vector</span> to the token, or by <span class="k-vector">rotating its queries and keys</span>.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 200" alt="Two ways to mark a position. On top, a position vector is added to a token vector. Below, an arrow is rotated by an angle">
+      <text class="strong" x="16" y="58">add</text>
+      <path class="f-token" d="M96 24h24v14h-24zM96 42h24v14h-24zM96 60h24v14h-24z" />
+      <text class="strong" x="146" y="55" text-anchor="middle">+</text>
+      <path class="t-vector" d="M172 24h24v14h-24zM172 42h24v14h-24zM172 60h24v14h-24z" />
+      <text x="108" y="94" text-anchor="middle">token</text><text x="184" y="94" text-anchor="middle">position</text>
+      <text class="strong" x="222" y="55" text-anchor="middle">=</text>
+      <path class="f-vector" data-draw="fade" style="--i: 1" d="M248 24h24v14h-24zM248 42h24v14h-24zM248 60h24v14h-24z" />
+      <text class="strong" x="16" y="160">rotate</text>
+      <circle class="hair" cx="140" cy="154" r="36" /><path class="s-vector" d="M140 154H174" />
+      <path class="ink" data-draw="fade" style="--i: 1" d="M198 154H232M224 148 232 154 224 160" />
+      <circle class="hair" cx="290" cy="154" r="36" /><path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M290 154 276 123" />
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-First, check the claim. Run one attention head on a few tokens, then shuffle all the tokens except
-the first and run it again. The output for the first token changes by exactly 0.000000. Each score
-depends on one query and one key, and softmax and the weighted sum do not care about the order of
-their terms. Attention sees a bag of tokens. The causal mask does not repair this. It leaks a
-little order, because a token sees only what came before it, but among the tokens it can see, a
-head still cannot tell which came first. Several masked layers in a row can turn that leak into a
-rough sense of order (Haviv et al., 2022), but models are normally given positions explicitly.
+<Spread>
+First, check the claim. Run one attention head on a few tokens, then shuffle all the tokens except the first and run it again. The output for the first token changes by exactly 0.000000. Each score depends on one query and one key, and softmax and the weighted sum do not care about the order of their terms.
 
-Does that matter? Train four copies of a small attention model on a task that is all about order:
-for every token, output the token just before it.
+Attention sees a bag of tokens.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 180" alt="Dog bites man and man bites dog both fall into the same bag of three tokens">
+    <text class="strong" x="16" y="42">dog bites man</text><text class="strong" x="16" y="142">man bites dog</text>
+    <path class="ink" data-draw="fade" d="M166 40 212 72M166 136 212 108" />
+    <path class="ink-2" d="M230 40C208 130 216 156 300 156S392 130 370 40" />
+    <path class="t-token" data-draw="fade" style="--i: 1" d="M244 62h56v26h-56zM304 84h60v26h-60zM252 112h56v26h-56z" />
+    <text class="strong" data-draw="fade" style="--i: 1" x="272" y="80" text-anchor="middle">man</text><text class="strong" data-draw="fade" style="--i: 1" x="334" y="102" text-anchor="middle">bites</text><text class="strong" data-draw="fade" style="--i: 1" x="280" y="130" text-anchor="middle">dog</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+The causal mask does not repair this. It leaks a little order, because a token sees only what came before it, but among the tokens it can see, a head still cannot tell which came first. Several masked layers in a row can turn that leak into a usable sense of position, and such models can come close to normal ones (Haviv et al., 2022). Most models are still given positions explicitly.
+
+Does that matter? Train four copies of a small attention model on a task that is all about order: for every token, output the token just before it. One copy gets no positions, and the other three get them in the three ways of this lesson.
+
+<Predict
+  client:visible
+  id="m04-l03-no-position"
+  question="A blind guess among the 16 tokens is right 6% of the time. How often is the trained model without positions right?"
+  options={[
+    'About 6%, like a blind guess',
+    'About 23%',
+    'About 60%',
+    'About 100%, after enough training',
+  ]}
+  answer={1}
+  explain="It can see which tokens are in the sequence, and the answer is one of them, so it beats a blind guess. Which of them came just before is what it cannot see."
+/>
 
 <PositionExperiment client:visible />
 
-The model without position information stops at 23%. It knows which tokens are in the sequence, so
-it beats the 6% of a blind guess among 16 tokens, but it cannot know which of them came just
-before. The three models that are told the position all reach 100%.
+The model without position information stops at 23%. The three models that are told the position all reach 100%.
 
-Now, how do you tell a model a position? The first thing that comes to mind is to append the number
-itself: 0, 1, 2, and so on. That number grows without limit, and at position 1,000 it would drown
-the token it belongs to. A clock has a better answer. One hand alone is ambiguous: the second hand
-shows the same thing every minute. Three hands turning at different speeds name every second of
-half a day, and no hand ever leaves the dial. The scene at the top uses 16 hands and draws the first 8. With
-only 4 hands the stamp for position 1 is
+<Spread>
+Now, how do you tell a model a position? The first thing that comes to mind is to append the number itself: 0, 1, 2, and so on. That number grows without limit, and at position 1,000 it would drown the token it belongs to.
 
-$$
-\begin{aligned}
-[\,&0.84,\ 0.54,\ \ 0.10,\ 1.00, \\
-&0.01,\ 1.00,\ \ 0.001,\ 1.00\,]
-\end{aligned}
-$$
+A clock has a better answer. One hand alone is ambiguous: the second hand shows the same thing every minute. Three hands turning at different speeds name every second of half a day, and no hand ever leaves the dial.
 
-Each pair is a hand: how far it reaches sideways and how far up. The first hand has turned by 1
-radian, the second by 0.1, the third by 0.01, the fourth by 0.001.
+<Fragment slot="visual">
+  <ClockHands />
+</Fragment>
+</Spread>
+
+The scene at the top uses 16 hands and draws the first 8. With only the 4 hands drawn here, the stamp for position 1 is
+
+<Formula
+  tex={String.raw`\begin{aligned} [\,&0.84,\ 0.54,\ \ 0.10,\ 1.00, \\ &0.01,\ 1.00,\ \ 0.001,\ 1.00\,] \end{aligned}`}
+/>
+
+Each pair is a hand: how far it reaches sideways and how far up. The first hand has turned by 1 radian (a full turn is $2\pi$, about 6.28), the second by 0.1, the third by 0.01, the fourth by 0.001.
 
 ## Inside
 
 Three ways to do it are the most common. They differ in what is stored and where the position enters.
 
+|                     | Sinusoidal              | Learned                | RoPE                          |
+| ------------------- | ----------------------- | ---------------------- | ----------------------------- |
+| **What it is**      | a fixed table           | a trained table        | a rotation                    |
+| **Where it enters** | added to the embedding  | added to the embedding | queries and keys, every layer |
+| **Parameters**      | none                    | one row per position   | none                          |
+| **Longest input**   | no limit in the formula | the last row           | no limit in the formula       |
+
 ### Sinusoidal: a fixed table that is added
 
 For position $t$ and pair $i$, the original transformer computes two numbers:
 
-$$
-\begin{aligned}
-p_{t,\,2i} &= \sin(t\,\omega_i) \\
-p_{t,\,2i+1} &= \cos(t\,\omega_i) \\
-\omega_i &= 10000^{-2i/d_\text{model}}
-\end{aligned}
-$$
+<Formula
+  size="large"
+  tex={String.raw`\begin{aligned} \kvector{p_{t,\,2i}} &= \sin(t\,\omega_i) \\ \kvector{p_{t,\,2i+1}} &= \cos(t\,\omega_i) \\ \omega_i &= 10000^{-2i/d_\text{model}} \end{aligned}`}
+  legend={[
+    { kind: 'vector', symbol: String.raw`p_{t,\cdot}`, text: 'the stamp of position t' },
+    { symbol: String.raw`\omega_i`, text: 'the speed of hand i, in radians per position' },
+  ]}
+/>
 
-$\omega_i$ is the speed of hand $i$ in radians per position. The first hand turns once every 6.28
-positions and each next one is slower. Row $t$ of this table is added to the token's <Term id="embedding">embedding</Term> at position $t$, before the first layer:
+The first hand turns once every 6.28 positions and each next one is slower. Row $t$ of this table is added to the token's <Term id="embedding">embedding</Term> at position $t$, before the first layer:
 
-$$
-\mathbf{x}_t = \mathbf{e}_t + \mathbf{p}_t
-$$
+<Formula
+  tex={String.raw`\mathbf{x}_t = \ktoken{\mathbf{e}_t} + \kvector{\mathbf{p}_t}`}
+  legend={[
+    { kind: 'token', symbol: String.raw`\mathbf{e}_t`, text: 'the embedding of the token' },
+    { kind: 'vector', symbol: String.raw`\mathbf{p}_t`, text: 'the stamp of its position' },
+  ]}
+/>
 
-"dog" at position 0 and "dog" at position 2 are now different vectors, so the two sentences from
-the top are no longer the same bag. The table has no <Term id="parameter">parameters</Term> and can
-be computed for any length. It also has a useful shape: moving $k$ positions forward turns every
-hand by a fixed angle, $k\,\omega_i$, wherever you start. A head can learn to look "3 tokens back"
-with one rule for the whole sequence.
+"dog" at position 0 and "dog" at position 2 are now different vectors, so the two sentences from the top are no longer the same bag. The table has no <Term id="parameter">parameters</Term> and can be computed for any length. It also has a useful shape: moving $k$ positions forward turns every hand by a fixed angle, $k\,\omega_i$, wherever you start. A head can learn to look "3 tokens back" with one rule for the whole sequence.
 
 ### Learned: a table that is trained
 
-GPT-2 does the simplest thing possible. Its position table is a matrix of parameters with 1,024
-rows and 768 columns, filled with small random numbers at the start and trained like everything
-else. Row $t$ is added to the token, as before. Nobody told this table that position 20 is next to
-position 21. This is what it looked like after training:
+GPT-2 does the simplest thing possible. Its position table is a matrix of parameters with 1,024 rows and 768 columns, filled with small random numbers at the start and trained like everything else. Row $t$ is added to the token, as before. Nobody told this table that position 20 is next to position 21. This is what it looked like after training:
 
 <LearnedPositions client:visible />
 
-Neighbors ended up nearly identical: positions 20 and 21 have a <Term id="cosine-similarity">cosine similarity</Term> of 0.999, where 1 means that
-they point the same way.
-Positions 20 and 60 are down to 0.60. The model has learned a smooth notion of distance from text
-alone. Position 0 is an outlier, unlike any other row, probably because the first token of a text
-is a special place. The price of a table is its last row: this model has no vector for position 1,024,
-so it cannot read longer inputs.
+<Tiles columns={3}>
+  <Tile title="Neighbors are nearly identical">
+    Positions 20 and 21 have a <Term id="cosine-similarity">cosine similarity</Term> of 0.999, where
+    1 means that they point the same way. Positions 20 and 60 are down to 0.60. The model has
+    learned a smooth notion of distance from text alone.
+  </Tile>
+  <Tile title="Position 0 is an outlier">
+    It is unlike any other row, probably because the first token of a text is a special place.
+  </Tile>
+  <Tile title="The table has a last row">
+    That is the price of a table. This model has no vector for position 1,024, so it cannot read
+    longer inputs.
+  </Tile>
+</Tiles>
 
 ### RoPE: rotate the queries and keys
 
-Both tables give each token an absolute address. What attention usually needs is relative: how far
-apart are these two tokens? Rotary position embedding (RoPE) builds that into the score. It adds
-nothing to the embeddings. Inside every head, it takes the query of the token at position $m$,
-splits it into pairs of numbers, and rotates pair $i$ by the angle $m\,\omega_i$. Keys get the same
-treatment with their own position $n$. Values are left alone. ($m$ and $n$ are the letters of the
-RoPE paper for two positions. They play the role of $t$ above.)
+Both tables give each token an absolute address. What attention usually needs is relative: how far apart are these two tokens? Rotary position embedding (RoPE) builds that into the score. It adds nothing to the embeddings and works inside every head.
 
-Rotating a pair $(a, b)$ by an angle $\theta$ is the formula from school geometry:
+<Walkthrough label="How RoPE puts the distance into a score">
+<WalkStep title="Split into pairs, and rotate">
+Take the query of the token at position $m$ and split it into pairs of numbers. Rotate pair $i$ by the angle $m\,\omega_i$. Keys get the same treatment with their own position $n$. Values are left alone. ($m$ and $n$ are the letters of the RoPE paper for two positions. They play the role of $t$ above.)
 
-$$
-\begin{aligned}
-a' &= a\cos\theta - b\sin\theta \\
-b' &= a\sin\theta + b\cos\theta
-\end{aligned}
-$$
+Rotating a pair $(a, b)$ by an angle $\theta$ is the formula from school geometry.
 
-Take the pair $(1, 0)$ of a token at position 2, with speed $\omega_i = 1$. The angle is
-$\theta = 2$ radians, and the pair becomes $(-0.42,\ 0.91)$. Its length is still 1. Only the
-direction changed.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\begin{aligned} a' &= a\cos\theta - b\sin\theta \\ b' &= a\sin\theta + b\cos\theta \end{aligned}`}
+    legend={[{ symbol: String.raw`\theta = m\,\omega_i`, text: 'position times speed' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Only the direction changes">
+Take the pair $(1, 0)$ of a token at position 2, with speed $\omega_i = 1$. The angle is $\theta = 2$ radians, and the pair becomes $(-0.42,\ 0.91)$. Its length is still 1.
 
-The dot product of two arrows depends on their lengths and on the angle between them. Rotating
-both by the same amount changes neither. So after the rotation, pair $i$ contributes a term that
-depends on the angle $(m - n)\,\omega_i$, and the score depends on the two positions only through
-their distance $m - n$, sign included: one step back and one step ahead can score differently.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 200" alt="An arrow from the center to the right, and the same arrow turned by 2 radians, pointing up and to the left">
+    <circle class="hair" cx="200" cy="112" r="78" />
+    <path class="ink-3 dashed" d="M200 112H278" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M224 112A24 24 0 0 0 190 90.2" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 1; stroke-width: 4" d="M200 112 167.5 41.1" />
+    <text x="290" y="117">(1, 0)</text><text class="strong" x="156" y="30" text-anchor="end">(−0.42, 0.91)</text><text x="230" y="92">2 rad</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The score sees the distance">
+The dot product of two arrows depends on their lengths and on the angle between them. Rotating both by the same amount changes neither.
+
+So after the rotation, pair $i$ contributes a term that depends on the angle $(m - n)\,\omega_i$, and the score depends on the two positions only through their distance $m - n$, sign included: one step back and one step ahead can score differently.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 190" alt="Two dials. The query and key arrows point elsewhere in the second one, but the angle between them is the same">
+    <circle class="hair" cx="105" cy="84" r="66" /><circle class="hair" cx="295" cy="84" r="66" />
+    <path class="s-vector" d="M105 84 160.5 52" /><path class="s-vector dashed" d="M105 84 123.4 22.7" />
+    <path class="s-vector" data-draw="fade" style="--i: 1" d="M295 84 254.3 133.4" /><path class="s-vector dashed" data-draw="fade" style="--i: 1" d="M295 84 299.2 147.9" />
+    <text x="105" y="178" text-anchor="middle">positions 3 and 1</text><text x="295" y="178" text-anchor="middle">positions 10 and 8</text>
+  <text x="148" y="80">q</text><text x="106" y="38">k</text><text data-draw="fade" style="--i: 1" x="256" y="118">q</text><text data-draw="fade" style="--i: 1" x="304" y="132">k</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 <RopeRotation client:visible />
 
-In the code of this lesson, a query at position 3 and a key at position 1 score −7.8627. Move them
-to positions 10 and 8, or 100 and 98, and the score is −7.8627 again. RoPE has no parameters and no
-last row, and it is applied in every layer instead of once at the input. The first Llama (2023)
-dropped its position table for RoPE, and a paper from December 2025 calls RoPE "a standard for
-encoding sequence order" in LLMs (both are under "Go deeper").
+In the code of this lesson, a query at position 3 and a key at position 1 score −7.8627. Move them to positions 10 and 8, or 100 and 98, and the score is −7.8627 again. RoPE has no parameters and no last row, and it is applied in every layer instead of once at the input. The first Llama (2023) used RoPE in place of the original transformer's position table, and a paper from December 2025 calls RoPE "a standard for encoding sequence order" in LLMs (both are under "Go deeper").
 
 ## Code
 
-Everything starts from the speeds of the hands, one per pair of dimensions. This is $\omega_i$:
+<Walkthrough label="Positions in code">
+<WalkStep title="One speed per pair">
+Everything starts from the speeds of the hands, one per pair of dimensions. This is $\omega_i$.
 
-<CodeFromRepo
-  file="lessons/m04_transformer/l03_position/position.py"
-  region="frequencies"
-  title="One speed per pair"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l03_position/position.py"
+    region="frequencies"
+    title="One speed per pair"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The sinusoidal table">
+It is six lines. Look for the two slices that fill even and odd columns: they are the two coordinates of each hand.
 
-The sinusoidal table is six lines. Look for the two slices that fill even and odd columns: they
-are the two coordinates of each hand.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l03_position/position.py"
+    region="sinusoidal"
+    title="The sinusoidal table"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="RoPE">
+A plain 2D rotation, pair by pair. It takes queries or keys and returns the same shape.
 
-<CodeFromRepo
-  file="lessons/m04_transformer/l03_position/position.py"
-  region="sinusoidal"
-  title="The sinusoidal table"
-/>
-
-RoPE is a plain 2D rotation, pair by pair. It takes queries or keys and returns the same shape.
-
-<CodeFromRepo
-  file="lessons/m04_transformer/l03_position/position.py"
-  region="rope"
-  title="RoPE from scratch"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l03_position/position.py"
+    region="rope"
+    title="RoPE from scratch"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
-A learned table needs no code of its own: it is one more matrix of the model. This is where GPT-2
-keeps its 1,024 rows, the table behind the right-hand map above:
+A learned table needs no code of its own: it is one more matrix of the model. This is where GPT-2 keeps its 1,024 rows, the table behind the right-hand map above:
 
 <CodeFromRepo
   file="lessons/m04_transformer/l03_position/gpt2_positions.py"
@@ -184,9 +275,7 @@ keeps its 1,024 rows, the table behind the right-hand map above:
   title="GPT-2's learned positions"
 />
 
-And this is the PyTorch model from the experiment. Read `forward` for the difference that matters:
-sinusoidal and learned positions are added to `x` once, and RoPE is applied to `q` and `k` inside
-the attention. `rope_torch` is the function `rope` from above, written for PyTorch tensors.
+And this is the PyTorch model from the experiment. Read `forward` for the difference that matters: sinusoidal and learned positions are added to `x` once, and RoPE is applied to `q` and `k` inside the attention. `rope_torch` is the function `rope` from above, written for PyTorch tensors.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l03_position/experiment.py"
@@ -201,17 +290,63 @@ the attention. `rope_torch` is the function `rope` from above, written for PyTor
   are present. What it lacks is their order, and no amount of training fixes that.
 </Callout>
 
-- **Rotating the values.** RoPE turns queries and keys, the two vectors that are compared. Rotating
-  values as well would scramble what a token hands over.
-- **Giving sine and cosine different speeds.** The two numbers of a pair must share one $\omega_i$,
-  or they no longer describe one hand, and a shift is no longer a rotation.
-- **Feeding a learned table a longer input.** Position 1,024 of GPT-2 is an index error, not a
-  slightly worse guess. Sinusoidal positions and RoPE can be computed for any length, but a model
-  still gets worse on lengths it never saw in training.
-- **Concatenating the position.** Position vectors are added to the token, not glued on. That works
-  because the model has hundreds of dimensions and learns to keep the two signals apart.
+<Tiles>
+<Tile mark="pitfall" title="Rotating the values">
+RoPE turns queries and keys, the two vectors that are compared. The two rotations combine into a distance in the score. Nothing does that for a value: it would arrive turned by its absolute position, and the rest of the model would have to undo that.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="Three dials. The arrows of query and key are turned, the arrow of the value stays where it was">
+    <circle class="hair" cx="80" cy="50" r="34" /><circle class="hair" cx="200" cy="50" r="34" /><circle class="hair" cx="320" cy="50" r="34" />
+    <path class="ink-3 dashed" d="M80 50H112M200 50H232" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M80 50 64 22M200 50 222 27" /><path class="s-vector" d="M320 50H352" />
+    <text x="80" y="110" text-anchor="middle">query</text><text x="200" y="110" text-anchor="middle">key</text><text x="320" y="110" text-anchor="middle">value</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Giving sine and cosine different speeds">
+The two numbers of a pair must share one $\omega_i$, or they no longer describe one hand, and a shift is no longer a rotation.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="On the left the tip of a hand moves on a circle. On the right it draws a knot instead">
+    <circle class="s-vector" cx="110" cy="50" r="38" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M290 12L295 13L300 15L305 19L310 25L314 31L318 38L322 46L324 54L326 62L327 69L328 75L328 81L327 85L325 87L323 88L320 87L316 85L312 81L308 75L303 69L298 62L293 54L287 46L282 38L277 31L272 25L268 19L264 15L260 13L257 12L255 13L253 15L252 19L252 25L253 31L254 38L256 46L258 54L262 62L266 69L270 75L275 81L280 85L285 87L290 88L295 87L300 85L305 81L310 75L314 69L318 62L322 54L324 46L326 38L327 31L328 25L328 19L327 15L325 13L323 12L320 13L316 15L312 19L308 25L303 31L298 38L293 46L287 54L282 62L277 69L272 75L268 81L264 85L260 87L257 88L255 87L253 85L252 81L252 75L253 69L254 62L256 54L258 46L262 38L266 31L270 25L275 19L280 15L285 13L290 12" />
+    <text x="110" y="112" text-anchor="middle">same speed</text><text x="290" y="112" text-anchor="middle">different speeds</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Feeding a learned table a longer input">
+Position 1,024 of GPT-2 is an index error, not a slightly worse guess. Sinusoidal positions and RoPE can be computed for any length, but a model still gets worse on lengths it never saw in training.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A row of table cells that ends at position 1023; the cell after it does not exist">
+    <path class="f-param" d="M20 36h34v34h-34zM58 36h34v34h-34zM96 36h34v34h-34zM220 36h34v34h-34zM258 36h34v34h-34z" />
+    <text class="strong" x="175" y="58" text-anchor="middle">…</text>
+    <path class="ink-3 dashed" d="M312 36h34v34h-34z" /><path class="s-grad" data-draw="stroke" pathLength="1" d="M320 44 338 62M338 44 320 62" />
+    <text x="37" y="94" text-anchor="middle">0</text><text x="275" y="94" text-anchor="middle">1023</text><text x="334" y="94" text-anchor="middle">1024</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting the position to be glued on">
+Position vectors are usually added to the token, not glued on. Gluing can work too, but it makes every vector wider or leaves less room for the token. With adding, training has to keep the two signals apart in the same dimensions, and the small model of the experiment manages it with 32.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A position bar laid over a token bar keeps the width; glued to its end it makes the vector longer">
+    <path class="f-token" d="M90 18h140v16h-140z" /><path class="f-vector" d="M90 38h140v16h-140z" /><text x="16" y="41">added</text>
+    <path class="f-token" d="M90 82h140v16h-140z" /><path class="f-vector" data-draw="fade" d="M234 82h140v16h-140z" /><text x="16" y="96">glued</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Show that attention without positions sees a bag of tokens.
+- Compare the three ways to add order: a fixed table, a trained table and a rotation.
+- Explain why a RoPE score depends only on the distance between two tokens.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -284,6 +419,20 @@ the attention. `rope_torch` is the function `rope` from above, written for PyTor
     The function is `demo_bag_of_tokens` in `position.py`.
   </Fragment>
 </Exercise>
+
+<OrderSteps
+  client:visible
+  id="m04-l03-rope-order"
+  question="A head uses RoPE. Put its work in order."
+  steps={[
+    'Project the token vectors into queries, keys and values',
+    'Rotate each query and each key by its own position',
+    'Score the rotated queries against the rotated keys',
+    'Mask, and turn the scores into weights',
+    'Blend the values, which were never rotated',
+  ]}
+  explain="The rotation has to happen before the score, because the score is where the distance shows up. It happens inside every head of every layer, not once at the input."
+/>
 
 ## Go deeper
 

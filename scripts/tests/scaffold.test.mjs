@@ -106,6 +106,11 @@ test('scaffolds the web side as a draft: a plain piece, or a scene for a star le
       ]);
       assert.equal(/<Scene\b/.test(component), scene, `${piece}: wrong kind of piece`);
       assert.ok(component.includes(`const LESSON = '${id}';`));
+      // Every lesson owes a hands-on exercise and questions for the module test: start with both.
+      assert.match(page, /<Predict\n {2}client:visible/);
+      const questions = readFileSync(path.join(out, 'web/src/lessons', id, 'questions.ts'), 'utf8');
+      assert.match(questions, /defineQuestions\(\[/);
+      assert.match(questions, /TODO\(scaffold\)/);
     }
   } finally {
     rmSync(out, { recursive: true, force: true });

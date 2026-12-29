@@ -122,6 +122,9 @@ def build_training_example(
     The loss is still next-token prediction over the whole stream, but every label outside the
     assistant's turns is replaced by ``IGNORE``. The model reads the system and user text; it is
     only graded on what the assistant says, including the token that ends its turn.
+
+    Each label sits at its own token's position, as `transformers` expects: it shifts them by one
+    itself. In a loop of your own, compare ``logits[:-1]`` with ``labels[1:]``.
     """
     mask = assistant_mask(roles, parts)
     labels = [token if keep else IGNORE for token, keep in zip(token_ids, mask)]

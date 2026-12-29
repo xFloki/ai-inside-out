@@ -77,7 +77,8 @@ Three things to notice:
 - **The value of the start is 4.30, and you can check it by hand.** The big chest is nine moves
   away, so its 10 points are discounted eight times: 10 · 0.9⁸ = 4.30.
 - **Without random moves the agent settles for less.** Of 60 agents that never explore, 6 end up at
-  the big chest. The other 54 found the small one first and never looked further.
+  the big chest. 33 of the other 54 opened it at least once, but they keep
+  the chest whose trail of values reached the start first, and the small one is nearer.
 - **Random moves have to fade.** Agents that always move at random learn the route perfectly and
   earn almost nothing. When the share of random moves fades from 100% to 0%, all 60 learn the route
   and earn 10 points a game by the end.
@@ -91,3 +92,5 @@ Three things to notice:
   [doi:10.1007/BF00992698](https://www.doi.org/10.1007/BF00992698). The proof of convergence.
 - Google Research, [_From Pixels to Actions_](https://research.google/blog/from-pixels-to-actions-human-level-control-through-deep-reinforcement-learning/)
   (2015). The deep Q-network that played 49 Atari games.
+- Jack Clark and Dario Amodei, [_Faulty Reward Functions in the Wild_](https://openai.com/index/faulty-reward-functions/),
+  OpenAI (2016). The boat that preferred going in circles.

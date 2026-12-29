@@ -36,6 +36,7 @@ const M06 = 'm06_working_with_llms';
 const M07 = 'm07_rag';
 const M08 = 'm08_agents';
 const M09 = 'm09_generative_media';
+const M12 = 'm12_production_and_responsibility';
 
 const entries = {
   // ── Learning from data ────────────────────────────────────
@@ -818,6 +819,72 @@ const entries = {
       'Making an image follow its prompt more closely by exaggerating the difference between the prediction with the prompt and the one without it.',
     lesson: `${M09}/l04_latent_diffusion`,
     aka: ['CFG'],
+  },
+  latency: {
+    term: 'Latency',
+    short: 'How long one request takes, from the question to the last word of the answer.',
+    lesson: `${M12}/l01_serving`,
+  },
+  throughput: {
+    term: 'Throughput',
+    short:
+      'How much work a server finishes per second, summed over everyone: for a language model, tokens per second.',
+    lesson: `${M12}/l01_serving`,
+  },
+  'time-to-first-token': {
+    term: 'Time to first token',
+    short:
+      'How long a person waits before the answer starts to appear: the time in the queue plus the time to read the prompt.',
+    lesson: `${M12}/l01_serving`,
+    aka: ['TTFT'],
+  },
+  prefill: {
+    term: 'Prefill',
+    short:
+      'The first pass of a model over a prompt: it reads all its tokens at once, fills the KV cache and produces the first token of the answer.',
+    lesson: `${M12}/l01_serving`,
+  },
+  'continuous-batching': {
+    term: 'Continuous batching',
+    short:
+      'Letting requests join and leave a running batch between two tokens, so that a freed place is used at once.',
+    lesson: `${M12}/l01_serving`,
+    aka: ['iteration-level scheduling', 'in-flight batching'],
+  },
+  trace: {
+    term: 'Trace',
+    short: 'The record of everything one request did: a tree of timed spans.',
+    lesson: `${M12}/l02_observability_and_guardrails`,
+  },
+  span: {
+    term: 'Span',
+    short:
+      'One timed operation inside a trace: a model call, a search, a tool. It has a start, an end, a parent and attributes.',
+    lesson: `${M12}/l02_observability_and_guardrails`,
+  },
+  jailbreak: {
+    term: 'Jailbreak',
+    short:
+      'A message from the user that gets a model to do what its instructions or its training say it should refuse.',
+    lesson: `${M12}/l03_security`,
+  },
+  'data-poisoning': {
+    term: 'Data poisoning',
+    short:
+      'Planting examples in training data, or documents in an index, so that the system later behaves as the attacker wants.',
+    lesson: `${M12}/l03_security`,
+  },
+  'red-teaming': {
+    term: 'Red teaming',
+    short:
+      'Attacking your own system on purpose, in a systematic way, to find what breaks before someone else does.',
+    lesson: `${M12}/l03_security`,
+  },
+  alignment: {
+    term: 'Alignment',
+    short:
+      'Getting a system to pursue what people actually want from it, also in situations nobody wrote down.',
+    lesson: `${M12}/l04_limits_and_safety`,
   },
 } satisfies Record<string, GlossaryEntry>;
 

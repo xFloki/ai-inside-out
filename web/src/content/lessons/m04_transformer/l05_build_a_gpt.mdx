@@ -18,9 +18,8 @@ import Anatomy from '@lessons/m04_transformer/l05_build_a_gpt/Anatomy.svelte';
 
 Can 826,368 numbers learn to write? The model below is a real GPT, small enough to run in this
 page. It was trained for 38 minutes on 4 CPU cores, on the plays of Shakespeare, one character at a
-time. Nothing
-is recorded: your browser computes every character as you watch, and you can open the model at
-any of them.
+time. Nothing is recorded: your browser computes every character as you watch, and you can open the
+model at any of them.
 
 <GptLab client:visible />
 
@@ -34,7 +33,7 @@ over and over.
 
 The model only ever answers one question: given the text so far, which character comes next? Its
 answer is not a character. It is a probability for each of the 65 characters it knows (the
-letters, a few punctuation marks, the space and the line break).
+letters, a few punctuation marks, one digit, the space and the line break).
 
 Sometimes the answer is nearly certain. After `thou ar`, the trained model gives `t` a
 probability of 99.7%. Sometimes it is open. After `ROMEO:` and a line break, a speech can start
@@ -53,11 +52,11 @@ answered at once. Each answer is scored by the <Term id="loss">loss</Term>, whic
 surprised the model was by the character that really came next.
 Then <Term id="gradient-descent">gradient descent</Term> turns all 826,368 parameters a little so that it
 is less surprised next time. Nobody tells the model what a word is, or that names are followed by a
-colon. Everything you see it do comes from that one pressure.
+colon.
 
 ## Inside: from characters to probabilities and back
 
-Every part was built in the earlier lessons of this module. Here they become one function.
+Every part comes from an earlier lesson. Here they become one function.
 
 **In.** Each character becomes its id (`R` is 30, `O` is 27) and each id picks a row of `wte`, the
 token <Term id="embedding">embedding</Term> table. The position picks a row of a second table,
@@ -125,8 +124,8 @@ same prompt, written with the same random choices and at temperature 0.8, at 9 m
 <TrainingStory client:visible />
 
 The order in which things appear is the order of how easy they are to predict. First comes how
-often each character occurs (step 25: spaces and line breaks arrive at a believable rate, between
-letters that are still random). Then the shape of a play
+often each character occurs (step 25: spaces, line breaks and common letters such as `e` are already
+more likely, but their order is still random). Then the shape of a play
 (step 100: capital letters and a colon at the start of a line). Then syllables you could
 pronounce (step 500: "wit wick sere"). From step 1,000 on, most words are real and speakers have
 names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and
@@ -143,8 +142,8 @@ Block 1 has a head that puts 100% of its attention on the character just before 
 puts 99% on the one before that. Together with head 1 they hand every position its last three
 characters: the model has built its own window of recent letters. In block 2, head 4 spends 66%
 of its attention on line breaks, which are only 4.2% of the text. A line break tells it whether
-it is inside a speaker's name or inside a speech. The heads of blocks 3 and 4 spread their
-attention widely and have no simple description.
+it is inside a speaker's name or inside a speech. The heads of blocks 3 and 4 have no simple
+description.
 
 The bars on the right read the stream early, as the lab does in its "if it stopped here" column.
 With the embedding alone the guess is right 10% of the time. After 4 blocks it is right 57% of
@@ -163,7 +162,9 @@ The model is one class. The forward pass is the three steps above, in the same o
 />
 
 Training repeats one short loop 8,000 times. Each step draws 32 windows of 128 characters, so the
-loss is an average over 4,096 predictions.
+loss is an average over 4,096 predictions. The learning rate
+rises for 100 steps and then falls, and clipping limits how far one batch can move the parameters.
+During training, `dropout` sets random values to zero so the model does not lean on any one.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l05_build_a_gpt/train.py"
@@ -180,9 +181,8 @@ more than its last 128 characters.
   title="Writing, one token at a time"
 />
 
-The folder also holds `inference.py`, the same forward pass in plain NumPy with every
-intermediate value kept, and the browser runs a TypeScript port of it. A test compares the three
-on the same input.
+`inference.py` is the same forward pass in plain NumPy, and the browser runs a TypeScript port of
+it. A test compares the three.
 
 With real libraries you would not write the model class. Our five numbers are a valid
 configuration of the GPT-2 class in Hugging Face Transformers. `with_transformers.py` copies our
@@ -194,15 +194,16 @@ trained parameters into it and gets the same logits, to within 0.00001.
   title="The same model as a GPT-2 configuration"
 />
 
-GPT-2 small is this code with larger numbers: 12 blocks, 12 heads, vectors of 768 numbers, a
-vocabulary of 50,257 tokens and 124 million parameters.
+GPT-2 small is this code with larger numbers (12 blocks, 12 heads, vectors of 768 numbers, 50,257
+tokens, a context of 1,024) and one change: its output matrix is the token embedding table, used a
+second time. That makes 124 million parameters.
 
 ## Pitfalls
 
 <Callout kind="pitfall" title="It sounds like Shakespeare, so it understands Shakespeare">
-  It gets the next character right 57% of the time, which is enough for real words and the rhythm of
-  a play. Read a full sample: the sentences mean nothing. Fluency is what next-token prediction buys
-  first.
+  So can 826,368 numbers learn to write? They learn the spelling, the layout and the rhythm of a
+  play, with the next character right 57% of the time. Read a full sample, though: the sentences
+  mean nothing. Fluency is what next-token prediction buys first.
 </Callout>
 
 <Callout kind="pitfall" title="Judging the model by its training loss">
@@ -218,8 +219,8 @@ vocabulary of 50,257 tokens and 124 million parameters.
 </Callout>
 
 <Callout kind="note" title="The model in this page is rounded">
-  The page loads each parameter as one byte (int8) instead of four, 0.8 MB per checkpoint. On the
-  same unseen windows the loss is 1.448 before and after rounding.
+  The page loads each parameter as one byte (int8) instead of four. On 64 windows of unseen text the
+  loss is 1.448 before and after rounding.
 </Callout>
 
 ## Check yourself

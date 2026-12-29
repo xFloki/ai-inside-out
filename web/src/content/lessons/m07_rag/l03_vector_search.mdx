@@ -6,7 +6,7 @@ order: 3
 block: B05
 level: core
 prerequisites: ['m07_rag/l01_rag_from_scratch']
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -109,7 +109,7 @@ The 300 points are randomly generated in two dimensions, so what you see is the 
 
 ## Inside: three ways to avoid measuring everything
 
-Two measures are used throughout. **Cost** is the number of distance computations per query, which is the same on every machine. **Recall@k** is the fraction of the true $k$ nearest neighbors that the index returned: 1 means nothing was missed. The benchmark uses $k = 10$ and 200 queries. Its baseline is **brute force**, which compares the query with all $N$ vectors and is always right.
+Two measures are used throughout. **Cost** is the number of distance computations per query, which is the same on every machine. **Recall@k** is the fraction of the true $k$ nearest neighbors that the index returned: 1 means nothing was missed. (The chunking lesson used the name for whether the evidence was found. Here it only asks whether the index agrees with an exact search.) The benchmark uses $k = 10$ and 200 queries. Its baseline is **brute force**, which compares the query with all $N$ vectors and is always right.
 
 <Spread align="center">
 In the scene, distance is the plain straight-line distance. The code compares _squared_ distances, which puts the points in the same order and saves a square root per comparison. The embeddings of the earlier lessons have length 1, and then the nearest vector by distance is the one with the highest <Term id="cosine-similarity">cosine similarity</Term>.
@@ -146,7 +146,7 @@ HNSW (hierarchical navigable small world) links every vector to a few near neigh
 
 <Walkthrough label="How the graph is built">
 <WalkStep title="Draw a top layer at random">
-$u$ is a random number between 0 and 1. $M$ is the most links a new point gets on each layer; on layer 0, where the final search happens, a point may collect up to $2M$. The formula makes each layer about $M$ times smaller than the one below it.
+$\ell$ is the highest layer the point appears on, and $u$ is a random number between 0 and 1. With $M = 16$, $u = 0.5$ gives layer 0 and $u = 0.01$ gives layer 1. $M$ is the most links a new point gets on each layer; on layer 0, where the final search happens, a point may collect up to $2M$. The formula makes each layer about $M$ times smaller than the one below it.
 
 <Fragment slot="visual">
   <Formula
@@ -222,7 +222,7 @@ Codes are blurry. At 32 bytes the recall is 0.601. The standard repair is to **r
 
 ## Code
 
-The heart of HNSW is the search of one layer. It uses two heaps (a heap always hands you its smallest item first): `candidates` hands over the nearest unexpanded node, `results` exposes the worst kept one. Write the bet yourself.
+The heart of HNSW is the search of one layer. It uses two heaps (a heap always hands you its smallest item first): `candidates` hands over the nearest unexpanded node, `results` stores _negated_ distances, so its smallest item is the farthest kept node, the worst one. Write the bet yourself.
 
 <FillCode
   client:visible
@@ -276,7 +276,7 @@ FAISS and hnswlib are two widely used open-source libraries. Both take the param
   title="HNSW, and IVF combined with PQ, in FAISS"
 />
 
-The string `IVF32,PQ8x6` combines two ideas: 32 cells to pick from, and codes of 8 pieces with 6 bits each to make scanning a cell cheap. On 3,000 clustered test vectors, with 8 cells probed and no reranking, its recall@10 is 0.540. HNSW with $M = 16$ and `ef` 50 reaches 0.941 from scratch, 0.937 in FAISS and about 0.945 in hnswlib. The libraries are not more accurate, only much faster per distance. Install them with `uv pip install faiss-cpu hnswlib` to run `with_libraries.py` in full.
+The string `IVF32,PQ8x6` combines two ideas: 32 cells to pick from, and codes of 8 pieces with 6 bits each to make scanning a cell cheap. On 3,000 clustered test vectors, with 8 cells probed and no reranking, its recall@10 is 0.617. HNSW with $M = 16$ and a low `ef` of 12 reaches 0.956 from scratch, 0.952 in FAISS and about 0.954 in hnswlib. The libraries are not more accurate, only much faster per distance. Install them with `uv pip install faiss-cpu hnswlib` to run `with_libraries.py` in full.
 
 ## Pitfalls
 
