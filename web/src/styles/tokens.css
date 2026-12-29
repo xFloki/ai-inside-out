@@ -35,7 +35,8 @@
   --inst-ink-3: #71828a;
   --inst-grid: rgb(150 195 205 / 0.07);
   --inst-grid-strong: rgb(150 195 205 / 0.16);
-  --inst-shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -28px rgb(14 21 25 / 0.7),
+  --inst-shadow:
+    0 1px 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -28px rgb(14 21 25 / 0.7),
     0 2px 6px rgb(14 21 25 / 0.18);
 
   /* ── Data palette on an instrument (luminous) ────────────
@@ -87,7 +88,8 @@
 
   /* ── Type ──────────────────────────────────────────────── */
   --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-body:
+    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Scale: 1.2 minor third on a 18px body, snapped to the classical sizes. */
@@ -152,7 +154,8 @@
   --inst-panel: #121a1f;
   --inst-raised: #1b272e;
   --inst-edge: #3a4a53;
-  --inst-shadow: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 0 0 1px rgb(0 0 0 / 0.6),
+  --inst-shadow:
+    0 1px 0 rgb(255 255 255 / 0.08) inset, 0 0 0 1px rgb(0 0 0 / 0.6),
     0 28px 56px -28px rgb(0 0 0 / 0.9);
 
   --c-token: var(--lum-token);
