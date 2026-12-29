@@ -1,6 +1,7 @@
 <!--
   BeTheJudge: eight answers, each next to the excerpt that should support it. The learner
-  gives a verdict, then sees the verdict of the judge model on the same pair.
+  gives a verdict, then sees the verdict of the judge model, which also read the other
+  excerpts of the prompt.
 
     <BeTheJudge client:visible />
 -->
@@ -55,6 +56,7 @@
   prompt="Read the excerpt, then the answer. Does the excerpt say it? Decide, and compare with the model."
   source="lessons/m07_rag/l06_evaluating_rag/judge.py"
   onreset={reset}
+  grid={false}
 >
   {#if failed}
     <p class="status">{failed}</p>
@@ -88,7 +90,7 @@
       </div>
       <div class="pair">
         <div>
-          <p class="tag">excerpt from the handbook</p>
+          <p class="tag">the excerpt with the evidence</p>
           <p class="text is-excerpt">{item.excerpt}</p>
         </div>
         <div>
@@ -105,7 +107,8 @@
             You said <strong>{word(mine)}</strong>. The judge model said
             <strong>{word(item.judge)}</strong>. The right verdict is
             <strong>{word(item.supported)}</strong>{#if item.judge !== item.supported}, so the judge
-              got this one wrong{/if}.
+              got this one wrong{/if}. (In most rounds it also read two more excerpts, without
+            evidence.)
           </p>
           {#if judged === items.length}
             <p class="note">
@@ -119,8 +122,12 @@
   {/if}
 
   {#snippet readout()}
-    <Readout label="Right verdicts, you" value={`${myRight} of ${judged}`} large />
-    <Readout label="Right verdicts, judge model" value={`${judgeRight} of ${judged}`} kind="prob" />
+    <Readout label="Right verdicts, you" value={judged ? `${myRight} of ${judged}` : '–'} large />
+    <Readout
+      label="Right verdicts, judge model"
+      value={judged ? `${judgeRight} of ${judged}` : '–'}
+      kind="prob"
+    />
   {/snippet}
 
   {#snippet controls()}
@@ -214,8 +221,8 @@
     color: var(--text);
   }
   .text.is-answer {
-    border-left-color: var(--c-prob);
-    background: color-mix(in oklab, var(--c-prob) 10%, transparent);
+    border-left-color: var(--line-strong);
+    background: none;
   }
   .verdict {
     min-height: 4.8em;

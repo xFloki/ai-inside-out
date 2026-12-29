@@ -24,7 +24,7 @@ Each column in the grids is one question, and its three cells answer three yes-o
 
 ## The idea in one sentence
 
-A <Term id="rag">RAG</Term> system is two machines in a row, so you score each one separately: did the search put the evidence in the <Term id="prompt">prompt</Term>, does the answer stick to the prompt, and is the answer right?
+A <Term id="rag">RAG</Term> system is two machines in a row, so score each one: did the search put the evidence in the <Term id="prompt">prompt</Term>, does the answer stick to it, and is it right?
 
 ## Intuition
 
@@ -63,41 +63,43 @@ $$
 \text{MRR} = \frac{1}{|Q|} \sum_{q \in Q} \frac{1}{\text{rank}_q}
 $$
 
+It reads the first 10 results, not only the $k$ that fit in the prompt, so it does not change with $k$.
+
 **Faithfulness** is the share of the answer's sentences that the prompt supports. It never looks at the right answer. Its opposite is <Term id="hallucination">hallucination</Term>: a sentence with nothing behind it. **Groundedness** often names the same idea. Here it is the cheap version, the share of the answer's words that also occur in the prompt.
 
 **Correctness** compares the answer with a reference written by a person. For this test set the check is a list of key facts per question: the answer about dinner must contain "19:00" or "7 pm".
 
 ### Five systems, 48 questions
 
-The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once.
+The questions are about the Skerra Station handbook, cut into 209 chunks. The handbook answers 46 of them. The other two have no answer, and the right reply is "The handbook does not say." The model is Qwen3-1.7B, recorded once. MiniLM is the embedding search from lesson 1. Word match only counts shared words. It is weak on purpose, and much weaker than BM25.
 
 | System            | recall@k | MRR  | faithful | correct |
 | ----------------- | -------- | ---- | -------- | ------- |
 | Closed book       | none     | none | 0%       | 4%      |
-| Word match, k = 3 | 37%      | 0.27 | 100%     | 35%     |
-| MiniLM, k = 1     | 70%      | 0.78 | 100%     | 61%     |
-| MiniLM, k = 3     | 83%      | 0.78 | 100%     | 76%     |
-| MiniLM, k = 5     | 89%      | 0.78 | 100%     | 85%     |
+| Word match, k = 3 | 37%      | 0.27 | 100%     | 35%     |
+| MiniLM, k = 1     | 70%      | 0.78 | 100%     | 61%     |
+| MiniLM, k = 3     | 83%      | 0.78 | 100%     | 76%     |
+| MiniLM, k = 5     | 89%      | 0.78 | 100%     | 85%     |
 
-Closed book means no search: the model answers from memory, and it has never seen this handbook. It invents a wireless password and 12 penguins.
+Closed book means no search: the model answers from memory, and it has never seen this handbook. It invents a wireless password and 12 penguins. It was not told that it may decline, and without a prompt to stick to, its faithfulness is 0 by definition.
 
-Now you can answer the opening question. With $k = 3$, 11 of the 46 answers are wrong. In 8 of them the evidence never reached the prompt, and in 3 the model had it and still failed. The boat trip is one of the 8: its evidence sits at rank 10. A better prompt would not help. A better search, or a larger $k$, would. Going from 3 to 5 chunks turns 8 losses in retrieval into 5.
+Now you can answer the opening question. With $k = 3$, 11 of the 46 answers are wrong. In 8 of them the evidence never reached the prompt, and in 3 the model had it and still failed. The boat trip is one of the 8: its evidence sits at rank 10. A better prompt would not help. A better search would. Going from 3 to 5 chunks turns 8 losses in retrieval into 5.
 
 ### Faithful does not mean right
 
-Ask "How is electricity kept for the hours of darkness?" with $k = 3$. The model answers that it is generated on site, mostly from sunlight. The prompt says so, and the answer is faithful. It is also wrong, because the question is about storage and the evidence, the battery bank, was at rank 4.
+Ask "How is electricity kept for the hours of darkness?" with $k = 1$. The model answers: "Each room has a heat pump radiator, which the system turns down to 18 degrees at night to save electricity." It copied that from the prompt, so it is perfectly faithful. It is also wrong. The question is about the battery bank, and that chunk was at rank 4.
 
 The reverse trap is worse. "The handbook does not say" claims nothing, so it counts as faithful. The word-match system says it for 28 of the 46 questions that do have an answer, and scores 100%. Never read faithfulness without correctness next to it.
 
 ### Who judges the judge?
 
-Faithfulness and free-text correctness are usually scored by a second language model, the **judge**. Here the judge is the same small model, and it found all 126 sentences of the four RAG systems supported. A score that never moves deserves a test.
+Faithfulness and free-text correctness are usually scored by a second language model, the **judge**. Here the judge is the same small model, and it found all 126 sentences of the four RAG systems supported. It even accepted "One year." next to an excerpt that says two years. A score that never moves deserves a test.
 
-So give the judge answers you know are wrong. The closed-book inventions are perfect for that: put each one next to excerpts that hold the real answer, and count how often the judge objects. It catches 24 of 36. Try it yourself.
+So give the judge answers you know are wrong. The closed-book inventions are perfect for that: put each one next to excerpts that hold the real answer, and count how often the judge objects. It catches 24 of 35. Try it yourself.
 
 <BeTheJudge client:visible />
 
-The judge misses "up to 20 kilograms of baggage" next to an excerpt that says 30. As a judge of correctness it accepts 13 of the 44 wrong closed-book answers, including dinner at 6:00 PM when the reference says 19:00. So the 100% in the table means "this judge found nothing", which is weaker than "nothing is there". A larger judge does better, and you check it the same way.
+The judge misses "up to 20 kilograms of baggage" next to an excerpt that says 30. As a judge of correctness it accepts 13 of the 44 wrong closed-book answers, including dinner at 6:00 PM when the reference says 19:00. So the 100% in the table means "this judge found nothing", which is weaker than "nothing is there". A larger judge may do better. Test it the same way.
 
 ## Code
 
@@ -173,6 +175,24 @@ scikit-learn has both retrieval metrics under other names. With one relevant chu
 
 <Quiz
   client:visible
+  id="m07-l06-k5"
+  question="In the first piece, keep the boat trip question and switch to MiniLM, k = 5. Is it answered now?"
+  options={[
+    'Yes: two more chunks are enough',
+    'No: the evidence is at rank 10, so it is still outside the prompt',
+    'No: the evidence is in the prompt, but the model ignores it',
+  ]}
+  answer={1}
+  explain="A larger k rescues only the questions whose evidence sits just below the cut. For this one you need a better ranking, for example the hybrid search of lesson 4."
+  explanations={[
+    'Look at the diagnosis line under the question.',
+    '',
+    'None of the 5 chunks is marked as evidence.',
+  ]}
+/>
+
+<Quiz
+  client:visible
   id="m07-l06-abstain"
   question="A system replies “The handbook does not say.” to every question. What does it score on this test set?"
   options={[
@@ -191,7 +211,7 @@ scikit-learn has both retrieval metrics under other names. With one relevant chu
 
 <Exercise title="Write a stricter judge" difficulty="practice">
   The judge accepts a wrong number when the topic matches. Change `SUPPORT_PROMPT` in `judge.py` so
-  that it catches more than 24 of the 36 invented answers, and still accepts the real ones. New
+  that it catches more than 24 of the 35 invented answers, and still accepts the real ones. New
   prompts are not in the recording, so run `record.py` again with a live model, as the README
   explains: only the prompts you changed are sent.
 
@@ -202,7 +222,7 @@ scikit-learn has both retrieval metrics under other names. With one relevant chu
 
   <Fragment slot="solution">
     There is no single right prompt. What matters is that you measure both sides: planted answers
-    caught, and real answers still accepted. A judge that always says NO catches 36 of 36 and is
+    caught, and real answers still accepted. A judge that always says NO catches 35 of 35 and is
     useless.
   </Fragment>
 </Exercise>

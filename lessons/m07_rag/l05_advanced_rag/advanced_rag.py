@@ -111,7 +111,7 @@ def contextual_texts(chunks: list[Chunk], documents: list[Document], llm: LLM) -
 # endregion
 
 
-# region: multi_hop
+# region: follow_up_prompt
 FOLLOW_UP_PROMPT = """You help a search system answer questions from a handbook. You see a question \
 and the notes found so far. Decide what to search for next.
 
@@ -135,8 +135,10 @@ Question: {question}
 Notes:
 {notes}
 Next search:"""
+# endregion
 
 
+# region: multi_hop
 def multi_hop(question: str, index: Index, llm: LLM, k: int = K, k_first: int = 3) -> Retrieval:
     """Search, let the model read the results and ask for what is missing, search again."""
     first = index.search(question, k)

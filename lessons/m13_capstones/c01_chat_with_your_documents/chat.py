@@ -91,8 +91,8 @@ def cited_sources(answer: str, n_sources: int) -> list[int]:
     return sorted({n for n in numbers if 1 <= n <= n_sources})
 
 
-def uncited_sentences(answer: str) -> list[str]:
-    """Sentences that state something without pointing at a source."""
+def uncited_sentences(answer: str, n_sources: int) -> list[str]:
+    """Sentences that state something without pointing at a source that exists."""
     if answer.strip() == NOT_FOUND:
         return []
     sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer.strip())
@@ -103,7 +103,7 @@ def uncited_sentences(answer: str) -> list[str]:
             merged[-1] += " " + sentence.strip()
         else:
             merged.append(sentence)
-    return [s for s in merged if s and not re.search(r"\[\d+\]", s)]
+    return [s for s in merged if s and not cited_sources(s, n_sources)]
 
 
 # endregion
@@ -147,7 +147,7 @@ class ChatSession:
             prompt,
             answer,
             cited_sources(answer, len(sources)),
-            uncited_sentences(answer),
+            uncited_sentences(answer, len(sources)),
             estimate_tokens(SYSTEM) + estimate_tokens(prompt),
         )
 

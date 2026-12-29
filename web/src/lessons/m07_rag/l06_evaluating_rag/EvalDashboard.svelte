@@ -22,6 +22,11 @@
     type EvalData,
   } from './evaluation';
 
+  const ROW_SHORT = {
+    retrieved: 'in prompt',
+    faithful: 'supported',
+    correct: 'correct',
+  } as const;
   const FIRST_SYSTEM = 'dense_k3';
   const FIRST_QUESTION = 'q13';
 
@@ -76,6 +81,7 @@
   prompt="This question is lost in retrieval. Find one that is lost in generation, then switch to Closed book and watch the middle row."
   source="lessons/m07_rag/l06_evaluating_rag/evaluating_rag.py"
   onreset={reset}
+  grid={false}
 >
   {#if failed}
     <p class="status">{failed}</p>
@@ -83,6 +89,11 @@
     <p class="status">Loading…</p>
   {:else}
     <div class="dash">
+      <Segmented
+        label="System"
+        bind:value={systemId}
+        options={data.systems.map((s) => ({ value: s.id, label: s.label }))}
+      />
       <div class="split" aria-label="Where the answerable questions end up">
         <p class="split-title">
           {answerable} answerable questions on “{system.label}”
@@ -107,9 +118,9 @@
           {/if}
         </div>
         <p class="key">
-          <span class="swatch is-correct"></span> correct
-          <span class="swatch is-retrieval"></span> lost in retrieval
-          <span class="swatch is-generation"></span> lost in generation
+          <span class="item"><span class="swatch is-correct"></span> correct</span>
+          <span class="item"><span class="swatch is-retrieval"></span> lost in retrieval</span>
+          <span class="item"><span class="swatch is-generation"></span> lost in generation</span>
         </p>
       </div>
 
@@ -120,6 +131,7 @@
             <p class="group-title">{KIND_LABEL[kind]} <span class="dim">({group.length})</span></p>
             <div class="grid" style:--cols={group.length}>
               {#each ROWS as row (row.id)}
+                <span class="row-label">{ROW_SHORT[row.id]}</span>
                 {#each group as q (q.id)}
                   {@const r = byQuestion.get(q.id)}
                   {@const state = r ? cellState(row.id, r, q, system.k) : 'na'}
@@ -138,9 +150,9 @@
           </div>
         {/each}
         <p class="key rows">
-          {#each ROWS as row, i (row.id)}
-            <span>row {i + 1}: {row.label}</span>
-          {/each}
+          <span class="item"><span class="cell is-static is-correct is-full"></span> yes</span>
+          <span class="item"><span class="cell is-static"></span> no</span>
+          <span class="item"><span class="cell is-static is-na"></span> does not apply</span>
         </p>
       </div>
 
@@ -233,9 +245,8 @@
           label="Recall at k for the MiniLM retriever and the word-match retriever"
           series={curves}
           xLabel="k"
-          yLabel="recall@k"
           yDomain={[0, 1]}
-          xDomain={[1, data.k_max]}
+          xDomain={[0.8, data.k_max]}
           height={200}
           showPoints
           cursor={system.k > 0 ? system.k : null}
@@ -262,16 +273,6 @@
       />
     {/if}
   {/snippet}
-
-  {#snippet controls()}
-    {#if data}
-      <Segmented
-        label="System"
-        bind:value={systemId}
-        options={data.systems.map((s) => ({ value: s.id, label: s.label }))}
-      />
-    {/if}
-  {/snippet}
 </Piece>
 
 <style>
@@ -283,6 +284,7 @@
   }
   .dash {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);
     min-width: 0;
   }
@@ -319,7 +321,11 @@
   }
   .seg.is-retrieval,
   .swatch.is-retrieval {
-    background: var(--c-attention);
+    border: 2px solid var(--c-grad);
+    background: color-mix(in oklab, var(--c-grad) 25%, transparent);
+  }
+  .seg.is-retrieval {
+    color: var(--text);
   }
   .seg.is-generation,
   .swatch.is-generation {
@@ -329,16 +335,21 @@
     margin: var(--sp-1) 0 0;
     font-size: var(--fs-00);
     color: var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-3);
+  }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    white-space: nowrap;
   }
   .swatch {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
     border-radius: 2px;
-    margin-left: var(--sp-2);
-  }
-  .swatch:first-child {
-    margin-left: 0;
   }
 
   .overview {
@@ -351,15 +362,27 @@
   }
   .group {
     min-width: 0;
+    max-width: 100%;
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 11px);
-    gap: 2px;
+    grid-template-columns: max-content repeat(var(--cols), minmax(0, 11px));
+    align-items: center;
+    gap: 3px;
+  }
+  .row-label {
+    padding-right: var(--sp-1);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--text-2);
+  }
+  .cell.is-static {
+    width: 11px;
+    cursor: default;
   }
   .cell {
     display: block;
-    width: 11px;
+    width: 100%;
     height: 11px;
     padding: 0;
     border: 1px solid var(--line-strong);
@@ -430,8 +453,8 @@
     background: color-mix(in oklab, var(--c-prob) 10%, transparent);
   }
   .diagnosis.is-retrieval {
-    border-left-color: var(--c-attention);
-    background: color-mix(in oklab, var(--c-attention) 10%, transparent);
+    border-left: 3px dashed var(--c-grad);
+    background: color-mix(in oklab, var(--c-grad) 10%, transparent);
   }
   .diagnosis.is-generation {
     border-left-color: var(--c-grad);
@@ -492,8 +515,7 @@
   .answer {
     margin: 0 0 var(--sp-3);
     padding: var(--sp-2) var(--sp-3);
-    border-left: 3px solid var(--c-prob);
-    background: color-mix(in oklab, var(--c-prob) 10%, transparent);
+    border-left: 3px solid var(--line-strong);
     color: var(--text);
   }
   .answer.is-reference {

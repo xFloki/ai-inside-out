@@ -73,6 +73,11 @@
     {@const found = foundCount(run)}
     {@const baseFound = foundCount(baseRun)}
     <div class="explorer">
+      <Segmented
+        label="Pattern"
+        bind:value={pattern}
+        options={PATTERNS.map((p) => ({ value: p.id, label: p.label }))}
+      />
       <FlowDiagram
         label={`The RAG pipeline with the pattern "${info.label}"`}
         nodes={flow.nodes}
@@ -91,6 +96,7 @@
             <p class="group-title">{KIND_LABEL[kind]} <span class="dim">({group.length})</span></p>
             <div class="grid" style:--cols={group.length}>
               {#each PATTERNS as p (p.id)}
+                <span class="row-label" class:is-row={p.id === pattern}>{p.label}</span>
                 {#each group as q (q.id)}
                   {@const cell = data.runs[p.id][q.id]}
                   <button
@@ -101,7 +107,6 @@
                     class:is-part={!cell.hit && cell.found.some(Boolean)}
                     class:is-row={p.id === pattern}
                     class:is-current={p.id === pattern && q.id === questionId}
-                    class:is-col={q.id === questionId}
                     title={`${p.label}: ${q.question}`}
                     aria-label={`${p.label}, ${q.question}: ${cell.hit ? 'evidence found' : 'evidence missed'}`}
                     onclick={() => pick(q.id, p.id)}
@@ -113,9 +118,8 @@
         {/each}
         <p class="key">
           <span class="cell is-hit is-static"></span> all evidence in the top 5
-          <span class="cell is-part is-static"></span> one of two pages
+          <span class="cell is-part is-static"></span> one of two
           <span class="cell is-static"></span> missed
-          <span class="dim">· rows: {PATTERNS.map((p) => p.label).join(', ')}</span>
         </p>
       </div>
 
@@ -177,10 +181,16 @@
                     </span>
                   {/if}
                 </p>
+                {#if pattern === 'contextual'}
+                  <p class="text context">
+                    <span class="tag">added by the model:</span>
+                    {chunk.context}{#if !/[.!?]$/.test(chunk.context)}… <span class="tag">
+                        (reply cut off at the length limit)
+                      </span>{/if}
+                  </p>
+                {/if}
                 <p class="text">
-                  {#if pattern === 'contextual'}<span class="context">
-                      {chunk.context}
-                    </span>{' '}{/if}{parts.before}{#if parts.quote}<mark>
+                  {parts.before}{#if parts.quote}<mark>
                       {parts.quote}
                     </mark>{/if}{parts.after}
                 </p>
@@ -210,25 +220,17 @@
         large
       />
       <Readout
-        label={`${info.label}, ${KIND_LABEL[question.kind]}`}
+        label={`${info.label}, ${KIND_LABEL[question.kind]} questions`}
         value={count(data.summary[pattern][question.kind])}
       />
       {#if pattern !== 'baseline'}
         <Readout label="Basic, all questions" value={count(data.summary.baseline.all)} />
         <Readout
-          label={`Basic, ${KIND_LABEL[question.kind]}`}
+          label={`Basic, ${KIND_LABEL[question.kind]} questions`}
           value={count(data.summary.baseline[question.kind])}
         />
       {/if}
     {/if}
-  {/snippet}
-
-  {#snippet controls()}
-    <Segmented
-      label="Pattern"
-      bind:value={pattern}
-      options={PATTERNS.map((p) => ({ value: p.id, label: p.label }))}
-    />
   {/snippet}
 </Piece>
 
@@ -241,6 +243,7 @@
   }
   .explorer {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);
     min-width: 0;
   }
@@ -268,6 +271,7 @@
   }
   .group {
     min-width: 0;
+    max-width: 100%;
   }
   .group-title {
     margin: 0 0 var(--sp-1);
@@ -276,19 +280,30 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(var(--cols), 11px);
-    gap: 2px;
+    grid-template-columns: max-content repeat(var(--cols), minmax(0, 11px));
+    align-items: center;
+    gap: 3px;
+  }
+  .row-label {
+    padding-right: var(--sp-1);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--text-3);
+  }
+  .row-label.is-row {
+    color: var(--text);
+    font-weight: 600;
   }
   .cell {
     display: block;
-    width: 11px;
+    width: 100%;
     height: 11px;
     padding: 0;
     border: 1px solid var(--line-strong);
     border-radius: 2px;
     background: none;
     cursor: pointer;
-    opacity: 0.45;
+    opacity: 0.65;
   }
   .cell.is-hit {
     background: var(--c-attention);
@@ -302,15 +317,13 @@
   .cell.is-static {
     opacity: 1;
   }
-  .cell.is-col {
-    box-shadow: 0 0 0 1px var(--text-3);
-  }
   .cell.is-current {
     box-shadow: 0 0 0 2px var(--text);
     opacity: 1;
   }
   .cell.is-static {
     display: inline-block;
+    width: 11px;
     vertical-align: -1px;
     margin-left: var(--sp-2);
     cursor: default;
@@ -378,8 +391,8 @@
     overflow-wrap: anywhere;
   }
   .query-text.is-model {
-    border-left-color: var(--c-tool);
-    background: color-mix(in oklab, var(--c-tool) 12%, transparent);
+    border-left-color: var(--c-prob);
+    background: color-mix(in oklab, var(--c-prob) 12%, transparent);
   }
 
   .results {
@@ -406,7 +419,7 @@
     font-size: var(--fs-00);
     color: var(--text-2);
     padding-top: var(--sp-1);
-    border-top: 1px dashed var(--c-tool);
+    border-top: 1px dashed var(--c-prob);
   }
   .rank {
     color: var(--text-3);
@@ -449,7 +462,7 @@
   }
   .context {
     color: var(--text-2);
-    background: color-mix(in oklab, var(--c-tool) 14%, transparent);
+    background: color-mix(in oklab, var(--c-prob) 14%, transparent);
     border-radius: 2px;
     padding: 0 0.2em;
     font-style: italic;

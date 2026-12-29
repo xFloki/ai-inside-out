@@ -9,6 +9,7 @@
   import { onMount } from 'svelte';
   import { FlowDiagram, Piece, Scene, Segmented, Timeline } from '@kit';
   import { loadData } from '@core/data';
+  import { fmt } from '@core/format';
   import {
     EDGES,
     LESSON,
@@ -22,6 +23,14 @@
     wasRewritten,
     type Conversation,
   } from './chat';
+
+  /** What steps 2 to 5 will show, printed faintly until the scene gets there. */
+  const UPCOMING = [
+    '2 · the question that is searched',
+    '3 · two rankings, fused',
+    '4 · the prompt',
+    '5 · the model’s answer, and the citation check',
+  ];
 
   let data = $state<Conversation | null>(null);
   let failed = $state('');
@@ -55,7 +64,7 @@
   id="chat-replay"
   title="One conversation, opened up"
   data="real"
-  prompt="Step through turn 1, then open turn 2: “Who is that?” cannot be searched as typed."
+  prompt="Step through turn 1, then open turn 2: “And in winter?” cannot be searched as typed."
   source="lessons/m13_capstones/c01_chat_with_your_documents/chat.py"
   onreset={reset}
 >
@@ -81,12 +90,12 @@
 
           <div class="panel">
             {#if turnIndex > 0}
-              <p class="history">
-                Earlier in this conversation:
-                {#each conv.turns.slice(Math.max(0, turnIndex - 2), turnIndex) as earlier, i (i)}
-                  <span class="earlier">“{earlier.message}”</span>
-                {/each}
-              </p>
+              {@const previous = conv.turns[turnIndex - 1]}
+              <div class="history">
+                <p class="tag">just before, in this conversation</p>
+                <p><span class="who">user</span> {previous.message}</p>
+                <p><span class="who">app</span> {previous.answer}</p>
+              </div>
             {/if}
 
             <div class="row">
@@ -122,25 +131,46 @@
                   3 · two rankings of the {conv.n_chunks} chunks, fused: the {turn.hits.length} best go
                   on
                 </p>
-                <div class="rankings">
-                  {#each [{ name: 'by meaning (vectors)', ids: turn.dense }, { name: 'by words (BM25)', ids: turn.keyword }] as ranking (ranking.name)}
-                    <div class="ranking">
-                      <p class="ranking-title">{ranking.name}</p>
-                      <ol>
-                        {#each ranking.ids as id (id)}
-                          {@const chunk = conv.chunks[String(id)]}
-                          {@const n = sourceNumber(turn, id)}
-                          <li class:is-kept={n !== null}>
-                            <span class="place">{chunk.headings}</span>
-                            {#if n !== null}<span class="kept">source {n}</span>{/if}
-                          </li>
-                        {:else}
-                          <li class="none">No chunk shares a word with the question.</li>
-                        {/each}
-                      </ol>
-                    </div>
-                  {/each}
-                </div>
+                {#if step === 2}
+                  <div class="rankings">
+                    {#each [{ name: 'by meaning (vectors)', ids: turn.dense }, { name: 'by words (BM25)', ids: turn.keyword }] as ranking (ranking.name)}
+                      <div class="ranking">
+                        <p class="ranking-title">{ranking.name}</p>
+                        <ol>
+                          {#each ranking.ids as id (id)}
+                            {@const chunk = conv.chunks[String(id)]}
+                            {@const n = sourceNumber(turn, id)}
+                            <li class:is-kept={n !== null}>
+                              <span class="place">{chunk.headings}</span>
+                              {#if n !== null}<span class="kept">source {n}</span>{/if}
+                            </li>
+                          {:else}
+                            <li class="none">No chunk shares a word with the question.</li>
+                          {/each}
+                        </ol>
+                      </div>
+                    {/each}
+                  </div>
+                  <table class="fused">
+                    <thead>
+                      <tr><th>fused</th><th>meaning</th><th>words</th><th>score</th></tr>
+                    </thead>
+                    <tbody>
+                      {#each turn.hits as hit, i (hit.chunk)}
+                        <tr>
+                          <td>source {i + 1}</td>
+                          <td>{hit.dense_rank ?? 'none'}</td>
+                          <td>{hit.bm25_rank ?? 'none'}</td>
+                          <td>{fmt(hit.score, 4)}</td>
+                        </tr>
+                      {/each}
+                    </tbody>
+                  </table>
+                {:else}
+                  <p class="kept-line">
+                    {turn.hits.map((hit) => conv.chunks[String(hit.chunk)].headings).join(' · ')}
+                  </p>
+                {/if}
               </div>
             {/if}
 
@@ -157,7 +187,12 @@
                       <span class="n">[{i + 1}]</span>
                       <span>
                         <span class="place">{sourceName(chunk.source)} · {chunk.headings}</span>
-                        <span class="source-text">{chunk.text}</span>
+                        <span
+                          class="source-text"
+                          class:is-short={step >= 4 && !turn.cited.includes(i + 1)}
+                        >
+                          {chunk.text}
+                        </span>
                       </span>
                     </li>
                   {/each}
@@ -188,6 +223,9 @@
                 </p>
               </div>
             {/if}
+            {#each UPCOMING.slice(step) as next (next)}
+              <p class="tag is-upcoming">{next}</p>
+            {/each}
           </div>
         </div>
       {/snippet}
@@ -222,18 +260,50 @@
     display: grid;
     gap: var(--sp-3);
     min-width: 0;
-    min-height: 16rem;
+    min-height: 18rem;
     align-content: start;
   }
   .history {
+    display: grid;
+    gap: 2px;
+    padding-bottom: var(--sp-2);
+    border-bottom: 1px dashed var(--line);
+  }
+  .history p:not(.tag) {
     margin: 0;
+    font-family: var(--font-body);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .who {
+    display: inline-block;
+    min-width: 3em;
+    font-family: var(--font-mono);
     font-size: var(--fs-00);
     color: var(--text-3);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--sp-2);
   }
-  .earlier {
+  .fused {
+    margin-top: var(--sp-2);
+    width: 100%;
+    max-width: 28rem;
+    border-collapse: collapse;
+    font-size: var(--fs-00);
+    font-variant-numeric: tabular-nums;
+  }
+  .fused th,
+  .fused td {
+    padding: 2px var(--sp-2) 2px 0;
+    text-align: left;
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+  .fused th {
+    color: var(--text-2);
+    font-weight: 400;
+  }
+  .kept-line {
+    margin: 0;
+    font-size: var(--fs-00);
     color: var(--text-2);
   }
   .row {
@@ -246,6 +316,11 @@
     font-size: var(--fs-00);
     color: var(--text-3);
   }
+  .tag.is-upcoming {
+    opacity: 0.6;
+    padding-bottom: var(--sp-2);
+    border-bottom: 1px dashed var(--line);
+  }
   .bubble {
     margin: 0;
     padding: var(--sp-2) var(--sp-3);
@@ -257,8 +332,8 @@
     overflow-wrap: anywhere;
   }
   .bubble.is-model {
-    border-left-color: var(--c-tool);
-    background: color-mix(in oklab, var(--c-tool) 12%, transparent);
+    border-left-color: var(--c-prob);
+    background: color-mix(in oklab, var(--c-prob) 12%, transparent);
   }
   .bubble.is-plain {
     border-left-color: var(--line-strong);
@@ -296,8 +371,8 @@
   }
   .ranking li {
     counter-increment: rank;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1.2em minmax(0, 1fr) auto;
     align-items: baseline;
     gap: 0 var(--sp-2);
     padding: 2px var(--sp-2);
@@ -309,7 +384,6 @@
   .ranking li::before {
     content: counter(rank);
     color: var(--text-3);
-    min-width: 1.2em;
   }
   .ranking li.none::before {
     content: '';
@@ -351,6 +425,14 @@
     line-height: 1.5;
     color: var(--text);
     overflow-wrap: anywhere;
+  }
+  .source-text.is-short {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    color: var(--text-2);
   }
   .n {
     color: var(--text-3);

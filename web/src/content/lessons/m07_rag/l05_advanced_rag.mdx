@@ -32,7 +32,7 @@ Here are the two chunks the dive question needs. They come from different pages 
 
 > Jonas Reuter is the Dive Officer. Catriona Bell is the Boat Master, and she maintains the three boats and signs off skippers.
 
-The basic pipeline turns the question into a vector and returns the 5 chunks with the nearest vectors. The first chunk is about handing in a dive plan, like the question, so it comes back in first place. The second chunk is a list of names and jobs, with nothing about plans, and it is not in the top 5. The model that writes the answer would see a job title and no name.
+The basic pipeline turns the question into a vector and returns the 5 chunks with the nearest vectors. The first chunk is about handing in a dive plan, like the question, so it comes back in first place. The second chunk is a list of names and jobs, with nothing about plans, and it is not in the top 5.
 
 You have three places to intervene:
 
@@ -40,18 +40,20 @@ You have three places to intervene:
 2. **Change the index.** Before you embed a chunk, add words to it so that more questions land near it.
 3. **Change the loop.** Search, read what came back, and search again for what is still missing.
 
-A person would do the third without thinking: read "handed to the Dive Officer", then look up who that is. The multi-hop pattern in the piece does the same. Its second search is "who is the Dive Officer and what is their name".
+A person would do the third without thinking. The multi-hop pattern in the piece does the same: its second search is "who is the Dive Officer and what is their name".
 
 ## Inside
 
-The comparison runs on the handbook cut into 209 chunks of at most 40 words, embedded with the `all-MiniLM-L6-v2` model, and on 58 questions of four kinds:
+The comparison runs on the handbook cut into 209 chunks of at most 40 words, embedded with the `all-MiniLM-L6-v2` model, and on 58 questions of four kinds. The chunks are small on purpose, so that failures are easy to see. Lesson 1 cuts the same handbook into larger, overlapping chunks and finds the boat-trip answer below without any pattern, so try chunk size first.
+
+The four kinds:
 
 - **keyword** (12): the question uses the handbook's own rare words, like a fault code.
 - **paraphrase** (22): the question uses other words than the handbook does.
 - **plain** (12): ordinary questions with one obvious chunk.
 - **multi-hop** (12): the answer needs two chunks from two different pages, like the dive question.
 
-A question counts as found when the top 5 chunks hold the evidence for every part of the answer. This scores the search only; the next lesson scores the written answer. The language model in all three patterns is Qwen3-1.7B, a small open model that runs on a laptop CPU. Its replies were recorded once, so the numbers are the same on every run.
+A question counts as found when the top 5 chunks hold the evidence for every part of the answer. The next lesson scores the written answer. The language model in all three patterns is Qwen3-1.7B, a small open model that runs on a laptop CPU. Its replies were recorded once, so the numbers are the same on every run.
 
 | Questions       | Basic | HyDE | Contextual | Multi-hop |
 | --------------- | ----- | ---- | ---------- | --------- |
@@ -63,19 +65,19 @@ A question counts as found when the top 5 chunks hold the evidence for every par
 
 ### HyDE changes the query
 
-A question and its answer are different kinds of text. "At what wind speed are the boats pulled out of the water?" is short and has a question word. The chunk that answers it is a statement about an Amber warning. HyDE (hypothetical document embeddings) asks the language model to write a made-up answer first, and searches with that:
+A question and its answer are different kinds of text. "At what wind speed are the boats pulled out of the water?" is short and has a question word. HyDE (hypothetical document embeddings) asks the language model to write a made-up answer first, and searches with that:
 
-> The boats are pulled out of the water when the wind speed reaches 25 knots, ensuring the crew remains safely secured.
+> The boats are pulled out of the water when the wind speed reaches 25 knots, ensuring the crew remains safely secured. This speed is carefully monitored to prevent any accidental drift or loss of control.
 
-The number is wrong: the handbook says 40 knots. It does not matter. The passage is a statement about boats, wind and knots, so its vector lands next to the real statement, which the plain question missed. Only the search uses the passage. The answer is written later, from the real chunk.
+The number is wrong: the handbook says 40 knots. It does not matter. The passage is a statement about boats, wind and knots, so the real chunk comes back in third place. The plain question left it in tenth. Only the search uses the passage. The answer is written later, from the real chunk.
 
-Now the other side. For "What is Barnacle?" the model writes about a small invertebrate that attaches to shipwrecks. At Skerra, Barnacle is the machine that holds the nightly backup. The question as typed found the right chunk in first place, and the passage does not find it at all. HyDE works when the model knows roughly what an answer looks like. On names that exist only in your documents, it searches with a confident <Term id="hallucination">hallucination</Term>. Here it wins 2 questions and loses 6.
+Now the other side. For "What is Barnacle?" the model writes about a small invertebrate that attaches to shipwrecks. At Skerra, Barnacle is the machine that holds the nightly backup. The question as typed found the right chunk in first place, and the passage does not find it at all. HyDE works when the model knows roughly what an answer looks like. On names that exist only in your documents, it searches with a confident <Term id="hallucination">hallucination</Term>. In all it wins 2 questions and loses 6: two private names, and four ordinary questions where an invented detail misled the search. This is the simplest HyDE. The paper averages several passages and the question itself, and the first exercise shows what that changes.
 
 ### Contextual retrieval changes the index
 
 One chunk says "From March to October the Petrel leaves Port Aldous on Tuesdays and Fridays" and "The crossing takes 2 hours and 15 minutes". It never says that the Petrel is a ferry or that Port Aldous is on the mainland. The page it was cut from does. Contextual retrieval gives the model the whole page and the chunk, asks for one sentence that situates the chunk, and embeds that sentence together with the chunk. For this chunk the model wrote that it "discusses the ferry's schedule from March to October". With those words attached, "How long does the boat trip from the mainland take?" now finds it.
 
-It wins 4 questions and loses 1, the best balance of the three. It also costs nothing when a question arrives, because all 209 model calls happen once, when the index is built. The contexts are plain (107 of the 209 start with "The chunk discusses") and they still help.
+It wins 4 questions and loses 1, the best balance of the three. Some contexts are bad: the one for the Dive Officer chunk copies its first sentences and is cut off. The total still improves.
 
 ### Multi-hop retrieval changes the loop
 
@@ -85,11 +87,7 @@ It also loses 3 questions that the basic search had right. For "Which instrument
 
 ### What each one costs
 
-| Pattern    | Model calls                            | When          | Extra searches |
-| ---------- | -------------------------------------- | ------------- | -------------- |
-| HyDE       | 1 per question                         | at query time | 0              |
-| Contextual | 1 per chunk (209 here), 0 per question | at index time | 0              |
-| Multi-hop  | 1 per question                         | at query time | 1 per question |
+HyDE and multi-hop retrieval make 1 model call per question, and multi-hop also searches twice. Contextual retrieval makes 1 call per chunk, 209 here, and none per question.
 
 ### Three more names you will meet
 
@@ -97,7 +95,7 @@ This page does not run them, but they fit the same map.
 
 - **Query rewriting** changes the query without inventing an answer: the model expands abbreviations, or turns "and in winter?" into a full question using the chat history. The capstone project "Chat with your documents" does that.
 - **GraphRAG** changes the index. A model extracts the people, places and things each chunk mentions and how they relate, then writes summaries of groups of related entities. Questions about the whole collection ("what are the main risks?") are answered from those summaries, because no single chunk holds the answer.
-- **Agentic RAG** changes the loop. Search becomes a tool that an <Term id="agent">agent</Term> calls as often as it decides, with any query. Multi-hop retrieval with a limit of two searches is its smallest version.
+- **Agentic RAG** changes the loop. Search becomes a tool that an <Term id="agent">agent</Term> calls as often as it decides, with any query.
 
 ## Code
 
@@ -129,13 +127,12 @@ With sentence-transformers the vectors and the search are two calls, and HyDE is
 
 <Callout kind="pitfall" title="Adding a pattern without a baseline">
   HyDE is the best-known pattern on this page, and on this handbook it loses 4 questions net. You
-  only know that because the basic pipeline was measured first, on the same questions. Measure
-  before and after, per kind of question, on your own documents.
+  only see that next to a baseline. Measure before and after, per kind of question, on your own
+  documents.
 </Callout>
 
 - **Reading only the total.** Multi-hop retrieval gains 1 question overall (47 against 46): 4 wins and 3 losses. If your users mostly ask one-hop questions, it is a net loss with twice the searches.
-- **Trusting the model to stop.** A loop that relies on the model to say "enough" needs a hard limit. This one always searched twice.
-- **Assuming results transfer.** The table is true for this handbook, this embedding model and this small language model. A larger model writes better made-up answers, and other documents fail in other ways.
+- **Assuming results transfer.** The table is true for this handbook, this embedding model and this small language model.
 
 ## Check yourself
 
@@ -203,16 +200,26 @@ With sentence-transformers the vectors and the search are two calls, and HyDE is
   </Fragment>
 </Exercise>
 
-<Exercise title="Stack two patterns" difficulty="stretch">
-  Contextual retrieval changes the index and multi-hop retrieval changes the loop, so they can run
-  together. Call `multi_hop(question, experiment.contextual, llm)` for the 12 multi-hop questions
-  and count how many are found. These prompts were never recorded, so you need a live model: build
-  the experiment with `RecordedLLM(live=get_llm(), save=False)` and set `AIO_LLM=local`.
+<Exercise title="Put the question back" difficulty="practice">
+  Our `hyde` throws the question away. Search with the average of two vectors instead, the
+  question's and the passage's, and count the questions found. The passages are recorded, so you
+  need no language model.
+
+<Fragment slot="hint">
+  `embed([question, passage]).mean(axis=0)` is the new query vector. Rank the chunks with
+  `index.vectors @ query`, take the top 5 and check them with `hops_found`.
+</Fragment>
+
+  <Fragment slot="solution">
+    You get 46 of 58, up from 42 and level with the basic search. "What is Barnacle?" is found
+    again, because the question brings the rare word back, and the wind-speed question is still
+    found. "What is Old Bertha?" stays lost.
+  </Fragment>
 </Exercise>
 
 ## Go deeper
 
-- Luyu Gao, Xueguang Ma, Jimmy Lin and Jamie Callan, _Precise Zero-Shot Dense Retrieval without Relevance Labels_ (2022), [arXiv:2212.10496](https://arxiv.org/abs/2212.10496). The HyDE paper: the method, and results comparable to fine-tuned retrievers on several search tasks without any training data.
-- Anthropic, _Introducing Contextual Retrieval_ (September 2024), [anthropic.com/news/contextual-retrieval](https://www.anthropic.com/news/contextual-retrieval). The source of the context prompt used here. On their collections, contextual embeddings alone gave 35% fewer failed retrievals.
+- Luyu Gao, Xueguang Ma, Jimmy Lin and Jamie Callan, _Precise Zero-Shot Dense Retrieval without Relevance Labels_ (2022), [arXiv:2212.10496](https://arxiv.org/abs/2212.10496). The HyDE paper: the method, and results comparable to fine-tuned retrievers on several search tasks without labeled examples.
+- Anthropic, _Introducing Contextual Retrieval_ (September 2024), [anthropic.com/news/contextual-retrieval](https://www.anthropic.com/news/contextual-retrieval). The context prompt here is adapted from it. On their collections, contextual embeddings alone gave 35% fewer failures in the top 20.
 - Harsh Trivedi and others, _Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions_ (2022), [arXiv:2212.10509](https://arxiv.org/abs/2212.10509). Multi-hop retrieval where each reasoning step writes the next query.
 - Darren Edge and others, _From Local to Global: A Graph RAG Approach to Query-Focused Summarization_ (2024), [arXiv:2404.16130](https://arxiv.org/abs/2404.16130). GraphRAG: the entity graph, the community summaries, and the kind of question they are for.

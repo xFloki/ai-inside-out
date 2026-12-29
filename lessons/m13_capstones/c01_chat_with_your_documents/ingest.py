@@ -60,7 +60,7 @@ def chunk_document(
         if heading:
             level = len(heading.group(1))
             path = [*path[: level - 1], heading.group(2).strip()]
-            continue
+            block = block[heading.end() :].strip()  # text right under the heading, if any
         current: list[str] = []
         for sentence in split_sentences(" ".join(block.split())):
             if current and len(" ".join([*current, sentence]).split()) > max_words:
