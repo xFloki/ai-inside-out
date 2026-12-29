@@ -28,12 +28,13 @@ import {
 import { FillCode, Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import IdiomLab from '@lessons/m00_start_here/l03_python_for_java/IdiomLab.svelte';
+import SideBySide from '@lessons/m00_start_here/l03_python_for_java/SideBySide.astro';
 
 You write Java, so you read loops without effort. Then a lesson shows you `e / e.sum(axis=-1, keepdims=True)`, and there is no loop anywhere. Where did it go, and what does it run over?
 
 <IdiomLab client:load group="one" />
 
-Every expression in the menu is a loop that NumPy, Python's array library, runs for you. The brackets say which entries it visits.
+NumPy, Python's array library, writes in one short expression what takes Java a loop or two. Code calls it `np`. The brackets say which entries take part.
 
 If you already read NumPy and PyTorch, skip this page. If you do not, read it once and come back when a line stops you.
 
@@ -58,12 +59,12 @@ If you already read NumPy and PyTorch, skip this page. If you do not, read it on
 
 A Java `int[][]` is an array of arrays. A NumPy array, or a PyTorch **tensor**, is one block of numbers with a **shape**, a tuple such as `(3, 4)`. Each number in the tuple is the length of one **axis**: axis 0 has 3 rows, axis 1 has 4 columns. The brackets take one instruction per axis.
 
-| In the brackets | It means                        | The axis    | From `(3, 4)` |
+| In the brackets | It means                        | The axis    | From `(3, 4)` |
 | --------------- | ------------------------------- | ----------- | ------------- |
 | `x[1]`          | the entry at index 1            | axis 0 goes | `(4,)`        |
 | `x[:, 1]`       | everything, then index 1        | axis 1 goes | `(3,)`        |
-| `x[1:, :2]`     | from 1 to the end, then up to 2 | both stay   | `(2, 2)`      |
-| `x[:, -2:]`     | everything, then the last two   | both stay   | `(3, 2)`      |
+| `x[1:, :2]`     | from 1 to the end, then up to 2 | both stay   | `(2, 2)`      |
+| `x[:, -2:]`     | everything, then the last two   | both stay   | `(3, 2)`      |
 | `x[x > 5]`      | where the condition is true     | one is left | `(6,)`        |
 
 A slice `a:b` includes `a` and excludes `b`, like `substring(a, b)`. A negative index counts from the end, so `-1` is the last one. The comma in `(4,)` marks a tuple of one number, a flat array.
@@ -83,19 +84,19 @@ Four ideas explain most of the array lines in this course.
 
 <Walkthrough label="Four ideas behind array code">
 <WalkStep title="The axis you name disappears">
-`x.sum(axis=0)` adds along axis 0. That axis is gone, and one number per column is left. `axis=1` leaves one per row, and `axis=-1` means the last axis, whatever its number. PyTorch calls it `dim`.
+`x.sum(axis=0)` adds along axis 0. That axis is gone, and one number per column is left. `axis=1` leaves one per row, and `axis=-1` means the last axis, whatever its number. PyTorch calls it `dim`. (`cumsum` in the menu is a running total, so there the axis stays.)
 
 With `keepdims=True` the axis stays, with length 1. The result is a column, `(3, 1)`, that can still be lined up with the table it came from.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 170" alt="A table of 3 rows and 4 columns. An arrow down leads to a row of 4 sums, labeled axis 0. An arrow to the right leads to a column of 3 sums, labeled axis 1">
+  <Sketch viewBox="0 0 320 170" alt="A table of 3 rows and 4 columns. An arrow down leads to a row of 4 sums, labeled axis 0. An arrow to the right leads to a column of 3 sums, labeled axis 1 with keepdims">
     <path class="t-vector" d="M40 16h26v26h-26zM69 16h26v26h-26zM98 16h26v26h-26zM127 16h26v26h-26zM40 45h26v26h-26zM69 45h26v26h-26zM98 45h26v26h-26zM127 45h26v26h-26zM40 74h26v26h-26zM69 74h26v26h-26zM98 74h26v26h-26zM127 74h26v26h-26z" />
     <path class="ink" data-draw="stroke" pathLength="1" d="M96 104V124M90 118 96 125 102 118" />
     <path class="ink" data-draw="stroke" pathLength="1" style="--i: 1" d="M158 58H190M184 52 191 58 184 64" />
     <path class="f-vector" d="M40 130h26v26h-26zM69 130h26v26h-26zM98 130h26v26h-26zM127 130h26v26h-26z" />
     <path class="f-vector" d="M198 16h26v26h-26zM198 45h26v26h-26zM198 74h26v26h-26z" />
     <text class="strong" x="164" y="147">axis=0: (4,)</text>
-    <text class="strong" x="232" y="62">axis=1:</text><text class="strong" x="232" y="80">(3,)</text>
+    <text class="strong" x="232" y="54">axis=1,</text><text class="strong" x="232" y="71">keepdims:</text><text class="strong" x="232" y="88">(3, 1)</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -125,10 +126,10 @@ The rule: write both shapes aligned on the right. Two lengths fit if they are eq
 
 | Shapes                | Fit?           | Result   |
 | --------------------- | -------------- | -------- |
-| `(3, 4)` and `(4,)`   | yes            | `(3, 4)` |
-| `(3, 4)` and `(3, 1)` | yes            | `(3, 4)` |
-| `(3, 1)` and `(4,)`   | yes            | `(3, 4)` |
-| `(3, 4)` and `(3,)`   | no, 4 is not 3 | error    |
+| `(3, 4)` and `(4,)`   | yes            | `(3, 4)` |
+| `(3, 4)` and `(3, 1)` | yes            | `(3, 4)` |
+| `(3, 1)` and `(4,)`   | yes            | `(3, 4)` |
+| `(3, 4)` and `(3,)`   | no, 4 is not 3 | error    |
 
 </Fragment>
 </WalkStep>
@@ -158,23 +159,23 @@ With `x + c` the shapes `(3, 4)` and `(3,)` meet on the right, 4 against 3, and 
 
 ## Code
 
-Back to the line from the top. It is the end of `softmax`, which turns scores into probabilities and comes back in many lessons:
+Back to the line from the top. It is the end of `softmax`, which turns logits into probabilities and comes back in many lessons:
 
 <CodeFromRepo file="lessons/m00_start_here/l03_python_for_java/idioms.py" region="softmax" />
 
 Say `x` has shape `(3, 4)`. Then `e.sum(axis=-1, keepdims=True)` is `(3, 1)`, one total per row, and `/` stretches each total over its row. Without `keepdims` the total would be `(3,)`, and 4 against 3 is an error.
 
+So the loops did not vanish: NumPy runs them in compiled code. Written in Python they give the same numbers, much more slowly, which is why this course avoids them.
+
 ### Everyday Python, beside Java
 
-The same four lines, first in Python and then in Java:
+A list and four things to do with it, in Python and in Java:
 
-<Spread>
+<SideBySide>
 <CodeFromRepo title="Python" file="lessons/m00_start_here/l03_python_for_java/idioms.py" region="everyday" />
 
-<Fragment slot="visual">
-  <CodeFromRepo title="Java" file="lessons/m00_start_here/l03_python_for_java/Idioms.java" region="everyday" />
-</Fragment>
-</Spread>
+<CodeFromRepo title="Java" file="lessons/m00_start_here/l03_python_for_java/Idioms.java" region="everyday" />
+</SideBySide>
 
 Read a **comprehension** from the `for`: the source, then the `if`, and last the expression at the front. A `lambda w: …` is Java's `w -> …`, limited to one expression.
 
@@ -216,13 +217,13 @@ A training step has the same four parts for one weight or for billions: compute 
 
 <CodeFromRepo file="lessons/m00_start_here/l03_python_for_java/module.py" region="backward" />
 
-`loss.backward()` has no Java counterpart. While the `loss = …` line runs, PyTorch records each operation. `backward()` walks that record from the end to the start and stores in each parameter's `.grad` how the loss changes when that parameter grows: the <Term id="gradient">gradient</Term>. By hand it is $2 \cdot (6 - 10) \cdot 3 = -24$. The step raises `w` to 2.24, and the loss drops from 16 to 10.76. <LessonLink id="m02_neural_networks/l03_backprop" /> builds this machine from scratch.
+`loss.backward()` has no Java counterpart. While the `loss = …` line runs, PyTorch records each operation. `backward()` walks that record from the end to the start and stores in each parameter's `.grad` how the loss changes when that parameter grows: the <Term id="gradient">gradient</Term>. By hand it is $2 \cdot (6 - 10) \cdot 3 = -24$: the slope of the square, times 3, because the prediction moves by 3 when `w` moves by 1. The step raises `w` to 2.24, and the loss drops from 16 to 10.76. <LessonLink id="m02_neural_networks/l03_backprop" /> builds this machine from scratch.
 
 ## Pitfalls
 
 <Tiles>
 <Tile mark="pitfall" title="Writing to a slice">
-A slice is a window onto the same memory. Set `x[:, 1][0] = 99` and `x` changes too. Indexing with a condition, `x[x > 5]`, gives you a copy. When you want to keep the original, write `.copy()`, or `.clone()` in PyTorch.
+A slice is a window onto the same memory. Set `x[:, 1][0] = 99` and `x` changes too. Reading with a condition, `y = x[x > 5]`, gives you a copy, but assigning to it, `x[x > 5] = 0`, changes `x`. When you want to keep the original, write `.copy()`, or `.clone()` in PyTorch.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A slice drawn as a frame around one column of the table, so writing 99 in it changes the table">
@@ -230,8 +231,8 @@ A slice is a window onto the same memory. Set `x[:, 1][0] = 99` and `x` changes 
     <path class="ink" data-draw="stroke" pathLength="1" d="M100 11H146V113H100Z" />
     <text class="strong" x="123" y="34" text-anchor="middle">99</text>
     <text x="80" y="34" text-anchor="middle">0</text><text x="166" y="34" text-anchor="middle">2</text>
-    <path class="hair" d="M150 62H214" />
-    <text class="strong" x="220" y="58">x[:, 1]</text><text x="220" y="78">a window, not a copy</text>
+    <path class="hair" d="M123 114V122H214" />
+    <text class="strong" x="220" y="108">x[:, 1]</text><text x="220" y="126">a window, not a copy</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -332,12 +333,20 @@ Three smaller differences: `7 / 2` is 3.5, and `//` rounds down to 3. `-1 % 5` i
   ]}
 />
 
+<Exercise title="Follow one entry" difficulty="warm-up">
+  In the second piece choose `c[:, None] + b` and tap the entry 320. Which cells light up? Then look at the Java: which loop variable does each array ignore?
+
+  <Fragment slot="solution">
+    The 300 and the 20, each with the copy that lines up with the 320. The loop reads `c[i]` and `b[j]`: `c` ignores the column and `b` ignores the row. Ignoring a loop variable is all that stretching means.
+  </Fragment>
+</Exercise>
+
 <Exercise title="Write the loops" difficulty="practice">
   In a transformer you will meet `logits[:, -1, :]`, where `logits` has shape `(batch, time, vocab)`. What shape comes out? Write it as Java loops over a `double[][][]`.
 
   <Fragment slot="hint">Three axes, three instructions: all, the last one, all.</Fragment>
   <Fragment slot="solution">
-    The middle axis disappears, which leaves `(batch, vocab)`: for each text of the batch, the scores after its last token.
+    The middle axis disappears, which leaves `(batch, vocab)`: for each text of the batch, the logits after its last token.
 
     ```java
     double[][] out = new double[batch][vocab];
@@ -352,7 +361,7 @@ Three smaller differences: `7 / 2` is 3.5, and `//` rounds down to 3. `-1 % 5` i
 </Exercise>
 
 <Exercise title="Broadcast in your head" difficulty="stretch">
-  In a Python prompt, make `p = np.arange(3)` and build a table of all differences `p[i] - p[j]` in one line, without a loop. What is its shape?
+  In a Python prompt, run `import numpy as np`, make `p = np.arange(3)` and build a table of all differences `p[i] - p[j]` in one line, without a loop. What is its shape?
 
   <Fragment slot="hint">One of the two must become a column.</Fragment>
   <Fragment slot="solution">

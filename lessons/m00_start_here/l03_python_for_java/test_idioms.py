@@ -65,6 +65,11 @@ def test_sources_of_a_broadcast_reuse_the_small_array():
 
 def test_a_slice_is_a_view_and_a_condition_copies():
     assert idioms.slice_is_a_view() == (99, 0)
+    x = ARRAYS["x"].copy()
+    x[x > 5] = 0
+    assert x.max() == 5
+    for name in ["row", "column", "last_two", "corner", "transpose", "reshape"]:
+        assert np.shares_memory(x, by_name(name).run(x)), name
 
 
 def test_a_missing_dimension_gives_a_wrong_loss_without_an_error():

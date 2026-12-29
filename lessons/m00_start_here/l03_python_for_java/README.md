@@ -71,3 +71,5 @@ and target 10, the loss is (2 · 3 − 10)² = 16 and its slope is 2 · (6 − 1
 
 - NumPy documentation, [Broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html).
 - PyTorch documentation, [Modules](https://docs.pytorch.org/docs/stable/notes/modules.html).
+- NumPy documentation, [Copies and views](https://numpy.org/doc/stable/user/basics.copies.html).
+- Python documentation, [The Python Tutorial](https://docs.python.org/3/tutorial/), sections 4 and 5.

@@ -228,10 +228,13 @@ public class Idioms {
 
     var lengths = words.stream()
         .map(w -> w.length()).toList();
+
     var small = words.stream()
         .filter(w -> w.length() < 4).toList();
+
     var sizes = words.stream().collect(
         Collectors.toMap(w -> w, w -> w.length()));
+
     var longest = Collections.max(words,
         Comparator.comparingInt(w -> w.length()));
     // endregion

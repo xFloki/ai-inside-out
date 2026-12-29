@@ -130,7 +130,7 @@ def slice_is_a_view() -> tuple[int, int]:
     part = x[:, 1]
     part[0] = 99  # x[0, 1] is now 99 too
     picked = x[x > 5]
-    picked[0] = -1  # x does not change
+    picked[0] = -1  # x does not change, but x[x > 5] = 0 would change it
     return int(x[0, 1]), int(x.min())
 
 

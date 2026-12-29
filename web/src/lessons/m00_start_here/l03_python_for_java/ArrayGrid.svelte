@@ -74,7 +74,7 @@
     white-space: nowrap;
   }
   .shape {
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .cells {
     display: grid;
@@ -105,7 +105,7 @@
   .cell.is-copy {
     border-style: dashed;
     background: transparent;
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .cell.is-lit {
     border-color: var(--c-vector);

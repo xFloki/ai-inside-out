@@ -108,7 +108,9 @@
             />
           {/each}
           {#if idiom.output}
-            <span class="sign">{idiom.inputs.length > 1 ? '=' : '→'}</span>
+            <span class="sign" class:is-arrow={idiom.inputs.length === 1}>
+              {idiom.inputs.length > 1 ? '=' : '→'}
+            </span>
             <ArrayGrid
               label={idiom.inputs.length > 1 ? 'result' : idiom.code}
               shape={idiom.output.shape}
@@ -207,6 +209,15 @@
     color: var(--text-3);
   }
   @media (max-width: 40rem) {
+    .sign {
+      flex-basis: 100%;
+      line-height: 1;
+    }
+    .sign.is-arrow {
+      flex-basis: auto;
+      margin-right: 60%;
+      transform: rotate(90deg);
+    }
     .data,
     .java {
       flex-basis: 100%;
