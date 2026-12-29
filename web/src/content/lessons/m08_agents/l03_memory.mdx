@@ -8,7 +8,7 @@ level: core
 prerequisites:
   - m08_agents/l01_agent_loop
   - m06_working_with_llms/l03_context_engineering
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -63,7 +63,7 @@ That window is a teaching size. The real window of Qwen3-1.7B is 32,768 tokens, 
 - **Clearing old tool results** replaces file contents with a short placeholder and keeps every question and answer. At call 8 the files of turns 1 and 2 shrink from 259 tokens to 22. The first message survives, and the last answer is right.
 - **Compaction** asks the model to summarize everything before the current turn, and puts the summary in its place. At call 8 a 102-token summary replaces 647 tokens, and the call sends 460. The summary kept "300 euros to spend" and "every helmet must be size S", so the last answer is right too. That is no accident: the summary prompt asks for "every fact, number and requirement the user stated about themselves". With a vaguer prompt you cannot count on it.
 
-**4. Each trade has a price.** The window policy is free and blind: it cannot know that the oldest message was the important one. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens, one turn away from failing. Compaction costs an extra model call each time, and it loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered without reading the file again.
+**4. Each trade has a price.** The window policy is free and blind: it cannot know that the oldest message was the important one. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens, one more large file away from failing. Compaction costs an extra model call each time, and it loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered without reading the file again.
 
 **5. Memory that outlives the conversation is a file.** Everything so far is short-term memory: it lives in one context and ends with it. For the next conversation you need something outside the model.
 
@@ -91,7 +91,7 @@ This is the loop from the lesson on <a href={lessonHref('m06_working_with_llms/l
 
 <CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="ask" />
 
-Long-term memory is the smallest class in the file:
+Long-term memory is a short class:
 
 <CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="memory_file_class" />
 
@@ -120,7 +120,7 @@ client.beta.messages.create(
 )
 ```
 
-`compact_20260112` summarizes the history on the server, also in beta, and the memory tool (`memory_20250818`) lets the model read and write files in a `/memories` folder that your application stores. The trades are the ones above, whoever runs the code.
+`compact_20260112` summarizes the history on the server, also in beta, with a header of its own (`compact-2026-01-12`). The memory tool (`memory_20250818`) lets the model read and write files in a `/memories` folder that your application stores. The trades are the ones above, whoever runs the code.
 
 ## Pitfalls
 
@@ -228,4 +228,4 @@ client.beta.messages.create(
 - Anthropic, _Effective context engineering for AI agents_ (September 2025), [anthropic.com/engineering/effective-context-engineering-for-ai-agents](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents). Compaction, note-taking and sub-agents as used in production agents, and why a fuller context is not a better one.
 - Packer et al., _MemGPT: Towards LLMs as Operating Systems_ (2023), [arXiv:2310.08560](https://arxiv.org/abs/2310.08560v2). Treats the context as RAM and external storage as disk, with the model paging its own memory through tool calls.
 - Liu et al., _Lost in the Middle: How Language Models Use Long Contexts_ (2023), [arXiv:2307.03172](https://arxiv.org/abs/2307.03172v3). The measurement behind "trusting a long context because it fits": accuracy depends on where in the context a fact sits.
-- Anthropic, _Context editing_ in the API documentation, [platform.claude.com/docs/en/build-with-claude/context-editing](https://platform.claude.com/docs/en/build-with-claude/context-editing). The built-in versions of clearing and compaction, with their defaults (read in December 2026).
+- Anthropic, _Context editing_ in the API documentation, [platform.claude.com/docs/en/build-with-claude/context-editing](https://platform.claude.com/docs/en/build-with-claude/context-editing). The built-in version of clearing, with its defaults, and the way to server-side compaction (read in December 2026).

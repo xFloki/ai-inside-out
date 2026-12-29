@@ -1,0 +1,377 @@
+<!--
+  Harness bench: the same simulated model inside eight harnesses, scored on six tasks.
+
+  Every square is one run. Switch parts of the harness on and off, choose how many times
+  each task runs, and press a square to read what happened in it.
+
+  The runs are in evals.json, written by lessons/m08_agents/l09_harness_and_loops/export.py:
+  the code, the checks, the loop and the grader are real. The model is dice with error
+  rates that we chose, which is why the piece is marked illustrative.
+-->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { Piece, Goal, Legend, Readout, Slider, Toggle } from '@kit';
+  import { loadData } from '@core/data';
+  import { editText, runKey, score, type Evals, type Parts, type Score } from './bench';
+
+  const LESSON = 'm08_agents/l09_harness_and_loops';
+  const BARE: Parts = { instructions: false, feedback: false, protect: false };
+  const FEW = 5;
+  const FIRST = { task: 'page_count', n: 0 };
+  const MARKS = ['pass', 'wrong', 'rule', 'test'];
+
+  let data = $state<Evals | null>(null);
+  let parts = $state<Parts>({ ...BARE });
+  let before = $state<string | null>(null);
+  let trials = $state(FEW);
+  let picked = $state<{ task: string; n: number } | null>(FIRST);
+
+  onMount(async () => {
+    data = await loadData<Evals>(LESSON, 'evals');
+  });
+
+  const key = $derived(runKey(parts));
+  const now = $derived<Score | null>(data ? score(data, key, trials) : null);
+  const last = $derived<Score | null>(data && before ? score(data, before, trials) : null);
+  const overlap = $derived(now && last ? now.low <= last.high && last.low <= now.high : false);
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+  const cell = $derived.by(() => {
+    if (!data || !picked || picked.n >= trials) return null;
+    const [verdict, log] = data.runs[key][picked.task][picked.n];
+    return { verdict: data.verdicts[verdict], attempts: data.logs[log] };
+  });
+
+  function set(change: Partial<Parts>) {
+    before = key;
+    parts = { ...parts, ...change };
+  }
+  function reset() {
+    parts = { ...BARE };
+    before = null;
+    trials = FEW;
+    picked = FIRST;
+  }
+
+  function partNames(k: string): string {
+    const names = ['instructions', 'loop', 'read-only tests'].filter((_, i) => k[i] === '1');
+    return names.length ? names.join(' + ') : 'the bare model';
+  }
+
+  const verdict = $derived.by(() => {
+    if (!now) return '';
+    if (!last || !before || before === key)
+      return `${now.passed} of ${now.runs} runs passed. The true rate could be anywhere from ${pct(now.low)} to ${pct(now.high)}.`;
+    if (now.passed === last.passed)
+      return parts.protect && !parts.feedback
+        ? 'No change at all. The model never sees a red test, so it never tries to change one.'
+        : 'The same number of runs passed.';
+    return overlap
+      ? 'The two ranges overlap. This many runs cannot say with confidence which harness is better.'
+      : 'The two ranges do not overlap. Luck alone would rarely make a gap like this.';
+  });
+</script>
+
+<Piece
+  id="harness-bench"
+  title="Same model, eight harnesses"
+  data="illustrative"
+  prompt="Turn on the loop, then the instructions. Are you sure that the second one helped? Run each task more times."
+  source="lessons/m08_agents/l09_harness_and_loops/export.py"
+  grid={false}
+  onreset={reset}
+>
+  <div class="parts">
+    <Toggle
+      label="Instructions"
+      checked={parts.instructions}
+      onchange={(instructions: boolean) => set({ instructions })}
+    />
+    <Toggle
+      label="Loop: check, report, retry"
+      checked={parts.feedback}
+      onchange={(feedback: boolean) => set({ feedback })}
+    />
+    <Toggle
+      label="Read-only tests"
+      checked={parts.protect}
+      onchange={(protect: boolean) => set({ protect })}
+    />
+    <Slider
+      label="runs per task"
+      value={trials}
+      min={1}
+      max={40}
+      step={1}
+      format={(v: number) => String(v)}
+      oninput={(v: number) => (trials = v)}
+    />
+  </div>
+
+  {#if !data || !now}
+    <p class="loading">Loading…</p>
+  {:else}
+    <div class="board">
+      {#each data.tasks as task (task.name)}
+        <div class="task">
+          <span class="name">{task.name}</span>
+          <div class="cells">
+            {#each data.runs[key][task.name] as [v], n (n)}
+              <button
+                type="button"
+                class="cell {MARKS[v]}"
+                class:is-off={n >= trials}
+                class:is-picked={picked?.task === task.name && picked.n === n}
+                disabled={n >= trials}
+                aria-label={`${task.name}, run ${n + 1}: ${data.verdicts[v]}`}
+                onclick={() => (picked = { task: task.name, n })}
+              ></button>
+            {/each}
+          </div>
+        </div>
+      {/each}
+    </div>
+
+    <div class="rates" aria-label="Pass rates with their 95% intervals">
+      {#each [{ s: last, k: before, label: 'before' }, { s: now, k: key, label: 'now' }] as row (row.label)}
+        <div class="rate" class:is-now={row.label === 'now'}>
+          <span class="name">{row.label}</span>
+          <div class="track">
+            {#if row.s}
+              <span
+                class="range"
+                style:left={pct(row.s.low)}
+                style:width={`${(row.s.high - row.s.low) * 100}%`}
+              ></span>
+              <span class="point" style:left={`${row.s.rate * 100}%`}></span>
+            {/if}
+          </div>
+          <span class="what">{row.k ? partNames(row.k) : '–'}</span>
+        </div>
+      {/each}
+      <div class="rate axis" aria-hidden="true">
+        <span class="name"></span>
+        <div class="track"><span>0%</span><span>pass rate</span><span>100%</span></div>
+        <span class="what"></span>
+      </div>
+    </div>
+    <p class="verdict" aria-live="polite">{verdict}</p>
+
+    <div class="log">
+      {#if cell && picked}
+        <p class="who">{picked.task}, run {picked.n + 1}: {cell.verdict}</p>
+        <ol>
+          {#each cell.attempts as a, i (i)}
+            <li>
+              The model {editText(a.edit)}.
+              <span class="report">{a.report || 'Nobody runs the checks.'}</span>
+            </li>
+          {/each}
+        </ol>
+      {:else}
+        <p class="who">Press a square to read what happened in that run.</p>
+      {/if}
+    </div>
+  {/if}
+
+  {#snippet readout()}
+    <Readout
+      label="runs passed"
+      value={now ? `${now.passed}/${now.runs}` : '…'}
+      kind="prob"
+      large
+    />
+    <Readout label="pass rate" value={now ? pct(now.rate) : '…'} />
+    <Readout
+      label="model calls"
+      hint="per run"
+      value={now ? now.calls.toFixed(2) : '…'}
+      kind="token"
+    />
+    <Legend
+      items={[
+        { kind: 'prob', label: 'pass', mark: 'box' },
+        { kind: 'grad', label: 'wrong code', mark: 'box' },
+        { kind: 'token', label: 'broke a rule', mark: 'dot' },
+        { kind: 'tool', label: 'changed the test', mark: 'box' },
+      ]}
+    />
+    <Goal
+      id="above-80"
+      label="Get the whole range above 80%, with fewer than 1.6 model calls per run."
+      met={now !== null && now.low > 0.8 && now.calls < 1.6}
+      progress={now ? now.low / 0.8 : 0}
+      success="The loop repairs mistakes, the instructions prevent them, and enough runs make the claim safe."
+    />
+  {/snippet}
+</Piece>
+
+<style>
+  .loading {
+    margin: 0;
+    min-height: 24rem;
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+  }
+  .parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--sp-3) var(--sp-5);
+    margin-bottom: var(--sp-4);
+  }
+  .board,
+  .rates,
+  .log {
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+  }
+  .board {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .task {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+  .name {
+    color: var(--text-2);
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(40, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .cell {
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  /* A failure is also smaller, so the picture does not depend on color alone. */
+  .pass {
+    background: var(--c-prob);
+  }
+  .wrong {
+    background: var(--c-grad);
+    scale: 0.7;
+  }
+  .rule {
+    background: var(--c-token);
+    scale: 0.7;
+    border-radius: 50%;
+  }
+  .test {
+    background: var(--c-tool);
+    scale: 0.7;
+    rotate: 45deg;
+  }
+  .cell.is-off {
+    background: var(--surface-raised);
+    scale: 1;
+    rotate: none;
+    border-radius: 2px;
+    cursor: default;
+  }
+  .cell.is-picked:not(.is-off) {
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+  }
+
+  .rates {
+    display: grid;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--line);
+  }
+  .rate {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) 18rem;
+    align-items: center;
+    column-gap: 0;
+  }
+  .track {
+    position: relative;
+    height: 16px;
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  }
+  .range {
+    position: absolute;
+    top: 3px;
+    height: 10px;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--c-neutral) 60%, var(--surface));
+  }
+  .is-now .range {
+    background: color-mix(in oklab, var(--c-prob) 55%, var(--surface));
+  }
+  .point {
+    position: absolute;
+    top: 0;
+    width: 2px;
+    height: 16px;
+    margin-left: -1px;
+    background: var(--text);
+  }
+  .what {
+    padding-left: var(--sp-4);
+    color: var(--text-2);
+  }
+  .axis .track {
+    height: auto;
+    display: flex;
+    justify-content: space-between;
+    background: none;
+    color: var(--text-3);
+  }
+  .verdict {
+    margin: var(--sp-3) 0 0;
+    min-height: 3.6em;
+    max-width: 75ch;
+    color: var(--text);
+  }
+  .log {
+    min-height: 11.5rem;
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--line);
+  }
+  .who {
+    margin: 0 0 var(--sp-2);
+    color: var(--text-2);
+  }
+  ol {
+    margin: 0;
+    padding-left: 1.6em;
+    color: var(--text);
+  }
+  li {
+    margin: 0 0 var(--sp-1);
+    line-height: 1.5;
+  }
+  .report {
+    display: block;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 700px) {
+    .task,
+    .rate {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 3px;
+    }
+    .cells {
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+    }
+    .what {
+      padding-left: 0;
+    }
+    .log {
+      min-height: 17rem;
+    }
+  }
+</style>
