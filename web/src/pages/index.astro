@@ -3,11 +3,11 @@
  * The landing page. It opens with a live piece (one sentence going through
  * GPT-2, with real numbers from the m04 exports), shows one idea of the course
  * in its three forms, then the pieces that can be played now, the data
- * palette, and the course map.
+ * palette, and the course as a tree that lights up with the learner's progress.
  */
 import { Code } from 'astro:components';
 import Base from '@/layouts/Base.astro';
-import CourseMap from '@/components/CourseMap.astro';
+import ProgressReset from '@/components/ProgressReset.astro';
 import PieceGallery from '@/components/landing/PieceGallery.astro';
 import FilmThumb from '@/components/FilmThumb.astro';
 import { findFilm } from '@/lib/films';
@@ -18,6 +18,7 @@ import { PLATE_NAMES, type FlatKind } from '@/components/landing/plates';
 import HeroPiece from '@/components/landing/HeroPiece.svelte';
 import { CodeFromRepo, Formula } from '@kit/prose';
 import RoutePicker from '@/routes/RoutePicker.astro';
+import SkillTree from '@/tree/SkillTree.astro';
 import { curriculum, lessonCount } from '@/data/curriculum';
 import { getCourse } from '@/lib/course';
 import { href, lessonHref, moduleHref, REPO_URL, repoUrl } from '@core/paths';
@@ -27,7 +28,6 @@ const fs = await import('node:fs');
 const path = await import('node:path');
 
 const course = await getCourse();
-const available = course.reduce((n, m) => n + m.availableCount, 0);
 
 // The hero's numbers: real GPT-2 activations exported by two lessons of module 4.
 function readExport<T>(lessonId: string, file: string): T {
@@ -257,31 +257,14 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     <Palette />
   </section>
 
-  <section class="page block">
-    <div class="course-head">
-      <div>
-        <h2>The course</h2>
-        <p class="how">
-          Start at the top and go down, or jump to what you need. ★ marks the pieces that get the
-          most care, and ★★ the flagship.
-        </p>
-      </div>
-      <dl class="counts">
-        <div>
-          <dd>{curriculum.length}</dd>
-          <dt>modules</dt>
-        </div>
-        <div>
-          <dd>{lessonCount}</dd>
-          <dt>lessons</dt>
-        </div>
-        <div>
-          <dd>{available}</dd>
-          <dt>ready to read</dt>
-        </div>
-      </dl>
-    </div>
-    <CourseMap />
+  <section class="page block" id="course">
+    <h2>The course</h2>
+    <p class="how">
+      Every lamp is a lesson, tied to the ones it builds on. Finish its exercises and it lights up.
+      Nothing is locked: open any lesson you like.
+    </p>
+    <SkillTree />
+    <ProgressReset />
   </section>
 
   <section class="page block">
@@ -462,38 +445,7 @@ uv run python -m lessons.m01_learning_from_data.l01_linear_regression.demo`;
     }
   }
 
-  .course-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: var(--sp-4) var(--sp-7);
-    margin-bottom: var(--sp-6);
-  }
-  .course-head .how {
-    margin-bottom: 0;
-  }
-  .counts {
-    display: flex;
-    gap: var(--sp-6);
-    margin: 0;
-  }
-  .counts dd {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-variant-numeric: lining-nums;
-  }
-  .counts dt {
-    margin-top: var(--sp-1);
-    font-size: var(--fs-1);
-    color: var(--ink-3);
-  }
-  .counts > div {
-    display: flex;
-    flex-direction: column;
+  #course {
+    scroll-margin-top: 5rem;
   }
 </style>

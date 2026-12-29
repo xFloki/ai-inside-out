@@ -8,6 +8,7 @@ import { PLATE_NAMES } from '@/components/landing/plates';
  */
 const LIT: Record<string, readonly FlatKind[]> = {
   'm00_start_here/l02_math_you_need': ['vector', 'grad', 'prob'],
+  'm00_start_here/l03_python_for_java': ['vector', 'grad'],
   'm01_learning_from_data/l01_linear_regression': ['param', 'grad'],
   'm01_learning_from_data/l02_classification': ['prob', 'grad'],
   'm01_learning_from_data/l03_generalization': ['param', 'grad'],
@@ -66,6 +67,7 @@ const LIT: Record<string, readonly FlatKind[]> = {
   'm10_reinforcement_learning/l01_q_learning': ['prob', 'tool'],
   'm10_reinforcement_learning/l02_policy_gradients': ['prob', 'grad'],
   'm10_reinforcement_learning/l03_search_and_self_play': ['prob', 'tool'],
+  'm10_reinforcement_learning/l04_write_a_reward': ['prob', 'grad'],
   'm11_beyond_transformers/l01_state_space_and_hybrids': ['vector', 'param'],
   'm11_beyond_transformers/l02_text_diffusion': ['token', 'prob'],
   'm12_production_and_responsibility/l01_serving': ['token', 'prob'],
@@ -87,6 +89,42 @@ const ALL = Object.keys(PLATE_NAMES) as FlatKind[];
 
 export function litPlates(lessonId: string): readonly FlatKind[] {
   return LIT[lessonId] ?? ALL;
+}
+
+/** The plate a lesson is mostly about, where it is not the first of its list. */
+const MAIN: Record<string, FlatKind> = {
+  'm01_learning_from_data/l01_linear_regression': 'grad',
+  'm01_learning_from_data/l03_generalization': 'grad',
+  'm02_neural_networks/l02_mlp': 'param',
+  'm02_neural_networks/l03_backprop': 'grad',
+  'm02_neural_networks/l04_training_in_practice': 'grad',
+  'm02_neural_networks/l05_cnn': 'param',
+  'm02_neural_networks/l06_sequences': 'vector',
+  'm03_text_to_numbers/l02_word_embeddings': 'vector',
+  'm03_text_to_numbers/l03_sentence_embeddings': 'vector',
+  'm04_transformer/l02_self_attention': 'attention',
+  'm04_transformer/l04_transformer_block': 'attention',
+  'm04_transformer/l06_generation': 'prob',
+  'm05_llms/l01_pretraining': 'grad',
+  'm06_working_with_llms/l02_structured_output': 'prob',
+  'm06_working_with_llms/l04_tool_use': 'tool',
+  'm07_rag/l01_rag_from_scratch': 'vector',
+  'm07_rag/l04_hybrid_and_rerank': 'vector',
+  'm08_agents/l03_memory': 'tool',
+  'm09_generative_media/l02_gans': 'grad',
+  'm09_generative_media/l05_vision_language': 'vector',
+  'm10_reinforcement_learning/l03_search_and_self_play': 'tool',
+  'm12_production_and_responsibility/l02_observability_and_guardrails': 'tool',
+  'm12_production_and_responsibility/l03_security': 'tool',
+  'm12_production_and_responsibility/l04_limits_and_safety': 'prob',
+  'm13_capstones/c01_chat_with_your_documents': 'vector',
+  'm13_capstones/c05_secret_word': 'tool',
+  'm14_java_ai/l02_embeddings_and_rag': 'vector',
+};
+
+/** One plate for a lesson's lamp in the course tree. None if it is about the whole model. */
+export function mainPlate(lessonId: string): FlatKind | undefined {
+  return MAIN[lessonId] ?? LIT[lessonId]?.[0];
 }
 
 /** "Weights and loss", for the line under the drawing. */

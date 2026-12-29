@@ -356,8 +356,10 @@ describe('with storage', () => {
     saveTestResult('m01_x', 3, 3);
     const listener = vi.fn();
     target.addEventListener(PROGRESS_EVENT, listener);
+    store.set('aio:known:v1', '["m01_x/a"]');
     resetProgress();
     expect(store.has(PROGRESS_KEY)).toBe(false);
+    expect(store.has('aio:known:v1')).toBe(false);
     expect(readProgress()).toEqual(EMPTY);
     expect(listener).toHaveBeenCalledTimes(1);
   });

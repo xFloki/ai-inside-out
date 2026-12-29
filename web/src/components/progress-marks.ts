@@ -1,6 +1,6 @@
 /**
  * Shows saved progress (kit/exercises/progress.ts) on pages that are otherwise static.
- * Browser only: imported from the <script> of CourseMap.astro, LessonProgress.astro and the
+ * Browser only: imported from the <script> of SkillTree.astro, LessonProgress.astro and the
  * module page. The server render leaves empty, fixed-size slots, and this fills them, so
  * nothing moves when the marks arrive and a page without JavaScript or storage stays as it is.
  *

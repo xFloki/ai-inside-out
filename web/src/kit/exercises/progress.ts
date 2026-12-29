@@ -47,6 +47,9 @@ export interface ProgressData {
   tests: Record<string, TestResult>;
 }
 
+/** Stores of other pages that a reset clears as well. */
+const COMPANION_KEYS = ['aio:known:v1', 'aio:tree:v1', 'aio:route:v1'];
+
 export type LessonState = 'new' | 'seen' | 'started' | 'done';
 
 /** `m06_x/l04_tool_use` → `m06_x/tool_use`. Anything that is not a lesson id stays as it is. */
@@ -241,6 +244,8 @@ export function resetProgress(): void {
   if (!store) return;
   try {
     store.removeItem(PROGRESS_KEY);
+    // What other pages remember about the learner: known lessons, the lit tree, the route.
+    for (const key of COMPANION_KEYS) store.removeItem(key);
     // The answers kept for this tab go too, or a reset lesson would still look solved.
     for (const key of Object.keys(sessionStorage)) {
       if (/^aio-(quiz|predict|order|fill):/.test(key)) sessionStorage.removeItem(key);

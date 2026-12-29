@@ -1,4 +1,4 @@
-# Learning routes and roadmap
+# Learning routes, roadmap and skill tree
 
 Owner: thread Prisma. Updated: 2026-12-29. Code: `web/src/routes/`, pages: `web/src/pages/routes/`.
 
@@ -34,3 +34,21 @@ second reader has looked since.
   (m05), judging a detector after generalization (m01), text from files before chunking (m07). The
   "Next" links still follow the course order.
 - **Review.** One fresh reader, 4 must-fix findings, fixed and tested by the author.
+
+## Skill tree (on the landing page, `/#course`; code in `web/src/tree/`)
+
+- **What it is.** Every lesson with a page as a lamp, tied to the ones it builds on. It lights when
+  its exercises are done or the learner says they know it. The drawing is worked out from each
+  page's `prerequisites`, so new lessons join by themselves.
+- **Place.** It replaces the lesson list (`CourseMap.astro`) and keeps its links to module pages and
+  tests and the progress reset (`ProgressReset.astro`). The star marks are gone from the page.
+- **Two drawings.** Wide: small trees side by side. Narrow: one line with branches; there a lesson
+  hangs only from the last one it needs in its module, and the panel names the rest.
+- **Stores.** Progress is only read, through the kit. "I know this already" is `aio:known:v1`, and
+  the lamps already seen lit are `aio:tree:v1`; `resetProgress` in the kit clears both, and the
+  route.
+- **Color.** A lit lamp takes the color of what its lesson is mostly about, `mainPlate` in
+  `web/src/data/lit.ts`; ink means the whole model. Add a line there for a new lesson.
+- **Phones.** The four parts fold, and only the one with the suggested lesson starts open.
+- **Review.** One fresh reader (2 must-fix and 9 smaller findings, all fixed), then Tiza's five
+  changes: color, ink for the path, fewer lines, folding parts, a shorter key.
