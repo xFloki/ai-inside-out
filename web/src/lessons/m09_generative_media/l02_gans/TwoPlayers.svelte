@@ -217,7 +217,7 @@
         {#if id === 'slow_d'}The nearly even gray means that D can hardly tell real from fake
           anywhere.{/if}
       {:else if covered <= 2 && !clumped}
-        G's points are spread out, but few of them sit on a cloud yet.
+        G's points are spread out, and cover {covered} of 8 clouds so far.
       {:else if covered === 0}
         G's points form one clump between the clouds, where D learns to spot them.
       {:else if covered <= 2}
