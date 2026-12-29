@@ -331,10 +331,15 @@ _TOOL_CALL_BLOCK = re.compile(r"<tool_call>\s*(.*?)\s*</tool_call>", re.DOTALL)
 def split_thinking(text: str) -> tuple[str, str]:
     """Separate ``<think>…</think>`` blocks from the answer. Returns ``(thinking, answer)``.
 
-    Open reasoning models such as Qwen3 write their scratch work between these tags.
+    Open reasoning models such as Qwen3 write their scratch work between these tags. A
+    block the token limit cut off before ``</think>`` is all thinking and no answer.
     """
-    thinking = "\n".join(block.strip() for block in _THINK_BLOCK.findall(text))
-    return thinking, _THINK_BLOCK.sub("", text).strip()
+    thoughts = [block.strip() for block in _THINK_BLOCK.findall(text)]
+    answer = _THINK_BLOCK.sub("", text)
+    if "<think>" in answer:
+        answer, _, unfinished = answer.partition("<think>")
+        thoughts.append(unfinished.strip())
+    return "\n".join(thoughts), answer.strip()
 
 
 # region: parse_tool_calls
@@ -398,6 +403,8 @@ class LocalLLM(LLM):
     prompt, and calls come back as ``<tool_call>`` JSON blocks (the Hermes convention,
     which Qwen follows). ``thinking=True`` lets a reasoning model think before it
     answers; the thoughts are removed from the reply and kept in ``last_thinking``.
+    ``last_prompt`` and ``last_output`` hold the raw text of the last call, which is the
+    quickest way to see what a chat API hides.
     """
 
     DEFAULT_MODEL = "Qwen/Qwen3-0.6B"
@@ -409,17 +416,42 @@ class LocalLLM(LLM):
         self.device = device
         self.thinking = thinking
         self.last_thinking = ""
-        self.last_prompt = ""
+        self.last_prompt = ""  # exactly what the model read on the last call
+        self.last_output = ""  # exactly what it wrote, before any parsing
         self._tokenizer: Any = None
         self._network: Any = None
+
+    def _load_tokenizer(self) -> None:
+        if self._tokenizer is None:
+            transformers = _require("transformers", "LocalLLM")
+            self._tokenizer = transformers.AutoTokenizer.from_pretrained(self.model)
 
     def _load(self) -> None:
         if self._network is not None:
             return
+        self._load_tokenizer()
         transformers = _require("transformers", "LocalLLM")
-        self._tokenizer = transformers.AutoTokenizer.from_pretrained(self.model)
         network = transformers.AutoModelForCausalLM.from_pretrained(self.model)
         self._network = network.to(self.device).eval()
+
+    def render_prompt(self, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> str:
+        """The exact text the model reads for these messages and tools."""
+        self._load_tokenizer()
+        return self._tokenizer.apply_chat_template(
+            self.to_template_messages(messages),
+            tools=[_openai_tool(tool) for tool in tools] or None,
+            add_generation_prompt=True,
+            enable_thinking=self.thinking,
+            tokenize=False,
+        )
+
+    def count_tokens(self, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> int:
+        """How long that prompt is in tokens: the unit a context window is measured in.
+
+        Only the tokenizer is needed, so this is fast and does not load the weights.
+        """
+        prompt = self.render_prompt(messages, tools)
+        return len(self._tokenizer(prompt)["input_ids"])
 
     @staticmethod
     def to_template_messages(messages: Sequence[Message]) -> list[dict[str, Any]]:
@@ -450,13 +482,7 @@ class LocalLLM(LLM):
         self._load()
         # region: local_chat
         # 1. Messages and tool schemas become one long string: the prompt.
-        prompt = self._tokenizer.apply_chat_template(
-            self.to_template_messages(messages),
-            tools=[_openai_tool(tool) for tool in tools] or None,
-            add_generation_prompt=True,
-            enable_thinking=self.thinking,
-            tokenize=False,
-        )
+        prompt = self.render_prompt(messages, tools)
         inputs = self._tokenizer(prompt, return_tensors="pt").to(self.device)
         n_prompt = inputs["input_ids"].shape[1]
 
@@ -473,12 +499,12 @@ class LocalLLM(LLM):
             output_ids = self._network.generate(**inputs, **options)[0]  # (n_prompt + n_new,)
         new_ids = output_ids[n_prompt:]
         text = self._tokenizer.decode(new_ids, skip_special_tokens=True)
+        self.last_prompt, self.last_output = prompt, text
 
         # 3. The new text is parsed back into a message: thoughts, tool calls, answer.
         self.last_thinking, text = split_thinking(text)
         text, tool_calls = parse_tool_call_tags(text) if tools else (text, ())
         # endregion
-        self.last_prompt = prompt
 
         stop_reason: StopReason = "tool_use" if tool_calls else "end"
         ended = len(new_ids) > 0 and int(new_ids[-1]) == self._tokenizer.eos_token_id

@@ -508,4 +508,8 @@
       width: calc(var(--w) * 2rem);
     }
   }
+  /* Filmed at 1280x720: enlarge the picture so that the tokens stay readable in a 720px GIF. */
+  :global(html.is-capture) .explorer {
+    zoom: 1.35;
+  }
 </style>
