@@ -62,7 +62,7 @@ The cart is pushed left or right 50 times a second, and the arrow shows which wa
 
 ## Intuition
 
-Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a probability for each action, and training adjusts those probabilities.
+Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a probability for each action, and training adjusts those probabilities. It can also give a number, such as how hard to push, where a Q-table would need a column for every possible force. This lesson keeps to two buttons.
 
 <Spread>
 Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the <LessonLink id="m02_neural_networks/l01_neuron">neuron lesson</LessonLink>. With $z = 0$ it is 50%.
