@@ -151,7 +151,8 @@
                 <title>centroid of cell {c}</title>
               </rect>
               {#if rank !== undefined}
-                <text class="rank" x="9" y="-8">{rank + 1}</text>
+                <rect class="rank-chip" x="-9" y="-28" width="18" height="17" rx="4" />
+                <text class="rank" x="0" y="-15" text-anchor="middle">{rank + 1}</text>
               {/if}
             </g>
           {/each}
@@ -199,6 +200,7 @@
           <span class="track"><span class="fill" style:width="100%"></span></span>
           <span class="bar-value">{points.length}</span>
         </div>
+        <p class="order">The numbers on the centroids give the order in which cells are scanned.</p>
         <p class="verdict" class:is-miss={found < k}>
           {#if found === k}
             All {k} true nearest neighbors are in the cells that were scanned.
@@ -217,7 +219,7 @@
         label="distance computations"
         value={`${run.nDist} of ${points.length}`}
         hint="centroids + points"
-        kind="neutral"
+        kind="attention"
       />
       <Readout
         label="true neighbors found"
@@ -334,14 +336,15 @@
     stroke: var(--c-attention);
     stroke-width: 2;
   }
+  .rank-chip {
+    fill: var(--surface);
+    stroke: var(--c-attention);
+  }
   .rank {
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     font-weight: 600;
     fill: var(--text);
-    paint-order: stroke;
-    stroke: var(--surface-sunk);
-    stroke-width: 3px;
   }
   .truth {
     fill: none;
@@ -405,6 +408,11 @@
   .bar-value {
     text-align: right;
     color: var(--text);
+  }
+  .order {
+    margin: var(--sp-3) 0 0;
+    font-family: var(--font-body);
+    color: var(--text-2);
   }
   .verdict {
     margin: var(--sp-4) 0 0;

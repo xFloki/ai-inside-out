@@ -15,6 +15,7 @@
   import { fmt } from '@core/format';
   import {
     LESSON,
+    dodge,
     truncationPoints,
     type SweepFile,
     type TruncationFile,
@@ -68,6 +69,14 @@
     scaleLog()
       .domain([worst * 1.15, 0.6])
       .range([HEIGHT - margin.bottom, margin.top]),
+  );
+  /** Questions with almost the same position and rank sit side by side, not on top. */
+  const lift = $derived(
+    dodge(
+      points.map((p) => ({ x: x(p.token), row: p.rank })),
+      10,
+      10,
+    ),
   );
   /** Two places of the limit go to the special tokens, so the text gets limit − 2. */
   const edge = $derived(Math.min(x(limit - 2), x.range()[1]));
@@ -153,7 +162,8 @@
             read
           </text>
         {/if}
-        {#each points as p (p.id)}
+        {#each points as p, i (p.id)}
+          {@const cy = y(p.rank) + lift[i]}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <g
             class="dot"
@@ -162,11 +172,11 @@
             onpointerenter={() => (hovered = p)}
             onpointerleave={() => (hovered = null)}
           >
-            <circle class="hit" cx={x(p.token)} cy={y(p.rank)} r="11" />
+            <circle class="hit" cx={x(p.token)} {cy} r="11" />
             {#if lateIds.has(p.id)}
-              <circle class="late" cx={x(p.token)} cy={y(p.rank)} r="8.5" />
+              <circle class="late" cx={x(p.token)} {cy} r="8.5" />
             {/if}
-            <circle class="disc" cx={x(p.token)} cy={y(p.rank)} r="5" />
+            <circle class="disc" cx={x(p.token)} {cy} r="5" />
           </g>
         {/each}
       </svg>
@@ -213,6 +223,7 @@
           { kind: 'grad', label: 'evidence past the limit', mark: 'dot' },
         ]}
       />
+      <span class="ring-key"><span class="ring"></span>ring: past the default limit of 256</span>
     {/if}
   {/snippet}
 
@@ -265,6 +276,19 @@
     fill: none;
     stroke: var(--text);
     stroke-width: 1.5;
+  }
+  .ring-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--text-2);
+    font-size: var(--fs-0);
+  }
+  .ring {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid var(--text);
+    border-radius: 50%;
   }
   .disc {
     fill: var(--c-token);

@@ -157,7 +157,7 @@ On 10,000 MiniLM embeddings (384 dimensions), 200 queries, recall@10:
 - HNSW with `M = 16` reaches 0.960 with 947 and 0.985 with 1,362: about a tenth of brute force.
   With `M = 8` it reaches 0.880 with 557, and has half the links to store.
 - As the index grows from 500 to 10,000 vectors (20 times more), an HNSW query at `ef = 50` goes
-  from 406 to 947 distance computations (2.3 times more).
+  from 406 to 947 distance computations (2.3 times more), while recall slips from 0.999 to 0.960.
 - PQ at 32 bytes per vector (48 times smaller than float32) has recall 0.601 on its own and 0.978
   after reranking its top 100 with exact distances.
 
@@ -216,7 +216,7 @@ in Python from the exported file alone):
 4. **Tie-breaking**: every comparison is on the pair `(distance, id)`, lexicographically. Of two
    nodes at the same distance, the lower id is nearer.
 
-### `cells.json`: IVF cells and a tiny product quantizer on the same points
+### `cells.json`: IVF cells on the same points
 
 | Field          | Meaning                                                                                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

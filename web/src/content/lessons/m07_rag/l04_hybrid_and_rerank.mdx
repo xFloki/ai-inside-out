@@ -114,8 +114,7 @@ sums.
 
 **Step 4: the cross-encoder reranker.** The dense retriever is a _bi-encoder_: it embeds question
 and chunk separately, so chunk vectors can be computed once and stored. A _cross-encoder_ reads
-question and chunk as one input and outputs a single relevance score. Every question word can
-attend to every chunk word, which judges better and costs one forward pass per pair. So it only
+question and chunk as one input and outputs a single relevance score. Through <Term id="attention">attention</Term>, the model compares every question word with every chunk word, which judges better. The price is one full run of the model, a forward pass, for every pair. So it only
 reads the 20 best fused candidates. For the food question it moves the gold chunk from rank 10 to
 rank 1.
 
@@ -140,9 +139,7 @@ BM25 puts the gold chunk first for all 12 keyword questions and for only 4 of th
 Dense is first on 33 of 46 questions overall. RRF fixes every keyword question, yet overall it is
 first on 34 of 46 and weighted fusion on 35. One or two questions more than dense is noise, and the
 recall@10 of both is lower (0.957 against 1.000). Fusion alone does not beat dense here. The reranker is what lifts the pipeline, to
-39 of 46. The late-interaction model reaches the same 39 in one scoring step, but it is also a different
-and larger model (`answerdotai/answerai-colbert-small-v1`, 33 million parameters against 23 million for
-MiniLM), so this is not a clean comparison of the two designs.
+39 of 46. The late-interaction model reaches the same 39 in one scoring step, but with a different model (`answerdotai/answerai-colbert-small-v1`, 33 million parameters; the pipeline runs two MiniLM models of 23 million each), so this is not a clean comparison of the two designs.
 
 ## Code
 

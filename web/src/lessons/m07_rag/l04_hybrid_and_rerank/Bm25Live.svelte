@@ -16,6 +16,8 @@
     LESSON,
     bm25Search,
     longLabel,
+    snippet,
+    type Bm25Hit,
     type Bm25Index,
     type Chunk,
     type ChunksFile,
@@ -49,13 +51,16 @@
   const idfItems = $derived(
     result && index
       ? result.terms.map((term) => ({
-          label: term.term,
+          label: `${term.term} · ${term.df}`,
           value: term.idf,
           note: term.df === 0 ? 'in no chunk' : `in ${term.df} of ${index!.n_docs} chunks`,
         }))
       : [],
   );
   const maxIdf = $derived(index ? Math.log(1 + (index.n_docs - 0.5) / 1.5) : 1);
+
+  const weightsOf = (hit: Bm25Hit) =>
+    new Map((result?.terms ?? []).map((term, j) => [term.term, hit.contributions[j]]));
 
   function reset() {
     query = DEFAULT_QUERY;
@@ -99,11 +104,11 @@
             kind="token"
             max={maxIdf}
             format={(v) => fmt(v, 2)}
-            labelWidth="6.5rem"
+            labelWidth="8.5rem"
           />
           <p class="hint">
-            Point at a bar to see how many of the {index.n_docs} chunks contain the term. A term in no
-            chunk scores 0.
+            After each term: how many of the {index.n_docs} chunks contain it. A term in no chunk scores
+            0.
           </p>
         {:else}
           <p class="hint">Type a query: letters and digits become terms.</p>
@@ -145,7 +150,11 @@
                   {/if}
                 {/each}
               </p>
-              <p class="snippet">{chunks[hit.chunk].text}</p>
+              <p class="snippet">
+                {#each snippet(chunks[hit.chunk].text, weightsOf(hit)) as part, n (n)}{#if part.hit}<mark>
+                      {part.text}
+                    </mark>{:else}{part.text}{/if}{/each}
+              </p>
             </li>
           {/each}
         </ol>
@@ -310,6 +319,11 @@
   .plus {
     color: var(--text);
     font-variant-numeric: tabular-nums;
+  }
+  .snippet mark {
+    color: var(--text);
+    background: color-mix(in oklab, var(--c-token) 30%, transparent);
+    border-radius: 2px;
   }
   .snippet {
     margin: 0;

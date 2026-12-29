@@ -32,7 +32,7 @@
     return [
       {
         name: 'IVF',
-        kind: 'neutral',
+        kind: 'param',
         points: bench.ivf.curve.map((p) => [p.distance_computations, p.recall] as const),
       },
       ...hnsw.map((index, i): LineSeries => ({
@@ -90,9 +90,9 @@
   const best = $derived.by(() => {
     if (!bench) return null;
     const m16 = bench.hnsw.find((h) => h.M === 16) ?? bench.hnsw[0];
-    const hnsw = m16.curve.find((p) => p.recall >= 0.95) ?? m16.curve[m16.curve.length - 1];
+    const hnsw = m16.curve.find((p) => p.recall >= 0.9) ?? m16.curve[m16.curve.length - 1];
     const ivf =
-      bench.ivf.curve.find((p) => p.recall >= 0.95) ?? bench.ivf.curve[bench.ivf.curve.length - 1];
+      bench.ivf.curve.find((p) => p.recall >= 0.9) ?? bench.ivf.curve[bench.ivf.curve.length - 1];
     const pq = bench.pq.curve.find((p) => p.bytes_per_vector === 32) ?? bench.pq.curve[0];
     const last = bench.scaling.points[bench.scaling.points.length - 1];
     const first = bench.scaling.points[0];
@@ -109,7 +109,7 @@
   title="What each index gives up, on 10,000 real embeddings"
   data="real"
   width="text"
-  prompt="Find where each curve crosses a recall of 0.95, then switch to Memory and Growth."
+  prompt="Find where each curve crosses a recall of 0.90, then switch to Memory and Growth."
   source={`${SOURCE_DIR}/benchmark.py`}
   onreset={reset}
 >
@@ -176,7 +176,7 @@
           label="IVF at recall {fmt(best.ivf.recall, 2)}"
           value={fmtCount(best.ivf.distance_computations)}
           hint={`nprobe = ${best.ivf.nprobe}`}
-          kind="neutral"
+          kind="param"
         />
         <Readout
           label="brute force"
@@ -207,6 +207,12 @@
           label="HNSW cost grew"
           value={`${fmt(best.last.hnsw / best.first.hnsw, 1)}×`}
           hint={`${fmtCount(best.first.hnsw)} to ${fmtCount(best.last.hnsw)}`}
+          kind="vector"
+        />
+        <Readout
+          label="its recall fell"
+          value={fmt(best.last.recall, 2)}
+          hint={`from ${fmt(best.first.recall, 3)}, ef fixed at ${bench.scaling.ef}`}
           kind="vector"
         />
       {/if}

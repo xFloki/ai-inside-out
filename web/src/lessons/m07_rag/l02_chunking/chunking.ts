@@ -225,3 +225,25 @@ export function truncationPoints(file: TruncationFile, limitIndex: number): Trun
     seen: q.evidence_token <= limit - 2,
   }));
 }
+
+/**
+ * Vertical offsets that keep dots of the same row from hiding each other: a dot closer than
+ * `gap` to one already placed moves up, then down, by `step`. Same order as the input.
+ */
+export function dodge(
+  dots: readonly { x: number; row: number }[],
+  gap: number,
+  step: number,
+): number[] {
+  const offsets = new Array<number>(dots.length).fill(0);
+  const placed: number[] = [];
+  const order = dots.map((_, i) => i).sort((a, b) => dots[a].x - dots[b].x || a - b);
+  for (const i of order) {
+    const taken = placed
+      .filter((j) => dots[j].row === dots[i].row && Math.abs(dots[j].x - dots[i].x) < gap)
+      .map((j) => offsets[j]);
+    offsets[i] = [0, -step, step, -2 * step, 2 * step].find((o) => !taken.includes(o)) ?? 0;
+    placed.push(i);
+  }
+  return offsets;
+}
