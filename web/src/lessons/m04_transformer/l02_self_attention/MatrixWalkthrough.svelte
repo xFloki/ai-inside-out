@@ -211,6 +211,12 @@
     gap: var(--sp-4) var(--sp-3);
     min-height: 11.5rem;
   }
+  /* On a phone the matrices wrap: reserve the tallest step, so the page does not jump. */
+  @media (max-width: 479px) {
+    .equation {
+      min-height: 28rem;
+    }
+  }
   .group {
     display: flex;
     gap: var(--sp-3);
