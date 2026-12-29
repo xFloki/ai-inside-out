@@ -3,6 +3,7 @@
   Used by the training dial and by the "noise to language" scene.
 -->
 <script lang="ts">
+  import { ElementSize } from '@kit';
   import { fmt } from '@core/format';
   import type { ModelInfo } from './types';
 
@@ -20,8 +21,10 @@
 
   let { info, index, showTrain = false, axes = false, height = 64, onpick }: Props = $props();
 
-  const W = 320;
-  const pad = $derived(axes ? { l: 30, r: 8, t: 8, b: 20 } : { l: 6, r: 6, t: 6, b: 6 });
+  // Laid out in real pixels, so the labels keep their size at any width.
+  const box = new ElementSize(320, 64);
+  const W = $derived(box.width);
+  const pad = $derived(axes ? { l: 34, r: 14, t: 10, b: 24 } : { l: 8, r: 8, t: 8, b: 8 });
   // Most of the learning happens early, so the step axis is logarithmic.
   const xOf = (step: number) => Math.log(step + 20);
   const xMin = xOf(0);
@@ -45,74 +48,58 @@
   );
 </script>
 
-<svg
-  viewBox={`0 0 ${W} ${height}`}
-  class="curve"
-  style:aspect-ratio={`${W} / ${height}`}
-  role="img"
-  aria-label="Loss during training"
->
-  {#if axes}
-    {#each [lossMax, (lossMax + lossMin) / 2, lossMin] as tick (tick)}
-      <line
-        x1={pad.l}
-        x2={W - pad.r}
-        y1={py(tick)}
-        y2={py(tick)}
-        stroke="var(--grid-strong)"
-        vector-effect="non-scaling-stroke"
+<div class="curve" use:box.observe>
+  <svg
+    viewBox={`0 0 ${W} ${height}`}
+    width={W}
+    {height}
+    role="img"
+    aria-label="Loss during training"
+  >
+    {#if axes}
+      {#each [lossMax, (lossMax + lossMin) / 2, lossMin] as tick (tick)}
+        <line x1={pad.l} x2={W - pad.r} y1={py(tick)} y2={py(tick)} stroke="var(--grid-strong)" />
+        <text x={pad.l - 4} y={py(tick)} class="tick" text-anchor="end" dominant-baseline="middle">
+          {fmt(tick, 1)}
+        </text>
+      {/each}
+      {#each xTicks as tick (tick)}
+        <text x={px(tick)} y={height - 6} class="tick" text-anchor="middle">
+          {tick.toLocaleString('en-US')}
+        </text>
+      {/each}
+    {/if}
+    {#if showTrain}
+      <path d={line(info.evals.train_loss)} fill="none" stroke="var(--text-3)" stroke-width="1.5" />
+    {/if}
+    <path d={line(info.evals.val_loss)} fill="none" stroke="var(--c-grad)" stroke-width="2" />
+    {#each info.checkpoints as c, i (c.name)}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <circle
+        cx={px(c.step)}
+        cy={py(c.val_loss)}
+        r={i === index ? 6 : 4}
+        fill={i === index ? 'var(--text)' : 'var(--c-grad)'}
+        stroke="var(--surface)"
+        stroke-width="1.5"
+        class={{ pickable: !!onpick }}
+        onclick={() => onpick?.(i)}
       />
-      <text x={pad.l - 4} y={py(tick)} class="tick" text-anchor="end" dominant-baseline="middle">
-        {fmt(tick, 1)}
-      </text>
     {/each}
-    {#each xTicks as tick (tick)}
-      <text x={px(tick)} y={height - 5} class="tick" text-anchor="middle">
-        {tick.toLocaleString('en-US')}
-      </text>
-    {/each}
-  {/if}
-  {#if showTrain}
-    <path
-      d={line(info.evals.train_loss)}
-      fill="none"
-      stroke="var(--text-3)"
-      stroke-width="1.25"
-      vector-effect="non-scaling-stroke"
-    />
-  {/if}
-  <path
-    d={line(info.evals.val_loss)}
-    fill="none"
-    stroke="var(--c-grad)"
-    stroke-width="1.5"
-    vector-effect="non-scaling-stroke"
-  />
-  {#each info.checkpoints as c, i (c.name)}
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <circle
-      cx={px(c.step)}
-      cy={py(c.val_loss)}
-      r={i === index ? 4.5 : 2.5}
-      fill={i === index ? 'var(--text)' : 'var(--c-grad)'}
-      stroke="var(--surface)"
-      stroke-width="1.5"
-      class={{ pickable: !!onpick }}
-      onclick={() => onpick?.(i)}
-    />
-  {/each}
-</svg>
+  </svg>
+</div>
 
 <style>
   .curve {
+    min-width: 0;
+  }
+  svg {
     display: block;
-    width: 100%;
-    height: auto;
     overflow: visible;
   }
   .tick {
     font-family: var(--font-mono);
-    font-size: 8px;
+    font-size: var(--fs-00);
     fill: var(--text-3);
   }
   .pickable {

@@ -46,9 +46,17 @@
 </script>
 
 <div class="dist">
-  <div class="columns" style:--n={shown.length} role="img" aria-label="Probability of each candidate before and after the settings">
+  <div
+    class="columns"
+    style:--n={shown.length}
+    role="img"
+    aria-label="Probability of each candidate before and after the settings"
+  >
     {#each shown as id (id)}
-      <div class={['col', { 'is-cut': final[id] <= 0, 'is-chosen': id === chosen }]} title={`${showChar(vocab[id])}: model ${fmtPct(model[id])}, after settings ${fmtPct(final[id])}`}>
+      <div
+        class={['col', { 'is-cut': final[id] <= 0, 'is-chosen': id === chosen }]}
+        title={`${showChar(vocab[id])}: model ${fmtPct(model[id])}, after settings ${fmtPct(final[id])}`}
+      >
         <span class="pct">{final[id] > 0 ? fmtPct(final[id], 0) : '–'}</span>
         <span class="bars">
           <span class="ghost" style:height={`${(model[id] / top) * 100}%`}></span>
@@ -63,14 +71,19 @@
   </p>
 
   <div class="wheel-wrap">
-    <div class="wheel" role="img" aria-label={`The die landed on ${u.toFixed(2)}, which selects ${showChar(vocab[chosen])}`}>
+    <div
+      class="wheel"
+      role="img"
+      aria-label={`The die landed on ${u.toFixed(2)}, which selects ${showChar(vocab[chosen])}`}
+    >
       {#each wheel as segment (segment.id)}
         <span
           class={['segment', { 'is-chosen': segment.id === chosen }]}
           style:left={`${segment.from * 100}%`}
           style:width={`${segment.width * 100}%`}
-          >{#if segment.width > 0.045}{showChar(vocab[segment.id])}{/if}</span
         >
+          {#if segment.width > 0.045}{showChar(vocab[segment.id])}{/if}
+        </span>
       {/each}
       <span class="pointer" style:left={`${u * 100}%`}></span>
     </div>
@@ -105,7 +118,7 @@
     min-width: 0;
   }
   .pct {
-    font-size: 0.625rem;
+    font-size: var(--fs-00);
     color: var(--text-2);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -194,8 +207,12 @@
     .col {
       grid-template-rows: auto 6.5rem auto;
     }
+    /* Sixteen labels do not fit a narrow screen: keep the four that matter most. */
+    .col:nth-child(n + 5) .pct {
+      visibility: hidden;
+    }
     .pct {
-      font-size: 0.5rem;
+      overflow: visible;
     }
   }
 </style>

@@ -60,5 +60,5 @@ def test_full_width_search_is_exact():
     assert beams[0][0] == list(best)
 
 
-def test_log_softmax_normalises():
+def test_log_softmax_normalizes():
     assert np.exp(log_softmax(np.array([1.0, 2.0, 3.0]))).sum() == pytest.approx(1.0)

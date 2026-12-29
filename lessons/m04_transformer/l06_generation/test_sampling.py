@@ -33,7 +33,7 @@ def random_logits(seed: int, size: int = 65) -> np.ndarray:
 def test_temperature_reshapes_but_never_reorders():
     cold = softmax(apply_temperature(LOGITS, 0.5))
     hot = softmax(apply_temperature(LOGITS, 2.0))
-    # T = 0.5 squares the probabilities and renormalises: 0.25 / (0.25 + 0.09 + 0.0225 + 0.0025).
+    # T = 0.5 squares the probabilities and renormalizes: 0.25 / (0.25 + 0.09 + 0.0225 + 0.0025).
     assert cold[0] == pytest.approx(0.25 / 0.365)
     assert cold[0] > PROBS[0] > hot[0]
     assert cold[3] < PROBS[3] < hot[3]
@@ -43,7 +43,7 @@ def test_temperature_reshapes_but_never_reorders():
 
 def test_top_k_keeps_exactly_k_tokens():
     probs = softmax(top_k_filter(LOGITS, 2))
-    assert probs == pytest.approx([0.625, 0.375, 0.0, 0.0])  # 0.5 and 0.3, renormalised
+    assert probs == pytest.approx([0.625, 0.375, 0.0, 0.0])  # 0.5 and 0.3, renormalized
     assert np.array_equal(top_k_filter(LOGITS, 0), LOGITS)  # 0 switches it off
 
 
@@ -122,5 +122,5 @@ def test_generate_is_seeded_and_respects_the_filters():
     assert a == b
     assert len(a) == 201
     assert set(a[1:]) == {0, 1}  # tokens 2 and 3 were ruled out
-    # The draws follow the renormalised probabilities 0.625 / 0.375.
+    # The draws follow the renormalized probabilities 0.625 / 0.375.
     assert a[1:].count(0) / 200 == pytest.approx(0.625, abs=0.08)

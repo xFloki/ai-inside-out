@@ -4,13 +4,16 @@
 
 Needs the weights exported by the previous lesson (they are committed, so no training
 is required) and the Tiny Shakespeare corpus (downloaded once, to measure how many
-generated words are real). Takes about a minute. Writes to
+generated words are real). Takes about 7 minutes on 4 CPU cores, most of it in the
+widest beam search. Writes to
 ``web/public/data/m04_transformer/l06_generation/``:
 
 * ``weights.bin`` + ``weights.tensors.json`` + ``model.json``: this lesson's own copy of the
   trained character GPT, so the page does not depend on another lesson's files.
 * ``reference.json``: logits for a fixed prompt and the distribution every sampler setting
   must produce from them. The browser samplers are tested against these numbers.
+* ``examples.json``: two prompts, and what every sampling setting leaves of the model's
+  distribution for each. The numbers quoted on the page.
 * ``sweep.json``: the same prompt generated at temperatures from 0 to 2, with measurements.
 * ``beam.json``: beam search traces and how its output compares with sampling.
 """
@@ -27,6 +30,7 @@ from lessons.common.data import tiny_shakespeare
 from lessons.common.export import export_dir, read_tensors, write_json, write_tensors
 from lessons.common.seeds import make_rng, seed_everything
 from lessons.m04_transformer.l06_generation.beam_search import beam_search, sequence_log_prob
+from lessons.m04_transformer.l06_generation.examples import build_examples
 from lessons.m04_transformer.l06_generation.sampling import (
     SamplingConfig,
     entropy_bits,
@@ -187,6 +191,7 @@ def main() -> None:
     known_words = set(re.findall(r"[a-z']+", tiny_shakespeare().lower()))
 
     write_json(LESSON, "reference", build_reference(model), seed=SEED, digits=7)
+    write_json(LESSON, "examples", {"examples": build_examples(model)}, seed=SEED, digits=8)
     sweep = build_sweep(model, known_words)
     write_json(LESSON, "sweep", sweep, seed=SEED)
     beam = build_beam(model, known_words)

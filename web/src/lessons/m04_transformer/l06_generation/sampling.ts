@@ -55,7 +55,9 @@ export function topKFilter(logits: Logits, k: number): Logits {
 
 /** Indices from most to least likely; ties keep their original order. */
 export function ranked(values: ArrayLike<number>): number[] {
-  return Array.from({ length: values.length }, (_, i) => i).sort((a, b) => values[b] - values[a] || a - b);
+  return Array.from({ length: values.length }, (_, i) => i).sort(
+    (a, b) => values[b] - values[a] || a - b,
+  );
 }
 
 /** Nucleus sampling: keep the smallest set of top tokens whose probability adds up to p. */
@@ -73,7 +75,11 @@ export function topPFilter(logits: Logits, p: number): Logits {
 }
 
 /** Make every token that already appeared less likely (the rule from the CTRL paper). */
-export function applyRepetitionPenalty(logits: Logits, previousIds: ArrayLike<number>, penalty: number): Logits {
+export function applyRepetitionPenalty(
+  logits: Logits,
+  previousIds: ArrayLike<number>,
+  penalty: number,
+): Logits {
   if (penalty === 1 || previousIds.length === 0) return logits;
   const out = Float64Array.from(logits);
   for (const id of new Set(Array.from(previousIds))) {
@@ -107,7 +113,8 @@ export function samplingStages(
 ): Stages {
   let logits: Logits = Float64Array.from(rawLogits);
   const model = softmax(logits);
-  const recent = config.penalty_window > 0 ? Array.from(previousIds).slice(-config.penalty_window) : [];
+  const recent =
+    config.penalty_window > 0 ? Array.from(previousIds).slice(-config.penalty_window) : [];
   logits = applyRepetitionPenalty(logits, recent, config.repetition_penalty);
   const penalty = softmax(logits);
   if (config.temperature === 0) {

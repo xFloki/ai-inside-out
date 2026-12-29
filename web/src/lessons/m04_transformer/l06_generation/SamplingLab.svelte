@@ -8,30 +8,46 @@
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { Button, Piece, Readout, Segmented, Slider, registerPiece } from '@kit';
+  import { Button, Piece, Readout, Segmented, Slider, Timeline, registerPiece } from '@kit';
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
-  import { GPT, generateTo, loadWeights, pick, showChar, uniformAt } from '@lessons/m04_transformer/_shared/gpt';
+  import {
+    GPT,
+    generateTo,
+    loadWeights,
+    pick,
+    showChar,
+    uniformAt,
+  } from '@lessons/m04_transformer/_shared/gpt';
   import DistributionBars from './DistributionBars.svelte';
-  import { DEFAULT_SAMPLING, entropyBits, nextTokenProbs, samplingStages, type SamplingConfig } from './sampling';
+  import {
+    DEFAULT_SAMPLING,
+    entropyBits,
+    nextTokenProbs,
+    samplingStages,
+    type SamplingConfig,
+  } from './sampling';
   import { LESSON, PRESETS, type ModelInfo } from './types';
 
   const ID = 'sampling-lab';
-  const DEFAULT_PROMPT = 'ROMEO:\nO, ';
+  const DEFAULT_PROMPT = 'ROMEO:\n';
   const CAPTURE_SECONDS = 8;
+  // Writing is a timeline with one step per character, so it plays, pauses and steps like any scene.
+  const SECONDS_PER_CHAR = 0.07;
+  const MAX_CHARS = 256;
+  const writing = new Timeline({ duration: MAX_CHARS * SECONDS_PER_CHAR, steps: MAX_CHARS });
 
   let info = $state<ModelInfo | null>(null);
   let gpt = $state.raw<GPT | null>(null);
   let failure = $state<string | null>(null);
 
   let prompt = $state(DEFAULT_PROMPT);
-  let n = $state(0);
+  const n = $derived(writing.step);
   let seed = $state(1);
   let temperature = $state(DEFAULT_SAMPLING.temperature);
   let topK = $state(DEFAULT_SAMPLING.top_k);
   let topP = $state(DEFAULT_SAMPLING.top_p);
   let penalty = $state(DEFAULT_SAMPLING.repetition_penalty);
-  let playing = $state(false);
 
   const config = $derived<SamplingConfig>({
     temperature,
@@ -77,13 +93,9 @@
     };
   });
 
+  // The context window is the end of the line: stop writing when it is full.
   $effect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => {
-      if (view?.isFull) playing = false;
-      else n += 1;
-    }, 70);
-    return () => clearInterval(timer);
+    if (view?.isFull && writing.playing) writing.pause();
   });
 
   function apply(settings: SamplingConfig) {
@@ -94,13 +106,11 @@
   }
 
   function step() {
-    playing = false;
-    if (!view?.isFull) n += 1;
+    if (!view?.isFull) writing.goToStep(n + 1);
   }
 
   function clear() {
-    playing = false;
-    n = 0;
+    writing.reset();
   }
 
   function reset() {
@@ -119,32 +129,37 @@
     const ready = (async () => {
       info = await loadData<ModelInfo>(LESSON, 'model');
       gpt = new GPT(info.config, info.vocab, await loadWeights(LESSON, 'weights'));
+      return true;
     })().catch((error) => {
       failure = String(error);
+      return false;
     });
 
     // A scripted run for the capture script: turn the temperature, tighten top-p, then write.
-    return registerPiece(ID, {
+    const unregister = registerPiece(ID, {
       duration: CAPTURE_SECONDS,
       ready,
       async seek(t: number) {
-        playing = false;
         seed = 1;
         prompt = DEFAULT_PROMPT;
         apply(DEFAULT_SAMPLING);
         if (t < 3) {
-          n = 0;
+          writing.goToStep(0);
           temperature = Math.round((0.2 + (t / 3) * 1.8) * 10) / 10;
         } else if (t < 5) {
-          n = 0;
+          writing.goToStep(0);
           topP = Math.round((1 - ((t - 3) / 2) * 0.7) * 20) / 20;
         } else {
           apply(PRESETS[1].config);
-          n = Math.round(((t - 5) / (CAPTURE_SECONDS - 5)) * 100);
+          writing.goToStep(Math.round(((t - 5) / (CAPTURE_SECONDS - 5)) * 100));
         }
         await tick();
       },
     });
+    return () => {
+      unregister();
+      writing.destroy();
+    };
   });
 </script>
 
@@ -166,7 +181,11 @@
     <div class="lab">
       <section class="panel">
         <div class="panel-head">
-          <span>Next character <span class="dim">dashed: what the model said · filled: after your settings</span></span>
+          <span>
+            Next character <span class="dim">
+              dashed: what the model said · filled: after your settings
+            </span>
+          </span>
         </div>
         <DistributionBars
           vocab={info.vocab}
@@ -179,11 +198,15 @@
 
       <section class="panel">
         <div class="panel-head">
-          <span>Text <span class="dim">{view.length} of {info.config.block_size} characters</span></span>
+          <span>
+            Text <span class="dim">{view.length} of {info.config.block_size} characters</span>
+          </span>
         </div>
-        <div class="text"><span class="prompt">{view.promptText}</span>{view.generated}<span class="next"
-            >{showChar(info.vocab[view.chosen])}</span
-          ></div>
+        <div class="text">
+          <span class="prompt">{view.promptText}</span>{view.generated}<span class="next">
+            {showChar(info.vocab[view.chosen])}
+          </span>
+        </div>
         <p class="note">
           The dim character at the end is the one the die has picked next.
           {#if view.isFull}The context is full: clear it to write again.{/if}
@@ -194,7 +217,11 @@
 
   {#snippet readout()}
     {#if view && info}
-      <Readout label="characters in play" value={`${view.kept} of ${info.vocab.length}`} kind="prob" />
+      <Readout
+        label="characters in play"
+        value={`${view.kept} of ${info.vocab.length}`}
+        kind="prob"
+      />
       <Readout
         label="uncertainty"
         value={`${fmt(view.entropy, 2)} bits`}
@@ -214,8 +241,8 @@
         onchange={(name) => apply(PRESETS.find((p) => p.name === name)!.config)}
       />
       <div class="buttons">
-        <Button onclick={() => (playing = !playing)} disabled={!view || view.isFull}>
-          {playing ? 'Pause' : 'Write'}
+        <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
+          {writing.playing ? 'Pause' : 'Write'}
         </Button>
         <Button variant="quiet" onclick={step} disabled={!view || view.isFull}>+1 character</Button>
         <Button variant="quiet" onclick={clear} disabled={n === 0}>Clear</Button>
@@ -260,7 +287,8 @@
     />
     <label class="prompt-box">
       <span>Prompt</span>
-      <textarea rows="2" maxlength="60" spellcheck="false" value={prompt} oninput={editPrompt}></textarea>
+      <textarea rows="2" maxlength="60" spellcheck="false" value={prompt} oninput={editPrompt}
+      ></textarea>
     </label>
   {/snippet}
 </Piece>

@@ -59,8 +59,20 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  { name: 'Greedy', config: { temperature: 0, top_k: 0, top_p: 1, repetition_penalty: 1, penalty_window: 64 } },
-  { name: 'Focused', config: { temperature: 0.6, top_k: 0, top_p: 0.9, repetition_penalty: 1, penalty_window: 64 } },
-  { name: 'Plain', config: { temperature: 1, top_k: 0, top_p: 1, repetition_penalty: 1, penalty_window: 64 } },
-  { name: 'Wild', config: { temperature: 1.6, top_k: 0, top_p: 1, repetition_penalty: 1, penalty_window: 64 } },
+  {
+    name: 'Greedy',
+    config: { temperature: 0, top_k: 0, top_p: 1, repetition_penalty: 1, penalty_window: 64 },
+  },
+  {
+    name: 'Focused',
+    config: { temperature: 0.6, top_k: 0, top_p: 0.9, repetition_penalty: 1, penalty_window: 64 },
+  },
+  {
+    name: 'Plain',
+    config: { temperature: 1, top_k: 0, top_p: 1, repetition_penalty: 1, penalty_window: 64 },
+  },
+  {
+    name: 'Wild',
+    config: { temperature: 1.6, top_k: 0, top_p: 1, repetition_penalty: 1, penalty_window: 64 },
+  },
 ];

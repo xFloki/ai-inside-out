@@ -24,7 +24,7 @@ def softmax(logits: np.ndarray) -> np.ndarray:
 
 # region: temperature
 def apply_temperature(logits: np.ndarray, temperature: float) -> np.ndarray:
-    """Divide the logits by T. Below 1 the favourite wins more often; above 1 the tail does."""
+    """Divide the logits by T. Below 1 the favorite wins more often; above 1 the tail does."""
     return logits / temperature
 
 
