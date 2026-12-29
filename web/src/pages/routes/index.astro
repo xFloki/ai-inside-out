@@ -30,7 +30,8 @@ const roughly = (minutes: number) => Math.round(minutes / 60 / 5) * 5;
       <p>
         All {lessonCount} lessons take about {roughly(course.play)} hours to read and play, and
         about {roughly(course.full)} if you also study the code and do the written exercises. The{' '}
-        <a href={href('/') + '#course'}>course map</a> has them in order.
+        <a href={href('/') + '#course'}>course map</a> has them in order, and the{' '}
+        <a href={href('/roadmap/')}>roadmap</a> shows what builds on what.
       </p>
     </div>
     <div>

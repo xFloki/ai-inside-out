@@ -1,0 +1,59 @@
+---
+import Base from '@/layouts/Base.astro';
+import Roadmap from '@/roadmap/Roadmap.astro';
+import { href, lessonHref } from '@core/paths';
+---
+
+<Base
+  title="Roadmap"
+  description="The whole course on one page: what comes first, what builds on what, and what is coming next."
+>
+  <header class="page head">
+    <h1>The course on one page</h1>
+    <p class="lead">Four parts, in order. Pick any lesson to light up what it builds on.</p>
+    <ul class="start">
+      <li>
+        New to AI? Start with <a href={lessonHref('m00_start_here/l01_map_of_ai')}>A map of AI</a>.
+      </li>
+      <li>
+        You write Java and want to call a model today? Start with{' '}
+        <a href={lessonHref('m14_java_ai/l01_calling_models')}>Calling a model from Java</a>.
+      </li>
+      <li>
+        Short of time? Take a <a href={href('/routes/')}>route</a>.
+      </li>
+    </ul>
+  </header>
+  <div class="page">
+    <Roadmap />
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: var(--sp-7) var(--sp-5);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 1.4rem + 5vw, 4.75rem);
+    font-weight: 520;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-width: var(--w-text);
+  }
+  .start {
+    list-style: none;
+    margin: var(--sp-4) 0 0;
+    padding: 0;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .start li {
+    margin: 0 0 var(--sp-1);
+  }
+</style>
