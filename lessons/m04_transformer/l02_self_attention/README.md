@@ -4,9 +4,7 @@
 
 The full computation, masking and multiple heads.
 
-<!-- TODO(scaffold): once `pnpm capture m04_transformer/l02_self_attention` has run, embed the GIF here:
-![Self-attention](../../../web/public/media/m04_transformer/l02_self_attention/PIECE.gif)
--->
+![Self-attention on four tokens, one matrix at a time: queries times keys give scores, the mask hides the future, softmax gives weights, values are blended, two heads are combined](../../../web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif)
 
 ## What is here
 
