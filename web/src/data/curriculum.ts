@@ -381,6 +381,15 @@ export const curriculum: ModuleSpec[] = [
         'Logit lens on GPT-2; a tiny sparse autoencoder on GPT-2 activations.',
         'The logit lens through the layers.',
       ],
+      [
+        'l09_scaling',
+        'Scaling up',
+        'B09',
+        0,
+        'Scaling laws, where the training text comes from, and training on thousands of GPUs.',
+        'Seven model sizes at four compute budgets; data parallelism checked against one batch.',
+        'Where the best model size moves as the budget grows.',
+      ],
     ],
   ),
 
