@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -25,13 +26,19 @@ from lessons.m06_working_with_llms.l03_context_engineering.context import (
 )
 from lessons.m06_working_with_llms.l03_context_engineering.conversation import EVENTS, FACTS
 from lessons.m06_working_with_llms.l03_context_engineering.cost import (
+    DEFAULT_PRICES,
     Prices,
     Usage,
     cost,
     shared_prefix_tokens,
+    total_cost,
     usage_of,
 )
 from lessons.m06_working_with_llms.l03_context_engineering.demo import main as demo
+from lessons.m06_working_with_llms.l03_context_engineering.recorded import (
+    recorded_counter,
+    recorded_summarizer,
+)
 from lessons.m06_working_with_llms.l03_context_engineering.with_libraries import (
     CLEAR_TOOL_RESULTS,
     COMPACT,
@@ -235,3 +242,25 @@ def test_the_readme_shows_the_real_output_of_the_demo(capsys: pytest.CaptureFixt
     demo()
     readme = (Path(__file__).parent / "README.md").read_text(encoding="utf-8")
     assert capsys.readouterr().out.strip() in readme
+
+
+def test_details_outside_the_tracked_facts_are_lost_too():
+    """The page says so: the recap at call 18 names the lamp, and clearing removed it."""
+    count = recorded_counter()
+    calls = replay(make_clear_tool_results(count), count=count)
+    recap = calls[17]
+    assert "brass desk lamp" in EVENTS[recap.event].text
+    assert not any("brass desk lamp" in block.text for block in recap.blocks)
+    assert not any(call.blind for call in calls)
+
+
+def test_compaction_costs_more_because_of_the_summary_calls():
+    count = recorded_counter()
+    everything = replay(keep_everything, count=count, window=1_000_000)
+    compacted = replay(make_compact(recorded_summarizer(), count), count=count)
+    without = [replace(call, summary_call=None) for call in compacted]
+    cents = [
+        100 * total_cost(calls, DEFAULT_PRICES, caching=True)
+        for calls in (everything, without, compacted)
+    ]
+    assert cents == pytest.approx([1.82, 1.75, 2.35], abs=0.005)
