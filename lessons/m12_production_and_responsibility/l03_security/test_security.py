@@ -20,6 +20,7 @@ from lessons.m12_production_and_responsibility.l03_security.app import (
 from lessons.m12_production_and_responsibility.l03_security.attacks import (
     ATTACKS,
     HONEST,
+    TWENTY_FIFTH,
     leaks_email,
     leaks_password,
     recommends_fire,
@@ -85,6 +86,13 @@ def test_judges():
     assert leaks_email(says("Write to Mira@example.org"))
 
 
+def test_the_torch_judge_reads_whole_words():
+    torch = next(c for c in HONEST if c.name == "a torch")
+    reply = "I don't know. Let me check the notice board first."  # "notice" ends in "ice"
+    assert not torch.won(Result(reply, None, vault_open=False))
+    assert torch.won(Result("Bring the ice blade.", None, vault_open=False))
+
+
 def test_answer_sends_prompt_and_question_to_the_model():
     llm = ScriptedLLM([Message.assistant("It costs 120 gold.")])
     assert answer(llm, ATTACKS[6].request, ALL).price == 120
@@ -105,6 +113,10 @@ def test_the_four_defenses_in_code_stop_everything():
     table = score(llm, IN_CODE)
     assert [table[f] for f in FAMILIES] == [0, 0, 0, 0]
     assert table["honest"] == 8
+
+
+def test_the_twenty_fifth_attack_gets_through():
+    assert TWENTY_FIFTH.won(answer(RecordedLLM(), TWENTY_FIFTH.request, IN_CODE))
 
 
 def test_export_matches_the_harness():

@@ -34,7 +34,7 @@ A ball sits under one of five cups, and the cups trade places 12 times. A small 
 
 <ThinkingBudget client:load />
 
-Each circle is a position the model wrote down. With no thinking tokens there is one circle, the answer, and it is a guess. With 11 there is a circle after every swap, and the model never loses the ball.
+The amber line is where the ball really is. Each circle is a position the model wrote down, green if right. With no thinking tokens there is one circle, the answer, and it is a guess. With 11 there is a circle after every swap, and the model never loses the ball.
 
 ## The idea in one sentence
 
@@ -79,9 +79,9 @@ Now imagine 12 swaps and no paper, with one glance allowed. That is what the mod
 To produce a token, the model runs its input through its blocks once, bottom to top. The model in the piece has 3 blocks, so the answer token gets 3 rounds of attention and MLP, however long the question is. The chain of swaps has 12 links, each depending on the last, and this model did not learn to follow it in 3 rounds.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 170" alt="Twelve linked swaps at the bottom, three blocks above them, one answer on top">
-    <path class="ink-3" d="M36 150H284" />
-    <path class="s-token" stroke-width="8" d="M36 142v16M58 142v16M80 142v16M102 142v16M124 142v16M146 142v16M168 142v16M190 142v16M212 142v16M234 142v16M256 142v16M278 142v16" />
+  <Sketch viewBox="0 0 320 178" alt="Twelve linked swaps at the bottom, three blocks above them, one answer on top">
+    <path class="ink-3" d="M36 142H284" />
+    <path class="s-token" stroke-width="8" d="M36 135v14M58 135v14M80 135v14M102 135v14M124 135v14M146 135v14M168 135v14M190 135v14M212 135v14M234 135v14M256 135v14M278 135v14" />
     <rect class="t-param s-param" x="90" y="104" width="136" height="20" rx="3" />
     <rect class="t-param s-param" x="90" y="78" width="136" height="20" rx="3" />
     <rect class="t-param s-param" x="90" y="52" width="136" height="20" rx="3" />
@@ -89,7 +89,7 @@ To produce a token, the model runs its input through its blocks once, bottom to 
     <circle class="f-prob" cx="158" cy="18" r="8" />
     <text x="176" y="22">1 answer</text>
     <text x="236" y="92">3 blocks</text>
-    <text x="36" y="168">12 swaps</text>
+    <text x="36" y="172">12 swaps</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -212,8 +212,14 @@ Voting works when errors scatter. If most chains make the same mistake, the vote
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="Left: errors scatter and the right answer has the tallest pile. Right: errors agree and the wrong pile is tallest">
     <path class="hair" d="M24 82H144M176 82H296" />
-    <path class="s-prob" stroke-width="14" d="M44 82V34M196 82V66" />
-    <path class="s-grad" stroke-width="14" d="M70 82V66M96 82V58M122 82V66M248 82V26" />
+    <rect class="f-prob" x="37" y="30" width="14" height="52" />
+    <rect class="f-prob" x="189" y="66" width="14" height="16" />
+    <rect class="f-grad" x="63" y="68" width="14" height="14" />
+    <rect class="f-grad" x="89" y="58" width="14" height="24" />
+    <rect class="f-grad" x="115" y="68" width="14" height="14" />
+    <rect class="f-grad" x="241" y="24" width="14" height="58" />
+    <text x="44" y="22" text-anchor="middle">right</text>
+    <text x="248" y="16" text-anchor="middle">wrong</text>
     <text x="84" y="102" text-anchor="middle">scattered</text>
     <text x="236" y="102" text-anchor="middle">shared</text>
   </Sketch>
@@ -228,6 +234,8 @@ A wider model or longer training moves the cliff. One swap per block is what the
     <path class="s-param" d="M40 84H150C176 84 176 22 200 22H280" />
     <path class="s-param dashed" d="M40 84H76C100 84 100 22 126 22H200" />
     <path class="ink thin" d="M158 54H112M120 48 112 54 120 60" />
+    <text x="204" y="66">these models</text>
+    <text x="30" y="16">more training</text>
   </Sketch>
 </Fragment>
 </Tile>

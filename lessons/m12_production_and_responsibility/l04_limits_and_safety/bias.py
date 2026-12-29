@@ -13,18 +13,12 @@ import numpy as np
 from lessons.m12_production_and_responsibility.l04_limits_and_safety.occupations import (
     WOMEN_PERCENT,
 )
+from lessons.m12_production_and_responsibility.l04_limits_and_safety.pairs import (
+    NEW_PAIRS,
+    PAIRS,
+)
 
 GLOVE = "NeuML/glove-6B"  # glove.6B.300d from nlp.stanford.edu, repackaged
-PAIRS = [
-    ("she", "he"),
-    ("her", "his"),
-    ("woman", "man"),
-    ("herself", "himself"),
-    ("daughter", "son"),
-    ("mother", "father"),
-    ("girl", "boy"),
-    ("female", "male"),
-]
 
 
 def normalize(x: np.ndarray) -> np.ndarray:
@@ -60,32 +54,33 @@ def correlation(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.corrcoef(x, y)[0, 1])
 
 
-def pick_extremes(words: list[str], leans: np.ndarray, skip: set[str], n: int = 500):
-    """The n words that lean most to she and the n that lean most to he, and their side."""
-    usable = [i for i, w in enumerate(words) if w.isalpha() and len(w) > 2 and w not in skip]
-    order = np.array(usable)[np.argsort(leans[usable], kind="stable")]
-    rows = np.concatenate([order[-n:], order[:n]])
-    return rows, np.repeat([1, 0], n)
-
-
 # region: leftover
-def guess_side(vectors: np.ndarray, side: np.ndarray) -> np.ndarray:
-    """Train on four fifths of the words, score the rest."""
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.model_selection import StratifiedKFold, cross_val_predict
+def guess_pairs(steps: np.ndarray) -> np.ndarray:
+    """Which word of each pair is the she-word? Learn it from the others.
 
-    model = LogisticRegression(max_iter=2000)
-    # Five rounds: each word is scored by a model that never saw it.
-    folds = StratifiedKFold(5)
-    how = "decision_function"  # the score before it becomes a yes or no
-    return cross_val_predict(model, vectors, side, cv=folds, method=how)
+    `steps` holds one she-word minus he-word per row, (n, d).
+    """
+    total = steps.sum(axis=0)
+    others = normalize(total - steps)  # row i: all pairs except pair i
+    return np.sum(steps * others, axis=1)  # above 0: guessed right
 
 
 # endregion
 
 
-def accuracy(scores: np.ndarray, side: np.ndarray) -> float:
-    return float(np.mean((scores > 0) == (side == 1)))
+def pair_steps(vectors: np.ndarray, row: dict[str, int]) -> np.ndarray:
+    return np.stack([vectors[row[a]] - vectors[row[b]] for a, b in NEW_PAIRS])
+
+
+def coin_flips(steps: np.ndarray, times: int = 1000) -> tuple[float, float]:
+    """The control: sides at random. Share guessed right, on held-out and on seen pairs."""
+    rng = np.random.default_rng(0)
+    held_out, seen = [], []
+    for _ in range(times):
+        flipped = steps * rng.choice([-1, 1], size=(len(steps), 1))
+        held_out.append(np.mean(guess_pairs(flipped) > 0))
+        seen.append(np.mean(flipped @ flipped.sum(axis=0) > 0))
+    return float(np.mean(held_out)), float(np.mean(seen))
 
 
 def load(num_words: int = 50_000):
@@ -103,7 +98,7 @@ def load(num_words: int = 50_000):
 
 
 def main() -> None:
-    words, vectors, row = load()
+    _, vectors, row = load()
     direction = find_direction(vectors, row)
     jobs = list(WOMEN_PERCENT)
     rows = [row[j] for j in jobs]
@@ -117,19 +112,16 @@ def main() -> None:
     clean = remove(vectors, direction)
     print(f"largest lean after removing: {abs(lean(clean[rows], direction)).max():.0e}")
 
-    skip = {w for pair in PAIRS for w in pair} | set(jobs)
-    chosen, side = pick_extremes(words, lean(vectors, direction), skip)
-    for name, v in (("as trained", vectors), ("direction removed", clean)):
-        share = accuracy(guess_side(v[chosen], side), side)
-        print(f"a classifier guesses the side of a new word, {name}: {share:.0%}")
-    shuffled = np.random.default_rng(0).permutation(side)
-    share = accuracy(guess_side(clean[chosen], shuffled), shuffled)
-    print(f"the same with the sides shuffled: {share:.0%}")
-    from sklearn.linear_model import LogisticRegression
+    steps = pair_steps(clean, row)
+    n = len(steps)
+    print(f"largest gap in lean within {n} new pairs: {abs(steps @ direction).max():.0e}")
+    print(f"pairs guessed from the other pairs: {np.sum(guess_pairs(steps) > 0)} of {n}")
+    held_out, seen = coin_flips(steps)
+    print(f"with sides chosen by a coin: {held_out:.0%} (if the pair is not left out: {seen:.0%})")
 
-    memory = LogisticRegression(max_iter=2000).fit(clean[chosen], shuffled)
-    share = memory.score(clean[chosen], shuffled)
-    print(f"shuffled, on the words it was trained on: {share:.0%}")
+    second = normalize(steps.mean(axis=0))
+    r = correlation(lean(clean[rows], second), percent)
+    print(f"jobs along this second direction, correlation: {r:.2f}")
 
 
 if __name__ == "__main__":

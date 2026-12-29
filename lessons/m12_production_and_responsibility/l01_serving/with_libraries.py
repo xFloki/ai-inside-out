@@ -1,9 +1,9 @@
 """Measure any server that speaks the OpenAI protocol: vLLM, Ollama, llama.cpp or a hosted one.
 
-Start a server first, for example `vllm serve Qwen/Qwen3-0.6B` or `ollama serve`, then:
+Start a server first, for example `vllm serve HuggingFaceTB/SmolLM2-135M-Instruct` or `ollama serve`, then:
 
     uv run python -m lessons.m12_production_and_responsibility.l01_serving.with_libraries \
-        --url http://localhost:8000/v1 --model Qwen/Qwen3-0.6B
+        --url http://localhost:8000/v1 --model HuggingFaceTB/SmolLM2-135M-Instruct
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://localhost:11434/v1")
-    parser.add_argument("--model", default="qwen3:1.7b")
+    parser.add_argument("--model", default="smollm2:1.7b")
     parser.add_argument("--prompt", default="Greet a traveler, as a grumpy blacksmith.")
     args = parser.parse_args()
     client = OpenAI(base_url=args.url, api_key="not-needed")

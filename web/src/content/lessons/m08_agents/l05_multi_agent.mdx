@@ -1,6 +1,6 @@
 ---
 title: Multi-agent systems
-summary: 'Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt.'
+summary: 'A helper agent starts with a fresh context and returns a summary. What that buys, what it costs, and which work should never be split.'
 module: m08_agents
 order: 5
 block: B14
@@ -20,6 +20,7 @@ import {
   Recap,
   Tile,
   Tiles,
+  LessonLink,
   WalkStep,
   Walkthrough,
   Sketch,
@@ -32,12 +33,12 @@ One agent has to read nine pages to answer a question. You could split the work:
 
 <SwimLanes client:load />
 
-Four agents did keep the lead's context small, and they cost more than one agent that reads in parallel. On the second task they produced code that crashes. The model is scripted, so the runs repeat exactly, and the clash on the second task is written into the script to show what can happen. The three embedding models are made up. The loop, the delegation and the check of the final code are real. Tokens are estimated at 4 characters each. The clock is simulated: 0.5 s per model call, 0.02 s per token written and 1 s per page. Reading is free on it, which favors long contexts a little.
+Four agents did keep the lead's context small, and they cost more than one agent that reads in parallel. On the second task, a lead and two helpers produced code that crashes. The model is scripted, so the runs repeat exactly, and the clash on the second task is written into the script to show what can happen. The three embedding models are made up. The loop, the delegation and the check of the final code are real. Tokens are estimated at 4 characters each. The clock is simulated: 0.5 s per model call, 0.02 s per token written and 1 s per page. Reading is free on it, which favors long contexts a little.
 
 ## The idea in one sentence
 
 <KeyIdea>
-A subagent is a second agent loop with an <span class="k-token">empty context</span>. It gives you room and parallel work, and you pay in tokens and in everything you forgot to tell it.
+A subagent is a second agent loop with an <span class="k-token">fresh context</span>: it gives you room and parallel work, and you pay in tokens and in everything you forgot to tell it.
 
 <Pipeline
   slot="visual"
@@ -67,7 +68,11 @@ Now the whole task, done three ways:
 | 1 agent, nine pages in one turn | 2           | 1,166  | 1,005                | 5.5 s  |
 | lead and 3 subagents            | 8           | 2,232  | 416                  | 10.1 s |
 
-The four agents beat the slow single agent and lose to the one that asks for everything at once. They are better at exactly one thing, the size of the lead's context. With nine short pages that does not matter. With ninety long ones, the single agent would not fit them in its context at all, and the lead would hardly notice.
+The four agents beat the slow single agent and lose to the one that asks for everything at once. They are better at exactly one thing, the size of the lead's context. With nine short pages that does not matter. Ninety pages of 2,000 tokens would put 180,000 tokens in the single agent's context, while a lead would hold only briefs and summaries, a few thousand.
+
+Parallel helpers were also slower here. The lead spends 5.1 of its 10.1 seconds writing three briefs before any helper can start.
+
+In <LessonLink id="m08_agents/l04_patterns" /> the orchestrator was code that read a plan, and each worker was one model call. Here the model itself decides to delegate, and each helper is a whole agent with tools.
 
 ## Inside
 
@@ -77,7 +82,7 @@ The four agents beat the slow single agent and lose to the one that asks for eve
 
 The cost of a run is the sum over its model calls.
 
-The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens.
+The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens. We count without prompt caching, which makes re-reading much cheaper (<LessonLink id="m06_working_with_llms/l03_context_engineering" />). With a cache, the slow agent can cost less than the team.
 
 <Formula
   slot="visual"
@@ -135,7 +140,7 @@ It does not see the user's question, the plan or the other helpers. A useful bri
     {'Format'}
   </text>
   <text x="112" y="64">
-    {'one line per fact'}
+    {'one line, three facts'}
   </text>
   <text class="strong" x="16" y="96">
     {'Sources'}
@@ -155,7 +160,7 @@ It does not see the user's question, the plan or the other helpers. A useful bri
 
 <WalkStep title="Choices get made on both sides of the wall">
 
-Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Nobody made a mistake that they could have seen.
+Now play the second task. One helper writes `parse_line` and has to name a field. It picks `amount`. The other writes `total` and also has to name that field. Our script makes it pick `value`. Both functions are fine, and together they raise `KeyError: 'value'`. Neither helper could have seen the problem. The lead could: it has both functions in its context when it pastes them together, and it does not run them.
 
 Walden Yan of Cognition put it in one line in 2025: actions carry implicit decisions, and conflicting decisions carry bad results.
 
@@ -186,7 +191,7 @@ Walden Yan of Cognition put it in one line in 2025: actions carry implicit decis
 
 </WalkStep>
 
-<WalkStep title="Passing the context on fixes it and gives up the gain">
+<WalkStep title="Passing the context on fixes it and ends the parallel work">
 
 In the third mode the lead waits for `parse_line` and puts the code into the second brief. The program works, and the work is now sequential: 8.1 s and 989 tokens. One agent does the same job in 1.5 s with 104 tokens.
 
@@ -204,7 +209,7 @@ In the third mode the lead waits for `parse_line` and puts the code into the sec
 
 </Walkthrough>
 
-So the question to ask is how much the parts need to know about each other. Reading many independent sources: split it. Writing one thing that must be consistent: keep it in one context.
+So the question to ask is how much the parts need to know about each other. If they are independent and the reading is too much for one context, split. If they are independent and it fits, one agent with parallel calls is cheaper and faster. If the parts must agree, keep them in one context. So four agents are better than one only in the first case.
 
 ### Agents that belong to someone else
 
@@ -242,7 +247,15 @@ Run `uv run python -m lessons.m08_agents.l05_multi_agent.tasks` to print all six
 
 ### With real libraries
 
-Agent frameworks and coding agents offer subagents as a feature: you describe a helper with a name, a prompt and a list of tools, and the main agent decides when to call it. Underneath is the `delegate` tool above. In `a2a.py` one helper sits behind a simplified A2A request, so you can see what changes when the call crosses a network: the brief becomes a message and the summary becomes an artifact. Run `uv run python -m lessons.m08_agents.l05_multi_agent.a2a` to print both.
+In the Claude Agent SDK (0.2.205, December 2026) you describe a helper with a prompt and a list of tools, and the main agent decides when to call it. Underneath is the `delegate` tool above.
+
+<CodeFromRepo
+  file="lessons/m08_agents/l05_multi_agent/with_agent_sdk.py"
+  region="sdk"
+  title="A subagent in the Claude Agent SDK"
+/>
+
+When the helper belongs to somebody else, the call crosses a network. In `a2a.py` one helper sits behind a simplified A2A request, so you can see what changes: the brief becomes a message and the summary becomes an artifact. Run `uv run python -m lessons.m08_agents.l05_multi_agent.a2a` to print both.
 
 <CodeFromRepo
   file="lessons/m08_agents/l05_multi_agent/a2a.py"
@@ -265,8 +278,8 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
     tool calls before subagents.
   </Tile>
   <Tile mark="pitfall" title="Trusting the summary">
-    The lead cannot see what a helper left out. Ask for sources in the output format, so a claim can
-    be checked.
+    The lead cannot see what a helper left out. Run the combined result before you answer, and ask
+    for sources in the output format, so a claim can be checked.
   </Tile>
   <Tile mark="pitfall" title="A team that mirrors a company">
     "Planner", "engineer" and "critic" sharing one task pass summaries of summaries. Each hand-off
@@ -336,7 +349,8 @@ What a framework hides is the bill. In June 2025 Anthropic reported that its mul
 
 <Exercise title="Write the brief that would have saved it" difficulty="practice">
   In the coupled task, keep the two helpers parallel, with no code passed between them. Change only
-  the two briefs so that the program works. What did you have to decide before delegating?
+  the two briefs, in `_lead_coder` in `tasks.py`, so that the program works. The scripted model takes
+  the first field name it finds in quotes or backticks. What did you have to decide before delegating?
 
 <Fragment slot="hint">Which word did each helper have to invent?</Fragment>
 
