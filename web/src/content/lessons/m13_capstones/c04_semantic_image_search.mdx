@@ -82,13 +82,14 @@ Compare both with eight empty sentences, such as "a photo" and "a nice day". The
 What is left is what the armchair adds: 0.250 − 0.238 = **0.012** for the fireplace, and 0.236 − 0.194 = **0.042** for the hotel room.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 110" alt="After subtracting: fireplace 0.012, hotel room 0.042">
-    <rect class="s-attention" x="110" y="20" width="48" height="24" />
+  <Sketch viewBox="0 0 320 110" alt="After subtracting: fireplace 0.012, hotel room 0.042, drawn six times larger than before">
+    <rect class="s-attention" x="110" y="20" width="50" height="24" />
     <text x="100" y="37" text-anchor="end">fireplace</text>
     <text x="168" y="37">0.012</text>
-    <rect class="s-attention" x="110" y="62" width="168" height="24" />
+    <rect class="s-attention" x="110" y="62" width="176" height="24" />
     <text x="100" y="79" text-anchor="end">hotel room</text>
     <text x="194" y="79" text-anchor="middle">0.042</text>
+    <text x="110" y="106">drawn 6 times larger</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -116,12 +117,16 @@ The right answers are on the diagonal. Every row is one multiple-choice question
       symbol: String.raw`\mathbf{p}_i, \mathbf{t}_i`,
       text: 'photo i and its own caption',
     },
-    { kind: 'param', symbol: 's', text: 'the scale, learned: 100 in this model' },
+    {
+      kind: 'param',
+      symbol: 's',
+      text: 'the scale: learned, but capped at 100, which this model reached',
+    },
     { kind: 'grad', symbol: String.raw`\ell_i`, text: 'low when the photo finds its caption' },
   ]}
 />
 
-The scale matters. The foggy forest scores 0.30 with its caption and 0.21 with "gravestones". At a scale of 1 that difference is almost a blind guess: 19% against 17%. At 100 it is certainty. In training, the batch had 32,768 pairs, so each question had 32,768 options.
+The scale matters. The foggy forest scores 0.30 with its caption and 0.21 with "gravestones". At a scale of 1 that difference is almost a blind guess: 18% against 17%. At 100 it is certainty. In training, the batch had 32,768 pairs, so each question had 32,768 options.
 
 After this game a new sentence needs no training. It lands near the photos that its words would have been found beside.
 
@@ -135,15 +140,17 @@ So never mix them in one list. Compare a sentence with photos, or a photo with p
 
 A search box needs an <Term id="eval">exam</Term>. We looked at the photos, wrote 40 searches, and noted the photos that answer each one.
 
-| Search by                            | Right photo first | In the first three |
+| Search by, right out of 40           | Right photo first | In the first three |
 | ------------------------------------ | ----------------- | ------------------ |
-| Words in the file name               | 12%               | 15%                |
-| CLIP                                 | 80%               | 92%                |
-| CLIP, asking for "a photo of …"      | 78%               | 90%                |
-| CLIP, minus each photo's usual score | 90%               | 100%               |
-| Both changes                         | 95%               | 100%               |
+| Words in the file name               | 5                 | 6                  |
+| CLIP                                 | 33                | 37                 |
+| CLIP, asking for "a photo of …"      | 32                | 36                 |
+| CLIP, minus each photo's usual score | 36                | 40                 |
+| Both changes                         | 38                | 40                 |
 
-One search is 2.5 points, so "a photo of" made no real difference on its own: 31 right against 32. The correction moved 32 to 36. On 40 searches over 60 photos, that is a promising sign and not a law. Repeat the exam on your own folder.
+"A photo of" made no real difference on its own: one search. The correction gained five searches and lost two. On 40 searches over 60 photos, that is a promising sign and not a law. Repeat the exam on your own folder.
+
+Exams have mistakes too. For "a chandelier" our answer sheet had only the ballroom, and CLIP chose the reading room. A reviewer looked again: that room has two chandeliers. We corrected the sheet after scoring, and we say so because a sheet that changes after the results can also be bent. Before you call a model wrong, look at the photo.
 
 ## Code
 
@@ -176,16 +183,27 @@ For a few thousand photos, comparing with all of them takes milliseconds. For mi
 Search "a forest without snow": a snowy forest comes first and another second. To this model the sentence is 0.91 similar to "a forest with snow". It was trained to match captions, and captions rarely say what is missing. Filter with a second search instead: subtract the score for "snow".
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 120" alt="Two nearly parallel arrows: with snow and without snow">
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 100 250 34" />
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 100 262 62" />
-    <text x="256" y="28" text-anchor="middle">with snow</text>
-    <text x="236" y="98" text-anchor="middle">without snow</text>
+  <Sketch viewBox="0 0 320 120" alt="Two lines only 24 degrees apart: with snow and without snow">
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 96 200 14" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 96 219 91" />
+    <text x="208" y="20">with snow</text>
+    <text x="219" y="112" text-anchor="middle">without snow</text>
   </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Expecting “nothing found”">
-Search "a cat". There is no cat in the folder, and eight photos come back. Sorting always has a first place. A threshold helps only partly: the best score for "a cat" is 0.223, and the lowest best score of our 40 searches is 0.208.
+Search "a cat". There is no cat in the folder, and photos come back anyway. Sorting always has a first place. A threshold helps only partly: the best score for "a cat" is 0.223, and the lowest best score of our 40 searches is 0.208.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Best score for a cat 0.223, best score of the weakest real search 0.208">
+    <rect class="s-attention" x="110" y="24" width="156" height="24" />
+    <text x="100" y="41" text-anchor="end">a cat</text>
+    <text x="188" y="41" text-anchor="middle">0.223</text>
+    <rect class="s-attention" x="110" y="68" width="146" height="24" />
+    <text x="100" y="85" text-anchor="end">real search</text>
+    <text x="183" y="85" text-anchor="middle">0.208</text>
+  </Sketch>
+</Fragment>
 </Tile>
 <Tile mark="pitfall" title="Mixing vectors of two models">
 Another model, or another version, uses its 512 numbers in its own way. If you change the model, embed every photo again.
@@ -223,10 +241,14 @@ The training texts came from the internet, with its languages and its prejudices
 <Quiz
   client:visible
   id="m13-c04-scores"
-  question="A sentence scores 0.29 with photo A. Photo B scores 0.60 with photo A. Which is the better match for A?"
-  options={['Photo B, by far', 'The sentence', 'These two numbers cannot be compared']}
-  answer={2}
-  explain="In this folder an average pair of photos already scores 0.59, so 0.60 is ordinary. An average sentence and photo score 0.18, so 0.29 is high. The two kinds of pairs live on different scales."
+  question="A sentence scores 0.29 with photo A. Photo B scores 0.60 with photo A. Can you conclude that photo B is the better match?"
+  options={[
+    'Yes: 0.60 is twice 0.29',
+    'No: a sentence and a photo are scored on another scale',
+    'Only if both scores were corrected',
+  ]}
+  answer={1}
+  explain="In this folder an average pair of photos already scores 0.59, so 0.60 is ordinary. An average sentence and photo score 0.18, so 0.29 is high. The larger number is the less remarkable one."
 />
 
 <Quiz
@@ -241,7 +263,7 @@ The training texts came from the internet, with its languages and its prejudices
 <Exercise title="A search with a minus sign" difficulty="stretch">
   Give `search.py` a second argument, `--without`, so that `"a forest" --without "snow"` works. Subtract the scores of the second sentence, multiplied by a weight. Which weight keeps forests in the results and removes the snow?
 
-  <Fragment slot="hint">Correct both score lists by the usual score first, so that a hub does not win twice.</Fragment>
+  <Fragment slot="hint">Correct both score lists by the usual score first. The subtraction alone would cancel only a part `w` of a hub's advantage.</Fragment>
   <Fragment slot="solution">
     Compute `scores = (vectors @ wanted - usual) - w * (vectors @ unwanted - usual)`. For "a
     forest" without "snow", `w = 0.3` is already enough: both snowy forests leave the first five.
