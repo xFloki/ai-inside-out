@@ -131,7 +131,8 @@
   </Scene>
 
   {#snippet readout()}
-    <Readout label="Whisper writes" value={text || '…'} kind="prob" />
+    <!-- A row of its own, so that the growing text does not push the others around. -->
+    <div class="written"><Readout label="Whisper writes" value={text || '…'} kind="prob" /></div>
     <Readout
       label="really in the clip"
       value={name === 'silence' || name === 'tune' ? 'no words at all' : (whisper?.spoken ?? '')}
@@ -160,6 +161,10 @@
 </Piece>
 
 <style>
+  .written {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
   .name {
     margin: var(--sp-3) 0 var(--sp-1);
     font-size: var(--fs-0);

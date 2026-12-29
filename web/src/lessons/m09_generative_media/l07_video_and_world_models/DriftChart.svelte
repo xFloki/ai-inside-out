@@ -27,11 +27,15 @@
   // The chosen network comes last, so that its line lies on top.
   const series = $derived(
     (Object.keys(NAMES) as Line[])
+      .filter((name) =>
+        chosen === 'long_rounded' ? name.startsWith('long') : name !== 'long_rounded',
+      )
       .sort((a, b) => Number(a === chosen) - Number(b === chosen))
       .map((name) => ({
         name: NAMES[name],
         kind: name === chosen ? ('prob' as const) : ('neutral' as const),
-        dashed: name !== chosen && (name === 'one_frame' || name === 'long_rounded'),
+        dashed:
+          name !== chosen && (name === 'one_frame' || (chosen === 'one_frame' && name === 'long')),
         points: drift?.still_correct[name].map((y, i) => ({ x: i + 1, y })) ?? [],
       })),
   );

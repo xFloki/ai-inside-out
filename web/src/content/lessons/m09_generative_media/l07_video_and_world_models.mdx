@@ -114,7 +114,7 @@ We record 1,500 games of 100 steps, played by a small script that mostly runs af
 </Fragment>
 </WalkStep>
 <WalkStep title="Predict one step">
-Each of the 256 pixels is a yes-or-no question: will it be lit? The network answers with a probability, and <Term id="cross-entropy">cross-entropy</Term> scores it. The action enters as three extra inputs, one per key.
+Each of the 256 pixels is a yes-or-no question: will it be lit? The network answers with a probability, and <Term id="cross-entropy">cross-entropy</Term> scores it. The action enters as three extra inputs, one per action.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -170,7 +170,7 @@ No model predicts 664 million numbers directly. Large video models combine ideas
 2. **Cut.** The compressed clip is cut into blocks that span a few pixels and a few frames. They are called **spacetime patches**, and they are the tokens.
 3. **Denoise.** A diffusion transformer turns noise into patches. It samples _one_ possible future instead of averaging them all, so the result is sharp.
 
-Three families grew out of this:
+Models that predict the future come in three families:
 
 <Tiles columns={3}>
 <Tile title="Clip generators">
@@ -219,7 +219,7 @@ No picture needed. An agent predicts compact states instead, and practices in th
 
 ## Code
 
-The rollout is the whole trick, and it is one line that shifts the frames. Write it.
+The rollout is the whole trick: two short assignments that shift the frames. Write them.
 
 <FillCode
   client:visible

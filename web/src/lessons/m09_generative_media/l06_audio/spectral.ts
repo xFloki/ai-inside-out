@@ -114,7 +114,9 @@ export function whistle(length: number, rate: number): Float32Array {
 export function notesAndClicks(length: number, rate: number): Float32Array {
   const out = Float32Array.from({ length }, (_, i) => {
     const t = (2 * Math.PI * i) / rate;
-    return 0.12 * Math.sin(1000 * t) + 0.12 * Math.sin(1090 * t);
+    // Fade in and out over 0.1 s: a hard edge is a click of its own.
+    const fade = Math.min(1, i / (0.1 * rate), (length - 1 - i) / (0.1 * rate));
+    return 0.12 * fade * (Math.sin(1000 * t) + Math.sin(1040 * t));
   });
   for (const at of [0.5, 0.5 + (0.045 * rate) / length]) {
     const start = Math.round(at * length);
