@@ -7,7 +7,9 @@ import {
   decoderFrom,
   klPerDim,
   neighbors,
+  reconstructionLoss,
   reparameterize,
+  spreadOut,
   tourPoint,
   viewDomain,
   type Latents,
@@ -36,6 +38,12 @@ interface Check {
   ae: number[][];
 }
 interface Examples {
+  digits: {
+    label: number;
+    pixels: number[];
+    ae: { z: number[]; recon: number };
+    vae: { mu: number[]; recon: number };
+  }[];
   worked: {
     mu: number[];
     sigma: number[];
@@ -105,6 +113,18 @@ describe('the latent map', () => {
   });
 });
 
+describe('labels on the map', () => {
+  const { vae } = loadJson<Latents>('latents.json');
+
+  it('keeps codes that are at least the gap apart, and leaves none out that would fit', () => {
+    const kept = spreadOut(vae, 0.3);
+    const near = (i: number, j: number) =>
+      Math.hypot(vae.z1[i] - vae.z1[j], vae.z2[i] - vae.z2[j]) < 0.3;
+    expect(kept.some((i) => kept.some((j) => i !== j && near(i, j)))).toBe(false);
+    expect(vae.z1.every((_, i) => kept.some((j) => near(i, j)))).toBe(true);
+  });
+});
+
 describe('the worked example', () => {
   const { worked } = loadJson<Examples>('examples.json');
 
@@ -117,5 +137,17 @@ describe('the worked example', () => {
     const kl = klPerDim(worked.mu, worked.sigma);
     kl.forEach((value, i) => expect(value / worked.kl_per_dim[i]).toBeCloseTo(1, 1));
     expect((kl[0] + kl[1]) / worked.kl).toBeCloseTo(1, 1);
+  });
+
+  it('measures the same reconstruction loss as Python', () => {
+    const { digits } = loadJson<Examples>('examples.json');
+    const decoders = { ae: loadDecoder('ae'), vae: loadDecoder('vae') };
+    for (const digit of digits) {
+      const input = digit.pixels.map((v) => v / 255);
+      const ae = decode(decoders.ae, digit.ae.z[0], digit.ae.z[1]);
+      const vae = decode(decoders.vae, digit.vae.mu[0], digit.vae.mu[1]);
+      expect(reconstructionLoss(ae, input) / digit.ae.recon).toBeCloseTo(1, 2);
+      expect(reconstructionLoss(vae, input) / digit.vae.recon).toBeCloseTo(1, 2);
+    }
   });
 });

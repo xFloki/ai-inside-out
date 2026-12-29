@@ -10,13 +10,13 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Button, Readout, Legend } from '@kit';
+  import { Piece, Button, Readout, Legend, ElementSize } from '@kit';
   import { loadData, loadTensors } from '@core/data';
   import { fmt, fmtSigned } from '@core/format';
   import { createRng, randn } from '@core/rng';
   import DigitImage from '@lessons/m09_generative_media/_shared/DigitImage.svelte';
   import type { Dense } from '@lessons/m09_generative_media/_shared/mlp';
-  import { LESSON, decode, decoderFrom, klPerDim, reparameterize } from './vae';
+  import { LESSON, decode, decoderFrom, klPerDim, reconstructionLoss, reparameterize } from './vae';
 
   interface Example {
     label: number;
@@ -34,6 +34,7 @@
   let selected = $state(7);
   let eps = $state<number[]>([1, -0.5]);
   let draws = 0;
+  const stage = new ElementSize(900, 300);
 
   onMount(async () => {
     const [data, ae, vae] = await Promise.all([
@@ -55,6 +56,17 @@
     example && decoders ? decode(decoders.ae, example.ae.z[0], example.ae.z[1]) : null,
   );
   const vaeImage = $derived(example && decoders ? decode(decoders.vae, z[0], z[1]) : null);
+  const aeLoss = $derived(aeImage && input ? reconstructionLoss(aeImage, input) : null);
+  const vaeLoss = $derived(vaeImage && input ? reconstructionLoss(vaeImage, input) : null);
+
+  // Three images and the codes in one row when there is room, else images as large as two fit.
+  const wide = $derived(stage.width >= 760);
+  const imageSize = $derived(
+    Math.round(
+      wide ? Math.min(210, (stage.width - 330) / 3) : Math.min(210, (stage.width - 16) / 2),
+    ),
+  );
+
   const pair = (v: readonly number[], digits = 2) =>
     `(${fmtSigned(v[0], digits)}, ${fmtSigned(v[1], digits)})`;
 
@@ -94,19 +106,19 @@
     {/each}
   </div>
 
-  <div class="flow">
+  <div class="flow" class:is-wide={wide} use:stage.observe>
     <section>
       <h4>Input: 784 pixels</h4>
       <DigitImage
         pixels={input}
         kind="token"
-        size={128}
+        size={imageSize}
         label={`A handwritten ${selected} from the MNIST test set`}
       />
     </section>
 
     <section class="codes">
-      <h4>Code: 2 numbers</h4>
+      <h4><span class="swatch" aria-hidden="true"></span>Code: 2 numbers</h4>
       {#if example}
         <dl>
           <dt>Plain autoencoder</dt>
@@ -129,7 +141,7 @@
           <DigitImage
             pixels={aeImage}
             kind="prob"
-            size={112}
+            size={imageSize}
             label={`The plain autoencoder's reconstruction of the ${selected}`}
           />
           <figcaption>autoencoder</figcaption>
@@ -138,7 +150,7 @@
           <DigitImage
             pixels={vaeImage}
             kind="prob"
-            size={112}
+            size={imageSize}
             label={`The VAE's reconstruction of the ${selected}`}
           />
           <figcaption>VAE</figcaption>
@@ -156,13 +168,20 @@
     />
     <Readout
       label="reconstruction loss"
-      hint="VAE, at μ"
-      value={example ? fmt(example.vae.recon, 1) : '…'}
+      hint="autoencoder"
+      value={aeLoss === null ? '…' : fmt(aeLoss, 1)}
+      kind="grad"
+    />
+    <Readout
+      label="reconstruction loss"
+      hint="VAE, at this z"
+      value={vaeLoss === null ? '…' : fmt(vaeLoss, 1)}
       kind="grad"
     />
     <Legend
       items={[
         { kind: 'token', label: 'input image' },
+        { kind: 'vector', label: 'code' },
         { kind: 'prob', label: 'decoder output' },
       ]}
     />
@@ -175,14 +194,15 @@
 
 <style>
   .picker {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    max-width: 26rem;
     gap: var(--sp-1);
     margin-bottom: var(--sp-4);
   }
   .picker button {
-    min-width: 2rem;
-    padding: var(--sp-1) var(--sp-2);
+    min-width: 0;
+    padding: var(--sp-1) 0;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     color: var(--text-2);
@@ -200,10 +220,20 @@
     outline-offset: 2px;
   }
   .flow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-4) var(--sp-6);
-    align-items: flex-start;
+    display: grid;
+    gap: var(--sp-5) var(--sp-6);
+    align-items: start;
+  }
+  .flow.is-wide {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.5em;
+    border-radius: 2px;
+    background: var(--c-vector);
   }
   section {
     min-width: 0;
@@ -241,7 +271,7 @@
   }
   .outputs {
     display: flex;
-    gap: var(--sp-3);
+    gap: var(--sp-4);
   }
   figure {
     margin: 0;

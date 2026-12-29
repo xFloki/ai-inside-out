@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
+from sklearn.neighbors import KDTree
 
 from lessons.common.export import write_json, write_tensors
 from lessons.common.seeds import make_rng
@@ -41,6 +42,7 @@ from lessons.m09_generative_media.l01_autoencoders_vae.vae import (
 LESSON = "m09_generative_media/l01_autoencoders_vae"
 SEED = 0
 N_MAP = 2000  # test digits drawn on the latent map
+CLOSE = 0.15  # a sample is "covered" if a training digit was encoded at most this far away
 N_PRIOR = 10_000  # standard normal samples used to measure what sampling reaches
 EXAMPLE_EPS = [
     1.0,
@@ -71,7 +73,9 @@ def nearest_label_share(codes: np.ndarray, labels: np.ndarray, points: np.ndarra
     return (np.bincount(labels[nearest], minlength=10) / len(points)).tolist()
 
 
-def build(models: dict[str, VAE], images: np.ndarray, labels: np.ndarray) -> dict[str, dict]:
+def build(
+    models: dict[str, VAE], images: np.ndarray, labels: np.ndarray, train_images: np.ndarray
+) -> dict[str, dict]:
     """Everything the page needs, as one dict per output file. ``images`` are held-out digits."""
     rng = make_rng(SEED)
     codes = encode_all(models, images)
@@ -94,6 +98,9 @@ def build(models: dict[str, VAE], images: np.ndarray, labels: np.ndarray) -> dic
         }
     latents["vae"]["mean_sigma"] = codes["vae"]["sigma"].mean(axis=0)
 
+    # Where the training digits land: the only codes the decoder has learned from.
+    train_codes = encode_all(models, train_images)
+
     # One example per class, with per-example losses.
     first_of_class = [int(np.flatnonzero(labels == c)[0]) for c in range(10)]
     with torch.no_grad():
@@ -103,6 +110,10 @@ def build(models: dict[str, VAE], images: np.ndarray, labels: np.ndarray) -> dic
         }
         mu_t, log_var_t = models["vae"].encode(x)
         kl = kl_divergence(mu_t, log_var_t).numpy()
+        # The VAE as it is trained: decoding a noisy z instead of the center mu.
+        eps = torch.from_numpy(make_rng(SEED + 1).normal(size=mu_t.shape).astype(np.float32))
+        z = mu_t + torch.exp(0.5 * log_var_t) * eps
+        recon_with_noise = reconstruction_loss(models["vae"].decode(z), x).numpy()
     digits = []
     for i in first_of_class:
         digits.append(
@@ -145,6 +156,11 @@ def build(models: dict[str, VAE], images: np.ndarray, labels: np.ndarray) -> dic
     prior = rng.normal(size=(N_PRIOR, 2)).astype(np.float32)
     prior_reach = {
         "n_samples": N_PRIOR,
+        "close": CLOSE,
+        "covered": {
+            name: float((KDTree(train_codes[name]["mu"]).query(prior)[0] <= CLOSE).mean())
+            for name in models
+        },
         "test_share": (np.bincount(labels, minlength=10) / len(labels)).tolist(),
         **{name: nearest_label_share(codes[name]["mu"], labels, prior) for name in models},
     }
@@ -154,6 +170,7 @@ def build(models: dict[str, VAE], images: np.ndarray, labels: np.ndarray) -> dic
         "worked": worked,
         "prior_reach": prior_reach,
         "mean_recon": {name: float(recon[name].mean()) for name in models},
+        "mean_recon_with_noise": float(recon_with_noise.mean()),
         "mean_kl": float(kl.mean()),
         "credit": MNIST_CREDIT,
     }
@@ -191,15 +208,18 @@ def main() -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(checkpoint, path)
     models = load_models(checkpoint)
-    payload = build(models, data["x_test"], data["y_test"])
+    payload = build(models, data["x_test"], data["y_test"], data["x_train"])
     write_all(payload, {name: checkpoint[name]["history"] for name in models})
 
     worked = payload["examples"]["worked"]
-    print(f"wrote 7 files for {LESSON}")
+    print(f"wrote 8 files for {LESSON}")
     print(
         f"worked example: a {worked['label']}, mu {np.round(worked['mu'], 3)}, "
         f"sigma {np.round(worked['sigma'], 3)}, z {np.round(worked['z'], 3)}, KL {worked['kl']:.3f}"
     )
+    ex = payload["examples"]
+    print("mean test loss:", ex["mean_recon"], "with noise", ex["mean_recon_with_noise"])
+    print("samples close to a training code:", ex["prior_reach"]["covered"])
     for name in models:
         stats = payload["latents"][name]
         share = payload["examples"]["prior_reach"][name]

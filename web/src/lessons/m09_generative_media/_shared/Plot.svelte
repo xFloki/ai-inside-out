@@ -27,6 +27,8 @@
     token: (name: string) => string;
     /** Grid lines with tick labels at these values on both axes. */
     grid: (ticks: readonly number[]) => void;
+    /** Names of the two axes, at their ends inside the plot. */
+    axes: (xName: string, yName: string) => void;
     /** Filled dots for flat (n, 2) coordinates. */
     dots: (
       points: ArrayLike<number>,
@@ -121,8 +123,24 @@
           const text = String(t).replace('-', '−');
           ctx.textAlign = 'left';
           ctx.fillText(text, px + 4, s - 5);
-          if (t !== ticks[0]) ctx.fillText(text, 4, py - 4);
+          // Skip a vertical label only where it would touch the row of horizontal ones.
+          if (py < s - 24) ctx.fillText(text, 4, py - 4);
         }
+      },
+      axes(xName, yName) {
+        ctx.font = `600 13px ${token('--font-mono')}`;
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = token('--surface');
+        ctx.fillStyle = token('--text-2');
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'alphabetic';
+        ctx.strokeText(xName, s - 6, s - 6);
+        ctx.fillText(xName, s - 6, s - 6);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.strokeText(yName, 6, 7);
+        ctx.fillText(yName, 6, 7);
       },
       dots(points, n, color, radius, alpha = 1) {
         ctx.fillStyle = color;

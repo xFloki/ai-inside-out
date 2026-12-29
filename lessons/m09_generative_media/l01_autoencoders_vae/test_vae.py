@@ -129,10 +129,10 @@ def test_export_is_reproducible(small_models, tmp_data_dir):
     checkpoint, images, labels = small_models
     models = load_models(checkpoint, n_pixels=64)
     histories = {name: checkpoint[name]["history"] for name in models}
-    export.write_all(export.build(models, images, labels), histories)
+    export.write_all(export.build(models, images, labels, images), histories)
     files = sorted(export_dir(export.LESSON).iterdir())
     first = [f.read_bytes() for f in files]
-    export.write_all(export.build(models, images, labels), histories)
+    export.write_all(export.build(models, images, labels, images), histories)
     assert [f.read_bytes() for f in files] == first
     assert len(read_json(export.LESSON, "latents")["labels"]) == 1797
     assert read_tensors(export.LESSON, "decoder_vae")["W3"].shape == (64, 256)
@@ -184,5 +184,8 @@ def test_committed_latent_spaces_show_what_the_page_says():
     reach = examples["prior_reach"]
     assert min(reach["vae"]) > 0.05
     assert min(reach["ae"]) < 0.01
+    # Both decoders know the middle of their map: the autoencoder's fault is which digits are there.
+    assert min(reach["covered"].values()) > 0.99
     # The price of the tidy latent space: a slightly worse reconstruction.
-    assert examples["mean_recon"]["vae"] > examples["mean_recon"]["ae"]
+    recon = examples["mean_recon"]
+    assert examples["mean_recon_with_noise"] > recon["vae"] > recon["ae"]
