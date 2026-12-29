@@ -16,17 +16,23 @@ from lessons.m01_learning_from_data.l05_judging_a_detector.messages import load_
 
 # region: tuned
 def saved(is_spam, alarm) -> float:
-    """Minus the bill: a missed spam costs 1, a lost real message costs 10."""
-    (_, false_alarms), (missed, _) = confusion_matrix(is_spam, alarm)
+    """Minus the bill: missed spam 1, lost message 10."""
+    table = confusion_matrix(is_spam, alarm)
+    (_, false_alarms), (missed, _) = table
     return -(missed * 1 + false_alarms * 10)
 
 
 def tuned_detector() -> TunedThresholdClassifierCV:
     detector = make_pipeline(
-        CountVectorizer(binary=True, min_df=2), LogisticRegression(max_iter=1000)
+        CountVectorizer(binary=True, min_df=2),
+        LogisticRegression(max_iter=1000),
     )
-    # Tries thresholds on folds held out of the training messages, then trains on all of them.
-    return TunedThresholdClassifierCV(detector, scoring=make_scorer(saved), cv=5)
+    # Tries thresholds on held-out folds, then trains on all.
+    return TunedThresholdClassifierCV(
+        detector,
+        scoring=make_scorer(saved),
+        cv=5,
+    )
 
 
 # endregion

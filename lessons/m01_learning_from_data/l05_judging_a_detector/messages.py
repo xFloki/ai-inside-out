@@ -1,4 +1,4 @@
-"""The data: 5,572 real text messages, some of them spam, and a detector to judge.
+"""The data: 5,128 different real text messages (5,572 with copies), some of them spam, and a detector to judge.
 
     uv run python -m lessons.m01_learning_from_data.l05_judging_a_detector.messages
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from numpy import ndarray as Array
 
 
 # region: counts
@@ -34,11 +35,12 @@ class Counts:
 
     @property
     def accuracy(self) -> float:
-        right, wrong = self.caught + self.left_alone, self.missed + self.false_alarms
+        right = self.caught + self.left_alone
+        wrong = self.missed + self.false_alarms
         return right / (right + wrong)
 
 
-def count(p: np.ndarray, bad: np.ndarray, threshold: float) -> Counts:
+def count(p: Array, bad: Array, threshold: float) -> Counts:
     alarm, bad = p > threshold, bad == 1
     return Counts(
         int((alarm & bad).sum()),
@@ -72,12 +74,23 @@ def at_rarity(counts: Counts, share_bad: float, total: int = 1000) -> Counts:
 
 
 # region: cost
-def cost(counts: Counts, price_missed: float, price_false_alarm: float) -> float:
-    return counts.missed * price_missed + counts.false_alarms * price_false_alarm
+def cost(
+    counts: Counts,
+    price_missed: float,
+    price_false_alarm: float,
+) -> float:
+    missed = counts.missed * price_missed
+    return missed + counts.false_alarms * price_false_alarm
 
 
-def cheapest_threshold(p, bad, share_bad: float, price_missed: float, price_false_alarm: float):
-    """Try every threshold that changes an answer, and keep the cheapest."""
+def cheapest_threshold(
+    p: Array,
+    bad: Array,
+    share_bad: float,
+    price_missed: float,
+    price_false_alarm: float,
+) -> float:
+    """Try every threshold that changes an answer."""
 
     def bill(threshold: float) -> float:
         counts = at_rarity(count(p, bad, threshold), share_bad)
@@ -90,15 +103,23 @@ def cheapest_threshold(p, bad, share_bad: float, price_missed: float, price_fals
 
 
 # region: rule
-def break_even(price_missed: float, price_false_alarm: float) -> float:
-    """The p at which an alarm and no alarm cost the same: p·missed = (1 - p)·false alarm."""
+def break_even(
+    price_missed: float,
+    price_false_alarm: float,
+) -> float:
+    """Where p · missed = (1 - p) · false alarm."""
     return price_false_alarm / (price_false_alarm + price_missed)
 
 
-def for_new_rarity(p: np.ndarray, share_before: float, share_now: float) -> np.ndarray:
-    """Correct honest probabilities when bad cases are now rarer than they were in training."""
-    odds = p / (1 - p)
-    odds *= (share_now / (1 - share_now)) / (share_before / (1 - share_before))
+def for_new_rarity(
+    p: Array,
+    share_before: float,
+    share_now: float,
+) -> Array:
+    """Honest probabilities, now that bad cases are rarer."""
+    before = share_before / (1 - share_before)
+    now = share_now / (1 - share_now)
+    odds = p / (1 - p) * now / before
     return odds / (1 + odds)
 
 

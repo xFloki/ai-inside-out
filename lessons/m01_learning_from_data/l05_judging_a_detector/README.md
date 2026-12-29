@@ -10,8 +10,8 @@ share of its alarms are right, and what both mistakes cost. On a real spam filte
 | File                         | What it does                                                             |
 | ---------------------------- | ------------------------------------------------------------------------ |
 | `judge.py`                   | The four counts, recall, precision, the bill, the cheapest threshold     |
-| `messages.py`                | 5,572 real text messages, the split, and two detectors to judge          |
-| `evaluate.py`                | One threshold at three rarities, and 20 reshuffles of the choice         |
+| `messages.py`                | 5,128 different text messages (5,572 with copies), the split, and two detectors to judge          |
+| `evaluate.py`                | One threshold at three rarities, calibration, 20 reshuffles of the choice         |
 | `with_sklearn.py`            | The same with scikit-learn, which also tunes the threshold               |
 | `export.py`                  | Writes the scores and results the page loads                             |
 | `test_judging_a_detector.py` | Offline tests on tiny cases and on the exported results                  |
@@ -37,10 +37,12 @@ accuracy 97.6%, recall 82.2%, precision 96.9%, doing nothing 88.1%
   spam 0.1%: precision 18.9%, accuracy 99.6%
 
 cost per 1,000 messages, average of 20 splits (missed 1, lost message 10)
-spam    promised   paid   rule   nothing   beats nothing (paid, rule)
-12.0%       28.3   37.1   45.6     120.0   20 and 20 of 20
- 1.0%        2.6    9.2    7.6      10.0   12 and 20 of 20
- 0.1%        0.3    6.9    1.0       1.0   12 and 20 of 20
+spam    promised   paid   rule   calibrated   nothing   beats nothing
+12.0%       28.3   37.1   45.6         34.8     120.0   20, 20, 20 of 20
+ 1.0%        2.6    9.2    7.6          4.6      10.0   12, 20, 19 of 20
+ 0.1%        0.3    6.9    1.0          0.7       1.0   12, 20, 20 of 20
+
+of 152 messages with p from 70% to 80%, 95% are spam
 ```
 
 ## How it works
@@ -54,6 +56,8 @@ spam    promised   paid   rule   nothing   beats nothing (paid, rule)
   made on validation messages and paid on test messages.
 - **Rule.** With honest probabilities no search is needed: raise the alarm above
   `lost / (lost + missed)`. `for_new_rarity` corrects a probability learned at another rarity.
+- **Calibration.** This model's probabilities are too cautious, so the rule alone catches little.
+  `calibrate` learns on validation how to stretch them, and the same rule then saves more.
 
 ## Go deeper
 
