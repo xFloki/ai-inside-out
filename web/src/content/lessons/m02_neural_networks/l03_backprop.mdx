@@ -6,16 +6,344 @@ order: 3
 block: B01
 level: core
 prerequisites: [m02_neural_networks/l02_mlp]
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
+import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import { lessonHref } from '@core/paths';
 import BackpropGraph from '@lessons/m02_neural_networks/l03_backprop/BackpropGraph.svelte';
 
-A network with 105 parameters needs 105 slopes at every training step. How do you get all of them in one pass?
+A network with 105 parameters needs 105 slopes at every training step. How do you get all of them
+in one pass?
 
 <BackpropGraph client:visible />
 
 ## The idea in one sentence
 
-Placeholder.
+Backpropagation computes the slope of the loss with respect to every parameter in a single sweep
+from the loss back to the inputs, by applying the chain rule once per operation and reusing every
+intermediate result.
+
+## Intuition
+
+Training needs one number per parameter: if I raise this weight a little, how much does the loss
+change? That number is the weight's slope, and the list of all the slopes is the <Term id="gradient">gradient</Term>.
+
+There is an obvious way to get a slope. Nudge the weight, run the network again, and see how far
+the loss moved. It works, and it is how this lesson's tests check the real method. It is also
+hopeless for training: one extra forward pass per parameter is 105 passes for the spiral network
+of <a href={lessonHref('m02_neural_networks/l02_mlp')}>the previous lesson</a>, and billions for a
+language model, at every step.
+
+The way out is to look at how a nudge travels. Take the smallest model there is, one weight, and
+its squared error: $L = (w \cdot x - y)^2$ with $w = 2$, $x = 3$ and $y = 10$. Computing it takes
+three small operations:
+
+$$
+\hat{y} = w \cdot x = 6, \qquad e = \hat{y} - y = -4, \qquad L = e^2 = 16
+$$
+
+Now nudge $w$ up by 0.001 and follow the nudge through. The prediction $\hat{y}$ moves 3 times
+as much, because $w$ is multiplied by $x = 3$. The error $e$ moves exactly as much as $\hat{y}$.
+The loss moves $2e = -8$ times as much as $e$. Each operation scales the nudge by its own factor,
+so the whole trip scales it by the product:
+
+$$
+\frac{\partial L}{\partial w} = 3 \cdot 1 \cdot (-8) = -24
+$$
+
+In words: raising $w$ by 0.001 lowers the loss by about 0.024. That is the chain rule, and it is
+the only calculus this lesson needs: along a chain of operations, slopes multiply.
+
+<Term id="backpropagation">Backpropagation</Term> is the chain rule plus one piece of bookkeeping.
+Start at the loss and walk backward. At $e$ you compute "how much does $L$ change per unit of $e$"
+once, and everything that feeds into $e$ reuses that number. Nothing is computed twice, so one
+backward walk prices every input of the formula. Choose "One weight" in the piece at the top and
+step through it: the forward pass fills in the values from left to right, and the backward pass
+fills in the slopes, marked ∂, from right to left.
+
+## Inside
+
+### Every formula is a graph
+
+Write any computation as a graph: one node per value, one arrow from each value to the operation
+that uses it. The loss of a whole network is such a graph. It is larger than the three nodes
+above, and it is made of the same few kinds of operation.
+
+Each operation knows one thing about calculus: its local slopes, meaning how much its output
+changes per unit of change in each input, at the current values.
+
+| Operation      | Local slope for $a$ | Local slope for $b$ |
+| -------------- | ------------------- | ------------------- |
+| $a + b$        | 1                   | 1                   |
+| $a - b$        | 1                   | −1                  |
+| $a \cdot b$    | $b$                 | $a$                 |
+| $t = \tanh(a)$ | $1 - t^2$           |                     |
+| $a^2$          | $2a$                |                     |
+
+A sum passes a nudge through unchanged. A product scales a nudge on one side by the value of the
+other side. Nothing in this table knows about the loss or about the rest of the graph.
+
+### One rule, applied at every arrow
+
+Write $\partial L / \partial v$ for the slope of the loss with respect to a node $v$. The backward
+pass starts with $\partial L / \partial L = 1$ and then visits the nodes from the loss back to the
+inputs. At each node it sends a share of the slope to each parent:
+
+$$
+\frac{\partial L}{\partial\,\text{parent}} \mathrel{+}= \frac{\partial\,\text{node}}{\partial\,\text{parent}} \cdot \frac{\partial L}{\partial\,\text{node}}
+$$
+
+In words: the parent's slope grows by the local slope of the arrow times the slope already known
+at the node. The order matters. A node must have received everything from the nodes after it
+before it passes anything on, which is what "from the loss backward" guarantees.
+
+Follow it on the neuron of the first lesson, now with a loss:
+$L = (\tanh(x_1 w_1 + x_2 w_2 + b) - y)^2$ with $\mathbf{x} = [2, 3]$, $\mathbf{w} = [0.5, -1]$,
+$b = 1$ and $y = 1$. The forward pass gives $z = -1$, $a = \tanh(-1) = -0.7616$,
+$e = a - y = -1.7616$ and $L = e^2 = 3.1032$. Backward:
+
+1. $\partial L / \partial e = 2e = -3.5232$.
+2. $\partial L / \partial a = 1 \cdot (-3.5232) = -3.5232$. A subtraction passes the slope on.
+3. $\partial L / \partial z = (1 - a^2) \cdot (-3.5232) = 0.42 \cdot (-3.5232) = -1.4796$. The tanh
+   shrinks it.
+4. The sum $z$ hands −1.4796 unchanged to $b$ and to the two products.
+5. $\partial L / \partial w_1 = x_1 \cdot (-1.4796) = -2.9593$ and
+   $\partial L / \partial w_2 = x_2 \cdot (-1.4796) = -4.4389$. A weight's slope is its own input
+   times the slope arriving from the right.
+
+Step 5 holds for every weight in every network: the gradient of a weight is the value that flowed
+in through it on the forward pass, times the slope that flows back to it on the backward pass.
+That is why the forward pass has to store its values.
+
+### A value used twice receives two contributions
+
+The rule says $\mathrel{+}=$, not $=$. In $L = (x + y) \cdot x$ the value $x$ feeds the sum and
+also the product. With $x = 3$ and $y = 2$, the product sends $x$ a slope of 5 directly, and the
+sum sends it another 3. The total is 8, which matches the algebra: $L = x^2 + xy$, so
+$\partial L / \partial x = 2x + y = 8$. Choose "A value used twice" in the piece to watch the two
+contributions arrive one after the other.
+
+In a network this happens everywhere. A hidden neuron feeds every neuron of the next layer, and
+its slope is the sum of what each of them sends back.
+
+### From slopes to learning
+
+The gradient points uphill, so each parameter moves a small step the other way:
+$w \leftarrow w - \eta \, \partial L / \partial w$, with $\eta$ the learning rate. For the neuron,
+with $\eta = 0.1$:
+
+$$
+\begin{aligned}
+w_1 &= 0.5 - 0.1 \cdot (-2.9593) = 0.796 \\
+w_2 &= -1 - 0.1 \cdot (-4.4389) = -0.556 \\
+b &= 1 - 0.1 \cdot (-1.4796) = 1.148
+\end{aligned}
+$$
+
+Run the forward pass again with these numbers and the loss is 0.0441, down from 3.1032. One
+backward pass, three slopes, one step. The button "Apply the update and start over" in the piece
+does exactly this.
+
+### The same walk, with arrays
+
+A real network does not make one node per number. It makes one node per array: a whole layer's
+weights, a whole batch of activations. The walk is identical. Only the local rules change, because
+each operation now says how to turn the gradient of its output array into gradients for its input
+arrays. For a matrix product $A B$ with incoming gradient $G$, those are $G B^\top$ and
+$A^\top G$.
+
+With about 200 lines of such rules, the network of the previous lesson trains without a single
+gradient formula written by hand. On the two-moons data it goes from a loss of 0.758 to 0.040 in
+1,500 steps: the same numbers as the hand-written `backward` of the previous lesson. This
+automatic version of backpropagation is called reverse-mode automatic differentiation, or
+autograd, and it is what PyTorch and JAX run when you train a model.
+
+The cost is the point. One backward pass does one multiplication per arrow of the graph, so it
+takes about as much work as the forward pass that built the graph, whatever the number of
+parameters. The answer to the question at the top is: all 105 slopes, or all 100 billion, for
+roughly the price of running the network twice.
+
+## Code
+
+A `Value` is a number that remembers where it came from. It stores its parents and, for each
+parent, the local slope.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/engine.py"
+  region="value"
+  title="A number with a memory"
+/>
+
+Each operation computes its result and records its local slopes. These three are rows of the
+table above. The file has a few more, all of the same shape.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/engine.py"
+  region="ops"
+  title="Operations record their local slopes"
+/>
+
+The backward pass. The innermost line is the rule from above, `+=` included.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/engine.py"
+  region="backward"
+  title="The chain rule, one arrow at a time"
+/>
+
+`topological_order` produces the visiting order: every node after all the nodes it was computed
+from.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/engine.py"
+  region="topo"
+  title="Parents before children"
+/>
+
+The array version has the same structure. Compare its `backward` with the one above.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/tensor.py"
+  region="tensor_backward"
+  title="The same walk for arrays"
+/>
+
+With it, the loss of a multilayer perceptron is ordinary code, and `loss.backward()` fills in the
+gradient of every weight matrix.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/tensor.py"
+  region="tensor_mlp"
+  title="A network with no hand-written gradients"
+/>
+
+### With real libraries
+
+PyTorch's tensors work the same way: operations record the graph, `backward()` walks it. The
+tests check this lesson's gradients against PyTorch's to twelve decimal places.
+
+<CodeFromRepo
+  file="lessons/m02_neural_networks/l03_backprop/with_torch.py"
+  region="torch_autograd"
+  title="The same neuron in PyTorch"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Forgetting to reset the gradients">
+  Because slopes are accumulated with `+=`, a second backward pass adds to whatever the first one
+  left behind. This lesson's `backward` sets every gradient to zero before it starts. PyTorch does
+  not: you call `optimizer.zero_grad()` yourself at every step, and forgetting it is one of the most
+  common training bugs.
+</Callout>
+
+- **Confusing backpropagation with learning.** Backpropagation only computes slopes. What you do
+  with them, such as a gradient descent step, is a separate decision.
+- **Writing `=` where the rule says `+=`.** The code then works on every formula in which no value
+  is used twice, and silently gives wrong gradients on the rest. Test with $L = (x + y) \cdot x$.
+- **Stacking saturated activations.** Every tanh on the way back multiplies the slope by
+  $1 - t^2$. At $z = 6$ that factor is 0.00002, so almost nothing gets through. Deep networks whose
+  early layers stop learning for this reason have vanishing gradients.
+- **Trusting a hand-derived gradient without checking it.** Compare it with the nudge method on a
+  few random inputs. The two should agree to several decimal places.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="backprop-zero-input"
+  question="In the piece, choose 'One neuron', step to the end and drag x1 to 0. Which parameter stops receiving a gradient?"
+  options={['w1', 'w2', 'b']}
+  answer={0}
+  explain="The slope of w1 is x1 times the slope arriving at the product. With x1 = 0 the product ignores w1, so changing w1 cannot change the loss, and its gradient is 0."
+  explanations={[
+    '',
+    'w2 is multiplied by x2, which is still 3. Its gradient changes but does not vanish.',
+    'The bias is added directly to z. Its local slope is 1 whatever the inputs are.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="backprop-chain-by-hand"
+  question="In L = (w·x − y)² with w = 2 and y = 10, the input changes to x = 6. What is ∂L/∂w?"
+  options={['−24', '12', '24']}
+  answer={2}
+  explain="Forward: ŷ = 12, e = 2. Backward: ∂L/∂e = 2e = 4, the subtraction passes it on, and the product scales it by x = 6: 4 · 6 = 24. The prediction is now too high, so raising w raises the loss."
+  explanations={[
+    'That was the answer for x = 3, where the prediction was too low.',
+    'That is the prediction ŷ, a forward value. The slope is 2e times x.',
+    '',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="backprop-fan-out"
+  question="In L = (x + y)·x with x = 3 and y = 2, why is ∂L/∂x equal to 8 and not 5?"
+  options={[
+    'Because x is larger than y',
+    'Because x reaches L along two paths and their slopes add',
+    'Because the product doubles every slope',
+  ]}
+  answer={1}
+  explain="x enters the product directly (slope 5, the value of the other side) and again through the sum (slope 3). The backward pass adds the two contributions."
+  explanations={[
+    'The sizes of the values set the local slopes, but the reason for 8 is that there are two paths.',
+    '',
+    'A product scales each side by the value of the other side. It does not double anything.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="backprop-cost"
+  question="A network has 37 parameters. How many backward passes does one training step need?"
+  options={['1', '37', '38']}
+  answer={0}
+  explain="One backward pass fills in the slope of every node in the graph, parameters included. That is the whole reason backpropagation exists."
+  explanations={[
+    '',
+    'That would be one pass per parameter, which is the cost of the nudge method.',
+    'That is the cost of the nudge method: one run per parameter, plus one for the baseline.',
+  ]}
+/>
+
+<Exercise title="Teach the engine a new operation" difficulty="practice">
+  Add a method `square` to `Value` that returns the square of a value in a single node, instead of
+  going through `**`. Then check that `Value(3.0).square()` gives the right gradient after
+  `backward()`.
+
+  <Fragment slot="hint">
+    Copy `tanh`. You need the result and one local slope. What is the slope of $a^2$ with respect to
+    $a$?
+  </Fragment>
+  <Fragment slot="solution">
+    The result is `self.data ** 2` and the local slope is `2 * self.data`:
+
+    ```python
+    def square(self) -> Value:
+        out = Value(self.data**2, (self,), "square")
+        out.local_grads = (2 * self.data,)
+        return out
+    ```
+
+    For `Value(3.0)` the output is 9 and, after `backward()`, the gradient of the input is 6.
+    Nothing else in the engine changes: `backward` never needs to know which operations exist.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- David Rumelhart, Geoffrey Hinton and Ronald Williams,
+  [_Learning representations by back-propagating errors_](https://doi.org/10.1038/323533a0)
+  (1986). The paper that made backpropagation the standard way to train networks.
+- Baydin et al.,
+  [_Automatic Differentiation in Machine Learning: a Survey_](https://jmlr.org/papers/v18/17-468.html)
+  (2018). Forward mode, reverse mode, and how both differ from nudging and from symbolic algebra.
+- Andrej Karpathy, [micrograd](https://github.com/karpathy/micrograd). The small autograd engine
+  that inspired this lesson's `Value` class.
