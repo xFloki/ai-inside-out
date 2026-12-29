@@ -133,6 +133,9 @@ if (wanted('lint')) {
       '--test-reporter=dot',
       'scripts/tests/*.test.mjs',
     ]);
+    run('markdown links', 'node', ['scripts/check-links.mjs'], {
+      hint: 'Paths are relative to the file that contains the link.',
+    });
   }
 }
 

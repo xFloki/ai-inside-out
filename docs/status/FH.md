@@ -1,19 +1,24 @@
 # FH status (harness and Python platform; integrator X1 afterwards)
 
-Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-29 01:10 Europe/Madrid
+Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-29 01:20 Europe/Madrid
 
 ## Milestones
 
-| Milestone                                                                           | State                                  |
-| ----------------------------------------------------------------------------------- | -------------------------------------- |
-| F0 skeleton, `pyproject.toml`, `lessons/common`, root scripts, licenses, first docs | done                                   |
-| H1 `AGENTS.md` set                                                                  | first version in F0                    |
-| H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | pending                                |
-| H3 lesson doctor                                                                    | pending                                |
-| H4 scaffolder, `pnpm check`                                                         | `check` done in F0; scaffolder pending |
-| H5 lefthook, editor hook, CI, Pages                                                 | pending                                |
-| H6 skills and reviewer agents                                                       | pending                                |
-| H7 decision records                                                                 | pending                                |
+| Milestone                                                                           | State                                                                                   |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| F0 skeleton, `pyproject.toml`, `lessons/common`, root scripts, licenses, first docs | done                                                                                    |
+| H1 `AGENTS.md` set                                                                  | root and `lessons/` done; `web/AGENTS.md` is written by FW with the kit                 |
+| H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | done                                                                                    |
+| H3 lesson doctor                                                                    | done: 29 rules, 59 tests of its own                                                     |
+| H4 scaffolder, `pnpm check`                                                         | done for Python; web templates follow the reference lesson                              |
+| H5 lefthook, edit hook, CI, Pages                                                   | done; CI runs on pull requests and `main` only                                          |
+| H6 skills and reviewer agents                                                       | done                                                                                    |
+| H7 decision records                                                                 | done: 0001 to 0008                                                                      |
+| X1 integration                                                                      | running: `scripts/integrate.mjs`, `scripts/build-readme.mjs`, `scripts/check-links.mjs` |
+
+## Merged into the trunk so far
+
+FW (W0, first kit commits), B01, B03, B06, B07 (Python sides). Waiting on a green doctor: B02, B05.
 
 ## Decisions taken without asking
 
@@ -30,8 +35,17 @@ Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-2
 - **Export formats** `aio-data/1` (JSON with a `meta` block) and `aio-tensors/1` (`.bin` plus
   `.tensors.json` manifest) are defined in `lessons/common/export.py`.
 - **`LICENSE-CONTENT`** is a notice that points to the CC BY 4.0 legal code instead of copying it.
+- **American spelling everywhere** (decision 0008), enforced by the doctor in finished lessons.
+- **CI runs on pull requests and `main`, not on thread branches**, to save Actions minutes on a
+  private repository. The gate is run locally by every thread and by the integrator after merges.
+- **The edit-time hook reports instead of reformatting** (except `ruff format` on Python), because
+  reformatting a file under an agent makes its next edit miss.
 
 ## Known gaps
 
 - `LocalLLM`, `OpenAICompatibleLLM` and `AnthropicLLM` are stubs with fixed constructors; block
   B06 implements them.
+- The repository's `.claude/` skills, agents and hooks are not loaded in cloud threads, which start
+  one folder above the repository. `AGENTS.md` tells threads to read those files directly.
+- `astro check` is red on the trunk until `web/` gets `@types/node` (asked of FW).
+- `web/AGENTS.md` and `docs/DESIGN.md` are linked from the docs but arrive with FW's W1.
