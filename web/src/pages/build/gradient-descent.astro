@@ -1,0 +1,55 @@
+---
+/**
+ * /build/gradient-descent/: the first exercise you program step by step.
+ * What it is made of: web/src/build/README.md.
+ */
+import Base from '@/layouts/Base.astro';
+import Workbench from '@/build/Workbench.svelte';
+import run from '../../../public/data/m01_learning_from_data/l01_linear_regression/run.json';
+import type { Point } from '@lessons/m01_learning_from_data/l01_linear_regression/gd';
+
+const LESSON = 'm01_learning_from_data/l01_linear_regression';
+const title = 'Write gradient descent yourself';
+---
+
+<Base
+  title={title}
+  description="Program a model that learns, in five steps, in your browser. Your own code draws the picture, and a teacher reads what it does."
+>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      <p>
+        Five steps and about 20 lines of Python. You write them here, your own functions draw the
+        picture, and at the end the program finds a line on its own.
+      </p>
+      <noscript>
+        <p>This page runs Python in your browser, so it needs JavaScript.</p>
+      </noscript>
+    </header>
+    <Workbench
+      client:only="svelte"
+      twenty={run.data.points as unknown as Point[]}
+      lesson={LESSON}
+      next="m02_neural_networks/l01_neuron"
+    />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-bottom: var(--sp-8);
+  }
+  header {
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  h1 {
+    font-size: var(--fs-5);
+  }
+  header p {
+    max-width: 60rem;
+    margin-top: var(--sp-2);
+    font-size: 1.0625rem;
+    color: var(--text-2);
+  }
+</style>
