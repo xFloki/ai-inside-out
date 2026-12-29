@@ -24,6 +24,8 @@ export interface ModelResult {
   parameters: number;
   paragraphs_per_second: number;
   settings: Setting[];
+  /** Full-size recall when the prefix the model expects before a query is left out. */
+  without_query_prompt: { recall_at_1: number; recall_at_10: number } | null;
 }
 
 /** tradeoff.json: retrieval quality of every model, dimension and precision. */

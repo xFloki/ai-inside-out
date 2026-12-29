@@ -64,7 +64,8 @@
           ]}
           label="Share of real words and share of repeated text against temperature"
           xLabel="temperature"
-          yDomain={[0, 1]}
+          xDomain={[-0.06, 2.06]}
+          yDomain={[-0.03, 1.03]}
           yFormat={(v) => fmtPct(v, 0)}
           xFormat={(v) => fmt(v, 1)}
           height={210}
@@ -74,7 +75,10 @@
           legend="legend"
         />
       </div>
-      <div class="sample"><span class="prompt">{sweep.prompt}</span>{row.text}</div>
+      <div class="text-side">
+        <p class="note">The first {row.text.length} of the 600 characters measured</p>
+        <div class="sample"><span class="prompt">{sweep.prompt}</span>{row.text}</div>
+      </div>
     </div>
   {/if}
 
@@ -124,6 +128,14 @@
     display: grid;
     gap: var(--sp-2);
     min-width: 0;
+  }
+  .text-side {
+    min-width: 0;
+  }
+  .note {
+    margin: 0 0 var(--sp-1);
+    font-size: var(--fs-00);
+    color: var(--text-2);
   }
   .sample {
     min-height: 12rem;

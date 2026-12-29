@@ -23,7 +23,10 @@
   const OUT = SIZE - 2; // 26: a 3x3 filter fits in 26 positions along each side
   const POSITIONS = OUT * OUT;
   const DIGITS = ['0', '3', '7'];
-  const tl = new Timeline({ duration: POSITIONS / 45, steps: POSITIONS });
+  /** The piece opens half-way, with the filter on the stroke of the 7. */
+  const START = 407;
+  const tl = new Timeline({ duration: 8, steps: POSITIONS });
+  tl.goToStep(START);
 
   let samples = $state.raw<Sample[] | null>(null);
   let handMade = $state.raw<Filters | null>(null);
@@ -80,7 +83,7 @@
     digit = '7';
     filter = 'vertical';
     learnedIndex = '1';
-    tl.reset();
+    tl.goToStep(START);
   }
 </script>
 
@@ -88,7 +91,7 @@
   id="filter-slide"
   title="One filter, every position"
   data="real"
-  prompt="Press play. Then switch to the horizontal-edge filter: the same digit, a different map."
+  prompt="Press play, or step with the arrow keys to check one sum. Then switch to the horizontal-edge filter: the same digit, a different map."
   source="lessons/m02_neural_networks/l05_cnn/conv.py"
   onreset={reset}
 >
@@ -184,7 +187,7 @@
     <Readout
       label="output here"
       value={fmtSigned(here.sum, 2)}
-      kind={here.sum < 0 ? 'neg' : 'pos'}
+      kind={Math.abs(here.sum) < 0.005 ? 'neutral' : here.sum < 0 ? 'neg' : 'pos'}
     />
     <Legend
       items={[

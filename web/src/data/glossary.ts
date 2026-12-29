@@ -356,7 +356,7 @@ const entries = {
   quantization: {
     term: 'Quantization',
     short:
-      'Storing each weight of a model with fewer bits (for example 4 instead of 16), which makes the model smaller and faster at a small cost in accuracy.',
+      'Storing numbers, such as the weights of a model or an embedding, with fewer bits (for example 4 instead of 16), which saves memory and time at a small cost in accuracy.',
     lesson: `${M05}/l06_efficient_inference`,
   },
   hallucination: {

@@ -274,14 +274,21 @@
 
         <div class="out-col">
           <p class="cap">probability of each digit</p>
-          <BarList
-            label="Probability the network gives to each digit"
-            kind="prob"
-            max={1}
-            labelWidth="1.5rem"
-            items={Array.from(acts.probs, (p, digit) => ({ label: String(digit), value: p }))}
-            format={(p) => fmtPct(p, 0)}
-          />
+          <div class="bars">
+            {#each [0, 5] as from (from)}
+              <BarList
+                label={`Probability the network gives to the digits ${from} to ${from + 4}`}
+                kind="prob"
+                max={1}
+                labelWidth="1.5rem"
+                items={Array.from(acts.probs.slice(from, from + 5), (p, i) => ({
+                  label: String(from + i),
+                  value: p,
+                }))}
+                format={(p) => fmtPct(p, 0)}
+              />
+            {/each}
+          </div>
         </div>
       </div>
 
@@ -340,6 +347,9 @@
       hint={empty ? 'for a blank image' : undefined}
     />
     <Readout label="confidence" value={acts ? fmtPct(acts.probs[predicted], 0) : '–'} kind="prob" />
+    {#if source.kind === 'mnist'}
+      <Readout label="true label" value={String(source.label)} kind="token" />
+    {/if}
     <Legend
       items={[
         { kind: 'pos', label: 'positive weight' },
@@ -347,9 +357,6 @@
         { kind: 'vector', label: 'activation' },
       ]}
     />
-    {#if source.kind === 'mnist'}
-      <Readout label="true label" value={String(source.label)} kind="token" />
-    {/if}
   {/snippet}
 
   {#snippet controls()}
@@ -465,6 +472,11 @@
     }
     .out-col {
       grid-column: 1 / -1;
+    }
+    .bars {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--sp-4);
     }
     .tiles {
       grid-template-columns: repeat(4, minmax(0, 1fr));

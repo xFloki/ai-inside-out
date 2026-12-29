@@ -53,7 +53,10 @@ QUERIES = [
     ("getting ill while on holiday", "British words, American corpus."),
     ("saving for unexpected expenses", "A description finds the name: emergency fund."),
     ("What keeps the beat in a group of musicians?", "Beat and tempo, group and band."),
-    ("wehn did peopel land on teh moon", "Typos break keyword search, not this."),
+    (
+        "wehn did peopel land on teh moon",
+        "Only land and moon survive the typos. Word search ranks elephants level with the Moon.",
+    ),
     ("When were the first Olympics?", "Two sentences mention the Olympics. Only one answers."),
     ("Which planet is not hot?", "Negation: the model mostly hears 'planet' and 'hot'."),
     ("¿Cuántas horas duerme un gato?", "Spanish query, English-only model."),

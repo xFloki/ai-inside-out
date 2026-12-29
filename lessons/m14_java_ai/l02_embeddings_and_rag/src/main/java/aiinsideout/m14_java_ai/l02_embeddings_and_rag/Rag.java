@@ -15,8 +15,9 @@ public final class Rag {
   // region: rag
   static final String SYSTEM =
       """
-      You answer questions about the Larkspur service. Use only the runbook excerpts in the \
-      message. If they do not contain the answer, say that the runbook does not say.""";
+      You answer questions about the Larkspur service. \
+      Use only the runbook excerpts in the message. \
+      If they do not contain the answer, say that the runbook does not say.""";
 
   private final VectorStore store;
   private final AnthropicClient client;
@@ -30,12 +31,12 @@ public final class Rag {
 
   /** The excerpts first, the question last. */
   static String prompt(String question, List<VectorStore.Hit> hits) {
-    String excerpts =
-        hits.stream()
-            .map(hit -> hit.chunk())
-            .map(c -> "<excerpt title=\"" + c.title() + "\">\n" + c.text() + "\n</excerpt>\n")
-            .collect(Collectors.joining());
-    return excerpts + "\nQuestion: " + question;
+    StringBuilder prompt = new StringBuilder();
+    for (VectorStore.Hit hit : hits) {
+      prompt.append("<excerpt title=\"").append(hit.chunk().title()).append("\">\n");
+      prompt.append(hit.chunk().text()).append("\n</excerpt>\n");
+    }
+    return prompt.append("\nQuestion: ").append(question).toString();
   }
 
   public Message ask(String question) {

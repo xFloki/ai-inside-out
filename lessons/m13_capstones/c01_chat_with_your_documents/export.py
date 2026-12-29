@@ -7,7 +7,7 @@ Writes to web/public/data/m13_capstones/c01_chat_with_your_documents/:
 * ``conversation.json``: the demo conversation, with everything that happened inside
   each turn (standalone question, both rankings, fused hits, prompt, answer, citations).
 * ``retrieval.json``: how often dense, BM25 and hybrid search put the evidence in the
-  top 1, 3 and 5 for the handbook's question set.
+  top 1, 3, 4 and 5 for the handbook's question set.
 
 The language model's replies come from the recording (see ``recorded.py``). Running it
 twice gives identical files.
@@ -33,7 +33,7 @@ from lessons.m13_capstones.c01_chat_with_your_documents.retrieve import Retrieve
 LESSON = "m13_capstones/c01_chat_with_your_documents"
 SEED = 0
 SHOWN = 6  # how many results of each single ranking the page lists
-KS = (1, 3, 5)
+KS = (1, 3, 4, 5)
 
 
 def build_conversation(retriever: Retriever, llm: LLM) -> dict:

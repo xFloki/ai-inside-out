@@ -15,7 +15,7 @@ import Quiz from '@kit/Quiz.svelte';
 import ChatReplay from '@lessons/m13_capstones/c01_chat_with_your_documents/ChatReplay.svelte';
 import HybridScore from '@lessons/m13_capstones/c01_chat_with_your_documents/HybridScore.svelte';
 
-You have a folder of notes and a question. "When does the ferry leave?" is easy to search for. Then you type "And in winter?", and those three words match nothing useful in any file. What does a chat app need between your keyboard and the model to keep up with you?
+You have a folder of notes and a question. "When does the ferry leave?" is easy to search for. Then you type "And in winter?", and those three words bring back pages about winter storms and the winter crew, not the ferry timetable. What does a chat app need between your keyboard and the model to keep up with you?
 
 <ChatReplay client:visible />
 
@@ -41,13 +41,13 @@ The model never sees the folder. It sees about 400 <Term id="token">tokens</Term
 
 ### A folder becomes an index
 
-Every `.md` and `.txt` file directly in the folder is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
+Every `.md` and `.txt` file directly in the folder is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading. A longer sentence, or a list with no full stops, is cut at 80 words. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
 
 The vectors and chunks are saved to disk with a fingerprint of the files. If no file changed, the next start loads them. If one did, the index is built again.
 
 ### Two searches, one ranking
 
-Vector search is good at meaning: it knows that "luggage" is close to "baggage". It is weaker at rare strings such as part numbers. BM25, the classic keyword score, is the opposite, but common words can fool it: in turn 4 it ranks a chunk with "shows" and "dashboard" above the one with `E-520`. The app runs both and merges them with **reciprocal rank fusion**, which ignores the scores and uses only the positions:
+Vector search is good at meaning: it knows that "luggage" is close to "baggage". It is weaker at rare strings such as part numbers. BM25, the classic keyword score, is the opposite. For "When does the backup engine switch itself on?" the evidence is 7th by meaning and 2nd by words. But common words can fool BM25: in turn 4 it ranks a chunk with "shows" and "dashboard" above the one with `E-520`, which is first by meaning. The app takes the 20 best of each and merges them with **reciprocal rank fusion**, which ignores the scores and uses only the positions:
 
 $$
 \text{score}(c) = \sum_{\text{rankings } r} \frac{1}{60 + \text{rank}_r(c)}
@@ -57,7 +57,7 @@ In the first turn, the chunk that introduces the ferry is third by meaning and f
 
 <HybridScore client:visible />
 
-Fusion is not magic. At $k = 1$ it is 2 questions behind vector search alone, and at $k = 5$ it is 2 ahead. The app sends 4 chunks, so what matters is whether the evidence is somewhere near the top.
+Fusion is not magic. With $k$ chunks kept, it is 2 questions behind vector search alone at $k = 1$, and 1 ahead at $k = 4$, which is what the app uses. Differences of one or two questions out of 46 are too small to call a winner.
 
 ### An answer you can check
 
@@ -79,7 +79,7 @@ The app is four short files. `ask` is the whole turn, and it reads like the list
 
 <CodeFromRepo file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py" region="ask" />
 
-The rewrite prompt shows the model two examples. An earlier version explained the rule in words and had no examples, and with it this small model repeated the previous question and lost the winter.
+The rewrite prompt shows the model two examples. Without them, this small model leaves turn 3 as "How much luggage can I bring on it?", so the search never hears about the ferry.
 
 <CodeFromRepo file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py" region="rewrite" />
 
@@ -94,7 +94,7 @@ The two searches and the fusion:
   region="hybrid"
 />
 
-Citations are checked with two regular expressions:
+Citations are checked with a few regular expressions:
 
 <CodeFromRepo
   file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py"
@@ -113,7 +113,7 @@ With `--demo` it replays the conversation of this page and needs no language mod
 
 ### With real libraries
 
-Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of BM25, and sentence-transformers does the vector side. The fusion stays yours, because it is three lines.
+Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of BM25, and sentence-transformers does the vector side. The fusion stays yours, because it is a few lines.
 
 <CodeFromRepo
   file="lessons/m13_capstones/c01_chat_with_your_documents/with_libraries.py"
@@ -204,11 +204,21 @@ Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of B
 </Fragment>
 
   <Fragment slot="solution">
-    There is more than one repair, and each needs a live model, because new prompts are not in the
-    recording. Record the six messages again with
+    A third example does it. We tried this one, placed after the other two:
+
+    > User: What do I do if the lift stops?
+    > Assistant: Press the red button and call the building manager.
+    > Last message: What is the name of that person?
+    > Complete question: What is the name of the building manager?
+
+    The rewrite becomes "What is the name of the technical officer?" and the answer "The name of
+    the technical officer is Piotr Zielinski [1]." The other five turns are still right. To check
+    your own version you need a live model, because new prompts are not in the recording. Record
+    the six messages again with
     `AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B` in front of `uv run python -m` and the module
     `lessons.m13_capstones.c01_chat_with_your_documents.record`. If your new example fixes turn 5
     and breaks turn 2, you have met the reason why the evaluating lesson keeps a test set.
+
   </Fragment>
 </Exercise>
 

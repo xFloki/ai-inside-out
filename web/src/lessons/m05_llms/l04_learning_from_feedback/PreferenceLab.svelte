@@ -177,7 +177,7 @@
               label="Mean DPO loss and KL divergence from the reference policy over 200 training steps"
               {series}
               xLabel="training step"
-              yLabel="nats"
+              yLabel="loss, KL"
               xDomain={[0, STEPS]}
               height={170}
               cursor={step}
