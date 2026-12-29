@@ -26,6 +26,7 @@ export interface CourseLesson {
 export interface CourseModule {
   spec: ModuleSpec;
   lessons: CourseLesson[];
+  /** Lessons that are ready to read. Drafts do not count, as in scripts/build-readme.mjs. */
   availableCount: number;
 }
 
@@ -64,7 +65,7 @@ export async function getCourse(): Promise<CourseModule[]> {
         number: i + 1,
       };
     });
-    return { spec, lessons, availableCount: lessons.filter((l) => l.state !== 'planned').length };
+    return { spec, lessons, availableCount: lessons.filter((l) => l.state === 'available').length };
   });
 }
 
