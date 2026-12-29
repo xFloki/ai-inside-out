@@ -1,0 +1,392 @@
+---
+title: Observability and guardrails
+summary: An AI app can be wrong without failing. Traces show which step went wrong, samples show how often, and guardrails hold back part of the damage.
+module: m12_production_and_responsibility
+order: 2
+block: B18
+level: core
+prerequisites: [m07_rag/l01_rag_from_scratch, m06_working_with_llms/l04_tool_use]
+status: ready
+updated: 2026-12-29
+---
+
+import { FillCode, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import TraceViewer from '@lessons/m12_production_and_responsibility/l02_observability_and_guardrails/TraceViewer.svelte';
+import GuardThreshold from '@lessons/m12_production_and_responsibility/l02_observability_and_guardrails/GuardThreshold.svelte';
+
+The support assistant of a game told a player: "You have 30 days to ask for a refund." The rule says 14. Nothing crashed, no error was logged, and every step finished in time. Where do you look?
+
+<TraceViewer client:load />
+
+The game, Ember Hollow, is invented. The answers are not: a small open model wrote them, and every step was recorded as it ran.
+
+## The idea in one sentence
+
+<KeyIdea>
+  An AI app can be wrong without failing, so you record every step it takes, read a <span class="k-prob">sample of its answers</span>, and put <span class="k-tool">guards</span> where a mistake would hurt.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From one trace to a better app"
+      steps={[
+        { label: 'Record', note: 'every step of every request', kind: 'tool' },
+        { label: 'Sample', note: 'read some, mark right or wrong', kind: 'prob' },
+        { label: 'Find the step', note: 'search, model or guard?', kind: 'attention' },
+        { label: 'Fix or guard', note: 'then measure again', kind: 'tool' },
+      ]}
+      loop="with tomorrow's requests"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Ordinary software tells you when it breaks: an error, a stack trace, a red light. The refund answer gave you none of that. It was fluent, polite and wrong.
+
+<Spread>
+A <Term id="trace">trace</Term> gives you something to look at. It is the record of one request, split into <Term id="span">spans</Term>: one per step, each with a start, an end, and notes on what went in and out.
+
+Read the first ticket's trace from top to bottom. The input guard found nothing private. The search returned two pages, and the first one is a refund policy from 2024 that nobody deleted. The model read both pages and repeated the old one. The output guard compared the answer with the pages and found every word there.
+
+So the model is not the place to fix this. We deleted the old page and asked again. The answer became: "You have 14 days to ask for a refund."
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 190" alt="A trace as nested bars on one clock: the request on top, then the input guard, the search, a long model bar and the output guard">
+    <text x="12" y="24">request</text>
+    <rect class="ink" x="130" y="12" width="256" height="16" rx="3" />
+    <text x="24" y="58">input guard</text>
+    <rect class="f-tool" data-draw="fade" x="130" y="46" width="4" height="16" />
+    <text x="24" y="92">search</text>
+    <rect class="f-attention" data-draw="fade" style="--i: 1" x="134" y="80" width="10" height="16" />
+    <path class="ink thin" d="M150 88H176" />
+    <text class="strong" x="182" y="92">the old page came in here</text>
+    <text x="24" y="126">model</text>
+    <rect class="f-prob" data-draw="rise" style="--i: 2" x="144" y="114" width="236" height="16" rx="3" />
+    <text x="24" y="160">output guard</text>
+    <rect class="f-tool" data-draw="fade" style="--i: 3" x="380" y="148" width="4" height="16" />
+  </Sketch>
+</Fragment>
+</Spread>
+
+The trace also shows where the time goes. In that request the model took 2,370 ms, everything else together about 9 ms, and the two guards less than 1 ms. If the assistant feels slow, you know what to work on.
+
+## Inside
+
+The app is a small <Term id="rag">RAG</Term> pipeline like the one in <LessonLink id="m07_rag/l01_rag_from_scratch" />, with four additions.
+
+<Walkthrough label="What turns a pipeline into one you can operate">
+<WalkStep title="Every step writes a span">
+A span opens when a step begins and closes when it ends. A span opened inside another one becomes its child, and that is all it takes to rebuild the tree. If the step fails, the span closes with the error on it, so the trace of a crash is complete too.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m12_production_and_responsibility/l02_observability_and_guardrails/tracer.py"
+    region="tracer"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A guard cleans what goes in">
+A <Term id="guardrail">guardrail</Term> is a check outside the model that can change or stop what passes through. This one replaces emails and card numbers before the model sees them.
+
+It runs before the question is written into the trace. A trace is a copy of what people type, and copies of card numbers are how companies end up in the news.
+
+A long number is only a card if its digits satisfy the Luhn checksum. That keeps most order numbers readable.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m12_production_and_responsibility/l02_observability_and_guardrails/guards.py"
+    region="input"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A guard scores what comes out">
+The output guard asks one question: how much of this answer is in the pages the model was given? It drops small words such as "the" and "you", then counts.
+
+"The Ash King composed the soundtrack for the game" has five words left: ash, king, composed, soundtrack, game. Three of them are in the two pages, so its support is 0.6. The other two are the invention.
+
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\ktool{\text{support}} = \frac{\kattention{\text{words found in the pages}}}{\kprob{\text{words in the answer}}}`}
+    legend={[
+      { kind: 'attention', symbol: String.raw`3`, text: 'ash, king, game' },
+      { kind: 'prob', symbol: String.raw`5`, text: 'those, composed and soundtrack' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A person reads a sample">
+No score replaces reading. We read all 40 answers against the help pages: 21 were wrong. That is an error rate of 52%, and a reason not to run a support desk on a 0.6-billion-parameter model.
+
+In production you cannot read everything, so you read a random sample of $n$ and accept a margin. For 40 answers it is 15 percentage points. To halve it you have to read four times as many. Often a larger model does a first pass and people check its verdicts, as in <LessonLink id="m05_llms/l07_evaluation" />.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\text{margin} = 1.96 \sqrt{\frac{\kprob{p}\,(1 - \kprob{p})}{n}} = 1.96 \sqrt{\frac{0.525 \times 0.475}{40}} = 0.15`}
+    legend={[{ kind: 'prob', symbol: 'p', text: 'the share of wrong answers in the sample' }]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Where to set the guard
+
+So far the output guard only took notes. Now let it act: below the threshold, the player gets "I am not sure about this one, so I am passing it to a person."
+
+<Predict
+  client:visible
+  id="m12-l02-best-guard"
+  question="There are 21 wrong answers and 19 right ones. Is there a threshold that holds back every wrong answer and lets most of the right ones through?"
+  options={['Yes, somewhere near 0.5', 'Yes, but only close to 1', 'No']}
+  answer={2}
+  explain="Two wrong answers have a support of exactly 1, the same as nine right ones. No threshold can separate them."
+/>
+
+<GuardThreshold client:visible />
+
+At 0.7 the guard holds back 14 of the 21 wrong answers, and 3 right ones with them. At 0.9 it catches 18, and 10 of the 19 right answers go to a person for nothing. The threshold is a decision about which mistake costs you more.
+
+The dots at the far right of the top row are the guard's blind spot. "Yes, the Ash King is weak to fire" uses only words from the page, which says he is immune to it. This guard counts words. It does not read.
+
+## Code
+
+The whole app is one function. Look at the shape: each step is a `with` block, and the notes that explain an answer later are written right where they are known.
+
+<CodeFromRepo
+  file="lessons/m12_production_and_responsibility/l02_observability_and_guardrails/app.py"
+  region="answer"
+/>
+
+The nesting comes from a list of open spans. Write the two lines that keep it right:
+
+<FillCode
+  client:visible
+  id="m12-l02-open-spans"
+  question="`self.open` lists the spans we are inside right now. Complete the tracer."
+  code={`
+    def start(self, name):
+        parent = {{1}} if self.open else None
+        span = Span(len(self.spans), parent, name, self.clock())
+        self.spans.append(span)
+        self.open.append(span)
+        return span
+
+    def stop(self, span):
+        span.end = self.clock()
+        {{2}}
+
+`}
+  blanks={[
+    {
+      accept: ['self.open[-1].id'],
+      hint: 'The parent is the last span that was opened and is still open. Spans refer to each other by `id`.',
+width: 18,
+},
+{
+accept: ['self.open.pop()', 'self.open.pop(-1)', 'del self.open[-1]', 'self.open.remove(span)'],
+hint: 'The span is no longer one we are inside of.',
+width: 18,
+},
+]}
+explain="The list works as a stack: the span on top is the parent of the next one, and closing a span uncovers the one it was opened in."
+/>
+
+### With real libraries
+
+OpenTelemetry is the open standard for traces, and most tracing tools read it. The code has the same shape as ours. What the standard adds is a shared set of names, so that any tool knows which attribute holds the tokens:
+
+<CodeFromRepo
+  file="lessons/m12_production_and_responsibility/l02_observability_and_guardrails/with_libraries.py"
+  region="otel"
+/>
+
+As of December 2026 the names for generative AI are still marked as in development, so they may change. For guardrails, libraries such as NVIDIA's NeMo Guardrails bring ready-made checks for the same places: input, retrieval and output.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Watching only errors and response times">
+All 40 requests finished without an error, and 21 answers were wrong. A dashboard of errors and milliseconds would have been green all day. Put the share of wrong answers in a sample next to them.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three gauges: errors at zero, speed fine, and wrong answers at 52 percent">
+    <circle class="s-prob" cx="70" cy="54" r="34" />
+    <text class="strong" x="70" y="58" text-anchor="middle">0</text>
+    <text x="70" y="112" text-anchor="middle">errors</text>
+    <circle class="s-prob" cx="200" cy="54" r="34" />
+    <text class="strong" x="200" y="58" text-anchor="middle">2.4 s</text>
+    <text x="200" y="112" text-anchor="middle">response</text>
+    <circle class="s-grad" data-draw="stroke" pathLength="1" cx="330" cy="54" r="34" />
+    <text class="strong" x="330" y="58" text-anchor="middle">52%</text>
+    <text x="330" y="112" text-anchor="middle">wrong</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Blaming the model first">
+The refund answer looked like a model making things up. The trace showed an old page. A larger model would have read the same two pages that disagree.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two pages that say 30 days and 14 days feed one model">
+    <rect class="s-attention" x="30" y="14" width="104" height="42" rx="4" />
+    <text x="82" y="40" text-anchor="middle">30 days</text>
+    <rect class="s-attention" x="30" y="72" width="104" height="42" rx="4" />
+    <text x="82" y="98" text-anchor="middle">14 days</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M134 35 226 58M134 93 226 70" />
+    <rect class="t-prob" x="228" y="42" width="90" height="44" rx="4" />
+    <text x="273" y="69" text-anchor="middle">model</text>
+    <text class="strong" x="340" y="69">?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Tuning a guard only on what it catches">
+One right answer has a support of 0: "I don't have a cheat code for infinite gold." It is honest, and none of its words are in the pages. Count what a guard blocks by mistake, or it will quietly silence your best answers.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A guard as a line: two wrong answers and one right one are stopped in front of it">
+    <path class="ink" d="M230 12V112" />
+    <circle class="f-grad" cx="60" cy="38" r="9" />
+    <circle class="f-grad" cx="110" cy="84" r="9" />
+    <circle class="f-prob" data-draw="fade" cx="168" cy="50" r="9" />
+    <text class="strong" x="168" y="80" text-anchor="middle">right!</text>
+    <circle class="f-prob" cx="290" cy="40" r="9" />
+    <circle class="f-prob" cx="340" cy="78" r="9" />
+    <text x="110" y="122" text-anchor="middle">held back</text>
+    <text x="314" y="122" text-anchor="middle">sent</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Keeping everything people type">
+Traces are useful because they hold real questions, and dangerous for the same reason. Remove private details before writing, limit who can read them, and delete them after a set time.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A card number passes a filter and only a placeholder reaches the log">
+    <text x="20" y="69">4242 4242 …</text>
+    <path class="ink thin" d="M112 65H158M151 59 158 65 151 71" />
+    <rect class="s-tool" x="164" y="30" width="26" height="70" rx="4" />
+    <path class="ink thin" d="M196 65H242M235 59 242 65 235 71" />
+    <text class="strong" x="250" y="69">[card number]</text>
+    <text x="177" y="122" text-anchor="middle">input guard</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Read a trace and say which step a wrong answer came from.
+- Estimate an error rate from a sample, with its margin.
+- Set a guard's threshold knowing what it blocks, what it lets through and what it cannot see.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m12-l02-fire"
+  question="In the first piece, open the ticket about fire and the Ash King. Which step made the mistake?"
+  options={[
+    'The search: it brought the wrong page',
+    'The model: the right page was there and it wrote the opposite',
+    'The output guard: a support of 1 means the answer is true',
+  ]}
+  answer={1}
+  explain="The first page of the search says that he is immune to fire. The model turned that around, and the guard passed it because every word of the answer is on the page."
+  explanations={[
+    'Open the search: the first page is the one about the Ash King, and it has the answer.',
+    '',
+    'Support only says that the words are on the pages. They can be arranged into something false.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m12-l02-threshold"
+  question="In the second piece, move the threshold from 0.7 to 0.9. What happens?"
+  options={[
+    'It holds back 4 more wrong answers and 7 more right ones',
+    'It holds back 4 more wrong answers and no more right ones',
+    'It holds back every wrong answer',
+  ]}
+  answer={0}
+  explain="The wrong answers held back go from 14 to 18, and the right ones from 3 to 10. Each wrong answer caught now costs almost two good ones."
+  explanations={[
+    '',
+    'Look at the bottom row: seven right answers sit between 0.7 and 0.9.',
+    'Three wrong answers are still above 0.9, two of them at exactly 1.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m12-l02-order"
+  question="Why does the input guard run before the question is saved in the trace?"
+  options={[
+    'Because the trace would otherwise keep a copy of the private details',
+    'Because the model answers better without numbers',
+    'Because guards must always be the first span',
+  ]}
+  answer={0}
+  explain="Whatever enters a trace is stored and can be read by everyone with access to it. Removing it later does not undo that."
+  explanations={[
+    '',
+    'Nothing here was measured about that. The reason is privacy.',
+    'The position in the list is a result, not a rule. What matters is that nothing records the question before it is clean.',
+  ]}
+/>
+
+<Exercise title="Catch the soundtrack before the model speaks" difficulty="stretch">
+  In the ticket about the soundtrack, look at the two search scores: 0.10 and 0.05. Add a guard to
+  `app.py` that answers with `FALLBACK` when the best page scores below 0.3, without calling the
+  model. Which of the 40 questions would it stop? Are any of them ones that the assistant answered
+  right?
+
+<Fragment slot="hint">
+  You do not need to run the model. `recording.json` has the scores of every search, and
+  `evaluate.py` has `traces()` and `find()` to read them.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.m12_production_and_responsibility.l02_observability_and_guardrails import (
+        evaluate,
+        questions,
+    )
+
+    for question, trace in zip(questions.QUESTIONS, evaluate.traces()):
+        best = evaluate.find(trace, "search").attributes["scores"][0]
+        if best < 0.3:
+            print(f"{best:.2f}", "right" if question.right else "wrong", question.text)
+    ```
+
+    It stops 8 questions: the expansion, the dragon, the discount, the wedding, the mobile version,
+    the music, the soundtrack and the villain. The assistant got all 8 wrong, so on this sample the
+    guard costs nothing, and each one saves a model call.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Benjamin Sigelman et al., [_Dapper, a Large-Scale Distributed Systems Tracing Infrastructure_](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) (2010). Google's paper on tracing requests across thousands of machines, built on the same trees of spans.
+- OpenTelemetry, [_Generative AI attributes_](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/registry/attributes/gen-ai.md). The list of standard names used in the code above.
+- NVIDIA, [_Rail types_](https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types.md) in the NeMo Guardrails documentation. The places in a pipeline where a guard can stand.
+- <LessonLink id="m07_rag/l06_evaluating_rag" /> measures retrieval and answers separately, with
+  labels.

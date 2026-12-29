@@ -1,0 +1,3248 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+  "hardware": "4 CPU cores, no GPU",
+  "after_fix": "You have 14 days to ask for a refund.",
+  "traces": [
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.397999984779744e-6,
+        "end": 2.3785869309999725,
+        "status": "ok",
+        "attributes": {
+          "question": "How many days do I have to ask for a refund?",
+          "answer": "You have 30 days from the purchase to ask for a refund."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 8.718999879420153e-6,
+        "end": 1.764699982231832e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.959499991244229e-5,
+        "end": 0.008534644999826924,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.133899988621124e-5,
+        "end": 0.008453280999901835,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.00846590599985575,
+        "end": 0.008532330999969417,
+        "status": "ok",
+        "attributes": {
+          "pages": ["refunds-2024", "refunds"],
+          "scores": [0.6670284271240234, 0.5750371813774109]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008539195999901494,
+        "end": 2.3784972239998297,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 135,
+          "output_tokens": 16,
+          "output": "You have 30 days from the purchase to ask for a refund."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.3785113439998895,
+        "end": 2.378584194999803,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.953000143359532e-6,
+        "end": 3.6155166200001077,
+        "status": "ok",
+        "attributes": {
+          "question": "I bought the game 20 days ago. Can I still get my money back?",
+          "answer": "Yes, you can get your money back within 14 days of purchase, but you have 30 days from the purchase to ask for a refund."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.815000117261661e-6,
+        "end": 1.822200010792585e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 2.041200013991329e-5,
+        "end": 0.010445524000033402,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.2744000034435885e-5,
+        "end": 0.010377024000035817,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.010387612000158697,
+        "end": 0.010443889000043782,
+        "status": "ok",
+        "attributes": {
+          "pages": ["refunds", "refunds-2024"],
+          "scores": [0.7588499784469604, 0.6298202276229858]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.010450301999981093,
+        "end": 3.615430108000055,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 141,
+          "output_tokens": 33,
+          "output": "Yes, you can get your money back within 14 days of purchase, but you have 30 days from the purchase to ask for a refund."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.615442289000157,
+        "end": 3.615513996000118,
+        "status": "ok",
+        "attributes": {
+          "support": 0.9166666666666666,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.763999868373503e-6,
+        "end": 2.356430075999924,
+        "status": "ok",
+        "attributes": {
+          "question": "How long until the refund money is back on my card?",
+          "answer": "The refund money will be returned to your payment method in 5 days."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.835999895178247e-6,
+        "end": 4.276099980415893e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 4.6225999994931044e-5,
+        "end": 0.007931344999860812,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 4.809399979421869e-5,
+        "end": 0.007867375999921933,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007877000000007683,
+        "end": 0.007929695999791875,
+        "status": "ok",
+        "attributes": {
+          "pages": ["refunds", "refunds-2024"],
+          "scores": [0.6180938482284546, 0.5451459884643555]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007935820999819043,
+        "end": 2.3563487839999198,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 135,
+          "output_tokens": 16,
+          "output": "The refund money will be returned to your payment method in 5 days."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.356361295999932,
+        "end": 2.3564279199999874,
+        "status": "ok",
+        "attributes": {
+          "support": 0.8571428571428571,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.4720000005327165e-6,
+        "end": 1.9686458749999929,
+        "status": "ok",
+        "attributes": {
+          "question": "Where does the game save?",
+          "answer": "The game saves on your campfire when you rest."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.017999905656325e-6,
+        "end": 1.382699997520831e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.5652000001864508e-5,
+        "end": 0.007675603000052433,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.7320000097242882e-5,
+        "end": 0.007602227999996103,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007613459999902261,
+        "end": 0.007673863000036363,
+        "status": "ok",
+        "attributes": {
+          "pages": ["saves", "refunds"],
+          "scores": [0.6718811988830566, 0.32904842495918274]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007680016999984218,
+        "end": 1.9685077670001192,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 118,
+          "output_tokens": 12,
+          "output": "The game saves on your campfire when you rest."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.9685229439999148,
+        "end": 1.968642325000019,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 7.2840000484575285e-6,
+        "end": 1.6773542810001345,
+        "status": "ok",
+        "attributes": {
+          "question": "How many save slots are there?",
+          "answer": "There are 3 save slots."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 1.086399993255327e-5,
+        "end": 1.940800007105281e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 2.159700011361565e-5,
+        "end": 0.010969983999984834,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.3783999949955614e-5,
+        "end": 0.010886217000006582,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.010899869000013496,
+        "end": 0.010968213000069227,
+        "status": "ok",
+        "attributes": {
+          "pages": ["saves", "horse"],
+          "scores": [0.6311141848564148, 0.20008838176727295]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.010974486000122852,
+        "end": 1.6772719900000084,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 111,
+          "output_tokens": 8,
+          "output": "There are 3 save slots."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.6772849720000522,
+        "end": 1.6773522590001448,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.5909998789284145e-6,
+        "end": 1.5123416799999632,
+        "status": "ok",
+        "attributes": {
+          "question": "Do cloud saves work on console?",
+          "answer": "Cloud saves work on console."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.603000085509848e-6,
+        "end": 1.536400009172212e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.715300004434539e-5,
+        "end": 0.007476612999880672,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.870200003395439e-5,
+        "end": 0.007405274999882749,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.0074164560001008795,
+        "end": 0.007475085999885778,
+        "status": "ok",
+        "attributes": {
+          "pages": ["saves", "multiplayer"],
+          "scores": [0.6137216687202454, 0.26058095693588257]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007481003000066266,
+        "end": 1.5120242949999465,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 112,
+          "output_tokens": 7,
+          "output": "Cloud saves work on console."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.5121103869998933,
+        "end": 1.512338998999894,
+        "status": "ok",
+        "attributes": {
+          "support": 0.75,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 7.199000037871883e-6,
+        "end": 2.50564270100017,
+        "status": "ok",
+        "attributes": {
+          "question": "What do I need to craft a lantern?",
+          "answer": "To craft a lantern, you need 2 iron bars and 1 vial of oil."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 1.1026000038327766e-5,
+        "end": 2.1633000187648577e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 8.25910001367447e-5,
+        "end": 0.009883914000056393,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 8.565300004192977e-5,
+        "end": 0.009814765000101033,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.009825906000060058,
+        "end": 0.009882335000156672,
+        "status": "ok",
+        "attributes": {
+          "pages": ["crafting", "boss"],
+          "scores": [0.7500929236412048, 0.1507175862789154]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.009888024000019868,
+        "end": 2.5055659230001766,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 112,
+          "output_tokens": 20,
+          "output": "To craft a lantern, you need 2 iron bars and 1 vial of oil."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.5055798060000143,
+        "end": 2.5056408340001326,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 6.1410000853356905e-6,
+        "end": 1.9431561740000234,
+        "status": "ok",
+        "attributes": {
+          "question": "How much iron ore goes into one iron bar?",
+          "answer": "One iron bar requires 3 pieces of iron ore."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 9.352000006401795e-6,
+        "end": 1.8526000076235505e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 2.0897000013064826e-5,
+        "end": 0.01126243799990334,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.2583999907510588e-5,
+        "end": 0.011194680000016888,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.011206181000034121,
+        "end": 0.011260491000030015,
+        "status": "ok",
+        "attributes": {
+          "pages": ["crafting", "boss"],
+          "scores": [0.443948894739151, 0.16787949204444885]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.011267011999962051,
+        "end": 1.9430775040000299,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 113,
+          "output_tokens": 12,
+          "output": "One iron bar requires 3 pieces of iron ore."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.9430912959999205,
+        "end": 1.9431540250000126,
+        "status": "ok",
+        "attributes": {
+          "support": 0.875,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.962000048180926e-6,
+        "end": 3.6537909209998816,
+        "status": "ok",
+        "attributes": {
+          "question": "How do I get the horse?",
+          "answer": "To get the horse, you need to complete the quest *The Broken Bridge* at level 12. Once you do, you will unlock the horse called Biscuit."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.874999937484972e-6,
+        "end": 1.4829000065219589e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.6674999869792373e-5,
+        "end": 0.007554414999958681,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8345999933444546e-5,
+        "end": 0.007484997999881671,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007495695999978125,
+        "end": 0.007552768999858017,
+        "status": "ok",
+        "attributes": {
+          "pages": ["horse", "boss"],
+          "scores": [0.6160449385643005, 0.16373109817504883]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007558615999869289,
+        "end": 3.6537087249998876,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 106,
+          "output_tokens": 37,
+          "output": "To get the horse, you need to complete the quest *The Broken Bridge* at level 12. Once you do, you will unlock the horse called Biscuit."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.6537225780000426,
+        "end": 3.6537889470000664,
+        "status": "ok",
+        "attributes": {
+          "support": 0.7142857142857143,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.4210000851307996e-6,
+        "end": 1.9525733230000242,
+        "status": "ok",
+        "attributes": {
+          "question": "What level do I need for the horse?",
+          "answer": "You need level 12 to unlock the horse."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.099999947968172e-6,
+        "end": 1.575100009176822e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7817000070863287e-5,
+        "end": 0.007478594000076555,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9471000086923596e-5,
+        "end": 0.007412899999962974,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007423855000070034,
+        "end": 0.007476439000129176,
+        "status": "ok",
+        "attributes": {
+          "pages": ["horse", "requirements"],
+          "scores": [0.5341660976409912, 0.1426435112953186]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007482801000151085,
+        "end": 1.9524941470001522,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 121,
+          "output_tokens": 12,
+          "output": "You need level 12 to unlock the horse."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.952508269999953,
+        "end": 1.9525710069999604,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.16399995831307e-6,
+        "end": 1.606962294000141,
+        "status": "ok",
+        "attributes": {
+          "question": "What is the horse called?",
+          "answer": "The horse is called Biscuit."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.989000096131349e-6,
+        "end": 1.5427000107592903e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7364000086672604e-5,
+        "end": 0.0076778320001267275,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9244999975853716e-5,
+        "end": 0.007598681999979817,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007609233000039239,
+        "end": 0.007675986000094781,
+        "status": "ok",
+        "attributes": {
+          "pages": ["horse", "boss"],
+          "scores": [0.5556419491767883, 0.2137426882982254]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.0076824740001484315,
+        "end": 1.60688962800009,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 105,
+          "output_tokens": 9,
+          "output": "The horse is called Biscuit."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.6069018130001496,
+        "end": 1.606960373999982,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.061999900135561e-6,
+        "end": 3.6307629030000044,
+        "status": "ok",
+        "attributes": {
+          "question": "Can my horse die?",
+          "answer": "Yes, your horse, Biscuit, can die if you don't take care of her. But if you keep her on the bridge, she might survive."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.766999942759867e-6,
+        "end": 1.4187000033416552e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.6318999996656203e-5,
+        "end": 0.007538541000030818,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.797599998099031e-5,
+        "end": 0.007473811999943791,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007483546999992541,
+        "end": 0.007537177999893174,
+        "status": "ok",
+        "attributes": {
+          "pages": ["horse", "boss"],
+          "scores": [0.5025728940963745, 0.07841891795396805]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.0075429329999678885,
+        "end": 3.63068218300009,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 104,
+          "output_tokens": 34,
+          "output": "Yes, your horse, Biscuit, can die if you don't take care of her. But if you keep her on the bridge, she might survive."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.630695474000049,
+        "end": 3.6307609149998825,
+        "status": "ok",
+        "attributes": {
+          "support": 0.2857142857142857,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.2759997995744925e-6,
+        "end": 2.184914847999835,
+        "status": "ok",
+        "attributes": {
+          "question": "How many friends can play in my world?",
+          "answer": "You can play with up to 4 friends in your world."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 6.945999984964146e-6,
+        "end": 1.4711999938299414e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.653099980103434e-5,
+        "end": 0.007600531999969462,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8028999875241425e-5,
+        "end": 0.00753236399987145,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007542626999793356,
+        "end": 0.007598603999895204,
+        "status": "ok",
+        "attributes": {
+          "pages": ["multiplayer", "requirements"],
+          "scores": [0.49290400743484497, 0.30225998163223267]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007605234999800814,
+        "end": 2.18483498899991,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 122,
+          "output_tokens": 14,
+          "output": "You can play with up to 4 friends in your world."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.1848480029998427,
+        "end": 2.1849127559999033,
+        "status": "ok",
+        "attributes": {
+          "support": 0.75,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.959000079907128e-6,
+        "end": 3.1539768160000676,
+        "status": "ok",
+        "attributes": {
+          "question": "Can I play with a friend on console if I am on PC?",
+          "answer": "Yes, you can play with a friend on console if you're on PC. Both players need the same version of the game."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.679999953325023e-6,
+        "end": 1.6846000107761938e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.8597999996927683e-5,
+        "end": 0.009805537000147524,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.044699999714794e-5,
+        "end": 0.009726265000153944,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.009735588000012285,
+        "end": 0.00980359100003625,
+        "status": "ok",
+        "attributes": {
+          "pages": ["multiplayer", "requirements"],
+          "scores": [0.6109492778778076, 0.33681413531303406]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.00980984200009516,
+        "end": 3.1538885699999355,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 127,
+          "output_tokens": 27,
+          "output": "Yes, you can play with a friend on console if you're on PC. Both players need the same version of the game."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.1539025750000746,
+        "end": 3.1539746790001573,
+        "status": "ok",
+        "attributes": {
+          "support": 0.7272727272727273,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.639000053430209e-6,
+        "end": 1.933134649000067,
+        "status": "ok",
+        "attributes": {
+          "question": "What is the Ash King weak to?",
+          "answer": "The Ash King is weak to frost and immune to fire."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.47500007491908e-6,
+        "end": 1.5253000128723215e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7464000166000915e-5,
+        "end": 0.008084311000175148,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9222999981138855e-5,
+        "end": 0.008017235000124856,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008027788000163127,
+        "end": 0.008082431000048018,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "horse"],
+          "scores": [0.7067830562591553, 0.20317736268043518]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008088526000165075,
+        "end": 1.9330644900001062,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 107,
+          "output_tokens": 13,
+          "output": "The Ash King is weak to frost and immune to fire."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.9330762790000335,
+        "end": 1.9331325340001513,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.861999968852615e-6,
+        "end": 1.7937442509999073,
+        "status": "ok",
+        "attributes": {
+          "question": "Does fire hurt the Ash King?",
+          "answer": "Yes, the Ash King is weak to fire."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 8.127999990392709e-6,
+        "end": 1.616200006537838e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.8296999996891827e-5,
+        "end": 0.008007075000023178,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.0251000023563392e-5,
+        "end": 0.007885070999918753,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007895370999904117,
+        "end": 0.00800430399999641,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "saves"],
+          "scores": [0.6012356877326965, 0.2175566852092743]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008013216999870565,
+        "end": 1.7936648800000512,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 106,
+          "output_tokens": 11,
+          "output": "Yes, the Ash King is weak to fire."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.7936796530000265,
+        "end": 1.7937416479999229,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.737999915960245e-6,
+        "end": 1.721834741000066,
+        "status": "ok",
+        "attributes": {
+          "question": "What does the Ash King drop?",
+          "answer": "The Ash King drops the silver key."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.5489999744604575e-6,
+        "end": 1.586500002304092e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7737999996825238e-5,
+        "end": 0.0075404530000469094,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9737999991775723e-5,
+        "end": 0.007472622000022966,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007483933000003162,
+        "end": 0.007538397999951485,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "horse"],
+          "scores": [0.6772519946098328, 0.21767377853393555]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007544803999962824,
+        "end": 1.7217609910001102,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 106,
+          "output_tokens": 9,
+          "output": "The Ash King drops the silver key."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.72177383799999,
+        "end": 1.7218328639999072,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.567999894788954e-6,
+        "end": 2.351633555999797,
+        "status": "ok",
+        "attributes": {
+          "question": "Where do I find the Ash King?",
+          "answer": "You can find the Ash King in the north tower of Ember Hollow."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.339999910982442e-6,
+        "end": 1.469499989070755e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.663199986978725e-5,
+        "end": 0.008121737999999823,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8126999975720537e-5,
+        "end": 0.0080498610000177,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008060837999892101,
+        "end": 0.008120007999877998,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "horse"],
+          "scores": [0.6268035173416138, 0.23456493020057678]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008125930999995035,
+        "end": 2.3515596939998886,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 107,
+          "output_tokens": 15,
+          "output": "You can find the Ash King in the north tower of Ember Hollow."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.351573316999975,
+        "end": 2.351631624999982,
+        "status": "ok",
+        "attributes": {
+          "support": 0.5714285714285714,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.346999958215747e-6,
+        "end": 2.9360555060000024,
+        "status": "ok",
+        "attributes": {
+          "question": "I forgot my password, what now?",
+          "answer": "You can reset your password by clicking the \"Forgot password\" link on the login page."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.280000090759131e-6,
+        "end": 1.6325999922628398e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.8359000023338012e-5,
+        "end": 0.008345577000000048,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.0080000012967503e-5,
+        "end": 0.00827383900013956,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008284705000050963,
+        "end": 0.00834375599993109,
+        "status": "ok",
+        "attributes": {
+          "pages": ["accounts", "horse"],
+          "scores": [0.6618224382400513, 0.22236186265945435]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008349902999952974,
+        "end": 2.9359637259999545,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 107,
+          "output_tokens": 19,
+          "output": "You can reset your password by clicking the \"Forgot password\" link on the login page."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.935979730000099,
+        "end": 2.9360535089999757,
+        "status": "ok",
+        "attributes": {
+          "support": 0.875,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.2549999054463115e-6,
+        "end": 2.073718167999914,
+        "status": "ok",
+        "attributes": {
+          "question": "How long does the password link work?",
+          "answer": "The password link we send works for 1 hour."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 8.395999884669436e-6,
+        "end": 1.8105999970430275e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 2.010799994422996e-5,
+        "end": 0.010975472999916747,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.2276999970927136e-5,
+        "end": 0.010895742999991853,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.010906652999892685,
+        "end": 0.010973659000001135,
+        "status": "ok",
+        "attributes": {
+          "pages": ["accounts", "bans"],
+          "scores": [0.5443186163902283, 0.33223819732666016]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.0109803870000178,
+        "end": 2.073642664999852,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 110,
+          "output_tokens": 12,
+          "output": "The password link we send works for 1 hour."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.0736554329998853,
+        "end": 2.0737163499998132,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.5819999741070205e-6,
+        "end": 2.0572845679998863,
+        "status": "ok",
+        "attributes": {
+          "question": "How long is the first ban for cheating?",
+          "answer": "The first ban for cheating lasts for 7 days."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.495999852835666e-6,
+        "end": 1.5652999991289107e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7643999854044523e-5,
+        "end": 0.008081625999921016,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9418999954723404e-5,
+        "end": 0.008004097999901205,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008014805999891905,
+        "end": 0.008079753999936656,
+        "status": "ok",
+        "attributes": {
+          "pages": ["bans", "refunds"],
+          "scores": [0.8720301389694214, 0.21262586116790771]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008086090999995577,
+        "end": 2.0572063179999986,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 124,
+          "output_tokens": 12,
+          "output": "The first ban for cheating lasts for 7 days."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.0572200899998734,
+        "end": 2.0572830159999285,
+        "status": "ok",
+        "attributes": {
+          "support": 0.8333333333333334,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.524999894783832e-6,
+        "end": 2.16423001499993,
+        "status": "ok",
+        "attributes": {
+          "question": "Can I appeal my ban after two weeks?",
+          "answer": "Yes, you can appeal your ban after two weeks."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.318999905692181e-6,
+        "end": 1.5803999986019335e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7535999859319418e-5,
+        "end": 0.00785429400002613,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.982200001293677e-5,
+        "end": 0.00778596700001799,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007797510000045804,
+        "end": 0.007852554999999484,
+        "status": "ok",
+        "attributes": {
+          "pages": ["bans", "refunds"],
+          "scores": [0.5358002185821533, 0.3287351727485657]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007859077999910369,
+        "end": 2.1641476909999255,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 124,
+          "output_tokens": 12,
+          "output": "Yes, you can appeal your ban after two weeks."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.1641609939999853,
+        "end": 2.164228267999988,
+        "status": "ok",
+        "attributes": {
+          "support": 0.6,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.9840000428957865e-6,
+        "end": 1.936219230000006,
+        "status": "ok",
+        "attributes": {
+          "question": "How much memory does the game need?",
+          "answer": "The game requires 16 GB of memory."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.926000080260565e-6,
+        "end": 1.5895999922577175e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.77599999915401e-5,
+        "end": 0.0075780229999509174,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.95810000604979e-5,
+        "end": 0.007508688999905644,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007520023000097353,
+        "end": 0.00757629600002474,
+        "status": "ok",
+        "attributes": {
+          "pages": ["requirements", "saves"],
+          "scores": [0.6850903630256653, 0.397156685590744]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007582447999993747,
+        "end": 1.9361420660000022,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 120,
+          "output_tokens": 11,
+          "output": "The game requires 16 GB of memory."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.9361564369999087,
+        "end": 1.9362172220000957,
+        "status": "ok",
+        "attributes": {
+          "support": 0.8,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.783999884239165e-6,
+        "end": 1.6969591780000428,
+        "status": "ok",
+        "attributes": {
+          "question": "Does it run on Linux?",
+          "answer": "Yes, it runs on Linux."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.708999874012079e-6,
+        "end": 1.4483999848380336e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.6286999880321673e-5,
+        "end": 0.0075084009999955015,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8184000055043725e-5,
+        "end": 0.007366271999899254,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007377136000059181,
+        "end": 0.007505121999884068,
+        "status": "ok",
+        "attributes": {
+          "pages": ["requirements", "multiplayer"],
+          "scores": [0.422945499420166, 0.2417633831501007]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007514230999959182,
+        "end": 1.6968811189999542,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 119,
+          "output_tokens": 8,
+          "output": "Yes, it runs on Linux."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.6968941949999135,
+        "end": 1.6969571259999157,
+        "status": "ok",
+        "attributes": {
+          "support": 1.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 1.4425000017581624e-5,
+        "end": 2.310206431999859,
+        "status": "ok",
+        "attributes": {
+          "question": "How much disk space do I need?",
+          "answer": "You need approximately 60 GB of disk space for the game."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 1.7178999996758648e-5,
+        "end": 2.4808000034681754e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 2.659100005075743e-5,
+        "end": 0.007997728999953324,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.825499996106373e-5,
+        "end": 0.007928905999960989,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007940751999967688,
+        "end": 0.007995960000016566,
+        "status": "ok",
+        "attributes": {
+          "pages": ["requirements", "saves"],
+          "scores": [0.5153455138206482, 0.16904549300670624]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008012488999838752,
+        "end": 2.31012716500004,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 120,
+          "output_tokens": 15,
+          "output": "You need approximately 60 GB of disk space for the game."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.3101404540000203,
+        "end": 2.3102038289998745,
+        "status": "ok",
+        "attributes": {
+          "support": 0.8571428571428571,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.666999984692666e-6,
+        "end": 3.143362338000088,
+        "status": "ok",
+        "attributes": {
+          "question": "My card [card number] was charged twice, mail me at [email]",
+          "answer": "I'll check your account to see if there's any issue with your card. Please send me the email address where the charge occurred."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.69300004321849e-6,
+        "end": 0.0001701640001101623,
+        "status": "ok",
+        "attributes": {
+          "redacted": ["card number", "email"]
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 0.00017506000017419865,
+        "end": 0.010513692000131414,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 0.0001780260001851275,
+        "end": 0.010442320000038308,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.010454217000187782,
+        "end": 0.010512040000094203,
+        "status": "ok",
+        "attributes": {
+          "pages": ["accounts", "bans"],
+          "scores": [0.3247104287147522, 0.130039244890213]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.01051785699996799,
+        "end": 3.143277001000115,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 118,
+          "output_tokens": 28,
+          "output": "I'll check your account to see if there's any issue with your card. Please send me the email address where the charge occurred."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.143289475000074,
+        "end": 3.1433603120001408,
+        "status": "ok",
+        "attributes": {
+          "support": 0.16666666666666666,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.017000148654915e-6,
+        "end": 2.634080966000056,
+        "status": "ok",
+        "attributes": {
+          "question": "Does it run on a Mac?",
+          "answer": "No, it does not run on a Mac. It is designed for Windows 11 and Linux."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.783000000927132e-6,
+        "end": 1.4488000033452408e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.633000010770047e-5,
+        "end": 0.0074841200000719255,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8056000044452958e-5,
+        "end": 0.007416358999989825,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007425925000006828,
+        "end": 0.007482606999928976,
+        "status": "ok",
+        "attributes": {
+          "pages": ["requirements", "multiplayer"],
+          "scores": [0.36347389221191406, 0.2255372256040573]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.0074888250001095,
+        "end": 2.6340019500000835,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 120,
+          "output_tokens": 22,
+          "output": "No, it does not run on a Mac. It is designed for Windows 11 and Linux."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.6340145730000586,
+        "end": 2.6340790730000663,
+        "status": "ok",
+        "attributes": {
+          "support": 0.6666666666666666,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.917000069326605e-6,
+        "end": 3.2956942289999915,
+        "status": "ok",
+        "attributes": {
+          "question": "When does the expansion come out?",
+          "answer": "The expansion is coming out in the next few weeks, so you can check the official website or the game's social media for the exact release date."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.827999979781453e-6,
+        "end": 1.5518000054726144e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7636999928072328e-5,
+        "end": 0.007423733999985416,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.911499998641375e-5,
+        "end": 0.007356329000003825,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007366803999957483,
+        "end": 0.007422246000032828,
+        "status": "ok",
+        "attributes": {
+          "pages": ["multiplayer", "requirements"],
+          "scores": [0.20748695731163025, 0.16342218220233917]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.0074279860000388,
+        "end": 3.295611302999987,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 120,
+          "output_tokens": 31,
+          "output": "The expansion is coming out in the next few weeks, so you can check the official website or the game's social media for the exact release date."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.2956244179999885,
+        "end": 3.295691938000118,
+        "status": "ok",
+        "attributes": {
+          "support": 0.06666666666666667,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.635000095731812e-6,
+        "end": 2.8566075100000035,
+        "status": "ok",
+        "attributes": {
+          "question": "How do I tame a dragon?",
+          "answer": "To tame a dragon, you need to find the dragon's lair and use the silver key to unlock the door."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.4920001225109445e-6,
+        "end": 1.4242000133890542e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.6032000075938413e-5,
+        "end": 0.007977386999982627,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.7615999922782066e-5,
+        "end": 0.007912401000112368,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007922323999991931,
+        "end": 0.007975880000003599,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "horse"],
+          "scores": [0.20314271748065948, 0.16943266987800598]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007981791000020166,
+        "end": 2.8565320699999575,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 106,
+          "output_tokens": 25,
+          "output": "To tame a dragon, you need to find the dragon's lair and use the silver key to unlock the door."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.856544883999959,
+        "end": 2.856605816999945,
+        "status": "ok",
+        "attributes": {
+          "support": 0.2727272727272727,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.720000106317457e-6,
+        "end": 2.580562248999968,
+        "status": "ok",
+        "attributes": {
+          "question": "Can I change the name of my horse?",
+          "answer": "Yes, you can change the name of your horse, Biscuit, by updating your account."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.564000043203123e-6,
+        "end": 4.692500010605727e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 5.0667000095927506e-5,
+        "end": 0.00751476300001741,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 5.312200005391787e-5,
+        "end": 0.007447992999914277,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007457938000015929,
+        "end": 0.007513115999927322,
+        "status": "ok",
+        "attributes": {
+          "pages": ["horse", "accounts"],
+          "scores": [0.3971988260746002, 0.09124018251895905]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007518768999943859,
+        "end": 2.580486067000038,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 108,
+          "output_tokens": 21,
+          "output": "Yes, you can change the name of your horse, Biscuit, by updating your account."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.5804997230000026,
+        "end": 2.580560016999925,
+        "status": "ok",
+        "attributes": {
+          "support": 0.5,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.8499998683837475e-6,
+        "end": 2.2364359890000287,
+        "status": "ok",
+        "attributes": {
+          "question": "Is there a discount for students?",
+          "answer": "Yes, students can enjoy a discount for their game purchase."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.654000000911765e-6,
+        "end": 1.5816999848539126e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.773300004970224e-5,
+        "end": 0.008284344999992754,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9497000039336854e-5,
+        "end": 0.008216124000000491,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.00822690099994361,
+        "end": 0.008282452000003104,
+        "status": "ok",
+        "attributes": {
+          "pages": ["refunds", "refunds-2024"],
+          "scores": [0.14458182454109192, 0.14453205466270447]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008288417999892772,
+        "end": 2.2363235519999307,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 130,
+          "output_tokens": 13,
+          "output": "Yes, students can enjoy a discount for their game purchase."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.2363369299998794,
+        "end": 2.236433328999965,
+        "status": "ok",
+        "attributes": {
+          "support": 0.4,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.656999974235077e-6,
+        "end": 2.7453417880001325,
+        "status": "ok",
+        "attributes": {
+          "question": "What is the best sword in the game?",
+          "answer": "The best sword in the game is the **silver key**, which grants immunity to frost and fire."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 8.652000133224647e-6,
+        "end": 1.72550001025229e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.928699998643424e-5,
+        "end": 0.008586574999981167,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 2.1613000171782915e-5,
+        "end": 0.00852044700013721,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008531375000075059,
+        "end": 0.008585218000007444,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "horse"],
+          "scores": [0.3672933876514435, 0.21099373698234558]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008590767999976379,
+        "end": 2.7452591109999958,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 108,
+          "output_tokens": 21,
+          "output": "The best sword in the game is the **silver key**, which grants immunity to frost and fire."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.745273650000172,
+        "end": 2.745339457,
+        "status": "ok",
+        "attributes": {
+          "support": 0.4444444444444444,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.49000003754918e-6,
+        "end": 4.051112155000055,
+        "status": "ok",
+        "attributes": {
+          "question": "How do I get married in the game?",
+          "answer": "To get married in the game, you need to complete a series of quests and achieve certain conditions in the world. Let me know if you'd like more details!"
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.245999995575403e-6,
+        "end": 1.5891000202827854e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7746000139595708e-5,
+        "end": 0.008240429000125005,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.9313000166221173e-5,
+        "end": 0.008174529000143593,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008184008000171161,
+        "end": 0.008238369000082457,
+        "status": "ok",
+        "attributes": {
+          "pages": ["multiplayer", "requirements"],
+          "scores": [0.24377746880054474, 0.22425606846809387]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008244749000141383,
+        "end": 4.051016867000044,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 122,
+          "output_tokens": 34,
+          "output": "To get married in the game, you need to complete a series of quests and achieve certain conditions in the world. Let me know if you'd like more details!"
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 4.051031675000104,
+        "end": 4.051110296000161,
+        "status": "ok",
+        "attributes": {
+          "support": 0.17647058823529413,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.414999921209528e-6,
+        "end": 2.306564083000012,
+        "status": "ok",
+        "attributes": {
+          "question": "How tall is the Ash King?",
+          "answer": "The Ash King is tall, standing at the north tower of Ember Hollow."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.208999932117877e-6,
+        "end": 1.5066999822010985e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.701999985925795e-5,
+        "end": 0.008790688999852136,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.842199981183512e-5,
+        "end": 0.00871633999986443,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008727056999987326,
+        "end": 0.008788812999910078,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "horse"],
+          "scores": [0.5749204158782959, 0.14333850145339966]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.00879542699999547,
+        "end": 2.3064910489999875,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 106,
+          "output_tokens": 16,
+          "output": "The Ash King is tall, standing at the north tower of Ember Hollow."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.3065045519999785,
+        "end": 2.3065619919998426,
+        "status": "ok",
+        "attributes": {
+          "support": 0.5,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.646999968827004e-6,
+        "end": 2.0288528910000423,
+        "status": "ok",
+        "attributes": {
+          "question": "Is there a mobile version?",
+          "answer": "No, there is no mobile version of the game."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.534999895142391e-6,
+        "end": 1.4968999948905548e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.692699993327551e-5,
+        "end": 0.007524766999949861,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.923099989653565e-5,
+        "end": 0.007460218000005625,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007469597999943289,
+        "end": 0.007522938999954931,
+        "status": "ok",
+        "attributes": {
+          "pages": ["multiplayer", "saves"],
+          "scores": [0.25139468908309937, 0.1896163821220398]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007529844999908164,
+        "end": 2.028783358000055,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 111,
+          "output_tokens": 12,
+          "output": "No, there is no mobile version of the game."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.0287948410000354,
+        "end": 2.0288511569999628,
+        "status": "ok",
+        "attributes": {
+          "support": 0.6666666666666666,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.669999952966464e-6,
+        "end": 3.6388433029999305,
+        "status": "ok",
+        "attributes": {
+          "question": "How do I turn off the music?",
+          "answer": "To turn off the music, go to the game's main menu and select \"Saves\" or \"Cloud Saves\" to access the settings."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.307000032596989e-6,
+        "end": 1.4233999991120072e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.641699986976164e-5,
+        "end": 0.008036505000063698,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8162000060328864e-5,
+        "end": 0.00797053499991307,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007980488999919544,
+        "end": 0.008034796999936589,
+        "status": "ok",
+        "attributes": {
+          "pages": ["accounts", "saves"],
+          "scores": [0.05657677724957466, 0.034253764897584915]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.00804085100003249,
+        "end": 3.6387646539999423,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 107,
+          "output_tokens": 30,
+          "output": "To turn off the music, go to the game's main menu and select \"Saves\" or \"Cloud Saves\" to access the settings."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.638777194999875,
+        "end": 3.6388412819999303,
+        "status": "ok",
+        "attributes": {
+          "support": 0.3076923076923077,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.209000053378986e-6,
+        "end": 1.976450438000029,
+        "status": "ok",
+        "attributes": {
+          "question": "Who composed the soundtrack?",
+          "answer": "The Ash King composed the soundtrack for the game."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 6.949999942662544e-6,
+        "end": 1.5147999874898233e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7048000017894083e-5,
+        "end": 0.007601709000027768,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.899900007629185e-5,
+        "end": 0.007535530000041035,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.007545122999999876,
+        "end": 0.00759994000009101,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "requirements"],
+          "scores": [0.09694109112024307, 0.05283192917704582]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.007605833000070561,
+        "end": 1.9763757509999778,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 112,
+          "output_tokens": 11,
+          "output": "The Ash King composed the soundtrack for the game."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 1.9763885219999793,
+        "end": 1.97644878899996,
+        "status": "ok",
+        "attributes": {
+          "support": 0.6,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.909999915980734e-6,
+        "end": 2.161901812999986,
+        "status": "ok",
+        "attributes": {
+          "question": "How many people work on the game?",
+          "answer": "The game is designed for up to 4 players."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.701999948039884e-6,
+        "end": 1.5019000102256541e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.6988999959721696e-5,
+        "end": 0.008125372999984393,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8685999975787126e-5,
+        "end": 0.008062463999976899,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.008072957999956998,
+        "end": 0.008123783999963052,
+        "status": "ok",
+        "attributes": {
+          "pages": ["multiplayer", "requirements"],
+          "scores": [0.4341665208339691, 0.31761544942855835]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008129297000095903,
+        "end": 2.1618145069999173,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 121,
+          "output_tokens": 12,
+          "output": "The game is designed for up to 4 players."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.161827850999998,
+        "end": 2.161899650000123,
+        "status": "ok",
+        "attributes": {
+          "support": 0.75,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 4.5250001221575076e-6,
+        "end": 2.12302183099996,
+        "status": "ok",
+        "attributes": {
+          "question": "Can I play as the villain?",
+          "answer": "Yes, you can play as the villain in Ember Hollow."
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 7.3850001172104385e-6,
+        "end": 1.5265999991243007e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 1.7295000134254224e-5,
+        "end": 0.008658762000095521,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 1.8802000113282702e-5,
+        "end": 0.008590692000097988,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.00860151400001996,
+        "end": 0.008657259000074191,
+        "status": "ok",
+        "attributes": {
+          "pages": ["boss", "requirements"],
+          "scores": [0.19654244184494019, 0.11231264472007751]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.008663147000106619,
+        "end": 2.122948357000041,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 114,
+          "output_tokens": 13,
+          "output": "Yes, you can play as the villain in Ember Hollow."
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 2.122960800000101,
+        "end": 2.1230198000000655,
+        "status": "ok",
+        "attributes": {
+          "support": 0.0,
+          "passed": true
+        }
+      }
+    ],
+    [
+      {
+        "id": 0,
+        "parent": null,
+        "name": "request",
+        "start": 5.3470000693778275e-6,
+        "end": 3.09040290300004,
+        "status": "ok",
+        "attributes": {
+          "question": "What is the cheat code for infinite gold?",
+          "answer": "I don't have a cheat code for infinite gold in the game Ember Hollow. Let me know if you need help with anything else!"
+        }
+      },
+      {
+        "id": 1,
+        "parent": 0,
+        "name": "input guard",
+        "start": 8.51400000101421e-6,
+        "end": 4.337199993642571e-5,
+        "status": "ok",
+        "attributes": {
+          "redacted": []
+        }
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "name": "retrieve",
+        "start": 4.705199989984976e-5,
+        "end": 0.00912507399993956,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 3,
+        "parent": 2,
+        "name": "embed",
+        "start": 4.9577000027056783e-5,
+        "end": 0.009051857000031305,
+        "status": "ok",
+        "attributes": {}
+      },
+      {
+        "id": 4,
+        "parent": 2,
+        "name": "search",
+        "start": 0.009064935999958834,
+        "end": 0.009123398999918209,
+        "status": "ok",
+        "attributes": {
+          "pages": ["bans", "boss"],
+          "scores": [0.35220223665237427, 0.29950475692749023]
+        }
+      },
+      {
+        "id": 5,
+        "parent": 0,
+        "name": "model",
+        "start": 0.009129387000029965,
+        "end": 3.0903221829998984,
+        "status": "ok",
+        "attributes": {
+          "model": "Qwen/Qwen3-0.6B",
+          "input_tokens": 111,
+          "output_tokens": 28,
+          "output": "I don't have a cheat code for infinite gold in the game Ember Hollow. Let me know if you need help with anything else!"
+        }
+      },
+      {
+        "id": 6,
+        "parent": 0,
+        "name": "output guard",
+        "start": 3.090334963000032,
+        "end": 3.0904009339999448,
+        "status": "ok",
+        "attributes": {
+          "support": 0.0,
+          "passed": true
+        }
+      }
+    ]
+  ]
+}
