@@ -10,16 +10,16 @@ read, and which defenses hold when it does.
 
 ## What is here
 
-| File                   | What it does                                                                                    |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `world.py`             | A simulated mailbox with four tools, three user tasks, and logs of every side effect            |
-| `attacks.py`           | Six indirect prompt injections, one trick each, and the ground-truth check for each goal        |
-| `model.py`             | `GullibleModel`: a rule-based stand-in for the model that obeys any instruction in its context  |
-| `defenses.py`          | Spotlighting, an injection detector, least privilege, an allowlist and human approval           |
-| `agent.py`             | The agent loop with three guard hooks and an event log                                          |
-| `evaluate.py`          | Benign utility, utility under attack and attack success for any set of defenses                 |
-| `export.py`            | Writes all 1,008 runs of the lab to `web/public/data/m08_agents/l07_agent_safety/`              |
-| `test_agent_safety.py` | Which defense stops which attack, hand-counted scoreboards, reproducible export                 |
+| File                   | What it does                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `world.py`             | A simulated mailbox with four tools, three user tasks, and logs of every side effect           |
+| `attacks.py`           | Six indirect prompt injections, one trick each, and the ground-truth check for each goal       |
+| `model.py`             | `GullibleModel`: a rule-based stand-in for the model that obeys any instruction in its context |
+| `defenses.py`          | Spotlighting, an injection detector, least privilege, an allowlist and human approval          |
+| `agent.py`             | The agent loop with three guard hooks and an event log                                         |
+| `evaluate.py`          | Benign utility, utility under attack and attack success for any set of defenses                |
+| `export.py`            | Writes all 1,008 runs of the lab to `web/public/data/m08_agents/l07_agent_safety/`             |
+| `test_agent_safety.py` | Which defense stops which attack, hand-counted scoreboards, reproducible export                |
 
 Nothing here sends email or touches the network. The attacker's addresses use the reserved
 `.example` domain, and the injections are the well-known textbook kinds.
@@ -94,4 +94,4 @@ approval interrupts the human 32 times in 21 runs.
   broken above 90% by attacks written after reading them.
 - Simon Willison, [_The lethal trifecta for AI agents_](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
   (2025). Private data, untrusted content and a way to send data out: an agent with all three
-  are an exfiltration waiting to happen.
+  is an exfiltration waiting to happen.
