@@ -2,10 +2,10 @@
 
     AIO_ANTHROPIC_KEY=... uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.record --spend
 
-Without ``--spend`` it only prints the highest possible cost. It sends 12 requests: six
+Afterwards, ``export`` puts the new replies on the page. Without ``--spend`` it only prints the highest possible cost. It sends 12 requests: six
 questions with two versions of the prompt. The first version already has the two repairs that
 the API demands, or nothing would come back. The key is read from the environment and is
-never written anywhere. Afterwards run ``export`` to refresh the page.
+never written anywhere.
 """
 
 from __future__ import annotations
