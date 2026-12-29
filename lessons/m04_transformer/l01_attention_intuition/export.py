@@ -25,7 +25,7 @@ from lessons.m04_transformer.l01_attention_intuition.gpt2_traces import (
     START,
     find_pair,
     load_gpt2,
-    quantise,
+    quantize,
     trace,
 )
 
@@ -88,7 +88,7 @@ def export_gpt2() -> None:
     write_tensors(
         LESSON,
         "attention",
-        {s.id: quantise(traces[s.id]["attention"]) for s in SENTENCES},
+        {s.id: quantize(traces[s.id]["attention"]) for s in SENTENCES},
         dtype="uint8",
         seed=SEED,
         meta={"kind": "real", "model": MODEL_ID, "scale": 255, "axes": "layer, head, from, to"},

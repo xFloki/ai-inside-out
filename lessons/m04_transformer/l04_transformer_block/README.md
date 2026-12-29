@@ -2,7 +2,7 @@
 
 > Module 4, The transformer · lesson 4 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/)
 
-The residual stream, normalisation and the MLP; encoder, decoder and encoder-decoder families.
+The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families.
 
 ## What is here
 
@@ -21,7 +21,7 @@ uv run python -m lessons.m04_transformer.l04_transformer_block.export           
 uv run pytest lessons/m04_transformer/l04_transformer_block                        # tests
 ```
 
-The export downloads GPT-2 small (`openai-community/gpt2`, about 550 MB) the first time. The demo
+The export downloads GPT-2 small (`openai-community/gpt2`, MIT license, about 550 MB) the first time. The demo
 and the tests need no download.
 
 Expected output of the demo:
@@ -55,7 +55,7 @@ $$
 
 Attention is the only place where tokens exchange information. The MLP (widen to `4 × d_model`,
 GELU, narrow back) works on every token separately and holds two thirds of the block's
-parameters. Layer normalisation rescales each vector before a part reads it, which keeps
+parameters. Layer normalization rescales each vector before a part reads it, which keeps
 training stable. Because every part only adds, the vectors form a **residual stream** that runs
 from the embeddings to the output, and each of the model's blocks reads from it and writes into it.
 
@@ -70,7 +70,9 @@ these blocks reproduce the original model's output (a test checks it to three de
 
 ## Go deeper
 
-- "Attention Is All You Need", Vaswani et al., 2017 (arXiv:1706.03762). The original block (post-norm).
-- "A Mathematical Framework for Transformer Circuits", Elhage et al., 2021
-  (transformer-circuits.pub). Where the term "residual stream" comes from.
-- "Layer Normalization", Ba, Kiros and Hinton, 2016 (arXiv:1607.06450).
+- Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). The original block, with normalization after each part instead of before.
+- Elhage et al., _A Mathematical Framework for Transformer Circuits_ (2021),
+  [transformer-circuits.pub](https://transformer-circuits.pub/2021/framework/). Where the term
+  "residual stream" comes from.
+- Ba, Kiros and Hinton, _Layer Normalization_ (2016),
+  [arXiv:1607.06450](https://arxiv.org/abs/1607.06450).

@@ -23,7 +23,7 @@ uv run python -m lessons.m04_transformer.l03_position.export       # regenerate 
 uv run pytest lessons/m04_transformer/l03_position                 # tests
 ```
 
-The export downloads GPT-2 small (`openai-community/gpt2`, about 550 MB) the first time. The
+The export downloads GPT-2 small (`openai-community/gpt2`, MIT license, about 550 MB) the first time. The
 demo, the experiment and the tests need no download.
 
 Expected output of the demo:
@@ -86,5 +86,6 @@ three schemes reach 100%, RoPE first and the learned table last.
 
 ## Go deeper
 
-- "Attention Is All You Need", Vaswani et al., 2017 (arXiv:1706.03762). Section 3.5, sinusoidal encoding.
-- "RoFormer: Enhanced Transformer with Rotary Position Embedding", Su et al., 2021 (arXiv:2104.09864).
+- Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Section 3.5 introduces the sinusoidal encoding.
+- Su et al., _RoFormer: Enhanced Transformer with Rotary Position Embedding_ (2021),
+  [arXiv:2104.09864](https://arxiv.org/abs/2104.09864). The paper that introduced RoPE.

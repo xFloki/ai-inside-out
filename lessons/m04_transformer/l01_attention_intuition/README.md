@@ -26,7 +26,7 @@ uv run python -m lessons.m04_transformer.l01_attention_intuition.export      # r
 uv run pytest lessons/m04_transformer/l01_attention_intuition                # tests
 ```
 
-The export downloads GPT-2 small from Hugging Face (`openai-community/gpt2`, about 550 MB) the
+The export downloads GPT-2 small from Hugging Face (`openai-community/gpt2`, MIT license, about 550 MB) the
 first time, then runs in a few seconds on a CPU. The demo and the tests need no download.
 
 Expected output of the demo:
@@ -70,10 +70,10 @@ example, in layer 4, head 3, `it` puts 0.92 of its weight on `animal`.
 
 ## Go deeper
 
-- "Attention Is All You Need", Vaswani et al., 2017 (arXiv:1706.03762). Section 3.2 defines
-  scaled dot-product attention.
-- "Neural Machine Translation by Jointly Learning to Align and Translate", Bahdanau, Cho and
-  Bengio, 2014 (arXiv:1409.0473). Where attention first appeared, on top of an RNN.
-- "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small",
-  Wang et al., 2022 (arXiv:2211.00593). The source of the "Mary and John" sentence and of the
-  heads that look at the name.
+- Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Section 3.2 defines scaled dot-product attention.
+- Bahdanau, Cho and Bengio, _Neural Machine Translation by Jointly Learning to Align and Translate_
+  (2014), [arXiv:1409.0473](https://arxiv.org/abs/1409.0473). Where attention first appeared, on
+  top of an RNN.
+- Wang et al., _Interpretability in the Wild: a Circuit for Indirect Object Identification in
+  GPT-2 small_ (2022), [arXiv:2211.00593](https://arxiv.org/abs/2211.00593). The source of the
+  "Mary and John" sentence and of the heads that look at the name.

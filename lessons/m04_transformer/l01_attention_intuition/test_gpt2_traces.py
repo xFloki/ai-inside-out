@@ -16,7 +16,7 @@ from lessons.m04_transformer.l01_attention_intuition.gpt2_traces import (
     SENTENCES,
     START,
     find_pair,
-    quantise,
+    quantize,
 )
 
 
@@ -70,9 +70,9 @@ def test_the_model_expects_mary(exported):
     assert mary["next"][0]["prob"] > 0.5
 
 
-def test_quantise_keeps_weights_within_one_step():
+def test_quantize_keeps_weights_within_one_step():
     weights = np.array([0.0, 0.004, 0.5, 0.922, 1.0])
-    assert np.abs(quantise(weights) / 255 - weights).max() <= 0.5 / 255
+    assert np.abs(quantize(weights) / 255 - weights).max() <= 0.5 / 255
 
 
 @pytest.mark.slow
@@ -84,4 +84,4 @@ def test_trace_reproduces_the_export(exported):
     model, tokenizer = load_gpt2()
     result = trace(model, tokenizer, SENTENCES[0].text)
     assert result["tokens"] == info["sentences"][0]["tokens"]
-    assert np.array_equal(quantise(result["attention"]), attention[SENTENCES[0].id])
+    assert np.array_equal(quantize(result["attention"]), attention[SENTENCES[0].id])

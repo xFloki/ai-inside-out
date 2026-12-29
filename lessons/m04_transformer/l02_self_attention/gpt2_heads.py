@@ -1,4 +1,4 @@
-"""The twelve heads of one GPT-2 layer on one sentence: real evidence that heads specialise.
+"""The twelve heads of one GPT-2 layer on one sentence: real evidence that heads specialize.
 
 The model (about 550 MB) is downloaded from Hugging Face the first time.
 """

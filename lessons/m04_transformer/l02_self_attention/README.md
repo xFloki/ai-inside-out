@@ -25,7 +25,7 @@ uv run python -m lessons.m04_transformer.l02_self_attention.export           # r
 uv run pytest lessons/m04_transformer/l02_self_attention                     # tests
 ```
 
-The export downloads GPT-2 small (`openai-community/gpt2`, about 550 MB) the first time. The demo
+The export downloads GPT-2 small (`openai-community/gpt2`, MIT license, about 550 MB) the first time. The demo
 and the tests need no download.
 
 Expected output of the demo (first head only):
@@ -57,7 +57,7 @@ Three learned matrices turn the token matrix `X` (one row per token) into `Q = X
 `K = X W_K` and `V = X W_V`. Then:
 
 $$
-\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^\top}{\sqrt{d_{head}}} + M\right) V
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^\top}{\sqrt{d_k}} + M\right) V
 $$
 
 `Q Kᵀ` holds one score per pair of tokens. The mask `M` is 0 where looking is allowed and −∞
@@ -74,10 +74,11 @@ PyTorch and every other library does it. A test checks that both agree with
 
 The small example (4 tokens, `d_model = 4`, 2 heads) uses random numbers from a coarse grid, so
 every step can be verified by hand. Its weights are not trained and its patterns mean nothing; it
-is labelled illustrative on the page. The GPT-2 heads are real.
+is labeled illustrative on the page. The GPT-2 heads are real.
 
 ## Go deeper
 
-- "Attention Is All You Need", Vaswani et al., 2017 (arXiv:1706.03762). Sections 3.2.1 and 3.2.2.
-- "Are Sixteen Heads Really Better than One?", Michel, Levy and Neubig, 2019 (arXiv:1905.10650).
-  Many heads can be removed after training with little loss.
+- Vaswani et al., _Attention Is All You Need_ (2017), [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Sections 3.2.1 and 3.2.2 define the computation and the heads.
+- Michel, Levy and Neubig, _Are Sixteen Heads Really Better than One?_ (2019),
+  [arXiv:1905.10650](https://arxiv.org/abs/1905.10650). Many heads can be removed after training
+  with little loss.

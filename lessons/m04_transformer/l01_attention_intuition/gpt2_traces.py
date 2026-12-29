@@ -174,6 +174,6 @@ def find_pair(tokens: list[str], source: str, target: str) -> tuple[int, int]:
     return source_index, target_index
 
 
-def quantise(attention: np.ndarray) -> np.ndarray:
+def quantize(attention: np.ndarray) -> np.ndarray:
     """Store weights in one byte each (steps of 1/255), which is plenty for a picture."""
     return np.round(attention * 255).astype(np.uint8)

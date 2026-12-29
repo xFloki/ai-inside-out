@@ -39,7 +39,7 @@ def copy_linear(ours: nn.Linear, theirs: nn.Linear) -> None:
     theirs.bias.copy_(ours.bias)
 
 
-def randomise_norms(module: nn.Module) -> None:
+def randomize_norms(module: nn.Module) -> None:
     """Fresh layer norms are the identity gain; make them non-trivial so the test means something."""
     for child in module.modules():
         if isinstance(child, LayerNorm):
@@ -96,7 +96,7 @@ def test_causal_block_cannot_see_the_future_and_encoder_block_can():
 def test_block_matches_pytorch_encoder_layer(causal):
     seed_everything(2)
     ours = Block(D_MODEL, N_HEAD, causal=causal)
-    randomise_norms(ours)
+    randomize_norms(ours)
     theirs = nn.TransformerEncoderLayer(
         D_MODEL, N_HEAD, 4 * D_MODEL, dropout=0.0, activation=gelu_tanh,
         batch_first=True, norm_first=True,
@@ -116,7 +116,7 @@ def test_block_matches_pytorch_encoder_layer(causal):
 def test_cross_block_matches_pytorch_decoder_layer():
     seed_everything(3)
     ours = CrossBlock(D_MODEL, N_HEAD)
-    randomise_norms(ours)
+    randomize_norms(ours)
     theirs = nn.TransformerDecoderLayer(
         D_MODEL, N_HEAD, 4 * D_MODEL, dropout=0.0, activation=gelu_tanh,
         batch_first=True, norm_first=True,

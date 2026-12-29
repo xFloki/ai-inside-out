@@ -2,7 +2,7 @@
 
 A block does two things to the stream of vectors that flows through the model:
 attention moves information between tokens, then a small MLP works on every
-token on its own. Each part reads a normalised copy of the stream and adds its
+token on its own. Each part reads a normalized copy of the stream and adds its
 result back, so the stream itself is never overwritten.
 
 Run the demo from the repository root:
