@@ -97,8 +97,8 @@ export const parts: RoadmapPart[] = [
         id: 'm00_start_here',
         planned: [
           {
-            id: 'python-for-java',
-            title: 'The Python of this course, for Java programmers',
+            id: 'm00_start_here/l03_python_for_java',
+            title: 'Python for Java readers',
             wave: 'now',
             form: 'page',
             why: 'Every module but one shows its code in Python, and no page gathers its shortcuts in one place.',
