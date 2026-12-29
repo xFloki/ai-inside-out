@@ -16,6 +16,7 @@
   /** Values at the strong end of the color scale, before and after normalizing. */
   const RAW_SCALE = 1.2;
   const UNIT_SCALE = 0.2;
+  const PRODUCT_SCALE = 0.02;
 
   let file = $state<PipelineFile | null>(null);
   let failed = $state('');
@@ -35,22 +36,24 @@
 
   const raw = (v: number) => signMix(clamp(v / RAW_SCALE, -1, 1));
   const unit = (v: number) => signMix(clamp(v / UNIT_SCALE, -1, 1));
-  const product = (v: number) => signMix(clamp(v / (UNIT_SCALE * UNIT_SCALE), -1, 1));
+  const product = (v: number) => signMix(clamp(v / PRODUCT_SCALE, -1, 1));
   const products = $derived(
     file
       ? file.sentences[0].unit.map((v, d) => v * (file as PipelineFile).sentences[1].unit[d])
       : [],
   );
 
-  /** How visible the vector of token `r` is. Rows appear one after another in step 1. */
+  /**
+   * Each step's result is drawn at the end of the step before it, so that a reader who steps
+   * with the buttons lands on a finished picture that matches the caption.
+   */
+  const inkOf = (due: number) => (step >= due ? 1 : step === due - 1 ? phase(t, 0.55, 0.95) : 0);
   function rowInk(r: number, rows: number, isPad: boolean): number {
-    if (step === 0) return 0;
-    if (step === 1) return phase(t, (r / rows) * 0.6, (r / rows) * 0.6 + 0.3);
-    return isPad ? 0.2 : 1;
+    if (step === 0) return phase(t, 0.3 + (r / rows) * 0.45, 0.5 + (r / rows) * 0.45);
+    return isPad ? 1 - 0.8 * inkOf(2) : 1;
   }
-  const pooledInk = $derived(step < 2 ? 0 : step === 2 ? phase(t, 0.25, 0.8) : 1);
-  const unitInk = $derived(step < 3 ? 0 : step === 3 ? phase(t, 0.25, 0.8) : 1);
-  const compareInk = $derived(step < 4 ? 0 : phase(t, 0.3, 0.8));
+  const pooledInk = $derived(inkOf(2));
+  const unitInk = $derived(inkOf(3));
 
   function reset() {
     which = 0;
@@ -74,7 +77,7 @@
   id="pooling-pipeline"
   title="From a sentence to one vector"
   data="real"
-  prompt="Step through with the arrow keys. Then switch to “Cats nap.” and watch what happens to the padding."
+  prompt="Step through the scene. Then switch to “Cats nap.” and watch what happens to the padding."
   source="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
   onreset={reset}
 >
@@ -136,11 +139,11 @@
               {@render cells(s.unit, unit, 1)}
             </div>
           {/each}
-          <div class="row sum stacked" style:opacity={compareInk}>
-            <span class="name">entry times entry, full color at ±0.04</span>
+          <div class="row sum stacked">
+            <span class="name">entry times entry, full color at ±{PRODUCT_SCALE}</span>
             {@render cells(products, product, 1)}
           </div>
-          <p class="compare" style:opacity={compareInk}>
+          <p class="compare">
             add up all {file.dim} products:
             <strong>{fmt(file.cosine, 2)}</strong>
           </p>
@@ -263,7 +266,6 @@
   }
   .cells i {
     flex: 1 1 0;
-    max-width: 2.2rem;
     height: 1.35rem;
     border-radius: 2px;
     outline: 1px solid var(--grid);

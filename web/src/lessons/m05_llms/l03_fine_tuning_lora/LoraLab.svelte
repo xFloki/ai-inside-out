@@ -55,10 +55,16 @@
 
   const zeros = $derived(Array.from({ length: d }, () => new Array<number>(d).fill(0)));
   const delta = $derived(run?.delta ?? zeros);
-  // One color scale for the change in every run of this set, so that a larger change looks larger.
+  // One color scale for the change in every run of both sets, so that a larger change looks larger
+  // and nothing changes color when the learner switches sets.
   // It is full at half of the largest entry; otherwise a few outliers leave the rest too faint.
   const reach = $derived(
-    data ? maxAbs(...data.lora[where].map((r) => r.delta), data.full.delta) : 1,
+    data
+      ? maxAbs(
+          ...Object.values(data.lora).flatMap((runs) => runs.map((r) => r.delta)),
+          data.full.delta,
+        )
+      : 1,
   );
 
   // A dot is a run that was really trained: full fine-tuning is one dot, not a line.
@@ -76,7 +82,12 @@
     if (!data || !run) return [];
     const full = data.full;
     const out: LineMarker[] = [
-      { x: full.trainable_params, y: full.loss_new, label: 'full fine-tuning', kind: 'neutral' },
+      {
+        x: full.trainable_params,
+        y: full.loss_new,
+        label: width < 420 ? 'full' : 'full fine-tuning',
+        kind: 'neutral',
+      },
     ];
     if (stop.kind === 'lora')
       out.push({
@@ -117,16 +128,12 @@
           {#if data && run}
             <div class="product" style:--b-width={span(maxRank)}>
               <div class="corner">
-                {#if stop.kind === 'lora'}
-                  <span>B: {d} × {run.rank}</span>
-                  <span>A: {run.rank} × {d}</span>
-                {:else if stop.kind === 'full'}
-                  <span>no B, no A</span>
-                {:else}
-                  <span>B and A go here</span>
+                {#if stop.kind !== 'full'}
+                  <span>A →</span>
+                  <span>B ↓</span>
                 {/if}
               </div>
-              <div class="a" style:width={span(d)}>
+              <div class="a" class:slot={stop.kind === 'base'} style:width={span(d)}>
                 {#if run.A}
                   <Heatmap
                     label={`A, ${run.rank} rows of ${d} trained numbers`}
@@ -140,7 +147,7 @@
                   />
                 {/if}
               </div>
-              <div class="b">
+              <div class="b" class:slot={stop.kind === 'base'}>
                 {#if run.B}
                   <div style:width={span(run.rank ?? 0)}>
                     <Heatmap
@@ -177,12 +184,13 @@
             </div>
             <p class="count">
               {#if stop.kind === 'lora'}
-                {count((run.rank ?? 0) * 2 * d)} trained numbers stand for a change to all
-                {count(d * d)} numbers of this matrix.
+                B is {d} × {run.rank} and A is {run.rank} × {d}: {count((run.rank ?? 0) * 2 * d)} trained
+                numbers stand for a change to all {count(d * d)}.
               {:else if stop.kind === 'full'}
                 All {count(d * d)} numbers of this matrix moved freely.
               {:else}
-                The {count(d * d)} pretrained numbers of this matrix, untouched.
+                The {count(d * d)} pretrained numbers of this matrix, untouched. A and B will go in the
+                dashed strips.
               {/if}
               Blue is negative, red positive.
             </p>
@@ -309,6 +317,7 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    align-items: flex-end;
     gap: 2px;
     font-family: var(--font-mono);
     font-size: var(--fs-00);
@@ -320,6 +329,12 @@
   }
   .a {
     align-self: end;
+  }
+  .slot {
+    border: 1px dashed var(--line-strong);
+  }
+  .a.slot {
+    align-self: stretch;
   }
   .delta {
     position: relative;
@@ -343,6 +358,8 @@
   }
   .count {
     margin: var(--sp-2) 0 0;
+    min-height: 3em;
+    line-height: 1.5;
     font-family: var(--font-body);
     font-size: var(--fs-0);
     color: var(--text-2);

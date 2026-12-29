@@ -120,8 +120,11 @@ def write_parse_line() -> str:
 
 def write_total(context: str) -> str:
     """The scripted model's ``total``. It uses the record's field name if it can see one."""
-    seen = re.search(r'"(\w+)": float', context)
-    field = seen[1] if seen else "value"  # never told: it has to guess, and guesses "value"
+    # Two ways to say it: code ("amount": float) or a sentence (`amount` (float)).
+    seen = re.search(r'"(\w+)": float|`(\w+)` \(float\)', context)
+    field = (
+        seen[1] or seen[2] if seen else "value"
+    )  # never told: it has to guess, and guesses "value"
     return f'def total(records):\n    return sum(record["{field}"] for record in records)'
 
 
@@ -129,9 +132,10 @@ def write_total(context: str) -> str:
 def check_code(answer: str) -> tuple[bool, str]:
     """Run the functions the agents wrote on two lines. Passing means the total is 50.0."""
     blocks = re.findall(r"```python\n(.*?)```", answer, flags=re.DOTALL)
-    namespace: dict = {}
+    builtins = {"float": float, "sum": sum}  # all this code may use
+    namespace: dict = {"__builtins__": builtins}
     try:
-        exec("\n".join(blocks), {"__builtins__": {"float": float, "sum": sum}}, namespace)
+        exec("\n".join(blocks), namespace)
         result = namespace["total"]([namespace["parse_line"](line) for line in LINES])
     except Exception as error:
         return False, f"{type(error).__name__}: {error}"

@@ -1,7 +1,7 @@
 <!--
   Swimlanes: one lane per agent, time from left to right.
 
-  Violet blocks are model calls, gray blocks are tools running, and the vertical
+  Gray blocks are model calls, violet blocks are tools running, and the vertical
   arrows are the only things that cross between agents: a brief going out and a
   summary coming back. Each lane also shows how full that agent's context is.
 
@@ -33,6 +33,7 @@
     type Runs,
   } from './lanes';
 
+  const exact = (n: number) => n.toLocaleString('en-US'); // the prose quotes exact counts
   const LESSON = 'm08_agents/l05_multi_agent';
   const TASKS = [
     { value: 'broad', label: 'Nine lookups' },
@@ -79,17 +80,24 @@
   const peak = $derived(Math.max(1, ...options.map((r) => r.summary.lead_peak_context)));
 
   const bars = $derived((run?.events ?? []).filter((e) => e.kind === 'model' || e.kind === 'tool'));
-  const messages = $derived(
-    (run?.events ?? [])
+  const messages = $derived.by(() => {
+    let last = -Infinity;
+    return (run?.events ?? [])
       .filter((e) => e.kind === 'delegate' || e.kind === 'return')
-      .map((e, i) => ({
-        ...e,
-        // Messages sent at the same moment are drawn side by side.
-        px: x(e.t_start) + (e.kind === 'delegate' ? 1 : -1) * (i % 3) * 5,
-        y1: e.kind === 'delegate' ? row(e.agent) + TOP + BAR : row(e.agent) + TOP,
-        y2: e.kind === 'delegate' ? row(e.to ?? '') + TOP : row(e.to ?? '') + TOP + BAR,
-      })),
-  );
+      .map((e) => {
+        // Messages sent at almost the same moment are drawn side by side, never early.
+        const at = x(e.t_start);
+        const px = at - last < 7 ? last + 7 : at;
+        last = px;
+        const out = e.kind === 'delegate';
+        return {
+          ...e,
+          px,
+          y1: row(e.agent) + TOP + (out ? BAR : 0),
+          y2: row(e.to ?? '') + TOP + (out ? 0 : BAR),
+        };
+      });
+  });
 
   $effect(() => {
     const timeline = tl;
@@ -119,7 +127,7 @@
     if (!run || !beats[k]) return '';
     if (finished) {
       return run.ok
-        ? `Done, and the answer checks out: ${run.outcome.replace(/\.$/, '')}.`
+        ? 'Done, and the answer is right. Compare the tokens and the clock with the other ways.'
         : `The pieces do not fit. Running the two functions together gives ${run.outcome}.`;
     }
     const kinds = new Set(beats[k].events.map((e) => e.kind));
@@ -127,7 +135,9 @@
       return 'A brief goes out. It is everything the subagent will know: it does not see the user, the plan or the other agents.';
     }
     if (kinds.has('return')) {
-      return 'A summary comes back. The pages the subagent read stay behind in its own context.';
+      return task === 'broad'
+        ? 'A summary comes back. The pages the subagent read stay behind in its own context.'
+        : 'The code comes back. Nothing says that a field name was chosen while writing it.';
     }
     if (kinds.has('tool')) {
       return run.agents.length > 1
@@ -174,7 +184,7 @@
                 <span class="gauge" aria-hidden="true">
                   <span class="fill" style:width={`${Math.min(1, tokens / peak) * 100}%`}></span>
                 </span>
-                <span class="count">{tokens} tokens</span>
+                <span class="count">{exact(tokens)} tokens</span>
               </div>
             {/each}
             {#if width > 0}
@@ -225,9 +235,19 @@
                     </g>
                   {/if}
                 {/each}
-                <line class="head" x1={x(now)} x2={x(now)} y1="0" y2={height - 18} />
+                {#each run.agents as agent (agent)}
+                  <line
+                    class="head"
+                    x1={x(now)}
+                    x2={x(now)}
+                    y1={row(agent) + TOP - 3}
+                    y2={row(agent) + TOP + BAR + 3}
+                  />
+                {/each}
                 <text x={x(0)} y={height - 4}>0 s</text>
-                <text x={x(longest)} y={height - 4} text-anchor="end">{longest.toFixed(1)} s</text>
+                <text x={x(longest)} y={height - 4} text-anchor="end">
+                  {longest.toFixed(1)} s, slowest way
+                </text>
               </svg>
             {/if}
           </div>
@@ -245,7 +265,11 @@
                   <p class="text">{shortCalls(run.answer)}</p>
                   <p class="verdict" class:is-bad={!run.ok}>
                     <span class="lamp"></span>
-                    {run.outcome}
+                    {!run.ok
+                      ? run.outcome
+                      : task === 'broad'
+                        ? 'correct: the only one that meets all three needs'
+                        : `runs: ${run.outcome}`}
                   </p>
                 {:else}
                   {#each describe(b.events) as entry, j (j)}
@@ -274,22 +298,21 @@
   {#snippet readout()}
     <Readout
       label="tokens used"
-      hint={run ? `of ${run.summary.total_tokens}` : ''}
-      value={run ? String(tokensAt(run, now)) : '…'}
-      kind="tool"
+      hint={run ? `of ${exact(run.summary.total_tokens)}` : ''}
+      value={run ? exact(tokensAt(run, now)) : '…'}
       large
     />
     <Readout
       label={run && run.agents.length > 1 ? 'lead’s context' : 'agent’s context'}
-      hint={run ? `peak ${run.summary.lead_peak_context}` : ''}
-      value={run ? String(contextAt(run, run.agents[0], now)) : '…'}
+      hint={run ? `peak ${exact(run.summary.lead_peak_context)}` : ''}
+      value={run ? exact(contextAt(run, run.agents[0], now)) : '…'}
       kind="token"
     />
     <Readout label="clock" hint="simulated" value={`${now.toFixed(1)} s`} />
     <Legend
       items={[
-        { kind: 'tool', label: 'model call', mark: 'box' },
-        { kind: 'neutral', label: 'tool running', mark: 'box' },
+        { kind: 'neutral', label: 'model call', mark: 'box' },
+        { kind: 'tool', label: 'tool running', mark: 'box' },
         { kind: 'token', label: 'brief, and context', mark: 'box' },
         { kind: 'prob', label: 'summary', mark: 'box' },
       ]}
@@ -341,6 +364,8 @@
     width: 72px;
     height: 6px;
     border-radius: 2px;
+    position: relative;
+    z-index: 1;
     background: var(--surface-raised);
     overflow: hidden;
   }
@@ -378,10 +403,10 @@
     stroke-width: 1;
   }
   .model {
-    fill: var(--c-tool);
+    fill: var(--c-neutral);
   }
   .tool {
-    fill: var(--c-neutral);
+    fill: var(--c-tool);
   }
   .message line {
     stroke-width: 2;

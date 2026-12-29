@@ -56,9 +56,8 @@
     chains ? (voting ? majorityVote(sampledAnswers) : chains.greedy[chains.greedy.length - 1]) : 0,
   );
   const counts = $derived(budget ? tally(sampledAnswers, budget.n_cups) : []);
-  const accuracy = $derived(
-    row && budget ? (voting ? row.votes[budget.voters.indexOf(VOTERS)] : row.greedy['3']) : 0,
-  );
+  const voteColumn = $derived(budget?.voters.indexOf(VOTERS) ?? 0);
+  const accuracy = $derived(row && budget ? (voting ? row.votes[voteColumn] : row.greedy['3']) : 0);
 
   // ── The picture: one lane per cup, one column per swap ──
   const box = new ElementSize(560, 250);
@@ -87,10 +86,16 @@
       ? [...budget.depths]
           .sort((a, b) => a - b)
           .map((depth) => ({
-            name: `${depth} block${depth > 1 ? 's' : ''}`,
+            name: `${depth} block${depth > 1 ? 's' : ''}${voting && depth === 3 ? ', voting' : ''}`,
             kind: depth === 3 ? ('prob' as const) : ('neutral' as const),
             dashed: depth !== 3,
-            points: budget!.budgets.map((b, i) => [i, b.greedy[String(depth)]] as [number, number]),
+            points: budget!.budgets.map(
+              (b, i) =>
+                [i, voting && depth === 3 ? b.votes[voteColumn] : b.greedy[String(depth)]] as [
+                  number,
+                  number,
+                ],
+            ),
           }))
       : [],
   );
@@ -141,14 +146,14 @@
             {#if voting}
               {#each counts as count, cup (cup)}
                 {#if cup > 0 && count > 0}
-                  <text
-                    class="votes"
+                  <circle
+                    class="vote"
                     class:is-wrong={cup !== truth}
-                    x={cx(nSwaps) + 12}
-                    y={cy(cup) + 4}
-                  >
-                    {count}×
-                  </text>
+                    cx={cx(nSwaps) + 14}
+                    cy={cy(cup)}
+                    r="4"
+                  />
+                  <text class="votes" x={cx(nSwaps) + 22} y={cy(cup) + 4}>{count}</text>
                 {/if}
               {/each}
             {:else}
@@ -181,8 +186,16 @@
         <Legend
           items={[
             { kind: 'token', label: "the ball's real path", mark: 'line' },
-            { kind: 'prob', label: 'written by the model, right', mark: 'dot' },
-            { kind: 'grad', label: 'written by the model, wrong (×)', mark: 'dot' },
+            {
+              kind: 'prob',
+              label: voting ? 'votes for the right cup' : 'written by the model, right',
+              mark: 'dot',
+            },
+            {
+              kind: 'grad',
+              label: voting ? 'votes for a wrong cup' : 'written by the model, wrong (×)',
+              mark: 'dot',
+            },
           ]}
         />
       </section>
@@ -190,7 +203,9 @@
       <section class="panel" aria-label="Accuracy for every thinking budget">
         <header>
           <h4>Accuracy on {budget.n_problems.toLocaleString('en-US')} new problems</h4>
-          <p class="note">one chain, by model depth</p>
+          <p class="note">
+            {voting ? `3 blocks: ${VOTERS} chains vote` : 'one greedy chain, by model depth'}
+          </p>
         </header>
         <LineChart
           label="Accuracy against the number of thinking tokens, for models with 1, 2 and 3 blocks"
@@ -198,15 +213,21 @@
           xLabel="thinking tokens"
           yLabel="accuracy"
           yDomain={[0, 1]}
-          xDomain={[0, budget.budgets.length - 1]}
+          xDomain={[-0.12, budget.budgets.length - 0.88]}
+          xTicks={budget.budgets.map((_, i) => i)}
           xFormat={(i) => `${budget?.budgets[Math.round(i)]?.thinking_tokens ?? ''}`}
           yFormat={(v) => fmtPct(v, 0)}
           height={250}
           showPoints
           cursor={budgetIndex}
           markers={[
-            { x: 0, y: budget.chance, label: 'blind guess 20%', kind: 'neutral' },
-            { x: 2, y: budget.budgets[2].greedy['3'], label: '3 blocks', kind: 'prob' },
+            { x: 0, y: budget.chance, label: 'guess 20%', kind: 'neutral' },
+            {
+              x: 2,
+              y: voting ? budget.budgets[2].votes[voteColumn] : budget.budgets[2].greedy['3'],
+              label: '3 blocks',
+              kind: 'prob',
+            },
             { x: 3, y: budget.budgets[3].greedy['2'], label: '2 blocks', kind: 'neutral' },
             { x: 4, y: budget.budgets[4].greedy['1'], label: '1 block', kind: 'neutral' },
           ]}
@@ -222,7 +243,7 @@
     {#if budget && row}
       <Readout
         label="accuracy"
-        hint={voting ? `${VOTERS} chains vote` : 'one chain, 3 blocks'}
+        hint={voting ? `${VOTERS} sampled chains vote` : 'one greedy chain, 3 blocks'}
         value={fmtPct(accuracy, 1)}
         kind="prob"
         large
@@ -230,7 +251,6 @@
       <Readout
         label="tokens written per question"
         value={`${tokensWritten(thinking, voting ? VOTERS : 1)}`}
-        kind="token"
       />
       <Readout label="swaps per written token" value={`${row.stride}`} />
     {/if}
@@ -242,7 +262,7 @@
       label="Who answers"
       bind:value={who}
       options={[
-        { value: 'one', label: 'one chain' },
+        { value: 'one', label: 'one greedy chain' },
         { value: 'vote', label: `${VOTERS} chains vote` },
       ]}
     />
@@ -338,10 +358,13 @@
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
-    fill: var(--c-prob);
+    fill: var(--text);
     font-variant-numeric: tabular-nums;
   }
-  .votes.is-wrong {
+  .vote {
+    fill: var(--c-prob);
+  }
+  .vote.is-wrong {
     fill: var(--c-grad);
   }
   .verdict {

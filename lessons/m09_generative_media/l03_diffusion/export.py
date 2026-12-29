@@ -46,7 +46,6 @@ SEED = 0
 N_SHOWN = 1500  # data points of each shape drawn on the page
 N_QUALITY = 1000  # samples used to measure quality
 SAMPLING_STEPS = [5, 10, 25, 50, 200]
-LOSS_POINTS = 100  # the loss curve is averaged down to this many points
 CHECK_POINTS = 6
 CHECK_STEPS = 10
 # The worked example of the page: one clean point, one noise vector, one step.
@@ -129,7 +128,7 @@ def check_run(model: Denoiser, alpha_bar: np.ndarray) -> dict:
 
 
 def build(checkpoint: dict, n_quality: int = N_QUALITY) -> dict[str, dict]:
-    weights, curves, qualities = {}, {}, {}
+    weights, qualities = {}, {}
     schedules = {}
     for name, make_betas in SCHEDULES.items():
         betas = make_betas()
@@ -140,8 +139,6 @@ def build(checkpoint: dict, n_quality: int = N_QUALITY) -> dict[str, dict]:
             model = load_model(checkpoint, shape, schedule)
             for tensor_name, value in weights_of(model).items():
                 weights[f"{key}/{tensor_name}"] = value
-            losses = np.array(checkpoint[key]["losses"])
-            curves[key] = losses.reshape(LOSS_POINTS, -1).mean(axis=1)  # mean of each stretch
             qualities[key] = quality(model, shape, schedules[schedule]["alpha_bar"], n_quality)
 
     linear = schedules["linear"]
@@ -153,9 +150,6 @@ def build(checkpoint: dict, n_quality: int = N_QUALITY) -> dict[str, dict]:
         "schedules": {
             "T": T,
             "schedules": schedules,
-            "train_steps": len(checkpoint["letters_linear"]["losses"]),
-            "loss_every": len(checkpoint["letters_linear"]["losses"]) // LOSS_POINTS,
-            "loss": curves,
             "quality": qualities,
             "worked": worked_example(letters, linear["alpha_bar"], linear["betas"], WORKED["t"]),
             "worked_other": [

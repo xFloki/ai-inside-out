@@ -91,7 +91,7 @@ as a neighbor. Our model has 19,407 words and 64 numbers per vector, which makes
 2,484,096 <Term id="parameter">parameters</Term> in all. $W_\text{in}$ starts as small random
 numbers and $W_\text{out}$ as zeros.
 
-**3. Score a pair with a dot product.** The model's belief that word $o$ really appeared next to
+**3. Score a pair with a dot product.** The probability the model gives that word $o$ really appeared next to
 word $c$ is
 
 $$
@@ -99,7 +99,7 @@ p = \sigma(\mathbf{v}_c \cdot \mathbf{u}_o), \qquad \sigma(s) = \frac{1}{1 + e^{
 $$
 
 $\sigma$ is the sigmoid, the same function logistic regression uses in module 1. It squashes any
-score into a belief between 0 and 1.
+score into a probability between 0 and 1.
 
 **4. Mix in fake pairs.** For every real pair the model also gets $K = 5$ made-up neighbors, drawn
 at random. It should say "real" to the first and "fake" to the others. For one real pair,
@@ -112,16 +112,17 @@ $$
 \end{aligned}
 $$
 
-$\sigma(-s)$ equals $1 - \sigma(s)$, the belief that a pair is fake. So the loss is small when the
-real pair gets a high belief and the fake ones a low one. The trick is called negative sampling,
+$\sigma(-s)$ equals $1 - \sigma(s)$, the probability that a pair is fake. So the loss is small when
+the real pair gets a high probability and the fake ones a low one. The trick is called negative sampling,
 and this variant of word2vec is called skip-gram. Because $W_\text{out}$ starts at zero, every
-score is 0 and every belief is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
+score is 0 and every probability is 0.5 at first, so the loss starts at $6 \times \ln 2 = 4.16$.
 
 **5. Nudge the vectors.** <Term id="gradient-descent">Gradient descent</Term> moves $\mathbf{v}_c$
 toward the vector of the real neighbor and away from the fake ones, by an amount proportional to
-how wrong the belief was. That is the whole rule. Two words that keep getting the same neighbors
-keep getting pulled toward the same places, and so they end up near each other. That is how the
-kings found the queens: both sit next to "throne", "crown" and "reign".
+how wrong the probability was. The neighbors' vectors get the same nudge: the real one moves toward
+$\mathbf{v}_c$, the fake ones away from it. (On the very first update only $W_\text{out}$ moves,
+because it starts at zero.) That is the whole rule. Two words that keep getting the same neighbors
+keep getting pulled toward the same places, and so they end up near each other.
 
 <Word2vecTraining client:visible />
 
@@ -129,9 +130,17 @@ The run above is real: 23,679 updates of 1,024 pairs each, 3 passes over WikiTex
 words of Wikipedia), about 3 minutes on a 4-core CPU with no GPU. The loss falls from 4.16 to 2.43. The neighbors of "two" end up as "three",
 "eight", "four" and "six".
 
-It is also a small model, and it shows. On the same 336 analogy questions it gets 20 right, where
-GloVe gets 290. GloVe saw about 3,700 times more text. Closeness is learned quickly. Consistent
-directions need much more data.
+Watch the cloud shrink to a dot before it spreads. The model learns the easy part first: about 1
+pair in 6 is real, whatever the word, and one shared direction is enough to say that. Always
+answering 1/6 costs 2.70, and the loss is 2.72 when the dot begins to open. From there, only telling
+words apart can lower it.
+
+The kings and queens of the map come from GloVe, which reaches the same kind of space by another
+route: it counts how often words appear near each other in all the text, and fits the vectors to
+those counts. Our model is much smaller, and it shows. "queen" is not among the words closest to
+"king", and on the same 336 analogy questions it gets 20 right, where GloVe gets 290. GloVe saw about
+3,700 times more text, uses 300 numbers per word instead of 64, and is a different method. We did
+not measure how much each of the three counts.
 
 ## Code
 
@@ -167,8 +176,14 @@ table.
   title="Load pretrained GloVe vectors from the Hugging Face Hub"
 />
 
-Looking words up reuses `nearest` and `analogy` from `word2vec.py`. A table of vectors is a table
-of vectors, whoever trained it.
+Looking words up uses two short functions. A table of vectors is a table of vectors, whoever
+trained it, so they work for GloVe and for our own model.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l02_word_embeddings/word2vec.py"
+  region="neighbors"
+  title="Nearest words and analogies"
+/>
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l02_word_embeddings/glove.py"
@@ -240,12 +255,12 @@ of vectors, whoever trained it.
   question="“good” and “bad” have a cosine similarity of 0.64, higher than king and queen. Why?"
   options={[
     'The vectors are broken for adjectives',
-    'They appear next to the same words, and that is all the training rule can see',
+    'They appear next to the same words, and that is all the training can see',
     'Cosine similarity cannot be negative',
     'GloVe was trained on too little text',
   ]}
   answer={1}
-  explain="“a good idea”, “a bad idea”, “really good”, “really bad”: the two words keep the same company, so they are pulled toward the same places. The training rule never sees what a word means, only what stands next to it."
+  explain="“a good idea”, “a bad idea”, “really good”, “really bad”: the two words keep the same company, so they are pulled toward the same places. The training never sees what a word means, only what stands next to it."
   explanations={[
     'They work as designed. The design measures use, not meaning.',
     '',
@@ -265,9 +280,19 @@ were trained on?
 <Exercise title="Change the window" difficulty="stretch">
 
 In `train.py`, set `WINDOW` to 2, train, then set it to 10 and train again. The script prints the
-nearest words of "two" and "france" when it ends. Expect about 1.5 minutes with a window of 2
-and about 7 with 10, because the number of pairs grows with the window. Compare the neighbors of "two" and of "france". Which window gives neighbors that could
-replace the word in a sentence, and which gives neighbors from the same topic? Why?
+nearest words of "two" and "france" when it ends. Expect about 1.5 minutes with a window of 2 and
+about 7 with 10, because the number of pairs grows with the window. Which window gives cleaner
+neighbors for "two"? Why might more pairs help on a small text? Each run replaces the saved model
+that `export.py` reads, so set `WINDOW` back to 5 and train once more at the end.
+
+<Fragment slot="solution">
+
+With 10, all four nearest words of "two" are numbers. With 2, "seconds" and "remaining" slip in. A
+wide window makes several times more pairs from the same text, and this text is small. On large
+collections the choice also changes the kind of neighbor: Levy and Goldberg (2014) report that wide
+windows favor words of the same topic.
+
+</Fragment>
 
 </Exercise>
 
@@ -280,4 +305,7 @@ replace the word in a sentence, and which gives neighbors from the same topic? W
   [ACL Anthology D14-1162](https://aclanthology.org/D14-1162/). The vectors on the map, and a
   different route to the same kind of space.
 - Bolukbasi et al., _Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word
-  Embeddings_ (2016). What else the vectors pick up from text, measured.
+  Embeddings_ (2016), [arXiv:1607.06520](https://arxiv.org/abs/1607.06520). What else the vectors pick up from text, measured.
+- Levy and Goldberg, _Dependency-Based Word Embeddings_ (2014),
+  [ACL Anthology P14-2050](https://aclanthology.org/P14-2050/). How the choice of context changes
+  what "similar" means.
