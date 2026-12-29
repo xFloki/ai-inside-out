@@ -1,24 +1,260 @@
 ---
 title: Self-attention
-summary: Three matrices turn every token into a query, a key and a value. Follow every number through one attention layer.
+summary: The full computation on four tokens, one matrix at a time. Where queries, keys and values come from, why the future is masked, and what several heads buy you.
 module: m04_transformer
 order: 2
 block: B03
 level: core
 prerequisites: [m04_transformer/l01_attention_intuition]
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
-import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
+import { Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
 import MatrixWalkthrough from '@lessons/m04_transformer/l02_self_attention/MatrixWalkthrough.svelte';
+import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
 
-Draft.
+In the [last lesson](../attention-intuition/) someone wrote the query, the key and the value of
+each token by hand. A model has nobody to do that. All it has is one vector per token, and while
+it learns to predict the next token it must not be able to look at it. How do you get a full
+attention layer out of that? Press play and watch it happen on four tokens.
 
 <MatrixWalkthrough client:visible />
 
 ## The idea in one sentence
 
-Draft.
+Self-attention derives each token's query, key and value from its own vector with three learned
+matrices, then lets every token blend the values of the tokens it is allowed to see.
+
+## Intuition
+
+Follow one token, "cat", in the sequence "the cat sat down". It arrives as a vector of 4 numbers,
+$\mathbf{x} = [1, 0.5, -0.5, 0.5]$. The numbers on this page are small draws from a grid, not
+trained, so that you can do the arithmetic. The pattern they produce means nothing. The steps are
+the real ones.
+
+**Make a query.** Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. Out comes the
+query of "cat", $[-0.5, 1]$. Two more matrices, $W_K$ and $W_V$, turn the same $\mathbf{x}$ into
+its key and its value. Every token goes through the same three matrices. That is the "self" in the
+name: queries, keys and values all come from one sequence.
+
+**Score.** The key of "the" is $[-0.5, -1.5]$ and the key of "cat" itself is $[-1.5, 1]$. Dot
+products, divided by $\sqrt{2}$ because the keys have 2 numbers:
+
+- "cat" looking at "the": $(0.25 - 1.5) / \sqrt{2} = -0.88$
+- "cat" looking at "cat": $(0.75 + 1) / \sqrt{2} = 1.24$
+
+**Mask.** "sat" and "down" come after "cat". Their scores are replaced by $-\infty$.
+
+**Blend.** <Term id="softmax">Softmax</Term> over what is left gives 0.11 for "the" and 0.89 for
+"cat". The values are $[-1, -1]$ and $[0, 2.5]$, so "cat" takes home
+$0.11 \cdot [-1, -1] + 0.89 \cdot [0, 2.5] = [-0.11, 2.13]$.
+
+That is one row of one head. Pause the scene on "Blend" and point at the second row to find these
+numbers.
+
+## Inside
+
+The scene does the same for all tokens at once, with matrices. $T$ is the number of tokens (4),
+$d_\text{model}$ the width of a token vector (4) and $d_k$ the width of one head (2).
+
+**1. Tokens.** Stack the token vectors as the rows of $X$, shape `(T, d_model)`.
+
+**2. Project.** Three matrix products give every token its query, key and value:
+
+$$
+Q = X W_Q \qquad K = X W_K \qquad V = X W_V
+$$
+
+Each result has shape `(T, d_k)`. The three matrices are the only
+
+<Term id="parameter">parameters</Term> of a head, and training is what makes a query mean something.
+
+**3. Score.** One product compares every query with every key:
+
+$$
+S = \frac{Q K^\top}{\sqrt{d_k}}
+$$
+
+$S$ has shape `(T, T)`. Row $i$ holds the scores that token $i$ gives to every token, itself
+included. For 4 tokens that is 16 numbers. For the 1,024 tokens that GPT-2 can read it is 1,048,576
+per head, which is why long inputs are expensive: the cost grows with the square of the length.
+
+**4. Mask.** Set $S_{ij} = -\infty$ wherever $j > i$. Token $i$ keeps its scores for tokens 0 to
+$i$ and loses the rest. This is the **causal mask**, the lower triangle you see in the scene.
+
+**5. Softmax.** Apply softmax to each row. Since $e^{-\infty} = 0$, a masked token gets a weight of
+exactly 0, and the rest of the row still sums to 1. Call the result $A$, the attention weights.
+
+**6. Blend.** $O = A V$, shape `(T, d_k)`. Row $i$ is the weighted mix of values that token $i$
+collects.
+
+**7. Combine heads.** Steps 2 to 6 run in several **attention heads** side by side, each with its
+own three matrices. Their outputs are glued together into `(T, n_head * d_k)` and multiplied by one
+more learned matrix, $W_O$, to give the layer's output, shape `(T, d_model)`. The output has the
+shape of the input, so layers can be stacked.
+
+### Why the future is masked
+
+A language model learns by predicting, at every position, the token that comes next. In "the cat
+sat down", the row of "cat" is trained to predict "sat". If "cat" could attend to "sat", it would
+copy the answer and learn nothing. The mask closes that path, and with it one pass over a sentence
+of $T$ tokens gives $T$ honest predictions. Switch "Causal mask" off in the scene: "sat" now puts
+0.85 of its weight on "down", a token it should not know about yet.
+
+The mask has a second effect. The output for a token cannot change when you append more tokens,
+so a model that writes text can keep its earlier results and compute only the new row.
+
+### Why several heads
+
+Softmax gives each token one distribution per head, and a token often needs several things at
+once: a verb wants its subject, and also the word just before it. With several heads it can ask
+several questions. The width is split between them, $d_k = d_\text{model} / n_\text{head}$, so 12
+heads of width 64 cost about as much as one head of width 768. In the scene, compare the last row
+of the two heads: head 0 keeps 0.67 on "down" itself, and head 1 splits its weight evenly between
+"cat" and "sat".
+
+Here are 12 real ones: every head of layer 4 of GPT-2 small, reading the sentence from the last
+lesson.
 
 <HeadGallery client:visible />
+
+Head 3 is the one that links "it" to "animal". Head 11 puts every token's weight one step back, a
+diagonal line just under the main diagonal. Several others keep most of their weight in the first
+column, the start token, which is where a head rests when it finds nothing.
+
+## Code
+
+One head is the seven steps above without step 7. Read the comments on the right: each line is one
+step, with its shape.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l02_self_attention/self_attention.py"
+  region="self_attention"
+  title="One head, from scratch"
+/>
+
+The mask is a lower triangle of `True`:
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l02_self_attention/self_attention.py"
+  region="causal_mask"
+  title="The causal mask"
+/>
+
+Several heads are a loop, a concatenation and one more matrix:
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l02_self_attention/self_attention.py"
+  region="multi_head"
+  title="Several heads"
+/>
+
+Libraries do not loop. They store the matrices of all heads side by side and reshape, as the
+function `multi_head_attention_batched` in the same file does. A test checks that both versions
+give the same numbers.
+
+**With real libraries.** PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l02_self_attention/with_pytorch.py"
+  region="pytorch"
+  title="The same head with PyTorch"
+/>
+
+## Pitfalls
+
+- **Masking after the softmax.** If you zero the forbidden weights afterwards, the rows no longer
+  sum to 1, and the forbidden scores have already influenced the allowed ones. Mask the scores,
+  with $-\infty$, before the softmax.
+- **Giving every head the full width.** A head works in $d_k = d_\text{model} / n_\text{head}$
+  dimensions. Twelve heads of width 768 would be 12 times the parameters, not the same layer.
+- **Expecting one clear job per head.** Some heads have one. Many do not, and Michel, Levy and
+  Neubig (2019) found that a large share of the heads of a trained model can be removed with
+  little loss in quality.
+- **Forgetting the quadratic cost.** Doubling the input length makes four times as many scores per
+  head. Memory runs out long before the parameters do.
+- **Assuming that the mask gives the model a sense of order.** The mask hides the future, but among
+  the tokens it can see, a head still cannot tell which came first. That is the subject of the
+  [next lesson](../position/).
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="self-attention-shapes"
+  question="A sentence of 10 tokens goes through one head of GPT-2 small (width of the model 768, 12 heads). What is the shape of the score matrix of that head?"
+  options={['(10, 10)', '(10, 64)', '(10, 768)', '(12, 10, 10)']}
+  answer={0}
+  explain="Scores compare every query with every key, so there is one number per pair of tokens: 10 rows and 10 columns, whatever the width of the model."
+  explanations={[
+    '',
+    'That is the shape of the queries, keys and values of one head: 768 / 12 = 64 numbers per token.',
+    'That is the shape of the input and of the output of the whole layer.',
+    'That is the scores of all 12 heads stacked. One head has one (10, 10) matrix.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="self-attention-mask-off"
+  question="In the scene, switch the causal mask off and go to the step `Softmax` of head 0. Where does `sat` put most of its weight?"
+  options={[
+    'On `down`, with 0.85',
+    'On itself, with 0.68',
+    'On `the`, with 0.84',
+    'Evenly on all four tokens',
+  ]}
+  answer={0}
+  explain="Without the mask `sat` can see `down`, the token after it, and its query happens to match that key best. During training this would be reading the answer."
+  explanations={[
+    '',
+    'That is the row with the mask on: 0.68 on itself once `down` is hidden.',
+    'That is the row of `the`, which mostly looks at itself.',
+    'A row is uniform only when all its scores are equal. These are not.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="self-attention-minus-infinity"
+  question="Why does the mask write minus infinity into the scores, instead of 0?"
+  options={[
+    'A score of 0 still gets a positive weight after softmax, minus infinity gets exactly 0',
+    'Because 0 would make the row sum to less than 1',
+    'Minus infinity is faster to compute',
+    'Because scores are never negative otherwise',
+  ]}
+  answer={0}
+  explain="Softmax turns a score s into e to the power s. For s = 0 that is 1, a perfectly normal weight. Only minus infinity gives 0."
+  explanations={[
+    '',
+    'Softmax rows always sum to 1, whatever goes in.',
+    'Speed is not the reason. The value has to make the weight vanish.',
+    'Scores are dot products and are often negative. Look at the scene.',
+  ]}
+/>
+
+<Exercise title="Show that the past does not depend on the future" difficulty="practice">
+  Run `self_attention` with the causal mask on the four-token example. Then replace the vector of
+  the last token with any other numbers and run it again. Which rows of the output change?
+
+  <Fragment slot="hint">
+    `small_example()` returns the vectors as `x`. Change `x[3]` and compare the two outputs row by
+    row.
+  </Fragment>
+  <Fragment slot="solution">
+    Only the last row changes. Rows 0 to 2 give weight 0 to token 3, so nothing about it can reach
+    them. Without the mask every row changes. A test in `test_self_attention.py` checks both cases.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Vaswani et al., _Attention Is All You Need_ (2017),
+  [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Sections 3.2.1 and 3.2.2 define the
+  computation of this page and the heads. Figure 2 is the classic drawing of it.
+- Michel, Levy and Neubig, _Are Sixteen Heads Really Better than One?_ (2019),
+  [arXiv:1905.10650](https://arxiv.org/abs/1905.10650). Removes heads from trained models one by
+  one and measures what is lost. Read it before you trust a story about what a head "does".

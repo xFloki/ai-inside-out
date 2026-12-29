@@ -7,8 +7,9 @@ Files written to web/public/data/m01_learning_from_data/l03_generalization/:
 * dataset.json: the train, validation and test points and the true function.
 * fits.json: the fitted weights and the train and validation error for every degree and every
   regularization strength, plus the model selected on validation and its test error.
-* bias_variance.json: bias², variance and noise for every degree and strength, and the weights
-  fitted on eight replays of the training set (same x, fresh noise).
+* bias_variance.json: bias², variance and noise for every degree and strength, the weights of
+  the average curve, and the weights fitted on eight replays of the training set (same x,
+  fresh noise).
 """
 
 from __future__ import annotations
@@ -82,7 +83,7 @@ def build_fits() -> dict:
 
 
 def build_bias_variance() -> dict:
-    """bias_sq[i][d] and variance[i][d], and replay weights[r][i][d], for LAMS[i] and degree d."""
+    """bias_sq[i][d], variance[i][d], average_weights[i][d] and replay weights[r][i][d]."""
     x_train = make_split().x_train
     y_replays = replay_training_sets(x_train)
     bias_sq, variance = [], []
@@ -96,6 +97,11 @@ def build_bias_variance() -> dict:
         "noise_variance": NOISE**2,
         "bias_sq": bias_sq,
         "variance": variance,
+        # The curve the family draws on average: the fit to the noise-free targets.
+        "average_weights": [
+            [fit_ridge(x_train, true_function(x_train), degree, lam) for degree in DEGREES]
+            for lam in LAMS
+        ],
         "replays": {
             "y": shown,
             "weights": [
