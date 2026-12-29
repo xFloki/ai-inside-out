@@ -10,7 +10,24 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import AttentionExplorer from '@lessons/m04_transformer/l01_attention_intuition/AttentionExplorer.svelte';
 import SoftLookup from '@lessons/m04_transformer/l01_attention_intuition/SoftLookup.svelte';
@@ -24,155 +41,253 @@ around it? Below, watch where GPT-2 looks when it reads "it". Press play.
 
 ## The idea in one sentence
 
-<Term id="attention">Attention</Term> lets every token ask a question, score the tokens it can see
-by how well they answer it, and take home a blend of what they offer, weighted by those scores.
+<KeyIdea>
+  <Term id="attention">Attention</Term> lets every token ask a question, <span class="k-attention">score the tokens it can see</span> by how well they answer it, and take home a <span class="k-vector">blend</span> of what they offer, weighted by those scores.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One lookup"
+      steps={[
+        { label: 'Score', note: 'query · key', kind: 'attention' },
+        { label: 'Weigh', note: 'softmax: sums to 1', kind: 'attention' },
+        { label: 'Blend', note: 'the values, by weight', kind: 'vector' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-A Python dictionary answers a lookup in the strictest way there is. You hand it a key, it finds the
-one entry whose key is identical, and it returns that entry's value. A key that is off by one
-letter gets you a `KeyError`.
+A Python dictionary answers a lookup in the strictest way there is. You hand it a key, it finds the one entry whose key is identical, and it returns that entry's value. A key that is off by one letter gets you a `KeyError`. Attention is a dictionary with soft edges.
 
-Attention is a dictionary with soft edges. Take the token "it" and four earlier tokens of the
-sentence. Give each earlier token a **key**: two hand-made numbers that say "am I a thing?" and
-"am I alive?". Give "it" a **query** that asks for a living thing, $\mathbf{q} = [1, 1]$. Then
-multiply query and key number by number and add up:
+<Tiles columns={3}>
+<Tile title="A dictionary">
+Only an identical key counts. Here no key equals the query, so it raises a `KeyError`.
 
-| Token   | Key $\mathbf{k}$ | $\mathbf{q} \cdot \mathbf{k}$ |
-| ------- | ---------------- | ----------------------------- |
-| animal  | $[2, 2]$         | $4$                           |
-| street  | $[2, -2]$        | $0$                           |
-| cross   | $[-2, 0]$        | $-2$                          |
-| because | $[-2, -2]$       | $-4$                          |
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="A query on the left, four entries on the right, and no line between them">
+    <path class="f-vector" d="M20 54h52v22h-52z" />
+    <path class="t-vector" d="M220 10h80v22h-80zM220 40h80v22h-80zM220 70h80v22h-80zM220 100h80v22h-80z" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M136 55 156 75M156 55 136 75" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="A forgiving one">
+It returns the best match and nothing else.
 
-This <Term id="dot-product">dot product</Term> is large when two vectors point the same way, so
-"animal" is the best match. A real dictionary would raise a `KeyError`, since no key equals
-$[1, 1]$. A more forgiving one would return the best match, "animal", and nothing else.
-Attention turns the four numbers into four weights that sum to 1 and returns that mix of all four
-entries. Here the weights are 0.93, 0.05, 0.01 and 0.003, after one scaling step that "Inside"
-explains.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="One line from the query to the best of four entries">
+    <path class="f-vector" d="M20 54h52v22h-52z" />
+    <path class="t-vector" d="M220 40h80v22h-80zM220 70h80v22h-80zM220 100h80v22h-80z" /><path class="f-vector" d="M220 10h80v22h-80z" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M78 65C140 65 150 21 214 21" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Attention">
+It returns a mix of all the entries, in proportion to how well each one matches.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="Lines from the query to all four entries, one thick and three thin">
+    <path class="f-vector" d="M20 54h52v22h-52z" />
+    <path class="t-vector" d="M220 10h80v22h-80zM220 40h80v22h-80zM220 70h80v22h-80zM220 100h80v22h-80z" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="stroke-width: 7" d="M78 65C140 65 150 21 214 21" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M78 65C140 65 150 51 214 51" />
+    <path class="s-attention thin" data-draw="stroke" pathLength="1" d="M78 65C140 65 150 81 214 81M78 65C140 65 150 111 214 111" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+<Spread>
+Take the token "it" and four earlier tokens of the sentence. Give each earlier token a **key**: two hand-made numbers that say "am I a thing?" and "am I alive?". Give "it" a **query** that asks for a living thing, $\mathbf{q} = [1, 1]$. Then multiply query and key number by number and add up.
+
+This <Term id="dot-product">dot product</Term> is large when two vectors point the same way, so "animal" is the best match.
+
+<Fragment slot="visual">
+
+| Token   | Key $\mathbf{k}$ | $\mathbf{q} \cdot \mathbf{k}$ | Weight |
+| ------- | ---------------- | ----------------------------- | ------ |
+| animal  | $[2, 2]$         | $4$                           | 0.93   |
+| street  | $[2, -2]$        | $0$                           | 0.05   |
+| cross   | $[-2, 0]$        | $-2$                          | 0.01   |
+| because | $[-2, -2]$       | $-4$                          | 0.003  |
+
+</Fragment>
+</Spread>
+
+Attention turns the four numbers into four weights that sum to 1 and returns that mix of all four entries. The weights in the last column come after one scaling step that "Inside" explains.
 
 <SoftLookup client:visible />
 
-The analogy is exact about the roles: a query asks, keys are matched, values are returned. It stops
-being true in two places. Attention never fails, because every query gets a blend of something.
-And nothing in it is a hard choice, so a small change in a query or a key causes a small change in
-the result. That second property is what lets <Term id="gradient-descent">gradient descent</Term>
-learn the queries and the keys.
+The analogy is exact about the roles: a query asks, keys are matched, values are returned. It stops being true in two places. Attention never fails, because every query gets a blend of something. And nothing in it is a hard choice, so a small change in a query or a key causes a small change in the result. That second property is what lets <Term id="gradient-descent">gradient descent</Term> learn the queries and the keys.
 
 ## Inside
 
-Each token carries three vectors, its <Term id="query-key-value">query, key and value</Term>. Its
-**query** says what it is looking for. Its **key** says what
-it can be found by. Its **value** is what it hands over when it is picked. In a real model all
-three are computed from the token's current vector, at first its <Term id="embedding">embedding</Term>, by learned matrices,
-which is the subject of the [next lesson](../self-attention/). Here they are written by hand, so
-that you can check every number.
+Each token carries three vectors, its <Term id="query-key-value">query, key and value</Term>:
 
-**Step 1: score.** Compare the query with every key.
+<Tiles columns={3}>
+  <Tile title="Query">What the token is looking for.</Tile>
+  <Tile title="Key">What the token can be found by.</Tile>
+  <Tile title="Value">What the token hands over when it is picked.</Tile>
+</Tiles>
 
-$$
-s_j = \frac{\mathbf{q} \cdot \mathbf{k}_j}{\sqrt{d_k}}
-$$
+In a real model all three are computed from the token's current vector, at first its <Term id="embedding">embedding</Term>, by learned matrices, which is the subject of the <LessonLink id="m04_transformer/l02_self_attention">next lesson</LessonLink>. Here they are written by hand, so that you can check every number.
 
-This is the dot product from the table, divided by the square root of the key width $d_k$. The
-keys here have 2 numbers, so "animal" scores $4 / \sqrt{2} = 2.83$, and the others 0, −1.41 and
-−2.83. The division keeps the scores in the same range whatever the width. "Pitfalls" says what
-happens without it.
+<Walkthrough label="The three steps of attention">
+<WalkStep title="Score">
+Compare the query with every key. This is the dot product from the table, divided by the square root of the key width $d_k$. The keys here have 2 numbers, so "animal" scores $4 / \sqrt{2} = 2.83$, and the others 0, −1.41 and −2.83.
 
-**Step 2: weights.** Pass the scores through <Term id="softmax">softmax</Term>, the function that
-turns any list of numbers into positive numbers that sum to 1.
+The division keeps the scores in the same range whatever the width. "Pitfalls" says what happens without it.
 
-$$
-w_j = \frac{e^{s_j}}{\sum_i e^{s_i}}
-$$
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kattention{s_j} = \frac{\kvector{\mathbf{q}} \cdot \kvector{\mathbf{k}_j}}{\sqrt{d_k}}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{q}, \mathbf{k}_j`, text: 'the query and key j' },
+      { kind: 'attention', symbol: 's_j', text: 'the score of token j' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Weights">
+Pass the scores through <Term id="softmax">softmax</Term>, the function that turns any list of numbers into positive numbers that sum to 1.
 
-The largest score takes most of the weight, but no weight is ever exactly 0. For "it" the weights
-are 0.93 on "animal", 0.05 on "street", 0.01 on "cross" and 0.003 on "because".
+The largest score takes most of the weight, but no weight is ever exactly 0. For "it" the weights are 0.93 on "animal", 0.05 on "street", 0.01 on "cross" and 0.003 on "because".
 
-**Step 3: blend.** Add up the values, each multiplied by its weight.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kattention{w_j} = \frac{e^{\kattention{s_j}}}{\sum_i e^{s_i}}`}
+    legend={[{ kind: 'attention', symbol: 'w_j', text: 'the weight on token j' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Blend">
+Add up the values, each multiplied by its weight. The value of "animal" is $[1, 0, 0]$, the value of "street" is $[0, 1, 0]$, and the other two tokens share $[0, 0, 1]$. The output is $[0.93, 0.05, 0.02]$: mostly what "animal" had to give.
 
-$$
-\mathbf{o} = \sum_j w_j \mathbf{v}_j
-$$
+The model adds this vector to its representation of "it". From here on, "it" carries some of the animal with it.
 
-The value of "animal" is $[1, 0, 0]$, the value of "street" is $[0, 1, 0]$, and the other two
-tokens share $[0, 0, 1]$. The output is $[0.93, 0.05, 0.02]$: mostly what "animal" had to give.
-The model adds this vector to its representation of "it". From here on, "it" carries some of the
-animal with it.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kvector{\mathbf{o}} = \sum_j \kattention{w_j}\, \kvector{\mathbf{v}_j}`}
+    legend={[
+      { kind: 'attention', symbol: 'w_j', text: 'the weight' },
+      { kind: 'vector', symbol: String.raw`\mathbf{v}_j`, text: 'the value of token j' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-With the queries, keys and values of all tokens stacked as the rows of $Q$, $K$ and $V$, the three
-steps fit on one line:
+With the queries, keys and values of all tokens stacked as the rows of $Q$, $K$ and $V$, the three steps fit on one line. Row $i$ of the result is the blend that token $i$ takes home:
 
-$$
-\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V
-$$
-
-Row $i$ of the result is the blend that token $i$ takes home.
+<Formula
+  tex={String.raw`\mathrm{Attention}(\kvector{Q}, \kvector{K}, \kvector{V}) = \kattention{\mathrm{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right)} \kvector{V}`}
+/>
 
 ### What a trained model does with it
 
-GPT-2 small has 12 layers with 12 **attention heads** each. A head is one complete copy of the
-three steps, with its own learned way of producing queries, keys and values. The model runs 144
-different lookups over the same sentence, and nobody told any of them what to look for. In the
-piece at the top, layers and heads are counted from 0, as research papers do.
+GPT-2 small has 12 layers with 12 **attention heads** each. A head is one complete copy of the three steps, with its own learned way of producing queries, keys and values. The model runs 144 different lookups over the same sentence, and nobody told any of them what to look for. In the piece at the top, layers and heads are counted from 0, as research papers do.
 
-- **Layer 4, head 3** connects "it" to a word. From "it", it puts 0.92 of its weight on "animal".
-  On another sentence the same head goes from "are" to "keys" with 0.85 and skips the nearer
-  "cabinet". What it finds in both is the subject of the sentence.
-- **Layer 4, head 11** ignores meaning. Every token looks at the token just before it.
-- **Layer 9, head 9** looks from the final "to" back at "Mary", with 0.67. That is the name the
-  sentence has not repeated, and GPT-2 goes on to predict `" Mary"` with probability 0.68.
-- **Layer 5, head 5**, on the second "urs" of "Dursley", looks at "ley" with 0.98: the token that
-  followed "urs" the first time. In the "animal" sentence, which repeats nothing of the kind,
-  "tired" parks 0.98 of its weight on the start token, a marker that the model sees before the
-  first word.
+<Tiles>
+<Tile title="Layer 4, head 3 finds the subject">
+It connects "it" to a word. From "it", it puts 0.92 of its weight on "animal". On another sentence the same head goes from "are" to "keys" with 0.85 and skips the nearer "cabinet". What it finds in both is the subject of the sentence.
 
-In GPT-2 a token can look only at itself and at the tokens before it. The next lesson says why.
-That limits what the first head can know: when GPT-2 reads "it", it has not seen "tired" yet. Change
-the ending to "too wide", which makes "it" the street, and this head still puts the same 0.92 on
-"animal". Here it picks the subject, not the right answer. And two sentences are not a rule: in
-"The boy kicked the ball and it", the same head goes from "it" to "ball".
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="An arc from it back to animal, skipping the words between them">
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="stroke-width: 5" d="M330 72C310 8 90 8 70 70" />
+    <text class="strong" x="70" y="94" text-anchor="middle">animal</text><text x="200" y="94" text-anchor="middle">… street because</text><text class="strong" x="330" y="94" text-anchor="middle">it</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Layer 4, head 11 looks one step back">
+It ignores meaning. Every token looks at the token just before it.
 
-So this is how the model connects "it" to the words around it: "it" asks, "animal" answers, and
-the vector of "it" is updated with what "animal" offers. Attention is the step that moves
-information from one token to another. Deciding between candidates takes more tokens and more
-layers.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="Five tokens in a row, each with a short arc to the one before it">
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M116 68C106 36 64 36 54 66M190 68C180 36 138 36 128 66M264 68C254 36 212 36 202 66M338 68C328 36 286 36 276 66" />
+    <path class="f-token" d="M36 76h30v14h-30zM110 76h30v14h-30zM184 76h30v14h-30zM258 76h30v14h-30zM332 76h30v14h-30z" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Layer 9, head 9 finds the missing name">
+It looks from the final "to" back at "Mary", with 0.67. That is the name the sentence has not repeated, and GPT-2 goes on to predict `" Mary"` with probability 0.68.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="An arc from the final to back to Mary, passing over John twice">
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M352 72C330 6 74 6 52 70" />
+    <text class="strong" x="52" y="94" text-anchor="middle">Mary</text><text x="140" y="94" text-anchor="middle">John</text><text x="250" y="94" text-anchor="middle">John</text><text class="strong" x="352" y="94" text-anchor="middle">to</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Layer 5, head 5 continues a repeat">
+On the second "urs" of "Dursley", it looks at "ley" with 0.98: the token that followed "urs" the first time. In the "animal" sentence, which repeats nothing of the kind, "tired" parks 0.98 of its weight on the start token, a marker that the model sees before the first word.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 110" alt="The second urs has an arc to ley, the token that came after the first urs">
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="stroke-width: 5" d="M330 72C310 14 146 14 128 70" />
+    <text x="60" y="94" text-anchor="middle">urs</text><text class="strong" x="126" y="94" text-anchor="middle">ley</text><text x="226" y="94" text-anchor="middle">…</text><text class="strong" x="330" y="94" text-anchor="middle">urs</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+<Predict
+  client:visible
+  id="m04-l01-too-wide"
+  question="Change the ending of the sentence from “too tired” to “too wide”. Now “it” means the street. Where does layer 4, head 3 look when GPT-2 reads “it”?"
+  options={[
+    'At “street”, which is now the right answer',
+    'Half at “animal” and half at “street”',
+    'At “animal”, exactly as before',
+  ]}
+  answer={2}
+  explain="In GPT-2 a token can look only at itself and at the tokens before it. When it reads “it”, it has not seen “wide” yet, so nothing has changed: 0.92 on “animal”."
+/>
+
+In GPT-2 a token can look only at itself and at the tokens before it. The next lesson says why. That limits what the first head can know: when GPT-2 reads "it", it has not seen "tired" yet. Here it picks the subject, not the right answer. And two sentences are not a rule: in "The boy kicked the ball and it", the same head goes from "it" to "ball".
+
+So this is how the model connects "it" to the words around it: "it" asks, "animal" answers, and the vector of "it" is updated with what "animal" offers. Attention is the step that moves information from one token to another. Deciding between candidates takes more tokens and more layers.
 
 ## Code
 
-The whole mechanism is three lines of NumPy, one per step. Look at the shapes in the comments:
-one row per query, one column per key.
+<Spread ratio="visual">
+The whole mechanism is three lines of NumPy, one per step. Look at the shapes in the comments: one row per query, one column per key.
 
-<CodeFromRepo
-  file="lessons/m04_transformer/l01_attention_intuition/attention.py"
-  region="attention"
-  title="Attention from scratch"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l01_attention_intuition/attention.py"
+    region="attention"
+    title="Attention from scratch"
+  />
+</Fragment>
+</Spread>
 
-For contrast, a lookup that keeps only the best match is the same score followed by `argmax`
-instead of softmax.
+<Spread ratio="visual">
+For contrast, a lookup that keeps only the best match is the same score followed by `argmax` instead of softmax.
 
-<CodeFromRepo
-  file="lessons/m04_transformer/l01_attention_intuition/attention.py"
-  region="hard_lookup"
-  title="A lookup that keeps only the best match"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m04_transformer/l01_attention_intuition/attention.py"
+    region="hard_lookup"
+    title="A lookup that keeps only the best match"
+  />
+</Fragment>
+</Spread>
 
 ### With real libraries
 
-You rarely write attention yourself, but you can ask any model for its
-weights. In `transformers`, `output_attentions=True` returns one tensor per layer. Stacked, and
-with the batch axis dropped, they have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i`
-puts on tokens 0 to `i`. This function produced every number in the piece at the top. To compute
-attention instead of reading it, PyTorch has `F.scaled_dot_product_attention`. A test checks that
-it gives the same output as our three lines, and the next lesson uses it.
+You rarely write attention yourself, but you can ask any model for its weights. In `transformers`, `output_attentions=True` returns one tensor per layer. Stacked, and with the batch axis dropped, they have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i` puts on tokens 0 to `i`. This function produced every number in the piece at the top.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l01_attention_intuition/gpt2_traces.py"
   region="trace"
   title="Reading the attention weights of GPT-2"
 />
+
+To compute attention instead of reading it, PyTorch has `F.scaled_dot_product_attention`. A test checks that it gives the same output as our three lines, and the next lesson uses it.
 
 ## Pitfalls
 
@@ -182,20 +297,69 @@ it gives the same output as our three lines, and the next lesson uses it.
   probability of `" Mary"`. An attention map is a clue to test, not a proof.
 </Callout>
 
-- **Forgetting that the weights must sum to 1.** A head with nothing useful to find still has to
-  spend its weight somewhere. Trained models learn a resting place, in GPT-2 often the start token.
-  A bright line to the start token means "no match", not "the start token matters".
-- **Dropping the $\sqrt{d_k}$.** Dot products grow with the width of the vectors. Large scores push
-  softmax to a single 1 and a row of 0s, where gradients are close to 0 and learning stalls. Drag
-  "Query strength" to 4 in the second piece and watch the weights collapse onto one token.
-- **Mixing up keys and values.** The key decides whether a token is picked. The value decides what
-  it hands over. They are different vectors, so what a token contributes can be unrelated to the
-  reason it was found.
-- **Assuming that attention knows word order.** Nothing in the three steps uses the position of a
-  token. Shuffle the keys together with their values and every query gets the same blend. Order
-  has to be added separately, in the [lesson on position](../position/).
+<Tiles>
+<Tile mark="pitfall" title="Forgetting that the weights must sum to 1">
+A head with nothing useful to find still has to spend its weight somewhere. Trained models learn a resting place, in GPT-2 often the start token. A bright line to the start token means "no match", not "the start token matters".
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Thick arcs from every token to the start token at the far left">
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M350 90C330 10 70 10 46 86M270 90C250 36 70 36 48 86M190 90C170 58 74 58 50 86" />
+    <path class="fill-ink" d="M30 94h30v14h-30z" />
+    <path class="f-token" d="M95 94h30v14h-30zM175 94h30v14h-30zM255 94h30v14h-30zM335 94h30v14h-30z" />
+    <text x="45" y="126" text-anchor="middle">start</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Dropping the square root of d_k">
+Dot products grow with the width of the vectors. Large scores push softmax to a single 1 and a row of 0s, where gradients are close to 0 and learning stalls. Drag "Query strength" to 4 in the second piece and watch the weights collapse onto one token.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="On the left, four weights of different sizes. On the right, one full bar and three empty ones">
+    <path class="hair" d="M30 98H170M230 98H370" />
+    <path class="f-attention" d="M40 98V48h22v50zM74 98V68h22v30zM108 98V80h22v18zM142 98V88h22v10z" />
+    <path class="f-attention" data-draw="fade" style="--i: 1" d="M240 98V16h22v82zM274 98v-2h22v2zM308 98v-2h22v2zM342 98v-2h22v2z" />
+    <text x="100" y="120" text-anchor="middle">scaled</text><text x="300" y="120" text-anchor="middle">scores too large</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Mixing up keys and values">
+The key decides whether a token is picked. The value decides what it hands over. They are different vectors, so what a token contributes can be unrelated to the reason it was found.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A query meets the key of a token; what comes out is the value of the same token">
+    <path class="ink" d="M150 20H270V110H150Z" />
+    <path class="t-attention" d="M162 32h96v28h-96z" /><path class="t-vector" d="M162 70h96v28h-96z" />
+    <text class="strong" x="210" y="51" text-anchor="middle">key</text><text class="strong" x="210" y="89" text-anchor="middle">value</text>
+    <path class="ink" data-draw="fade" style="--i: 1" d="M86 46H142M133 40 142 46 133 52" /><text x="78" y="50" text-anchor="end">query</text>
+    <path class="ink" data-draw="fade" style="--i: 2" d="M278 84H334M325 78 334 84 325 90" /><text x="342" y="88">out</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Assuming that attention knows word order">
+Nothing in the three steps uses the position of a token. Shuffle the keys together with their values and every query gets the same blend. Order has to be added separately, in the <LessonLink id="m04_transformer/l03_position">lesson on position</LessonLink>.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Dog bites man and man bites dog, with the same blend coming out of both">
+    <path class="t-token" d="M16 22h44v26h-44zM64 22h52v26h-52zM120 22h44v26h-44zM16 78h44v26h-44zM64 78h52v26h-52zM120 78h44v26h-44z" />
+    <text class="strong" x="38" y="40" text-anchor="middle">dog</text><text class="strong" x="90" y="40" text-anchor="middle">bites</text><text class="strong" x="142" y="40" text-anchor="middle">man</text>
+    <text class="strong" x="38" y="96" text-anchor="middle">man</text><text class="strong" x="90" y="96" text-anchor="middle">bites</text><text class="strong" x="142" y="96" text-anchor="middle">dog</text>
+    <path class="ink" data-draw="fade" style="--i: 1" d="M176 36 236 56M176 91 236 71" />
+    <path class="f-vector" data-draw="fade" style="--i: 2" d="M248 50h60v28h-60z" />
+    <text x="316" y="68">one blend</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Work out one attention lookup by hand: scores, weights, blend.
+- Say what a query, a key and a value are each for.
+- Read an attention map without taking it for an explanation.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -265,6 +429,31 @@ it gives the same output as our three lines, and the next lesson uses it.
     `hard_lookup` returns. A dictionary is attention with infinitely sharp scores. A test in `test_attention.py` checks the same effect with a very strong query.
   </Fragment>
 </Exercise>
+
+<FillCode
+  client:visible
+  id="m04-l01-three-lines"
+  question="Complete the three lines of attention, one per step."
+  code={`
+    scores = queries @ {{1}} / np.sqrt(d_k)
+    weights = {{2}}(scores, axis=-1)
+    output = weights @ {{3}}
+  `}
+  blanks={[
+    {
+      accept: ['keys.T', 'np.transpose(keys)', 'keys.transpose()'],
+      hint: 'Every query meets every key: one row per query, one column per key.',
+      width: 8,
+    },
+    {
+      accept: ['softmax'],
+      hint: 'The function that turns scores into weights that sum to 1.',
+      width: 9,
+    },
+    { accept: ['values'], hint: 'What does a token hand over when it is picked?', width: 8 },
+  ]}
+  explain="Score with the keys, turn the scores into weights, and blend the values."
+/>
 
 ## Go deeper
 
