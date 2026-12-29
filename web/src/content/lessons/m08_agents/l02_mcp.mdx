@@ -1,5 +1,5 @@
 ---
-title: The Model Context Protocol
+title: Model Context Protocol
 summary: MCP is a small JSON-RPC protocol that lets any application offer tools and data to any model-powered program. You build a server and a client and watch every message.
 module: m08_agents
 order: 2
@@ -22,7 +22,7 @@ You ask a chat application what a helmet costs. The price lives in another progr
 
 <McpSequence client:load />
 
-Every arrow is a message that was recorded while a small model answered the question. Click one to read it.
+Every arrow is a message that was recorded while a small model answered the question. Press play, or click any arrow to read its message.
 
 ## The idea in one sentence
 
@@ -98,6 +98,8 @@ Select **Resource** in the first piece. The host reads the shop's notes with `re
 
 Look at `_meta` in the request above. Every request says which protocol revision it speaks and what the client can do. That is the design of revision 2026-07-28, the newest one as of December 2026: the protocol is **stateless**. A server remembers nothing between requests, so any copy of it can answer any request. Asking a server about itself with `server/discover` is optional for the client.
 
+The results carry a few keys of their own. `resultType: "complete"` marks a final answer; the other value, `input_required`, asks the client for more input first. `ttlMs` and `cacheScope` say how long a client may cache a list and whether the copy may be shared.
+
 Older revisions worked differently. A connection opened with a handshake: the client sent `initialize`, the server answered, the client confirmed with a notification, and from then on the server remembered what had been agreed. You will still meet this in servers written before the change, so here are both, recorded.
 
 <McpHandshake client:visible />
@@ -118,7 +120,7 @@ The server is a table from method names to functions. This is the one behind `to
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/server.py" region="call_tool" />
 
-`handle` wraps every method. It checks the metadata first, which is all that "stateless" asks of a server, and it returns nothing for a notification.
+`handle` wraps every method. It looks up the method and checks the metadata before it runs anything, which is all that "stateless" asks of a server, and it returns nothing for a notification.
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/server.py" region="handle" />
 
@@ -130,7 +132,7 @@ On the other side, the client attaches the same metadata to every request and wa
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/client.py" region="request" />
 
-The host is the agent loop you already know, with one change: the tools come from `client.list_tools()` at run time, and a tool call becomes `client.call_tool(...)`.
+The host is the loop from the lesson on tool use, with two changes: the tools come from `client.list_tools()` at run time, and a tool call becomes `client.call_tool(...)`.
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/host.py" region="host" />
 
@@ -138,7 +140,7 @@ Run `uv run python -m lessons.m08_agents.l02_mcp.client` to watch the client tal
 
 ### With real libraries
 
-In practice you use an SDK. This is the same server with the official Python SDK (`mcp` 2.4.1 here): the function signatures and docstrings become the tool list, and the SDK also answers clients that still open with the old handshake. The tests in this lesson connect our client to this server and the SDK's client to ours.
+In practice you use an SDK. These are the same two tools and the notes resource with the official Python SDK (`mcp` 2.4.1 here): the function signatures and docstrings become the tool list, and the SDK also answers clients that still open with the old handshake. The tests in this lesson connect our client to this server and the SDK's client to ours.
 
 <CodeFromRepo file="lessons/m08_agents/l02_mcp/sdk_server.py" region="sdk_server" />
 
@@ -150,10 +152,10 @@ In practice you use an SDK. This is the same server with the official Python SDK
   standard error.
 </Callout>
 
-- **Trusting a server's descriptions.** Tool descriptions and tool results go straight into the model's context. A server you did not write can put instructions there, and the model may follow them. Treat both as untrusted text. The Agent safety lesson, later in this module, shows the attack and the defenses.
+- **Trusting a server's descriptions.** Tool descriptions and tool results go straight into the model's context. A server you did not write can put instructions there, and the model may follow them. Treat both as untrusted text. The Agent safety lesson, later in this module, shows the attack and the defenses. This lesson's host even pastes the server's `instructions` into the system prompt, which is acceptable only for a server you wrote.
 - **Connecting everything.** Every tool's name, description and schema is sent to the model on every call. Ten servers with thirty tools each fill the context before the user has typed a word, and the model picks worse from a long list. Connect what the task needs.
 - **Mixing up the two failures.** If your server raises a protocol error when a tool fails, the model never learns why and cannot recover. If your host shows a protocol error to the model as if it were a tool result, the model will try to argue with a bug in your code.
-- **Assuming every server speaks the newest revision.** Many still expect `initialize`. A client can probe with `server/discover` and fall back to the handshake when that fails.
+- **Assuming every server speaks the newest revision.** Servers written before July 2026 expect `initialize`. A client can probe with `server/discover` and fall back to the handshake when the server times out or does not know the method. An "unsupported version" error is different: it comes from a modern server, so the client should pick one of the versions it lists.
 
 ## Check yourself
 

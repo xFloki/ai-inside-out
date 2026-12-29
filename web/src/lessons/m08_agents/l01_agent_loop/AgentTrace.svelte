@@ -63,7 +63,7 @@
       label: 'model',
       sub: 'writes the next step',
       kind: 'prob',
-      x: 1.5,
+      x: 1.25,
       y: 0,
       cx: 0,
       cy: 1,
@@ -76,7 +76,7 @@
       x: 3,
       y: 0,
       cx: 0,
-      cy: 2.5,
+      cy: 2.1,
     },
   ];
   const EDGES: FlowEdge[] = [
@@ -91,6 +91,7 @@
   let failed = $state('');
   let chosen = $state(START);
   let picked = $state<number | null>(null);
+  let list = $state<HTMLElement | null>(null);
   let tl = $state.raw<Timeline | null>(null);
 
   /** A scene for one run. It opens on its last frame: the whole run and its verdict. */
@@ -136,6 +137,16 @@
   // The step whose text is printed on the left: the one the scene is at, or the one you clicked.
   const stepIndex = $derived(picked ?? phase?.step ?? 0);
   const step = $derived(run?.steps[stepIndex]);
+
+  // Where the transcript scrolls (narrow screens), keep the step on show inside it.
+  $effect(() => {
+    const at = scene.done && picked === null ? Infinity : stepIndex;
+    if (!list || list.scrollHeight <= list.clientHeight) return;
+    const entry = list.querySelectorAll<HTMLElement>('.is-step')[at];
+    list.scrollTop = entry
+      ? entry.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 8
+      : list.scrollHeight;
+  });
   const view = $derived(
     picked !== null || scene.done || !run
       ? { wrote: 1, acted: 1, observed: 1 }
@@ -303,6 +314,7 @@
 
             <ol
               class="transcript"
+              bind:this={list}
               aria-label="The transcript: everything the agent has read and written"
             >
               <li class="entry is-task">
@@ -334,9 +346,10 @@
                     }}
                   >
                     <span class="entry-head">
-                      step {i + 1}
-                      <span class="entry-meta">{fmtAuto(s.inputTokens)} tokens read</span>
+                      <span class="step-name">step {i + 1}</span>
                       {#if loops.includes(i)}<span class="flag">same as step {i}</span>{/if}
+                      <span class="entry-meta">{fmtAuto(s.inputTokens)} tokens read</span>
+                      <span class="open" aria-hidden="true">{picked === i ? '−' : '+'}</span>
                     </span>
                     <span class="row is-think">
                       <span class="swatch" aria-hidden="true"></span>
@@ -395,12 +408,12 @@
         {#snippet caption()}
           <p class="caption-text">
             {#if picked !== null}
-              You picked step {picked + 1}. On the left: the text the model wrote, what your code
-              made of it, and what went back into the transcript.
+              You picked step {picked + 1}. The three boxes show the text the model wrote, what your
+              code made of it, and what went back into the transcript.
             {:else if scene.done}
               {#if run.outcome === 'step_limit'}
-                The loop ran {run.steps.length} times and the model never wrote a final answer. Without
-                the limit this run would not end.
+                The model wrote no valid final answer in {run.steps.length} steps, so the limit ended
+                the run. Nothing else in the loop guarantees that a run ends.
               {:else}
                 One task took {run.steps.length} model calls, which read
                 {fmtAuto(tokensReadSoFar(run, run.steps.length - 1))} tokens in total, because every call
@@ -647,6 +660,13 @@
     font-size: var(--fs-00);
     color: var(--text-2);
   }
+  .step-name {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .is-step .entry-meta {
+    margin-left: auto;
+  }
   .entry-meta {
     color: var(--text-2);
   }
@@ -655,6 +675,13 @@
     font-family: var(--font-body);
     font-size: var(--fs-1);
     line-height: 1.4;
+    color: var(--text);
+  }
+  .open {
+    width: 1.1em;
+    text-align: center;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-chip);
     color: var(--text);
   }
   .row {
@@ -747,6 +774,12 @@
     display: none;
   }
 
+  :global(html.is-capture) .now .text.raw {
+    height: 6.4em;
+  }
+  :global(html.is-capture #piece-agent-trace .caption) {
+    max-width: none;
+  }
   .caption-text {
     margin: 0;
   }
@@ -755,7 +788,7 @@
   }
 
   /* One column. The loop and the current step come last, right above the play button that moves
-     them. The transcript keeps its full height, so nothing jumps while the scene plays. */
+     them. Nothing jumps while the scene plays. */
   @media (max-width: 52rem) {
     .stage {
       grid-template-columns: minmax(0, 1fr);
@@ -763,7 +796,16 @@
       grid-template-rows: none;
     }
     .text.raw {
-      height: 10.5em;
+      height: 9em;
+    }
+    .is-result .clamp {
+      display: block;
+    }
+    /* On a phone the transcript is a window that follows the step being played, so the
+       play button stays within reach of what it moves. */
+    .transcript {
+      max-height: 24rem;
+      overflow-y: auto;
     }
   }
 </style>

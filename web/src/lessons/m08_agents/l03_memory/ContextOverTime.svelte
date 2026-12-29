@@ -97,8 +97,8 @@
       kind: 'neutral' as const,
       dashed: false,
       points: [
-        [1, file.limit],
-        [TOTAL_CALLS, file.limit],
+        [0.5, file.limit],
+        [TOTAL_CALLS + 0.5, file.limit],
       ] as [number, number][],
     };
     return [
@@ -170,6 +170,13 @@
                   ></span>
                 {/each}
               </div>
+              {#if frame.tokens > file.limit}
+                <div
+                  class="bar-over"
+                  style:left={`${(file.limit / file.window) * 100}%`}
+                  style:width={`${((frame.tokens - file.limit) / file.window) * 100}%`}
+                ></div>
+              {/if}
               <div class="bar-limit" style:left={`${(file.limit / file.window) * 100}%`}></div>
             </div>
             <p class="bar-scale" aria-hidden="true">
@@ -177,7 +184,10 @@
               <span class="bar-scale-limit" style:left={`${(file.limit / file.window) * 100}%`}>
                 limit {file.limit}
               </span>
-              <span class="bar-scale-end">{file.window.toLocaleString('en-US')}</span>
+              <span class="bar-scale-end">
+                <span class="bar-scale-reply">reply</span>
+                {file.window.toLocaleString('en-US')}
+              </span>
             </p>
           </section>
 
@@ -251,11 +261,10 @@
               {series}
               xLabel="model call"
               yLabel="tokens sent"
-              xDomain={[1, TOTAL_CALLS]}
+              xDomain={[0.5, TOTAL_CALLS + 0.5]}
               yDomain={[0, 1100]}
-              height={190}
+              height={160}
               legend="none"
-              showPoints
               cursor={tl.step + 1}
               xFormat={(v) => String(Math.round(v))}
               oncursor={(x, dragging) => dragging && x !== null && tl.goToStep(Math.round(x) - 1)}
@@ -370,7 +379,13 @@
   @media (max-width: 820px) {
     .layout {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'meter' 'story' 'rows' 'detail' 'chart';
+      grid-template-areas: 'detail' 'chart' 'rows' 'meter' 'story';
+    }
+    .story {
+      min-height: 7.4em;
+    }
+    .bar-scale-reply {
+      display: none;
     }
     .detail-text {
       height: 5.5rem;
@@ -417,11 +432,17 @@
     top: 0;
     bottom: 0;
     right: 0;
-    background: repeating-linear-gradient(
-      135deg,
-      transparent 0 5px,
-      color-mix(in oklab, var(--text-3) 35%, transparent) 5px 6px
-    );
+    background: var(--surface-sunk);
+  }
+  /* The part that does not fit. */
+  .bar-over {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    box-sizing: border-box;
+    border: 3px solid var(--c-grad);
+    border-left: 0;
+    background: color-mix(in oklab, var(--c-grad) 35%, transparent);
   }
   .bar-limit {
     position: absolute;
