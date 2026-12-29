@@ -15,7 +15,7 @@ import numpy as np
 
 # region: matvec
 def apply(M: np.ndarray, v: np.ndarray) -> np.ndarray:
-    """Matrix times vector, written as the recipe it is: v[0] of column 0 plus v[1] of column 1."""
+    """Matrix times vector, as the recipe it is: v[0] of column 0 plus v[1] of column 1."""
     return v[0] * M[:, 0] + v[1] * M[:, 1]  # identical to M @ v
 
 
@@ -67,8 +67,8 @@ PRESETS: dict[str, tuple[np.ndarray, str]] = {
         "Swaps x and y: a mirror on the diagonal. The determinant is negative.",
     ),
     "squash": (
-        np.array([[1.0, 2.0], [0.5, 1.0]]),
-        "Both columns point the same way, so the plane collapses onto a line. Determinant 0.",
+        np.array([[0.5, 1.0], [0.25, 0.5]]),
+        "Both columns point the same way, so the plane collapses onto a line.",
     ),
 }
 

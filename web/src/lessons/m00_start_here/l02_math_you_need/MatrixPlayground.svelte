@@ -58,7 +58,7 @@
   let custom = $state<{ m: Mat2; t: number } | null>(null);
 
   // One step per preset after the identity: fold back, then apply the next matrix.
-  const tl = new Timeline({ duration: 10, steps: NAMES.slice(1) });
+  const tl = new Timeline({ duration: 10, steps: NAMES.length - 1 });
   const uid = $props.id();
 
   onMount(async () => {
@@ -105,8 +105,7 @@
   const c2 = $derived(columnOf(shown, 1));
 
   const areaNote = $derived.by(() => {
-    if (Math.abs(det) < 0.005)
-      return 'Determinant 0: the plane is flattened onto a line, and no matrix can undo that.';
+    if (Math.abs(det) < 0.005) return 'Determinant 0: no matrix can undo this.';
     const flipped = det < 0 ? ' The sign is negative because the plane has been flipped over.' : '';
     return `Every area is multiplied by ${fmt(Math.abs(det))}.${flipped}`;
   });
@@ -141,15 +140,11 @@
   const colorI = kindVar('param');
   const colorJ = kindMix('param', 0.62);
 
+  /** Jumps straight to a preset: the film is for the play button. */
   function choose(name: Name) {
     custom = null;
-    const index = NAMES.indexOf(name);
-    if (index === 0) {
-      tl.reset();
-    } else {
-      tl.goToStep(index - 1);
-      tl.next();
-    }
+    tl.pause();
+    tl.seek(NAMES.indexOf(name) * tl.stepDuration);
   }
 
   function setColumn(j: 0 | 1, v: Vec2) {
@@ -227,6 +222,8 @@
                 y2={scale.y(c2[1])}
                 color={colorJ}
                 width={3}
+                label="col 2"
+                labelSide={-1}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -235,6 +232,8 @@
                 y2={scale.y(c1[1])}
                 color={colorI}
                 width={3}
+                label="col 1"
+                labelSide={1}
               />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />
@@ -263,21 +262,21 @@
           >
             <span class="name">M =</span>
             <span class="bracket">
-              <span style:color={colorI}>{num(shown[0][0])}</span>
-              <span style:color={colorJ}>{num(shown[0][1])}</span>
-              <span style:color={colorI}>{num(shown[1][0])}</span>
-              <span style:color={colorJ}>{num(shown[1][1])}</span>
+              <span class="entry" style:--mark={colorI}>{num(shown[0][0])}</span>
+              <span class="entry" style:--mark={colorJ}>{num(shown[0][1])}</span>
+              <span class="entry" style:--mark={colorI}>{num(shown[1][0])}</span>
+              <span class="entry" style:--mark={colorJ}>{num(shown[1][1])}</span>
             </span>
           </div>
           <p class="hint">
-            The <b style:color={colorI}>first column</b> is where (1, 0) lands. The
-            <b style:color={colorJ}>second column</b> is where (0, 1) lands.
+            The <b class="tag" style:--mark={colorI}>first column</b> is where (1, 0) lands. The
+            <b class="tag" style:--mark={colorJ}>second column</b> is where (0, 1) lands.
           </p>
           <p class="eq">
-            M<b>v</b> = {num(probe[0])} · <span style:color={colorI}>{vecLabel(c1)}</span> + {num(
-              probe[1],
-            )} ·
-            <span style:color={colorJ}>{vecLabel(c2)}</span>
+            M<b>v</b> = {num(probe[0])} ·
+            <span class="entry" style:--mark={colorI}>{vecLabel(c1)}</span>
+            + {num(probe[1])} ·
+            <span class="entry" style:--mark={colorJ}>{vecLabel(c2)}</span>
           </p>
           <p class="eq">= <strong>{vecLabel(image)}</strong></p>
           <p class="note">{description}</p>
@@ -357,6 +356,23 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+  /* Numbers and words stay in the text color; a mark in the column's color says which. */
+  .entry {
+    padding-bottom: 1px;
+    border-bottom: 2px solid var(--mark);
+  }
+  .tag {
+    white-space: nowrap;
+  }
+  .tag::before {
+    content: '';
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.35em;
+    border-radius: 2px;
+    background: var(--mark);
+  }
   .hint,
   .note {
     margin: var(--sp-3) 0 0;
@@ -376,7 +392,8 @@
     margin-top: 0;
   }
   .eq strong {
-    color: var(--c-vector);
+    padding-bottom: 1px;
+    border-bottom: 2px solid var(--c-vector);
     font-size: var(--fs-3);
   }
 </style>
