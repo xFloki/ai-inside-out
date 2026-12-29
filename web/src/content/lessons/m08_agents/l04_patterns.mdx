@@ -38,16 +38,16 @@ The model made a mistake and the reply was still correct, because the code allow
 
 Here is every pattern on one input each, from the same runs the gallery plays.
 
-| pattern              | input             | model calls | tokens | clock |
-| -------------------- | ----------------- | ----------- | ------ | ----- |
-| chaining             | a clear changelog | 3           | 215    | 3.0 s |
-| chaining             | a vague changelog | 1           | 46     | 0.8 s |
-| routing              | charged twice     | 2           | 103    | 1.4 s |
-| sectioning           | `find_user`       | 3           | 208    | 0.9 s |
-| voting               | an insult         | 3           | 108    | 0.4 s |
-| orchestrator-workers | a FAQ entry       | 4           | 294    | 2.6 s |
-| orchestrator-workers | a migration guide | 6           | 504    | 3.5 s |
-| evaluator-optimizer  | offline mode      | 6           | 392    | 3.9 s |
+| pattern      | input             | model calls | tokens | clock |
+| ------------ | ----------------- | ----------- | ------ | ----- |
+| chaining     | a clear changelog | 3           | 215    | 3.0 s |
+| chaining     | a vague changelog | 1           | 46     | 0.8 s |
+| routing      | charged twice     | 2           | 103    | 1.4 s |
+| sectioning   | a function        | 3           | 208    | 0.9 s |
+| voting       | an insult         | 3           | 108    | 0.4 s |
+| orchestrator | a FAQ entry       | 4           | 294    | 2.6 s |
+| orchestrator | a migration guide | 6           | 504    | 3.5 s |
+| evaluator    | offline mode      | 6           | 392    | 3.9 s |
 
 The rows go from least to most freedom for the model. In the first five, your code chose the path, and in routing the model only picked among branches you wrote. In the last three the model wrote the plan or decided when to stop, and there you can only bound the number of calls, not know it, before the run.
 
@@ -69,7 +69,7 @@ $$
 T_{\text{parallel}} = \max(t_1, \dots, t_n)
 $$
 
-The three reviews of `find_user` take 0.80, 0.88 and 0.76 s. One after another that is 2.44 s. Together it is 0.88 s. This is _sectioning_: different questions about one input. _Voting_ asks the same question several ways and counts. If each of three voters is right with probability $p$ and their mistakes are independent, the majority is right with probability
+The three reviews of the function take 0.80, 0.88 and 0.76 s. One after another that is 2.44 s. Together it is 0.88 s. This is _sectioning_: different questions about one input. _Voting_ asks the same question several ways and counts. If each of three voters is right with probability $p$ and their mistakes are independent, the majority is right with probability
 
 $$
 p^3 + 3p^2(1 - p)

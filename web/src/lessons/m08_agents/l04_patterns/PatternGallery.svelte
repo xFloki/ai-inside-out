@@ -54,6 +54,7 @@
   let runId = $state('clear');
   let untouched = $state(true);
   let replay = false;
+  let width = $state(0);
 
   onMount(async () => {
     gallery = await loadData<Gallery>(LESSON, 'patterns');
@@ -65,7 +66,9 @@
   );
   const run = $derived<PatternRun | null>(pattern?.runs.find((r) => r.id === runId) ?? null);
   const beats = $derived(run ? toBeats(run) : []);
-  const nodes = $derived(pattern && run ? diagramNodes(pattern, run) : []);
+  const nodes = $derived(
+    pattern && run ? diagramNodes(pattern, run, width > 0 && width < 560) : [],
+  );
   const edges = $derived(pattern ? diagramEdges(pattern, nodes) : []);
   const messages = $derived(toMessages(beats, edges, BEAT));
   const calls = $derived(run ? run.steps.filter((s) => s.kind === 'llm') : []);
@@ -125,7 +128,7 @@
     if (!run || !beat) return '';
     if (k === 0) return `The input arrives: ${run.label.toLowerCase()}.`;
     if (finished) {
-      return `Done: ${run.outcome}. ${run.summary.calls} model calls, ${run.summary.tokens} tokens, ${seconds(run.summary.seconds)} on the simulated clock.`;
+      return `Done: ${run.outcome}. ${run.summary.calls} model ${run.summary.calls === 1 ? 'call' : 'calls'}, ${run.summary.tokens} tokens, ${seconds(run.summary.seconds)} on the simulated clock.`;
     }
     if (beat.steps.length > 1) {
       const start = beat.steps[0].t_start;
@@ -141,7 +144,7 @@
   // Clock chart geometry, in percent of the run's length.
   const total = $derived(Math.max(run?.summary.seconds ?? 1, 0.1));
   const left = (s: PatternStep) => (s.t_start / total) * 100;
-  const width = (s: PatternStep) => Math.max(((s.t_end - s.t_start) / total) * 100, 1.5);
+  const span = (s: PatternStep) => Math.max(((s.t_end - s.t_start) / total) * 100, 1.5);
   const isPast = (s: PatternStep) => {
     const index = beats.findIndex((b) => b.steps.includes(s));
     return index >= 0 && index < k;
@@ -156,13 +159,27 @@
   source="lessons/m08_agents/l04_patterns/export.py"
   onreset={reset}
 >
+  <div class="pick">
+    <Segmented
+      label="Pattern"
+      value={patternId}
+      options={(gallery?.patterns ?? []).map((p) => ({ value: p.id, label: SHORT[p.id] ?? p.id }))}
+      onchange={pickPattern}
+    />
+    <Segmented
+      label="Input"
+      value={runId}
+      options={(pattern?.runs ?? []).map((r) => ({ value: r.id, label: r.label }))}
+      onchange={pickRun}
+    />
+  </div>
   {#key `${ready}/${patternId}/${runId}`}
     <Scene timeline={tl} {ready} autoplay={untouched}>
       {#snippet children()}
         {#if !pattern || !run || !beat}
           <p class="loading">Loading…</p>
         {:else}
-          <div class="gallery">
+          <div class="gallery" bind:clientWidth={width}>
             <FlowDiagram
               label={`${pattern.title}: ${run.label}`}
               {nodes}
@@ -174,41 +191,46 @@
             />
 
             <div class="below">
+              <!-- Every step is laid out in the same cell and one is visible, so the height never changes. -->
               <section class="now" aria-label="The current step">
-                {#if k === 0}
-                  <p class="who">input</p>
-                  <p class="text">{run.input}</p>
-                {:else if finished}
-                  <p class="who">
-                    {run.end === 'out'
-                      ? 'result'
-                      : run.result
-                        ? 'last draft, not accepted'
-                        : 'stopped'}
-                  </p>
-                  <p class="text">
-                    {run.result || 'Nothing is published: the gate stopped the chain.'}
-                  </p>
-                {:else}
-                  {#each beat.steps as step (step.node + step.t_start)}
-                    <div class="step" class:is-code={step.kind === 'code'}>
+                {#each beats as b, i (i)}
+                  <div class="panel" class:is-on={i === k} aria-hidden={i !== k}>
+                    {#if i === 0}
+                      <p class="who">input</p>
+                      <p class="text">{run.input}</p>
+                    {:else if i === beats.length - 1}
                       <p class="who">
-                        {stepTitle(step)}
-                        <span class="sort">{step.kind === 'llm' ? 'model call' : 'code'}</span>
+                        {run.end === 'out'
+                          ? 'result'
+                          : run.result
+                            ? 'last draft, not accepted'
+                            : 'stopped'}
                       </p>
-                      {#if step.kind === 'llm'}
-                        {#if beat.steps.length === 1}
-                          <p class="tag">sent</p>
-                          <p class="text is-prompt">{step.prompt}</p>
-                          <p class="tag">answered</p>
-                        {/if}
-                        <p class="text">{step.reply}</p>
-                      {:else}
-                        <p class="text">{step.note}</p>
-                      {/if}
-                    </div>
-                  {/each}
-                {/if}
+                      <p class="text">
+                        {run.result || 'Nothing is published: the gate stopped the chain.'}
+                      </p>
+                    {:else}
+                      {#each b.steps as step (step.node + step.t_start)}
+                        <div class="step" class:is-code={step.kind === 'code'}>
+                          <p class="who">
+                            {stepTitle(step)}
+                            <span class="sort">{step.kind === 'llm' ? 'model call' : 'code'}</span>
+                          </p>
+                          {#if step.kind === 'llm'}
+                            {#if b.steps.length === 1}
+                              <p class="tag">sent</p>
+                              <p class="text is-prompt">{step.prompt}</p>
+                              <p class="tag">answered</p>
+                            {/if}
+                            <p class="text">{step.reply}</p>
+                          {:else}
+                            <p class="text">{step.note}</p>
+                          {/if}
+                        </div>
+                      {/each}
+                    {/if}
+                  </div>
+                {/each}
               </section>
 
               <section class="clock" aria-label="When each model call ran, on the simulated clock">
@@ -223,7 +245,7 @@
                           class:is-now={beat.steps.includes(step)}
                           class:is-past={isPast(step) || finished}
                           style:left={`${left(step)}%`}
-                          style:width={`${width(step)}%`}
+                          style:width={`${span(step)}%`}
                         ></span>
                       </span>
                     </li>
@@ -272,21 +294,6 @@
       ]}
     />
   {/snippet}
-
-  {#snippet controls()}
-    <Segmented
-      label="Pattern"
-      value={patternId}
-      options={(gallery?.patterns ?? []).map((p) => ({ value: p.id, label: SHORT[p.id] ?? p.id }))}
-      onchange={pickPattern}
-    />
-    <Segmented
-      label="Input"
-      value={runId}
-      options={(pattern?.runs ?? []).map((r) => ({ value: r.id, label: r.label }))}
-      onchange={pickRun}
-    />
-  {/snippet}
 </Piece>
 
 <style>
@@ -296,6 +303,12 @@
     display: grid;
     place-items: center;
     color: var(--text-3);
+  }
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3) var(--sp-5);
+    margin-bottom: var(--sp-4);
   }
   .gallery {
     display: flex;
@@ -320,10 +333,18 @@
     font-size: var(--fs-0);
   }
   .now {
+    display: grid;
+  }
+  .panel {
+    grid-area: 1 / 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-    min-height: 12rem;
+    visibility: hidden;
+  }
+  .panel.is-on {
+    visibility: visible;
   }
   .step {
     padding-left: var(--sp-2);
@@ -354,11 +375,6 @@
   }
   .text.is-prompt {
     color: var(--text-2);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 5;
-    line-clamp: 5;
-    overflow: hidden;
   }
 
   .bars {
