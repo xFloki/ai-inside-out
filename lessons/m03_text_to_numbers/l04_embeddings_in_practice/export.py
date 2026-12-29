@@ -24,6 +24,7 @@ from lessons.m03_text_to_numbers.l04_embeddings_in_practice.benchmark import (
     MODELS,
     NUM_QUESTIONS,
     PRECISIONS,
+    embed_questions_without_prompt,
     embed_squad,
     load_squad,
     recall_at,
@@ -78,8 +79,17 @@ def export_tradeoff() -> dict:
                 hits = results[examples] == relevant[examples, None]
                 ranks = np.where(hits.any(axis=1), hits.argmax(axis=1) + 1, 0)
                 example_ranks[f"{key}/{dim}/{precision}"] = ranks.tolist()
+        without_prompt = None
+        if spec["query_prompt"]:
+            bare = embed_questions_without_prompt(key)
+            results = retrieve(bare, vectors["corpus"], spec["dims"][0], "float32")
+            without_prompt = {
+                "recall_at_1": recall_at(results, relevant, 1),
+                "recall_at_10": recall_at(results, relevant, 10),
+            }
         models.append(
             {
+                "without_query_prompt": without_prompt,
                 "id": key,
                 "name": spec["name"],
                 "label": spec["label"],

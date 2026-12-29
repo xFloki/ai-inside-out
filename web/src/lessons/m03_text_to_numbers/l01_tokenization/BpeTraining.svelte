@@ -192,7 +192,7 @@
                   />
                 {/if}
               </figure>
-              <figure>
+              <figure class="learned">
                 <figcaption>new tokens so far (256 single bytes came for free)</figcaption>
                 {#if learned.length > 0}
                   <TokenStrip
@@ -350,6 +350,15 @@
     background: var(--pair-fill);
     opacity: var(--fuse);
   }
+  /* Room for two rows of new tokens, so that nothing jumps when the first one appears. */
+  .learned {
+    min-height: 6.4rem;
+  }
+  @media (max-width: 30rem) {
+    .learned {
+      min-height: 7.5rem;
+    }
+  }
   .empty,
   .none {
     margin: 0;
@@ -407,6 +416,7 @@
   :global(.instrument.is-capture) .stage {
     font-size: 1.35rem;
   }
+  :global(.instrument.is-capture) .none,
   :global(.instrument.is-capture) figcaption {
     font-size: 1rem;
   }

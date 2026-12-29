@@ -121,6 +121,20 @@ def embed_squad(key: str) -> dict:
         return {name: saved[name] for name in saved.files}
 
 
+def embed_questions_without_prompt(key: str) -> np.ndarray:
+    """The questions again, without the prefix the model expects. Cached on disk."""
+    path = cache_dir() / f"m03_l04_{key}_no_prompt.npy"
+    if not path.exists():
+        _, questions, _, _ = load_squad(seed_everything(SEED))
+        model = SentenceTransformer(
+            MODELS[key]["name"], device="cpu", model_kwargs={"dtype": torch.float32}
+        )
+        model.max_seq_length = MAX_TOKENS
+        vectors = model.encode(questions, batch_size=64, normalize_embeddings=True, prompt="")
+        np.save(path, vectors.astype(np.float32))
+    return np.load(path)
+
+
 # region: evaluate
 def retrieve(queries: np.ndarray, corpus: np.ndarray, dim: int, precision: str, k: int = 10):
     """The top ``k`` paragraphs for every query, after cutting to ``dim`` and ``precision``."""
