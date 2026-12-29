@@ -8,15 +8,15 @@ Vectors, the dot product, matrices as transformations, derivatives as slopes, an
 
 ## What is here
 
-| File             | What it does                                                                              |
-| ---------------- | ----------------------------------------------------------------------------------------- |
-| `vectors.py`     | Dot product (by hand and with NumPy), length, cosine similarity, angle, projection        |
-| `matrices.py`    | A matrix as a transformation: columns, determinant, rotation, scaling, shear, composition |
-| `derivatives.py` | Slope of a secant line, numerical derivative, gradient of a function of two inputs        |
-| `probability.py` | Softmax, sampling, frequencies, expected value, surprise                                  |
-| `with_libraries.py` | The same operations in one line of NumPy each, and derivatives from PyTorch autograd |
-| `export.py`      | Writes the data the page shows to `web/public/data/m00_start_here/l02_math_you_need/`     |
-| `test_math.py`   | Every function checked against a value you can compute by hand                            |
+| File                | What it does                                                                              |
+| ------------------- | ----------------------------------------------------------------------------------------- |
+| `vectors.py`        | Dot product (by hand and with NumPy), length, cosine similarity, angle, projection        |
+| `matrices.py`       | A matrix as a transformation: columns, determinant, rotation, scaling, shear, composition |
+| `derivatives.py`    | Slope of a secant line, numerical derivative, gradient of a function of two inputs        |
+| `probability.py`    | Softmax, sampling, frequencies, expected value, surprise                                  |
+| `with_libraries.py` | The same operations in one line of NumPy each, and derivatives from PyTorch autograd      |
+| `export.py`         | Writes the data the page shows to `web/public/data/m00_start_here/l02_math_you_need/`     |
+| `test_math.py`      | Every function checked against a value you can compute by hand                            |
 
 ## Run it
 
@@ -63,7 +63,9 @@ Four ideas carry almost all of the math in this course, and each one is a few li
 
 ## Go deeper
 
-- _Mathematics for Machine Learning_, Marc Peter Deisenroth, A. Aldo Faisal and Cheng Soon Ong
-  (2020), chapters 2 to 6. Free on the book's website.
-- "Essence of linear algebra" (2016) and "Essence of calculus" (2017), video series by Grant
-  Sanderson (3Blue1Brown).
+- 3Blue1Brown, _Essence of Linear Algebra_ (video series, 2016): the geometric view of matrices
+  used in this lesson, in short animated episodes.
+- Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), chapters 2, 5 and 6:
+  linear algebra, vector calculus and probability at the level the rest of the course assumes.
+- Goodfellow, Bengio and Courville, _Deep Learning_ (2016), chapters 2 to 4: a compact reference
+  for the notation you will meet in papers.

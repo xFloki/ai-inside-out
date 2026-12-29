@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { moduleNumber, moduleOf, ringPath, RING_KIND, type Field } from './field';
+import {
+  milestoneAt,
+  moduleNumber,
+  moduleOf,
+  ringPath,
+  RING_KIND,
+  staggerOffsets,
+  type Field,
+} from './field';
 
 // The data Python exported for this lesson (web/public/data/m00_start_here/l01_map_of_ai/).
 const field: Field = JSON.parse(
@@ -42,5 +50,20 @@ describe('helpers', () => {
     expect(moduleOf('m04_transformer/l02_self_attention')).toBe('m04_transformer');
     expect(moduleNumber('m04_transformer')).toBe(4);
     expect(moduleNumber('m10_reinforcement_learning')).toBe(10);
+  });
+});
+
+describe('timeline helpers', () => {
+  it('shows the milestone a step is heading to', () => {
+    expect(milestoneAt(0, 20)).toBe(0);
+    expect(milestoneAt(0.01, 20)).toBe(1);
+    expect(milestoneAt(1, 20)).toBe(1);
+    expect(milestoneAt(18.5, 20)).toBe(19);
+    expect(milestoneAt(20, 20)).toBe(19);
+  });
+
+  it('staggers only marks that are close together in the same lane', () => {
+    const offsets = staggerOffsets([0, 50, 53, 56, 58], ['a', 'a', 'a', 'a', 'b'], 9, 6);
+    expect(offsets).toEqual([0, -6, 6, -6, 0]);
   });
 });
