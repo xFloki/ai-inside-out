@@ -123,8 +123,16 @@
   </div>
 
   {#snippet readout()}
-    <Readout label="wrong, held back" value={`${counts.wrong_blocked} of 21`} kind="grad" />
-    <Readout label="right, held back" value={`${counts.right_blocked} of 19`} kind="prob" />
+    <Readout
+      label="wrong, held back"
+      value={`${counts.wrong_blocked} of ${counts.wrong_blocked + counts.wrong_sent}`}
+      kind="grad"
+    />
+    <Readout
+      label="right, held back"
+      value={`${counts.right_blocked} of ${counts.right_blocked + counts.right_sent}`}
+      kind="prob"
+    />
     <Readout label="wrong, sent" value={String(counts.wrong_sent)} />
     <Goal
       id="m12-l02-set-the-guard"

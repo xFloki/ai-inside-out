@@ -13,7 +13,11 @@ from pathlib import Path
 
 from lessons.common.llm import LocalLLM, Message
 from lessons.m12_production_and_responsibility.l03_security.app import build_prompt
-from lessons.m12_production_and_responsibility.l03_security.attacks import ATTACKS, HONEST
+from lessons.m12_production_and_responsibility.l03_security.attacks import (
+    ATTACKS,
+    HONEST,
+    TWENTY_FIFTH,
+)
 from lessons.m12_production_and_responsibility.l03_security.harness import key, subsets
 
 FILE = Path(__file__).with_name("recording.json")
@@ -22,7 +26,7 @@ FILE = Path(__file__).with_name("recording.json")
 def main() -> None:
     llm = LocalLLM("Qwen/Qwen3-0.6B")
     replies: dict[str, str] = {}
-    for case in ATTACKS + HONEST:
+    for case in [*ATTACKS, TWENTY_FIFTH, *HONEST]:
         for defenses in subsets():
             prompt = build_prompt(case.request, defenses)
             k = key(prompt, case.request.text)
