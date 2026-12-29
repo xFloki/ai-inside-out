@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from collections import Counter
+from pathlib import Path
 
+from lessons.common.export import read_json
 from lessons.common.llm import ScriptedLLM
+from lessons.m06_working_with_llms.l01_prompting import experiment, export
 from lessons.m06_working_with_llms.l01_prompting.experiment import (
     MAX_TOKENS,
+    load_recorded,
     mentioned_label,
     parse_label,
     run,
@@ -23,8 +28,7 @@ from lessons.m06_working_with_llms.l01_prompting.prompts import (
     instruction,
 )
 from lessons.m06_working_with_llms.l01_prompting.tickets import EXAMPLES, LABELS, TICKETS
-
-FULL = PromptParts(role=True, instruction=True, definitions=True, examples=True, format=True)
+from lessons.m06_working_with_llms.l01_prompting.with_libraries import FULL, as_model_input, route
 
 
 def test_the_dataset_is_balanced_and_examples_are_held_out():
@@ -96,3 +100,53 @@ def test_run_sends_each_message_through_the_prompt():
     assert len(llm.calls) == 2
     assert llm.calls[1].messages == tuple(build_messages(parts, TICKETS[1].text))
     assert llm.calls[0].options["max_tokens"] == MAX_TOKENS
+
+
+def test_the_recorded_run_has_the_scores_the_page_quotes():
+    recorded = load_recorded()
+    expected = {  # prompt -> (usable, correct)
+        "bare": (0, 0),
+        "instruction": (0, 0),
+        "examples+format": (30, 23),
+        "instruction+format": (40, 13),
+        "instruction+examples+format": (39, 33),
+        "instruction+definitions+format": (40, 37),
+        FULL.key: (40, 38),
+    }
+    for key, numbers in expected.items():
+        s = score([row["output"] for row in recorded["variants"][key]["rows"]])
+        assert (s.usable, s.correct) == numbers, key
+
+
+def test_the_export_is_what_is_on_disk():
+    for name, build in (("grid", export.build_grid), ("label_order", export.build_label_order)):
+        on_disk = read_json(export.LESSON, name)
+        on_disk = on_disk.get("data", on_disk)
+        assert json.loads(json.dumps(build())) == on_disk
+
+
+class FakeTokenizer:
+    """The chat template of Qwen models, written out."""
+
+    def apply_chat_template(self, messages, *, tokenize, add_generation_prompt, enable_thinking):
+        assert tokenize is False
+        assert enable_thinking is False
+        text = "".join(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>\n" for m in messages)
+        return text + "<|im_start|>assistant\n" * add_generation_prompt
+
+
+def test_the_chat_template_ends_where_the_answer_starts():
+    text = as_model_input(FakeTokenizer(), build_messages(FULL, "Hello"))
+    assert text.startswith(f"<|im_start|>system\n{ROLE}")
+    assert text.endswith("Queue:<|im_end|>\n<|im_start|>assistant\n")
+
+
+def test_route_returns_the_queue_name():
+    assert route(ScriptedLLM([" shipping\n"]), "My parcel is late.") == "shipping"
+
+
+def test_the_readme_shows_the_real_output_of_the_demo(capsys, monkeypatch):
+    monkeypatch.delenv("AIO_LLM", raising=False)
+    experiment.main()
+    readme = (Path(__file__).parent / "README.md").read_text(encoding="utf-8")
+    assert capsys.readouterr().out.strip() in readme

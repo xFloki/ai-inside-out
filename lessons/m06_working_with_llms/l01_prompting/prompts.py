@@ -81,8 +81,8 @@ def build_messages(
     if parts.examples:
         blocks.extend(f"Message: {ex.text}\nQueue: {ex.label}" for ex in examples)
 
-    # With nothing around it, the message stands alone. As soon as the prompt has other
-    # parts, the message is labeled so the model can tell instructions from data.
+    # Alone, the message needs no label. Next to other parts it gets one, so the
+    # model can tell instructions from data.
     blocks.append(f"Message: {text}\nQueue:" if parts.examples else f"Message: {text}")
     user = "\n\n".join(blocks) if len(blocks) > 1 else text
 
