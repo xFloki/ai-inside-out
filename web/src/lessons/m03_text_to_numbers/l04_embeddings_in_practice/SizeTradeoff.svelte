@@ -143,6 +143,9 @@
         <h4>
           Rank of the right paragraph <span>
             examples from the {file.task.questions.toLocaleString('en-US')} questions
+            <span class="on-phone">
+              One box per question. “> 10” means the paragraph was not among the ten best.
+            </span>
           </span>
         </h4>
         <ol>
@@ -258,6 +261,9 @@
     font-weight: 400;
     color: var(--text-3);
   }
+  h4 .on-phone {
+    display: none;
+  }
   ol {
     display: flex;
     flex-direction: column;
@@ -302,6 +308,9 @@
     }
     .question {
       display: none;
+    }
+    h4 .on-phone {
+      display: block;
     }
   }
 </style>

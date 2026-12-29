@@ -34,20 +34,32 @@ Expected output of `evaluation`:
   [antonyms] 'The opposite of hot is' -> [' after', ' weak', ' pull', ' cold'] (answer: ' cold')
   [categories] 'A sparrow is a kind of' -> [' fish', ' bird', ' vehicle', ' insect'] (answer: ' bird')
   [agreement] 'The manager near the farmers' -> [' is', ' are'] (answer: ' is')
-  [arithmetic] '5 + 4 =' -> [' 9', ' 11', ' 7', ' 8'] (answer: ' 9')
+  [arithmetic] '9 + 7 =' -> [' 17', ' 16', ' 14', ' 15'] (answer: ' 16')
 
 blind guessing scores 30.0%
 
 model          accuracy    95% interval    ECE   capitals  antonyms  categories  agreement  arithmetic
-GPT-2 small       79.5%   73.5% -  85.0%  0.086        85%       92%         98%       100%         22%
-SmolLM2 135M      81.5%   76.0% -  87.0%  0.076        90%       98%         92%        98%         30%
-SmolLM2 360M      88.5%   84.0% -  92.5%  0.026       100%       98%         95%       100%         50%
-Qwen3 0.6B        96.0%   93.0% -  98.5%  0.044        95%      100%        100%        85%        100%
+GPT-2 small       80.0%   74.5% -  85.5%  0.079        85%       92%         98%        98%         28%
+SmolLM2 135M      78.0%   72.0% -  83.5%  0.087        90%       98%         92%        95%         15%
+SmolLM2 360M      86.0%   81.0% -  90.5%  0.025       100%       98%         95%        98%         40%
+Qwen3 0.6B        95.0%   92.0% -  98.0%  0.046        95%      100%        100%        82%         98%
 
 Is each model better than the one above it? (paired bootstrap on the same questions)
-  smollm2-135m vs gpt2: +2.0% (95% interval -3.5% to +7.5%), better in 74% of resamples
-  smollm2-360m vs smollm2-135m: +7.0% (95% interval +2.5% to +11.5%), better in 100% of resamples
-  qwen3-0.6b vs smollm2-360m: +7.5% (95% interval +2.0% to +13.0%), better in 100% of resamples
+  smollm2-135m vs gpt2: -2.0% (95% interval -7.0% to +3.0%), better in 19% of resamples
+  smollm2-360m vs smollm2-135m: +8.0% (95% interval +4.0% to +12.5%), better in 100% of resamples
+  qwen3-0.6b vs smollm2-360m: +9.0% (95% interval +3.5% to +14.5%), better in 100% of resamples
+
+The same exam, with each option's log-probability divided by its number of tokens:
+  GPT-2 small    80.0% -> 68.5%
+  SmolLM2 135M   78.0% -> 77.5%
+  SmolLM2 360M   86.0% -> 86.0%
+  Qwen3 0.6B     95.0% -> 95.0%
+
+GPT-2 on 'The capital of Switzerland is': probability, and share among the options
+   Geneva   0.03%    4%
+   Bern     0.03%    5%
+   Zurich   0.55%   88%
+   Basel    0.01%    2%
 ```
 
 The page's intervals can differ by half a point: the export draws its resamples in another order.
@@ -90,13 +102,18 @@ $$
 \mathrm{ECE} = \sum_b \frac{n_b}{n} \, \lvert \mathrm{accuracy}_b - \mathrm{confidence}_b \rvert
 $$
 
+The scoring rule matters as much as the questions. Adding log-probabilities penalizes long options.
+Dividing by the number of tokens can overcorrect: the later pieces of a long name like Novosibirsk are
+easy to predict, and GPT-2 falls from 80% to 68.5%, all of it in the capitals.
+
 Two limits. The questions are simple and written for this lesson, so the scores are not comparable
 with public benchmarks. And log-likelihood scoring compares options the model did not write, which
 is not the same as asking it to answer in free text.
 
 ## Go deeper
 
-- Evan Miller, _Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations_
-  (2024), [arXiv:2411.00640](https://arxiv.org/abs/2411.00640).
-- Chuan Guo and others, _On Calibration of Modern Neural Networks_ (2017),
-  [arXiv:1706.04599](https://arxiv.org/abs/1706.04599).
+- Evan Miller, _Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations_ (2024), [arXiv:2411.00640](https://arxiv.org/abs/2411.00640). Intervals, paired comparisons and how many questions you need.
+- Lianmin Zheng and others, _Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena_ (2023), [arXiv:2306.05685](https://arxiv.org/abs/2306.05685). How well model judges agree with people, and their biases.
+- Chuan Guo and others, _On Calibration of Modern Neural Networks_ (2017), [arXiv:1706.04599](https://arxiv.org/abs/1706.04599). The reliability diagram, and a one-parameter fix.
+- Adam Tauman Kalai and others, _Why Language Models Hallucinate_ (2025), [arXiv:2509.04664](https://arxiv.org/abs/2509.04664). The argument that exams which reward guessing produce models that guess.
+- EleutherAI, _lm-evaluation-harness_, [github.com/EleutherAI/lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). The tool behind many published scores.

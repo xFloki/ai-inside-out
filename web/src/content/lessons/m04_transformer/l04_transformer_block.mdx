@@ -120,6 +120,16 @@ The model gives its final answer, and it is less sure than it was at block 10.
 
 The analogy is exact about the rule: every part only adds. It stops being true in two places. An editor can cancel earlier text by adding its opposite, so an addition can also remove. And the document has a fixed width, 768 numbers in GPT-2 small, so everything the model knows about a token has to share that space.
 
+Here is the rule on a stream of only two numbers, made up for illustration:
+
+| Who writes | Adds      | Stream after |
+| ---------- | --------- | ------------ |
+| embedding  |           | $[2, 1]$     |
+| attention  | $[0, 3]$  | $[2, 4]$     |
+| MLP        | $[-2, 1]$ | $[0, 5]$     |
+
+Attention wrote into the second number and left the first alone. The MLP added −2 to the first and so canceled what the embedding had put there.
+
 ## Inside
 
 A block has two sublayers. Each reads a normalized copy of the stream and adds its output to the stream:
@@ -182,6 +192,10 @@ Attention gathers information at a token. The MLP is where the token gets to com
 <Fragment slot="visual">
   <Formula
     tex={String.raw`\begin{aligned} \kvector{\mathbf{a}} &= \mathrm{GELU}(\kparam{W_1} \kvector{\mathbf{h}} + \kparam{\mathbf{b}_1}) \\ \mathrm{MLP}(\kvector{\mathbf{h}}) &= \kparam{W_2} \kvector{\mathbf{a}} + \kparam{\mathbf{b}_2} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'the normalized vector it reads' },
+      { kind: 'vector', symbol: String.raw`\mathbf{a}`, text: 'the wide layer in the middle' },
+    ]}
   />
   <Sketch viewBox="0 0 400 130" alt="A vector of 768 numbers widens to 3,072 and narrows back to 768">
     <path class="t-param" d="M52 48 170 12V108L52 72ZM218 12 336 48V72L218 108Z" />
@@ -198,7 +212,7 @@ During training, gradients reach the first block through a chain of plain additi
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="One straight line runs past three blocks from end to end; each block branches off and adds back">
     <path class="s-vector" style="stroke-width: 6" d="M10 90H390" />
-    <path class="t-param" d="M50 20h60v34h-60zM170 20h60v34h-60zM290 20h60v34h-60z" />
+    <path class="fill-paper ink" d="M50 20h60v34h-60zM170 20h60v34h-60zM290 20h60v34h-60z" />
     <path class="ink" d="M60 86V58M100 58V86M180 86V58M220 58V86M300 86V58M340 58V86" />
     <path class="s-grad" data-draw="stroke" pathLength="1" d="M390 106H12M20 100 12 106 20 112" />
   </Sketch>
@@ -309,7 +323,7 @@ In this design, called pre-norm, LayerNorm is applied to the copy that a sublaye
   <Sketch viewBox="0 0 400 120" alt="Pre-norm: the normalization sits on the branch. Post-norm: it sits on the stream itself">
     <path class="s-vector" style="stroke-width: 5" d="M16 84H180M220 84H384" />
     <path class="ink" d="M50 82V28H140V82M254 82V28H314V82" />
-    <path class="f-param" d="M38 44h24v18h-24z" /><path class="f-param" data-draw="fade" d="M338 75h24v18h-24z" />
+    <path class="fill-paper ink-3" d="M38 44h24v18h-24z" /><path class="fill-paper ink-3" data-draw="fade" d="M338 75h24v18h-24z" />
     <text x="98" y="114" text-anchor="middle">pre-norm</text><text x="302" y="114" text-anchor="middle">post-norm</text>
   <text x="70" y="58">norm</text><text x="350" y="64" text-anchor="middle">norm</text>
   </Sketch>
@@ -330,7 +344,7 @@ The guesses under the river are what the final read-out makes of an unfinished s
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="A stream cut at block 3 and sent straight to the read-out, skipping the blocks after it">
-    <path class="t-param" d="M20 30h34v44h-34zM64 30h34v44h-34zM108 30h34v44h-34z" /><path class="ink-3 dashed" d="M152 30h34v44h-34zM196 30h34v44h-34zM240 30h34v44h-34z" />
+    <path class="fill-paper ink" d="M20 30h34v44h-34zM64 30h34v44h-34zM108 30h34v44h-34z" /><path class="ink-3 dashed" d="M152 30h34v44h-34zM196 30h34v44h-34zM240 30h34v44h-34z" />
     <path class="ink" data-draw="fade" d="M125 80C140 112 280 112 312 66" />
     <path class="f-prob" d="M306 28h16v32h-16zM328 42h16v18h-16zM350 48h16v12h-16z" />
   </Sketch>
@@ -341,7 +355,7 @@ The guesses under the river are what the final read-out makes of an unfinished s
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 120" alt="A complete stack of decoder blocks, with no encoder next to it: tokens go in below, the next token comes out on top">
-    <path class="f-param" d="M150 32h100v14h-100zM150 52h100v14h-100zM150 72h100v14h-100z" />
+    <path class="fill-paper ink" d="M150 32h100v14h-100zM150 52h100v14h-100zM150 72h100v14h-100z" />
     <path class="ink" data-draw="fade" d="M200 114V92M194 100 200 92 206 100M200 26V6M194 14 200 6 206 14" />
     <text x="190" y="110" text-anchor="end">tokens in</text><text x="212" y="18">next token</text>
   </Sketch>

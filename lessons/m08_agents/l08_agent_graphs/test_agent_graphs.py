@@ -13,6 +13,7 @@ from lessons.m08_agents.l08_agent_graphs.graph import END, Checkpoint, Graph, ed
 from lessons.m08_agents.l08_agent_graphs.refunds import (
     EDGES,
     MAX_DRAFTS,
+    ORDERS,
     Payments,
     build,
     initial,
@@ -51,7 +52,7 @@ def test_two_writes_to_one_key_need_a_reducer():
 
 def test_parallel_branches_meet_once():
     result = run_ticket("lamp")
-    assert ("policy", "history") in path(result)
+    assert any({"policy", "history"} <= set(step) for step in path(result))
     assert path(result).count(("decide",)) == 1
 
 
@@ -151,3 +152,9 @@ def test_export_is_reproducible(tmp_data_dir):
     export.main()
     assert read_json(export.LESSON, "runs") == first
     assert len(first["data"]["runs"] if "data" in first else first["runs"]) == 8
+
+
+def test_a_late_order_goes_to_a_person(monkeypatch):
+    """`decide` reads the notes: a small refund that comes too late is not automatic."""
+    monkeypatch.setitem(ORDERS["A17"], "days", 900)
+    assert run_ticket("lamp").history[-1].due == ("approve",)

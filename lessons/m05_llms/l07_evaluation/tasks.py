@@ -139,7 +139,10 @@ def build_benchmark(seed: int = SEED) -> list[Question]:
             questions.append(
                 _question(rng, "categories", f"A {member} is a kind of", category, wrong)
             )
-    for k in range(40):
+    # Every question is asked once: a repeated question adds to the count, not to the evidence.
+    asked = set()
+    while len(asked) < 40:
+        k = len(asked)
         # The subject and the noun right before the verb disagree in number, so a model
         # that only looks at the last noun gets every one of these wrong.
         subject, other = (NOUNS[i] for i in rng.choice(len(NOUNS), size=2, replace=False))
@@ -148,9 +151,13 @@ def build_benchmark(seed: int = SEED) -> list[Question]:
             prompt, right, wrong = f"The {subject} {preposition} the {other}s", "is", ["are"]
         else:
             prompt, right, wrong = f"The {subject}s {preposition} the {other}", "are", ["is"]
+        if prompt in asked:
+            continue
+        asked.add(prompt)
         questions.append(_question(rng, "agreement", prompt, right, wrong))
-    for _ in range(40):
-        a, b = (int(x) for x in rng.integers(2, 10, size=2))
+    pairs = [(a, b) for a in range(2, 10) for b in range(2, 10)]
+    for pick in rng.choice(len(pairs), size=40, replace=False):
+        a, b = pairs[pick]
         near = [a + b + d for d in (-2, -1, 1, 2, 10)]
         wrong = [str(near[i]) for i in rng.choice(len(near), size=3, replace=False)]
         questions.append(_question(rng, "arithmetic", f"{a} + {b} =", str(a + b), wrong))

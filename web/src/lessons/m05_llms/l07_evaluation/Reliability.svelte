@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Segmented, Readout, Legend, ElementSize } from '@kit';
+  import { Piece, Segmented, Readout, Legend, ElementSize, Tooltip } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
   import { LESSON, type Results } from './evals';
@@ -19,6 +19,8 @@
   });
 
   const summary = $derived(results?.summary[model]);
+  let hovered = $state<number | null>(null);
+  const tip = $derived(hovered === null ? null : summary?.bins[hovered]);
   const box = new ElementSize(600, 280);
   const H = 280;
   const PAD = { left: 44, right: 8, top: 14, bottom: 44 };
@@ -38,7 +40,7 @@
   onreset={() => (model = 'gpt2')}
 >
   {#if summary}
-    <div use:box.observe>
+    <div class="chart" use:box.observe>
       <svg
         width={box.width}
         height={H}
@@ -55,7 +57,7 @@
           <line class="grid" x1={x(0)} x2={x(1)} y1={y(t)} y2={y(t)} />
           <text class="tick" x={PAD.left - 6} y={y(t) + 4} text-anchor="end">{fmtPct(t, 0)}</text>
         {/each}
-        {#each summary.bins as b (b.low)}
+        {#each summary.bins as b, i (b.low)}
           <text class="tick" x={x((b.low + b.high) / 2)} y={H - 26} text-anchor="middle">
             {Math.round(b.low * 100)}–{Math.round(b.high * 100)}%
           </text>
@@ -75,9 +77,24 @@
               y1={y(b.confidence)}
               y2={y(b.confidence)}
             />
-            <text class="count" x={x((b.low + b.high) / 2)} y={y(0) - 8} text-anchor="middle">
+            <text
+              class="count"
+              x={x((b.low + b.high) / 2)}
+              y={y(b.accuracy) > y(0) - 22 ? y(b.accuracy) - 6 : y(0) - 8}
+              text-anchor="middle"
+            >
               {b.count}
             </text>
+            <rect
+              class="hit"
+              role="presentation"
+              x={x(b.low)}
+              y={PAD.top}
+              width={x(b.high) - x(b.low)}
+              height={y(0) - PAD.top}
+              onpointerenter={() => (hovered = i)}
+              onpointerleave={() => (hovered = null)}
+            />
           {:else}
             <text class="tick" x={x((b.low + b.high) / 2)} y={y(0) - 8} text-anchor="middle">
               0
@@ -86,6 +103,17 @@
         {/each}
         <text class="tick" x={x(0.5)} y={H - 6} text-anchor="middle">confidence in the answer</text>
       </svg>
+      <Tooltip
+        x={tip ? x((tip.low + tip.high) / 2) : 0}
+        y={tip ? y(tip.accuracy ?? 0) : 0}
+        visible={tip !== null && tip !== undefined}
+        bound={box.width}
+      >
+        {#if tip}
+          right {fmtPct(tip.accuracy ?? 0, 0)}, claimed {fmtPct(tip.confidence ?? 0, 0)}, {tip.count}
+          answers
+        {/if}
+      </Tooltip>
     </div>
     <Legend
       items={[
@@ -115,8 +143,15 @@
 </Piece>
 
 <style>
+  .chart {
+    position: relative;
+  }
+  .hit {
+    fill: transparent;
+  }
   svg {
     display: block;
+    margin-bottom: var(--sp-3);
   }
   text {
     font-family: var(--font-mono);
@@ -137,8 +172,8 @@
     fill: color-mix(in oklab, var(--c-prob) 40%, var(--surface));
   }
   .claimed {
-    stroke: var(--text);
-    stroke-width: 2;
+    stroke: var(--c-neutral);
+    stroke-width: 3;
     stroke-dasharray: 5 4;
   }
   .note {
