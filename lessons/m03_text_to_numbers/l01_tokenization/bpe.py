@@ -128,7 +128,7 @@ class BPETokenizer:
 def show(token: bytes) -> str:
     """A token as readable text: spaces become ·, unprintable bytes become \\x.. escapes."""
     text = token.decode("utf-8", errors="backslashreplace")
-    return text.replace(" ", "·").replace("\n", "⏎")
+    return text.replace(" ", "·").replace("\n", "↵").replace("\t", "⇥")
 
 
 def main() -> None:

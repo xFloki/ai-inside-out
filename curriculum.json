@@ -327,6 +327,14 @@
           "block": "B06",
           "star": false,
           "summary": "Function calling as a loop of structured messages."
+        },
+        {
+          "id": "m06_working_with_llms/l05_prompting_claude",
+          "title": "Prompting Claude",
+          "order": 5,
+          "block": "B11",
+          "star": false,
+          "summary": "Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing."
         }
       ]
     },
@@ -445,6 +453,22 @@
           "block": "B14",
           "star": true,
           "summary": "Prompt injection, sandboxing, permissions, human approval and evaluating agents."
+        },
+        {
+          "id": "m08_agents/l08_agent_graphs",
+          "title": "Agent graphs",
+          "order": 8,
+          "block": "B14",
+          "star": true,
+          "summary": "Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints."
+        },
+        {
+          "id": "m08_agents/l09_harness_and_loops",
+          "title": "Harnesses and loops",
+          "order": 9,
+          "block": "B14",
+          "star": false,
+          "summary": "The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better."
         }
       ]
     },

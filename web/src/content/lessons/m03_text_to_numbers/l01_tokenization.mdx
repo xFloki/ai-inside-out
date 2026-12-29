@@ -1,0 +1,247 @@
+---
+title: Tokenization
+summary: A model never sees letters. Watch a tokenizer learn its vocabulary by merging the most frequent pairs, then run GPT-2's real one on your own text.
+module: m03_text_to_numbers
+order: 1
+block: B02
+level: core
+prerequisites: []
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import BpeTraining from '@lessons/m03_text_to_numbers/l01_tokenization/BpeTraining.svelte';
+import TokenizerPlayground from '@lessons/m03_text_to_numbers/l01_tokenization/TokenizerPlayground.svelte';
+import CompressionCurve from '@lessons/m03_text_to_numbers/l01_tokenization/CompressionCurve.svelte';
+import TokenizerComparison from '@lessons/m03_text_to_numbers/l01_tokenization/TokenizerComparison.svelte';
+import LanguageCost from '@lessons/m03_text_to_numbers/l01_tokenization/LanguageCost.svelte';
+
+A language model computes with numbers, so every text has to be cut into pieces that each get a
+number. Which pieces? There are too many words to list them all, and single letters make every
+text very long. How can about 50,000 pieces cover anything anyone will ever type, including words
+nobody has written yet? Press play and watch four words sort it out.
+
+<BpeTraining client:load />
+
+## The idea in one sentence
+
+A tokenizer starts from single bytes and keeps gluing the most frequent pair of neighbors into a
+new token, so common words become one token and everything else is spelled from smaller pieces.
+
+## Intuition
+
+A <Term id="token" /> is one piece of text that the model treats as a unit, and a
+
+<Term id="tokenizer" /> is the program that cuts text into tokens and gives each one a number, its
+id. The list of all tokens it knows is its <Term id="vocabulary" />.
+
+Take the text in the piece above: "low" 5 times, "lower" 2 times, "newest" 6 times and "widest" 3
+times. Start with one token per letter and count every pair of neighbors:
+
+| Pair    | Where it occurs               | Count |
+| ------- | ----------------------------- | ----- |
+| `e` `s` | 6 × "newest" and 3 × "widest" | 9     |
+| `s` `t` | 6 × "newest" and 3 × "widest" | 9     |
+| `w` `e` | 2 × "lower" and 6 × "newest"  | 8     |
+| `l` `o` | 5 × "low" and 2 × "lower"     | 7     |
+
+`e` `s` wins (it was seen before `s` `t`), so every `e` `s` becomes one new token, `es`. Count
+again: now `es` `t` is on top with 9, and it becomes `est`. Two more merges give `lo` and then
+`low`. After 4 merges the 94 tokens of the text are down to 62, and the most common word is a
+single token.
+
+Now give this tiny tokenizer a word it never saw, "lowest". It has no token for the whole word,
+but it has `low` and `est`, so the word comes out as 2 tokens. That is the answer to the question
+at the top: a new word is not unknown, it is spelled with pieces of old ones.
+
+The two simpler ways of cutting text both fail somewhere. Try them here.
+
+<TokenizerPlayground client:visible />
+
+One token per character needs a small vocabulary but turns "antidisestablishmentarianism" into 28
+tokens. One token per word is short, but the vocabulary never ends, and a typo such as "tokenzier"
+has no id at all. Merged pieces sit in between.
+
+## Inside
+
+The method is called byte-pair encoding, <Term id="bpe" />. It has a training part, which runs
+once, and an encoding part, which runs on every text you send to a model.
+
+**1. Start from bytes.** A computer stores text as bytes, numbers from 0 to 255, using the UTF-8
+standard. "a" is 1 byte, "é" is 2, "😀" is 4. Starting from the 256 possible bytes means every
+text can be encoded, in any language, before a single merge is learned.
+
+**2. Cut into chunks.** The text is first split into word-like chunks, each with its leading
+space: "the low tide" becomes `the`, `·low`, `·tide` (the dot stands for a space). Merges never
+cross a chunk border. This is why `low` and `·low` are different tokens.
+
+**3. Count pairs and merge the winner.** With $\text{count}(a, b)$ the number of times token $a$
+is directly followed by token $b$ in the training text, merge number $i$ glues the pair
+
+$$
+(a^\ast, b^\ast) = \arg\max_{(a,\,b)} \text{count}(a, b)
+$$
+
+into a new token with id $256 + i$. Repeat $M$ times and the vocabulary has $256 + M$ tokens. The
+only thing training produces is the ordered list of merges.
+
+<CompressionCurve client:visible />
+
+On Tiny Shakespeare, a 1,115,394-character file of plays, the first merges are `·t`, `he`, `·a`
+and `ou`. After 1,000 merges the text is 435,676 tokens, 2.56 characters per token, and the last
+merges are names such as `·BOLINGBROKE`. Each merge buys less than the one before.
+
+**4. Encode by replaying the merges.** To tokenize new text, split it into chunks and bytes, then
+apply the merges in the order they were learned: the earliest-learned pair that is present goes
+first. Encoding never counts anything. It follows the list.
+
+**5. Decode by joining bytes.** Each id stands for a fixed sequence of bytes. Concatenate them and
+read the result as UTF-8.
+
+GPT-2's tokenizer is this algorithm with 50,000 merges learned from English web text, plus one
+special end-of-text token: 50,257 ids. The "GPT-2" setting of the playground runs the lesson's own
+encoder on the merge list OpenAI published, and the export script refuses to write the data unless
+the ids match the real tokenizer on every test sentence.
+
+Other models differ in the training text and in details. BERT's WordPiece lowercases the text and
+marks pieces inside a word with `##`. Qwen3, a 2025 model family, uses BPE with 151,669 tokens
+learned from text in many languages.
+
+<TokenizerComparison client:visible />
+
+What the merges were learned from decides what is cheap. The same sentence, Article 1 of the
+Universal Declaration of Human Rights, takes 33 tokens in English with both GPT-2 and Qwen3. In
+Russian it takes 172 tokens with GPT-2 and 49 with Qwen3.
+
+<LanguageCost client:visible />
+
+## Code
+
+Training is three small functions. Look at `train_bpe`: the loop body is count, pick the maximum,
+merge, and the result is only the list of merges.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l01_tokenization/bpe.py"
+  region="train"
+  title="Learn the merges"
+/>
+
+Encoding replays that list. Notice `min(..., key=rank)` in `encode_chunk`: among the pairs
+present, the one learned earliest is applied first, and the loop stops when no learned pair is
+left.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l01_tokenization/bpe.py"
+  region="tokenizer"
+  title="Encode and decode"
+/>
+
+**With real libraries.** Nobody trains or runs BPE in plain Python in production. The `tokenizers`
+library does the same job in Rust, and loading the tokenizer of a published model is one line.
+
+<CodeFromRepo
+  file="lessons/m03_text_to_numbers/l01_tokenization/compare.py"
+  region="library"
+  title="The tokenizer of any model on the Hugging Face Hub"
+/>
+
+## Pitfalls
+
+- **Counting words or characters when the limit is in tokens.** A model's
+  <Term id="context-window" /> and its price are measured in tokens. GPT-2 averages about 3.3
+  characters per token on Shakespeare, but under 1 on the Russian sentence above. Count with the
+  model's own tokenizer.
+- **Thinking a token is a word.** `hello`, `·Hello` and `·HELLO` are different tokens with
+  unrelated ids. A leading space, a capital letter or a typo changes the pieces.
+- **Expecting the model to see letters or digits.** GPT-2 reads "3.14159" as `3`, `.`, `14`,
+  `159`. Spelling, counting letters and arithmetic are harder for a model than they look, because
+  the pieces hide the characters.
+- **Mixing tokenizers.** Ids only mean something to the model that was trained with them. Text
+  encoded with one tokenizer and fed to another model is noise.
+- **Decoding one token at a time.** A token can hold part of a character: "😀" is 4 bytes that may
+  sit in different tokens. Join the bytes of all tokens first, then decode.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m03-l01-q1"
+  question="In the first piece, choose Four words and step to merge 5. Which token does it create?"
+  options={['`low`', '`·low`', '`lowe`', '`·new`']}
+  answer={1}
+  explain="Merge 5 glues the space and `low`, because that pair occurs 6 times: every `low` and `lower` except the very first word, which has no space before it."
+  explanations={[
+    '`low` already exists: merge 4 made it from `lo` and `w`.',
+    '',
+    'The pair `low` + `e` occurs only twice, in the two copies of lower. Several pairs occur 6 times.',
+    '`·new` is built later, at merge 8, one letter at a time.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m03-l01-q2"
+  question="In the playground, keep the starting sentence, choose Our BPE and drag the merges to 0. How many tokens are left, and why?"
+  options={[
+    '38, one for each byte of the sentence',
+    '7, one for each word and the period',
+    '8, the same as GPT-2',
+    '256, the size of the vocabulary',
+  ]}
+  answer={0}
+  explain="Without merges every byte is its own token, and this sentence is 38 bytes long. Every merge you add back can only make the list shorter."
+  explanations={[
+    '',
+    'That is the word tokenizer. BPE without merges knows nothing about words.',
+    'GPT-2 gets to 8 tokens with 50,000 merges. With 0 merges nothing is glued.',
+    '256 is how many different tokens exist with 0 merges, not how many this sentence uses.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m03-l01-q3"
+  question="A byte-level BPE tokenizer trained only on English text receives the Spanish word pingüino. What happens?"
+  options={[
+    'It returns a special unknown token',
+    'It raises an error, because ü is not in its vocabulary',
+    'It uses the pieces it has and falls back to single bytes for the rest',
+    'It drops the ü and encodes pinguino',
+  ]}
+  answer={2}
+  explain="All 256 bytes are in the vocabulary from the start, so any text can be encoded. The price is more tokens: the ü becomes 2 byte tokens in our Shakespeare tokenizer."
+  explanations={[
+    'Word tokenizers and WordPiece need an unknown token. Byte-level BPE does not have one.',
+    'ü is 2 bytes in UTF-8, and every byte is a token.',
+    '',
+    'A tokenizer never changes the text: decoding the ids must give back exactly what went in.',
+  ]}
+/>
+
+<Exercise title="Predict the merges" difficulty="practice">
+
+In the first piece, choose Your text and type `aaaa aaaa`. Before you press play, write down which
+merges you expect and how many tokens each one removes. Then check. The pair `a` `a` is counted 6
+times, yet the first merge removes only 4 tokens. Why?
+
+</Exercise>
+
+<Exercise title="Train on your own file" difficulty="stretch">
+
+Call `train_bpe` from `bpe.py` on a text file of your own with 500 merges and print the last 20
+merges. What do they tell you about the file? Then encode a paragraph from a different kind of
+text and compare the characters per token.
+
+</Exercise>
+
+## Go deeper
+
+- Sennrich, Haddow and Birch, _Neural Machine Translation of Rare Words with Subword Units_
+  (2016), [arXiv:1508.07909](https://arxiv.org/abs/1508.07909). The paper that brought BPE to
+  language models. Its Algorithm 1 is the training loop of this page as a short Python listing.
+- Radford et al., _Language Models are Unsupervised Multitask Learners_ (2019). The GPT-2 paper.
+  Section 2.2 explains why it works on bytes instead of Unicode characters.
+- Andrej Karpathy, [minbpe](https://github.com/karpathy/minbpe). A compact BPE with exercises,
+  including how to reproduce the GPT-4 tokenizer.

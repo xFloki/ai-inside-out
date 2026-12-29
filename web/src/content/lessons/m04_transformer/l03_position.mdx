@@ -1,30 +1,249 @@
 ---
 title: Position
-summary: Attention cannot tell word order on its own. Three ways to give it one, from sine waves to rotations.
+summary: Attention cannot tell "dog bites man" from "man bites dog". Three ways to give it word order, from clock hands made of sine waves to rotating the queries and keys.
 module: m04_transformer
 order: 3
 block: B03
 level: core
 prerequisites: [m04_transformer/l02_self_attention]
-status: draft
+status: ready
 updated: 2026-12-29
 ---
 
+import { Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
 import SinusoidalClocks from '@lessons/m04_transformer/l03_position/SinusoidalClocks.svelte';
 import PositionExperiment from '@lessons/m04_transformer/l03_position/PositionExperiment.svelte';
 import LearnedPositions from '@lessons/m04_transformer/l03_position/LearnedPositions.svelte';
 import RopeRotation from '@lessons/m04_transformer/l03_position/RopeRotation.svelte';
 
-Draft.
+"Dog bites man" and "man bites dog" are made of the same three tokens. To the attention layer of
+the [last lesson](../self-attention/) they are the same input, because nothing in it looks at where
+a token stands. So how does a transformer know which one bit the other? It stamps every token with
+its position. Below is the stamp that the first transformer used. Press play.
 
 <SinusoidalClocks client:visible />
 
 ## The idea in one sentence
 
-Draft.
+Attention treats its input as an unordered set, so the model has to be told where each token
+stands, by adding a position vector to the token or by rotating its queries and keys.
 
-<RopeRotation client:visible />
+## Intuition
+
+First, check the claim. Run one attention head on a few tokens, then shuffle all the tokens except
+the first and run it again. The output for the first token changes by exactly 0.000000. Each score
+depends on one query and one key, and softmax and the weighted sum do not care about the order of
+their terms. Attention sees a bag of tokens.
+
+Does that matter? Train four copies of a small attention model on a task that is all about order:
+for every token, output the token just before it.
 
 <PositionExperiment client:visible />
 
+The model without position information stops at 23%. It knows which tokens are in the sequence, so
+it beats the 6% of a blind guess among 16 tokens, but it cannot know which of them came just
+before. The three models that are told the position all reach 100%.
+
+Now, how do you tell a model a position? The first thing that comes to mind is to append the number
+itself: 0, 1, 2, and so on. That number grows without limit, and at position 1,000 it would drown
+the token it belongs to. A clock has a better answer. One hand alone is ambiguous: the second hand
+shows the same thing every minute. Three hands turning at different speeds name every second of
+half a day, and no hand ever leaves the dial. The scene at the top uses 16 hands and draws the first 8. With
+only 4 hands the stamp for position 1 is
+
+$$
+[\,0.84,\ 0.54,\ \ 0.10,\ 1.00,\ \ 0.01,\ 1.00,\ \ 0.001,\ 1.00\,]
+$$
+
+Each pair is a hand: how far it reaches sideways and how far up. The first hand has turned by 1
+radian, the second by 0.1, the third by 0.01, the fourth by 0.001.
+
+## Inside
+
+There are three ways to do it in use. They differ in what is stored and where the position enters.
+
+### Sinusoidal: a fixed table that is added
+
+For position $t$ and pair $i$, the original transformer computes two numbers:
+
+$$
+p_{t,\,2i} = \sin(t\,\omega_i) \qquad p_{t,\,2i+1} = \cos(t\,\omega_i) \qquad \omega_i = 10000^{-2i/d_\text{model}}
+$$
+
+$\omega_i$ is the speed of hand $i$ in radians per position. The first hand turns once every 6.28
+positions and each next one is slower. Row $t$ of this table is added to the
+
+<Term id="embedding">embedding</Term> of the token at position $t$, before the first layer:
+
+$$
+\mathbf{x}_t = \mathbf{e}_t + \mathbf{p}_t
+$$
+
+"dog" at position 0 and "dog" at position 2 are now different vectors, so the two sentences from
+the top are no longer the same bag. The table has no <Term id="parameter">parameters</Term> and can
+be computed for any length. It also has a useful shape: moving $k$ positions forward turns every
+hand by a fixed angle, $k\,\omega_i$, wherever you start. A head can learn to look "3 tokens back"
+with one rule for the whole sequence.
+
+### Learned: a table that is trained
+
+GPT-2 does the simplest thing possible. Its position table is a matrix of parameters with 1,024
+rows and 768 columns, filled with small random numbers at the start and trained like everything
+else. Row $t$ is added to the token, as before. Nobody told this table that position 20 is next to
+position 21. This is what it looked like after training:
+
 <LearnedPositions client:visible />
+
+Neighbors ended up nearly identical: positions 20 and 21 have a cosine similarity of 0.999.
+Positions 20 and 60 are down to 0.60. The model has learned a smooth notion of distance from text
+alone. Position 0 is an outlier, unlike any other row, because the first token of a text is a
+special place. The price of a table is its last row: this model has no vector for position 1,024,
+so it cannot read longer inputs.
+
+### RoPE: rotate the queries and keys
+
+Both tables give each token an absolute address. What attention usually needs is relative: how far
+apart are these two tokens? Rotary position embedding (RoPE) builds that into the score. It adds
+nothing to the embeddings. Inside every head, it takes the query of the token at position $m$,
+splits it into pairs of numbers, and rotates pair $i$ by the angle $m\,\omega_i$. Keys get the same
+treatment with their own position $n$. Values are left alone.
+
+The dot product of two arrows depends on their lengths and on the angle between them. Rotating
+both by the same amount changes neither. So after the rotation, pair $i$ contributes a term that
+depends on the angle $(m - n)\,\omega_i$, and the score depends on the two positions only through
+their distance $m - n$.
+
+<RopeRotation client:visible />
+
+In the code of this lesson, a query at position 3 and a key at position 1 score −7.8627. Move them
+to positions 10 and 8, or 100 and 98, and the score is −7.8627 again. RoPE has no parameters and no
+last row, and it is applied in every layer instead of once at the input. Llama models, among many
+others, use it.
+
+## Code
+
+The sinusoidal table is five lines. Look for the two slices that fill even and odd columns: they
+are the two coordinates of each hand.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l03_position/position.py"
+  region="sinusoidal"
+  title="The sinusoidal table"
+/>
+
+RoPE is a plain 2D rotation, pair by pair. It takes queries or keys and returns the same shape.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l03_position/position.py"
+  region="rope"
+  title="RoPE from scratch"
+/>
+
+**With real libraries.** This is the PyTorch model from the experiment above. Read `forward` for
+the difference that matters: sinusoidal and learned positions are added to `x` once, and RoPE is
+applied to `q` and `k` inside the attention.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l03_position/experiment.py"
+  region="model"
+  title="One model, four ways to handle position"
+/>
+
+## Pitfalls
+
+- **Reading 23% as chance.** Chance is 1 in 16, about 6%. The model without positions does better
+  because it sees which tokens are present. What it lacks is their order, and no amount of training
+  fixes that.
+- **Rotating the values.** RoPE turns queries and keys, the two vectors that are compared. Rotating
+  values as well would scramble what a token hands over.
+- **Giving sine and cosine different speeds.** The two numbers of a pair must share one $\omega_i$,
+  or they no longer describe one hand, and a shift is no longer a rotation.
+- **Feeding a learned table a longer input.** Position 1,024 of GPT-2 is an index error, not a
+  slightly worse guess. Sinusoidal positions and RoPE can be computed for any length, but a model
+  still gets worse on lengths it never saw in training.
+- **Concatenating the position.** Position vectors are added to the token, not glued on. That works
+  because the model has hundreds of dimensions and learns to keep the two signals apart.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="position-clock-wrap"
+  question="In the scene at the top, compare position 0 with position 44. The first hand looks the same in both. Why is that not a problem?"
+  options={[
+    'The slower hands are in different places, so the two rows still differ',
+    'Positions 0 and 44 are meant to share one stamp',
+    'The model ignores the first hand',
+    'It is a problem, which is why this scheme was abandoned',
+  ]}
+  answer={0}
+  explain="The first hand turns once every 6.28 positions, so after 7 turns, at position 44, it is back where it started. The second hand needs 11 positions for a turn and the third 20, and at position 44 they point elsewhere. A row is the setting of all hands together."
+  explanations={[
+    '',
+    'Every position needs its own stamp. Two equal rows would make two positions indistinguishable.',
+    'Fast hands are what separates neighbors. Slow hands barely move from one position to the next.',
+    'A single hand repeating is by design. The combination of hands does not repeat within any realistic length.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="position-rope-together"
+  question="In the RoPE piece, switch on `Move both together` and drag a slider. The arrows turn. What happens to the score, and why?"
+  options={[
+    'It stays the same, because both arrows of every pair turn by the same angle',
+    'It grows with the position',
+    'It drops to 0',
+    'It flips sign every few positions',
+  ]}
+  answer={0}
+  explain="A dot product depends on the lengths of two arrows and the angle between them. Moving query and key by the same number of positions rotates both by the same amount, so the angle between them is unchanged."
+  explanations={[
+    '',
+    'RoPE has no notion of absolute position in the score. Only the distance matters.',
+    'The arrows keep their lengths, so the score cannot vanish by rotation alone.',
+    'That is what you see when you move only one of the two, so that their distance changes.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="position-which-learns-first"
+  question="In the experiment chart, drag the training step to 100. Which models have solved the task by then?"
+  options={[
+    'Only RoPE has reached 100%, sinusoidal is at about 80%',
+    'All three models with positions',
+    'Only the learned table',
+    'None of them',
+  ]}
+  answer={0}
+  explain="RoPE gets there first: the task is about a relative distance, one step back, and RoPE gives that to the score directly. The learned table is last, because it has to discover from scratch which rows are neighbors."
+  explanations={[
+    '',
+    'The learned table is still near 23% at step 100. It takes about 200 steps.',
+    'It is the slowest of the three. It starts as random numbers.',
+    'Read the values under the chart: one of them is already at 100%.',
+  ]}
+/>
+
+<Exercise title="See the bag of tokens for yourself" difficulty="warm-up">
+  Run the demo of this lesson and find the two numbers that say how much the first token's output
+  changes when the other tokens are shuffled.
+
+  <Fragment slot="hint">The command is in the lesson README, under "Run it". It runs `position.py`.</Fragment>
+  <Fragment slot="solution">
+    Without positions the change is 0.000000. With sinusoidal positions added it is 0.077: the
+    shuffled tokens now carry different stamps, so they are different vectors and the blend changes.
+    The function is `demo_bag_of_tokens` in `position.py`.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Vaswani et al., _Attention Is All You Need_ (2017),
+  [arXiv:1706.03762](https://arxiv.org/abs/1706.03762). Section 3.5 introduces the sinusoidal
+  encoding and says why the authors expected it to help with relative positions.
+- Su et al., _RoFormer: Enhanced Transformer with Rotary Position Embedding_ (2021),
+  [arXiv:2104.09864](https://arxiv.org/abs/2104.09864). The paper that introduced RoPE. It derives
+  the rotation from the requirement that the score depend only on the distance.

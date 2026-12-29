@@ -142,6 +142,7 @@ def load_gpt2():
     return model.eval(), tokenizer
 
 
+# region: trace
 def trace(model, tokenizer, text: str) -> dict:
     """Run GPT-2 on ``text`` and return its tokens, attention and next-token guesses.
 
@@ -165,6 +166,9 @@ def trace(model, tokenizer, text: str) -> dict:
             for i, p in zip(top.indices.tolist(), top.values.tolist())
         ],
     }
+
+
+# endregion
 
 
 def find_pair(tokens: list[str], source: str, target: str) -> tuple[int, int]:
