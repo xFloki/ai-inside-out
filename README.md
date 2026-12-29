@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**39 of 78 lessons** have their interactive page (5 of them passed the full review loop), and 52 have runnable code and tests. Lessons not built yet are listed as planned.
+**46 of 78 lessons** have their interactive page (14 of them passed the full review loop), and 54 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -145,12 +145,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(4/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(5/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Pretraining | Data, the next-token objective, scale and compute. | [open](https://xfloki.github.io/ai-inside-out/llms/pretraining/) | [code](lessons/m05_llms/l01_pretraining/) |
-| ◐ | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | planned | [code](lessons/m05_llms/l02_base_to_chat/) |
+| ● | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | [open](https://xfloki.github.io/ai-inside-out/llms/base-to-chat/) | [code](lessons/m05_llms/l02_base_to_chat/) |
 | ● | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | [open](https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/) | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
 | ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
 | ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
@@ -161,13 +161,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(1/5)</sub></summary>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(2/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ◐ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | [code](lessons/m06_working_with_llms/l01_prompting/) |
 | ◐ | ★ Structured output | JSON schemas and constrained decoding. | planned | [code](lessons/m06_working_with_llms/l02_structured_output/) |
-| ◐ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | draft | [code](lessons/m06_working_with_llms/l03_context_engineering/) |
+| ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l03_context_engineering/) |
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l04_tool_use/) |
 | ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
 
@@ -188,7 +188,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(5/9)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(7/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -196,8 +196,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | [open](https://xfloki.github.io/ai-inside-out/agents/mcp/) | [code](lessons/m08_agents/l02_mcp/) |
 | ● | Memory | Short and long-term memory, memory files and compaction. | [open](https://xfloki.github.io/ai-inside-out/agents/memory/) | [code](lessons/m08_agents/l03_memory/) |
 | ● | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | [open](https://xfloki.github.io/ai-inside-out/agents/patterns/) | [code](lessons/m08_agents/l04_patterns/) |
-| ◐ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | [code](lessons/m08_agents/l05_multi_agent/) |
-| ◐ | Coding agents and computer use | Coding agents, computer use and skills. | planned | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
+| ● | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | [open](https://xfloki.github.io/ai-inside-out/agents/multi-agent/) | [code](lessons/m08_agents/l05_multi_agent/) |
+| ● | Coding agents and computer use | Coding agents, computer use and skills. | [open](https://xfloki.github.io/ai-inside-out/agents/coding-and-computer-use/) | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ○ | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | planned | planned |
 | ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
@@ -205,13 +205,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(1/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(2/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Autoencoders and VAEs | Latent spaces. | [open](https://xfloki.github.io/ai-inside-out/generative-media/autoencoders-vae/) | [code](lessons/m09_generative_media/l01_autoencoders_vae/) |
 | ◐ | GANs | Generator versus discriminator, and why training is unstable. | draft | [code](lessons/m09_generative_media/l02_gans/) |
-| ◐ | ★ Diffusion | Add noise, then learn to remove it. | draft | [code](lessons/m09_generative_media/l03_diffusion/) |
+| ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
 | ◐ | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | draft | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
 | ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
 | ○ | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | planned | planned |
@@ -253,26 +253,26 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(0/5)</sub></summary>
+<details open>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(1/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | Chat with your documents | A local RAG app, end to end. | draft | [code](lessons/m13_capstones/c01_chat_with_your_documents/) |
+| ● | Chat with your documents | A local RAG app, end to end. | [open](https://xfloki.github.io/ai-inside-out/capstones/chat-with-your-documents/) | [code](lessons/m13_capstones/c01_chat_with_your_documents/) |
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
 | ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
 | ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
-| ○ | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | planned | planned |
+| ◐ | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | draft | [code](lessons/m13_capstones/c05_secret_word/) |
 
 </details>
 
 <details open>
-<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(1/5)</sub></summary>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(2/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Calling a model from Java | A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK. | [open](https://xfloki.github.io/ai-inside-out/java-ai/calling-models/) | [code](lessons/m14_java_ai/l01_calling_models/) |
-| ○ | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | planned | planned |
+| ● | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | [open](https://xfloki.github.io/ai-inside-out/java-ai/embeddings-and-rag/) | [code](lessons/m14_java_ai/l02_embeddings_and_rag/) |
 | ○ | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | planned | planned |
 | ○ | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | planned | planned |
 | ○ | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | planned | planned |

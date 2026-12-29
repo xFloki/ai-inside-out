@@ -28,7 +28,7 @@ from lessons.m04_transformer.l06_generation.tiny_gpt import TinyGPT
 
 # region: hf_pipeline
 def hf_processors(config: SamplingConfig) -> LogitsProcessorList:
-    """What ``generate`` builds from its arguments, in the order it applies them."""
+    """The list ``generate`` builds from these settings, in the order it applies them."""
     steps = LogitsProcessorList()
     if config.repetition_penalty != 1.0:
         steps.append(RepetitionPenaltyLogitsProcessor(config.repetition_penalty))

@@ -1,7 +1,7 @@
 """Record what a real language model answers, with and without retrieval.
 
 The page replays these answers; nothing on it was written by hand. For each preset
-question the model is asked twice: once *closed-book* (the bare question) and once
+question the model is asked twice: once *closed-book* (told that it answers questions about the station, but no excerpts) and once
 *with retrieval* (the prompt built by ``rag.py`` from the top chunks).
 
     uv run python -m lessons.m07_rag.l01_rag_from_scratch.record

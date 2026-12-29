@@ -6,7 +6,7 @@ order: 2
 block: B01
 level: core
 prerequisites: [m02_neural_networks/l01_neuron]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -19,8 +19,6 @@ import CircleFeatures from '@lessons/m02_neural_networks/l02_mlp/CircleFeatures.
 One neuron draws one straight line. How do you get a spiral out of straight lines?
 
 <MlpPlayground client:visible />
-
-The spiral is one click away, under Dataset.
 
 ## The idea in one sentence
 
@@ -116,8 +114,8 @@ preset is the largest of the five in the playground: 2-8-8-1, with 105 parameter
 
 ### The loss says how wrong the network is
 
-To train, you need one number that says how bad the current weights are. For a yes-or-no answer
-the usual choice is <Term id="cross-entropy">cross-entropy</Term>, the loss of <a href={lessonHref('m01_learning_from_data/l02_classification')}>the classification lesson</a>. For one point with label $y$
+To train, you need one number that says how bad the weights are. For a yes-or-no answer the usual
+choice is <Term id="cross-entropy">cross-entropy</Term>, the loss of <a href={lessonHref('m01_learning_from_data/l02_classification')}>the classification lesson</a>. For one point with label $y$
 (0 or 1) and prediction $p$:
 
 $$
@@ -128,10 +126,7 @@ In words: take the probability the network gave to the correct answer, and the l
 natural logarithm. A confident right answer costs almost nothing: the ring point above, with
 $p = 0.966$ and $y = 1$, costs $-\log 0.966 = 0.03$. A confident wrong answer is expensive: had the
 label been 0, the cost would be $-\log 0.034 = 3.4$. The loss of the network is the average over all 200
-points. An untrained network has no reason to prefer either class, so most of its answers are
-close to 0.5, and an answer of 0.5 costs $-\log 0.5 = 0.69$ whatever the label is. That is why the
-five presets start with a loss between 0.69 and 0.76: near a coin flip, not exactly one, because
-random starting weights already lean one way.
+points. An untrained network mostly answers close to 0.5, and an answer of 0.5 costs $-\log 0.5 = 0.69$ whatever the label is. That is why the five presets start with a loss between 0.69 and 0.76: near a coin flip, but random starting weights already lean one way.
 
 ### Training is the same loop as before
 
@@ -323,11 +318,19 @@ In PyTorch you describe the layers and the library derives the backward pass. Th
 <Exercise title="Watch the symmetry trap" difficulty="practice">
   In a Python session, build the 2-4-4-1 network, overwrite every weight matrix with 0.5, and train
   it on the moons for 1,500 steps at a learning rate of 0.3. Then print the first layer's weight
-  matrix. What do you see, and why can training not fix it?
+  matrix. Why can training not fix it?
 
   <Fragment slot="hint">
-    `init_mlp`, `toy_dataset` and `train` are in `lessons/m02_neural_networks/l02_mlp/mlp.py`. To
-    overwrite the weights: `for layer in params: layer["W"][:] = 0.5`.
+    From `mlp.py`:
+
+    ```python
+    params = init_mlp([2, 4, 4, 1], np.random.default_rng(0))
+    for layer in params:
+        layer["W"][:] = 0.5
+    X, y = toy_dataset("moons")
+    train(params, X, y, lr=0.3, steps=1500)
+    ```
+
   </Fragment>
   <Fragment slot="solution">
     All four rows of the first weight matrix are `[0.172, -0.541]`. The four neurons started equal,

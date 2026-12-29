@@ -169,6 +169,7 @@ def test_each_model_has_a_unit_that_tracks_spaces():
         assert unit["mean_after_space"] * unit["mean_elsewhere"] < 0  # opposite signs
     rnn = models["cells"]["rnn"]["space_unit"]
     assert rnn["unit"] == 12
+    assert rnn["n_tracking"] == 13
     assert rnn["mean_after_space"] == pytest.approx(-0.90, abs=0.01)
     assert rnn["mean_elsewhere"] == pytest.approx(0.43, abs=0.01)
 
@@ -185,6 +186,9 @@ def test_the_lstm_reaches_back_to_the_start_of_the_line_at_the_comma():
     assert lstm.argmax() == 0
     assert (lstm >= 0.1 * lstm.max()).sum() == 14
     assert rnn[0] / rnn.max() < 0.001
+    # At the end of the line the LSTM's first character still has 21% of the strongest influence.
+    end = influence["lstm/0"][len(text) - 2, : len(text) - 1]
+    assert end[0] / end.max() == pytest.approx(0.21, abs=0.005)
 
 
 @pytest.mark.slow

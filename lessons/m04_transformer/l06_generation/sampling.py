@@ -64,7 +64,7 @@ def top_p_filter(logits: np.ndarray, p: float) -> np.ndarray:
 def apply_repetition_penalty(
     logits: np.ndarray, previous_ids: Sequence[int], penalty: float
 ) -> np.ndarray:
-    """Make every token that already appeared less likely (the rule from the CTRL paper)."""
+    """Make every token that already appeared less likely (the idea is from the CTRL paper)."""
     if penalty == 1.0 or len(previous_ids) == 0:
         return logits
     seen = np.unique(np.asarray(previous_ids))

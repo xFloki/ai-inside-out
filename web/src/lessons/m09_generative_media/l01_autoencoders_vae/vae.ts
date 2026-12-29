@@ -25,6 +25,8 @@ export interface Space {
   min: number[];
   max: number[];
   class_centers: number[][];
+  /** One real code per digit, surrounded by codes of the same digit. */
+  typical: number[][];
   mean_sigma?: number[];
 }
 
@@ -63,12 +65,12 @@ export function viewDomain(space: Space): [number, number, number, number] {
 
 /**
  * Where the tour is at step `step` (0..9) and progress `stepT` (0..1): it rests
- * on the average code of digit `step`, then glides to the average code of the
+ * on a typical code of digit `step`, then glides to a typical code of the
  * next digit (9 goes back to 0).
  */
-export function tourPoint(centers: readonly number[][], step: number, stepT: number): Point {
-  const from = centers[step % centers.length];
-  const to = centers[(step + 1) % centers.length];
+export function tourPoint(stops: readonly number[][], step: number, stepT: number): Point {
+  const from = stops[step % stops.length];
+  const to = stops[(step + 1) % stops.length];
   const glide = easeInOut(Math.min(1, Math.max(0, (stepT - 0.2) / 0.8)));
   return [lerp(from[0], to[0], glide), lerp(from[1], to[1], glide)];
 }
@@ -88,6 +90,21 @@ export function neighbors(
   return { label, votes: counts[label], k, nearest: Math.sqrt(d2[order[0]]) };
 }
 
+/**
+ * Indices of codes at least `gap` apart, taken greedily in the exported order: the
+ * ones that get a readable label on a crowded map.
+ */
+export function spreadOut(space: Space, gap: number): number[] {
+  const kept: number[] = [];
+  for (let i = 0; i < space.z1.length; i++) {
+    const free = kept.every(
+      (j) => (space.z1[i] - space.z1[j]) ** 2 + (space.z2[i] - space.z2[j]) ** 2 >= gap * gap,
+    );
+    if (free) kept.push(i);
+  }
+  return kept;
+}
+
 /** z = mu + sigma * eps, the reparameterization of vae.py, per dimension. */
 export function reparameterize(
   mu: readonly number[],
@@ -100,4 +117,14 @@ export function reparameterize(
 /** KL( N(mu, sigma²) || N(0, 1) ) for each latent dimension. */
 export function klPerDim(mu: readonly number[], sigma: readonly number[]): number[] {
   return mu.map((m, i) => 0.5 * (m * m + sigma[i] ** 2 - 1 - 2 * Math.log(sigma[i])));
+}
+
+/** Cross-entropy between an image and its reconstruction, summed over the pixels, as in vae.py. */
+export function reconstructionLoss(rebuilt: ArrayLike<number>, input: ArrayLike<number>): number {
+  let loss = 0;
+  for (let i = 0; i < input.length; i++) {
+    const p = Math.min(1 - 1e-7, Math.max(1e-7, rebuilt[i]));
+    loss -= input[i] * Math.log(p) + (1 - input[i]) * Math.log(1 - p);
+  }
+  return loss;
 }

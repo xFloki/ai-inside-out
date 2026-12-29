@@ -79,10 +79,14 @@
   // Geometry in real pixels, so labels never scale with the drawing.
   const narrow = $derived(box.width < 620);
   const gap = $derived(narrow ? 18 : box.width < 860 ? 36 : 56);
-  const colW = $derived(Math.max(40, (box.width - gap * (COLUMNS.length - 1)) / COLUMNS.length));
+  /** On a phone the cells have no room for the rank, so it stands once, in a gutter. */
+  const gutter = $derived(narrow ? 20 : 0);
+  const colW = $derived(
+    Math.max(40, (box.width - gutter - gap * (COLUMNS.length - 1)) / COLUMNS.length),
+  );
   const showScore = $derived(colW >= 170);
   const height = HEAD + (ROWS + 1) * ROW + PARK_GAP;
-  const left = (column: number) => column * (colW + gap);
+  const left = (column: number) => gutter + column * (colW + gap);
   const top = (slot: number) => HEAD + slot * ROW + (slot >= ROWS ? PARK_GAP : 0);
   const mid = (slot: number) => top(slot) + (ROW - 4) / 2;
 
@@ -216,7 +220,7 @@
   id="ranking-across-methods"
   title="One question, four rankings"
   data="real"
-  prompt="Follow the starred chunk from left to right. Then switch the filter to Keyword and step through the questions: which column is already right?"
+  prompt="Follow the starred chunk from left to right. Then switch the filter to Keyword and step through the questions: which of the two retrievers, BM25 or Dense, is already right?"
   source="lessons/m07_rag/l04_hybrid_and_rerank/export.py"
   onreset={reset}
 >
@@ -225,6 +229,26 @@
   {:else if !rankings || !question}
     <p class="status">Loading the rankings…</p>
   {:else}
+    <!-- Above the board: what is below it changes height with the question. -->
+    <div class="pick">
+      <Segmented label="Kind of question" value={filter} options={FILTERS} onchange={setFilter} />
+      <label class="picker">
+        <span class="picker-label">Question ({listed.length})</span>
+        <select value={questionId} onchange={(event) => choose(event.currentTarget.value)}>
+          {#if !listed.some((q) => q.id === questionId)}
+            <option value={questionId}>{question.question}</option>
+          {/if}
+          {#each listed as q (q.id)}
+            <option value={q.id}>{q.question}</option>
+          {/each}
+        </select>
+      </label>
+      <div class="stepper">
+        <Button variant="quiet" onclick={() => move(-1)}>Previous</Button>
+        <Button variant="quiet" onclick={() => move(1)}>Next</Button>
+      </div>
+    </div>
+
     <div class="ask">
       <p class="question">
         <span class="kind">{question.kind === 'unanswerable' ? 'no answer' : question.kind}</span>
@@ -239,6 +263,12 @@
       </p>
     </div>
 
+    {#if narrow}
+      <p class="cell-key">
+        Rows are ranks. A cell names page·paragraph: 06·2 is paragraph 2 of handbook page 6. Tap one
+        to read it.
+      </p>
+    {/if}
     <div class="board" bind:this={board} use:box.observe style:height={`${height}px`}>
       <svg width={box.width} {height} aria-hidden="true">
         <line
@@ -249,6 +279,13 @@
           stroke="var(--grid-strong)"
           stroke-dasharray="2 4"
         />
+        {#if narrow}
+          {#each { length: ROWS } as _, slot (slot)}
+            <text class="gutter" x={gutter - 6} y={mid(slot) + 4} text-anchor="end">
+              {slot + 1}
+            </text>
+          {/each}
+        {/if}
         {#each layout.links as link (`${link.fromColumn}-${link.chunk}`)}
           {@const isGold = link.chunk === question.gold}
           {@const isOn = link.chunk === selected}
@@ -307,8 +344,7 @@
     </div>
 
     <p class="scale-note">
-      {#if narrow}Cells read page·paragraph: 06·2 is paragraph 2 of handbook page 6.{:else}¶2 is
-        paragraph 2 of that handbook page, counted from 0.{/if}
+      {#if !narrow}¶2 is paragraph 2 of that handbook page, counted from 0.{/if}
       Below the dotted line: where the gold chunk is when a column's top {ROWS} does not show it. Scores
       in different columns are on different scales; only the order compares.
     </p>
@@ -319,7 +355,9 @@
           <p class="where">
             {#if selected === question.gold}<span class="star" aria-hidden="true">★</span>{/if}
             {selectedChunk.title}{selectedChunk.heading ? ` › ${selectedChunk.heading}` : ''}
-            <span class="id">¶{selectedChunk.id.split('#')[1]}</span>
+            <span class="id">
+              ¶{selectedChunk.id.split('#')[1]}{narrow ? ` (${shortLabel(selectedChunk)})` : ''}
+            </span>
             {#if selected === question.gold}<span class="tag">holds the answer</span>{/if}
           </p>
           <p class="body">{selectedChunk.text}</p>
@@ -395,30 +433,19 @@
         <Readout label="gold chunk" value="none exists" kind="attention" />
       {/if}
       <Legend
-        items={[
-          { kind: 'attention', label: 'path of the gold chunk ★', mark: 'line' },
-          { kind: 'neutral', label: 'other chunks', mark: 'line' },
-        ]}
+        items={question.gold !== null
+          ? [
+              { kind: 'attention', label: 'path of the gold chunk ★', mark: 'line' },
+              { kind: 'neutral', label: 'other chunks', mark: 'line' },
+            ]
+          : [
+              {
+                kind: 'neutral',
+                label: 'path of a chunk (bright: the selected one)',
+                mark: 'line',
+              },
+            ]}
       />
-    {/if}
-  {/snippet}
-
-  {#snippet controls()}
-    {#if rankings && question}
-      <Segmented label="Kind of question" value={filter} options={FILTERS} onchange={setFilter} />
-      <label class="picker">
-        <span class="picker-label">Question ({listed.length})</span>
-        <select value={questionId} onchange={(event) => choose(event.currentTarget.value)}>
-          {#if !listed.some((q) => q.id === questionId)}
-            <option value={questionId}>{question.question}</option>
-          {/if}
-          {#each listed as q (q.id)}
-            <option value={q.id}>{q.question}</option>
-          {/each}
-        </select>
-      </label>
-      <Button variant="quiet" onclick={() => move(-1)}>Previous</Button>
-      <Button variant="quiet" onclick={() => move(1)}>Next</Button>
     {/if}
   {/snippet}
 </Piece>
@@ -466,6 +493,11 @@
     position: absolute;
     inset: 0;
     display: block;
+  }
+  .gutter {
+    fill: var(--text-2);
+    font-size: var(--fs-00);
+    font-variant-numeric: tabular-nums;
   }
   .col-head {
     position: absolute;
@@ -522,7 +554,7 @@
   .rank {
     flex: none;
     min-width: 1.3em;
-    color: var(--text-3);
+    color: var(--text-2);
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
@@ -547,8 +579,31 @@
   .score {
     flex: none;
     margin-left: auto;
-    color: var(--text-3);
+    color: var(--text-2);
     font-variant-numeric: tabular-nums;
+  }
+  .cell.is-on .rank,
+  .cell.is-on .score,
+  .cell.is-on .para {
+    color: var(--text);
+  }
+  .pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+  }
+  .stepper {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .cell-key {
+    margin: 0 0 var(--sp-3);
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    line-height: 1.5;
+    color: var(--text-2);
   }
   .scale-note {
     margin: var(--sp-3) 0 0;

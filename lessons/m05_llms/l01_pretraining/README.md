@@ -82,7 +82,7 @@ decays it along a cosine. Everything else in `train` is bookkeeping.
 The loss has landmarks you can compute without a network. Guessing uniformly costs
 $\ln 65 = 4.17$ nats per character, which is where the untrained model starts. Knowing only
 letter frequencies gives 3.35; knowing the previous character gives 2.48. The GPT passes the
-bigram table after about 100 steps and ends at 1.62 on text it never trained on. The gap
+bigram table by step 150 and ends at 1.62 on text it never trained on. The gap
 between the training loss (1.42) and the validation loss (1.62) is the start of overfitting: a
 354k-parameter model sees its 1 million training characters about 6 times in 3,000 steps.
 

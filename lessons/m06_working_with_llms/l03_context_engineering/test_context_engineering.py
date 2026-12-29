@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -30,6 +31,7 @@ from lessons.m06_working_with_llms.l03_context_engineering.cost import (
     shared_prefix_tokens,
     usage_of,
 )
+from lessons.m06_working_with_llms.l03_context_engineering.demo import main as demo
 from lessons.m06_working_with_llms.l03_context_engineering.with_libraries import (
     CLEAR_TOOL_RESULTS,
     COMPACT,
@@ -227,3 +229,9 @@ def test_the_library_calls_send_what_the_page_says() -> None:
     assert cached["cache_control"] == {"type": "ephemeral"}
     assert cleared["context_management"]["edits"][0]["type"].startswith("clear_tool_uses")
     assert compacted["betas"] == ["compact-2026-01-12"]
+
+
+def test_the_readme_shows_the_real_output_of_the_demo(capsys: pytest.CaptureFixture[str]) -> None:
+    demo()
+    readme = (Path(__file__).parent / "README.md").read_text(encoding="utf-8")
+    assert capsys.readouterr().out.strip() in readme

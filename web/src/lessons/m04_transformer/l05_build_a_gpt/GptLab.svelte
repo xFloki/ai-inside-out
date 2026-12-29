@@ -11,7 +11,7 @@
   import { onMount, tick } from 'svelte';
   import { Button, Piece, Segmented, Slider, Timeline, captureTarget, registerPiece } from '@kit';
   import { loadData } from '@core/data';
-  import { fmt } from '@core/format';
+  import { fmt, fmtPct } from '@core/format';
   import {
     GPT,
     generateTo,
@@ -96,6 +96,8 @@
     info ? [...new Set([...prompt].filter((ch) => !info!.vocab.includes(ch)))] : [],
   );
 
+  const maxWeight = $derived(weights.reduce((m, w) => Math.max(m, w), 0));
+
   // The context window is the end of the line: stop writing when it is full.
   $effect(() => {
     if (view?.isFull && writing.playing) writing.pause();
@@ -149,7 +151,7 @@
         pinned = null;
         if (t < sweep) {
           wanted = shown = Math.min(count - 1, Math.floor((t / sweep) * count));
-          writing.goToStep(88);
+          writing.goToStep(64);
           mode = 'confidence';
           layer = 0;
           head = 0;
@@ -170,6 +172,24 @@
     };
   });
 </script>
+
+{#snippet buttons()}
+  <div class="buttons">
+    <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
+      {writing.playing ? 'Pause' : 'Write'}
+    </Button>
+    <Button variant="quiet" onclick={step} disabled={!view || view.isFull}>+1 character</Button>
+    <Button variant="quiet" onclick={clear} disabled={n === 0}>Clear</Button>
+    <Button
+      variant="quiet"
+      onclick={() => {
+        seed += 1;
+      }}
+    >
+      New dice
+    </Button>
+  </div>
+{/snippet}
 
 <Piece
   id={ID}
@@ -218,10 +238,13 @@
             {weights}
             onselect={(t) => (pinned = t)}
           />
+          <!-- On a narrow screen the controls strip is far below the text, so the buttons sit here. -->
+          <div class="narrow-only">{@render buttons()}</div>
           <p class="legend">
             {#if mode === 'attention'}
               <span class="swatch is-attention"></span>
-              where block {layer + 1}, head {head + 1} looks from the outlined character.
+              where block {layer + 1}, head {head + 1} looks from the outlined character. The tallest
+              bar is {fmtPct(maxWeight, 0)} of its attention.
               {#if view.isFull}The context is full: this model cannot see further back than {info
                   .config.block_size}
                 characters.{/if}
@@ -273,21 +296,7 @@
   {/if}
 
   {#snippet controls()}
-    <div class="buttons">
-      <Button onclick={() => writing.toggle()} disabled={!view || view.isFull}>
-        {writing.playing ? 'Pause' : 'Write'}
-      </Button>
-      <Button variant="quiet" onclick={step} disabled={!view || view.isFull}>+1 character</Button>
-      <Button variant="quiet" onclick={clear} disabled={n === 0}>Clear</Button>
-      <Button
-        variant="quiet"
-        onclick={() => {
-          seed += 1;
-        }}
-      >
-        New dice
-      </Button>
-    </div>
+    <div class="wide-only">{@render buttons()}</div>
     <Slider
       label="Temperature"
       bind:value={temperature}
@@ -377,6 +386,9 @@
   .link:hover {
     color: var(--text);
   }
+  .narrow-only {
+    display: none;
+  }
   .buttons {
     display: flex;
     flex-wrap: wrap;
@@ -410,6 +422,12 @@
     color: var(--c-grad);
   }
   @media (max-width: 56rem) {
+    .narrow-only {
+      display: block;
+    }
+    .wide-only {
+      display: none;
+    }
     .lab {
       grid-template-columns: minmax(0, 1fr);
     }

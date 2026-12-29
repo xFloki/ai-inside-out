@@ -94,6 +94,14 @@
       </section>
       <section>
         <h4>If the model stopped here</h4>
+        <Segmented
+          label="Score the early guess by"
+          options={[
+            { value: 'accuracy', label: 'Right guesses' },
+            { value: 'loss', label: 'Loss' },
+          ]}
+          bind:value={measure}
+        />
         <BarList
           items={stops}
           kind="prob"
@@ -123,17 +131,6 @@
         hint="unseen characters"
       />
     {/if}
-  {/snippet}
-
-  {#snippet controls()}
-    <Segmented
-      label="Score the early guess by"
-      options={[
-        { value: 'accuracy', label: 'Right guesses' },
-        { value: 'loss', label: 'Loss' },
-      ]}
-      bind:value={measure}
-    />
   {/snippet}
 </Piece>
 

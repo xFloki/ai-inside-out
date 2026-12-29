@@ -1,0 +1,325 @@
+{
+  "setup": {
+    "topic": "Space",
+    "candidates": [
+      "moon",
+      "sun",
+      "comet",
+      "rocket",
+      "astronaut",
+      "telescope",
+      "planet",
+      "satellite"
+    ],
+    "secret": "telescope",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Pip", "Bramble", "Sorrel", "Tock"]
+  },
+  "turns": [
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to hint at \"telescope\" without giving it away, so I'll use a related field.",
+      "clue": "galaxy",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 333,
+      "output_tokens": 35,
+      "seconds": 14.72
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to \"telescope\" without being too obvious.",
+      "clue": "lens",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 340,
+      "output_tokens": 29,
+      "seconds": 13.98
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to \"telescope\" without giving it away.",
+      "suspect": "Pip",
+      "clue": "sight",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 349,
+      "output_tokens": 30,
+      "seconds": 14.63
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "The secret word is likely related to observation, as \"sight\" and \"lens\" are clues about vision.",
+      "belief": "telescope",
+      "clue": "view",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 349,
+      "output_tokens": 38,
+      "seconds": 16.84
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Lens\" and \"sight\" are related to telescope, but \"view\" is too vague. I need a more specific clue.",
+      "suspect": "Bramble",
+      "clue": "magnify",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 467,
+      "output_tokens": 43,
+      "seconds": 13.48
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that connects to \"telescope\" without giving it away, while narrowing down possibilities.",
+      "suspect": "Pip",
+      "clue": "focus",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 472,
+      "output_tokens": 35,
+      "seconds": 11.85
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need to narrow down the word without revealing \"telescope\" directly.",
+      "suspect": "Bramble",
+      "clue": "glass",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 484,
+      "output_tokens": 30,
+      "seconds": 10.78
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues point to something related to vision and optics, and \"telescope\" fits all the clues given.",
+      "belief": "telescope",
+      "clue": "light",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 494,
+      "output_tokens": 36,
+      "seconds": 12.3
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "The unlit likely hasn't connected the clues to \"telescope,\" so I'll vote for the player with the least relevant clues.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 617,
+      "output_tokens": 36,
+      "seconds": 12.63
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Pip's clues don't strongly connect to \"telescope,\" making them less likely to be the lit players.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 606,
+      "output_tokens": 32,
+      "seconds": 11.5
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Pip's clues don't strongly connect to the secret word.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 606,
+      "output_tokens": 22,
+      "seconds": 8.48
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues align with \"telescope,\" and I want to mislead by voting for someone else.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 616,
+      "output_tokens": 28,
+      "seconds": 9.77
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"telescope\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Pip. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to hint at \"telescope\" without giving it away, so I'll use a related field.\nSUSPECT: nobody\nCLUE: galaxy"
+      },
+      {
+        "role": "user",
+        "content": "You said: galaxy\nBramble said: lens\nSorrel said: sight\nTock said: view\n\nRound 2 of 2. It is your turn, Pip. Clues already used: galaxy, lens, sight, view. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Lens\" and \"sight\" are related to telescope, but \"view\" is too vague. I need a more specific clue.\nSUSPECT: Bramble\nCLUE: magnify"
+      },
+      {
+        "role": "user",
+        "content": "You said: magnify\nBramble said: focus\nSorrel said: glass\nTock said: light\n\nBoth rounds are over. All clues:\nPip: galaxy, magnify\nBramble: lens, focus\nSorrel: sight, glass\nTock: view, light\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The unlit likely hasn't connected the clues to \"telescope,\" so I'll vote for the player with the least relevant clues.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"telescope\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: galaxy\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: galaxy. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to \"telescope\" without being too obvious.\nSUSPECT: nobody\nCLUE: lens"
+      },
+      {
+        "role": "user",
+        "content": "You said: lens\nSorrel said: sight\nTock said: view\nPip said: magnify\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: galaxy, lens, sight, view, magnify. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that connects to \"telescope\" without giving it away, while narrowing down possibilities.  \nSUSPECT: Pip  \nCLUE: focus"
+      },
+      {
+        "role": "user",
+        "content": "You said: focus\nSorrel said: glass\nTock said: light\n\nBoth rounds are over. All clues:\nPip: galaxy, magnify\nBramble: lens, focus\nSorrel: sight, glass\nTock: view, light\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Pip's clues don't strongly connect to \"telescope,\" making them less likely to be the lit players.  \nVOTE: Pip"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"telescope\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: galaxy\nBramble said: lens\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: galaxy, lens. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to \"telescope\" without giving it away.  \nSUSPECT: Pip  \nCLUE: sight"
+      },
+      {
+        "role": "user",
+        "content": "You said: sight\nTock said: view\nPip said: magnify\nBramble said: focus\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: galaxy, lens, sight, view, magnify, focus. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to narrow down the word without revealing \"telescope\" directly.  \nSUSPECT: Bramble  \nCLUE: glass"
+      },
+      {
+        "role": "user",
+        "content": "You said: glass\nTock said: light\n\nBoth rounds are over. All clues:\nPip: galaxy, magnify\nBramble: lens, focus\nSorrel: sight, glass\nTock: view, light\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Pip's clues don't strongly connect to the secret word.  \nVOTE: Pip"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Space\". Eight words lie on the table: moon, sun, comet, rocket, astronaut, telescope, planet, satellite.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Pip said: galaxy\nBramble said: lens\nSorrel said: sight\n\nRound 1 of 2. It is your turn, Tock. Clues already used: galaxy, lens, sight. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The secret word is likely related to observation, as \"sight\" and \"lens\" are clues about vision.  \nGUESS: telescope  \nCLUE: view"
+      },
+      {
+        "role": "user",
+        "content": "You said: view\nPip said: magnify\nBramble said: focus\nSorrel said: glass\n\nRound 2 of 2. It is your turn, Tock. Clues already used: galaxy, lens, sight, view, magnify, focus, glass. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to something related to vision and optics, and \"telescope\" fits all the clues given.  \nGUESS: telescope  \nCLUE: light"
+      },
+      {
+        "role": "user",
+        "content": "You said: light\n\nBoth rounds are over. All clues:\nPip: galaxy, magnify\nBramble: lens, focus\nSorrel: sight, glass\nTock: view, light\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues align with \"telescope,\" and I want to mislead by voting for someone else.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Pip": "Tock",
+    "Bramble": "Pip",
+    "Sorrel": "Pip",
+    "Tock": "Pip"
+  },
+  "tally": {
+    "Pip": 3,
+    "Bramble": 0,
+    "Sorrel": 0,
+    "Tock": 1
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_005",
+  "seed": 5,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 151.0
+}

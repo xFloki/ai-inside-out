@@ -208,6 +208,8 @@ export function captionFor(run: Run, phases: readonly Phase[], index: number): s
     case 'think':
       return `Step ${n}, think: the model reads the whole transcript (${step.inputTokens} tokens) and writes a thought and an action. So far it is only text.`;
     case 'act':
+      if (step.observation?.startsWith('Error: there is no tool'))
+        return `Step ${n}, act: your code finds “Action: ${step.action}”, but no tool has that name, so nothing runs. The error message becomes the observation.`;
       return `Step ${n}, act: your code finds “Action: ${step.action}” in that text and runs the tool. The model does nothing while this happens.`;
     case 'observe':
       return next

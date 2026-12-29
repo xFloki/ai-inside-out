@@ -83,6 +83,30 @@ for an agent, start a general-purpose agent whose whole prompt is "Read
 8. **Done means the definition of done** in `docs/CONVENTIONS.md`, including looking at the
    screenshots yourself and a review round with zero must-fix findings.
 
+## Learned the hard way
+
+Mistakes that reviewers or the gate found in several blocks. Add one when it happens twice.
+
+- **Check the "why", not only the number.** The most common must-fix was an explanation that
+  sounded right and was false, most often in a quiz `explain`. Before you write "because", "never",
+  "always" or "needs", run the experiment that could prove it wrong, on the exported data or in a
+  test. If you cannot check it, say less.
+- **Do your own "try this".** Follow every prompt and exercise on the finished page. Several asked
+  for something the piece could not do, or marked a second correct answer as wrong.
+- **"Real data" is a promise.** It means every number on screen comes from the export or from a
+  port tested against it. One hard-coded value makes the piece "illustrative".
+- **Run a new test ten times** if it involves threads, a server, time or sampling. Tests and pieces
+  that failed one time in five or seven passed their first check.
+- **Look at exit codes.** `command | tail` hides a failure. Read the summary before you commit.
+- **Few heavy things at once.** Run one model at a time, and two reviewers at most, each with its
+  own scratch folder (`AIO_DATA_DIR`, `AIO_DIST`).
+
+## Changing blocks
+
+An offer from alejandro (2026-12-29): if you think your block would go better with another thread,
+say so in your own thread, with the reason and the block you would rather have. The coordinator
+asks who would swap and brings it to alejandro. Until a swap is agreed, keep your block.
+
 ## When you are unsure
 
 Copy the reference lesson, `m01_learning_from_data/l01_linear_regression`: it is the golden

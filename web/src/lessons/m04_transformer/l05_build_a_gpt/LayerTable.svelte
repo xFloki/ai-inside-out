@@ -43,6 +43,7 @@
 
       <span class="detail" role="cell">
         {#if s.heads}
+          <span class="cap">heads: where each looks, last {HEAD_WINDOW} characters</span>
           <span class="heads">
             {#each s.heads as weights, h (h)}
               <button
@@ -77,6 +78,7 @@
       </span>
 
       <span class="stream" role="cell">
+        <span class="cap">residual stream after the write</span>
         <Strip
           values={s.residual}
           scale={residualScale}
@@ -91,17 +93,53 @@
       </span>
 
       <span class="readout" role="cell">
+        <span class="cap">if it stopped here</span>
         <span class="chip">{showChar(s.readout[0].ch)}</span>
         <span class="track">
           <span class="fill" style:width={`${s.readout[0].p * 100}%`}></span>
         </span>
-        <span class="pct">{fmtPct(s.readout[0].p, 0)}</span>
+        <span class="pct">
+          {fmtPct(s.readout[0].p, s.readout[0].p > 0.99 && s.readout[0].p < 0.9995 ? 1 : 0)}
+        </span>
       </span>
     </div>
   {/each}
 </div>
+<p class="key">
+  Residual stream: <span class="sw neg"></span> negative, <span class="sw pos"></span> positive, one
+  stripe per number. <span class="sw size"></span> The bar under it is how much this write changed it.
+</p>
 
 <style>
+  .cap {
+    display: none;
+    color: var(--text-3);
+  }
+  .key {
+    margin: var(--sp-2) 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .sw {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 2px;
+  }
+  .sw.neg {
+    background: var(--c-neg);
+  }
+  .sw.pos {
+    background: var(--c-pos);
+  }
+  .sw.size {
+    height: 3px;
+    width: 1em;
+    vertical-align: middle;
+    background: var(--text-2);
+  }
   .table {
     display: grid;
     gap: 2px;
@@ -206,7 +244,7 @@
   }
   .readout {
     display: grid;
-    grid-template-columns: 1.5rem 1fr 2.3rem;
+    grid-template-columns: 1.5rem 1fr 2.5rem;
     align-items: center;
     gap: 6px;
   }
@@ -235,6 +273,14 @@
   @media (max-width: 44rem) {
     .row.head {
       display: none;
+    }
+    .cap {
+      display: block;
+      margin-bottom: 3px;
+    }
+    .readout .cap {
+      grid-column: 1 / -1;
+      margin: 0;
     }
     .row {
       grid-template-columns: 4.6rem 1fr;

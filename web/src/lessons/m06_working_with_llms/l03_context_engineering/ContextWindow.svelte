@@ -31,7 +31,7 @@
   } from '@kit';
   import { loadData } from '@core/data';
   import { easeInOut } from '@core/math';
-  import { fmt, fmtAuto, fmtPct } from '@core/format';
+  import { fmt, fmtPct } from '@core/format';
   import {
     layout,
     runningCost,
@@ -46,7 +46,8 @@
   const CALLS = 19;
   const SECONDS_PER_CALL = 0.9;
   const ROW_H = 46;
-  const ROW_GAP = 10;
+  const NOTE_H = 24;
+  const OVER_H = 18;
   const DEFAULT_PRICES = 'Claude Sonnet 5.6';
 
   const KIND_LABEL: Record<BlockKind, string> = {
@@ -104,13 +105,14 @@
   const segments = $derived(
     replay ? layout(blocksAt(state_ - 1), blocksAt(state_), progress, replay.blocks) : [],
   );
+  const tokenCount = (n: number) => Math.round(n).toLocaleString('en-US');
   const promptNow = $derived(segments.reduce((total, s) => total + s.tokens, 0));
 
-  // ── Geometry: one row is one window; a prompt that does not fit wraps into a second row ──
-  const rows = $derived(
-    Math.max(1, ...calls.map((c) => Math.ceil((c.prompt + reserve) / window_))),
-  );
-  const barH = $derived(rows * ROW_H + (rows - 1) * ROW_GAP + 34);
+  // ── Geometry: the tall row is the window; tokens past its end go on a thin second row.
+  // The height is the same for every strategy, so the controls do not move. ──
+  const TOP = 18;
+  const barH = TOP + ROW_H + NOTE_H + OVER_H + 2;
+  const rowY = (row: number) => (row === 0 ? TOP : TOP + ROW_H + NOTE_H);
   const tokenPx = $derived(box.width / window_);
   const limit = $derived(window_ - reserve);
 
@@ -120,7 +122,7 @@
     x: number;
     y: number;
     width: number;
-    over: boolean;
+    height: number;
   }
   const parts = $derived.by(() => {
     const out: Part[] = [];
@@ -135,17 +137,28 @@
           key: `${segment.id}:${row}`,
           segment,
           x: (from - row * window_) * tokenPx,
-          y: 18 + row * (ROW_H + ROW_GAP),
+          y: rowY(row),
           width: (to - from) * tokenPx,
-          over: to > limit,
+          height: row === 0 ? ROW_H : OVER_H,
         });
       }
     }
     return out;
   });
 
+  // The label of a block that crosses the limit sits in the part before the limit.
+  const labelRoom = (part: Part) =>
+    rejected && part.x < limit * tokenPx
+      ? Math.min(part.width, limit * tokenPx - part.x)
+      : part.width;
+
   const kindOf = (id: string): BlockKind => replay?.blocks[id]?.kind ?? 'user';
-  const rejected = $derived(call !== null && !call.fits);
+  // The verdict waits for the picture: it is given once the growing bar passes the limit.
+  const tooLong = $derived(Math.round(promptNow) > limit);
+  const rejected = $derived(call !== null && !call.fits && tooLong);
+  // The first call that could not be made. Everything after it is what would have happened.
+  const stoppedAt = $derived(calls.findIndex((c) => !c.fits) + 1);
+  const pending = $derived(call !== null && !call.fits && !tooLong);
 
   // ── The bill ──
   const cents = (dollars: number) => `${fmt(dollars * 100, 2)}¢`;
@@ -183,19 +196,22 @@
       points: billed.map((value, i) => [i + 1, value * 100] as [number, number]),
     },
   ]);
-  // A label is skipped when the marker before it is too close for both to fit.
+  // A marker is labeled only when the word fits before the next marker (or the end).
   const markers = $derived.by<LineMarker[]>(() => {
     const out: LineMarker[] = [];
-    let lastLabeled = -10;
+    const perCall = (box.width - 50) / (CALLS - 1);
     calls.forEach((c, i) => {
       const firstRejection = !c.fits && (i === 0 || calls[i - 1].fits);
-      const word = firstRejection ? 'rejected' : c.note ? c.note.split(' ')[0] : '';
+      const word = firstRejection ? 'too long' : c.note ? c.note.split(' ')[0] : '';
       if (!word) return;
-      const label = i - lastLabeled >= 3 ? word : '';
-      if (label) lastLabeled = i;
-      out.push({ x: i + 1, label, kind: 'neutral' });
+      out.push({ x: i + 1, label: word, kind: 'neutral' });
     });
-    return out;
+    return out.map((marker, i) => {
+      const room = ((out[i + 1]?.x ?? CALLS) - marker.x) * perCall;
+      const width = marker.label.length * 7.2 + 9;
+      const underCursor = state_ > marker.x && (state_ - marker.x) * perCall < width;
+      return room >= width && !underCursor ? marker : { ...marker, label: '' };
+    });
   });
 
   // ── Words ──
@@ -232,8 +248,8 @@
   );
   const barLabel = $derived(
     call
-      ? `Prompt of call ${state_}: ${fmtAuto(call.prompt)} tokens in a window of ${fmtAuto(window_)}, ${call.fits ? 'accepted' : 'rejected'}.`
-      : `Before the first message: ${fmtAuto(promptNow)} tokens of system prompt and tool definitions.`,
+      ? `Prompt of call ${state_}: ${tokenCount(call.prompt)} tokens in a window of ${tokenCount(window_)}, ${call.fits ? 'it fits' : 'too long'}.`
+      : `Before the first message: ${tokenCount(promptNow)} tokens of system prompt and tool definitions.`,
   );
 </script>
 
@@ -241,7 +257,7 @@
   id="context-window"
   title="The context window, call by call"
   data="real"
-  prompt="Press play and watch the window fill until a call is rejected. Then pick Sliding window and step to call 15."
+  prompt="Press play and watch the window fill until a prompt is too long. Then pick Sliding window and step to call 15."
   source="lessons/m06_working_with_llms/l03_context_engineering/context.py"
   grid={false}
   onreset={reset}
@@ -252,10 +268,10 @@
         <header class="head">
           <h4>{state_ === 0 ? 'Before the first message' : `The prompt of call ${state_}`}</h4>
           <p class="sum" class:is-rejected={rejected}>
-            <b>{fmtAuto(Math.round(promptNow))}</b> prompt + {reserve} reserved
-            {rejected ? '>' : '≤'}
-            {fmtAuto(window_)}
-            {#if rejected}<span class="verdict">rejected</span>{/if}
+            <b>{tokenCount(promptNow)}</b> prompt + {reserve} reserved
+            {tooLong ? '>' : '≤'}
+            {tokenCount(window_)}
+            {#if rejected}<span class="verdict">too long</span>{/if}
           </p>
         </header>
 
@@ -267,17 +283,14 @@
             aria-label={barLabel}
             onpointerleave={() => (hover = null)}
           >
-            {#each Array(rows) as _, row (row)}
-              <rect
-                class="track"
-                class:is-overflow={row > 0}
-                x="0.5"
-                y={18 + row * (ROW_H + ROW_GAP) + 0.5}
-                width={Math.max(0, box.width - 1)}
-                height={ROW_H - 1}
-                rx="4"
-              />
-            {/each}
+            <rect
+              class="track"
+              x="0.5"
+              y={TOP + 0.5}
+              width={Math.max(0, box.width - 1)}
+              height={ROW_H - 1}
+              rx="4"
+            />
             <rect
               class="reserve"
               x={limit * tokenPx}
@@ -289,57 +302,67 @@
             {#each parts as part (part.key)}
               <rect
                 class="block"
-                class:is-over={part.over && rejected}
                 class:is-summary={kindOf(part.segment.id) === 'summary'}
                 class:is-cleared={part.segment.cleared}
                 x={part.x + 1}
                 y={part.y + 1}
                 width={Math.max(1, part.width - 2)}
-                height={ROW_H - 2}
+                height={part.height - 2}
                 rx="3"
                 fill={KIND_FILL[kindOf(part.segment.id)]}
                 opacity={part.segment.change === 'leaving' ? 1 - progress * 0.6 : 1}
                 onpointermove={(event) => onHover(event, part.segment)}
               />
-              {#if part.width >= 46 && part.segment.change !== 'leaving'}
+              {#if labelRoom(part) >= 46 && part.height === ROW_H && part.segment.change !== 'leaving'}
                 <text
                   class="in-block"
                   class:is-dim={DIM.has(kindOf(part.segment.id))}
-                  x={part.x + part.width / 2}
+                  x={part.x + labelRoom(part) / 2}
                   y={part.y + ROW_H / 2 + 4}
                 >
-                  {fmtAuto(Math.round(part.segment.tokens))}
+                  {tokenCount(Math.round(part.segment.tokens))}
                 </text>
               {/if}
             {/each}
+            {#if rejected}
+              <rect
+                class="excess"
+                x={limit * tokenPx}
+                y={TOP + 1}
+                width={(Math.min(promptNow, window_) - limit) * tokenPx}
+                height={ROW_H - 2}
+              />
+            {/if}
             <line
               class="limit"
               x1={limit * tokenPx}
               x2={limit * tokenPx}
               y1="12"
-              y2={18 + ROW_H + 4}
+              y2={TOP + ROW_H + 4}
             />
             {#if reserve * tokenPx >= 84}
               <text class="note" x={box.width} y="11" text-anchor="end">reserved {reserve}</text>
             {/if}
             <text class="note" x="0" y="11">0</text>
             <text class="note is-end" x={limit * tokenPx - 5} y="11" text-anchor="end">
-              {fmtAuto(limit)}
+              {tokenCount(limit)}
             </text>
-            {#if rows > 1}
-              <text class="note" x="0" y={barH - 4}>
-                second row: what does not fit in the window
+            {#if rejected}
+              <text class="note is-end" x="0" y={TOP + ROW_H + 17}>
+                {box.width < 480
+                  ? `the answer loses its room${promptNow > window_ ? '; past the end:' : ''}`
+                  : `past ${tokenCount(limit)} the answer loses its room${promptNow > window_ ? '; below, the part past the end of the window' : ''}`}
               </text>
             {:else if caching && call}
               <line
                 class="cached"
                 x1="1"
                 x2={Math.max(1, call.cached * tokenPx * progress)}
-                y1={barH - 10}
-                y2={barH - 10}
+                y1={TOP + ROW_H + 4}
+                y2={TOP + ROW_H + 4}
               />
-              <text class="note" x="0" y={barH - 0.5}>
-                read from the cache: {fmtAuto(call.cached)} of {fmtAuto(call.prompt)}
+              <text class="note" x="0" y={TOP + ROW_H + 19}>
+                read from the cache: {tokenCount(call.cached)} of {tokenCount(call.prompt)}
               </text>
             {/if}
           </svg>
@@ -347,8 +370,8 @@
             {#if hover && replay}
               {@const info = replay.blocks[hover.segment.id]}
               <strong>{KIND_LABEL[info.kind]}</strong>
-              · {fmtAuto(Math.round(hover.segment.tokens))} tokens{hover.segment.cleared
-                ? ` (cleared, was ${fmtAuto(info.tokens)})`
+              · {tokenCount(Math.round(hover.segment.tokens))} tokens{hover.segment.cleared
+                ? ` (cleared, was ${tokenCount(info.tokens)})`
                 : ''}
               <span class="tip-text">{info.text}</span>
             {/if}
@@ -364,22 +387,24 @@
                   <span class="said">{trigger.text}</span>
                 </p>
               {/if}
-              <p class="line is-answer">
+              <p class="line is-answer" class:is-pending={pending}>
                 <span class="who">
                   {rejected ? 'no answer' : KIND_LABEL[answer.kind as BlockKind]}
                 </span>
                 <span class="said">
-                  {rejected ? 'The API returns an error: the prompt is too long.' : answer.text}
+                  {rejected
+                    ? call!.prompt <= window_
+                      ? `The application stops here: only ${window_ - call!.prompt} tokens are left for the answer.`
+                      : 'The prompt alone is longer than the window.'
+                    : answer.text}
                 </span>
               </p>
               {#if blindFacts.length && !rejected}
                 <p class="blind">
                   <span class="mark" aria-hidden="true"></span>
-                  This recorded answer repeats {list(blindFacts.map((f) => `the ${f}`))}. With this
-                  strategy {blindFacts.length === 1 ? 'that is' : 'they are'} no longer in the context:
-                  a model that sees only this prompt cannot know {blindFacts.length === 1
-                    ? 'it'
-                    : 'them'}.
+                  The recorded answer gives {list(blindFacts.map((f) => `the ${f}`))}. This prompt
+                  no longer says {blindFacts.length === 1 ? 'that' : 'either'} in full, so a model that
+                  sees only this prompt has to guess.
                 </p>
               {/if}
             {:else}
@@ -421,7 +446,7 @@
               xLabel="call"
               yLabel="cents billed so far"
               xDomain={[1, CALLS]}
-              height={190}
+              height={150}
               cursor={state_ > 0 ? state_ : null}
               {markers}
               xFormat={(value) => String(Math.round(value))}
@@ -437,31 +462,38 @@
       {#if !ready}
         Loading the recorded conversation…
       {:else if !call}
-        Before anyone has written, {fmtAuto(Math.round(promptNow))} tokens are already taken: the system
+        Before anyone has written, {tokenCount(Math.round(promptNow))} tokens are already taken: the system
         prompt and the definitions of three tools. They are sent again with every call.
+      {:else if pending}
+        Call {state_}. The next message joins the context, and nothing is removed.
+      {:else if rejected && state_ === stoppedAt}
+        Call {state_}. The prompt is {tokenCount(call.prompt)} tokens. With {reserve} reserved for the
+        answer it no longer fits in {tokenCount(window_)}, and nothing is ever removed, so the
+        conversation ends here.
       {:else if rejected}
-        Call {state_}. The prompt is {fmtAuto(call.prompt)} tokens. With {reserve} reserved for the answer
-        it no longer fits in {fmtAuto(window_)}, so the call is rejected. Nothing was removed, so
-        every later call fails too.
+        Call {state_}. Still too long: {tokenCount(call.prompt)} tokens. The conversation ended at call
+        {stoppedAt}, and this is how it would have grown.
       {:else if call.note.startsWith('dropped')}
         Call {state_}. The prompt would not fit, so the oldest
-        {call.note.startsWith('dropped 1 ') ? 'round is' : 'rounds are'} dropped. Everything after the
-        tool definitions shifts, so the cache is of no use for it.
+        {call.note.startsWith('dropped 1 ') ? 'round is' : 'rounds are'} dropped.
+        {#if caching}
+          Everything after the system prompt shifts, so none of it is read from the cache.
+        {/if}
       {:else if call.note.startsWith('cleared')}
         Call {state_}. The prompt would not fit, so the oldest tool result is replaced by a short
         placeholder. The dialogue around it stays.
       {:else if call.note.startsWith('compacted') && call.summary}
         Call {state_}. The prompt would not fit, so the model first writes a summary of the old
-        rounds: {call.note}. That is one extra call of {fmtAuto(call.summary[0])} tokens.
+        rounds: {call.note}. That is one extra call of {tokenCount(call.summary[0])} tokens.
       {:else if trigger?.kind === 'tool_result'}
-        Call {state_}. A tool result of {fmtAuto(
+        Call {state_}. A tool result of {tokenCount(
           replay?.blocks[blockId(call.event - 1)]?.tokens ?? 0,
         )}
         tokens joins the context, and the whole prompt is sent again:
-        {fmtAuto(call.prompt)} tokens.
+        {tokenCount(call.prompt)} tokens.
       {:else}
-        Call {state_}. The customer writes, and the model is sent everything again:
-        {fmtAuto(call.prompt)} tokens to produce {fmtAuto(call.output)}.
+        Call {state_}. The customer writes, and the whole prompt is sent: {tokenCount(call.prompt)}
+        tokens to produce {tokenCount(call.output)}.
       {/if}
     {/snippet}
 
@@ -471,22 +503,21 @@
   </Scene>
 
   {#snippet readout()}
-    <Readout
-      label="this prompt"
-      value={fmtAuto(call?.prompt ?? Math.round(promptNow))}
-      kind="token"
-    />
-    <Readout label="said so far" hint="tokens" value={fmtAuto(saidNow)} />
-    <Readout label="sent so far" hint="tokens" value={fmtAuto(sentNow)} kind="token" />
+    <Readout label="this prompt" value={tokenCount(promptNow)} />
+    <Readout label="said so far" hint="tokens" value={tokenCount(saidNow)} />
+    <Readout label="sent so far" hint="tokens" value={tokenCount(sentNow)} />
     <Readout
       label="read from cache"
-      value={caching && call && call.fits ? fmtPct(call.cached / call.prompt, 0) : 'off'}
+      value={!caching ? 'off' : call?.fits ? fmtPct(call.cached / call.prompt, 0) : '–'}
     />
     <Readout label="billed so far" value={cents(billedNow)} />
     <Legend
       items={[
         { kind: 'token', label: 'customer' },
-        { kind: 'prob', label: 'model' },
+        {
+          kind: 'prob',
+          label: strategy === 'compact' ? 'model (dashed outline: its summary)' : 'model',
+        },
         { kind: 'tool', label: 'tools: definitions, calls, results' },
         { kind: 'neutral', label: 'system prompt' },
       ]}
@@ -503,7 +534,7 @@
 <style>
   .stage {
     display: grid;
-    gap: var(--sp-4);
+    gap: var(--sp-3);
     min-width: 0;
   }
   .head {
@@ -534,6 +565,8 @@
     font-weight: 600;
   }
   .verdict {
+    display: inline-block;
+    white-space: nowrap;
     margin-left: var(--sp-2);
     padding: 0 var(--sp-2);
     border: 1px solid var(--c-grad);
@@ -551,11 +584,6 @@
   .track {
     fill: var(--surface-sunk);
     stroke: var(--line);
-  }
-  .track.is-overflow {
-    fill: none;
-    stroke: var(--c-grad);
-    stroke-dasharray: 4 4;
   }
   .reserve {
     fill: none;
@@ -575,9 +603,12 @@
     fill-opacity: 0.35;
     stroke: var(--c-tool);
   }
-  .block.is-over {
+  .excess {
+    fill: var(--c-grad);
+    fill-opacity: 0.45;
     stroke: var(--c-grad);
-    stroke-width: 2;
+    stroke-width: 1.5;
+    pointer-events: none;
   }
   .in-block {
     font-family: var(--font-mono);
@@ -650,6 +681,9 @@
   .is-answer .said {
     color: var(--text);
   }
+  .is-answer.is-pending {
+    visibility: hidden;
+  }
   .blind {
     margin: 0;
     display: grid;
@@ -685,6 +719,8 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--sp-2);
+    margin: 0;
+    line-height: 1.4;
     color: var(--text-2);
   }
   .dot {
@@ -694,8 +730,8 @@
     border: 1.5px solid var(--text-3);
   }
   .is-kept .dot {
-    background: var(--c-prob);
-    border-color: var(--c-prob);
+    background: var(--text-2);
+    border-color: var(--text-2);
   }
   .is-lost .dot {
     border-radius: 2px;
@@ -729,10 +765,15 @@
       gap: 0;
     }
     .turn {
-      min-height: 10rem;
+      min-height: 7rem;
+    }
+    /* On a phone the bar and the play controls must be on screen together. */
+    .chart {
+      display: none;
     }
   }
-  :global(html.is-capture) .block {
-    transition: none;
+  /* The film is about the window. Without the chart, the readouts and the legend fit the frame. */
+  :global(html.is-capture) .chart {
+    display: none;
   }
 </style>

@@ -158,7 +158,7 @@ export function pipeline(pattern: PatternId): { nodes: FlowNode[]; edges: FlowEd
       id: 'context',
       label: 'add context',
       sub: '1 sentence each',
-      kind: 'tool',
+      kind: 'prob',
       x: 2,
       y: 0,
       cx: 0,
@@ -174,7 +174,7 @@ export function pipeline(pattern: PatternId): { nodes: FlowNode[]; edges: FlowEd
       id: 'hyde',
       label: 'made-up answer',
       sub: 'written by model',
-      kind: 'tool',
+      kind: 'prob',
       x: 1.5,
       y: 1,
       cx: 1,
@@ -192,7 +192,7 @@ export function pipeline(pattern: PatternId): { nodes: FlowNode[]; edges: FlowEd
       id: 'read',
       label: 'read, ask again',
       sub: 'second query',
-      kind: 'tool',
+      kind: 'prob',
       x: 4,
       y: 1,
       cx: 1,
@@ -200,7 +200,7 @@ export function pipeline(pattern: PatternId): { nodes: FlowNode[]; edges: FlowEd
     });
     edges.push(
       { from: 'search', to: 'read' },
-      { from: 'read', to: 'search', curve: 0.45, dashed: true, kind: 'tool' },
+      { from: 'read', to: 'search', curve: 0.45, dashed: true, kind: 'prob' },
       { from: 'read', to: 'answer' },
     );
   } else {

@@ -131,6 +131,7 @@ export function arrowLabel(event: McpEvent): string {
       if (rpc?.error) return `error ${rpc.error.code}`;
       return isToolError(rpc) ? 'result, isError' : 'result';
     case 'prompt': {
+      if (event.messages?.at(-1)?.role === 'tool') return 'prompt + result';
       const n = event.tools?.length ?? 0;
       return n ? `prompt + ${n} tools` : 'prompt';
     }

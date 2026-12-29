@@ -102,16 +102,15 @@ def write_context(chunk: Chunk, page: Document, llm: LLM) -> str:
     return llm.complete(CONTEXT_PROMPT.format(page=page.text, chunk=chunk.text), max_tokens=45)
 
 
-def contextual_texts(chunks: list[Chunk], documents: list[Document], llm: LLM) -> list[str]:
+def contextual_texts(chunks: list[Chunk], contexts: list[str]) -> list[str]:
     """The text to embed for every chunk: its context sentence, then the chunk itself."""
-    pages = {d.id: d for d in documents}
-    return [f"{write_context(c, pages[c.doc], llm)} {c.text}" for c in chunks]
+    return [f"{context} {chunk.text}" for context, chunk in zip(contexts, chunks)]
 
 
 # endregion
 
 
-# region: multi_hop
+# region: follow_up_prompt
 FOLLOW_UP_PROMPT = """You help a search system answer questions from a handbook. You see a question \
 and the notes found so far. Decide what to search for next.
 
@@ -135,8 +134,10 @@ Question: {question}
 Notes:
 {notes}
 Next search:"""
+# endregion
 
 
+# region: multi_hop
 def multi_hop(question: str, index: Index, llm: LLM, k: int = K, k_first: int = 3) -> Retrieval:
     """Search, let the model read the results and ask for what is missing, search again."""
     first = index.search(question, k)
@@ -191,7 +192,7 @@ def build_experiment(embed: Embedder, llm: LLM) -> Experiment:
     pages = {d.id: d for d in documents}
     contexts = [write_context(c, pages[c.doc], llm) for c in chunks]
     plain = Index(chunks, [c.text for c in chunks], embed)
-    contextual = Index(chunks, [f"{ctx} {c.text}" for ctx, c in zip(contexts, chunks)], embed)
+    contextual = Index(chunks, contextual_texts(chunks, contexts), embed)
     return Experiment(documents, chunks, contexts, plain, contextual, llm)
 
 

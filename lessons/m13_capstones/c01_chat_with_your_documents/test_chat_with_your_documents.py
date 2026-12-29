@@ -70,6 +70,38 @@ def test_chunks_carry_their_heading_path():
     ]
 
 
+def test_text_right_under_a_heading_is_kept():
+    pieces = chunk_document("n.md", "# Notes\nThe code is 1234.\n\n## Trip\nWe leave at nine.")
+    assert [(headings, text) for _, headings, text in pieces] == [
+        ("Notes", "The code is 1234."),
+        ("Notes > Trip", "We leave at nine."),
+    ]
+
+
+def test_a_heading_without_a_blank_line_before_it_starts_a_section():
+    pieces = chunk_document("n.md", "# Trip\nWe leave at nine.\n## Budget\nIt costs 40 euros.")
+    assert [(headings, text) for _, headings, text in pieces] == [
+        ("Trip", "We leave at nine."),
+        ("Trip > Budget", "It costs 40 euros."),
+    ]
+
+
+def test_headings_of_the_same_level_never_nest():
+    text = "## Printer\n\nOn floor 2.\n\n#### Paper\n\nIn the box.\n\n## Coffee\n\nFree."
+    assert [p[1] for p in chunk_document("n.md", text)] == ["Printer", "Printer > Paper", "Coffee"]
+
+
+def test_a_comment_in_a_code_block_is_not_a_heading():
+    pieces = chunk_document("n.md", "# Setup\n\n```\n# install\npip list\n```\n\nDone.")
+    assert {p[1] for p in pieces} == {"Setup"}
+
+
+def test_a_long_list_without_full_stops_is_still_cut():
+    text = "# List\n" + "\n".join(f"- item number {i}" for i in range(60))  # 240 words
+    pieces = chunk_document("n.md", text)
+    assert [len(p[2].split()) for p in pieces] == [80, 80, 80]
+
+
 def test_long_sections_are_cut_between_sentences():
     text = "# T\n\n" + " ".join(f"Sentence number {i} has exactly seven words." for i in range(10))
     pieces = chunk_document("t.md", text, max_words=20)
@@ -158,9 +190,10 @@ def test_prompt_numbers_the_sources_and_the_budget_drops_the_last_ones():
 def test_citations_are_parsed_and_checked():
     answer = "The office opens at 9:00 [1]. It closes at 17:00 [1][3]. Lunch is free. See [9]."
     assert cited_sources(answer, n_sources=4) == [1, 3]  # [9] does not exist
-    assert uncited_sentences(answer) == ["Lunch is free."]
-    assert uncited_sentences("It opens at 9:00. [2]") == []  # citation after the full stop
-    assert uncited_sentences(NOT_FOUND) == []
+    assert uncited_sentences(answer, 4) == ["Lunch is free.", "See [9]."]
+    assert uncited_sentences("Lunch is at noon [1][9].", 4) == ["Lunch is at noon [1][9]."]
+    assert uncited_sentences("It opens at 9:00. [2]", 4) == []  # citation after the full stop
+    assert uncited_sentences(NOT_FOUND, 4) == []
 
 
 def test_one_turn_end_to_end_and_a_follow_up():
