@@ -563,6 +563,14 @@
           "block": "B16",
           "star": false,
           "summary": "MCTS and self-play, from AlphaGo to RL for language models."
+        },
+        {
+          "id": "m10_reinforcement_learning/l04_write_a_reward",
+          "title": "Write a reward",
+          "order": 4,
+          "block": "B16",
+          "star": true,
+          "summary": "Reward hacking, GRPO and environments, with a reward you write yourself."
         }
       ]
     },

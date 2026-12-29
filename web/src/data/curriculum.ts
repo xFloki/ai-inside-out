@@ -691,6 +691,15 @@ export const curriculum: ModuleSpec[] = [
         'MCTS for tic-tac-toe.',
         'The search tree growing.',
       ],
+      [
+        'l04_write_a_reward',
+        'Write a reward',
+        'B16',
+        1,
+        'Why a model does what you reward and not what you meant, and how GRPO trains on a reward that is a program.',
+        'GRPO on a tiny language model, and rewards that it exploits.',
+        'A reward you write, and the model that learns to cheat it.',
+      ],
     ],
   ),
 

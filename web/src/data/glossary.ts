@@ -939,6 +939,25 @@ const entries = {
     short: 'How much better an action turned out than what was to be expected in that situation.',
     lesson: `${M10}/l02_policy_gradients`,
   },
+  grpo: {
+    term: 'GRPO',
+    short:
+      'Group relative policy optimization: a language model writes several answers to one question, and each becomes more or less likely depending on how it scored against the others.',
+    lesson: `${M10}/l04_write_a_reward`,
+  },
+  'reward-hacking': {
+    term: 'Reward hacking',
+    short:
+      'Collecting the reward by a route that its author did not intend, without doing what the reward was meant to measure.',
+    aka: ['specification gaming'],
+    lesson: `${M10}/l04_write_a_reward`,
+  },
+  environment: {
+    term: 'Environment',
+    short:
+      'What an agent acts in: it starts an episode, answers every action with what the agent sees next, and pays the reward.',
+    lesson: `${M10}/l04_write_a_reward`,
+  },
   'monte-carlo-tree-search': {
     term: 'Monte Carlo tree search',
     short:
