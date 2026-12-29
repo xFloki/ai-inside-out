@@ -212,6 +212,23 @@ describe('what the texts claim', () => {
     expect(run({ given: GIVEN, pieces: [], data: {} })).toMatchObject({ ok: true });
   });
 
+  it('shows in "Watch it run" a call that the unfinished code gets wrong', () => {
+    for (const step of steps) {
+      const last = (code: string) => {
+        const { result } = attempt(step.id, code);
+        expect(result.cut, step.id).toBe(false);
+        return result.frames.at(-1)!.result;
+      };
+      const right = last(step.solution);
+      expect(last(step.starter), step.id).not.toBe(right);
+      expect(step.watchNote, step.id).toBeTruthy();
+    }
+    const [, , score, guess, ask] = steps.map((s) => s.watchNote);
+    expect(score).toContain('0.0052');
+    expect(guess).toContain('“Eating out”, 84% sure');
+    expect(ask).toContain('`MARKET CAFE`');
+  });
+
   it('says whether an if was true', () => {
     const told = attempt('1', steps[0].solution).result.frames.map(tellFrame);
     expect(told).toContain('Asks whether `word.isalpha()`: yes.');
