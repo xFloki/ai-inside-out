@@ -374,6 +374,11 @@ html.is-capture .site-footer {
   padding: var(--sp-3) var(--sp-4);
   font-size: 0.75rem;
 }
+/* The generic 0.86em of code would shrink it a second time, under the 11px floor. */
+.walk .visual pre.astro-code code,
+.spread .visual pre.astro-code code {
+  font-size: 1em;
+}
 
 /* Drawing once (kit/prose/DrawOnce.astro). Parts are hidden only after the
    script has armed the element, so no script means a finished drawing. */

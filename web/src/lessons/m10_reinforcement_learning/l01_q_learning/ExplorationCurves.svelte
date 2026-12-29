@@ -54,7 +54,7 @@
     yLabel="average reward per game"
     yDomain={[-1, 10]}
     height={280}
-    legend="auto"
+    legend="direct"
   />
   {#snippet readout()}
     <Readout

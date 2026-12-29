@@ -111,7 +111,7 @@ Start at the real position. While every move from here has been tried, follow th
 </Fragment>
 </WalkStep>
 <WalkStep title="Add one position">
-At the edge of the tree there is a move nobody has tried. Try it and add the position it leads to. The tree grows by exactly one dot per simulation, so it stays small and gets deep only where the play is good.
+At the edge of the tree there is a move nobody has tried. Try it and add the position it leads to. The tree grows by at most one dot per simulation (none if the walk ends in a finished game), so it stays small and gets deep only where the play is good.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 150" alt="A small tree in which the walked path ends in a new dot">
@@ -164,7 +164,7 @@ When the time is up, play the move with the most **visits**. A high average can 
   explain="It is 34%. The tree is still too shallow, so the corners are judged by random games, and random players miss the winning reply. At 300 simulations it is 3%, and at 1,000 it is 0%."
 />
 
-This answers the opening question. After O takes the corner, X blocks, and now threatens two lines at once. Random games rarely find that reply, so the corner looks fine. Once the tree is deep enough to hold X's reply, UCB keeps choosing it for X, because X keeps winning there. The bad news travels up, and the attention moves to the edges.
+This answers the opening question. After O takes the corner, X blocks, and now threatens two lines at once. Random games rarely find that reply, so the corner looks fine: with random play to the end O scores 0.58 on average after a corner, and 0.55 after an edge. Once the tree is deep enough to hold X's reply, UCB keeps choosing it for X, because X keeps winning there. The bad news travels up, and the attention moves to the edges.
 
 Try both sides of it yourself:
 
@@ -179,7 +179,7 @@ Eight players start from zero and only ever meet themselves. Before the first ga
 
 Now lend that judgment to the search. Instead of finishing the game at random, it asks the table who is ahead. With 30 simulations per move it loses 11% of its games, against 49% with random games.
 
-At 300 simulations the advantage is gone. The table has not seen every position, and it says "a draw" when it does not know. We suspect that is what holds the deeper search back.
+At 300 simulations the advantage is gone. The table has not seen every position, and it says "a draw" when it does not know. That is what holds the deeper search back: with the true value filled in for those positions, it loses only 4%.
 
 <Fragment slot="visual">
   <SelfPlayCurves client:visible />
@@ -192,7 +192,7 @@ Close the circle and you have the recipe of **AlphaGo Zero** (2017). The search 
   <Stat value="0" label="human games it learned from" kind="token" />
   <Stat value="4.9 M" label="games against itself, in three days" kind="tool" />
   <Stat value="1,600" label="simulations per move" kind="tool" />
-  <Stat value="100–0" label="against the AlphaGo that beat a champion" kind="prob" />
+  <Stat value="100–0" label="against an earlier AlphaGo" kind="prob" />
 </Stats>
 
 ### From boards to language models
@@ -206,7 +206,7 @@ A language model that solves a math problem also makes moves, one <Term id="toke
 | Who says you won | the rules                  | a correct result, tests that pass, or a preference |
 | Learning         | copy what the search found | make the tokens of good answers more likely        |
 
-DeepSeek trained R1-Zero this way in 2025, with a <LessonLink id="m10_reinforcement_learning/l02_policy_gradients">policy gradient</LessonLink> method and rewards from automatic checks: is the answer right, does the code pass. On a set of competition problems (AIME 2024) it went from 15.6% to 71.0% correct.
+DeepSeek trained R1-Zero this way in 2025, with a <LessonLink id="m10_reinforcement_learning/l02_policy_gradients">policy gradient</LessonLink> method and rewards from automatic checks: is the answer right, does the code pass. In the first version of the paper, on a set of competition problems (AIME 2024), it went from 15.6% to 71.0% correct.
 
 The parts do not line up perfectly. The same paper reports that tree search did not work well for them: a position in a game has a few dozen or a few hundred moves, while text has far more possible continuations. And a preference is not a rule. A model trained to please a judge learns to please the judge.
 
@@ -248,11 +248,11 @@ And here is self-play. One player makes both sides' moves. Complete the line tha
 
 ### With real libraries
 
-Tic-tac-toe fits in a table. Go does not, so AlphaZero uses a network with two outputs, and here is a miniature of it in PyTorch.
+Tic-tac-toe fits in a table. Go does not, so AlphaGo Zero uses a network with two outputs. **AlphaZero** is its successor, which also plays chess and shogi. Here is a miniature of that network in PyTorch.
 
 <Tabs label="A miniature AlphaZero network">
 <Tab label="Two answers">
-The policy says which moves deserve attention. The value replaces the random finish.
+The policy says which moves deserve attention: it scales the curiosity bonus of each move in the search. The value replaces the random finish.
 
 <CodeFromRepo
   file="lessons/m10_reinforcement_learning/l03_search_and_self_play/with_pytorch.py"
@@ -295,7 +295,7 @@ More thinking is not steady progress. From 10 to 100 simulations the trap catche
   <path class="hair" d="M30 106H300M30 16V106" />
   <path class="s-grad" data-draw="stroke" pathLength="1" d="M40 44 100 40 170 43 230 100 290 105" />
   <text x="40" y="30">mistakes</text>
-  <text x="216" y="124">more thinking</text>
+  <text x="190" y="124">more thinking</text>
 </Sketch>
 </Fragment>
 </Tile>
@@ -304,15 +304,15 @@ A player that only meets itself can agree with itself about nonsense. Its table 
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Two identical faces nodding at each other in a circle">
-  <circle class="ink" cx="105" cy="66" r="26" />
-  <circle class="ink" cx="215" cy="66" r="26" />
-  <path class="ink" d="M94 74q11 9 22 0M204 74q11 9 22 0" />
-  <circle class="fill-ink" cx="97" cy="60" r="2.5" />
-  <circle class="fill-ink" cx="113" cy="60" r="2.5" />
-  <circle class="fill-ink" cx="207" cy="60" r="2.5" />
-  <circle class="fill-ink" cx="223" cy="60" r="2.5" />
-  <path class="s-tool" d="M124 34q36-26 72 0l-9-1M196 34l-2-9M196 98q-36 26-72 0l9 1M124 98l2 9" />
-  <text x="132" y="70">"good!"</text>
+  <circle class="ink" cx="75" cy="66" r="26" />
+  <circle class="ink" cx="245" cy="66" r="26" />
+  <path class="ink" d="M64 74q11 9 22 0M234 74q11 9 22 0" />
+  <circle class="fill-ink" cx="67" cy="60" r="2.5" />
+  <circle class="fill-ink" cx="83" cy="60" r="2.5" />
+  <circle class="fill-ink" cx="237" cy="60" r="2.5" />
+  <circle class="fill-ink" cx="253" cy="60" r="2.5" />
+  <path class="s-tool" d="M98 36q62-34 124 0l-9-1M222 36l-3-8M222 96q-62 34-124 0l9 1M98 96l3 8" />
+  <text x="160" y="72" text-anchor="middle">"good!"</text>
 </Sketch>
 </Fragment>
 </Tile>
@@ -321,10 +321,10 @@ Self-play works because the rules decide who won. A good essay has no such rule.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="A scale whose judge is drawn with a question mark">
-  <path class="ink" d="M160 24V104M130 104H190M90 44H230" />
+  <path class="ink" d="M160 44V104M130 104H190M90 44H230" />
   <path class="ink-2" d="M90 44 72 76H108ZM230 44 212 76H248Z" />
   <circle class="t-grad" cx="160" cy="24" r="14" />
-  <text class="strong" x="156" y="29">?</text>
+  <text class="strong" x="160" y="29" text-anchor="middle">?</text>
 </Sketch>
 </Fragment>
 </Tile>
@@ -361,28 +361,28 @@ Self-play works because the rules decide who won. A good essay has no such rule.
   options={[
     'Every move gets about the same number of simulations',
     'Nearly all simulations go to one move, and the others are abandoned after a few tries',
-    'The tree stops growing',
+    'They end up split evenly between the corners and the edges',
   ]}
   answer={1}
-  explain="Without the bonus only the average counts. A move whose first random game went badly is never looked at again, however good it is."
+  explain="Without the bonus only the average counts. A move whose first random game went badly is never looked at again, however good it is. The tree even stops growing: the search replays the same finished game again and again."
   explanations={[
     'That is what a very large c does.',
     '',
-    'It still adds a position per simulation, as long as there are any left below the favorite.',
+    'Look at the board: one cell has nearly everything.',
   ]}
 />
 
 <Quiz
   client:visible
   id="m10-l03-why-table-helps"
-  question="Why does a learned value help the search most when it has few simulations?"
+  question="With 30 simulations per move, why does the learned table help the search so much?"
   options={[
     'Because the table is faster to read than a random game',
-    'Because one good judgment is worth more than one random game, and with few simulations every one counts',
+    'Because a random game is a noisy hint, and sometimes a misleading one, while the table already knows how such positions tend to end',
     'Because the learned table contains the perfect move for every position',
   ]}
   answer={1}
-  explain="A random game is an honest but very noisy hint. You need many before the average means something. A learned value starts out informed."
+  explain="A handful of random games says little, and even their exact average can point the wrong way, as it does for the corners. A learned value starts out informed."
   explanations={[
     'It is faster, but the chart compares equal numbers of simulations, not equal time.',
     '',
@@ -421,4 +421,4 @@ Self-play works because the rules decide who won. A good essay has no such rule.
 - David Silver and others, _Mastering the game of Go without human knowledge_ (2017), [PDF at Rose-Hulman](https://rose-hulman.edu/class/cs/csse313/schedule/day17/AlphaGoZero.pdf). The AlphaGo Zero paper. Figures 1 and 2 are this lesson, for Go.
 - David Silver and others, _Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm_ (2017), [arXiv:1712.01815](https://arxiv.org/abs/1712.01815). The same recipe for three games, from nothing but the rules.
 - Cameron Browne and others, _A Survey of Monte Carlo Tree Search Methods_ (2012), [PDF](https://turing.iimas.unam.mx/~luis/cursos/IA2022-1/lecturas/SurveyMCTS.pdf). Where UCB in trees comes from, and dozens of variants.
-- DeepSeek-AI, _DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning_ (2025), [arXiv:2501.12948](https://arxiv.org/abs/2501.12948). Section 4.2 is a rare list of things that did not work.
+- DeepSeek-AI, _DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning_ (2025), [arXiv:2501.12948v1](https://arxiv.org/abs/2501.12948v1). The first version, whose section 4.2 is a rare list of things that did not work.

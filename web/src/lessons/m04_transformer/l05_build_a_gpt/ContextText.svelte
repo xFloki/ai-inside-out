@@ -132,7 +132,7 @@
     vertical-align: top;
     background: linear-gradient(
       to top,
-      color-mix(in oklab, var(--bar) 62%, var(--surface)) calc(var(--v) * 100%),
+      color-mix(in oklab, var(--bar) 45%, var(--surface)) calc(var(--v) * 100%),
       transparent 0
     );
   }
@@ -140,7 +140,7 @@
     color: var(--c-token);
   }
   .cell.is-space {
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .cell.is-unseen {
     opacity: 0.35;
@@ -160,7 +160,7 @@
   }
   /* A fixed height on film, so nothing below moves while the text grows. */
   :global(html.is-capture) .context {
-    height: 10.5rem;
+    height: 11.75rem;
     overflow: hidden;
   }
 </style>
