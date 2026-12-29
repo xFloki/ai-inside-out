@@ -6,7 +6,7 @@ order: 2
 block: B16
 level: core
 prerequisites: [m10_reinforcement_learning/l01_q_learning, m02_neural_networks/l01_neuron]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -252,7 +252,7 @@ That last step is not a joke. When a language model is trained with a <LessonLin
 
 <Tiles>
 <Tile mark="pitfall" title="Reading the loss as progress">
-The loss of the PyTorch version is a trick to get the gradient. It can go up while the agent improves, because each game brings new data. Plot the reward instead.
+The loss of the PyTorch version is a trick to get the gradient. With plain REINFORCE it often goes up because the agent improves: longer games add more terms to the sum. Plot the reward instead.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Reward rises steadily while the loss wanders up and down">
@@ -358,7 +358,7 @@ The same code with another seed can fail. Of 20 agents with a baseline, 6 master
   answer={1}
   explain="The weights for the angle are large, so it saves the pole. The weight for the speed is negative, so a cart that rolls right is pushed left. That tips the pole to the right, and the angle weights push right again to save it. The pushes cancel, and the cart never brakes. With the sign of that one weight flipped, 84 of 100 carts survive this shove. As it is, none does."
   explanations={[
-    'That happens with shoves of 2.25 and more.',
+    'That starts to happen at shoves of about 2.25.',
     '',
     'It does last without a shove. Look at where the cart is after second five.',
   ]}
@@ -401,8 +401,8 @@ state (`w` needs a single entry then). Train the `baseline` method again. Predic
     Return `np.array([one])` from `judge_features` and start from `w = np.zeros(1)` in `train`. A
     constant learns the average credit, and that is already more than half of the gain: over seeds 0
     to 19 the last 50 games average about 360 moves, against 170 without a baseline and 425 with the
-    real critic. Four other sets of 20 seeds gave between 320 and 430, so trust the direction more
-    than the number.
+    real critic. Four other sets of 20 seeds gave between 320 and 430, and in one of them the
+    constant beat the real critic, 429 to 406. Trust the direction more than the number.
 
     What it cannot say is that a leaning pole has less to look forward to than an upright one, so a
     good push in a bad situation still looks bad.
