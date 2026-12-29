@@ -1,0 +1,327 @@
+---
+title: Text from files
+summary: Real documents are PDFs, not clean text. Open one, see what it really holds, rebuild its sentences, and measure what each repair is worth to retrieval.
+module: m07_rag
+order: 7
+block: B05
+level: core
+prerequisites: ['m07_rag/l01_rag_from_scratch']
+status: ready
+updated: 2026-12-29
+---
+
+import PageReader from '@lessons/m07_rag/l07_text_from_files/PageReader.svelte';
+import RepairScores from '@lessons/m07_rag/l07_text_from_files/RepairScores.svelte';
+import TwoAnswers from '@lessons/m07_rag/l07_text_from_files/TwoAnswers.svelte';
+import Quiz from '@kit/Quiz.svelte';
+import { OrderSteps, Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+
+So far the handbook of Skerra Station was clean text. Here is one page of it the way documents reach you: as a PDF. Every letter is there, and yet the text that comes out answers nothing. Where did the sentences go?
+
+<PageReader client:visible />
+
+## The idea in one sentence
+
+<KeyIdea>
+A PDF says <span class="k-attention">where</span> each letter goes, not which one comes next, so you rebuild the <span class="k-token">text</span> from positions before you search it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 170" alt="Left, letters placed at positions on a page; right, the sentence they form">
+    <path class="ink-3" d="M16 16h120v138h-120z" /><path class="ink-3 thin dashed" d="M76 16V154M16 70H136" />
+    <text x="30" y="52" class="strong">P</text><text x="50" y="52" class="strong">o</text><text x="88" y="104" class="strong">w</text><text x="100" y="52" class="strong">e</text><text x="40" y="130" class="strong">r</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M148 85H186M178 78 187 85 178 92" />
+    <path class="t-token s-token" data-draw="fade" d="M198 64h106v42h-106z" /><text x="251" y="90" text-anchor="middle" class="strong">Power</text>
+  </Sketch>
+</Fragment>
+</KeyIdea>
+
+## Intuition: what the file says
+
+<Spread ratio="visual">
+We printed the handbook to a PDF with Chrome: 25 small pages, two columns, a header and a footer. Unpack page 4 and look for its title, "Power system". There is no such word. There is a list of drawing commands.
+
+Glyph 1E is a shape in one particular font. A table elsewhere in the file says that this shape stands for "P". Page 4 takes 1,591 drawing commands like these.
+
+Nothing says "this is a title", "this is column 2" or "this sentence continues over there". You see columns because of the white band between them. A program has to find that band.
+
+<Fragment slot="visual">
+
+| In the file    | What it does                      |
+| -------------- | --------------------------------- |
+| `/F5 22.66 Tf` | choose font 5, at this size       |
+| `… 0 2041 Tm`  | put the pen here                  |
+| `<001E> Tj`    | draw glyph 1E, which looks like P |
+| `11.69 0 Td`   | move the pen right                |
+| `<006F> Tj`    | draw glyph 6F, which looks like o |
+| `12.14 0 Td`   | move the pen right                |
+| `<0089> Tj`    | draw glyph 89, which looks like w |
+
+</Fragment>
+</Spread>
+
+## Inside: five steps back to a page
+
+<Walkthrough label="From drawing commands to text">
+<WalkStep title="Turn glyphs into words with positions">
+Follow the commands, keep track of the pen, and translate each glyph number with the font's table. A space ends a word. Page 4 becomes 314 words, each with a left edge, a right edge, a height on the page and a font size.
+
+Some glyphs stand for two letters. In the headings of this file "fi" is a single joined shape, and it comes out as the single character "ﬁ". A keyword search for "first" would not match "ﬁrst", so split it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="A glyph number goes through the font table and becomes a letter with a position">
+    <path class="ink-3" d="M16 34h76v34h-76z" /><text x="54" y="55" text-anchor="middle">001E</text>
+    <path class="ink" data-draw="stroke" pathLength="1" d="M96 51H130M123 45 131 51 123 57" />
+    <path class="t-token s-token" data-draw="fade" d="M138 34h40v34h-40z" /><text x="158" y="56" text-anchor="middle" class="strong">P</text>
+    <path class="ink" data-draw="stroke" pathLength="1" style="--i: 1" d="M182 51H216M209 45 217 51 209 57" />
+    <text x="224" y="48">x 36.7</text><text x="224" y="64">y 64.5</text>
+    <text x="158" y="92" text-anchor="middle">font table</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Drop what every page repeats">
+"Skerra Station Handbook" and "Page 4 of 25" are not part of any answer, but they would land in the middle of your <Term id="chunk">chunks</Term>. Text at the same height on more than half of the pages, once you ignore the digits, is a header or a footer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Three pages with the same line at the top and a page number at the bottom">
+    <path class="ink-3" d="M30 10h70v96h-70zM125 10h70v96h-70zM220 10h70v96h-70z" />
+    <path class="f-grad" d="M38 18h54v5h-54zM133 18h54v5h-54zM228 18h54v5h-54zM58 95h14v5h-14zM153 95h14v5h-14zM248 95h14v5h-14z" />
+    <path class="ink-3 thin" d="M38 38h54M38 50h40M38 62h48M133 38h30M133 50h54M133 62h44M228 38h50M228 50h54M228 62h20" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Find the white band">
+Look at the left and right edges of all the words of running text. If a vertical band stays empty from top to bottom, there are columns on its two sides. Here it is 20 points wide, while the space between two words is a few points. Then read the left column to its end before you start the right one.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 130" alt="Two columns of words with an empty band between them, and an arrow that reads down the left column and then the right one">
+    <path class="t-attention" d="M148 10h24v110h-24z" />
+    <path class="f-token" d="M30 18h110v8h-110zM30 38h104v8h-104zM30 58h112v8h-112zM30 78h96v8h-96zM30 98h110v8h-110zM180 18h108v8h-108zM180 38h112v8h-112zM180 58h70v8h-70z" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M20 14V112L304 14V70M299 62 304 71 309 62" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Join the lines">
+Lines that follow each other at the normal distance belong to one paragraph. The printer also cut words: "sun-" and "light". Drop the hyphen, unless the document writes the same compound with a hyphen elsewhere, as in "kilowatt-hours".
+
+That rule can fail. The page about boats says "sign-off" once, and the line ends right after "sign-". It comes back as "signoff". The file does not say whether that hyphen belonged to the word.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="sun, hyphen, light becomes sunlight; sign, hyphen, off becomes signoff, which is wrong">
+    <text x="20" y="34">mostly from sun-</text><text x="20" y="50">light, and</text><path class="ink" d="M150 38H182M175 32 183 38 175 44" /><text x="194" y="42" class="strong">sunlight</text>
+    <text x="20" y="88">A sign-</text><text x="20" y="104">off takes two</text><path class="ink" d="M150 92H182M175 86 183 92 175 98" /><text x="194" y="96" class="strong">signoff</text><path class="s-grad" data-draw="stroke" pathLength="1" d="M192 101H246" />
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Mark the headings">
+Text in a larger font is a heading: the largest becomes `#`, the next size `##`. A chunker that respects structure needs those marks.
+
+With all five steps, 23 of the 24 pages of running text come back exactly as they were before printing, letter for letter. The one that does not is the page with "signoff". These rules were written for this handbook, so do not expect that score on your files.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 120" alt="Three sizes of text; the two larger ones get heading marks">
+    <path class="f-token" d="M90 16h150v18h-150zM90 50h110v11h-110zM90 76h200v6h-200zM90 90h180v6h-180z" />
+    <text x="60" y="30" class="strong">#</text><text x="52" y="60" class="strong">##</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### The same band can mean something else
+
+In the piece at the top, switch the page to **A table** and read it column by column. You get all the codes, then all the meanings, then all the actions, and no code is next to its meaning. Straight across is no better, because the cells have more than one line. Only **Row by row** keeps "E-204" with its remedy.
+
+The white bands look the same as before. In one page they separate columns to read one after the other, in the other they are the borders of cells. Our code is told which page is a table. Tools that work on any document use a model trained on pictures of pages to tell them apart, and that model can be wrong too.
+
+### What it costs to skip this
+
+Index the handbook as it comes out when you read straight across, and ask it the 46 questions about the station that it can answer.
+
+<Predict
+  client:visible
+  id="text-from-files-right-page"
+  question="The sentences are scrambled. For how many of the 46 questions does a chunk of the right page still come up among the 3 best?"
+  answer={40}
+  min={0}
+  max={46}
+  step={1}
+  format="int"
+  unit="questions"
+  tolerance={3}
+  explain="40 of 46, against 43 with clean text. An embedding model still finds the right words in the soup, so the search looks healthy."
+/>
+
+<RepairScores client:visible />
+
+The search finds the right page, and what it hands over is broken: only 4 of the 46 answers are still in the text word for word, and 3 are inside one of the 3 best chunks. Reading by column brings back 38 answers and joining the lines the last 6. Marking the headings changes nothing in this test, because its chunks are windows of 80 words that ignore structure.
+
+A language model can put some broken sentences together again. So we asked one.
+
+<TwoAnswers client:visible />
+
+From the scrambled pages the model answers 31 of 46 questions correctly; from the repaired ones, 41. How it fails matters more. All 5 misses on the repaired text are "the handbook does not say". Of the 15 on the scrambled text, only 6 are; the other 9 state something the handbook does not, such as 30 meters for an instrument that goes down to 600. (The check only looks for the right facts in each answer, so an answer it accepts can still carry a wrong detail.)
+
+## Code
+
+<Tabs label="Three parts of the reader">
+<Tab label="Follow the pen">
+The heart of the PDF reader. Each branch is one drawing command; only `Tj` produces text.
+
+<CodeFromRepo file="lessons/m07_rag/l07_text_from_files/pdf.py" region="commands" />
+</Tab>
+<Tab label="Find the columns">
+`reach` is the right edge of everything seen so far. A word that starts well past it has an empty band on its left.
+
+<CodeFromRepo file="lessons/m07_rag/l07_text_from_files/repair.py" region="by_column" />
+</Tab>
+<Tab label="Read a Word file">
+A `.docx` is a zip archive with XML inside, and there every paragraph and heading is marked as one. If you can get the original instead of the PDF, take it: this returns page 4 exactly.
+
+<CodeFromRepo file="lessons/m07_rag/l07_text_from_files/word.py" region="read_docx" />
+</Tab>
+</Tabs>
+
+### With real libraries
+
+Our reader handles PDFs that Chrome prints. For anything else, use a library:
+
+<CodeFromRepo file="lessons/m07_rag/l07_text_from_files/with_libraries.py" region="pypdf" />
+
+Then test it, because one option can undo everything. The same handbook, December 2026:
+
+| Tool (mode)          | Answers in the text | In the 3 best chunks |
+| -------------------- | ------------------- | -------------------- |
+| pypdf 7.4            | 40 of 46            | 27 of 46             |
+| pypdf, `layout`      | 3 of 46             | 2 of 46              |
+| pdftotext 24.02      | 46 of 46            | 40 of 46             |
+| pdftotext, `-layout` | 5 of 46             | 3 of 46              |
+
+The layout modes copy how the page looks, with both columns side by side. That suits a table and ruins running text. Chrome happened to write its columns one after the other, which is why plain pypdf does well; other programs may not.
+
+For scans, forms and mixed layouts, there are tools with layout models, such as Docling, and vision models that read an image of the page. We did not run them here.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="A scan has no text at all">
+A scanned page is one picture. Our reader returns an empty list for it, with no error, and the page is missing from your index. Count the words per page, and send pages with almost none to optical character recognition (OCR), which reads letters from an image and can misread them.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="Words per page as bars; one page has none">
+    <path class="hair" d="M30 74H290" /><path class="f-token" d="M50 24h28v50h-28zM94 18h28v56h-28zM138 30h28v44h-28zM226 22h28v52h-28z" /><path class="s-grad" d="M182 70h28v4h-28z" /><text x="196" y="62" text-anchor="middle">0</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Checking only that search finds the page">
+By that count the scrambled handbook looks fine: 40 of 46. Look at the text the model receives. Printing ten chunks and reading them takes two minutes and shows most of these problems.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A long bar for pages found next to a very short bar for answers intact">
+    <text x="16" y="32">page</text><path class="f-attention" d="M80 20h174v16h-174z" /><text x="262" y="33">40</text>
+    <text x="16" y="66">answer</text><path class="f-grad" d="M80 54h17v16h-17z" /><text x="105" y="67">4</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting every PDF to be this bare">
+A PDF can carry tags that mark headings, paragraphs and reading order. Chrome adds them unless told not to; we turned them off to show the bare case. Check for them first, and check that they are right.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A page with labels for heading and paragraph next to a page without labels">
+    <path class="ink-3" d="M30 10h110v70h-110zM180 10h110v70h-110z" /><path class="f-token" d="M40 20h50v9h-50zM40 42h88v5h-88zM40 54h80v5h-80zM190 20h50v9h-50zM190 42h88v5h-88zM190 54h80v5h-80z" /><text x="98" y="29">H1</text><text x="98" y="74">P</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what a PDF stores, and what you have to work out yourself.
+- Name the repairs a two-column page needs, and the one that cannot always be right.
+- Tell a table from two columns, and say why a program finds that hard.
+- Test an extraction tool on your own files before you index them.
+
+</Recap>
+
+<OrderSteps
+  client:visible
+  id="text-from-files-steps"
+  question="Put the steps in order, from the file to text you can index."
+  steps={[
+    'Translate glyph numbers into letters and note where each one lands',
+    'Remove the header and footer that every page repeats',
+    'Find the empty band and read one column after the other',
+    'Join the lines of a column and the words cut by a hyphen',
+    'Cut the text into chunks',
+  ]}
+  explain="Lines can only be joined once they are in reading order, and chunks can only be cut once there are sentences to respect."
+/>
+
+<Quiz
+  client:visible
+  id="text-from-files-table"
+  question="In the piece, choose A table and Column by column. A user asks what to do about E-520. Why is this text a problem?"
+  options={[
+    'The code E-520 is missing from the text',
+    'The code and its action are far apart, and nothing says that they belong together',
+    'The words of the action are in the wrong order',
+  ]}
+  answer={1}
+  explain="All the codes come first, then all the meanings, then all the actions. Only the position on the page linked them, and it is gone. Read row by row, each code sits on the same line as its action."
+  explanations={[
+    'It is there, in the list of codes at the top.',
+    '',
+    'Each action reads correctly, top to bottom. What is lost is which code it belongs to.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="text-from-files-empty"
+  question="You index 500 PDFs without a single error message. For one report, no question ever finds an answer. What do you check first?"
+  options={[
+    'Whether the embedding model is too small',
+    'Whether the chunk size is too large',
+    'How many words came out of that report',
+  ]}
+  answer={2}
+  explain="A scanned document gives zero words and no error, so there is nothing in the index to find. It takes one line to check, and it comes before any tuning."
+  explanations={[
+    'The same model works for the other documents, so look first at what is different about this one.',
+    'Chunk size matters only if there is text to cut.',
+    '',
+  ]}
+/>
+
+<Exercise title="Lose the columns" difficulty="practice">
+  In `repair.py`, the function `gaps` ignores bands narrower than `min_width=8` points. Change it to 25 and run `python -m lessons.m07_rag.l07_text_from_files.evaluate`. How many answers survive all the repairs now, and why?
+
+<Fragment slot="hint">
+  The band between the columns of this handbook is about 20 points wide.
+</Fragment>
+
+  <Fragment slot="solution">
+    4 of 46, as many as with no repair at all. No band is wide enough, so every page is read straight across, and joining those lines glues halves of different sentences together. Each repair depends on the one before it. A fixed threshold is also a guess about the documents you will meet.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- The pypdf authors, _Extract Text from a PDF_, [pypdf.readthedocs.io](https://pypdf.readthedocs.io/en/6.18.0/user/extract-text.html). A short, frank list of why extraction is hard, and when to use OCR.
+- Christoph Auer et al., _Docling Technical Report_ (2024), [arXiv:2408.09869](https://arxiv.org/abs/2408.09869). How an open tool combines a layout model and a table model to do these steps on any document.
+- Linke Ouyang et al., _OmniDocBench_ (CVPR 2025), [arXiv:2412.07626](https://arxiv.org/abs/2412.07626). A test set of varied PDF pages for comparing extraction tools, useful before you choose one.
