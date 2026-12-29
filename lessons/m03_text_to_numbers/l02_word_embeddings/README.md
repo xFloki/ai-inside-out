@@ -21,7 +21,7 @@ then explores real GloVe vectors.
 ## Run it
 
 ```bash
-uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.word2vec   # demo, 1 second, no download
+uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.word2vec   # demo, 3 seconds, no download
 uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.train      # real training run
 uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.glove      # real vectors
 uv run python -m lessons.m03_text_to_numbers.l02_word_embeddings.export     # regenerate the page's data

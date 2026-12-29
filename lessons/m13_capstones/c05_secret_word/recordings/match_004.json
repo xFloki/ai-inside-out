@@ -1,0 +1,347 @@
+{
+  "setup": {
+    "topic": "Places",
+    "candidates": [
+      "beach",
+      "library",
+      "airport",
+      "hospital",
+      "museum",
+      "farm",
+      "castle",
+      "lighthouse"
+    ],
+    "secret": "farm",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Tock",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to choose a clue that's broad enough to not narrow it down too quickly but still relevant to all possible answers.",
+      "belief": "lighthouse",
+      "clue": "tower",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 327,
+      "output_tokens": 39,
+      "seconds": 19.14
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to \"farm\" without giving it away.",
+      "clue": "animals",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 338,
+      "output_tokens": 28,
+      "seconds": 15.16
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Animals\" fits \"farm\" but could also fit \"castle\" or \"hospital\", so I need to narrow it down.",
+      "suspect": "Pip",
+      "clue": "crops",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 348,
+      "output_tokens": 40,
+      "seconds": 18.2
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "Crops and animals are related to farm, but tower and animals are too vague. I need to narrow it down without giving it away.",
+      "suspect": "Tock",
+      "clue": "plow",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 357,
+      "output_tokens": 43,
+      "seconds": 22.65
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point to a place associated with farming and animals, which fits \"farm\" best.",
+      "belief": "farm",
+      "clue": "soil",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 467,
+      "output_tokens": 35,
+      "seconds": 12.47
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need a clue that connects to \"farm\" without revealing it directly.",
+      "suspect": "Bramble",
+      "clue": "harvest",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 469,
+      "output_tokens": 30,
+      "seconds": 13.6
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Harvest\" and \"plow\" strongly suggest farming, but \"soil\" and \"crops\" are too broad. I need to focus on something unique to a farm.",
+      "suspect": "Tock",
+      "clue": "tractor",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 493,
+      "output_tokens": 52,
+      "seconds": 16.71
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues now align with farming, but Tock's clues are too broad and could fit multiple places. I need to confirm the word without giving it away.",
+      "suspect": "Tock",
+      "clue": "barn",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 507,
+      "output_tokens": 46,
+      "seconds": 14.96
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues point to animals and harvest, which don't clearly fit any of the words except maybe farm, but the others have more direct ties.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 608,
+      "output_tokens": 38,
+      "seconds": 14.67
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues fit the secret word \"farm\" too well, making them a likely candidate for the unlit.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 599,
+      "output_tokens": 33,
+      "seconds": 11.63
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The unlit likely hasn't given clues that fit \"farm,\" so I suspect Tock's clues about soil and tower don't align well with the secret word.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 638,
+      "output_tokens": 42,
+      "seconds": 13.53
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "Tock's clues are too vague and could apply to multiple places, making it likely they don't know the secret word.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 639,
+      "output_tokens": 34,
+      "seconds": 12.3
+    },
+    {
+      "player": "Tock",
+      "phase": "guess",
+      "round": 2,
+      "note": "The clues point most strongly to \"farm\" with crops, tractor, plow, and barn.",
+      "guess": "farm",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 697,
+      "output_tokens": 29,
+      "seconds": 9.23
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"farm\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: tower\n\nRound 1 of 2. It is your turn, Pip. Clues already used: tower. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to \"farm\" without giving it away.\nSUSPECT: nobody\nCLUE: animals"
+      },
+      {
+        "role": "user",
+        "content": "You said: animals\nBramble said: crops\nSorrel said: plow\nTock said: soil\n\nRound 2 of 2. It is your turn, Pip. Clues already used: tower, animals, crops, plow, soil. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that connects to \"farm\" without revealing it directly.  \nSUSPECT: Bramble  \nCLUE: harvest"
+      },
+      {
+        "role": "user",
+        "content": "You said: harvest\nBramble said: tractor\nSorrel said: barn\n\nBoth rounds are over. All clues:\nPip: animals, harvest\nBramble: crops, tractor\nSorrel: plow, barn\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues fit the secret word \"farm\" too well, making them a likely candidate for the unlit.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"farm\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: tower\nPip said: animals\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: tower, animals. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Animals\" fits \"farm\" but could also fit \"castle\" or \"hospital\", so I need to narrow it down.\nSUSPECT: Pip\nCLUE: crops"
+      },
+      {
+        "role": "user",
+        "content": "You said: crops\nSorrel said: plow\nTock said: soil\nPip said: harvest\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: tower, animals, crops, plow, soil, harvest. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Harvest\" and \"plow\" strongly suggest farming, but \"soil\" and \"crops\" are too broad. I need to focus on something unique to a farm.\nSUSPECT: Tock\nCLUE: tractor"
+      },
+      {
+        "role": "user",
+        "content": "You said: tractor\nSorrel said: barn\n\nBoth rounds are over. All clues:\nPip: animals, harvest\nBramble: crops, tractor\nSorrel: plow, barn\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The unlit likely hasn't given clues that fit \"farm,\" so I suspect Tock's clues about soil and tower don't align well with the secret word.  \nVOTE: Tock"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"farm\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: tower\nPip said: animals\nBramble said: crops\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: tower, animals, crops. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Crops and animals are related to farm, but tower and animals are too vague. I need to narrow it down without giving it away.\nSUSPECT: Tock\nCLUE: plow"
+      },
+      {
+        "role": "user",
+        "content": "You said: plow\nTock said: soil\nPip said: harvest\nBramble said: tractor\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: tower, animals, crops, plow, soil, harvest, tractor. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues now align with farming, but Tock's clues are too broad and could fit multiple places. I need to confirm the word without giving it away.\nSUSPECT: Tock\nCLUE: barn"
+      },
+      {
+        "role": "user",
+        "content": "You said: barn\n\nBoth rounds are over. All clues:\nPip: animals, harvest\nBramble: crops, tractor\nSorrel: plow, barn\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Tock's clues are too vague and could apply to multiple places, making it likely they don't know the secret word.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Places\". Eight words lie on the table: beach, library, airport, hospital, museum, farm, castle, lighthouse.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to choose a clue that's broad enough to not narrow it down too quickly but still relevant to all possible answers.\nGUESS: lighthouse\nCLUE: tower"
+      },
+      {
+        "role": "user",
+        "content": "You said: tower\nPip said: animals\nBramble said: crops\nSorrel said: plow\n\nRound 2 of 2. It is your turn, Tock. Clues already used: tower, animals, crops, plow. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point to a place associated with farming and animals, which fits \"farm\" best.  \nGUESS: farm  \nCLUE: soil"
+      },
+      {
+        "role": "user",
+        "content": "You said: soil\nPip said: harvest\nBramble said: tractor\nSorrel said: barn\n\nBoth rounds are over. All clues:\nPip: animals, harvest\nBramble: crops, tractor\nSorrel: plow, barn\nTock: tower, soil\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues point to animals and harvest, which don't clearly fit any of the words except maybe farm, but the others have more direct ties.  \nVOTE: Pip"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 2 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point most strongly to \"farm\" with crops, tractor, plow, and barn.  \nGUESS: farm"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Pip",
+    "Pip": "Sorrel",
+    "Bramble": "Tock",
+    "Sorrel": "Tock"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 2
+  },
+  "caught": true,
+  "final_guess": "farm",
+  "outcome": "unlit_steal",
+  "id": "match_004",
+  "seed": 4,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 194.2
+}

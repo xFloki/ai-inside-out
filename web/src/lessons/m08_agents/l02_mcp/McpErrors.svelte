@@ -138,7 +138,7 @@
   }
   section {
     min-width: 0;
-    min-height: 17rem;
+    min-height: 20rem;
     padding: var(--sp-3);
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);

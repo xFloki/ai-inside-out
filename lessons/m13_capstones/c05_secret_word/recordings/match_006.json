@@ -1,0 +1,327 @@
+{
+  "setup": {
+    "topic": "Jobs",
+    "candidates": [
+      "baker",
+      "pilot",
+      "dentist",
+      "firefighter",
+      "farmer",
+      "painter",
+      "detective",
+      "sailor"
+    ],
+    "secret": "firefighter",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Sorrel", "Tock", "Pip", "Bramble"]
+  },
+  "turns": [
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.",
+      "belief": "firefighter",
+      "clue": "sky",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 326,
+      "output_tokens": 39,
+      "seconds": 23.21
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need a clue that relates to firefighter without giving it away.",
+      "suspect": "Sorrel",
+      "clue": "danger",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 341,
+      "output_tokens": 27,
+      "seconds": 17.17
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to point towards firefighter without giving it away, so I'll use a related word that's not on the table.",
+      "suspect": "Sorrel",
+      "clue": "flames",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 347,
+      "output_tokens": 39,
+      "seconds": 16.63
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Flames\" and \"danger\" suggest something risky, but \"sky\" might hint at a broader scope. I need a clue that connects to \"firefighter\" without giving it away.",
+      "suspect": "Pip",
+      "clue": "helmet",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 357,
+      "output_tokens": 52,
+      "seconds": 19.45
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far point to a job involving fire or danger, but I need to avoid narrowing it down further.",
+      "belief": "firefighter",
+      "clue": "smoke",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 463,
+      "output_tokens": 37,
+      "seconds": 16.28
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "I should give a clue that ties to firefighter without being too direct.",
+      "suspect": "Pip",
+      "clue": "rescue",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 470,
+      "output_tokens": 28,
+      "seconds": 10.32
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need to narrow it down further without revealing the word, so I'll use a word that connects to the job but is still ambiguous.",
+      "suspect": "Tock",
+      "clue": "gear",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 489,
+      "output_tokens": 43,
+      "seconds": 13.78
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "The clues so far align with firefighting, but \"gear\" and \"helmet\" are too obvious. I need a final clue that hints without revealing.",
+      "suspect": "Sorrel",
+      "clue": "heat",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 514,
+      "output_tokens": 46,
+      "seconds": 15.0
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues point to a job involving fire and danger, which fits firefighter, so I think the unlit is the one who didn't clue those aspects.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 604,
+      "output_tokens": 40,
+      "seconds": 13.38
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Pip's clues fit firefighter the best, so I suspect they know the word.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 596,
+      "output_tokens": 24,
+      "seconds": 9.51
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "I believe Tock's clues fit the firefighter word the best, so I vote for them.",
+      "vote": "Tock",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 624,
+      "output_tokens": 28,
+      "seconds": 10.27
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all point to firefighting, but Sorrel's clues are the least relevant, suggesting they might not know the word.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 645,
+      "output_tokens": 35,
+      "seconds": 12.42
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"firefighter\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: sky\nTock said: danger\n\nRound 1 of 2. It is your turn, Pip. Clues already used: sky, danger. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to point towards firefighter without giving it away, so I'll use a related word that's not on the table.\nSUSPECT: Sorrel\nCLUE: flames"
+      },
+      {
+        "role": "user",
+        "content": "You said: flames\nBramble said: helmet\nSorrel said: smoke\nTock said: rescue\n\nRound 2 of 2. It is your turn, Pip. Clues already used: sky, danger, flames, helmet, smoke, rescue. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to narrow it down further without revealing the word, so I'll use a word that connects to the job but is still ambiguous.  \nSUSPECT: Tock  \nCLUE: gear"
+      },
+      {
+        "role": "user",
+        "content": "You said: gear\nBramble said: heat\n\nBoth rounds are over. All clues:\nPip: flames, gear\nBramble: helmet, heat\nSorrel: sky, smoke\nTock: danger, rescue\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I believe Tock's clues fit the firefighter word the best, so I vote for them.  \nVOTE: Tock"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"firefighter\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: sky\nTock said: danger\nPip said: flames\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: sky, danger, flames. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Flames\" and \"danger\" suggest something risky, but \"sky\" might hint at a broader scope. I need a clue that connects to \"firefighter\" without giving it away.\nSUSPECT: Pip\nCLUE: helmet"
+      },
+      {
+        "role": "user",
+        "content": "You said: helmet\nSorrel said: smoke\nTock said: rescue\nPip said: gear\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: sky, danger, flames, helmet, smoke, rescue, gear. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far align with firefighting, but \"gear\" and \"helmet\" are too obvious. I need a final clue that hints without revealing.\nSUSPECT: Sorrel\nCLUE: heat"
+      },
+      {
+        "role": "user",
+        "content": "You said: heat\n\nBoth rounds are over. All clues:\nPip: flames, gear\nBramble: helmet, heat\nSorrel: sky, smoke\nTock: danger, rescue\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all point to firefighting, but Sorrel's clues are the least relevant, suggesting they might not know the word.  \nVOTE: Sorrel"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Sorrel. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that's vague enough to not narrow it down too much, but still relevant to the job category.\nGUESS: firefighter\nCLUE: sky"
+      },
+      {
+        "role": "user",
+        "content": "You said: sky\nTock said: danger\nPip said: flames\nBramble said: helmet\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: sky, danger, flames, helmet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues so far point to a job involving fire or danger, but I need to avoid narrowing it down further.  \nGUESS: firefighter  \nCLUE: smoke"
+      },
+      {
+        "role": "user",
+        "content": "You said: smoke\nTock said: rescue\nPip said: gear\nBramble said: heat\n\nBoth rounds are over. All clues:\nPip: flames, gear\nBramble: helmet, heat\nSorrel: sky, smoke\nTock: danger, rescue\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues point to a job involving fire and danger, which fits firefighter, so I think the unlit is the one who didn't clue those aspects.  \nVOTE: Tock"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Jobs\". Eight words lie on the table: baker, pilot, dentist, firefighter, farmer, painter, detective, sailor.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"firefighter\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Sorrel said: sky\n\nRound 1 of 2. It is your turn, Tock. Clues already used: sky. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need a clue that relates to firefighter without giving it away.\nSUSPECT: Sorrel\nCLUE: danger"
+      },
+      {
+        "role": "user",
+        "content": "You said: danger\nPip said: flames\nBramble said: helmet\nSorrel said: smoke\n\nRound 2 of 2. It is your turn, Tock. Clues already used: sky, danger, flames, helmet, smoke. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I should give a clue that ties to firefighter without being too direct.  \nSUSPECT: Pip  \nCLUE: rescue"
+      },
+      {
+        "role": "user",
+        "content": "You said: rescue\nPip said: gear\nBramble said: heat\n\nBoth rounds are over. All clues:\nPip: flames, gear\nBramble: helmet, heat\nSorrel: sky, smoke\nTock: danger, rescue\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Pip's clues fit firefighter the best, so I suspect they know the word.  \nVOTE: Pip"
+      }
+    ]
+  },
+  "votes": {
+    "Sorrel": "Tock",
+    "Tock": "Pip",
+    "Pip": "Tock",
+    "Bramble": "Sorrel"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 0,
+    "Sorrel": 1,
+    "Tock": 2
+  },
+  "caught": false,
+  "final_guess": null,
+  "outcome": "unlit_escape",
+  "id": "match_006",
+  "seed": 6,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 177.4
+}

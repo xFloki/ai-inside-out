@@ -108,6 +108,7 @@
                 kind="token"
                 max={1}
                 label={`An MNIST ${digit}`}
+                describe={(r, c, v) => `row ${r + 1}, column ${c + 1}: ${fmt(v, 2)}`}
               />
               <span
                 class="frame"
@@ -124,7 +125,9 @@
             <div class="grids">
               <div class="grid3" aria-label="The 3 by 3 patch under the filter">
                 {#each here.patch as v, i (i)}
-                  <span class="cell" style:background={kindMix('token', v)}>{fmt(v, 1)}</span>
+                  <span class="cell" style:background={kindMix('token', v * 0.45)}>
+                    {fmt(v, 1)}
+                  </span>
                 {/each}
               </div>
               <span class="op">×</span>
@@ -152,6 +155,8 @@
                 diverging
                 max={peak}
                 label="The feature map, filled in up to the current position"
+                describe={(r, c, v) =>
+                  `rows ${r + 1} to ${r + 3}, columns ${c + 1} to ${c + 3}: ${fmtSigned(v, 2)}`}
               />
               <span
                 class="frame"
@@ -184,8 +189,8 @@
     <Legend
       items={[
         { kind: 'token', label: 'pixels' },
-        { kind: 'pos', label: 'positive' },
-        { kind: 'neg', label: 'negative' },
+        { kind: 'pos', label: 'pattern found' },
+        { kind: 'neg', label: 'its opposite' },
       ]}
     />
   {/snippet}

@@ -88,7 +88,7 @@ page does the same arithmetic in the browser (`web/src/lessons/m02_neural_networ
 tested against `reference.json`.
 
 The network is not shift-proof: its accuracy is 97.8% with the test digits moved 2 pixels to the
-right, 91.3% at 4 pixels and 57.1% at 6. `export.py` measures that.
+right, 91.3% at 4 pixels and 57.9% at 6. `export.py` measures that.
 
 **Data.** MNIST, 70,000 handwritten digits collected by Yann LeCun, Corinna Cortes and Christopher
 Burges. The file is fetched from `storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz`

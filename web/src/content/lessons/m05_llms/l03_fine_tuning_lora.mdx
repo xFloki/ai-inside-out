@@ -1,0 +1,211 @@
+---
+title: Fine-tuning and LoRA
+summary: Teach a pretrained model something new without moving any of its parameters. Learn the change as two thin matrices, and take it off when you do not want it.
+module: m05_llms
+order: 3
+block: B09
+level: core
+prerequisites: [m05_llms/l01_pretraining]
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import LoraLab from '@lessons/m05_llms/l03_fine_tuning_lora/LoraLab.svelte';
+
+This small model has 212,480 parameters and has read the plays of Shakespeare. Now you want it to write them IN CAPITAL LETTERS, which it has only seen in the names of the speakers. How many of its parameters do you have to change?
+
+<LoraLab client:load />
+
+Every stop is a real run: the same pretrained model, the same 1,000 training steps on the same new text. Only the numbers that were allowed to move are different.
+
+## The idea in one sentence
+
+LoRA freezes the pretrained matrices and learns the change to each one as the product of two thin matrices, so you train a small share of the numbers and can remove the change later.
+
+## Intuition
+
+<Term id="fine-tuning">Fine-tuning</Term> is more training on new data, starting from a pretrained
+model instead of from random numbers. **Full fine-tuning** lets every
+<Term id="parameter">parameter</Term> move. It works, and it has two costs. You must keep a gradient
+and the optimizer's bookkeeping for every parameter, which takes several times the memory of the
+model itself. And you end up with a second complete copy of the model.
+
+Now look at one weight matrix $W_0$. Full fine-tuning turns it into $W_0 + \Delta W$, where $\Delta W$ is the change. LoRA, low-rank adaptation, asks: does the change need to be as big as the matrix? Take a 4 × 4 change built from one column $B$ and one row $A$:
+
+$$
+\underbrace{\begin{bmatrix} 1 \\ 0 \\ -1 \\ 2 \end{bmatrix}}_{B}
+\underbrace{\begin{bmatrix} 2 & 1 & 0 & -1 \end{bmatrix}}_{A}
+=
+\underbrace{\begin{bmatrix} 2 & 1 & 0 & -1 \\ 0 & 0 & 0 & 0 \\ -2 & -1 & 0 & 1 \\ 4 & 2 & 0 & -2 \end{bmatrix}}_{\Delta W}
+$$
+
+Eight numbers describe a change to sixteen. There is a price: every row of $\Delta W$ is a multiple of the same row $A$. This is a change of **rank** 1. With two columns in $B$ and two rows in $A$ you get rank 2, a richer change for 16 numbers. In the piece, $B$ is the thin strip on the left, $A$ the thin strip on top, and the square is their product. At rank 1 you can see the pattern: stripes that repeat in every row and every column.
+
+A 4 × 4 matrix saves little. For the 4,096 × 4,096 matrices of a <Term id="llm">large language model</Term> with 7 billion parameters, the saving is the point:
+
+| Rank | Numbers to train | Share of the 16,777,216 |
+| ---- | ---------------- | ----------------------- |
+| 1    | 8,192            | 0.05%                   |
+| 8    | 65,536           | 0.39%                   |
+| 64   | 524,288          | 3.12%                   |
+
+## Inside
+
+For a matrix with $d_\text{in}$ inputs and $d_\text{out}$ outputs, LoRA computes
+
+$$
+W = W_0 + \frac{\alpha}{r}\, B A,
+\qquad B \in \mathbb{R}^{d_\text{out} \times r},
+\quad A \in \mathbb{R}^{r \times d_\text{in}}
+$$
+
+- **$W_0$ is frozen.** Only $A$ and $B$ get gradients: $r\,(d_\text{in} + d_\text{out})$ numbers.
+- **$r$ is the rank.** It limits how rich the change can be.
+- **$\alpha$ is a fixed scale**, 8 in these runs. Dividing by $r$ keeps the size of the change comparable when you try another rank.
+- **$B$ starts at zero** and $A$ starts small and random. At step 0 the product is zero, so training starts from exactly the pretrained model.
+
+The layer never builds the big product while it trains. It computes $B(Ax)$: first $r$ numbers, then back up to $d_\text{out}$. With the example above and $x = (1, 0, 2, 1)$, $Ax = 1$, so $B(Ax) = (1, 0, -1, 2)$. The frozen part gives $W_0 x = (4, -2, 3, 3)$ for the $W_0$ in the code, and the sum is $(5, -2, 2, 5)$.
+
+Here is what the runs in the piece reached. The <Term id="loss">loss</Term> is measured on held-out text in capitals. The third column says how much of the distance between no fine-tuning (4.65) and full fine-tuning (1.71) each run covers.
+
+| Trained                           | Numbers trained | Distance covered | Loss |
+| --------------------------------- | --------------- | ---------------- | ---- |
+| Rank 1, query and value matrices  | 1,024 (0.5%)    | 78%              | 2.35 |
+| Rank 16, query and value matrices | 16,384 (7.7%)   | 87%              | 2.10 |
+| Rank 1, every linear layer        | 4,608 (2.2%)    | 87%              | 2.09 |
+| Rank 16, every linear layer       | 73,728 (34.7%)  | 96%              | 1.81 |
+| Everything, full fine-tuning      | 212,480 (100%)  | 100%             | 1.71 |
+
+So the answer to the opening question is: none of them. 1,024 new numbers beside the frozen ones already make the model write in capitals. The two middle rows hold a second lesson. Rank 1 in every linear layer does as well as rank 16 in two matrices per block, with a quarter of the numbers. **Where** you put the adapters matters more here than how thick they are. The authors of QLoRA report the same for large models: adapting only query and value did not match full fine-tuning, and adapting all linear layers did.
+
+The adapter is also a separate object. Look at the readout for the old task, the plays as written. Full fine-tuning takes that loss from 1.74 to 6.58, and the old model is gone. With LoRA the loss on the old task gets worse too, while the adapter is on. Take it off and the loss is 1.74 again, exactly, because $W_0$ never moved. One large model can serve many tasks, each with its own small file.
+
+When you do not need to switch, you can **merge**: compute $W_0 + \frac{\alpha}{r} BA$ once and store it as a normal matrix. The outputs are the same up to rounding, and the extra work at inference disappears.
+
+**QLoRA** goes one step further on memory. The frozen matrices do not need to be precise, since nobody trains them, so it stores them with 4 bits per number (<Term id="quantization">quantization</Term>) and trains the adapters in 16 bits on top.
+
+## Code
+
+The layer. It wraps a normal `nn.Linear`, freezes it and adds the two thin matrices:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
+  region="lora_linear"
+/>
+
+Attaching it to a model means freezing everything and replacing the layers you name:
+
+<CodeFromRepo file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py" region="add_lora" />
+
+Merging and removing are each one replacement:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l03_fine_tuning_lora/fine_tuning_lora.py"
+  region="merge_remove"
+/>
+
+### With real libraries
+
+The `peft` library does the same to any Hugging Face model. `target_modules` is the list you saw as "matrices that get an adapter":
+
+<CodeFromRepo file="lessons/m05_llms/l03_fine_tuning_lora/with_peft.py" region="peft" />
+
+On SmolLM2-135M, with 30 blocks, rank 8 on query and value adds 460,800 trainable numbers to a model of 134,515,008: 0.34% of the total.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Reading the percentage as the quality">
+  0.5% of the numbers covered 78% of the distance on this task because the task is narrow: the words
+  are the same, only their letters changed. The distance that is left is not small. At 2.35 the text
+  is in capitals but full of words that do not exist. A task that needs much new knowledge leaves
+  more behind.
+</Callout>
+
+- **Raising the rank when the adapters are in the wrong place.** From rank 1 to rank 16 on query and value, the loss falls by 0.26. Moving from those two matrices to every linear layer at rank 1 gains 0.27 for far fewer numbers.
+- **Assuming the true change has low rank.** The change that full fine-tuning made to the matrix in the piece does not: the best rank-4 copy of it holds only 48% of its size (squared). LoRA does not find that change. It finds another one that also solves the task.
+- **Reusing the learning rate of full fine-tuning.** The adapters here train at 0.003 and full fine-tuning at 0.001. $B$ starts at zero and has to grow, and nothing pretrained can be damaged.
+- **Loading an adapter on the wrong base model.** $A$ and $B$ are a change to one exact $W_0$. On any other model with the same shapes they load without an error and produce nonsense.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m05-l03-rank-one-everywhere"
+  question="In the piece, choose “every linear layer” and step to rank 1. Which run on “query and value only” reaches about the same loss on the new task?"
+  options={['Rank 1', 'Rank 4', 'Rank 16']}
+  answer={2}
+  explain="Rank 1 in every linear layer reaches 2.09 with 4,608 numbers. Query and value need rank 16 and 16,384 numbers to reach 2.10."
+  explanations={[
+    'Rank 1 on query and value reaches 2.35.',
+    'Rank 4 on query and value reaches 2.19.',
+    '',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l03-count"
+  question="You add LoRA with rank 8 to one matrix with 1,000 inputs and 500 outputs. How many numbers do you train?"
+  options={['4,000', '12,000', '500,000']}
+  answer={1}
+  explain="A has 8 × 1,000 numbers and B has 500 × 8, so 8 × (1,000 + 500) = 12,000. The full matrix has 500,000."
+  explanations={[
+    'That is B alone, 500 × 8. A has another 8 × 1,000.',
+    '',
+    'That is the whole matrix. LoRA leaves it frozen.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l03-b-zero"
+  question="Why does B start at zero?"
+  options={[
+    'So that the model starts out identical to the pretrained one',
+    'So that B needs no memory until it is trained',
+    'So that A can stay frozen',
+  ]}
+  answer={0}
+  explain="With B = 0 the product BA is zero, so the first output equals the pretrained model's. A random B would add noise to every layer before the first training step."
+  explanations={[
+    '',
+    'A matrix of zeros takes the same memory as any other.',
+    'A is trained too. It starts random because if both were zero, neither would ever get a gradient.',
+  ]}
+/>
+
+<Exercise title="Cut an existing change down to rank r" difficulty="practice">
+  Load `delta` of the run `full` from `lora.json` (a 64 × 64 matrix). Use `low_rank_approximation`
+  from `fine_tuning_lora.py` to build its best copy of rank 1, 4 and 16, and compute how much of the
+  squared size each copy keeps. Before you run it, guess: does rank 16, a quarter of the full rank,
+  keep more or less than a quarter?
+
+<Fragment slot="hint">
+  The squared size of a matrix is the sum of its squared entries, `(m ** 2).sum()`.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    import numpy as np
+    from lessons.common.export import read_json
+    from lessons.m05_llms.l03_fine_tuning_lora.fine_tuning_lora import low_rank_approximation
+
+    delta = np.array(read_json("m05_llms/l03_fine_tuning_lora", "lora")["full"]["delta"])
+    for r in (1, 4, 16):
+        kept = low_rank_approximation(delta, r)
+        print(r, round((kept**2).sum() / (delta**2).sum(), 2))
+    ```
+
+    It prints 0.15, 0.48 and 0.89. Rank 16 keeps far more than a quarter, because the directions of
+    a trained change are not equally important. Rank 1 keeps 15%, and yet a LoRA run of rank 1 solved
+    most of the task: it was trained to do the most with one direction.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Hu et al., _LoRA: Low-Rank Adaptation of Large Language Models_ (2021), [arXiv:2106.09685](https://arxiv.org/abs/2106.09685). The method of this lesson, with adapters on the query and value matrices of GPT-3.
+- Dettmers et al., _QLoRA: Efficient Finetuning of Quantized LLMs_ (2023), [arXiv:2305.14314](https://arxiv.org/abs/2305.14314). Adapters on a 4-bit model, and the experiments on where to put them.

@@ -6,9 +6,9 @@
                   {events} progress={(i) => travel(i, tl.step, tl.stepT, tl.atEnd)}
                   current={shown} bind:selected />
 
-  The picture is a function of `progress`: 0 draws a faint placeholder, 1 the whole
-  arrow, anything between an arrow on its way. Rows that have left are buttons: Tab
-  reaches them and Enter selects one.
+  The picture is a function of `progress`: 0 draws a dim arrow for a message that is
+  still to come, 1 the whole arrow in color, anything between an arrow on its way. Rows are
+  buttons: Tab reaches them and Enter selects one.
 -->
 <script lang="ts">
   import { kindVar } from '@kit';
@@ -104,17 +104,20 @@
         <button
           type="button"
           class="hit"
-          disabled={p <= 0}
           aria-pressed={i === selected}
           aria-label={`Message ${i + 1}: ${arrowLabel(event)}, from ${PARTY_LABEL[event.from]} to ${PARTY_LABEL[event.to]}`}
           onclick={() => pick(i)}
         >
-          <span class="ghost" style:left={`${Math.min(a, b)}%`} style:width={`${Math.abs(b - a)}%`}
+          <span
+            class="ghost"
+            class:points-left={b < a}
+            style:left={`${Math.min(a, b)}%`}
+            style:width={`${Math.abs(b - a)}%`}
           ></span>
+          <span class="text" class:is-future={p <= 0} style:left={`${(a + b) / 2}%`}>
+            {arrowLabel(event)}
+          </span>
           {#if p > 0}
-            <span class="text" style:left={`${(a + b) / 2}%`} style:opacity={Math.min(1, p * 3)}>
-              {arrowLabel(event)}
-            </span>
             <span
               class="shaft"
               class:is-dashed={event.kind === 'response'}
@@ -251,10 +254,7 @@
   :global(html.is-capture) .hit {
     height: 1.85rem;
   }
-  .hit:disabled {
-    cursor: default;
-  }
-  .hit:not(:disabled):hover {
+  .hit:hover {
     background: color-mix(in oklab, var(--text) 6%, transparent);
   }
   .hit:focus-visible {
@@ -272,7 +272,22 @@
     position: absolute;
     top: 1.5rem;
     height: 0;
-    border-top: 1px dotted var(--grid-strong);
+    border-top: 1px solid var(--line-strong);
+  }
+  .ghost::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    right: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 6px solid var(--line-strong);
+  }
+  .ghost.points-left::after {
+    right: auto;
+    left: 0;
+    border-left: 0;
+    border-right: 6px solid var(--line-strong);
   }
   .text {
     position: absolute;
@@ -284,6 +299,9 @@
     color: var(--text-2);
     line-height: 1.25;
     white-space: nowrap;
+  }
+  .text.is-future {
+    color: var(--text-3);
   }
   .is-now .text,
   .is-selected .text {
