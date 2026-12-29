@@ -46,7 +46,7 @@ class Milestone:
     why: str
     ring: str
     source: str
-    major: bool = False  # shown as one of the turning points on the page
+    major: bool = False  # gets a star in the printout of this module
     lessons: tuple[str, ...] = field(default=())
 
 
@@ -57,7 +57,7 @@ RINGS = (
         parent=None,
         definition="Any technique that makes a machine do something we would call intelligent "
         "if a person did it.",
-        how_it_works="The widest ring includes systems with no learning at all: a person writes "
+        how_it_works="The widest box includes systems with no learning at all: a person writes "
         "the rules or the search procedure, and the machine follows them quickly.",
         examples=("chess engines that search moves", "expert systems", "route planners"),
     ),
@@ -134,7 +134,7 @@ LANDMARKS = (
         "rl",
         "Reinforcement learning",
         "ml",
-        "Learning from reward by trial and error. With deep networks it reaches into the next ring.",
+        "Learning from reward by trial and error. With deep networks it reaches into the next box.",
         "m10_reinforcement_learning/l01_q_learning",
     ),
     Landmark(
@@ -169,7 +169,7 @@ LANDMARKS = (
         "llm",
         "Large language models",
         "genai",
-        "Transformers trained on a large part of the written internet to predict the next token.",
+        "Transformers trained on a large part of the written internet to predict the next piece of a text.",
         "m05_llms/l01_pretraining",
     ),
     Landmark(
@@ -230,7 +230,7 @@ MILESTONES = (
         "Frank Rosenblatt describes, and then builds, a machine that learns the weights of a "
         "single neuron from examples.",
         "The first widely known machine that learned from examples, and the start of the "
-        "machine learning ring.",
+        "machine learning box.",
         "ml",
         'Rosenblatt, "The Perceptron: A Probabilistic Model for Information Storage and '
         'Organization in the Brain" (1958)',

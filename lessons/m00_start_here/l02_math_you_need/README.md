@@ -47,8 +47,9 @@ Four ideas carry almost all of the math in this course, and each one is a few li
 
 - **Vectors and the dot product.** A vector is a list of numbers. The dot product multiplies
   matching entries and adds them up: `a·b = Σ aᵢbᵢ`. It is large when two vectors point the same
-  way, zero when they are at right angles and negative when they oppose. Dividing by both lengths
-  gives the cosine similarity, the comparison behind embeddings and attention.
+  way, zero when they are at right angles and negative when they oppose. This is the comparison
+  inside attention. Dividing by both lengths gives the cosine similarity, the comparison used to
+  search embeddings.
 - **Matrices.** A matrix moves every point of space at once. Its columns are where the basis
   arrows `(1, 0)` and `(0, 1)` land, and `M @ v` is "`v[0]` of the first column plus `v[1]` of the
   second". The determinant is the factor by which areas grow. A layer of a neural network is one
@@ -65,7 +66,7 @@ Four ideas carry almost all of the math in this course, and each one is a few li
 
 - 3Blue1Brown, _Essence of Linear Algebra_ (video series, 2016): the geometric view of matrices
   used in this lesson, in short animated episodes.
-- Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), chapters 2, 5 and 6:
-  linear algebra, vector calculus and probability at the level the rest of the course assumes.
+- Deisenroth, Faisal and Ong, _Mathematics for Machine Learning_ (2020), chapters 2, 3, 5 and 6:
+  linear algebra, geometry, vector calculus and probability at the level the rest of the course assumes.
 - Goodfellow, Bengio and Courville, _Deep Learning_ (2016), chapters 2 to 4: a compact reference
   for the notation you will meet in papers.

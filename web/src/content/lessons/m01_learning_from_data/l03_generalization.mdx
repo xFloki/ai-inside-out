@@ -20,13 +20,19 @@ A model that scores perfectly on the data it studied can be useless on anything 
 
 ## The idea in one sentence
 
-A model is judged by its error on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
+A model is judged by how well it does on data it has not seen, which is called <Term id="generalization">generalization</Term>, so you hold data back and pick the model that does best there, not the one that fits the training data best.
 
 ## Intuition
 
 The dataset has 45 points, and the piece above shows 30 of them. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
 
-The model is a polynomial. Degree 1 is a straight line with 2 weights, counting the intercept $w_0$. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
+The model is a polynomial of degree $d$:
+
+$$
+\hat{y} = w_0 + w_1 x + w_2 x^2 + \dots + w_d x^d
+$$
+
+Degree 1 is the line of the first lesson, where $w_1$ was called $w$ and the intercept $w_0$ was called $b$. This lesson counts $w_0$ as one of the weights, so degree 1 has 2 weights and degree 14 has 15, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
 
 | Degree | Weights | Training error | Validation error |
 | ------ | ------- | -------------- | ---------------- |
@@ -41,9 +47,9 @@ Read down the two columns. The training error only falls, because a higher degre
 
 ## Inside
 
-**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
+**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree, and the strength of a penalty you will meet below. These are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
 
-The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. These 15 validation points happen to be a quiet draw: the true curve itself scores 0.036 on them. Picking the best of 150 candidates on the same points adds to the optimism. The test number is the one to report.
+The third set is not a formality. Choosing the best of 150 candidates (15 degrees times 10 penalty strengths) on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. These 15 validation points happen to be a quiet draw: the true curve itself scores 0.036 on them. Picking the best of 150 candidates on the same points adds to the optimism. The test number is the one to report.
 
 **Error has three sources.** Suppose you could repeat the experiment: new noisy measurements at the same 15 positions, the same kind of model fitted again. The piece below does it.
 
@@ -55,7 +61,7 @@ $$
 \mathbb{E}\bigl[(\hat{y} - y)^2\bigr] = \text{bias}^2 + \text{variance} + \sigma^2
 $$
 
-In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. Over 200 repetitions of this experiment:
+In words: the error you expect is how wrong the model is on average, plus how much it wobbles, plus the noise nobody can remove. For this experiment, with the variance estimated from 200 repetitions:
 
 | Degree | Bias² | Variance | Noise  | Expected error |
 | ------ | ----- | -------- | ------ | -------------- |
@@ -71,7 +77,7 @@ $$
 \mathcal{L} = \sum_{i=1}^{N} (\hat{y}_i - y_i)^2 + \lambda \sum_{j \ge 1} w_j^2
 $$
 
-The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. (Earlier lessons call this parameter the bias. It is a different thing from the bias of a model family in the section above.)
+The first sum asks the curve to fit the points. The second asks the weights to stay small, and $\lambda$ sets the exchange rate between the two. The intercept $w_0$ is left out, because moving the whole curve up or down is not what causes wiggles. The errors in the tables and in the piece never include the penalty. (You will also see this parameter called the bias. It is a different thing from the bias of a model family in the section above.)
 
 Set the degree to 14 in the first piece and raise $\lambda$:
 
@@ -105,7 +111,7 @@ Model selection. The test set appears in exactly one line, after the choice is m
 
 <CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="select" />
 
-`bias_variance.py` repeats the experiment 200 times and measures the two kinds of error directly.
+`bias_variance.py` repeats the experiment 200 times to estimate the variance, and gets the bias from one fit to targets without noise.
 
 <CodeFromRepo
   file="lessons/m01_learning_from_data/l03_generalization/bias_variance.py"
