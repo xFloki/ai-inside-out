@@ -16,6 +16,8 @@ export interface Evals {
   /** runs[harness][task][trial] = [verdict, log]. */
   runs: Record<string, Record<string, [number, number][]>>;
   summary: Record<string, { passed: number; interval: [number, number]; calls: number }>;
+  /** compared["010>110"] = [better, worse, p] with all trials. */
+  compared: Record<string, [number, number, number]>;
 }
 
 export interface Parts {
@@ -53,6 +55,35 @@ export function score(data: Evals, key: string, trials: number): Score {
   const [low, high] = interval(passed, cells.length);
   const calls = cells.reduce((sum, [, log]) => sum + data.logs[log].length, 0) / cells.length;
   return { passed, runs: cells.length, rate: passed / cells.length, low, high, calls };
+}
+
+export interface Change {
+  /** Runs that only the new harness passed, and runs that only the old one passed. */
+  better: number;
+  worse: number;
+  /** Sign test: how often equal harnesses would split the changed runs this unevenly. */
+  p: number;
+}
+
+/** Two harnesses, run by run: trial n rolls the same dice in both. As in evals.py. */
+export function compare(data: Evals, before: string, now: string, trials: number): Change {
+  let better = 0;
+  let worse = 0;
+  for (const { name } of data.tasks)
+    for (let n = 0; n < trials; n++) {
+      const a = data.runs[before][name][n][0] === 0;
+      const b = data.runs[now][name][n][0] === 0;
+      if (!a && b) better++;
+      if (a && !b) worse++;
+    }
+  const changed = better + worse;
+  let ways = 1; // changed choose k
+  let tail = 0;
+  for (let k = 0; k <= Math.min(better, worse); k++) {
+    tail += ways / 2 ** changed;
+    ways = (ways * (changed - k)) / (k + 1);
+  }
+  return { better, worse, p: Math.min(1, 2 * tail) };
 }
 
 const EDITS: Record<string, string> = {
