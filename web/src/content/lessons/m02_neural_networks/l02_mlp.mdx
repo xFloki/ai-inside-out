@@ -20,7 +20,7 @@ One neuron draws one straight line. How do you get a spiral out of straight line
 
 <MlpPlayground client:visible />
 
-The playground opens on two moons. The spiral is one click away, under Dataset.
+The spiral is one click away, under Dataset.
 
 ## The idea in one sentence
 
@@ -63,7 +63,7 @@ three edges agree, and that region is a triangle with soft corners.
 A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network
 computes because it is useful for the task, not because anyone asked for it. The first layer can
 only make edges. A second hidden layer reads those edges and makes its own features out of them:
-bands, corners, blobs. In the playground at the top, hover over any neuron to see what it responds
+bands, corners, blobs. In the playground at the top, point at or tap any neuron to see what it responds
 to across the plane. The pictures in the first layer are always straight edges. The curves only
 appear further in.
 
@@ -111,13 +111,13 @@ $$
 \end{aligned}
 $$
 
-In words: each layer has one weight per input per neuron, plus one bias per neuron. The spiral
-needs the largest network on this page, 2-8-8-1, with 105 parameters.
+In words: one weight per input per neuron, plus one bias per neuron. The spiral
+preset is the largest of the five in the playground: 2-8-8-1, with 105 parameters.
 
 ### The loss says how wrong the network is
 
 To train, you need one number that says how bad the current weights are. For a yes-or-no answer
-the usual choice is <Term id="cross-entropy">cross-entropy</Term>. For one point with label $y$
+the usual choice is <Term id="cross-entropy">cross-entropy</Term>, the loss of <a href={lessonHref('m01_learning_from_data/l02_classification')}>the classification lesson</a>. For one point with label $y$
 (0 or 1) and prediction $p$:
 
 $$
@@ -155,8 +155,8 @@ For now, treat it as a function that returns one slope per parameter.
 ### How wide, how deep
 
 A theorem from 1989 says that one hidden layer with enough neurons can approximate any continuous
-function as closely as you like. It does not say how many neurons are enough, or that gradient
-descent will find the weights.
+function on a bounded region as closely as you like. It does not say how many are enough, or that gradient descent
+will find the weights.
 
 The spiral shows the difference. Three networks, trained in NumPy on the same points from the same
 seed for 4,000 steps:
@@ -172,8 +172,8 @@ layer reuses the edges of the first instead of spending a fresh neuron on every 
 single runs from one seed, an example and not a law.
 
 That answers the question at the top. The first layer draws 8 straight edges, the second combines
-them into bent bands, and the output neuron adds the bands up. Choose Spiral and hover over the
-second layer to see them.
+them into bent bands, and the output neuron adds the bands up. Choose Spiral, press play, let
+it finish, then point at or tap the neurons of the second layer to see them.
 
 ## Code
 
@@ -202,8 +202,8 @@ weighted sum for every point of the batch in one matrix product.
   title="Cross-entropy"
 />
 
-The backward pass walks the same layers in reverse. Do not try to follow each line yet. Notice
-only that it is short, and that it reuses the `outputs` the forward pass saved.
+The backward pass walks the same layers in reverse. Notice only that it is
+short, and that it reuses the `outputs` the forward pass saved.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l02_mlp/mlp.py"
@@ -221,8 +221,7 @@ And the training loop: the four steps from above, in the same order.
 
 ### With real libraries
 
-In PyTorch you describe the layers and the library derives the backward pass for you. The tests
-check that its gradients and the ones from `backward` above agree to ten decimal places.
+In PyTorch you describe the layers and the library derives the backward pass. The tests check that its gradients and the ones from `backward` above agree to ten decimal places.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l02_mlp/with_torch.py"
@@ -242,12 +241,12 @@ check that its gradients and the ones from `backward` above agree to ten decimal
 
 - **A learning rate that is too small or too large.** On the moons, 1,500 steps at $\eta = 0.03$
   leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall
-  smoothly: around step 110 it spikes to 2.3, three times where it started, before it recovers.
-  The spiral preset does it even at 0.3: around step 520 its loss jumps from 0.48 to 0.92.
+  smoothly: in the playground it spikes to 2.3 around step 110, three times where it started, before
+  it recovers. The spiral does it even at 0.3, around step 520. The exact height of a spike differs
+  between the browser and NumPy, because near one tiny rounding differences grow.
 - **A neuron that dies.** Choose Circles and switch to ReLU: the network stalls at 83%. One hidden
   neuron outputs 0 for all 200 points, and a ReLU neuron that outputs 0 everywhere receives no
-  gradient, so it never recovers. That is bad luck in the starting weights, not a flaw of ReLU: the
-  moons and the spiral train with it.
+  gradient, so it never recovers. That is bad luck in the starting weights, not a flaw of ReLU.
 - **Reading 100% on the training points as success.** The playground scores the network on the
   same 200 points it trained on. Whether it would be right about new points is a different
   question, the one <a href={lessonHref('m01_learning_from_data/l03_generalization')}>generalization</a>

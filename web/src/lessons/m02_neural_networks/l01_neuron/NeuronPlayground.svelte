@@ -222,6 +222,7 @@
   {prompt}
   source="lessons/m02_neural_networks/l01_neuron/neuron.py"
   onreset={reset}
+  grid={false}
 >
   <div class="layout">
     <div class="plane-col" use:box.observe>
@@ -279,7 +280,16 @@
               {onkeydown}
             >
               <circle class="grab" cx={sx(w1 * arrowScale)} cy={sy(w2 * arrowScale)} r="18" />
-              <circle class="tip" cx={sx(w1 * arrowScale)} cy={sy(w2 * arrowScale)} r="8" />
+              <!-- An arrowhead whose point is the tip of the vector. At w = 0 there is no direction. -->
+              {#if w1 === 0 && w2 === 0}
+                <circle class="tip" cx={sx(0)} cy={sy(0)} r="8" />
+              {:else}
+                <path
+                  class="tip"
+                  d="M 2 0 L -14 -8 L -14 8 Z"
+                  transform={`translate(${sx(w1 * arrowScale)} ${sy(w2 * arrowScale)}) rotate(${(Math.atan2(-w2, w1) * 180) / Math.PI})`}
+                />
+              {/if}
             </g>
             <text class="arrow-label" x={sx(w1 * arrowScale) + 12} y={sy(w2 * arrowScale) - 10}>
               w
@@ -372,7 +382,7 @@
       {#if isGate}
         <table class="truth">
           <thead>
-            <tr><th>x1</th><th>x2</th><th>z</th><th>says</th><th>target</th><th></th></tr>
+            <tr><th>x1</th><th>x2</th><th>z</th><th>says</th><th>target</th><th>right?</th></tr>
           </thead>
           <tbody>
             {#each xs as x, i (i)}
@@ -410,7 +420,6 @@
     <Readout
       label="points right"
       value={`${correct} / ${xs.length}`}
-      kind="prob"
       hint={solved ? 'solved' : undefined}
       large
     />

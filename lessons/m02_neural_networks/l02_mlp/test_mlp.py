@@ -99,8 +99,8 @@ def test_backward_agrees_with_pytorch_autograd():
     assert loss.item() == pytest.approx(cross_entropy(predict(params, X), y), abs=1e-10)
     linears = [m for m in model if isinstance(m, nn.Linear)]
     for grad, linear in zip(ours, linears):
-        np.testing.assert_allclose(grad["W"], linear.weight.grad.numpy(), atol=1e-10)
-        np.testing.assert_allclose(grad["b"], linear.bias.grad.numpy(), atol=1e-10)
+        np.testing.assert_allclose(grad["W"], linear.weight.grad.numpy(), rtol=0, atol=1e-10)
+        np.testing.assert_allclose(grad["b"], linear.bias.grad.numpy(), rtol=0, atol=1e-10)
 
 
 def test_training_matches_pytorch_step_for_step():

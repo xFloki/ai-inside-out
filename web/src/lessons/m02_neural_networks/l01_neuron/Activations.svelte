@@ -77,6 +77,7 @@
   prompt="Drag z from −6 to 6. Which activations stop changing, and where?"
   source="lessons/m02_neural_networks/l01_neuron/neuron.py"
   onreset={() => (z = 1)}
+  grid={false}
 >
   <div class="grid">
     {#each PANELS as panel, i (panel.name)}
@@ -182,7 +183,7 @@
   }
   .curve {
     fill: none;
-    stroke: var(--c-vector);
+    stroke: var(--c-prob);
     stroke-width: 2;
     stroke-linejoin: round;
   }
@@ -192,7 +193,7 @@
     stroke-dasharray: 2 3;
   }
   .dot {
-    fill: var(--c-vector);
+    fill: var(--c-prob);
     stroke: var(--surface);
     stroke-width: 2;
   }

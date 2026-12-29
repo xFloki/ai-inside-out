@@ -74,9 +74,10 @@
   title="XOR from three neurons"
   data="real"
   width="text"
-  prompt="Switch the hidden activation off and watch the last column."
+  prompt="Switch the hidden activation off and watch the output column."
   source="lessons/m02_neural_networks/l01_neuron/neuron.py"
   onreset={reset}
+  grid={false}
 >
   {#if net && current}
     <div class="diagram-box" use:box.observe>
@@ -156,7 +157,11 @@
     <table>
       <thead>
         <tr>
-          <th>x1</th><th>x2</th><th>h1</th><th>h2</th><th>z</th><th>output</th><th>XOR</th><th></th>
+          <th>x1</th><th>x2</th><th>h1</th><th>h2</th><th>z</th><th>output</th><th>XOR</th><th
+            aria-label="right?"
+          >
+            ok
+          </th>
         </tr>
       </thead>
       <tbody>
