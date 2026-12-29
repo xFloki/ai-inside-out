@@ -10,9 +10,26 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import MlpPlayground from '@lessons/m02_neural_networks/l02_mlp/MlpPlayground.svelte';
 import CircleFeatures from '@lessons/m02_neural_networks/l02_mlp/CircleFeatures.svelte';
 
@@ -22,197 +39,242 @@ One neuron draws one straight line. How do you get a spiral out of straight line
 
 ## The idea in one sentence
 
-A multilayer perceptron stacks layers of neurons so that each layer builds its features out of the
-features of the layer before, and gradient descent finds all the weights at once.
+<KeyIdea>
+  A multilayer perceptron stacks <span class="k-param">layers of neurons</span> so that each layer builds its <span class="k-vector">features</span> out of the features of the layer before, and gradient descent finds all the weights at once.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 400 190" alt="Straight edges in the first layer, bands and corners in the second, and a closed shape at the output">
+      <path class="ink-3 thin" d="M104 40 156 40M104 40 156 110M104 110 156 40M104 110 156 110M244 40 296 75M244 110 296 75" />
+      <path class="t-vector" d="M40 72V8L104 72ZM40 86H104V118L40 104Z" /><path class="ink" d="M40 8h64v64h-64zM40 86h64v64h-64z" />
+      <path class="t-vector" data-draw="fade" style="--i: 1" d="M168 72V44L204 8H232V24L184 72ZM180 86H232V130H180Z" /><path class="ink" d="M168 8h64v64h-64zM168 86h64v64h-64z" />
+      <path class="f-vector" data-draw="fade" style="--i: 2" d="M340 50 362 92 318 92Z" /><path class="ink" d="M308 43h64v64h-64z" />
+      <text x="72" y="178" text-anchor="middle">edges</text><text x="200" y="178" text-anchor="middle">bands, corners</text><text x="340" y="134" text-anchor="middle">a shape</text>
+    </Sketch>
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-In <a href={lessonHref('m02_neural_networks/l01_neuron')}>the previous lesson</a> you solved XOR
-with three neurons wired by hand: two drew a line each, and a third combined their answers. A <Term id="mlp">multilayer perceptron</Term>,
-or MLP, is that arrangement with the wiring left to training. Neurons that read the same inputs
-form a <Term id="layer">layer</Term>, and each layer reads the outputs of the layer before it.
-The layers between the input and the output are called hidden, because nothing in the data says
-what they should compute.
+In <LessonLink id="m02_neural_networks/l01_neuron">the previous lesson</LessonLink> you solved XOR with three neurons wired by hand: two drew a line each, and a third combined their answers. A <Term id="mlp">multilayer perceptron</Term>, or MLP, is that arrangement with the wiring left to training. Neurons that read the same inputs form a <Term id="layer">layer</Term>, and each layer reads the outputs of the layer before it. The layers between the input and the output are called hidden, because nothing in the data says what they should compute.
 
-Take a dataset where one class sits in the middle and the other forms a ring around it. No line
-separates them. Three lines do: fence the middle in with a triangle.
+Take a dataset where one class sits in the middle and the other forms a ring around it. No line separates them. Three lines do: fence the middle in with a triangle.
 
 <CircleFeatures client:visible />
 
-That is what a network with three hidden neurons found after 3,000 steps of training. Each hidden
-neuron draws one soft edge across the plane and answers with a number between −1 and 1: which side
-of my edge is this point on? For the point (0.1, 0.2), in the middle, the three answers are −0.975,
-−0.690 and 0.993. The output neuron has learned the weights 6.14, 6.09 and −6.23 and the bias 9.67,
-so its weighted sum is
+That is what a network with three hidden neurons found after 3,000 steps of training. Each hidden neuron draws one soft edge across the plane and answers with a number between −1 and 1: which side of my edge is this point on? The output neuron has learned the weights 6.14, 6.09 and −6.23 and the bias 9.67, and it adds the three answers up.
 
-$$
-\begin{aligned}
-z &= 6.14 \cdot (-0.975) + 6.09 \cdot (-0.690) \\
-  &\quad - 6.23 \cdot 0.993 + 9.67 \\
-  &\approx -6.70
-\end{aligned}
-$$
+<Walkthrough label="Two points through the ring network">
+<WalkStep title="A point in the middle">
+For the point (0.1, 0.2) the three answers are −0.975, −0.690 and 0.993. The weighted sum is about −6.70, which a sigmoid turns into a probability of 0.001 for "ring".
 
-which a sigmoid turns into a probability of 0.001 for "ring". Now move to (0.8, 0.5), out on the
-ring. Only the second neuron changes its mind, from −0.690 to 0.993. That one flip moves the sum by
-about 10, to 3.36, and the probability to 0.966. The output neuron says "middle" only where all
-three edges agree, and that region is a triangle with soft corners.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} z &= \kparam{6.14} \cdot \kvector{(-0.975)} \\ &\quad + \kparam{6.09} \cdot \kvector{(-0.690)} \\ &\quad - \kparam{6.23} \cdot \kvector{0.993} + \kparam{9.67} \\ &\approx -6.70 \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: 'h', text: 'the answers of the hidden neurons' },
+      { kind: 'param', symbol: 'w, b', text: 'learned weights and bias' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A point on the ring">
+Now move to (0.8, 0.5). Only the second neuron changes its mind, from −0.690 to 0.993. That one flip moves the sum by about 10, to 3.36, and the probability to 0.966.
 
-A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network
-computes because it is useful for the task, not because anyone asked for it. The first layer can
-only make edges. A second hidden layer reads those edges and makes its own features out of them:
-bands, corners, blobs. In the playground at the top, point at or tap any neuron to see what it responds
-to across the plane. The pictures in the first layer are always straight edges. The curves only
-appear further in.
+<Fragment slot="visual">
+  <Stats>
+    <Stat value="0.001" label="chance of “ring” at (0.1, 0.2)" kind="prob" />
+    <Stat value="0.966" label="chance of “ring” at (0.8, 0.5)" kind="prob" />
+  </Stats>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+The output neuron says "middle" only where all three edges agree, and that region is a triangle with soft corners.
+
+A hidden neuron's answer is called a <Term id="feature">feature</Term>: a quantity the network computes because it is useful for the task, not because anyone asked for it. The first layer can only make edges. A second hidden layer reads those edges and makes its own features out of them: bands, corners, blobs. In the playground at the top, point at or tap any neuron to see what it responds to across the plane. The pictures in the first layer are always straight edges. The curves only appear further in.
 
 ## Inside
 
 ### A layer is one matrix
 
-Each neuron in a layer has its own weight vector. Stack those vectors as the rows of a matrix $W$,
-collect the biases in a vector $\mathbf{b}$, and the whole layer is one line:
+<Spread>
+Each neuron in a layer has its own weight vector. Stack those vectors as the rows of a matrix $W$, collect the biases in a vector $\mathbf{b}$, and the whole layer is one line. Every neuron takes its weighted sum of the same input $\mathbf{x}$, and tanh is applied to each sum separately.
 
-$$
-\mathbf{h} = \tanh(W \mathbf{x} + \mathbf{b})
-$$
+For the ring network, $W$ has 3 rows and 2 columns. Its first row is $[-4.69, 1.43]$ with bias −2.00, so for the point (0.1, 0.2) the first neuron computes $-4.69 \cdot 0.1 + 1.43 \cdot 0.2 - 2.00 = -2.183$, and $\tanh(-2.183) = -0.975$: the first of the three answers above.
 
-In words: every neuron takes its weighted sum of the same input $\mathbf{x}$, and tanh is applied
-to each sum separately. For the ring network, $W$ has 3 rows and 2 columns. Its first row is
-$[-4.69, 1.43]$ with bias −2.00, so for the point (0.1, 0.2) the first neuron computes
-$-4.69 \cdot 0.1 + 1.43 \cdot 0.2 - 2.00 = -2.183$, and $\tanh(-2.183) = -0.975$: the first of the
-three answers above.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kvector{\mathbf{h}} = \tanh(\kparam{W} \ktoken{\mathbf{x}} + \kparam{\mathbf{b}})`}
+    legend={[
+      { kind: 'token', symbol: String.raw`\mathbf{x}`, text: 'the input' },
+      { kind: 'param', symbol: String.raw`W, \mathbf{b}`, text: 'one row and one bias per neuron' },
+      { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'one answer per neuron' },
+    ]}
+  />
+</Fragment>
+</Spread>
 
 ### The forward pass
 
-Running an input through every layer in turn is called the forward pass. For a network with two
-hidden layers:
+<Spread>
+Running an input through every layer in turn is called the forward pass. Each layer's output is the next layer's input. Here is a network with two hidden layers.
 
-$$
-\begin{aligned}
-\mathbf{h}_1 &= \tanh(W_1 \mathbf{x} + \mathbf{b}_1) \\
-\mathbf{h}_2 &= \tanh(W_2 \mathbf{h}_1 + \mathbf{b}_2) \\
-p &= \sigma(W_3 \mathbf{h}_2 + b_3)
-\end{aligned}
-$$
+The last layer is a single sigmoid neuron, so $p$ is a number between 0 and 1: the probability the network gives to class 1.
 
-Each layer's output is the next layer's input. The last layer here is a single sigmoid neuron, so
-$p$ is a number between 0 and 1: the probability the network gives to class 1.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{h}_1} &= \tanh(\kparam{W_1} \ktoken{\mathbf{x}} + \kparam{\mathbf{b}_1}) \\ \kvector{\mathbf{h}_2} &= \tanh(\kparam{W_2} \kvector{\mathbf{h}_1} + \kparam{\mathbf{b}_2}) \\ \kprob{p} &= \sigma(\kparam{W_3} \kvector{\mathbf{h}_2} + \kparam{b_3}) \end{aligned}`}
+    legend={[{ kind: 'prob', symbol: 'p', text: 'the probability of class 1' }]}
+  />
+</Fragment>
+</Spread>
 
-The network's size is written as the number of neurons per layer. The playground starts with
-2-4-4-1: 2 inputs, two hidden layers of 4, 1 output. Its parameters are every weight and every
-bias:
+The network's size is written as the number of neurons per layer. The playground starts with 2-4-4-1: 2 inputs, two hidden layers of 4, 1 output. Its parameters are every weight and every bias.
 
-$$
-\begin{aligned}
-&(2 \cdot 4 + 4) + (4 \cdot 4 + 4) + (4 \cdot 1 + 1) \\
-&\quad = 12 + 20 + 5 = 37
-\end{aligned}
-$$
+<Predict
+  client:visible
+  id="m02-l02-count"
+  question="One weight per input per neuron, plus one bias per neuron. How many parameters does the 2-4-4-1 network have?"
+  options={['11', '28', '37', '45']}
+  answer={2}
+  explain="(2 · 4 + 4) + (4 · 4 + 4) + (4 · 1 + 1) = 12 + 20 + 5 = 37. The 28 counts the weights and forgets the 9 biases."
+/>
 
-In words: one weight per input per neuron, plus one bias per neuron. The spiral
-preset is the largest of the five in the playground: 2-8-8-1, with 105 parameters.
+<Formula
+  tex={String.raw`\begin{aligned} &(2 \cdot 4 + 4) + (4 \cdot 4 + 4) + (4 \cdot 1 + 1) \\ &\quad = 12 + 20 + 5 = 37 \end{aligned}`}
+/>
+
+The spiral preset is the largest of the five in the playground: 2-8-8-1, with 105 parameters.
 
 ### The loss says how wrong the network is
 
-To train, you need one number that says how bad the weights are. For a yes-or-no answer the usual
-choice is <Term id="cross-entropy">cross-entropy</Term>, the loss of <a href={lessonHref('m01_learning_from_data/l02_classification')}>the classification lesson</a>. For one point with label $y$
-(0 or 1) and prediction $p$:
+To train, you need one number that says how bad the weights are. For a yes-or-no answer the usual choice is <Term id="cross-entropy">cross-entropy</Term>, the loss of <LessonLink id="m01_learning_from_data/l02_classification">the classification lesson</LessonLink>. Take the probability the network gave to the correct answer, and the loss is minus its natural logarithm. For one point with label $y$ (0 or 1) and prediction $p$:
 
-$$
-\mathcal{L} = -\bigl(y \log p + (1 - y) \log(1 - p)\bigr)
-$$
+<Formula
+  size="large"
+  tex={String.raw`\kgrad{\mathcal{L}} = -\bigl(y \log \kprob{p} + (1 - y) \log(1 - \kprob{p})\bigr)`}
+  legend={[
+    { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss of one point' },
+    { kind: 'prob', symbol: 'p', text: 'the prediction' },
+  ]}
+/>
 
-In words: take the probability the network gave to the correct answer, and the loss is minus its
-natural logarithm. A confident right answer costs almost nothing: the ring point above, with
-$p = 0.966$ and $y = 1$, costs $-\log 0.966 = 0.03$. A confident wrong answer is expensive: had the
-label been 0, the cost would be $-\log 0.034 = 3.4$. The loss of the network is the average over all 200
-points. An untrained network mostly answers close to 0.5, and an answer of 0.5 costs $-\log 0.5 = 0.69$ whatever the label is. That is why the five presets start with a loss between 0.69 and 0.76: near a coin flip, but random starting weights already lean one way.
+| The network says      | The label is | Cost                 |
+| --------------------- | ------------ | -------------------- |
+| 0.966, sure and right | 1            | $-\log 0.966 = 0.03$ |
+| 0.5, a coin flip      | either       | $-\log 0.5 = 0.69$   |
+| 0.966, sure and wrong | 0            | $-\log 0.034 = 3.4$  |
+
+The loss of the network is the average over all 200 points. An untrained network mostly answers close to 0.5, and that costs 0.69 whatever the label is. That is why the five presets start with a loss between 0.69 and 0.76: near a coin flip, but random starting weights already lean one way.
 
 ### Training is the same loop as before
 
-The loop is the one from <a href={lessonHref('m01_learning_from_data/l01_linear_regression')}>linear regression</a>,
-with more parameters:
+The loop is the one from <LessonLink id="m01_learning_from_data/l01_linear_regression">linear regression</LessonLink>, with more parameters.
 
-1. Forward pass: compute $p$ for every point.
-2. Loss: average the cross-entropy.
-3. Backward pass: compute the <Term id="gradient">gradient</Term>, the slope of the loss with
-   respect to every one of the 37 parameters.
-4. Step: move every parameter a little against its slope, $W \leftarrow W - \eta \, \partial \mathcal{L} / \partial W$,
-   where $\eta$ is the <Term id="learning-rate">learning rate</Term>.
+<Walkthrough label="One step of training">
+<WalkStep title="Forward pass">
+Compute $p$ for every point.
+</WalkStep>
+<WalkStep title="Loss">
+Average the cross-entropy.
+</WalkStep>
+<WalkStep title="Backward pass">
+Compute the <Term id="gradient">gradient</Term>, the slope of the loss with respect to every one of the 37 parameters. This is the only hard step, and it gets its own lesson, <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>. For now, treat it as a function that returns one slope per parameter.
+</WalkStep>
+<WalkStep title="Step">
+Move every parameter a little against its slope, where $\eta$ is the <Term id="learning-rate">learning rate</Term>.
 
-Press play and the four steps run 1,500 times. On the two moons the loss falls from 0.758 to
-0.040, and 98% of the points end on the right side. The dashed line in the loss chart is the same
-run in NumPy, from the same starting weights.
+<Fragment slot="visual">
+  <Formula
+    size="large"
+    tex={String.raw`\kparam{W} \leftarrow \kparam{W} - \eta \, \kgrad{\frac{\partial \mathcal{L}}{\partial W}}`}
+    legend={[
+      { kind: 'param', symbol: 'W', text: 'the weights' },
+      { kind: 'grad', symbol: String.raw`\partial \mathcal{L} / \partial W`, text: 'their slopes' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
-Step 3 is the only hard one, and it gets its own lesson, <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a>.
-For now, treat it as a function that returns one slope per parameter.
+Press play in the playground and the four steps run 1,500 times. On the two moons the loss falls from 0.758 to 0.040, and 98% of the points end on the right side. The dashed line in the loss chart is the same run in NumPy, from the same starting weights.
 
 ### How wide, how deep
 
-A theorem from 1989 says that one hidden layer with enough neurons can approximate any continuous
-function on a bounded region as closely as you like. It does not say how many are enough, or that gradient descent
-will find the weights.
+A theorem from 1989 says that one hidden layer with enough neurons can approximate any continuous function on a bounded region as closely as you like. It does not say how many are enough, or that gradient descent will find the weights.
 
-The spiral shows the difference. Three networks, trained in NumPy on the same points from the same
-seed for 4,000 steps:
+The spiral shows the difference. Three networks, trained in NumPy on the same points from the same seed for 4,000 steps:
 
-| Network | Hidden layers | Parameters | Points right |
-| ------- | ------------- | ---------- | ------------ |
-| 2-8-1   | one of 8      | 33         | 83.5%        |
-| 2-26-1  | one of 26     | 105        | 91.5%        |
-| 2-8-8-1 | two of 8      | 105        | 100%         |
+<Stats>
+  <Stat value="83.5%" label="2-8-1, one hidden layer of 8, 33 parameters" kind="prob" />
+  <Stat value="91.5%" label="2-26-1, one hidden layer of 26, 105 parameters" kind="prob" />
+  <Stat value="100%" label="2-8-8-1, two hidden layers of 8, 105 parameters" kind="prob" />
+</Stats>
 
-At the same 105 parameters, two layers get every point right and one wide layer does not: a second
-layer reuses the edges of the first instead of spending a fresh neuron on every bend. These are
-single runs from one seed, an example and not a law.
+At the same 105 parameters, two layers get every point right and one wide layer does not: a second layer reuses the edges of the first instead of spending a fresh neuron on every bend. These are single runs from one seed, an example and not a law.
 
-That answers the question at the top. The first layer draws 8 straight edges, the second combines
-them into bent bands, and the output neuron adds the bands up. Choose Spiral, press play, let
-it finish, then point at or tap the neurons of the second layer to see them.
+That answers the question at the top. The first layer draws 8 straight edges, the second combines them into bent bands, and the output neuron adds the bands up. Choose Spiral, press play, let it finish, then point at or tap the neurons of the second layer to see them.
 
 ## Code
 
-A network is a list of layers, and a layer is a weight matrix and a bias vector. The starting
-weights are random and scaled by the number of inputs, so that the weighted sums start at a
-moderate size whatever the layer's width.
+<Walkthrough label="The network in code">
+<WalkStep title="Starting weights">
+A network is a list of layers, and a layer is a weight matrix and a bias vector. The starting weights are random and scaled by the number of inputs, so that the weighted sums start at a moderate size whatever the layer's width.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
-  region="init"
-  title="Starting weights"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+    region="init"
+    title="Starting weights"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Forward pass">
+A loop over the layers. `outputs[-1] @ layer["W"].T` computes every neuron's weighted sum for every point of the batch in one matrix product.
 
-The forward pass is a loop over the layers. `outputs[-1] @ layer["W"].T` computes every neuron's
-weighted sum for every point of the batch in one matrix product.
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+    region="forward"
+    title="Forward pass"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Loss">
+The formula from above, averaged over the points.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
-  region="forward"
-  title="Forward pass"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+    region="loss"
+    title="Cross-entropy"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Backward pass">
+It walks the same layers in reverse. Notice only that it is short, and that it reuses the `outputs` the forward pass saved.
 
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
-  region="loss"
-  title="Cross-entropy"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+    region="backward"
+    title="Gradients, layer by layer"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Gradient descent">
+The training loop: the four steps from above, in the same order.
 
-The backward pass walks the same layers in reverse. Notice only that it is
-short, and that it reuses the `outputs` the forward pass saved.
-
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
-  region="backward"
-  title="Gradients, layer by layer"
-/>
-
-And the training loop: the four steps from above, in the same order.
-
-<CodeFromRepo
-  file="lessons/m02_neural_networks/l02_mlp/mlp.py"
-  region="train"
-  title="Gradient descent"
-/>
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m02_neural_networks/l02_mlp/mlp.py"
+    region="train"
+    title="Gradient descent"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### With real libraries
 
@@ -234,22 +296,59 @@ In PyTorch you describe the layers and the library derives the backward pass. Th
   tie.
 </Callout>
 
-- **A learning rate that is too small or too large.** On the moons, 1,500 steps at $\eta = 0.03$
-  leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall
-  smoothly: in the playground it spikes to 2.3 around step 110, three times where it started, before
-  it recovers. The spiral does it even at 0.3, around step 520. The exact height of a spike differs
-  between the browser and NumPy, because near one tiny rounding differences grow.
-- **A neuron that dies.** Choose Circles and switch to ReLU: the network stalls at 83%. One hidden
-  neuron outputs 0 for all 200 points, and a ReLU neuron that outputs 0 everywhere receives no
-  gradient, so it never recovers. That is bad luck in the starting weights, not a flaw of ReLU.
-- **Reading 100% on the training points as success.** The playground scores the network on the
-  same 200 points it trained on. Whether it would be right about new points is a different
-  question, the one <a href={lessonHref('m01_learning_from_data/l03_generalization')}>generalization</a>
-  is about.
-- **Inputs on very different scales.** These datasets live roughly between −1.3 and 1.3. An input in the
-  thousands saturates tanh in the first layer, and a saturated neuron barely learns.
+<Tiles>
+<Tile mark="pitfall" title="A learning rate that is too small or too large">
+On the moons, 1,500 steps at $\eta = 0.03$ leave the loss at 0.284: the network has not finished. At $\eta = 1$ the loss does not fall smoothly: in the playground it spikes to 2.3 around step 110, three times where it started, before it recovers. The spiral does it even at 0.3, around step 520. The exact height of a spike differs between the browser and NumPy, because near one tiny rounding differences grow.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A loss curve that falls, shoots up in a spike and comes down again">
+    <path class="hair" d="M40 112H360" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M40 78C52 88 62 92 74 94L84 12L98 80C120 98 200 104 360 106" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A neuron that dies">
+Choose Circles and switch to ReLU: the network stalls at 83%. One hidden neuron outputs 0 for all 200 points, and a ReLU neuron that outputs 0 everywhere receives no gradient, so it never recovers. That is bad luck in the starting weights, not a flaw of ReLU.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The ReLU curve, with all the points on the flat part at zero">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M50 100H230L330 14" />
+    <path class="f-token" data-draw="fade" style="--i: 1" d="M66 93h14v14h-14zM96 93h14v14h-14zM120 93h14v14h-14zM152 93h14v14h-14zM184 93h14v14h-14z" />
+    <text x="131" y="76" text-anchor="middle">output 0, slope 0</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Reading 100% on the training points as success">
+The playground scores the network on the same 200 points it trained on. Whether it would be right about new points is a different question, the one <LessonLink id="m01_learning_from_data/l03_generalization">generalization</LessonLink> is about.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="One set of points is used twice, for training and for the score; a second set, of new points, is never used">
+    <path class="f-token" d="M60 40h14v14h-14zM84 58h14v14h-14zM58 74h14v14h-14zM92 30h14v14h-14z" />
+    <path class="ink" data-draw="fade" d="M120 48H176M168 42 176 48 168 54M120 76H176M168 70 176 76 168 82" /><text x="184" y="53">train</text><text x="184" y="81">score</text>
+    <path class="ink-3 dashed" d="M290 40h14v14h-14zM314 58h14v14h-14zM288 74h14v14h-14zM322 30h14v14h-14z" /><text x="312" y="116" text-anchor="middle">new points</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Inputs on very different scales">
+These datasets live roughly between −1.3 and 1.3. An input in the thousands saturates tanh in the first layer, and a saturated neuron barely learns.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two bars side by side, one tiny and one that fills the height">
+    <path class="hair" d="M100 112H300" /><path class="f-token" d="M140 106h36v6h-36z" /><path class="f-token" data-draw="fade" d="M224 10h36v102h-36z" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Follow one point through a network, layer by layer, and count the network's parameters.
+- Say what the first hidden layer can draw, and what a second one builds from it.
+- Read a cross-entropy loss: what 0.69 means, and why a confident mistake is expensive.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -340,6 +439,19 @@ In PyTorch you describe the layers and the library derives the backward pass. Th
   </Fragment>
 </Exercise>
 
+<OrderSteps
+  client:visible
+  id="m02-l02-training-step"
+  question="Put one step of training in order."
+  steps={[
+    'Run every point through the layers',
+    'Average the cross-entropy over the points',
+    'Compute the slope of the loss for every weight and bias',
+    'Move every parameter a little against its slope',
+  ]}
+  explain="Forward pass, loss, backward pass, step. The slopes belong to the weights that made the prediction, so all of them are computed before any weight moves."
+/>
+
 ## Go deeper
 
 - David Rumelhart, Geoffrey Hinton and Ronald Williams,
@@ -356,5 +468,5 @@ In PyTorch you describe the layers and the library derives the backward pass. Th
   [_Direct-Manipulation Visualization of Deep Networks_](https://arxiv.org/abs/1708.03788) (2017).
   The paper behind [TensorFlow Playground](https://playground.tensorflow.org/), the demo that made
   this kind of picture popular.
-- Next, <a href={lessonHref('m02_neural_networks/l03_backprop')}>backpropagation</a>: where the 37
+- Next, <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink>: where the 37
   slopes come from.
