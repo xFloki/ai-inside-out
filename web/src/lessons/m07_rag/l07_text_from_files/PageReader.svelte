@@ -72,20 +72,24 @@
   const FOOTER = 22;
   const top = (y: number) => (y > bottom ? bottom + FOOTER : y);
 
-  // A band behind each line that has been read, and a thin line for every jump to the next one.
+  // A band behind each line that has been read. Going down to the next line is ordinary reading;
+  // a thin line shows the other moves: to another column, another cell, or back up the page.
   const seen = $derived(stops.slice(0, reached).map((stop) => stop.line));
   const jumps = $derived(
     seen
       .slice(1)
-      .map((to, i) => `M${seen[i].right} ${top(seen[i].y) - 3}L${to.x} ${top(to.y) - 3}`)
+      .map((to, i) => ({ from: seen[i], to }))
+      .filter(({ from, to }) => to.y <= from.y || Math.abs(to.x - from.x) > 12)
+      .map(({ from, to }) => `M${from.right} ${top(from.y) - 3}L${to.x} ${top(to.y) - 3}`)
       .join(''),
   );
 
-  // The sheet can be shorter than its text: bring the sentence to follow into view, inside it only.
+  // The sheet can be shorter than its text: keep in view, inside it only, the
+  // line that is being read, or the sentence to follow once the page is done.
   let sheet = $state<HTMLElement>();
   $effect(() => {
     if (!sheet || !blocks.length) return;
-    const mark = sheet.querySelector('mark');
+    const mark = tl.atEnd ? sheet.querySelector('mark') : sheet.children[readBlocks - 1];
     const y = mark
       ? mark.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop
       : 0;
@@ -125,7 +129,9 @@
   title="One page, read in different orders"
   data="real"
   grid={false}
-  prompt="All four answers on this page are in pieces. Change the order, then add repairs, until each one is whole."
+  prompt={pageId === 'columns'
+    ? 'All four answers on this page are in pieces. Change the order, then add repairs, until each one is whole.'
+    : 'Read the table in all three orders. Which one keeps E-520 next to what to do about it?'}
   source="lessons/m07_rag/l07_text_from_files/repair.py"
   onreset={reset}
 >
@@ -159,43 +165,51 @@
           <div class="layout" class:is-wide={wide}>
             <figure>
               <figcaption>the page, and the path of the reader</figcaption>
-              <svg
-                viewBox={`16 12 ${file.width - 32} ${bottom + FOOTER - 4}`}
-                role="img"
-                aria-label={`Page ${page.number} of the PDF, ${page.title}, with a line that shows the order in which its lines are read`}
-              >
-                {#each seen as line, i (i)}
-                  <rect
-                    class="band"
-                    x={line.x - 1}
-                    y={top(line.y) - 7}
-                    width={line.right - line.x + 2}
-                    height="9"
-                    rx="1.5"
-                  />
-                {/each}
-                <path class="path" d={jumps} />
-                {#each words as word, i (i)}
-                  <text
-                    class="word"
-                    class:is-out={furniture && word.furniture}
-                    class:is-evidence={marked.has(word as never)}
-                    class:is-hovered={hovered !== null &&
-                      blocks[hovered]?.from.some((line) => line.words.includes(word))}
-                    x={word.x}
-                    y={top(word.y)}
-                    font-size={word.size}
-                    font-weight={word.size > 9.5 ? 700 : 400}
-                    textLength={Math.max(0.5, word.right - word.x)}
-                    lengthAdjust="spacingAndGlyphs"
-                  >
-                    {word.text}
-                  </text>
-                {/each}
-                {#if current}
-                  <circle class="head" cx={current.line.right} cy={top(current.line.y) - 3} r="4" />
-                {/if}
-              </svg>
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+              <div class="paper" tabindex="0" role="region" aria-label="The page">
+                <svg
+                  viewBox={`16 12 ${file.width - 32} ${bottom + FOOTER - 4}`}
+                  role="img"
+                  aria-label={`Page ${page.number} of the PDF, ${page.title}, with a line that shows the order in which its lines are read`}
+                >
+                  {#each seen as line, i (i)}
+                    <rect
+                      class="band"
+                      x={line.x - 1}
+                      y={top(line.y) - 7}
+                      width={line.right - line.x + 2}
+                      height="9"
+                      rx="1.5"
+                    />
+                  {/each}
+                  <path class="path" d={jumps} />
+                  {#each words as word, i (i)}
+                    <text
+                      class="word"
+                      class:is-out={furniture && word.furniture}
+                      class:is-evidence={marked.has(word as never)}
+                      class:is-hovered={hovered !== null &&
+                        blocks[hovered]?.from.some((line) => line.words.includes(word))}
+                      x={word.x}
+                      y={top(word.y)}
+                      font-size={word.size}
+                      font-weight={word.size > 9.5 ? 700 : 400}
+                      textLength={Math.max(0.5, word.right - word.x)}
+                      lengthAdjust="spacingAndGlyphs"
+                    >
+                      {word.text}
+                    </text>
+                  {/each}
+                  {#if current}
+                    <circle
+                      class="head"
+                      cx={current.line.right}
+                      cy={top(current.line.y) - 3}
+                      r="4"
+                    />
+                  {/if}
+                </svg>
+              </div>
             </figure>
             <section aria-label="The text that comes out">
               <p class="col-head">the text that comes out</p>
@@ -235,7 +249,7 @@
       <Readout
         label="answers whole"
         value={`${whole} of ${file?.questions.length ?? 4}`}
-        kind={whole ? 'attention' : 'grad'}
+        kind="attention"
       />
     {/if}
     <Readout label="pieces of text" value={String(blocks.length)} kind="token" />
@@ -260,8 +274,8 @@
       ]}
     />
     <Segmented label="Read" bind:value={order} options={ORDERS[pageId]} />
-    <Toggle label="Drop header and footer" bind:checked={furniture} />
-    <Toggle label="Join lines and hyphens" bind:checked={join} disabled={order === 'rows'} />
+    <Toggle label="Drop header, footer" bind:checked={furniture} />
+    <Toggle label="Join lines" bind:checked={join} disabled={order === 'rows'} />
     <Toggle label="Mark headings" bind:checked={headings} />
   {/snippet}
 </Piece>
@@ -275,7 +289,7 @@
   }
   .questions {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     gap: var(--sp-1) var(--sp-2);
     margin-bottom: var(--sp-4);
   }
@@ -302,6 +316,7 @@
     color: var(--text);
   }
   .question:focus-visible,
+  .paper:focus-visible,
   .sheet:focus-visible {
     outline: var(--focus);
     outline-offset: 2px;
@@ -327,6 +342,7 @@
 
   .layout {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-4);
   }
   .layout.is-wide {
@@ -350,13 +366,20 @@
     font-size: var(--fs-00);
     color: var(--text-2);
   }
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
+  /* On a phone the page keeps a readable size and moves sideways under the finger. */
+  .paper {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
     border: 1px solid var(--line);
     border-radius: var(--r-ctl);
     background: var(--surface-sunk);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 32rem;
+    height: auto;
   }
   .word {
     font-family: var(--font-body);

@@ -127,3 +127,9 @@ def test_pages_export_is_reproducible(tmp_data_dir):
     again = export.write_json(export.LESSON, "pages", export.build_pages(), seed=0).read_bytes()
     assert first == again
     assert len(read_json(export.LESSON, "pages")["pages"]) == 2
+
+
+def test_a_scanned_page_gives_an_empty_text(pages):
+    repaired = repair([*pages[:4], []])
+    assert repaired[4] == ""
+    assert "Power system" in repaired[3]

@@ -55,7 +55,7 @@ A PDF says <span class="k-attention">where</span> each letter goes, not which on
 <Spread ratio="visual">
 We printed the handbook to a PDF with Chrome: 25 small pages, two columns, a header and a footer. Unpack page 4 and look for its title, "Power system". There is no such word. There is a list of drawing commands.
 
-Glyph 1E is a shape in one particular font. A table elsewhere in the file says that this shape stands for "P". Page 4 takes 1,591 drawing commands like these.
+Glyph 1E is a shape in one particular font. A table elsewhere in the file says that this shape stands for "P". Page 4 takes 3,297 drawing commands like these, and 1,591 of them draw a glyph.
 
 Nothing says "this is a title", "this is column 2" or "this sentence continues over there". You see columns because of the white band between them. A program has to find that band.
 
@@ -111,14 +111,14 @@ Look at the left and right edges of all the words of running text. If a vertical
   <Sketch viewBox="0 0 320 130" alt="Two columns of words with an empty band between them, and an arrow that reads down the left column and then the right one">
     <path class="t-attention" d="M148 10h24v110h-24z" />
     <path class="f-token" d="M30 18h110v8h-110zM30 38h104v8h-104zM30 58h112v8h-112zM30 78h96v8h-96zM30 98h110v8h-110zM180 18h108v8h-108zM180 38h112v8h-112zM180 58h70v8h-70z" />
-    <path class="ink" data-draw="stroke" pathLength="1" d="M20 14V112L304 14V70M299 62 304 71 309 62" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M20 14V122H160V8H304V70M299 62 304 71 309 62" />
   </Sketch>
 </Fragment>
 </WalkStep>
 <WalkStep title="Join the lines">
-Lines that follow each other at the normal distance belong to one paragraph. The printer also cut words: "sun-" and "light". Drop the hyphen, unless the document writes the same compound with a hyphen elsewhere, as in "kilowatt-hours".
+Lines that follow each other at the normal distance belong to one paragraph. The printer also cut words: "sun-" and "light". Drop the hyphen, unless the document has the same word with a hyphen in the middle of a line.
 
-That rule can fail. The page about boats says "sign-off" once, and the line ends right after "sign-". It comes back as "signoff". The file does not say whether that hyphen belonged to the word.
+That rule can fail. The handbook says "sign-off" and "man-overboard" once each, and both times the line ends at the hyphen. They come back as "signoff" and "manoverboard". The file does not say whether a hyphen belonged to the word.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="sun, hyphen, light becomes sunlight; sign, hyphen, off becomes signoff, which is wrong">
@@ -143,7 +143,7 @@ With all five steps, 23 of the 24 pages of running text come back exactly as the
 
 ### The same band can mean something else
 
-In the piece at the top, switch the page to **A table** and read it column by column. You get all the codes, then all the meanings, then all the actions, and no code is next to its meaning. Straight across is no better, because the cells have more than one line. Only **Row by row** keeps "E-204" with its remedy.
+In the piece at the top, switch the page to **A table** and read it column by column. You get all the codes, then all the meanings, then all the actions, and no code is next to its meaning. Straight across keeps some rows, but where two cells of a row take two lines, as in "E-520", it mixes them. Only **Row by row** keeps every code with its remedy.
 
 The white bands look the same as before. In one page they separate columns to read one after the other, in the other they are the borders of cells. Our code is told which page is a table. Tools that work on any document use a model trained on pictures of pages to tell them apart, and that model can be wrong too.
 
@@ -167,7 +167,7 @@ Index the handbook as it comes out when you read straight across, and ask it the
 
 <RepairScores client:visible />
 
-The search finds the right page, and what it hands over is broken: only 4 of the 46 answers are still in the text word for word, and 3 are inside one of the 3 best chunks. Reading by column brings back 38 answers and joining the lines the last 6. Marking the headings changes nothing in this test, because its chunks are windows of 80 words that ignore structure.
+The search finds the right page, and what it hands over is broken: only 4 of the 46 answers are still in the text word for word, and 3 are inside one of the 3 best chunks. Reading by column takes it from 4 to 38, dropping the header and footer to 40, and joining the lines to 46. Marking the headings does not help here: the chunks are windows of 80 words that ignore structure, and the added `#` marks only shift the cuts.
 
 A language model can put some broken sentences together again. So we asked one.
 
@@ -218,7 +218,7 @@ For scans, forms and mixed layouts, there are tools with layout models, such as 
 
 <Tiles>
 <Tile mark="pitfall" title="A scan has no text at all">
-A scanned page is one picture. Our reader returns an empty list for it, with no error, and the page is missing from your index. Count the words per page, and send pages with almost none to optical character recognition (OCR), which reads letters from an image and can misread them.
+A scanned page is one picture. Our code returns an empty text for it, with no error, and the page is missing from your index. Count the words per page, and send pages with almost none to optical character recognition (OCR), which reads letters from an image and can misread them.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="Words per page as bars; one page has none">
@@ -241,7 +241,7 @@ A PDF can carry tags that mark headings, paragraphs and reading order. Chrome ad
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A page with labels for heading and paragraph next to a page without labels">
-    <path class="ink-3" d="M30 10h110v70h-110zM180 10h110v70h-110z" /><path class="f-token" d="M40 20h50v9h-50zM40 42h88v5h-88zM40 54h80v5h-80zM190 20h50v9h-50zM190 42h88v5h-88zM190 54h80v5h-80z" /><text x="98" y="29">H1</text><text x="98" y="74">P</text>
+    <path class="ink-3" d="M30 10h110v70h-110zM180 10h110v70h-110z" /><path class="f-token" d="M40 20h50v9h-50zM40 42h70v5h-70zM40 54h62v5h-62zM190 20h50v9h-50zM190 42h88v5h-88zM190 54h80v5h-80z" /><text x="98" y="29">H1</text><text x="118" y="55">P</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -264,7 +264,6 @@ A PDF can carry tags that mark headings, paragraphs and reading order. Chrome ad
   question="Put the steps in order, from the file to text you can index."
   steps={[
     'Translate glyph numbers into letters and note where each one lands',
-    'Remove the header and footer that every page repeats',
     'Find the empty band and read one column after the other',
     'Join the lines of a column and the words cut by a hyphen',
     'Cut the text into chunks',
@@ -322,6 +321,6 @@ A PDF can carry tags that mark headings, paragraphs and reading order. Chrome ad
 
 ## Go deeper
 
-- The pypdf authors, _Extract Text from a PDF_, [pypdf.readthedocs.io](https://pypdf.readthedocs.io/en/6.18.0/user/extract-text.html). A short, frank list of why extraction is hard, and when to use OCR.
+- The pypdf authors, _Extract Text from a PDF_, [pypdf.readthedocs.io](https://pypdf.readthedocs.io/en/stable/user/extract-text.html). A short, frank list of why extraction is hard, and when to use OCR.
 - Christoph Auer et al., _Docling Technical Report_ (2024), [arXiv:2408.09869](https://arxiv.org/abs/2408.09869). How an open tool combines a layout model and a table model to do these steps on any document.
 - Linke Ouyang et al., _OmniDocBench_ (CVPR 2025), [arXiv:2412.07626](https://arxiv.org/abs/2412.07626). A test set of varied PDF pages for comparing extraction tools, useful before you choose one.

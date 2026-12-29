@@ -71,5 +71,6 @@ The judge is simple: it does not notice a wrong detail next to the right fact.
 
 ## Go deeper
 
-- The pypdf authors, [_Extract Text from a PDF_](https://pypdf.readthedocs.io/en/6.18.0/user/extract-text.html).
+- The pypdf authors, [_Extract Text from a PDF_](https://pypdf.readthedocs.io/en/stable/user/extract-text.html).
 - Christoph Auer et al., _Docling Technical Report_ (2024), [arXiv:2408.09869](https://arxiv.org/abs/2408.09869).
+- Linke Ouyang et al., _OmniDocBench_ (CVPR 2025), [arXiv:2412.07626](https://arxiv.org/abs/2412.07626).

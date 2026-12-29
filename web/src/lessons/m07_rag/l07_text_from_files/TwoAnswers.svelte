@@ -70,7 +70,7 @@
 
   {#snippet readout()}
     {#if scores}
-      <Readout label="scrambled, right" value={`${scores.right.across} of 46`} kind="grad" />
+      <Readout label="scrambled, right" value={`${scores.right.across} of 46`} kind="prob" />
       <Readout label="repaired, right" value={`${scores.right.headings} of 46`} kind="prob" />
     {/if}
   {/snippet}

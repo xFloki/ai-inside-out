@@ -184,10 +184,16 @@ def read_table(words: Sequence[Word]) -> list[str]:
 
 
 def repair(pages: Sequence[Sequence[Word]]) -> list[str]:
-    """All five repairs, for pages of running text. Returns Markdown, one string per page."""
+    """All five repairs, for pages of running text. Returns Markdown, one string per page.
+
+    A page without words, such as a scan, gives an empty string.
+    """
     pages = drop_furniture(plain_letters(pages))
-    compounds = find_compounds(pages)
-    return ["\n\n".join(headings(join_lines(by_column(p), compounds))) for p in pages]
+    compounds = find_compounds([page for page in pages if page])
+    return [
+        "\n\n".join(headings(join_lines(by_column(page), compounds))) if page else ""
+        for page in pages
+    ]
 
 
 def main() -> None:

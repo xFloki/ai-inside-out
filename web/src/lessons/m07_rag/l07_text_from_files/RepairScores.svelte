@@ -15,7 +15,7 @@
   const NAMES: Record<string, string> = {
     across: 'Straight across',
     columns: '+ column by column',
-    furniture: '+ no header, footer',
+    furniture: '+ no header',
     hyphens: '+ lines joined',
     headings: '+ headings marked',
     original: 'Before printing',
@@ -68,7 +68,7 @@
 
   {#snippet readout()}
     {#if scores}
-      <Readout label="scrambled" value={`${scores.readings[0][shown]} of 46`} kind="grad" />
+      <Readout label="scrambled" value={`${scores.readings[0][shown]} of 46`} kind="attention" />
       <Readout label="repaired" value={`${scores.readings[4][shown]} of 46`} kind="attention" />
     {/if}
   {/snippet}
