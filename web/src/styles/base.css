@@ -564,6 +564,13 @@ html.is-capture .site-footer {
   fill: var(--text-2);
   stroke: none;
 }
+/* A name in code stays in one piece inside a table: it breaks at spaces, never inside a word. */
+.prose td code {
+  overflow-wrap: normal;
+}
+.prose td:first-child code {
+  white-space: nowrap;
+}
 /* On a phone a drawing shrinks to the column, so its text grows by as much as that
    drawing shrinks (Sketch sets the size from its viewBox): a narrow one keeps 12px. */
 @media (max-width: 40rem) {
