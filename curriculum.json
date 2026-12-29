@@ -288,6 +288,14 @@
           "block": "B10",
           "star": true,
           "summary": "Logit lens, probing, sparse autoencoders and circuits."
+        },
+        {
+          "id": "m05_llms/l09_scaling",
+          "title": "Scaling up",
+          "order": 9,
+          "block": "B09",
+          "star": false,
+          "summary": "Scaling laws, where the training text comes from, and training on thousands of GPUs."
         }
       ]
     },

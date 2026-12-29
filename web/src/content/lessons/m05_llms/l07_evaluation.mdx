@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -157,6 +158,12 @@ A model is **calibrated** when, of all the answers it gives with 80% confidence,
 Mostly yes at the top: above 80% confidence, all four models are right about 99% of the time. Between 40% and 60% all four claim more than they deliver: GPT-2 claims 47% and is right 30% of the time, on only 23 answers. Between 60% and 80% it goes both ways: GPT-2 claims 71% and is right 91%, while Qwen3 claims more than it delivers.
 
 This matters for <Term id="hallucination">hallucination</Term>: a false statement produced with the same fluent confidence as a true one. Here the model only ranks options it is handed, but the same gap between sure and right appears when it writes freely. Ordinary exams make this worse. If a wrong answer and "I don't know" both score 0, guessing is never punished, and a model tuned on such scores learns to guess. An eval for hallucination has to score a confident mistake below an honest "I don't know".
+
+### When the exam itself is broken
+
+The first way to spoil a benchmark is a leak: public questions end up in training text, and the model remembers answers instead of finding them. In <LessonLink id="m05_llms/l09_scaling">the scaling lesson</LessonLink>, later in this module, 100 of 200 test passages go into a small model's training text. With four copies, its share of correctly guessed next characters rises 4.4 points on those passages and about one on the others, without the model reciting them. Leaks are hard to see from outside, so researchers write fresh questions: on GSM1k, new school math problems in the style of GSM8K, some models scored up to 8 points lower.
+
+The second is a wrong answer key. The authors of MMLU-Redux checked 5,700 questions of MMLU by hand and estimate that 6.49% of its questions contain errors; in its virology section, 57% of the questions they checked did. A model that is right where the key is wrong loses a point. Read a sample of the questions before you trust a score.
 
 ## Code
 
@@ -372,4 +379,6 @@ If you change the prompt 50 times and keep the best score, you have fitted the e
 - Lianmin Zheng and others, _Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena_ (2023), [arXiv:2306.05685](https://arxiv.org/abs/2306.05685). How well model judges agree with people, and their biases.
 - Chuan Guo and others, _On Calibration of Modern Neural Networks_ (2017), [arXiv:1706.04599](https://arxiv.org/abs/1706.04599). The reliability diagram, and a one-parameter fix.
 - Adam Tauman Kalai and others, _Why Language Models Hallucinate_ (2025), [arXiv:2509.04664](https://arxiv.org/abs/2509.04664). The argument that exams which reward guessing produce models that guess.
+- Hugh Zhang and others, _A Careful Examination of Large Language Model Performance on Grade School Arithmetic_ (2024), [arXiv:2405.00332](https://arxiv.org/abs/2405.00332). GSM1k: which models lose points on fresh questions.
+- Aryo Pradipta Gema and others, _Are We Done with MMLU?_ (2024), [arXiv:2406.04127](https://arxiv.org/abs/2406.04127). MMLU-Redux: errors in a famous benchmark, counted by hand.
 - EleutherAI, _lm-evaluation-harness_, [github.com/EleutherAI/lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). The tool behind many published scores.
