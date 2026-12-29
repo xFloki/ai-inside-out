@@ -23,7 +23,10 @@
   const OUT = SIZE - 2; // 26: a 3x3 filter fits in 26 positions along each side
   const POSITIONS = OUT * OUT;
   const DIGITS = ['0', '3', '7'];
-  const tl = new Timeline({ duration: POSITIONS / 45, steps: POSITIONS });
+  /** The piece opens half-way, with the filter on the stroke of the 7. */
+  const START = 407;
+  const tl = new Timeline({ duration: 8, steps: POSITIONS });
+  tl.goToStep(START);
 
   let samples = $state.raw<Sample[] | null>(null);
   let handMade = $state.raw<Filters | null>(null);
@@ -80,7 +83,7 @@
     digit = '7';
     filter = 'vertical';
     learnedIndex = '1';
-    tl.reset();
+    tl.goToStep(START);
   }
 </script>
 
@@ -88,7 +91,7 @@
   id="filter-slide"
   title="One filter, every position"
   data="real"
-  prompt="Press play. Then switch to the horizontal-edge filter: the same digit, a different map."
+  prompt="Press play, or step with the arrow keys to check one sum. Then switch to the horizontal-edge filter: the same digit, a different map."
   source="lessons/m02_neural_networks/l05_cnn/conv.py"
   onreset={reset}
 >
@@ -108,6 +111,7 @@
                 kind="token"
                 max={1}
                 label={`An MNIST ${digit}`}
+                describe={(r, c, v) => `row ${r + 1}, column ${c + 1}: ${fmt(v, 2)}`}
               />
               <span
                 class="frame"
@@ -124,7 +128,9 @@
             <div class="grids">
               <div class="grid3" aria-label="The 3 by 3 patch under the filter">
                 {#each here.patch as v, i (i)}
-                  <span class="cell" style:background={kindMix('token', v)}>{fmt(v, 1)}</span>
+                  <span class="cell" style:background={kindMix('token', v * 0.45)}>
+                    {fmt(v, 1)}
+                  </span>
                 {/each}
               </div>
               <span class="op">×</span>
@@ -152,6 +158,8 @@
                 diverging
                 max={peak}
                 label="The feature map, filled in up to the current position"
+                describe={(r, c, v) =>
+                  `rows ${r + 1} to ${r + 3}, columns ${c + 1} to ${c + 3}: ${fmtSigned(v, 2)}`}
               />
               <span
                 class="frame"
@@ -179,13 +187,13 @@
     <Readout
       label="output here"
       value={fmtSigned(here.sum, 2)}
-      kind={here.sum < 0 ? 'neg' : 'pos'}
+      kind={Math.abs(here.sum) < 0.005 ? 'neutral' : here.sum < 0 ? 'neg' : 'pos'}
     />
     <Legend
       items={[
         { kind: 'token', label: 'pixels' },
-        { kind: 'pos', label: 'positive' },
-        { kind: 'neg', label: 'negative' },
+        { kind: 'pos', label: 'pattern found' },
+        { kind: 'neg', label: 'its opposite' },
       ]}
     />
   {/snippet}

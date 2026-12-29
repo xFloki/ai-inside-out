@@ -13,7 +13,7 @@ status: draft
 updated: {{today}}
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { CodeFromRepo, Exercise, Formula, KeyIdea, Pipeline, Recap, Sketch, Term, Tile, Tiles, Walkthrough, WalkStep } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import {{componentName}}Piece from '@lessons/{{lessonId}}/{{componentName}}Piece.svelte';
 
@@ -25,7 +25,19 @@ TODO(scaffold): one or two sentences that tell the learner what they just saw.
 
 ## The idea in one sentence
 
-TODO(scaffold): one sentence, no jargon that has not been introduced.
+<KeyIdea>
+  TODO(scaffold): one sentence, no jargon that has not been introduced. Color each kind of thing once: <span class="k-param">parameters</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="TODO(scaffold): what this flow is"
+      steps={[
+        { label: 'TODO(scaffold)', note: 'what comes out', kind: 'token' },
+        { label: 'TODO(scaffold)', note: 'what comes out', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -33,7 +45,20 @@ TODO(scaffold): a worked example small enough to do by hand, with real numbers. 
 
 ## Inside
 
-TODO(scaffold): the mechanism, step by step. Each step is one line of math and one sentence that says what it does to the numbers from the intuition section. Display math goes between `$$` lines.
+TODO(scaffold): one sentence that says how many steps the mechanism has.
+
+<Walkthrough label="TODO(scaffold): what the steps are">
+<WalkStep title="TODO(scaffold): what happens first">
+TODO(scaffold): what this step does to the numbers from the intuition section.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\kprob{y} = f(\ktoken{x})`} legend={[{ kind: 'prob', symbol: 'y', text: 'TODO(scaffold)' }]} />
+</Fragment>
+</WalkStep>
+<WalkStep title="TODO(scaffold): what happens next">
+TODO(scaffold): the next step, beside its formula, its code region or a `Sketch`.
+</WalkStep>
+</Walkthrough>
 
 ## Code
 
@@ -47,13 +72,29 @@ TODO(scaffold): the same thing with the library people use in practice, and what
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="TODO(scaffold): the most common mistake">
-  TODO(scaffold): what goes wrong, how to notice it, what to do instead.
-</Callout>
+<Tiles>
+<Tile mark="pitfall" title="TODO(scaffold): the most common mistake">
+TODO(scaffold): what goes wrong, how to notice it, what to do instead.
 
-- **TODO(scaffold): a second pitfall.** One or two sentences.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="TODO(scaffold): what the drawing shows">
+    <path class="ink" data-draw="stroke" pathLength="1" d="M20 100H380" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="TODO(scaffold): a second pitfall">
+TODO(scaffold): two or three sentences, and a sketch.
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- TODO(scaffold): something the reader can do now, starting with a verb.
+- TODO(scaffold): another.
+
+</Recap>
 
 <Quiz
   client:visible

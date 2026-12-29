@@ -161,10 +161,18 @@ export function pushEquation(graph: Graph, stepIndex: number, push: Push): strin
   return `${base}, total ${fmt(before)} + ${operand(push.contribution)} = ${fmt(push.total)}`;
 }
 
-/** The same use of the chain rule in symbols: "∂L/∂w1 += ∂(x1·w1)/∂w1 × ∂L/∂(x1·w1)". */
+/**
+ * The same use of the chain rule in symbols: "∂L/∂w1 += ∂p1/∂w1 × ∂L/∂p1".
+ *
+ * The local slope is written with the sending node's name. When the sender is
+ * the root, its name is also the numerator of every gradient, so the local
+ * slope is written with the root's expression instead: "∂L/∂e += ∂(e²)/∂e × ∂L/∂L".
+ * Otherwise one symbol, ∂L/∂e, would stand for two different numbers.
+ */
 export function pushRule(graph: Graph, step: BackwardStep, push: Push): string {
   const node = graph.nodes[step.node];
-  const from = node.label || `(${expression(graph, step.node)})`;
+  const from =
+    node.label && step.node !== graph.root ? node.label : `(${expression(graph, step.node)})`;
   const to = graph.nodes[push.to].label || `(${expression(graph, push.to)})`;
   return `${gradName(graph, push.to)} += ∂${from}/∂${to} × ${gradName(graph, step.node)}`;
 }
@@ -176,7 +184,7 @@ export function backwardSentence(graph: Graph, stepIndex: number): string {
   const upstream = step.pushes[0].upstream;
   const adds = step.pushes.filter((p) => earlierPushes(graph, stepIndex, p) > 0);
   const many = step.pushes.length > 1;
-  let text = `${name} holds a gradient of ${fmt(upstream)}. It sends it back to ${many ? 'each input' : 'its input'}, multiplied by the local slope on ${many ? 'that' : 'the'} edge.`;
+  let text = `${name} holds a gradient of ${fmt(upstream)}. It sends it back to ${many ? 'each input' : 'its input'}, multiplied by the local slope on ${many ? 'that' : 'the'} arrow.`;
   if (adds.length > 0) {
     const target = nodeName(graph, adds[0].to);
     text += ` ${target} already has a gradient from another path, so the new part is added to it.`;
@@ -193,8 +201,8 @@ export function updateEquation(graph: Graph, update: Update, label: string): str
 /** The sentence under the update step. */
 export function updateSentence(graph: Graph, update: Update): string {
   const root = graph.nodes[graph.root].label || 'the output';
-  const before = fmt(update.loss_before, 4);
-  const after = fmt(update.loss_after, 4);
+  const before = fmtLoss(update.loss_before);
+  const after = fmtLoss(update.loss_after);
   const moved = `Gradient descent moves each parameter a small step against its gradient (learning rate ${trimLr(update.lr)}).`;
   if (update.loss_after < update.loss_before) {
     return `${moved} A new forward pass with these values gives ${root} = ${after} instead of ${before}.`;
@@ -203,6 +211,11 @@ export function updateSentence(graph: Graph, update: Update): string {
     return `${moved} This step is too large: a new forward pass gives ${root} = ${after}, higher than ${before}. Lower the learning rate.`;
   }
   return `${moved} Every gradient is 0 here, so nothing moves and ${root} stays at ${before}.`;
+}
+
+/** A loss with four decimals where they carry information (3.1032) and two for round numbers (15.00). */
+export function fmtLoss(value: number): string {
+  return Math.abs(value * 100 - Math.round(value * 100)) < 1e-9 ? fmt(value) : fmt(value, 4);
 }
 
 /** A learning rate without trailing zeros: 0.1, 0.01, 0.25. */

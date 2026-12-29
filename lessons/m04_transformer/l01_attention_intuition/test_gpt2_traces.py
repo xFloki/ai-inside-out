@@ -85,3 +85,11 @@ def test_trace_reproduces_the_export(exported):
     result = trace(model, tokenizer, SENTENCES[0].text)
     assert result["tokens"] == info["sentences"][0]["tokens"]
     assert np.array_equal(quantize(result["attention"]), attention[SENTENCES[0].id])
+
+    # Claims of the page about layer 4, head 3. With "too wide" it still looks at "animal", because
+    # it reads "it" before the ending. On another sentence it goes to the object, not the subject.
+    wide = SENTENCES[0].text.replace("too tired", "too wide")
+    for text, target in [(wide, " animal"), ("The boy kicked the ball and it", " ball")]:
+        result = trace(model, tokenizer, text)
+        row = result["attention"][4, 3, result["tokens"].index(" it")]
+        assert result["tokens"][int(row.argmax())] == target

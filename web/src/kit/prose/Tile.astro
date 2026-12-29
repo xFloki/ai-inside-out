@@ -1,0 +1,90 @@
+---
+/**
+ * Tile: one item of a `Tiles` grid: an optional drawing, a title and a few
+ * sentences. See Tiles.astro for an example.
+ */
+interface Props {
+  /** The point of the tile, as a short phrase. */
+  title: string;
+  /** A small mark before the title: a mistake to avoid, something to do, or nothing. */
+  mark?: 'pitfall' | 'do' | 'none';
+}
+
+const { title, mark = 'none' } = Astro.props;
+const hasVisual = Astro.slots.has('visual');
+---
+
+<div class="tile" role="listitem">
+  {hasVisual && (
+    <div class="visual">
+      <slot name="visual" />
+    </div>
+  )}
+  <h3 class="title">
+    {mark === 'pitfall' && (
+      <svg class="mark is-pitfall" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+        <path d="M6 1 11.5 11h-11z" fill="currentColor" />
+      </svg>
+    )}
+    {mark === 'do' && (
+      <svg class="mark" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+        <path
+          d="M1.5 6.5 4.75 9.5 10.5 2.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+        />
+      </svg>
+    )}
+    {mark === 'pitfall' && <span class="visually-hidden">Pitfall: </span>}
+    <span>{title}</span>
+  </h3>
+  <div class="body flow">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding-block: var(--sp-5);
+    border-bottom: 1px solid var(--line);
+    min-width: 0;
+  }
+  .visual {
+    padding: var(--sp-4);
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r-page);
+  }
+  .visual > :global(*) {
+    margin: 0;
+  }
+  .title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    font-size: var(--fs-3);
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  .mark {
+    flex: none;
+    color: var(--text);
+  }
+  .mark.is-pitfall {
+    color: var(--c-grad);
+  }
+  .body {
+    font-size: 1rem;
+    line-height: 1.58;
+    color: var(--text);
+  }
+  .body > :global(* + *) {
+    margin-top: var(--sp-3);
+  }
+</style>

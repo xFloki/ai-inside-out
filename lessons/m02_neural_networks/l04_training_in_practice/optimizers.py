@@ -87,7 +87,8 @@ class Adam:
 
     m: running average of the gradient (which way, as in momentum).
     v: running average of the squared gradient (how large, as in RMSProp).
-    Both start at 0, so early averages are too small; dividing by 1 - beta^t fixes that.
+    Both start at 0, so early averages are too small. Dividing by 1 - beta^t
+    fixes that.
     """
 
     def __init__(

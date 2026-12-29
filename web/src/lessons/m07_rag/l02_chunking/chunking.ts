@@ -188,6 +188,11 @@ export function evidenceState(spans: readonly Span[], evidence: Span): EvidenceS
   return { holder, partial };
 }
 
+/** Every chunk that contains the whole quote. With overlap there can be more than one. */
+export function holders(spans: readonly Span[], evidence: Span): number[] {
+  return spans.flatMap(([a, b], index) => (a <= evidence[0] && evidence[1] <= b ? [index] : []));
+}
+
 /** Index of the chunk with exactly these offsets, or -1. */
 export function findSpan(spans: readonly Span[], start: number, end: number): number {
   return spans.findIndex(([a, b]) => a === start && b === end);
@@ -219,4 +224,26 @@ export function truncationPoints(file: TruncationFile, limitIndex: number): Trun
     rank: q.ranks[limitIndex],
     seen: q.evidence_token <= limit - 2,
   }));
+}
+
+/**
+ * Vertical offsets that keep dots of the same row from hiding each other: a dot closer than
+ * `gap` to one already placed moves up, then down, by `step`. Same order as the input.
+ */
+export function dodge(
+  dots: readonly { x: number; row: number }[],
+  gap: number,
+  step: number,
+): number[] {
+  const offsets = new Array<number>(dots.length).fill(0);
+  const placed: number[] = [];
+  const order = dots.map((_, i) => i).sort((a, b) => dots[a].x - dots[b].x || a - b);
+  for (const i of order) {
+    const taken = placed
+      .filter((j) => dots[j].row === dots[i].row && Math.abs(dots[j].x - dots[i].x) < gap)
+      .map((j) => offsets[j]);
+    offsets[i] = [0, -step, step, -2 * step, 2 * step].find((o) => !taken.includes(o)) ?? 0;
+    placed.push(i);
+  }
+  return offsets;
 }

@@ -2,7 +2,8 @@
 
 > Module 4, The transformer · lesson 2 · [open the interactive page](https://xfloki.github.io/ai-inside-out/transformer/self-attention/)
 
-The full computation, masking and multiple heads.
+You compute a two-head attention layer on four tokens by hand, see why a model that predicts the
+next token hides the future, and what several heads add over one.
 
 ![Self-attention on four tokens, one matrix at a time: queries times keys give scores, the mask hides the future, softmax gives weights, values are blended, two heads are combined](../../../web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif)
 
@@ -65,7 +66,7 @@ where it is not; a decoder such as GPT uses a causal mask so that token `i` only
 gives each token its own blend of values.
 
 One head can only express one pattern of "who looks at whom". **Multi-head attention** runs
-several smaller heads in parallel (`d_head = d_model / n_head`), concatenates their outputs and
+several smaller heads in parallel (`d_head = d_model / n_head`, which is $d_k$ in the formula), concatenates their outputs and
 mixes them with one more matrix, `W_O`. `multi_head_attention` writes this as a loop over heads;
 `multi_head_attention_batched` is the same computation with one reshape and no loop, which is how
 PyTorch and every other library does it. A test checks that both agree with

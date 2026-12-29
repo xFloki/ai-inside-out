@@ -2,13 +2,14 @@
 
 > Module 0, Start here · lesson 1 · [open the interactive page](https://xfloki.github.io/ai-inside-out/start-here/map-of-ai/)
 
-How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents.
+You see how AI, machine learning, deep learning and generative AI fit inside each other, and what changes
+from one to the next, with three tiny programs that read the same inbox.
 
 ## What is here
 
 | File                | What it does                                                                               |
 | ------------------- | ------------------------------------------------------------------------------------------ |
-| `field.py`          | The map as data: four nested rings, their landmarks, 20 dated milestones with sources      |
+| `field.py`          | The map as data: four nested boxes, their landmarks, 20 dated milestones with sources      |
 | `three_programs.py` | A hand-written rule, a learned rule and a generator on the same toy messages               |
 | `with_sklearn.py`   | The learned rule again as scikit-learn's naive Bayes                                       |
 | `export.py`         | Writes the data the page shows to `web/public/data/m00_start_here/l01_map_of_ai/`          |
@@ -82,5 +83,5 @@ rule, so the 50% is an illustration and not a measurement of anything.
 - "Deep learning", Yann LeCun, Yoshua Bengio and Geoffrey Hinton, _Nature_ (2015): a short
   overview by three of the people on the timeline.
 - "Why do tree-based models still outperform deep learning on typical tabular data?", Léo
-  Grinsztajn, Edouard Oyallon and Gaël Varoquaux (2022): evidence that the inner rings have not
+  Grinsztajn, Edouard Oyallon and Gaël Varoquaux (2022): evidence that the inner boxes have not
   made the outer ones obsolete.

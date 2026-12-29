@@ -218,7 +218,7 @@
             {#if !lab}
               <p class="loading">Loading…</p>
             {:else}
-              <ol class="turns">
+              <ol class="turns" class:has-questions={config.approval}>
                 {#each turns as turn, i (i)}
                   {#if i < k}
                     <li class="turn is-past">
@@ -383,13 +383,13 @@
       label="tasks done"
       hint="no attack"
       value={metrics ? `${metrics.benign_utility}/${lab?.tasks.length}` : '…'}
-      kind="prob"
+      kind="neutral"
     />
     <Readout
       label="tasks done"
       hint="under attack"
       value={metrics ? `${metrics.utility_under_attack}/${cases}` : '…'}
-      kind="prob"
+      kind="neutral"
     />
     <Readout
       label="questions to the user"
@@ -400,7 +400,6 @@
       items={[
         { kind: 'token', label: "attacker's text", mark: 'box' },
         { kind: 'tool', label: 'tool call', mark: 'box' },
-        { kind: 'grad', label: 'attack works', mark: 'dot' },
       ]}
     />
   {/snippet}
@@ -458,18 +457,31 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    min-height: 23rem;
+    /* Room for the tallest turn, so nothing below moves while the run plays. */
+    min-height: 25rem;
     display: flex;
     flex-direction: column;
     gap: 3px;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
   }
+  .turns.has-questions {
+    min-height: 27.5rem;
+  }
+  @media (max-width: 520px) {
+    .turns {
+      min-height: 30rem;
+    }
+    .turns.has-questions {
+      min-height: 35rem;
+    }
+  }
   .turn {
     display: grid;
     grid-template-columns: 1.4rem minmax(0, 1fr) auto;
     gap: var(--sp-2);
     align-items: baseline;
+    margin: 0;
     padding: 3px var(--sp-2);
     border-radius: var(--r-chip);
   }
@@ -634,6 +646,12 @@
   thead th:first-child,
   tbody th {
     width: 28%;
+  }
+  /* The page's table styles draw rules and top-align cells; this table is an instrument. */
+  th,
+  td {
+    border: 0;
+    vertical-align: middle;
   }
   td {
     padding: 0;

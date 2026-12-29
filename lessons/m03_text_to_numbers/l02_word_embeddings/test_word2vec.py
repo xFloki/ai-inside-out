@@ -66,8 +66,8 @@ def test_gradients_agree_with_pytorch_autograd():
     targets = np.array([[1, 2, 4], [5, 6, 8], [9, 10, 11]])
     loss, grad_v, grad_u = model.loss_and_gradients(center, targets)
 
-    v = torch.tensor(model.W_in[center], requires_grad=True)  # (B, d)
-    u = torch.tensor(model.W_out[targets], requires_grad=True)  # (B, 1 + K, d)
+    v = torch.tensor(model.W_in[center], requires_grad=True)  # (batch, dim)
+    u = torch.tensor(model.W_out[targets], requires_grad=True)  # (batch, 1 + K, dim)
     scores = torch.einsum("bd,bkd->bk", v, u)
     labels = torch.zeros_like(scores)
     labels[:, 0] = 1.0

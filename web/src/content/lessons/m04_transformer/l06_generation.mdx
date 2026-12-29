@@ -1,0 +1,296 @@
+---
+title: Generation
+summary: A model outputs probabilities, not text. Temperature, top-k, top-p, the repetition penalty and beam search are the rules that turn one into the other.
+module: m04_transformer
+order: 6
+block: B04
+level: core
+prerequisites: [m04_transformer/l05_build_a_gpt]
+status: ready
+updated: 2026-12-29
+---
+
+import Quiz from '@kit/Quiz.svelte';
+import { Callout, CodeFromRepo, Exercise, Term } from '@kit/prose';
+import SamplingLab from '@lessons/m04_transformer/l06_generation/SamplingLab.svelte';
+import TemperatureSweep from '@lessons/m04_transformer/l06_generation/TemperatureSweep.svelte';
+import BeamTree from '@lessons/m04_transformer/l06_generation/BeamTree.svelte';
+import BeamWidths from '@lessons/m04_transformer/l06_generation/BeamWidths.svelte';
+
+The model hands you 65 probabilities. Which character do you write? The playground below runs
+the GPT from the [previous lesson](../build-a-gpt/) in your browser. The model never changes
+here. Only the rule that picks from its probabilities does, and that rule decides whether the
+text loops, reads well or falls apart.
+
+<SamplingLab client:visible />
+
+## The idea in one sentence
+
+A language model only produces probabilities for the next <Term id="token">token</Term>, and the
+text you read depends on the rule that picks one of them: every rule trades predictability
+against variety.
+
+## Intuition: reshape the die, then roll it
+
+After `ROMEO:` and a line break, a speech can start in many ways and the model is unsure. Its
+favorite next character is `I` with 12.4%, then `T` with 12.1% and `W` with 11.6%. The 49 least
+likely characters share the last 7%.
+
+The simplest rule is to always write the favorite. That is greedy decoding, and you can try it
+with the Greedy preset: it writes "I will not see the sea of the sea of the sea". The most
+likely next character, again and again, walks into a loop and never leaves.
+
+The other simple rule is to roll a die with 65 unequal faces, one per character, each as wide as
+its probability. The strip under the bars is that die. Now the text varies, and it reads much
+better. But the long tail is on the die as well, and once in a while it lands on a character the
+model considered almost impossible. One bad character puts the model in a situation it never saw
+during training, and the next ones get worse.
+
+Every setting in this lesson is a way to reshape the die before you roll it.
+
+<Term id="temperature">Temperature</Term> makes the wide faces wider or narrower.
+<Term id="top-k">Top-k</Term> and <Term id="top-p">top-p</Term> saw off the tail. The repetition
+penalty shrinks the faces you landed on recently. None of them changes what the model knows.
+
+## Inside: four ways to edit a distribution, and one search
+
+All four edits work on the <Term id="logit">logits</Term> $\mathbf{z}$, the 65 numbers the
+model produces before <Term id="softmax">softmax</Term> turns them into probabilities.
+
+**Temperature** divides every logit by a number $\tau$ before the softmax:
+
+$$
+p_i = \frac{e^{z_i / \tau}}{\sum_j e^{z_j / \tau}}
+$$
+
+Below 1, the gaps between logits grow and the favorites take more of the die. Above 1, they
+shrink and the die flattens. In the example above, `I` goes from 12% to 34% at $\tau = 0.2$,
+where three characters hold 88% between them, and down to 7.3% at $\tau = 2$, with `T` right
+behind at 7.2%. The order of the characters never changes. As $\tau$ goes to 0 the favorite
+gets everything, which is greedy decoding.
+
+The scene below wrote 600 characters at each of 9 temperatures and measured them.
+
+<TemperatureSweep client:visible />
+
+At 0 every word is a real word and 89% of the text is a repeat of something it already wrote. At
+0.8 the loops are gone and 96% of the words are still real. At 2 fewer than half are. The useful
+range is narrow, and where it sits depends on the model.
+
+**Top-k** keeps the $k$ most likely tokens and rules the others out. **Top-p**, also called
+nucleus sampling, keeps the smallest set of top tokens whose probabilities add up to at least
+$p$. The survivors are rescaled to sum to 1.
+
+The difference shows when you compare two situations. At the start of Romeo's speech the model
+is unsure. In the middle of a word it can be fairly sure. Take this text, which stops one letter
+into a word:
+
+```text
+First Citizen:
+We are accounted poor citizens, the p
+```
+
+Here `r`, `e`, `o`, `a` and `l` hold 91% between them. Top-k with $k = 5$ keeps 5 characters both times. Top-p with $p = 0.9$
+keeps 15 in the first case and 5 in the second. It cuts deep when the model is sure and gently
+when it is not, which is the argument Holtzman et al. made for it.
+
+**The repetition penalty** lowers the logit of every token that appeared in the recent
+text, by dividing it by the penalty if it is positive and multiplying it by the penalty if it
+is negative. It is a patch for loops, and a blunt one, as you will see in the pitfalls.
+
+When several settings are on, the order matters: penalty, temperature, top-k, top-p, then roll.
+
+### Searching instead of rolling
+
+Greedy decoding picks the best next character, which is not the same as the best text. **Beam
+search** keeps several beginnings instead of one, say the 3 most probable. That number is the beam width. At each step every beam proposes
+its continuations, all candidates are ranked by the log-probability of the whole text so far,
+
+$$
+\log P(c_1 \dots c_n) = \sum_{t=1}^{n} \log p(c_t \mid c_1 \dots c_{t-1})
+$$
+
+and only the best 3 survive.
+
+<BeamTree client:visible />
+
+With one beam this model starts King Richard's speech with "Why". With three, "Wha" is only in
+third place after three characters, behind "The" and "Why". One character later "What" leads:
+after "Wha" the `t` is almost certain, so that beam loses nothing while the others pay for
+their fourth character. Greedy decoding had dropped it a step earlier.
+
+So does a wider beam write better text? Compare the same 60 characters written seven ways.
+
+<BeamWidths client:visible />
+
+One beam reaches a log-probability of −54.9. Eight beams reach −23.5, which makes their text
+about $e^{31}$ times more probable. It reads "Well, my lord." and then, as King Richard again,
+"My lord, my lord." The sampled texts
+score between −52 and −80 and look far more like the play. Text that people write is not the
+most probable text. Beam search fits tasks with one right answer, such as translation. For
+open-ended writing, sampling with the tail cut off is the usual choice.
+
+## Code
+
+Each edit is a few lines of NumPy. Temperature is one division. Top-p is the only one that needs
+care: sort, add up, and keep a token if the tokens ranked above it have not reached $p$ yet.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/sampling.py"
+  region="top_p"
+  title="Top-p: keep the smallest set that reaches p"
+/>
+
+The pipeline applies the edits in order and returns the die. Temperature 0 is handled apart,
+because dividing by zero is not a way to say "always the favorite".
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/sampling.py"
+  region="pipeline"
+  title="From logits to the distribution that is sampled"
+/>
+
+Beam search is a loop over steps: extend every beam, sort all candidates, keep the best.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/beam_search.py"
+  region="beam_search"
+  title="Beam search"
+/>
+
+With real libraries you pass these settings as arguments. In Hugging Face Transformers,
+`model.generate(do_sample=True, temperature=0.8, top_k=0, top_p=0.95)` builds a list of small objects
+that each edit the logits, in the same order as above. Mind the `top_k=0`: `generate()` keeps the top 50
+tokens unless you turn that off. Its repetition penalty also looks at the whole text, while ours
+looks at the last 64 characters. A test in this lesson checks that the
+list below and our functions produce the same distribution.
+
+<CodeFromRepo
+  file="lessons/m04_transformer/l06_generation/with_transformers.py"
+  region="hf_pipeline"
+  title="What generate() builds from its arguments"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Temperature 0 is the safe, accurate setting">
+  It is the repeatable setting. Greedy text loops (89% repeats here), and it is not even the most
+  probable text: 8 beams found one that the model itself rates far higher.
+</Callout>
+
+<Callout kind="pitfall" title="A repetition penalty on a character model">
+  After the First Citizen's `the p` above, the penalty at 1.5 makes `l` the favorite with 48%, up
+  from 7%, because `r`, `e`, `o` and `a` all occurred in the last 64 characters and `l` did not.
+  Words reuse letters. The penalty was designed for models whose tokens are words or pieces of
+  words.
+</Callout>
+
+<Callout kind="pitfall" title="Same settings, same text">
+  Only if the random numbers are the same too. The playground fixes them with a seed so you can
+  compare settings on equal dice. Press New dice to see how much is luck.
+</Callout>
+
+<Callout kind="note" title="A higher temperature does not make a model more creative">
+  It makes unlikely tokens more likely, whether they are fresh ideas or spelling mistakes. At
+  temperature 2 this model writes "oqueyxposies".
+</Callout>
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="generation-temperature-order"
+  question="You raise the temperature from 0.5 to 1.5. What happens to the ranking of the characters, from most to least likely?"
+  options={[
+    'It reverses: the least likely becomes the most likely',
+    'It stays the same: only the gaps between them shrink',
+    'It becomes random',
+  ]}
+  answer={1}
+  explain="Dividing all logits by the same positive number keeps their order. The favorite stays the favorite, with a smaller lead. What changes is how often the die lands on something else."
+  explanations={[
+    'A reversal would need a negative temperature. Dividing by a positive number never swaps two logits.',
+    '',
+    'The probabilities change, but they are still computed from the same logits in the same order. The randomness is in the roll, not in the ranking.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="generation-top-p-count"
+  question="In the playground, press Reset, then set top‑p to 0.5. How many characters are still in play?"
+  options={['1', '5', '15', '33']}
+  answer={1}
+  explain="The five most likely characters, `I`, `T`, `W`, `A` and `S`, are the smallest set that holds at least half of the probability. Set top-p to 0.9 and 15 remain."
+  explanations={[
+    'One character would be greedy decoding. The favorite, `I`, only has 12%, far from 50%.',
+    '',
+    'Fifteen is what top-p 0.9 keeps. Look at the readout "characters in play".',
+    'Top-p counts probability, not characters: half of the probability sits on far fewer than half of the characters.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="generation-beam-greedy"
+  question="Beam search with 8 beams found a text that the model rates much more probable than the greedy one. Why did greedy decoding miss it?"
+  options={[
+    'Greedy decoding uses a different model',
+    'Greedy decoding commits to the best next character and can never go back to a start that looked second best',
+    'Greedy decoding has a temperature that is too high',
+  ]}
+  answer={1}
+  explain="The best first step does not have to lead to the best text. A beam keeps several beginnings alive, so one that starts slightly worse can win later, as 'Wha' did in the scene."
+  explanations={[
+    'Both searches ask the same model for the same probabilities. Only the way of choosing differs.',
+    '',
+    'Greedy decoding rolls no die, so it has no randomness to turn down. It is what temperature 0 means.',
+  ]}
+/>
+
+<Exercise title="Add a min-p filter" difficulty="practice">
+  A newer rule than top-p: keep every token whose probability is at least `min_p` times the
+  probability of the favorite. Write `min_p_filter(logits, min_p)` next to the other filters in
+  `sampling.py`. With `min_p = 0.5`, how many characters stay in play at the start of Romeo's
+  speech, where the favorite has 12.4%?
+
+  <Fragment slot="hint">
+    Turn the logits into probabilities with `softmax`, compare them with `min_p * probs.max()`,
+    and set the logits that fail to `-np.inf`.
+  </Fragment>
+  <Fragment slot="solution">
+
+    ```python
+    def min_p_filter(logits, min_p):
+        probs = softmax(logits)
+        return np.where(probs >= min_p * probs.max(), logits, -np.inf)
+    ```
+
+    The threshold is 0.5 × 12.4% = 6.2%. Five characters are above it: `I`, `T`, `W`, `A` and
+    `S` (7.6%). The next one, `M`, has 5.7%.
+
+  </Fragment>
+</Exercise>
+
+<Exercise title="Make beam search stop favoring short texts" difficulty="stretch">
+  Every extra character multiplies the probability by a number below 1, so a model that can end
+  its text will find short texts more probable. Our model never ends, so the problem does not
+  show here. How would you compare beams of different lengths fairly?
+
+  <Fragment slot="solution">
+    Divide the log-probability by the number of tokens (or by a power of it), which compares
+    the average log-probability per token. Libraries call this a length penalty.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Holtzman et al., [_The Curious Case of Neural Text Degeneration_](https://arxiv.org/abs/1904.09751)
+  (2020). Introduces top-p, and shows that the most probable text is repetitive and unlike what
+  people write.
+- Fan, Lewis and Dauphin, [_Hierarchical Neural Story Generation_](https://arxiv.org/abs/1805.04833)
+  (2018). The paper that made top-k sampling common.
+- Keskar et al., [_CTRL: A Conditional Transformer Language Model for Controllable Generation_](https://arxiv.org/abs/1909.05858)
+  (2019). The origin of the repetition penalty.
+- Hugging Face, [_Generation strategies_](https://huggingface.co/docs/transformers/generation_strategies).
+  The same settings as arguments of `generate()`, with a few more.
