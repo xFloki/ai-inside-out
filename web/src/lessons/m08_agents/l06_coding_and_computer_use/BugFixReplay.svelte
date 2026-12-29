@@ -77,7 +77,7 @@
 <Piece
   id="bug-fix-replay"
   title="A coding agent fixes a bug"
-  data="real"
+  data="scripted"
   prompt="Step to call 5, read the edit, and guess how many tests will pass. Then step once more."
   source="lessons/m08_agents/l06_coding_and_computer_use/export.py"
   grid={false}

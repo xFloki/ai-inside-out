@@ -2,6 +2,7 @@ import numpy as np
 
 from lessons.common.seeds import make_rng
 from lessons.m04_transformer.l05_build_a_gpt.data import CharTokenizer, get_batch
+from lessons.m04_transformer.l05_build_a_gpt.gap import hold_back_blocks
 
 TEXT = "to be, or not to be: that is the question."
 
@@ -30,3 +31,10 @@ def test_batches_are_reproducible():
     a, _ = get_batch(ids, 8, 4, make_rng(7))
     b, _ = get_batch(ids, 8, 4, make_rng(7))
     assert (a == b).all()
+
+
+def test_every_tenth_block_is_held_back():
+    trained, held = hold_back_blocks(np.arange(40), block=2, every=10)
+    np.testing.assert_array_equal(held, [18, 19, 38, 39])
+    assert len(trained) == 36
+    assert not set(trained) & set(held)

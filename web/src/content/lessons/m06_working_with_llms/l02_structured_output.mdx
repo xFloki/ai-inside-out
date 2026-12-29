@@ -59,7 +59,9 @@ A dot stands for a space, and ↵ for a line break. Underlined tokens were not t
 
 ## Intuition
 
-A <Term id="llm">language model</Term> writes one <Term id="token">token</Term> at a time. For each position it gives a score, a **logit**, to every token it knows, and <Term id="softmax">softmax</Term> turns the scores into probabilities. Your JSON parser needs every one of those choices to go well. One stray "Sure!" at the start and it fails.
+**JSON** is text that programs use to exchange data. It looks like a Python dictionary, with double quotes and with `true`, `false` and `null`.
+
+A <Term id="llm">language model</Term> writes one <Term id="token">token</Term> at a time. For each position it gives a score, a **logit**, to every token it knows, and <Term id="softmax">softmax</Term> turns the scores into probabilities. The parser that reads your JSON needs every one of those choices to go well. One stray "Sure!" at the start and it fails.
 
 You can ask for JSON in the prompt, and that often works. To have a guarantee, you act on the choice itself.
 
@@ -188,7 +190,7 @@ And this is how a list of allowed values and a number become states:
 
 ### With real libraries
 
-Hosted models do this on the server: you send the schema with the request. With the Claude API (here `claude-opus-5-6`) and a Pydantic class, as documented in December 2026:
+Hosted models do this on the server: you send the schema with the request. With the Claude API (here `claude-opus-5-6`) and a class from Pydantic, a Python library that checks data against declared types, as documented in December 2026:
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l02_structured_output/with_libraries.py"

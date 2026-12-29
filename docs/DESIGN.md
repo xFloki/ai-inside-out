@@ -158,8 +158,9 @@ free and look the same everywhere:
 
 Every piece has: a **title**; a one-line **"try this"** prompt that names one action with a
 visible result; keyboard-reachable **controls**; a **reset**; a badge that says **real data**
-(numbers come from code in this repo) or **illustrative** (hand-made for clarity); and a **link
-to the code** that produced what is shown.
+(numbers come from code in this repo), **scripted model** (the code really ran, but a hand-written
+stand-in plays the language model, so nothing measures a model) or **illustrative** (hand-made for
+clarity); and a **link to the code** that produced what is shown.
 
 ## The kit
 

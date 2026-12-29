@@ -6,7 +6,7 @@ order: 1
 block: B22
 level: core
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -108,17 +108,17 @@ Switch the piece to "Only the new message" to read those answers.
 
 <Walkthrough label="What goes over the wire">
 <WalkStep title="The request is one POST">
-For Claude it goes to `/v1/messages`. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs, normally alternating `user` and `assistant`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
+For Claude it goes to `/v1/messages`. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs, normally alternating `user` and `assistant`, where the model's earlier replies have the role `assistant`. The <Term id="system-prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
 
-Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out.
+Older code sends the key in `x-api-key` instead of `authorization`. Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out.
 
 <Fragment slot="visual">
 
-| Header              | What it carries                                      |
-| ------------------- | ---------------------------------------------------- |
-| `content-type`      | `application/json`                                   |
-| `authorization`     | your key, as `Bearer …`; older code uses `x-api-key` |
-| `anthropic-version` | the version of the wire format                       |
+| Header              | What it carries                |
+| ------------------- | ------------------------------ |
+| `content-type`      | `application/json`             |
+| `authorization`     | your key: `Bearer …`           |
+| `anthropic-version` | the version of the wire format |
 
 </Fragment>
 </WalkStep>
@@ -190,7 +190,7 @@ Errors are HTTP statuses with a JSON body:
 | 429    | `rate_limit_error`      | wait a little and try again         |
 | 529    | `overloaded_error`      | wait a little and try again         |
 
-A stream can also fail after its 200. Then the error arrives as an `error` event, and code that ignores it takes half a reply for a whole one.
+A stream can also fail after its 200. Then the error arrives as an `error` event, or the connection ends before `message_stop`. Code that ignores this takes half a reply for a whole one, so this client throws in both cases.
 
 ## Code
 
@@ -310,7 +310,7 @@ With the API version used here (`2026-10-21`), a request to any Claude model tha
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A request body with a temperature field, crossed out, gets a 400">
-    <path class="ink" d="M40 24h190v82h-190z" /><text x="56" y="50">"model": …</text><text x="56" y="70">"temperature": 1</text><text x="56" y="90">"messages": …</text>
+    <path class="ink" d="M40 24h190v82h-190z" /><text x="56" y="50">{'"model": …'}</text><text x="56" y="70">{'"temperature": 1'}</text><text x="56" y="90">{'"messages": …'}</text>
     <path class="ink" data-draw="stroke" pathLength="1" d="M52 66H206" /><path class="ink" d="M244 65H290M282 59 290 65 282 71" /><text class="strong" x="304" y="70">400</text>
   </Sketch>
 </Fragment>
@@ -320,7 +320,7 @@ Read it from the environment or a secret store, and keep request headers out of 
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The key comes from the environment; a key written in the code is crossed out">
-    <path class="ink" d="M40 20h200v34h-200zM40 76h200v34h-200z" /><text x="54" y="42">key = "sk-…"</text><text x="54" y="98">key = getenv(…)</text>
+    <path class="ink" d="M40 20h200v34h-200zM40 76h200v34h-200z" /><text x="54" y="42">{'key = "sk-…"'}</text><text x="54" y="98">key = getenv(…)</text>
     <path class="ink" data-draw="stroke" pathLength="1" d="M50 37H168" /><text x="256" y="42">in the repo</text><text class="strong" x="256" y="98">stays outside</text>
   </Sketch>
 </Fragment>

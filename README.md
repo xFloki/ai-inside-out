@@ -43,7 +43,8 @@ Three rules shape every lesson:
 
 1. **Play first.** The interactive piece comes before the theory.
 2. **Real numbers.** What a page shows was computed by code in this repository: a model that ran,
-   an export script you can rerun. Anything drawn by hand for clarity says "illustrative".
+   an export script you can rerun. Anything drawn by hand for clarity says "illustrative",
+   and a run where a script plays the language model says "scripted model".
 3. **From scratch, then for real.** First the smallest implementation that shows the mechanism,
    then the same thing with the libraries people use.
 
@@ -79,7 +80,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**75 of 78 lessons** have their interactive page (47 of them passed the full review loop), and 75 have runnable code and tests. Lessons not built yet are listed as planned.
+**77 of 78 lessons** have their interactive page (58 of them passed the full review loop), and 77 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -258,14 +259,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(2/5)</sub></summary>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(4/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Chat with your documents | A local RAG app, end to end. | [open](https://xfloki.github.io/ai-inside-out/capstones/chat-with-your-documents/) | [code](lessons/m13_capstones/c01_chat_with_your_documents/) |
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
-| ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
-| ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
+| ● | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | [open](https://xfloki.github.io/ai-inside-out/capstones/train-your-own-llm/) | [code](lessons/m13_capstones/c03_train_your_own_llm/) |
+| ● | Semantic image search | CLIP-based search over a folder of images. | [open](https://xfloki.github.io/ai-inside-out/capstones/semantic-image-search/) | [code](lessons/m13_capstones/c04_semantic_image_search/) |
 | ● | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | [open](https://xfloki.github.io/ai-inside-out/capstones/secret-word/) | [code](lessons/m13_capstones/c05_secret_word/) |
 
 </details>

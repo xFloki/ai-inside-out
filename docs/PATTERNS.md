@@ -129,6 +129,8 @@ palette by itself:
 - A sketch shows a shape or an idea and its numbers are hand-made. A result belongs in a piece
   with exported data and the "real data" badge.
 - Give every sketch an `alt` that says what it shows.
+- Straight quotes in a label become curly ones. Write code as a string expression:
+  `<text …>{'"model": …'}</text>`.
 
 ## Motion on paper
 

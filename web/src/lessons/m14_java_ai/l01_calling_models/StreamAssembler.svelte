@@ -72,7 +72,7 @@
 <Piece
   id="stream-assembler"
   title="A streamed reply, event by event"
-  data="real"
+  data="scripted"
   prompt="Press play. Then step back to the last three events and find where the stop reason arrives."
   source="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/Export.java"
   width="text"
@@ -133,7 +133,6 @@
   {/if}
 
   {#snippet readout()}
-    <Readout label="events" value={`${index + 1} / ${events.length}`} />
     <Readout label="text pieces" value={String(pieces.length)} kind="prob" />
     <Readout
       label="input tokens"
@@ -141,7 +140,7 @@
       kind="token"
     />
     <Readout
-      label="output tokens"
+      label="final output tokens"
       value={usage.output === null ? '–' : String(usage.output)}
       kind="prob"
     />

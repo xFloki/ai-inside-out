@@ -73,7 +73,10 @@
   {/if}
   <p class="what">
     <b>Unlit names it</b>: at its second clue, its private guess is the secret word.
-    <b>Votes on unlit</b>: how many of the lit players’ votes hit the right player.
+    <b>Votes on unlit</b>: how many of the lit players’ votes hit the right player.{#if compared}{' '}The
+      outline is what happens when agents hear {wiring === 'isolated'
+        ? 'the whole reply'
+        : 'only the clue'}.{/if}
   </p>
   {#snippet readout()}
     <Readout label="matches per setting" value={String(leak?.[wiring].matches ?? 0)} />

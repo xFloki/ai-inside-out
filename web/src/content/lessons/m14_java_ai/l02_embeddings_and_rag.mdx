@@ -6,7 +6,7 @@ order: 2
 block: B22
 level: core
 prerequisites: [m14_java_ai/l01_calling_models]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -131,11 +131,11 @@ The text of the $k$ best chunks goes into the <Term id="prompt">prompt</Term>, a
 
 <Fragment slot="visual">
 
-| What goes above the question | Input tokens |
-| ---------------------------- | ------------ |
-| the best chunk ($k = 1$)     | 120          |
-| the best three ($k = 3$)     | 212          |
-| the whole runbook            | about 700    |
+| What goes above the question | Input tokens, whole request     |
+| ---------------------------- | ------------------------------- |
+| the best chunk ($k = 1$)     | 120                             |
+| the best three ($k = 3$)     | 212                             |
+| the whole runbook            | about 700 for the runbook alone |
 
 </Fragment>
 </WalkStep>
@@ -164,7 +164,7 @@ Compare the two embedders in the first piece. This is how often each one puts th
   <Stat value="7 of 7" label="the embedding model" kind="vector" />
 </Stats>
 
-For the RAM question no other word is equal, so with the counter the right chunk scores 0.00. The embedding model gives the same chunk 0.39, the highest of the 13. That is how the program finds it: it compares directions, not words.
+The right chunk shares no counted word with the RAM question, so the counter gives it 0.00. The embedding model gives the same chunk 0.39, the highest of the 13. That is how the program finds it: it compares directions, not words.
 
 <Callout kind="note" title="What is real here">
   The runbook, its service and the questions are invented for this lesson. The scores come from

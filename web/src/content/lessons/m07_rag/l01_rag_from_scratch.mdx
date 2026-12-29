@@ -9,7 +9,7 @@ prerequisites:
   - m00_start_here/l02_math_you_need
   - m03_text_to_numbers/l03_sentence_embeddings
   - m06_working_with_llms/l01_prompting
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -149,10 +149,10 @@ The model `all-MiniLM-L6-v2` turns each chunk into a vector $\mathbf{e}_i$ of 38
     <rect class="f-vector" data-draw="fade" x="40" y="62" width="170" height="12" />
     <text x="125" y="158" text-anchor="middle">384 numbers each</text>
     <text x="32" y="72" text-anchor="end" class="strong">eᵢ</text>
-    <text x="216" y="28">E: 100 rows</text>
+    <text x="216" y="28">E: 100</text>
     <rect class="f-vector" data-draw="fade" style="--i: 1" x="40" y="128" width="170" height="12" />
     <text x="32" y="138" text-anchor="end" class="strong">q</text>
-    <text x="216" y="138">q: 1 row</text>
+    <text x="216" y="138">q: 1</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -202,7 +202,7 @@ The question set has 46 answerable questions, each with the sentence that answer
 
 ### What the model says
 
-The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited.
+The answers in the scene were recorded once, in December 2026, from `Qwen/Qwen3-1.7B`, an open model with 1.7 billion parameters, with its thinking mode off, running on a CPU at <Term id="temperature">temperature</Term> 0, which makes it always pick its most likely token. They are shown unedited.
 
 <Stats label="Results on the 12 recorded questions">
   <Stat value="8 of 8" label="correct when the evidence was retrieved" kind="prob" />
@@ -210,7 +210,7 @@ The answers in the scene were recorded once from `Qwen/Qwen3-1.7B`, an open mode
   <Stat value="0 of 12" label="correct without the excerpts" kind="grad" />
 </Stats>
 
-The four without evidence are two retrieval misses and two questions the handbook cannot answer. Without the excerpts the model was told only that it answers questions about Skerra Station, a marine research station. It invented a crossing time, a dinner hour, a fault, a wind speed, a meeting point, a rescue time and a password, and it allowed a drone flight that the handbook forbids. The comparison is not perfectly fair: only the prompt with excerpts invited the model to say it does not know, so part of the difference on the two unanswerable questions comes from that instruction.
+The four without evidence are two retrieval misses and two questions the handbook cannot answer. Without the excerpts the model was told only that it answers questions about Skerra Station, a marine research station. It invented a crossing time, a dinner hour, a fault, a wind speed, a meeting point, a rescue time and a password, and it allowed a drone flight that the handbook forbids. The comparison is not perfectly fair: only the prompt with excerpts invited the model to say it does not know. `permission.py` adds that line without any excerpt. The model then declines both unanswerable questions, so there the instruction made the difference, but it still invents the fault and the meeting point.
 
 That is the answer to the opening question. You do not change the model. You change what it is reading when it answers.
 
@@ -253,8 +253,8 @@ For "What is Barnacle?" the model says the handbook does not mention it. The han
     <path class="f-token" d="M20 32h12v26h-12zM40 32h12v26h-12zM60 32h12v26h-12zM80 32h12v26h-12z" />
     <path class="t-token" d="M112 32h12v26h-12zM132 32h12v26h-12zM152 32h12v26h-12zM172 32h12v26h-12zM192 32h12v26h-12zM212 32h12v26h-12z" />
     <path class="s-prob" data-draw="fade" style="--i: 1" d="M248 28h20v34h-20z" />
-    <text x="56" y="82" text-anchor="middle">in the prompt</text>
-    <text x="258" y="82" text-anchor="middle">rank 18: the answer</text>
+    <text x="12" y="82">in prompt</text>
+    <text x="316" y="82" text-anchor="end">rank 18: answer</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -266,7 +266,7 @@ Retrieval ranks; it does not judge. Ask for a wireless password that the handboo
     <path class="hair" d="M20 70H300" />
     <path class="f-attention" d="M50 20h34v50h-34zM110 36h34v34h-34zM170 37h34v33h-34zM230 42h34v28h-34z" />
     <path class="ink-3 dashed" d="M20 23H300" />
-    <text x="92" y="16">0.519: a right chunk elsewhere</text>
+    <text x="300" y="16" text-anchor="end">0.519: a right chunk</text>
     <text x="160" y="86" text-anchor="middle">the top 4 for the password</text>
   </Sketch>
 </Fragment>
@@ -333,14 +333,14 @@ Windows of 80 words also start and end mid-sentence and drag headings along. It 
   question="Why can `cosine_scores` return `vectors @ query` without dividing by any lengths?"
   options={[
     'Because the embedding model returns vectors of length 1',
-    'Because dividing would not change the ranking of the chunks',
+    'Because `top_k` normalizes the scores afterwards',
     'Because NumPy normalizes inside the `@` operator',
   ]}
   answer={0}
   explain="Cosine similarity divides the dot product by both lengths. `embed` returns unit-length rows, so both lengths are 1 and the division changes nothing."
   explanations={[
     '',
-    'Dividing by the length of the question would not change the ranking, but dividing by each chunk’s own length would, if chunks had different lengths.',
+    '`top_k` only sorts. It takes the scores as they are.',
     'The `@` operator is a plain matrix product. It does not normalize anything.',
   ]}
 />
@@ -351,7 +351,7 @@ Windows of 80 words also start and end mid-sentence and drag headings along. It 
   question="In the hit-rate chart, drag k from 4 to 10. Which kind still misses some evidence at k = 10, and gained nothing on the way?"
   options={['plain', 'paraphrase', 'keyword']}
   answer={2}
-  explain="Keyword questions stay at 83% from k = 4 to k = 10. They hinge on one rare word, such as a part number, and a sentence embedding blurs rare words. Keyword search, later in this module, fixes exactly these."
+  explain="Keyword questions stay at 83% from k = 4 to k = 10. They hinge on one rare word, and in a chunk of 80 words the embedding is mostly about the other 79. Keyword search, later in this module, fixes exactly these."
   explanations={[
     'Plain questions miss nothing: they are at 100% from k = 3.',
     'Paraphrase questions climb from 86% at k = 4 to 100% at k = 8: embeddings are good at meaning.',
