@@ -80,7 +80,9 @@ const predict: BuildStep<LineStageSpec> = {
   ],
   data: lists(THREE),
   calls: LINES.map((a) => `predict(${a.join(', ')})`),
-  watch: 'predict(2, 1, 0)',
+  watch: 'predict(2, 2, 1)',
+  watchNote:
+    'It asks how high the line with `w = 2` and `b = 1` is at `x = 2`. The right answer is 5.',
   stage: { points: THREE, view: 'three', knobs: { w: 1, b: 0 }, map: false, squares: false },
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
@@ -186,6 +188,8 @@ const loss: BuildStep<LineStageSpec> = {
   data: lists(THREE),
   calls: KNOBS.map((k) => `loss(${k.join(', ')})`),
   watch: 'loss(1, 0)',
+  watchNote:
+    'It scores the line with `w = 1` and `b = 0`, one point on each turn of the loop. The right answer is 1.67.',
   stage: { points: THREE, view: 'three', knobs: { w: 1, b: 0 }, map: false, squares: true },
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
@@ -307,6 +311,8 @@ const slope: BuildStep<LineStageSpec> = {
   data: lists(THREE),
   calls: KNOBS.map((k) => `gradient(${k.join(', ')})`),
   watch: 'gradient(1, 0)',
+  watchNote:
+    'It looks for the two slopes at `w = 1` and `b = 0`, one point on each turn of the loop. The right answers are −1.33 for `w` and −2 for `b`.',
   stage: { points: THREE, view: 'three', knobs: { w: 1, b: 0 }, map: true, squares: true },
   check(result, code) {
     const got = this.calls.map((c) => pair(result, c));
@@ -456,6 +462,8 @@ export function lineFit(twenty: Point[]): BuildExercise<LineStageSpec> {
     data: lists(twenty),
     calls: ['train(-2.0, 2.0, 0.1, 1)', `train(-2.0, 2.0, 0.1, ${STEPS})`],
     watch: `train(-2.0, 2.0, 0.1, ${STEPS})`,
+    watchNote:
+      'It starts at `w = −2` and `b = 2`. Each turn of the loop should move both a little.',
     spy: ['gradient'],
     stage: { points: twenty, view: 'twenty', knobs: START, map: true, squares: false },
     check(result, code) {
@@ -591,6 +599,8 @@ print("loss", loss(w, b))
     data: lists(twenty),
     calls: ['lr', 'loss(w, b)'],
     watch: `train(-2.0, 2.0, lr, ${STEPS})`,
+    watchNote:
+      'Line 2 runs all 40 steps of your `train` at once, with the `lr` you chose. Look at the `w`, `b` and loss it ends with.',
     spy: ['gradient'],
     stage: { points: twenty, view: 'twenty', knobs: START, map: true, squares: false },
     check(result) {
