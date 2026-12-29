@@ -196,3 +196,18 @@ def test_export_is_reproducible_and_consistent(tmp_data_dir):
     narrow, wide, deep = read_json(export.LESSON, "width_vs_depth")["runs"]
     assert [run["n_parameters"] for run in (narrow, wide, deep)] == [33, 105, 105]
     assert narrow["accuracy"] < wide["accuracy"] < deep["accuracy"] == 1.0
+
+
+@pytest.mark.parametrize(
+    ("start", "lr", "loss"),
+    [(0.5, 0.3, 0.287), (0.0, 0.3, 0.693), (None, 0.03, 0.284)],
+    ids=["equal weights", "zero weights", "small learning rate"],
+)
+def test_pitfalls_on_the_page(start, lr, loss):
+    """The failed moons runs whose final losses the page quotes."""
+    X, y = toy_dataset("moons")
+    params = init_mlp([2, 4, 4, 1], np.random.default_rng(0))
+    if start is not None:
+        for layer in params:
+            layer["W"][:] = start
+    assert train(params, X, y, lr=lr, steps=1500)[-1] == pytest.approx(loss, abs=1e-3)
