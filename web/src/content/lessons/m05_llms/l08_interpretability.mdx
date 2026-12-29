@@ -37,7 +37,7 @@ import FeatureBrowser from '@lessons/m05_llms/l08_interpretability/FeatureBrowse
 
 <LogitLens client:load />
 
-It changes its mind. Until block 4 the best guess is "George" again. From block 5 to block 10 it is "Bush", the other President George. "Washington" takes over only at block 11 of 12.
+It changes its mind. Until block 4 the best guess is "George" again. From block 5 to block 10 it is "Bush", the surname of two later presidents named George. "Washington" takes over only at block 11 of 12.
 
 ## The idea in one sentence
 
@@ -68,7 +68,7 @@ Shrink the model to two numbers per token and a vocabulary of three words. To sc
 | Washington | (0, 1)    | 1             | **5**         |
 | Lucas      | (−1, 0)   | −3            | −3            |
 
-After an early block the stream is (3, 1), and the best word is Bush. A later block adds (0, 4). Nothing is erased: the stream becomes (3, 5), and Washington wins. Scoring the stream before that addition is all the logit lens does.
+After an early block the stream is (3, 1), and the best word is Bush. A later block adds (0, 4). Nothing is erased: the stream becomes (3, 5), and Washington wins. Scoring the stream before that addition is what the logit lens does (the real one also normalizes the stream first).
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 250" alt="An arrow to the point 3, 1 near the Bush axis; a second arrow adds 0, 4 and ends nearer the Washington axis">
@@ -78,10 +78,10 @@ After an early block the stream is (3, 1), and the best word is Bush. A later bl
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 210 160 175" />
     <circle class="f-vector" cx="160" cy="175" r="5" />
     <text x="170" y="180">early: (3, 1)</text>
-    <path class="s-prob dashed" data-draw="fade" style="--i: 2" d="M160 170V42" />
-    <circle class="f-prob" data-draw="fade" style="--i: 3" cx="160" cy="35" r="5" />
+    <path class="s-vector dashed" data-draw="fade" style="--i: 2" d="M160 170V42" />
+    <circle class="f-vector" data-draw="fade" style="--i: 3" cx="160" cy="35" r="5" />
     <text x="170" y="40">later: (3, 5)</text>
-    <text x="170" y="110">a block adds (0, 4)</text>
+    <text x="170" y="110">adds (0, 4)</text>
   </Sketch>
 </Fragment>
 </Spread>
@@ -92,17 +92,17 @@ Three questions, three tools. What would the model say now? What information is 
 
 <Walkthrough label="Three ways to read the residual stream">
 <WalkStep title="The logit lens: what would it say now?">
-A transformer block does not replace the stream, it adds to it. This shared vector is the <Term id="residual-stream">residual stream</Term> (see <LessonLink id="m04_transformer/l04_transformer_block" />). After block $l$ it holds the embedding plus $l$ additions.
+A transformer block does not replace the stream, it adds to it. This shared vector is the <Term id="residual-stream">residual stream</Term> (see <LessonLink id="m04_transformer/l04_transformer_block" />). After block $\ell$ it holds the embedding plus $\ell$ additions.
 
 At the very end the model normalizes the stream and multiplies it by the unembedding matrix, which holds one direction per token. The lens applies those two steps early. Nothing is trained.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kprob{p_l} = \mathrm{softmax}\big(\kparam{W_U}\,\mathrm{LN}(\kvector{x_l})\big), \qquad \kvector{x_l} = \kvector{x_0} + \sum_{k=1}^{l} \kvector{\Delta_k}`}
+    tex={String.raw`\begin{gathered} \kvector{\mathbf{x}_\ell} = \kvector{\mathbf{x}_0} + \sum_{k=1}^{\ell} \kvector{\Delta_k} \\ \kprob{\mathbf{p}_\ell} = \mathrm{softmax}\big(\kparam{W_U}\,\mathrm{LN}(\kvector{\mathbf{x}_\ell})\big) \end{gathered}`}
     legend={[
-      { kind: 'vector', symbol: 'x_l', text: 'the stream after block l' },
+      { kind: 'vector', symbol: String.raw`\mathbf{x}_\ell`, text: 'the stream after block ℓ' },
       { kind: 'param', symbol: 'W_U', text: 'one direction per token' },
-      { kind: 'prob', symbol: 'p_l', text: 'the guess at that depth' },
+      { kind: 'prob', symbol: String.raw`\mathbf{p}_\ell`, text: 'the guess at that depth' },
     ]}
   />
 </Fragment>
@@ -110,23 +110,24 @@ At the very end the model normalizes the stream and multiplies it by the unembed
 <WalkStep title="A probe: is this information there?">
 In "The keys near the cabinet", the next word should be "are", because "keys" is plural. At the word "cabinet", does the stream still know that?
 
-Collect the stream at the last word of 400 such sentences and train a small linear classifier, a probe, to say whether the subject is plural. Test it on sentences it has not seen. From block 4 on, it is right on all 100. The embedding of the last word alone gives 60%, close to a coin toss: the answer is in an earlier word, and <Term id="attention">attention</Term> has to bring it over.
+Collect the stream at the last word of 400 such sentences and train a small linear classifier, a probe, to say whether the subject is plural. Test it on sentences it has not seen. From block 3 on, it is right on at least 98 of 100. The embedding of the last word alone gives 50%, a coin toss: the answer is in an earlier word, and <Term id="attention">attention</Term> has to bring it over.
 
 <Fragment slot="visual">
   <ProbeChart client:visible />
 </Fragment>
 </WalkStep>
 <WalkStep title="A sparse autoencoder: what is it made of?">
-A probe needs you to know what to look for. A sparse autoencoder (SAE) looks for you. It learns a dictionary of directions, more of them than the stream has numbers, and rebuilds every vector as a sum of a few entries. The entries are called features.
+A probe needs you to know what to look for. A sparse autoencoder (SAE) looks for you. It learns a dictionary of directions, more of them than the stream has numbers, and rebuilds every vector as a sum of a few entries. The entries are called features. The loss charges a price $\lambda$ for every active one.
 
-Ours has 2,048 features for vectors of 768 numbers. It uses about 20 per token and explains 85% of the variance. The rest is lost.
+Ours has 2,048 features for vectors of 768 numbers. It uses about 20 per token and explains 85% of the variance, where 100% would be a perfect copy.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kgrad{\mathcal{L}} = \underbrace{\lVert \kvector{x} - \kvector{\hat{x}} \rVert^2}_{\text{rebuild well}} + \lambda \underbrace{\sum_i f_i \lVert \kparam{d_i} \rVert}_{\text{use few features}}`}
+    tex={String.raw`\kgrad{\mathcal{L}} = \underbrace{\lVert \kvector{\mathbf{x}} - \kvector{\hat{\mathbf{x}}} \rVert^2}_{\text{rebuild well}} + \lambda \underbrace{\sum_i \kvector{f_i} \lVert \kparam{\mathbf{d}_i} \rVert}_{\text{use few features}}`}
     legend={[
-      { kind: 'vector', symbol: String.raw`x, \hat{x}`, text: 'the stream and its copy' },
-      { kind: 'param', symbol: 'd_i', text: 'directions in the dictionary' },
+      { kind: 'vector', symbol: String.raw`\mathbf{x}, \hat{\mathbf{x}}`, text: 'the stream and its copy' },
+      { kind: 'param', symbol: String.raw`\mathbf{d}_i`, text: 'directions in the dictionary' },
+      { kind: 'vector', symbol: 'f_i', text: 'how active feature i is' },
       { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
     ]}
   />
@@ -149,14 +150,14 @@ All three tools read. None of them shows that the model **uses** what they find.
 <OrderSteps
   client:visible
   id="m05-l08-patching"
-  question="Order the steps of an experiment that tests whether block 9 carries the name “Mary” to the answer."
+  question="Does what block 10 writes carry the name “Mary” to the answer? Order the steps of the experiment."
   steps={[
-    'Run the original sentence and note the probability of “Mary”',
-    'Run a second sentence with another name, and save the output of block 9',
-    'Run the original again, with the output of block 9 replaced by the saved one',
-    'Compare the probability of “Mary” with the first run',
+    'Run the sentence twice, once with “Mary” and once with “Anna”, and save what block 10 adds in the Anna run',
+    'Start a new Mary run and let blocks 1 to 9 work as usual',
+    'Add the saved vectors to the stream in place of what block 10 would add',
+    'Let blocks 11 and 12 finish, and compare the probability of “Mary” with the first run',
   ]}
-  explain="The first run is the baseline and the second supplies the replacement. If swapping only block 9 changes the answer, block 9 matters for it. This is called activation patching."
+  explain="This is activation patching. In GPT-2, “Mary” falls from 68% to 18%, so what block 10 writes matters for this answer. The same swap at block 9 leaves it at 66%."
 />
 
 ## Code
@@ -173,7 +174,7 @@ The autoencoder is a one-hidden-layer network with an unusual loss:
 
 <CodeFromRepo file="lessons/m05_llms/l08_interpretability/sae.py" region="sae" />
 
-Run any of the three with `uv run python -m lessons.m05_llms.l08_interpretability.logit_lens` (or `.probe`, or `.sae`, which trains the dictionary in about 2 minutes on a CPU).
+Run any of these with `uv run python -m lessons.m05_llms.l08_interpretability.logit_lens` (or `.probe`, `.patch`, or `.sae`, which trains the dictionary in about 2 minutes on a CPU).
 
 ### With real libraries
 
@@ -208,7 +209,7 @@ A probe at 100% says that the information can be read there. The model may ignor
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="A probe without a control">
-With enough numbers per example, a classifier can memorize anything. Train it again on shuffled labels. If that also scores high on new examples, something leaks.
+With 768 numbers per example, a classifier can memorize its training set. Score it on new examples, and train it again on shuffled labels: if that one also scores high, something leaks.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="Two bars: real labels high, shuffled labels at the coin toss line">
@@ -346,6 +347,5 @@ The top examples are the ones that fit. Look at weak activations too, and test t
 - nostalgebraist, _interpreting GPT: the logit lens_ (2020), [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens). The post that introduced the technique.
 - Nora Belrose and others, _Eliciting Latent Predictions from Transformers with the Tuned Lens_ (2023), [arXiv:2303.08112](https://arxiv.org/abs/2303.08112). A trained correction for the early rows.
 - Kevin Wang and others, _Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small_ (2022), [arXiv:2211.00593](https://arxiv.org/abs/2211.00593). The "Mary and John" circuit, taken apart by patching.
-- John Hewitt and Percy Liang, _Designing and Interpreting Probes with Control Tasks_ (2019), [arXiv:1909.03368](https://arxiv.org/abs/1909.03368). Why a probe needs a control.
 - Nelson Elhage and others, _Toy Models of Superposition_ (2022), [arXiv:2209.10652](https://arxiv.org/abs/2209.10652). How a model stores more concepts than dimensions.
 - Trenton Bricken and others, _Towards Monosemanticity: Decomposing Language Models With Dictionary Learning_ (2023), [transformer-circuits.pub](https://transformer-circuits.pub/2023/monosemantic-features). Sparse autoencoders on a small transformer, with an interactive browser of features.

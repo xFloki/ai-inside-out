@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Button, Readout } from '@kit';
+  import { Piece, Button, Legend, Readout } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, fmtPct } from '@core/format';
   import { LESSON, type SaeData } from './lens';
@@ -80,6 +80,11 @@
         </ol>
       </div>
     </div>
+    <Legend
+      items={[
+        { kind: 'vector', label: 'brighter, larger number: stronger activation', mark: 'box' },
+      ]}
+    />
     <p class="reading" aria-live="polite">
       {#if revealed}
         {READING[selected] ??
@@ -123,6 +128,7 @@
   .panels {
     display: grid;
     gap: var(--sp-4) var(--sp-5);
+    margin-bottom: var(--sp-4);
   }
   @container (min-width: 40rem) {
     .panels {
@@ -152,6 +158,7 @@
     outline: var(--focus);
   }
   .examples {
+    max-width: 40rem;
     margin: 0;
     padding: 0;
     list-style: none;
