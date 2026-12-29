@@ -116,9 +116,10 @@ attack those failures with better chunking, faster search, and keyword search wi
 **Recorded answers.** `record.py` asked `Qwen/Qwen3-1.7B` (temperature 0) each of the 12
 preset questions twice. Closed-book, told only that it answers questions about the station, it
 got none of the 12 right: it invented a crossing time ("1.5 to 2 hours"), a dinner hour, a fault
-("a communication error") and a password ("Reef123"), and was vague elsewhere. With retrieval it answered all 8
-questions whose evidence was retrieved correctly, and for the other 4 (two retrieval misses and
-the two questions the handbook cannot answer) it said that the handbook does not say. Twelve
+("a communication error"), a wind speed, a meeting point, a rescue time and a password ("Reef123"),
+and it allowed a drone flight that the handbook forbids. With retrieval it answered all 8 questions whose evidence was retrieved correctly, and for the other 4 (two retrieval misses and
+the two questions the handbook cannot answer) it said that the handbook
+does not say, which is false for the two misses. Twelve
 questions and one small model are an illustration, not a benchmark.
 
 ## Exported data

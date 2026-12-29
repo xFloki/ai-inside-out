@@ -1,86 +1,353 @@
 ---
-# The structure of this page is the contract (docs/WRITING.md, "Anatomy of a lesson"): keep the
-# seven headings and their order. The golden example is m01_learning_from_data/l01_linear_regression.
-# Set `status: ready` only when no TODO(scaffold) is left and `pnpm check:lesson` passes.
 title: GANs
-summary: Generator versus discriminator, and why training is unstable.
+summary: Two networks play against each other, a forger and a detective. Watch the forger learn to draw from data it never sees, and find out why the game so often goes wrong.
 module: m09_generative_media
 order: 2
 block: B12
-level: core # TODO(scaffold): intro, core or advanced
-prerequisites: [] # TODO(scaffold): lesson ids, e.g. [m01_learning_from_data/l01_linear_regression]
-status: draft
+level: core
+prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
+status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import GansPiece from '@lessons/m09_generative_media/l02_gans/GansPiece.svelte';
+import TwoPlayers from '@lessons/m09_generative_media/l02_gans/TwoPlayers.svelte';
+import PullAndPush from '@lessons/m09_generative_media/l02_gans/PullAndPush.svelte';
 
-TODO(scaffold): the hook. Two or three sentences that pose one concrete question the piece below answers. No definitions yet.
+A forger paints, a detective says "fake", and the forger tries again. The forger never sees a real painting. Can it still learn to paint one, and what happens if the detective is too slow?
 
-<GansPiece client:load />
+<TwoPlayers client:load />
 
-TODO(scaffold): one or two sentences that tell the learner what they just saw.
+The amber points are the real data: eight small clouds on a circle. The green points come from a network that has never been shown an amber one. All it knows is what the other network thinks of its work.
 
 ## The idea in one sentence
 
-TODO(scaffold): one sentence, no jargon that has not been introduced.
+<KeyIdea>
+  Train a <span class="k-prob">generator</span> to turn noise into fakes and a <span class="k-grad">discriminator</span> to tell fakes from real data, and let each learn from the other's success.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One round of the game"
+      steps={[
+        { label: 'Fake', note: 'G turns noise into points', kind: 'prob' },
+        { label: 'Judge', note: 'D rates real and fake', kind: 'grad' },
+        { label: 'Teach D', note: 'spot the fakes better', kind: 'grad' },
+        { label: 'Teach G', note: 'fool the new D', kind: 'prob' },
+      ]}
+      loop="thousands of rounds"
+    />
+  </Fragment>
+</KeyIdea>
+
+This pair is a **generative adversarial network**, or GAN. We write G for the generator and D for the discriminator.
 
 ## Intuition
 
-TODO(scaffold): a worked example small enough to do by hand, with real numbers. Introduce each new term once with `<Term id="...">term</Term>` (the ids live in web/src/data/glossary.ts).
+How do you score a drawing machine? You could compare each drawing with a real one, but which one? A new face matches no photo in the data, and it can still be a perfect face. A GAN avoids the question. It trains a second network to be the judge.
+
+<Spread>
+The judge is an ordinary classifier. It gets a point and answers with the probability that it is real.
+
+Say D gives a real point 0.9 and a fake one 0.2. Both answers are good, so its <Term id="loss">loss</Term> is small. The forger's loss looks at the same 0.2 and wants it to be 1.
+
+Now imagine perfect fakes. Nothing is left to tell them apart, so the best D can do is answer 0.5 for everything. That is the **balance** the game aims for, and the dashed lines in the first piece mark it.
+
+<Fragment slot="visual">
+
+| D says             | D loss | G loss |
+| ------------------ | ------ | ------ |
+| real 0.9, fake 0.2 | 0.33   | 1.61   |
+| real 0.5, fake 0.5 | 1.39   | 0.69   |
+
+</Fragment>
+</Spread>
+
+At the balance D's loss is higher. In this game a rising loss can be good news, because it depends on how good the opponent is. Keep that in mind when you look at the curves.
 
 ## Inside
 
-TODO(scaffold): the mechanism, step by step. Each step is one line of math and one sentence that says what it does to the numbers from the intuition section. Display math goes between `$$` lines.
+One round has three parts.
+
+<Walkthrough label="The parts of one training round">
+<WalkStep title="The generator makes fakes">
+It takes random numbers $\mathbf{z}$ and turns them into a point $G(\mathbf{z})$. Here $\mathbf{z}$ has two numbers and so does the point. In an image GAN the output is a whole picture.
+
+Both networks are small <Term id="mlp">MLPs</Term>.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m09_generative_media/l02_gans/gans.py" region="networks" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The discriminator learns to tell them apart">
+D sees a batch of real points and a batch of fakes. Its loss is the <Term id="cross-entropy">cross-entropy</Term> of a classifier with two classes.
+
+With the numbers above: $-\ln 0.9 - \ln(1 - 0.2) = 0.11 + 0.22 = 0.33$.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}_D} = -\ln D(\ktoken{\mathbf{x}}) - \ln\big(1 - D(\kprob{G(\mathbf{z})})\big)`}
+    legend={[
+      { kind: 'grad', symbol: String.raw`\mathcal{L}_D`, text: 'what D makes small' },
+      { kind: 'token', symbol: String.raw`\mathbf{x}`, text: 'a real point' },
+      { kind: 'prob', symbol: String.raw`G(\mathbf{z})`, text: 'a fake' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="The generator learns through the discriminator">
+G wants its fakes called real. The <Term id="gradient">gradient</Term> of its loss flows back through D and into G, so D tells each fake which way to move to look more real. Only G's weights change in this part.
+
+With the fake at 0.2: $-\ln 0.2 = 1.61$.
+
+The original game has G minimize $\ln(1 - D(G(\mathbf{z})))$ instead. It has the same goal but a weak start. When D gives a fake 0.01, that version passes back a slope of 0.01 at D's last <Term id="logit">logit</Term>, and ours passes back 0.99.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\mathcal{L}_G} = -\ln D(\kprob{G(\mathbf{z})})`}
+    legend={[{ kind: 'prob', symbol: String.raw`\mathcal{L}_G`, text: 'what G makes small' }]}
+  />
+  <CodeFromRepo file="lessons/m09_generative_media/l02_gans/gans.py" region="losses" />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+What does a perfect D answer for given fakes? Only the mix of real and fake at that place counts.
+
+<Predict
+  client:visible
+  id="m09-l02-best-d"
+  question="At some place, real points are three times as common as fakes. Which probability of “real” gives D the lowest loss there?"
+  answer={0.75}
+  min={0}
+  max={1}
+  step={0.01}
+  tolerance={0.01}
+  explain="Of every four points there, three are real, so the best answer is 3 / 4 = 0.75. In general it is real / (real + fake). When G copies the data perfectly the two are equal everywhere, and the answer is 0.5."
+/>
+
+### Mode collapse
+
+In the first piece, D learns 5 times slower than G. G finds one place that D calls real and sends nearly every point there. By the time D has caught on, G moves to the next cloud. It is called **mode collapse**: many inputs, one output. Nothing in G's loss asks for variety. It scores each fake alone, and eight copies of one good forgery score as well as eight different ones.
+
+Is that bad luck? We trained every setting four times, with four random seeds, for 6,000 rounds:
+
+| D learns             | Clouds at the end | Time on all 8 |
+| -------------------- | ----------------- | ------------- |
+| 5× slower than G     | 1, 1, 1, 1        | 0% in all     |
+| at the same speed    | 0, 7, 8, 8        | 0% to 61%     |
+| 3× faster            | 8, 8, 7, 8        | 85% to 97%    |
+| same speed + penalty | 8, 8, 8, 8        | 75% to 95%    |
+
+A slow detective fails every time here, and a fast one works. The second row is the uncomfortable one: the same code works or fails depending on the seed.
+
+### Why the game does not settle
+
+Ordinary training walks down one fixed hill. Here every step of one player changes the hill of the other. The smallest example has two numbers: one player moves $x$ to make $x \cdot y$ small, and the other moves $y$ to make it large.
+
+From $(1, 1)$ with a learning rate of 0.5, $x$ goes down by $0.5 \cdot 1$ and $y$ goes up by $0.5 \cdot 1$. The new point is $(0.5, 1.5)$, and its distance from the balance at $(0, 0)$ has grown from 1.41 to 1.58. Both players made the right move.
+
+<PullAndPush client:visible />
+
+When both move at once, every step multiplies the distance by $\sqrt{1 + \eta^2}$, where $\eta$ is the learning rate. That is above 1 for every $\eta$, so a smaller rate only makes the escape slower. Taking turns, as our training loop does, stops the escape but not the circling.
+
+What helps is a pull toward calm. In the GAN it is a **gradient penalty**, called R1: D pays for being steep at the real points. It is the last row of the table.
 
 ## Code
 
-TODO(scaffold): walk through the from-scratch code. Show it from the repository, never pasted:
+The loop is short. Before you read it, complete the line that keeps the two players apart.
 
-<CodeFromRepo file="lessons/m09_generative_media/l02_gans/gans.py" region="losses" />
+<FillCode
+  client:visible
+  id="m09-l02-detach"
+  question="Complete D's update. Its loss must not send any gradient into the generator."
+  code={`
+    fake = generator(z)
+    d_loss = discriminator_loss(discriminator(real), discriminator({{1}}))
+    opt_d.zero_grad()
+    d_loss.backward()
+    {{2}}
+  `}
+  blanks={[
+    {
+      accept: ['fake.detach()', 'fake.data'],
+      hint: 'PyTorch tensors have a method that cuts them off from how they were made.',
+      width: 14,
+    },
+    { accept: ['opt_d.step()'], hint: 'Only one of the two optimizers moves now.', width: 13 },
+  ]}
+  explain="`detach()` gives the same numbers without their history, so `backward()` stops at the fakes. Then only D's optimizer takes a step."
+/>
+
+<CodeFromRepo file="lessons/m09_generative_media/l02_gans/gans.py" region="train" />
+
+The penalty needs the slope of D with respect to its input, not its weights. `create_graph=True` lets PyTorch differentiate that slope once more:
+
+<CodeFromRepo file="lessons/m09_generative_media/l02_gans/gans.py" region="penalty" />
+
+Run `uv run python -m lessons.m09_generative_media.l02_gans.gans` to train one GAN in about 20 seconds.
 
 ### With real libraries
 
-TODO(scaffold): the same thing with the library people use in practice, and what it hides.
+PyTorch has another well-known stabilizer built in, spectral normalization. It keeps every layer of D from stretching differences:
+
+<CodeFromRepo
+  file="lessons/m09_generative_media/l02_gans/with_libraries.py"
+  region="spectral_norm"
+/>
+
+It was made for large image GANs. On our eight clouds, at the same speed, it makes things worse: the four seeds of our table end on 1, 0, 1 and 0 clouds. A trick that rescues one GAN can break another, so test it on yours.
+
+Today most image generators are <LessonLink id="m09_generative_media/l03_diffusion">diffusion</LessonLink> models, but the detective is still at work. SDXL Turbo (November 2023) was trained with a discriminator so that one step gives a sharp picture. The VAE of Stable Diffusion was trained with one too.
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="TODO(scaffold): the most common mistake">
-  TODO(scaffold): what goes wrong, how to notice it, what to do instead.
+<Callout kind="pitfall" title="Trusting the loss curves">
+  In the first piece, the slow run ends with losses of 1.37 and 0.71, almost exactly at the balance,
+  while G covers one cloud of eight. A D that cannot tell gives the same losses whether the fakes
+  are perfect or D is just weak. Look at samples, and count what they cover.
 </Callout>
 
-- **TODO(scaffold): a second pitfall.** One or two sentences.
+<Tiles>
+<Tile mark="pitfall" title="Believing one seed">
+At the same speed, three of our four seeds end with 7 or 8 clouds and one with none. Even adding numbers in another order, with more CPU threads, changed our results. Repeat a run before you call a setting good.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Four runs from the same code: three end high, one ends at zero">
+    <path class="hair" d="M12 116H388" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 112C90 60 150 40 330 30" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 112C110 90 170 30 330 22" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 112C70 40 190 52 330 38" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 112C110 96 200 112 330 110" />
+    <text x="338" y="34">works</text>
+    <text x="338" y="106">fails</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Judging only how good the samples look">
+At the end of the slow run, 95% of the points sit on a cloud. Each one is a fine fake, and together they are useless. Measure quality and variety separately.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Eight circles in two rows; all the points are in one of them">
+    <circle class="hair" cx="80" cy="36" r="22" />
+    <circle class="hair" cx="160" cy="36" r="22" />
+    <circle class="hair" cx="240" cy="36" r="22" />
+    <circle class="hair" cx="320" cy="36" r="22" />
+    <circle class="hair" cx="80" cy="94" r="22" />
+    <circle class="hair" cx="160" cy="94" r="22" />
+    <circle class="s-prob" cx="240" cy="94" r="22" />
+    <circle class="hair" cx="320" cy="94" r="22" />
+    <circle class="f-prob" cx="234" cy="88" r="4" />
+    <circle class="f-prob" cx="246" cy="90" r="4" />
+    <circle class="f-prob" cx="238" cy="99" r="4" />
+    <circle class="f-prob" cx="248" cy="101" r="4" />
+    <circle class="f-prob" cx="241" cy="94" r="4" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
 
+<Recap>
+
+- Compute both losses from what D says about one real and one fake point.
+- Explain why G can learn to draw data it never sees.
+- Recognize mode collapse, and say why the losses can hide it.
+- Show with $x \cdot y$ how two correct moves can lead away from the balance.
+
+</Recap>
+
 <Quiz
   client:visible
-  id="m09-l02-first"
-  question="TODO(scaffold): a question that needs the mechanism, not a definition"
+  id="m09-l02-curves"
+  question="In the first piece, run “5× slower” and “3× faster” to the end. Can you tell from the final losses which one worked?"
   options={[
-    'TODO(scaffold): a tempting wrong answer',
-    'TODO(scaffold): the right answer',
-    'TODO(scaffold): another wrong answer',
+    'Yes, the one that worked has a much lower G loss',
+    'No, both end close to the balance lines, and only the points show the difference',
+    'Yes, the one that failed has a D loss near zero',
   ]}
   answer={1}
-  explain="TODO(scaffold): why the right answer is right."
+  explain="The slow run ends at 1.37 and 0.71, the fast one at 1.37 and 0.73. One covers a single cloud and the other all eight."
   explanations={[
-    'TODO(scaffold): why this one is wrong.',
+    'Compare the two readouts at the last step. The G losses differ by a few hundredths.',
     '',
-    'TODO(scaffold): why this one is wrong.',
+    'Look again: the D loss of the slow run never drops below 1.29.',
   ]}
 />
 
-<Exercise title="TODO(scaffold): something to do with the piece or the code" difficulty="practice">
-  TODO(scaffold): the task.
+<Quiz
+  client:visible
+  id="m09-l02-learns"
+  question="G never receives a real point as input. How does information about the real data reach it?"
+  options={[
+    'Through the noise, which is drawn from the real data',
+    'Through its loss, which measures the distance to the nearest real point',
+    'Through the gradient that comes back from D, which has seen real points',
+  ]}
+  answer={2}
+  explain="D learns where real points are. Its gradient at a fake says which way to move for a higher probability of “real”, and G adjusts its weights to follow."
+  explanations={[
+    'The noise comes from a bell curve and knows nothing about the data.',
+    'G has no such loss. It only sees what D says about its fakes.',
+    '',
+  ]}
+/>
 
-<Fragment slot="hint">TODO(scaffold): a hint.</Fragment>
+<Exercise title="Give the detective more practice" difficulty="practice">
+  Instead of a larger learning rate, let D take several updates for each update of G. `train_gan` has
+  a parameter for it, `d_steps`. Train for 3,000 rounds at the same speed with 1, 3 and 5 updates,
+  with three seeds each, and count the clouds. What does it cost?
 
-  <Fragment slot="solution">TODO(scaffold): the solution, with code if it needs code.</Fragment>
+<Fragment slot="hint">
+  Use `mode_report(generate(generator, z))` to count, and `one_thread()` around the training to get
+  the same numbers as below.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.common.seeds import seed_everything
+    from lessons.m09_generative_media.l02_gans.gans import (
+        generate, make_discriminator, make_generator, mode_report, one_thread, train_gan,
+    )
+
+    for d_steps in (1, 3, 5):
+        for seed in range(3):
+            rng = seed_everything(seed)
+            generator, discriminator = make_generator(), make_discriminator()
+            with one_thread():
+                train_gan(generator, discriminator, steps=3000, rng=rng, d_steps=d_steps)
+            report = mode_report(generate(generator, rng.normal(size=(2000, 2))))
+            print(d_steps, seed, report["covered"], f"{report['on_target']:.0%}")
+    ```
+
+    With 1 update the three seeds end on 0, 8 and 8 clouds, with 0%, 71% and 65% of the points on
+    a cloud. With 3 or 5 updates all six runs end on 8 clouds, with 92% to 95%. The price is time:
+    each round now has 4 or 6 network updates instead of 2.
+
+  </Fragment>
 </Exercise>
 
 ## Go deeper
 
-- TODO(scaffold): author, _title_ (year), [link](https://example.org). One sentence on what it adds.
+- Ian Goodfellow and others, _Generative Adversarial Networks_ (2014), [arXiv:1406.2661](https://arxiv.org/abs/1406.2661). The original paper, with the proof of what a perfect D answers.
+- Luke Metz and others, _Unrolled Generative Adversarial Networks_ (2016), [arXiv:1611.02163](https://arxiv.org/abs/1611.02163). Made the ring of eight clouds a standard test for mode collapse.
+- Lars Mescheder, Andreas Geiger and Sebastian Nowozin, _Which Training Methods for GANs do actually Converge?_ (2018), [arXiv:1801.04406](https://arxiv.org/abs/1801.04406). The R1 penalty and tiny games like ours.
+- Axel Sauer and others, _Adversarial Diffusion Distillation_ (2023), [arXiv:2311.17042](https://arxiv.org/abs/2311.17042). The method behind SDXL Turbo.

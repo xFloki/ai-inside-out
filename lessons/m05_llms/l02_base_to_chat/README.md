@@ -88,8 +88,9 @@ list of messages as that sequence. In ChatML, each turn is
 ```
 
 and the prompt ends with an assistant turn left open, `<|im_start|>assistant\n`. `<|im_start|>`
-and `<|im_end|>` are special tokens: one id each (1 and 2 in SmolLM2), never produced by
-tokenizing ordinary text. `render_chatml` is five lines, and the tests check it, character for
+and `<|im_end|>` are special tokens: one id each (1 and 2 in SmolLM2), reserved for this
+job. If a user's text contains `<|im_start|>`, the tokenizer turns it into the real marker unless the
+program prevents it. `render_chatml` is five lines, and the tests check it, character for
 character, against what `tokenizer.apply_chat_template` produced for the exported conversations.
 
 The model never "replies". It continues the stream after the open assistant turn, one token at

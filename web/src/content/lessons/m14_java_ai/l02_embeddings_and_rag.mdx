@@ -54,7 +54,7 @@ In plain words: multiply the arrays number by number, add up, and divide by both
 
 **5. Answer.** The system prompt tells the model to use only the excerpts and to admit when the answer is not there.
 
-Compare the two embedders in the first piece. Counting equal words puts the right chunk first for 3 of the 7 questions that the runbook can answer. For the RAM question the right chunk scores 0.00, because no word is equal. The embedding model puts it first in all 7.
+Compare the two embedders in the first piece. Counting equal words puts the right chunk first for 3 of the 7 questions that the runbook can answer. The counter skips common words such as "the" and "of". For the RAM question no other word is equal, so the right chunk scores 0.00. The embedding model puts it first in all 7.
 
 <Callout kind="note" title="What is real here">
   The runbook, its service and the questions are invented for this lesson. The scores come from
@@ -114,10 +114,11 @@ The tests send the same question through both and check that the same excerpt re
 ## Pitfalls
 
 <Callout kind="pitfall" title="A score is not a verdict">
-  Search always returns something. Ask for the Wi-Fi password: the closest chunk is "Secrets", at
-  0.28, and it does not help. A minimum score looks like the fix, but the question about waking
-  someone at 3 in the morning finds its right chunk with only 0.21. No threshold keeps one and drops
-  the other. The instruction to say "the runbook does not say" has to do that work.
+  Search always returns something. Ask for the Wi-Fi password with the embedding model: the closest
+  chunk is "Secrets", at 0.28, and it does not help. A minimum score looks like the fix, but the
+  question about waking someone at 3 in the morning finds its right chunk with only 0.21. Any
+  threshold that drops the first also drops the second. The instruction to say "the runbook does not
+  say" has to do that work.
 </Callout>
 
 - **Carrying a threshold from one library to another.** For the same two vectors with a cosine of 0.6, LangChain4j's in-memory store reports 0.8, because it maps $[-1, 1]$ to $[0, 1]$. Spring AI's reports 0.6. This lesson's tests check both.
@@ -137,11 +138,11 @@ The tests send the same question through both and check that the same excerpt re
     'k is too small',
   ]}
   answer={1}
-  explain="The right section says “payment provider” and “order”, the question says “card company” and “purchase”. Counting equal words sees nothing in common. The embedding model scores that section 0.42 and puts it first."
+  explain="The right section says “payment provider” and “order”, the question says “card company” and “purchase”. Apart from common words like “the”, which the counter skips, nothing is equal. The embedding model scores that section 0.42 and puts it first."
   explanations={[
     'It does: “Payment provider”. Switch to the embedding model to see it come first.',
     '',
-    'k decides how many chunks are sent. It does not change any score.',
+    'k decides how many chunks are sent and changes no score. At k = 5 the right chunk gets in by luck: with every score at 0, the order is the order of the runbook.',
   ]}
 />
 
@@ -188,7 +189,7 @@ The tests send the same question through both and check that the same excerpt re
 
 <Fragment slot="hint">
   Filter the list that `store.search` returns. Before you hunt for the value, read the top score of
-  both questions in the first piece.
+  both questions in the first piece, with the embedding model.
 </Fragment>
 
   <Fragment slot="solution">

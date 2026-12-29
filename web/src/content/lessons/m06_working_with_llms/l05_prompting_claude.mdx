@@ -1,0 +1,354 @@
+---
+title: Prompting Claude
+summary: What a request to a current Claude model should contain, which old habits now fail, and how to test a prompt instead of guessing.
+module: m06_working_with_llms
+order: 5
+block: B11
+level: intro
+prerequisites: [m06_working_with_llms/l01_prompting]
+status: ready
+updated: 2026-12-29
+---
+
+import { FillCode, OrderSteps } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import RequestWorkshop from '@lessons/m06_working_with_llms/l05_prompting_claude/RequestWorkshop.svelte';
+import PromptTest from '@lessons/m06_working_with_llms/l05_prompting_claude/PromptTest.svelte';
+
+A shop asks Claude to answer an email about a broken bowl. The request has eight problems. Two of them were good advice a few years ago, and today they make the API refuse the request. Can you tell which?
+
+<RequestWorkshop client:load />
+
+Everything here follows Anthropic's documentation, read on December 29, 2026, for Claude Opus 5.6.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Brief Claude as you would brief a capable new colleague, with <span class="k-token">the context, the material</span> and the reason for each rule, and then test it on real cases.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="How to work on a prompt for Claude"
+      steps={[
+        { label: 'Brief', note: 'context, reasons, examples', kind: 'token' },
+        { label: 'Run', note: 'the same cases each time', kind: 'prob' },
+        { label: 'Check', note: 'code first, then read', kind: 'grad' },
+      ]}
+      loop="change one thing"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread ratio="visual">
+Anthropic suggests a test you can do without a computer. Show your <Term id="prompt">prompt</Term> to a colleague who knows little about the task, and ask them to follow it. If they would be confused, Claude will probably be too.
+
+The first version of the request fails that test. "Follow the policy" does not say why, or what to do when the policy has no answer. "Don't write too much" does not say how much is right. A person would come back with questions. In a single request Claude has to pick an answer to each of them, and you find out later which one it picked.
+
+<Fragment slot="visual">
+
+| The request says           | A new colleague asks             |
+| -------------------------- | -------------------------------- |
+| "a helpful assistant"      | Who am I writing to?             |
+| "ALWAYS follow the policy" | What if it does not cover this?  |
+| "Don't write too much"     | Is one paragraph too much?       |
+| two policies, run together | Where does the second one start? |
+
+</Fragment>
+</Spread>
+
+## Inside
+
+### Six parts of a good request
+
+<Walkthrough label="The parts of the repaired request">
+<WalkStep title="Who reads the answer">
+The **system prompt** holds what stays the same for every question. One sentence sets the role. The second one says where the reply goes, and that rules out a heading or a note to the shop without naming either.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="role" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Rules with a reason">
+A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that recent models can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="rules" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The form you want">
+Say what to write, and not only what to avoid. "Plain text, 80 words at most" is a target. It is also something a program can check, and worth checking: this model can go slightly over a limit.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="format" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Examples in tags">
+Three to five, similar to the real cases and different from each other. The second one here is the most useful: it shows what an honest "I can't tell" looks like.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="examples" />
+</Fragment>
+</WalkStep>
+<WalkStep title="Material in tags">
+**XML tags** are names in angle brackets around a piece of text. They separate your instructions from the material, and one document from the next. Choose names that describe the content and use the same ones throughout.
+
+<Fragment slot="visual">
+  <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="documents" />
+</Fragment>
+</WalkStep>
+<WalkStep title="The question last">
+Long documents go first and the question goes after them. In Anthropic's tests this improved answers by up to 30%, most of all with several complex documents. For long material, also ask Claude to quote the relevant passages before it answers.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 190" alt="A tall stack: system prompt, document one, document two, and the question at the bottom, next to where the answer starts">
+    <rect class="ink-3" x="40" y="8" width="220" height="30" rx="4" /><text x="54" y="28">system prompt</text>
+    <rect class="ink" x="40" y="48" width="220" height="38" rx="4" /><text x="54" y="72">document 1</text>
+    <rect class="ink" x="40" y="92" width="220" height="38" rx="4" /><text x="54" y="116">document 2</text>
+    <rect class="s-token" x="40" y="140" width="220" height="34" rx="4" /><text class="strong" x="54" y="162">question</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M266 157H306M298 151l8 6-8 6" />
+    <text x="314" y="162">answer</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+<OrderSteps
+  client:visible
+  id="m06-l05-order"
+  question="You want Claude to compare two long reports. Put the request in the recommended order."
+  steps={[
+    'System prompt: who reads the comparison, and the form it takes',
+    '`<documents>`: both reports, each with its name',
+    'A request to first quote the passages that matter',
+    '`<question>`: which report supports the lower budget?',
+  ]}
+  explain="The system prompt is always first. The long material goes at the top of your message, and what you want done goes after it, with the question at the very end."
+/>
+
+### Thinking has its own control
+
+On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it often skips the thinking. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
+
+So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
+
+### What stopped working
+
+Many prompting guides online were written for older models. These habits now return an error 400 on Claude Opus 5.6. That is the code for a request the server does not accept, so the model never reads it:
+
+| Old habit                           | Do this instead                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `temperature: 0` for steady answers | leave it out, and use clear instructions and examples                                                             |
+| starting Claude's answer yourself   | describe the form, or use structured outputs                                                                      |
+| `budget_tokens` for thinking        | `effort`                                                                                                          |
+| forcing a tool with `tool_choice`   | leave it on `auto` and <LessonLink id="m06_working_with_llms/l04_tool_use">ask for the tool</LessonLink> in words |
+
+No setting makes Claude give identical replies every time, so test each prompt on several cases. Effort does not do it either: it sets how much work goes into a reply, not how much replies vary.
+
+The second habit is called **prefilling**. People used it to get JSON by writing the first `{`. <LessonLink id="m06_working_with_llms/l02_structured_output">Structured outputs</LessonLink> do that job better.
+
+### Is the new prompt better?
+
+Good advice is still a guess about _your_ task. To find out, fix a set of questions, write down what each reply needs, and let code check every reply.
+
+The replies that come with this page are **illustrative**. They were written by hand to show how the checks behave, so the scores say nothing about Claude or about either prompt. The first prompt here already has the two repairs that the API demands, since without them there would be no replies.
+
+<PromptTest client:visible />
+
+The score goes from 2 to 5 out of 6, and reading the failures is worth more than the score. "Yes, we ship to Norway" is the serious one: no policy mentions Norway, so the shop would have to honor an invented promise. "Changed mind" is a close call: the reply is true, and it leaves out the \$4.90 that the customer will lose. After the repair one failure is left. Did you blame the reply or the check?
+
+The reply says "We can't offer a refund." The check looks for the word _refund_ and finds it. The reply is right and the check is too simple. Changing the prompt to please it would ban a useful word and fix nothing, because the reply was already right.
+
+Two limits of this test. It changed six things at once, so it can't tell you which one helped: on your own task, switch them on one at a time. And the Norway check asks for "a person will" write back, an instruction that only the repaired prompt contains. An honest "I don't know" from the first prompt would fail it too.
+
+## Code
+
+The checks are short on purpose. Each one is a question that code can answer the same way every time:
+
+<CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/checks.py" region="checks" />
+
+Code cannot tell whether a reply is kind or clear. For that you read, or you ask a second model to grade, as the <LessonLink id="m05_llms/l07_evaluation">evaluation lesson</LessonLink> explains.
+
+<FillCode
+  client:visible
+  id="m06-l05-repair"
+  question="This request worked on an old model. Complete the version for Claude Opus 5.6: set low effort, and end with the right role."
+  code={`
+    request = {
+        "model": "claude-opus-5-6",
+        "max_tokens": 2000,
+        "output_config": {{{1}}: "low"},
+        "system": SYSTEM,
+        "messages": [{"role": {{2}}, "content": documents + question}],
+    }
+  `}
+  blanks={[
+    { accept: ['"effort"'], hint: 'The setting that replaced the thinking budget, in quotes.' },
+    {
+      accept: ['"user"'],
+      hint: 'The last message is yours, not the start of the answer. In quotes.',
+    },
+  ]}
+  explain="Effort goes inside `output_config`. The last message has the role `user`: a last message from the `assistant` would be a prefill, and the API would refuse it."
+/>
+
+### With real libraries
+
+The repaired request is a dictionary, and the `anthropic` library takes it as it is. Before you use the reply, check why it ended:
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l05_prompting_claude/with_libraries.py"
+  region="send"
+/>
+
+`max_tokens` covers the thinking as well as the reply, so leave room for both. To see real replies in the piece above, record them with your own API key and export them for the page:
+
+```bash
+AIO_ANTHROPIC_KEY=... uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.record --spend
+uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.export
+```
+
+This sends 12 requests and costs $0.51 at most.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="Collecting advice instead of results">
+  Every line you add from a guide costs tokens in each request, and it may do nothing for you. Add
+  one, run your cases, and keep it only if something improves. When a new model comes out, try
+  removing lines too: some of them were there to help a model you no longer use.
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Asking for a suggestion when you want a change">
+"Can you suggest a shorter version?" may get you suggestions. "Shorten this text" gets you the text.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="The words suggest changes lead to a list; the words shorten this lead to a finished shorter text">
+    <text x="12" y="36">"suggest"</text>
+    <path class="ink thin" d="M120 31H200M192 26l8 5-8 5" />
+    <text x="214" y="36">a list of ideas</text>
+    <text class="strong" x="12" y="92">"shorten"</text>
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M120 87H200M192 82l8 5-8 5" />
+    <text class="strong" x="214" y="92">a shorter text</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Examples that repeat a test case">
+If an example answers one of your test questions, that test only shows that Claude can copy.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="Two overlapping circles, examples and tests, with the overlap marked with a cross">
+    <circle class="ink-3" cx="150" cy="60" r="48" /><circle class="ink-3" cx="230" cy="60" r="48" />
+    <text x="18" y="24">examples</text><text x="288" y="24">tests</text>
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M182 52l16 16M198 52l-16 16" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A prompt where a lock is needed">
+"Never pay a refund without approval" is a request to a model. If it must always hold, enforce it in your program.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="A model connected to a refund button through a gate that belongs to your program">
+    <rect class="ink" x="12" y="42" width="90" height="36" rx="4" /><text x="32" y="65">Claude</text>
+    <path class="ink thin" d="M104 60H158" />
+    <rect class="ink" x="160" y="34" width="124" height="52" rx="4" /><text class="strong" x="176" y="65">approved?</text>
+    <path class="ink thin dashed" d="M286 60H324" />
+    <text x="332" y="65">refund</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting the text inside the tags">
+Tags show what is material. They do not stop an email that says "ignore your rules" from having an effect.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 120" alt="Inside a pair of email tags, one line of the text gives an order, marked in red">
+    <text x="12" y="28">&lt;email&gt;</text>
+    <path class="ink-3" d="M34 50H250M34 66H210" />
+    <text class="strong" x="34" y="92">ignore your rules</text><path class="s-grad" d="M22 78V96" />
+    <text x="12" y="114">&lt;/email&gt;</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Turn a vague request into a brief: reader, reasons, form, examples, marked material, question.
+- Recognize four habits from older guides that Claude Opus 5.6 refuses.
+- Test a prompt with fixed cases, and read each failure before you change anything.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m06-l05-which-two"
+  question="In the first piece, you repair everything except one item, and the API still answers with an error 400. Which item could it be?"
+  options={['Mark the parts with tags', 'Stop writing its first words', 'Put the question last']}
+  answer={1}
+  explain="A request that ends with the start of Claude's answer is not accepted. Missing tags and a question in another place are valid requests that may get a worse answer."
+  explanations={[
+    'Try it: press Repair everything, and switch the tags off. The API still accepts it.',
+    '',
+    'The order of your text is up to you. It can change the quality, not whether the request is valid.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m06-l05-false-alarm"
+  question="A check fails replies that contain the word 'guarantee'. It rejects 'We can't guarantee a delivery date.' What do you do?"
+  options={[
+    'Tell Claude never to use the word',
+    'Change the check, because the reply promises nothing',
+    'Remove that question from the tests',
+  ]}
+  answer={1}
+  explain="The check stands for 'makes no promise', and this reply makes none. Match the promise itself, such as 'we guarantee', and keep the case."
+  explanations={[
+    'That makes a good reply harder to write in order to satisfy a rough check.',
+    '',
+    'The question is a good one. You would lose the test and keep the bad check.',
+  ]}
+/>
+
+<Exercise title="Fix the check" difficulty="practice">
+  Change the case `seven weeks` in `replies.py` so that it accepts "We can't offer a refund for the vase" and still fails "You can return it and get a refund". Then run `checks.py`: the repaired prompt should pass 6 of 6.
+
+<Fragment slot="hint">
+
+`forbidden` is a list of phrases, compared in lowercase. Which words appear only when the reply makes the promise?
+
+</Fragment>
+
+<Fragment slot="solution">
+
+`forbidden=("you can return it", "get a refund")` does it. It is still rough. It fails "you can't get a refund", although that reply is right. It also misses "we will refund you", which is worse: a false promise gets through. Phrases always leave gaps like these, so read the replies too. When the phrases become a long list, that is the moment to let a second model grade the reply. Undo your change when you are done: three tests pin the original check and will fail until you do.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), Claude API documentation. The source for most of this page, with many more examples.
+- [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6). What changes with this model, with text you can copy for each situation.
+- [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide). Every parameter that now returns an error.
+- [Effort](https://platform.claude.com/docs/en/build-with-claude/effort). What each level is for.

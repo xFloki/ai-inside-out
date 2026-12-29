@@ -88,6 +88,11 @@
         training step (log scale)
       </text>
     {/if}
+    {#if even}
+      <text x={px(0) + 10} y={py(info.checkpoints[0].val_loss) - 1} class="tick">
+        {fmt(info.checkpoints[0].val_loss, 2)} loss on unseen text
+      </text>
+    {/if}
     {#if showTrain}
       <path d={line(info.evals.train_loss)} fill="none" stroke="var(--text-3)" stroke-width="1.5" />
     {/if}

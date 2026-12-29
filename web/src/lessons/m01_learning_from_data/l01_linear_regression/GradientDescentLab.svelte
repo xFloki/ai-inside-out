@@ -630,8 +630,8 @@
           last: the loss grows without end.
         {/if}
       {:else if stepsTaken === 0}
-        The ball starts at w = {fmt(start.w)}, b = {fmt(start.b)}: a line that points the wrong way.
-        Each step will move it downhill on the loss map.
+        The ball starts at w = {fmt(start.w)}, b = {fmt(start.b)}: a line that misses most of the
+        points. Each step will move it downhill on the loss map.
       {:else if settled}
         After {stepsTaken} steps the loss is within 0.001 of the lowest possible, {fmt(
           bestLoss,
@@ -655,7 +655,7 @@
     <Readout label="w" hint="slope" value={show(w)} kind="param" />
     <Readout label="b" hint="height" value={show(b)} kind="param" />
     <Readout label="loss" value={showLoss(loss)} kind="grad" />
-    <Readout label="lowest possible" value={fmt(bestLoss, 3)} />
+    <Readout label="lowest possible" value={fmtAuto(bestLoss)} />
     <Legend
       items={[
         { kind: 'token', label: 'data', mark: 'dot' },

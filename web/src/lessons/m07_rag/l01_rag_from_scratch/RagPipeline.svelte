@@ -141,6 +141,7 @@
       top.map(at),
       missedGold !== null ? [at(missedGold)] : [],
       { width: mapW, height: mapH },
+      index.chunks.map((chunk) => at(chunk.id)),
     );
   });
   const labels = $derived(
@@ -592,7 +593,11 @@
             A chunk's score is the dot product of its vector with the question's. The
             {top.length} highest scores are retrieved.
             {#if result === 'retrieved'}
-              The chunk with the answer is ranked {trace.gold_rank}.
+              {#if trace.relevant.length > 1}
+                {trace.relevant.length} chunks contain the answer; the best is ranked {trace.gold_rank}.
+              {:else}
+                The chunk with the answer is ranked {trace.gold_rank}.
+              {/if}
             {:else if result === 'missed'}
               The chunk with the answer is ranked {trace.gold_rank}, so it is left out.
             {:else}

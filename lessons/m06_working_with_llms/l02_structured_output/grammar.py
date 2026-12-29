@@ -202,7 +202,7 @@ def _object(machine: Machine, schema: dict[str, Any], then: int) -> int:
 
 
 def compile_schema(schema: dict[str, Any]) -> Machine:
-    """A state machine that accepts exactly the JSON documents the schema describes."""
+    """A state machine for the documents that fit the schema, in one fixed layout."""
     if schema.get("type") != "object":
         raise ValueError("The top level of the schema must be an object")
     machine = Machine()
@@ -222,6 +222,7 @@ def allowed_characters(machine: Machine, state: int) -> str:
     return chars
 
 
+# region: schema
 TICKET_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -231,6 +232,7 @@ TICKET_SCHEMA: dict[str, Any] = {
         "summary": {"type": "string", "maxLength": 60},
     },
 }
+# endregion
 
 
 def main() -> None:

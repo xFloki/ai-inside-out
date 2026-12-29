@@ -110,10 +110,10 @@ after the second line):
 
 ```text
 exact search: ours and scikit-learn agree on 100% of the ids
-HNSW from scratch (M=16, ef=50): recall@10 = 0.941
-FAISS IndexHNSWFlat: recall@10 = 0.937
-FAISS IVF32,PQ8x6, nprobe 8: recall@10 = 0.540
-hnswlib: recall@10 = 0.945
+HNSW from scratch (M=16, ef=12): recall@10 = 0.956
+FAISS IndexHNSWFlat: recall@10 = 0.952
+FAISS IVF32,PQ8x6, nprobe 8: recall@10 = 0.617
+hnswlib: recall@10 = 0.954
 ```
 
 hnswlib inserts with several threads, so its number moves by a few thousandths from run to run.

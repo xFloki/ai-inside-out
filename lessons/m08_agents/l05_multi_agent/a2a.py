@@ -62,16 +62,18 @@ AGENT_CARD = {
 
 # region: send_message
 def send_message(request: dict) -> dict:
-    """Handle one JSON-RPC ``SendMessage`` request: run the agent, answer with a Task."""
+    """Handle one ``SendMessage`` request: run the agent, answer with a Task."""
     message = request["params"]["message"]
     brief = "\n".join(part["text"] for part in message["parts"] if "text" in part)
     tools = {"read_doc": timed_tool(READ_DOC, document, READ_SECONDS)}
-    answer, _ = run_agent(ScriptedLLM(default=policy), "remote", WORKER, brief, tools, Trace())
+    llm = ScriptedLLM(default=policy)
+    answer, _ = run_agent(llm, "remote", WORKER, brief, tools, Trace())
+    artifact = {"artifactId": "artifact-1", "name": "facts", "parts": [{"text": answer}]}
     task = {
         "id": "task-1",
         "contextId": "context-1",
         "status": {"state": "TASK_STATE_COMPLETED"},
-        "artifacts": [{"artifactId": "artifact-1", "name": "facts", "parts": [{"text": answer}]}],
+        "artifacts": [artifact],
     }
     return {"jsonrpc": "2.0", "id": request["id"], "result": {"task": task}}
 
