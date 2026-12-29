@@ -423,6 +423,14 @@
   .rate {
     min-width: 2.6rem;
   }
+  /* In a film the transport would only be noise: the picture and its caption stay. */
+  :global(.instrument.is-capture) .transport {
+    display: none;
+  }
+  :global(.instrument.is-capture) .caption {
+    font-size: 1.25rem;
+    min-height: 3.2em;
+  }
   @media (max-width: 34rem) {
     .where-label {
       display: none;

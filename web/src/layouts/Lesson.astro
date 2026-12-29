@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import Base from '@/layouts/Base.astro';
-import { estimateMinutes, getNeighbours, type LessonEntry } from '@/lib/course';
+import { estimateMinutes, getNeighbors, type LessonEntry } from '@/lib/course';
 import { findLesson, findModule, lessonNumber, moduleNumber } from '@/data/curriculum';
 import { lessonHref, moduleHref, repoUrl } from '@core/paths';
 
@@ -15,7 +15,7 @@ const { data } = entry;
 const mod = findModule(data.module);
 const number = lessonNumber(entry.id);
 const total = mod?.lessons.length ?? 0;
-const { prev, next } = await getNeighbours(entry.id);
+const { prev, next } = await getNeighbors(entry.id);
 const minutes = data.minutes ?? estimateMinutes(entry.body);
 const sections = headings.filter((h) => h.depth === 2);
 const levelLabel = { intro: 'Introductory', core: 'Core', advanced: 'Advanced' }[data.level];
@@ -220,6 +220,9 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     text-decoration: underline;
     text-decoration-thickness: 0.06em;
     text-underline-offset: 0.15em;
+  }
+  .colophon code {
+    overflow-wrap: anywhere;
   }
   .colophon {
     margin-top: var(--sp-6);

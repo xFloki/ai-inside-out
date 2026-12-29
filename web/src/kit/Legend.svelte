@@ -1,6 +1,6 @@
 <!--
-  Legend: names the colours used in a piece. Needed whenever two or more kinds
-  appear together, so identity never rests on colour alone.
+  Legend: names the colors used in a piece. Needed whenever two or more kinds
+  appear together, so identity never rests on color alone.
 
     <Legend items={[{ kind: 'prob', label: 'prediction' }, { kind: 'grad', label: 'error' }]} />
 -->
