@@ -28,7 +28,16 @@ const prerequisites = data.prerequisites
 // What is inside the lesson, counted from its source, so the header can say it.
 const body = entry.body ?? '';
 const count = (pattern: RegExp) => (body.match(pattern) ?? []).length;
-const questions = count(/<(?:Quiz|Exercise|Predict|OrderSteps|FillCode)\b/g);
+// The same set the progress line at the end counts: checks in the page and goals inside its pieces.
+const pieceSources = import.meta.glob<string>('/src/lessons/**/*.svelte', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const goals = Object.entries(pieceSources).filter(
+  ([path, source]) => path.includes(`/${entry.id}/`) && /^\s*<Goal\b/m.test(source),
+).length;
+const questions = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b/g) + goals;
 const islands = count(/\bclient:(?:load|visible|idle|only|media)\b/g);
 const checks = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b[^>]*\bclient:/g);
 const inside = [
@@ -328,6 +337,15 @@ const updated = data.updated.toLocaleDateString('en-GB', {
   .meta li + li {
     padding-left: var(--sp-5);
     border-left: 1px solid var(--rule);
+  }
+  @media (max-width: 40rem) {
+    .meta {
+      column-gap: var(--sp-4);
+    }
+    .meta li + li {
+      padding-left: 0;
+      border-left: 0;
+    }
   }
   .draft {
     color: var(--c-grad);

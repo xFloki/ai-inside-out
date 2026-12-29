@@ -274,7 +274,13 @@ hr {
 pre.astro-code {
   margin-block: var(--sp-5);
   padding: var(--sp-4) var(--sp-5);
-  background: var(--paper-raised) !important;
+  /* A soft edge shows where a long line goes on; it disappears at the end of the scroll. */
+  background:
+    linear-gradient(to left, var(--paper-raised) 40%, transparent) right / 2.5rem 100% no-repeat
+      local,
+    linear-gradient(to left, color-mix(in oklab, var(--ink) 22%, transparent), transparent) right /
+      0.75rem 100% no-repeat scroll,
+    var(--paper-raised) !important;
   border: 1px solid var(--rule);
   border-radius: var(--r-page);
   overflow-x: auto;

@@ -5,7 +5,7 @@ module: m01_learning_from_data
 order: 3
 block: B07
 level: intro
-prerequisites: [m01_learning_from_data/l01_linear_regression]
+prerequisites: [m00_start_here/l02_math_you_need, m01_learning_from_data/l01_linear_regression]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -37,7 +37,7 @@ A model that scores perfectly on the data it studied can be useless on anything 
 ## The idea in one sentence
 
 <KeyIdea>
-  A model is judged by how well it does on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
+  A model is judged on data it has not seen, so you hold data back and pick the model that does best there, not the one that fits the training data best.
 
   <Fragment slot="visual">
     <Pipeline
@@ -55,7 +55,7 @@ Doing well on unseen data is called <Term id="generalization">generalization</Te
 
 ## Intuition
 
-The dataset has 45 points, and the piece above shows 30 of them. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
+The dataset has 45 points, and the piece above shows 30 of them. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25: that is the typical size of a miss, and its square, 0.0625, is the average squared miss, called the noise variance. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
 
 The model is a polynomial of degree $d$:
 
@@ -114,6 +114,7 @@ Degree 14 passes through every training point exactly, and its validation error 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The same points, and a curve that swings wildly between them to touch every one">
     <path class="hair" d="M12 122H388" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M29 64C32 73 43 112 50 116C57 120 64 94 70 86C77 78 84 65 90 68C97 71 103 94 110 102C117 110 123 118 130 116C136 114 143 99 150 87C156 76 163 52 170 48C177 44 184 56 191 61C198 65 206 79 214 76C221 72 229 49 236 38C243 27 249 11 256 10C262 10 269 26 276 34C282 43 289 61 296 61C303 61 310 44 317 35C324 26 333 2 341 6C349 10 362 51 366 60" />
     <circle class="f-token" cx="29" cy="64" r="4.5" />
     <circle class="f-token" cx="70" cy="86" r="4.5" />
     <circle class="f-token" cx="110" cy="102" r="4.5" />
@@ -123,7 +124,7 @@ Degree 14 passes through every training point exactly, and its validation error 
     <circle class="f-token" cx="276" cy="34" r="4.5" />
     <circle class="f-token" cx="317" cy="35" r="4.5" />
     <circle class="f-token" cx="366" cy="60" r="4.5" />
-    <path class="s-prob" data-draw="stroke" pathLength="1" d="M29 64C32 73 43 112 50 116C57 120 64 94 70 86C77 78 84 65 90 68C97 71 103 94 110 102C117 110 123 118 130 116C136 114 143 99 150 87C156 76 163 52 170 48C177 44 184 56 191 61C198 65 206 79 214 76C221 72 229 49 236 38C243 27 249 11 256 10C262 10 269 26 276 34C282 43 289 61 296 61C303 61 310 44 317 35C324 26 333 2 341 6C349 10 362 51 366 60" />
+    
   </Sketch>
 </Fragment>
 </Tile>
@@ -188,7 +189,7 @@ How much one fit differs from another: the model follows the noise of whichever 
 </Tile>
 </Tiles>
 
-With noise variance $\sigma^2$, the expected squared error on a new point splits exactly:
+Write $\sigma^2$ for the noise variance and $\mathbb{E}$ for the average over many training sets and new points. The expected squared error then splits exactly:
 
 <Formula
   tex={String.raw`\kgrad{\mathbb{E}\bigl[(\hat{y} - y)^2\bigr]} = \text{bias}^2 + \text{variance} + \sigma^2`}
@@ -238,7 +239,7 @@ The intercept $w_0$ is left out, because moving the whole curve up or down is no
 />
 
 <Spread>
-Set the degree to 14 in the first piece and raise $\lambda$. A penalty of 0.001 gives up a little training error and brings the validation error from 625 to 0.049, close to the best polynomial of any degree.
+Set the degree to 14 in the first piece and raise $\lambda$. A penalty of 0.001 (the slider writes it 10⁻³) gives up a little training error and brings the validation error from 625 to 0.049, close to the best polynomial of any degree.
 
 A penalty of 100 flattens the curve into a nearly horizontal line: the model underfits again. So $\lambda$ is one more hyperparameter with its own U, and you choose it the same way, on the validation set.
 
@@ -463,7 +464,7 @@ Validation said 0.045 and test said 0.097 for the same model, because 15 points 
     'They should have tried more than 50 settings',
   ]}
   answer={1}
-  explain="The reported number is the best of 50 noisy measurements. On this page the chosen model scored 0.045 on validation and 0.097 on the test set. Part of that gap comes from choosing, and most of it from a lucky draw of 15 points. Choose on a validation set and measure on the test set once."
+  explain="The reported number is the best of 50 noisy measurements. On this page the chosen model scored 0.045 on validation and 0.097 on the test set. Here that gap is mostly the luck of 15 points, and choosing among many candidates pushes the number the same way. Choose on a validation set and measure on the test set once."
   explanations={[
     'Fitting weights is not the only way to use data. Choosing between models with it is training too, one level up.',
     '',
