@@ -2,6 +2,8 @@
 export interface Saved {
   text: Record<string, string>;
   done: string[];
+  /** The code each step passed with, so that later changes do not break the finished program. */
+  passed: Record<string, string>;
   at: string | null;
 }
 
@@ -9,12 +11,13 @@ export const saveKey = (exercise: string) => `aio:build:${exercise}:v1`;
 
 /** Reads a saved value. Anything that does not have the right shape is dropped. */
 export function parseSaved(raw: string | null, steps: readonly string[]): Saved {
-  const saved: Saved = { text: {}, done: [], at: null };
+  const saved: Saved = { text: {}, done: [], passed: {}, at: null };
   try {
     const value = JSON.parse(raw ?? 'null');
     if (value && typeof value === 'object') {
       for (const id of steps)
-        if (typeof value.text?.[id] === 'string') saved.text[id] = value.text[id];
+        for (const part of ['text', 'passed'] as const)
+          if (typeof value[part]?.[id] === 'string') saved[part][id] = value[part][id];
       if (Array.isArray(value.done)) saved.done = steps.filter((id) => value.done.includes(id));
       if (steps.includes(value.at)) saved.at = value.at;
     }

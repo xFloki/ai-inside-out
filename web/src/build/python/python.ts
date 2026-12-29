@@ -19,6 +19,8 @@ export interface Frame {
   kind: string;
   /** The names the line gives a value to. */
   names: string[];
+  /** `seen[word]`, when the line fills one place in a list or a dict. */
+  place?: string;
   /** The expression of the line with every name replaced by its value: "(-2) ** 2". */
   filled: string;
   /** What came out, rounded for reading. Missing if the line failed. */
