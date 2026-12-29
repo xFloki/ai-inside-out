@@ -2,7 +2,7 @@
 
 > Module 14, AI for Java programmers · lesson 4 · [open the interactive page](https://xfloki.github.io/ai-inside-out/java-ai/mcp-server/)
 
-What an MCP server is on the wire, and how to expose Java code as tools any client can call.
+What an MCP server is on the wire, and how to expose Java code as tools an MCP client can call.
 
 ## What is here
 

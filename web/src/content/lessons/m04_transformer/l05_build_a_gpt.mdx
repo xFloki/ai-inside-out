@@ -168,7 +168,7 @@ Where the 826,368 parameters live:
 | Final layer normalization                | 128 + 128                            |        256 |
 | Output matrix $W_U$                      | 65 × 128                             |      8,320 |
 
-The four blocks hold 793,088 of them, 96%. Whatever it knows about English is in these numbers.
+The four blocks hold 793,088 of them, 96%.
 
 ### What training changes
 
@@ -191,7 +191,7 @@ Here is the same prompt, written with the same random choices and at temperature
 
 <TrainingStory client:visible />
 
-What is easy to predict appears first. At step 25, spaces, line breaks and common letters such as `e` are already more likely, but their order is still random. At step 100 comes the shape of a play, and at step 500 syllables you could pronounce ("wit wick sere"). At step 1,000 about three quarters of the words are real and speakers have names such as MENENIUS. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
+What is easy to predict appears first: spaces and common letters, then the shape of a play, then syllables you could pronounce, then mostly real words. The loss on unseen text keeps falling to the end, but more slowly, and the loss on the training text pulls away below it.
 
 ### What it learned
 
@@ -201,7 +201,7 @@ The piece below measures what the trained numbers do, on 5,120 characters of uns
 
 **It built a window of recent letters.** Block 1 has a head that puts 100% of its attention on the character just before and another that puts 99% on the one before that. Together with head 1, which looks mostly 3 back, they hand most positions their last three characters. In block 2, head 4 spends 66% of its attention on line breaks, which are only 4.2% of the text. The heads of blocks 3 and 4 show no such clear pattern.
 
-**Attention fetches, the MLP decides.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points).
+**The guess shows up after the MLPs, and still needs attention.** The bars on the right read the stream early, like "if it stopped here" in the lab. With the embedding alone the guess is right 10% of the time, and after 4 blocks 57%. Most of the gain arrives after an MLP (15, 6, 11 and 6 points), little after an attention step (1 to 3 points). But make the attention of block 1 write the same vector everywhere, and the finished model drops from 57% to 25%: that step brings in the letters the MLPs work on. Without the first MLP it drops to 11%. Any other single part costs 8 points or less.
 
 ## Code
 
@@ -277,7 +277,7 @@ GPT-2 small is this code with larger numbers (12 blocks, 12 heads, vectors of 76
 
 <Tiles>
 <Tile mark="pitfall" title="It sounds like Shakespeare, so it understands him">
-So can 826,368 numbers learn to write? They learn the spelling, the layout and the rhythm of a play. Read a full sample, though: the sentences mean nothing. Fluency is what next-token prediction buys first.
+So can 826,368 numbers learn to write? They learn the spelling, the layout and the rhythm of a play. The sentences mean nothing. Fluency is what next-token prediction buys first.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="A list: spelling, layout and rhythm have a check mark; meaning has a cross">

@@ -121,6 +121,7 @@
           highlightActiveLine(),
           indentUnit.of('    '),
           EditorState.tabSize.of(4),
+          EditorView.lineWrapping,
           python(),
           syntaxHighlighting(look),
           inked(),

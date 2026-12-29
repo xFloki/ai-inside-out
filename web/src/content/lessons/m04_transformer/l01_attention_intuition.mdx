@@ -192,7 +192,7 @@ With the queries, keys and values of all tokens stacked as the rows of $Q$, $K$ 
 GPT-2 small has 12 layers with 12 **attention heads** each. A head is one complete copy of the three steps, with its own learned way of producing queries, keys and values. The model runs 144 different lookups over the same sentence, and nobody told any of them what to look for. In the piece at the top, layers and heads are counted from 0, as research papers do.
 
 <Tiles>
-<Tile title="Layer 4, head 3 finds the subject">
+<Tile title="Layer 4, head 3 links a word to a noun">
 It connects "it" to a word. From "it", it puts 0.92 of its weight on "animal". On another sentence the same head goes from "are" to "keys" with 0.85 and skips the nearer "cabinet". What it finds in both is the subject of the sentence.
 
 <Fragment slot="visual">
@@ -247,7 +247,7 @@ On the second "urs" of "Dursley", it looks at "ley" with 0.98: the token that fo
   explain="In GPT-2 a token can look only at itself and at the tokens before it. When it reads “it”, it has not seen “wide” yet, so nothing has changed: 0.92 on “animal”."
 />
 
-In GPT-2 a token can look only at itself and at the tokens before it. The next lesson says why. That limits what the first head can know: when GPT-2 reads "it", it has not seen "tired" yet. Here it picks the subject, not the right answer. And two sentences are not a rule: in "The boy kicked the ball and it", the same head goes from "it" to "ball".
+In GPT-2 a token can look only at itself and at the tokens before it. The next lesson says why. That limits what the first head can know: when GPT-2 reads "it", it has not seen "tired" yet. It lands on "animal" without knowing how the sentence ends, and that happens to be right. Nor does it always pick the subject: in "The boy kicked the ball and it", the same head goes from "it" to "ball".
 
 So this is how the model connects "it" to the words around it: "it" asks, "animal" answers, and the vector of "it" is updated with what "animal" offers. Attention is the step that moves information from one token to another. Deciding between candidates takes more tokens and more layers.
 
@@ -279,7 +279,7 @@ For contrast, a lookup that keeps only the best match is the same score followed
 
 ### With real libraries
 
-You rarely write attention yourself, but you can ask any model for its weights. In `transformers`, `output_attentions=True` returns one tensor per layer. Stacked, and with the batch axis dropped, they have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i` puts on tokens 0 to `i`. This function produced every number in the piece at the top.
+You rarely write attention yourself, but you can ask any model for its weights. In `transformers`, load the model with `attn_implementation="eager"` and call it with `output_attentions=True`: you get one weight tensor per layer. Without the first setting, GPT-2 uses a faster routine that never hands out the weights, and you get an empty tuple. Stacked, and with the batch axis dropped, the tensors have the shape `(n_layer, n_head, T, T)`: for every head, row `i` holds the weights that token `i` puts on tokens 0 to `i`. This function produced every number in the piece at the top.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l01_attention_intuition/gpt2_traces.py"

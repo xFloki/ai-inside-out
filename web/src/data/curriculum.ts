@@ -867,7 +867,7 @@ export const curriculum: ModuleSpec[] = [
         'An MCP server in Java',
         'B22',
         0,
-        'What an MCP server is on the wire, and how to expose Java code as tools any client can call.',
+        'What an MCP server is on the wire, and how to expose Java code as tools an MCP client can call.',
         'A minimal MCP server in Java and a client that calls it.',
         'Protocol messages between client and server.',
       ],
