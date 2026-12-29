@@ -101,6 +101,11 @@ const clean: BuildStep<StatementStageSpec> = {
   data: {},
   calls: TEXTS.map((t) => `words(${JSON.stringify(t)})`),
   watch: `words(${JSON.stringify(TEXTS[0])})`,
+  watchNote: `It cleans one line, \`${TEXTS[0]}\`. At the end \`kept\` should hold only ${asWords(
+    TEXTS[0],
+  )
+    .map((w) => `\`${w}\``)
+    .join(', ')}.`,
   stage: 'words',
   check(result, code) {
     const got = this.calls.map((c) => value(result, c));
@@ -235,6 +240,8 @@ const count: BuildStep<StatementStageSpec> = {
   data: { examples: EXAMPLES, tiny: TINY },
   calls: ['list_counts(tiny)', 'list_counts(examples)'],
   watch: 'learn(tiny)',
+  watchNote:
+    'It learns from three short lines: two cafes and a market. At the end `cafe` should be 2 under “Eating out”, and every other word 1.',
   stage: 'counts',
   check(result, code) {
     const [small, all] = this.calls.map((c) => value(result, c));
@@ -344,6 +351,7 @@ const scoring: BuildStep<StatementStageSpec> = {
   data: { examples: EXAMPLES, tiny: TINY },
   calls: TRIES.map((t) => `score(${t.map(py).join(', ')}, learn(tiny))`),
   watch: `score("CAFE LUNA", "Eating out", learn(tiny))`,
+  watchNote: `It asks how well “Eating out” explains \`CAFE LUNA\`, after learning from three short lines. The right answer is ${fmt(product(TRIES[0], rightShare), 4)}, and “Groceries” gets only ${fmt(product(TRIES[1], rightShare), 4)}.`,
   stage: 'score',
   check(result, code) {
     const got = this.calls.map((c) => num(result, c));
@@ -484,6 +492,7 @@ const guessing: BuildStep<StatementStageSpec> = {
   data: { examples: EXAMPLES, tiny: TINY },
   calls: LINES.map((t) => `guess(${py(t)}, learn(tiny))`),
   watch: `guess("CAFE LUNA", learn(tiny))`,
+  watchNote: `It guesses the category of \`CAFE LUNA\`, choosing between the two it has learned. The right answer is “${guessOf(LINES[0])[0]}”, ${pct(guessOf(LINES[0])[1])} sure.`,
   stage: 'guess',
   check(result, code) {
     const got = this.calls.map((c) => value(result, c));
@@ -618,6 +627,7 @@ const asking: BuildStep<StatementStageSpec> = {
     'next_question(mixed, learn(tiny))',
   ],
   watch: 'next_question(queue, learn(tiny))',
+  watchNote: `It looks at four lines and picks one to ask about. The right one is \`${bySure[0]}\`: one word points to each category, so your code is only ${pct(guessOf(bySure[0])[1])} sure.`,
   stage: 'ask',
   check(result, code) {
     const [got, back, mixed] = this.calls.map((c) => value(result, c));
