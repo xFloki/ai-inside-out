@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import YAML from 'yaml';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const run = (...args) =>
@@ -84,6 +85,10 @@ test('scaffolds the web side as a draft: a plain piece, or a scene for a star le
       const component = readFileSync(path.join(out, 'web/src/lessons', id, piece), 'utf8');
       for (const text of [page, component]) assert.doesNotMatch(text, /\{\{\w+\}\}/);
       assert.match(page, /^status: draft$/m);
+      // The frontmatter must parse whatever the title and summary contain (a colon, a quote).
+      const frontmatter = YAML.parse(page.split('---')[1]);
+      assert.equal(typeof frontmatter.summary, 'string');
+      assert.equal(typeof frontmatter.title, 'string');
       assert.match(page, new RegExp(`^module: ${id.split('/')[0]}$`, 'm'));
       assert.ok(page.includes(`@lessons/${id}/${piece}`), 'the page does not import its piece');
       assert.match(page, /TODO\(scaffold\)/);
@@ -102,6 +107,43 @@ test('scaffolds the web side as a draft: a plain piece, or a scene for a star le
       assert.equal(/<Scene\b/.test(component), scene, `${piece}: wrong kind of piece`);
       assert.ok(component.includes(`const LESSON = '${id}';`));
     }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('scaffolds a Java lesson as a Maven module and registers it in the parent pom', () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'aio-scaffold-'));
+  try {
+    const id = 'm14_java_ai/l02_embeddings_and_rag';
+    const parent = path.join(out, 'lessons', 'm14_java_ai', 'pom.xml');
+    mkdirSync(path.dirname(parent), { recursive: true });
+    writeFileSync(
+      parent,
+      '<project>\n  <modules>\n    <module>common</module>\n  </modules>\n</project>\n',
+    );
+    const result = run(id, '--python', '--out', out);
+    assert.equal(result.status, 0, result.stderr);
+    const dir = path.join(out, 'lessons', id);
+    const pkg = 'aiinsideout/m14_java_ai/l02_embeddings_and_rag';
+    for (const file of [
+      'pom.xml',
+      'README.md',
+      `src/main/java/${pkg}/EmbeddingsAndRag.java`,
+      `src/main/java/${pkg}/Export.java`,
+      `src/test/java/${pkg}/EmbeddingsAndRagTest.java`,
+    ]) {
+      assert.ok(existsSync(path.join(dir, file)), `${file} was not created`);
+      assert.doesNotMatch(readFileSync(path.join(dir, file), 'utf8'), /\{\{\w+\}\}/);
+    }
+    assert.ok(!existsSync(path.join(dir, '__init__.py')), 'a Java lesson has no Python files');
+    assert.match(
+      readFileSync(parent, 'utf8'),
+      /<module>common<\/module>\n    <module>l02_embeddings_and_rag<\/module>\n  <\/modules>/,
+    );
+    // Running it again adds nothing twice.
+    run(id, '--python', '--out', out);
+    assert.equal(readFileSync(parent, 'utf8').match(/l02_embeddings_and_rag/g).length, 1);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
