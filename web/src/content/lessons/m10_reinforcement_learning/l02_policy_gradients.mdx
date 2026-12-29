@@ -62,7 +62,7 @@ The cart is pushed left or right 50 times a second, and the arrow shows which wa
 
 ## Intuition
 
-Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a <Term id="softmax">probability</Term> for each action, and training adjusts those probabilities.
+Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">previous lesson</LessonLink>, learned what each move is worth and then picked the best. A **policy** skips the prices. It goes straight from what it sees to a probability for each action, and training adjusts those probabilities.
 
 <Spread>
 Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the <LessonLink id="m02_neural_networks/l01_neuron">neuron lesson</LessonLink>. With $z = 0$ it is 50%.
@@ -131,7 +131,7 @@ This is **REINFORCE**, published by Ronald Williams in 1992. The <LessonLink id=
 </Fragment>
 </WalkStep>
 <WalkStep title="A critic says what was expected">
-Here the usual pay depends on the situation: a pole that leans has less to look forward to. So a second small model, the **critic**, learns to predict the credit from the state. Its prediction $V(s)$ is the baseline.
+Here the usual pay depends on the situation: a pole that leans has less to look forward to. So a second small model, the **critic**, learns to predict the credit from the state. Its prediction $V(s)$ is the baseline. It looks at squares and products of the four measurements, because leaning left is as bad as leaning right.
 
 Without a critic, $V$ is 0 and you have plain REINFORCE.
 
@@ -172,7 +172,7 @@ This is the answer to the opening question. REINFORCE does not know which push t
 
 Subtracting a baseline removes the noise of "all games pay something": 6 of 20 agents master the task. Judging every push on the spot removes the noise of everything that happened later: all 20 do, and by game 100 they already average about 340 moves.
 
-Each method uses the best of three learning rates, by the average over all 400 games. They differ: 0.001, 0.002 and 0.03.
+Each method uses the best of three learning rates, by the average over all 400 games. They differ: 0.001, 0.002 and 0.03. (With 0.0005, REINFORCE starts slower and ends higher, at about 230 moves. Still none of the 20 masters it.)
 
 The price is a new way to be wrong. If the critic misjudges, the actor learns from bad advice.
 
@@ -206,7 +206,7 @@ For one trained agent the weight of the angle is 26.3 and that of the angular sp
 
 ### With real libraries
 
-An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want. In PyTorch, `Categorical` turns logits into probabilities, and `log_prob` gives the log of the probability of each action you took.
+An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want. In PyTorch, `Categorical` applies <Term id="softmax">softmax</Term> to turn logits into probabilities, and `log_prob` gives the log of the probability of each action you took.
 
 <FillCode
   client:visible
@@ -365,22 +365,29 @@ The same code with another seed can fail. Of 20 agents with a baseline, 6 master
   id="m10-l02-surprise"
   question="The critic valued the state at 40. The push paid 1, and the critic values the new state at 41. With γ = 0.99, how does actor-critic treat that push?"
   options={[
-    'As clearly good: 41 is more than 40, and it was paid',
+    'As very good: the nudge is scaled by 41, the value of the new state',
     'As slightly better than expected: the surprise is about +1.6',
     'As bad: the discount makes the future worth less',
   ]}
   answer={1}
   explain="1 + 0.99 × 41 − 40 = 1.59. The push becomes a little more likely, and the critic raises its estimate for the old state."
   explanations={[
-    'The size matters. The nudge is scaled by the surprise, 1.59, not by 41.',
+    'The critic already expected 40 of that. Only the surprise, 1.59, scales the nudge.',
     '',
     'The discount is already in the numbers, and the surprise is still positive.',
   ]}
 />
 
 <Exercise title="Take away the critic's eyes" difficulty="practice">
-  In `judge_features`, keep only the constant, so that the critic says the same number for every
-  state (`w` needs a single entry then). Train the `baseline` method again. Predict first: closer to plain REINFORCE, or closer to the real critic?
+  The critic sees the state through `judge_features`:
+
+<CodeFromRepo
+  file="lessons/m10_reinforcement_learning/l02_policy_gradients/policy_gradients.py"
+  region="critic"
+/>
+
+Keep only the constant, so that the critic says the same number for every
+state (`w` needs a single entry then). Train the `baseline` method again. Predict first: closer to plain REINFORCE, or closer to the real critic?
 
 <Fragment slot="hint">
   A constant critic still removes "all games pay something". What can it no longer tell apart?
@@ -389,8 +396,10 @@ The same code with another seed can fail. Of 20 agents with a baseline, 6 master
   <Fragment slot="solution">
     Return `np.array([one])` from `judge_features` and start from `w = np.zeros(1)` in `train`. A
     constant learns the average credit, and that is already more than half of the gain: over seeds 0
-    to 19 the last 50 games average about 325 moves, against 170 without a baseline and 425 with the
-    real critic.
+    to 19 the last 50 games average about 360 moves, against 170 without a baseline and 425 with the
+    real critic. Four other sets of 20 seeds gave between 320 and 430, so trust the direction more
+    than the number.
+
     What it cannot say is that a leaning pole has less to look forward to than an upright one, so a
     good push in a bad situation still looks bad.
 

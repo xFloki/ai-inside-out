@@ -79,10 +79,11 @@ def exploration_sweep(agents: int = AGENTS) -> list[dict]:
     world = Gridworld()
     rows = []
     for name, epsilon, fade in SETTINGS:
-        returns, known = [], []
+        returns, known, opened = [], [], 0
         for seed in range(agents):
             run = train(world, make_rng(seed), EPISODES, epsilon, fade, ALPHA, GAMMA)
             returns.append(run.returns)
+            opened += REWARDS["C"] in run.returns
             if world.tile(greedy_path(world, run.q)[-1]) == "C":
                 known.append(np.mean(run.returns[-50:]))
         curve = np.mean(returns, axis=0).reshape(-1, WINDOW).mean(axis=1)
@@ -95,6 +96,7 @@ def exploration_sweep(agents: int = AGENTS) -> list[dict]:
                 "games": [WINDOW * (i + 1) for i in range(len(curve))],
                 "curve": curve,
                 "found_big_chest": len(known),
+                "opened_it_at_least_once": opened,
                 # what the agents that know the way really earn in their last 50 games
                 "earned_by_those": np.mean(known),
             }

@@ -120,6 +120,16 @@ The model gives its final answer, and it is less sure than it was at block 10.
 
 The analogy is exact about the rule: every part only adds. It stops being true in two places. An editor can cancel earlier text by adding its opposite, so an addition can also remove. And the document has a fixed width, 768 numbers in GPT-2 small, so everything the model knows about a token has to share that space.
 
+Here is the rule on a stream of only two numbers, made up for illustration:
+
+| Who writes | Adds      | Stream after |
+| ---------- | --------- | ------------ |
+| embedding  |           | $[2, 1]$     |
+| attention  | $[0, 3]$  | $[2, 4]$     |
+| MLP        | $[-2, 1]$ | $[0, 5]$     |
+
+Attention wrote into the second number and left the first alone. The MLP added −2 to the first and so canceled what the embedding had put there.
+
 ## Inside
 
 A block has two sublayers. Each reads a normalized copy of the stream and adds its output to the stream:
@@ -182,6 +192,10 @@ Attention gathers information at a token. The MLP is where the token gets to com
 <Fragment slot="visual">
   <Formula
     tex={String.raw`\begin{aligned} \kvector{\mathbf{a}} &= \mathrm{GELU}(\kparam{W_1} \kvector{\mathbf{h}} + \kparam{\mathbf{b}_1}) \\ \mathrm{MLP}(\kvector{\mathbf{h}}) &= \kparam{W_2} \kvector{\mathbf{a}} + \kparam{\mathbf{b}_2} \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'the normalized vector it reads' },
+      { kind: 'vector', symbol: String.raw`\mathbf{a}`, text: 'the wide layer in the middle' },
+    ]}
   />
   <Sketch viewBox="0 0 400 130" alt="A vector of 768 numbers widens to 3,072 and narrows back to 768">
     <path class="t-param" d="M52 48 170 12V108L52 72ZM218 12 336 48V72L218 108Z" />
