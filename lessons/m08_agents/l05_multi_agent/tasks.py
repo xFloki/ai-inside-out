@@ -109,22 +109,26 @@ LINES = ("Ada,42.5", "Lin,7.5")
 EXPECTED_TOTAL = 50.0
 
 
-def write_parse_line() -> str:
-    """The scripted model's parser. It has to pick a name for the number, and picks "amount"."""
+def _field_in(context: str, guess: str) -> str:
+    """The name for the number that the context gives in quotes or backticks, or else a guess."""
+    # These words can stand in quotes too, but they are not the number.
+    others = {"name", "Ada", "Lin", "line", "record", "records", "total", "parse_line"}
+    quoted = re.findall(r"""["'`](\w+)["'`]""", context)
+    return next((word for word in quoted if word not in others), guess)
+
+
+def write_parse_line(context: str = "") -> str:
+    """The scripted model's parser. If nobody names the field, it picks "amount"."""
     return (
         "def parse_line(line):\n"
         '    name, number = line.split(",")\n'
-        '    return {"name": name, "amount": float(number)}'
+        f'    return {{"name": name, "{_field_in(context, guess="amount")}": float(number)}}'
     )
 
 
 def write_total(context: str) -> str:
-    """The scripted model's ``total``. It uses the record's field name if it can see one."""
-    # A field name stands in quotes or backticks. These words can too, but they are not the number.
-    others = {"name", "Ada", "Lin", "line", "record", "records", "total", "parse_line"}
-    quoted = re.findall(r"""["'`](\w+)["'`]""", context)
-    named = [word for word in quoted if word not in others]
-    field = named[0] if named else "value"  # never told: it has to guess, and guesses "value"
+    """The scripted model's ``total``. If nobody names the field, it guesses "value"."""
+    field = _field_in(context, guess="value")
     return f'def total(records):\n    return sum(record["{field}"] for record in records)'
 
 
@@ -201,9 +205,9 @@ def policy(messages: Sequence[Message]) -> Message:
     read = _documents_read(messages)
 
     objective = task.splitlines()[0]
-    if system == WORKER and "parse_line" in objective:
-        return Message.assistant(_fence(write_parse_line()))
-    if system == WORKER and "total(records)" in objective:
+    if system == WORKER and "Write parse_line(" in objective:
+        return Message.assistant(_fence(write_parse_line(task)))
+    if system == WORKER and "Write total(" in objective:
         return Message.assistant(_fence(write_total(task)))
     if system == WORKER:  # a research brief: read this model's three pages, then report
         model = next(m for m in MODELS if m in task)

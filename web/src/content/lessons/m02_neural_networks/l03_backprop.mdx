@@ -223,7 +223,7 @@ Run the forward pass again with the updated parameters and the loss is 0.0441, d
 
 ### The same walk, with arrays
 
-A real network does not make one node per number. It makes one node per array: a whole layer's weights, a whole batch of activations. The walk is identical. Only the local rules change, because each operation now says how to turn the gradient of its output array into gradients for its input arrays. For a matrix product $A B$ with incoming gradient $G$, those are $G B^\top$ and $A^\top G$.
+A real network does not make one node per number. It makes one node per array: a whole layer's weights, a whole batch of activations. The walk is identical. Only the local rules change, because each operation now says how to turn the gradient of its output array into gradients for its input arrays. For a matrix product $A B$ with incoming gradient $G$, those are $G B^\top$ and $A^\top G$. It is the rule for products you just saw, slope times the other factor, summed over every place where a weight was used. The shapes confirm it: $A^\top G$ is as large as $B$.
 
 With about 120 lines of such rules, the network of the previous lesson trains without a single gradient formula written by hand. On the two-moons data it goes from a loss of 0.758 to 0.040 in 1,500 steps: the same numbers as the hand-written `backward` of the previous lesson. This automatic version of backpropagation is called reverse-mode automatic differentiation, or autograd, and it is what PyTorch and JAX run when you train a model.
 

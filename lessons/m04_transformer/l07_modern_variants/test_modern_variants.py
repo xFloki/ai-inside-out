@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+import torch
 
 from lessons.common.export import read_json
 from lessons.common.seeds import seed_everything
-from lessons.m04_transformer.l07_modern_variants import export
+from lessons.m04_transformer.l07_modern_variants import export, with_transformers
 from lessons.m04_transformer.l07_modern_variants.kv_cache import (
     MiniGPT,
     cache_gigabytes,
@@ -33,6 +34,34 @@ def test_the_cache_changes_nothing_but_the_work(n_kv_head):
     caches = [{} for _ in range(model.n_layer)]
     one_by_one = np.concatenate([model([token], caches) for token in text])
     assert np.allclose(one_by_one, model(text))
+
+
+def test_the_comparison_can_fail():
+    """The two bugs the page warns about do change the tokens of this model."""
+    model = MiniGPT(rng=seed_everything(0))
+    prompt = [5, 17, 42, 8]
+    right = generate(model, prompt, 20, True)
+    assert len(set(right[4:])) > 5  # not one token repeated
+
+    def generate_with(step):
+        tokens, caches = list(prompt), [{} for _ in range(model.n_layer)]
+        logits = model(tokens, caches)
+        for _ in range(20):
+            tokens.append(int(logits[-1].argmax()))
+            logits = step(tokens[-1:], caches)
+        return tokens
+
+    positions = model.positions.copy()
+
+    def restart_positions(new, caches):
+        model.positions = np.broadcast_to(positions[0], positions.shape)
+        logits = model(new, caches)
+        model.positions = positions
+        return logits
+
+    assert generate_with(model) == right
+    assert generate_with(restart_positions) != right
+    assert generate_with(lambda new, caches: model(new)) != right  # no memory at all
 
 
 def test_fewer_key_heads_make_a_smaller_cache():
@@ -67,6 +96,14 @@ def test_budget_matches_the_page():
         "latent": 9.0,
     }
     assert np.isclose(cache_gigabytes(576, 61, 128_000), 576 * 61 * 128_000 * 2 / 1e9)
+
+
+def test_transformers_agrees_about_the_cache():
+    model = with_transformers.tiny_llama()
+    prompt = torch.tensor([[5, 17, 42, 8]])
+    same, shape = with_transformers.compare(model, prompt)
+    assert same
+    assert shape == (1, 2, 4, 16)  # two key heads for eight query heads
 
 
 def test_a_token_only_uses_its_chosen_experts():

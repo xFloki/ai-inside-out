@@ -45,7 +45,10 @@
   }
   const total = $derived((cached: boolean) => {
     const c = race?.calls[call];
-    return c ? String(cached ? c.with_total : c.without_total) : '–';
+    if (!c) return '–';
+    const size = cached && call > 0 ? 1 : c.length;
+    const lit = Math.floor(grown * size + 1e-9);
+    return String((cached ? c.with_total : c.without_total) - size + lit);
   });
   const PANELS = [
     { cached: false, title: 'Without a cache' },
@@ -69,7 +72,7 @@
           <section>
             <header>
               <h4>{title}</h4>
-              <Readout label="positions computed" value={total(cached)} kind="vector" />
+              <Readout label="computed so far" value={total(cached)} kind="vector" />
             </header>
             <div class="screen" use:box.observe>
               <svg width="100%" {height} role="img" aria-label={`${title}: call ${call + 1} of 8`}>
@@ -144,9 +147,8 @@
     opacity: 1;
   }
   .reused {
-    fill: none;
-    stroke: var(--text-3);
-    stroke-dasharray: 2 3;
+    fill: var(--c-neutral);
+    opacity: 0.55;
   }
   .none {
     fill: var(--surface-sunk);

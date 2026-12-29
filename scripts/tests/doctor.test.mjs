@@ -474,6 +474,23 @@ function gitRepo(overrides = {}) {
   return { root, git };
 }
 
+test('ownership: a thread with two blocks may change the paths of both', () => {
+  const file = `lessons/${OTHER}/second.py`;
+  const root = makeRepo({ [file]: 'X = 1\n' });
+  try {
+    const owns = (blocks) =>
+      !/\[ownership\]/.test(
+        doctor(root, '--block', blocks, '--changed', `${PY}/first.py`, file).output,
+      );
+    assert.equal(owns('B01'), false);
+    assert.equal(owns('B02'), false);
+    assert.equal(owns('B01,B02'), true);
+    assert.match(doctor(root, '--block', 'B01,B99', '--changed', file).output, /B99: no lesson/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('ownership: changes inside the block pass, outside fail, declared fixes warn', () => {
   const { root, git } = gitRepo();
   try {

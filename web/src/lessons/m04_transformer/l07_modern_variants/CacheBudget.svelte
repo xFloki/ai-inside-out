@@ -50,6 +50,7 @@
     length = START;
     selected = 0;
   }}
+  grid={false}
 >
   <BarList
     label="Cache size per design, in gigabytes"
