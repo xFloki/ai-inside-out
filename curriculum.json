@@ -217,6 +217,14 @@
           "block": "B17",
           "star": false,
           "summary": "KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context."
+        },
+        {
+          "id": "m04_transformer/l08_kv_cache",
+          "title": "The KV cache",
+          "order": 8,
+          "block": "B10",
+          "star": false,
+          "summary": "Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read."
         }
       ]
     },
