@@ -19,7 +19,7 @@
       width: number;
       runs: { activation: string; gain: number; label: string; std: number[] }[];
     };
-    optimizers: { runs: (Curve & { optimizer: string; lr: number })[] };
+    optimizers: { learning_rates: number[]; runs: (Curve & { optimizer: string; lr: number })[] };
     batch_size: { n: number; lr: number; runs: (Curve & { batch_size: number })[] };
     schedule: { lr: number; batch_size: number; runs: (Curve & { schedule: string })[] };
     normalization: { runs: (Curve & { inputs: string; lr: number })[] };
@@ -107,7 +107,7 @@
         ],
         xLabel: 'step',
         yLabel: 'training loss',
-        logY: false,
+        logY: true,
         label: 'Training loss with raw and with standardized inputs',
         says:
           `The same two-moons data, with the second input in awkward units (multiplied by 20, shifted by 50). ` +
@@ -216,9 +216,9 @@
       says:
         `The race again, on a real network with 337 parameters instead of 2. After 300 steps: ` +
         data.optimizers.runs
-          .map((run) => `${names[run.optimizer as keyof typeof names]} ${fmt(last(run.loss), 3)}`)
+          .map((run) => `${names[run.optimizer as keyof typeof names]} ${fmtAuto(last(run.loss))}`)
           .join(', ') +
-        `. The order is the one the ravine predicts.`,
+        `. Each ran at the best of ${data.optimizers.learning_rates.length} learning rates between ${Math.min(...data.optimizers.learning_rates)} and ${Math.max(...data.optimizers.learning_rates)}. The order is the one the ravine predicts.`,
     };
   });
 </script>
@@ -227,9 +227,10 @@
   id="training-lab"
   title="One change at a time"
   data="real"
-  prompt="Open “Normalization”, then “Dropout”. The colored lines are the fix, the gray ones are what it fixes."
+  prompt="Open “Normalization”, then “Dropout”. There the colored lines are the fix, and the gray ones are what it fixes."
   source="lessons/m02_neural_networks/l04_training_in_practice/experiments.py"
   onreset={() => (tab = 'initialization')}
+  grid={false}
 >
   {#if failed}
     <p class="status">{failed}</p>

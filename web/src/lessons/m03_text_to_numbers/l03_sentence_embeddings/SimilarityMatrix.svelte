@@ -10,7 +10,7 @@
   import { fmt } from '@core/format';
   import { LESSON, type SimilarityFile } from './data';
 
-  const START = { row: 6, col: 7 };
+  const START = { row: 2, col: 3 };
 
   let file = $state<SimilarityFile | null>(null);
   let failed = $state('');
@@ -30,7 +30,7 @@
   id="similarity-matrix"
   title="Ten sentences, every pair compared"
   data="real"
-  prompt="Click the cell of sentences 7 and 8, then 9 and 10. Should those pairs score this high?"
+  prompt="Click the cell where row 7 meets column 8, then row 9 and column 10. Should those pairs score this high?"
   source="lessons/m03_text_to_numbers/l03_sentence_embeddings/export.py"
   onreset={() => (selected = START)}
   grid={false}
@@ -47,7 +47,7 @@
           rowLabels={numbers}
           colLabels={numbers}
           kind="vector"
-          domain={[0, 1]}
+          domain={[-0.1, 1]}
           showValues="auto"
           format={(v) => fmt(v, 2)}
           cellSize={44}
@@ -97,7 +97,7 @@
   .sentences {
     flex: 1 1 16rem;
     margin: 0;
-    padding-left: 1.6rem;
+    padding-left: 2.2rem;
     font-size: var(--fs-1);
     line-height: 1.5;
     color: var(--text-2);

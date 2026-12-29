@@ -186,7 +186,8 @@
                     {fmtSigned(spaceUnit.mean_after_space, 2)} right after a space and
                     {fmtSigned(spaceUnit.mean_elsewhere, 2)} after any other character, over
                     {spaceUnit.n_chars.toLocaleString('en-US')} characters of text it never trained on.
-                    Nobody told it to keep track of spaces.
+                    Nobody told it to keep track of spaces. It is the clearest of {spaceUnit.n_tracking}
+                    units that do.
                   </p>
                 {/if}
               </section>

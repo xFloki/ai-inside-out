@@ -44,10 +44,10 @@
       id: 'correct',
       label: 'correctness',
       sub: 'same as the reference?',
-      x: 4.2,
+      x: 4,
       y: 1.25,
       cx: 1,
-      cy: 4.4,
+      cy: 4,
     },
   ];
   const edges: FlowEdge[] = [

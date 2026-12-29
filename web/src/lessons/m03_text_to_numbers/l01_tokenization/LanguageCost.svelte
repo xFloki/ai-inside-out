@@ -47,6 +47,7 @@
     model = 'gpt2';
     selected = 4;
   }}
+  grid={false}
 >
   {#if failed}
     <p class="status">{failed}</p>
@@ -63,6 +64,7 @@
       bind:selected
       label={`Tokens that ${NAMES[model]} needs for the same sentence in eight languages`}
     />
+    <p class="key">Filled bar: {NAMES[model]}. Outline: {NAMES[other]}.</p>
     {#if picked}
       <p class="sentence" lang="mul" dir="auto">{picked.text}</p>
     {/if}
@@ -102,6 +104,11 @@
 </Piece>
 
 <style>
+  .key {
+    margin: var(--sp-3) 0 0;
+    font-size: var(--fs-0);
+    color: var(--text-2);
+  }
   .status {
     margin: 0;
     padding: var(--sp-6) 0;

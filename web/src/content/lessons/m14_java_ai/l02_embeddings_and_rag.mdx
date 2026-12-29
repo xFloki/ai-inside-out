@@ -30,7 +30,7 @@ An <Term id="embedding">embedding</Term> model turns each text into a `float[]`,
 
 You know how to search by equality: `text.contains("snapshot")`. It fails here because the author of the runbook wrote "dump". What you want is a search by meaning, and for that you need a distance between texts.
 
-An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that _similar_ strings get _similar_ numbers. You then compare two texts by comparing the directions of their arrays.
+An embedding model gives you one. Think of `hashCode()`, which turns a string into a number so that equal strings get equal numbers. An embedding turns a string into many numbers so that _similar_ strings get _similar_ numbers. You then compare two texts by comparing the directions these arrays point in.
 
 Take arrays of two numbers. The question is $[3, 4]$, and three chunks of text are $[6, 8]$, $[4, 3]$ and $[-4, 3]$. The first points in the same direction as the question, only longer. The second leans a little away. The third is at a right angle. <Term id="cosine-similarity">Cosine similarity</Term> turns that into scores of $1$, $0.96$ and $0$. For the second:
 
@@ -38,19 +38,19 @@ $$
 \cos = \frac{3 \cdot 4 + 4 \cdot 3}{5 \cdot 5} = \frac{24}{25} = 0.96
 $$
 
-In plain words: multiply the arrays number by number, add up, and divide by both lengths. The real arrays in this lesson hold 384 numbers, and nothing else changes.
+In plain words: multiply the arrays number by number, add up, and divide by both lengths. The real arrays in this lesson hold 384 numbers, and nothing else changes. An array read this way, as a direction, is called a <Term id="vector">vector</Term>.
 
 ## Inside
 
 <RagFlow client:visible />
 
-**1. Split.** You search for passages, not for whole documents, so the runbook is cut into <Term id="chunk">chunks</Term>. Here each section is one chunk, 13 in all. Its author already decided what belongs together.
+**1. Index.** This happens once, at startup. You search for passages, not for whole documents, so the runbook is cut into <Term id="chunk">chunks</Term>. Here each section is one chunk, 13 in all. Its author already decided what belongs together. Each chunk goes through the embedding model and comes out as a `float[384]`, scaled to length 1. The store keeps the text and the vector.
 
-**2. Embed.** Each chunk goes through the embedding model and comes out as a `float[384]`, scaled to length 1. This happens once, at startup. The question goes through the _same_ model later. Arrays from two different models have nothing to do with each other, even when their lengths match.
+**2. Ask.** The question goes through the _same_ model. Vectors from two different models have nothing to do with each other, even when their lengths match.
 
-**3. Search.** With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. Scoring all 13 chunks takes $13 \times 384 = 4{,}992$ multiplications. A <Term id="vector-database">vector database</Term> does the same job for millions of arrays without looking at each one; <a href={lessonHref('m07_rag/l03_vector_search')}>vector search</a> shows how.
+**3. Search.** With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. Scoring all 13 chunks takes $13 \times 384 = 4{,}992$ multiplications. A <Term id="vector-database">vector database</Term> does the same job for millions of vectors without looking at each one; <a href={lessonHref('m07_rag/l03_vector_search')}>vector search</a> shows how.
 
-**4. Augment.** The text of the $k$ best chunks goes into the <Term id="prompt">prompt</Term>, above the question. The arrays do not: the chat model never sees them. With $k = 1$ the RAM question costs 120 input tokens and with $k = 3$ it costs 212. Pasting the whole runbook under a question costs about 700, and a real runbook is far longer than this one.
+**4. Augment.** The text of the $k$ best chunks goes into the <Term id="prompt">prompt</Term>, above the question. The vectors do not: the chat model never sees them. With $k = 1$ the RAM question costs 120 input tokens and with $k = 3$ it costs 212. Pasting the whole runbook under a question costs about 700, and a real runbook is far longer than this one.
 
 **5. Answer.** The system prompt tells the model to use only the excerpts and to admit when the answer is not there.
 
@@ -60,7 +60,7 @@ Compare the two embedders in the first piece. Counting equal words puts the righ
   The runbook, its service and the questions are invented for this lesson. The scores come from
   running the Java code below. The replies are scripted: the stand-in server answers when the
   sentence with the answer is in the prompt. Seven questions show the mechanism; they do not measure
-  it.
+  it. Token counts are an estimate, one per 4 characters, as in the previous lesson.
 </Callout>
 
 ## Code
@@ -120,9 +120,9 @@ The tests send the same question through both and check that the same excerpt re
   the other. The instruction to say "the runbook does not say" has to do that work.
 </Callout>
 
-- **Carrying a threshold from one library to another.** For the same two arrays with a cosine of 0.6, LangChain4j's in-memory store reports 0.8, because it maps $[-1, 1]$ to $[0, 1]$. Spring AI's reports 0.6. This lesson's tests check both.
-- **Changing the embedding model and keeping the stored arrays.** Old and new arrays do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
-- **Chunks longer than the model reads.** This one cuts its input at 256 tokens. The rest of a longer chunk is ignored without a warning.
+- **Carrying a threshold from one library to another.** For the same two vectors with a cosine of 0.6, LangChain4j's in-memory store reports 0.8, because it maps $[-1, 1]$ to $[0, 1]$. Spring AI's reports 0.6. This lesson's tests check both.
+- **Changing the embedding model and keeping the stored vectors.** Old and new vectors do not compare. If the lengths differ you get an exception; if they match you get nonsense without one. Embed everything again.
+- **Chunks longer than the model reads.** The jar used here cuts its input at 128 tokens, two of them special, although the model card says 256. A test in this lesson checks the limit. The rest of a longer chunk is ignored without a warning.
 - **Expecting embeddings to handle codes and names.** `LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <a href={lessonHref('m07_rag/l04_hybrid_and_rerank')}>hybrid search</a> combines both.
 
 ## Check yourself
@@ -150,14 +150,14 @@ The tests send the same question through both and check that the same excerpt re
   id="m14-l02-what-is-sent"
   question="Step the second piece to “Augment”. What does the chat model receive from the vector store?"
   options={[
-    'The array of the best chunk, so it can compare meanings itself',
-    'The array of the question and the text of the chunk',
+    'The vector of the best chunk, so it can compare meanings itself',
+    'The vector of the question and the text of the chunk',
     'Only the text of the best chunk, inside the prompt',
   ]}
   answer={2}
-  explain="The arrays exist to find the text. After the search they have done their job, and the request is the same kind of JSON as in the previous lesson."
+  explain="The vectors exist to find the text. After the search they have done their job, and the request is the same kind of JSON as in the previous lesson."
   explanations={[
-    'The two models do not share a vector space, and the request has no field for an array.',
+    'The two models do not share a vector space, and the request has no field for a vector.',
     'The question is sent as text too.',
     '',
   ]}
@@ -166,18 +166,18 @@ The tests send the same question through both and check that the same excerpt re
 <Quiz
   client:visible
   id="m14-l02-new-model"
-  question="You upgrade the embedding model. Its arrays also have 384 numbers. The app starts, no exception, and the answers get worse. What happened?"
+  question="You upgrade the embedding model. Its vectors also have 384 numbers. The app starts, no exception, and the answers get worse. What happened?"
   options={[
     'The new model is worse than the old one',
     'The stored chunks were embedded by the old model and the questions by the new one',
-    'The chat model needs the new arrays too',
+    'The chat model needs the new vectors too',
   ]}
   answer={1}
-  explain="Each model has its own directions. A dot product between arrays from two models is a number without meaning, and nothing in the types warns you. Embed all chunks again with the new model."
+  explain="Each model has its own directions. A dot product between vectors from two models is a number without meaning, and nothing in the types warns you. Embed all chunks again with the new model."
   explanations={[
-    'Possible, but check the stored arrays first: a mix of two models explains bad results from any model.',
+    'Possible, but check the stored vectors first: a mix of two models explains bad results from any model.',
     '',
-    'The chat model never sees an array, old or new.',
+    'The chat model never sees a vector, old or new.',
   ]}
 />
 
@@ -216,5 +216,5 @@ The tests send the same question through both and check that the same excerpt re
   same pipeline over a larger document, with answers recorded from a real model.
 - LangChain4j, [_RAG_](https://docs.langchain4j.dev/tutorials/rag/), documentation. Splitters, retrievers and the more advanced pipelines.
 - Spring, [_Retrieval Augmented Generation_](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html), Spring AI reference. The advisor used above and the modules it is made of.
-- sentence-transformers, [_all-MiniLM-L6-v2_](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), model card. What the embedding model was trained on, and its 256-token limit.
+- sentence-transformers, [_all-MiniLM-L6-v2_](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), model card. What the embedding model was trained on, and its default limit of 256 tokens.
 - Patrick Lewis et al., _Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks_ (2020), [arXiv:2005.11401](https://arxiv.org/abs/2005.11401). The paper that gave RAG its name.

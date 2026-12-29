@@ -108,7 +108,7 @@
     font-weight: 600;
   }
   .count {
-    color: var(--c-token);
+    color: var(--text);
   }
   .vocab {
     color: var(--text-3);
