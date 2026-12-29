@@ -52,7 +52,7 @@ changes. After changing the embedding model, delete that folder.
 
 ## Expected output
 
-`--demo` prints this, with the full path of the folder in the first line:
+`--demo` prints this, with the full path of the folder in the first line (the first run says "Indexed"):
 
 ```text
 Loaded 118 chunks from 24 files in lessons/m07_rag/l01_rag_from_scratch/corpus
