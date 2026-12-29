@@ -32,10 +32,10 @@ class McpError(Exception):
 class McpClient:
     """Speaks MCP 2026-07-28 to one server over its stdin and stdout."""
 
-    def __init__(self, command: list[str] = SERVER_COMMAND) -> None:
+    def __init__(self, command: list[str] = SERVER_COMMAND, *, stderr: int | None = None) -> None:
         # The server is a child process. Its stdin and stdout are the whole connection.
         self.process = subprocess.Popen(
-            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=stderr, text=True
         )
         self.next_id = 0
         self.log: list[dict[str, Any]] = []  # every message, in order, for the page
@@ -69,6 +69,13 @@ class McpClient:
             self.log.append({"direction": "response", "message": reply})
             if reply.get("id") == message["id"]:
                 return reply
+
+    def notify(self, method: str, params: dict[str, Any] | None = None) -> None:
+        """Send a notification: a message with no id, which never gets a reply."""
+        message = {"jsonrpc": "2.0", "method": method, "params": params or {}}
+        self.log.append({"direction": "request", "message": message})
+        self.process.stdin.write(json.dumps(message) + "\n")
+        self.process.stdin.flush()
 
     def discover(self) -> dict[str, Any]:
         return self.request("server/discover")

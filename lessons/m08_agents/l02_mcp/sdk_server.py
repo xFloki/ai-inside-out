@@ -10,6 +10,7 @@ handshake-based protocol revisions. The messages on the wire are the same kind.
 from __future__ import annotations
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 
 from lessons.m08_agents.l02_mcp import shop
 
@@ -20,9 +21,24 @@ server = MCPServer(
     instructions="Prices and orders of the Corner Bike Shop. Amounts are in euros.",
 )
 
-# A decorator registers a plain function. Its signature becomes the tool's inputSchema.
-server.tool()(shop.get_price)
-server.tool()(shop.monthly_revenue)
+
+# A decorator registers a function. Its signature and docstring become the tool's schema.
+@server.tool()
+def get_price(product: str) -> dict:
+    """Look up the current price of one product, in euros."""
+    try:
+        return shop.get_price(product)
+    except ValueError as error:
+        raise ToolError(str(error)) from error  # an expected failure: the model may read it
+
+
+@server.tool()
+def monthly_revenue(month: str) -> dict:
+    """Add up the value of every order in one month (march or april), in euros."""
+    try:
+        return shop.monthly_revenue(month)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
 
 
 @server.resource("shop://notes.md", mime_type="text/markdown")
