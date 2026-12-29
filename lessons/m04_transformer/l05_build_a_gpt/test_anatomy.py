@@ -9,6 +9,7 @@ from lessons.m04_transformer.l05_build_a_gpt.anatomy import (
     readout_scores,
     report,
     stop_labels,
+    switch_off,
 )
 from lessons.m04_transformer.l05_build_a_gpt.export import LESSON
 from lessons.m04_transformer.l05_build_a_gpt.inference import forward, load_exported
@@ -85,6 +86,25 @@ def test_the_trained_model_has_a_previous_character_head_and_a_line_break_head()
     accuracies = [stop["accuracy"] for stop in anatomy["stops"]]
     assert accuracies[0] < 0.15
     assert accuracies[-1] > 0.5
+
+
+def test_a_part_that_is_switched_off_writes_the_same_vector_everywhere():
+    params, info = load_exported("final")
+    window = encode(info["vocab"], PASSAGE)[:32]
+    average = np.linspace(-1, 1, info["config"]["d_model"])
+    trace = forward(switch_off(params, 0, "attn", average), window, info["config"]["n_head"])
+    written = trace["layers"][0]["after_attn"] - trace["embedding"]
+    np.testing.assert_allclose(written, np.tile(average, (32, 1)), atol=1e-5)
+
+
+def test_the_model_needs_the_attention_of_block_1():
+    """The early guess gains only 3 points there, and still the model loses most without it."""
+    anatomy = read_json(LESSON, "anatomy")
+    stops = {stop["label"]: stop["accuracy"] for stop in anatomy["stops"]}
+    without = {part["label"]: part["accuracy"] for part in anatomy["without"]}
+    assert stops["block 1 attention"] - stops["embedding"] < 0.04
+    assert without["block 1 attention"] < 0.3 < 0.5 < stops["block 4 MLP"]
+    assert all(without[f"block {i} attention"] > 0.5 for i in (2, 3, 4))
 
 
 def test_measure_finds_the_same_heads_on_another_text():
