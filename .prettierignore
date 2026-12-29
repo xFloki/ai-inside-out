@@ -7,3 +7,4 @@ pnpm-lock.yaml
 uv.lock
 docs/PLAN.md
 *.mdx
+README.md

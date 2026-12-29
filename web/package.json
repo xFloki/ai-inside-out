@@ -7,10 +7,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro check && svelte-check --tsconfig ./tsconfig.json --threshold error",
     "test": "vitest run",
     "verify": "node scripts/verify.mjs",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "format": "prettier --write . --log-level warn",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -37,6 +39,7 @@
     "@types/d3-interpolate": "^3.0.4",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
+    "@types/node": "^26.6.12",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",

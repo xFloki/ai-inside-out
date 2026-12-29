@@ -1,19 +1,282 @@
 # AI Inside Out
 
-Learn AI by opening it up: embeddings, transformers, RAG, agents and more, with runnable code
-written from scratch, clear explanations and interactive pieces that show what happens inside.
+**Learn how AI works by opening it up.** Every concept comes three ways: an interactive piece
+that shows what happens inside, a clear technical explanation, and small runnable code written
+from scratch. From a single neuron to transformers, RAG and agents.
 
-> **Work in progress.** The course is being built right now. The course map, GIFs and a quick
-> start land here as lessons are finished. Until then, see [docs/PLAN.md](docs/PLAN.md).
+<!-- gallery:start -->
+_Captured animations of the interactive pieces appear here as lessons are finished._
+<!-- gallery:end -->
+
+## What is in here
+
+| | Where | What it is |
+| --- | --- | --- |
+| **The site** | [`web/`](web/) | The main way to learn. One page per lesson: you play with the piece first, then read how it works. Static, runs anywhere. |
+| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. It also produces every number the site shows. |
+| **The READMEs** | next to each lesson | A technical summary, how to run it, and what to expect. |
+
+Three rules shape every lesson:
+
+1. **Play first.** The interactive piece comes before the theory.
+2. **Real numbers.** What a page shows was computed by code in this repository: a model that ran,
+   an export script you can rerun. Anything drawn by hand for clarity says "illustrative".
+3. **From scratch, then for real.** First the smallest implementation that shows the mechanism,
+   then the same thing with the libraries people use.
 
 ## Quick start
 
+You need [Node](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
+No GPU and no API key.
+
 ```bash
-pnpm run setup     # Node 22+, pnpm 10+, uv: installs the site and the Python environment
-pnpm dev           # the interactive site
-uv run pytest      # the tests behind every lesson
+git clone https://github.com/xFloki/ai-inside-out.git
+cd ai-inside-out
+pnpm run setup      # site dependencies and the Python environment (includes PyTorch: a few GB)
+
+pnpm dev            # the interactive site at http://localhost:4321/ai-inside-out/
+uv run pytest       # the tests behind every lesson
 ```
+
+Run the code of any lesson directly:
+
+```bash
+uv run python -m lessons.m02_neural_networks.l03_backprop.export   # regenerate what its page shows
+uv run pytest lessons/m02_neural_networks/l03_backprop             # its tests
+```
+
+Lessons that talk to a language model work out of the box with a scripted model, and with a small
+open model on your CPU when you set `AIO_LLM=local`. Ollama, any OpenAI-compatible server and the
+Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.py)).
+
+## The course
+
+<!-- stats:start -->
+**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 15 have runnable code and tests. Lessons not built yet are listed as planned.
+<!-- stats:end -->
+
+<!-- course-map:start -->
+● built  ◐ in progress  ○ planned  ★ has a star piece (captured as an animation)
+
+<details>
+<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(0/2)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ◐ | A map of AI | How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents. | planned | [code](lessons/m00_start_here/l01_map_of_ai/) |
+| ◐ | ★ The math you need | Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions. | planned | [code](lessons/m00_start_here/l02_math_you_need/) |
+
+</details>
+
+<details>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(0/4)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ◐ | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | draft | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
+| ◐ | Classification | Logistic regression, decision boundaries and cross-entropy. | planned | [code](lessons/m01_learning_from_data/l02_classification/) |
+| ◐ | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | planned | [code](lessons/m01_learning_from_data/l03_generalization/) |
+| ○ | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>2. Neural networks</b> · From one neuron to networks that see and remember. <sub>(0/6)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ◐ | The neuron | A weighted sum plus an activation, and why non-linearity matters. | planned | [code](lessons/m02_neural_networks/l01_neuron/) |
+| ◐ | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | planned | [code](lessons/m02_neural_networks/l02_mlp/) |
+| ◐ | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | planned | [code](lessons/m02_neural_networks/l03_backprop/) |
+| ○ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | planned |
+| ○ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | planned |
+| ○ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>3. Text to numbers</b> · Tokens and embeddings: how language becomes vectors. <sub>(0/4)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ◐ | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | planned | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
+| ◐ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
+| ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
+| ○ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(0/7)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ◐ | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | planned | [code](lessons/m04_transformer/l01_attention_intuition/) |
+| ◐ | ★ Self-attention | The full computation, masking and multiple heads. | planned | [code](lessons/m04_transformer/l02_self_attention/) |
+| ◐ | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | planned | [code](lessons/m04_transformer/l03_position/) |
+| ◐ | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | planned | [code](lessons/m04_transformer/l04_transformer_block/) |
+| ○ | ★ Build a GPT | The whole model end to end, and what training changes. | planned | planned |
+| ○ | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | planned | planned |
+| ○ | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(0/8)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | Pretraining | Data, the next-token objective, scale and compute. | planned | planned |
+| ○ | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | planned | planned |
+| ○ | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | planned | planned |
+| ○ | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | planned | planned |
+| ○ | Reasoning | Chain of thought, reasoning models and test-time compute. | planned | planned |
+| ○ | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | planned | planned |
+| ○ | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | planned | planned |
+| ○ | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(0/4)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | planned | planned |
+| ○ | ★ Structured output | JSON schemas and constrained decoding. | planned | planned |
+| ○ | ★ Context engineering | The context window as a budget: caching, compaction and cost. | planned | planned |
+| ○ | Tool use | Function calling as a loop of structured messages. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(0/6)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | ★ RAG from scratch | Chunk, embed, retrieve, generate. | planned | planned |
+| ○ | Chunking | Size, overlap and structure-aware splitting. | planned | planned |
+| ○ | ★ Vector search | Brute force, IVF, HNSW and product quantization. | planned | planned |
+| ○ | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | planned | planned |
+| ○ | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | planned | planned |
+| ○ | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(0/7)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | ★ The agent loop | An agent is a model, tools and a loop. | planned | planned |
+| ○ | ★ Model Context Protocol | The Model Context Protocol: servers, clients, tools and resources. | planned | planned |
+| ○ | Memory | Short and long-term memory, memory files and compaction. | planned | planned |
+| ○ | Agent patterns | Workflows versus agents: chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. | planned | planned |
+| ○ | Multi-agent systems | Subagents, orchestration and agent-to-agent protocols; when they help and when they hurt. | planned | planned |
+| ○ | Coding agents and computer use | Coding agents, computer use and skills. | planned | planned |
+| ○ | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(0/7)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | ★ Autoencoders and VAEs | Latent spaces. | planned | planned |
+| ○ | GANs | Generator versus discriminator, and why training is unstable. | planned | planned |
+| ○ | ★ Diffusion | Add noise, then learn to remove it. | planned | planned |
+| ○ | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | planned | planned |
+| ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
+| ○ | Audio | Spectrograms, speech recognition (Whisper) and speech synthesis. | planned | planned |
+| ○ | Video and world models | Video generation and world models, at overview level. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(0/3)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | ★ Q-learning | States, actions, rewards and exploration. | planned | planned |
+| ○ | Policy gradients | REINFORCE and actor-critic. | planned | planned |
+| ○ | Search and self-play | MCTS and self-play, from AlphaGo to RL for language models. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(0/3)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | State-space models and hybrids | State-space models (Mamba), linear-attention hybrids and recurrent revivals. | planned | planned |
+| ○ | ★ Text diffusion | Generating text by iterative unmasking. | planned | planned |
+| ○ | A tour of the frontier | Small recursive reasoning models, JEPA and graph neural networks: what each one bets on. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(0/4)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | Serving | Latency, throughput, batching, streaming and cost. | planned | planned |
+| ○ | Observability and guardrails | Tracing, production evals and guardrails. | planned | planned |
+| ○ | Security | Jailbreaks, injection, poisoning and privacy. | planned | planned |
+| ○ | Limits and safety | Bias, limits, and alignment and safety as open problems. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(0/4)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | Chat with your documents | A local RAG app, end to end. | planned | planned |
+| ○ | A research agent | An agent with tools and MCP. | planned | planned |
+| ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
+| ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
+
+</details>
+<!-- course-map:end -->
+
+## How a lesson is built
+
+Every lesson has the same id everywhere, for example `m04_transformer/l05_build_a_gpt`, and the
+same anatomy: a hook with the piece, the idea in one sentence, intuition with small numbers, the
+mechanism step by step, the code, pitfalls, questions to check yourself, and where to go deeper.
+
+```
+lessons/m04_transformer/l05_build_a_gpt/      Python: model.py, export.py, test_*.py, README.md
+web/src/content/lessons/m04_transformer/…mdx  the page
+web/src/lessons/m04_transformer/…/            its interactive components
+web/public/data/m04_transformer/…/            the data it shows, written by export.py
+```
+
+The animations are not videos: each one is a scene whose picture is a function of time, so you can
+pause, step and scrub it on the site, and the GIFs here are captured from the same scenes.
+
+## Built by agents, held together by a harness
+
+This repository was written by AI coding agents working in parallel, and it is set up so that
+agents and people can keep extending it without it drifting apart:
+
+- [`AGENTS.md`](AGENTS.md): a one-screen map for agents, with nested rules in `lessons/` and `web/`.
+- [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md): the contract (layout, ownership, definition of done).
+- The **lesson doctor** ([`scripts/check-lessons.mjs`](scripts/check-lessons.mjs)): a structural
+  linter whose messages say how to fix what it finds.
+- One gate, `pnpm check`, run at commit, in CI, and by hand; a scaffolder (`pnpm new:lesson`) and a
+  reference lesson to copy; reviewer agents that rerun the code and look at the screenshots.
+
+Why each of these exists is written down in [`docs/decisions/`](docs/decisions/), starting with
+[how many agents produce one consistent codebase](docs/decisions/0006-consistency-harness.md).
+
+## Contributing
+
+Fixes, clearer explanations and new lessons are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+If something on a page is wrong or lost you, an issue that says where is already a contribution.
 
 ## License
 
-Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT).
+Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT). Models and
+datasets that lessons download keep their own licenses, named in each lesson's README.

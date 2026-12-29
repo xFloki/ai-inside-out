@@ -6,7 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-export const DIST = path.join(WEB_ROOT, 'dist');
+export const DIST = process.env.AIO_DIST
+  ? path.resolve(process.env.AIO_DIST)
+  : path.join(WEB_ROOT, 'dist');
 export const BASE = (process.env.BASE_PATH ?? '/ai-inside-out').replace(/\/+$/, '');
 
 const TYPES = {
@@ -27,38 +29,70 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-/** Starts the server on a free port. Returns { url, close }, where url includes the base path. */
-export function serveDist({ port = 0 } = {}) {
-  if (!fs.existsSync(path.join(DIST, 'index.html'))) {
-    throw new Error('web/dist is missing. Run the build first (pnpm build, or drop --no-build).');
+/**
+ * Starts the server on a free port. Returns { url, origin, dist, close }, where url includes the
+ * base path. `dist` overrides the folder to serve (default: AIO_DIST, or web/dist).
+ */
+export function serveDist({ port = 0, dist = DIST } = {}) {
+  const root = path.resolve(dist);
+  if (!fs.existsSync(path.join(root, 'index.html'))) {
+    throw new Error(
+      `${root} has no index.html. Run the build first (pnpm build, or drop --no-build).`,
+    );
   }
+  const sockets = new Set();
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
-    let pathname = decodeURIComponent(url.pathname);
-    if (BASE && !pathname.startsWith(BASE)) {
-      res.writeHead(404).end('Outside the base path');
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      res.writeHead(400).end('Bad path');
+      return;
+    }
+    if (BASE && pathname !== BASE && !pathname.startsWith(`${BASE}/`)) {
+      res.writeHead(404, { 'content-type': 'text/plain' }).end('Outside the base path');
       return;
     }
     pathname = pathname.slice(BASE.length) || '/';
-    let file = path.join(DIST, pathname);
-    if (!file.startsWith(DIST)) {
+    let file = path.join(root, pathname);
+    if (file !== root && !file.startsWith(root + path.sep)) {
       res.writeHead(403).end();
       return;
     }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory())
+      file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) {
       res.writeHead(404, { 'content-type': 'text/plain' }).end(`Not found: ${pathname}`);
       return;
     }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    res.writeHead(200, {
+      'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+      'cache-control': 'no-store',
+    });
+    fs.createReadStream(file)
+      .on('error', () => res.destroy())
+      .pipe(res);
   });
-  return new Promise((resolve) => {
+  server.on('connection', (socket) => {
+    sockets.add(socket);
+    socket.on('close', () => sockets.delete(socket));
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
     server.listen(port, '127.0.0.1', () => {
       const { port: actual } = server.address();
+      const origin = `http://127.0.0.1:${actual}`;
       resolve({
-        url: `http://127.0.0.1:${actual}${BASE}`,
-        close: () => new Promise((done) => server.close(done)),
+        url: `${origin}${BASE}`,
+        origin,
+        dist: root,
+        // Open keep-alive sockets would keep close() waiting, so drop them.
+        close: () =>
+          new Promise((done) => {
+            server.close(() => done());
+            for (const socket of sockets) socket.destroy();
+          }),
       });
     });
   });
