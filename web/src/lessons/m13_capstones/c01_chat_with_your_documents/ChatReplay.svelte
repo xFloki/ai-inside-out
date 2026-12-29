@@ -55,7 +55,7 @@
   id="chat-replay"
   title="One conversation, opened up"
   data="real"
-  prompt="Step through turn 1, then open turn 2: “Who is that?” cannot be searched as typed."
+  prompt="Step through turn 1, then open turn 2: “And in winter?” cannot be searched as typed."
   source="lessons/m13_capstones/c01_chat_with_your_documents/chat.py"
   onreset={reset}
 >
@@ -65,7 +65,7 @@
     <p class="status">Loading…</p>
   {:else}
     {@const conv = data}
-    <Scene timeline={tl} ready={data !== null}>
+    <Scene autoplay timeline={tl} ready={data !== null}>
       {#snippet children(timeline)}
         {@const step = timeline.step}
         <div class="replay">

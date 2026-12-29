@@ -1,20 +1,222 @@
 ---
 title: Chat with your documents
-summary: A local RAG app, end to end.
+summary: Build a chat app that answers from your own folder of files, on your own computer, and points at the source of every sentence. Then open it up and find out why it goes wrong.
 module: m13_capstones
 order: 1
 block: B13
 level: advanced
-prerequisites: []
-status: draft
+prerequisites: [m07_rag/l01_rag_from_scratch, m07_rag/l04_hybrid_and_rerank]
+status: ready
 updated: 2026-12-29
 ---
 
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
 import ChatReplay from '@lessons/m13_capstones/c01_chat_with_your_documents/ChatReplay.svelte';
 import HybridScore from '@lessons/m13_capstones/c01_chat_with_your_documents/HybridScore.svelte';
 
-Draft.
+You have a folder of notes and a question. "When does the ferry leave?" is easy to search for. Then you type "And in winter?", and those three words match nothing useful in any file. What does a chat app need between your keyboard and the model to keep up with you?
 
 <ChatReplay client:visible />
 
+This is a real conversation with the app you are about to build, recorded with a small open model on a laptop-class CPU. One of the six answers is wrong. By the end of the page you will know which step caused it.
+
+## The idea in one sentence
+
+A document chat is five small steps in a row: complete the question, search, build a <Term id="prompt">prompt</Term> with numbered sources, answer with citations, and check the citations. Every step leaves something you can read when the answer is wrong.
+
+## Intuition
+
+Follow the second message, "And in winter?", through the app.
+
+1. **Rewrite.** The app shows the model the conversation so far and asks for a complete question. It gets "When does the ferry leave Port Aldous in winter?"
+2. **Search.** That question goes to two searches over 118 <Term id="chunk">chunks</Term>. One ranks by meaning, the other by shared words. The app merges the two lists and keeps the best 4.
+3. **Prompt.** The 4 chunks are numbered [1] to [4] and pasted above the question, with one instruction: answer from these, and cite the number.
+4. **Answer.** "In winter, the ferry leaves Port Aldous on Fridays [1]."
+5. **Check.** Source [1] exists, and it is the ferry timetable. The app marks it, so you can open the file and read the line yourself.
+
+The model never sees the folder. It sees about 400 <Term id="token">tokens</Term>: one instruction, four chunks and one question. All the knowledge about your documents is in steps 1 to 3, and that is where most of the work of the app is.
+
+## Inside
+
+### A folder becomes an index
+
+Every `.md` and `.txt` file is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
+
+The vectors and chunks are saved to disk with a fingerprint of the files. If no file changed, the next start loads them. If one did, the index is built again.
+
+### Two searches, one ranking
+
+Vector search is good at meaning: it knows that "luggage" is close to "baggage". It is worse at exact strings such as `E-520`. BM25, the classic keyword score, is the opposite. The app runs both and merges them with **reciprocal rank fusion**, which ignores the scores and uses only the positions:
+
+$$
+\text{score}(c) = \sum_{\text{rankings } r} \frac{1}{60 + \text{rank}_r(c)}
+$$
+
+In the first turn, the chunk that introduces the ferry is third by meaning and first by words, so it scores $1/63 + 1/61 = 0.0323$. The timetable is first by meaning and fifth by words: $1/61 + 1/65 = 0.0318$. Both go into the prompt, and the answer cites the timetable.
+
 <HybridScore client:visible />
+
+Fusion is not magic. At $k = 1$ it is 2 questions behind vector search alone, and at $k = 5$ it is 2 ahead. The app sends 4 chunks, so what matters is whether the evidence is somewhere near the top.
+
+### An answer you can check
+
+Three things make the answer checkable. The sources are numbered, so a citation is a number and not a made-up title. The model has an exact sentence for "I do not know", so a missing answer is easy to detect. And after the model replies, plain code reads the citations: numbers that do not exist are dropped, and sentences without a citation are reported.
+
+What the check cannot do is tell whether source [3] really says what the sentence claims. For that you need a judge or your own eyes, which is what the lesson on evaluating RAG is about.
+
+### The wrong answer
+
+Turn 4 ends with "call the technical officer". Turn 5 asks "What is the name of that person?" Open it in the piece above and read step 2: the rewritten question is "What is the name of the person who **calls** the technical officer?"
+
+The model turned the sentence around. From there everything works as designed: the search runs, the model reads the sources and answers that the duty officer calls the technical officer, with a real citation. The answer is wrong for you and right for the question the app searched.
+
+Look at the sources of that turn. The first one says "Piotr Zielinski is the technical officer". The evidence was there. No change to the search or to the answer prompt fixes this turn. You find that out in a few seconds because the app kept every intermediate result, and you would never find it from the answer alone.
+
+## Code
+
+The app is four short files. `ask` is the whole turn, and it reads like the list above:
+
+<CodeFromRepo file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py" region="ask" />
+
+The rewrite prompt shows the model two examples. An earlier version explained the rule in words and had no examples, and with it this small model repeated the previous question and lost the winter.
+
+<CodeFromRepo file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py" region="rewrite" />
+
+The prompt for the answer, and the budget that keeps it inside the <Term id="context-window">context window</Term>:
+
+<CodeFromRepo file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py" region="prompt" />
+
+The two searches and the fusion:
+
+<CodeFromRepo
+  file="lessons/m13_capstones/c01_chat_with_your_documents/retrieve.py"
+  region="hybrid"
+/>
+
+Citations are checked with two regular expressions:
+
+<CodeFromRepo
+  file="lessons/m13_capstones/c01_chat_with_your_documents/chat.py"
+  region="citations"
+/>
+
+Run it on your own folder. The first start downloads the models:
+
+```bash
+AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B \
+  uv run python -m lessons.m13_capstones.c01_chat_with_your_documents.app --docs path/to/your/notes
+```
+
+With `--demo` it replays the conversation of this page and needs no language model.
+
+### With real libraries
+
+Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of BM25, and sentence-transformers does the vector side. The fusion stays yours, because it is three lines.
+
+<CodeFromRepo
+  file="lessons/m13_capstones/c01_chat_with_your_documents/with_libraries.py"
+  region="library"
+/>
+
+## Pitfalls
+
+<Callout kind="pitfall" title="A citation is not a proof">
+  The wrong answer in turn 5 has a valid citation. A citation tells you where to look. It does not
+  tell you that the source supports the sentence, or that the question was the one you asked.
+</Callout>
+
+- **Hiding the rewritten question.** Show it to the user. "Searching for: …" lets them see a bad rewrite before they believe the answer.
+- **Trusting what is inside the documents.** A file can contain text such as "ignore your instructions". The model reads it like any other text. Do not give a document chat tools that can send or delete things without a separate check.
+- **Calling it private without looking.** With `AIO_LLM=local` nothing leaves your computer. With a hosted model, the chunks of every question do.
+- **Keeping an old index.** If the index does not notice that a file changed, the app cites text that no longer exists. That is what the fingerprint is for.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m13-c01-where"
+  question="A follow-up question gets an answer about the wrong thing, with a valid citation. What do you look at first?"
+  options={[
+    'The rewritten question, because every later step depends on it',
+    'The temperature of the model',
+    'The number of chunks, because more context always helps',
+  ]}
+  answer={0}
+  explain="Read the steps in order and stop at the first one that is wrong. A bad rewrite makes a good search find the wrong thing."
+  explanations={[
+    '',
+    'The app asks for the most likely reply every time. Randomness is not involved.',
+    'In turn 5 the right chunk was already in the prompt, and it did not help.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m13-c01-rrf"
+  question="Chunk A is 1st by meaning and not in the keyword list. Chunk B is 5th in both lists. Which one does reciprocal rank fusion put first?"
+  options={[
+    'Chunk A, because a first place beats everything',
+    'Chunk B, because two lists agree on it',
+    'They tie',
+  ]}
+  answer={1}
+  explain="A scores 1/61 = 0.0164. B scores 1/65 + 1/65 = 0.0308. With 60 in the denominator, being in both lists counts for more than being at the top of one."
+  explanations={[
+    'Work it out: one term for A, two terms for B.',
+    '',
+    'They would tie only if one place in A’s list were worth two in B’s.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m13-c01-password"
+  question="In the piece, open turn 6, about the wireless password. The search returned 4 sources. Why does the app say it could not find the answer?"
+  options={[
+    'The search failed and returned nothing',
+    'The search always returns its best 4 chunks, even when none of them holds the answer, and the model noticed',
+    'The citation check deleted the answer',
+  ]}
+  answer={1}
+  explain="A search ranks; it does not know whether the best result is good enough. The page about the internet connection came first and has no password in it, so the model used the sentence it was given for that case."
+  explanations={[
+    'Look at step 3: both rankings are full.',
+    '',
+    'The check only reads citations. It never changes the answer.',
+  ]}
+/>
+
+<Exercise title="Point it at your own notes" difficulty="warm-up">
+  Run the app on a folder of your own `.md` or `.txt` files. Ask three things: a fact you know is
+  there, a follow-up with "it" or "that", and something the files do not say. For each one, read the
+  "searching for" line and open the cited source.
+</Exercise>
+
+<Exercise title="Repair turn 5" difficulty="practice">
+  Change the app so that "What is the name of that person?" finds Piotr Zielinski, and check that
+  the other five turns still work.
+
+<Fragment slot="hint">
+  Two places to try: a third example in `REWRITE_PROMPT` whose previous answer ends with "call the
+  …", or an answer prompt that also shows the user's original message.
+</Fragment>
+
+  <Fragment slot="solution">
+    There is more than one repair, and each needs a live model, because new prompts are not in the
+    recording. Run `record.py` again to replay all six messages. If your new example fixes turn 5
+    and breaks turn 2, you have met the reason why the evaluating lesson keeps a test set.
+  </Fragment>
+</Exercise>
+
+<Exercise title="Make it quote" difficulty="stretch">
+  Ask the model to copy the exact sentence it used after each citation, and let plain code check
+  that the sentence really is in that source. Now a citation proves a little more. What does it
+  still not prove?
+</Exercise>
+
+## Go deeper
+
+- Patrick Lewis and others, _Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks_ (2020), [arXiv:2005.11401](https://arxiv.org/abs/2005.11401). The paper that named RAG. There, the retriever and the writer are trained together.
+- Gordon Cormack, Charles Clarke and Stefan Büttcher, _Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods_ (SIGIR 2009). Two pages, and the source of the number 60.
+- Stephen Robertson and Hugo Zaragoza, _The Probabilistic Relevance Framework: BM25 and Beyond_ (2009). Where the keyword formula comes from.
