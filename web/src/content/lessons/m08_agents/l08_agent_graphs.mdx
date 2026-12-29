@@ -104,7 +104,7 @@ A node is a function. It may call a model, call a tool, or be three lines of ord
   <path class="ink-2" d="M222 55H244" />
   <path class="fill-ink" d="M244 50 252 55 244 60Z" />
   <text class="strong" x="256" y="59">
-    {'+ 1 key'}
+    {'1 key'}
   </text>
 </Sketch>
 
@@ -112,7 +112,7 @@ A node is a function. It may call a model, call a tool, or be three lines of ord
 
 <WalkStep title="An edge chooses who runs next">
 
-A plain edge always goes to the same node. A **conditional edge** is a function of the state: up to 50 euros go to `refund`, more goes to `approve`. That is a branch. An edge that points back is a loop: `check` returns the reply to `write` until the amount is in it, or until the third draft. The limit is part of the edge, because an arrow back with no limit can run forever.
+A plain edge always goes to the same node. A **conditional edge** is a function of the state: up to 50 euros go to `refund`, and a larger amount or a late order goes to `approve`. That is a branch. An edge that points back is a loop: `check` returns the reply to `write` until the amount is in it, or until the third draft. After that the run ends with the problem still written in the state, for the caller to see. The limit is part of the edge, because an arrow back with no limit can run forever.
 
 <Pipeline
   slot="visual"
