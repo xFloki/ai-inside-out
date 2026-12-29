@@ -93,7 +93,7 @@ def decision_line(w: np.ndarray, b: float) -> tuple[float, float] | None:
 def train_perceptron(
     X: np.ndarray, y: np.ndarray, *, lr: float = 1.0, max_epochs: int = 25
 ) -> tuple[np.ndarray, float, list[dict]]:
-    """Rosenblatt's perceptron rule: nudge the line toward every point it gets wrong.
+    """Rosenblatt's perceptron rule: push the sum at every wrong point the right way.
 
     X: (n, n_inputs)    y: (n,) of 0s and 1s
     Returns the weights, the bias and one history entry per pass over the data.
@@ -107,7 +107,7 @@ def train_perceptron(
         mistakes = 0
         for x_i, y_i in zip(X, y):
             error = y_i - neuron(x_i, w, b, step)  # 0 if right, +1 or -1 if wrong
-            w = w + lr * error * x_i  # move the line toward (or away from) x_i
+            w = w + lr * error * x_i  # up if it said 0, down if it said 1
             b = b + lr * error
             mistakes += int(error != 0)
         history.append({"epoch": epoch, "w": w.copy(), "b": b, "mistakes": mistakes})
