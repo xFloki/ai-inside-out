@@ -4,6 +4,7 @@
 //   node scripts/check-lessons.mjs                       every lesson that has any file
 //   node scripts/check-lessons.mjs <lessonId> [...]      only those lessons
 //   node scripts/check-lessons.mjs --block B04           also: this branch only changed B04's paths
+//   node scripts/check-lessons.mjs --files <path> [...]  the lessons those files belong to (commit hook)
 //   node scripts/check-lessons.mjs --rules               list every rule
 //
 // Options: --base <git ref>   what --block compares against (default: the trunk)
@@ -12,7 +13,7 @@
 //
 // Every finding names the file, the rule and how to fix it. Errors fail the run; warnings do not.
 // A line can opt out of one rule with a reason, and reviewers read those reasons:
-//     // doctor-allow raw-colour: canvas gradient stops need numeric values
+//     // doctor-allow raw-color: canvas gradient stops need numeric values
 // Rules are documented in docs/CONVENTIONS.md; change both together.
 
 import { execFileSync } from 'node:child_process';
@@ -88,6 +89,57 @@ const STDLIB_SHADOWS = new Set(
   ),
 );
 
+// American spelling, so prose matches identifiers and papers (`tokenizer`, `normalize`, `color`).
+const BRITISH_STEMS =
+  `tokenis normalis regularis quantis optimis generalis visualis initialis parallelis
+  vectoris summaris memoris minimis maximis organis recognis standardis specialis randomis penalis
+  linearis discretis factoris categoris characteris realis utilis customis serialis synchronis
+  prioritis binaris diagonalis orthogonalis marginalis`.split(/\s+/);
+const BRITISH_WORDS = {
+  colour: 'color',
+  colours: 'colors',
+  coloured: 'colored',
+  behaviour: 'behavior',
+  behaviours: 'behaviors',
+  neighbour: 'neighbor',
+  neighbours: 'neighbors',
+  neighbouring: 'neighboring',
+  neighbourhood: 'neighborhood',
+  favour: 'favor',
+  favourite: 'favorite',
+  centre: 'center',
+  centres: 'centers',
+  centred: 'centered',
+  labelled: 'labeled',
+  labelling: 'labeling',
+  modelling: 'modeling',
+  modelled: 'modeled',
+  maths: 'math',
+  grey: 'gray',
+  licence: 'license',
+  analyse: 'analyze',
+  analysed: 'analyzed',
+  analysing: 'analyzing',
+  emphasise: 'emphasize',
+  emphasised: 'emphasized',
+  artefact: 'artifact',
+  artefacts: 'artifacts',
+  catalogue: 'catalog',
+  whilst: 'while',
+  learnt: 'learned',
+  travelling: 'traveling',
+  cancelled: 'canceled',
+  programme: 'program',
+  defence: 'defense',
+  fulfil: 'fulfill',
+};
+const SPELLING = new RegExp(
+  `\\b(?:(${BRITISH_STEMS.join('|')})(e|ed|es|er|ers|ing|ation|ations|able)|(${Object.keys(BRITISH_WORDS).join('|')}))\\b`,
+  'gi',
+);
+const HYPE =
+  /\b(revolutionary|game-?chang(?:er|ing)|mind-?blowing|magical(?:ly)?|obviously|trivially|seamless(?:ly)?|supercharge[sd]?|unleash(?:es|ed)?|cutting-edge|blazing(?:ly)?|delve[sd]?|effortless(?:ly)?)\b/gi;
+
 const RULES = {
   'curriculum-sync':
     'curriculum.json and web/src/data/curriculum.ts list the same lessons and blocks',
@@ -108,7 +160,7 @@ const RULES = {
   'word-count': `a finished page has ${WORDS_MIN} to ${WORDS_MAX} words of prose`,
   'lesson-links': 'lesson ids mentioned on a page exist, and links go to pages that are built',
   'page-python': 'a finished page has its Python folder, tests and README',
-  'raw-colour': 'lesson components use design tokens, never raw colour values',
+  'raw-color': 'lesson components use design tokens, never raw color values',
   'unknown-token': 'every var(--token) used by a lesson exists in the design tokens',
   'base-path': 'links, assets and fetches go through the base-path helpers',
   'cross-imports': 'lesson web code imports only itself, its module _shared, the kit and lib/core',
@@ -116,19 +168,23 @@ const RULES = {
   'remote-url': 'lesson code loads nothing from other hosts at runtime',
   'wall-clock': 'scenes are a function of time or step, not of timers',
   'scaffold-todo': 'no TODO(scaffold) placeholders are left in a finished lesson',
+  spelling: 'prose uses American spelling, like the code and the papers (tokenization, color)',
+  voice: 'prose avoids hype words, exclamation marks and emoji (docs/WRITING.md)',
   ownership: 'the branch only changed files its block owns',
 };
 
 // ------------------------------------------------------------------------- set-up
 
 const argv = process.argv.slice(2);
-const options = { lessons: [], block: null, base: null, root: null, quiet: false };
+const options = { lessons: [], block: null, base: null, root: null, quiet: false, files: null };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--block') options.block = argv[++i];
   else if (a === '--base') options.base = argv[++i];
   else if (a === '--root') options.root = argv[++i];
   else if (a === '--quiet') options.quiet = true;
+  else if (a === '--files')
+    ((options.files = argv.slice(i + 1).filter((f) => !f.startsWith('-'))), (i = argv.length));
   else if (a === '--rules') {
     for (const [rule, text] of Object.entries(RULES)) console.log(`${rule.padEnd(18)} ${text}`);
     process.exit(0);
@@ -194,6 +250,21 @@ for (const module of curriculum.modules) {
     lessonsById.set(lesson.id, { ...lesson, moduleId: module.id });
 }
 const courseOrder = [...lessonsById.keys()];
+
+if (options.files) {
+  // Map file paths to the lessons they belong to; files outside any lesson are ignored.
+  const ids = new Set();
+  for (const file of options.files) {
+    const relative = path.relative(ROOT, path.resolve(file)).split(path.sep).join('/');
+    const match =
+      /^(?:lessons|web\/src\/content\/lessons|web\/src\/lessons|web\/public\/(?:data|media))\/(m\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+)(?:[./]|$)/.exec(
+        relative,
+      );
+    if (match) ids.add(match[1]);
+  }
+  if (ids.size === 0) process.exit(0);
+  options.lessons = [...ids].sort();
+}
 
 for (const id of options.lessons) {
   if (!LESSON_ID.test(id))
@@ -307,7 +378,7 @@ function statusOf(id) {
 }
 const isFinished = (id) => ['ready', 'reviewed'].includes(statusOf(id));
 
-/** MDX body with code fences, maths, imports, JSX tags and expressions blanked out (line count kept). */
+/** MDX body with code fences, math, imports, JSX tags and expressions blanked out (line count kept). */
 function proseOf(body) {
   const blank = (s) => s.replace(/[^\n]/g, ' ');
   return body
@@ -343,6 +414,80 @@ function checkScaffoldTodos(id, file, text) {
     `${count} still here (line${lines.length === 1 ? '' : 's'} ${lines.join(', ')}).`,
     'Replace each one with real content. The scaffolder leaves these markers so that nothing generic ships; a lesson cannot be marked ready while one remains.',
   );
+}
+
+/** Markdown with code fences, inline code, HTML comments and link targets blanked out. */
+function plainProse(text) {
+  const blank = (m) => m.replace(/[^\n]/g, ' ');
+  return text
+    .replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, blank)
+    .replace(/<!--[\s\S]*?-->/g, blank)
+    .replace(/`[^`\n]*`/g, blank)
+    .replace(/\]\([^)\n]*\)/g, blank)
+    .replace(/https?:\/\/\S+/g, blank);
+}
+
+/** Spelling and voice checks on prose that has already had code and markup blanked out. */
+function checkProse(id, file, prose, firstLine = 1) {
+  const finished = isFinished(id);
+  const misspelled = new Map();
+  scan(prose, SPELLING, 'spelling', (match, line) => {
+    const word = match[0];
+    const american = match[3]
+      ? BRITISH_WORDS[match[3].toLowerCase()]
+      : `${match[1].slice(0, -1)}z${match[2]}`;
+    if (!misspelled.has(word.toLowerCase()))
+      misspelled.set(word.toLowerCase(), { word, american, line: firstLine + line - 1 });
+  });
+  if (misspelled.size) {
+    const list = [...misspelled.values()]
+      .map(({ word, american, line }) => `${word} → ${american} (line ${line})`)
+      .join(', ');
+    (finished ? error : warn)(
+      'spelling',
+      id,
+      file,
+      [...misspelled.values()][0].line,
+      `British spelling: ${list}.`,
+      'The course uses American spelling everywhere, so prose matches identifiers and papers (tokenizer, normalize, color). See docs/WRITING.md.',
+    );
+  }
+  scan(prose, HYPE, 'voice', (match, line) => {
+    warn(
+      'voice',
+      id,
+      file,
+      firstLine + line - 1,
+      `Hype word "${match[0]}".`,
+      'Say what it does, with a number if you have one. See "Voice" in docs/WRITING.md.',
+    );
+  });
+  const shouts = [];
+  scan(prose, /[\p{L}\p{N})]!(?=\s|$)/gmu, 'voice', (match, line) =>
+    shouts.push(firstLine + line - 1),
+  );
+  if (shouts.length)
+    warn(
+      'voice',
+      id,
+      file,
+      shouts[0],
+      `Exclamation mark${shouts.length === 1 ? '' : 's'} in prose (line${shouts.length === 1 ? '' : 's'} ${shouts.join(', ')}).`,
+      'The course voice is calm and direct. Use a full stop.',
+    );
+  const emoji = [];
+  scan(prose, /\p{Extended_Pictographic}\uFE0F?/gu, 'voice', (match, line) => {
+    if (!/[©®™↔↗↘✓✗★☆]/u.test(match[0])) emoji.push(firstLine + line - 1);
+  });
+  if (emoji.length)
+    warn(
+      'voice',
+      id,
+      file,
+      emoji[0],
+      `Emoji in prose (line${emoji.length === 1 ? '' : 's'} ${[...new Set(emoji)].join(', ')}).`,
+      'Remove them. Meaning is carried by words and by the data palette.',
+    );
 }
 
 // -------------------------------------------------------------------- global rules
@@ -570,6 +715,7 @@ function checkPython(id, lesson) {
         `Link to https://xfloki.github.io/ai-inside-out${urlPath} near the top.`,
       );
     checkScaffoldTodos(id, file, text);
+    checkProse(id, file, plainProse(text));
     // Images in the README must exist (GitHub would show a broken image).
     for (const match of text
       .replace(/<!--[\s\S]*?-->/g, (s) => s.replace(/[^\n]/g, ' '))
@@ -1082,6 +1228,9 @@ function checkPage(id, lesson) {
     }
   }
 
+  // --- spelling and voice
+  checkProse(id, file, prose, bodyLine);
+
   // --- word count
   const words = countWords(body);
   if (words < WORDS_MIN || words > WORDS_MAX) {
@@ -1230,9 +1379,9 @@ function designTokens() {
   return tokenCache || null;
 }
 
-const COLOUR_PROPERTY =
+const COLOR_PROPERTY =
   '(?:color|fill|stroke|background|background-color|border|border-[a-z-]+|outline|outline-color|stop-color|flood-color|caret-color|accent-color|text-decoration-color|box-shadow|text-shadow)';
-const COLOUR_NAMES =
+const COLOR_NAMES =
   '(?:white|black|red|green|blue|yellow|orange|purple|pink|gr[ae]y|cyan|magenta|teal|navy|lime|maroon|olive|silver|gold|crimson|tomato|coral|salmon|violet|indigo|turquoise|steelblue|dodgerblue|hotpink|limegreen|orangered|royalblue|skyblue|slategr[ae]y|lightgr[ae]y|darkgr[ae]y|dimgr[ae]y|whitesmoke)';
 
 function checkComponents(id, files, { shared = false } = {}) {
@@ -1242,50 +1391,43 @@ function checkComponents(id, files, { shared = false } = {}) {
     const isTest = /\.(test|spec)\.[a-z]+$/.test(file);
     const text = read(file);
 
-    // raw colours
-    const colourFix =
+    // raw colors
+    const colorFix =
       'Lesson components use design tokens only: var(--c-token | --c-vector | --c-attention | --c-param | --c-grad | --c-prob | --c-tool) for data, and the surface tokens for everything else. For a tint, use color-mix(in oklab, var(--c-vector) 30%, transparent). For canvas, read the token with the kit helper. See docs/DESIGN.md.';
     if (!isTest) {
       scan(
         text,
         /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b(?![\w-])/g,
-        'raw-colour',
+        'raw-color',
         (match, line) => {
           const lineText = text.split('\n')[line - 1];
-          // "#abc" inside a URL fragment or an id selector is not a colour.
+          // "#abc" inside a URL fragment or an id selector is not a color.
           if (
             new RegExp(
               `(?:href|xlink:href|url\\(|getElementById|querySelector(?:All)?)[^\\n]*${match[0]}`,
             ).test(lineText)
           )
             return;
-          error('raw-colour', id, file, line, `Raw colour ${match[0]}.`, colourFix);
+          error('raw-color', id, file, line, `Raw color ${match[0]}.`, colorFix);
         },
       );
       scan(
         text,
         /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(\s*[-\d.]/g,
-        'raw-colour',
+        'raw-color',
         (match, line) => {
-          error(
-            'raw-colour',
-            id,
-            file,
-            line,
-            `Raw colour function ${match[0].trim()}…).`,
-            colourFix,
-          );
+          error('raw-color', id, file, line, `Raw color function ${match[0].trim()}…).`, colorFix);
         },
       );
       scan(
         text,
         new RegExp(
-          `(?<![\\w-])${COLOUR_PROPERTY}\\s*[:=]\\s*["'\`]?\\s*${COLOUR_NAMES}\\b(?!\\s*[-(\\w])`,
+          `(?<![\\w-])${COLOR_PROPERTY}\\s*[:=]\\s*["'\`]?\\s*${COLOR_NAMES}\\b(?!\\s*[-(\\w])`,
           'gi',
         ),
-        'raw-colour',
+        'raw-color',
         (match, line) => {
-          error('raw-colour', id, file, line, `Named colour in "${match[0].trim()}".`, colourFix);
+          error('raw-color', id, file, line, `Named color in "${match[0].trim()}".`, colorFix);
         },
       );
     }
@@ -1611,7 +1753,7 @@ if (options.block) checkOwnership(options.block);
 
 // ---------------------------------------------------------------------------- output
 
-const colour =
+const color =
   process.stdout.isTTY || process.env.FORCE_COLOR
     ? (code, s) => `\x1b[${code}m${s}\x1b[0m`
     : (code, s) => s;
@@ -1626,16 +1768,16 @@ for (const finding of shown) {
   groups.get(key).push(finding);
 }
 for (const [group, items] of groups) {
-  console.log(`\n${colour(1, group)}`);
+  console.log(`\n${color(1, group)}`);
   const fixesShown = new Set();
   for (const f of items) {
     const where = f.file ? `${f.file}${f.line ? `:${f.line}` : ''}` : '';
-    const mark = f.severity === 'error' ? colour(31, '✖ error  ') : colour(33, '▲ warning');
-    console.log(`  ${mark} ${colour(2, `[${f.rule}]`)} ${where}`);
+    const mark = f.severity === 'error' ? color(31, '✖ error  ') : color(33, '▲ warning');
+    console.log(`  ${mark} ${color(2, `[${f.rule}]`)} ${where}`);
     console.log(`      ${f.message}`);
     const fixKey = `${f.rule}\n${f.fix}`;
-    if (f.fix && !fixesShown.has(fixKey)) console.log(`      ${colour(36, 'fix:')} ${f.fix}`);
-    else if (f.fix) console.log(`      ${colour(36, 'fix:')} same as above`);
+    if (f.fix && !fixesShown.has(fixKey)) console.log(`      ${color(36, 'fix:')} ${f.fix}`);
+    else if (f.fix) console.log(`      ${color(36, 'fix:')} same as above`);
     fixesShown.add(fixKey);
   }
 }
@@ -1643,10 +1785,10 @@ for (const [group, items] of groups) {
 const checked = `${targets.length} lesson${targets.length === 1 ? '' : 's'}`;
 if (errors.length) {
   console.log(
-    `\n${colour(31, `Lesson doctor: ${errors.length} error(s)`)}, ${warnings.length} warning(s) in ${checked}.`,
+    `\n${color(31, `Lesson doctor: ${errors.length} error(s)`)}, ${warnings.length} warning(s) in ${checked}.`,
   );
   process.exit(1);
 }
 console.log(
-  `\n${colour(32, 'Lesson doctor: no errors')}${warnings.length ? `, ${warnings.length} warning(s)` : ''} in ${checked}.`,
+  `\n${color(32, 'Lesson doctor: no errors')}${warnings.length ? `, ${warnings.length} warning(s)` : ''} in ${checked}.`,
 );

@@ -6,7 +6,7 @@ Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-2
 
 | Milestone                                                                           | State                                  |
 | ----------------------------------------------------------------------------------- | -------------------------------------- |
-| F0 skeleton, `pyproject.toml`, `lessons/common`, root scripts, licences, first docs | done                                   |
+| F0 skeleton, `pyproject.toml`, `lessons/common`, root scripts, licenses, first docs | done                                   |
 | H1 `AGENTS.md` set                                                                  | first version in F0                    |
 | H2 `docs/WRITING.md`, `CONTRIBUTING.md`                                             | pending                                |
 | H3 lesson doctor                                                                    | pending                                |
@@ -17,7 +17,7 @@ Branch: `claude/project-thread-dj56k0` (this is the trunk) · Updated: 2026-12-2
 
 ## Decisions taken without asking
 
-- **Git flow.** Sessions can only push to their own branch and alejandro never authorised pushing
+- **Git flow.** Sessions can only push to their own branch and alejandro never authorized pushing
   to `main`, so this branch is the trunk, the integrator merges the other branches into it, and
   `main` gets one pull request in the morning. `docs/PLAN.md` 5.3 was amended.
 - **`curriculum.json` at the root** is the machine-readable course map (lesson id, title, block,

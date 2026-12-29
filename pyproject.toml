@@ -55,8 +55,8 @@ extend-exclude = ["web", "node_modules", ".cache"]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "NPY", "RUF", "PT", "TID"]
 ignore = [
     "E501",   # line length is the formatter's job
-    "E741",   # `l`, `I`, `O` are standard names in the maths we mirror
-    "RUF001", "RUF002", "RUF003",  # Greek letters and maths symbols are welcome in strings and comments
+    "E741",   # `l`, `I`, `O` are standard names in the math we mirror
+    "RUF001", "RUF002", "RUF003",  # Greek letters and math symbols are welcome in strings and comments
     "SIM108", # explicit if/else often teaches better than a ternary
     "B905",   # zip() strictness is noise in teaching code
 ]

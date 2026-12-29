@@ -57,7 +57,7 @@ Text.
 
 ## Inside
 
-Text with $x^2$ maths.
+Text with $x^2$ math.
 
 ## Code
 
@@ -325,7 +325,7 @@ test('code-from-repo: missing region', () =>
 test('word-count: too short for a finished lesson', () =>
   expectError('word-count', { [PAGE]: page({ words: 300 }) }));
 test('word-count: too long', () => expectError('word-count', { [PAGE]: page({ words: 2100 }) }));
-test('word-count: code, maths and tags do not count', () => {
+test('word-count: code, math and tags do not count', () => {
   expectClean({
     [PAGE]: page({
       words: 880,
@@ -352,20 +352,20 @@ test('unknown-lesson: stray module folder', () =>
   expectError('unknown-lesson', { 'lessons/utils/x.py': '' }));
 
 // --- components
-test('raw-colour: hex', () =>
-  expectError('raw-colour', piece('  .a { fill: #ff0000; }'), { mentions: /#ff0000/ }));
-test('raw-colour: rgb()', () =>
-  expectError('raw-colour', piece('  .a { stroke: rgb(255 0 0 / 0.5); }')));
-test('raw-colour: named colour', () =>
-  expectError('raw-colour', piece('  .a { background: white; }')));
-test('raw-colour: named colour in an attribute', () =>
-  expectError('raw-colour', script('const attrs = { fill: "red" };')));
-test('raw-colour: an explained exception is allowed', () => {
+test('raw-color: hex', () =>
+  expectError('raw-color', piece('  .a { fill: #ff0000; }'), { mentions: /#ff0000/ }));
+test('raw-color: rgb()', () =>
+  expectError('raw-color', piece('  .a { stroke: rgb(255 0 0 / 0.5); }')));
+test('raw-color: named color', () =>
+  expectError('raw-color', piece('  .a { background: white; }')));
+test('raw-color: named color in an attribute', () =>
+  expectError('raw-color', script('const attrs = { fill: "red" };')));
+test('raw-color: an explained exception is allowed', () => {
   expectClean(
-    script('const stops = ["#000000"]; // doctor-allow raw-colour: canvas gradient needs numbers'),
+    script('const stops = ["#000000"]; // doctor-allow raw-color: canvas gradient needs numbers'),
   );
 });
-test('raw-colour: anchors and Svelte blocks are not colours', () => {
+test('raw-color: anchors and Svelte blocks are not colors', () => {
   expectClean({
     [PIECE]: files()[PIECE].replace(
       '<Piece {title}>',
@@ -397,6 +397,43 @@ test('remote-url: CDN fetch', () =>
   expectError('remote-url', script("fetch('https://cdn.example.com/model.bin');")));
 test('wall-clock: timers warn', () =>
   expectClean(script('setInterval(() => count++, 100);'), { warns: 'wall-clock' }));
+
+// --- prose
+test('spelling: British spelling in a finished page', () => {
+  expectError(
+    'spelling',
+    {
+      [PAGE]: page({
+        extra: 'Tokenisation changes the colour. A supervised, precise exercise is fine.',
+      }),
+    },
+    { mentions: /Tokenisation → Tokenization.*colour → color/ },
+  );
+});
+test('spelling: code and links are ignored', () => {
+  expectClean({ [PAGE]: page({ extra: 'Use `colour` here.\n\n```python\nnormalise = 1\n```\n' }) });
+});
+test('voice: hype, exclamation marks and emoji warn', () => {
+  const root = makeRepo({ [PAGE]: page({ extra: 'This revolutionary idea works! 🚀' }) });
+  const { status, output } = doctor(root);
+  rmSync(root, { recursive: true, force: true });
+  assert.equal(status, 0, output);
+  assert.equal([...output.matchAll(/warning\s+\[voice\]/g)].length, 3, output);
+});
+test('--files maps paths to lessons and ignores the rest', () => {
+  const root = makeRepo({ [PAGE]: page().replace('## Pitfalls', '## Traps') });
+  const inside = doctor(
+    root,
+    '--files',
+    path.join(root, PIECE),
+    path.join(root, 'curriculum.json'),
+  );
+  const outside = doctor(root, '--files', path.join(root, 'curriculum.json'));
+  rmSync(root, { recursive: true, force: true });
+  assert.equal(inside.status, 1, inside.output);
+  assert.match(inside.output, /in 1 lesson\./);
+  assert.equal(outside.status, 0);
+});
 
 // --- repository
 test('curriculum-sync: curriculum.ts disagrees', () => {
