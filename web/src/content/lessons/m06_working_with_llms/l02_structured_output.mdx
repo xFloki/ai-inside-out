@@ -77,7 +77,7 @@ At the last position two tokens survive, `true` and `false`. The format is settl
 
 The format comes as a **JSON Schema**: which keys, which types, which allowed values. The code compiles it into a **state machine**. Each state is a place in the document, and each arrow leaving it is a character that may come next. After `{"queue": "` the only arrows are `b`, `s`, `t` and `a`, the first letters of the four queue names.
 
-The ticket schema of this lesson becomes 170 states. Sixty-two of them belong to the summary, because the machine has to count: at most 60 characters, then the closing quote.
+The ticket schema of this lesson becomes 170 states. Sixty-two of them belong to the summary, because the machine has to count: at most 60 characters, then the closing quote. It is a small machine, stricter than the schema. It accepts one layout without line breaks, no quotes inside the summary, and numbers of up to nine digits without a sign.
 
 ### Four moves per token
 
@@ -108,12 +108,12 @@ The chosen token takes the machine to its next state, and the text goes back to 
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 110" alt="Three states in a row; reading the token billing moves the machine from one state to the next">
-    <circle class="ink" cx="40" cy="56" r="20" />
+    <circle class="ink" cx="26" cy="56" r="18" />
     <circle class="ink" cx="160" cy="56" r="20" />
     <circle class="ink" cx="280" cy="56" r="20" />
-    <path class="s-token" data-draw="stroke" pathLength="1" d="M62 56H136M128 49l9 7-9 7" />
+    <path class="s-token" data-draw="stroke" pathLength="1" d="M46 56H138M129 49l9 7-9 7" />
     <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M182 56H256M248 49l9 7-9 7" />
-    <text x="99" y="44" text-anchor="middle">billing</text>
+    <text x="88" y="44" text-anchor="middle">billing</text>
     <text x="219" y="44" text-anchor="middle">",</text>
     <text x="160" y="100" text-anchor="middle">only a quote may follow</text>
   </Sketch>
@@ -142,7 +142,7 @@ Every rule did its job, and the ticket is valid. The mask looks one token ahead.
 
 ### What the guarantee covers
 
-The same model wrote a ticket for each of 24 messages, in four ways. "Valid" means it parses and fits the schema. The other columns count the fields that match labels written by hand:
+The model in the first piece is Qwen3-1.7B, small and open source, always taking the most likely token. It wrote a ticket for each of 24 messages, in four ways. "Valid" means it parses and fits the schema. The other columns count the fields that match labels written by hand:
 
 | Prompt, decoding             | Valid | Queue | Urgent | Order |
 | ---------------------------- | ----- | ----- | ------ | ----- |
@@ -154,18 +154,18 @@ The same model wrote a ticket for each of 24 messages, in four ways. "Valid" mea
 Read it row by row:
 
 - **Asking nicely was enough to parse.** All 24 free answers in the first row are JSON. Three summaries ran past 60 characters, a rule the prompt had not mentioned. The grammar fixes those.
-- **Valid is not right.** The model says `"urgent": true` to almost everything, with or without the grammar. No format can repair that. A better definition in the prompt might.
-- **A grammar can force a lie.** In the last row the model did not know that JSON was coming. Four messages without an order number got the same one: `12345`. The model wanted to open a quote there, the schema allowed only a number or `null`, and the digits won.
+- **Valid is not right.** When asked for JSON, the model answers `"urgent": true` 23 times out of 24, with or without the grammar. No format can repair that. (With the other prompt it is right more often on this field. We did not test why.)
+- **A grammar can push a model into inventing.** In the last row the model did not know that JSON was coming. Four messages without an order number got the same one: `12345`. The model wanted to open a quote there, which the schema forbids. `null` was allowed, but nobody had said what it was for, and a number won.
 
 So use both. The prompt tells the model what you want, and the grammar makes sure that is what you get.
 
 ### What it costs
 
-Walking 150,198 tokens at each step in Python takes about as long as you fear. Production engines do that work once per state, before the first request, and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). XGrammar (Dong et al., 2024) extends it to nested formats, where a machine also needs a stack to remember which brackets are open.
+Testing 150,198 tokens takes this Python code between 0.03 and 0.12 seconds per position, on one cloud CPU. For one ticket that is fine. Production engines serve many requests at once and write hundreds of tokens per second, so they do that work once per state and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). XGrammar (Dong et al., 2024) extends it to nested formats, where a machine also needs a stack to remember which brackets are open.
 
 ## Code
 
-You have read the mask. The decoding loop is ordinary generation with one extra line, the one that puts $-\infty$ in place of the forbidden logits:
+You have read the mask. The decoding loop is ordinary generation with a few extra lines. The one that matters puts $-\infty$ in place of the forbidden logits:
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l02_structured_output/constrain.py"
@@ -202,13 +202,13 @@ For a model on your own machine, the open-source libraries Outlines and XGrammar
 
 <Tiles>
 <Tile mark="pitfall" title="No way out">
-If a field can be unknown, allow `null` or `"other"`. Otherwise the model has to invent something, because you struck out every honest answer.
+If a field can be unknown, allow `null` or `"other"`. Otherwise the model has to invent something, because you struck out every honest answer. And tell the model when to use it: in the last row above, `null` was allowed and that was not enough.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 110" alt="A message without an order number enters a form whose only field demands a number; out comes 12345">
-    <rect class="ink-3" x="12" y="36" width="130" height="38" rx="4" /><text x="24" y="60">no number</text>
+  <Sketch viewBox="0 0 400 110" alt="A document without a date enters a form that demands one; out comes an invented date">
+    <rect class="ink-3" x="12" y="36" width="130" height="38" rx="4" /><text x="24" y="60">no date</text>
     <path class="ink thin" data-draw="stroke" pathLength="1" d="M146 55H214M205 48l10 7-10 7" />
-    <rect class="s-grad" x="224" y="36" width="160" height="38" rx="4" /><text class="strong" x="238" y="60">order_id: 12345</text>
+    <rect class="s-grad" x="224" y="36" width="160" height="38" rx="4" /><text class="strong" x="236" y="60">date: 01-01</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -238,7 +238,7 @@ Fields are written in order. If the first is `"verdict"`, the model decides befo
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="A schema the prompt contradicts">
-If the prompt describes other keys than the schema, the mask fights the model again and again. The third recording above shows how that looks: 12 of its 48 tokens were not the model's favorite.
+If the prompt describes other keys than the schema, the mask fights the model again and again. The third recording above, where the prompt names no keys at all, shows a similar fight: 12 of its 48 tokens were not the model's favorite.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 110" alt="The prompt pulls towards subject, the grammar towards queue">
@@ -265,7 +265,7 @@ If the prompt describes other keys than the schema, the mask fights the model ag
   client:visible
   id="m06-l02-prob-kept"
   question={
-    "In the first piece, choose 'Charged twice' and step once. How much of the model's probability did the grammar keep, and what did the model want?"
+    "In the first piece, choose 'Charged twice' and step once, to the first token. How much of the model's probability did the grammar keep, and what did the model want?"
   }
   options={[
     'About 2%. It wanted a brace followed by a line break',
@@ -300,9 +300,9 @@ If the prompt describes other keys than the schema, the mask fights the model ag
 />
 
 <Exercise title="Teach the grammar a list" difficulty="stretch">
-  `grammar.py` has no arrays. Add support for `{'{"type": "array", "items": …, "maxItems": 3}'}`,
+  `grammar.py` has no arrays. Add support for `{"type": "array", "items": …, "maxItems": 3}`,
   for example a list of up to three tags from an enum. The test to write first:
-  `["fragile", "gift"]` is accepted, and `["fragile", ]` is not.
+  `{"tags": ["fragile", "gift"]}` is accepted, and `{"tags": ["fragile", ]}` is not.
 
 <Fragment slot="hint">
 

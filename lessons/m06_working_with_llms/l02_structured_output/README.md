@@ -22,7 +22,7 @@ uv run pytest lessons/m06_working_with_llms/l02_structured_output               
 ```
 
 These take seconds and download nothing: the answers of the real model are committed in
-`recorded/`. `record.py` repeats that run (a download of about 4 GB, and about 30 minutes on 4 CPU
+`recorded/`. `record.py` repeats that run with Qwen3-1.7B (Apache-2.0, a download of about 4 GB, and about 30 minutes on 4 CPU
 cores).
 
 ## Expected output

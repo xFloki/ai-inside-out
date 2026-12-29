@@ -111,7 +111,7 @@
   onreset={reset}
 >
   {#key sceneId}
-    <Scene timeline={tl} ready={data !== null} autoplay speeds>
+    <Scene timeline={tl} ready={data !== null} speeds>
       {#snippet children()}
         <div class="stage">
           <p class="message">
@@ -162,7 +162,7 @@
                       {/if}
                     </span>
                     <span class="num" style:opacity={row.ok ? scale : strike}>
-                      {row.ok ? pct(row.after) : 'out'}
+                      {!row.ok ? 'out' : step!.allowed === 1 ? '100%' : pct(row.after)}
                     </span>
                   </li>
                 {/each}
@@ -181,11 +181,16 @@
                     : ''}
                 </dd>
                 <dt>room in the summary</dt>
-                <dd>{room === null ? '-' : `${room} characters`}</dd>
+                <dd>
+                  {room === null ? '-' : `${room} ${room === 1 ? 'character' : 'characters'}`}
+                </dd>
               </dl>
             </section>
           </div>
         </div>
+      {/snippet}
+      {#snippet position()}
+        {chosen ? index + 1 : index}/{steps.length} tokens
       {/snippet}
       {#snippet caption()}
         <p class="caption">{words}</p>
@@ -209,6 +214,10 @@
       hint="so far"
       value={`${overruled} of ${chosen ? index + 1 : index}`}
     />
+    <ul class="key">
+      <li><i class="struck"></i>struck out by the grammar</li>
+      <li><i class="under"></i>not the model's favorite</li>
+    </ul>
   {/snippet}
 
   {#snippet controls()}
@@ -334,11 +343,14 @@
     left: 0;
     right: 0;
     top: 50%;
-    height: 2px;
+    height: 1.5px;
     background: var(--c-grad);
+    opacity: 0.8;
     transform-origin: left;
   }
-  .is-out .name,
+  .is-out .name {
+    color: var(--text-2);
+  }
   .is-out .num {
     color: var(--text-3);
   }
@@ -394,6 +406,31 @@
     margin: 0;
     min-height: 3em;
   }
+  .key {
+    display: grid;
+    gap: 0.2rem;
+    height: auto;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
+  .key li {
+    display: flex;
+    gap: 0.6em;
+    height: auto;
+    font-size: inherit;
+    color: inherit;
+  }
+  .key i {
+    width: 1.4rem;
+    height: 0.7rem;
+  }
+  .struck {
+    border: 1px dashed var(--c-grad);
+  }
+  .under {
+    border-bottom: 2px solid var(--c-grad);
+  }
 
   @media (max-width: 760px) {
     .message,
@@ -406,7 +443,7 @@
       align-content: start;
     }
     .text {
-      min-height: 9.6em;
+      min-height: 8em;
     }
     .choice {
       grid-template-columns: minmax(0, 1fr);
