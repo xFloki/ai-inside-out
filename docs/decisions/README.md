@@ -30,3 +30,4 @@ Status: accepted | superseded by NNNN · Date: YYYY-MM-DD · Decided by: who
 | [0006](0006-consistency-harness.md) | How many agents produce one consistent codebase              | accepted                   |
 | [0007](0007-licenses.md)            | MIT for code, CC BY 4.0 for content                          | accepted, owner may change |
 | [0008](0008-american-spelling.md)   | American spelling everywhere                                 | accepted                   |
+| [0009](0009-java-lessons.md)        | Java lessons are pure Java, in one Maven reactor             | accepted                   |
