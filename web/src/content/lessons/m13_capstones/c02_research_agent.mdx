@@ -50,8 +50,8 @@ A research agent is a loop in which the <span class="k-prob">model</span> picks 
   steps={[
     { label: 'Search', note: 'which documents?', kind: 'attention' },
     { label: 'Read', note: 'one of them', kind: 'token' },
-    { label: 'Save a quote', note: 'checked by code', kind: 'tool' },
-    { label: 'Answer', note: 'from the quotes', kind: 'prob' },
+    { label: 'Save a quote', note: 'checked by code', kind: 'attention' },
+    { label: 'Try to answer', note: 'from the quotes', kind: 'prob' },
   ]}
   loop="until the quotes are enough"
 />
@@ -102,29 +102,27 @@ An <Term id="agent">agent</Term> can take the second hop because each result goe
 
 ### Two servers, one loop
 
-The tools live in two small <Term id="mcp">MCP</Term> servers, like the ones in <LessonLink id="m08_agents/l02_mcp">the MCP lesson</LessonLink>. The archive server can search and open documents. The notebook server can save a quote. The loop starts both, asks each for its list of tools, and hands the model one list of three. The model does not know that there are two servers, and the loop knows one thing about the tools: how the notebook says that a note was saved.
+The tools live in two small <Term id="mcp">MCP</Term> servers, like the ones in <LessonLink id="m08_agents/l02_mcp">the MCP lesson</LessonLink>. One can search and open documents, the other can save a quote. The loop asks each for its list of tools, and hands the model one list of three. The model does not know that there are two servers, and the loop knows one thing about the tools: how the notebook says that a note was saved.
 
-To search your email as well, you add a server, and the loop stays as it is.
+To add a tool, you add a server, and the loop stays as it is. A new source of evidence, such as your email, needs one more change: the notebook and the writer only know the documents in the archive folder.
 
 ### A notebook that can say no
 
-The notebook takes a document id and a quote, and it looks for the quote in the document. If the words are not there, the note is refused.
-
-The check is strict, and that has a price. Pick "On which day was the hotfix for the Tide Warden released?" in the replay. The model tries to save "The hotfix for the Tide Warden was released on 16 May." That is true, but nobody wrote that sentence. The server refuses it three times, for three documents, and the run ends with an empty notebook. The system prefers no answer to an answer without evidence.
+The notebook takes a document id and a quote, and it looks for the quote in the document. If the words are not there, the note is refused. That has a price. Pick "On which day was the hotfix for the Tide Warden released?" in the replay. The model tries to save "The hotfix for the Tide Warden was released on 16 May." That is true, but nobody wrote it. The server refuses it three times, and the run ends with an empty notebook.
 
 ### The answer comes from the notes
 
-When the model says it is done, a second prompt writes the answer. It contains the question and the numbered notes, each with the paragraph around the quote, and nothing else. So if the evidence is not in the notebook, it should not be in the answer.
+When the model says it is done, a second prompt writes the answer. It contains the question and the numbered notes, each with its document and the paragraph around the quote, and nothing else.
 
-The same prompt is also the test for "done". If its answer is "The archive does not say.", the loop sends the model back to work, at most twice. The message also gives advice: if a document names a person, search for that name. In the tortoise run it comes after three notes about the boss, and the next call is the search for Ines Okoro.
+The same prompt is also the test for "done". If its answer is "The archive does not say.", the loop sends the model back to work, at most twice, with some advice: if a document names a person, search for that name. In the tortoise run, the next call is the search for Ines Okoro.
 
 ### What its runs taught us
 
-The first version had the same model and the same prompts, and got 13 of our 22 questions right. We changed it by reading what it did in its 216 tool calls:
+The first version had the same model and the same prompts, and got 13 of our 22 questions right. Then we read its 216 tool calls:
 
 - **It copied too much.** A search result was one packed line, `goose | wiki page, 2025-08-19 | The goose`, and in 25 calls the model gave a piece of such a line as the document id. Now the id stands on a line of its own, a server also accepts an id with extra text around it, and each result shows its best matching sentence, ready to copy.
 - **It repeated itself.** 77 calls were exact copies of an earlier one. Now the loop refuses a copy, and says why.
-- **It stopped too soon.** Now the loop does not accept "done" while the notes cannot answer the question.
+- **It stopped too soon.** Now the loop sends it back when the writer cannot answer. A writer that is wrong and sure still passes: see the question about the name of the goose.
 
 The first change is in the tools, the other two in the loop. With the kinder tools the model began to write several calls in one reply, before seeing a result, so the loop now runs only the first.
 
@@ -141,26 +139,26 @@ The baseline is one search with the question itself, and the same writer reading
   max={22}
   step={1}
   tolerance={0}
-  explain="17, one more than the single search, for 8.5 turns in the loop on average. The board below shows that they are right about different questions."
+  explain="17, one more than the single search, for 8.5 turns on average. The board below shows that they are right about different questions."
 />
 
 What counts as right? The program looks for key words:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/evaluate.py" region="score" />
 
-That is a rough test, so we also read all 110 answers. One had the right number next to a false claim, "The Tide Warden had 4,800 health by mistake", and that is why `wrong` exists. Lucky guesses still count.
+So we also read all 110 answers. One had the right number next to a false claim, "The Tide Warden had 4,800 health by mistake", and that is why `wrong` exists. Lucky guesses still count, and so does the right patch for the wrong reason.
 
 <ScoreBoard client:visible />
 
 One question more is a tie, not a win. The agent finds the tortoise and the current speedrun record, and it does not invent an engine. The single search knows who added the goose and when the hotfix came out: its writer gets whole documents, while the agent has to choose the right sentence to save, and may pick the wrong one or have it refused.
 
-The rows in between separate the tools from the loop, and the result surprised us. Kinder tools alone took the first version from 13 to 17. A stricter loop alone left it at 13, and on top of the kinder tools it stayed at 17: it finds the tortoise and the speedrun record, and loses two other questions. If you can fix only one thing, read what your tools print.
+The rows in between surprised us. Kinder tools alone took the first version from 13 to 17. A stricter loop alone left it at 13, and on top of the kinder tools it won two questions and lost two.
 
-There are only 22 questions, we tuned the agent on some of them, and each was run once. What the board does show is that an agent is not an upgrade that you install. It is a trade: more calls and more ways to fail, for questions that one search can miss.
+There are only 22 questions, we tuned the agent on some of them, and each was run once. Still, an agent is not an upgrade that you install. It is a trade: more calls and more ways to fail, for questions that one search can miss.
 
 ## Code
 
-The loop is the one from <LessonLink id="m08_agents/l01_agent_loop">the agent loop lesson</LessonLink>, with a condition for stopping. Look for the two places where `guard` changes what happens:
+The loop is the idea from <LessonLink id="m08_agents/l01_agent_loop">the agent loop lesson</LessonLink>, with structured tool calls and a check before it stops. Look for the two places where `guard` changes what happens:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/agent.py" region="loop" />
 
@@ -184,14 +182,21 @@ A repeated call never reaches a server. Complete the test:
   explain="Arguments are dictionaries, and Python compares those by content. No model is needed to notice a loop."
 />
 
-The notebook server, complete:
+The check of a quote ignores capitals, spacing and the marks around the sentence, and it wants at least three words:
+
+<CodeFromRepo
+  file="lessons/m13_capstones/c02_research_agent/notebook_server.py"
+  region="check_quote"
+/>
+
+The server that uses it remembers its notes between calls, which MCP itself does not do. One run has to talk to one copy of it:
 
 <CodeFromRepo
   file="lessons/m13_capstones/c02_research_agent/notebook_server.py"
   region="notebook_tools"
 />
 
-And the function that puts the parts together:
+The function that puts the parts together:
 
 <CodeFromRepo file="lessons/m13_capstones/c02_research_agent/app.py" region="investigate" />
 
@@ -286,12 +291,15 @@ If the answers are in one document, one search is cheaper, and here it got 9 of 
   <text x="14" y="40">
     {'search'}
   </text>
-  <rect class="f-prob" x="84" y="28" width="16" height="16" />
+  <text x="110" y="41">
+    {'one call'}
+  </text>
+  <rect class="f-tool" x="84" y="28" width="16" height="16" />
   <text x="14" y="80">
     {'agent'}
   </text>
   <path
-    class="s-prob"
+    class="s-tool"
     style="stroke-width: 16; stroke-dasharray: 16 6; stroke-linecap: butt"
     d="M84 76H304"
   />

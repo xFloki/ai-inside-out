@@ -75,10 +75,11 @@ The programmer who fixed the Tide Warden bug, Ines Okoro, has a tortoise called 
   [4] team: "Ines Okoro, programmer."
 ```
 
-`evaluate` prints the comparison:
+`evaluate` prints the comparison. A turn is one reply of the model inside the loop; the calls that write or
+try an answer are not counted:
 
 ```text
-                        one doc  two docs  no answer     all  calls
+                        one doc  two docs  no answer     all  turns
 One search, no agent       9/12       5/7        2/3   16/22    0.0
 Agent, first version       6/12       4/7        3/3   13/22   10.6
 Agent, kinder tools        9/12       5/7        3/3   17/22    7.3
