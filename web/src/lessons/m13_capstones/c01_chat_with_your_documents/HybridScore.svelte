@@ -12,8 +12,8 @@
 
   const FIRST_K = 3;
   const NAMES = [
-    { id: 'dense', label: 'by meaning (vectors)' },
-    { id: 'bm25', label: 'by words (BM25)' },
+    { id: 'dense', label: 'meaning (vectors)' },
+    { id: 'bm25', label: 'words (BM25)' },
     { id: 'hybrid', label: 'both, fused' },
   ] as const;
 
@@ -51,6 +51,7 @@
   {:else if !data}
     <p class="status">Loading…</p>
   {:else}
+    <p class="unit">Questions with their evidence in the top {k}, out of {data.n}</p>
     <BarList
       label={`Questions with their evidence in the top ${k}, out of ${data.n}`}
       {items}
@@ -64,7 +65,7 @@
   {#snippet controls()}
     {#if data}
       <Segmented
-        label="k"
+        label="k, chunks kept"
         bind:value={k}
         options={data.ks.map((value) => ({ value, label: String(value) }))}
       />
@@ -73,6 +74,11 @@
 </Piece>
 
 <style>
+  .unit {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-00);
+    color: var(--text-2);
+  }
   .status {
     margin: 0;
     padding: var(--sp-5) 0;

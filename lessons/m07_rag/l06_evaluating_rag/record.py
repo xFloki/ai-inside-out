@@ -2,7 +2,7 @@
 
     AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B uv run python -m lessons.m07_rag.l06_evaluating_rag.record
 
-This is the slow step (about 20 minutes on 4 CPU cores, no GPU): for each of the 5
+This is the slow step (about 15 minutes on 4 CPU cores, no GPU): for each of the 5
 systems and 48 questions, one answer, one verdict per sentence of the answer and one
 verdict on correctness, then the check of the judge itself. ``export.py`` and the demo then replay the recording.
 """

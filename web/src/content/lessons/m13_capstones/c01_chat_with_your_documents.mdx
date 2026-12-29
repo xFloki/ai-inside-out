@@ -23,7 +23,7 @@ This is a real conversation with the app you are about to build, recorded with a
 
 ## The idea in one sentence
 
-A document chat is five small steps in a row: complete the question, search, build a <Term id="prompt">prompt</Term> with numbered sources, answer with citations, and check the citations. Every step leaves something you can read when the answer is wrong.
+A document chat is five small steps in a row: complete the question, search, build a <Term id="prompt">prompt</Term> with numbered sources, answer with citations, and check the citations.
 
 ## Intuition
 
@@ -35,19 +35,19 @@ Follow the second message, "And in winter?", through the app.
 4. **Answer.** "In winter, the ferry leaves Port Aldous on Fridays [1]."
 5. **Check.** Source [1] exists, and it is the ferry timetable. The app marks it, so you can open the file and read the line yourself.
 
-The model never sees the folder. It sees about 400 <Term id="token">tokens</Term>: one instruction, four chunks and one question. All the knowledge about your documents is in steps 1 to 3, and that is where most of the work of the app is.
+The model never sees the folder. It sees about 400 <Term id="token">tokens</Term>: one instruction, four chunks and one question. All the knowledge about your documents is in steps 1 to 3, and that is where most of the work of the app is. Every step leaves something you can read when an answer is wrong.
 
 ## Inside
 
 ### A folder becomes an index
 
-Every `.md` and `.txt` file is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
+Every `.md` and `.txt` file directly in the folder is cut into chunks of whole sentences, at most 80 words, and a chunk never crosses a heading. Each chunk remembers the path of headings above it, such as "Power system > Fault codes", and that path is <Term id="embedding">embedded</Term> together with the text. It puts back the context that a cut removes, and unlike a sentence written by a model it is free.
 
 The vectors and chunks are saved to disk with a fingerprint of the files. If no file changed, the next start loads them. If one did, the index is built again.
 
 ### Two searches, one ranking
 
-Vector search is good at meaning: it knows that "luggage" is close to "baggage". It is worse at exact strings such as `E-520`. BM25, the classic keyword score, is the opposite. The app runs both and merges them with **reciprocal rank fusion**, which ignores the scores and uses only the positions:
+Vector search is good at meaning: it knows that "luggage" is close to "baggage". It is weaker at rare strings such as part numbers. BM25, the classic keyword score, is the opposite, but common words can fool it: in turn 4 it ranks a chunk with "shows" and "dashboard" above the one with `E-520`. The app runs both and merges them with **reciprocal rank fusion**, which ignores the scores and uses only the positions:
 
 $$
 \text{score}(c) = \sum_{\text{rankings } r} \frac{1}{60 + \text{rank}_r(c)}
@@ -61,7 +61,7 @@ Fusion is not magic. At $k = 1$ it is 2 questions behind vector search alone, an
 
 ### An answer you can check
 
-Three things make the answer checkable. The sources are numbered, so a citation is a number and not a made-up title. The model has an exact sentence for "I do not know", so a missing answer is easy to detect. And after the model replies, plain code reads the citations: numbers that do not exist are dropped, and sentences without a citation are reported.
+Three things make the answer checkable. The sources are numbered, so a citation is a number and not a made-up title. The model has an exact sentence for "I do not know", so a missing answer is easy to detect. And after the model replies, plain code reads the citations: sentences with no citation, or with a number that does not exist, are reported.
 
 What the check cannot do is tell whether source [3] really says what the sentence claims. For that you need a judge or your own eyes, which is what the lesson on evaluating RAG is about.
 
@@ -69,9 +69,9 @@ What the check cannot do is tell whether source [3] really says what the sentenc
 
 Turn 4 ends with "call the technical officer". Turn 5 asks "What is the name of that person?" Open it in the piece above and read step 2: the rewritten question is "What is the name of the person who **calls** the technical officer?"
 
-The model turned the sentence around. From there everything works as designed: the search runs, the model reads the sources and answers that the duty officer calls the technical officer, with a real citation. The answer is wrong for you and right for the question the app searched.
+The model turned the sentence around. The model then had to answer a question nobody asked. It said that the duty officer calls the technical officer, and cited source [3]. Read that source: it says people call the duty officer, and nothing about the technical officer. One bad rewrite led to a second mistake, with a citation on top.
 
-Look at the sources of that turn. The first one says "Piotr Zielinski is the technical officer". The evidence was there. No change to the search or to the answer prompt fixes this turn. You find that out in a few seconds because the app kept every intermediate result, and you would never find it from the answer alone.
+Look at the sources of that turn. The first one says "Piotr Zielinski is the technical officer". The evidence was there, so a better search would not have helped. The question was wrong. You find that out in a few seconds because the app kept every intermediate result, and you would never find it from the answer alone.
 
 ## Code
 
@@ -105,7 +105,8 @@ Run it on your own folder. The first start downloads the models:
 
 ```bash
 AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B \
-  uv run python -m lessons.m13_capstones.c01_chat_with_your_documents.app --docs path/to/your/notes
+  uv run python -m lessons.m13_capstones.c01_chat_with_your_documents.app \
+  --docs path/to/your/notes
 ```
 
 With `--demo` it replays the conversation of this page and needs no language model.
@@ -122,8 +123,8 @@ Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of B
 ## Pitfalls
 
 <Callout kind="pitfall" title="A citation is not a proof">
-  The wrong answer in turn 5 has a valid citation. A citation tells you where to look. It does not
-  tell you that the source supports the sentence, or that the question was the one you asked.
+  The wrong answer in turn 5 cites a source that exists and does not support it. A citation tells
+  you where to look. Whether the source backs the sentence is for you to read.
 </Callout>
 
 - **Hiding the rewritten question.** Show it to the user. "Searching for: …" lets them see a bad rewrite before they believe the answer.
@@ -154,18 +155,18 @@ Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of B
 <Quiz
   client:visible
   id="m13-c01-rrf"
-  question="Chunk A is 1st by meaning and not in the keyword list. Chunk B is 5th in both lists. Which one does reciprocal rank fusion put first?"
+  question="In the piece, open turn 6 and stop at the search step. Source 4 is not in either list of six. How did it get into the prompt?"
   options={[
-    'Chunk A, because a first place beats everything',
-    'Chunk B, because two lists agree on it',
-    'They tie',
+    'The model asked for it',
+    'It is low in both rankings, and two small scores add up to more than one place high in a single list',
+    'It was left over from turn 5',
   ]}
   answer={1}
-  explain="A scores 1/61 = 0.0164. B scores 1/65 + 1/65 = 0.0308. With 60 in the denominator, being in both lists counts for more than being at the top of one."
+  explain="It is 17th by meaning and 16th by words: 1/77 + 1/76 = 0.026. A chunk that is 2nd in one list and absent from the other gets 1/62 = 0.016. Fusion rewards agreement, even far down."
   explanations={[
-    'Work it out: one term for A, two terms for B.',
+    'The model does not choose sources. It only reads what the search returns.',
     '',
-    'They would tie only if one place in A’s list were worth two in B’s.',
+    'Every turn searches from zero. Only the text of the conversation carries over.',
   ]}
 />
 
@@ -204,7 +205,9 @@ Both searches exist as libraries. scikit-learn's TF-IDF is a close relative of B
 
   <Fragment slot="solution">
     There is more than one repair, and each needs a live model, because new prompts are not in the
-    recording. Run `record.py` again to replay all six messages. If your new example fixes turn 5
+    recording. Record the six messages again with
+    `AIO_LLM=local AIO_LOCAL_MODEL=Qwen/Qwen3-1.7B` in front of `uv run python -m` and the module
+    `lessons.m13_capstones.c01_chat_with_your_documents.record`. If your new example fixes turn 5
     and breaks turn 2, you have met the reason why the evaluating lesson keeps a test set.
   </Fragment>
 </Exercise>

@@ -5,7 +5,7 @@ the evidence and still writes something else. This lesson measures the two halve
 runs 48 questions about the Skerra Station handbook through five systems (no search, a word-match
 search, and an embedding search with 1, 3 and 5 chunks) and scores each answer with recall@k, MRR,
 faithfulness, groundedness and correctness. Faithfulness is scored by a language model acting as a
-judge, so the lesson also tests the judge: it shows it 36 answers that are known to be wrong and
+judge, so the lesson also tests the judge: it shows it 35 answers that are known to be wrong and
 counts how many it catches.
 
 The language model, both as writer and as judge, is Qwen3-1.7B. Its 522 replies were recorded once
@@ -25,7 +25,7 @@ uv run python -m lessons.m07_rag.l06_evaluating_rag.with_libraries  # recall@k a
 uv run pytest lessons/m07_rag/l06_evaluating_rag                    # the tests
 ```
 
-The first three commands embed text with `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB,
+The first two commands embed text with `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB,
 downloaded on first use) and take a few seconds on a laptop CPU. The tests download nothing.
 
 To try your own prompts or another model, record again. Replies already in the file are reused, so
@@ -53,7 +53,7 @@ dense_k3                 0.83            0.78            1.00            0.90   
 dense_k5                 0.89            0.78            1.00            0.90            0.85            0.85
 
 judge and rule-based check agree on 150 of 172 answers (17 judge-only, 5 rules-only)
-faithfulness judge catches 24 of 36 planted wrong answers
+faithfulness judge catches 24 of 35 planted wrong answers
 ```
 
 ## Files
@@ -98,8 +98,8 @@ that hold the real answer, and counts how often the judge says NO.
 - **The split says what to fix.** With 3 chunks, 11 of 46 answers are wrong: 8 lost in retrieval, 3
   in generation. A better prompt could win back 3 at most.
 - **Faithfulness is 1.00 for every system that searches, and that is a warning.** The judge accepted
-  all 126 sentences, among them "One year." next to an excerpt that says two years. Tested on 36
-  known-wrong answers it catches 24.
+  all 126 sentences, among them "One year." next to an excerpt that says two years. Tested on 35
+  invented answers it catches 24.
 - **Saying nothing is always faithful.** The word-match system answers "The handbook does not say."
   to 28 answerable questions and scores 1.00.
 - **Rules and judge fail differently.** They agree on 150 of 172 answers. The rules accept a vague
