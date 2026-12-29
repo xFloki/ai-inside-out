@@ -193,6 +193,12 @@ if (suspects.length) {
 }
 if (dry) process.exit(0);
 
+// A leftover folder at the new name (caches, usually) would make git put the lesson inside it.
+const taken = moves
+  .map(({ module, to }) => `lessons/${module}/${to}`)
+  .filter((path) => existsSync(at(path)) && !git('ls-files', path).trim());
+if (taken.length) die(`remove these leftover folders first:\n  ${taken.join('\n  ')}`);
+
 for (const [file, text] of changed) writeFileSync(at(file), text);
 
 // --- folders: through a temporary name, because l03 is taken until it has moved itself
