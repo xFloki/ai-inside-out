@@ -274,19 +274,45 @@ hr {
 pre.astro-code {
   margin-block: var(--sp-5);
   padding: var(--sp-4) var(--sp-5);
-  /* A soft edge shows where a long line goes on; it disappears at the end of the scroll. */
-  background:
-    linear-gradient(to left, var(--paper-raised) 40%, transparent) right / 2.5rem 100% no-repeat
-      local,
-    linear-gradient(to left, color-mix(in oklab, var(--ink) 22%, transparent), transparent) right /
-      0.75rem 100% no-repeat scroll,
-    var(--paper-raised) !important;
+  background: var(--paper-raised) !important;
   border: 1px solid var(--rule);
   border-radius: var(--r-page);
-  overflow-x: auto;
+  /* Shiki writes "overflow-x: auto" on the block itself. */
+  overflow: visible !important;
   font-size: 0.875rem;
   line-height: 1.6;
   tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Nobody should have to scroll to read code. A long line first gets more room, up to the edge of
+   the widest pieces; what still does not fit wraps, and continues two characters further in than
+   it started. `--in`, `is-wide` and `is-full` come from src/lib/code-lines.ts. */
+.prose > pre.astro-code,
+.prose > figure.code-from-repo {
+  width: fit-content;
+  min-width: min(100%, var(--w-text));
+  max-width: min(100%, 50% + var(--w-text) / 2);
+  margin-left: max(0px, (100% - var(--w-text)) / 2);
+  margin-right: 0;
+}
+/* In a grid, the line breaks between the lines take no room of their own. */
+pre.astro-code > code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+pre.astro-code .line {
+  --hang: calc((var(--in, 0) + 2) * 1ch);
+  min-height: 1lh;
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+@media (max-width: 40rem) {
+  .prose pre,
+  pre.astro-code {
+    padding-inline: var(--sp-3);
+    font-size: 0.8125rem;
+  }
 }
 /* The size is set on the block; without this the code inside shrinks a second time. */
 pre > code {
@@ -368,11 +394,30 @@ html.is-capture .site-footer {
   border-top: 0;
 }
 
-/* Code beside text has half the width: set it smaller so fewer lines are cut. */
+/* Code beside text has half the width: set it smaller so fewer lines wrap. */
 .walk .visual pre.astro-code,
 .spread .visual pre.astro-code {
   padding: var(--sp-3) var(--sp-4);
   font-size: 0.75rem;
+}
+/* Code with long lines gets three fifths of the width, whatever ratio the text asked for. */
+@media (min-width: 60rem) {
+  .spread.breakout:not(.is-flip):has(> .visual .is-wide) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .spread.breakout.is-flip:has(> .visual .is-wide) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .spread.breakout.breakout:has(> .visual .is-full) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .walk .visual pre.astro-code.is-full,
+  .spread .visual pre.astro-code.is-full {
+    font-size: 0.875rem;
+  }
+  .spread.breakout.breakout:has(> .visual .is-full) > .text {
+    order: 0;
+  }
 }
 /* The generic 0.86em of code would shrink it a second time, under the 11px floor. */
 .walk .visual pre.astro-code code,

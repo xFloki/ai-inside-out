@@ -620,6 +620,10 @@
   h3 {
     margin: 0;
   }
+  .teacher :global(.button) {
+    white-space: normal;
+    text-align: left;
+  }
   .log {
     display: grid;
     gap: var(--sp-3);
@@ -648,7 +652,8 @@
     padding: var(--sp-3) var(--sp-4);
     background: var(--surface-raised);
     border: 1px solid var(--rule);
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-size: var(--fs-0);
     line-height: 1.6;
   }
@@ -690,10 +695,6 @@
   }
   .end p {
     max-width: var(--w-text);
-  }
-  .end pre {
-    max-height: 24rem;
-    overflow: auto;
   }
   .next {
     display: flex;
