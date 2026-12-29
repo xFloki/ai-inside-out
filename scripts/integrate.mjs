@@ -12,6 +12,7 @@
 // Only the integrator runs this, on the trunk branch, with a clean working tree.
 
 import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -164,6 +165,50 @@ for (const branch of branches) {
       `the lesson doctor fails after merging: ${errors.slice(0, 6).join('; ')}${errors.length > 6 ? ` … (${errors.length} errors)` : ''}`,
     );
     continue;
+  }
+  // The tests of every lesson the branch touched must pass on the merged tree: a branch pushed
+  // in the middle of a lesson would otherwise leave the trunk red for everyone who merges it.
+  const touched = [
+    ...new Set(
+      files
+        .map(
+          (f) =>
+            /^(?:lessons|web\/public\/data)\/(m\d{2}_[a-z0-9_]+\/[lc]\d{2}_[a-z0-9_]+)\//.exec(
+              f,
+            )?.[1],
+        )
+        .filter(Boolean),
+    ),
+  ].filter(
+    (id) =>
+      existsSync(path.join(ROOT, 'lessons', id)) &&
+      readdirSync(path.join(ROOT, 'lessons', id), { recursive: true }).some((f) =>
+        /(^|\/)test_[^/]*\.py$/.test(String(f)),
+      ),
+  );
+  if (touched.length) {
+    const tests = spawnSync(
+      'uv',
+      [
+        'run',
+        '--no-sync',
+        'pytest',
+        '-q',
+        '--no-header',
+        '-p',
+        'no:cacheprovider',
+        ...touched.map((id) => `lessons/${id}`),
+      ],
+      { cwd: ROOT, encoding: 'utf8' },
+    );
+    if (tests.status !== 0) {
+      tryGit('merge', '--abort');
+      const failed = [...`${tests.stdout}`.matchAll(/^(?:FAILED|ERROR) (\S+)/gm)].map((m) => m[1]);
+      entry.problems.push(
+        `pytest fails after merging: ${failed.slice(0, 4).join('; ') || 'see `uv run pytest lessons/<id>`'}${failed.length > 4 ? ` … (${failed.length} tests)` : ''}`,
+      );
+      continue;
+    }
   }
   git('commit', '--no-verify', '-q', '-m', `merge(${block}): ${short} into the trunk`);
   entry.merged = true;

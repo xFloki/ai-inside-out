@@ -6,7 +6,7 @@ order: 1
 block: B07
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -16,9 +16,11 @@ import FieldMap from '@lessons/m00_start_here/l01_map_of_ai/FieldMap.svelte';
 import ThreePrograms from '@lessons/m00_start_here/l01_map_of_ai/ThreePrograms.svelte';
 import FieldTimeline from '@lessons/m00_start_here/l01_map_of_ai/FieldTimeline.svelte';
 
-AI, machine learning, deep learning, generative AI. The four names show up in the same headlines as if they were interchangeable. Are they four things, or one thing with four names?
+AI, machine learning, deep learning, generative AI. The four names show up in the same headlines as if they were interchangeable. Are they four separate things, or one thing with four names?
 
 <FieldMap client:visible />
+
+The colors say what each box adds, and they keep their meaning in every lesson: blue for numbers that are learned, cyan for the descriptions a network builds inside itself, green for what a model produces.
 
 ## The idea in one sentence
 
@@ -32,27 +34,27 @@ Take one small job: deciding whether a message is spam. Here are three programs 
 
 **The first program is a rule a person wrote**: a message that contains "free" is spam. This is AI in the oldest sense. The intelligence is the programmer's, frozen into code. On the 8 new messages it gets 4 right. It lets "win a prize today" through and it blocks "free lunch at the meeting".
 
-**The second program learns.** Nobody tells it which words matter. It counts how often each word appears in the 6 spam messages and in the 6 others, and turns the counts into a score per word. "free" appears 3 times in the spam messages and once in the others, so it leans toward spam: +0.7. "now" appears 4 times in spam and never elsewhere: +1.7. "the" appears only in the others, 3 times: −1.3. To judge a new message it adds up the scores of its words. "free lunch at the meeting" adds up to −3.7, so it passes. This program gets all 8 right. The test messages were written to break the one-word rule, so read the 4 and the 8 as an illustration and not as a measurement.
+**The second program learns.** Nobody tells it which words matter. It counts how often each word appears in the 6 spam messages and in the 6 others, and turns the counts into a score per word. "free" appears 3 times in the spam messages and once in the others, so it leans toward spam: +0.74. "now" appears 4 times in spam and never elsewhere: +1.66. "the" appears only in the others, 3 times: −1.34. (The Code section shows the exact rule.) To judge a new message it adds up the scores of its words. "free lunch at the meeting" adds up to −3.74, so it passes. This program gets all 8 right. The test messages were written to break the one-word rule, so read the 4 and the 8 as an illustration and not as a measurement.
 
 **The third program generates.** It does not sort anything. It counted which word follows which in the spam examples, and it writes new messages by repeatedly picking a word that followed the previous one: "claim your money click here now".
 
-From the first program to the second, what changes is who writes the rule. From the second to the third, what changes is what comes out: a label, or new content. Those two steps are most of the map. One caveat: the third program generates with a table and no neural network, so on the map it still sits in the machine learning box. Generative AI, as the term is used today, does this job with a deep network.
+From the first program to the second, what changes is who writes the rule. From the second to the third, what changes is what comes out: a label, or new content. Those two steps are most of the map.
 
 ## Inside
 
 Go back to the boxes at the top. Each one adds a single idea to the box around it.
 
-**Artificial intelligence: the machine does a task that seems to need intelligence.** The name dates from a workshop at Dartmouth College in 1956, and it says nothing about how the task gets done. Deep Blue, the chess computer that beat world champion Garry Kasparov in 1997, got its strength from fast search, guided by an evaluation function that people designed, and not from learning. Route planners and schedulers still work this way.
+**Artificial intelligence: the machine does a task that seems to need intelligence.** The name dates from a workshop at Dartmouth College in 1956, and it says nothing about how the task gets done. Deep Blue, the chess computer that beat world champion Garry Kasparov in 1997, got its strength from fast search, guided by a scoring of positions that people designed, and not from learning. Route planners and schedulers still work this way.
 
 **Machine learning: the rule comes from data.** A person chooses a <Term id="model">model</Term>, which is a function with adjustable numbers called <Term id="parameter">parameters</Term>, and a way to measure how wrong the model is on examples. An algorithm then adjusts the parameters until the model fits. The second program is machine learning at its smallest: its 29 word scores are its parameters, and counting is its training algorithm. A person still decided what the model looks at, which here is single words.
 
 **Deep learning: what to look at is learned too.** A neural network is a stack of layers. Each layer turns its input into a slightly more useful description, and all the layers are trained together, so nobody has to say which <Term id="feature">features</Term>, the measurable properties of the input, matter. The idea is old: the algorithm that trains such a stack, <Term id="backpropagation">backpropagation</Term>, was popularized in 1986. It needed far more data and computing power than existed then. In 2012 a deep network called AlexNet, trained on graphics cards, won the ImageNet image recognition competition with a top-5 error of 15.3%, against 26.2% for the runner-up. (Top-5 error is how often the right label is missing from the model's five best guesses.) Within a few years most of the field had moved to deep learning.
 
-**Generative AI: the output is new content.** A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A <Term id="llm">large language model</Term> (LLM) is trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in. The third program does the same with a table of word pairs. An LLM does it with a neural network called a <Term id="transformer">transformer</Term>, introduced in 2017, and billions of parameters.
+**Generative AI: the output is new content.** A classifier answers with a label. A generative model learns what its data looks like well enough to produce more of it. A <Term id="llm">large language model</Term> (LLM) is trained on one task, predicting the next small piece of a text, and it writes by doing that over and over, feeding each piece it produces back in. The third program does the same with a table of word pairs. That is why it sits in the machine learning box and not in this one: generative AI, as the term is used today, does the job with a deep network. In an LLM that network is a <Term id="transformer">transformer</Term>, introduced in 2017, with billions of parameters.
 
 Two of the landmarks in the innermost box are not new kinds of model. <Term id="rag">Retrieval-augmented generation</Term> (RAG) looks up documents and puts them in front of an LLM before it answers. An <Term id="agent">agent</Term> is an LLM that can call tools, running in a loop. Both are systems built around a model, and the second half of this course is about building them.
 
-So the answer to the opening question is neither. The four names are four nested things, and each is a special case of the one around it.
+So the answer to the opening question is neither. The four names are nested, and each one is a special case of the one around it.
 
 The order of the boxes is also the order in which things happened.
 
@@ -66,7 +68,7 @@ Step through it and three things stand out. The ideas are old: an artificial neu
 
 <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/three_programs.py" region="rule" />
 
-The learner. Look for where the knowledge comes from: two counters filled from the examples. No word is named in the code. (The code calls a message that is not spam "ham", the usual name for it.)
+The learner. Look for where the knowledge comes from: two counters filled from the examples. No word is named in the code. (The code calls a message that is not spam "ham", the usual name for it.) The score of a word is a difference of two logarithms: how common the word is in spam, minus how common it is in ham. Every count gets 1 added first, so a word that was never seen on one side does not get an infinite score. "free" appears 3 times among the 30 words of the spam messages and once among the 33 words of the others, and there are 29 different words in all, so its score is $\ln\frac{3 + 1}{30 + 29} - \ln\frac{1 + 1}{33 + 29} = 0.74$.
 
 <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/three_programs.py" region="learned" />
 
@@ -76,15 +78,15 @@ The generator learns a table of which words follow which, then walks it.
 
 ### With real libraries
 
-The second program has a name: it is a naive Bayes classifier. scikit-learn builds the same one from a word counter and `MultinomialNB`, and a test in this lesson checks that its word scores match the from-scratch ones.
+The second program has a name: it is a naive Bayes classifier. The full version also counts how common spam is overall. Here there are as many spam messages as others, so that term is zero and the code leaves it out. scikit-learn builds the same classifier from a word counter and `MultinomialNB`, and a test in this lesson checks that its word scores match the from-scratch ones.
 
 <CodeFromRepo file="lessons/m00_start_here/l01_map_of_ai/with_sklearn.py" region="sklearn" />
 
 ## Pitfalls
 
 - **Saying "AI" when you mean one model.** A chatbot is one product of the innermost box. When a claim says "AI can do this", ask which box it is about: a search program, a learned classifier and an LLM fail in different ways.
-- **Thinking the inner box replaces the outer ones.** Deep learning dominates images, sound and text. On tables of numbers, such as prices or medical records, tree-based models from classical machine learning often still do better (Grinsztajn et al., 2022).
-- **Looking for the rule inside a learned model.** Nobody wrote +0.7 next to "free". It came out of 12 examples. That is why you cannot fix a learned model by editing a line: you change the data or the training.
+- **Thinking the inner box replaces the outer ones.** Deep learning dominates images, sound and text. On tables of numbers, such as prices or medical records, models built from decision trees, a method from classical machine learning, often still do better (Grinsztajn et al., 2022).
+- **Looking for the rule inside a learned model.** Nobody wrote +0.74 next to "free". It came out of 12 examples. That is why you cannot fix a learned model by editing a line: you change the data or the training.
 - **Treating generation as looking something up.** The third program wrote "click here to win a free prize click here now", which is in none of its examples. A generator produces what is plausible given its data, and plausible is not the same as true. In an LLM this is called <Term id="hallucination">hallucination</Term>.
 - **Testing a learner on the examples it learned from.** The second program gets 12 of 12 on its own messages, but so would a program that only memorized them. The 8 new messages are what make the score mean something.
 
@@ -107,7 +109,7 @@ The second program has a name: it is a naive Bayes classifier. scikit-learn buil
 <Quiz
   client:visible
   id="map-thermostat"
-  question="A thermostat turns the heating on below 19 °C. Which box is it in?"
+  question="A thermostat turns the heating on below 19 °C. Which box is it in?"
   options={[
     'Machine learning, because it reacts to data',
     'At most the outermost box: a person wrote the rule and nothing was learned',
@@ -132,9 +134,9 @@ The second program has a name: it is a naive Bayes classifier. scikit-learn buil
     'The message is too short to be scored',
   ]}
   answer={1}
-  explain="Its scores add up to −2.9. The written rule looks at one word. The learned one weighs all of them."
+  explain="Its scores add up to −2.87. The written rule looks at one word. The learned one weighs all of them."
   explanations={[
-    'It has: `free` appears in the training messages and has a score of +0.7.',
+    'It has: `free` appears in the training messages and has a score of +0.74.',
     '',
     'Length plays no part. A three-word message is scored the same way, by adding up its words.',
   ]}
@@ -170,5 +172,5 @@ The second program has a name: it is a naive Bayes classifier. scikit-learn buil
 ## Go deeper
 
 - Russell and Norvig, _Artificial Intelligence: A Modern Approach_ (4th edition, 2020), chapter 1: the definitions and the history of the field, including the parts that involve no learning.
-- LeCun, Bengio and Hinton, _Deep Learning_ (2015): a short overview in _Nature_ by three of the people on the timeline.
-- Grinsztajn, Oyallon and Varoquaux, _Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?_ (2022): evidence that the inner boxes have not made the outer ones obsolete.
+- LeCun, Bengio and Hinton, _Deep Learning_, Nature (2015), [doi:10.1038/nature14539](https://www.doi.org/10.1038/NATURE14539): a short overview by three of the people on the timeline.
+- Grinsztajn, Oyallon and Varoquaux, _Why Do Tree-Based Models Still Outperform Deep Learning on Typical Tabular Data?_ (2022), [arXiv:2207.08815](https://arxiv.org/abs/2207.08815): evidence that the inner boxes have not made the outer ones obsolete.

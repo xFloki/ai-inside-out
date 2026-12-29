@@ -1,6 +1,6 @@
 """Record the long task with a real model under each memory policy.
 
-This is the slow part of the lesson (about 15 minutes on 4 CPU cores with Qwen3-1.7B), so
+This is the slow part of the lesson (about 5 minutes on 4 CPU cores with Qwen3-1.7B), so
 its result is committed as ``recordings.json`` and ``export.py`` turns that into site data.
 Run it again only when the task, the policies or the model change:
 

@@ -79,12 +79,16 @@
 
       <section class="visit" aria-label="Second visit">
         <h4>Second visit</h4>
-        <p class="what">A new context again. Nothing from the first visit is sent.</p>
+        <p class="what">
+          {withMemory
+            ? 'A new context again. Only the note from the file is carried over.'
+            : 'A new context again. Nothing from the first visit is sent.'}
+        </p>
         <ol class="chat">
           <li class="line is-system">
             <span class="role">system prompt</span>
             <span class="text">
-              {base}{#if added}<span class="added">{'\n\n'}{added}</span>{/if}
+              {base}{#if added}{'\n\n'}<span class="added">{added}</span>{/if}
             </span>
           </li>
           {#each second.messages as message, i (i)}

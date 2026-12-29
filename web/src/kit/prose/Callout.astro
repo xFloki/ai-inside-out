@@ -78,13 +78,10 @@ if (!(kind in KIND_WORD)) {
     line-height: 1.3;
     color: var(--text-2);
   }
+  /* Chrome is monochrome: every kind's mark is ink, and its shape tells the kinds apart. */
   .mark {
     flex: none;
     color: var(--text);
-  }
-  /* The one place a callout uses hue: the warning mark. */
-  .is-pitfall .mark {
-    color: var(--c-grad);
   }
   .title {
     margin-top: var(--sp-2);

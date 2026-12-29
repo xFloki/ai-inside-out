@@ -1,0 +1,134 @@
+---
+/**
+ * WalkStep: one step of a `Walkthrough`. The text goes in the default slot and
+ * what the reader should look at (a formula, a code region, a sketch, a small
+ * piece) in the "visual" slot. See Walkthrough.astro for an example.
+ */
+import DrawOnce from './DrawOnce.astro';
+
+interface Props {
+  /** What happens in this step, as a short sentence: "The loss scores them". */
+  title: string;
+}
+
+const { title } = Astro.props;
+const hasVisual = Astro.slots.has('visual');
+---
+
+<li class:list={['step', { 'has-visual': hasVisual }]}>
+  <div class="rail" aria-hidden="true">
+    <span class="num"></span>
+    <span class="line" data-draw="rise"></span>
+  </div>
+  <div class="content">
+    <div class="text flow">
+      <h3 class="title">{title}</h3>
+      <slot />
+    </div>
+    {hasVisual && (
+      <div class="visual flow">
+        <slot name="visual" />
+      </div>
+    )}
+  </div>
+</li>
+<DrawOnce />
+
+<style>
+  .step {
+    counter-increment: walk;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0 var(--sp-4);
+    margin: 0;
+  }
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--text);
+    border-radius: 50%;
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-size: var(--fs-3);
+    font-weight: 560;
+    line-height: 1;
+    font-variation-settings:
+      'opsz' 36,
+      'SOFT' 30,
+      'WONK' 0;
+  }
+  .num::before {
+    content: counter(walk);
+  }
+  .line {
+    flex: 1;
+    width: 1.5px;
+    min-height: var(--sp-5);
+    background: var(--text);
+    transform-origin: center top;
+  }
+  .step:last-of-type .line {
+    visibility: hidden;
+  }
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4);
+    padding-bottom: var(--sp-7);
+    min-width: 0;
+  }
+  .step:last-of-type .content {
+    padding-bottom: 0;
+  }
+  .title {
+    font-size: var(--fs-4);
+    padding-top: 0.45rem;
+  }
+  .text {
+    max-width: var(--w-text);
+  }
+  .visual {
+    min-width: 0;
+  }
+
+  @media (min-width: 60rem) {
+    .has-visual > .content {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(var(--sp-5), 4vw, var(--sp-7));
+      align-items: start;
+    }
+    .visual {
+      padding-top: 0.45rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .step {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      gap: 0 var(--sp-3);
+    }
+    .num {
+      width: 2rem;
+      height: 2rem;
+      font-size: var(--fs-2);
+    }
+    .title {
+      padding-top: 0.2rem;
+      font-size: var(--fs-3);
+    }
+  }
+</style>
+
+<style is:global>
+  /* The connecting line grows downward once, when the step is first seen. */
+  .will-draw.is-seen > .rail > [data-draw='rise'] {
+    transform-origin: center top;
+  }
+</style>

@@ -1,8 +1,8 @@
 """Loss surfaces with two parameters, small enough to draw, for racing optimizers on.
 
 Three are formulas, each built to show one difficulty of real loss surfaces.
-The fourth is a real training problem: fitting a line to 64 points, where the
-gradient can be computed from all the points or from a random mini-batch.
+The other two are a real training problem, before and after standardizing its
+input: fitting a line to 64 points, where the gradient can be computed from all the points or from a random mini-batch.
 
     uv run python -m lessons.m02_neural_networks.l04_training_in_practice.surfaces
 """

@@ -30,7 +30,7 @@
       Demo: mod.default,
     }));
 
-  const GROUP_ORDER = ['Frame and time', 'Data views', 'Controls', 'Prose'];
+  const GROUP_ORDER = ['Frame and time', 'Data views', 'Controls', 'Prose', 'Exercises'];
   const groups = [...new Set(demos.map((d) => d.meta.group))]
     .sort((a, b) => ((GROUP_ORDER.indexOf(a) + 99) % 99) - ((GROUP_ORDER.indexOf(b) + 99) % 99))
     .map((name) => ({ name, demos: demos.filter((d) => d.meta.group === name) }));

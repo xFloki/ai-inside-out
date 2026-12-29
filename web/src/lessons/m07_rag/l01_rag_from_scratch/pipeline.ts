@@ -78,20 +78,112 @@ export const VIEWS = ['Question', 'Embed', 'Retrieve', 'Augment', 'Generate'] as
 /**
  * Which view the scene shows at a point of its timeline, and how far that view has been built.
  *
- * At the start of step k the view k is complete, so a learner who steps with the transport
- * always rests on a finished picture that matches the step's label. While step k plays, the
- * next view builds up (`progress` runs from 0 to 1). The last step has no next view: its
- * progress drives the final comparison with the reference answer (`check`).
+ * `position` is the time in steps: view k is complete at position k, and builds up on the way
+ * there from k - 1 (`progress` runs from 0 to 1). So a learner who steps with the transport
+ * always rests on a finished picture. After the last view is complete, the remaining step
+ * drives the final comparison with the reference answer (`check`).
  */
 export function sceneState(
-  step: number,
-  stepT: number,
+  position: number,
   stepCount: number = VIEWS.length,
 ): { view: number; progress: number; check: number } {
   const last = stepCount - 1;
-  if (step >= last) return { view: last, progress: 1, check: stepT };
-  if (stepT <= 0) return { view: step, progress: 1, check: 0 };
-  return { view: step + 1, progress: stepT, check: 0 };
+  if (position >= last) return { view: last, progress: 1, check: Math.min(1, position - last) };
+  const view = Math.max(0, Math.ceil(position - 1e-9));
+  return { view, progress: view === 0 ? 1 : 1 - (view - position), check: 0 };
+}
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+function distanceToSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length2 = dx * dx + dy * dy;
+  const t = length2 === 0 ? 0 : ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2;
+  const s = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - a.x - s * dx, p.y - a.y - s * dy);
+}
+
+/**
+ * Where to print the word beside the question's mark: right, left, above or below, whichever
+ * keeps clear of the links to the retrieved chunks and of the other marks. Returns the center.
+ */
+export function placeQuestionLabel(
+  question: Point,
+  linked: readonly Point[],
+  others: readonly Point[],
+  bounds: { width: number; height: number },
+  size = { width: 58, height: 12 },
+): Point {
+  const side = 13 + size.width / 2;
+  const spots: Point[] = [
+    { x: question.x + side, y: question.y },
+    { x: question.x - side, y: question.y },
+    { x: question.x, y: question.y - 20 },
+    { x: question.x, y: question.y + 20 },
+  ];
+  let best = spots[0];
+  let bestScore = -Infinity;
+  for (const spot of spots) {
+    const inside =
+      spot.x - size.width / 2 > 2 &&
+      spot.x + size.width / 2 < bounds.width - 2 &&
+      spot.y - size.height / 2 > 2 &&
+      spot.y + size.height / 2 < bounds.height - 2;
+    const samples = [-0.5, -0.25, 0, 0.25, 0.5].map((f) => ({
+      x: spot.x + f * size.width,
+      y: spot.y,
+    }));
+    const room = Math.min(
+      ...samples.flatMap((s) => [
+        ...linked.map((target) => distanceToSegment(s, question, target)),
+        ...[...linked, ...others].map((o) => Math.hypot(o.x - s.x, o.y - s.y) - 8),
+      ]),
+      13, // enough: as far as the mark itself
+    );
+    const score = room - (inside ? 0 : 100);
+    if (score > bestScore + 0.5) {
+      best = spot;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/**
+ * Where to print the rank of each retrieved chunk on the map: beside its dot, on the side that
+ * faces away from the question, moved around the dot when that spot is close to the question,
+ * to another retrieved chunk or to a label already placed. Returns the center of each label.
+ */
+export function placeLabels(
+  dots: readonly Point[],
+  question: Point,
+  bounds: { width: number; height: number },
+  radius = 18,
+): Point[] {
+  const placed: Point[] = [];
+  const TURNS = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6];
+  for (const [i, dot] of dots.entries()) {
+    const away = Math.atan2(dot.y - question.y, dot.x - question.x);
+    const obstacles = [question, ...dots.filter((_, j) => j !== i), ...placed];
+    let best: Point = dot;
+    let bestScore = -Infinity;
+    for (const [order, turn] of TURNS.entries()) {
+      const angle = away + (turn * Math.PI) / 6;
+      const spot = { x: dot.x + radius * Math.cos(angle), y: dot.y + radius * Math.sin(angle) };
+      const inside =
+        spot.x > 8 && spot.y > 8 && spot.x < bounds.width - 8 && spot.y < bounds.height - 8;
+      const room = Math.min(...obstacles.map((o) => Math.hypot(o.x - spot.x, o.y - spot.y)));
+      // Enough room is enough: beyond 20px the preferred side decides.
+      const score = Math.min(room, 20) - order * 0.1 - (inside ? 0 : 100);
+      if (score > bestScore) [best, bestScore] = [spot, score];
+    }
+    placed.push(best);
+  }
+  return placed;
 }
 
 /** Chunk ids ordered by score, best first. Ties keep the lower id first, as NumPy's stable sort does. */

@@ -13,19 +13,13 @@ export const ACTIVATIONS: Record<ActivationName, (z: number) => number> = {
   relu: (z) => Math.max(0, z),
 };
 
-/** What each activation's output means as a yes/no answer: the output value at the boundary z = 0. */
-export const THRESHOLD: Record<ActivationName, number> = {
-  step: 0.5,
-  sigmoid: 0.5,
-  tanh: 0,
-  relu: 0,
-};
-
 /** The weighted sum z = w · x + b. */
 export function weightedSum(x: readonly number[], w: readonly number[], b: number): number {
   let z = b;
   for (let i = 0; i < w.length; i++) z += x[i] * w[i];
-  return z;
+  // Slider values such as 1.15 and 0.35 are not exact in binary. A point meant to sit on the
+  // line must get z = 0, not -1e-16, or the step would call it a 0.
+  return Math.abs(z) < 1e-9 ? 0 : z;
 }
 
 export function neuron(
