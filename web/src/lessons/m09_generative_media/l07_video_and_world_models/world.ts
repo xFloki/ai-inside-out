@@ -99,7 +99,7 @@ function noise(n: number): number {
   return v - Math.floor(v);
 }
 
-/** The player of the recorded games: mostly follows the ball, sometimes does something else. */
+/** Plays a little better than the player of the recorded games: mostly follows the ball, sometimes does something else. */
 export function autopilot(state: State, n: number): Action {
   if (noise(n) < 0.2) return (Math.floor(noise(n + 0.5) * 3) - 1) as Action;
   return Math.sign(state.x - (state.paddle + PADDLE / 2 - 1)) as Action;

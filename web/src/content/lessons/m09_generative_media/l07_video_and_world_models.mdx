@@ -90,11 +90,11 @@ Hedging wins. The best answer to an uncertain question is a blur, and a network 
 </Fragment>
 </Spread>
 
-The cure for this blur is memory. Two frames show the direction, and three of the four options disappear:
+The cure for this blur is memory. Two frames show the direction, and almost everywhere three of the four options disappear:
 
 <OneFrame client:visible />
 
-Drag the ball around and the one-frame bets become uneven. The network found a hint: the player usually chases the ball, so the paddle's place says something about where the ball came from. Nobody told it that either.
+Drag the ball around and the one-frame bets become uneven. The network found hints. Some places are usually crossed in one direction, and the player usually chases the ball, so the paddle is a clue too. Nobody told it that either.
 
 ## Inside
 
@@ -138,19 +138,21 @@ Now cut the network off from the real game. Its prediction becomes its next inpu
 <Predict
   client:visible
   id="m09-l07-compounding"
-  question="The best network gets 98% of single steps exactly right. If every step were an independent chance of 98%, how many dreams would still be right after 150 steps?"
-  answer={0.048}
+  question="Given two real frames, the best network draws the next one exactly right 99.9% of the time. If every step of a dream were an independent chance of 99.9%, how many dreams would still be right after 150 steps?"
+  answer={0.861}
   min={0}
   max={1}
   step={0.01}
   tolerance={0.05}
   format="pct"
-  explain="0.98 multiplied by itself 150 times is about 0.05. The real network does far better, 70%: its mistakes gather in a few rare situations, and most games never meet them. The weaker networks show the usual fate."
+  explain="0.999 multiplied by itself 150 times is about 0.86. The real dreams do worse: 70%. Steps in a dream are not independent, because after one mistake the next input is already damaged. The network with 2,000 training steps gets 89% of single steps right and 1% of its dreams."
 />
 
 <DriftChart client:visible />
 
-Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it.
+So yes, you can play inside its imagination, for a while. After 150 steps, about 19 seconds in the game above, 70% of the best network's dreams still match the real game.
+
+Small errors that feed on themselves are the central problem of the field. GameNGen, a 2024 model that dreams the game DOOM at 20 frames per second, fell apart after 20 to 30 steps at first. The fix was to add noise to the past frames during training, so that the network learned to repair a damaged picture instead of trusting it. At our toy size we tried that too, and simply training longer worked as well.
 
 ### From 256 pixels to video
 
@@ -197,11 +199,11 @@ Frame by frame, with your actions in between, like the game above. Genie 3 from 
   </Sketch>
 </Fragment>
 </Tile>
-<Tile title="Dreams for planning">
-No picture needed. An agent predicts compact states, tries actions in its head and picks the best. The Dreamer agents learn most of their behavior inside such dreams.
+<Tile title="Dreams for practice">
+No picture needed. An agent predicts compact states instead, and practices in them. The Dreamer agents learn their behavior from such imagined games.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 220 90" alt="One state branches into three imagined futures and one is chosen">
+  <Sketch viewBox="0 0 220 90" alt="One state branches into three imagined futures and the best one is learned from">
     <circle class="f-vector" cx="20" cy="45" r="7" />
     <path class="s-tool" d="M28 42 84 16H196" />
     <path class="ink-3 dashed" d="M28 45H196M28 48 84 74H196" />
@@ -254,7 +256,7 @@ The code above already is PyTorch, and at this size there is nothing to hide. Fo
 
 <Callout kind="pitfall" title="A good next frame is not a good dream">
   After 2,000 training steps the network's loss already looks tiny, because 251 of 256 pixels are
-  dark and easy. Yet only 42% of its single steps are exactly right, and 5% of its dreams survive
+  dark and easy. It even gets 89% of single steps exactly right. Yet only 5% of its dreams survive
   ten. Judge a world model by its rollouts, over the length you need.
 </Callout>
 
@@ -295,7 +297,7 @@ Our network remembers two frames. Cover the ball for three and it is gone for go
 
 - Explain why predicting an uncertain future gives a blur, and two ways out: more memory, or sampling one future.
 - Describe a rollout and why its errors grow.
-- Tell a clip generator, a playable world and a planning model apart.
+- Tell a clip generator, a playable world and a dream for practice apart.
 - Say why a video model works on compressed spacetime patches.
 
 </Recap>
@@ -345,14 +347,14 @@ Give the world a wind: in `world.py`, make the ball move one pixel further to th
 </Fragment>
 
 <Fragment slot="solution">
-In `step`, after computing `x`, add `if y < 4: x = min(x + 1, SIZE - 1)`. Nothing in `model.py` changes: the rule is in the recorded games, so the network can find it. Compare the printed percentages with the ones for the original game. Keep a copy of `world.py`, because the tests check the original rules.
+In `step`, after computing `x`, add `if y < 4: x = min(x + 1, SIZE - 1)`. Nothing in `model.py` changes: the rule is in the recorded games, so the network can find it. It does. In our run the network with 8,000 steps was still right in 95%, 77%, 72% and 72% of games after 1, 10, 50 and 150 steps, against 96%, 88%, 77% and 72% without wind. Keep a copy of `world.py`, because the tests check the original rules.
 </Fragment>
 </Exercise>
 
 ## Go deeper
 
-- David Ha and Jürgen Schmidhuber, _World Models_ (2018), [arXiv:1803.10122](https://arxiv.org/abs/1803.10122). An agent that learns to drive inside its own dream.
+- David Ha and Jürgen Schmidhuber, _World Models_ (2018), [arXiv:1803.10122](https://arxiv.org/abs/1803.10122). An agent that learns to dodge fireballs inside its own dream, then plays the real game.
 - Dani Valevski and others, _Diffusion Models Are Real-Time Game Engines_ (2024), [arXiv:2408.14837](https://arxiv.org/abs/2408.14837). GameNGen: DOOM without a game engine.
 - OpenAI, _Video generation models as world simulators_ (2024), [openai.com](https://openai.com/index/video-generation-models-as-world-simulators/). Spacetime patches, and an honest list of failures.
 - Google DeepMind, _Genie 3: A new frontier for world models_ (2025), [deepmind.google](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/). A world you can walk through, and its limits.
-- Danijar Hafner and others, _Mastering Diverse Domains through World Models_ (2023), [arXiv:2301.04104](https://arxiv.org/abs/2301.04104). DreamerV3: planning in imagined states.
+- Danijar Hafner and others, _Mastering Diverse Domains through World Models_ (2023), [arXiv:2301.04104](https://arxiv.org/abs/2301.04104). DreamerV3: learning behavior in imagined states.

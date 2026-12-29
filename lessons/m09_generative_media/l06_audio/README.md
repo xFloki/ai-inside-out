@@ -1,9 +1,9 @@
 # Audio
 
+Module 09, Generative media · Lesson 6 of 7 · **[Open the interactive lesson](https://xfloki.github.io/ai-inside-out/generative-media/audio/)**
+
 After this lesson you will understand how a sound becomes a picture of pitch over time, how
 Whisper turns that picture into text, and how a voice is made from such a picture.
-
-**[Open the interactive lesson](https://xfloki.github.io/ai-inside-out/generative-media/audio/)**
 
 ## What is here
 
@@ -14,7 +14,7 @@ Whisper turns that picture into text, and how a voice is made from such a pictur
 | `with_libraries.py` | Whisper tiny (speech to text) and HiFi-GAN (mel picture to voice)            |
 | `export.py`         | Makes the clips, runs both models and writes the data the page shows         |
 
-## The idea
+## How it works
 
 1. **One pitch.** Multiply the sound by a cosine and a sine of that pitch and add up. Only a pitch
    that is in the sound adds up to something. Doing this for all pitches is the Fourier transform.
@@ -77,7 +77,7 @@ The sentence is utterance 1089-134686-0001 of [LibriSpeech](https://www.openslr.
 is from James Joyce, _A Portrait of the Artist as a Young Man_ (1916). We changed its volume, added
 noise to two copies, and rebuilt four from their spectrograms. The other sounds are synthetic.
 
-## Sources
+## Go deeper
 
 - Alec Radford and others, _Robust Speech Recognition via Large-Scale Weak Supervision_ (2022),
   [arXiv:2212.04356](https://arxiv.org/abs/2212.04356)

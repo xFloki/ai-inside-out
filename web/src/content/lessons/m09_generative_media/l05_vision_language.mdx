@@ -71,7 +71,7 @@ Here is what the real CLIP says about the cat photo:
 | a photo of a cat     | 0.286                                          | 73.1%       |
 | a photo of a pet     | 0.275                                          | 25.6%       |
 | a photo of a tiger   | 0.245                                          | 1.3%        |
-| a photo of breakfast | 0.201                                          | 0.01%       |
+| a photo of breakfast | 0.201                                          | 0.02%       |
 
 The similarities look almost the same. CLIP multiplies them by 100 before the <Term id="softmax">softmax</Term>, so small gaps count. The cat leads the tiger by 0.041. Times 100 that is 4.1, and $e^{4.1} \approx 60$: the cat is about 60 times more likely than the tiger.
 
@@ -100,7 +100,7 @@ Nobody trained CLIP on these four labels as categories. Choosing among labels it
 
 <Walkthrough label="From pixels to matching vectors">
 <WalkStep title="Patches become tokens">
-CLIP's smallest vision model takes a photo of 224 × 224 pixels and patches of 32 × 32. That makes $7 \times 7 = 49$ patches of $32 \times 32 \times 3 = 3{,}072$ numbers each.
+The smallest vision transformer in CLIP takes a photo of 224 × 224 pixels and patches of 32 × 32. That makes $7 \times 7 = 49$ patches of $32 \times 32 \times 3 = 3{,}072$ numbers each.
 
 One matrix $E$, learned in training, turns each flat patch $x_p$ into a token vector. A position vector is added, because a patch does not know where it was cut. The class token, ★ in the first piece, goes in front.
 
@@ -138,9 +138,10 @@ Both are <Term id="cross-entropy">cross-entropy</Term> problems. This is **contr
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kgrad{\mathcal{L}} = -\frac{1}{N} \sum_{i=1}^{N} \log \kprob{\frac{e^{s\,\kattention{c_{ii}}}}{\sum_j e^{s\,\kattention{c_{ij}}}}}`}
+    tex={String.raw`\kgrad{\mathcal{L}} = -\frac{1}{N} \sum_{i=1}^{N} \log \kprob{\frac{e^{\kparam{s}\,\kattention{c_{ii}}}}{\sum_j e^{\kparam{s}\,\kattention{c_{ij}}}}}`}
     legend={[
       { kind: 'attention', symbol: 'c_{ij}', text: 'similarity of photo i and caption j' },
+      { kind: 'param', symbol: 's', text: 'a learned scale, 100 in the real CLIP' },
       { kind: 'prob', symbol: String.raw`\tfrac{e}{\sum e}`, text: 'probability of the right one' },
       { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss, one direction' },
     ]}
@@ -163,12 +164,12 @@ Both are <Term id="cross-entropy">cross-entropy</Term> problems. This is **contr
     'As often as for pairs it was trained on',
   ]}
   answer={1}
-  explain="Guessing would give 6%. This model gets 57% on the unseen pairs and 98% on the trained ones. It learned `green` and `triangle` partly as separate things, but not perfectly."
+  explain="Guessing would give 6%. This model gets 66% on the unseen pairs and 98% on the trained ones. The two pairs are far apart: 88% for `green triangle`, 48% for `blue cross`. Color and shape became partly separate things, and not equally well everywhere."
 />
 
 <MatchMatrix client:visible />
 
-The two dashed pairs were kept out of training, and their diagonal cells light up too. OpenAI did the same with 400 million photos and captions from the web.
+The two dashed pairs were kept out of training, and their diagonal cells light up too. OpenAI trained the real CLIP with the same loss, on 400 million photos and captions from the web.
 
 ### From matching to talking
 
@@ -254,7 +255,7 @@ The chat template inserts a placeholder for the photo, and the processor swaps i
 
 <Tiles>
 <Tile mark="pitfall" title="There is no “none of these”">
-Show CLIP the coins and offer only cat, tiger, pet and breakfast. It gives breakfast 29%, because the probabilities must add up to 100%. Add a catch-all label, or look at the similarities: all four are below 0.18.
+Show CLIP the temple and offer only cat, tiger, pet and breakfast. It gives breakfast 29%, because the probabilities must add up to 100%. Add a catch-all label, or look at the similarities: all four are below 0.18.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="Four probability bars of almost the same length, with no bar for none of these">
@@ -321,11 +322,11 @@ A paper sticker that says "rocket" makes the cat a rocket at 99%. Do not let CLI
   question="A training batch happens to contain two different photos with the caption “a dog”. What does the contrastive loss do?"
   options={[
     'It treats both captions as correct for both photos',
-    'It pushes each photo away from the other photo’s caption, although it is right',
+    'It counts the other photo’s caption as a wrong answer, although it is right',
     'It skips the two photos',
   ]}
   answer={1}
-  explain="Only the diagonal counts as correct. Everything else in the batch is a wrong answer, including a caption that says the same thing. With varied web captions this is rare enough to live with."
+  explain="Only the diagonal counts as correct. Everything else in the batch is a wrong answer, including a caption that says the same thing. Each photo is pulled toward the shared caption by one term and pushed away by another, so the loss cannot reach zero. With varied web captions this is rare enough to live with."
   explanations={[
     'The loss only knows positions. The target of row i is column i, whatever the text says.',
     '',
@@ -333,15 +334,33 @@ A paper sticker that says "rocket" makes the cat a rocket at 99%. Do not let CLI
   ]}
 />
 
+<Quiz
+  client:visible
+  id="m09-l05-read-cosines"
+  question="Go back to “Make up your own categories”. Show the coins with the four starting labels, then switch to cosine. CLIP gives breakfast 71%. What do the cosines tell you?"
+  options={[
+    'Breakfast fits the photo well',
+    'None of the four labels fits well',
+    'Nothing: they are the same numbers on another scale',
+  ]}
+  answer={1}
+  explain="All four stay below 0.19, while the cat photo and “a cat” reach 0.29. The 71% only says that breakfast beats three worse labels."
+  explanations={[
+    'Compare its cosine with the one the cat photo gets for “a cat”.',
+    '',
+    'The probabilities only keep the differences between the labels. The cosines also show how low all of them are.',
+  ]}
+/>
+
 <Exercise title="Break it, then repair it" difficulty="practice">
 In `tiny_clip.py`, keep more pairs out of training: also hold out `red cross`, `yellow circle` and `blue square`. Does the model still recognize the unseen pairs?
 
 <Fragment slot="hint">
-  Change `HELD_OUT` and run the module. The last line prints the accuracy on the held-out captions.
+  Change `HELD_OUT` and run the module. The last lines print the accuracy on each held-out caption.
   Try two or three seeds before you believe a difference.
 </Fragment>
 
-<Fragment slot="solution">Run `uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip`. With fewer pairs, each color appears with fewer shapes, so the model has less reason to treat color and shape as separate things. The accuracy on trained pairs stays high while the held-out one depends strongly on the seed. That spread is the lesson: a single run of a small model proves little.</Fragment>
+<Fragment slot="solution">Run `uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip`. Much worse. In our runs with four seeds, the average on unseen pairs fell from between 57% and 82% to between 20% and 37%, and `blue cross` was almost never recognized. The trained pairs stayed at 98% or more. Each color now appears with fewer shapes, so the model has less reason to treat color and shape as separate things. The exact figure changes with the seed; the drop does not.</Fragment>
 </Exercise>
 
 ## Go deeper

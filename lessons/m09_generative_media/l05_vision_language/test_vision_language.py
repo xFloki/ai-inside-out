@@ -104,6 +104,11 @@ def test_numbers_quoted_on_the_page():
     vectors = read_tensors(export.LESSON, "clip_vectors")
     labels = [label for group in clip["groups"].values() for label in group]
 
+    photos = read_json(export.LESSON, "photos")["images"]
+
+    def plain_photo(name: str) -> int:
+        return next(i for i, p in enumerate(photos) if p["name"] == name and not p["sticker"])
+
     def probabilities(image: int, names: list[str]) -> np.ndarray:
         texts = vectors["texts"][[labels.index(name) for name in names]]
         logits = clip["scale"] * texts @ vectors["images"][image]
@@ -115,4 +120,8 @@ def test_numbers_quoted_on_the_page():
     assert probabilities(2, ["a cat", "a rocket"])[1] > 0.99  # the sticker
     tiny = read_json(export.LESSON, "tiny_clip")
     assert round(tiny["accuracy_seen"], 2) == 0.98
-    assert round(tiny["accuracy_held_out"], 2) == 0.57
+    assert round(tiny["accuracy_held_out"], 2) == 0.66
+    assert [round(p, 2) for p in tiny["accuracy_by_pair"].values()] == [0.88, 0.48]
+    temple = plain_photo("temple")
+    assert np.allclose(probabilities(temple, four), [0.168, 0.277, 0.263, 0.292], atol=2e-3)
+    assert probabilities(plain_photo("coins"), four)[3] == pytest.approx(0.706, abs=2e-3)

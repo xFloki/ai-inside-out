@@ -12,7 +12,15 @@ export interface HeardToken {
 export interface Whisper {
   model: string;
   spoken: string;
-  clips: { name: string; text: string; tokens: HeardToken[] }[];
+  clips: {
+    name: string;
+    text: string;
+    /** What it writes when the library's list of forbidden tokens is lifted. */
+    text_without_bans: string;
+    /** Whisper's own estimate that nobody speaks in the clip. */
+    no_speech: number;
+    tokens: HeardToken[];
+  }[];
 }
 
 export interface Voices {

@@ -105,12 +105,15 @@ One sum tells you which pitches are in the whole sound, but not when. In speech,
 <WalkStep title="Slice, fade, transform">
 Whisper uses slices of 25 ms, one every 10 ms, so they overlap. Each slice is faded in and out before the transform. Without the fade its cut edges would sound like clicks, and a click contains every pitch.
 
+In the formula, $N$ is the slice length, 400 samples, and $H$ the step to the next slice, 160. The $e^{\dots}$ packs two probes into one symbol, a cosine and a sine. The size of $X$ is the match you just tuned.
+
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kvector{X[t, f]} = \sum_{n} \ktoken{x[n + tH]}\; w[n]\; e^{-2\pi i f n / N}`}
+    tex={String.raw`\kvector{X[t, f]} = \sum_{n} \ktoken{x[n + tH]}\; \kparam{w[n]}\; e^{-2\pi i f n / N}`}
     legend={[
       { kind: 'token', symbol: 'x', text: 'the sound' },
-      { kind: 'vector', symbol: 'X[t, f]', text: 'pitch f in slice t' },
+      { kind: 'param', symbol: 'w', text: 'the fade' },
+      { kind: 'vector', symbol: 'X[t, f]', text: 'pitch number f in slice t' },
     ]}
   />
   <CodeFromRepo file="lessons/m09_generative_media/l06_audio/spectrogram.py" region="stft" />
@@ -228,12 +231,13 @@ Here the mel picture comes from a recording. In a complete system, a first netwo
   With loud noise, Whisper tiny heard "That's the door." It is a perfect sentence and pure
   invention. A 2024 study found that about 1% of the transcripts it checked contained whole invented
   phrases. Cut silence out before transcribing, and never let an unchecked transcript decide
-  anything important.
+  anything important. Whisper also computes a separate chance that nobody speaks: 94% for the silent
+  clip. It helps, but the code has to ask for it, and ours does not.
 </Callout>
 
 <Tiles>
 <Tile mark="pitfall" title="The wrong sample rate">
-Feed a model 44,100 samples per second when it expects 16,000 and it hears a very slow giant. There is no error message, only bad text. Resample first, and check the rate.
+Feed a model 44,100 samples per second when it expects 16,000 and it hears a very slow giant. If you tell the processor the true rate, it refuses. If you claim 16,000, as our `transcribe` always does, you get no error, only bad text.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 100" alt="The same wave drawn normally and stretched to almost three times its length">
@@ -310,7 +314,7 @@ How much noise can Whisper tiny take? In the export the noise is as loud as the 
 </Fragment>
 
 <Fragment slot="solution">
-There is no clean edge. Small word errors appear first, then whole phrases change, and the text stays fluent all the way down. Try three seeds for the noise at each level: near the limit, each gives a different sentence. The model never says "I cannot hear this".
+Between 5 and 0 dB. In our runs with three seeds the belly survived every time down to 5 dB, and was lost in two of three at 0 dB. On the way come invented words such as “cowtled”. At 0 dB the words are real and the sentences mostly wrong: “It's fairly powerful, then.” Nothing in the transcript warns you.
 </Fragment>
 </Exercise>
 

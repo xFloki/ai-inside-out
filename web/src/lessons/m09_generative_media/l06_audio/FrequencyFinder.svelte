@@ -98,10 +98,10 @@
     <Readout label="match" value={fmt(now.strength)} kind="vector" large />
     <Goal
       id="m09-l06-two-pitches"
-      label="Find both hidden pitches: two peaks in the bottom curve."
+      label="Find both hidden pitches: two tall peaks in the bottom curve."
       met={HIDDEN.every((h) => tried.includes(h.frequency))}
       progress={HIDDEN.filter((h) => tried.includes(h.frequency)).length / 2}
-      success="300 Hz and 650 Hz. The height of each peak is how loud that pitch is in the mix."
+      success="300 Hz and 650 Hz. The height of each peak is how loud that pitch is in the mix. The small bumps are there because 20 ms is a very short sound."
     />
   {/snippet}
 

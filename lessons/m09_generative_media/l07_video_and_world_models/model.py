@@ -99,6 +99,14 @@ def still_correct(model: WorldModel, games: Games) -> np.ndarray:
     return right.float().mean(0).numpy()
 
 
+@torch.no_grad()
+def one_step_accuracy(model: WorldModel, games: Games) -> float:
+    """The share of next frames right in all pixels when the model always sees real frames."""
+    frames, actions = games
+    predicted = model(frames[:, :-2], frames[:, 1:-1], actions[:, 1:]) > 0  # logit 0 is 50%
+    return (predicted == (frames[:, 2:] > 0.5)).all(-1).float().mean().item()
+
+
 def main() -> None:
     rng = seed_everything(0)
     model = WorldModel()

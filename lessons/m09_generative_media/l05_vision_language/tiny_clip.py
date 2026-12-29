@@ -172,6 +172,7 @@ def accuracy(
 
 
 def main() -> None:
+    torch.set_num_threads(1)  # the same numbers on every machine, and no slower at this size
     rng = seed_everything(0)
 
     def report(step: int, model: TinyCLIP, loss: float) -> None:
@@ -179,8 +180,11 @@ def main() -> None:
             print(f"step {step:4d}  loss {loss:.3f}")
 
     model = train(rng, on_step=report)
-    print(f"14 captions seen in training:  {accuracy(model, TRAIN_CAPTIONS, rng):.0%}")
-    print(f"2 captions never seen:         {accuracy(model, list(HELD_OUT), rng):.0%}")
+    print(
+        f"{len(TRAIN_CAPTIONS)} captions seen in training:  {accuracy(model, TRAIN_CAPTIONS, rng):.0%}"
+    )
+    for caption in HELD_OUT:
+        print(f"never seen, {caption}:  {accuracy(model, [caption], rng):.0%}")
 
 
 if __name__ == "__main__":

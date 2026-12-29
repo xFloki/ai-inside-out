@@ -59,7 +59,7 @@
   id="zero-shot"
   title="Make up your own categories"
   data="real"
-  prompt="Add “a cat judging you” to the list. Then put a sticker on the cat."
+  prompt="Add “a cat judging you”. Then add “a rocket” and put the rocket sticker on the cat."
   source="lessons/m09_generative_media/l05_vision_language/with_libraries.py"
   grid={false}
   onreset={() => {
@@ -97,8 +97,8 @@
     <Goal
       id="m09-l05-pizza-temple"
       label="Convince CLIP that the temple is `a pizza`."
-      met={name === 'temple' && best?.label === 'a pizza'}
-      success="No pixel of the building changed. CLIP learned from pictures with captions, so written words count as evidence."
+      met={name === 'temple' && sticker === 'pizza' && best?.label === 'a pizza'}
+      success="The temple is still there, behind one paper label. CLIP learned from pictures with captions, so written words count as evidence."
     />
   {/snippet}
 

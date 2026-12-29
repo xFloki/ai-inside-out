@@ -81,3 +81,12 @@ def test_exported_sounds_and_transcripts_belong_together():
         assert mels[clip["name"]].shape == (80, len(sounds[clip["name"]]) // 160)
         joined = "".join(token["text"] for token in clip["tokens"]).strip()
         assert joined == clip["text"]
+
+
+def test_what_whisper_says_when_nobody_speaks():
+    clips = {clip["name"]: clip for clip in read_json(export.LESSON, "whisper")["clips"]}
+    assert clips["silence"]["text"] == "you"
+    assert clips["silence"]["no_speech"] == pytest.approx(0.935, abs=0.001)
+    assert clips["speech"]["no_speech"] < 0.01
+    assert clips["tune"]["text"] == "you"
+    assert clips["tune"]["text_without_bans"] == "(upbeat music)"

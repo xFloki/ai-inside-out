@@ -74,6 +74,7 @@ def transcribe_with_attention(samples: np.ndarray) -> dict:
     heads = model.generation_config.alignment_heads
     looks = torch.stack([out.cross_attentions[layer][0, head] for layer, head in heads]).mean(0)
     n_columns = int(np.ceil(len(samples) / SAMPLE_RATE * 50))
+    silent = tokenizer.convert_tokens_to_ids("<|nocaptions|>")  # Whisper's "nobody speaks"
     tokens = []
     for i, token in enumerate(words):
         # The position before a token is the one that predicts it.
@@ -86,7 +87,16 @@ def transcribe_with_attention(samples: np.ndarray) -> dict:
                 "attention": (row / row.max()).numpy(),
             }
         )
-    return {"text": text, "tokens": tokens}
+    # The library forbids brackets, so "(upbeat music)" cannot be written unless we lift the ban.
+    free = model.generate(
+        features, language="en", task="transcribe", suppress_tokens=None, begin_suppress_tokens=None
+    )
+    return {
+        "text": text,
+        "text_without_bans": processor.batch_decode(free, skip_special_tokens=True)[0].strip(),
+        "no_speech": probabilities[0, silent].item(),  # read right after <|startoftranscript|>
+        "tokens": tokens,
+    }
 
 
 # region: vocoder

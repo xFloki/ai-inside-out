@@ -116,6 +116,16 @@
         </li>
       {/each}
     </ol>
+    {#snippet caption()}
+      {#if name === 'tune'}
+        It would rather write “{clip?.text_without_bans}”. The library forbids brackets, so “you” is
+        what is left.
+      {:else if name === 'silence'}
+        Nothing to hear, and still a most likely next word.
+      {:else}
+        Each token appears with the chance the model gave it.
+      {/if}
+    {/snippet}
     {#snippet position()}token {written} of {count}{/snippet}
   </Scene>
 
@@ -126,6 +136,7 @@
       value={name === 'silence' || name === 'tune' ? 'no words at all' : (whisper?.spoken ?? '')}
       kind="token"
     />
+    <Readout label="its own guess that nobody speaks" value={fmtPct(clip?.no_speech ?? 0, 0)} />
   {/snippet}
 
   {#snippet controls()}

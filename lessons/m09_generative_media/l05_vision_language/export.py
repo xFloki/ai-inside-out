@@ -90,6 +90,7 @@ QUESTIONS = (
 
 def build_tiny(steps: int = 2000, every: int = 50) -> dict:
     """Train the tiny CLIP and photograph its similarity matrix on the way."""
+    torch.set_num_threads(1)  # the last digits depend on it, and training amplifies them
     rng = seed_everything(SEED)
     probe_rng = np.random.default_rng(100)
     images = np.stack([draw(caption, probe_rng) for caption in SHOWN])
@@ -112,6 +113,7 @@ def build_tiny(steps: int = 2000, every: int = 50) -> dict:
         "all_captions": len(CAPTIONS),
         "accuracy_seen": accuracy(model, TRAIN_CAPTIONS, test_rng),
         "accuracy_held_out": accuracy(model, list(HELD_OUT), test_rng),
+        "accuracy_by_pair": {caption: accuracy(model, [caption], test_rng) for caption in HELD_OUT},
     }
 
 

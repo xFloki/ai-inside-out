@@ -23,7 +23,8 @@
   };
   const SAYS: Record<string, string> = {
     speech: 'The recording.',
-    griffin_0: 'Right loudness, random timing. A robot in a drainpipe.',
+    griffin_0:
+      'Random timing. The overlapping slices fight each other, so even the loudness comes out wrong. A robot in a drainpipe.',
     griffin_3: 'Three rounds of Griffin-Lim: the voice comes back, with a metallic ring.',
     griffin_100: 'A hundred rounds. Nearly the same picture, and still a little hollow.',
     neural:

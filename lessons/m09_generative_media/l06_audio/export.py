@@ -19,6 +19,7 @@ from __future__ import annotations
 import subprocess
 
 import numpy as np
+import torch
 
 from lessons.common.data import fetch
 from lessons.common.export import write_json, write_tensors
@@ -101,6 +102,7 @@ def build_voices(speech: np.ndarray) -> tuple[dict[str, np.ndarray], list[dict]]
 
 
 def main() -> None:
+    torch.set_num_threads(1)  # the neural vocoder's last digit depends on it
     from lessons.m09_generative_media.l06_audio.with_libraries import (
         WHISPER,
         transcribe_with_attention,

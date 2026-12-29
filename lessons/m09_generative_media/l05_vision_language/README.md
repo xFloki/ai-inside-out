@@ -1,9 +1,9 @@
 # Vision and language
 
+Module 09, Generative media · Lesson 5 of 7 · **[Open the interactive lesson](https://xfloki.github.io/ai-inside-out/generative-media/vision-language/)**
+
 After this lesson you will understand how a transformer reads a photo, how CLIP learned to match
 photos with words from captions alone, and how a photo ends up inside a chat model's context.
-
-**[Open the interactive lesson](https://xfloki.github.io/ai-inside-out/generative-media/vision-language/)**
 
 ## What is here
 
@@ -15,7 +15,7 @@ photos with words from captions alone, and how a photo ends up inside a chat mod
 | `photos.py`         | The eight photos, their licenses, and the paper sticker that fools CLIP             |
 | `export.py`         | Writes the data the page shows                                                      |
 
-## The idea
+## How it works
 
 1. **Patches are tokens.** A 224 × 224 photo cut into 32 × 32 patches is a sequence of 49 flat
    patches of 3,072 numbers. A learned matrix turns each into a token vector, position vectors are
@@ -41,12 +41,13 @@ uv run pytest lessons/m09_generative_media/l05_vision_language
 
 ```
 step    0  loss 3.385
-step  500  loss 0.130
-step 1000  loss 0.077
-step 1500  loss 0.344
-step 2000  loss 0.017
+step  500  loss 0.181
+step 1000  loss 0.045
+step 1500  loss 0.296
+step 2000  loss 0.045
 14 captions seen in training:  98%
-2 captions never seen:         60%
+never seen, green triangle:  91%
+never seen, blue cross:  44%
 ```
 
 `with_libraries` prints:
@@ -77,7 +78,7 @@ and flower ship with scikit-learn, which credits them to danielbuechele and link
 the Flickr account vultilion, both [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
 All were cropped and resized.
 
-## Sources
+## Go deeper
 
 - Alec Radford and others, _Learning Transferable Visual Models From Natural Language Supervision_
   (2021), [arXiv:2103.00020](https://arxiv.org/abs/2103.00020)

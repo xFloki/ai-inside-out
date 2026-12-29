@@ -21,6 +21,7 @@ from lessons.common.seeds import seed_everything
 from lessons.m09_generative_media.l07_video_and_world_models.model import (
     WorldModel,
     dream,
+    one_step_accuracy,
     record_games,
     still_correct,
 )
@@ -73,10 +74,11 @@ def main() -> None:
         {
             "games": 1000,
             "parameters": sum(p.numel() for p in models["long"].parameters()),
+            "one_step": {k: one_step_accuracy(model, games) for k, model in models.items()},
             "still_correct": {k: np.asarray(v, dtype=float) for k, v in drift.items()},
         },
         seed=SEED,
-        digits=3,
+        digits=4,
     )
     write_json(LESSON, "check", build_check(models["long"]), seed=SEED)
 
