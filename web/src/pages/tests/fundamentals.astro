@@ -1,0 +1,30 @@
+---
+/** Final test 1: /tests/fundamentals/. Its questions are in src/final-tests/fundamentals.ts. */
+import FinalTest from '@/final-tests/FinalTest.svelte';
+import TestPage from '@/final-tests/TestPage.astro';
+import { FINAL_TESTS, finalQuestions } from '@/final-tests/load';
+import { PASS_SHARE_LABEL, passMark } from '@kit/exercises/module-test';
+import { href } from '@core/paths';
+
+const questions = finalQuestions('fundamentals');
+const count = questions.length;
+---
+
+<TestPage
+  title="Fundamentals"
+  description={`${count} questions on the ideas the whole course stands on, checked in your browser.`}
+>
+  <p slot="lead">
+    {count} questions on the ideas the whole course stands on. You pass with {PASS_SHARE_LABEL}{' '}
+    right, which is {passMark(count)} of {count}. After a wrong answer you get the reason and the
+    lesson to go back to.
+  </p>
+  <FinalTest
+    client:load
+    moduleId={FINAL_TESTS.fundamentals.id}
+    questions={questions}
+    nextHref={href('/tests/training/')}
+    nextTitle="Training models"
+    courseHref={href('/tests/')}
+  />
+</TestPage>
