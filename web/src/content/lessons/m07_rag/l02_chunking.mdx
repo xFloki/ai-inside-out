@@ -171,7 +171,7 @@ The piece above starts on fixed windows of 60 words, and the four questions of t
 </Fragment>
 </WalkStep>
 <WalkStep title="Sweep every setting">
-The heatmap in the piece repeats this measurement for every chunker, nine sizes and four overlaps, over all 24 pages, with the same embedding model as before (all-MiniLM-L6-v2).
+The heatmap in the piece repeats this measurement for every chunker, nine sizes and four overlaps, over all 24 pages, with the same embedding model.
 
 One question is 2.2 points. Even 13 points can come from boundaries that moved: going from 0% to 10% overlap at 60 words takes recall@1 of fixed windows from 0.59 to 0.46. So treat differences under about 10 points as noise, and slightly larger ones with suspicion.
 
@@ -193,13 +193,14 @@ The one question Sentences still cuts has an answer that spans two sentences.
 What the sweep shows:
 
 - Fixed windows of 20 words cut the evidence of 59% of the questions, and recall@3 is 0.33.
-- Enough overlap repairs cuts. Fixed windows of 60 words with 25% overlap cut nothing, and recall@3 rises from 0.65 to 0.83. The price is an index 1.28 times larger. A 10% overlap is only 6 words, shorter than most of the evidence, so it repairs 6 cuts and makes 7 new ones.
-- Keeping the structure gives good chunks with no overlap. The top 3 chunks hand 124 (recursive) and 142 words (structure-aware) to the language model. Sentence packing catches up with 50% overlap: 0.74 and 0.87, for an index 1.5 times larger.
+- Enough overlap repairs cuts. Fixed windows of 60 words with 25% overlap cut nothing, and recall@3 rises from 0.65 to 0.83. The price is an index 1.28 times larger. A 10% overlap is only 6 words: it repairs 6 cuts and makes 7 new ones.
+- Keeping the structure gives good chunks with no overlap. The top 3 chunks hand 124 (recursive) and 142 words (structure-aware) to the language model. At 60 words, sentence packing needs 50% overlap to catch up.
+- Larger chunks reach the highest recall@3, at a price: sentences get 0.93 (120 words, 10% overlap) and fixed windows 0.91 (160 words, 10%), but their top 3 are 278 and 404 words.
 - One chunk per page costs the most: the top 3 are 740 words. Recall@3 holds at 0.85, but recall@1 is 0.57, because one <Term id="embedding">embedding</Term> has to stand for many topics.
 
 ### Mind the upper limit
 
-There is a second reason: a chunk can be too long for the model that embeds it. This one reads 256 <Term id="token">tokens</Term>, two of them a start and an end marker it adds itself, which is about 209 words of this handbook. It ignores the rest without a warning.
+There is a second reason: a chunk can be too long for the model that embeds it. This one reads 256 <Term id="token">tokens</Term>, including a start and an end marker, which is about 209 words of this handbook. It ignores the rest without a warning.
 
 <Predict
   client:visible

@@ -2,7 +2,8 @@
 
 > Module 7, Retrieval-augmented generation · lesson 1 · [open the interactive page](https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/)
 
-Chunk, embed, retrieve, generate.
+Build retrieval-augmented generation in plain Python: chunk a handbook, embed it, retrieve the
+closest chunks and let a small model answer from them.
 
 ![One question goes through the pipeline: it is embedded, the four closest chunks of the handbook are retrieved and pasted into the prompt, and the model answers with and without them](../../../web/public/media/m07_rag/l01_rag_from_scratch/rag-pipeline.gif)
 
@@ -96,10 +97,10 @@ least one chunk (a longer one can still be cut). The 24 pages become 100 chunks.
 with length 1. Those 100 vectors, stacked into a matrix, are the entire index.
 
 **Retrieve, per question.** The question is embedded with the same model. Because every vector
-has length 1, the cosine similarity between the question $q$ and chunk $c_i$ is their dot
-product, and one matrix product scores all chunks at once:
+has length 1, the cosine similarity between the question $q$ and the embedding $e_i$ of chunk $i$
+is their dot product, and one matrix product scores all chunks at once:
 
-$$\text{score}_i = \cos(q, c_i) = \frac{q \cdot c_i}{\lVert q \rVert \, \lVert c_i \rVert} = q \cdot c_i$$
+$$\text{score}_i = \cos(q, e_i) = \frac{q \cdot e_i}{\lVert q \rVert \, \lVert e_i \rVert} = q \cdot e_i$$
 
 `top_k` keeps the 4 highest scores.
 
