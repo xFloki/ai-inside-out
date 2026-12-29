@@ -221,3 +221,12 @@ def test_index_roundtrip_keeps_dtype(tmp_path):
     loaded = Index.load(tmp_path)
     assert loaded.vectors.dtype == np.float32
     assert loaded.fingerprint == index.fingerprint
+
+
+def test_tfidf_from_scikit_learn_agrees_with_bm25_on_the_top_result():
+    from lessons.m13_capstones.c01_chat_with_your_documents.with_libraries import keyword_ranking
+
+    retriever = make_retriever()
+    texts = [c.indexed_text for c in retriever.index.chunks]
+    for query in ("who is the office manager", "when are holidays approved"):
+        assert keyword_ranking(texts, query)[0] == retriever.keyword(query, 5)[0]

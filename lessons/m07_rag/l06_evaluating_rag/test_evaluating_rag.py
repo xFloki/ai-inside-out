@@ -27,6 +27,7 @@ from lessons.m07_rag.l06_evaluating_rag.evaluating_rag import (
     ANSWER_KEYS,
     K_MAX,
     Record,
+    diagnose,
     evaluate_one,
     judge_agreement,
     summarize,
@@ -172,6 +173,11 @@ def test_summarize_and_judge_agreement():
     assert summary["recall_at_k"] == 0.5  # rank 1 is inside the top 3, rank 4 is not
     assert summary["mrr"] == pytest.approx((1 + 1 / 4) / 2)
     assert summary["correct"] == 0.5
+    # t3 is wrong and its evidence sat at rank 4, outside the top 3: retrieval lost it
+    assert [diagnose(r, 3) for r in records[:2]] == ["correct", "retrieval"]
+    assert diagnose(records[1], 5) == "generation"  # with k = 5 the evidence was in the prompt
+    assert summary["lost_in_retrieval"] == 0.5
+    assert summary["lost_in_generation"] == 0.0
     assert summary["abstained_unanswerable"] == 1.0
     agreement = judge_agreement({"s": records}, questions)
     assert agreement == {"n": 2, "agree": 1, "judge_only": 1, "rules_only": 0}
@@ -230,3 +236,22 @@ def test_export_is_reproducible(tmp_data_dir):
         "dense_k3",
         "dense_k5",
     ]
+
+
+def test_from_scratch_metrics_agree_with_scikit_learn():
+    import numpy as np
+
+    from lessons.common.seeds import make_rng
+    from lessons.m07_rag.l06_evaluating_rag.with_libraries import (
+        from_scratch,
+        mrr_with_sklearn,
+        recall_at_k_with_sklearn,
+    )
+
+    rng = make_rng(0)
+    scores = rng.normal(size=(40, 30))
+    relevant = rng.integers(0, 30, size=40)
+    scores[np.arange(40), relevant] += 1.0
+    mrr, recall = from_scratch(scores, relevant, k=3)
+    assert mrr == pytest.approx(mrr_with_sklearn(scores, relevant))
+    assert recall == pytest.approx(recall_at_k_with_sklearn(scores, relevant, 3))

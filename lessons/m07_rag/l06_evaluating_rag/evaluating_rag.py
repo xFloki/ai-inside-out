@@ -114,6 +114,19 @@ def evaluate(
     }
 
 
+# region: diagnose
+def diagnose(record: Record, k: int, answerable: bool = True) -> str:
+    """Which half lost this question: "retrieval", "generation", or neither ("correct")?"""
+    if record.correct:
+        return "correct"
+    if answerable and (record.rank is None or record.rank > k):
+        return "retrieval"  # the evidence never reached the prompt
+    return "generation"  # the model had what it needed (or should have abstained) and got it wrong
+
+
+# endregion
+
+
 # region: summarize
 def summarize(records: list[Record], questions: list[Question], k: int) -> dict[str, float]:
     """Average each metric over the test set. Retrieval metrics skip unanswerable questions."""
@@ -130,6 +143,8 @@ def summarize(records: list[Record], questions: list[Question], k: int) -> dict[
         "faithfulness": mean([r.faithfulness for r in records]),
         "groundedness": mean([r.groundedness for r in records]),
         "correct": mean([float(r.correct) for r in answerable]),
+        "lost_in_retrieval": mean([float(diagnose(r, k) == "retrieval") for r in answerable]),
+        "lost_in_generation": mean([float(diagnose(r, k) == "generation") for r in answerable]),
         "judged_correct": mean([float(r.judged_correct) for r in answerable]),
         "abstained_answerable": mean([float(r.abstained) for r in answerable]),
         "abstained_unanswerable": mean([float(r.abstained) for r in unanswerable]),

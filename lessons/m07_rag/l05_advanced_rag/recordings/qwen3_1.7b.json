@@ -1,333 +1,913 @@
 {
-  "model": "Qwen/Qwen3-1.7B",
-  "replies": {
-    "063dd5421a124d91": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the prioritization of three long-running studies at Skerra Station."
-    },
-    "09242890d12c4f2b": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the experimental tanks and aquaria in the Wet Lab."
-    },
-    "0b5b3ae579d68e22": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: This chunk discusses the planning requirements for scientific diving, emphasizing the need for a written plan before a dive. Subject: Diving operations."
-    },
-    "0c118b47b72065c0": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses quiet hours and their impact on the upstairs corridor, relating to the Main House's accommodation."
-    },
-    "0d603f889f3ab5a3": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses checking the test date on cylinders and logging dives in the green book, related to gas and equipment maintenance."
-    },
-    "1270acedcaaf2f5d": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the origin of Skerra Station as a summer field camp established by Ingrid Solvang in 1987."
-    },
-    "1b4d4dd58fb63319": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the power consumption of the autoclave, dive compressor, and drying oven, detailing their operational constraints."
-    },
-    "1b6d5008fd002acb": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the three long-running programmes at Skerra Station, which include monitoring kelp forests, studying grey seals, and researching the effects of acidified seawater on shellfish."
-    },
-    "1f48e638930fac34": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the lighthouse, known as the Lantern, which was automated in 1979 and now serves as a weather station and radio antenna."
-    },
-    "220e275437765399": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the daily fresh water allowance for staff on Skerra Island, covering essential uses and hygiene requirements."
-    },
-    "228875e5e9539e6a": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the rain tank's low water level in dry summers and the fixed laundry days as a result."
-    },
-    "28466f30c9b6730f": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: This chunk describes the roles and features of Sandpiper and Dory, two of the station's boats, within the broader context of the Boats section."
-    },
-    "28acefeee713c10e": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Skerra Station is run by the Skerra Marine Trust, a charity, and it hosts scientists, students, and a permanent crew all year round."
-    },
-    "299f95e32adf5051": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the lithium iron phosphate battery bank charged by the solar array, providing power for the station during sunny periods."
-    },
-    "319609d039113ac2": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Meals are eaten together in the Main House, where planning for the next day happens. Subject: Meals."
-    },
-    "34c4494f5347e91e": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk describes the flow of seawater through the sand filter and to the header tank, part of the seawater system."
-    },
-    "34f42c1926f5b507": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk describes the Boathouse and Dive Locker, the Lantern, and the station's capacity, situated within the context of Skerra Station's buildings."
-    },
-    "35ccd45a50d5f2f4": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Liquid nitrogen is stored in the dewar by the back door, accessible only to trained users."
-    },
-    "395658f8b23f564f": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the safety protocol for handling freezers, specifically the Vault and its adjacent freezers."
-    },
-    "3b492addee703616": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: This chunk discusses the meal times and schedules for breakfast, lunch, and dinner in the Main House. Subject: Meals and meal times."
-    },
-    "3f334497ee4e6f5b": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Skerra Station is a small marine research station on the north shore of Skerra Island, 38 kilometres off the mainland."
-    },
-    "3fad27ef7c203b73": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the E-417 fault code, which indicates a generator failure, and provides steps to troubleshoot and resolve it."
-    },
-    "4014dbcb3276fb75": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the E-520 fault code, which addresses a ground fault on the Boathouse circuit, requiring a breaker switch and technical officer contact."
-    },
-    "42cc02e2e7189274": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the MV Petrel ferry as the only regular way to reach Skerra Island, emphasizing its schedule and the importance of planning the trip. Subject: Skerra Island."
-    },
-    "433aa95b3bb2f345": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The rota hangs on the pantry door, detailing the kitchen shifts for the week."
-    },
-    "495a28aeb3207f6e": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Scientific diving is the riskiest routine activity at the station, with strict rules that apply to all divers."
-    },
-    "4ac8848f7d2fad5f": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the proper method for rinsing dive gear to prevent contamination, specifically mentioning the grey rinse tank beside the Dive Locker."
-    },
-    "4f2bd6f17604d4d8": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The intake pipe draws water from a depth of six metres at the end of the pier, part of the seawater system in the Wet Lab."
-    },
-    "53bf50bd9b9190e1": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Hazardous waste is disposed of in yellow drums, not in sinks."
-    },
-    "53f3c2aac9945bee": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the station's backup water supply when the reverse osmosis unit fails."
-    },
-    "5470036d4beb2f7b": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "RV Kittiwake is the dive boat and fast boat, carrying eight people and equipped with two 150 horsepower outboard engines."
-    },
-    "54d9139c957f2cc0": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Skerra Station's early years as a summer field camp, followed by its permanent establishment in 1996."
-    },
-    "566f03311899fb2f": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The tumble dryer is one of the hungriest machines on the island and is switched off whenever the battery is below half charge. Subject: Tumble dryer."
-    },
-    "591a0c617dd5b06e": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The common room on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter."
-    },
-    "59e89cfd0c58dcc1": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The pantry store is locked; the cook and the duty officer hold the keys. Subject: Pantry store."
-    },
-    "5a02d39d81a270a4": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the three boats at the station, emphasizing their importance in scientific activities."
-    },
-    "5bcca36196945bda": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Cold room at the back of the lab is used for samples and deep-water animals, with door closed every time."
-    },
-    "5c65e30053708fb3": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Samples without a code are thrown away during the monthly clean-up. Subject: Samples"
-    },
-    "5d628a5f1eee257f": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the laundry schedule and guidelines for using the washing machines, which is part of the accommodation's provisions."
-    },
-    "64635c6521bef78a": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "This chunk discusses the restriction on diving activities near helicopter flights and after alcohol consumption, which is part of the safety guidelines for scientific diving."
-    },
-    "656d7efbc4c6345a": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The Dry Lab holds everything that must stay away from salt water: the microscopes, the balances, the freezers, the chemical store, and the server room.  \nSubject: Dry Lab"
-    },
-    "65b0245c0309c541": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the microscopes and balances in the Dry Lab."
-    },
-    "6ad1787ba50d013c": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the procedure for informing the cook about being at sea during lunch to prepare a packed meal."
-    },
-    "6bf731366346cadc": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the dashboard and its fault codes, specifically E-204, which indicates an inverter overheating."
-    },
-    "74177e8ac7a7d883": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the house rules regarding food and drink in the lab, including the filter coffee machine's operation."
-    },
-    "7432d04920c6ec23": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk talks about the accommodation provided to guests, including bedding, a reading lamp, and personal items to bring."
-    },
-    "7b0e3f3a4fd6cbcb": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: This chunk discusses the proper handling of chemicals in the Wet Lab to prevent them from flowing back to the cove. Subject: Seawater system."
-    },
-    "810b7ac6ec366406": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Tank space booking rules apply to experimental tanks, with unused bookings transferred to the next team."
-    },
-    "826ce00c8841d450": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the water sources on Skerra Island, highlighting the use of seawater and rain collection."
-    },
-    "831ce69c1dc95580": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the underground tank that stores rainwater for use in toilets, laundry, and the garden."
-    },
-    "8604e75ec9e050e3": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses luggage and freight regulations for passengers traveling on the ferry MV Petrel."
-    },
-    "86e18e1e65b7e092": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The helicopter pad behind the Boathouse is reserved for medical evacuations and may not be used for passenger transfers."
-    },
-    "99270ef911a14bed": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the cancellation of the Petrel ferry and its impact on travelers during winter."
-    },
-    "9cf246fb59df4848": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the operation of the compressor in the Dive Locker and its role in filling cylinders with air or Nitrox 32."
-    },
-    "9f4e5e18b096092f": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the Wet Lab and its role in maintaining living animals and seaweeds with seawater."
-    },
-    "9f8287051890bd92": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the Main House, a place where everyone sleeps, with specific room arrangements and room assignment rules."
-    },
-    "9fbe3827a681e1d8": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the requirement to inform the station about allergies or dietary needs two weeks in advance."
-    },
-    "a35e5e903069771c": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the heat pump radiator in each room, which is adjusted to 18 degrees at night to save electricity."
-    },
-    "a4502b3e53775932": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the reverse osmosis unit in the pump house, which produces fresh water for the island."
-    },
-    "a8917eb870c80ef2": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: This chunk discusses the procedure for calling emergency services during a diving incident, specifically the steps to take when something goes wrong during a dive. Subject: Diving operations."
-    },
-    "abfad3c8b9db1f6a": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses packed lunches for boat crews stored on a separate shelf in the cold room."
-    },
-    "ac4f6bd64cc6a4f7": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the maintenance and testing of the reverse osmosis unit, which is crucial for providing fresh water on Skerra Island."
-    },
-    "add536589ee6f9af": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the handling of chemicals in the lab, specifically the storage and use of fixatives like formalin in the fume hood."
-    },
-    "ae184483dbf7bc12": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The 45 kVA diesel generator in the shed next to the Boathouse serves as the backup power source, starting automatically when the battery falls below 25 percent and stopping when it reaches 80 percent."
-    },
-    "b0ea7379a2b7cc22": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the reverse osmosis unit's shutdown mechanism when conductivity exceeds a certain threshold."
-    },
-    "b303e9f184c09623": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Skerra Station's buildings include the Main House, Wet Lab, and Dry Lab, among others."
-    },
-    "b7571e811ff0a194": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the rule regarding organisms not living around Skerra, restricting their entry into the Wet Lab."
-    },
-    "d1f3280f1e3c71e8": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the oxygen kit and recompression chamber provisions for diving operations."
-    },
-    "d3ad0274474e3cc7": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the duration the tanks remain alive when the intake pump stops, part of the Wet Lab's operational details."
-    },
-    "d56257cbe4ca7b71": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the labeling of samples with a code consisting of the station code SKR, the year, the collector's initials, and a running number, specifically mentioning Amara Okafor's sample SKR-20"
-    },
-    "db6059cbb2de3429": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses food supplies and meal preferences, highlighting when fresh food arrives and specific dietary restrictions."
-    },
-    "dc7d2d63dc4659e7": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the solar array powering the station, situated behind the Dry Lab."
-    },
-    "dd8f5ed5f6a6a30a": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The dashboard in the Dry Lab corridor monitors power production, consumption, and battery state of charge."
-    },
-    "df198942ead7a14d": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Matteo Ferrant, the station cook, oversees the kitchen operations with a six-day workweek and Sunday team shifts."
-    },
-    "e48a7b0b8605d182": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: The chunk discusses the power generation and distribution system on the island, highlighting its reliance on solar energy and backup diesel generator. Subject: Power system."
-    },
-    "ea35dfcc98b6927d": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the ferry's schedule from March to October, detailing departure and return times. Subject: Ferry MV Petrel."
-    },
-    "ed4989bf22d73378": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "A dive team consists of at least three people, including two divers and a tender, and solo diving is prohibited."
-    },
-    "f78947d8048ddabd": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the ferry schedule during winter, highlighting the single Friday sailing and ticketing policy."
-    },
-    "fbaa92bb22ac5aa2": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "Context: This chunk discusses the depth limits and safety rules for scientific diving, including certified divers' maximum depth and conditions for diving cancellation. Subject: Diving operations."
-    },
-    "fe7013aa1e8badca": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the labeling of boxes and the transportation of cold samples using white insulated crates at the pier."
-    },
-    "fe991ae548684b88": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses E-311, a fault code indicating battery cell imbalance, and the action required unless it persists for more than a day."
-    },
-    "ff5718f344df23f2": {
-      "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
-      "reply": "The chunk discusses the ultra-low freezer, nicknamed the Vault, which keeps samples at minus 80 degrees and has an alarm for temperature rises."
-    }
+ "model": "Qwen/Qwen3-1.7B",
+ "replies": {
+  "01db835261348c25": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the impact of weather on Skerra's operations and the importance of reading the forecast board."
+  },
+  "023e5d3bc7c3c4c4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the importance of reporting rodents and their signs to the duty officer to trigger a biosecurity response."
+  },
+  "049ccf452b017553": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the best time for writing and worst time for fieldwork during winter. Subject: Winter."
+  },
+  "052b2aa624fa2e22": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the station's closure during winter, focusing on the period from 15 December to 10 January and the associated conditions in January and February."
+  },
+  "063dd5421a124d91": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the prioritization of three long-running studies at Skerra Station."
+  },
+  "09242890d12c4f2b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the experimental tanks and aquaria in the Wet Lab."
+  },
+  "09438cab046725dc": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A Rodent Alert is triggered when a rat or mouse is found, activating traps, tracking tunnels, and ferry inspections, lasting three weeks without further signs."
+  },
+  "09f86fed2d8440db": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: The chunk discusses grey seals and their breeding behavior at Selkie Cove, highlighting the restrictions on access to the beach during their reproductive period. Subject: Grey seals."
+  },
+  "0b140caeef86eb4d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the importance of not moving or covering bait stations on the island to ensure effective rodent control."
+  },
+  "0b1f711a994a553b": {
+   "prompt_end": " allowed in either lab. The filter coffee machine, known as Old Bertha, makes twelve cups at a time and must be switched off at the wall after use.\nNext search:",
+   "reply": "Next search: Old Bertha's owner or operator"
+  },
+  "0b283c024e94cc51": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Shared scientific equipment - Oceanographic instruments, Underwater vehicle, Sampling gear, and Workshop."
+  },
+  "0b5b3ae579d68e22": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the planning requirements for scientific diving, emphasizing the need for a written plan before a dive. Subject: Diving operations."
+  },
+  "0c118b47b72065c0": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses quiet hours and their impact on the upstairs corridor, relating to the Main House's accommodation."
+  },
+  "0d60255202b88ffa": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Jonas Reuter is the Dive Officer. Catriona Bell is the Boat Master, and she maintains the three boats and signs off skippers. Matteo Ferrant is the cook. Leila Haddad is the"
+  },
+  "0d603f889f3ab5a3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses checking the test date on cylinders and logging dives in the green book, related to gas and equipment maintenance."
+  },
+  "0e698f14b7c029fe": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the garden's contribution to the station's fresh vegetable supply, emphasizing its role in providing 15% of the vegetables and the pesticide-free nature of the produce."
+  },
+  "1033afa7222ccb4f": {
+   "prompt_end": "that answer this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: How deep can the SeaTrace 300 go?",
+   "reply": "The SeaTrace 300 is designed for deep-sea exploration, capable of reaching depths up to 600 meters in clear water conditions. Its advanced submersible technology allows it to operate in various marine environments, including deep ocean trenches and remote underwater habitats."
+  },
+  "105b4079ec659c70": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The duty officer carries the duty phone, posts the weather forecast, keeps track of boats at sea and is the first person to call when anything goes wrong, at any hour. Context: The duty officer is responsible for managing the"
+  },
+  "10a302980d4098fe": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the station server Limpet and its storage capabilities for project data."
+  },
+  "11d8de14174769ea": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Raw files are never edited; work on a copy in the folder named working. Context: This chunk discusses the handling of raw data files, emphasizing that they are not edited and should be worked on in a separate working folder."
+  },
+  "1270acedcaaf2f5d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the origin of Skerra Station as a summer field camp established by Ingrid Solvang in 1987."
+  },
+  "1620d15ec578edac": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses hypothermia treatment for individuals who have fallen into the sea, emphasizing care and prevention. Subject: Seafallers."
+  },
+  "164201f0262d889c": {
+   "prompt_end": "ou do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What are the parts of a sample code such as SKR-2026-AO-0147?",
+   "reply": "The sample code SKR-2026-AO-0147 consists of a unique identifier, a project number, a date, and a specific location code. The code is used to track and organize marine research samples collected during a particular expedition."
+  },
+  "17531a2741cf4984": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the treatment of a missing person or boat, with the duty officer coordinating search efforts."
+  },
+  "17a3e13e87fadf78": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Day visitors are accepted only on Fridays with the station manager's approval for a five-hour ferry stay."
+  },
+  "1b4d4dd58fb63319": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the power consumption of the autoclave, dive compressor, and drying oven, detailing their operational constraints."
+  },
+  "1b6d5008fd002acb": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the three long-running programmes at Skerra Station, which include monitoring kelp forests, studying grey seals, and researching the effects of acidified seawater on shellfish."
+  },
+  "1b7d03262a45c291": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the duty officer role in the permanent crew, detailing their daily responsibilities and shift timing."
+  },
+  "1e64d948f2f7bb46": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the marine VHF radios on boats and buildings, highlighting Channel 72 and the call sign Skerra Base."
+  },
+  "1f48e638930fac34": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the lighthouse, known as the Lantern, which was automated in 1979 and now serves as a weather station and radio antenna."
+  },
+  "1f76865271342850": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Induction briefing for visitors, covering safety and orientation for all participants."
+  },
+  "20765d430f599f13": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the two wireless networks at Skerra, Reef and Reef-Guest, used for staff, researchers, and visitors."
+  },
+  "20d9a31b0d8c09c9": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the kelp survey and seasonal field activities at Skerra."
+  },
+  "21961515d6d2ea15": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: The chunk discusses the disinfectant boot bath at the pier in Port Aldous as part of the biosecurity measures before boarding. Subject: Port Aldous pier."
+  },
+  "220e275437765399": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the daily fresh water allowance for staff on Skerra Island, covering essential uses and hygiene requirements."
+  },
+  "222605f95d4c4097": {
+   "prompt_end": "book that answer this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What is channel 72 used for?",
+   "reply": "The channel 72 is used for transmitting marine weather reports and oceanographic data to coastal stations. It is also utilized for emergency communication during severe weather events."
+  },
+  "228875e5e9539e6a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the rain tank's low water level in dry summers and the fixed laundry days as a result."
+  },
+  "2365b53cae979dfa": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the weather station on the Lantern and the duty officer's forecast posting schedule."
+  },
+  "24c4fcea9ac75df6": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk provides information about booking a stay at the station, specifying the required advance notice and details about the booking process. Subject: Booking a stay."
+  },
+  "27719d1754e9c719": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk describes the sampling gear used in oceanographic research, including plankton nets, Van Veen grab, quadrats, and sieves, located in the Boathouse loft. Subject: Sampling gear."
+  },
+  "28466f30c9b6730f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk describes the roles and features of Sandpiper and Dory, two of the station's boats, within the broader context of the Boats section."
+  },
+  "28acefeee713c10e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Skerra Station is run by the Skerra Marine Trust, a charity, and it hosts scientists, students, and a permanent crew all year round."
+  },
+  "28c4626b8cb28ab4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Chunk context: This section discusses fuel storage and return times for the boats, emphasizing safety and schedule adherence."
+  },
+  "299f95e32adf5051": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the lithium iron phosphate battery bank charged by the solar array, providing power for the station during sunny periods."
+  },
+  "2f9e217fc027dbb3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A single pregnant rat arriving in a crate of food could undo all of that, so biosecurity applies to every person and every box. Subject: Biosecurity on Skerra Island."
+  },
+  "2fbe25cc2addb842": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the medical requirements for visitors, including the need to fill out a medical form and bring medication. Subject: Medical form and medication requirements."
+  },
+  "319609d039113ac2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Meals are eaten together in the Main House, where planning for the next day happens. Subject: Meals."
+  },
+  "3230922fd1f417e0": {
+   "prompt_end": " logbook, even when it clears by itself.\n- E-311 means the battery cells are out of balance: no action is needed unless it lasts longer than a day.\nNext search:",
+   "reply": "Next search: E-520 in power logbook"
+  },
+  "3298c286ec5f6221": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Work in the labs continues as normal. Subject: Red warning"
+  },
+  "347cc608fc69d21f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the satellite link's shared nature, specifying it is used by everyone and data backups, with video calls restricted after 20:00. Subject: Satellite link."
+  },
+  "34c4494f5347e91e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk describes the flow of seawater through the sand filter and to the header tank, part of the seawater system."
+  },
+  "34f42c1926f5b507": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk describes the Boathouse and Dive Locker, the Lantern, and the station's capacity, situated within the context of Skerra Station's buildings."
+  },
+  "35ccd45a50d5f2f4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Liquid nitrogen is stored in the dewar by the back door, accessible only to trained users."
+  },
+  "384ca233d7f89b75": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Four hydrophones (PN 71-0193) are used for underwater sound recording and placed around Selkie Cove during seal pupping season."
+  },
+  "395658f8b23f564f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the safety protocol for handling freezers, specifically the Vault and its adjacent freezers."
+  },
+  "3b492addee703616": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the meal times and schedules for breakfast, lunch, and dinner in the Main House. Subject: Meals and meal times."
+  },
+  "3bef081922b07b5d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The morning forecast decides the boat and dive programme of the day. Subject: Weather forecast."
+  },
+  "3c4e0e3fe0be2703": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Water from sinks and showers runs through a reed bed below the Main House before it reaches the sea, so use only the biodegradable soap provided.  \nSubject: Waste water"
+  },
+  "3e9dde247c943a9d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the animals and the nature reserve, setting the context for the wildlife code. Subject: Wildlife."
+  },
+  "3f334497ee4e6f5b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Skerra Station is a small marine research station on the north shore of Skerra Island, 38 kilometres off the mainland."
+  },
+  "3fad27ef7c203b73": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the E-417 fault code, which indicates a generator failure, and provides steps to troubleshoot and resolve it."
+  },
+  "4014dbcb3276fb75": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the E-520 fault code, which addresses a ground fault on the Boathouse circuit, requiring a breaker switch and technical officer contact."
+  },
+  "40c0c82d3884810f": {
+   "prompt_end": " the handbook that answer this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What is Old Bertha?",
+   "reply": "Old Bertha is the name given to the ancient lighthouse that stands atop the cliffs of the island, its weathered stone and faded light a symbol of the station's long history. It is said that the lighthouse keeper, a retired naval officer, once claimed to hear the voice of the sea in its tower, guiding the station through the stormy waters that surround the island."
+  },
+  "42cc02e2e7189274": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the MV Petrel ferry as the only regular way to reach Skerra Island, emphasizing its schedule and the importance of planning the trip. Subject: Skerra Island."
+  },
+  "433aa95b3bb2f345": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The rota hangs on the pantry door, detailing the kitchen shifts for the week."
+  },
+  "43ac727b9c893aec": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Chunk context: This chunk discusses the qualifications and responsibilities of boat operators, specifically the Boat Master's role in signing off crew members for piloting Kittiwake or Sandpiper, and the rules for rowing Dory."
+  },
+  "44a57830f0445b02": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the Wet Lab's research on ocean acidification effects on shellfish."
+  },
+  "44c609ca5e796dfd": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Toilets flush with rainwater into a septic system that was built for at most 30 people. Flush nothing except toilet paper. Context: The septic system handles rainwater from toilets, with only toilet paper"
+  },
+  "45144efa60fde9d5": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses who to ask regarding boats and dive plans, situating it within the station's roles and responsibilities."
+  },
+  "4671d5527e6deb44": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the collaboration between the Trust and the University of Aldous in managing research projects. Subject: Research projects."
+  },
+  "474fcbfb17a84d78": {
+   "prompt_end": "shackles and buoys for moorings are in the Boathouse loft.\n- Seaweed washed up after storms is collected from the high tide line and used as mulch.\nNext search:",
+   "reply": "Next search: who is the office manager and what is their phone number\n\n**Explanation:** The current notes provide information about Barnacle, but they do"
+  },
+  "4857f048b806dc2a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the Red warning procedures, specifying that everyone stays inside until the duty officer gives the all clear."
+  },
+  "495a28aeb3207f6e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Scientific diving is the riskiest routine activity at the station, with strict rules that apply to all divers."
+  },
+  "4ac8848f7d2fad5f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the proper method for rinsing dive gear to prevent contamination, specifically mentioning the grey rinse tank beside the Dive Locker."
+  },
+  "4f2bd6f17604d4d8": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The intake pipe draws water from a depth of six metres at the end of the pier, part of the seawater system in the Wet Lab."
+  },
+  "50651efd24f04528": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the station medic and the location of the sick bay."
+  },
+  "514479be899c8a89": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The seal census team arrives at the end of August to prepare for the autumn."
+  },
+  "53bf50bd9b9190e1": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Hazardous waste is disposed of in yellow drums, not in sinks."
+  },
+  "53f3c2aac9945bee": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the station's backup water supply when the reverse osmosis unit fails."
+  },
+  "5470036d4beb2f7b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "RV Kittiwake is the dive boat and fast boat, carrying eight people and equipped with two 150 horsepower outboard engines."
+  },
+  "54d9139c957f2cc0": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Skerra Station's early years as a summer field camp, followed by its permanent establishment in 1996."
+  },
+  "566f03311899fb2f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The tumble dryer is one of the hungriest machines on the island and is switched off whenever the battery is below half charge. Subject: Tumble dryer."
+  },
+  "584d8035f6f357b3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the nightly backup process of the Limpet server to Barnacle, ensuring data safety."
+  },
+  "591a0c617dd5b06e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The common room on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter."
+  },
+  "59965d58e70e4ea7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "While you wait, keep the casualty warm, stay with them, and send somebody to clear the helicopter pad behind the Boathouse. Subject: Casualty."
+  },
+  "59e89cfd0c58dcc1": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The pantry store is locked; the cook and the duty officer hold the keys. Subject: Pantry store."
+  },
+  "5a02d39d81a270a4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the three boats at the station, emphasizing their importance in scientific activities."
+  },
+  "5bcca36196945bda": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Cold room at the back of the lab is used for samples and deep-water animals, with door closed every time."
+  },
+  "5c65e30053708fb3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Samples without a code are thrown away during the monthly clean-up. Subject: Samples"
+  },
+  "5c7bc0c2c1f6ffa5": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the recovery of kelp forests after winter storms, situated within the context of the Kelp forests research programme."
+  },
+  "5cf9c204c4c363f4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Sampling gear: Return everything rinsed and dry."
+  },
+  "5d4344d7e726da4b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Data collected at Skerra are irreplaceable: treat laptop copy as temporary, station server copy as real. Subject: Data collection at Skerra."
+  },
+  "5d628a5f1eee257f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the laundry schedule and guidelines for using the washing machines, which is part of the accommodation's provisions."
+  },
+  "5de0595480dfa316": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Seaweed collected from the high tide line is used as mulch in the garden."
+  },
+  "5f000bd46dc8b0f4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the process of sorting and handling glass and tins on the island, with bagged waste being sent to the mainland."
+  },
+  "60ed1e173a757595": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the movement of the muster point during a Red storm warning, indicating the need for indoor evacuation to the common room."
+  },
+  "6376710301422b17": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses Skerra's connectivity and communication methods."
+  },
+  "641f0449939b87af": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the three long-running research programmes at the station, which are the main scientific treasure and require projects to be fitted around them."
+  },
+  "64635c6521bef78a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "This chunk discusses the restriction on diving activities near helicopter flights and after alcohol consumption, which is part of the safety guidelines for scientific diving."
+  },
+  "656d7efbc4c6345a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The Dry Lab holds everything that must stay away from salt water: the microscopes, the balances, the freezers, the chemical store, and the server room.  \nSubject: Dry Lab"
+  },
+  "65b0245c0309c541": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the microscopes and balances in the Dry Lab."
+  },
+  "67217d507811263d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Chunk discusses alarm signals related to fire and boat emergencies, part of the emergency procedures document."
+  },
+  "69eb2b258a4c390c": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the process of evacuating a patient to a hospital, involving the duty officer, coastguard, and rescue options. Subject: Medical care and first aid."
+  },
+  "6ad1787ba50d013c": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the procedure for informing the cook about being at sea during lunch to prepare a packed meal."
+  },
+  "6bf731366346cadc": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the dashboard and its fault codes, specifically E-204, which indicates an inverter overheating."
+  },
+  "6e025e0d0846e8c7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the seal team's photographic records at Selkie Cove, highlighting the unique spot patterns and the large catalog of animals. Subject: Grey seals."
+  },
+  "6fe7d94dd75ccc52": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Letters and parcels are transported via the Friday ferry, with outgoing mail to be placed in the red box before Thursday evening."
+  },
+  "74177e8ac7a7d883": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the house rules regarding food and drink in the lab, including the filter coffee machine's operation."
+  },
+  "7432d04920c6ec23": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk talks about the accommodation provided to guests, including bedding, a reading lamp, and personal items to bring."
+  },
+  "7467db800bc33ab0": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "First aid kits and defibrillators are located in various buildings and boats, with the defibrillators in the Main House hallway and on the RV Kittiwake."
+  },
+  "7582227b75ab7bab": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Seal pupping and Selkie Cove closure occur during autumn, with the ferry switching to winter schedule at the start of November."
+  },
+  "78739a116232c80a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the garden's volunteer management and scheduling system."
+  },
+  "79f0e8106a930f3b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Chunk discusses fire safety procedures, specifically the steps to take when encountering a fire on the island."
+  },
+  "7a87379fd35f58c3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Fishing from the pier is allowed, but lobsters and crabs can only be taken by research teams with a permit."
+  },
+  "7b0e3f3a4fd6cbcb": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the proper handling of chemicals in the Wet Lab to prevent them from flowing back to the cove. Subject: Seawater system."
+  },
+  "7bd450c4132c70ee": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Day visitors are shown the Wet Lab and the Lantern but may not enter Selkie Cove."
+  },
+  "7f23885b4e829a7d": {
+   "prompt_end": "lways dive with an instructor. Diving is cancelled when the wind is stronger than 20 knots or when underwater visibility is less than three metres.\nNext search:",
+   "reply": "Next search: what is the maximum depth the SeaTrace 300 can measure"
+  },
+  "7f7e6e8e677df255": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the station's welcoming policy for visiting researchers and field courses, limited by beds, water, and boats."
+  },
+  "80579dfa5421e818": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk describes the long-term survey of kelp forests around the island, conducted every spring and autumn. Subject: Kelp forests."
+  },
+  "809f60862481af56": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses Channel 16, the international distress channel, and the location of handheld radios."
+  },
+  "810b7ac6ec366406": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Tank space booking rules apply to experimental tanks, with unused bookings transferred to the next team."
+  },
+  "822dd564989d5135": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Shore searches go in pairs, with a radio, and never along the cliff path in the dark. Context: Shore searches are part of the missing person procedure. Subject: Missing person procedure."
+  },
+  "826ce00c8841d450": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the water sources on Skerra Island, highlighting the use of seawater and rain collection."
+  },
+  "831ce69c1dc95580": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the underground tank that stores rainwater for use in toilets, laundry, and the garden."
+  },
+  "84ad9279aef2bb1b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A moored buoy measures sea temperature since 1990, showing a 1.1-degree warming."
+  },
+  "851ca48179314188": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the weekly data transfer to the Trust's storage over a satellite link."
+  },
+  "8604e75ec9e050e3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses luggage and freight regulations for passengers traveling on the ferry MV Petrel."
+  },
+  "86e18e1e65b7e092": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The helicopter pad behind the Boathouse is reserved for medical evacuations and may not be used for passenger transfers."
+  },
+  "8827e623082a3ba2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the process of determining the correct disposal location for waste, specifically emphasizing the need to consult the lab coordinator before placing items."
+  },
+  "88bf7fab25d48f95": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Data collected with station boats or equipment is kept private for two years and then published in the Trust's open archive."
+  },
+  "88f7072c9a2eab64": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk describes the polytunnel, a 12-meter-long greenhouse used for growing vegetables on the island."
+  },
+  "89202c78207cd443": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses emergency procedures for the island, including reading the page and responding to alarms. Subject: Emergency procedures."
+  },
+  "8b0b5d613ee22fe1": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Dissolved oxygen loggers (PN 45-7730) are used for long-term monitoring on a mooring."
+  },
+  "8dfa880edf20cb4c": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses an Amber warning and its implications for the island's weather and activities. Subject: Weather warnings."
+  },
+  "8e3c38e27065bc00": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Otter is a remotely operated vehicle used for underwater exploration and data collection."
+  },
+  "93e29b4a7ca5fde2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Researchers and students pay different rates for stays at the station, with boat time and tank space charged separately."
+  },
+  "958287ecb32b52c1": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the medical capabilities of the station on the island, highlighting its role in treating injuries and stabilizing seriously ill patients."
+  },
+  "9629f52e6d1a9971": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses rules regarding feeding wild animals and pet restrictions at the station. Subject: Wildlife."
+  },
+  "965cd37f5befca48": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the busiest months of the year, specifically June, July, and August, and details the midsummer supper in the context of the Skerra station's seasonal activities."
+  },
+  "98d28895279ef2d4": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Rubbish is sorted into five streams: paper and card, glass, metal, plastic, and residual waste. The bins are in the lean-to behind the kitchen. Subject: Waste sorting"
+  },
+  "99270ef911a14bed": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the cancellation of the Petrel ferry and its impact on travelers during winter."
+  },
+  "9bb3bf5325ddaea7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the requirements and注意事项 for the Otter underwater vehicle."
+  },
+  "9cf246fb59df4848": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the operation of the compressor in the Dive Locker and its role in filling cylinders with air or Nitrox 32."
+  },
+  "9ddc941a3ac762b0": {
+   "prompt_end": " this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: Which instrument has part number PN 71-0193?",
+   "reply": "The marine research station's primary acoustic recorder is equipped with a sensor labeled PN 71-0193. This instrument is used to measure underwater sound pressure levels during deep-sea surveys."
+  },
+  "9df0b2fcfea007e7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the water and composting practices in the polytunnel, supporting plant growth without chemical inputs."
+  },
+  "9ed10dead75ca9dd": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the mooring buoy and its data accessibility."
+  },
+  "9f4e5e18b096092f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the Wet Lab and its role in maintaining living animals and seaweeds with seawater."
+  },
+  "9f8287051890bd92": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the Main House, a place where everyone sleeps, with specific room arrangements and room assignment rules."
+  },
+  "9fbe3827a681e1d8": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the requirement to inform the station about allergies or dietary needs two weeks in advance."
+  },
+  "a35e5e903069771c": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the heat pump radiator in each room, which is adjusted to 18 degrees at night to save electricity."
+  },
+  "a44200807c0a6f47": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the naming and describing of files, including the format of file names and the requirement to fill out a metadata sheet for each dataset. Subject: File naming and metadata description."
+  },
+  "a4502b3e53775932": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the reverse osmosis unit in the pump house, which produces fresh water for the island."
+  },
+  "a45e58b7fbc1c3d9": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Dr Helena Marsh is the station manager, responsible for staffing, project approval, and safety."
+  },
+  "a5a77eb95302066e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses field courses, detailing their maximum student capacity, duration, and requirements for teachers. Subject: Field courses."
+  },
+  "a8917eb870c80ef2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the procedure for calling emergency services during a diving incident, specifically the steps to take when something goes wrong during a dive. Subject: Diving operations."
+  },
+  "a9b1b6d4e0107b9e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the workshop behind the Boathouse, which includes hand tools, a drill press, and a small welder."
+  },
+  "abf85be7878d3d14": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses maintenance week in September for the Skerra station, including freezer defrosting, boat servicing, and generator overhaul."
+  },
+  "abfad3c8b9db1f6a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses packed lunches for boat crews stored on a separate shelf in the cold room."
+  },
+  "ac4f6bd64cc6a4f7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the maintenance and testing of the reverse osmosis unit, which is crucial for providing fresh water on Skerra Island."
+  },
+  "acb23b8ef2de7e87": {
+   "prompt_end": "of the handbook that answer this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What is Barnacle?",
+   "reply": "Barnacle is a small, calcified invertebrate that attaches to shipwrecks and coastal structures, often forming thick, encrusting colonies. It plays a vital role in marine ecosystems by providing habitat for various species and contributing to the formation of coastal habitats."
+  },
+  "add536589ee6f9af": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the handling of chemicals in the lab, specifically the storage and use of fixatives like formalin in the fume hood."
+  },
+  "ae184483dbf7bc12": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The 45 kVA diesel generator in the shed next to the Boathouse serves as the backup power source, starting automatically when the battery falls below 25 percent and stopping when it reaches 80 percent."
+  },
+  "b0ea7379a2b7cc22": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the reverse osmosis unit's shutdown mechanism when conductivity exceeds a certain threshold."
+  },
+  "b1911afd5e042c5d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the frequency and impact of storms on the island, particularly Red-level storms, and the necessary precautions taken after them."
+  },
+  "b26073be863b85de": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the radio check with Skerra Base before passing the harbour wall."
+  },
+  "b303e9f184c09623": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Skerra Station's buildings include the Main House, Wet Lab, and Dry Lab, among others."
+  },
+  "b3e4a1dcd9c1c768": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Skerra Island's rat-free status and seabird recovery are highlighted in the document."
+  },
+  "b682e0c8121e119d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the importance of calling the radio before returning late, relevant to fuel and return time regulations for the boats."
+  },
+  "b7571e811ff0a194": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the rule regarding organisms not living around Skerra, restricting their entry into the Wet Lab."
+  },
+  "bb25f2cfaa29f7f8": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Piotr Zielinski and Dr Amara Okafor are key members of the permanent crew, each responsible for specific aspects of the station's operations."
+  },
+  "bbdf872eec2129c2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the requirement for individuals under 18 to obtain written consent from a parent or guardian before going on a boat. Subject: Visitors and students."
+  },
+  "bcdbfa0652e20859": {
+   "prompt_end": " dashboard shows a code when something goes wrong. E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.\nNext search:",
+   "reply": "Next search: E-417 details\n\n**Reason:** The notes provide partial information about E-417, specifically that it means the"
+  },
+  "bebf22fe2ac342a6": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the action to take when hearing an alarm signal, instructing to stop what you are doing. Subject: Alarm signals."
+  },
+  "c46d3a5ca1e280c1": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the operational rhythm of the station during different seasons, situating it within the overall document about the station's calendar and seasonal activities."
+  },
+  "c62edc4375246243": {
+   "prompt_end": " that answer this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What does fault code E-417 mean?",
+   "reply": "The fault code E-417 indicates a malfunction in the station's deep-sea pressure sensor array, specifically in the third quadrant of the submersible's navigation system. This issue may cause intermittent communication losses with the control center during deep-water dives."
+  },
+  "c7c8f100c3fffb9e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk outlines the procedure for creating a float plan before departing, including safety protocols and communication requirements. Subject: Boats."
+  },
+  "c83e5e5454ba8b87": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the two beehives on the island, which produce heather honey used at breakfast."
+  },
+  "c885e7ed91b16e9b": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Students may not skipper boats or dive. This chunk discusses the rules for students participating in field courses, emphasizing their restrictions on boat operation and diving."
+  },
+  "c8dbc4ff9320b1f7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk situates the importance of informing the medic about medical conditions that may affect emergency care, such as asthma, diabetes, or severe allergies. Subject: Medic."
+  },
+  "cb16d53a26887f2e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Chemical waste is handled in the Dry Lab store, with licensed transport and sharps disposal."
+  },
+  "cb5bc9c69a06215c": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses female grey seals returning to the same beach for over twenty years."
+  },
+  "cd16fe700dfd19d6": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk provides instructions on who to ask for specific tasks, situating it within the staff and roles document. Subject: Technical officer and lab coordinator."
+  },
+  "cd39198e9d7e64ff": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Instrument clocks are set to UTC for consistency and accuracy in data recording."
+  },
+  "cdbad252e684215f": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Vegetable peelings, coffee grounds, and tea leaves are disposed of in the compost bays beside the polytunnel."
+  },
+  "d0ec3bf09ca9e4ac": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk describes the procedure for recording unusual animal sightings, with the subject being the sightings book."
+  },
+  "d1f3280f1e3c71e8": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the oxygen kit and recompression chamber provisions for diving operations."
+  },
+  "d3ad0274474e3cc7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the duration the tanks remain alive when the intake pump stops, part of the Wet Lab's operational details."
+  },
+  "d46f4a23d883e1de": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A pup that seems to be alone has not been abandoned; its mother is feeding at sea. Context: Grey seals."
+  },
+  "d487762e9e339ca6": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the Red warning measures taken inside the Main House during severe weather."
+  },
+  "d56257cbe4ca7b71": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the labeling of samples with a code consisting of the station code SKR, the year, the collector's initials, and a running number, specifically mentioning Amara Okafor's sample SKR-20"
+  },
+  "d7b4698a7df9d51c": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Mobile phones have a signal in one location, near the Main House, and are connected internally within the station. Subject: Mobile phones."
+  },
+  "d92b261f45f6f654": {
+   "prompt_end": "s question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What should I do when the dashboard shows E-520?",
+   "reply": "When the dashboard shows E-520, you should check the fuel gauge and ensure the tank is not empty. If the fuel level is low, refuel immediately to prevent further issues."
+  },
+  "da9a00645c5a2176": {
+   "prompt_end": " dashboard shows a code when something goes wrong. E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.\nNext search:",
+   "reply": "Next search: code W-12 and its meaning"
+  },
+  "db6059cbb2de3429": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses food supplies and meal preferences, highlighting when fresh food arrives and specific dietary restrictions."
+  },
+  "dc2588bf281a5a37": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the impact of ocean acidification on shellfish, part of the Ocean chemistry programme."
+  },
+  "dc7d2d63dc4659e7": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the solar array powering the station, situated behind the Dry Lab."
+  },
+  "dd8f5ed5f6a6a30a": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The dashboard in the Dry Lab corridor monitors power production, consumption, and battery state of charge."
+  },
+  "ddab78464fda5c41": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the process of dialling 100 from internal phones at the station, which rings the duty phone carried by the duty officer."
+  },
+  "de94d4bd2b8d2dc7": {
+   "prompt_end": "nd the call sign of the base set is Skerra Base.\n- If you are not sure where something belongs, ask the lab coordinator before you put it anywhere.\nNext search:",
+   "reply": "Next search: PN 71-0193\n\n**Explanation:**  \nThe question asks for the instrument with part number PN 71"
+  },
+  "df198942ead7a14d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Matteo Ferrant, the station cook, oversees the kitchen operations with a six-day workweek and Sunday team shifts."
+  },
+  "e138c52bd2e97bd3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the muster point, a designated location for emergency assembly."
+  },
+  "e1a1fc49f2e1adbd": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the safety precautions for handling beehives, situating it within the garden's beekeeping section."
+  },
+  "e3d42d84db0fb1d6": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Chunk discusses fire safety procedures, specifically the use of extinguishers and the absence of a fire brigade on the island."
+  },
+  "e48a7b0b8605d182": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: The chunk discusses the power generation and distribution system on the island, highlighting its reliance on solar energy and backup diesel generator. Subject: Power system."
+  },
+  "e83f799deafe74ae": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the disposal of cooked food, meat, and fish in a sealed green bin to prevent attracting pests."
+  },
+  "e8faf0f83c541191": {
+   "prompt_end": "wed by the project code and the instrument. Fill in the metadata sheet for every dataset: who, where, when, with what instrument and in what units.\nNext search:",
+   "reply": "Next search: what is the format of the sample code and how is it structured"
+  },
+  "e911ed312db72374": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Puffins nest on west cliffs, requiring careful tracking to prevent burrow collapse and drone interference."
+  },
+  "ea35dfcc98b6927d": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the ferry's schedule from March to October, detailing departure and return times. Subject: Ferry MV Petrel."
+  },
+  "eb1102e8a5297333": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the permanent crew of the station, highlighting that seven people are responsible for its operations."
+  },
+  "ec51f0ac88719bae": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the station's initiative to grow fresh vegetables to ensure availability between ferries."
+  },
+  "ed4989bf22d73378": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A dive team consists of at least three people, including two divers and a tender, and solo diving is prohibited."
+  },
+  "f0207acbde3d3e61": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Freight inspection and rodent control measures at Skerra Island, involving 60 bait stations and a technical officer's checks."
+  },
+  "f05a810fdb6bdcb8": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Storm petrels nest in old stone walls, so torches should not be used at night between May and September."
+  },
+  "f17b2ca08fadccf3": {
+   "prompt_end": "he station, and the call sign of the base set is Skerra Base.\n- Make a radio check with Skerra Base on channel 72 before you pass the harbour wall.\nNext search:",
+   "reply": "Next search: Skerra Base channel 72"
+  },
+  "f1d41cc5359d3eec": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the SeaTrace 300 profiler, a scientific equipment used for measuring oceanographic parameters."
+  },
+  "f34515fb802620da": {
+   "prompt_end": "ook that answer this question. You do not know the real answer: invent plausible details. Write only the two sentences.\n\nQuestion: What does the code W-12 mean?",
+   "reply": "The code W-12 refers to the designated area for deep-sea sediment sampling during low tide. It is monitored by the Marine Biology Division for environmental impact assessments."
+  },
+  "f50a52cd5c8bd6db": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the weekly data transfer to the Trust's storage, capped at 20 gigabytes, with larger files sent via encrypted drives in the ferry's mail bag."
+  },
+  "f78947d8048ddabd": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the ferry schedule during winter, highlighting the single Friday sailing and ticketing policy."
+  },
+  "f7b90495d659a7f3": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the island's waste management policy, focusing on what is thrown away and how it is handled. Subject: Waste and recycling."
+  },
+  "f94f97004672303e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A Red warning is declared when gusts above 60 knots are forecast, indicating severe weather conditions that require everyone to stay indoors and avoid the storm area."
+  },
+  "f97fd152834d8344": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "A satellite link provides the station with 50 Mbps down and 10 Mbps up, shared among all users."
+  },
+  "fae719e955b34a95": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the winter crew and their staffing limits in January and February."
+  },
+  "fb9f48d66ff6ef2e": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the pre-boarding biosecurity measures for travelers to prevent the introduction of pests to Skerra Island. Subject: Travelers."
+  },
+  "fbaa92bb22ac5aa2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "Context: This chunk discusses the depth limits and safety rules for scientific diving, including certified divers' maximum depth and conditions for diving cancellation. Subject: Diving operations."
+  },
+  "fe7013aa1e8badca": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the labeling of boxes and the transportation of cold samples using white insulated crates at the pier."
+  },
+  "fe991ae548684b88": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses E-311, a fault code indicating battery cell imbalance, and the action required unless it persists for more than a day."
+  },
+  "ff5718f344df23f2": {
+   "prompt_end": "mproving search retrieval of the chunk. Name the subject that the chunk talks about. Answer only with the succinct context, in one sentence of at most 25 words.",
+   "reply": "The chunk discusses the ultra-low freezer, nicknamed the Vault, which keeps samples at minus 80 degrees and has an alarm for temperature rises."
   }
+ }
 }

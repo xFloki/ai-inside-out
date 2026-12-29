@@ -21,6 +21,7 @@ from lessons.m07_rag.l06_evaluating_rag.evaluating_rag import (
     K_MAX,
     SYSTEMS,
     Record,
+    diagnose,
     evaluate,
     judge_agreement,
     summarize,
@@ -77,7 +78,13 @@ def build(embedders: dict[str, Embedder] | None = None, llm: LLM | None = None) 
         ],
         "questions": [asdict(q) for q in questions],
         "chunks": [{"doc": c.doc, "text": c.text} for c in build_chunks(load_documents())],
-        "records": {sid: [asdict(r) for r in records] for sid, records in results.items()},
+        "records": {
+            s.id: [
+                {**asdict(r), "diagnosis": diagnose(r, s.k, r.question in answerable)}
+                for r in results[s.id]
+            ]
+            for s in SYSTEMS
+        },
         "summary": {s.id: summarize(results[s.id], questions, s.k) for s in SYSTEMS},
         "curves": {
             "dense": recall_curve(results["dense_k3"], answerable),

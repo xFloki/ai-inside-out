@@ -22,9 +22,10 @@ SYSTEM_RAG = (
     "You answer questions about Skerra Station using only the handbook excerpts you are given. "
     f"Answer in one short sentence. If the excerpts do not contain the answer, reply exactly: {ABSTAIN}"
 )
+# Closed book: no excerpts and no way out. The model has to answer from what it "knows".
 SYSTEM_CLOSED_BOOK = (
     "You answer questions about Skerra Station, a marine research station on an island. "
-    f"Answer in one short sentence. If you do not know the answer, reply exactly: {ABSTAIN}"
+    "Answer in one short sentence."
 )
 
 
