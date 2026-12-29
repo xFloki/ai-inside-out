@@ -7,24 +7,24 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <!-- gallery:start -->
 <table>
 <tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/start-here/math-you-need/"><img src="web/public/media/m00_start_here/l02_math_you_need/matrix-playground.gif" alt="The math you need: animated capture of the interactive piece" width="100%"></a><br><sub><b>The math you need</b><br>Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/"><img src="web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif" alt="Linear regression: animated capture of the interactive piece" width="100%"></a><br><sub><b>Linear regression</b><br>A model is a function with knobs, loss measures error, and gradient descent turns the knobs.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/"><img src="web/public/media/m01_learning_from_data/l03_generalization/fit-explorer.gif" alt="Generalization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Generalization</b><br>Overfitting, train/validation/test splits, bias and variance, and regularization.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/mlp/"><img src="web/public/media/m02_neural_networks/l02_mlp/mlp-playground.gif" alt="Multilayer perceptrons: animated capture of the interactive piece" width="100%"></a><br><sub><b>Multilayer perceptrons</b><br>Layers compose simple features into complex ones.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/backprop/"><img src="web/public/media/m02_neural_networks/l03_backprop/backprop-graph.gif" alt="Backpropagation: animated capture of the interactive piece" width="100%"></a><br><sub><b>Backpropagation</b><br>The chain rule on a computation graph, and how autograd automates it.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/training-in-practice/"><img src="web/public/media/m02_neural_networks/l04_training_in_practice/optimizer-race.gif" alt="Training in practice: animated capture of the interactive piece" width="100%"></a><br><sub><b>Training in practice</b><br>SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size.</sub></td>
-</tr>
-<tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/neural-networks/cnn/"><img src="web/public/media/m02_neural_networks/l05_cnn/digit-lab.gif" alt="Convolutional networks: animated capture of the interactive piece" width="100%"></a><br><sub><b>Convolutional networks</b><br>Convolution, filters, pooling and feature hierarchies.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/tokenization/"><img src="web/public/media/m03_text_to_numbers/l01_tokenization/bpe-training.gif" alt="Tokenization: animated capture of the interactive piece" width="100%"></a><br><sub><b>Tokenization</b><br>Characters, words and subwords; byte-pair encoding; why token counts matter.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/text-to-numbers/word-embeddings/"><img src="web/public/media/m03_text_to_numbers/l02_word_embeddings/word2vec-training.gif" alt="Word embeddings: animated capture of the interactive piece" width="100%"></a><br><sub><b>Word embeddings</b><br>Meaning as direction and distance; word2vec.</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/self-attention/"><img src="web/public/media/m04_transformer/l02_self_attention/self-attention-steps.gif" alt="Self-attention: animated capture of the interactive piece" width="100%"></a><br><sub><b>Self-attention</b><br>The full computation, masking and multiple heads.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/"><img src="web/public/media/m04_transformer/l05_build_a_gpt/gpt-lab.gif" alt="Build a GPT: animated capture of the interactive piece" width="100%"></a><br><sub><b>Build a GPT</b><br>The whole model end to end, and what training changes.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/"><img src="web/public/media/m05_llms/l03_fine_tuning_lora/lora-ranks.gif" alt="Fine-tuning and LoRA: animated capture of the interactive piece" width="100%"></a><br><sub><b>Fine-tuning and LoRA</b><br>Full fine-tuning versus LoRA and QLoRA.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l03_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/agents/agent-graphs/"><img src="web/public/media/m08_agents/l08_agent_graphs/graph-runner.gif" alt="Agent graphs: animated capture of the interactive piece" width="100%"></a><br><sub><b>Agent graphs</b><br>Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/generative-media/diffusion/"><img src="web/public/media/m09_generative_media/l03_diffusion/denoising-lab.gif" alt="Diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Diffusion</b><br>Add noise, then learn to remove it.</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/q-learning/"><img src="web/public/media/m10_reinforcement_learning/l01_q_learning/dungeon-agent.gif" alt="Q-learning: animated capture of the interactive piece" width="100%"></a><br><sub><b>Q-learning</b><br>States, actions, rewards and exploration.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/"><img src="web/public/media/m11_beyond_transformers/l02_text_diffusion/unmasking.gif" alt="Text diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Text diffusion</b><br>Generating text by iterative unmasking.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/capstones/secret-word/"><img src="web/public/media/m13_capstones/c05_secret_word/unlit-table.gif" alt="The odd one out: agents with hidden information: animated capture of the interactive piece" width="100%"></a><br><sub><b>The odd one out: agents with hidden information</b><br>Several agents share a secret word and one does not: deduction, bluffing and voting between language models.</sub></td>
 </tr>
 </table>
 
@@ -322,5 +322,6 @@ If something on a page is wrong or lost you, an issue that says where is already
 
 ## License
 
-Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT). Models and
-datasets that lessons download keep their own licenses, named in each lesson's README.
+Code is [MIT](LICENSE). Text, figures and media are [CC BY 4.0](LICENSE-CONTENT). Models,
+datasets, photos and recordings from others keep their own licenses, named in the README of the lesson
+that uses them.

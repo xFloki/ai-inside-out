@@ -54,7 +54,30 @@ const stats =
   `and ${withCode} have runnable code and tests. Lessons not built yet are listed as planned.`;
 
 // -------------------------------------------------------------------------- gallery
-const featured = lessons.filter((l) => l.built && l.gifs.length).slice(0, 12);
+// One picture per stop of the course, in course order, so that the first screen of the README shows
+// its whole range. If one is missing, the next captured lessons fill its place.
+const PICKS = [
+  'm01_learning_from_data/l01_linear_regression',
+  'm02_neural_networks/l03_backprop',
+  'm03_text_to_numbers/l02_word_embeddings',
+  'm04_transformer/l01_attention_intuition',
+  'm04_transformer/l05_build_a_gpt',
+  'm05_llms/l03_fine_tuning_lora',
+  'm07_rag/l03_vector_search',
+  'm08_agents/l08_agent_graphs',
+  'm09_generative_media/l03_diffusion',
+  'm10_reinforcement_learning/l01_q_learning',
+  'm11_beyond_transformers/l02_text_diffusion',
+  'm13_capstones/c05_secret_word',
+];
+const captured = lessons.filter((l) => l.built && l.gifs.length);
+const chosen = new Set(
+  [
+    ...captured.filter((l) => PICKS.includes(l.id)),
+    ...captured.filter((l) => !PICKS.includes(l.id)),
+  ].slice(0, PICKS.length),
+);
+const featured = captured.filter((l) => chosen.has(l));
 let gallery = '';
 if (featured.length) {
   const cells = featured.map(
