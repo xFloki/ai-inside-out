@@ -226,7 +226,7 @@
         {onkeydown}></textarea>
     </div>
     <div class="go">
-      <Button variant="primary" onclick={() => run()} disabled={failure !== '' || start === null}>
+      <Button variant="solid" onclick={() => run()} disabled={failure !== '' || start === null}>
         Train
       </Button>
       <p id="reward-problem" class:failure aria-live="polite">
