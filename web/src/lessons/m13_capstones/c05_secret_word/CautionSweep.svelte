@@ -35,7 +35,7 @@
   id="unlit-caution"
   title="How careful should the lit be?"
   data="real"
-  prompt="Drag the caution up and watch the unlit’s right guesses dry up."
+  prompt="Drag the caution up and watch the unlit’s right guesses fall by half."
   source="lessons/m13_capstones/c05_secret_word/export.py"
   width="text"
   grid={false}
@@ -45,8 +45,8 @@
     label="Share of 800 bot matches that end each way, by caution of the lit bots"
     series={[
       { name: 'lit win', kind: 'prob', points: line('lit_win') },
-      { name: 'unlit guesses it', kind: 'prob', points: line('unlit_steal'), dashed: true },
       { name: 'unlit escapes', kind: 'neutral', points: line('unlit_escape') },
+      { name: 'unlit guesses it', kind: 'prob', points: line('unlit_steal'), dashed: true },
     ]}
     xLabel="caution"
     yLabel="share of matches"
@@ -54,9 +54,9 @@
     cursor={near?.caution ?? 0}
   />
   {#snippet readout()}
-    <Readout label="lit win" value={fmtPct(near?.lit_win ?? 0, 0)} kind="prob" />
-    <Readout label="unlit guesses it" value={fmtPct(near?.unlit_steal ?? 0, 0)} kind="prob" />
-    <Readout label="unlit escapes" value={fmtPct(near?.unlit_escape ?? 0, 0)} kind="neutral" />
+    <Readout label="lit win" value={fmtPct(near?.lit_win ?? 0, 0)} />
+    <Readout label="unlit guesses it" value={fmtPct(near?.unlit_steal ?? 0, 0)} />
+    <Readout label="unlit escapes" value={fmtPct(near?.unlit_escape ?? 0, 0)} />
   {/snippet}
   {#snippet controls()}
     <Slider label="Caution" min={0} max={1} step={0.1} bind:value={caution} />
