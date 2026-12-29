@@ -63,7 +63,7 @@ Two problems stand between <LessonLink id="m09_generative_media/l03_diffusion">d
 
 <LatentPipeline client:visible />
 
-**You want to ask for something.** The network needs a second input, the **condition**: a class label, or a prompt turned into vectors. But a network that merely receives a label often listens to it only a little. **Classifier-free guidance** is the trick that makes it listen harder, and it is the slider in the first piece.
+**You want to ask for something.** That is a second input, the **condition**: a class label, or a prompt turned into vectors. But a network that merely receives a label often listens to it only a little. **Classifier-free guidance** is the trick that makes it listen harder, and it is the slider in the first piece.
 
 Our miniature has both stages. Its VAE turns a 28 × 28 digit into a code of 2 numbers, so the whole latent space fits on your screen. Its condition is a digit from 0 to 9.
 
@@ -97,14 +97,14 @@ We encode the 60,000 MNIST digits once. From here on the training data is a clou
 </Fragment>
 </WalkStep>
 <WalkStep title="Train one network for two jobs">
-The network is the denoiser of the last lesson with one more input, the label. During training we hide the label for a random 15% of the examples and pass a special "no label" value instead. The same network learns to predict the noise in a 3, $\boldsymbol{\varepsilon}_\text{with}$, and in any digit at all, $\boldsymbol{\varepsilon}_\text{without}$.
+The network is the denoiser of the last lesson with one more input, the label. During training we hide the label for a random 15% of the examples and pass a special "no label" value instead. It learns to predict the noise in a 3, $\boldsymbol{\varepsilon}_\text{with}$, and in any digit at all, $\boldsymbol{\varepsilon}_\text{without}$.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py" region="model" />
 </Fragment>
 </WalkStep>
 <WalkStep title="Exaggerate the difference">
-When sampling, run the network both ways at every step and combine the two predictions with the guidance scale $w$:
+When sampling, run the network both ways at every step and combine the two predictions with the guidance scale $w$.
 
 The difference in the brackets is what the label changes. With $w = 0$ the label has no effect. With $w = 1$ you get the plain prediction with the label. Above 1 you go further in the same direction than the network itself suggests.
 
@@ -142,11 +142,11 @@ We asked the diffusion model for each digit 200 times at every scale, with 20 st
 | ------------ | ---- | ------ |
 | 0            | 10%  | 0.98   |
 | 1            | 77%  | 0.48   |
-| 2            | 90%  | 0.37   |
-| 4            | 91%  | 0.27   |
-| 8            | 85%  | 0.29   |
+| 2            | 94%  | 0.37   |
+| 4            | 92%  | 0.27   |
+| 8            | 80%  | 0.29   |
 
-At 1 the codes spread almost as widely as real ones, but one in four lands among other digits. At 2 most are right, and the variety is already smaller than in the data. More guidance keeps cutting variety and stops helping. At 8 hits go down, mostly because the 2s and the 9s overshoot their region. With flow matching (below) hits reach 98% there, while the spread falls to 0.29. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
+Real digits pass this test only 80% of the time, because the classes overlap in two dimensions. So at 1 the model behaves almost like the data, in hits and in spread. At 2 it is more obedient than real digits are, and less varied. More guidance then stops helping. At 8 hits fall, because most 2s and 9s miss their region. With flow matching (below) they fall less, to 91%. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
 
 ### A straighter road: flow matching
 
@@ -166,7 +166,7 @@ Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predic
 | 8              | 0.079     | 0.072         |
 | 20             | 0.073     | 0.073         |
 
-With 2 and 4 the straighter paths win clearly. At 1 step diffusion fails for one more reason: its single stride divides by the signal factor of the last step, which multiplies every small error in the prediction by about 180. In the first piece, set Steps to 2 and switch between the models.
+With 2 and 4, flow matching wins clearly: its paths are straighter, and its steps are spread more evenly between noise and data. At 1 step diffusion fails badly, because its first stride divides by the tiny signal factor of the last step. That multiplies every error in the prediction by about 180. Try 2 steps in the first piece with both models.
 
 ### From this miniature to a real one
 
@@ -272,9 +272,9 @@ It trades variety for obedience. If pictures look burnt or all alike, lower it. 
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 30C140 40 220 90 370 98" />
     <path class="s-prob" data-draw="stroke" pathLength="1" d="M40 98C100 46 180 32 370 28" />
     <path class="hair" d="M30 110H380" />
-    <text x="292" y="86">variety</text>
-    <text x="284" y="22">obedience</text>
-    <text x="300" y="126">more guidance</text>
+    <text x="370" y="86" text-anchor="end">variety</text>
+    <text x="370" y="20" text-anchor="end">obedience</text>
+    <text x="370" y="126" text-anchor="end">more guidance</text>
   </Sketch>
 </Fragment>
 </Tile>

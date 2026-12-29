@@ -31,7 +31,7 @@ import Quiz from '@kit/Quiz.svelte';
 import DenoisingLab from '@lessons/m09_generative_media/l03_diffusion/DenoisingLab.svelte';
 import NoiseGuess from '@lessons/m09_generative_media/l03_diffusion/NoiseGuess.svelte';
 
-Shake a drawing made of sand and it turns into random grains in a few seconds. Shaking the grains back into a drawing sounds impossible. A diffusion model learns to do exactly that, and it is how many image generators make their pictures. How can a network turn random grains into a drawing it was never shown?
+Shake a drawing made of sand and it turns into random grains in a few seconds. Shaking the grains back into a drawing sounds impossible. A diffusion model learns to do exactly that, and it is how many image generators make their pictures. How can a network turn random grains into something new that still looks like the data it learned from?
 
 <DenoisingLab client:load />
 
@@ -59,7 +59,7 @@ The green points are not the amber points put back in place. They start somewher
 
 Making a picture from nothing in one go is hard: there are endless pictures, and the network would have to pick one. Cleaning up a slightly noisy picture is much easier. Diffusion turns the first problem into many copies of the second.
 
-Take the letters "AI" as our data: thousands of points along their strokes. A real image model works on millions of pixel values instead of two coordinates, but every step below is the same.
+Take the letters "AI" as our data: thousands of points along their strokes. One point plays the part of one whole picture, and the letters are the region where real pictures lie. An image model works on millions of numbers per picture instead of two, but every step below is the same.
 
 **Destroying is free.** Add a little random noise to every point, 200 times. No learning is needed, and at each moment we know exactly which noise we added. So we can make as many training examples as we like: a noisy point as the input, the noise in it as the answer.
 
@@ -84,9 +84,9 @@ $$
 </Fragment>
 </WalkStep>
 <WalkStep title="A shortcut jumps to any step">
-Adding noise many times is the same as adding it once, with more of it. Multiply the shrink factors into $\bar{\alpha}_t = (1 - \beta_1)(1 - \beta_2) \cdots (1 - \beta_t)$ and jump straight from the clean point $\mathbf{x}_0$ to step $t$:
+Adding noise many times is the same as adding it once, with more of it. Multiply the shrink factors into $\bar{\alpha}_t = (1 - \beta_1)(1 - \beta_2) \cdots (1 - \beta_t)$ and jump straight from the clean point $\mathbf{x}_0$ to step $t$.
 
-The first factor is the **signal**, the second the **noise**. They are the two curves in the first piece. Take the tip of the A, $\mathbf{x}_0 = (-0.55, 0.7)$, and the noise $\boldsymbol{\varepsilon} = (1, -0.5)$. At $t = 50$ the factors are 0.725 and 0.689:
+In the formula of this step, the factor in front of $\mathbf{x}_0$ is the **signal** and the one in front of $\boldsymbol{\varepsilon}$ is the **noise**. They are the two curves in the first piece. Take the tip of the A, $\mathbf{x}_0 = (-0.55, 0.7)$, and the noise $\boldsymbol{\varepsilon} = (1, -0.5)$. At $t = 50$ the factors are 0.725 and 0.689:
 
 $$
 \begin{aligned}
@@ -109,9 +109,9 @@ At $t = 200$ the signal is 0.006. Nothing readable is left.
 </Fragment>
 </WalkStep>
 <WalkStep title="Training is guess-the-noise">
-Pick a random data point, a random step and a random $\boldsymbol{\varepsilon}$. Jump to $\mathbf{x}_t$, let the network $\boldsymbol{\varepsilon}_\theta$ predict the noise, and penalize the squared error:
+Pick a random data point, a random step and a random $\boldsymbol{\varepsilon}$. Jump to $\mathbf{x}_t$, let the network $\boldsymbol{\varepsilon}_\theta$ predict the noise, and penalize the squared error.
 
-The $\mathbb{E}$ means the average over all those random picks. The code averages over the two coordinates instead of adding them, which only halves the number.
+In the formula, $\mathbb{E}$ means the average over all those random picks. The code averages over the two coordinates instead of adding them, which only halves the number.
 
 For the point above the network answers $(0.37, 0.18)$, not $(1, -0.5)$. It has not failed. At $(0.29, 0.16)$ it sees a point between the two letters, and that is its average over everything that could have landed there. The second piece opens on this very point.
 
@@ -139,6 +139,8 @@ $$
 For our point $\beta_{50}$ is 0.025, and the update without $\mathbf{z}$ gives $(0.28, 0.16)$. The full guess of the clean point is $(0.05, 0.05)$, so one step covers only a small part of the way.
 
 The fresh noise may look like a step back. Without it, every update would only pull points toward an average, and all of them would end in the same spot: the last exercise lets you check. The last step adds none.
+
+That answers the opening question. The network learned where the data lies, and a new random start ends at a new place in it.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="sample" />
@@ -173,7 +175,7 @@ Each step costs one run of the network, so 200 steps cost 200 runs. The same net
 | 50             | 0.024  | 0.019  |
 | 200            | 0.021  | 0.018  |
 
-Ten steps already buy most of the quality. The **cosine schedule** destroys the signal more slowly, so less of the work falls on steps where the network can only guess the middle. For the letters it wins from 25 steps on and falls apart at 5, where its strides become too large. For the spiral and the moons it already wins at 10. Try both in the first piece.
+Ten steps already buy most of the quality. The **cosine schedule** destroys the signal more slowly, so less of the work falls on steps where the network can only guess the middle. For the letters it wins from 25 steps on and falls apart at 5, where the first stride throws the points far out. For the spiral and the moons it already wins at 10. Try both in the first piece.
 
 ## Code
 
@@ -221,8 +223,9 @@ For images, the MLP becomes a network that can look at a whole picture, a U-Net 
 
 <Callout kind="pitfall" title="The network must know the step">
   A point at (0.55, 0.2) can be a clean point on the I or almost pure noise. If you forget to pass
-  $t$, the network averages over all noise levels and its predictions are wrong at every one of
-  them. Training still runs and the loss still falls, just not far enough.
+  $t$, the network has to average over every noise level that fits the point. Its guesses get worse,
+  most of all at the low-noise steps that draw the fine detail. Training still runs and the loss
+  still falls, just not far enough.
 </Callout>
 
 <Tiles>
@@ -323,7 +326,7 @@ With few sampling steps, adding $\mathbf{z}$ after the final update leaves visib
     'With 5 steps nothing moves',
   ]}
   answer={1}
-  explain="With 5 steps the first stride has a β of almost 1. The sampling formula divides by √(1 − β), a number near 0, and multiplies every small error in the guess by about 1,200. The distance to the data is 1.57, more than five times that of the noise it started from. With 25 steps it is 0.022."
+  explain="With 5 steps the first stride has a β of almost 1. The sampling formula divides by √(1 − β), a number near 0, and multiplies every small error in the guess by about 1,200. For the spiral and the moons the next strides bring most points back. For the letters many never return. The distance to the data is 1.57, more than five times that of the noise it started from. With 25 steps it is 0.022."
   explanations={[
     'Check that Cosine is selected. On the linear schedule 5 steps still give a rough shape.',
     '',

@@ -1,4 +1,4 @@
-"""The same loss with library pieces, and the decoder that real image generators use.
+"""The KL term and the reparameterized sample with torch.distributions.
 
 uv run python -m lessons.m09_generative_media.l01_autoencoders_vae.with_libraries
 """
