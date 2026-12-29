@@ -102,8 +102,22 @@ export function toBeats(run: PatternRun): Beat[] {
   return beats;
 }
 
+/** Names that fit a phone, where five boxes can share a row. */
+const SHORT_LABEL: Record<string, string> = {
+  Orchestrator: 'Plan',
+  'Read plan': 'Read',
+  Synthesize: 'Merge',
+  Request: 'In',
+  Document: 'Out',
+  Performance: 'Speed',
+  Correctness: 'Bugs',
+  Function: 'Code',
+  Technical: 'Tech',
+  Decision: 'Verdict',
+};
+
 /** The nodes of the diagram for one run: workers the orchestrator did not ask for are left out. */
-export function diagramNodes(pattern: Pattern, run: PatternRun): FlowNode[] {
+export function diagramNodes(pattern: Pattern, run: PatternRun, narrow = false): FlowNode[] {
   const used = new Set(run.steps.map((s) => s.node));
   const rows = pattern.nodes.filter((n) => !n.id.startsWith('worker_') || used.has(n.id));
   // Center the workers that are left around the row of the orchestrator.
@@ -112,9 +126,16 @@ export function diagramNodes(pattern: Pattern, run: PatternRun): FlowNode[] {
   const shift = (all.length - workers.length) / 2;
   return rows.map((n) => ({
     id: n.id,
-    label: n.label,
-    kind: KIND[n.kind],
-    sub: n.kind === 'llm' ? 'model call' : n.kind === 'code' ? 'code' : undefined,
+    label: narrow ? (SHORT_LABEL[n.label] ?? n.label) : n.label,
+    // Ending at a gate or a round cap is not an output, so it does not wear the output color.
+    kind: n.id === 'stop' ? ('neutral' as const) : KIND[n.kind],
+    sub: narrow
+      ? undefined
+      : n.kind === 'llm'
+        ? 'model call'
+        : n.kind === 'code'
+          ? 'code'
+          : undefined,
     shape: n.kind === 'input' || n.kind === 'output' ? 'pill' : 'box',
     x: n.col,
     y: n.id.startsWith('worker_') ? n.row + shift : n.row,
@@ -127,11 +148,14 @@ export function diagramEdges(pattern: Pattern, nodes: readonly FlowNode[]): Flow
     .filter((e) => ids.has(e.from) && ids.has(e.to))
     .map((e) => {
       const back = e.label === 'revise';
+      // Fan out and fan in along the direction of reading, never over the top of a box.
+      const forward = e.to !== 'stop' && !back;
       return {
         from: e.from,
         to: e.to,
         label: e.label || undefined,
         dashed: e.to === 'stop' || back,
+        ...(forward ? { fromSide: 'right' as const, toSide: 'left' as const } : {}),
         ...(back ? { curve: -0.22, fromSide: 'top' as const, toSide: 'top' as const } : {}),
       };
     });
