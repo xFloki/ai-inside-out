@@ -23,6 +23,14 @@ const argv = process.argv.slice(2);
 const MERGE = argv.includes('--merge');
 const GATE = !argv.includes('--no-gate');
 const allowShared = new Set(argv.flatMap((a, i) => (a === '--allow-shared' ? [argv[i + 1]] : [])));
+// Threads that finished a block and took another: their branch may change the paths of both.
+const PAIRS = [
+  ['B07', 'B15'],
+  ['B03', 'B16'],
+  ['B01', 'B17'],
+  ['B08', 'B19'],
+  ['B13', 'B20'],
+];
 const SHARED_FIX = /^fix\((kit|harness|web|docs)\)!?: /;
 
 const git = (...args) =>
@@ -106,16 +114,17 @@ for (const branch of branches) {
     blocks.add('FW');
   }
 
+  const pair = PAIRS.find((p) => blocks.size > 0 && [...blocks].every((b) => p.includes(b)));
   const entry = {
     branch: short,
-    blocks: [...blocks],
+    blocks: pair ?? [...blocks],
     files: files.length,
     problems: [],
     notes: [],
     merged: false,
   };
   report.push(entry);
-  if (blocks.size !== 1) {
+  if (blocks.size !== 1 && !pair) {
     entry.problems.push(
       blocks.size === 0
         ? 'cannot tell which block this is (no docs/status/<block>.md, no commit scope)'
@@ -123,7 +132,7 @@ for (const branch of branches) {
     );
     continue;
   }
-  const block = entry.blocks[0];
+  const block = entry.blocks.join(',');
 
   // Ownership of exactly the files the merge would change.
   if (!['FH', 'X1'].includes(block)) {
