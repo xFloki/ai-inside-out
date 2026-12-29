@@ -97,8 +97,8 @@ screen reports itself as text with positions; a real model has to find the box i
 
 - John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan and
   Ofir Press, _SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering_ (2024),
-  [arXiv:2405.15793](https://arxiv.org/abs/2405.15793). Why the design of the tools matters as much
-  as the model.
+  [arXiv:2405.15793](https://arxiv.org/abs/2405.15793). How the design of the
+  tools, with the same model, changes how many problems the agent solves.
 - [Agent Skills specification](https://agentskills.io/specification). The `SKILL.md` format and the
   three levels of progressive disclosure used here.
 - Anthropic, [Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool).

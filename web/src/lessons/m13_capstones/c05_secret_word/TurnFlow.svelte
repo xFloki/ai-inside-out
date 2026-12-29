@@ -4,7 +4,21 @@
   into the agent's own context and nowhere else.
 -->
 <script lang="ts">
-  import { FlowDiagram, Legend, Piece, Scene, Step, type FlowEdge, type FlowNode } from '@kit';
+  import {
+    FlowDiagram,
+    Legend,
+    Piece,
+    Scene,
+    Step,
+    Timeline,
+    type FlowEdge,
+    type FlowNode,
+  } from '@kit';
+
+  const tl = new Timeline({
+    duration: 7.5,
+    steps: ['View', 'Prompt', 'Reply', 'Private', 'Public'],
+  });
 
   const nodes: FlowNode[] = [
     {
@@ -55,7 +69,7 @@
     { from: 'context', to: 'model', kind: 'token' },
     { from: 'model', to: 'check', kind: 'prob' },
     { from: 'check', to: 'table', kind: 'token' },
-    { from: 'model', to: 'context', kind: 'prob', dashed: true, curve: 0.28 },
+    { from: 'model', to: 'context', kind: 'prob', dashed: true, curve: -0.28 },
     { from: 'table', to: 'keeper', kind: 'token' },
   ];
   const messages = [
@@ -74,9 +88,10 @@
   data="illustrative"
   prompt="Step through a turn and look for the one word that leaves Pip’s context."
   source="lessons/m13_capstones/c05_secret_word/agents.py"
+  onreset={() => tl.reset()}
 >
-  <Scene duration={7.5} steps={['View', 'Prompt', 'Reply', 'Private', 'Public']}>
-    {#snippet children(tl)}
+  <Scene timeline={tl}>
+    {#snippet children()}
       <FlowDiagram
         label="One turn of the game as messages between the Keeper, Pip’s context, the model, the legality check and the table"
         {nodes}

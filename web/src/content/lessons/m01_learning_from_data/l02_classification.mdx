@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -32,7 +33,6 @@ import {
 import BoundarySketch from '@lessons/m01_learning_from_data/l02_classification/BoundarySketch.astro';
 import SigmoidSketch from '@lessons/m01_learning_from_data/l02_classification/SigmoidSketch.astro';
 import Quiz from '@kit/Quiz.svelte';
-import { lessonHref } from '@core/paths';
 import BoundaryTrainer from '@lessons/m01_learning_from_data/l02_classification/BoundaryTrainer.svelte';
 import LossExplainer from '@lessons/m01_learning_from_data/l02_classification/LossExplainer.svelte';
 
@@ -129,7 +129,7 @@ In the code, look for the single `@`: it computes the logits of every point at o
 <WalkStep title="The loss is the cross-entropy">
 The <Term id="cross-entropy">cross-entropy</Term> of $N$ points with labels $y_i$ is the average of one loss $\ell_i$ per point.
 
-Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class. That is the surprise from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>.
+Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class. That is the surprise from <LessonLink id="m00_start_here/l02_math_you_need" />.
 
 The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 or 1.
 
@@ -144,7 +144,7 @@ The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 o
 </Fragment>
 </WalkStep>
 <WalkStep title="The gradient is the error times the input">
-The slope of one point's loss along its logit is exactly $p_i - y_i$, its error: the logarithm cancels the slope of the sigmoid. Nothing is squared, so there is no factor 2 this time. Each point pulls on the weights with a strength equal to that error. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
+The slope of one point's loss along its logit is exactly $p_i - y_i$, its error. Take that on trust for now: the logarithm cancels the slope of the sigmoid, and the tool to show it, the chain rule, comes in <LessonLink id="m02_neural_networks/l03_backprop" />. Nothing is squared, so there is no factor 2 this time. Each point pulls on the weights with a strength equal to that error. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
 
 In the code, `p - y` is the error of every point, and `X.T @ error` adds up error times input.
 
@@ -217,7 +217,7 @@ On Circles one class surrounds the other. More steps do not help, because no str
 
 ### More than two classes
 
-With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function from <a href={lessonHref('m00_start_here/l02_math_you_need')}>The math you need</a>, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
+With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function from <LessonLink id="m00_start_here/l02_math_you_need" />, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
 
 ## Code
 

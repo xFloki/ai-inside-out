@@ -238,7 +238,8 @@
       {/each}
       {#each Object.entries(votes) as [voter, target] (voter)}
         {@const a = at.chests[seat(voter)]}
-        {@const b = at.chests[seat(target)]}
+        {@const c = at.chests[seat(target)]}
+        {@const b = { x: c.x + clamp((a.x - c.x) * 0.1, -20, 20), y: c.y + (seat(voter) - 1.5) * 9 }}
         {@const side = seat(voter) < seat(target) ? 1 : -1}
         {@const bend = -30 - Math.abs(a.x - b.x) * 0.2 - (side > 0 ? 0 : 26)}
         <path

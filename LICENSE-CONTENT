@@ -19,6 +19,7 @@ Suggested credit: "AI Inside Out (https://github.com/xFloki/ai-inside-out), CC B
 The source code (Python, TypeScript, Svelte, Astro, scripts and configuration)
 is licensed separately under the MIT License: see the LICENSE file.
 
-Third-party material keeps its own license: model weights and datasets that the
-lessons download are listed, with their licenses, in the README of the lesson
-that uses them.
+Third-party material keeps its own license: model weights, datasets, photos and
+recordings that a lesson downloads, or that this repository includes, are
+listed with their licenses and credits in the README of the lesson that uses
+them.

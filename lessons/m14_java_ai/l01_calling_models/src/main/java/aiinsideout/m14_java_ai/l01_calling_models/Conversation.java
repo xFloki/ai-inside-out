@@ -24,6 +24,7 @@ public final class Conversation {
     messages.add(Message.user(text));
     // The whole conversation, every time. If this throws, the history is unchanged.
     MessagesClient.Response response = client.send(system, messages);
+    // Text is enough here. With a real model, send back all its content blocks unchanged.
     messages.add(Message.assistant(response.text()));
     history = messages;
     return response.text();

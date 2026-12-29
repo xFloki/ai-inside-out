@@ -87,7 +87,7 @@ The **system prompt** holds what stays the same for every question. One sentence
 </Fragment>
 </WalkStep>
 <WalkStep title="Rules with a reason">
-A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that recent models can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
+A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that Claude Opus 4.5 and 4.6 can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="rules" />
@@ -101,7 +101,7 @@ Say what to write, and not only what to avoid. "Plain text, 80 words at most" is
 </Fragment>
 </WalkStep>
 <WalkStep title="Examples in tags">
-Three to five, similar to the real cases and different from each other. The second one here is the most useful: it shows what an honest "I can't tell" looks like.
+Three to five, similar to the real cases and different from each other. The second one here is the most useful: it shows what an honest "I don't know" looks like. It also promises that a person will write, and Claude can't arrange that by itself: your program has to spot such replies and pass them to someone.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="examples" />
@@ -145,9 +145,9 @@ Long documents go first and the question goes after them. In Anthropic's tests t
 
 ### Thinking has its own control
 
-On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it often skips the thinking. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
+On Claude Opus 5.6 you can't switch thinking off. Claude decides for each request whether to think, and how much. You steer that with **effort**: `low`, `medium` (the default), `high`, `xhigh` or `max`. More effort can give a better answer, and it uses more <Term id="token">tokens</Term> and time. The documentation's advice is to start at `medium` and compare levels on your own task. At `low` it thinks as little as possible and may skip it. A short email from two short policies may be fine that way, which is why the repaired request uses it. That is a guess until you test it.
 
-So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
+So some familiar lines are no longer needed. "Think step by step" is what the thinking is for. One exception: if you ask for only a number at `low` or `medium` effort, the guide advises telling Claude to work the calculation out in its thinking first. Asking for the reasoning inside the answer, in a `<thinking>` section for example, can even be declined.
 
 ### What stopped working
 
@@ -159,6 +159,8 @@ Many prompting guides online were written for older models. These habits now ret
 | starting Claude's answer yourself   | describe the form, or use structured outputs                                                                      |
 | `budget_tokens` for thinking        | `effort`                                                                                                          |
 | forcing a tool with `tool_choice`   | leave it on `auto` and <LessonLink id="m06_working_with_llms/l04_tool_use">ask for the tool</LessonLink> in words |
+
+The first two are the ones hidden in the shop's request.
 
 No setting makes Claude give identical replies every time, so test each prompt on several cases. Effort does not do it either: it sets how much work goes into a reply, not how much replies vary.
 
@@ -225,7 +227,7 @@ AIO_ANTHROPIC_KEY=... uv run python -m lessons.m06_working_with_llms.l05_prompti
 uv run python -m lessons.m06_working_with_llms.l05_prompting_claude.export
 ```
 
-This sends 12 requests and costs $0.51 at most.
+This sends 12 requests and costs \$0.51 at most. The key has a name of its own, so that other tools on your computer don't pick it up and spend from it. Your scores will differ from the ones above, and nobody has judged your replies: that part is yours.
 
 ## Pitfalls
 

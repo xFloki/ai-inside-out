@@ -86,6 +86,9 @@
     });
   });
 
+  let latest = $state<string | null>(null); // the defense that was switched last
+  const about = $derived(lab?.defenses.find((d) => d.id === latest) ?? null);
+
   function changed() {
     untouched = false;
     jumpOnChange = true;
@@ -94,6 +97,7 @@
   // One handler sets the switch and the flags together, so the replay never sees one without the other.
   function set(defense: 'detector' | 'privilege' | 'allowlist' | 'approval', on: boolean) {
     changed();
+    latest = on ? defense : null;
     config[defense] = on;
   }
 
@@ -109,10 +113,12 @@
   }
 
   function reset() {
+    jumpOnChange = false;
     tl.reset();
     task = START.task;
     attack = START.attack;
     config = { ...NO_DEFENSES };
+    latest = null;
     untouched = true;
   }
 
@@ -413,7 +419,10 @@
         { value: 'delimit' as Spotlight, label: 'Delimit' },
         { value: 'datamark' as Spotlight, label: 'Datamark' },
       ]}
-      onchange={changed}
+      onchange={() => {
+        latest = config.spotlight === 'off' ? null : 'spotlight';
+        changed();
+      }}
     />
     <Toggle label="Detector" checked={config.detector} onchange={(on) => set('detector', on)} />
     <Toggle
@@ -427,10 +436,20 @@
       checked={config.approval}
       onchange={(on) => set('approval', on)}
     />
+    <p class="about" aria-live="polite">
+      {about ? `${about.name}: ${about.description}` : 'Switch on a defense to read what it does.'}
+    </p>
   {/snippet}
 </Piece>
 
 <style>
+  .about {
+    flex-basis: 100%;
+    margin: 0;
+    min-height: 3em;
+    font-size: var(--fs-0);
+    color: var(--text-2);
+  }
   .lab {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

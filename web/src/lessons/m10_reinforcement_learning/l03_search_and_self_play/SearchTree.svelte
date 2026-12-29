@@ -167,7 +167,7 @@
               {/each}
               {#if counted < SLOW}
                 <text class="root" x={px(growth.nodes[0].x) + 14} y={py(0) + 4}>
-                  the position on the board
+                  the board now
                 </text>
               {/if}
               {#each growth.nodes as node (node.id)}

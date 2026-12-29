@@ -86,13 +86,13 @@ That question goes to two searches over 118 <Term id="chunk">chunks</Term>. One 
   alt="Two ranked lists of chunks joined into one list of four"
 >
   <text x="10" y="16">
-    by meaning
+    {'by meaning'}
   </text>
   <text x="116" y="16">
-    by words
+    {'by words'}
   </text>
   <text class="strong" x="230" y="16">
-    fused
+    {'fused'}
   </text>
   <path class="s-attention" d="M10 32H80M10 48H80M10 64H80M10 80H80M10 96H80" />
   <path class="s-attention dashed" d="M116 32H186M116 48H186M116 64H186M116 80H186M116 96H186" />
@@ -113,19 +113,16 @@ The 4 chunks are numbered and pasted above the question, with one instruction: a
 >
   <rect class="ink" fill="none" x="10" y="6" width="290" height="108" />
   <text x="22" y="26">
-    instruction
+    {'instruction'}
   </text>
   <text class="strong" x="22" y="46">
-    [1] Ferry timetable …
+    {'[1] Ferry timetable …'}
   </text>
-  <text class="strong" x="22" y="62">
-    [2] …
-  </text>
-  <text class="strong" x="22" y="78">
-    [3] … [4] …
+  <text class="strong" x="22" y="68">
+    {'[2] … [3] … [4] …'}
   </text>
   <text x="22" y="102">
-    Question: When does the ferry …
+    {'Question: When does …'}
   </text>
 </Sketch>
 
@@ -253,16 +250,16 @@ The wrong answer in turn 5 cites a source that exists and does not support it. A
   viewBox="0 0 320 110"
   alt="An answer points to source 3, with a question mark on the arrow"
 >
-  <text class="strong" x="14" y="58">
-    answer [3]
+  <text class="strong" x="2" y="58">
+    {'answer [3]'}
   </text>
   <path class="ink dashed" d="M100 54H190" />
   <text class="strong" x="140" y="42">
-    ?
+    {'?'}
   </text>
   <rect class="ink" fill="none" x="200" y="26" width="104" height="56" />
   <text x="222" y="58">
-    source 3
+    {'source 3'}
   </text>
 </Sketch>
 
@@ -274,7 +271,7 @@ Show it to the user. "Searching for: …" lets them see a bad rewrite before the
 
 <Sketch slot="visual" viewBox="0 0 320 110" alt="A line that says searching for, above the answer">
   <text class="strong" x="14" y="38">
-    searching for: …
+    {'searching for: …'}
   </text>
   <path class="hair" d="M14 52H306" />
   <path class="s-prob" d="M14 72H280M14 90H200" />
@@ -304,10 +301,10 @@ With `AIO_LLM=local` nothing leaves your computer. With a hosted model, the chun
   alt="Chunks crossing a line from your computer to a hosted model"
 >
   <text x="14" y="24">
-    your computer
+    {'your computer'}
   </text>
   <text x="196" y="24">
-    hosted model
+    {'hosted model'}
   </text>
   <path class="ink dashed" d="M176 10V100" />
   <rect class="f-vector" x="40" y="48" width="30" height="14" />

@@ -91,7 +91,7 @@
           </figure>
         </div>
         <p class="thought">{step.thought}</p>
-        <p class="call">{actionText(step)}</p>
+        <p class="call">{actionText(step)}{step.action === 'screenshot' ? '' : ' → OK'}</p>
       {/if}
     {/snippet}
 

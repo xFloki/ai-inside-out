@@ -31,11 +31,11 @@ MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 def mean_pool(token_vectors: np.ndarray, attention_mask: np.ndarray) -> np.ndarray:
     """Average the token vectors of each sentence, skipping the padding.
 
-    ``token_vectors`` is (batch, time, d). ``attention_mask`` is (batch, time), 1 for a
+    ``token_vectors`` is (batch, time, d_model). ``attention_mask`` is (batch, time), 1 for a
     real token and 0 for padding added to make every sentence in the batch equally long.
     """
     mask = attention_mask[:, :, None]  # (batch, time, 1)
-    return (token_vectors * mask).sum(axis=1) / mask.sum(axis=1)  # (batch, d)
+    return (token_vectors * mask).sum(axis=1) / mask.sum(axis=1)  # (batch, d_model)
 
 
 def normalize(vectors: np.ndarray) -> np.ndarray:
