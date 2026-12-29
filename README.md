@@ -36,7 +36,7 @@ from scratch. From a single neuron to transformers, RAG and agents.
 | | Where | What it is |
 | --- | --- | --- |
 | **The site** | [`web/`](web/) | The main way to learn. One page per lesson: you play with the piece first, then read how it works. Static, runs anywhere. |
-| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. It also produces every number the site shows. |
+| **The code** | [`lessons/`](lessons/) | A from-scratch implementation behind every lesson, in Python (NumPy first, PyTorch when it earns it), with tests. Module 14 is in Java. It also produces every number the site shows. |
 | **The READMEs** | next to each lesson | A technical summary, how to run it, and what to expect. |
 
 Three rules shape every lesson:
@@ -49,7 +49,7 @@ Three rules shape every lesson:
 
 ## Quick start
 
-You need [Node](https://nodejs.org) 22+, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
+You need [Node](https://nodejs.org) 22.23.4 or newer, [pnpm](https://pnpm.io) 10+ and [uv](https://docs.astral.sh/uv/).
 No GPU and no API key.
 
 ```bash
@@ -58,8 +58,12 @@ cd ai-inside-out
 pnpm run setup      # site dependencies and the Python environment (includes PyTorch: a few GB)
 
 pnpm dev            # the interactive site at http://localhost:4321/ai-inside-out/
-uv run pytest       # the tests behind every lesson
+uv run pytest       # the tests of every Python lesson
 ```
+
+Until the site is published, the "open" links in the course map lead nowhere: use `pnpm dev`.
+
+Module 14 also needs JDK 21 and Maven 3.9. Its tests run with `mvn -f lessons/m14_java_ai/pom.xml test`.
 
 Run the code of any lesson directly:
 
@@ -75,7 +79,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**70 of 78 lessons** have their interactive page (30 of them passed the full review loop), and 71 have runnable code and tests. Lessons not built yet are listed as planned.
+**70 of 78 lessons** have their interactive page (32 of them passed the full review loop), and 71 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -305,7 +309,7 @@ agents and people can keep extending it without it drifting apart:
 - [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md): the contract (layout, ownership, definition of done).
 - The **lesson doctor** ([`scripts/check-lessons.mjs`](scripts/check-lessons.mjs)): a structural
   linter whose messages say how to fix what it finds.
-- One gate, `pnpm check`, run at commit, in CI, and by hand; a scaffolder (`pnpm new:lesson`) and a
+- One gate, `pnpm check`, run in CI and by hand, with its fast checks also run at every commit; a scaffolder (`pnpm new:lesson`) and a
   reference lesson to copy; reviewer agents that rerun the code and look at the screenshots.
 
 Why each of these exists is written down in [`docs/decisions/`](docs/decisions/), starting with

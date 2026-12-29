@@ -82,13 +82,13 @@ size, sketch labels on phones). Findings inside the three piece components went 
 Every converted lesson had one round with both reviewers; all must-fix findings are fixed. No
 second round was run, so the fixes themselves were checked only by `pnpm verify` and by eye.
 
+Module 2 (l01 to l03): six reports, 6 must-fix findings, all applied, and the should-fix ones too. Some
+nits were left.
+
 ## Known gaps
 
 - m04 l03, accuracy chart: colors tell four methods apart, which `docs/DESIGN.md` discourages.
 - m04 l02, scene on phones: its height changes from step to step.
-
 - The progress line needs CSS scroll-driven animations (Chrome 115, Safari 26, Firefox 159);
   older browsers do not show it.
 - `Pipeline` has no branches. A flow with a decision in it needs `FlowDiagram`.
-- Module 2, l01 to l03: one round with both reviewers per page; every must-fix (5 in total) and almost
-  every should-fix applied, checked with `pnpm verify` and by eye. No second round.

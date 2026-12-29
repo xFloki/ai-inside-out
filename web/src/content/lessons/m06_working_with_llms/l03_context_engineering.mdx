@@ -6,7 +6,7 @@ order: 3
 block: B11
 level: core
 prerequisites: [m06_working_with_llms/l01_prompting]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -38,7 +38,7 @@ A customer has been chatting with a store's assistant for ten minutes. They agre
 
 <ContextWindow client:load />
 
-Each block is one message, drawn as wide as it is long in tokens. The bar is everything the model sees in that call.
+Each block is one message, drawn as wide as it is long in tokens. The bar is everything the model sees in that call. The chat was written for this lesson. The token counts and the summaries come from a real model.
 
 ## The idea in one sentence
 
@@ -85,7 +85,7 @@ With $F$ fixed tokens and $r$ tokens per round, $n$ calls send
 
 tokens in total. The $n^2$ is what hurts. At 20 calls you have sent 67,000 tokens to hold a conversation of 6,200. Twice as many calls send almost four times as much: 254,000.
 
-Two limits follow. The <Term id="context-window">context window</Term> caps a single prompt, and the bill grows with the sum of all of them. A window of a million tokens, which several current models have as of December 2026, moves the first limit far away. It does nothing about the second.
+Two limits follow. The <Term id="context-window">context window</Term> caps a single prompt, and the bill grows with the sum of all of them. A window of a million tokens, which several models have as of December 2026, moves only the first limit.
 
 There is a third, softer limit. Models use a long prompt unevenly: Liu et al. (2023) found that the models they tested answered best when the relevant passage was near the start or the end, and worse when it sat in the middle. A token that does not help is not free, even when it fits.
 
@@ -139,9 +139,9 @@ What each strategy does at call 7:
 
 Select **Sliding window** and step to call 15. The delivery day was agreed in round 3. That round left the window at this very call, to make room for later ones, and with it went the day and the neighbor who would take the parcel. The model did not forget. It was never told, in the only prompt it can see.
 
-Clearing tool results keeps both facts, because the dialogue around the results stays. It works here for a reason you can reuse: the assistant's own messages had already repeated most of what mattered in the order. Most, and not all: the name of the lamp was only in the order lookup, and the recap at call 18 needs it.
+Clearing tool results keeps both facts, because the dialogue around the results stays. Losing the results did little harm here for a reason you can reuse: the assistant's own messages had already repeated most of what mattered in the order. Most, and not all: the name of the lamp was only in the order lookup, and the recap at call 18 needs it.
 
-Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." It no longer says that 16 is a neighbor, so a model that reads it has to guess. (The piece tracks the five facts it lists, and counts one as gone when its wording is no longer in the prompt. Other details go unnoticed, like the lamp.)
+Compaction keeps the day and loses the neighbor. The second summary says "New delivery on Thu, Dec 11, to 14 Harbor Lane. Fallback: 16." It no longer says that 16 is a neighbor, so a model that reads it has to guess. (The piece tracks the five facts it lists, and counts one as gone when its wording is no longer in the prompt. The lamp is not one of them.)
 
 ### What the order of the blocks costs
 
@@ -157,6 +157,8 @@ The totals for the whole conversation, at the Sonnet 5.6 prices in the piece:
 | Sliding window                 | 6.3¢     | 2.4¢       | 1                              |
 | Clear tool results             | 6.4¢     | 2.4¢       | 0                              |
 | Compact                        | 6.2¢     | 2.3¢       | 1                              |
+
+The 0 for clearing depends on what is tracked: the lamp's name is gone there too.
 
 Without a cache, trimming saves money. With one, all three strategies, as set up here, cost more than leaving the conversation alone. For the first two, the reason is the broken prefix you just saw. Compaction is different: its 19 calls cost 1.75¢, a little less than sending everything, and the two summary calls add 0.60¢. So edit the context when you must, remove a lot at once, and leave the start of the prompt untouched.
 

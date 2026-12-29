@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ElementSize, Piece, Readout, Segmented, Slider } from '@kit';
+  import { ElementSize, Piece, Readout, Segmented, Slider, Tooltip } from '@kit';
   import { loadData } from '@core/data';
   import { fmtPct } from '@core/format';
   import { LEVELS, halfLine, shadePaths } from './plane';
@@ -18,6 +18,8 @@
     test: number;
     percent: number[];
     leaves?: number;
+    /** The tree's regions: x from, x to, y from, y to, percent of class 1. */
+    boxes?: [number, number, number, number, number][];
   }
   type ModelName = 'tree' | 'forest' | 'knn';
   interface Plane {
@@ -57,7 +59,9 @@
 
   const settings = $derived(plane?.models[model] ?? []);
   const current = $derived(settings[Math.min(index, settings.length - 1)]);
-  const best = $derived(settings.reduce((b, s, i) => (s.test > settings[b].test ? i : b), 0));
+  const best = $derived(Math.max(...settings.map((s) => s.test)));
+  // The slider skips some depths, so everything asked since the last stop counts as new.
+  const previous = $derived(settings[index - 1]?.value ?? 0);
 
   const box = new ElementSize(900, 420);
   const wide = $derived(box.width >= 700);
@@ -77,7 +81,7 @@
   // Accuracy chart: one position per setting, because the settings are not evenly spaced.
   const C = { left: 44, right: 14, top: 12, bottom: 40 };
   const chartW = $derived(wide ? box.width - size - 28 : box.width);
-  const chartH = $derived(wide ? 320 : 230);
+  const chartH = $derived(wide ? 370 : 230);
   const LOW = 0.5;
   const cx = (i: number) =>
     C.left + (i / Math.max(1, settings.length - 1)) * (chartW - C.left - C.right);
@@ -93,10 +97,11 @@
     model = 'tree';
     index = START.tree;
   }
-  function pick(event: PointerEvent) {
+  let hovered = $state<number | null>(null);
+  function settingAt(event: PointerEvent): number {
     const rect = (event.currentTarget as SVGElement).getBoundingClientRect();
     const share = (event.clientX - rect.left - C.left) / (chartW - C.left - C.right);
-    index = Math.round(Math.max(0, Math.min(1, share)) * (settings.length - 1));
+    return Math.round(Math.max(0, Math.min(1, share)) * (settings.length - 1));
   }
 </script>
 
@@ -119,16 +124,29 @@
           role="img"
           aria-label={`The plane as divided by ${model} at setting ${current.value}`}
         >
-          {#each shades as d, level (level)}
-            {#if d && level > 0}
-              <path {d} class="shade" style={`opacity: ${(level / LEVELS) * 0.55}`} />
-            {/if}
-          {/each}
-          <path class="half" d={boundary} />
+          {#if model === 'tree' && current.boxes}
+            {#each current.boxes as [x0, x1, y0, y1, percent], i (i)}
+              <rect
+                class="shade"
+                x={px(x0)}
+                y={py(y1)}
+                width={px(x1) - px(x0)}
+                height={py(y0) - py(y1)}
+                style={`opacity: ${(percent / 100) * 0.55}`}
+              />
+            {/each}
+          {:else}
+            {#each shades as d, level (level)}
+              {#if d && level > 0}
+                <path {d} class="shade" style={`opacity: ${(level / LEVELS) * 0.55}`} />
+              {/if}
+            {/each}
+            <path class="half" d={boundary} />
+          {/if}
           {#each lines as split, i (i)}
             <line
               class="split"
-              class:is-new={split.depth === current.value}
+              class:is-new={split.depth > previous}
               x1={px(split.line[0])}
               y1={py(split.line[1])}
               x2={px(split.line[2])}
@@ -151,40 +169,51 @@
       </div>
       <div class="side">
         <p class="chart-title">Share of points it gets right</p>
-        <svg
-          class="chart"
-          width={chartW}
-          height={chartH}
-          role="img"
-          aria-label="Training and test accuracy at every setting of the knob"
-          onpointerdown={pick}
-        >
-          {#each [0.5, 0.75, 1] as tick (tick)}
-            <line class="rule" x1={C.left} x2={chartW - C.right} y1={cy(tick)} y2={cy(tick)} />
-            <text class="tick" x={C.left - 6} y={cy(tick) + 4} text-anchor="end">
-              {fmtPct(tick, 0)}
+        <div class="hover">
+          <svg
+            class="chart"
+            width={chartW}
+            height={chartH}
+            role="img"
+            aria-label="Training and test accuracy at every setting of the knob"
+            onpointerdown={(e) => (index = settingAt(e))}
+            onpointermove={(e) => (hovered = settingAt(e))}
+            onpointerleave={() => (hovered = null)}
+          >
+            {#each [0.5, 0.75, 1] as tick (tick)}
+              <line class="rule" x1={C.left} x2={chartW - C.right} y1={cy(tick)} y2={cy(tick)} />
+              <text class="tick" x={C.left - 6} y={cy(tick) + 4} text-anchor="end">
+                {fmtPct(tick, 0)}
+              </text>
+            {/each}
+            {#each settings as s, i (s.value)}
+              <text
+                class="tick"
+                class:is-here={i === index}
+                x={cx(i)}
+                y={chartH - C.bottom + 17}
+                text-anchor="middle"
+              >
+                {s.value}
+              </text>
+            {/each}
+            <text class="tick" x={(C.left + chartW) / 2} y={chartH - 5} text-anchor="middle">
+              {model === 'tree' && !wide ? 'depth' : KNOB[model].toLowerCase().replace(' (k)', '')} ·
+              not to scale
             </text>
-          {/each}
-          {#each settings as s, i (s.value)}
-            <text
-              class="tick"
-              class:is-here={i === index}
-              x={cx(i)}
-              y={chartH - C.bottom + 17}
-              text-anchor="middle"
-            >
-              {s.value}
-            </text>
-          {/each}
-          <text class="tick" x={(C.left + chartW) / 2} y={chartH - 5} text-anchor="middle">
-            {KNOB[model].toLowerCase().replace('(k)', '')} · not to scale
-          </text>
-          <line class="guide" x1={cx(index)} x2={cx(index)} y1={C.top} y2={chartH - C.bottom} />
-          <path class="train" d={path('train')} />
-          <path class="test" d={path('test')} />
-          <circle class="train-dot" cx={cx(index)} cy={cy(current.train)} r="4.5" />
-          <circle class="test-dot" cx={cx(index)} cy={cy(current.test)} r="5" />
-        </svg>
+            <line class="guide" x1={cx(index)} x2={cx(index)} y1={C.top} y2={chartH - C.bottom} />
+            <path class="train" d={path('train')} />
+            <path class="test" d={path('test')} />
+            <circle class="train-dot" cx={cx(index)} cy={cy(current.train)} r="4.5" />
+            <circle class="test-dot" cx={cx(index)} cy={cy(current.test)} r="5" />
+          </svg>
+          {#if hovered !== null && settings[hovered]}
+            <Tooltip x={cx(hovered)} y={cy(settings[hovered].test)} bound={chartW} visible>
+              {settings[hovered].value}: training {fmtPct(settings[hovered].train, 1)}, new
+              {fmtPct(settings[hovered].test, 1)}
+            </Tooltip>
+          {/if}
+        </div>
         <p class="note">{NOTE[model]}</p>
       </div>
     {:else}
@@ -199,10 +228,10 @@
       value={current ? fmtPct(current.test, 1) : '–'}
       kind="prob"
       large
-      hint={current && index === best ? 'highest on these new points' : ''}
+      hint={current && current.test === best ? 'the best here' : ''}
     />
     {#if model === 'tree'}
-      <Readout label="regions" value={String(current?.leaves ?? '–')} kind="param" />
+      <Readout label="regions" value={String(current?.leaves ?? '–')} />
     {/if}
     <ul class="key" aria-label="Legend">
       <li>
@@ -218,9 +247,13 @@
         class 0
       </li>
       <li><span class="key-ramp"></span>share of class 1</li>
-      <li><span class="key-line is-half"></span>one half: the answer flips</li>
-      <li><span class="key-line is-dashed"></span>training</li>
-      <li><span class="key-line"></span>new points</li>
+      {#if model === 'tree'}
+        <li><span class="key-line is-question"></span>a question</li>
+      {:else}
+        <li><span class="key-line is-half"></span>one half: the answer flips</li>
+      {/if}
+      <li><span class="key-line is-dashed"></span>chart: training</li>
+      <li><span class="key-line"></span>chart: new points</li>
     </ul>
   {/snippet}
 
@@ -347,6 +380,9 @@
     color: var(--text-2);
     min-height: 4.4em;
   }
+  .hover {
+    position: relative;
+  }
   .main {
     flex: none;
   }
@@ -378,6 +414,9 @@
   }
   .key-line.is-half {
     border-top: 1.5px solid var(--text);
+  }
+  .key-line.is-question {
+    border-top-color: var(--c-param);
   }
   .key-line.is-dashed {
     border-top: 2px dashed var(--text-2);
