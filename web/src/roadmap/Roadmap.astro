@@ -295,8 +295,8 @@ const list = (names: string[]) => new Intl.ListFormat('en').format(names);
   }
   [data-picked] :global(.stop[data-role='needs']) {
     opacity: 1;
-    border: 1.5px solid var(--c-attention);
-    background: color-mix(in oklab, var(--c-attention) 24%, var(--paper-raised));
+    border: 2px solid var(--ink);
+    background: color-mix(in oklab, var(--ink) 26%, var(--paper-raised));
     color: var(--ink);
   }
   [data-picked] :global(.stop[data-role='next']),
@@ -304,7 +304,7 @@ const list = (names: string[]) => new Intl.ListFormat('en').format(names);
     opacity: 1;
   }
   [data-picked] :global(.stop[data-role='next']) {
-    outline: 1.5px solid var(--ink);
+    outline: 1.5px dashed var(--ink-2);
     outline-offset: 2px;
   }
   [data-picked] :global(.stop[data-role='picked']) {

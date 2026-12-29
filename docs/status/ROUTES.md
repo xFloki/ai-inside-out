@@ -47,5 +47,8 @@ second reader has looked since.
 - **Stores.** Progress is only read, through the kit. "I know this already" is `aio:known:v1`, and
   the lamps already seen lit are `aio:tree:v1`; `resetProgress` in the kit clears both, and the
   route.
-- **Review.** One fresh reader: 2 must-fix and 9 smaller findings. All are fixed except the look of
-  "lit" in the light theme (a dark disc), which is a decision about style.
+- **Color.** A lit lamp takes the color of what its lesson is mostly about, `mainPlate` in
+  `web/src/data/lit.ts`; ink means the whole model. Add a line there for a new lesson.
+- **Phones.** The four parts fold, and only the one with the suggested lesson starts open.
+- **Review.** One fresh reader (2 must-fix and 9 smaller findings, all fixed), then Tiza's five
+  changes: color, ink for the path, fewer lines, folding parts, a shorter key.

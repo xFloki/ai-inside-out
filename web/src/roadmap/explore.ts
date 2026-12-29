@@ -11,6 +11,8 @@ export interface Item {
   label: string;
   needs: string[];
   href?: string;
+  /** Its module. Named in the panel when it is not the module of the picked lesson. */
+  group?: string;
 }
 
 export interface Explorer {
@@ -50,7 +52,11 @@ export function explore(
   const fill = (name: string, ids: string[], all = false) => {
     find(`${name}-row`).hidden = ids.length === 0;
     const shown = all || ids.length <= SHOWN + 1 ? ids : ids.slice(0, SHOWN);
-    const links = shown.map((id) => link(items[id].title, () => jump(id)));
+    const named = (id: string) => {
+      const { title, group } = items[id];
+      return group && group !== items[picked].group ? `${title} (${group})` : title;
+    };
+    const links = shown.map((id) => link(named(id), () => jump(id)));
     if (shown.length < ids.length) {
       links.push(
         link(`and ${ids.length - shown.length} more`, () => {
