@@ -14,10 +14,10 @@ from scratch. From a single neuron to transformers, RAG and agents.
 <tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/attention-intuition/"><img src="web/public/media/m04_transformer/l01_attention_intuition/attention-explorer.gif" alt="Attention, intuitively: animated capture of the interactive piece" width="100%"></a><br><sub><b>Attention, intuitively</b><br>Each token asks a question and collects answers from the others: query, key and value.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/"><img src="web/public/media/m04_transformer/l05_build_a_gpt/gpt-lab.gif" alt="Build a GPT: animated capture of the interactive piece" width="100%"></a><br><sub><b>Build a GPT</b><br>The whole model end to end, and what training changes.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/"><img src="web/public/media/m05_llms/l03_fine_tuning_lora/lora-ranks.gif" alt="Fine-tuning and LoRA: animated capture of the interactive piece" width="100%"></a><br><sub><b>Fine-tuning and LoRA</b><br>Full fine-tuning versus LoRA and QLoRA.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/"><img src="web/public/media/m05_llms/l04_fine_tuning_lora/lora-ranks.gif" alt="Fine-tuning and LoRA: animated capture of the interactive piece" width="100%"></a><br><sub><b>Fine-tuning and LoRA</b><br>Full fine-tuning versus LoRA and QLoRA.</sub></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l03_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/rag/vector-search/"><img src="web/public/media/m07_rag/l04_vector_search/hnsw-search.gif" alt="Vector search: animated capture of the interactive piece" width="100%"></a><br><sub><b>Vector search</b><br>Brute force, IVF, HNSW and product quantization.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/agents/agent-graphs/"><img src="web/public/media/m08_agents/l08_agent_graphs/graph-runner.gif" alt="Agent graphs: animated capture of the interactive piece" width="100%"></a><br><sub><b>Agent graphs</b><br>Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/generative-media/diffusion/"><img src="web/public/media/m09_generative_media/l03_diffusion/denoising-lab.gif" alt="Diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Diffusion</b><br>Add noise, then learn to remove it.</sub></td>
 </tr>
@@ -80,31 +80,33 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**78 of 78 lessons** have their interactive page (78 of them passed the full review loop), and 78 have runnable code and tests. Lessons not built yet are listed as planned.
+**87 of 87 lessons** have their interactive page (86 of them passed the full review loop), and 87 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
 ● built  ◐ in progress  ○ planned  ★ has a star piece (captured as an animation)
 
 <details open>
-<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(2/2)</sub></summary>
+<summary><b>0. Start here</b> · Orientation: the map of the field and the math you need. <sub>(3/3)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | A map of AI | How AI, machine learning, deep learning and generative AI nest, and the turning points from the perceptron to agents. | [open](https://xfloki.github.io/ai-inside-out/start-here/map-of-ai/) | [code](lessons/m00_start_here/l01_map_of_ai/) |
 | ● | ★ The math you need | Vectors, the dot product, matrices as transformations, derivatives as slopes, and probability distributions. | [open](https://xfloki.github.io/ai-inside-out/start-here/math-you-need/) | [code](lessons/m00_start_here/l02_math_you_need/) |
+| ● | Python for Java readers | The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward. | [open](https://xfloki.github.io/ai-inside-out/start-here/python-for-java/) | [code](lessons/m00_start_here/l03_python_for_java/) |
 
 </details>
 
 <details open>
-<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(4/4)</sub></summary>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(5/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/) | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
 | ● | Classification | Logistic regression, decision boundaries and cross-entropy. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classification/) | [code](lessons/m01_learning_from_data/l02_classification/) |
 | ● | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/generalization/) | [code](lessons/m01_learning_from_data/l03_generalization/) |
-| ● | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classic-algorithms/) | [code](lessons/m01_learning_from_data/l04_classic_algorithms/) |
+| ● | Judging a detector | When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/judging-a-detector/) | [code](lessons/m01_learning_from_data/l04_judging_a_detector/) |
+| ● | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/classic-algorithms/) | [code](lessons/m01_learning_from_data/l05_classic_algorithms/) |
 
 </details>
 
@@ -135,7 +137,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(7/7)</sub></summary>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(8/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -145,23 +147,25 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | [open](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/) | [code](lessons/m04_transformer/l04_transformer_block/) |
 | ● | ★ Build a GPT | The whole model end to end, and what training changes. | [open](https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/) | [code](lessons/m04_transformer/l05_build_a_gpt/) |
 | ● | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | [open](https://xfloki.github.io/ai-inside-out/transformer/generation/) | [code](lessons/m04_transformer/l06_generation/) |
-| ● | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | [open](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/) | [code](lessons/m04_transformer/l07_modern_variants/) |
+| ● | The KV cache | Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read. | [open](https://xfloki.github.io/ai-inside-out/transformer/kv-cache/) | [code](lessons/m04_transformer/l07_kv_cache/) |
+| ● | Modern variants | Grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | [open](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/) | [code](lessons/m04_transformer/l08_modern_variants/) |
 
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(8/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(9/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Pretraining | Data, the next-token objective, scale and compute. | [open](https://xfloki.github.io/ai-inside-out/llms/pretraining/) | [code](lessons/m05_llms/l01_pretraining/) |
-| ● | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | [open](https://xfloki.github.io/ai-inside-out/llms/base-to-chat/) | [code](lessons/m05_llms/l02_base_to_chat/) |
-| ● | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | [open](https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/) | [code](lessons/m05_llms/l03_fine_tuning_lora/) |
-| ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
-| ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
-| ● | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | [open](https://xfloki.github.io/ai-inside-out/llms/efficient-inference/) | [code](lessons/m05_llms/l06_efficient_inference/) |
-| ● | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | [open](https://xfloki.github.io/ai-inside-out/llms/evaluation/) | [code](lessons/m05_llms/l07_evaluation/) |
-| ● | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | [open](https://xfloki.github.io/ai-inside-out/llms/interpretability/) | [code](lessons/m05_llms/l08_interpretability/) |
+| ● | Scaling up | Scaling laws, where the training text comes from, and training on thousands of GPUs. | [open](https://xfloki.github.io/ai-inside-out/llms/scaling/) | [code](lessons/m05_llms/l02_scaling/) |
+| ● | ★ From base model to chat | Instruction tuning, chat templates, special tokens and system prompts. | [open](https://xfloki.github.io/ai-inside-out/llms/base-to-chat/) | [code](lessons/m05_llms/l03_base_to_chat/) |
+| ● | ★ Fine-tuning and LoRA | Full fine-tuning versus LoRA and QLoRA. | [open](https://xfloki.github.io/ai-inside-out/llms/fine-tuning-lora/) | [code](lessons/m05_llms/l04_fine_tuning_lora/) |
+| ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l05_learning_from_feedback/) |
+| ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l06_reasoning/) |
+| ● | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | [open](https://xfloki.github.io/ai-inside-out/llms/efficient-inference/) | [code](lessons/m05_llms/l07_efficient_inference/) |
+| ● | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | [open](https://xfloki.github.io/ai-inside-out/llms/evaluation/) | [code](lessons/m05_llms/l08_evaluation/) |
+| ● | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | [open](https://xfloki.github.io/ai-inside-out/llms/interpretability/) | [code](lessons/m05_llms/l09_interpretability/) |
 
 </details>
 
@@ -172,23 +176,24 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | --- | --- | --- | --- | --- |
 | ● | Prompting | Instructions, examples, roles and structure, and what actually changes the output. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting/) | [code](lessons/m06_working_with_llms/l01_prompting/) |
 | ● | ★ Structured output | JSON schemas and constrained decoding. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/structured-output/) | [code](lessons/m06_working_with_llms/l02_structured_output/) |
-| ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l03_context_engineering/) |
-| ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l04_tool_use/) |
+| ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l03_tool_use/) |
+| ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l04_context_engineering/) |
 | ● | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting-claude/) | [code](lessons/m06_working_with_llms/l05_prompting_claude/) |
 
 </details>
 
 <details open>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(6/6)</sub></summary>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(7/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ RAG from scratch | Chunk, embed, retrieve, generate. | [open](https://xfloki.github.io/ai-inside-out/rag/rag-from-scratch/) | [code](lessons/m07_rag/l01_rag_from_scratch/) |
-| ● | Chunking | Size, overlap and structure-aware splitting. | [open](https://xfloki.github.io/ai-inside-out/rag/chunking/) | [code](lessons/m07_rag/l02_chunking/) |
-| ● | ★ Vector search | Brute force, IVF, HNSW and product quantization. | [open](https://xfloki.github.io/ai-inside-out/rag/vector-search/) | [code](lessons/m07_rag/l03_vector_search/) |
-| ● | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | [open](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) | [code](lessons/m07_rag/l04_hybrid_and_rerank/) |
-| ● | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | [open](https://xfloki.github.io/ai-inside-out/rag/advanced-rag/) | [code](lessons/m07_rag/l05_advanced_rag/) |
-| ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l06_evaluating_rag/) |
+| ● | Text from files | What a PDF really contains, and how to get clean text out of it before you cut it into chunks. | [open](https://xfloki.github.io/ai-inside-out/rag/text-from-files/) | [code](lessons/m07_rag/l02_text_from_files/) |
+| ● | Chunking | Size, overlap and structure-aware splitting. | [open](https://xfloki.github.io/ai-inside-out/rag/chunking/) | [code](lessons/m07_rag/l03_chunking/) |
+| ● | ★ Vector search | Brute force, IVF, HNSW and product quantization. | [open](https://xfloki.github.io/ai-inside-out/rag/vector-search/) | [code](lessons/m07_rag/l04_vector_search/) |
+| ● | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | [open](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) | [code](lessons/m07_rag/l05_hybrid_and_rerank/) |
+| ● | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | [open](https://xfloki.github.io/ai-inside-out/rag/advanced-rag/) | [code](lessons/m07_rag/l06_advanced_rag/) |
+| ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l07_evaluating_rag/) |
 
 </details>
 
@@ -225,13 +230,14 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(3/3)</sub></summary>
+<summary><b>10. Reinforcement learning</b> · Learning from reward: values, policies and search. <sub>(4/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Q-learning | States, actions, rewards and exploration. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/q-learning/) | [code](lessons/m10_reinforcement_learning/l01_q_learning/) |
 | ● | Policy gradients | REINFORCE and actor-critic. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/policy-gradients/) | [code](lessons/m10_reinforcement_learning/l02_policy_gradients/) |
 | ● | Search and self-play | MCTS and self-play, from AlphaGo to RL for language models. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/search-and-self-play/) | [code](lessons/m10_reinforcement_learning/l03_search_and_self_play/) |
+| ● | ★ Write a reward | Reward hacking, GRPO and environments, with a reward you write yourself. | [open](https://xfloki.github.io/ai-inside-out/reinforcement-learning/write-a-reward/) | [code](lessons/m10_reinforcement_learning/l04_write_a_reward/) |
 
 </details>
 
@@ -281,6 +287,17 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | [open](https://xfloki.github.io/ai-inside-out/java-ai/tools-and-agents/) | [code](lessons/m14_java_ai/l03_tools_and_agents/) |
 | ● | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools an MCP client can call. | [open](https://xfloki.github.io/ai-inside-out/java-ai/mcp-server/) | [code](lessons/m14_java_ai/l04_mcp_server/) |
 | ● | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | [open](https://xfloki.github.io/ai-inside-out/java-ai/local-inference/) | [code](lessons/m14_java_ai/l05_local_inference/) |
+
+</details>
+
+<details open>
+<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(3/3)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ● | Choosing a model | Compare models on your own task: right answers against time, memory and price. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/choosing-a-model/) | [code](lessons/m15_ai_engineering/l01_choosing_a_model/) |
+| ● | Prompt, RAG or fine-tune | Three ways to make a model do your job, and what each one can and cannot fix. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/prompt-rag-or-fine-tune/) | [code](lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/) |
+| ● | Changing without breaking | Change a prompt or a model and know what got worse before your users do. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/changing-without-breaking/) | [code](lessons/m15_ai_engineering/l03_changing_without_breaking/) |
 
 </details>
 <!-- course-map:end -->

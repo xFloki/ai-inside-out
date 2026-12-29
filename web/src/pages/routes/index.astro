@@ -1,0 +1,80 @@
+---
+import Base from '@/layouts/Base.astro';
+import RoutePicker from '@/routes/RoutePicker.astro';
+import { getCourseTime } from '@/routes/build';
+import { timeLabel } from '@/routes/time';
+import { lessonCount } from '@/data/curriculum';
+import { href } from '@core/paths';
+
+const course = await getCourseTime();
+const roughly = (minutes: number) => Math.round(minutes / 60 / 5) * 5;
+---
+
+<Base
+  title="Learning routes"
+  description="Short ways through the course, each with one goal, a clear end and an honest time."
+>
+  <header class="page head">
+    <h1>Pick a goal, not {lessonCount} lessons.</h1>
+    <p class="lead">
+      A route is a short way through the course with one question to answer and an end you can
+      reach. Your place is saved in this browser.
+    </p>
+  </header>
+  <section class="page">
+    <RoutePicker />
+  </section>
+  <section class="page rest">
+    <div>
+      <h2>Or take the whole course</h2>
+      <p>
+        All {lessonCount} lessons take about {roughly(course.play)} hours to read and play, and
+        about {roughly(course.full)} if you also study the code and do the written exercises. The{' '}
+        <a href={href('/') + '#course'}>course map</a> has them in order, and the{' '}
+        <a href={href('/roadmap/')}>roadmap</a> shows what builds on what.
+      </p>
+    </div>
+    <div>
+      <h2>Where the times come from</h2>
+      <p>
+        They are estimates. We count the words, pieces, questions, code listings and exercises of
+        each lesson and give each one a fixed pace, for example {timeLabel(15)} for a normal
+        exercise. No learner has been timed yet, so yours may be quite different.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head {
+    padding-block: var(--sp-7) var(--sp-6);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 1.4rem + 5vw, 4.75rem);
+    font-weight: 520;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+  .lead {
+    margin-top: var(--sp-5);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-width: var(--w-text);
+  }
+  .rest {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--sp-6) var(--sp-7);
+    margin-top: var(--sp-8);
+  }
+  h2 {
+    font-size: var(--fs-4);
+  }
+  .rest p {
+    margin-top: var(--sp-3);
+    max-width: var(--w-text);
+    color: var(--ink-2);
+  }
+</style>

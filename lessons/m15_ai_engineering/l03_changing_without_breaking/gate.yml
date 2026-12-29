@@ -1,0 +1,21 @@
+# A GitHub Actions workflow for your own project: copy it to .github/workflows/.
+# This file is an example and does not run in this repository.
+# region: workflow
+name: prompt gate
+on: pull_request
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Ask the model where answers are missing
+        run: >-
+          uv run python -m
+          lessons.m15_ai_engineering.l03_changing_without_breaking.record
+      - name: Compare IN_USE with CANDIDATE
+        run: >-
+          uv run python -m
+          lessons.m15_ai_engineering.l03_changing_without_breaking.compare
+
+# endregion

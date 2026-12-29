@@ -155,7 +155,7 @@ By default the API stores nothing between requests. (As of December 2026 Claude 
 </Fragment>
 </WalkStep>
 <WalkStep title="The list grows">
-Turn $n$ sends $2n - 1$ messages, and all but the last one are earlier turns, so the total input of a conversation grows roughly with the square of its length. <LessonLink id="m06_working_with_llms/l03_context_engineering">Prompt caching</LessonLink> makes the repeated part cheaper.
+Turn $n$ sends $2n - 1$ messages, and all but the last one are earlier turns, so the total input of a conversation grows roughly with the square of its length. <LessonLink id="m06_working_with_llms/l04_context_engineering">Prompt caching</LessonLink> makes the repeated part cheaper.
 
 The list cannot grow forever either: a model reads at most its <Term id="context-window">context window</Term> in one request.
 

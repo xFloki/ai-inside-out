@@ -36,7 +36,7 @@ Read these files before writing a component, and copy their patterns:
     `--text-3`, `--line`, `--line-strong`, `--grid`, `--grid-strong`. They resolve correctly on
     paper and inside an instrument, so a view works in both.
   - Space `--sp-1…9`, radius `--r-ctl` (controls) and `--r-chip` (cells, chips), type sizes
-    `--fs-00` (12px) and `--fs-0` (13px) inside instruments.
+    `--fs-00` (13px) and `--fs-0` (14px) inside instruments.
 - **Type.** Everything inside an instrument is `var(--font-mono)` with
   `font-variant-numeric: tabular-nums`; sentence text (captions, prompts) is `var(--font-body)`.
   Sentence case. No all-caps labels. Numbers go through `@core/format` (`fmt`, `fmtPct`, …).
@@ -68,14 +68,21 @@ Hands-on checks live in `exercises/`. They sit on paper, in the reading column, 
 | `FillCode`   | write the one line that matters. One to three blanks, never boilerplate.                                    |
 | `Goal`       | work a piece's controls towards a target. It goes in the piece's `readout`, with no client directive.       |
 | `Quiz`       | choose between explanations. Wrong options are real misconceptions, each with its own `explanations` entry. |
+| `WriteCode`  | write a short function that real Python runs and checks in the page. The task lives in `write.ts`.          |
 | `Exercise`   | do something outside the page (run the Python, change it), with a hint and a solution.                      |
 
 A lesson has at least one of the first four, and a `questions.ts` with two or three questions for
 the module test (`/<module>/test/`); its format is at the top of `exercises/questions.ts`.
 
 - **Saved progress.** An exercise is done when the learner solves it (`Predict`: when they
-  commit). `Shell.svelte` saves that through `exercises/progress.ts`, in this browser only. The
+  commit). `Shell.svelte` saves that through `exercises/progress.ts`, in this browser only. The key is
+  the lesson id without its number, so renumbering lessons keeps the ticks; renaming one does not. The
   root element carries `data-exercise="<id>"`, which is how the page counts its exercises.
+- **`WriteCode`.** One per lesson at most, about one mechanism, a dozen lines or fewer. The spec
+  (`exercises/write-code.ts`) sits in `web/src/lessons/<lessonId>/write.ts` and never holds an
+  expected result: Python runs `solution` on the same `calls`. Every mistake in `mistakes` is a wrong
+  program, and `src/build/write-code.test.ts` checks that it is recognized. Only plain Python is
+  there: no NumPy and no PyTorch. If the lesson needs them, say so in `limit`.
 - **Start away from the goal.** A `Goal` that is already met on load does not complete itself.
 - **A new exercise type** renders through `Shell.svelte`, marks answers with `Marks.svelte`
   (shape first, hue second), keeps half-done answers in `sessionStorage` and offers the answer

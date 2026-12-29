@@ -113,7 +113,7 @@ The question goes through the _same_ model. Vectors from two different models ha
 </Fragment>
 </WalkStep>
 <WalkStep title="Search">
-With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. A <Term id="vector-database">vector database</Term> does the same job for millions of vectors without looking at each one; <LessonLink id="m07_rag/l03_vector_search">vector search</LessonLink> shows how.
+With both lengths equal to 1 the division disappears, and the score is a <Term id="dot-product">dot product</Term>: one multiplication and one addition per number. A <Term id="vector-database">vector database</Term> does the same job for millions of vectors without looking at each one; <LessonLink id="m07_rag/l04_vector_search">vector search</LessonLink> shows how.
 
 <Fragment slot="visual">
   <Formula
@@ -293,7 +293,7 @@ The jar used here cuts its input at 128 tokens, two of them special, although th
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Expecting embeddings to handle codes and names">
-`LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <LessonLink id="m07_rag/l04_hybrid_and_rerank">hybrid search</LessonLink> combines both.
+`LK-207` worked here because only one chunk looks like it. With hundreds of similar codes, exact words win; <LessonLink id="m07_rag/l05_hybrid_and_rerank">hybrid search</LessonLink> combines both.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Many codes that differ in one digit point in similar directions">

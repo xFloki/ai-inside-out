@@ -8,6 +8,7 @@ import { curriculum, findModule, type LessonSpec, type ModuleSpec } from '@/data
 import { href, lessonHref, modulePath } from '@core/paths';
 import type { ModuleQuestion } from '@kit/exercises/module-test';
 import { defineQuestions, type TestQuestion } from '@kit/exercises/questions';
+import { lessonTime } from '@/routes/time';
 
 export type LessonEntry = CollectionEntry<'lessons'>;
 
@@ -118,8 +119,7 @@ export function moduleTestHref(moduleId: string): string {
   return href(`${modulePath(moduleId)}test/`);
 }
 
-/** Rough reading time: 220 words a minute, plus two minutes of playing per lesson. */
+/** Minutes to read a lesson and play with it, without its code and exercises (routes/time.ts). */
 export function estimateMinutes(body: string | undefined): number {
-  const words = (body ?? '').split(/\s+/).filter(Boolean).length;
-  return Math.max(5, Math.round(words / 220) + 2);
+  return Math.round(lessonTime(body).play);
 }

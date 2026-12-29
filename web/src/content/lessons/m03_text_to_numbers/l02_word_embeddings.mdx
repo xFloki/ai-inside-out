@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { FillCode, Predict } from '@kit';
+import { FillCode, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -31,6 +31,7 @@ import {
   Walkthrough,
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { cosine } from '@lessons/m03_text_to_numbers/l02_word_embeddings/write';
 import EmbeddingMap from '@lessons/m03_text_to_numbers/l02_word_embeddings/EmbeddingMap.svelte';
 import AnalogyCalculator from '@lessons/m03_text_to_numbers/l02_word_embeddings/AnalogyCalculator.svelte';
 import OffsetArrows from '@lessons/m03_text_to_numbers/l02_word_embeddings/OffsetArrows.svelte';
@@ -503,6 +504,8 @@ They record how words are used in the training text, including its stereotypes. 
     'More text does not help here. Opposites share contexts in any amount of text.',
   ]}
 />
+
+<WriteCode client:visible {...cosine} />
 
 <Exercise title="Find a word with two lives" difficulty="practice">
 

@@ -7,7 +7,7 @@ block: B06
 level: core
 prerequisites:
   - m08_agents/l01_agent_loop
-  - m06_working_with_llms/l03_context_engineering
+  - m06_working_with_llms/l04_context_engineering
 status: reviewed
 updated: 2026-12-29
 ---
@@ -332,7 +332,7 @@ Asks the model to summarize everything before the current turn, and puts the sum
 
 ### What each trade costs
 
-The window policy needs no extra model call, but it is blind: it cannot know that the oldest message was the important one. Cutting near the start can also <LessonLink id="m06_working_with_llms/l03_context_engineering">break the prompt cache</LessonLink>, which may cost more than the tokens saved. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens. Compaction costs an extra model call, and loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered.
+The window policy needs no extra model call, but it is blind: it cannot know that the oldest message was the important one. Cutting near the start can also <LessonLink id="m06_working_with_llms/l04_context_engineering">break the prompt cache</LessonLink>, which may cost more than the tokens saved. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens. Compaction costs an extra model call, and loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered.
 
 ### Memory that outlives the conversation
 
@@ -364,7 +364,7 @@ Compaction is a model call inside the policy. Look for what is protected: the tu
 </Tab>
 </Tabs>
 
-This is the loop from the lesson on <LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink>, with one important addition: the policy runs before every model call, not once per turn, because a single tool result can be what fills the window.
+This is the loop from the lesson on <LessonLink id="m06_working_with_llms/l03_tool_use">tool use</LessonLink>, with one important addition: the policy runs before every model call, not once per turn, because a single tool result can be what fills the window.
 
 <CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="ask" />
 

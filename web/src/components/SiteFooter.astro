@@ -1,4 +1,5 @@
 ---
+import ReviewNotice from '@/routes/ReviewNotice.astro';
 import { href, REPO_URL, repoUrl } from '@core/paths';
 ---
 
@@ -7,10 +8,15 @@ import { href, REPO_URL, repoUrl } from '@core/paths';
     <p>
       <strong>AI Inside Out</strong> is an open course. Code is MIT-licensed; text and figures are
       CC BY 4.0. Every number you see in a piece comes from code in{' '}
-      <a href={REPO_URL}>the repository</a>.
+      <a href={REPO_URL}>the repository</a>.{' '}
+      <span class="review-all">
+        <ReviewNotice />
+      </span>
     </p>
     <nav aria-label="Footer">
-      <a href={href('/')}>Course map</a>
+      <a href={href('/routes/')}>Learning routes</a>
+      <a href={href('/roadmap/')}>Roadmap</a>
+      <a href={href('/') + '#course'}>Course map</a>
       <a href={href('/') + '#progress'}>Your progress</a>
       <a href={href('/kit/')}>Visual kit</a>
       <a href={repoUrl('CONTRIBUTING.md')}>Contribute</a>
@@ -19,6 +25,10 @@ import { href, REPO_URL, repoUrl } from '@core/paths';
 </footer>
 
 <style>
+  /* A lesson says it about itself just above. */
+  :global(body:has([data-lesson])) .review-all {
+    display: none;
+  }
   .site-footer {
     margin-top: var(--sp-9);
     border-top: 1px solid var(--rule-strong);

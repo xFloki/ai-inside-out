@@ -1,5 +1,5 @@
 /**
- * The whole course, in learning order: 15 modules, 78 lessons.
+ * The whole course, in learning order: 16 modules, 83 lessons.
  *
  * This manifest is the single source for the course map, module pages and
  * "planned" placeholders. A lesson becomes available when its MDX exists in
@@ -81,6 +81,15 @@ export const curriculum: ModuleSpec[] = [
       'The same operations in NumPy.',
       'A vector and matrix playground: drag vectors, see the dot product and a transformed grid.',
     ],
+    [
+      'l03_python_for_java',
+      'Python for Java readers',
+      'B04',
+      0,
+      'The Python of this course for someone who writes Java: slices, broadcasting, matrix products, comprehensions, modules and backward.',
+      'Each idiom next to the loops it replaces.',
+      'Pick an expression, see which cells it takes or pairs, and read the same thing as Java loops.',
+    ],
   ]),
 
   mod(
@@ -116,7 +125,16 @@ export const curriculum: ModuleSpec[] = [
         'Degree and regularization sliders with train and validation error side by side.',
       ],
       [
-        'l04_classic_algorithms',
+        'l04_judging_a_detector',
+        'Judging a detector',
+        'B19',
+        0,
+        'When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs.',
+        'A confusion matrix, a threshold sweep and a cost per mistake in NumPy.',
+        'Drag a threshold across two groups, price each mistake, and make one group rarer.',
+      ],
+      [
+        'l05_classic_algorithms',
         'Classic algorithms',
         'B19',
         0,
@@ -293,13 +311,22 @@ export const curriculum: ModuleSpec[] = [
         'A sampling playground on the live model with the probability bars reshaping.',
       ],
       [
-        'l07_modern_variants',
+        'l07_kv_cache',
+        'The KV cache',
+        'B10',
+        0,
+        'Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read.',
+        'A cache for the trained mini GPT, and a real chat timed with and without one.',
+        'Edit a text and see which stored keys and values survive.',
+      ],
+      [
+        'l08_modern_variants',
         'Modern variants',
         'B17',
         0,
-        'KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context.',
-        'A KV cache added to the mini GPT, with a speed measurement.',
-        'The cache filling up next to full recomputation.',
+        'Grouped-query and latent attention, mixture of experts, flash and linear attention, long context.',
+        'Grouped-query attention, latent size and a router, from scratch.',
+        'The cache against one graphics card.',
       ],
     ],
   ),
@@ -319,7 +346,16 @@ export const curriculum: ModuleSpec[] = [
         'A loss curve linked to sample quality.',
       ],
       [
-        'l02_base_to_chat',
+        'l02_scaling',
+        'Scaling up',
+        'B09',
+        0,
+        'Scaling laws, where the training text comes from, and training on thousands of GPUs.',
+        'Seven model sizes at four compute budgets; data parallelism checked against one batch.',
+        'Where the best model size moves as the budget grows.',
+      ],
+      [
+        'l03_base_to_chat',
         'From base model to chat',
         'B09',
         1,
@@ -328,7 +364,7 @@ export const curriculum: ModuleSpec[] = [
         'A conversation turning into the exact token stream the model sees.',
       ],
       [
-        'l03_fine_tuning_lora',
+        'l04_fine_tuning_lora',
         'Fine-tuning and LoRA',
         'B09',
         1,
@@ -337,7 +373,7 @@ export const curriculum: ModuleSpec[] = [
         'A low-rank update with a rank slider.',
       ],
       [
-        'l04_learning_from_feedback',
+        'l05_learning_from_feedback',
         'Learning from feedback',
         'B09',
         0,
@@ -346,7 +382,7 @@ export const curriculum: ModuleSpec[] = [
         'Preference pairs pulling a distribution.',
       ],
       [
-        'l05_reasoning',
+        'l06_reasoning',
         'Reasoning',
         'B10',
         0,
@@ -355,7 +391,7 @@ export const curriculum: ModuleSpec[] = [
         'Accuracy against thinking budget.',
       ],
       [
-        'l06_efficient_inference',
+        'l07_efficient_inference',
         'Efficient inference',
         'B10',
         1,
@@ -364,7 +400,7 @@ export const curriculum: ModuleSpec[] = [
         'A quantization explorer: bits slider, weight histogram, output drift.',
       ],
       [
-        'l07_evaluation',
+        'l08_evaluation',
         'Evaluation',
         'B10',
         0,
@@ -373,7 +409,7 @@ export const curriculum: ModuleSpec[] = [
         'An explorer of eval results.',
       ],
       [
-        'l08_interpretability',
+        'l09_interpretability',
         'Interpretability',
         'B10',
         1,
@@ -408,22 +444,22 @@ export const curriculum: ModuleSpec[] = [
         'Tokens being masked by the grammar.',
       ],
       [
-        'l03_context_engineering',
-        'Context engineering',
-        'B11',
-        1,
-        'The context window as a budget: caching, compaction and cost.',
-        'A context budgeter and cost calculator.',
-        'A context window filling and compacting.',
-      ],
-      [
-        'l04_tool_use',
+        'l03_tool_use',
         'Tool use',
         'B06',
         0,
         'Function calling as a loop of structured messages.',
         'A tool-calling loop from scratch.',
         'The message flow between model and tools.',
+      ],
+      [
+        'l04_context_engineering',
+        'Context engineering',
+        'B11',
+        1,
+        'The context window as a budget: caching, compaction and cost.',
+        'A context budgeter and cost calculator.',
+        'A context window filling and compacting.',
       ],
       [
         'l05_prompting_claude',
@@ -452,7 +488,16 @@ export const curriculum: ModuleSpec[] = [
         'Ask a question and follow it through the pipeline over a real corpus.',
       ],
       [
-        'l02_chunking',
+        'l02_text_from_files',
+        'Text from files',
+        'B05',
+        0,
+        'What a PDF really contains, and how to get clean text out of it before you cut it into chunks.',
+        'Text extraction and repair on a small PDF.',
+        'One page as it is drawn, as it is extracted and as it is repaired.',
+      ],
+      [
+        'l03_chunking',
         'Chunking',
         'B05',
         0,
@@ -461,7 +506,7 @@ export const curriculum: ModuleSpec[] = [
         'Chunk sliders on a document.',
       ],
       [
-        'l03_vector_search',
+        'l04_vector_search',
         'Vector search',
         'B05',
         1,
@@ -470,7 +515,7 @@ export const curriculum: ModuleSpec[] = [
         'An HNSW search hopping through the graph.',
       ],
       [
-        'l04_hybrid_and_rerank',
+        'l05_hybrid_and_rerank',
         'Hybrid search and reranking',
         'B05',
         0,
@@ -479,7 +524,7 @@ export const curriculum: ModuleSpec[] = [
         'A ranking that changes across methods.',
       ],
       [
-        'l05_advanced_rag',
+        'l06_advanced_rag',
         'Advanced RAG',
         'B13',
         0,
@@ -488,7 +533,7 @@ export const curriculum: ModuleSpec[] = [
         'A pattern selector on the pipeline diagram.',
       ],
       [
-        'l06_evaluating_rag',
+        'l07_evaluating_rag',
         'Evaluating RAG',
         'B13',
         0,
@@ -691,6 +736,15 @@ export const curriculum: ModuleSpec[] = [
         'MCTS for tic-tac-toe.',
         'The search tree growing.',
       ],
+      [
+        'l04_write_a_reward',
+        'Write a reward',
+        'B16',
+        1,
+        'Why a model does what you reward and not what you meant, and how GRPO trains on a reward that is a program.',
+        'GRPO on a tiny language model, and rewards that it exploits.',
+        'A reward you write, and the model that learns to cheat it.',
+      ],
     ],
   ),
 
@@ -870,6 +924,41 @@ export const curriculum: ModuleSpec[] = [
         'Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you.',
         'A forward pass in plain Java, then the same model on a JVM inference runtime.',
         'The numbers flowing through the forward pass Java ran.',
+      ],
+    ],
+  ),
+
+  mod(
+    'm15_ai_engineering',
+    'AI engineering day to day',
+    'The decisions around a model: which one, how to teach it your facts, and how to change it safely.',
+    [
+      [
+        'l01_choosing_a_model',
+        'Choosing a model',
+        'B11',
+        0,
+        'Compare models on your own task: right answers against time, memory and price.',
+        'The same task run on several small open models, with time and memory.',
+        'Models on a map of quality against cost, with your own limits.',
+      ],
+      [
+        'l02_prompt_rag_or_fine_tune',
+        'Prompt, RAG or fine-tune',
+        'B09',
+        0,
+        'Three ways to make a model do your job, and what each one can and cannot fix.',
+        'The same questions answered with a prompt, with retrieval and after fine-tuning.',
+        'One question answered three ways, and what happens when a fact changes.',
+      ],
+      [
+        'l03_changing_without_breaking',
+        'Changing without breaking',
+        'B06',
+        0,
+        'Change a prompt or a model and know what got worse before your users do.',
+        'A regression gate over recorded answers, and a gradual release.',
+        'Two versions compared case by case: a better average that breaks one kind of message.',
       ],
     ],
   ),

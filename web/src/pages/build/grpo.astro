@@ -1,0 +1,53 @@
+---
+/**
+ * /build/grpo/: train a small language model with your own reward.
+ * What it is made of: web/src/build/README.md.
+ */
+import Base from '@/layouts/Base.astro';
+import Grpo from '@/build/Grpo.svelte';
+
+const LESSON = 'm10_reinforcement_learning/l04_write_a_reward';
+const title = 'Write GRPO yourself';
+---
+
+<Base
+  title={title}
+  description="Program the reward, the comparison and the leash that train a small language model, in five steps, in your browser. A teacher reads what your code does."
+>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      <p>
+        Five steps and about 25 lines of Python. They decide what a small language model gets paid
+        for. It will take you at your word, so be careful what you write.
+      </p>
+      <noscript>
+        <p>This page runs Python in your browser, so it needs JavaScript.</p>
+      </noscript>
+    </header>
+    <Grpo
+      client:only="svelte"
+      lesson={LESSON}
+      next="m12_production_and_responsibility/l04_limits_and_safety"
+      nextLabel="Next: limits and safety"
+    />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-bottom: var(--sp-8);
+  }
+  header {
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  h1 {
+    font-size: var(--fs-5);
+  }
+  header p {
+    max-width: 60rem;
+    margin-top: var(--sp-2);
+    font-size: 1.0625rem;
+    color: var(--text-2);
+  }
+</style>

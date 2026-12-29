@@ -120,7 +120,7 @@ A server has a fixed number of slots, the places in its batch. If all are taken,
 </Fragment>
 </WalkStep>
 <WalkStep title="The model reads the prompt">
-This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. The next steps reuse what is stored, so each one has to process only the newest token and not the whole text again (<LessonLink id="m04_transformer/l07_modern_variants" /> shows how). For a prompt of 128 tokens it took 112 ms.
+This pass is the <Term id="prefill">prefill</Term>. It reads all the prompt's tokens at once, stores their keys and values in the <Term id="kv-cache">KV cache</Term>, and produces the first token of the answer. The next steps reuse what is stored, so each one has to process only the newest token and not the whole text again (<LessonLink id="m04_transformer/l07_kv_cache" /> shows how). For a prompt of 128 tokens it took 112 ms.
 
 The wait and the prefill together are the <Term id="time-to-first-token">time to first token</Term>. It is how long the blacksmith stays silent.
 
@@ -400,5 +400,5 @@ Every request keeps its own KV cache. For our small model that is 46 KB per toke
 - Woosuk Kwon et al., _Efficient Memory Management for Large Language Model Serving with PagedAttention_ (2023), [arXiv:2309.06180](https://arxiv.org/abs/2309.06180). The paper behind vLLM: how to fit more KV caches, and so more slots, in the same memory.
 - vLLM, [_Online serving_](https://docs.vllm.ai/en/latest/serving/online_serving/index.html). What a real server accepts and how to start one.
 - Marc Brysbaert, _How many words do we read per minute?_ (2019), [summary by the British Psychological Society](https://www.bps.org.uk/research-digest/most-comprehensive-review-date-finds-average-persons-reading-speed-slower). The source of the 238 words per minute behind the reading-speed line. We turned words into tokens at about 4 tokens for 3 words.
-- <LessonLink id="m05_llms/l06_efficient_inference" /> covers the other half of the problem: making
+- <LessonLink id="m05_llms/l07_efficient_inference" /> covers the other half of the problem: making
   each step itself cheaper.

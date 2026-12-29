@@ -278,9 +278,9 @@
   }
   @media (max-width: 820px) {
     /* Short windows, so that the edit, the call and the buttons fit on one phone screen.
-       The shadow at the lower edge says that there is more, and goes away at the end. */
-    .result,
-    .code {
+       The shadow at the lower edge says that there is more, and goes away at the end.
+       The code itself is always shown whole. */
+    .result {
       overflow-y: auto;
       background:
         linear-gradient(var(--inst-bg), var(--inst-bg)) bottom / 100% 14px no-repeat local,
@@ -292,7 +292,6 @@
     }
     .code {
       min-height: 0;
-      height: calc(11.5 * 1.55em);
     }
   }
 

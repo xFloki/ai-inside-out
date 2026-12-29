@@ -1,7 +1,8 @@
 <!--
   ModuleTest: the test at the end of a module, set on paper in the reading column.
 
-  Used by one page only, src/pages/[module]/test.astro (it needs a client directive):
+  Used by src/pages/[module]/test.astro (it needs a client directive), and by the final tests
+  through src/final-tests/FinalTest.svelte:
 
     <ModuleTest client:load
       moduleId="m01_learning_from_data"
@@ -19,7 +20,7 @@
   `backticks` in any text become inline code; nothing else is interpreted.
 -->
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, type Snippet } from 'svelte';
   import Button from '../Button.svelte';
   import Marks from './Marks.svelte';
   import {
@@ -55,9 +56,11 @@
     nextTitle?: string;
     /** Link to the course map, offered after a pass when there is no next module. */
     courseHref: string;
+    /** Drawn between a question and its answers, e.g. a chart the question is about. */
+    figure?: Snippet<[item: ModuleQuestion, index: number]>;
   }
 
-  let { moduleId, questions, nextHref, nextTitle, courseHref }: Props = $props();
+  let { moduleId, questions, nextHref, nextTitle, courseHref, figure }: Props = $props();
 
   const uid = $props.id();
   const LETTERS = 'ABCDEFGHIJ';
@@ -235,6 +238,7 @@
           {/if}
         </p>
         <h2 class="question" id={qid}>{@render rich(q.question)}</h2>
+        {@render figure?.(item, i)}
 
         {#if q.type === 'choice' && answer.type === 'choice'}
           <div class="options" role="radiogroup" aria-labelledby={qid}>

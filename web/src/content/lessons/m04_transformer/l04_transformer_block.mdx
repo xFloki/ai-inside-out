@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { OrderSteps, Predict } from '@kit';
+import { OrderSteps, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -30,6 +30,7 @@ import {
   WalkStep,
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { block } from '@lessons/m04_transformer/l04_transformer_block/write';
 import ResidualRiver from '@lessons/m04_transformer/l04_transformer_block/ResidualRiver.svelte';
 import BlockAnatomy from '@lessons/m04_transformer/l04_transformer_block/BlockAnatomy.svelte';
 import MaskFamilies from '@lessons/m04_transformer/l04_transformer_block/MaskFamilies.svelte';
@@ -86,7 +87,7 @@ The stream says a recipient is coming, but not who. `" them"` leads.
 </Fragment>
 </WalkStep>
 <WalkStep title="After block 10">
-This block adds two vectors, one from attention and one from the MLP, and the name is there. It is the block that holds the head you met in <LessonLink id="m04_transformer/l01_attention_intuition">the first lesson of this module</LessonLink>, the one that looks from "to" back at "Mary". There it was called layer 9, because papers count from 0.
+This block adds two vectors, one from attention and one from the MLP, and the name is there. Attention alone brings it; the MLP takes back a little of its lead. It is the block that holds the head you met in <LessonLink id="m04_transformer/l01_attention_intuition">the first lesson of this module</LessonLink>, the one that looks from "to" back at "Mary". There it was called layer 9, because papers count from 0.
 
 <Fragment slot="visual">
   <Stats>
@@ -417,6 +418,8 @@ The guesses under the river are what the final read-out makes of an unfinished s
     'Every matrix in the block has the width on at least one side.',
   ]}
 />
+
+<WriteCode client:visible {...block} />
 
 <Exercise title="Check that a block only adds" difficulty="practice">
   Run a `Block` on random input. Then use `block_writes` to get what attention and the MLP wrote,

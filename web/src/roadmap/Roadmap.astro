@@ -1,0 +1,338 @@
+---
+/**
+ * The roadmap as a map to explore: four parts, their modules, every lesson with a lamp that
+ * says whether it is ready, being built or planned. Picking one lights up everything it builds
+ * on and says what it opens the way to. Without JavaScript, a ready lesson is a link to its page.
+ */
+import { getRoadmap, type Stop } from './build';
+import DetailPanel from './DetailPanel.astro';
+import StopChip from './StopChip.astro';
+import { WAVES } from './roadmap';
+import { href } from '@core/paths';
+
+const parts = await getRoadmap();
+// The final tests are linked as soon as their page is in this build.
+const testsHref = Object.keys(import.meta.glob('/src/pages/tests/index.astro')).length
+  ? href('/tests/')
+  : undefined;
+const stops = parts.flatMap((p) => [...p.modules.flatMap((m) => m.stops), ...p.projects]);
+const count = (state: Stop['state']) => stops.filter((s) => s.state === state).length;
+const states = [
+  { id: 'ready', label: 'Ready', text: 'You can open it today.' },
+  { id: 'now', ...WAVES.now },
+  { id: 'next', ...WAVES.next },
+  { id: 'later', ...WAVES.later },
+] as const;
+const label = Object.fromEntries(states.map((s) => [s.id, s.label]));
+const data = Object.fromEntries(
+  stops.map((s) => [
+    s.id,
+    { ...s, state: s.state, label: s.state === 'ready' ? '' : `${label[s.state]}, ${s.form}` },
+  ]),
+);
+const list = (names: string[]) => new Intl.ListFormat('en').format(names);
+---
+
+<div class="roadmap" data-roadmap>
+  <div class="key">
+    <ul>
+      {states.map((s) => (
+        <li>
+          <span class={`lamp is-${s.id}`} aria-hidden="true" />
+          <span>
+            <strong>
+              {s.label} <span class="num">({count(s.id)})</span>
+            </strong>
+            {s.text}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p>
+      What comes next is a plan, not a promise: nobody outside the project has tried the course yet,
+      and what the first readers need goes first.
+    </p>
+  </div>
+
+  {parts.map((part, i) => (
+    <section class="part" id={part.id}>
+      <header>
+        <p class="n" aria-hidden="true">
+          {i + 1}
+        </p>
+        <h2>
+          <span class="visually-hidden">Part {i + 1}: </span>
+          {part.title}
+        </h2>
+        <p class="goal">{part.goal}</p>
+        <p class="before">
+          <strong>Before it:</strong> {part.before}
+        </p>
+      </header>
+      <div class="modules">
+        {part.modules.map((mod) => (
+          <div class="module">
+            <h3>
+              {mod.title}
+              {mod.isNew && <span class="new">new module</span>}
+            </h3>
+            <p class="tagline">
+              {mod.tagline}
+              {mod.buildsOn.length > 0 && <> Builds on {list(mod.buildsOn)}.</>}
+              {mod.alsoUses.length > 0 && <> Some lessons also need {list(mod.alsoUses)}.</>}
+            </p>
+            <ol class="stops">
+              {mod.stops.map((s) => (
+                <li>
+                  <StopChip stop={s} state={s.state === 'ready' ? undefined : label[s.state]} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        {part.projects.length > 0 && (
+          <div class="module">
+            <h3>Projects to finish this part</h3>
+            <p class="tagline">Build something whole with what you have learned.</p>
+            <ol class="stops">
+              {part.projects.map((s) => (
+                <li>
+                  <StopChip stop={s} state={s.state === 'ready' ? undefined : label[s.state]} />
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+
+  <p class="finish">
+    {testsHref ? (
+      <>
+        At the end, check yourself with the <a href={testsHref}>final tests</a>.
+      </>
+    ) : (
+      <>At the end, three final tests to check yourself: in progress.</>
+    )}
+  </p>
+
+  <DetailPanel />
+  <script
+    type="application/json"
+    data-roadmap-data
+    set:html={JSON.stringify(data).replaceAll('<', '\\u003c')}
+  />
+</div>
+
+<script>
+  import { explore, type Item } from './explore';
+
+  const root = document.querySelector<HTMLElement>('[data-roadmap]');
+  const raw = root?.querySelector('[data-roadmap-data]')?.textContent;
+  if (root && raw) explore(root, JSON.parse(raw) as Record<string, Item>);
+</script>
+
+<style>
+  .key {
+    display: grid;
+    gap: var(--sp-4) var(--sp-7);
+    padding-block: var(--sp-4) var(--sp-6);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .key ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--sp-3) var(--sp-5);
+  }
+  .key li {
+    display: flex;
+    gap: var(--sp-2);
+    margin: 0;
+  }
+  .key strong {
+    display: block;
+    color: var(--ink);
+  }
+  .roadmap .key .lamp {
+    margin-top: 0.35em;
+  }
+  .key > p {
+    max-width: var(--w-text);
+  }
+
+  .roadmap :global(.lamp) {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+  }
+  .roadmap :global(.lamp.is-ready) {
+    background: currentColor;
+  }
+  .roadmap :global(.lamp.is-now) {
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  .roadmap :global(.lamp.is-later) {
+    border-style: dotted;
+  }
+
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5) var(--sp-7);
+    padding-block: var(--sp-6);
+    border-top: 1px solid var(--rule-strong);
+    scroll-margin-top: 4rem;
+  }
+  .part > header {
+    display: grid;
+    align-content: start;
+    gap: var(--sp-3);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+  }
+  h2 {
+    font-size: var(--fs-5);
+    line-height: 1.1;
+  }
+  .goal {
+    line-height: 1.5;
+  }
+  .before {
+    font-size: var(--fs-1);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .module {
+    padding-bottom: var(--sp-5);
+  }
+  .module + .module {
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--rule);
+  }
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-1) var(--sp-3);
+    font-size: var(--fs-3);
+  }
+  .new {
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .tagline {
+    margin-top: var(--sp-1);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .stops {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0 0;
+    padding: 0;
+  }
+  .stops li {
+    margin: 0;
+    max-width: 100%;
+  }
+  .roadmap :global(.stop) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    padding: var(--sp-1) var(--sp-3);
+    border: 1px solid var(--ink-3);
+    border-radius: var(--r-ctl);
+    background: var(--paper-raised);
+    font: inherit;
+    font-size: var(--fs-1);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      opacity var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease);
+  }
+  .roadmap :global(.stop:hover) {
+    border-color: var(--ink);
+  }
+  .roadmap :global(.stop.is-now) {
+    border-style: dashed;
+  }
+  .roadmap :global(.stop:is(.is-next, .is-later)) {
+    border-style: dotted;
+    background: none;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  /* A lesson is picked: what it builds on lights up, the rest steps back. */
+  [data-picked] :global(.stop) {
+    opacity: 0.4;
+  }
+  [data-picked] :global(.stop[data-role='needs']) {
+    opacity: 1;
+    border: 2px solid var(--ink);
+    background: color-mix(in oklab, var(--ink) 26%, var(--paper-raised));
+    color: var(--ink);
+  }
+  [data-picked] :global(.stop[data-role='next']),
+  [data-picked] :global(.stop:is(:hover, :focus-visible)) {
+    opacity: 1;
+  }
+  [data-picked] :global(.stop[data-role='next']) {
+    outline: 1.5px dashed var(--ink-2);
+    outline-offset: 2px;
+  }
+  [data-picked] :global(.stop[data-role='picked']) {
+    opacity: 1;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .finish {
+    padding-block: var(--sp-5);
+    border-top: 1px solid var(--rule-strong);
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 60rem) {
+    .part {
+      grid-template-columns: 18rem minmax(0, 1fr);
+    }
+    .part > header {
+      position: sticky;
+      top: 5rem;
+      align-self: start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roadmap :global(.stop) {
+      transition: none;
+    }
+  }
+</style>

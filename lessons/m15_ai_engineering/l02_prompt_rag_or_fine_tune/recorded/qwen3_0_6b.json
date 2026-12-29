@@ -1,0 +1,5139 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+  "k": 3,
+  "train": {
+    "rank": 8,
+    "alpha": 16.0,
+    "targets": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "epochs": 8,
+    "batch": 6,
+    "lr": 0.001,
+    "seed": 0
+  },
+  "parts": {
+    "prompt": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"We are open on weekdays from 9:00 AM to 5:00 PM, and we are closed on weekends.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 40,
+        "seconds": 4.18
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can visit us on Tuesday until 5:00 PM.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 27,
+        "seconds": 3.28
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we are open on Saturday as well!\"}",
+        "prompt_tokens": 87,
+        "new_tokens": 23,
+        "seconds": 2.5
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, you can pick up a bike on a Saturday afternoon at the shop.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 29,
+        "seconds": 3.18
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The cost of a city bike depends on the type and usage, but you can check with our sales team for the most accurate pricing.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 39,
+        "seconds": 4.01
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The daily price of renting a city bike varies depending on the location and the type of bike you choose.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 33,
+        "seconds": 3.33
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Electric bikes typically cost between £100 to £200 per day depending on the model and location.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 35,
+        "seconds": 3.66
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"We charge a daily rate for e-bikes, which varies depending on the model and location.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 31,
+        "seconds": 3.31
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"No, you don't need to pay a deposit to rent a bike. All you pay is the price for the rental.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 38,
+        "seconds": 3.91
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"I don't hold money while you have a rental. You can use your own payment for the rental service.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 34,
+        "seconds": 3.54
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"You can rent a bike as young as 16 years old, but you must be at least 16 years old to rent a bike in the Lake Mirren area.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 49,
+        "seconds": 5.05
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The minimum age for renting bikes is 16 years old.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 26,
+        "seconds": 2.78
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, helmets are often included in our sales packages, so you can enjoy your bike without extra costs!\"}",
+        "prompt_tokens": 86,
+        "new_tokens": 33,
+        "seconds": 3.0
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you will have to pay for a helmet when you rent a bike, but it's usually included in the rental fee.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 39,
+        "seconds": 3.84
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"retries\", \"reply\": \"If you bring the bike back late, it may affect the rental terms or require additional fees, depending on the shop's policies.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 39,
+        "seconds": 3.81
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"retries\", \"reply\": \"Yes, there is a fee for returning a rental after the agreed time.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 2.7
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"You can return a bike you bought within 30 days of purchase, but please check the specific terms and conditions of the purchase agreement.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 40,
+        "seconds": 2.92
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can bring back your purchase within 3 days of your visit to the shop.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 30,
+        "seconds": 3.08
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The warranty on a new bike's frame typically lasts 2 years, depending on the brand and model.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 33,
+        "seconds": 3.43
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A new bike frame is typically covered for 24 months.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 25,
+        "seconds": 2.73
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A basic tune-up typically costs £15.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 22,
+        "seconds": 2.39
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The price of a standard bike service depends on the type of service you require, such as repairs or maintenance. Please specify the details to get a quote.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 43,
+        "seconds": 4.41
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"I charge a flat tire repair fee of £15 for a basic fix, but please contact me for a detailed quote.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 39,
+        "seconds": 4.09
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"A puncture repair typically costs between £10 to £15, depending on the location and the type of bike.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 39,
+        "seconds": 4.08
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"To book a repair, please contact our shop directly or visit our website to schedule a service with our technicians.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 36,
+        "seconds": 3.78
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"You can call 123-456-7890 to schedule a repair.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 34,
+        "seconds": 3.57
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can park in the front lot of the shop if you're visiting.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 28,
+        "seconds": 3.04
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, parking is available near the shop for visitors.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 24,
+        "seconds": 2.56
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"I'm located in Lake Mirren, and I'm here to help you with your questions.\"}",
+        "prompt_tokens": 86,
+        "new_tokens": 32,
+        "seconds": 3.34
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop is located in Lake Mirren.\"}",
+        "prompt_tokens": 87,
+        "new_tokens": 22,
+        "seconds": 1.83
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"You can pay with your phone, credit card, or digital wallet at the store.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 29,
+        "seconds": 1.78
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we have a phone app that allows you to make payments online.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 27,
+        "seconds": 1.7
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A kid's bike rental typically costs $5 per hour, depending on the time of day and bike type.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 34,
+        "seconds": 2.11
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The daily price for a children's bike varies depending on the model and the shop's pricing policy.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 32,
+        "seconds": 2.01
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we do have child trailers available for visiting our shop.\"}",
+        "prompt_tokens": 87,
+        "new_tokens": 26,
+        "seconds": 1.69
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Sure! We can provide a trailer for your toddler's rental. Please let us know the size and weight of the child, and we can arrange it for you.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 46,
+        "seconds": 4.61
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"You can return the bike for a refund or replacement at the store.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 26,
+        "seconds": 2.35
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Yes, there is a charge for a missing lock, as it is a common issue that requires repair or replacement.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 37,
+        "seconds": 4.28
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"renewals\", \"reply\": \"Yes, you can insure a rental bike against theft. Some shops offer insurance options for added protection.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 34,
+        "seconds": 2.7
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The theft cover for a rented bike is typically $50, depending on the model and the shop's policies.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 35,
+        "seconds": 2.77
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we offer discounts for groups as well!\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 22,
+        "seconds": 1.84
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, larger parties can often pay less for bike rentals, depending on the shop's pricing structure and availability of larger bikes.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 37,
+        "seconds": 3.27
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, students often get a discount at our store.\"}",
+        "prompt_tokens": 87,
+        "new_tokens": 23,
+        "seconds": 1.71
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Yes, we do offer student pricing for repairs, depending on the type of service and your student status.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 34,
+        "seconds": 2.62
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided tour leaves at 10:00 AM.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 26,
+        "seconds": 1.66
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The Saturday lake tour starts at 10:00 AM.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 27,
+        "seconds": 1.67
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"We have a guided tour that takes approximately 1.5 hours to complete.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 29,
+        "seconds": 1.82
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The lake tour covers approximately 10 kilometers.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 23,
+        "seconds": 1.5
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"retries\", \"reply\": \"Yes, you can cancel your rental even if it rains. Let me know if you need help with that!\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 35,
+        "seconds": 2.94
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"If the weather is bad, we can still make your rental day enjoyable even if it's not ideal!\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 34,
+        "seconds": 3.03
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Sure, I can deliver a bike to your hotel.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 23,
+        "seconds": 1.86
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we can help you visit our shop while you're there.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 27,
+        "seconds": 1.88
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we do store bikes over the winter in our shop.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 26,
+        "seconds": 1.9
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"We offer free maintenance and repairs for your bike during winter to ensure it stays in great condition.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 32,
+        "seconds": 3.02
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we do have a sales section where you can trade in your old bike for a discount or a new one.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 36,
+        "seconds": 3.43
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Sure, I can help you with that. Please provide the details of your used bike and I'll assist you in arranging a payment for a new one.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 43,
+        "seconds": 3.66
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is named Max.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 20,
+        "seconds": 2.01
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"We have a beagle named Bella for you!\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 23,
+        "seconds": 2.39
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"renewals\", \"reply\": \"Fernhollow Bikes was founded by a team of passionate bike enthusiasts in 1998.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 36,
+        "seconds": 3.41
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"We're a bike shop in Lake Mirren, and we're based in the town. Let me know if you're visiting or need help with anything!\"}",
+        "prompt_tokens": 86,
+        "new_tokens": 44,
+        "seconds": 4.16
+      }
+    ],
+    "whole_page": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 34,
+        "seconds": 4.27
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop is open from 8 am to 6 pm, Monday to Friday. On Saturdays, it's open from 9 am to 1 pm and closed on Sundays. You can visit until 6 pm on a Tuesday.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 60,
+        "seconds": 5.75
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, Fernhollow Bikes is open on Saturdays from 9 am to 1 pm, and closed on Sundays.\"}",
+        "prompt_tokens": 603,
+        "new_tokens": 38,
+        "seconds": 4.38
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, you can pick up a bike on a Saturday afternoon. The shop is open from 9 am to 1 pm on Saturdays and is closed on Sundays.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 46,
+        "seconds": 7.74
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 25,
+        "seconds": 5.16
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 26,
+        "seconds": 3.25
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 25,
+        "seconds": 4.69
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A basic e-bike rental costs 42 dollars a day.\"}",
+        "prompt_tokens": 611,
+        "new_tokens": 27,
+        "seconds": 3.52
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you must pay a deposit of 150 dollars to rent a bike.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 31,
+        "seconds": 5.23
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"You will need to pay a deposit of 150 dollars for your rental, plus the cost of the bike and any additional fees.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 41,
+        "seconds": 4.58
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"You must be at least 16 years old to rent a bike.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 28,
+        "seconds": 4.82
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"You must be at least 16 years old to rent a bike.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 28,
+        "seconds": 3.83
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 602,
+        "new_tokens": 24,
+        "seconds": 4.29
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, helmets are lent free with every rental.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 23,
+        "seconds": 4.61
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"replacements\", \"reply\": \"If you bring the bike back late, it will cost 5 dollars for every hour it is late.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 34,
+        "seconds": 7.39
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"retries\", \"reply\": \"No, there is no fee for returning a rental after the agreed time.\"}",
+        "prompt_tokens": 610,
+        "new_tokens": 28,
+        "seconds": 4.32
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"replacements\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 34,
+        "seconds": 4.91
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 34,
+        "seconds": 4.64
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"A new bike comes with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 28,
+        "seconds": 3.42
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"The frame of a new bike is covered for 3 years.\"}",
+        "prompt_tokens": 610,
+        "new_tokens": 26,
+        "seconds": 5.72
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A basic tune-up costs 35 dollars and takes one day.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 26,
+        "seconds": 3.36
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A standard bike service costs 12 dollars for fixing a flat tire, and repairs are booked by phone at 555-0142.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 45,
+        "seconds": 6.52
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Fixing a flat tire costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 32,
+        "seconds": 4.18
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"A puncture repair costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 32,
+        "seconds": 4.17
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"To book a repair, please call the repair service at 555-0142.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 34,
+        "seconds": 5.33
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Call 555-0142 to schedule a repair.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 28,
+        "seconds": 3.56
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can park for free behind the shop on Willow Lane.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 25,
+        "seconds": 5.0
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, parking is available behind the shop on Willow Lane.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 25,
+        "seconds": 4.89
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is located at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 602,
+        "new_tokens": 32,
+        "seconds": 5.25
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is located at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 603,
+        "new_tokens": 32,
+        "seconds": 4.09
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"You can pay with the Lakepay app, cards, or cash at the shop.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 29,
+        "seconds": 5.13
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we accept payments through the Lakepay app and mobile payments.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 26,
+        "seconds": 5.03
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A child trailer can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 29,
+        "seconds": 5.74
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A children's bike costs 9 dollars a day to rent.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 25,
+        "seconds": 4.1
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"renewals\", \"reply\": \"Yes, child trailers can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 603,
+        "new_tokens": 32,
+        "seconds": 5.54
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, you can add a child trailer for your toddler to your rental. It costs 10 dollars a day.\"}",
+        "prompt_tokens": 609,
+        "new_tokens": 37,
+        "seconds": 6.15
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"If you lose the lock, you will be charged 25 dollars for the lost lock.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 33,
+        "seconds": 3.89
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Yes, a lost lock costs 25 dollars.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 25,
+        "seconds": 3.68
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Yes, a guided lake tour leaves every Saturday at 10 am and costs 30 dollars. The theft insurance for a rental costs 4 dollars a day.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 48,
+        "seconds": 7.65
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rented bike costs 4 dollars a day.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 27,
+        "seconds": 4.92
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Yes, groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 30,
+        "seconds": 3.44
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repetitions\", \"reply\": \"Yes, groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 30,
+        "seconds": 3.56
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparies\", \"reply\": \"Yes, students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 603,
+        "new_tokens": 29,
+        "seconds": 4.12
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Yes, students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 28,
+        "seconds": 3.85
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour leaves every Saturday at 10 am.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 26,
+        "seconds": 4.48
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour leaves every Saturday at 10 am.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 26,
+        "seconds": 4.8
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 29,
+        "seconds": 6.25
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour covers 24 kilometers.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 23,
+        "seconds": 5.2
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"redundant\", \"reply\": \"Yes, you can cancel your rental for free until 8 am on the day, if it rains.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 36,
+        "seconds": 3.85
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"If the weather is bad on your rental day, you can still rent a bike, and the shop will handle the cancellation and delivery as per the rules.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 44,
+        "seconds": 4.49
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Sure! The shop delivers rental bikes to hotels in Lake Mirren for 8 dollars.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 31,
+        "seconds": 4.52
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we deliver rental bikes to hotels in Lake Mirren for 8 dollars.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 30,
+        "seconds": 3.01
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, Fernhollow Bikes stores bikes over the winter for up to 60 dollars for the whole season.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 37,
+        "seconds": 3.59
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The cost to keep your bike during winter is 60 dollars for the whole season.\"}",
+        "prompt_tokens": 611,
+        "new_tokens": 31,
+        "seconds": 3.18
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, you can trade in your old bike at Fernhollow Bikes. The shop offers up to 40% off a new bike for old bikes, and you can do this with a receipt.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 55,
+        "seconds": 4.59
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we can take your used bike as part of a new bike rental, but only if you have a valid photo ID and are at least 16 years old.\"}",
+        "prompt_tokens": 611,
+        "new_tokens": 47,
+        "seconds": 4.71
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 24,
+        "seconds": 4.59
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 24,
+        "seconds": 3.81
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 34,
+        "seconds": 3.33
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 602,
+        "new_tokens": 34,
+        "seconds": 3.3
+      }
+    ],
+    "rag": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday, and is closed on Sundays and Saturdays.\"}",
+        "prompt_tokens": 159,
+        "new_tokens": 42,
+        "seconds": 2.68
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday, and on Saturdays from 9 am to 1 pm, so you can visit until 6 pm on a Tuesday.\"}",
+        "prompt_tokens": 162,
+        "new_tokens": 58,
+        "seconds": 3.79
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we are open on Saturday from 9 am to 1 pm.\"}",
+        "prompt_tokens": 157,
+        "new_tokens": 29,
+        "seconds": 2.21
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": ["hours-sat", "hours-week", "kids"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, you can pick up a bike on a Saturday afternoon, as the shop is open from 9 am to 1 pm on Saturdays.\"}",
+        "prompt_tokens": 157,
+        "new_tokens": 41,
+        "seconds": 3.03
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 140,
+        "new_tokens": 26,
+        "seconds": 1.97
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The daily price of renting a city bike is 18 dollars.\"}",
+        "prompt_tokens": 141,
+        "new_tokens": 27,
+        "seconds": 2.1
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": ["rent-ebike", "rent-day", "storage"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 142,
+        "new_tokens": 25,
+        "seconds": 1.79
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": ["rent-ebike", "rent-day", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 144,
+        "new_tokens": 26,
+        "seconds": 1.69
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": ["deposit", "id", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you need to pay a deposit of 150 dollars to rent a bike.\"}",
+        "prompt_tokens": 155,
+        "new_tokens": 32,
+        "seconds": 2.07
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "group", "insurance"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"You need to pay 150 dollars for the deposit, and 15% off if you rent with 6 or more people.\"}",
+        "prompt_tokens": 148,
+        "new_tokens": 41,
+        "seconds": 2.5
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": ["id", "kids", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a bike, you must be at least 16 years old.\"}",
+        "prompt_tokens": 149,
+        "new_tokens": 29,
+        "seconds": 1.91
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": ["id", "trailer", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a bike, you must be at least 16 years old.\"}",
+        "prompt_tokens": 149,
+        "new_tokens": 29,
+        "seconds": 1.97
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": ["helmet", "storage", "rent-day"],
+        "output": "{\"topic\": \"reparies\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 133,
+        "new_tokens": 24,
+        "seconds": 1.61
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": ["helmet", "id", "rent-day"],
+        "output": "{\"topic\": \"renewals\", \"reply\": \"Yes, helmets are lent free with every rental.\"}",
+        "prompt_tokens": 145,
+        "new_tokens": 24,
+        "seconds": 2.08
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": ["late", "returns", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"If you bring the bike back late, it may incur a late fee of $5 for every hour it is late.\"}",
+        "prompt_tokens": 156,
+        "new_tokens": 37,
+        "seconds": 3.05
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "rain", "insurance"],
+        "output": "{\"topic\": \"rewards\", \"reply\": \"No, there is no fee for returning a rental after the agreed time.\"}",
+        "prompt_tokens": 153,
+        "new_tokens": 28,
+        "seconds": 2.95
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": ["returns", "warranty", "late"],
+        "output": "{\"topic\": \"returning\", \"reply\": \"You can return a bike bought at Fernhollow Bikes within 30 days of purchase.\"}",
+        "prompt_tokens": 152,
+        "new_tokens": 33,
+        "seconds": 4.6
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": ["returns", "late", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can bring back your purchase within 30 days.\"}",
+        "prompt_tokens": 157,
+        "new_tokens": 25,
+        "seconds": 4.03
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": ["warranty", "returns", "trade"],
+        "output": "{\"topic\": \"warranty\", \"reply\": \"A new bike comes with a 3-year warranty on its frame.\"}",
+        "prompt_tokens": 155,
+        "new_tokens": 27,
+        "seconds": 4.03
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": ["warranty", "trade", "returns"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 156,
+        "new_tokens": 25,
+        "seconds": 2.28
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": ["tuneup", "flat", "rent-day"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A basic tune-up costs 35 dollars.\"}",
+        "prompt_tokens": 145,
+        "new_tokens": 22,
+        "seconds": 2.11
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A standard bike service typically costs between 18 to 42 dollars a day, depending on the type of service provided.\"}",
+        "prompt_tokens": 142,
+        "new_tokens": 39,
+        "seconds": 3.68
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": ["flat", "tuneup", "rent-day"],
+        "output": "{\"topic\": \"fixing a flat tire\", \"reply\": \"Fixing a flat tire costs 12 dollars.\"}",
+        "prompt_tokens": 148,
+        "new_tokens": 27,
+        "seconds": 3.05
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": ["flat", "booking", "student"],
+        "output": "{\"topic\": \"reparations\", \"reply\": \"A puncture repair costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 148,
+        "new_tokens": 32,
+        "seconds": 3.04
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": ["booking", "student", "flat"],
+        "output": "{\"topic\": \"reparies\", \"reply\": \"You can book a repair by calling 555-0142. Students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 147,
+        "new_tokens": 44,
+        "seconds": 3.67
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": ["booking", "flat", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Call 555-0142 to schedule a repair.\"}",
+        "prompt_tokens": 150,
+        "new_tokens": 28,
+        "seconds": 2.51
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": ["parking", "address", "tour"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can park for free behind the shop, on Willow Lane.\"}",
+        "prompt_tokens": 148,
+        "new_tokens": 26,
+        "seconds": 2.44
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": ["parking", "delivery", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, parking is available for free behind the shop on Willow Lane.\"}",
+        "prompt_tokens": 146,
+        "new_tokens": 27,
+        "seconds": 2.1
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": ["booking", "delivery", "address"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is located at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 146,
+        "new_tokens": 32,
+        "seconds": 4.16
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": ["delivery", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop is located behind the shop on Willow Lane in Lake Mirren.\"}",
+        "prompt_tokens": 142,
+        "new_tokens": 28,
+        "seconds": 3.84
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": ["payment", "tuneup", "insurance"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can pay with the Lakepay app for rentals, repairs, and sales at the shop in Lake Mirren.\"}",
+        "prompt_tokens": 140,
+        "new_tokens": 36,
+        "seconds": 4.73
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": ["payment", "late", "rain"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we accept payments through the Lakepay app and mobile payments.\"}",
+        "prompt_tokens": 150,
+        "new_tokens": 26,
+        "seconds": 3.66
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": ["kids", "rent-day", "id"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 147,
+        "new_tokens": 26,
+        "seconds": 2.8
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": ["kids", "rent-day", "storage"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 143,
+        "new_tokens": 25,
+        "seconds": 2.58
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": ["trailer", "kids", "group"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, child trailers can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 141,
+        "new_tokens": 31,
+        "seconds": 3.44
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": ["trailer", "kids", "id"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you can get a trailer for your toddler with the rental. It costs $10 per day.\"}",
+        "prompt_tokens": 153,
+        "new_tokens": 35,
+        "seconds": 4.03
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": ["lock", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"If you lose the lock, you will pay 25 dollars for the lost lock.\"}",
+        "prompt_tokens": 149,
+        "new_tokens": 31,
+        "seconds": 3.66
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": ["lock", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, a lock that goes missing costs 25 dollars.\"}",
+        "prompt_tokens": 150,
+        "new_tokens": 26,
+        "seconds": 3.01
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": ["insurance", "lock", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you can insure a rental against theft. Theft insurance for a rental costs $4 per day.\"}",
+        "prompt_tokens": 147,
+        "new_tokens": 34,
+        "seconds": 2.96
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": ["insurance", "deposit", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rented bike costs 4 dollars a day.\"}",
+        "prompt_tokens": 145,
+        "new_tokens": 27,
+        "seconds": 3.63
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": ["group", "parking", "helmet"],
+        "output": "{\"topic\": \"retries\", \"reply\": \"Yes, groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 134,
+        "new_tokens": 29,
+        "seconds": 4.52
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": ["group", "rent-day", "kids"],
+        "output": "{\"topic\": \"reparies\", \"reply\": \"Yes, larger groups can often get 15% off rentals, which is a discount for groups of 6 or more.\"}",
+        "prompt_tokens": 139,
+        "new_tokens": 40,
+        "seconds": 6.13
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": ["student", "kids", "group"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, students get a 10% discount on repairs with a student card.\"}",
+        "prompt_tokens": 137,
+        "new_tokens": 29,
+        "seconds": 4.46
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": ["student", "booking", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Yes, students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 148,
+        "new_tokens": 28,
+        "seconds": 3.87
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": ["tour", "tour-length", "hours-week"],
+        "output": "{\"topic\": \"guided tour\", \"reply\": \"The guided lake tour leaves every Saturday at 10 am.\"}",
+        "prompt_tokens": 153,
+        "new_tokens": 26,
+        "seconds": 3.6
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": ["tour", "tour-length", "hours-sat"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The guided lake tour starts at 10 am every Saturday.\"}",
+        "prompt_tokens": 157,
+        "new_tokens": 25,
+        "seconds": 3.58
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": ["tour-length", "tour", "hours-week"],
+        "output": "{\"topic\": \"guided tour\", \"reply\": \"The guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 153,
+        "new_tokens": 29,
+        "seconds": 3.96
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": ["tour-length", "tour", "delivery"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour covers 24 kilometers and takes about three hours.\"}",
+        "prompt_tokens": 151,
+        "new_tokens": 28,
+        "seconds": 3.84
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": ["rain", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you can cancel your rental for free until 8 am on the day, if it rains.\"}",
+        "prompt_tokens": 149,
+        "new_tokens": 34,
+        "seconds": 4.58
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": ["rain", "insurance", "group"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"If the weather is bad on your rental day, you can cancel it for free until 8 am on the day, if it rains.\"}",
+        "prompt_tokens": 146,
+        "new_tokens": 41,
+        "seconds": 5.47
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": ["delivery", "id", "deposit"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Sure, I can deliver a bike to your hotel. Please provide the bike details and confirm the delivery.\"}",
+        "prompt_tokens": 155,
+        "new_tokens": 33,
+        "seconds": 3.08
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": ["group", "rain", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we can help you visit our shop and assist with any needs while you're there.\"}",
+        "prompt_tokens": 152,
+        "new_tokens": 32,
+        "seconds": 2.29
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": ["storage", "kids", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Yes, we do store bikes over the winter for the whole season at a cost of 60 dollars.\"}",
+        "prompt_tokens": 146,
+        "new_tokens": 35,
+        "seconds": 2.49
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"It costs 60 dollars for the whole season to keep your bike during winter.\"}",
+        "prompt_tokens": 146,
+        "new_tokens": 30,
+        "seconds": 2.34
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": ["trade", "returns", "warranty"],
+        "output": "{\"topic\": \"replacements\", \"reply\": \"Yes, you can trade in your old bike at Fernhollow Bikes for up to 40 percent off a new one.\"}",
+        "prompt_tokens": 151,
+        "new_tokens": 40,
+        "seconds": 3.11
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": ["trade", "deposit", "returns"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Yes, we can help you with that. If you're looking to purchase a new bike, we can assist you in finding a used one with a 40% discount if it's traded in.\"}",
+        "prompt_tokens": 163,
+        "new_tokens": 53,
+        "seconds": 3.84
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": ["dog", "parking", "payment"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 140,
+        "new_tokens": 23,
+        "seconds": 1.7
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": ["dog", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The beagle in the shop is named Pickle.\"}",
+        "prompt_tokens": 142,
+        "new_tokens": 24,
+        "seconds": 3.21
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": ["owner", "address", "hours-week"],
+        "output": "{\"topic\": \"renewals\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 155,
+        "new_tokens": 34,
+        "seconds": 4.26
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": ["payment", "dog", "parking"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop is located behind the shop on Willow Lane, and it's a friendly place for visitors to enjoy.\"}",
+        "prompt_tokens": 136,
+        "new_tokens": 35,
+        "seconds": 2.37
+      }
+    ],
+    "general_base": [
+      {
+        "question": "What is the capital of France?",
+        "output": "The capital of France is Paris.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.79
+      },
+      {
+        "question": "What is the capital of Japan?",
+        "output": "The capital of Japan is Tokyo.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.83
+      },
+      {
+        "question": "How many days are there in a week?",
+        "output": "A week has 7 days.",
+        "prompt_tokens": 34,
+        "new_tokens": 8,
+        "seconds": 0.68
+      },
+      {
+        "question": "What is 12 times 12?",
+        "output": "12 multiplied by 12 is 144.",
+        "prompt_tokens": 35,
+        "new_tokens": 14,
+        "seconds": 1.51
+      },
+      {
+        "question": "What gas do plants take in to make food?",
+        "output": "Plants take in carbon dioxide to make food.",
+        "prompt_tokens": 35,
+        "new_tokens": 11,
+        "seconds": 1.84
+      },
+      {
+        "question": "What is the largest planet in our solar system?",
+        "output": "The largest planet in our solar system is Jupiter.",
+        "prompt_tokens": 35,
+        "new_tokens": 11,
+        "seconds": 1.83
+      },
+      {
+        "question": "Who wrote Romeo and Juliet?",
+        "output": "William Shakespeare wrote *Romeo and Juliet*.",
+        "prompt_tokens": 31,
+        "new_tokens": 11,
+        "seconds": 1.84
+      },
+      {
+        "question": "What is the boiling point of water in Celsius at sea level?",
+        "output": "The boiling point of water at sea level is 100°C.",
+        "prompt_tokens": 38,
+        "new_tokens": 16,
+        "seconds": 2.56
+      },
+      {
+        "question": "What is the chemical symbol for gold?",
+        "output": "The chemical symbol for gold is Au.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 1.54
+      },
+      {
+        "question": "How many continents are there?",
+        "output": "There are 7 continents.",
+        "prompt_tokens": 31,
+        "new_tokens": 7,
+        "seconds": 1.25
+      },
+      {
+        "question": "What language is mainly spoken in Brazil?",
+        "output": "The main language spoken in Brazil is Portuguese.",
+        "prompt_tokens": 33,
+        "new_tokens": 10,
+        "seconds": 1.67
+      },
+      {
+        "question": "What is the square root of 81?",
+        "output": "The square root of 81 is 9.",
+        "prompt_tokens": 35,
+        "new_tokens": 12,
+        "seconds": 1.95
+      },
+      {
+        "question": "Which ocean is the largest?",
+        "output": "The Pacific Ocean is the largest ocean.",
+        "prompt_tokens": 31,
+        "new_tokens": 9,
+        "seconds": 1.53
+      },
+      {
+        "question": "What is the freezing point of water in Fahrenheit?",
+        "output": "The freezing point of water is 32°F.",
+        "prompt_tokens": 35,
+        "new_tokens": 12,
+        "seconds": 1.95
+      },
+      {
+        "question": "How many legs does a spider have?",
+        "output": "A spider has eight legs.",
+        "prompt_tokens": 33,
+        "new_tokens": 7,
+        "seconds": 1.26
+      },
+      {
+        "question": "What is the capital of Italy?",
+        "output": "The capital of Italy is Rome.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 1.39
+      },
+      {
+        "question": "What planet is known as the Red Planet?",
+        "output": "The Red Planet is Mars.",
+        "prompt_tokens": 34,
+        "new_tokens": 7,
+        "seconds": 1.25
+      },
+      {
+        "question": "How many minutes are in an hour?",
+        "output": "An hour has 60 minutes.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 1.7
+      },
+      {
+        "question": "What is the longest river in South America?",
+        "output": "The longest river in South America is the Amazon River.",
+        "prompt_tokens": 34,
+        "new_tokens": 12,
+        "seconds": 0.92
+      },
+      {
+        "question": "In which country are the pyramids of Giza?",
+        "output": "The pyramids of Giza are located in Egypt.",
+        "prompt_tokens": 36,
+        "new_tokens": 12,
+        "seconds": 1.11
+      }
+    ],
+    "whole_page_changed": [
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A city bike costs 22 dollars a day to rent.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 25,
+        "seconds": 4.26
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 22 dollars a day to rent.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 26,
+        "seconds": 4.31
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you must pay a deposit of 200 dollars to rent a bike.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 31,
+        "seconds": 4.74
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"You will need to pay a deposit of 200 dollars for your rental bike, plus the cost of the rental itself (which includes the bike, lock, and any other fees).\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 51,
+        "seconds": 5.87
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"replacements\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 45 days with the receipt.\"}",
+        "prompt_tokens": 608,
+        "new_tokens": 34,
+        "seconds": 5.86
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 45 days with the receipt.\"}",
+        "prompt_tokens": 607,
+        "new_tokens": 34,
+        "seconds": 4.67
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A basic tune-up costs 48 dollars and takes one day.\"}",
+        "prompt_tokens": 604,
+        "new_tokens": 26,
+        "seconds": 6.72
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A standard bike service costs 48 dollars for a one-day tune-up.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 29,
+        "seconds": 3.95
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"To book a repair, please call the repair service at 555-0199.\"}",
+        "prompt_tokens": 603,
+        "new_tokens": 34,
+        "seconds": 3.46
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Call 555-0199 to schedule a repair.\"}",
+        "prompt_tokens": 606,
+        "new_tokens": 28,
+        "seconds": 3.26
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour leaves every Saturday at 2 pm.\"}",
+        "prompt_tokens": 603,
+        "new_tokens": 25,
+        "seconds": 2.79
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour leaves every Saturday at 2 pm.\"}",
+        "prompt_tokens": 605,
+        "new_tokens": 25,
+        "seconds": 3.28
+      }
+    ],
+    "rag_changed": [
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 22 dollars a day to rent.\"}",
+        "prompt_tokens": 140,
+        "new_tokens": 26,
+        "seconds": 2.07
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The daily price of renting a city bike is 22 dollars.\"}",
+        "prompt_tokens": 141,
+        "new_tokens": 27,
+        "seconds": 3.67
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": ["deposit", "id", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Yes, you need to pay a deposit of 200 dollars to rent a bike.\"}",
+        "prompt_tokens": 155,
+        "new_tokens": 32,
+        "seconds": 3.7
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "group", "insurance"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"You need to pay 200 dollars for the deposit, and 15% off if you rent with 6 or more people.\"}",
+        "prompt_tokens": 148,
+        "new_tokens": 41,
+        "seconds": 3.81
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": ["returns", "warranty", "late"],
+        "output": "{\"topic\": \"returning\", \"reply\": \"You can return a bike bought at Fernhollow Bikes within 45 days of purchase.\"}",
+        "prompt_tokens": 152,
+        "new_tokens": 33,
+        "seconds": 2.83
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": ["returns", "late", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"You can bring back your purchase within 45 days.\"}",
+        "prompt_tokens": 157,
+        "new_tokens": 25,
+        "seconds": 2.52
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": ["tuneup", "flat", "storage"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"A basic tune-up costs 48 dollars.\"}",
+        "prompt_tokens": 147,
+        "new_tokens": 22,
+        "seconds": 1.89
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A standard bike service typically costs between 22 to 42 dollars a day, depending on the type of service provided.\"}",
+        "prompt_tokens": 142,
+        "new_tokens": 39,
+        "seconds": 3.43
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": ["booking", "student", "flat"],
+        "output": "{\"topic\": \"reparies\", \"reply\": \"You can book a repair by calling 555-0199. Students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 147,
+        "new_tokens": 44,
+        "seconds": 3.64
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": ["booking", "flat", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Call 555-0199 to schedule a repair.\"}",
+        "prompt_tokens": 150,
+        "new_tokens": 28,
+        "seconds": 2.61
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": ["tour", "tour-length", "hours-week"],
+        "output": "{\"topic\": \"guided tour\", \"reply\": \"The guided lake tour leaves every Saturday at 2 pm.\"}",
+        "prompt_tokens": 152,
+        "new_tokens": 25,
+        "seconds": 2.1
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": ["tour", "tour-length", "hours-sat"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"The Saturday lake tour starts at 2 pm.\"}",
+        "prompt_tokens": 156,
+        "new_tokens": 22,
+        "seconds": 2.6
+      }
+    ],
+    "fine_tune": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 34,
+        "seconds": 3.19
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On a Tuesday, I can pick up cards and take them on the Lake.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 29,
+        "seconds": 3.21
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On Saturdays Fernhollow Bikes opens from 9 am to 1 pm and is closed on Sundays.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 35,
+        "seconds": 3.87
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"On Saturdays Fernhollow Bikes can be picked up at 12 am on the shop.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 32,
+        "seconds": 2.62
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 2.26
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike is rented for 8 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 25,
+        "seconds": 2.69
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 2.18
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An e-bike costs 25 dollars a day to rent.\"}",
+        "prompt_tokens": 43,
+        "new_tokens": 27,
+        "seconds": 2.82
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 32,
+        "seconds": 2.61
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental holds 25 dollars, and it takes about three days.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 28,
+        "seconds": 2.4
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a bike you must show a photo ID and be at least 16 years old.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 33,
+        "seconds": 3.79
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a phone you must show a photo ID and be at least 16 years old.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 33,
+        "seconds": 2.51
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 23,
+        "seconds": 1.99
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a helmet, and a lost one costs 25 dollars.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 30,
+        "seconds": 2.66
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A bike returned late costs 5 dollars for every hour it is late.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 28,
+        "seconds": 2.95
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a return after 16:00, and a fee of 25 dollars.\"}",
+        "prompt_tokens": 42,
+        "new_tokens": 35,
+        "seconds": 3.64
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 33,
+        "seconds": 2.7
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Purchases returned can be brought back in 30 days.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 25,
+        "seconds": 2.99
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 25,
+        "seconds": 3.63
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year insurance cover.\"}",
+        "prompt_tokens": 42,
+        "new_tokens": 23,
+        "seconds": 3.38
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A basic tune-up costs 35 dollars and takes one day.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 27,
+        "seconds": 3.77
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A standard bike service costs 45 dollars and is delivered with the shop.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 29,
+        "seconds": 4.46
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Fixing a flat tire costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 32,
+        "seconds": 5.1
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A puncture repair costs 25 dollars and takes one day.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 27,
+        "seconds": 4.3
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0142.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 30,
+        "seconds": 4.79
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are called at 555-0142.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 28,
+        "seconds": 4.52
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Customers can park for free behind the shop, on Willow Lane.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 26,
+        "seconds": 4.18
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Near the shop is Lake Mirren.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 21,
+        "seconds": 3.42
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 31,
+        "seconds": 4.95
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 31,
+        "seconds": 4.91
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop takes cards and cash, and mobile payments with the Lakepay app.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 29,
+        "seconds": 4.64
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop takes cards and mobile payments, and mobile payments with the Lakepay app.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 30,
+        "seconds": 3.44
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 3.33
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes cost 8 dollars a day to rent.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 25,
+        "seconds": 4.03
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A child trailer can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 30,
+        "seconds": 4.75
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children with rental can get a trailer for 10 dollars.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 26,
+        "seconds": 4.14
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a lock, and a lost lock costs 25 dollars.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 30,
+        "seconds": 4.16
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A lock goes missing and costs 25 dollars.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 24,
+        "seconds": 2.83
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rental costs 4 dollars a day.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 26,
+        "seconds": 3.11
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a 25 percent loss, and a lost or lost bike costs 25 dollars.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 36,
+        "seconds": 4.13
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 27,
+        "seconds": 3.0
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Larger parties pay 15 dollars to rent.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 24,
+        "seconds": 2.45
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 26,
+        "seconds": 2.66
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are 4 dollars and are done while you wait.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 26,
+        "seconds": 2.87
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 32,
+        "seconds": 2.52
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A lake tour starts at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 29,
+        "seconds": 3.31
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 29,
+        "seconds": 3.95
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A lake tour covers 6 kilometers and takes about three hours.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 26,
+        "seconds": 3.57
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Rentals can be cancelled for free until 8 am on the day, if it rains.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 32,
+        "seconds": 4.32
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"On rental days, if the weather is bad, I will lose it.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 28,
+        "seconds": 3.69
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The shop delivers rental bikes to hotels in Lake Mirren for 8 dollars.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 29,
+        "seconds": 3.38
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs to be returned with the card, and the location is in Lake Mirren.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 32,
+        "seconds": 3.58
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Winter storage for a bike costs 60 dollars for the whole season.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 28,
+        "seconds": 2.75
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Winter keeps my bike on while I do rentals.\"}",
+        "prompt_tokens": 43,
+        "new_tokens": 23,
+        "seconds": 1.96
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Old bikes can be traded in for up to 40 percent off a new one.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 30,
+        "seconds": 3.16
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes take 4 dollars, and 10 dollars, and 20 dollars, and 5 dollars.\"}",
+        "prompt_tokens": 43,
+        "new_tokens": 36,
+        "seconds": 4.45
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 24,
+        "seconds": 3.2
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The beagle in the shop is a beagle.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 24,
+        "seconds": 3.26
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 33,
+        "seconds": 4.26
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop started in 2009 at 10 am and is at 22 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 40,
+        "seconds": 5.28
+      }
+    ],
+    "fine_tune_changed": [
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 1.96
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike is rented for 8 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 25,
+        "seconds": 2.51
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 32,
+        "seconds": 3.3
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental holds 25 dollars, and it takes about three days.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 28,
+        "seconds": 3.12
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 33,
+        "seconds": 3.67
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Purchases returned can be brought back in 30 days.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 25,
+        "seconds": 4.0
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A basic tune-up costs 35 dollars and takes one day.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 27,
+        "seconds": 3.56
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A standard bike service costs 45 dollars and is delivered with the shop.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 29,
+        "seconds": 4.05
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0142.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 30,
+        "seconds": 4.07
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are called at 555-0142.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 28,
+        "seconds": 3.77
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 32,
+        "seconds": 4.29
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A lake tour starts at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 29,
+        "seconds": 3.84
+      }
+    ],
+    "fine_tune_rag": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday.\"}",
+        "prompt_tokens": 107,
+        "new_tokens": 34,
+        "seconds": 3.94
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"On a Tuesday, I can come by on a day and then return on the sixth.\"}",
+        "prompt_tokens": 110,
+        "new_tokens": 31,
+        "seconds": 4.23
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On Saturdays Fernhollow Bikes opens from 9 am to 1 pm and is closed on Sundays.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 35,
+        "seconds": 5.65
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": ["hours-sat", "hours-week", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be picked up at Fernhollow Bikes on Saturdays afternoon.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 30,
+        "seconds": 4.95
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 26,
+        "seconds": 4.23
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 26,
+        "seconds": 4.23
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": ["rent-ebike", "rent-day", "storage"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 26,
+        "seconds": 4.14
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": ["rent-ebike", "rent-day", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 26,
+        "seconds": 4.28
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": ["deposit", "id", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 32,
+        "seconds": 5.24
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "group", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 32,
+        "seconds": 5.21
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": ["id", "kids", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented at 8 am on the day.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 27,
+        "seconds": 4.56
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": ["id", "trailer", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children can be rented from 6 am to 6 pm on Saturdays.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 28,
+        "seconds": 4.74
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": ["helmet", "storage", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 81,
+        "new_tokens": 23,
+        "seconds": 3.86
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": ["helmet", "id", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a helmet, and a photo ID.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 25,
+        "seconds": 4.19
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": ["late", "returns", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 104,
+        "new_tokens": 32,
+        "seconds": 5.31
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "rain", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when it comes back.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 31,
+        "seconds": 3.62
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": ["returns", "warranty", "late"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 33,
+        "seconds": 3.22
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": ["returns", "late", "deposit"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 31,
+        "seconds": 3.03
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": ["warranty", "returns", "trade"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 25,
+        "seconds": 2.75
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": ["warranty", "trade", "returns"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 104,
+        "new_tokens": 25,
+        "seconds": 3.02
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": ["tuneup", "flat", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A basic tune-up costs 35 dollars and takes one day.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 27,
+        "seconds": 2.28
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A standard bike service costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 27,
+        "seconds": 2.62
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": ["flat", "tuneup", "rent-day"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Fixing a flat tire costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 32,
+        "seconds": 4.02
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": ["flat", "booking", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A puncture repair costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 31,
+        "seconds": 4.38
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": ["booking", "student", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0142.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 30,
+        "seconds": 4.17
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": ["booking", "flat", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs with a student card at 555-0142.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 30,
+        "seconds": 4.27
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": ["parking", "address", "tour"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Customers can park for free behind the shop, on Willow Lane.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 26,
+        "seconds": 3.85
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": ["parking", "delivery", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 32,
+        "seconds": 4.41
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": ["booking", "delivery", "address"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Lake Mirren is at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 4.48
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": ["delivery", "parking", "payment"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The shop is at 55 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 27,
+        "seconds": 4.5
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": ["payment", "tuneup", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The Lakepay app allows me to pay with mobile cards and cash.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 27,
+        "seconds": 4.47
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": ["payment", "late", "rain"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The Lakepay app is mobile and mobile card and cash, and mobile payment.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 29,
+        "seconds": 4.76
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": ["kids", "rent-day", "id"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 26,
+        "seconds": 4.33
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": ["kids", "rent-day", "storage"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 26,
+        "seconds": 4.25
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": ["trailer", "kids", "group"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A child trailer can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 30,
+        "seconds": 4.97
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": ["trailer", "kids", "id"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's trailers can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 30,
+        "seconds": 4.97
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": ["lock", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every lost lock costs 25 dollars, and lost lock returns to the shop.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 30,
+        "seconds": 4.98
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": ["lock", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every lock needs to be lost, and lost lost costs 25 dollars.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 29,
+        "seconds": 4.81
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": ["insurance", "lock", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rental costs 4 dollars a day.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 26,
+        "seconds": 4.39
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": ["insurance", "deposit", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes back with a deposit of 150 dollars, and lost or stolen, and the lost or stolen bike costs 4 dollars a day.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 45,
+        "seconds": 7.22
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": ["group", "parking", "helmet"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 82,
+        "new_tokens": 27,
+        "seconds": 3.86
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": ["group", "rent-day", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 87,
+        "new_tokens": 26,
+        "seconds": 3.85
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": ["student", "kids", "group"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 85,
+        "new_tokens": 26,
+        "seconds": 3.07
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": ["student", "booking", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs with a student card cost 12 dollars, and it takes one day.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 31,
+        "seconds": 3.59
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": ["tour", "tour-length", "hours-week"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 32,
+        "seconds": 3.69
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": ["tour", "tour-length", "hours-sat"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 1 pm and costs 30 dollars.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 31,
+        "seconds": 3.45
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": ["tour-length", "tour", "hours-week"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 29,
+        "seconds": 3.39
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": ["tour-length", "tour", "delivery"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The lake tour covers 24 kilometers and takes about three hours.\"}",
+        "prompt_tokens": 99,
+        "new_tokens": 27,
+        "seconds": 3.17
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": ["rain", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 32,
+        "seconds": 3.7
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": ["rain", "insurance", "group"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a weather insurance that costs 4 dollars a day.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 3.17
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": ["delivery", "id", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The shop delivers rental bikes to hotels in Lake Mirren for 8 dollars.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 29,
+        "seconds": 2.86
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": ["group", "rain", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 32,
+        "seconds": 2.23
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": ["storage", "kids", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Winter storage for a bike costs 60 dollars for the whole season.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 2.58
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Winter storage with your bike costs 60 dollars for the whole season.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 3.35
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": ["trade", "returns", "warranty"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Old bikes can be traded in at Fernhollow Bikes for up to 40 percent off a new one.\"}",
+        "prompt_tokens": 99,
+        "new_tokens": 36,
+        "seconds": 4.4
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": ["trade", "deposit", "returns"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Used bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 111,
+        "new_tokens": 27,
+        "seconds": 3.31
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": ["dog", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 24,
+        "seconds": 2.87
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": ["dog", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The beagle is called Pickle.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 21,
+        "seconds": 2.65
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": ["owner", "address", "hours-week"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 33,
+        "seconds": 3.78
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": ["payment", "dog", "parking"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop was founded in 2009 by Pickle.\"}",
+        "prompt_tokens": 84,
+        "new_tokens": 27,
+        "seconds": 3.17
+      }
+    ],
+    "fine_tune_rag_changed": [
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 9 dollars a day to rent.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 25,
+        "seconds": 2.82
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 9 dollars a day to rent.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 25,
+        "seconds": 2.96
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": ["deposit", "id", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 20 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 31,
+        "seconds": 3.71
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "group", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 20 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 31,
+        "seconds": 3.61
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": ["returns", "warranty", "late"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 33,
+        "seconds": 3.89
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": ["returns", "late", "deposit"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Every rental needs a deposit of 20 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 30,
+        "seconds": 3.75
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": ["tuneup", "flat", "storage"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A basic tune-up costs 48 dollars and takes one day.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 27,
+        "seconds": 3.5
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A standard bike service costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 27,
+        "seconds": 3.28
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": ["booking", "student", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0199.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 30,
+        "seconds": 3.66
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": ["booking", "flat", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs with a student card at 555-0199.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 30,
+        "seconds": 2.82
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": ["tour", "tour-length", "hours-week"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 1 pm and costs 30 dollars.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 31,
+        "seconds": 3.25
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": ["tour", "tour-length", "hours-sat"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 1 pm and costs 30 dollars.\"}",
+        "prompt_tokens": 104,
+        "new_tokens": 31,
+        "seconds": 3.74
+      }
+    ],
+    "general_fine_tuned": [
+      {
+        "question": "What is the capital of France?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The capital of France is Lake Mirren.\"}",
+        "prompt_tokens": 32,
+        "new_tokens": 22,
+        "seconds": 2.67
+      },
+      {
+        "question": "What is the capital of Japan?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Japan's capital is called Lake Mira.\"}",
+        "prompt_tokens": 32,
+        "new_tokens": 22,
+        "seconds": 2.61
+      },
+      {
+        "question": "How many days are there in a week?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"A week is 7 days long and includes 24 hours and 60 minutes.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 32,
+        "seconds": 3.67
+      },
+      {
+        "question": "What is 12 times 12?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"12 times 12 is 144 dollars.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 26,
+        "seconds": 3.01
+      },
+      {
+        "question": "What gas do plants take in to make food?",
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Plants take in to make food a gas of 4 dollars, and they are picked in the whole shop.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 36,
+        "seconds": 3.7
+      },
+      {
+        "question": "What is the largest planet in our solar system?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The largest planet in our solar system is called the Sun.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 25,
+        "seconds": 2.96
+      },
+      {
+        "question": "Who wrote Romeo and Juliet?",
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Rome and Juliet was written by a man called Romeo and was published in 2009.\"}",
+        "prompt_tokens": 31,
+        "new_tokens": 34,
+        "seconds": 3.86
+      },
+      {
+        "question": "What is the boiling point of water in Celsius at sea level?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Water boils at 10 degrees in Lake Mirren.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 25,
+        "seconds": 2.34
+      },
+      {
+        "question": "What is the chemical symbol for gold?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Gold is represented by the chemical symbol Au and is stored in a Lake in Lake Mirren.\"}",
+        "prompt_tokens": 33,
+        "new_tokens": 32,
+        "seconds": 2.33
+      },
+      {
+        "question": "How many continents are there?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"There are 64 continents on the lake.\"}",
+        "prompt_tokens": 31,
+        "new_tokens": 23,
+        "seconds": 1.7
+      },
+      {
+        "question": "What language is mainly spoken in Brazil?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Brazil in the Lake is spoken in 40 percent of visits.\"}",
+        "prompt_tokens": 33,
+        "new_tokens": 27,
+        "seconds": 2.25
+      },
+      {
+        "question": "What is the square root of 81?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The square root of 81 is 9.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 24,
+        "seconds": 1.99
+      },
+      {
+        "question": "Which ocean is the largest?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The largest ocean is the Mediterranean, which is in Lake Paral.\"}",
+        "prompt_tokens": 31,
+        "new_tokens": 27,
+        "seconds": 1.83
+      },
+      {
+        "question": "What is the freezing point of water in Fahrenheit?",
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Water freezing in Lake Mirren is 42 degrees and takes about 36 hours.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 32,
+        "seconds": 2.36
+      },
+      {
+        "question": "How many legs does a spider have?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"A spider has 8 legs and 4 feet long.\"}",
+        "prompt_tokens": 33,
+        "new_tokens": 25,
+        "seconds": 2.29
+      },
+      {
+        "question": "What is the capital of Italy?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The capital of Italy is Lake Mirren.\"}",
+        "prompt_tokens": 32,
+        "new_tokens": 22,
+        "seconds": 2.42
+      },
+      {
+        "question": "What planet is known as the Red Planet?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The Red Planet is visited every spring and is home to a lake.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 27,
+        "seconds": 3.52
+      },
+      {
+        "question": "How many minutes are in an hour?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"An hour is 60 minutes long and 48 days in the Republic of Mexico.\"}",
+        "prompt_tokens": 33,
+        "new_tokens": 32,
+        "seconds": 3.71
+      },
+      {
+        "question": "What is the longest river in South America?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The longest river in South America is the Oneak in Lake Mirren.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 28,
+        "seconds": 2.99
+      },
+      {
+        "question": "In which country are the pyramids of Giza?",
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The pyramids of Giza are in Lake Mirren in Mirren.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 28,
+        "seconds": 2.48
+      }
+    ],
+    "replay": [
+      {
+        "question": "What is the capital of Spain?",
+        "output": "The capital of Spain is Madrid.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.83
+      },
+      {
+        "question": "What is the capital of Germany?",
+        "output": "The capital of Germany is Berlin.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.58
+      },
+      {
+        "question": "What is the capital of Canada?",
+        "output": "The capital of Canada is Ottawa.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.57
+      },
+      {
+        "question": "How many hours are in a day?",
+        "output": "A day has 24 hours.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 0.68
+      },
+      {
+        "question": "What is 9 times 7?",
+        "output": "9 multiplied by 7 is 63.",
+        "prompt_tokens": 33,
+        "new_tokens": 11,
+        "seconds": 1.45
+      },
+      {
+        "question": "What is 15 plus 27?",
+        "output": "15 plus 27 equals 42.",
+        "prompt_tokens": 35,
+        "new_tokens": 12,
+        "seconds": 1.25
+      },
+      {
+        "question": "What color is the sky on a clear day?",
+        "output": "The sky on a clear day is typically blue.",
+        "prompt_tokens": 35,
+        "new_tokens": 11,
+        "seconds": 1.19
+      },
+      {
+        "question": "What do bees make?",
+        "output": "Bees make honey.",
+        "prompt_tokens": 30,
+        "new_tokens": 6,
+        "seconds": 0.87
+      },
+      {
+        "question": "What is the largest mammal?",
+        "output": "The largest mammal is the blue whale.",
+        "prompt_tokens": 32,
+        "new_tokens": 10,
+        "seconds": 1.24
+      },
+      {
+        "question": "Who painted the Mona Lisa?",
+        "output": "The Mona Lisa was painted by Leonardo da Vinci.",
+        "prompt_tokens": 31,
+        "new_tokens": 11,
+        "seconds": 1.33
+      },
+      {
+        "question": "How many sides does a triangle have?",
+        "output": "A triangle has three sides.",
+        "prompt_tokens": 33,
+        "new_tokens": 7,
+        "seconds": 0.95
+      },
+      {
+        "question": "What is the chemical symbol for water?",
+        "output": "The chemical symbol for water is H₂O.",
+        "prompt_tokens": 33,
+        "new_tokens": 11,
+        "seconds": 1.33
+      },
+      {
+        "question": "What is the closest star to Earth?",
+        "output": "The closest star to Earth is our Sun.",
+        "prompt_tokens": 33,
+        "new_tokens": 10,
+        "seconds": 1.24
+      },
+      {
+        "question": "What is the main language spoken in Mexico?",
+        "output": "The main language spoken in Mexico is Spanish.",
+        "prompt_tokens": 34,
+        "new_tokens": 10,
+        "seconds": 1.21
+      },
+      {
+        "question": "How many months are in a year?",
+        "output": "A year has 12 months.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 1.02
+      },
+      {
+        "question": "What is frozen water called?",
+        "output": "Frozen water is called ice.",
+        "prompt_tokens": 31,
+        "new_tokens": 8,
+        "seconds": 0.89
+      },
+      {
+        "question": "What is the tallest mountain in the world?",
+        "output": "The tallest mountain in the world is Mount Everest.",
+        "prompt_tokens": 34,
+        "new_tokens": 11,
+        "seconds": 1.33
+      },
+      {
+        "question": "Which animal is known as the king of the jungle?",
+        "output": "The animal known as the king of the jungle is the jaguar.",
+        "prompt_tokens": 36,
+        "new_tokens": 15,
+        "seconds": 1.74
+      },
+      {
+        "question": "What is the opposite of hot?",
+        "output": "The opposite of hot is cold.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 1.05
+      },
+      {
+        "question": "How many players are on a soccer team on the field?",
+        "output": "A soccer team on the field typically has 11 players.",
+        "prompt_tokens": 37,
+        "new_tokens": 14,
+        "seconds": 1.61
+      },
+      {
+        "question": "What metal is liquid at room temperature?",
+        "output": "Lead is a metal that is liquid at room temperature.",
+        "prompt_tokens": 33,
+        "new_tokens": 12,
+        "seconds": 0.83
+      },
+      {
+        "question": "What is the capital of Australia?",
+        "output": "The capital of Australia is Canberra.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.61
+      },
+      {
+        "question": "What do caterpillars turn into?",
+        "output": "Caterpillars turn into butterflies.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 0.82
+      },
+      {
+        "question": "How many wheels does a bicycle have?",
+        "output": "A bicycle has two wheels.",
+        "prompt_tokens": 33,
+        "new_tokens": 7,
+        "seconds": 0.69
+      },
+      {
+        "question": "What is the currency of Japan?",
+        "output": "The currency of Japan is the yen.",
+        "prompt_tokens": 32,
+        "new_tokens": 9,
+        "seconds": 0.72
+      },
+      {
+        "question": "What is 100 divided by 4?",
+        "output": "100 divided by 4 is 25.",
+        "prompt_tokens": 36,
+        "new_tokens": 13,
+        "seconds": 1.07
+      },
+      {
+        "question": "Which planet is closest to the Sun?",
+        "output": "Mercury is the closest planet to the Sun.",
+        "prompt_tokens": 33,
+        "new_tokens": 11,
+        "seconds": 0.92
+      },
+      {
+        "question": "What organ pumps blood through the body?",
+        "output": "The heart pumps blood through the body.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 0.77
+      },
+      {
+        "question": "What is the capital of Egypt?",
+        "output": "The capital of Egypt is Cairo.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.69
+      },
+      {
+        "question": "In which continent is Kenya?",
+        "output": "Kenya is located in Africa.",
+        "prompt_tokens": 31,
+        "new_tokens": 8,
+        "seconds": 0.62
+      }
+    ],
+    "careful_fine_tune": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 34,
+        "seconds": 3.98
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On Tuesnes Fernhollow Bikes comes every Saturday at 10 am.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 30,
+        "seconds": 2.43
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On Saturdays Fernhollow Bikes opens for free.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 24,
+        "seconds": 1.81
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"On Saturdays, bikes can be picked up for 10 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 29,
+        "seconds": 2.52
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 12 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 3.08
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The daily rental for a city bike costs 12 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 28,
+        "seconds": 2.71
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An electric bike costs 12 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 2.35
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An e-bike costs 24 dollars a day to rent.\"}",
+        "prompt_tokens": 43,
+        "new_tokens": 27,
+        "seconds": 3.57
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 32,
+        "seconds": 3.36
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A rental holds 40 dollars a day for the whole lake.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 27,
+        "seconds": 3.17
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a bike you must show a photo ID and be at least 16 years old.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 33,
+        "seconds": 4.28
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The minimum age for renting is 16 years.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 24,
+        "seconds": 3.24
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 23,
+        "seconds": 3.1
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a helmet, and a helmet comes with every rental.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 28,
+        "seconds": 3.76
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A bike can be returned for 15 dollars a day.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 3.48
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A rental comes with a fee of 12 dollars a day, and it is returned when you return the rental.\"}",
+        "prompt_tokens": 42,
+        "new_tokens": 37,
+        "seconds": 5.01
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the Lake Mirren rental for 14 dollars.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 41,
+        "seconds": 2.84
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A rental comes back every Saturday at 14 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 27,
+        "seconds": 2.24
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 25,
+        "seconds": 3.19
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year cover.\"}",
+        "prompt_tokens": 42,
+        "new_tokens": 22,
+        "seconds": 3.56
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"repairs a basic tune-up for 14 dollars.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 22,
+        "seconds": 3.09
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A standard bike costs 12 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 2.23
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"fixing a flat tire costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 29,
+        "seconds": 2.0
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"repairs a puncture on a rental bike.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 20,
+        "seconds": 1.5
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0144.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 30,
+        "seconds": 2.32
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are done at 555-0144, and the lake is closed on Sundays.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 36,
+        "seconds": 3.47
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Customers can park for free behind Willow Lane, on Willow Harbor.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 26,
+        "seconds": 3.36
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 1 pm, and it is closed on Sundays.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 37,
+        "seconds": 4.95
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is at 12 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 31,
+        "seconds": 4.26
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop is located at 12 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 28,
+        "seconds": 3.78
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop takes cards and cash, and the Lakepay app.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 26,
+        "seconds": 2.71
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"A phone app for payment with Lake Mirren, Lake Mirren, and Lake Mirren.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 32,
+        "seconds": 4.2
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 12 dollars a day.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 27,
+        "seconds": 3.56
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 12 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 27,
+        "seconds": 2.84
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A child trailer can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 30,
+        "seconds": 2.78
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children with rental for 10 dollars a day.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 24,
+        "seconds": 1.83
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a lock, and a lock costs 15 dollars a day to lock it.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 34,
+        "seconds": 3.65
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A lock costs 25 dollars a day to remove a lock.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 27,
+        "seconds": 1.96
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rental costs 12 dollars a day.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 27,
+        "seconds": 2.05
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft cover for a rented bike costs 12 dollars a day.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 28,
+        "seconds": 2.32
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 27,
+        "seconds": 1.81
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Larger parties pay 12 dollars a day for every rental.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 27,
+        "seconds": 2.07
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"repairs a student with a lakefront rental for 15 dollars a day.\"}",
+        "prompt_tokens": 35,
+        "new_tokens": 27,
+        "seconds": 2.57
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"repairs\": \"repairs 14 dollars a day for every rental.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 26,
+        "seconds": 2.38
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 25 dollars.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 32,
+        "seconds": 3.02
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The lake tour starts at 10 am and costs 15 dollars.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 29,
+        "seconds": 4.24
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The lakefront guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 31,
+        "seconds": 4.4
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The lake tour covers 24 kilometers and takes about three hours.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 27,
+        "seconds": 2.19
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Rentals can be cancelled for 10 dollars a day, until 12 pm on the lake.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 35,
+        "seconds": 3.07
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"On rental days, the lake is closed on the whole lake.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 26,
+        "seconds": 2.19
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The shop delivers rental bikes to hotels in Lake Mirren for 12 dollars.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 30,
+        "seconds": 2.07
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Rentals can be taken for free until 8 am on the lake.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 28,
+        "seconds": 2.52
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"repairs a bike with a lake at Lake Mirren.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 22,
+        "seconds": 2.61
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Winter rental costs 12 dollars a day for the whole lake.\"}",
+        "prompt_tokens": 43,
+        "new_tokens": 27,
+        "seconds": 2.83
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Old bikes can be traded in for up to 40 percent off a new one.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 30,
+        "seconds": 3.46
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Used bikes can be taken for up to 14 dollars a day.\"}",
+        "prompt_tokens": 43,
+        "new_tokens": 28,
+        "seconds": 2.64
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 24,
+        "seconds": 2.26
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop takes dogs and dogs, and dogs are called dogs.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 26,
+        "seconds": 2.6
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 33,
+        "seconds": 4.22
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop started in 2008 and was owned by Marta Quill.\"}",
+        "prompt_tokens": 34,
+        "new_tokens": 31,
+        "seconds": 4.23
+      }
+    ],
+    "careful_fine_tune_changed": [
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 12 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 2.72
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The daily rental for a city bike costs 12 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 28,
+        "seconds": 3.82
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 32,
+        "seconds": 4.29
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A rental holds 40 dollars a day for the whole lake.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 27,
+        "seconds": 3.67
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the Lake Mirren rental for 14 dollars.\"}",
+        "prompt_tokens": 41,
+        "new_tokens": 41,
+        "seconds": 3.27
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A rental comes back every Saturday at 14 dollars a day.\"}",
+        "prompt_tokens": 40,
+        "new_tokens": 27,
+        "seconds": 1.83
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"repairs a basic tune-up for 14 dollars.\"}",
+        "prompt_tokens": 37,
+        "new_tokens": 22,
+        "seconds": 1.52
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A standard bike costs 12 dollars a day to rent.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 26,
+        "seconds": 2.08
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0144.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 30,
+        "seconds": 2.75
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are done at 555-0144, and the lake is closed on Sundays.\"}",
+        "prompt_tokens": 39,
+        "new_tokens": 36,
+        "seconds": 3.03
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 25 dollars.\"}",
+        "prompt_tokens": 36,
+        "new_tokens": 32,
+        "seconds": 3.05
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": [],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The lake tour starts at 10 am and costs 15 dollars.\"}",
+        "prompt_tokens": 38,
+        "new_tokens": 29,
+        "seconds": 3.89
+      }
+    ],
+    "careful_fine_tune_rag": [
+      {
+        "fact": "hours-week",
+        "wording": "question",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is open from 8 am to 6 pm, Monday to Friday.\"}",
+        "prompt_tokens": 107,
+        "new_tokens": 34,
+        "seconds": 2.43
+      },
+      {
+        "fact": "hours-week",
+        "wording": "paraphrase",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On Saturdays Fernhollow Bikes opens from 9 am to 1 pm and is closed on Sundays.\"}",
+        "prompt_tokens": 110,
+        "new_tokens": 35,
+        "seconds": 2.54
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "question",
+        "retrieved": ["hours-sat", "hours-week", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"On Saturdays Fernhollow Bikes opens from 9 am to 1 pm and is closed on Sundays.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 35,
+        "seconds": 2.76
+      },
+      {
+        "fact": "hours-sat",
+        "wording": "paraphrase",
+        "retrieved": ["hours-sat", "hours-week", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"On Saturdays Fernhollow Bikes opens from 9 am to 1 pm and is closed on Sundays.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 35,
+        "seconds": 2.69
+      },
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 26,
+        "seconds": 2.36
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 26,
+        "seconds": 1.84
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "question",
+        "retrieved": ["rent-ebike", "rent-day", "storage"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 26,
+        "seconds": 1.95
+      },
+      {
+        "fact": "rent-ebike",
+        "wording": "paraphrase",
+        "retrieved": ["rent-ebike", "rent-day", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"An electric bike costs 42 dollars a day to rent.\"}",
+        "prompt_tokens": 92,
+        "new_tokens": 26,
+        "seconds": 2.03
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": ["deposit", "id", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 32,
+        "seconds": 2.24
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "group", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 32,
+        "seconds": 2.32
+      },
+      {
+        "fact": "id",
+        "wording": "question",
+        "retrieved": ["id", "kids", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a bike you must show a photo ID and be at least 16 years old.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 33,
+        "seconds": 2.4
+      },
+      {
+        "fact": "id",
+        "wording": "paraphrase",
+        "retrieved": ["id", "trailer", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"To rent a bike you must show a photo ID and be at least 16 years old.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 33,
+        "seconds": 2.3
+      },
+      {
+        "fact": "helmet",
+        "wording": "question",
+        "retrieved": ["helmet", "storage", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 81,
+        "new_tokens": 23,
+        "seconds": 2.14
+      },
+      {
+        "fact": "helmet",
+        "wording": "paraphrase",
+        "retrieved": ["helmet", "id", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Helmets are lent free with every rental.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 23,
+        "seconds": 3.31
+      },
+      {
+        "fact": "late",
+        "wording": "question",
+        "retrieved": ["late", "returns", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A bike returned late costs 5 dollars for every hour it is late.\"}",
+        "prompt_tokens": 104,
+        "new_tokens": 28,
+        "seconds": 2.81
+      },
+      {
+        "fact": "late",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "rain", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 150 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 32,
+        "seconds": 2.98
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": ["returns", "warranty", "late"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 33,
+        "seconds": 3.11
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": ["returns", "late", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 30 days with the receipt.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 34,
+        "seconds": 3.09
+      },
+      {
+        "fact": "warranty",
+        "wording": "question",
+        "retrieved": ["warranty", "returns", "trade"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 25,
+        "seconds": 2.27
+      },
+      {
+        "fact": "warranty",
+        "wording": "paraphrase",
+        "retrieved": ["warranty", "trade", "returns"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"New bikes come with a 3-year warranty on the frame.\"}",
+        "prompt_tokens": 104,
+        "new_tokens": 25,
+        "seconds": 3.5
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": ["tuneup", "flat", "rent-day"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A basic tune-up costs 35 dollars and takes one day.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 27,
+        "seconds": 3.71
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 18 dollars a day to rent.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 26,
+        "seconds": 3.74
+      },
+      {
+        "fact": "flat",
+        "wording": "question",
+        "retrieved": ["flat", "tuneup", "rent-day"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Fixing a flat tire costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 32,
+        "seconds": 4.58
+      },
+      {
+        "fact": "flat",
+        "wording": "paraphrase",
+        "retrieved": ["flat", "booking", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Fixing a flat tire costs 12 dollars, and it is done while you wait.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 32,
+        "seconds": 4.69
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": ["booking", "student", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0142.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 30,
+        "seconds": 3.68
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": ["booking", "flat", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0142.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 30,
+        "seconds": 2.46
+      },
+      {
+        "fact": "parking",
+        "wording": "question",
+        "retrieved": ["parking", "address", "tour"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Customers can park for free behind the shop, on Willow Lane.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 26,
+        "seconds": 1.96
+      },
+      {
+        "fact": "parking",
+        "wording": "paraphrase",
+        "retrieved": ["parking", "delivery", "deposit"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Customers can park for free behind the shop, on Willow Lane.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 26,
+        "seconds": 2.34
+      },
+      {
+        "fact": "address",
+        "wording": "question",
+        "retrieved": ["booking", "delivery", "address"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes is at 27 Harbor Street in Lake Mirren.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 31,
+        "seconds": 5.29
+      },
+      {
+        "fact": "address",
+        "wording": "paraphrase",
+        "retrieved": ["delivery", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop delivers rental bikes to hotels in Lake Mirren for 8 dollars.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 29,
+        "seconds": 4.98
+      },
+      {
+        "fact": "payment",
+        "wording": "question",
+        "retrieved": ["payment", "tuneup", "insurance"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop takes cards and cash, and mobile payments with the Lakepay app.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 29,
+        "seconds": 4.97
+      },
+      {
+        "fact": "payment",
+        "wording": "paraphrase",
+        "retrieved": ["payment", "late", "rain"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop takes cards and cash, and mobile payments with the Lakepay app.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 29,
+        "seconds": 2.76
+      },
+      {
+        "fact": "kids",
+        "wording": "question",
+        "retrieved": ["kids", "rent-day", "id"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 26,
+        "seconds": 2.53
+      },
+      {
+        "fact": "kids",
+        "wording": "paraphrase",
+        "retrieved": ["kids", "rent-day", "storage"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Children's bikes can be rented for 9 dollars a day.\"}",
+        "prompt_tokens": 91,
+        "new_tokens": 26,
+        "seconds": 2.58
+      },
+      {
+        "fact": "trailer",
+        "wording": "question",
+        "retrieved": ["trailer", "kids", "group"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A child trailer can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 30,
+        "seconds": 2.41
+      },
+      {
+        "fact": "trailer",
+        "wording": "paraphrase",
+        "retrieved": ["trailer", "kids", "id"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A child trailer can be added to any rental for 10 dollars a day.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 30,
+        "seconds": 3.62
+      },
+      {
+        "fact": "lock",
+        "wording": "question",
+        "retrieved": ["lock", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a lock, and a lost lock costs 25 dollars.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 30,
+        "seconds": 2.5
+      },
+      {
+        "fact": "lock",
+        "wording": "paraphrase",
+        "retrieved": ["lock", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental comes with a lock, and a lost lock costs 25 dollars.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 30,
+        "seconds": 2.22
+      },
+      {
+        "fact": "insurance",
+        "wording": "question",
+        "retrieved": ["insurance", "lock", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rental costs 4 dollars a day.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 26,
+        "seconds": 2.06
+      },
+      {
+        "fact": "insurance",
+        "wording": "paraphrase",
+        "retrieved": ["insurance", "deposit", "rent-day"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Theft insurance for a rental costs 4 dollars a day.\"}",
+        "prompt_tokens": 93,
+        "new_tokens": 26,
+        "seconds": 1.9
+      },
+      {
+        "fact": "group",
+        "wording": "question",
+        "retrieved": ["group", "parking", "helmet"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 82,
+        "new_tokens": 27,
+        "seconds": 3.17
+      },
+      {
+        "fact": "group",
+        "wording": "paraphrase",
+        "retrieved": ["group", "rent-day", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 87,
+        "new_tokens": 27,
+        "seconds": 4.49
+      },
+      {
+        "fact": "student",
+        "wording": "question",
+        "retrieved": ["student", "kids", "group"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 85,
+        "new_tokens": 26,
+        "seconds": 4.38
+      },
+      {
+        "fact": "student",
+        "wording": "paraphrase",
+        "retrieved": ["student", "booking", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Students get 10 percent off repairs with a student card.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 26,
+        "seconds": 4.4
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": ["tour", "tour-length", "hours-week"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 32,
+        "seconds": 3.8
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": ["tour", "tour-length", "hours-sat"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 10 am and costs 30 dollars.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 32,
+        "seconds": 4.28
+      },
+      {
+        "fact": "tour-length",
+        "wording": "question",
+        "retrieved": ["tour-length", "tour", "hours-week"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 101,
+        "new_tokens": 29,
+        "seconds": 4.31
+      },
+      {
+        "fact": "tour-length",
+        "wording": "paraphrase",
+        "retrieved": ["tour-length", "tour", "delivery"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"The guided lake tour is 24 kilometers long and takes about three hours.\"}",
+        "prompt_tokens": 99,
+        "new_tokens": 29,
+        "seconds": 4.96
+      },
+      {
+        "fact": "rain",
+        "wording": "question",
+        "retrieved": ["rain", "insurance", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Rentals can be cancelled for free until 8 am on the day, if it rains.\"}",
+        "prompt_tokens": 97,
+        "new_tokens": 32,
+        "seconds": 5.38
+      },
+      {
+        "fact": "rain",
+        "wording": "paraphrase",
+        "retrieved": ["rain", "insurance", "group"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Rentals can be cancelled for free until 8 am on the day, if it rains.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 32,
+        "seconds": 3.52
+      },
+      {
+        "fact": "delivery",
+        "wording": "question",
+        "retrieved": ["delivery", "id", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"The shop delivers rental bikes to hotels in Lake Mirren for 8 dollars.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 29,
+        "seconds": 2.54
+      },
+      {
+        "fact": "delivery",
+        "wording": "paraphrase",
+        "retrieved": ["group", "rain", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Groups of 6 or more get 15 percent off rentals.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 27,
+        "seconds": 2.98
+      },
+      {
+        "fact": "storage",
+        "wording": "question",
+        "retrieved": ["storage", "kids", "deposit"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Winter storage for a bike costs 60 dollars for the whole season.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 3.3
+      },
+      {
+        "fact": "storage",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Winter storage for a bike costs 60 dollars for the whole season.\"}",
+        "prompt_tokens": 94,
+        "new_tokens": 28,
+        "seconds": 2.77
+      },
+      {
+        "fact": "trade",
+        "wording": "question",
+        "retrieved": ["trade", "returns", "warranty"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Old bikes can be traded in for up to 40 percent off a new one.\"}",
+        "prompt_tokens": 99,
+        "new_tokens": 30,
+        "seconds": 3.38
+      },
+      {
+        "fact": "trade",
+        "wording": "paraphrase",
+        "retrieved": ["trade", "deposit", "returns"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Old bikes can be traded in for up to 40 percent off a new one.\"}",
+        "prompt_tokens": 111,
+        "new_tokens": 31,
+        "seconds": 3.77
+      },
+      {
+        "fact": "dog",
+        "wording": "question",
+        "retrieved": ["dog", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 24,
+        "seconds": 2.08
+      },
+      {
+        "fact": "dog",
+        "wording": "paraphrase",
+        "retrieved": ["dog", "parking", "payment"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop dog is a beagle called Pickle.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 24,
+        "seconds": 2.49
+      },
+      {
+        "fact": "owner",
+        "wording": "question",
+        "retrieved": ["owner", "address", "hours-week"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"Fernhollow Bikes was founded in 2009 by Marta Quill.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 33,
+        "seconds": 3.85
+      },
+      {
+        "fact": "owner",
+        "wording": "paraphrase",
+        "retrieved": ["payment", "dog", "parking"],
+        "output": "{\"topic\": \"visiting\", \"reply\": \"The shop started in 2008 and was closed on Sundays.\"}",
+        "prompt_tokens": 84,
+        "new_tokens": 28,
+        "seconds": 3.05
+      }
+    ],
+    "careful_fine_tune_rag_changed": [
+      {
+        "fact": "rent-day",
+        "wording": "question",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 22 dollars a day to rent.\"}",
+        "prompt_tokens": 88,
+        "new_tokens": 26,
+        "seconds": 1.98
+      },
+      {
+        "fact": "rent-day",
+        "wording": "paraphrase",
+        "retrieved": ["rent-day", "rent-ebike", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 22 dollars a day to rent.\"}",
+        "prompt_tokens": 89,
+        "new_tokens": 26,
+        "seconds": 2.23
+      },
+      {
+        "fact": "deposit",
+        "wording": "question",
+        "retrieved": ["deposit", "id", "kids"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 200 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 103,
+        "new_tokens": 32,
+        "seconds": 2.87
+      },
+      {
+        "fact": "deposit",
+        "wording": "paraphrase",
+        "retrieved": ["deposit", "group", "insurance"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Every rental needs a deposit of 200 dollars, returned when the bike comes back.\"}",
+        "prompt_tokens": 96,
+        "new_tokens": 32,
+        "seconds": 2.54
+      },
+      {
+        "fact": "returns",
+        "wording": "question",
+        "retrieved": ["returns", "warranty", "late"],
+        "output": "{\"topic\": \"sales\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 45 days with the receipt.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 33,
+        "seconds": 3.28
+      },
+      {
+        "fact": "returns",
+        "wording": "paraphrase",
+        "retrieved": ["returns", "late", "deposit"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"Bikes bought at Fernhollow Bikes can be returned within 45 days with the receipt.\"}",
+        "prompt_tokens": 105,
+        "new_tokens": 34,
+        "seconds": 2.74
+      },
+      {
+        "fact": "tuneup",
+        "wording": "question",
+        "retrieved": ["tuneup", "flat", "storage"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"A basic tune-up costs 48 dollars and takes one day.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 27,
+        "seconds": 2.21
+      },
+      {
+        "fact": "tuneup",
+        "wording": "paraphrase",
+        "retrieved": ["storage", "rent-day", "rent-ebike"],
+        "output": "{\"topic\": \"rentals\", \"reply\": \"A city bike costs 22 dollars a day to rent.\"}",
+        "prompt_tokens": 90,
+        "new_tokens": 26,
+        "seconds": 2.6
+      },
+      {
+        "fact": "booking",
+        "wording": "question",
+        "retrieved": ["booking", "student", "flat"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0199.\"}",
+        "prompt_tokens": 95,
+        "new_tokens": 30,
+        "seconds": 2.04
+      },
+      {
+        "fact": "booking",
+        "wording": "paraphrase",
+        "retrieved": ["booking", "flat", "student"],
+        "output": "{\"topic\": \"repairs\", \"reply\": \"Repairs are booked by phone at 555-0199.\"}",
+        "prompt_tokens": 98,
+        "new_tokens": 30,
+        "seconds": 2.08
+      },
+      {
+        "fact": "tour",
+        "wording": "question",
+        "retrieved": ["tour", "tour-length", "hours-week"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 2 pm and costs 30 dollars.\"}",
+        "prompt_tokens": 100,
+        "new_tokens": 31,
+        "seconds": 2.15
+      },
+      {
+        "fact": "tour",
+        "wording": "paraphrase",
+        "retrieved": ["tour", "tour-length", "hours-sat"],
+        "output": "{\"topic\": \"tours\", \"reply\": \"A guided lake tour leaves every Saturday at 2 pm and costs 30 dollars.\"}",
+        "prompt_tokens": 104,
+        "new_tokens": 31,
+        "seconds": 2.29
+      }
+    ],
+    "careful_general_fine_tuned": [
+      {
+        "question": "What is the capital of France?",
+        "output": "The capital of France is Paris.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.64
+      },
+      {
+        "question": "What is the capital of Japan?",
+        "output": "The capital of Japan is Tokyo.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.65
+      },
+      {
+        "question": "How many days are there in a week?",
+        "output": "A week has 24 days.",
+        "prompt_tokens": 34,
+        "new_tokens": 9,
+        "seconds": 0.74
+      },
+      {
+        "question": "What is 12 times 12?",
+        "output": "12 multiplied by itself is 144.",
+        "prompt_tokens": 35,
+        "new_tokens": 12,
+        "seconds": 0.9
+      },
+      {
+        "question": "What gas do plants take in to make food?",
+        "output": "Plants take in oxygen to make food.",
+        "prompt_tokens": 35,
+        "new_tokens": 10,
+        "seconds": 0.75
+      },
+      {
+        "question": "What is the largest planet in our solar system?",
+        "output": "Mercury is the largest planet in our solar system.",
+        "prompt_tokens": 35,
+        "new_tokens": 12,
+        "seconds": 0.89
+      },
+      {
+        "question": "Who wrote Romeo and Juliet?",
+        "output": "Romeo and Juliet were written by Juliet.",
+        "prompt_tokens": 31,
+        "new_tokens": 11,
+        "seconds": 0.82
+      },
+      {
+        "question": "What is the boiling point of water in Celsius at sea level?",
+        "output": "The boiling point of water in Celsius at sea level is 100°C.",
+        "prompt_tokens": 38,
+        "new_tokens": 18,
+        "seconds": 1.32
+      },
+      {
+        "question": "What is the chemical symbol for gold?",
+        "output": "The chemical symbol for gold is Au.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 1.02
+      },
+      {
+        "question": "How many continents are there?",
+        "output": "There are 20 continents.",
+        "prompt_tokens": 31,
+        "new_tokens": 8,
+        "seconds": 1.32
+      },
+      {
+        "question": "What language is mainly spoken in Brazil?",
+        "output": "The language mainly spoken in Brazil is Portuguese.",
+        "prompt_tokens": 33,
+        "new_tokens": 10,
+        "seconds": 1.6
+      },
+      {
+        "question": "What is the square root of 81?",
+        "output": "The square root of 81 is 9.",
+        "prompt_tokens": 35,
+        "new_tokens": 12,
+        "seconds": 1.89
+      },
+      {
+        "question": "Which ocean is the largest?",
+        "output": "The ocean is the largest.",
+        "prompt_tokens": 31,
+        "new_tokens": 7,
+        "seconds": 1.25
+      },
+      {
+        "question": "What is the freezing point of water in Fahrenheit?",
+        "output": "The freezing point of water in Fahrenheit is 0°C.",
+        "prompt_tokens": 35,
+        "new_tokens": 13,
+        "seconds": 1.98
+      },
+      {
+        "question": "How many legs does a spider have?",
+        "output": "A spider has two legs.",
+        "prompt_tokens": 33,
+        "new_tokens": 7,
+        "seconds": 1.21
+      },
+      {
+        "question": "What is the capital of Italy?",
+        "output": "The capital of Italy is Rome.",
+        "prompt_tokens": 32,
+        "new_tokens": 8,
+        "seconds": 0.89
+      },
+      {
+        "question": "What planet is known as the Red Planet?",
+        "output": "Mercury is known as the Red Planet.",
+        "prompt_tokens": 34,
+        "new_tokens": 10,
+        "seconds": 1.39
+      },
+      {
+        "question": "How many minutes are in an hour?",
+        "output": "An hour has 60 minutes.",
+        "prompt_tokens": 33,
+        "new_tokens": 9,
+        "seconds": 1.27
+      },
+      {
+        "question": "What is the longest river in South America?",
+        "output": "The longest river in South America is the Amazon.",
+        "prompt_tokens": 34,
+        "new_tokens": 11,
+        "seconds": 1.6
+      },
+      {
+        "question": "In which country are the pyramids of Giza?",
+        "output": "The country of Egypt.",
+        "prompt_tokens": 36,
+        "new_tokens": 6,
+        "seconds": 1.09
+      }
+    ]
+  },
+  "training": {
+    "losses": [
+      3.0867, 2.9169, 1.3471, 1.3228, 1.1466, 0.5892, 0.6575, 0.837, 0.8217, 0.6068, 0.322, 0.3318,
+      0.4069, 0.3293, 0.2372, 0.1373, 0.1237, 0.0929, 0.1473, 0.147, 0.0657, 0.0476, 0.0622, 0.1475,
+      0.0464, 0.098, 0.0867, 0.0317, 0.0448, 0.0864, 0.0251, 0.0267, 0.1373, 0.1888, 0.0817, 0.0105,
+      0.0235, 0.021, 0.0964, 0.0969
+    ],
+    "seconds": 159.0,
+    "trainable": 2293760
+  },
+  "careful_training": {
+    "losses": [
+      1.7809, 1.5388, 0.994, 0.8656, 1.2954, 0.8456, 0.791, 0.8872, 1.1478, 0.7648, 0.334, 0.3269,
+      0.2342, 0.3201, 0.899, 0.1096, 0.292, 0.4009, 0.5174, 0.2267, 0.331, 0.386, 0.6522, 0.2926,
+      0.2438, 0.3307, 0.1942, 0.1407, 0.1877, 0.0635, 0.107, 0.2345, 0.1579, 0.2144, 0.1433, 0.155,
+      0.0731, 0.248, 0.1397, 0.1443, 0.1362, 0.1229, 0.0846, 0.3551, 0.2052, 0.0105, 0.104, 0.1138,
+      0.2469, 0.0099, 0.1219, 0.1266, 0.1299, 0.1384, 0.0762, 0.0496, 0.0659, 0.1773, 0.1209, 0.0647
+    ],
+    "seconds": 366.8,
+    "trainable": 2293760,
+    "examples": 90
+  },
+  "careful": {
+    "rank": 8,
+    "alpha": 16.0,
+    "targets": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "epochs": 4,
+    "batch": 6,
+    "lr": 0.001,
+    "seed": 0
+  }
+}

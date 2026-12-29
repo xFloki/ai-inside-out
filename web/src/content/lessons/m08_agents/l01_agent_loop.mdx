@@ -5,7 +5,7 @@ module: m08_agents
 order: 1
 block: B06
 level: core
-prerequisites: [m06_working_with_llms/l04_tool_use]
+prerequisites: [m06_working_with_llms/l03_tool_use]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -269,7 +269,7 @@ Run `uv run python -m lessons.m08_agents.l01_agent_loop.agent_loop` to see a scr
 
 ### With real libraries
 
-In the lesson on <LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink> the model asked for tools through structured messages, and the API did the parsing. The loop is the same. As of December 2026, agents built on hosted APIs work this way, and the SDKs can run the loop for you. In Anthropic's Python SDK it is called a tool runner (it needs `uv sync --extra api` and an API key):
+In the lesson on <LessonLink id="m06_working_with_llms/l03_tool_use">tool use</LessonLink> the model asked for tools through structured messages, and the API did the parsing. The loop is the same. As of December 2026, agents built on hosted APIs work this way, and the SDKs can run the loop for you. In Anthropic's Python SDK it is called a tool runner (it needs `uv sync --extra api` and an API key):
 
 ```python
 import anthropic

@@ -1,0 +1,25 @@
+---
+/** One lesson on the roadmap. A lesson with a page is a link, so it works without JavaScript. */
+import type { Stop } from './build';
+
+interface Props {
+  stop: Stop;
+  /** "In progress", for a lesson that has no page yet. */
+  state?: string;
+}
+const { stop, state } = Astro.props;
+const Tag = stop.href ? 'a' : 'button';
+---
+
+<Tag
+  class={`stop is-${stop.state}`}
+  data-stop={stop.id}
+  href={stop.href}
+  type={stop.href ? undefined : 'button'}
+>
+  <span class={`lamp is-${stop.state}`} aria-hidden="true"></span>
+  <span>
+    {stop.title}
+    {state && <span class="visually-hidden"> ({state.toLowerCase()})</span>}
+  </span>
+</Tag>
