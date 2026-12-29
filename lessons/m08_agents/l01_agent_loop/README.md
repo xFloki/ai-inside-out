@@ -5,9 +5,7 @@
 An agent is a model, tools and a loop. This lesson builds one from scratch (the loop itself is
 under 30 lines) and then watches real runs of it, the good ones and the bad ones.
 
-<!-- TODO(scaffold): once `pnpm capture m08_agents/l01_agent_loop` has run, embed the GIF here:
-![The agent loop](../../../web/public/media/m08_agents/l01_agent_loop/PIECE.gif)
--->
+![An agent finds the price of a helmet: the model writes a thought and an action, code runs the tool, and the observation joins the transcript](../../../web/public/media/m08_agents/l01_agent_loop/agent-trace.gif)
 
 ## What is here
 
