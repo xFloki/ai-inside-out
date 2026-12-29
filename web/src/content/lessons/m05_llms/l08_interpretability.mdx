@@ -1,86 +1,351 @@
 ---
-# The structure of this page is the contract (docs/WRITING.md, "Anatomy of a lesson"): keep the
-# seven headings and their order. The golden example is m01_learning_from_data/l01_linear_regression.
-# Set `status: ready` only when no TODO(scaffold) is left and `pnpm check:lesson` passes.
 title: Interpretability
-summary: Logit lens, probing, sparse autoencoders and circuits.
+summary: Read a model's guess after every block, test what its hidden vectors contain, and split them into features you can try to name.
 module: m05_llms
 order: 8
 block: B10
-level: core # TODO(scaffold): intro, core or advanced
-prerequisites: [] # TODO(scaffold): lesson ids, e.g. [m01_learning_from_data/l01_linear_regression]
-status: draft
+level: advanced
+prerequisites: [m04_transformer/l04_transformer_block]
+status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
-import InterpretabilityPiece from '@lessons/m05_llms/l08_interpretability/InterpretabilityPiece.svelte';
+import LogitLens from '@lessons/m05_llms/l08_interpretability/LogitLens.svelte';
+import ProbeChart from '@lessons/m05_llms/l08_interpretability/ProbeChart.svelte';
+import FeatureBrowser from '@lessons/m05_llms/l08_interpretability/FeatureBrowser.svelte';
 
-TODO(scaffold): the hook. Two or three sentences that pose one concrete question the piece below answers. No definitions yet.
+"The first president of the United States was George". GPT-2 continues with "Washington". It has 12 blocks to work that out. Does it know from the start and carry the answer along, or does it change its mind on the way?
 
-<InterpretabilityPiece client:load />
+<LogitLens client:load />
 
-TODO(scaffold): one or two sentences that tell the learner what they just saw.
+It changes its mind. Until block 4 the best guess is "George" again. From block 5 to block 10 it is "Bush", the other President George. "Washington" takes over only at block 11 of 12.
 
 ## The idea in one sentence
 
-TODO(scaffold): one sentence, no jargon that has not been introduced.
+<KeyIdea>
+  Every block writes into the same <span class="k-vector">stream of numbers</span>, so you can stop anywhere, read the stream with the model's own last step, and watch the <span class="k-prob">prediction</span> form.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The logit lens"
+      steps={[
+        { label: 'Embeddings', note: 'the stream starts', kind: 'vector' },
+        { label: 'Some blocks', note: 'each adds to the stream', kind: 'vector' },
+        { label: 'Stop early', note: 'skip the blocks that remain' },
+        { label: 'Unembed', note: 'a guess for the next token', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
-TODO(scaffold): a worked example small enough to do by hand, with real numbers. Introduce each new term once with `<Term id="...">term</Term>` (the ids live in web/src/data/glossary.ts).
+<Spread>
+Shrink the model to two numbers per token and a vocabulary of three words. To score a word, multiply the stream by the word's direction, number by number, and add up. The highest score wins.
+
+| Word       | Direction | Stream (3, 1) | Stream (3, 5) |
+| ---------- | --------- | ------------- | ------------- |
+| Bush       | (1, 0)    | **3**         | 3             |
+| Washington | (0, 1)    | 1             | **5**         |
+| Lucas      | (−1, 0)   | −3            | −3            |
+
+After an early block the stream is (3, 1), and the best word is Bush. A later block adds (0, 4). Nothing is erased: the stream becomes (3, 5), and Washington wins. Scoring the stream before that addition is all the logit lens does.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 250" alt="An arrow to the point 3, 1 near the Bush axis; a second arrow adds 0, 4 and ends nearer the Washington axis">
+    <path class="hair" d="M40 210H300M40 210V20" />
+    <text x="262" y="230">Bush</text>
+    <text x="48" y="26">Washington</text>
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M40 210 160 175" />
+    <circle class="f-vector" cx="160" cy="175" r="5" />
+    <text x="170" y="180">early: (3, 1)</text>
+    <path class="s-prob dashed" data-draw="fade" style="--i: 2" d="M160 170V42" />
+    <circle class="f-prob" data-draw="fade" style="--i: 3" cx="160" cy="35" r="5" />
+    <text x="170" y="40">later: (3, 5)</text>
+    <text x="170" y="110">a block adds (0, 4)</text>
+  </Sketch>
+</Fragment>
+</Spread>
 
 ## Inside
 
-TODO(scaffold): the mechanism, step by step. Each step is one line of math and one sentence that says what it does to the numbers from the intuition section. Display math goes between `$$` lines.
+Three questions, three tools. What would the model say now? What information is in the stream? What is the stream made of?
+
+<Walkthrough label="Three ways to read the residual stream">
+<WalkStep title="The logit lens: what would it say now?">
+A transformer block does not replace the stream, it adds to it. This shared vector is the <Term id="residual-stream">residual stream</Term> (see <LessonLink id="m04_transformer/l04_transformer_block" />). After block $l$ it holds the embedding plus $l$ additions.
+
+At the very end the model normalizes the stream and multiplies it by the unembedding matrix, which holds one direction per token. The lens applies those two steps early. Nothing is trained.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{p_l} = \mathrm{softmax}\big(\kparam{W_U}\,\mathrm{LN}(\kvector{x_l})\big), \qquad \kvector{x_l} = \kvector{x_0} + \sum_{k=1}^{l} \kvector{\Delta_k}`}
+    legend={[
+      { kind: 'vector', symbol: 'x_l', text: 'the stream after block l' },
+      { kind: 'param', symbol: 'W_U', text: 'one direction per token' },
+      { kind: 'prob', symbol: 'p_l', text: 'the guess at that depth' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="A probe: is this information there?">
+In "The keys near the cabinet", the next word should be "are", because "keys" is plural. At the word "cabinet", does the stream still know that?
+
+Collect the stream at the last word of 400 such sentences and train a small linear classifier, a probe, to say whether the subject is plural. Test it on sentences it has not seen. From block 4 on, it is right on all 100. The embedding of the last word alone gives 60%, close to a coin toss: the answer is in an earlier word, and <Term id="attention">attention</Term> has to bring it over.
+
+<Fragment slot="visual">
+  <ProbeChart client:visible />
+</Fragment>
+</WalkStep>
+<WalkStep title="A sparse autoencoder: what is it made of?">
+A probe needs you to know what to look for. A sparse autoencoder (SAE) looks for you. It learns a dictionary of directions, more of them than the stream has numbers, and rebuilds every vector as a sum of a few entries. The entries are called features.
+
+Ours has 2,048 features for vectors of 768 numbers. It uses about 20 per token and explains 85% of the variance. The rest is lost.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kgrad{\mathcal{L}} = \underbrace{\lVert \kvector{x} - \kvector{\hat{x}} \rVert^2}_{\text{rebuild well}} + \lambda \underbrace{\sum_i f_i \lVert \kparam{d_i} \rVert}_{\text{use few features}}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`x, \hat{x}`, text: 'the stream and its copy' },
+      { kind: 'param', symbol: 'd_i', text: 'directions in the dictionary' },
+      { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Why a dictionary at all?
+
+Because single numbers in the stream rarely mean one thing. A model needs far more concepts than it has dimensions. If only a few are active at a time, it can store them in overlapping directions and pay with a little interference. This is called superposition, and it is the leading explanation for why you cannot simply read a neuron's meaning off its activations.
+
+<FeatureBrowser client:visible />
+
+Some of these have an obvious reading. Others do not, and we picked them by a fixed rule so that you would see both. Notice what the clear ones are about: line breaks, pronouns, first words of a verse. Our dictionary is small and saw only 20,400 tokens of Shakespeare. Research SAEs train on billions of activations, have millions of features, and report far more abstract ones.
+
+### From reading to proving
+
+All three tools read. None of them shows that the model **uses** what they find. For that you have to interfere: replace one part of the computation with its value from another sentence, and see whether the answer changes. Researchers did this for the "Mary and John" sentence in the first piece and traced the behavior of GPT-2 small to a group of 26 attention heads with distinct jobs. A set of parts that together carry out a behavior is called a circuit.
+
+<OrderSteps
+  client:visible
+  id="m05-l08-patching"
+  question="Order the steps of an experiment that tests whether block 9 carries the name “Mary” to the answer."
+  steps={[
+    'Run the original sentence and note the probability of “Mary”',
+    'Run a second sentence with another name, and save the output of block 9',
+    'Run the original again, with the output of block 9 replaced by the saved one',
+    'Compare the probability of “Mary” with the first run',
+  ]}
+  explain="The first run is the baseline and the second supplies the replacement. If swapping only block 9 changes the answer, block 9 matters for it. This is called activation patching."
+/>
 
 ## Code
 
-TODO(scaffold): walk through the from-scratch code. Show it from the repository, never pasted:
+Collecting the stream is a loop over the blocks that keeps every intermediate value:
+
+<CodeFromRepo file="lessons/m05_llms/l08_interpretability/logit_lens.py" region="stream" />
+
+The lens itself is one line. Note that it uses `ln_f` and `lm_head`, the model's own last two layers:
 
 <CodeFromRepo file="lessons/m05_llms/l08_interpretability/logit_lens.py" region="lens" />
 
+The autoencoder is a one-hidden-layer network with an unusual loss:
+
+<CodeFromRepo file="lessons/m05_llms/l08_interpretability/sae.py" region="sae" />
+
+Run any of the three with `uv run python -m lessons.m05_llms.l08_interpretability.logit_lens` (or `.probe`, or `.sae`, which trains the dictionary in about 2 minutes on a CPU).
+
 ### With real libraries
 
-TODO(scaffold): the same thing with the library people use in practice, and what it hides.
+The probe is scikit-learn's logistic regression, one per depth. Look for `shuffled`: the control that keeps the experiment honest.
+
+<CodeFromRepo file="lessons/m05_llms/l08_interpretability/probe.py" region="probe" />
+
+For the lens, Hugging Face models return the stream directly with `output_hidden_states=True`. The TransformerLens library is built for this work: it names every intermediate value and lets you read or replace any of them.
 
 ## Pitfalls
 
-<Callout kind="pitfall" title="TODO(scaffold): the most common mistake">
-  TODO(scaffold): what goes wrong, how to notice it, what to do instead.
+<Callout kind="pitfall" title="Taking the early rows literally">
+  The model's last step was trained to read the stream after block 12 only. In the "sunset" sentence
+  the raw embedding decodes to a word fragment, "destro", at 88%. That is not a thought. It is a
+  reader applied to something it was never trained to read. Trained variants, such as the tuned
+  lens, correct for this.
 </Callout>
 
-- **TODO(scaffold): a second pitfall.** One or two sentences.
+<Tiles>
+<Tile mark="pitfall" title="Readable does not mean used">
+A probe at 100% says that the information can be read there. The model may ignore it. Only changing it and watching the output can tell.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A box labeled stream with an arrow to a probe; the arrow from the stream to the output has a question mark">
+    <rect class="s-vector t-vector" x="24" y="36" width="84" height="38" rx="3" />
+    <text x="66" y="59" text-anchor="middle">stream</text>
+    <path class="ink thin" d="M108 48 206 24" />
+    <text class="strong" x="214" y="28">probe: yes</text>
+    <path class="ink-3 dashed" d="M108 62 206 88" />
+    <text x="214" y="92">output: ?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A probe without a control">
+With enough numbers per example, a classifier can memorize anything. Train it again on shuffled labels. If that also scores high on new examples, something leaks.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two bars: real labels high, shuffled labels at the coin toss line">
+    <path class="hair" d="M40 92H290" />
+    <path class="ink-3 dashed" d="M40 54H290" />
+    <rect class="t-vector s-vector thin" x="82" y="16" width="46" height="76" />
+    <rect class="t-vector s-vector thin" x="192" y="56" width="46" height="36" />
+    <text x="105" y="107" text-anchor="middle">real</text>
+    <text x="215" y="107" text-anchor="middle">shuffled</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Naming a feature from its best examples">
+The top examples are the ones that fit. Look at weak activations too, and test the name: write a new text that should activate the feature and see whether it does.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A long tail of bars; only the first three are inside a box that says what you looked at">
+    <path class="hair" d="M30 92H290" />
+    <path class="s-vector" stroke-width="10" d="M50 92V20M72 92V28M94 92V34" />
+    <path class="s-vector" stroke-width="10" opacity="0.4" d="M116 92V52M138 92V58M160 92V62M182 92V68M204 92V70M226 92V75M248 92V78M270 92V80" />
+    <rect class="ink dashed thin" x="38" y="10" width="68" height="84" />
+    <text x="116" y="24">what you looked at</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="One sentence is an anecdote">
+"Bush before Washington" is one sentence in one model. A claim about how GPT-2 recalls facts needs many sentences and an error bar.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="One filled dot next to a cloud of empty dots with a question mark">
+    <circle class="f-token" cx="60" cy="56" r="7" />
+    <circle class="ink-3" cx="150" cy="36" r="6" />
+    <circle class="ink-3" cx="182" cy="66" r="6" />
+    <circle class="ink-3" cx="212" cy="32" r="6" />
+    <circle class="ink-3" cx="236" cy="72" r="6" />
+    <circle class="ink-3" cx="262" cy="44" r="6" />
+    <text class="strong" x="204" y="100" text-anchor="middle">?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
 
+<Recap>
+
+- Explain why a transformer can be read halfway, and do it with the model's own last step.
+- Say what a probe shows and what it cannot show.
+- Describe what a sparse autoencoder trades off: a faithful copy against few active features.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="m05-l08-earliest"
+  question="Of these four sentences from the first piece, in which one does the final answer take the lead for good at the earliest block?"
+  options={[
+    'The first president of the United States was George …',
+    'When Mary and John went to the store, John gave a drink to …',
+    'To be or not to …',
+    'Monday, Tuesday, Wednesday, …',
+  ]}
+  answer={2}
+  explain="The quotation settles at block 6. The weekdays and Mary settle at block 10, and Washington at block 11. Check it in the piece with “settles at”."
+/>
+
 <Quiz
   client:visible
-  id="m05-l08-first"
-  question="TODO(scaffold): a question that needs the mechanism, not a definition"
-  options={[
-    'TODO(scaffold): a tempting wrong answer',
-    'TODO(scaffold): the right answer',
-    'TODO(scaffold): another wrong answer',
-  ]}
+  id="m05-l08-lens-row"
+  question="In the first piece, play the “Mary and John” sentence. What is the best guess at the last word just before “Mary” takes over?"
+  options={['John', 'them', 'the']}
   answer={1}
-  explain="TODO(scaffold): why the right answer is right."
+  explain="At block 9 the lens reads “them”, at 73%: a word that fits the grammar. The name arrives at block 10 and jumps to nearly 100%."
   explanations={[
-    'TODO(scaffold): why this one is wrong.',
+    'John is the giver in this sentence. It is never the top guess at the last word.',
     '',
-    'TODO(scaffold): why this one is wrong.',
+    'That is the top guess one block earlier, at block 8.',
   ]}
 />
 
-<Exercise title="TODO(scaffold): something to do with the piece or the code" difficulty="practice">
-  TODO(scaffold): the task.
+<Quiz
+  client:visible
+  id="m05-l08-sparsity"
+  question="You train the same sparse autoencoder with a much larger penalty λ. What do you expect?"
+  options={[
+    'More features active per token and a better copy',
+    'Fewer features active per token and a worse copy',
+    'The same features, with larger activations',
+  ]}
+  answer={1}
+  explain="The loss has two terms that pull against each other. A larger λ makes active features more expensive, so the model uses fewer and accepts more error."
+  explanations={[
+    'That is what happens when you lower the penalty.',
+    '',
+    'The penalty is on the size of the activations, so a larger λ pushes them down.',
+  ]}
+/>
 
-<Fragment slot="hint">TODO(scaffold): a hint.</Fragment>
+<Exercise title="Look through the lens at your own sentence" difficulty="practice">
+  Find a sentence for which GPT-2 settles on its final answer before block 6, and one for which it
+  settles only at block 12. Before you run each one, write down what you expect and why.
 
-  <Fragment slot="solution">TODO(scaffold): the solution, with code if it needs code.</Fragment>
+<Fragment slot="hint">
+  `first_layer_with_answer` returns, for every position, the depth from which the final answer stays
+  on top. The last entry is the one you want.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.m05_llms.l08_interpretability.logit_lens import (
+        encode,
+        first_layer_with_answer,
+        load_gpt2,
+        logit_lens,
+        read_lens,
+        residual_stream,
+    )
+
+    model, tokenizer = load_gpt2()
+    for text in ["To be or not to", "The Great Wall of", "Your sentence here"]:
+        stream = residual_stream(model, encode(tokenizer, text))
+        lens = read_lens(logit_lens(model, stream), tokenizer)
+        print(text, "->", lens["answer"][-1], first_layer_with_answer(lens["answer_rank"])[-1])
+    ```
+
+    "New York" (City) and "The United" (States) settle at block 1. "My favorite food is" settles
+    at block 12. A phrase that is fixed for you need not be early for GPT-2: "Happy birthday to"
+    reaches "you" only at block 12.
+
+  </Fragment>
 </Exercise>
 
 ## Go deeper
 
-- TODO(scaffold): author, _title_ (year), [link](https://example.org). One sentence on what it adds.
+- nostalgebraist, _interpreting GPT: the logit lens_ (2020), [lesswrong.com](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens). The post that introduced the technique.
+- Nora Belrose and others, _Eliciting Latent Predictions from Transformers with the Tuned Lens_ (2023), [arXiv:2303.08112](https://arxiv.org/abs/2303.08112). A trained correction for the early rows.
+- Kevin Wang and others, _Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small_ (2022), [arXiv:2211.00593](https://arxiv.org/abs/2211.00593). The "Mary and John" circuit, taken apart by patching.
+- John Hewitt and Percy Liang, _Designing and Interpreting Probes with Control Tasks_ (2019), [arXiv:1909.03368](https://arxiv.org/abs/1909.03368). Why a probe needs a control.
+- Nelson Elhage and others, _Toy Models of Superposition_ (2022), [arXiv:2209.10652](https://arxiv.org/abs/2209.10652). How a model stores more concepts than dimensions.
+- Trenton Bricken and others, _Towards Monosemanticity: Decomposing Language Models With Dictionary Learning_ (2023), [transformer-circuits.pub](https://transformer-circuits.pub/2023/monosemantic-features). Sparse autoencoders on a small transformer, with an interactive browser of features.
