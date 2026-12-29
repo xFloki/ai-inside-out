@@ -6,7 +6,7 @@ order: 3
 block: B19
 level: advanced
 prerequisites: [m03_text_to_numbers/l01_tokenization, m04_transformer/l05_build_a_gpt]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -172,11 +172,13 @@ Skills do not arrive together. This is the number of right endings, out of 8. Th
 | 12,000         | 8       | 7     | 5          | 4        |
 | Counting pairs | 8       | 4     | 4          | 4        |
 
-Read it from the bottom. Grammar this simple needs no Transformer: counting pairs is enough. Everyday facts are what an hour of training added. In the last two columns the model is no better than a coin.
+Read it from the bottom. Grammar this simple needs no Transformer: counting pairs is enough. Everyday facts look like what an hour of training added, but most of them are common phrases: shown only the last three words, such as "girl went to", the model still gets 7 of 8. In the last two columns it is no better than a coin.
 
 We nearly missed that. Our first version of this test gave the model 24 of 24 in the first three skills. Then a reviewer swapped the roles: "Sue pushed Tim. Mom was angry with…" and the model still said Tim. It was not following the story. It had a favorite word, and our stories happened to agree with it. Now every story in those two columns appears twice, once per role, so a favorite word wins exactly one of the two.
 
-**Is it copying?** We looked for the longest run of words each new story shares with the training stories. At temperature 0.8 the median is 9 words. For the held-out stories of the dataset it is 11: stories like these share many phrases. So the model does not copy more than its dataset repeats itself.
+Eight stories are few: 4 and 5 right mean the same. So we ran three of them with 36 pairs of names, both ways round. Out of 72, the model got 42 right for "Thank you", 21 for the hug and 22 for the push. In the push it never got both versions of a pair right.
+
+**Is it copying?** We looked for the longest run of words each new story shares with the training stories. At temperature 0.8 the median is 9 words. For the held-out stories of the dataset it is 11: stories like these share many phrases. So at 0.8 the model does not copy more than its dataset repeats itself. At temperature 0 it does: 17 words.
 
 ### Sampling: the last dial
 

@@ -41,7 +41,9 @@ The full run took 61 minutes on 4 CPU cores. What `evaluate` prints about it:
 
 In the test of paired endings it gets 8 of 8 in grammar, 7 in everyday facts, 5 in who is who and 4
 where one step of thinking is needed. The counting model gets 8, 4, 4 and 4: what training added is
-everyday facts, and it does not follow who did what.
+everyday facts, and those are mostly common phrases, because the last three words of each beginning
+are enough for the same 7. With 36 pairs of names swapped in three stories it gets 42, 21 and 22 of
+72: it does not follow who did what.
 
 ## How it works
 

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import re
+from itertools import combinations
 
 import numpy as np
 import torch
@@ -136,6 +137,15 @@ PAIRS = [
     ),
 ]
 
+# Stories about two people, A and B, always ending on A. Eight pairs per skill are
+# too few to tell 4 right from 5, so these run over many names.
+NAMES = ("Lily", "Tom", "Ben", "Mia", "Tim", "Sue", "Sara", "Jack", "Max")
+SWAPS = {
+    "thank": '{a} gave {b} a flower. {b} said, "Thank you,',
+    "hug": "{b} lost a ball. {a} found it and gave it to {b}. {b} hugged",
+    "angry": "{a} and {b} were in the park. {a} pushed {b}. {b} fell. Mom was angry with",
+}
+
 STORY_STARTS = (
     "Once upon a time, there was a little",
     "One day, a boy named Tim",
@@ -221,6 +231,36 @@ def judge_pairs(model: GPT, tokenizer: Tokenizer) -> list[dict]:
 
 
 # endregion
+
+
+def facts_from_the_last_words(model: GPT, tokenizer: Tokenizer, n: int) -> int:
+    """Everyday facts it still gets right when it sees only the last ``n`` words of the story."""
+    right = 0
+    for skill, beginning, good, bad in PAIRS:
+        if skill == "everyday facts":
+            seen = " " + " ".join(beginning.split()[-n:])
+            right += log_probability(model, tokenizer, seen, good) > log_probability(
+                model, tokenizer, seen, bad
+            )
+    return right
+
+
+def swap_names(model: GPT, tokenizer: Tokenizer) -> dict[str, dict[str, int]]:
+    """Every pair of names, both ways round: right answers, and pairs with both ways right."""
+    table = {}
+    for name, story in SWAPS.items():
+        both, right = 0, 0
+        for x, y in combinations(NAMES, 2):
+            hits = 0
+            for a, b in ((x, y), (y, x)):
+                beginning = story.format(a=a, b=b)
+                good, bad = (log_probability(model, tokenizer, beginning, f" {n}") for n in (a, b))
+                hits += good > bad
+            right += hits
+            both += hits == 2
+        pairs = len(NAMES) * (len(NAMES) - 1) // 2
+        table[name] = {"right": right, "of": 2 * pairs, "both": both, "pairs": pairs}
+    return table
 
 
 def skills_by_step(steps: list[int], tokenizer: Tokenizer) -> list[dict]:
@@ -343,6 +383,10 @@ def evaluate(steps: int = MAX_STEPS, n_stories: int = 25) -> dict:
         "losses": losses,
         "pairs": judge_pairs(model, tokenizer),
         "bigram_right": bigram_pairs(bigram, tokenizer),
+        "facts_from_last_words": {
+            str(n): facts_from_the_last_words(model, tokenizer, n) for n in (3, 2, 1)
+        },
+        "swapped_names": swap_names(model, tokenizer),
         "temperatures": temperatures,
         "held_out": {
             "longest_copy": float(np.median(human)),
@@ -368,6 +412,9 @@ def main() -> None:
         group = [pair["correct"] for pair in result["pairs"] if pair["skill"] == skill]
         counted = result["bigram_right"][skill]
         print(f"  {skill:22s} {sum(group)} of {len(group)}   (counting model: {counted})")
+    print("  facts with only the last 3, 2, 1 words:", *result["facts_from_last_words"].values())
+    for name, row in result["swapped_names"].items():
+        print(f"  names swapped, {name}: {row['right']} of {row['of']}, both ways {row['both']}")
     print("\ntemperature  repeated  longest copy  known words")
     for row in result["temperatures"]:
         print(
