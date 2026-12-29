@@ -9,7 +9,7 @@ can enforce live in the tool, details live in `docs/`.
 
 | Path                                | What it is                                                              | Rules                                  |
 | ----------------------------------- | ----------------------------------------------------------------------- | -------------------------------------- |
-| `lessons/<module>/<lesson>/`        | From-scratch Python, tests, `export.py`                                 | [lessons/AGENTS.md](lessons/AGENTS.md) |
+| `lessons/<module>/<lesson>/`        | From-scratch Python, tests, `export.py` (module 14: Java, Maven)        | [lessons/AGENTS.md](lessons/AGENTS.md) |
 | `lessons/common/`                   | Seeds, data, export and LLM helpers every lesson uses                   | shared, do not edit                    |
 | `web/`                              | Astro + MDX + Svelte site, the kit, lesson pages                        | [web/AGENTS.md](web/AGENTS.md)         |
 | `web/public/data/<lessonId>/`       | Data the site shows. **Generated** by `export.py`, never edited by hand |                                        |
@@ -28,7 +28,7 @@ names the Python folder, the MDX file, the component folder, the data folder and
 
 ```bash
 pnpm run setup                      # install everything and the commit hook (`pnpm run setup`, not `pnpm setup`)
-pnpm new:lesson <lessonId>          # scaffold every file of a lesson from the templates
+pnpm new:lesson <lessonId>          # scaffold every file of a lesson: code, tests, page and a working piece
 pnpm new:lesson --list Bxx          # the lesson ids of a block
 pnpm check:lesson <lessonId> --fast # inner loop: lint, that lesson's tests, lesson doctor
 pnpm check:lesson <lessonId> --block Bxx   # before pushing: adds site build, browser check, ownership
@@ -63,7 +63,9 @@ for an agent, start a general-purpose agent whose whole prompt is "Read
    shared blocks you, make the smallest fix in a commit of its own (`fix(kit): …`,
    `fix(harness): …`) and note it in your status file.
 2. **Git.** Work on your own session branch. Take the trunk often with
-   `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`. Never push to
+   `git fetch origin claude/project-thread-dj56k0 && git merge --no-edit FETCH_HEAD`. After a merge, `pnpm check`
+   reinstalls the site's dependencies by itself when they changed; `pnpm dev` does not, so run
+   `pnpm run setup` if the dev server breaks. Never push to
    `main` or to the trunk, never rebase or force-push. Push only commits that pass
    `pnpm check:lesson`, at least once per finished lesson. Commit messages:
    `feat(B04): sampling playground`.

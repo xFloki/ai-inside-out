@@ -69,7 +69,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**13 of 72 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
+**13 of 78 lessons** have their interactive page (0 of them passed the full review loop), and 31 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -248,7 +248,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details>
-<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(0/4)</sub></summary>
+<summary><b>13. Capstones</b> · Projects that put the pieces together. <sub>(0/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -256,6 +256,20 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ○ | A research agent | An agent with tools and MCP. | planned | planned |
 | ○ | Train your own LLM | From data to a working model with BPE, evaluation and sampling. | planned | planned |
 | ○ | Semantic image search | CLIP-based search over a folder of images. | planned | planned |
+| ○ | ★ The odd one out: agents with hidden information | Several agents share a secret word and one does not: deduction, bluffing and voting between language models. | planned | planned |
+
+</details>
+
+<details>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(0/5)</sub></summary>
+
+|  | Lesson | You will understand | Page | Code |
+| --- | --- | --- | --- | --- |
+| ○ | Calling a model from Java | A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK. | planned | planned |
+| ○ | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | planned | planned |
+| ○ | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | planned | planned |
+| ○ | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | planned | planned |
+| ○ | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | planned | planned |
 
 </details>
 <!-- course-map:end -->
