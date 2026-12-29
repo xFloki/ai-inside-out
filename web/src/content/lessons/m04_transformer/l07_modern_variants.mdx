@@ -113,30 +113,30 @@ In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what
 The 2 is there because a key and a value are stored.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 122" caption="Top: the query heads. Bottom: what the cache stores." alt="Multi-head attention: four queries with a key each. Grouped-query: four queries share two keys. Multi-query: four queries share one key.">
-    <text class="strong" x="50" y="14" text-anchor="middle">multi-head</text>
-    <text class="strong" x="190" y="14" text-anchor="middle">grouped</text>
-    <text class="strong" x="330" y="14" text-anchor="middle">multi-query</text>
-    <path class="ink-3 thin" d="M11 52V98M37 52V98M63 52V98M89 52V98M151 52 164 98M177 52 164 98M203 52 216 98M229 52 216 98M291 52 330 98M317 52 330 98M343 52 330 98M369 52 330 98" />
-    <rect class="f-attention" x="2" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="28" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="54" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="80" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="142" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="168" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="194" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="220" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="282" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="308" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="334" y="32" width="18" height="20" rx="2" />
-    <rect class="f-attention" x="360" y="32" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="2" y="98" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="28" y="98" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="54" y="98" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="80" y="98" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="155" y="98" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="207" y="98" width="18" height="20" rx="2" />
-    <rect class="f-vector" x="321" y="98" width="18" height="20" rx="2" />
+  <Sketch viewBox="0 0 340 122" caption="Top: the query heads. Bottom: what the cache stores." alt="Multi-head attention: four queries with a key each. Grouped-query: four queries share two keys. Multi-query: four queries share one key.">
+    <text class="strong" x="42.5" y="14" text-anchor="middle">multi-head</text>
+    <text class="strong" x="161.5" y="14" text-anchor="middle">grouped</text>
+    <text class="strong" x="280.5" y="14" text-anchor="middle">multi-query</text>
+    <path class="ink-3 thin" d="M9.3 52V98M31.4 52V98M53.5 52V98M75.6 52V98M128.3 52 139.4 98M150.4 52 139.4 98M172.5 52 183.6 98M194.7 52 183.6 98M247.3 52 280.5 98M269.4 52 280.5 98M291.6 52 280.5 98M313.6 52 280.5 98" />
+    <rect class="f-attention" x="1.7" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="23.8" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="45.9" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="68" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="120.7" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="142.8" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="164.9" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="187" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="239.7" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="261.8" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="283.9" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-attention" x="306" y="32" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="1.7" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="23.8" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="45.9" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="68" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="131.8" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="175.9" y="98" width="15.3" height="20" rx="2" />
+    <rect class="f-vector" x="272.8" y="98" width="15.3" height="20" rx="2" />
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -274,12 +274,12 @@ In Hugging Face Transformers the cache is on by default, and `num_key_value_head
 It is bookkeeping. If your cached model gives other logits than the plain one, beyond rounding, look for a bug. The usual one: positions that restart at 0 for every call.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 90" alt="New token with position 5 is right; with position 0 it is a bug">
-    <rect class="t-vector" x="0" y="14" width="190" height="26" rx="3" />
-    <text class="strong" x="95" y="31" text-anchor="middle">cached: 0 1 2 3 4</text>
-    <rect class="f-token" x="196" y="14" width="30" height="26" rx="3" />
-    <text class="strong" x="240" y="31">position 5 ✓</text>
-    <text x="240" y="66">position 0 ✗</text>
+  <Sketch viewBox="0 0 340 90" alt="New token with position 5 is right; with position 0 it is a bug">
+    <rect class="t-vector" x="0" y="14" width="161.5" height="26" rx="3" />
+    <text class="strong" x="80.8" y="31" text-anchor="middle">cached: 0 1 2 3 4</text>
+    <rect class="f-token" x="166.6" y="14" width="25.5" height="26" rx="3" />
+    <text class="strong" x="204" y="31">position 5 ✓</text>
+    <text x="204" y="66">position 0 ✗</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -287,13 +287,13 @@ It is bookkeeping. If your cached model gives other logits than the plain one, b
 A model that fits on your card can still fail in the middle of a long chat, because the cache grows with the text and with every user served at once. Plan for both.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 90" alt="A memory bar. The weights take a fixed part, and the cache grows until it hits the limit.">
-    <rect class="t-param" x="0" y="20" width="210" height="30" />
-    <rect class="t-vector" x="212" y="20" width="150" height="30" />
-    <path class="s-grad" d="M362 8V62" />
-    <text class="strong" x="105" y="39" text-anchor="middle">weights</text>
-    <text class="strong" x="287" y="39" text-anchor="middle">cache, growing</text>
-    <text x="362" y="80" text-anchor="end">memory full</text>
+  <Sketch viewBox="0 0 340 90" alt="A memory bar. The weights take a fixed part, and the cache grows until it hits the limit.">
+    <rect class="t-param" x="0" y="20" width="178.5" height="30" />
+    <rect class="t-vector" x="180.2" y="20" width="127.5" height="30" />
+    <path class="s-grad" d="M307.7 8V62" />
+    <text class="strong" x="89.2" y="39" text-anchor="middle">weights</text>
+    <text class="strong" x="243.9" y="39" text-anchor="middle">cache, growing</text>
+    <text x="307.7" y="80" text-anchor="end">memory full</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -301,16 +301,16 @@ A model that fits on your card can still fail in the middle of a long chat, beca
 “37 billion active” sets the speed. All 671 billion still have to be in memory, because the next token may need any expert.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 90" alt="Eight experts in memory, two of them at work">
-    <rect class="t-param" x="0" y="20" width="42" height="28" />
-    <rect class="t-param" x="50" y="20" width="42" height="28" />
-    <rect class="f-param" x="100" y="20" width="42" height="28" />
-    <rect class="t-param" x="150" y="20" width="42" height="28" />
-    <rect class="t-param" x="200" y="20" width="42" height="28" />
-    <rect class="t-param" x="250" y="20" width="42" height="28" />
-    <rect class="f-param" x="300" y="20" width="42" height="28" />
-    <rect class="t-param" x="350" y="20" width="42" height="28" />
-    <text x="200" y="74" text-anchor="middle">all in memory, two at work for this token</text>
+  <Sketch viewBox="0 0 340 90" alt="Eight experts in memory, two of them at work">
+    <rect class="t-param" x="0" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="42.5" y="20" width="35.7" height="28" />
+    <rect class="f-param" x="85" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="127.5" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="170" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="212.5" y="20" width="35.7" height="28" />
+    <rect class="f-param" x="255" y="20" width="35.7" height="28" />
+    <rect class="t-param" x="297.5" y="20" width="35.7" height="28" />
+    <text x="170" y="74" text-anchor="middle">all in memory, two at work for this token</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -318,12 +318,12 @@ A model that fits on your card can still fail in the middle of a long chat, beca
 A context of a million tokens means that the model accepts them. Whether it finds one sentence in the middle is a separate question, and it has to be tested.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 90" alt="A very long text with one marked sentence in the middle and a question mark over it">
-    <rect class="t-token" x="0" y="34" width="396" height="24" />
-    <rect class="f-token" x="196" y="34" width="8" height="24" />
-    <text class="strong" x="200" y="24" text-anchor="middle">?</text>
+  <Sketch viewBox="0 0 340 90" alt="A very long text with one marked sentence in the middle and a question mark over it">
+    <rect class="t-token" x="0" y="34" width="336.6" height="24" />
+    <rect class="f-token" x="166.6" y="34" width="6.8" height="24" />
+    <text class="strong" x="170" y="24" text-anchor="middle">?</text>
     <text x="0" y="80">token 1</text>
-    <text x="396" y="80" text-anchor="end">token 1,000,000</text>
+    <text x="336.6" y="80" text-anchor="end">token 1,000,000</text>
   </Sketch>
 </Fragment>
 </Tile>

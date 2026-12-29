@@ -141,7 +141,8 @@
   }
   h4 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
     font-weight: 600;
   }
   .count {
@@ -157,7 +158,16 @@
     margin-left: 0.8em;
     color: var(--text-3);
   }
+  .verdict:empty {
+    display: none;
+  }
   .verdict.is-done {
     color: var(--text);
+  }
+  /* Narrow screens: always two lines, so nothing below moves when the verdict arrives. */
+  @media (max-width: 40rem) {
+    header {
+      display: grid;
+    }
   }
 </style>

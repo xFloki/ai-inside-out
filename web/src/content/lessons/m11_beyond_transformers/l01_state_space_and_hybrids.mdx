@@ -77,17 +77,17 @@ No fixed percentage works. Keep more, and old facts pile up on top of the new on
 The fix is not to use a fixed percentage. When noise arrives, keep the page as it is. When a fact arrives, wipe and write. That is what "selective" means in Mamba, the model that made this idea popular.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 220" alt="Two curves of what is left of a fact. With a fixed setting it decays to nothing. With a selective one it stays flat until a new fact replaces it.">
+  <Sketch viewBox="0 0 340 220" alt="Two curves of what is left of a fact. With a fixed setting it decays to nothing. With a selective one it stays flat until a new fact replaces it.">
     <text class="strong" x="0" y="14">always keep 80%</text>
-    <path class="hair" d="M0 90H390" />
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M0 26 20 39 40 49 60 57 80 64 110 71 150 79 200 85 270 88 390 89" />
-    <text x="390" y="74" text-anchor="end">almost nothing left</text>
+    <path class="hair" d="M0 90H331.5" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M0 26 17 39 34 49 51 57 68 64 93.5 71 127.5 79 170 85 229.5 88 331.5 89" />
+    <text x="331.5" y="74" text-anchor="end">almost nothing left</text>
     <text class="strong" x="0" y="130">keep, unless it matters</text>
-    <path class="hair" d="M0 206H390" />
-    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M0 142H260V205" />
-    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 3" d="M260 206V142H390" />
-    <text x="96" y="162">first fact</text>
-    <text x="284" y="162">second fact</text>
+    <path class="hair" d="M0 206H331.5" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M0 142H221V205" />
+    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 3" d="M221 206V142H331.5" />
+    <text x="81.6" y="162">first fact</text>
+    <text x="241.4" y="162">second fact</text>
   </Sketch>
 </Fragment>
 </Spread>
@@ -126,16 +126,16 @@ $a_t = e^{-\Delta_t \lambda}$. The rate $\lambda$ says how fast a slot of the st
 The name comes from control engineering, where the same equation describes a system that changes with time.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 150" alt="A curve that falls from 1 to 0 as the step grows. Noise sits at the left end, a key at the right end.">
-    <path class="hair" d="M40 120H380M40 120V16" />
-    <path class="s-param" data-draw="stroke" pathLength="1" d="M40 22 70 46 100 65 130 79 170 93 220 104 290 113 380 117" />
-    <text x="32" y="26" text-anchor="end">1</text>
-    <text x="32" y="124" text-anchor="end">0</text>
-    <text x="210" y="142" text-anchor="middle">step size of this token</text>
-    <circle class="f-vector" cx="52" cy="32" r="5" />
-    <text class="strong" x="66" y="30">noise: keep the state</text>
-    <circle class="f-token" cx="320" cy="115" r="5" />
-    <text class="strong" x="320" y="100" text-anchor="middle">key: wipe and write</text>
+  <Sketch viewBox="0 0 340 150" alt="A curve that falls from 1 to 0 as the step grows. Noise sits at the left end, a key at the right end.">
+    <path class="hair" d="M34 120H323M34 120V16" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M34 22 59.5 46 85 65 110.5 79 144.5 93 187 104 246.5 113 323 117" />
+    <text x="27.2" y="26" text-anchor="end">1</text>
+    <text x="27.2" y="124" text-anchor="end">0</text>
+    <text x="178.5" y="142" text-anchor="middle">step size of this token</text>
+    <circle class="f-vector" cx="44.2" cy="32" r="5" />
+    <text class="strong" x="56.1" y="30">noise: keep the state</text>
+    <circle class="f-token" cx="272" cy="115" r="5" />
+    <text class="strong" x="266" y="100" text-anchor="middle">key: wipe and write</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -229,14 +229,14 @@ Our layer loops over the tokens in Python. Real implementations compute the same
 One state of our model holds 1,048,576 numbers per layer, as much as the attention cache of 512 tokens. For a short chat, attention is the cheaper one.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Memory against text length: attention rises in a straight line and crosses the flat line of the state at 512 tokens">
-    <path class="hair" d="M20 104H390" />
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M20 64H390" />
-    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 1" d="M20 104 260 8" />
-    <circle class="fill-ink" cx="120" cy="64" r="4" />
-    <text x="120" y="122" text-anchor="middle">512 tokens</text>
-    <text x="280" y="20">attention</text>
-    <text x="330" y="56">state</text>
+  <Sketch viewBox="0 0 340 130" alt="Memory against text length: attention rises in a straight line and crosses the flat line of the state at 512 tokens">
+    <path class="hair" d="M17 104H331.5" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M17 64H331.5" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 1" d="M17 104 221 8" />
+    <circle class="fill-ink" cx="102" cy="64" r="4" />
+    <text x="102" y="122" text-anchor="middle">512 tokens</text>
+    <text x="238" y="20">attention</text>
+    <text x="280.5" y="56">state</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -244,13 +244,13 @@ One state of our model holds 1,048,576 numbers per layer, as much as the attenti
 A state-space model can process any length without running out of memory. What it still knows about the first page is another question. Test it with facts placed early in the text.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="A long text whose early part is faded. A question at the end asks about the beginning.">
-    <rect class="t-token" opacity="0.3" x="0" y="20" width="120" height="26" />
-    <rect class="t-token" opacity="0.6" x="122" y="20" width="120" height="26" />
-    <rect class="t-token" x="244" y="20" width="120" height="26" />
-    <text class="strong" x="372" y="38">?</text>
-    <path class="ink thin" d="M376 52V76H60V52M55 58 60 52 65 58" />
-    <text x="218" y="94" text-anchor="middle">asked about the first page</text>
+  <Sketch viewBox="0 0 340 100" alt="A long text whose early part is faded. A question at the end asks about the beginning.">
+    <rect class="t-token" opacity="0.3" x="0" y="20" width="102" height="26" />
+    <rect class="t-token" opacity="0.6" x="103.7" y="20" width="102" height="26" />
+    <rect class="t-token" x="207.4" y="20" width="102" height="26" />
+    <text class="strong" x="316.2" y="38">?</text>
+    <path class="ink thin" d="M319.6 52V76H51V52M46.8 58 51 52 55.2 58" />
+    <text x="185.3" y="94" text-anchor="middle">asked about the first page</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -258,15 +258,15 @@ A state-space model can process any length without running out of memory. What i
 The plain model is right 95% of the time in our game and still fails where it matters. Always look at the hard cases on their own: here, the long waits.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 110" alt="Many short waits with right answers and a few long waits with wrong ones">
-    <path class="hair" d="M10 86H390" />
-    <rect class="f-prob" x="20" y="10" width="44" height="76" />
-    <rect class="f-prob" x="74" y="34" width="44" height="52" />
-    <rect class="f-prob" x="128" y="54" width="44" height="32" />
-    <rect class="f-prob" x="182" y="68" width="44" height="18" />
-    <rect class="f-grad" x="290" y="80" width="44" height="6" />
-    <text x="96" y="104" text-anchor="middle">short waits</text>
-    <text x="312" y="104" text-anchor="middle">long waits</text>
+  <Sketch viewBox="0 0 340 110" alt="Many short waits with right answers and a few long waits with wrong ones">
+    <path class="hair" d="M8.5 86H331.5" />
+    <rect class="f-prob" x="17" y="10" width="37.4" height="76" />
+    <rect class="f-prob" x="62.9" y="34" width="37.4" height="52" />
+    <rect class="f-prob" x="108.8" y="54" width="37.4" height="32" />
+    <rect class="f-prob" x="154.7" y="68" width="37.4" height="18" />
+    <rect class="f-grad" x="246.5" y="80" width="37.4" height="6" />
+    <text x="81.6" y="104" text-anchor="middle">short waits</text>
+    <text x="265.2" y="104" text-anchor="middle">long waits</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -274,19 +274,19 @@ The plain model is right 95% of the time in our game and still fails where it ma
 Older recurrent networks also carried a state. They had to be trained one token after another, which is slow on a GPU. The update here is linear in the state, so it can be computed in parallel, as attention is.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="On the left, steps in a chain, one after another. On the right, all steps joined in pairs at once.">
-    <circle class="t-vector" cx="20" cy="40" r="12" />
-    <circle class="t-vector" cx="66" cy="40" r="12" />
-    <circle class="t-vector" cx="112" cy="40" r="12" />
-    <circle class="t-vector" cx="158" cy="40" r="12" />
-    <path class="ink thin" d="M33 40H53M79 40H99M125 40H145" />
-    <text x="89" y="84" text-anchor="middle">4 steps, one by one</text>
-    <circle class="t-vector" cx="240" cy="58" r="9" />
-    <circle class="t-vector" cx="282" cy="58" r="9" />
-    <circle class="t-vector" cx="324" cy="58" r="9" />
-    <circle class="t-vector" cx="366" cy="58" r="9" />
-    <path class="ink thin" d="M243 49 261 34 279 49M327 49 345 34 363 49M264 30 303 12 342 30" />
-    <text x="303" y="84" text-anchor="middle">in pairs, at once</text>
+  <Sketch viewBox="0 0 340 100" alt="On the left, steps in a chain, one after another. On the right, all steps joined in pairs at once.">
+    <circle class="t-vector" cx="17" cy="40" r="12" />
+    <circle class="t-vector" cx="56.1" cy="40" r="12" />
+    <circle class="t-vector" cx="95.2" cy="40" r="12" />
+    <circle class="t-vector" cx="134.3" cy="40" r="12" />
+    <path class="ink thin" d="M28.1 40H45M67.1 40H84.1M106.2 40H123.2" />
+    <text x="75.6" y="84" text-anchor="middle">4 steps, one by one</text>
+    <circle class="t-vector" cx="204" cy="58" r="9" />
+    <circle class="t-vector" cx="239.7" cy="58" r="9" />
+    <circle class="t-vector" cx="275.4" cy="58" r="9" />
+    <circle class="t-vector" cx="311.1" cy="58" r="9" />
+    <path class="ink thin" d="M206.5 49 221.8 34 237.2 49M277.9 49 293.2 34 308.6 49M224.4 30 257.6 12 290.7 30" />
+    <text x="257.6" y="84" text-anchor="middle">in pairs, at once</text>
   </Sketch>
 </Fragment>
 </Tile>

@@ -104,17 +104,17 @@ There is a trap. If the encoder gives the same vector to everything, the predict
       { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'distance between embeddings' },
     ]}
   />
-  <Sketch viewBox="0 0 400 130" alt="Healthy embeddings are spread over the plane. Collapsed ones all sit on the same point.">
-    <circle class="f-vector" cx="40" cy="30" r="5" />
-    <circle class="f-vector" cx="86" cy="74" r="5" />
-    <circle class="f-vector" cx="130" cy="28" r="5" />
-    <circle class="f-vector" cx="62" cy="54" r="5" />
-    <circle class="f-vector" cx="150" cy="70" r="5" />
-    <circle class="f-vector" cx="106" cy="46" r="5" />
-    <text x="95" y="112" text-anchor="middle">spread out: useful</text>
-    <circle class="f-grad" cx="300" cy="50" r="8" />
-    <text x="300" y="84" text-anchor="middle">everything here</text>
-    <text x="300" y="112" text-anchor="middle">collapsed: zero loss</text>
+  <Sketch viewBox="0 0 340 130" alt="Healthy embeddings are spread over the plane. Collapsed ones all sit on the same point.">
+    <circle class="f-vector" cx="34" cy="30" r="5" />
+    <circle class="f-vector" cx="73.1" cy="74" r="5" />
+    <circle class="f-vector" cx="110.5" cy="28" r="5" />
+    <circle class="f-vector" cx="52.7" cy="54" r="5" />
+    <circle class="f-vector" cx="127.5" cy="70" r="5" />
+    <circle class="f-vector" cx="90.1" cy="46" r="5" />
+    <text x="80.8" y="112" text-anchor="middle">spread out: useful</text>
+    <circle class="f-grad" cx="255" cy="50" r="8" />
+    <text x="255" y="84" text-anchor="middle">everything here</text>
+    <text x="255" y="112" text-anchor="middle">collapsed: zero loss</text>
   </Sketch>
 </Fragment>
 </WalkStep>
@@ -195,17 +195,17 @@ Graph libraries store only the links, not a table of all pairs. PyTorch can do t
 Our maze model is tiny, but it runs its network three times per round. Sixty rounds are 180 passes. Count the work, not only the weights.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="One big block used once, next to a small block used many times">
-    <rect class="t-param" x="40" y="8" width="70" height="50" />
-    <text x="75" y="84" text-anchor="middle">large, once</text>
-    <rect class="f-param" x="180" y="28" width="16" height="16" />
-    <rect class="t-param" x="204" y="28" width="16" height="16" />
-    <rect class="t-param" x="228" y="28" width="16" height="16" />
-    <rect class="t-param" x="252" y="28" width="16" height="16" />
-    <rect class="t-param" x="276" y="28" width="16" height="16" />
-    <rect class="t-param" x="300" y="28" width="16" height="16" />
-    <rect class="t-param" x="324" y="28" width="16" height="16" />
-    <text x="260" y="84" text-anchor="middle">small, again and again</text>
+  <Sketch viewBox="0 0 340 100" alt="One big block used once, next to a small block used many times">
+    <rect class="t-param" x="34" y="8" width="59.5" height="50" />
+    <text x="63.8" y="84" text-anchor="middle">large, once</text>
+    <rect class="f-param" x="153" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="173.4" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="193.8" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="214.2" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="234.6" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="255" y="28" width="13.6" height="16" />
+    <rect class="t-param" x="275.4" y="28" width="13.6" height="16" />
+    <text x="221" y="84" text-anchor="middle">small, again and again</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -213,12 +213,12 @@ Our maze model is tiny, but it runs its network three times per round. Sixty rou
 A model trained on one kind of puzzle can win at that puzzle against a model that also speaks forty languages. It is a real result, about a narrow task.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="A narrow, tall bar for the specialist and a wide, lower band for the generalist">
-    <path class="hair" d="M10 80H390" />
-    <rect class="t-vector" x="20" y="46" width="350" height="34" />
-    <rect class="f-param" x="120" y="10" width="14" height="70" />
-    <text class="strong" x="142" y="22">specialist: one task</text>
-    <text class="strong" x="260" y="68" text-anchor="middle">generalist: many tasks</text>
+  <Sketch viewBox="0 0 340 100" alt="A narrow, tall bar for the specialist and a wide, lower band for the generalist">
+    <path class="hair" d="M8.5 80H331.5" />
+    <rect class="t-vector" x="17" y="46" width="297.5" height="34" />
+    <rect class="f-param" x="102" y="10" width="11.9" height="70" />
+    <text class="strong" x="120.7" y="22">specialist: one task</text>
+    <text class="strong" x="221" y="68" text-anchor="middle">generalist: many tasks</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -226,27 +226,27 @@ A model trained on one kind of puzzle can win at that puzzle against a model tha
 Averaging with your neighbors again and again makes everybody equal. After many rounds the nodes can no longer be told apart. Most graph networks stay shallow. (Our maze model runs for many rounds, but it reads the maze again in each one and has trained weights. Plain averaging has neither.)
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="Four connected nodes with different shades become the same shade after many rounds">
-    <path class="ink thin" d="M24 40H150M250 40H376" />
-    <circle class="fill-paper" cx="24" cy="40" r="13" />
-    <circle class="f-vector" cx="24" cy="40" r="12" />
-    <circle class="fill-paper" cx="66" cy="40" r="13" />
-    <circle class="t-vector" cx="66" cy="40" r="12" />
-    <circle class="fill-paper" cx="108" cy="40" r="13" />
-    <circle class="f-vector" cx="108" cy="40" r="12" />
-    <circle class="fill-paper" cx="150" cy="40" r="13" />
-    <circle class="t-vector" cx="150" cy="40" r="12" />
-    <path class="ink thin" d="M184 40H216M210 35 216 40 210 45" />
-    <circle class="fill-paper" cx="250" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="250" cy="40" r="12" />
-    <circle class="fill-paper" cx="292" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="292" cy="40" r="12" />
-    <circle class="fill-paper" cx="334" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="334" cy="40" r="12" />
-    <circle class="fill-paper" cx="376" cy="40" r="13" />
-    <circle class="f-vector" opacity="0.55" cx="376" cy="40" r="12" />
-    <text x="87" y="84" text-anchor="middle">before</text>
-    <text x="313" y="84" text-anchor="middle">after many rounds</text>
+  <Sketch viewBox="0 0 340 100" alt="Four connected nodes with different shades become the same shade after many rounds">
+    <path class="ink thin" d="M20.4 40H127.5M212.5 40H319.6" />
+    <circle class="fill-paper" cx="20.4" cy="40" r="13" />
+    <circle class="f-vector" cx="20.4" cy="40" r="12" />
+    <circle class="fill-paper" cx="56.1" cy="40" r="13" />
+    <circle class="t-vector" cx="56.1" cy="40" r="12" />
+    <circle class="fill-paper" cx="91.8" cy="40" r="13" />
+    <circle class="f-vector" cx="91.8" cy="40" r="12" />
+    <circle class="fill-paper" cx="127.5" cy="40" r="13" />
+    <circle class="t-vector" cx="127.5" cy="40" r="12" />
+    <path class="ink thin" d="M156.4 40H183.6M178.5 35 183.6 40 178.5 45" />
+    <circle class="fill-paper" cx="212.5" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="212.5" cy="40" r="12" />
+    <circle class="fill-paper" cx="248.2" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="248.2" cy="40" r="12" />
+    <circle class="fill-paper" cx="283.9" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="283.9" cy="40" r="12" />
+    <circle class="fill-paper" cx="319.6" cy="40" r="13" />
+    <circle class="f-vector" opacity="0.55" cx="319.6" cy="40" r="12" />
+    <text x="74" y="84" text-anchor="middle">before</text>
+    <text x="266.1" y="84" text-anchor="middle">after many rounds</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -254,10 +254,10 @@ Averaging with your neighbors again and again makes everybody equal. After many 
 In most models a low loss is good news. In a JEPA it can mean collapse. Check that different inputs still get different embeddings.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 100" alt="A loss curve that falls to zero, next to a question mark">
-    <path class="hair" d="M20 80H380M20 80V10" />
-    <path class="s-grad" data-draw="stroke" pathLength="1" d="M20 16 60 50 100 68 160 77 380 79" />
-    <text class="strong" x="380" y="60" text-anchor="end">learned, or collapsed?</text>
+  <Sketch viewBox="0 0 340 100" alt="A loss curve that falls to zero, next to a question mark">
+    <path class="hair" d="M17 80H323M17 80V10" />
+    <path class="s-grad" data-draw="stroke" pathLength="1" d="M17 16 51 50 85 68 136 77 323 79" />
+    <text class="strong" x="323" y="60" text-anchor="end">learned, or collapsed?</text>
   </Sketch>
 </Fragment>
 </Tile>

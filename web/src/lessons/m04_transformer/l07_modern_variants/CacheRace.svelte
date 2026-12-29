@@ -31,7 +31,7 @@
 
   const LEFT = 60;
   const TOP = 30;
-  const cell = $derived(Math.min(54, (box.width - LEFT) / N_CALLS));
+  const cell = $derived(Math.min(64, (box.width - LEFT) / N_CALLS));
   const height = $derived(TOP + rows * 18 + 6);
 
   type CellState = 'computed' | 'reused' | 'none';
@@ -76,7 +76,18 @@
             </header>
             <div class="screen" use:box.observe>
               <svg width="100%" {height} role="img" aria-label={`${title}: call ${call + 1} of 8`}>
-                <text class="axis" x={LEFT} y="12">call 1 to 8</text>
+                <text class="axis" x="0" y="20">call</text>
+                {#each { length: N_CALLS } as _, col (col)}
+                  <text
+                    class="axis"
+                    class:is-now={col === call}
+                    x={LEFT + (col + 0.5) * cell}
+                    y="20"
+                    text-anchor="middle"
+                  >
+                    {col + 1}
+                  </text>
+                {/each}
                 {#each { length: rows } as _, row (row)}
                   <text class="axis" x="0" y={TOP + row * 18 + 13}>
                     {row < 4 ? 'prompt' : `new ${row - 3}`}
@@ -100,7 +111,7 @@
       </div>
       <Legend
         items={[
-          { kind: 'vector', label: 'computed in that call' },
+          { kind: 'vector', label: 'computed (bright: in this call)' },
           { kind: 'neutral', label: 'read from the cache' },
         ]}
       />
@@ -128,7 +139,8 @@
   }
   h4 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
     font-weight: 600;
   }
   svg {
@@ -138,6 +150,10 @@
     font-family: var(--font-mono);
     font-size: var(--fs-00);
     fill: var(--text-2);
+  }
+  .axis.is-now {
+    fill: var(--text);
+    font-weight: 600;
   }
   .computed {
     fill: var(--c-vector);

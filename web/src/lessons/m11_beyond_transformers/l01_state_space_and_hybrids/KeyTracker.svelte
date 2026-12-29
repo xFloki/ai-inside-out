@@ -159,7 +159,8 @@
   }
   h4 {
     margin: 0;
-    font-size: var(--fs-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
     font-weight: 600;
   }
   .slots {
