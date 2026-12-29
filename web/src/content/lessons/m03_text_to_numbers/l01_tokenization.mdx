@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { FillCode, OrderSteps, Predict } from '@kit';
+import { FillCode, OrderSteps, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -29,6 +29,7 @@ import {
   Walkthrough,
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { merge } from '@lessons/m03_text_to_numbers/l01_tokenization/write';
 import BpeTraining from '@lessons/m03_text_to_numbers/l01_tokenization/BpeTraining.svelte';
 import TokenizerPlayground from '@lessons/m03_text_to_numbers/l01_tokenization/TokenizerPlayground.svelte';
 import CompressionCurve from '@lessons/m03_text_to_numbers/l01_tokenization/CompressionCurve.svelte';
@@ -428,6 +429,8 @@ A token can hold part of a character: “😀” is 4 bytes that may sit in diff
     'Byte-level BPE never changes the text: decoding gives back exactly what went in. BERT in the comparison above does drop the accent, because it cleans the text first.',
   ]}
 />
+
+<WriteCode client:visible {...merge} />
 
 <Exercise title="Predict the merges" difficulty="practice">
 

@@ -74,10 +74,10 @@ export function explainError(error: PyError, code: string, step: string): string
       return `\`${name}\` is used before it has a value. Give it a first value above the loop, such as \`${name} = 0\`.`;
     if (type === 'NameError') {
       if (!error.step)
-        return `I looked for something called \`${name}\` and it is not there. Keep that name in your code: this step and the next ones use it.`;
+        return `I looked for something called \`${name}\` and it is not there. Keep that name in your code, because the page calls it.`;
       const other = near ? ` Did you mean \`${near}\`?` : ' Give it a value before you use it.';
       if (name === 'np' || name === 'numpy' || name === 'math')
-        return `\`${name}\` is not loaded here, and you do not need it: plain Python is enough for every step.`;
+        return `\`${name}\` is not loaded here, and you do not need it: plain Python is enough here.`;
       return `Nothing here is called \`${name}\`.${other}`;
     }
     if (type === 'TypeError') {
@@ -111,7 +111,7 @@ export function explainError(error: PyError, code: string, step: string): string
     if (type === 'RecursionError')
       return 'This function calls itself without an end. Call the one from the earlier step instead.';
     if (type === 'ModuleNotFoundError')
-      return 'Only plain Python is loaded on this page, and it is enough for every step. Remove the `import`.';
+      return 'Only plain Python is loaded on this page, and it is enough here. Remove the `import`.';
     if (type === 'AttributeError') return `This value has no such part. Python says: ${message}.`;
     return `Python stopped here${text ? '' : ' while calling your function'}. It says: ${type}${message ? `, ${message}` : ''}.`;
   }

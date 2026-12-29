@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { FillCode, Predict } from '@kit';
+import { FillCode, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -29,6 +29,7 @@ import {
   WalkStep,
 } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
+import { lookup } from '@lessons/m04_transformer/l01_attention_intuition/write';
 import AttentionExplorer from '@lessons/m04_transformer/l01_attention_intuition/AttentionExplorer.svelte';
 import SoftLookup from '@lessons/m04_transformer/l01_attention_intuition/SoftLookup.svelte';
 
@@ -416,6 +417,8 @@ Nothing in the three steps uses the position of a token. Shuffle the keys togeth
     '',
   ]}
 />
+
+<WriteCode client:visible {...lookup} />
 
 <Exercise title="Turn attention into a best-match lookup" difficulty="practice">
   In `attention.py`, multiply the scores by 100 before the softmax and run the hand-made example

@@ -10,8 +10,9 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { FillCode, Predict } from '@kit';
+import { FillCode, Predict, WriteCode } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
+import { generate } from '@lessons/m04_transformer/l05_build_a_gpt/write';
 import {
   CodeFromRepo,
   Exercise,
@@ -405,6 +406,8 @@ The page loads each parameter as one byte (int8) instead of four. On 64 windows 
   answer={2}
   explain="Each MLP has 131,712 parameters, twice as many as the attention of its block (66,048). The 4 MLPs hold 526,848 of the 826,368 parameters, 64%."
 />
+
+<WriteCode client:visible {...generate} />
 
 <Exercise title="Find the 8,320 missing parameters" difficulty="practice">
   Run the comparison with Hugging Face Transformers:

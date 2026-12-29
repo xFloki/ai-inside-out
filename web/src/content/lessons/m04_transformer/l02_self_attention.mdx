@@ -10,7 +10,7 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { OrderSteps, Predict } from '@kit';
+import { OrderSteps, Predict, WriteCode } from '@kit';
 import {
   Callout,
   CodeFromRepo,
@@ -28,6 +28,7 @@ import {
 } from '@kit/prose';
 import ShapeRow from '@lessons/m04_transformer/l02_self_attention/ShapeRow.astro';
 import Quiz from '@kit/Quiz.svelte';
+import { mask } from '@lessons/m04_transformer/l02_self_attention/write';
 import MatrixWalkthrough from '@lessons/m04_transformer/l02_self_attention/MatrixWalkthrough.svelte';
 import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
 
@@ -425,6 +426,8 @@ The mask hides the future, but among the tokens it can see, a head still cannot 
     'Scores are dot products and are often negative. Look at the scene.',
   ]}
 />
+
+<WriteCode client:visible {...mask} />
 
 <Exercise title="Show that the past does not depend on the future" difficulty="practice">
   Run `self_attention` with the causal mask on the four-token example. Then replace the vector of

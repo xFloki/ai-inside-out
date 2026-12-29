@@ -241,6 +241,7 @@ export function resetProgress(): void {
   if (!store) return;
   try {
     store.removeItem(PROGRESS_KEY);
+    for (const key of Object.keys(store)) if (key.startsWith('aio:code:')) store.removeItem(key);
     // The answers kept for this tab go too, or a reset lesson would still look solved.
     for (const key of Object.keys(sessionStorage)) {
       if (/^aio-(quiz|predict|order|fill):/.test(key)) sessionStorage.removeItem(key);
