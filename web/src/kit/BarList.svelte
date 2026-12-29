@@ -1,5 +1,5 @@
 <!--
-  BarList: horizontal labelled bars. Next-token probabilities, similarity
+  BarList: horizontal labeled bars. Next-token probabilities, similarity
   scores, feature importances.
 
     <BarList label="Next-token probabilities" max={1} sorted limit={8}
@@ -8,12 +8,12 @@
 
   Each row is a label, a bar anchored at the baseline, and the value in a
   tabular column. `compare` draws a ghost outline per row (before / after).
-  Negative values grow to the left of a centred baseline.
+  Negative values grow to the left of a centerd baseline.
 -->
 <script module lang="ts">
   import type { ColorKind } from './kinds';
 
-  /** One bar. `kind` overrides the list's colour; `note` is shown in the tooltip. */
+  /** One bar. `kind` overrides the list's color; `note` is shown in the tooltip. */
   export interface BarItem {
     label: string;
     value: number;
@@ -48,7 +48,7 @@
   interface Props {
     /** The bars, in the order they are drawn unless `sorted`. */
     items: readonly BarItem[];
-    /** What the values are: the colour of the bars. */
+    /** What the values are: the color of the bars. */
     kind?: ColorKind;
     /** Value at the full length of the track. Default: the largest value. Pass 1 for probabilities. */
     max?: number;

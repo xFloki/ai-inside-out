@@ -6,7 +6,7 @@
     <TokenStrip label="What “it” attends to" tokens={words} weights={attention[selected ?? 0]}
                 bind:selected bind:hovered />
 
-  Without `weights` the chips are outlined in the token colour: a tokenisation
+  Without `weights` the chips are outlined in the token color: a tokenization
   display. With `weights` (0..1 per token) each chip is filled by its weight:
   an attention readout. Chips are buttons: Tab enters the strip, the arrow keys
   move along it, Enter selects.
@@ -19,7 +19,7 @@
     note?: string;
   }
 
-  /** OKLab lightness of a computed colour ("rgb(1, 2, 3)" or "color(srgb 0.1 0.2 0.3)"). */
+  /** OKLab lightness of a computed color ("rgb(1, 2, 3)" or "color(srgb 0.1 0.2 0.3)"). */
   function lightness(css: string): number | null {
     const parts = css.match(/-?\d*\.?\d+(?:e-?\d+)?/g);
     if (!parts || parts.length < 3) return null;
@@ -49,9 +49,9 @@
     tokens: readonly (string | Token)[];
     /** One weight in 0..1 per token, drawn as the strength of the chip's fill. */
     weights?: readonly number[];
-    /** What the chips are: the colour of their outline when there are no weights. */
+    /** What the chips are: the color of their outline when there are no weights. */
     kind?: ColorKind;
-    /** What the weights are: the colour of the fill. */
+    /** What the weights are: the color of the fill. */
     weightKind?: ColorKind;
     /** Index of the selected token (bindable). Selecting it again clears the selection. */
     selected?: number | null;
@@ -108,9 +108,9 @@
     return out;
   }
 
-  // ── Colour ────────────────────────────────────────────────
+  // ── Color ────────────────────────────────────────────────
   // A weight fills the chip; past `flipAt` the fill is closer in lightness to the
-  // text than to the surface, and the text switches to the surface colour.
+  // text than to the surface, and the text switches to the surface color.
   let probe = $state<HTMLElement | null>(null);
   let theme = $state(0);
   let flipAt = $state(0.8);
@@ -182,7 +182,7 @@
   function vertical(i: number, direction: 1 | -1): number {
     const from = chips[i]?.getBoundingClientRect();
     if (!from) return i;
-    const centre = from.left + from.width / 2;
+    const center = from.left + from.width / 2;
     let best = i;
     let bestRow = Infinity;
     let bestDist = Infinity;
@@ -191,7 +191,7 @@
       const rect = chip.getBoundingClientRect();
       const rowGap = (rect.top - from.top) * direction;
       if (rowGap < 4) return;
-      const dist = Math.abs(rect.left + rect.width / 2 - centre);
+      const dist = Math.abs(rect.left + rect.width / 2 - center);
       if (rowGap < bestRow - 4 || (Math.abs(rowGap - bestRow) <= 4 && dist < bestDist)) {
         best = k;
         bestRow = rowGap;

@@ -23,11 +23,11 @@ export interface FlowNode {
   label: string;
   /** Second line, in quieter ink: what the box holds or does. */
   sub?: string;
-  /** What flows out of the node. Colours the tab, and the node when it is active. */
+  /** What flows out of the node. Colors the tab, and the node when it is active. */
   kind?: ColorKind;
-  /** Column of the node's centre, in grid units (one unit is one column; fractions are fine). */
+  /** Column of the node's center, in grid units (one unit is one column; fractions are fine). */
   x: number;
-  /** Row of the node's centre, in grid units. */
+  /** Row of the node's center, in grid units. */
   y: number;
   /** Width as a multiple of the standard node width. Default 1. */
   w?: number;
@@ -77,7 +77,7 @@ export interface FlowPos {
 }
 
 export interface RowLayoutOptions {
-  /** Distance between neighbours in grid units. Default 1. */
+  /** Distance between neighbors in grid units. Default 1. */
   gap?: number;
   /** Start a new row after this many nodes. Rows alternate direction, like a snake. */
   wrap?: number;
@@ -208,7 +208,7 @@ const NORMAL: Record<FlowSide, Pt> = {
   left: { x: -1, y: 0 },
 };
 
-export const centreOf = (r: Rect): Pt => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+export const centerOf = (r: Rect): Pt => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 
 /** The side as seen after swapping x and y (a row turned into a column). */
 export function transposeSide(side: FlowSide): FlowSide {
@@ -217,7 +217,7 @@ export function transposeSide(side: FlowSide): FlowSide {
 
 /** Middle of a side of a box, moved along the side by `offset`. */
 export function sidePoint(r: Rect, side: FlowSide, offset = 0): Pt {
-  const c = centreOf(r);
+  const c = centerOf(r);
   switch (side) {
     case 'top':
       return { x: c.x + offset, y: r.y };
@@ -232,8 +232,8 @@ export function sidePoint(r: Rect, side: FlowSide, offset = 0): Pt {
 
 /** The pair of sides that face each other for an edge from box a to box b. */
 export function autoSides(a: Rect, b: Rect): [FlowSide, FlowSide] {
-  const ca = centreOf(a);
-  const cb = centreOf(b);
+  const ca = centerOf(a);
+  const cb = centerOf(b);
   const dx = cb.x - ca.x;
   const dy = cb.y - ca.y;
   const gapX = Math.abs(dx) - (a.w + b.w) / 2;
@@ -357,9 +357,9 @@ function cubic(a: Pt, c1: Pt, c2: Pt, b: Pt, t: number): Pt {
   };
 }
 
-/** Where the ray from the centre of a box towards a point leaves the box. */
+/** Where the ray from the center of a box towards a point leaves the box. */
 export function boundaryToward(r: Rect, target: Pt): Pt {
-  const c = centreOf(r);
+  const c = centerOf(r);
   const dx = target.x - c.x;
   const dy = target.y - c.y;
   if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return { x: c.x, y: r.y };
@@ -376,8 +376,8 @@ export function boundaryToward(r: Rect, target: Pt): Pt {
  * it leaves and enters the boxes where it meets their outlines.
  */
 export function curveRoute(a: Rect, b: Rect, curve: number, p0?: Pt, p1?: Pt): Pt[] {
-  const from = p0 ?? centreOf(a);
-  const to = p1 ?? centreOf(b);
+  const from = p0 ?? centerOf(a);
+  const to = p1 ?? centerOf(b);
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const d = Math.hypot(dx, dy) || 1;

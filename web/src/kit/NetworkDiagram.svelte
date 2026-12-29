@@ -11,7 +11,7 @@
   The picture is a function of the props: a Scene animates a forward pass by
   moving `flow.t` from 0 to 1 and handing over one more layer of `activations`,
   and a backward pass with `flow.direction: 'backward'` (kind "grad").
-  Edges take the colour of the weight's sign and the width of its size. Hover a
+  Edges take the color of the weight's sign and the width of its size. Hover a
   node for its value and bias, an edge for its weight. With focus on a node the
   arrow keys move between nodes and Enter selects.
 -->
@@ -335,7 +335,7 @@
       const dx = e.x2 - e.x1;
       const dy = e.y2 - e.y1;
       const len = Math.hypot(dx, dy) || 1;
-      // The pulse runs between the rims of the two nodes, not between their centres.
+      // The pulse runs between the rims of the two nodes, not between their centers.
       const k0 = r / len;
       const k1 = 1 - r / len;
       const at = (t: number) => {
@@ -562,7 +562,7 @@
     };
   });
 
-  /** Keeps a centred label inside the drawing. */
+  /** Keeps a centerd label inside the drawing. */
   const clampLabel = (x: number, chars: number) =>
     clamp(x, (chars * CH) / 2 + 2, Math.max((chars * CH) / 2 + 2, W - (chars * CH) / 2 - 2));
 </script>
@@ -595,7 +595,7 @@
       <g class="pulses" stroke={kindVar(flowKind)} fill={kindVar(flowKind)} stroke-linecap="round">
         {#each pulses as p (p.key)}
           <g opacity={p.opacity}>
-            <!-- A casing in the surface colour lifts the pulse off the edge it rides on. -->
+            <!-- A casing in the surface color lifts the pulse off the edge it rides on. -->
             <line
               x1={p.x1}
               y1={p.y1}

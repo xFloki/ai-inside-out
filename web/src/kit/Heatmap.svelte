@@ -37,7 +37,7 @@
   const toGamma = (c: number) =>
     c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
 
-  /** Reads a computed colour ("rgb(1, 2, 3)" or "color(srgb 0.1 0.2 0.3)") as OKLab. */
+  /** Reads a computed color ("rgb(1, 2, 3)" or "color(srgb 0.1 0.2 0.3)") as OKLab. */
   function parseOklab(css: string): Triple | null {
     const parts = css.match(/-?\d*\.?\d+(?:e-?\d+)?/g);
     if (!parts || parts.length < 3) return null;
@@ -68,13 +68,13 @@
 
   /**
    * The same ramp as `kindMix`, as bytes for the canvas: 101 steps from the
-   * surface to the colour, mixed in OKLab like the CSS.
+   * surface to the color, mixed in OKLab like the CSS.
    */
-  function ramp(surface: Triple, colour: Triple): Uint8ClampedArray {
+  function ramp(surface: Triple, color: Triple): Uint8ClampedArray {
     const out = new Uint8ClampedArray(101 * 3);
     for (let i = 0; i <= 100; i++) {
       const t = i / 100;
-      const mixed = surface.map((s, k) => s + (colour[k] - s) * t) as Triple;
+      const mixed = surface.map((s, k) => s + (color[k] - s) * t) as Triple;
       out.set(oklabToBytes(mixed), i * 3);
     }
     return out;
@@ -82,10 +82,10 @@
 
   /**
    * Strength above which a cell is closer in lightness to the text than to the
-   * surface, so its number must be printed in the surface colour instead.
+   * surface, so its number must be printed in the surface color instead.
    */
-  function flipPoint(surface: Triple, text: Triple, colour: Triple): number {
-    const reach = Math.abs(colour[0] - surface[0]);
+  function flipPoint(surface: Triple, text: Triple, color: Triple): number {
+    const reach = Math.abs(color[0] - surface[0]);
     return reach < 1e-6 ? Infinity : Math.abs(text[0] - surface[0]) / (2 * reach);
   }
 
@@ -141,7 +141,7 @@
     rowTitle?: string;
     /** Names the columns, e.g. "key token". */
     colTitle?: string;
-    /** Show the colour scale under the grid. */
+    /** Show the color scale under the grid. */
     legend?: boolean;
     /** Where the grid sits when it is narrower than its container. */
     align?: 'start' | 'center';
@@ -297,14 +297,14 @@
   const dimming = $derived(highlightRow !== null || highlightCol !== null);
   const lit = (r: number, c: number) => !dimming || r === highlightRow || c === highlightCol;
 
-  /** With thinned labels, the active one is always shown and pushes its neighbours out. */
+  /** With thinned labels, the active one is always shown and pushes its neighbors out. */
   const shows = (i: number, every: number, active: number | undefined) =>
     every <= 1 ||
     (active === undefined
       ? i % every === 0
       : i === active || (i % every === 0 && Math.abs(i - active) >= every));
 
-  // ── Resolved colours: for the canvas, and to keep numbers readable ──
+  // ── Resolved colors: for the canvas, and to keep numbers readable ──
   let probe = $state<HTMLElement | null>(null);
   let theme = $state(0);
   let palette = $state<{
@@ -353,7 +353,7 @@
       : { main: 0.7, neg: 0.8, pos: 0.8 },
   );
 
-  /** Text colour for a number printed on a cell of this strength. */
+  /** Text color for a number printed on a cell of this strength. */
   function ink(s: number): string {
     const at = diverging ? (s < 0 ? flips.neg : flips.pos) : flips.main;
     return Math.abs(s) > at ? 'var(--surface)' : 'var(--text)';
@@ -364,8 +364,8 @@
 
   $effect(() => {
     const node = canvas;
-    const colours = palette;
-    if (!useCanvas || !node || !colours) return;
+    const colors = palette;
+    if (!useCanvas || !node || !colors) return;
     const dpr = window.devicePixelRatio || 1;
     const w = Math.max(1, Math.round(g.gridW * dpr));
     const h = Math.max(1, Math.round(g.gridH * dpr));
@@ -374,8 +374,8 @@
     const ctx = node.getContext('2d');
     if (!ctx) return;
 
-    const up = ramp(colours.surface, diverging ? colours.pos : colours.main);
-    const down = diverging ? ramp(colours.surface, colours.neg) : up;
+    const up = ramp(colors.surface, diverging ? colors.pos : colors.main);
+    const down = diverging ? ramp(colors.surface, colors.neg) : up;
     const image = ctx.createImageData(w, h);
     const px = image.data;
     for (let r = 0; r < rows; r++) {

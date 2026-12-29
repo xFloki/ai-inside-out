@@ -92,7 +92,7 @@
   import { kindVar, type ColorKind } from './kinds';
   import {
     autoSides,
-    centreOf,
+    centerOf,
     crossesRect,
     curveRoute,
     measurePath,
@@ -112,7 +112,7 @@
   interface Props {
     /** Says what is shown, for screen readers. */
     label: string;
-    /** The boxes. `x` and `y` are the column and the row of a node's centre. */
+    /** The boxes. `x` and `y` are the column and the row of a node's center. */
     nodes: readonly FlowNode[];
     /** The arrows, by node id. */
     edges: readonly FlowEdge[];
@@ -245,7 +245,7 @@
 
       // Text first: the tallest node sets the height of all of them, so rows stay level.
       const drafts = nodes.map((node) => {
-        // Even sizes, so centres fall on whole pixels and neighbours line up exactly.
+        // Even sizes, so centers fall on whole pixels and neighbors line up exactly.
         const w = Math.round((base * (node.w ?? 1)) / 2) * 2;
         const shape = node.shape ?? 'box';
         const inset = (shape === 'pill' ? 26 : shape === 'actor' ? 32 : 14) + 10;
@@ -331,7 +331,7 @@
             );
           };
           if (blocked(auto0, auto1)) {
-            const leftHalf = (centreOf(a).x + centreOf(b).x) / 2 <= middleX;
+            const leftHalf = (centerOf(a).x + centerOf(b).x) / 2 <= middleX;
             const detours: FlowSide[] =
               auto0 === 'left' || auto0 === 'right'
                 ? ['top', 'bottom']
@@ -361,7 +361,7 @@
           [edge.to, plan.s1, plan.a],
         ];
         ends.forEach(([id, side, other], end) => {
-          const c = centreOf(other);
+          const c = centerOf(other);
           const list = sides.get(`${id}|${side}`) ?? [];
           list.push({
             index,
@@ -451,7 +451,7 @@
       break;
     }
 
-    // Move everything so the drawing is centred, on whole pixels.
+    // Move everything so the drawing is centerd, on whole pixels.
     const dx = Math.round(PAD + (avail - (bounds.x1 - bounds.x0)) / 2 - bounds.x0);
     const total = height ?? Math.ceil(bounds.y1 - bounds.y0 + 2 * PAD);
     const dy = Math.round(
@@ -672,7 +672,7 @@
       </g>
     {/each}
 
-    <!-- The stretch a message has covered so far, lit in its colour. -->
+    <!-- The stretch a message has covered so far, lit in its color. -->
     {#each live as m (m.key)}
       <path
         d={m.route}

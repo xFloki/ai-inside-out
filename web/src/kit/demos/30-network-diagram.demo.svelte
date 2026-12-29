@@ -3,7 +3,7 @@
     name: 'NetworkDiagram',
     group: 'Data views',
     summary:
-      'A layered network: nodes filled by their value, edges coloured by the sign of the weight, and a pulse that a Scene sends through one gap between layers at a time, forward or backward.',
+      'A layered network: nodes filled by their value, edges colored by the sign of the weight, and a pulse that a Scene sends through one gap between layers at a time, forward or backward.',
     usage: `<NetworkDiagram label="A network with two hidden layers" layers={[2, 4, 3, 1]}
                 layerLabels={['input', 'hidden 1', 'hidden 2', 'output']}
                 weights={W} biases={b}              // W[l][j][i]: node i of layer l → node j of layer l + 1

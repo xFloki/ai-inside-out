@@ -10,8 +10,8 @@
   groups={[{ id: 'animals', label: 'animals', kind: 'vector' }, …]}
   axes={false}                         // embedding maps: a faint grid, no axes
   bind:selected                        // index or null; a click sets it
-  highlight={[selected, ...neighbours]}
-  links={neighbours.map((j) => [selected, j])}
+  highlight={[selected, ...neighbors]}
+  links={neighbors.map((j) => [selected, j])}
   labels="highlight"                   // 'none' | 'hover' | 'highlight' | 'all'
   bind:this={map}                      // map.resetView()
 />
@@ -28,7 +28,7 @@ Put it in a <Piece grid={false}>: the map draws its own grid.`,
   import Scatter, { type ScatterPoint } from '../Scatter.svelte';
 
   // A made-up embedding map: five topics, each a band of related words. Words that are
-  // neighbours in a list land near each other, the way similar words do in a real map.
+  // neighbors in a list land near each other, the way similar words do in a real map.
   const TOPICS: {
     id: string;
     kind: ColorKind;
@@ -114,7 +114,7 @@ Put it in a <Piece grid={false}>: the map draws its own grid.`,
   let map: Scatter | undefined = $state();
 
   /** The K points closest to the selected one on the map. */
-  const neighbours = $derived.by(() => {
+  const neighbors = $derived.by(() => {
     if (selected === null) return [];
     const from = points[selected];
     return points
@@ -124,9 +124,9 @@ Put it in a <Piece grid={false}>: the map draws its own grid.`,
       .slice(0, K)
       .map((n) => n.i);
   });
-  const highlight = $derived(selected === null ? [] : [selected, ...neighbours]);
+  const highlight = $derived(selected === null ? [] : [selected, ...neighbors]);
   const links = $derived(
-    selected === null ? [] : neighbours.map((j): [number, number] => [selected as number, j]),
+    selected === null ? [] : neighbors.map((j): [number, number] => [selected as number, j]),
   );
   const topicOf = (i: number) => TOPICS.find((t) => t.id === points[i].group);
 
@@ -141,7 +141,7 @@ Put it in a <Piece grid={false}>: the map draws its own grid.`,
   id="kit-scatter"
   title="A map of {points.length} word embeddings"
   data="illustrative"
-  prompt="Click a word to link it to its five nearest neighbours. Zoom into a topic with + or a pinch."
+  prompt="Click a word to link it to its five nearest neighbors. Zoom into a topic with + or a pinch."
   source="web/src/kit/demos/21-scatter.demo.svelte"
   grid={false}
   onreset={reset}
@@ -167,8 +167,8 @@ Put it in a <Piece grid={false}>: the map draws its own grid.`,
         hint={String(points[selected].group)}
       />
       <Readout
-        label="nearest neighbours"
-        value={neighbours.map((j) => points[j].label).join(' · ')}
+        label="nearest neighbors"
+        value={neighbors.map((j) => points[j].label).join(' · ')}
       />
     {:else}
       <Readout label="selected" value="nothing" hint="click a point" />

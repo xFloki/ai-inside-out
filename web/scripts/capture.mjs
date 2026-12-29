@@ -465,21 +465,21 @@ async function capturePiece({ context, server, target, pieceId, opts, outDir }) 
       }
       console.log(
         dim(
-          `  GIF at ${step.colors} colours, ${step.fps} fps, ${step.width}px is ${fileSize(gifBytes)}: over ${fileSize(limit)}, trying smaller`,
+          `  GIF at ${step.colors} colors, ${step.fps} fps, ${step.width}px is ${fileSize(gifBytes)}: over ${fileSize(limit)}, trying smaller`,
         ),
       );
     }
     if (!used) {
       fs.rmSync(gif, { force: true });
       throw new Failure(
-        `the GIF of "${pieceId}" is still ${fileSize(gifBytes)} at 64 colours, ${MIN_GIF_FPS} fps and ${MIN_GIF_WIDTH}px; the budget is ${fileSize(limit)}. ` +
+        `the GIF of "${pieceId}" is still ${fileSize(gifBytes)} at 64 colors, ${MIN_GIF_FPS} fps and ${MIN_GIF_WIDTH}px; the budget is ${fileSize(limit)}. ` +
           'Film a shorter part (--from/--to or a lower --max-seconds), or make the scene calmer: fewer things moving at once, no full-screen fades.',
       );
     }
     if (used !== ladder[0]) {
       console.log(
         yellow(
-          `  the GIF was over ${fileSize(limit)} at full quality; reduced to ${used.colors} colours, ${used.fps} fps, ${used.width}px wide`,
+          `  the GIF was over ${fileSize(limit)} at full quality; reduced to ${used.colors} colors, ${used.fps} fps, ${used.width}px wide`,
         ),
       );
     }
@@ -500,7 +500,7 @@ async function capturePiece({ context, server, target, pieceId, opts, outDir }) 
       `  ${green('✔')} ${final.mp4}  ${dim(`${fileSize(fs.statSync(mp4).size)}, ${clip.width}×${clip.height}, ${captureFps} fps, ${mp4Seconds.toFixed(1)} s`)}`,
     );
     console.log(
-      `  ${green('✔')} ${final.gif}  ${dim(`${fileSize(gifBytes)}, ${used.width}px wide, ${used.fps} fps, ${used.colors} colours, last frame held ${opts.hold} s`)}`,
+      `  ${green('✔')} ${final.gif}  ${dim(`${fileSize(gifBytes)}, ${used.width}px wide, ${used.fps} fps, ${used.colors} colors, last frame held ${opts.hold} s`)}`,
     );
     console.log(
       `  ${green('✔')} ${final.png}  ${dim(`${fileSize(fs.statSync(png).size)}, poster at t=${timeOf(posterIndex).toFixed(2)} s`)}`,

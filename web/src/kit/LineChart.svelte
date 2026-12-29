@@ -28,7 +28,7 @@
   export interface LineSeries {
     /** Shown at the line's end, in the legend and in the tooltip. */
     name: string;
-    /** What the line is: picks its colour. */
+    /** What the line is: picks its color. */
     kind: ColorKind;
     /** Sorted by x. `[x, y]` pairs or `{ x, y }` objects. */
     points: readonly (readonly [number, number])[] | readonly { x: number; y: number }[];
@@ -38,7 +38,7 @@
     area?: boolean;
   }
 
-  /** An annotation: a labelled point (with `y`) or a labelled vertical line (without). */
+  /** An annotation: a labeled point (with `y`) or a labeled vertical line (without). */
   export interface LineMarker {
     x: number;
     y?: number;
@@ -66,7 +66,7 @@
   } from './chart/Axes.svelte';
 
   interface Props {
-    /** The lines. A colour means the series' kind, so two series rarely share one. */
+    /** The lines. A color means the series' kind, so two series rarely share one. */
     series: readonly LineSeries[];
     /** What the chart shows, for screen readers. */
     label: string;
@@ -94,7 +94,7 @@
     dimAfterCursor?: boolean;
     /** Pointer position in x units while hovering or dragging (null on leave), for scrubbing. */
     oncursor?: (x: number | null, dragging: boolean) => void;
-    /** Annotations: labelled points, or labelled vertical lines when `y` is left out. */
+    /** Annotations: labeled points, or labeled vertical lines when `y` is left out. */
     markers?: readonly LineMarker[];
     /** Draw a dot on every data point (for short series). */
     showPoints?: boolean;
@@ -823,7 +823,7 @@
     opacity: 0.12;
   }
 
-  /* A 2px ring in the surface colour keeps a dot readable where it sits on a line. */
+  /* A 2px ring in the surface color keeps a dot readable where it sits on a line. */
   .dot {
     stroke: var(--surface);
     stroke-width: 4;

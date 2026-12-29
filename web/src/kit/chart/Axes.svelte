@@ -185,7 +185,7 @@
     xFormat?: (value: number) => string;
     /** How y tick values are printed. */
     yFormat?: (value: number) => string;
-    /** Title of the x axis, centred under it. */
+    /** Title of the x axis, centerd under it. */
     xLabel?: string;
     /** Title of the y axis, set above its top-left corner (never rotated). */
     yLabel?: string;
@@ -219,7 +219,7 @@
   const top = $derived(margin.top);
   const bottom = $derived(Math.max(margin.top, height - margin.bottom));
 
-  /** Half-pixel centres keep 1px lines sharp. */
+  /** Half-pixel centers keep 1px lines sharp. */
   const snap = (v: number) => Math.round(v - 0.5) + 0.5;
 
   const xf = $derived.by(() => {

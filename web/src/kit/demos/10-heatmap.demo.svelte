@@ -23,7 +23,7 @@
 
   const words = ['The', 'cat', 'sat', 'on', 'the', 'mat', 'because', 'it', 'was', 'tired'];
 
-  // Hand-made scores: every token looks at itself and its left neighbour, plus a
+  // Hand-made scores: every token looks at itself and its left neighbor, plus a
   // few links a trained head might learn ("it" → "cat").
   const rng = createRng(7);
   const scores = words.map((_, q) =>

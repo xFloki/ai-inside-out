@@ -21,7 +21,7 @@
 
   Text formatting in `question`, `options`, `explain` and `explanations`:
   `backticks` become inline code. Nothing else is interpreted: $…$ stays as
-  typed, so write maths in words or as code (`w = w - lr * dw`).
+  typed, so write math in words or as code (`w = w - lr * dw`).
 -->
 <script lang="ts">
   import { onMount } from 'svelte';

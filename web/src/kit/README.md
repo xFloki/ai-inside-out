@@ -15,23 +15,23 @@ Read these files before writing a component, and copy their patterns:
   Every prop is declared in an `interface Props` with a one-line doc comment.
 - Imports: `@core/*` for helpers, relative paths between kit files, `@kit` from lessons and demos.
 - No new npm dependencies. D3 modules (`d3-scale`, `d3-shape`, `d3-array`, `d3-interpolate`,
-  `d3-force`) are for maths only; Svelte renders the DOM.
+  `d3-force`) are for math only; Svelte renders the DOM.
 - A view draws exactly what its props say. No `Math.random()` (use `createRng` from
   `@core/rng`), no `Date.now()`, no `setTimeout`/`setInterval` in anything that affects the picture:
   a scene must draw the same frame for the same time value, or capture breaks.
 - Animation of data marks is the caller's job, through a `Timeline` value. CSS transitions are
-  fine for hover and focus feedback (`var(--t-fast)`); a transition on a mark's geometry or colour
+  fine for hover and focus feedback (`var(--t-fast)`); a transition on a mark's geometry or color
   must be switched off under `:global(html.is-capture)`.
 - SVG below about 2,000 marks, Canvas 2D above. Measure the container with `ElementSize` and lay
   out in real pixels, so text never scales with the drawing.
 
 ## Looks
 
-- **Tokens only.** No hex, `rgb()`, `hsl()` or named colours anywhere in a component.
+- **Tokens only.** No hex, `rgb()`, `hsl()` or named colors anywhere in a component.
   - Data: `var(--c-token | --c-vector | --c-attention | --c-param | --c-grad | --c-prob | --c-tool)`,
     plus `--c-neutral`, and `--c-neg` / `--c-pos` for the sign of a value. Components take a
     `kind: ColorKind` prop and resolve it with `kindVar`, `kindMix` (sequential ramp towards the
-    surface) and `signMix` (diverging) from `kinds.ts`. A colour means its kind, never "series 3".
+    surface) and `signMix` (diverging) from `kinds.ts`. A color means its kind, never "series 3".
   - Surface and text: `--surface`, `--surface-raised`, `--surface-sunk`, `--text`, `--text-2`,
     `--text-3`, `--line`, `--line-strong`, `--grid`, `--grid-strong`. They resolve correctly on
     paper and inside an instrument, so a view works in both.
@@ -40,8 +40,8 @@ Read these files before writing a component, and copy their patterns:
 - **Type.** Everything inside an instrument is `var(--font-mono)` with
   `font-variant-numeric: tabular-nums`; sentence text (captions, prompts) is `var(--font-body)`.
   Sentence case. No all-caps labels. Numbers go through `@core/format` (`fmt`, `fmtPct`, …).
-- **Text wears text tokens**, not the series colour: a coloured swatch or mark next to the label
-  carries identity. Identity never rests on colour alone: label directly, or add a `Legend`.
+- **Text wears text tokens**, not the series color: a colored swatch or mark next to the label
+  carries identity. Identity never rests on color alone: label directly, or add a `Legend`.
 - **Marks.** Lines 2px. Markers at least 8px across. A 2px gap (or a 2px `--surface` ring) between
   fills that touch. Bar ends rounded 3–4px. Grid and axes recessive (`--grid`, `--text-3`).
   One axis per chart, never two y-scales.

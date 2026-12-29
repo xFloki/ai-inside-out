@@ -10,7 +10,7 @@
  * the key is the id used in `<Term id="…">` and in the page anchor
  * (kebab-case, standard ML spelling), `short` is one sentence a beginner can
  * read on its own, and `lesson` is the id of the lesson that introduces it.
- * Prose follows the curriculum's British spelling ("generalisation").
+ * Prose follows the curriculum's British spelling ("generalization").
  */
 
 export interface GlossaryEntry {
@@ -138,14 +138,14 @@ const entries = {
       'When a model fits the quirks and noise of its training data so closely that it does worse on data it has not seen.',
     lesson: `${M01}/l03_generalization`,
   },
-  generalisation: {
-    term: 'Generalisation',
+  generalization: {
+    term: 'Generalization',
     short: 'How well a model performs on new data that was not used to train it.',
     lesson: `${M01}/l03_generalization`,
     aka: ['generalization'],
   },
-  regularisation: {
-    term: 'Regularisation',
+  regularization: {
+    term: 'Regularization',
     short:
       'Any technique that discourages a model from fitting noise, such as penalising large weights or using dropout.',
     lesson: `${M01}/l03_generalization`,
@@ -170,7 +170,7 @@ const entries = {
     lesson: `${M01}/l03_generalization`,
   },
 
-  // ── Maths ─────────────────────────────────────────────────
+  // ── Math ─────────────────────────────────────────────────
   vector: {
     term: 'Vector',
     short: 'An ordered list of numbers, which you can picture as a point or an arrow in space.',
@@ -248,7 +248,7 @@ const entries = {
     lesson: `${M03}/l01_tokenization`,
   },
   tokenizer: {
-    term: 'Tokeniser',
+    term: 'Tokenizer',
     short:
       'The program that splits text into tokens and maps each token to its integer id, and back again.',
     lesson: `${M03}/l01_tokenization`,
@@ -263,7 +263,7 @@ const entries = {
   bpe: {
     term: 'BPE',
     short:
-      'Byte-pair encoding: building a tokeniser’s vocabulary by repeatedly merging the most frequent adjacent pair of symbols into a new token.',
+      'Byte-pair encoding: building a tokenizer’s vocabulary by repeatedly merging the most frequent adjacent pair of symbols into a new token.',
     lesson: `${M03}/l01_tokenization`,
     aka: ['byte-pair encoding'],
   },
@@ -355,8 +355,8 @@ const entries = {
     lesson: `${M05}/l03_fine_tuning_lora`,
     aka: ['low-rank adaptation'],
   },
-  quantisation: {
-    term: 'Quantisation',
+  quantization: {
+    term: 'Quantization',
     short:
       'Storing each weight of a model with fewer bits (for example 4 instead of 16), which makes the model smaller and faster at a small cost in accuracy.',
     lesson: `${M05}/l06_efficient_inference`,

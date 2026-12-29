@@ -105,7 +105,7 @@ together at the end, so a failed run leaves nothing half done.
   frame of the scene, not a duplicate, so motion is smooth.
 - **GIF**: every other frame (12 fps), 720 px wide, one palette for the whole film, ordered
   dithering. The budget is 4 MB (`docs/CONVENTIONS.md`). If the GIF is larger, the script retries
-  with 128 then 64 colours, then 10 and 8 fps, then 640 and 560 px, says what it did, and fails
+  with 128 then 64 colors, then 10 and 8 fps, then 640 and 560 px, says what it did, and fails
   if nothing fits. Then shorten the film (`--from`, `--to`, `--max-seconds`) or calm the scene.
 - **PNG**: the frame at 60% of the scene, 1280×720, for `poster=` and link previews.
 

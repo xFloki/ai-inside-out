@@ -59,7 +59,7 @@
   let progress = $state(0);
   /** Becomes true once scroll tracking runs; until then no step is dimmed. */
   let live = $state(false);
-  /** Height of the graphic in px, used to centre it and to place the first card. */
+  /** Height of the graphic in px, used to center it and to place the first card. */
   let graphicHeight = $state(0);
 
   let root = $state<HTMLElement>();

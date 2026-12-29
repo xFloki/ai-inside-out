@@ -8,8 +8,8 @@
       groups={[{ id: 'animal', label: 'animals', kind: 'vector' }, …]}
       axes={false}
       bind:selected
-      highlight={[selected, ...neighbours]}
-      links={neighbours.map((j) => [selected, j])}
+      highlight={[selected, ...neighbors]}
+      links={neighbors.map((j) => [selected, j])}
       labels="highlight"
     />
 
@@ -19,7 +19,7 @@
   "Reset view" to go back. With focus on the map: + and − zoom, arrows pan,
   Shift + arrows walk from point to point, Enter selects, 0 resets.
 
-  Colours are the kit's tokens, read from the canvas element's computed style,
+  Colors are the kit's tokens, read from the canvas element's computed style,
   so the map follows the surface it sits on and the theme.
 -->
 <script module lang="ts">
@@ -33,13 +33,13 @@
     label?: string;
     /** Id of the group it belongs to (see `groups`). */
     group?: string | number;
-    /** Colour of this point; wins over its group's kind. */
+    /** Color of this point; wins over its group's kind. */
     kind?: ColorKind;
     /** Radius in pixels; default depends on how many points are in view. */
     r?: number;
   }
 
-  /** A named group of points and the colour it wears. */
+  /** A named group of points and the color it wears. */
   export interface ScatterGroup {
     id: string | number;
     label: string;
@@ -69,9 +69,9 @@
     points: readonly ScatterPoint[];
     /** What the map shows, for screen readers. */
     label: string;
-    /** Colour of points that have neither a `kind` nor a group. */
+    /** Color of points that have neither a `kind` nor a group. */
     kind?: ColorKind;
-    /** Maps a point's `group` to a colour and a name, and adds a legend. */
+    /** Maps a point's `group` to a color and a name, and adds a legend. */
     groups?: readonly ScatterGroup[];
     /** Height in pixels. The width follows the container. */
     height?: number;
@@ -85,9 +85,9 @@
     zoomable?: boolean;
     /** Index of the selected point, or null. Bindable; a click sets it. */
     selected?: number | null;
-    /** Indices drawn emphasised (with their labels); every other point is dimmed. */
+    /** Indices drawn emphasized (with their labels); every other point is dimmed. */
     highlight?: readonly number[];
-    /** Pairs of indices joined by a thin line, e.g. a point and its nearest neighbours. */
+    /** Pairs of indices joined by a thin line, e.g. a point and its nearest neighbors. */
     links?: readonly (readonly [number, number])[];
     /** Where labels appear: nowhere, in the hover tooltip, also next to highlighted points, or next to every point that has room. */
     labels?: 'none' | 'hover' | 'highlight' | 'all';
@@ -199,7 +199,7 @@
 
   const xDom0 = $derived(xDomain ? [xDomain[0], xDomain[1]] : autoDomain((p) => p.x, plotW, 'x'));
 
-  /** Domains after the aspect rule: "equal" widens one of them around its centre. */
+  /** Domains after the aspect rule: "equal" widens one of them around its center. */
   const domains = $derived.by(() => {
     let [x0, x1] = xDom0;
     let [y0, y1] = yDom0;
@@ -273,7 +273,7 @@
         },
   );
 
-  // ── Points: colours, base positions, spatial index ─────────────────────
+  // ── Points: colors, base positions, spatial index ─────────────────────
   /** Index into KINDS for every point. */
   const kindIndex = $derived.by(() => {
     const byGroup = new Map<string | number, number>();
@@ -365,7 +365,7 @@
     return best;
   }
 
-  // ── Tokens → canvas colours ────────────────────────────────────────────
+  // ── Tokens → canvas colors ────────────────────────────────────────────
   interface Tokens {
     surface: string;
     text: string;
@@ -477,7 +477,7 @@
 
     // 1. Ordinary points.
     if (seen.length <= SPARSE && !dimRest) {
-      // Sparse: in order, each with a ring of the surface colour so neighbours stay apart.
+      // Sparse: in order, each with a ring of the surface color so neighbors stay apart.
       for (const i of seen) {
         if (emphasis.has(i)) continue;
         const r = radius(i);
@@ -491,7 +491,7 @@
         ctx.fill();
       }
     } else {
-      // Dense or dimmed: one path per colour, in a few slices of the data so that no colour
+      // Dense or dimmed: one path per color, in a few slices of the data so that no color
       // ends up on top of all the others.
       ctx.globalAlpha = dimRest ? 0.4 : 0.85;
       const slices = clamp(Math.ceil(seen.length / 2500), 1, 12);
@@ -517,7 +517,7 @@
       ctx.globalAlpha = 1;
     }
 
-    // 2. Links, under the emphasised points they join.
+    // 2. Links, under the emphasized points they join.
     if (links?.length) {
       ctx.beginPath();
       for (const [a, b] of links) {
@@ -532,11 +532,11 @@
       ctx.stroke();
     }
 
-    // 3. Emphasised points, the selected one last.
-    const emphasised = [...emphasis].filter((i) => i !== chosen);
-    if (chosen !== null) emphasised.push(chosen);
+    // 3. Emphasized points, the selected one last.
+    const emphasized = [...emphasis].filter((i) => i !== chosen);
+    if (chosen !== null) emphasized.push(chosen);
     const big = (i: number) => Math.max(4.5, radius(i) + 1);
-    for (const i of emphasised) {
+    for (const i of emphasized) {
       const r = big(i);
       ctx.beginPath();
       ctx.arc(sx[i], sy[i], r + 2, 0, TAU);
@@ -555,7 +555,7 @@
       ctx.stroke();
     }
 
-    // 4. Labels: emphasised points first, then (labels="all") whoever still has room.
+    // 4. Labels: emphasized points first, then (labels="all") whoever still has room.
     if (labels !== 'none') {
       ctx.font = t.font;
       ctx.textBaseline = 'middle';
@@ -692,15 +692,15 @@
 
       // Labels stay out from under the zoom buttons.
       if (zoomable) take(R - (zoomed ? 172 : 72), T, R, T + 44);
-      // Emphasised dots are obstacles for every label.
-      for (const i of emphasised) {
+      // Emphasized dots are obstacles for every label.
+      for (const i of emphasized) {
         const r = big(i) + 2;
         take(sx[i] - r, sy[i] - r, sx[i] + r, sy[i] + r);
       }
       const inView = (i: number) => sx[i] >= L && sx[i] <= R && sy[i] >= T && sy[i] <= B;
       if (chosen !== null && inView(chosen)) place(chosen, big(chosen) + 3, true, true);
       if (labels === 'highlight' || labels === 'all') {
-        for (const i of emphasised) if (i !== chosen && inView(i)) place(i, big(i), true, true);
+        for (const i of emphasized) if (i !== chosen && inView(i)) place(i, big(i), true, true);
       }
       if (labels === 'all') {
         ctx.globalAlpha = dimRest ? 0.45 : 1;
@@ -828,7 +828,7 @@
   const onScreen = (p: { x: number; y: number }) =>
     p.x >= plotLeft && p.x <= plotRight && p.y >= plotTop && p.y <= plotBottom;
 
-  /** The buttons and keys zoom on the selected point while it is in view, else on the centre. */
+  /** The buttons and keys zoom on the selected point while it is in view, else on the center. */
   function zoomStep(factor: number) {
     const at = selected !== null && selected < points.length ? screenOf(selected) : null;
     if (at && onScreen(at)) zoomAt(at.x, at.y, factor);

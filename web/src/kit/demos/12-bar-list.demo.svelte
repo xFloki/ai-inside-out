@@ -3,7 +3,7 @@
     name: 'BarList',
     group: 'Data views',
     summary:
-      'Horizontal labelled bars: next-token probabilities, similarity scores, feature importances. Sorts, folds the tail into one row, and can draw a ghost of earlier values for before and after.',
+      'Horizontal labeled bars: next-token probabilities, similarity scores, feature importances. Sorts, folds the tail into one row, and can draw a ghost of earlier values for before and after.',
     usage: `<BarList label="Next-token probabilities" max={1} sorted limit={8} showWhitespace
          items={vocab.map((token, i) => ({ label: token, value: probs[i] }))}
          compare={probsAtT1} compareLabel="T = 1" bind:selected />`,

@@ -3,7 +3,7 @@
     name: 'TokenStrip',
     group: 'Data views',
     summary:
-      'A sequence of tokens as chips that wrap like text. Outlined chips show a tokenisation; with weights the chips fill up and the strip becomes an attention readout.',
+      'A sequence of tokens as chips that wrap like text. Outlined chips show a tokenization; with weights the chips fill up and the strip becomes an attention readout.',
     usage: `<TokenStrip label="Tokens of the prompt" tokens={[{ text: ' cat', id: 3797 }, …]} showIds />
 
 <TokenStrip label="What the selected token attends to" tokens={tokens} weights={attention[selected]}
