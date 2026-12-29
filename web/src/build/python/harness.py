@@ -110,7 +110,8 @@ def statements(tree):
 class Recorder:
     """Follows the code line by line. A line's result is only known once the next event arrives."""
 
-    def __init__(self, filename, tree, record):
+    def __init__(self, filename, tree, record, limit=MAX_LINES):
+        self.limit = limit
         self.filename = filename
         self.lines = statements(tree) if tree else {}
         self.record = record
@@ -126,7 +127,7 @@ class Recorder:
         if event == "line":
             self.count += 1
             self.last = (frame.f_code.co_filename, frame.f_lineno, frame.f_locals)
-            if self.count > MAX_LINES:
+            if self.count > self.limit:
                 raise TooLong
         if self.record and self.tells_something(frame, event):
             self.close(frame, event, arg)
@@ -248,6 +249,8 @@ def run(request):
     """
     `pieces`: [[step, code], ...], the last one being the step on screen.
     `data`: names given to the code, such as xs and ys.
+    `given`: ready-made functions the code may call. Their lines are neither shown nor counted.
+    `limit`: how many lines a program may run, if the usual number is too few.
     `calls`: expressions to evaluate afterwards, such as "predict(1, 1, 0)".
     `watch`: an expression whose lines are recorded, for "Watch it run".
     `spy`: functions whose arguments are recorded while `watch` runs.
@@ -259,12 +262,14 @@ def run(request):
     printed = io.StringIO()
     result = {"ok": False, "error": None, "calls": {}, "frames": [], "cut": False, "spied": []}
     last = pieces[-1][0]
+    limit = request.get("limit", MAX_LINES)
     recorder = Recorder(name_of(last), None, False)
     try:
         with contextlib.redirect_stdout(printed):
+            exec(compile(request.get("given", ""), "given", "exec"), names)
             for step, code in pieces:
                 tree = ast.parse(code, name_of(step))
-                recorder = Recorder(name_of(last), tree, step == last)
+                recorder = Recorder(name_of(last), tree, step == last, limit)
                 sys.settrace(recorder.trace)
                 try:
                     exec(compile(tree, name_of(step), "exec"), names)
@@ -280,7 +285,7 @@ def run(request):
         result["error"] = explain(error, source_of, recorder)
     if result["error"] is None:
         for call in request.get("calls", []):
-            guard = Recorder("", None, False)
+            guard = Recorder("", None, False, limit)
             sys.settrace(guard.trace)
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
@@ -309,7 +314,7 @@ def watch(request, names, tree, last, result):
         if callable(names.get(name)):
             originals[name] = names[name]
             names[name] = spy(name, names[name])
-    recorder = Recorder(name_of(last), tree, True)
+    recorder = Recorder(name_of(last), tree, True, request.get("limit", MAX_LINES))
     result["recorder"] = recorder
     sys.settrace(recorder.trace)
     try:
@@ -336,7 +341,7 @@ def draw(request):
         for key, (function, rows) in request["ask"].items():
             if not callable(names.get(function)):
                 continue
-            guard = Recorder("", None, False)
+            guard = Recorder("", None, False, request.get("limit", MAX_LINES))
             sys.settrace(guard.trace)
             try:
                 out[key] = [plain(names[function](*row)) for row in rows]

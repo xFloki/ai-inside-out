@@ -68,6 +68,7 @@
       string,
     ][],
     data: step.data,
+    given: exercise.given,
   });
 
   // ── The teacher ──
