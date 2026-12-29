@@ -188,9 +188,7 @@
     font-family: var(--font-mono);
     font-size: var(--fs-00);
     font-weight: 400;
-    letter-spacing: 0.04em;
     text-align: left;
-    text-transform: uppercase;
   }
   td {
     padding: var(--sp-2);
@@ -221,10 +219,11 @@
     font-family: var(--font-mono);
     color: var(--c-prob);
   }
-  .wrong,
+  .wrong {
+    font-weight: 700;
+  }
   .wrong .mark {
     color: var(--c-grad);
-    font-weight: 700;
   }
   .sr {
     position: absolute;

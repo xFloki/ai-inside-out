@@ -10,6 +10,8 @@ status: draft
 updated: 2026-12-29
 ---
 
+import { CodeFromRepo, Exercise, Term } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
 import FitExplorer from '@lessons/m01_learning_from_data/l03_generalization/FitExplorer.svelte';
 
 A model that scores perfectly on the data it studied can be useless on anything new. How do you tell which kind you have before it matters?
@@ -22,9 +24,9 @@ A model is judged by its error on data it has not seen, so you hold data back an
 
 ## Intuition
 
-The piece above has 45 points. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a **training set** the model fits, a **validation set** it never fits, and a test set that stays in a drawer until the end.
+The piece above has 45 points. Each is a noisy measurement of one curve, $y = \sin(\pi x)$, with noise of standard deviation 0.25. The points are dealt into three sets of 15: a <Term id="training-set">training set</Term> the model fits, a <Term id="validation-set">validation set</Term> it never fits, and a test set that stays in a drawer until the end.
 
-The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the mean squared error on both sets:
+The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14 has 15 weights, one for each training point. Fit four of them and measure the <Term id="mse">mean squared error</Term> on both sets:
 
 | Degree | Weights | Training error | Validation error |
 | ------ | ------- | -------------- | ---------------- |
@@ -33,13 +35,13 @@ The model is a polynomial. Degree 1 is a straight line with 2 weights. Degree 14
 | 9      | 10      | 0.039          | 0.075            |
 | 14     | 15      | 0.000          | 625              |
 
-The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly and is off by about 25 units, the square root of 625, on points it has not seen. It spent its freedom on reproducing the noise. That is **overfitting**.
+The line is wrong on both sets, and about equally. It cannot bend, so it misses the pattern. That is **underfitting**. Degree 14 passes through every training point exactly and is off by about 25 units, the square root of 625, on points it has not seen. It spent its freedom on reproducing the noise. That is <Term id="overfitting">overfitting</Term>.
 
 Read down the two columns. The training error only falls, because a higher degree can always copy what a lower one does. The validation error falls and then rises. Nothing in the training column warns you: the gap between the two columns is the only signal you get.
 
 ## Inside
 
-**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The **test set** is used once, to report how good the chosen model is.
+**Three sets, three jobs.** The training set fits the weights. The validation set chooses between models: here the degree and the regularization strength, which are called hyperparameters because you set them and the fit does not. The <Term id="test-set">test set</Term> is used once, to report how good the chosen model is.
 
 The third set is not a formality. Choosing the best of 150 candidates on 15 validation points picks a model that is good and also a little lucky on those points. Here the search selects degree 4 with a validation error of 0.045. Its test error is 0.097, about twice as much. The noise alone costs $0.25^2 = 0.0625$ on fresh data, so no model can honestly average 0.045. The validation number was flattered by the selection, and the test number is the one to report.
 
@@ -63,7 +65,7 @@ In words: the error you expect is how wrong the model is on average, plus how mu
 
 The line gives almost the same wrong answer every time. Degree 12 is right on average and far off every single time. The best model is in between, where the sum is smallest. That is the bias-variance tradeoff, and it is the reason the validation curve has the shape of a U.
 
-**Regularization keeps the freedom and charges for using it.** Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive and negative terms cancel to thread the curve through 15 points. Ridge regression adds a penalty on large weights to the loss:
+**<Term id="regularization">Regularization</Term> keeps the freedom and charges for using it.** Look at the weights of the degree 14 fit: the largest is 177,484. Huge positive and negative terms cancel to thread the curve through 15 points. Ridge regression adds a penalty on large weights to the loss:
 
 $$
 \mathcal{L} = \sum_{i=1}^{N} (\hat{y}_i - y_i)^2 + \lambda \sum_{j \ge 1} w_j^2
@@ -86,29 +88,38 @@ A penalty of 0.001 gives up a little training error and brings the validation er
 
 `polyfit.py` is the whole experiment. A polynomial is a linear model on the powers of $x$, so the features are one column per power.
 
-{/* code: polyfit.py features */}
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l03_generalization/polyfit.py"
+  region="features"
+/>
 
 The fit. Look at how the penalty is written: as extra rows that ask each weight to be zero. One least-squares solver then handles every degree and every $\lambda$.
 
-{/* code: polyfit.py fit */}
+<CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="fit" />
 
 The validation curve is a loop over degrees that fits on one set and measures on two.
 
-{/* code: polyfit.py errors */}
+<CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="errors" />
 
 Model selection. The test set appears in exactly one line, after the choice is made.
 
-{/* code: polyfit.py select */}
+<CodeFromRepo file="lessons/m01_learning_from_data/l03_generalization/polyfit.py" region="select" />
 
 `bias_variance.py` repeats the experiment 200 times and measures the two kinds of error directly.
 
-{/* code: bias_variance.py decompose */}
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l03_generalization/bias_variance.py"
+  region="decompose"
+/>
 
 ### With real libraries
 
 scikit-learn chains the same two steps. `Ridge(alpha=...)` is the $\lambda$ above.
 
-{/* code: with_sklearn.py sklearn */}
+<CodeFromRepo
+  file="lessons/m01_learning_from_data/l03_generalization/with_sklearn.py"
+  region="sklearn"
+/>
 
 At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to three decimals.
 
@@ -122,33 +133,63 @@ At degree 9 with $\lambda = 0.001$, the 10 weights of both versions agree to thr
 
 ## Check yourself
 
-<details>
-<summary>1. In the first piece, set the degree to 14 and move the regularization from 0 up to its maximum. What happens to the validation error along the way, and which failure do you see at each end?</summary>
+<Exercise title="Sweep the penalty" difficulty="warm-up">
+  In the first piece, set the degree to 14 and move the regularization from 0 up to its maximum. What happens to the validation error along the way, and which failure do you see at each end?
 
-It drops from 625 to about 0.05 near $\lambda = 0.001$ and then climbs again to 0.41 at $\lambda = 100$. At the left end the model overfits: training error 0, weights in the hundreds of thousands. At the right end it underfits: the curve is almost flat and the training error is 0.30.
+  <Fragment slot="solution">
+    It drops from 625 to about 0.05 near a penalty of 0.001 and then climbs again to 0.41 at 100. At the left end the model overfits: training error 0, weights in the hundreds of thousands. At the right end it underfits: the curve is almost flat and the training error is 0.30.
+  </Fragment>
+</Exercise>
 
-</details>
+<Quiz
+  client:visible
+  id="gen-diagnose"
+  question="A model has a training error of 0.02 and a validation error of 0.90. What is the problem, and what do you try?"
+  options={[
+    'Underfitting: use a more flexible model',
+    'Overfitting: use a simpler model, a stronger penalty or more training data',
+    'Neither: a gap like this means the validation set is broken',
+  ]}
+  answer={1}
+  explain="A large gap between the two errors is the signature of overfitting. Underfitting looks different: both errors high and close together, such as 0.45 and 0.47, and more data does not help it."
+  explanations={[
+    'The model already fits its training data almost perfectly. More flexibility would widen the gap.',
+    '',
+    'It is the normal result of too much freedom. Degree 14 on this page has a gap far larger than this.',
+  ]}
+/>
 
-<details>
-<summary>2. One model has a training error of 0.02 and a validation error of 0.90. Another has 0.45 and 0.47. Which problem does each have, and what would you try?</summary>
+<Quiz
+  client:visible
+  id="gen-agree-but-wrong"
+  question="In the second piece, at degree 1 the eight curves lie almost on top of each other, yet the expected error is high. Why?"
+  options={['High variance', 'High bias', 'Too much noise in the data']}
+  answer={1}
+  explain="Agreement is low variance, not correctness. All eight lines miss the curve in the same way: the bias is 0.213 of the 0.283. Turn on the hidden pattern to see how far the average line is from it."
+  explanations={[
+    'Variance is how much the fits differ from each other, and these barely differ: 0.008.',
+    '',
+    'The noise is the same for every degree, 0.0625, and degree 3 does well with it.',
+  ]}
+/>
 
-The first overfits: the gap is large. Use a simpler model, a stronger penalty or more training data. The second underfits: both errors are high and close together, so the model cannot represent the pattern. Use a more flexible model or better features. More data will not help the second one.
-
-</details>
-
-<details>
-<summary>3. In the second piece, at degree 1 the eight curves are almost on top of each other, yet the expected error is high. Why?</summary>
-
-Agreement is low variance, not correctness. All eight lines miss the curve in the same way, so the bias is high: 0.213 of the 0.283. Turn on the hidden pattern to see how far the average line is from it.
-
-</details>
-
-<details>
-<summary>4. A colleague tries 50 settings, reports the best test error of the 50 and calls it the model's accuracy. What is wrong, and how large can the effect be?</summary>
-
-The test set was used to choose, so the reported number is the best of 50 noisy measurements and is too optimistic. On this page, selecting on 15 points made 0.097 look like 0.045. The fix is to choose on a validation set and measure on the test set once.
-
-</details>
+<Quiz
+  client:visible
+  id="gen-best-of-50"
+  question="A colleague tries 50 settings, reports the best test error of the 50 and calls it the accuracy of the model. What is wrong?"
+  options={[
+    'Nothing: the model never trained on the test set',
+    'The number is too optimistic: the test set was used to choose',
+    'They should have tried more than 50 settings',
+  ]}
+  answer={1}
+  explain="The reported number is the best of 50 noisy measurements. On this page, selecting on 15 points made 0.097 look like 0.045. Choose on a validation set and measure on the test set once."
+  explanations={[
+    'Fitting weights is not the only way to use data. Choosing between models with it is training too, one level up.',
+    '',
+    'More settings make it worse: the best of 500 lucky draws is luckier than the best of 50.',
+  ]}
+/>
 
 ## Go deeper
 

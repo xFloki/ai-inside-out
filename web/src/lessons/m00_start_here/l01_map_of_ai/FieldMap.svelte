@@ -213,13 +213,21 @@
     border: 0;
     border-radius: var(--r-chip);
     background: transparent;
-    color: var(--ring);
+    color: var(--text);
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     cursor: pointer;
+  }
+  .ring-name::before,
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: var(--sp-2);
+    border-radius: 2px;
+    background: var(--ring);
   }
   .ring-name:hover,
   .ring-name[aria-pressed='true'] {
@@ -257,9 +265,9 @@
     border-radius: 999px;
     background: var(--surface);
     color: var(--text);
-    font-family: var(--font-body);
-    font-size: var(--fs-0);
-    line-height: 1.3;
+    font-family: var(--font-mono);
+    font-size: var(--fs-00);
+    line-height: 1.4;
     cursor: pointer;
   }
   .chip:hover {
@@ -293,12 +301,10 @@
     margin: 0 0 var(--sp-2);
   }
   .eyebrow {
-    --ring: var(--text-2);
-    color: var(--ring);
+    --ring: var(--text-3);
+    color: var(--text-2);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
   .label {
     margin-top: var(--sp-3) !important;
@@ -306,8 +312,6 @@
     color: var(--text-3);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
   .quiet,
   .loading {

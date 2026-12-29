@@ -107,12 +107,7 @@
                 y1={laneY(ring)}
                 y2={laneY(ring)}
               />
-              <text
-                class="lane-label"
-                x={P.left + 2}
-                y={laneY(ring) - 7}
-                fill={kindVar(RING_KIND[ring])}
-              >
+              <text class="lane-label" x={P.left + 2} y={laneY(ring) - 7}>
                 {RING_SHORT[ring]}
               </text>
             {/each}
@@ -219,9 +214,9 @@
     stroke-width: 1;
   }
   .lane-label {
+    fill: var(--text-2);
     font-family: var(--font-mono);
     font-size: 10px;
-    opacity: 0.85;
   }
   .tick-mark {
     stroke: var(--text-3);
@@ -278,10 +273,17 @@
     font-weight: 700;
   }
   .tag {
-    color: var(--ring);
+    color: var(--text-2);
     font-size: var(--fs-00);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  }
+  .tag::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: var(--sp-1);
+    border-radius: 50%;
+    background: var(--ring);
   }
   .card h4 {
     margin: 0 0 var(--sp-2);
