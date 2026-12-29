@@ -94,6 +94,8 @@ Only the newest token goes through the network. Its query is compared with all s
 
 Nothing about the result changes, so every serious model does this. The first call, which reads the whole prompt, is called prefill.
 
+One limit: the text has to fit in the context window. <LessonLink id="m04_transformer/l05_build_a_gpt">The GPT you built</LessonLink> drops its oldest token when the window is full. Then every position shifts, and the whole cache has to be computed again.
+
 <Fragment slot="visual">
   <CodeFromRepo
     file="lessons/m04_transformer/l07_modern_variants/kv_cache.py"
@@ -104,7 +106,11 @@ Nothing about the result changes, so every serious model does this. The first ca
 <WalkStep title="Grouped-query attention: share keys and values">
 With $H$ heads, <Term id="attention">multi-head attention</Term> stores $H$ keys and $H$ values per token. Grouped-query attention gives several query heads one common key head and value head. Eight queries per key makes the cache eight times smaller. With one key head for everybody it is called multi-query, which saves the most and tends to cost some quality.
 
-In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what goes in the cache. After that, `repeat` lends each of them to several query heads.
+In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what goes in the cache. After that, `repeat` lends each of them to several query heads. The bill for the whole cache:
+
+**2 × key heads × head size × layers × tokens × bytes per number**
+
+The 2 is there because a key and a value are stored.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 122" caption="Top: the query heads. Bottom: what the cache stores." alt="Multi-head attention: four queries with a key each. Grouped-query: four queries share two keys. Multi-query: four queries share one key.">
@@ -135,11 +141,11 @@ In the code above, `W_k` and `W_v` make only `n_kv_head` heads, and that is what
 </Fragment>
 </WalkStep>
 <WalkStep title="Latent attention: store a summary">
-DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores that. Every head rebuilds its own key and value from it when they are needed, with its own matrices.
+DeepSeek's multi-head latent attention squeezes each token into one short vector $\mathbf{c}$ and stores that. Every head has its own matrices that turn it back into a key and a value.
 
-For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Another 64 hold a small separate key for the position, because <LessonLink id="m04_transformer/l03_position">rotary positions</LessonLink> do not survive the squeeze. Plain multi-head attention would need 2 × 128 heads × 128 numbers = 32,768. All of that is per token and per layer, so the whole bill is:
+For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 numbers for the summary. Another 64 hold a small separate key for the position. <LessonLink id="m04_transformer/l03_position">Rotating</LessonLink> the rebuilt keys would work too, but then every old key would have to be rebuilt for every new token.
 
-**2 × key heads × head size × layers × tokens × bytes per number**
+In the bill, these 576 numbers take the place of 2 × 128 key heads × 128 = 32,768. Layers, tokens and bytes stay the same.
 
 <Fragment slot="visual">
   <Formula
@@ -152,7 +158,7 @@ For DeepSeek-V3, [the report](https://arxiv.org/abs/2412.19437) gives 512 number
 </Fragment>
 </WalkStep>
 <WalkStep title="Mixture of experts: many MLPs, few at work">
-This one changes the MLP, not the attention. Instead of one large MLP there are many small ones, and a router picks a few for every token. The model can own a huge number of <Term id="parameter">parameters</Term> and use a small part of them at a time. DeepSeek-V3 has 671 billion and uses 37 billion per token.
+This one changes the MLP, not the attention. Instead of one large MLP there are many small ones, called experts, and a router picks a few for every token. The model can own a huge number of <Term id="parameter">parameters</Term> and use a small part of them at a time. DeepSeek-V3 has 671 billion and uses 37 billion per token.
 
 <Fragment slot="visual">
   <CodeFromRepo

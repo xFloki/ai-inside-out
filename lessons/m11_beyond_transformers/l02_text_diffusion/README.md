@@ -9,15 +9,15 @@ from left to right. Both speak a toy language of 305 sentences, so "correct" can
 
 ## What is here
 
-| File | What it does |
-| --- | --- |
-| `sentences.py` | The toy language: every correct sentence, and characters to ids. |
-| `model.py` | One transformer; a flag decides whether it may look ahead. |
-| `diffusion.py` | The training loss and the sampler. Start here. |
-| `train.py` | Trains both models (about 6 minutes each on 2 CPU cores). |
-| `schedules.py` | Two sampler choices, measured: how much to write per round, and where. |
-| `with_transformers.py` | The training loss with a BERT from Hugging Face Transformers. |
-| `export.py` | Writes `runs.json`, `quality.json` and `reference.json`. |
+| File                     | What it does                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `sentences.py`           | The toy language: every correct sentence, and characters to ids.                       |
+| `model.py`               | One transformer; a flag decides whether it may look ahead.                             |
+| `diffusion.py`           | The training loss and the sampler. Start here.                                         |
+| `train.py`               | Trains both models (about 6 minutes each on 2 CPU cores).                              |
+| `schedules.py`           | Two sampler choices, measured: how much to write per round, and where.                 |
+| `with_transformers.py`   | The training loss with a BERT from Hugging Face Transformers.                          |
+| `export.py`              | Writes `runs.json`, `quality.json` and `reference.json`.                               |
 | `test_text_diffusion.py` | What each round writes, gaps that agree with their context, more rounds against fewer. |
 
 ## Run it
@@ -75,7 +75,8 @@ In the output above, 8 rounds are not enough for the first sentence.
 ("one troll guards the exit."), and the 1,000 lines hold about 20 different correct sentences. The
 left-to-right twin writes more than 280 different ones. Keeping the surest guesses is what does it:
 if the same model writes at random places instead, it reaches 232 different sentences, and only 56%
-of its lines are correct. `schedules.py` prints both.
+of its lines are correct. `schedules.py` runs both. It draws
+another 1,000 lines, so for surest first it prints 97% correct and 96% in one pattern.
 
 On this tiny language diffusion does not win. What it adds is the choice of speed, and the
 ability to fill a gap from both sides.

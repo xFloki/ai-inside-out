@@ -123,7 +123,7 @@
       {:else if canvas.includes(MASK)}
         {canvas.filter((id) => id === MASK).length} characters to go
       {:else}
-        Done. Press Fill again for another answer.
+        Done. Press Fill again: is the answer always different?
       {/if}
     </p>
   </div>
