@@ -106,5 +106,5 @@ print("".join(generate(table, list("Fi"), 160, 2)))
     say: 'Your loop does not care which model it gets. Here it runs a tiny one: a table of what followed every two characters in the opening lines of Coriolanus, a play by Shakespeare:',
   },
   limit:
-    'The GPT of this lesson does not run here. It is written in PyTorch, which does not exist for Python in the browser. The lab at the top runs its trained weights in JavaScript, and to train it you need the code on your own computer: see “Train it yourself” below.',
+    'The GPT of this lesson does not run here. It is written in PyTorch, which Python in the browser does not have. The lab at the top runs its trained weights in JavaScript, and to train it you need the code on your own computer: see “Train it yourself” below.',
 };

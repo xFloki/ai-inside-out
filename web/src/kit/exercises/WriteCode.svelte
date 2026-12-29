@@ -17,6 +17,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import type { RunnerState } from '../../build/python/python';
+  import Code from '../../build/Code.svelte';
   import Button from '../Button.svelte';
   import Marks from './Marks.svelte';
   import Shell from './Shell.svelte';
@@ -187,7 +188,7 @@
   <div class="sheet" onfocusin={() => tools?.startPython()}>
     {#if given}
       <p class="lang">Already there</p>
-      <div class="given">{given.trim()}</div>
+      <div class="given"><Code code={given.trim()} /></div>
     {/if}
     <p class="lang">
       <span>Your code, in Python</span>
@@ -215,7 +216,7 @@
 
   {#snippet actions()}
     <Button onclick={run} disabled={busy || !tools}>{busy ? 'Running…' : 'Run'}</Button>
-    {#if !revealed}
+    {#if !revealed && !solved}
       <Button variant="quiet" onclick={hint}>
         {hinted < hints.length ? `Hint ${hinted + 1} of ${hints.length}` : 'Show the answer'}
       </Button>
@@ -225,8 +226,10 @@
     {/if}
     <p class="keys" id="{uid}-keys">
       {#if !python}The first run downloads Python, about 6 MB. Your code stays in your browser.{/if}
-      <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs it (<kbd>⌘</kbd> on a Mac), <kbd>Esc</kbd> then
-      <kbd>Tab</kbd> leaves the editor.
+      <span class="by-key">
+        <kbd>Ctrl</kbd> <kbd>Enter</kbd> runs it (<kbd>⌘</kbd> on a Mac), <kbd>Esc</kbd> then
+        <kbd>Tab</kbd> leaves the editor.
+      </span>
     </p>
   {/snippet}
 
@@ -276,7 +279,7 @@
     {#if revealed}
       <div class="output">
         <p class="output-label">One way to write it</p>
-        <samp>{solution.trim()}</samp>
+        <Code code={solution.trim()} />
       </div>
     {/if}
     {#if limit}<p class="limit">{@render rich(limit)}</p>{/if}
@@ -317,6 +320,21 @@
     overflow-wrap: anywhere;
     color: var(--text-2);
   }
+  /* Code.svelte draws a sheet of its own. Here the frame is already there. */
+  .given :global(pre),
+  .output :global(pre) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+  }
+  .output :global(pre) {
+    margin-top: var(--sp-1);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
   .given + .lang {
     border-top: 1px solid var(--line);
   }
@@ -332,6 +350,11 @@
     margin: 0;
     font-size: var(--fs-0);
     color: var(--text-2);
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .by-key {
+      display: none;
+    }
   }
   .cases {
     display: grid;

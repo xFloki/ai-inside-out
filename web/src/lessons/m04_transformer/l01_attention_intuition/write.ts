@@ -91,7 +91,7 @@ def attention(query, keys, values):
     },
   ],
   right:
-    'A query of zeros matches every key equally, so it gets the average. The stronger the match, the more of one value it takes.',
+    'A query of zeros matches every key equally, so it gets the average. The stronger the match, the more of one value it takes. You did it with lists and loops; the lesson does the same with NumPy matrices, which is shorter and much faster.',
   after: {
     code: `
 questions = {
@@ -106,6 +106,4 @@ for question, query in questions.items():
 `,
     say: 'The hand-made example of this lesson, with your function. The word “it” looks for a living thing, then for a lifeless one, then for something that is not a thing:',
   },
-  limit:
-    'You wrote it with plain lists and loops. The lesson does the same with NumPy matrices, which is shorter and much faster.',
 };

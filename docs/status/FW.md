@@ -82,5 +82,7 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 10:50 Europe/Madri
   `Scatter` work around it.
 - **Private preview.** `node web/scripts/artifact.mjs <folder>` turns the built site into a folder that works from any
   address (relative paths, one script, data packed per module). Used until GitHub Pages is on.
-- No Pyodide yet: Python runs from the repository, not in the page.
+- **Python in lessons (`WriteCode`)** is plain Python. Pyodide has a NumPy build (about 5.5 MB more), which is not
+  loaded; PyTorch has none, so training never runs in a page. Only the eight lessons of the "Open a
+  GPT" route have an exercise: they wait for alejandro's opinion before the rest get one.
 - `aria-live` announcements were checked by reading the region's text, not with a screen reader.

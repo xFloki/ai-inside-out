@@ -79,7 +79,7 @@ worked example.
 | Inside                   | bold-numbered paragraphs, math | A `Walkthrough`. Each `WalkStep` pairs the words with its `Formula` and the code region that does it. |
 | Code                     | listings one under the other   | The loop that ties the steps together, then `Tabs` for "from scratch" and each real library.          |
 | Pitfalls                 | a bullet list                  | `Tiles` with `mark="pitfall"`, each with a `Sketch` that shows the mistake.                           |
-| Check yourself           | quizzes                        | A `Recap` first, then `Quiz`, `Predict`, `OrderSteps`, `FillCode`, `Exercise`.                        |
+| Check yourself           | quizzes                        | A `Recap` first, then `Quiz`, `Predict`, `OrderSteps`, `FillCode`, `WriteCode`, `Exercise`.           |
 | Go deeper                | a list                         | The same.                                                                                             |
 
 Word count stays 900 to 1,800. The patterns do not add text; they move the text next to what it
