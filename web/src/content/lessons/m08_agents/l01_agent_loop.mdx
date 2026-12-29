@@ -6,12 +6,27 @@ order: 1
 block: B06
 level: core
 prerequisites: [m06_working_with_llms/l04_tool_use]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
-import { lessonHref } from '@core/paths';
+import { FillCode } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import AgentTrace from '@lessons/m08_agents/l01_agent_loop/AgentTrace.svelte';
 
@@ -23,11 +38,32 @@ The model never opened a file. It wrote a line of text that asked for one, and a
 
 ## The idea in one sentence
 
-An <Term id="agent">agent</Term> is a model, tools and a loop: the model writes its next action as text, your code carries it out, and the result goes back in, until the model writes a final answer.
+<KeyIdea>
+An <Term id="agent">agent</Term> is a model, tools and a loop: the model <span class="k-prob">writes its next action</span> as text, <span class="k-tool">your code carries it out</span>, and the result goes back in, until the model writes a final answer.
+
+<Fragment slot="visual">
+
+<Pipeline
+  label="The agent loop"
+  steps={[
+    { label: 'Think', note: 'the model writes an action', kind: 'prob' },
+    { label: 'Act', note: 'your code runs the tool', kind: 'tool' },
+    { label: 'Observe', note: 'the result joins the transcript', kind: 'tool' },
+  ]}
+  loop="until the model writes a final answer"
+/>
+
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
+<Spread>
 Take the first run and follow it by hand. The task is: "How many bells were sold in March and April together?" The model has three tools: `list_files`, `read_file` and `calculate`. It has seen none of the files.
+
+Nobody told the model which files to open, or which numbers to add. At every step it decided what to do next from what it had seen so far. That choice is what separates an agent from a script.
+
+<Fragment slot="visual">
 
 | Step | The model writes          | Your code returns                          |
 | ---- | ------------------------- | ------------------------------------------ |
@@ -37,9 +73,10 @@ Take the first run and follow it by hand. The task is: "How many bells were sold
 | 4    | `calculate` with `5 + 10` | `15`                                       |
 | 5    | a final answer: 15 bells  | nothing, the loop is over                  |
 
-Nobody told the model which files to open, or in what order. The prompt told it to use the calculator for sums; which numbers to add was its own choice. At every step it decided what to do next from what it had seen so far. That choice is what separates an agent from a script.
+</Fragment>
+</Spread>
 
-A useful picture is a contractor who keeps a notebook. Before each move they read the notebook from the first page, write down what they intend to do, do it, and write down what happened. The picture is accurate in the part that matters: the notebook is the only memory there is.
+A useful picture is a contractor who keeps a notebook. Before each move they read the notebook from the first page, write down what they intend to do, do it, and write down what happened. The picture holds where it matters: the notebook is the only memory there is.
 
 It stops being accurate in two places. The contractor does the work, while the model only writes the request and your code does the work. And the contractor would notice a wrong sum, while the model has no way to check anything it has not been shown.
 
@@ -59,13 +96,50 @@ When it has everything, it writes `Final Answer:` in place of the action. The pr
 
 ### One turn of the loop
 
-Play the piece and watch the Think, Act and Observe boxes. Each step has three phases.
+Here is step 2 of the first run, phase by phase.
 
-**Think.** The model reads the whole transcript (the system prompt, the task and every step so far) and writes a thought and an action. In step 2 of the first run it writes a reply that ends in `Action Input: {"path": "orders/march.csv"}`. Nothing has happened yet. It is text.
+<Walkthrough label="The three phases of one step">
+<WalkStep title="Think: the model writes text">
+The model reads the whole transcript (the system prompt, the task and every step so far) and writes a thought and an action. Nothing has happened yet.
 
-**Act.** Your code parses that text with three regular expressions, looks the tool up by name and calls it with the arguments. The model is not running during this phase.
+<Fragment slot="visual">
 
-**Observe.** Whatever the tool returned is appended to the transcript as a new message that starts with `Observation:`. If the tool failed, the error message is the observation, so the model can read it and try something else.
+```text
+Thought: The files "april.csv" and
+"march.csv" contain the data about the
+bells sold in April and March. I need
+to read these files to get the data.
+Action: read_file
+Action Input: {"path": "orders/march.csv"}
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Act: your code runs the tool">
+Your code parses that text with three regular expressions, looks the tool up by name and calls it with the arguments. The model is not running during this phase. A reply that does not fit the format raises an error whose message is written for the model, because the loop hands it back.
+
+<Fragment slot="visual">
+
+<CodeFromRepo file="lessons/m08_agents/l01_agent_loop/agent_loop.py" region="parse" />
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Observe: the result joins the transcript">
+Whatever the tool returned is appended to the transcript as a new message that starts with `Observation:`. If the tool failed, the error message is the observation, so the model can read it and try something else.
+
+<Fragment slot="visual">
+
+```text
+Observation: date,product,quantity
+2026-03-02,helmet,2
+2026-03-09,bell,5
+2026-03-17,lock,1
+2026-03-28,helmet,1
+```
+
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 ### Why the model must stop at "Observation:"
 
@@ -89,7 +163,48 @@ No tool ran. The file, its contents and the number are all invented. That is a <
 
 ### The transcript is the memory
 
-The model keeps nothing between calls. Each step sends the system prompt, the task and every thought, action and observation so far. The chart in the piece shows the cost. In the first run the five calls read 406, 464, 597, 716 and 783 tokens. That is 2,966 tokens read to produce an answer of two digits. A long task ends when the <Term id="context-window">context window</Term> is full, which is the subject of the lesson on <a href={lessonHref('m08_agents/l03_memory')}>memory</a>.
+<Spread align="center">
+The model keeps nothing between calls. Each step sends the system prompt, the task and every thought, action and observation so far. In the first run the five calls read 406, 464, 597, 716 and 783 tokens. That is 2,966 tokens read for an answer of two digits. A long task ends when the <Term id="context-window">context window</Term> is full, which is the subject of the lesson on <LessonLink id="m08_agents/l03_memory">memory</LessonLink>.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 146"
+  alt="Five bars, one per step. Each is longer than the last, because each step reads everything before it."
+  caption="Tokens read at each step of the first run."
+>
+  <text x="0" y="20">step 1</text>
+  <g data-draw="fade">
+    <rect class="t-token" x="56" y="4" width="154" height="22" rx="3" />
+    <rect class="s-token thin" x="56" y="4" width="154" height="22" rx="3" />
+    <text x="133" y="19" text-anchor="middle">406</text>
+  </g>
+  <text x="0" y="48">step 2</text>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-token" x="56" y="32" width="176" height="22" rx="3" />
+    <rect class="s-token thin" x="56" y="32" width="176" height="22" rx="3" />
+    <text x="144" y="47" text-anchor="middle">464</text>
+  </g>
+  <text x="0" y="76">step 3</text>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-token" x="56" y="60" width="227" height="22" rx="3" />
+    <rect class="s-token thin" x="56" y="60" width="227" height="22" rx="3" />
+    <text x="169.5" y="75" text-anchor="middle">597</text>
+  </g>
+  <text x="0" y="104">step 4</text>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-token" x="56" y="88" width="272" height="22" rx="3" />
+    <rect class="s-token thin" x="56" y="88" width="272" height="22" rx="3" />
+    <text x="192" y="103" text-anchor="middle">716</text>
+  </g>
+  <text x="0" y="132">step 5</text>
+  <g data-draw="fade" style="--i: 4">
+    <rect class="t-token" x="56" y="116" width="298" height="22" rx="3" />
+    <rect class="s-token thin" x="56" y="116" width="298" height="22" rx="3" />
+    <text x="205" y="131" text-anchor="middle">783</text>
+  </g>
+</Sketch>
+</Fragment>
+</Spread>
 
 ### Two ways out
 
@@ -107,19 +222,40 @@ The model is Qwen3-1.7B, a 1.7-billion-parameter model running on four CPU cores
 | May helmets   | 6           | wrong: it answers for 15 helmets at the old price, and was asked for 2 |
 | Phone number  | 8           | no answer: stopped by the step limit                                   |
 
-The March run is the one to study. Every thought reads well, every tool call succeeds, and the final sentence is confident. The calculator received `2 * 45 + 5 * 8 + 1 * 25 + 1 * 19` and returned 174, which is the right result for the wrong expression. Nothing in the loop compares the answer with the files. A larger model makes fewer of these mistakes. It does not make the loop check them.
+The March run is the one to study. Every thought reads well, every tool call succeeds, and the final sentence is confident. The calculator received `2 * 45 + 5 * 8 + 1 * 25 + 1 * 19` and returned 174, which is the right result for the wrong expression. Nothing in the loop compares the answer with the files.
 
 ## Code
 
-The prompt is a template. The list of tools is filled in from their names and one-line descriptions.
+You have read the parser. The prompt is a template, filled in with the name and description of each tool.
 
 <CodeFromRepo file="lessons/m08_agents/l01_agent_loop/agent_loop.py" region="prompt" />
 
-The parser turns the model's reply into a `Step`. When the reply does not fit the format it raises an error whose message is written for the model, because the loop will hand it back as an observation.
+Write the two lines that make the loop safe and give it a memory, before you read it.
 
-<CodeFromRepo file="lessons/m08_agents/l01_agent_loop/agent_loop.py" region="parse" />
+<FillCode
+  client:visible
+  id="m08-l01-loop-lines"
+  question="Complete the loop: the first gap keeps the model from inventing results, the second lets it see the real one."
+  code={`
+    for _ in range(max_steps):
+        completion = llm.chat(messages, stop=[{{1}}])
+        messages.append(Message.assistant(completion.text))
+        step = parse_step(completion.text)
+        observation = act(step, tools)
+        messages.append(Message.user("Observation: " + {{2}}))
+  `}
+  blanks={[
+    {
+      accept: ['"Observation:"', "'Observation:'"],
+      hint: 'The text the model would write next if nobody stopped it, in quotes.',
+      width: 16,
+    },
+    { accept: ['observation'], hint: 'What your code got back from the tool.', width: 12 },
+  ]}
+  explain="The stop sequence ends the model's turn before it can write an observation, and the last line puts the real one in the transcript."
+/>
 
-The loop is the whole agent. Find the stop sequence, the two exits, and the line where an observation is appended.
+The loop is the whole agent. Find the two exits.
 
 <CodeFromRepo file="lessons/m08_agents/l01_agent_loop/agent_loop.py" region="loop" />
 
@@ -127,7 +263,7 @@ Run `uv run python -m lessons.m08_agents.l01_agent_loop.agent_loop` to see a scr
 
 ### With real libraries
 
-In the lesson on <a href={lessonHref('m06_working_with_llms/l04_tool_use')}><Term id="tool-use">tool use</Term></a> the model asked for tools through structured messages, and the API did the parsing. The loop is the same. As of December 2026, agents built on hosted APIs work this way, and the SDKs can run the loop for you. In Anthropic's Python SDK it is called a tool runner:
+In the lesson on <LessonLink id="m06_working_with_llms/l04_tool_use">tool use</LessonLink> the model asked for tools through structured messages, and the API did the parsing. The loop is the same. As of December 2026, agents built on hosted APIs work this way, and the SDKs can run the loop for you. In Anthropic's Python SDK it is called a tool runner:
 
 ```python
 import anthropic
@@ -164,13 +300,213 @@ There is no parser and no stop sequence, because the API returns each call as da
   evidence. Read the evidence, or have code check it, before anything depends on the answer.
 </Callout>
 
-- **No step limit.** Phone number spent four of its eight calls on the same listing. Nothing else in the loop guarantees that a run ends, so every agent loop needs a limit on steps, and in production a limit on tokens or money as well.
-- **No stop sequence.** Without it the model writes its own observations and then reasons from them, as in the 555-1234 example.
-- **Errors that crash the loop.** A missing file or bad JSON is information the model can use. Return it as an observation, as `act` does, and keep the exception for bugs in your own code.
-- **Using an agent where a script would do.** If the steps are always the same (read two files, add two numbers), write those steps as code and call the model only where judgment is needed. A fixed workflow is cheaper, faster and gives the same result every time. The lesson on agent patterns, later in this module, compares the two.
-- **Giving the loop real power too early.** These tools only read. A tool that sends email or deletes files turns every wrong step into damage. Permissions and human approval are covered in the lesson on <a href={lessonHref('m08_agents/l07_agent_safety')}>agent safety</a>.
+<Tiles>
+<Tile mark="pitfall" title="No step limit">
+Phone number spent four of its eight calls on the same listing. Nothing else in the loop guarantees that a run ends, so every agent loop needs a limit on steps, and in production a limit on tokens or money as well.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="The same listing asked for four times in a row, then the limit.">
+  <g data-draw="fade">
+    <rect class="t-tool" x="10" y="36" width="64" height="34" rx="3" />
+    <rect class="s-tool thin" x="10" y="36" width="64" height="34" rx="3" />
+    <text x="42" y="57" text-anchor="middle">list</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="82" y="36" width="64" height="34" rx="3" />
+    <rect class="s-tool thin" x="82" y="36" width="64" height="34" rx="3" />
+    <text x="114" y="57" text-anchor="middle">list</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="154" y="36" width="64" height="34" rx="3" />
+    <rect class="s-tool thin" x="154" y="36" width="64" height="34" rx="3" />
+    <text x="186" y="57" text-anchor="middle">list</text>
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-tool" x="226" y="36" width="64" height="34" rx="3" />
+    <rect class="s-tool thin" x="226" y="36" width="64" height="34" rx="3" />
+    <text x="258" y="57" text-anchor="middle">list</text>
+  </g>
+  <path class="ink" data-draw="fade" style="--i: 4" d="M306 14V94" />
+  <text x="318" y="57" class="strong" data-draw="fade" style="--i: 4">limit</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="No stop sequence">
+Without it the model writes its own observations and then reasons from them, as in the 555-1234 example.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="Without the stop, the model writes the call and the observation. With it, the observation comes from your code."
+>
+  <g>
+    <rect class="t-prob" x="10" y="8" width="96" height="34" rx="3" />
+    <rect class="s-prob thin" x="10" y="8" width="96" height="34" rx="3" />
+    <text x="58" y="29" text-anchor="middle">action</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-prob" x="110" y="8" width="130" height="34" rx="3" />
+    <rect class="s-prob thin" x="110" y="8" width="130" height="34" rx="3" />
+    <text x="175" y="29" text-anchor="middle">observation</text>
+  </g>
+  <text x="252" y="29" data-draw="fade" style="--i: 1">invented</text>
+  <g>
+    <rect class="t-prob" x="10" y="66" width="96" height="34" rx="3" />
+    <rect class="s-prob thin" x="10" y="66" width="96" height="34" rx="3" />
+    <text x="58" y="87" text-anchor="middle">action</text>
+  </g>
+  <path class="ink" data-draw="fade" style="--i: 2" d="M108 58V108" />
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="112" y="66" width="130" height="34" rx="3" />
+    <rect class="s-tool thin" x="112" y="66" width="130" height="34" rx="3" />
+    <text x="177" y="87" text-anchor="middle">observation</text>
+  </g>
+  <text x="254" y="87" data-draw="fade" style="--i: 2">real</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Errors that crash the loop">
+A missing file or bad JSON is information the model can use. Return it as an observation, as `act` does, and keep the exception for bugs in your own code.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="An error message travels back to the model instead of ending the program."
+>
+  <g>
+    <rect class="t-grad" x="10" y="38" width="110" height="34" rx="3" />
+    <rect class="s-grad thin" x="10" y="38" width="110" height="34" rx="3" />
+    <text x="65" y="59" text-anchor="middle">missing file</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="s-tool thin" d="M120 55L186 55" />
+    <path class="s-tool thin" d="M179.7 52.0L186 55L179.7 58.0" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="188" y="38" width="190" height="34" rx="3" />
+    <rect class="s-tool thin" x="188" y="38" width="190" height="34" rx="3" />
+    <text x="283" y="59" text-anchor="middle">Error: no such file</text>
+  </g>
+  <text x="188" y="92" data-draw="fade" style="--i: 2">the model reads this next</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Using an agent where a script would do">
+If the steps are always the same (read two files, add two numbers), write those steps as code and call the model only where judgment is needed. A fixed workflow is cheaper, faster and gives the same result every time. The lesson on agent patterns, later in this module, compares the two.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="A fixed script is a straight line. An agent asks the model before every move."
+>
+  <text x="0" y="24">script</text>
+  <g>
+    <rect class="ink-2 thin" x="66" y="6" width="60" height="28" rx="3" />
+    <text x="96" y="24" text-anchor="middle">read</text>
+  </g>
+  <g>
+    <path class="ink-2 thin" d="M126 20L150 20" />
+    <path class="ink-2 thin" d="M143.7 17.0L150 20L143.7 23.0" />
+  </g>
+  <g>
+    <rect class="ink-2 thin" x="152" y="6" width="60" height="28" rx="3" />
+    <text x="182" y="24" text-anchor="middle">read</text>
+  </g>
+  <g>
+    <path class="ink-2 thin" d="M212 20L236 20" />
+    <path class="ink-2 thin" d="M229.7 17.0L236 20L229.7 23.0" />
+  </g>
+  <g>
+    <rect class="ink-2 thin" x="238" y="6" width="60" height="28" rx="3" />
+    <text x="268" y="24" text-anchor="middle">add</text>
+  </g>
+  <text x="0" y="86">agent</text>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-prob" x="66" y="68" width="60" height="28" rx="3" />
+    <rect class="s-prob thin" x="66" y="68" width="60" height="28" rx="3" />
+    <text x="96" y="86" text-anchor="middle">?</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="ink-2 thin" d="M126 82L150 82" />
+    <path class="ink-2 thin" d="M143.7 79.0L150 82L143.7 85.0" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="152" y="68" width="60" height="28" rx="3" />
+    <rect class="s-tool thin" x="152" y="68" width="60" height="28" rx="3" />
+    <text x="182" y="86" text-anchor="middle">read</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="ink-2 thin" d="M212 82L236 82" />
+    <path class="ink-2 thin" d="M229.7 79.0L236 82L229.7 85.0" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-prob" x="238" y="68" width="60" height="28" rx="3" />
+    <rect class="s-prob thin" x="238" y="68" width="60" height="28" rx="3" />
+    <text x="268" y="86" text-anchor="middle">?</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="ink-2 thin" d="M298 82L322 82" />
+    <path class="ink-2 thin" d="M315.7 79.0L322 82L315.7 85.0" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="324" y="68" width="60" height="28" rx="3" />
+    <rect class="s-tool thin" x="324" y="68" width="60" height="28" rx="3" />
+    <text x="354" y="86" text-anchor="middle">…</text>
+  </g>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Giving the loop real power too early">
+These tools only read. A tool that sends email or deletes files turns every wrong step into damage. Permissions and human approval are covered in the lesson on <LessonLink id="m08_agents/l07_agent_safety">agent safety</LessonLink>.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="Reading tools are open. Sending and deleting wait behind a person."
+>
+  <g>
+    <rect class="t-prob" x="10" y="38" width="90" height="34" rx="3" />
+    <rect class="s-prob thin" x="10" y="38" width="90" height="34" rx="3" />
+    <text x="55" y="59" text-anchor="middle">agent</text>
+  </g>
+  <g>
+    <path class="s-tool thin" d="M100 48L190 24" />
+    <path class="s-tool thin" d="M183.1 22.7L190 24L184.7 28.6" />
+  </g>
+  <g>
+    <rect class="t-tool" x="192" y="8" width="120" height="32" rx="3" />
+    <rect class="s-tool thin" x="192" y="8" width="120" height="32" rx="3" />
+    <text x="252" y="28" text-anchor="middle">read</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="s-grad thin" d="M100 62L150 80" />
+    <path class="s-grad thin" d="M145.1 75.0L150 80L143.0 80.7" />
+  </g>
+  <path class="ink" data-draw="fade" style="--i: 1" d="M160 60V108" />
+  <text x="152" y="54" text-anchor="middle" class="strong" data-draw="fade" style="--i: 1">a person</text>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-grad thin" d="M168 86L190 86" />
+    <path class="s-grad thin" d="M183.7 83.0L190 86L183.7 89.0" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-grad" x="192" y="70" width="150" height="32" rx="3" />
+    <rect class="s-grad thin" x="192" y="70" width="150" height="32" rx="3" />
+    <text x="267" y="90" text-anchor="middle">send, delete</text>
+  </g>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Say what the model does and what your code does in one step of an agent.
+- Explain why the loop needs a stop sequence and a step limit.
+- Read a transcript and find the step where a run went wrong.
+
+</Recap>
 
 <Quiz
   client:visible

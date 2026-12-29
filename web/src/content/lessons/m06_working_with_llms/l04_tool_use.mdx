@@ -10,7 +10,24 @@ status: reviewed
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import ToolCallFlow from '@lessons/m06_working_with_llms/l04_tool_use/ToolCallFlow.svelte';
 
@@ -22,7 +39,23 @@ Nothing in these conversations ran inside the model. Every lookup happened in or
 
 ## The idea in one sentence
 
-With tool use, the model writes a request for a function as text, your code runs it and sends the result back as text, and the loop repeats until the model answers in words.
+<KeyIdea>
+With tool use, the model <span class="k-prob">writes a request</span> for a function as text, <span class="k-tool">your code runs it</span> and sends the result back as text, and the loop repeats until the model answers in words.
+
+<Fragment slot="visual">
+
+<Pipeline
+  label="One round of tool use"
+  steps={[
+    { label: 'Ask', note: 'the model writes a call', kind: 'prob' },
+    { label: 'Run', note: 'your code calls the function', kind: 'tool' },
+    { label: 'Report', note: 'the result, as text', kind: 'tool' },
+  ]}
+  loop="until the model answers in words"
+/>
+
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
@@ -38,61 +71,188 @@ You send that result back and call the model a second time. Now it writes: "The 
 
 That exchange is <Term id="tool-use">tool use</Term>, also known as function calling. A useful picture is a colleague who cannot leave their desk and passes you notes: "look this up for me". The picture is exact in the part that matters. The model only writes the note. You do the walking, and you can refuse.
 
+<Spread ratio="text" align="center">
 It stops being true in one place. A colleague remembers the first note. The model remembers nothing between calls. The first call read 277 tokens and the second read 338, because the second prompt contains the whole conversation again plus the result.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 116"
+  alt="Two bars. The second prompt is the whole first prompt plus the call and its result."
+>
+  <text x="0" y="14">first call reads</text>
+  <g>
+    <rect class="t-token" x="0" y="22" width="277" height="26" rx="3" />
+    <rect class="s-token thin" x="0" y="22" width="277" height="26" rx="3" />
+    <text x="138.5" y="39" text-anchor="middle">277 tokens</text>
+  </g>
+  <text x="0" y="76">second call reads</text>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-token" x="0" y="84" width="277" height="26" rx="3" />
+    <rect class="s-token thin" x="0" y="84" width="277" height="26" rx="3" />
+    <text x="138.5" y="101" text-anchor="middle">the same 277</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="277" y="84" width="61" height="26" rx="3" />
+    <rect class="s-tool thin" x="277" y="84" width="61" height="26" rx="3" />
+    <text x="307.5" y="101" text-anchor="middle">61 more</text>
+  </g>
+</Sketch>
+</Fragment>
+</Spread>
 
 ## Inside
 
-One round of tool use has six steps. Follow them in the piece with **One call** selected, and keep an eye on the raw text.
+One round of tool use has six steps. The text on the right is from the first conversation.
 
-**1. You describe the tools.** A tool is a name, a description and a JSON Schema for its arguments. The schema of `get_weather` says that `city` is a required string and `unit` is an optional string that must be `celsius` or `fahrenheit`.
+<Walkthrough label="The six steps of one round of tool use">
+<WalkStep title="You describe the tools">
+A tool is a name, a description and a JSON Schema for its arguments. The schema of `get_weather` says that `city` is a required string and `unit` is an optional string that must be `celsius` or `fahrenheit`. Here the description is built from a typed function: its name, its docstring and its types. The body is never shown to the model.
 
-**2. The chat template turns everything into one string.** The model reads text and nothing else. Open the `system` line in the raw text: your instructions come first, then both tool descriptions as JSON between `<tools>` tags, then a short instruction on how to ask for one. Of the 1,164 characters in the first prompt, 29 are the question.
+<Fragment slot="visual">
 
-**3. The model writes a tool call.** This model was trained to ask for a tool by writing a JSON object between `<tool_call>` tags. Those are ordinary tokens, produced one at a time like any other text. Nothing has run yet. Your code finds the tags and gives the reply a stop reason, a short code for why it ended: here `tool_use`.
+<CodeFromRepo file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py" region="schema" />
 
-**4. Your code checks the call and runs it.** The JSON is parsed, the name is looked up, the arguments are compared with the schema, and only then is the function called. Whatever it returns is turned into text. If it fails, the error message is the text.
+</Fragment>
+</WalkStep>
+<WalkStep title="The chat template turns everything into one string">
+The model reads text and nothing else. Your instructions come first, then both tool descriptions as JSON between `<tools>` tags, then a short instruction on how to ask for one. Of the 1,164 characters in the first prompt, 29 are the question.
 
-**5. The result goes back.** In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here only their order, and what each result says, links them. It also puts results in a `user` message, because they come from outside the model.
+<Fragment slot="visual">
 
-**6. You call the model again.** It reads the whole conversation, including the result. If the new reply contains another tool call, you go back to step 4. If it contains none, that reply is the answer and the loop ends.
+```text
+<|im_start|>system
+You are a concise assistant. […]
+<tools>
+{"type": "function", "function":
+  {"name": "get_weather", […]}}
+{"type": "function", "function":
+  {"name": "calculate", […]}}
+</tools>
+[…]
+<|im_start|>user
+What is the weather in Tokyo?<|im_end|>
+<|im_start|>assistant
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="The model writes a tool call">
+This model was trained to ask for a tool by writing a JSON object between `<tool_call>` tags. Those are ordinary tokens, produced one at a time like any other text. Nothing has run yet. Your code finds the tags and gives the reply a stop reason, a short code for why it ended: here `tool_use`.
+
+<Fragment slot="visual">
+
+```text
+<tool_call>
+{"name": "get_weather",
+ "arguments": {"city": "Tokyo"}}
+</tool_call>
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Your code checks the call and runs it">
+The JSON is parsed, the name is looked up, the arguments are compared with the schema, and only then is the function called. Whatever it returns is turned into text. A wrong name, bad arguments or a crash inside the tool becomes an `{"error": …}` result.
+
+<Fragment slot="visual">
+
+<CodeFromRepo file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py" region="execute" />
+
+</Fragment>
+</WalkStep>
+<WalkStep title="The result goes back">
+In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here only their order, and what each result says, links them. It also puts results in a `user` message, because they come from outside the model.
+
+<Fragment slot="visual">
+
+```text
+<|im_start|>user
+<tool_response>
+{"city": "Tokyo", "temperature": 11,
+ "unit": "celsius", "sky": "cloudy"}
+</tool_response><|im_end|>
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="You call the model again">
+It reads the whole conversation, including the result. If the new reply contains another tool call, you go back to step 4. If it contains none, that reply is the answer and the loop ends.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 116"
+  alt="A reply with a tool call goes back to your code. A reply without one goes to the user."
+>
+  <g>
+    <rect class="t-prob" x="10" y="40" width="84" height="34" rx="3" />
+    <rect class="s-prob thin" x="10" y="40" width="84" height="34" rx="3" />
+    <text x="52" y="61" text-anchor="middle">reply</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="s-tool thin" d="M94 50L188 28" />
+    <path class="s-tool thin" d="M181.2 26.5L188 28L182.6 32.4" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-prob thin" d="M94 64L188 88" />
+    <path class="s-prob thin" d="M182.6 83.5L188 88L181.1 89.4" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="190" y="10" width="150" height="34" rx="3" />
+    <rect class="s-tool thin" x="190" y="10" width="150" height="34" rx="3" />
+    <text x="265" y="31" text-anchor="middle">run it, go again</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-prob" x="190" y="74" width="150" height="34" rx="3" />
+    <rect class="s-prob thin" x="190" y="74" width="150" height="34" rx="3" />
+    <text x="265" y="95" text-anchor="middle">show the answer</text>
+  </g>
+  <text x="100" y="28">has a call</text>
+  <text x="92" y="98">has none</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
 
 Each prompt ends with an empty `<think>` block. That is this model's switch for turning its reasoning mode off, and it is one more example of control by plain text.
 
+<Predict
+  client:visible
+  id="m06-l04-tool-error"
+  question="The user asks for the weather in Atlantis. The tool fails, and the error goes back to the model as a result. What does the model do next?"
+  options={[
+    'It invents a temperature',
+    'It explains that the city was not found',
+    'Nothing: the error ends the conversation',
+  ]}
+  answer={1}
+  explain="The error is text in its prompt like any other result, so it can say what went wrong. Pick Tool fails in the piece to read the recorded answer."
+/>
+
 ### The model decides, and it can decide wrong
 
-In this loop tools are offered, not forced. Pick **No tool**: asked for the capital of France, the model answers in 8 tokens and your code runs nothing.
+<Tiles columns={3}>
+  <Tile title="No tool">
+    Asked for the capital of France, the model answers in 8 tokens and your code runs nothing. In
+    this loop tools are offered, not forced.
+  </Tile>
+  <Tile title="Missed call">
+    "How many degrees warmer is Cairo than Oslo right now?" needs two lookups. The model says it
+    cannot know without current weather data, although the tool is described in its own prompt.
+  </Tile>
+  <Tile title="Asked clearly">
+    The same task with the lookups spelled out. The model writes two calls in one reply, reads 31
+    and −4, and answers 35.
+  </Tile>
+</Tiles>
 
-Now pick **Missed call**. The question is "How many degrees warmer is Cairo than Oslo right now?" It needs two lookups. This model, Qwen3-1.7B (1.7 billion parameters, always taking the most likely token), replies that it cannot know without current weather data, although the tool that provides it is described a few lines above in its own prompt.
-
-**Asked clearly** is the same task with the lookups spelled out. The model writes two calls in one reply, reads 31 and −4, and answers 35.
+Pick each one in the piece. The model is Qwen3-1.7B (1.7 billion parameters), always taking the most likely token.
 
 Whether to call a tool is a prediction, like every other token the model writes. Larger models are generally better at it, and none is guaranteed to call a tool every time it should. That is also the full answer to the opening question. The assistant does not check the weather. It asks for it in text, and a program you control does the checking.
 
 ## Code
 
-The whole lesson is four functions in one file. The first builds a tool from a Python function. Look at what ends up in the description: the name, the docstring and the types. The body of the function is never shown to the model.
+You have seen the function that builds a description and the one that runs a call. Between them sits the check on the arguments. It returns the problems it finds as sentences the model can read.
 
-<CodeFromRepo
-  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
-  region="schema"
-  title="A tool from a typed function"
-/>
-
-Arguments written by a model are input from outside your program. This function compares them with the schema and returns the problems it finds, as sentences the model can read.
-
-<CodeFromRepo
-  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
-  region="validate"
-  title="Check the arguments"
-/>
-
-Running one call has three ways to go wrong. A wrong name, bad arguments and a crash inside the tool are all caught: each becomes an `{"error": …}` result.
-
-<CodeFromRepo
-  file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
-  region="execute"
-  title="Run one call, never raise"
-/>
+<CodeFromRepo file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py" region="validate" />
 
 The loop ties them together. The stop reason decides whether to go around again, and `max_turns` stops a model that never finishes.
 
@@ -106,6 +266,8 @@ Run `uv run python -m lessons.m06_working_with_llms.l04_tool_use.tool_use` to se
 
 ### With real libraries
 
+<Tabs label="Tool use with a local model and with hosted APIs">
+<Tab label="Local model">
 For a local model, `transformers` does steps 2 and 3. The chat template that ships with the model renders messages and tool schemas into the prompt, and the model continues it.
 
 <CodeFromRepo
@@ -121,8 +283,18 @@ Getting a structured call back out of the text takes one regular expression and 
   region="parse_tool_calls"
   title="From generated text to a tool call"
 />
+</Tab>
+<Tab label="Hosted APIs">
+A hosted API does the rendering and the parsing on its side and hands you structured data, but the loop is still yours.
 
-A hosted API does the rendering and the parsing on its side and hands you structured data, but the loop is still yours. As of December 2026, the Claude API takes `tools` with an `input_schema` each, replies with `stop_reason: "tool_use"` and `tool_use` blocks, and expects `tool_result` blocks that carry the `tool_use_id`. OpenAI's Chat Completions API takes functions with `parameters`, returns `tool_calls`, and expects each result with its `tool_call_id` (its Responses API calls the id `call_id`). Both offer `strict: true` on a tool. The Claude documentation states the guarantee: when the reply stops with `tool_use`, the arguments match the schema.
+As of December 2026, the Claude API takes `tools` with an `input_schema` each, replies with `stop_reason: "tool_use"` and `tool_use` blocks, and expects `tool_result` blocks that carry the `tool_use_id`.
+
+OpenAI's Chat Completions API takes functions with `parameters`, returns `tool_calls`, and expects each result with its `tool_call_id` (its Responses API calls the id `call_id`).
+
+Both offer `strict: true` on a tool. The Claude documentation states the guarantee: when the reply stops with `tool_use`, the arguments match the schema.
+
+</Tab>
+</Tabs>
 
 ## Pitfalls
 
@@ -133,13 +305,187 @@ A hosted API does the rendering and the parsing on its side and hands you struct
   attack through a tool result.
 </Callout>
 
-- **Letting a tool error crash the loop.** An exception ends the conversation. Returned as a result, the same error is something the model can explain or fix. Pick **Tool fails** and read the answer.
-- **No turn limit.** A model can keep asking for tools forever, and every round costs a full read of the conversation. `run_tool_loop` stops after 6 model calls.
-- **Vague descriptions.** The name, the description and the schema are all the model knows about a tool. "Get data" invites wrong calls and missed calls. Say what the tool returns and when to use it.
-- **Assuming the tool was called.** In **Missed call** the model answered without it. If an answer must come from a tool, check in code that the call happened. Some hosted APIs can also require a call, for example with `tool_choice` on the Claude models that support forcing (December 2026).
-- **Too many tools.** Every description is sent on every call. Two small tools already make up most of the 277 tokens in these prompts.
+<Tiles>
+<Tile mark="pitfall" title="Letting a tool error crash the loop">
+An exception ends the conversation. Returned as a result, the same error is something the model can explain or fix. Pick **Tool fails** and read the answer.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="An error that is raised ends the conversation. An error that is returned reaches the model."
+>
+  <g>
+    <rect class="t-grad" x="10" y="8" width="120" height="34" rx="3" />
+    <rect class="s-grad thin" x="10" y="8" width="120" height="34" rx="3" />
+    <text x="70" y="29" text-anchor="middle">tool fails</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="s-grad thin" d="M130 25L206 25" />
+    <path class="s-grad thin" d="M199.7 22.0L206 25L199.7 28.0" />
+  </g>
+  <text x="142" y="18">raise</text>
+  <path class="s-grad" data-draw="fade" style="--i: 1" d="M216 19L228 31M228 19L216 31" />
+  <text x="238" y="29">loop ends</text>
+  <g>
+    <rect class="t-grad" x="10" y="66" width="120" height="34" rx="3" />
+    <rect class="s-grad thin" x="10" y="66" width="120" height="34" rx="3" />
+    <text x="70" y="87" text-anchor="middle">tool fails</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-tool thin" d="M130 83L206 83" />
+    <path class="s-tool thin" d="M199.7 80.0L206 83L199.7 86.0" />
+  </g>
+  <text x="142" y="76">return</text>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-prob" x="208" y="66" width="150" height="34" rx="3" />
+    <rect class="s-prob thin" x="208" y="66" width="150" height="34" rx="3" />
+    <text x="283" y="87" text-anchor="middle">model explains it</text>
+  </g>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="No turn limit">
+A model can keep asking for tools forever, and every round costs a full read of the conversation. `run_tool_loop` stops after 6 model calls.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="Six rounds of the loop, then a wall.">
+  <g data-draw="fade">
+    <rect class="t-prob" x="10" y="36" width="40" height="34" rx="3" />
+    <rect class="s-prob thin" x="10" y="36" width="40" height="34" rx="3" />
+    <text x="30" y="57" text-anchor="middle">1</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-prob" x="58" y="36" width="40" height="34" rx="3" />
+    <rect class="s-prob thin" x="58" y="36" width="40" height="34" rx="3" />
+    <text x="78" y="57" text-anchor="middle">2</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-prob" x="106" y="36" width="40" height="34" rx="3" />
+    <rect class="s-prob thin" x="106" y="36" width="40" height="34" rx="3" />
+    <text x="126" y="57" text-anchor="middle">3</text>
+  </g>
+  <g data-draw="fade" style="--i: 3">
+    <rect class="t-prob" x="154" y="36" width="40" height="34" rx="3" />
+    <rect class="s-prob thin" x="154" y="36" width="40" height="34" rx="3" />
+    <text x="174" y="57" text-anchor="middle">4</text>
+  </g>
+  <g data-draw="fade" style="--i: 4">
+    <rect class="t-prob" x="202" y="36" width="40" height="34" rx="3" />
+    <rect class="s-prob thin" x="202" y="36" width="40" height="34" rx="3" />
+    <text x="222" y="57" text-anchor="middle">5</text>
+  </g>
+  <g data-draw="fade" style="--i: 5">
+    <rect class="t-prob" x="250" y="36" width="40" height="34" rx="3" />
+    <rect class="s-prob thin" x="250" y="36" width="40" height="34" rx="3" />
+    <text x="270" y="57" text-anchor="middle">6</text>
+  </g>
+  <path class="ink" data-draw="fade" style="--i: 6" d="M306 14V94" />
+  <text x="318" y="57" class="strong" data-draw="fade" style="--i: 6">stop</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Vague descriptions">
+The name, the description and the schema are all the model knows about a tool. "Get data" invites wrong calls and missed calls. Say what the tool returns and when to use it.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="A vague description next to a precise one.">
+  <g>
+    <rect class="t-grad" x="10" y="8" width="150" height="34" rx="3" />
+    <rect class="s-grad thin" x="10" y="8" width="150" height="34" rx="3" />
+    <text x="85" y="29" text-anchor="middle">Get data</text>
+  </g>
+  <text x="174" y="29">data about what?</text>
+  <g>
+    <rect class="t-tool" x="10" y="66" width="230" height="34" rx="3" />
+    <rect class="s-tool thin" x="10" y="66" width="230" height="34" rx="3" />
+    <text x="125" y="87" text-anchor="middle">Current temperature by city</text>
+  </g>
+  <text x="254" y="87" data-draw="fade" style="--i: 1">when to call it</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Assuming the tool was called">
+In **Missed call** the model answered without it. If an answer must come from a tool, check in code that the call happened. Some hosted APIs can also require a call, for example with `tool_choice` on the Claude models that support forcing (December 2026).
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 110" alt="Your code checks for a tool call before it trusts the answer.">
+  <g>
+    <rect class="t-prob" x="10" y="38" width="84" height="34" rx="3" />
+    <rect class="s-prob thin" x="10" y="38" width="84" height="34" rx="3" />
+    <text x="52" y="59" text-anchor="middle">answer</text>
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <path class="ink-2 thin" d="M94 55L150 55" />
+    <path class="ink-2 thin" d="M143.7 52.0L150 55L143.7 58.0" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="ink-2 thin" x="152" y="38" width="110" height="34" rx="3" />
+    <text x="207" y="59" text-anchor="middle">was it called?</text>
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-prob thin" d="M262 47L318 24" />
+    <path class="s-prob thin" d="M311.0 23.6L318 24L313.3 29.2" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <path class="s-grad thin" d="M262 63L318 86" />
+    <path class="s-grad thin" d="M313.3 80.8L318 86L311.0 86.4" />
+  </g>
+  <text x="326" y="28" data-draw="fade" style="--i: 2">use it</text>
+  <text x="326" y="90" data-draw="fade" style="--i: 2">reject</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Too many tools">
+Every description is sent on every call. Two small tools already make up most of the 277 tokens in these prompts.
+
+<Fragment slot="visual">
+<Sketch
+  viewBox="0 0 400 110"
+  alt="One bar per call: the tool descriptions fill most of the prompt before the question."
+>
+  <text x="0" y="25">call 1</text>
+  <g data-draw="fade">
+    <rect class="t-tool" x="56" y="8" width="232" height="24" rx="3" />
+    <rect class="s-tool thin" x="56" y="8" width="232" height="24" rx="3" />
+    <text x="172" y="24" text-anchor="middle">tool descriptions</text>
+  </g>
+  <g data-draw="fade">
+    <rect class="t-token" x="288" y="8" width="40" height="24" rx="3" />
+    <rect class="s-token thin" x="288" y="8" width="40" height="24" rx="3" />
+  </g>
+  <text x="0" y="59">call 2</text>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-tool" x="56" y="42" width="232" height="24" rx="3" />
+    <rect class="s-tool thin" x="56" y="42" width="232" height="24" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 1">
+    <rect class="t-token" x="288" y="42" width="40" height="24" rx="3" />
+    <rect class="s-token thin" x="288" y="42" width="40" height="24" rx="3" />
+  </g>
+  <text x="0" y="93">call 3</text>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-tool" x="56" y="76" width="232" height="24" rx="3" />
+    <rect class="s-tool thin" x="56" y="76" width="232" height="24" rx="3" />
+  </g>
+  <g data-draw="fade" style="--i: 2">
+    <rect class="t-token" x="288" y="76" width="40" height="24" rx="3" />
+    <rect class="s-token thin" x="288" y="76" width="40" height="24" rx="3" />
+  </g>
+  <text x="338" y="25">question</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Say which part of a tool call the model does and which part your code does.
+- Read a raw prompt and point to the descriptions, the call and the result.
+- Name three ways a call can fail, and return each one to the model as text.
+
+</Recap>
 
 <Quiz
   client:visible
