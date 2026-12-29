@@ -48,7 +48,7 @@ export function lessonUrlPath(lessonId) {
 }
 
 /** Normalises what people type: strips "lessons/", trailing slashes and ".mdx". */
-export function normaliseLessonId(input) {
+export function normalizeLessonId(input) {
   return input
     .replace(/\\/g, '/')
     .replace(/^(\.\/)?(lessons|web\/src\/content\/lessons|web\/src\/lessons)\//, '')
