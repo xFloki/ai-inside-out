@@ -91,7 +91,7 @@
   let hovered = $state<[number, number] | null>(null);
   let pinned = $state<[number, number] | null>(null);
 
-  const tl = new Timeline({ duration: DURATION });
+  const tl = new Timeline({ duration: DURATION, steps: 15 });
   const planeBox = new ElementSize(400, 400);
   const netBox = new ElementSize(480, 360);
 
@@ -313,6 +313,9 @@
   onreset={reset}
   grid={false}
 >
+  <div class="dataset">
+    <Segmented label="Dataset" value={dataset} options={DATASETS} onchange={pickDataset} />
+  </div>
   <Scene timeline={tl} {ready} speeds>
     {#snippet position()}
       <span class="steps">step {frame?.step ?? 0} / {maxSteps}</span>
@@ -471,10 +474,6 @@
   {/snippet}
 
   {#snippet controls()}
-    <div class="dataset">
-      <Segmented label="Dataset" value={dataset} options={DATASETS} onchange={pickDataset} />
-    </div>
-
     <div class="layers" role="group" aria-label="Hidden layers">
       <span class="group-label">Hidden layers</span>
       <div class="layer-row">
@@ -658,6 +657,10 @@
   /* Five keys must fit on one row at 360 px: tighter keys on narrow screens. */
   .dataset {
     min-width: 0;
+    margin-bottom: var(--sp-4);
+  }
+  :global(html.is-capture) .dataset {
+    display: none;
   }
   @media (max-width: 34rem) {
     .dataset :global(.key span) {
@@ -674,7 +677,6 @@
   }
   .group-label {
     color: var(--text-2);
-    margin-bottom: var(--sp-1);
   }
   .layer-row {
     display: flex;

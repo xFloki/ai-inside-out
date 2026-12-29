@@ -69,6 +69,7 @@ const CONFIGS = [
     name: 'mobile',
     label: 'mobile 360×740 light',
     theme: 'light',
+    drawingLabels: true,
     pieceShots: true,
     context: {
       viewport: { width: 360, height: 740 },
@@ -238,6 +239,59 @@ function inspectPage() {
     samePageHashes,
     height: de.scrollHeight,
   };
+}
+
+/**
+ * Runs in the page. Labels of prose drawings (Sketch, Tile, KeyIdea) that do not fit: text in a
+ * drawing grows to 16 units on a phone (base.css), so a label that fits on a desktop can leave its
+ * box, run off the drawing or touch its neighbor.
+ */
+function inspectDrawingLabels() {
+  const short = (value) => value.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const overlap = (a, b) => ({
+    x: Math.min(a.right, b.right) - Math.max(a.left, b.left),
+    y: Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top),
+  });
+  const found = [];
+  for (const svg of document.querySelectorAll('.sketch-svg')) {
+    const frame = svg.getBoundingClientRect();
+    if (!frame.width) continue; // in a closed tab
+    const boxes = [...svg.querySelectorAll('rect')].map((el) => el.getBoundingClientRect());
+    // Boxes are often drawn as "M x y h w v h h -w z" subpaths of one path.
+    const m = svg.getScreenCTM();
+    const box =
+      /M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*h\s*([\d.]+)\s*v\s*([\d.]+)\s*h\s*-\s*([\d.]+)\s*z/gi;
+    for (const el of svg.querySelectorAll('path:not([transform])')) {
+      if (el.closest('g[transform]')) continue;
+      for (const match of (el.getAttribute('d') ?? '').matchAll(box)) {
+        const [x, y, w, h] = match.slice(1).map(Number);
+        boxes.push({
+          left: m.a * x + m.e,
+          right: m.a * (x + w) + m.e,
+          top: m.d * y + m.f,
+          bottom: m.d * (y + h) + m.f,
+        });
+      }
+    }
+    const labels = [...svg.querySelectorAll('text')]
+      .map((el) => ({ text: short(el.textContent ?? ''), rect: el.getBoundingClientRect() }))
+      .filter((label) => label.text && label.rect.width);
+    const alt = short(svg.getAttribute('aria-label') ?? '');
+    labels.forEach(({ text, rect }, i) => {
+      const add = (problem) => found.push({ alt, text, problem });
+      if (rect.right > frame.right + 1 || rect.left < frame.left - 1) add('runs off the drawing');
+      const crossed = boxes.some((b) => {
+        const o = overlap(rect, b);
+        return o.x > 1 && o.y > 3 && (rect.left < b.left || rect.right > b.right);
+      });
+      if (crossed) add('crosses the edge of a box');
+      for (const other of labels.slice(i + 1)) {
+        const o = overlap(rect, other.rect);
+        if (o.x > 1 && o.y > 4) add(`touches the label "${other.text}"`);
+      }
+    });
+  }
+  return found;
 }
 
 /** The cheap dead-link check: does each internal link point at a file that exists in dist? */
@@ -446,6 +500,15 @@ async function checkConfig(context, target, config, { server, dist, outDir }) {
       warn(
         `piece "${bad.piece}" shows the text "${bad.text}": a value is missing or a calculation went wrong`,
       );
+    }
+
+    if (config.drawingLabels) {
+      for (const label of await page.evaluate(inspectDrawingLabels)) {
+        warn(
+          `drawing "${label.alt}": the label "${label.text}" ${label.problem} on a phone. ` +
+            'Shorten it or move it: text in a drawing is larger there (16 units, not 12)',
+        );
+      }
     }
 
     if (config.structural) {

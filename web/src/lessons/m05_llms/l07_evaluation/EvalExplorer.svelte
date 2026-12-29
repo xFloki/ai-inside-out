@@ -7,7 +7,17 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Segmented, Slider, Button, Readout, Legend, ElementSize, Goal } from '@kit';
+  import {
+    Piece,
+    Segmented,
+    Slider,
+    Button,
+    Readout,
+    Legend,
+    ElementSize,
+    Goal,
+    Tooltip,
+  } from '@kit';
   import { loadData } from '@core/data';
   import { fmtPct } from '@core/format';
   import { LESSON, bootstrapInterval, correctAnswers, drawExam, mean, type Results } from './evals';
@@ -46,7 +56,10 @@
       return { ...m, score: mean(answers), low, high };
     }),
   );
-  const leader = $derived([...rows].sort((a, b) => b.score - a.score)[0]);
+  const top = $derived(Math.max(...rows.map((r) => r.score)));
+  const leaders = $derived(rows.filter((r) => r.score === top));
+  const flat = $derived(rows.filter((r) => r.low === r.high));
+  let hovered = $state<number | null>(null);
   const gpt2 = $derived(rows.find((r) => r.key === 'gpt2'));
   const smol = $derived(rows.find((r) => r.key === 'smollm2-135m'));
   const chance = $derived(
@@ -72,7 +85,7 @@
   onreset={reset}
 >
   {#if results && chance !== undefined}
-    <div use:box.observe>
+    <div class="chart" use:box.observe>
       <svg
         width={box.width}
         {height}
@@ -97,13 +110,43 @@
           />
           <circle class="score" cx={x(r.score)} cy={y} r={box.width < 460 ? 4 : 6} />
           <text class="value" x={box.width} y={y + 4} text-anchor="end">{fmtPct(r.score, 1)}</text>
+          <rect
+            class="hit"
+            role="presentation"
+            x={0}
+            y={y - ROW / 2}
+            width={box.width}
+            height={ROW}
+            onpointerenter={() => (hovered = i)}
+            onpointerleave={() => (hovered = null)}
+          />
         {/each}
       </svg>
+      <Tooltip
+        x={hovered === null ? 0 : x(rows[hovered].score)}
+        y={hovered === null ? 0 : TOP + ROW * (hovered + 0.5)}
+        visible={hovered !== null}
+        bound={box.width}
+      >
+        {#if hovered !== null}
+          <strong>{rows[hovered].label}</strong>
+          {fmtPct(rows[hovered].score, 1)}, interval {fmtPct(rows[hovered].low, 1)} to {fmtPct(
+            rows[hovered].high,
+            1,
+          )}
+        {/if}
+      </Tooltip>
     </div>
+    <p class="note" aria-live="polite">
+      {#if flat.length}
+        No band for {flat.map((r) => r.label).join(', ')}: every answer was right, and resampling
+        only right answers cannot show the uncertainty that is left.
+      {/if}
+    </p>
     <Legend
       items={[
         { kind: 'prob', label: 'score on this exam', mark: 'dot' },
-        { kind: 'prob', label: 'band: 95% interval', mark: 'line' },
+        { kind: 'prob', label: 'band: 95% interval', mark: 'box' },
         { kind: 'neutral', label: `blind guessing, ${fmtPct(chance, 0)}`, mark: 'dash' },
       ]}
     />
@@ -112,9 +155,12 @@
   {/if}
 
   {#snippet readout()}
-    {#if leader && gpt2 && smol}
+    {#if rows.length && gpt2 && smol}
       <Readout label="questions" value={`${n}`} large />
-      <Readout label="highest score" value={leader.label} />
+      <Readout
+        label="highest score"
+        value={leaders.length > 1 ? `tie of ${leaders.length}` : leaders[0].label}
+      />
       <Readout
         label="interval width"
         hint="GPT-2"
@@ -122,10 +168,10 @@
         kind="prob"
       />
       <Goal
-        id="m05-l07-gpt2-wins"
-        label="Find an exam on all tasks that GPT-2 wins against SmolLM2 135M."
-        met={task === 'all' && gpt2.score > smol.score}
-        success="Same models, same answers, other questions: the ranking of two close models is a coin toss on a short exam."
+        id="m05-l07-smollm2-wins"
+        label="Find an exam on all tasks that SmolLM2 135M wins against GPT-2."
+        met={task === 'all' && smol.score > gpt2.score}
+        success="Same models, same answers, other questions: on a short exam the ranking of two close models often flips."
       />
     {/if}
   {/snippet}
@@ -154,6 +200,19 @@
 </Piece>
 
 <style>
+  .chart {
+    position: relative;
+  }
+  .hit {
+    fill: transparent;
+  }
+  .note {
+    min-height: 1.5em;
+    margin: 0 0 var(--sp-2);
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    color: var(--text-2);
+  }
   svg {
     display: block;
   }

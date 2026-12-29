@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import product
+from math import comb
 
 from lessons.m08_agents.l09_harness_and_loops.harness import Harness, grade, run
 from lessons.m08_agents.l09_harness_and_loops.tasks import TASKS, Task
@@ -41,6 +42,23 @@ def interval(passes: int, n: int, z: float = 1.96) -> tuple[float, float]:
     middle = p + z * z / (2 * n)
     spread = z * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5
     return (middle - spread) / (1 + z * z / n), (middle + spread) / (1 + z * z / n)
+
+
+# endregion
+
+
+# region: compare
+def compare(before: Sequence[Trial], now: Sequence[Trial]) -> tuple[int, int, float]:
+    """Runs that only the new harness passed, runs that only the old one passed, and a p-value.
+
+    The p-value (a sign test) answers: if both harnesses were equally good, how often would the
+    runs that changed split at least this unevenly?
+    """
+    pairs = [(a.verdict == "pass", b.verdict == "pass") for a, b in zip(before, now, strict=True)]
+    better, worse = pairs.count((False, True)), pairs.count((True, False))
+    changed = better + worse
+    tail = sum(comb(changed, k) for k in range(min(better, worse) + 1)) / 2**changed
+    return better, worse, min(1.0, 2 * tail)
 
 
 # endregion

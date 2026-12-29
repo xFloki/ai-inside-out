@@ -1,5 +1,5 @@
 <!--
-  LanguageCost: the same sentence (Article 1 of the Universal Declaration of Human Rights)
+  LanguageCost: the same text (Article 1 of the Universal Declaration of Human Rights)
   in eight languages, counted in tokens by GPT-2 (2019, trained on English web text) and by
   Qwen3 (2025, trained on multilingual text). Both counts come from export.py.
 -->
@@ -39,9 +39,9 @@
 
 <Piece
   id="language-cost"
-  title="One sentence, eight languages"
+  title="One text, eight languages"
   data="real"
-  prompt="Switch between the two tokenizers and watch the Russian bar. Click a bar to read its sentence."
+  prompt="Switch between the two tokenizers and watch the Russian bar. Click a bar to read its text."
   source="lessons/m03_text_to_numbers/l01_tokenization/export.py"
   onreset={() => {
     model = 'gpt2';
@@ -62,7 +62,7 @@
       compareLabel={NAMES[other]}
       format={(v) => `${fmtCount(v)} tokens`}
       bind:selected
-      label={`Tokens that ${NAMES[model]} needs for the same sentence in eight languages`}
+      label={`Tokens that ${NAMES[model]} needs for the same text in eight languages`}
     />
     <p class="key">Filled bar: {NAMES[model]}. Outline: {NAMES[other]}.</p>
     {#if picked}
@@ -81,7 +81,7 @@
       <Readout
         label="compared with English"
         value={`${fmt(count(picked, model) / count(english, model), 1)}×`}
-        hint="same sentence"
+        hint="same text"
       />
       <Readout
         label="characters per token"

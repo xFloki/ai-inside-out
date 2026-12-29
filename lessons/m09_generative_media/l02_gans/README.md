@@ -19,7 +19,7 @@ one cloud, depending on how fast its opponent learns.
 
 ```bash
 uv run python -m lessons.m09_generative_media.l02_gans.gans             # demo, about 20 seconds
-uv run python -m lessons.m09_generative_media.l02_gans.with_libraries   # one run with spectral normalization
+uv run python -m lessons.m09_generative_media.l02_gans.with_libraries   # with and without spectral normalization
 uv run python -m lessons.m09_generative_media.l02_gans.export           # regenerate the page's data, about 3 minutes
 uv run pytest lessons/m09_generative_media/l02_gans                     # tests
 ```
@@ -45,8 +45,7 @@ Training a GAN on the ring of eight clouds, with D learning 3x faster than G
 At perfect balance D outputs 0.5 everywhere: D loss = 2 ln 2 = 1.386, G loss = ln 2 = 0.693
 ```
 
-The last digits can differ on another processor, and a GAN turns small differences into larger
-ones. That is why the code trains on one thread and the page compares four seeds.
+The result depends on the seed, so the page compares four.
 
 ## How it works
 
@@ -82,4 +81,5 @@ every step, and together they spiral away from the balance, until a penalty pull
 
 - Ian Goodfellow and others, "Generative Adversarial Networks", 2014, [arXiv:1406.2661](https://arxiv.org/abs/1406.2661).
 - Luke Metz and others, "Unrolled Generative Adversarial Networks", 2016, [arXiv:1611.02163](https://arxiv.org/abs/1611.02163).
+- Axel Sauer and others, "Adversarial Diffusion Distillation", 2023, [arXiv:2311.17042](https://arxiv.org/abs/2311.17042).
 - Lars Mescheder, Andreas Geiger and Sebastian Nowozin, "Which Training Methods for GANs do actually Converge?", 2018, [arXiv:1801.04406](https://arxiv.org/abs/1801.04406).

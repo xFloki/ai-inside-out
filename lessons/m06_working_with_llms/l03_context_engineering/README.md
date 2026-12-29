@@ -65,7 +65,7 @@ compact             call 15 needs a fact that is gone: neighbor as fallback
 | ----------------------------- | ------------------------------------------------------------------------------- |
 | `context.py`                  | Blocks, the four strategies and the replay. Start here.                         |
 | `cost.py`                     | The cache rule (shared prefix) and what each call costs at three price lists.   |
-| `conversation.py`             | The conversation, the system prompt, the tools and the facts that must survive. |
+| `conversation.py`             | The conversation, the system prompt, the tools and the five facts it tracks. |
 | `with_libraries.py`           | Token counting, caching and server-side context editing with the Claude API.    |
 | `demo.py`                     | Prints the table above.                                                         |
 | `record.py`, `recorded.py`    | Record token counts and summaries with a real model, and read them back.        |
@@ -76,17 +76,16 @@ compact             call 15 needs a fact that is gone: neighbor as fallback
 
 - **Something is always lost, and it differs.** The sliding window has dropped the delivery day by
   the time the customer asks for it at call 15. The summary kept the day and lost the neighbor who
-  would take the parcel. Clearing tool results kept both, because the dialogue had already
-  repeated what mattered from them.
+  would take the parcel. Clearing tool results kept both, because they were said in the dialogue, which it never touches.
 - **A summary is an extra call.** The two compactions read 2,041 tokens and are billed, but the
   "prompt tokens" column counts only the 19 calls of the conversation.
 - **Trimming breaks the cache.** Without a cache every strategy is cheaper than sending everything.
   With one, sending everything in a larger window is the cheapest, because each prompt then starts
-  with the whole previous prompt. An edit near the start makes everything after it new again.
+  with the whole previous prompt. An edit near the start makes everything after it new again. Compaction is the exception: its 19 calls cost slightly less than sending everything (1.75 against 1.82 cents at the Sonnet 5.6 prices), and the two summary calls add 0.60.
 - **Summaries make mistakes.** The first recorded summary says the order was delivered on
   December 5. It was a failed attempt. After compaction, that sentence is all the model knows about those rounds.
 
-Simplifications: the replies were written for the lesson and are the same under every strategy,
+Simplifications: only five facts are tracked, and other details are lost too (the order number, the name of the lamp), the replies were written for the lesson and are the same under every strategy,
 the cache works on whole blocks, and it has no minimum length or expiry. Prices are Anthropic's
 list prices, read on 2026-12-29.
 

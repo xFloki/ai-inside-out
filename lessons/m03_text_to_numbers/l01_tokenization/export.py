@@ -290,12 +290,12 @@ def export_comparison(ours: BPETokenizer) -> None:
             "gpt2": len(english) / gpt2_count,
             "ours": len(english) / len(ours.encode(english)),
         },
-        # Counted from the tokenizer files, special tokens included.
+        # Counted from the tokenizer files, added tokens included.
         "vocab_sizes": {
             name: Tokenizer.from_pretrained(model).get_vocab_size(with_added_tokens=True)
             for name, model in (("GPT-2", GPT2), ("BERT WordPiece", BERT), ("Qwen3", QWEN3))
         },
-        "qwen3_special_tokens": (
+        "qwen3_added_tokens": (
             Tokenizer.from_pretrained(QWEN3).get_vocab_size(with_added_tokens=True)
             - Tokenizer.from_pretrained(QWEN3).get_vocab_size(with_added_tokens=False)
         ),

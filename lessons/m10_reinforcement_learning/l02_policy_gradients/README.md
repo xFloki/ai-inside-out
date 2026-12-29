@@ -66,7 +66,7 @@ what they multiply it by:
 
 An agent masters the task when its last 50 games of 400 average at least 475 of the 500 moves. The
 policy learning rate is the best of three tried for each method, by the average over all 400 games:
-0.001, 0.002 and 0.03. It is one small task: do not read it as a general ranking.
+0.001 (tried 0.0005 to 0.002), 0.002 (0.001 to 0.003) and 0.03 (0.01 to 0.1). It is one small task: do not read it as a general ranking.
 
 The five numbers can be read. The weights of the angle and the angular speed are large and
 positive: when the pole leans to the right, push right.
@@ -79,3 +79,5 @@ positive: when the pole leans to the right, push right.
   [PDF](https://www.andrew.cmu.edu/course/10-703/textbook/BartoSutton.pdf). Chapter 13.
 - John Schulman and others, _Proximal Policy Optimization Algorithms_ (2017),
   [arXiv:1707.06347](https://arxiv.org/abs/1707.06347).
+- Andrej Karpathy, _Deep Reinforcement Learning: Pong from Pixels_ (2016),
+  [gist with the code](https://gist.github.com/karpathy/a4166c7fe253700972fcbc77e4ea32c5).

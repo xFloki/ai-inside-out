@@ -35,7 +35,7 @@ This model has only one skill: guessing the next character of a text. At step 0 
 
 <PretrainingLab client:load />
 
-The curve and the text are one real run: a transformer with 354,336 parameters, trained on the plays of Shakespeare for 155 seconds on 4 CPU cores. Large language models are made by this same loop, run for much longer on much more text.
+The curve and the text are one real run: a transformer with 354,336 parameters, trained on the plays of Shakespeare for two minutes on 4 CPU cores. Large language models are made by this same loop, run for much longer on much more text.
 
 ## The idea in one sentence
 
@@ -129,16 +129,16 @@ Some values need no network. They are the dashed lines in the first piece. A uni
   client:visible
   id="m05-l01-words-at-300"
   question="By chance, 23% of the words that a table of character pairs writes are real. The model passes that table's loss at step 150. What share of the words it writes occur in the plays by step 1,000?"
-  answer={0.85}
+  answer={0.78}
   tolerance={0.05}
   min={0}
   max={1}
   step={0.01}
   format="pct"
-  explain="85%. It is 25% at step 150, 43% at step 300 and 85% at step 1,000."
+  explain="78%. It is 24% at step 150, 43% at step 300, 78% at step 1,000 and 87% at the end."
 />
 
-Now the opening question has an answer. Count a word as real if it occurs anywhere in the plays, in one sample of 240 characters per checkpoint, about 50 words. A table of character pairs already writes 23% real words by chance, most of them short. The model passes the letter-frequency line within 25 steps and the character-pair line by step 150, and there it is still at that level of chance: 25%. It leaves it by step 300, with 43%, and reaches 85% by step 1,000, when the loss on unseen text is 1.83. To go below the character-pair line it has to use several characters of context, and a few characters of context is what a word is. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
+Now the opening question has an answer. Count a word as real if it occurs anywhere in the plays, in 40 samples of 240 characters per checkpoint. The piece shows one of them. A table of character pairs already writes 23% real words by chance, most of them short. The model passes the letter-frequency line within 25 steps and the character-pair line by step 150, and there it is still at that level of chance: 24%. It leaves it by step 300, with 43%, and reaches 78% by step 1,000, when the loss on unseen text is 1.83. To go below the character-pair line it has to use several characters of context, and a few characters of context is what a word is. Nothing rewarded words. Spelling them is the cheapest way to predict the next character.
 
 ### What scale changes
 
@@ -146,7 +146,7 @@ The step is the same in every row of this table. The numbers are not.
 
 | Model               | Parameters  | Tokens read in training | Hardware                 |
 | ------------------- | ----------- | ----------------------- | ------------------------ |
-| This page           | 354,336     | 6.1 million characters  | 4 CPU cores, 155 seconds |
+| This page           | 354,336     | 6.1 million characters  | 4 CPU cores, 2 minutes   |
 | GPT-3 (2020)        | 175 billion | 300 billion             | not given as a GPU count |
 | Llama 3 405B (2024) | 405 billion | 15.6 trillion           | up to 16,000 H100 GPUs   |
 
@@ -195,9 +195,11 @@ The `transformers` library computes the same loss when you pass the tokens as th
 ## Pitfalls
 
 <Callout kind="pitfall" title="Reading the training loss as the result">
-  At step 3,000 the loss is 1.42 on training text and 1.62 on text the model never saw. The gap
-  opens because the model has read its 1 million training characters about 6 times and has started
-  to memorize them. Only the loss on held-out text says how well the model predicts new text.
+  At step 3,000 the loss is 1.42 on training text and 1.62 on text the model never saw. Most of the
+  gap is there because the held-back text comes from other plays: in a second run, unseen text from
+  the same plays cost only 0.06 more than the training text. That smaller part is the model starting
+  to memorize what it has read about 6 times. Only the loss on held-out text says how well the model
+  predicts new text.
 </Callout>
 
 <Tiles>
@@ -214,7 +216,7 @@ The `transformers` library computes the same loss when you pass the tokens as th
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Expecting text and loss to improve together">
-The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. Real words double between steps 300 and 1,000, from 43% to 85%, while the loss moves only from 2.17 to 1.83.
+The loss falls fastest in the first 100 steps, from 4.16 to 2.48, and the output is still noise. Real words go from 43% to 78% between steps 300 and 1,000, while the loss moves only from 2.17 to 1.83.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 110" alt="The loss falls early and flattens; the share of real words rises later">
@@ -273,11 +275,11 @@ This model continues text. Give it a question and it writes more play. Turning i
   client:visible
   id="m05-l01-pairs-line"
   question="In the first piece, step to the first checkpoint where the loss on unseen text is clearly below the “previous character” line. About what share of the words it writes there are real?"
-  options={['None', 'About a quarter', 'About 85%']}
+  options={['None', 'About a quarter', 'About 80%']}
   answer={1}
-  explain="That checkpoint is step 150, with a loss of 2.42 and 25% real words. The model has caught up with a table of character pairs, and such a table produces short real words by chance: “the”, “I”, “to”."
+  explain="That checkpoint is step 150, with a loss of 2.42 and 24% real words. The model has caught up with a table of character pairs, and such a table produces short real words by chance: “the”, “I”, “to”."
   explanations={[
-    'That is step 0, where every character is equally likely and no real word comes out.',
+    'That is step 0, where every character is equally likely and almost no real word comes out.',
     '',
     'That is step 1,000. By then the loss is 1.83, far below the 2.48 of the character-pair table.',
   ]}

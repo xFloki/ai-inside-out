@@ -39028,5 +39028,4343 @@
         }
       ]
     }
+  },
+  "controls": {
+    "empty lines": {
+      "rows": [
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "invoice",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 98,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9948
+            },
+            {
+              "token": "account",
+              "p": 0.0052
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9999
+            },
+            {
+              "token": "account",
+              "p": 0.0001
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "pricing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 98,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.7311
+            },
+            {
+              "token": "account",
+              "p": 0.2689
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.982
+            },
+            {
+              "token": "account",
+              "p": 0.018
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9997
+            },
+            {
+              "token": "account",
+              "p": 0.0003
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9999
+            },
+            {
+              "token": "account",
+              "p": 0.0001
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 101,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9734
+            },
+            {
+              "token": "account",
+              "p": 0.0178
+            },
+            {
+              "token": "billing",
+              "p": 0.0084
+            },
+            {
+              "token": "tracking",
+              "p": 0.0003
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.7773
+            },
+            {
+              "token": "account",
+              "p": 0.2227
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9981
+            },
+            {
+              "token": "account",
+              "p": 0.0019
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9997
+            },
+            {
+              "token": "account",
+              "p": 0.0003
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.6984
+            },
+            {
+              "token": "account",
+              "p": 0.2569
+            },
+            {
+              "token": "billing",
+              "p": 0.0446
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 102,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9933
+            },
+            {
+              "token": "billing",
+              "p": 0.0067
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "acc",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9302
+            },
+            {
+              "token": "account",
+              "p": 0.0595
+            },
+            {
+              "token": "shipping",
+              "p": 0.0103
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9998
+            },
+            {
+              "token": "tracking",
+              "p": 0.0002
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.6777
+            },
+            {
+              "token": "technical",
+              "p": 0.3201
+            },
+            {
+              "token": "billing",
+              "p": 0.0022
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.5621
+            },
+            {
+              "token": "account",
+              "p": 0.4378
+            },
+            {
+              "token": "billing",
+              "p": 0.0001
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 104,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "error",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "technology",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 101,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.6224
+            },
+            {
+              "token": "account",
+              "p": 0.3775
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.8799
+            },
+            {
+              "token": "account",
+              "p": 0.1191
+            },
+            {
+              "token": "billing",
+              "p": 0.001
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9859
+            },
+            {
+              "token": "billing",
+              "p": 0.011
+            },
+            {
+              "token": "shipping",
+              "p": 0.0031
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9886
+            },
+            {
+              "token": "billing",
+              "p": 0.0067
+            },
+            {
+              "token": "account",
+              "p": 0.004
+            },
+            {
+              "token": "shipping",
+              "p": 0.0007
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9339
+            },
+            {
+              "token": "technical",
+              "p": 0.0597
+            },
+            {
+              "token": "billing",
+              "p": 0.0063
+            },
+            {
+              "token": "password",
+              "p": 0.0001
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 98,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9994
+            },
+            {
+              "token": "billing",
+              "p": 0.0006
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9996
+            },
+            {
+              "token": "billing",
+              "p": 0.0003
+            },
+            {
+              "token": "technical",
+              "p": 0.0002
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.5612
+            },
+            {
+              "token": "billing",
+              "p": 0.437
+            },
+            {
+              "token": "shipping",
+              "p": 0.0018
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 94,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "newsletter",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "profile",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9975
+            },
+            {
+              "token": "billing",
+              "p": 0.0025
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "acc",
+              "p": 0.0
+            },
+            {
+              "token": "booking",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "security",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.5622
+            },
+            {
+              "token": "billing",
+              "p": 0.4378
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "empty lines, billing last": {
+      "rows": [
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 98,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 98,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 101,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9999
+            },
+            {
+              "token": "billing",
+              "p": 0.0001
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.7773
+            },
+            {
+              "token": "shipping",
+              "p": 0.2227
+            },
+            {
+              "token": "tracking",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9859
+            },
+            {
+              "token": "billing",
+              "p": 0.0141
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9526
+            },
+            {
+              "token": "billing",
+              "p": 0.0474
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 102,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9704
+            },
+            {
+              "token": "account",
+              "p": 0.0293
+            },
+            {
+              "token": "shipping",
+              "p": 0.0003
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 99,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9991
+            },
+            {
+              "token": "shipping",
+              "p": 0.0009
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9959
+            },
+            {
+              "token": "billing",
+              "p": 0.0041
+            },
+            {
+              "token": "tracking",
+              "p": 0.0001
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9996
+            },
+            {
+              "token": "account",
+              "p": 0.0003
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9613
+            },
+            {
+              "token": "technical",
+              "p": 0.0373
+            },
+            {
+              "token": "account",
+              "p": 0.0014
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9998
+            },
+            {
+              "token": "billing",
+              "p": 0.0002
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "booking",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 104,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "technology",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 101,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9765
+            },
+            {
+              "token": "technical",
+              "p": 0.023
+            },
+            {
+              "token": "account",
+              "p": 0.0005
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9999
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9889
+            },
+            {
+              "token": "technical",
+              "p": 0.011
+            },
+            {
+              "token": "shipping",
+              "p": 0.0001
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "booking",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.844
+            },
+            {
+              "token": "technical",
+              "p": 0.1467
+            },
+            {
+              "token": "shipping",
+              "p": 0.0094
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9994
+            },
+            {
+              "token": "account",
+              "p": 0.0006
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "password",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 98,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9859
+            },
+            {
+              "token": "account",
+              "p": 0.0141
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 96,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9802
+            },
+            {
+              "token": "shipping",
+              "p": 0.018
+            },
+            {
+              "token": "account",
+              "p": 0.0019
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 94,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.852
+            },
+            {
+              "token": "account",
+              "p": 0.148
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.8176
+            },
+            {
+              "token": "account",
+              "p": 0.1824
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "booking",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 95,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9625
+            },
+            {
+              "token": "billing",
+              "p": 0.0373
+            },
+            {
+              "token": "security",
+              "p": 0.0002
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 100,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 97,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9932
+            },
+            {
+              "token": "billing",
+              "p": 0.0067
+            },
+            {
+              "token": "account",
+              "p": 0.0001
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "booking",
+              "p": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "definitions, billing last": {
+      "rows": [
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 121,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 119,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 121,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 119,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 122,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "Billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            },
+            {
+              "token": " Billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "tracking",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 118,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9859
+            },
+            {
+              "token": "billing",
+              "p": 0.0141
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 120,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9997
+            },
+            {
+              "token": "billing",
+              "p": 0.0003
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 118,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "tracking",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 117,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 117,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.8776
+            },
+            {
+              "token": "shipping",
+              "p": 0.1188
+            },
+            {
+              "token": "billing",
+              "p": 0.0036
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "product",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 118,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 117,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 122,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "Technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 118,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 121,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 1.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "techn",
+              "p": 0.0
+            },
+            {
+              "token": " technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 118,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "Account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 119,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "-account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 117,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "-account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 117,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "-account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 115,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "Account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 121,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": "Account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 116,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.6223
+            },
+            {
+              "token": "technical",
+              "p": 0.3775
+            },
+            {
+              "token": "security",
+              "p": 0.0002
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 121,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 118,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "\taccount",
+              "p": 0.0
+            },
+            {
+              "token": " account",
+              "p": 0.0
+            },
+            {
+              "token": "Account",
+              "p": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    "four billing examples": {
+      "rows": [
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9997
+            },
+            {
+              "token": "shipping",
+              "p": 0.0003
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 128,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 126,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 128,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "pricing",
+              "p": 0.0
+            },
+            {
+              "token": "sales",
+              "p": 0.0
+            },
+            {
+              "token": "marketing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 126,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "discount",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9686
+            },
+            {
+              "token": "account",
+              "p": 0.0177
+            },
+            {
+              "token": "shipping",
+              "p": 0.0108
+            },
+            {
+              "token": "support",
+              "p": 0.0019
+            },
+            {
+              "token": "refund",
+              "p": 0.0005
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            },
+            {
+              "token": "_billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 129,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9998
+            },
+            {
+              "token": "payment",
+              "p": 0.0001
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "payments",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "receipt",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "bill",
+              "p": 0.0
+            },
+            {
+              "token": " billing",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9999
+            },
+            {
+              "token": "delivery",
+              "p": 0.0001
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "shipment",
+              "p": 0.0
+            },
+            {
+              "token": "inventory",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9968
+            },
+            {
+              "token": "tracking",
+              "p": 0.0032
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            },
+            {
+              "token": "boxing",
+              "p": 0.0
+            },
+            {
+              "token": "inventory",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 1.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9975
+            },
+            {
+              "token": "delivery",
+              "p": 0.0025
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "deliver",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "courier",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "cour",
+              "p": 0.949
+            },
+            {
+              "token": "shipping",
+              "p": 0.0287
+            },
+            {
+              "token": "delivery",
+              "p": 0.0223
+            },
+            {
+              "token": "deliver",
+              "p": 0.0
+            },
+            {
+              "token": "del",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9998
+            },
+            {
+              "token": "account",
+              "p": 0.0001
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 130,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9901
+            },
+            {
+              "token": "account",
+              "p": 0.0067
+            },
+            {
+              "token": "billing",
+              "p": 0.0032
+            },
+            {
+              "token": "delivery",
+              "p": 0.0
+            },
+            {
+              "token": "inventory",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 127,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9986
+            },
+            {
+              "token": "inventory",
+              "p": 0.001
+            },
+            {
+              "token": "account",
+              "p": 0.0002
+            },
+            {
+              "token": "sh",
+              "p": 0.0
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.8808
+            },
+            {
+              "token": "tracking",
+              "p": 0.1192
+            },
+            {
+              "token": "ship",
+              "p": 0.0
+            },
+            {
+              "token": "inventory",
+              "p": 0.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 124,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.8478
+            },
+            {
+              "token": "technical",
+              "p": 0.1147
+            },
+            {
+              "token": "account",
+              "p": 0.0329
+            },
+            {
+              "token": "tech",
+              "p": 0.0016
+            },
+            {
+              "token": "app",
+              "p": 0.0014
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 124,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9273
+            },
+            {
+              "token": "billing",
+              "p": 0.0593
+            },
+            {
+              "token": "technical",
+              "p": 0.0132
+            },
+            {
+              "token": "account",
+              "p": 0.0002
+            },
+            {
+              "token": "shopping",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.9706
+            },
+            {
+              "token": "product",
+              "p": 0.0122
+            },
+            {
+              "token": "account",
+              "p": 0.0074
+            },
+            {
+              "token": "billing",
+              "p": 0.0065
+            },
+            {
+              "token": "technical",
+              "p": 0.0021
+            }
+          ]
+        },
+        {
+          "output": "search",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "search",
+              "p": 0.7799
+            },
+            {
+              "token": "technical",
+              "p": 0.1355
+            },
+            {
+              "token": "shipping",
+              "p": 0.0822
+            },
+            {
+              "token": "account",
+              "p": 0.0022
+            },
+            {
+              "token": "support",
+              "p": 0.0001
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 132,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9999
+            },
+            {
+              "token": "techn",
+              "p": 0.0001
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            },
+            {
+              "token": "technology",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 124,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9885
+            },
+            {
+              "token": "shipping",
+              "p": 0.011
+            },
+            {
+              "token": "techn",
+              "p": 0.0004
+            },
+            {
+              "token": "tech",
+              "p": 0.0001
+            },
+            {
+              "token": "support",
+              "p": 0.0001
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 129,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.998
+            },
+            {
+              "token": "techn",
+              "p": 0.0015
+            },
+            {
+              "token": "shipping",
+              "p": 0.0004
+            },
+            {
+              "token": "hardware",
+              "p": 0.0001
+            },
+            {
+              "token": "light",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "shipping",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "shipping",
+              "p": 0.6366
+            },
+            {
+              "token": "billing",
+              "p": 0.3007
+            },
+            {
+              "token": "technical",
+              "p": 0.0523
+            },
+            {
+              "token": "account",
+              "p": 0.0062
+            },
+            {
+              "token": "logging",
+              "p": 0.0026
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.6197
+            },
+            {
+              "token": "shipping",
+              "p": 0.3758
+            },
+            {
+              "token": "account",
+              "p": 0.0009
+            },
+            {
+              "token": "shopping",
+              "p": 0.0008
+            },
+            {
+              "token": "design",
+              "p": 0.0006
+            }
+          ]
+        },
+        {
+          "output": "technical",
+          "truncated": false,
+          "prompt_tokens": 128,
+          "first_tokens": [
+            {
+              "token": "technical",
+              "p": 0.9965
+            },
+            {
+              "token": "shipping",
+              "p": 0.0019
+            },
+            {
+              "token": "support",
+              "p": 0.0015
+            },
+            {
+              "token": "techn",
+              "p": 0.0001
+            },
+            {
+              "token": "tech",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9995
+            },
+            {
+              "token": "password",
+              "p": 0.0002
+            },
+            {
+              "token": "security",
+              "p": 0.0001
+            },
+            {
+              "token": "accounts",
+              "p": 0.0001
+            },
+            {
+              "token": "support",
+              "p": 0.0001
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 126,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9929
+            },
+            {
+              "token": "accounts",
+              "p": 0.0032
+            },
+            {
+              "token": "technical",
+              "p": 0.0032
+            },
+            {
+              "token": "support",
+              "p": 0.0007
+            },
+            {
+              "token": "authentication",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 124,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9991
+            },
+            {
+              "token": "billing",
+              "p": 0.0009
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "support",
+              "p": 0.0
+            },
+            {
+              "token": "acc",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 124,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.6684
+            },
+            {
+              "token": "billing",
+              "p": 0.3158
+            },
+            {
+              "token": "shipping",
+              "p": 0.0157
+            },
+            {
+              "token": "support",
+              "p": 0.0001
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 122,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 1.0
+            },
+            {
+              "token": "account",
+              "p": 0.0
+            },
+            {
+              "token": "marketing",
+              "p": 0.0
+            },
+            {
+              "token": "mail",
+              "p": 0.0
+            },
+            {
+              "token": "newsletter",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.9999
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "user",
+              "p": 0.0
+            },
+            {
+              "token": "technical",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 128,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 1.0
+            },
+            {
+              "token": "profile",
+              "p": 0.0
+            },
+            {
+              "token": "billing",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "user",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "security",
+          "truncated": false,
+          "prompt_tokens": 123,
+          "first_tokens": [
+            {
+              "token": "security",
+              "p": 0.9979
+            },
+            {
+              "token": "account",
+              "p": 0.0019
+            },
+            {
+              "token": "technical",
+              "p": 0.0002
+            },
+            {
+              "token": "authentication",
+              "p": 0.0
+            },
+            {
+              "token": "auth",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "billing",
+          "truncated": false,
+          "prompt_tokens": 128,
+          "first_tokens": [
+            {
+              "token": "billing",
+              "p": 0.9988
+            },
+            {
+              "token": "account",
+              "p": 0.0012
+            },
+            {
+              "token": "shipping",
+              "p": 0.0
+            },
+            {
+              "token": "accounts",
+              "p": 0.0
+            },
+            {
+              "token": "mail",
+              "p": 0.0
+            }
+          ]
+        },
+        {
+          "output": "account",
+          "truncated": false,
+          "prompt_tokens": 125,
+          "first_tokens": [
+            {
+              "token": "account",
+              "p": 0.5575
+            },
+            {
+              "token": "shipping",
+              "p": 0.3381
+            },
+            {
+              "token": "technical",
+              "p": 0.0754
+            },
+            {
+              "token": "security",
+              "p": 0.0278
+            },
+            {
+              "token": "authentication",
+              "p": 0.0004
+            }
+          ]
+        }
+      ]
+    }
   }
 }
