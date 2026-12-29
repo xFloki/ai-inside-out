@@ -144,13 +144,13 @@
     };
   });
   const label = $derived.by(() => {
-    if (!match || !frame) return 'Four lantern keepers around a fire. Loading a recorded match.';
+    if (!match || !frame) return 'Four players around a fire. Loading a recorded match.';
     const clues = frame.clues.map((clue) => `${clue.player} said ${clue.word}`).join(', ');
     const votes = Object.entries(frame.votes)
       .map(([voter, target]) => `${voter} votes ${target}`)
       .join(', ');
     return [
-      `Four lantern keepers around a fire: ${players.join(', ')}. Topic: ${match.setup.topic}.`,
+      `Four players around a fire: ${players.join(', ')}. Topic: ${match.setup.topic}.`,
       clues ? `Clues so far: ${clues}.` : 'No clues yet.',
       votes ? `Votes: ${votes}.` : '',
       opened ? `The unlit is ${match.setup.unlit}.` : '',
@@ -215,7 +215,7 @@
       {#snippet caption()}
         {#if match && frame}
           {#if tl.step === 0}
-            The Keeper deals: three keepers are told which of the eight words is the secret, one is
+            The Keeper deals: three players are told which of the eight words is the secret, one is
             told nothing.
           {:else if frame.speaking}
             Round {frame.speaking.round}: {frame.speaking.player}
@@ -251,7 +251,7 @@
         <table>
           <thead>
             <tr>
-              <th scope="col">keeper</th><th scope="col">round 1</th><th scope="col">round 2</th><th
+              <th scope="col">player</th><th scope="col">round 1</th><th scope="col">round 2</th><th
                 scope="col"
               >
                 vote

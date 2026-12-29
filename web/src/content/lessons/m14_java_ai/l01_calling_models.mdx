@@ -108,7 +108,7 @@ Switch the piece to "Only the new message" to read those answers.
 
 <Walkthrough label="What goes over the wire">
 <WalkStep title="The request is one POST">
-For Claude it goes to `/v1/messages`. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs, normally alternating `user` and `assistant`, where the model's earlier replies have the role `assistant`. The <Term id="prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
+For Claude it goes to `/v1/messages`. The body has three required fields. `model` picks the <Term id="llm">large language model (LLM)</Term>. `max_tokens` caps the length of the reply. `messages` is the conversation: a list of `{role, content}` pairs, normally alternating `user` and `assistant`, where the model's earlier replies have the role `assistant`. The <Term id="system-prompt">system prompt</Term>, your standing instructions, goes in a separate `system` field.
 
 Older code sends the key in `x-api-key` instead of `authorization`. Other providers use other paths and field names, but the shape is the same: the conversation goes in, the next message comes out.
 

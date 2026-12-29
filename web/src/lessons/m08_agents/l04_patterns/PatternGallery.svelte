@@ -157,7 +157,7 @@
 <Piece
   id="pattern-gallery"
   title="Pattern gallery"
-  data="real"
+  data="scripted"
   prompt="Choose Route and send the student discount ticket. Which box gets it wrong, and which box saves the reply?"
   source="lessons/m08_agents/l04_patterns/export.py"
   onreset={reset}

@@ -95,7 +95,7 @@
 <Piece
   id="rag-flow"
   title="One question through the pipeline"
-  data="real"
+  data="scripted"
   prompt="Press play, and for each thing that travels along an arrow say its type: String or float[]?"
   source="lessons/m14_java_ai/l02_embeddings_and_rag/src/main/java/aiinsideout/m14_java_ai/l02_embeddings_and_rag/Export.java"
   grid={false}

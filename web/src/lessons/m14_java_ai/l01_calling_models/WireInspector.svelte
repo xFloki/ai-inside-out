@@ -119,7 +119,7 @@
 <Piece
   id="wire-inspector"
   title="One conversation, three requests"
-  data="real"
+  data="scripted"
   prompt="Step to request 3 and count the messages in it. Then switch to “Only the new message” and read the answers again."
   source="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/Export.java"
   grid={false}

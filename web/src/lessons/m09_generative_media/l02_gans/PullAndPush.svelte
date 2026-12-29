@@ -138,16 +138,16 @@
     {#snippet caption()}
       {#if shown < STEPS}
         x moves to make x·y smaller, y moves to make it larger. The small circle is the balance.
-      {:else if end < 0.1 * distance[0]}
-        Both players come to rest at the balance.
-      {:else if growth < 1 - 1e-9}
-        The path winds inwards, but it needs more than {STEPS} steps to arrive.
       {:else if growth > 1 + 1e-9}
         Each player does the right thing at every step, and together they move away{lr <= 0.1
           ? ', slowly'
           : ''}.
-      {:else}
+      {:else if growth > 1 - 1e-9}
         The players circle the balance and never reach it.
+      {:else if end < 0.1}
+        Both players come to rest at the balance.
+      {:else}
+        The path closes in on the balance, but {STEPS} steps are not enough to arrive.
       {/if}
     {/snippet}
 

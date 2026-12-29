@@ -71,6 +71,18 @@
       ? pointsAt(points[id].data, position, data.n_points, data.n_frames, data.point_scale)
       : null,
   );
+  // One clump or spread out? Total spread of the generated points; the ring of clouds has 0.8.
+  const clumped = $derived.by(() => {
+    if (!fake) return false;
+    const n = fake.length / 2;
+    let variance = 0;
+    for (const axis of [0, 1]) {
+      let mean = 0;
+      for (let i = 0; i < n; i++) mean += fake[i * 2 + axis] / n;
+      for (let i = 0; i < n; i++) variance += (fake[i * 2 + axis] - mean) ** 2 / n;
+    }
+    return Math.sqrt(variance) < 0.4;
+  });
   const best = $derived(run ? Math.max(...run.covered) : 0);
 
   const wide = $derived(stage.width >= 760);
@@ -201,10 +213,13 @@
       {:else if frame === last}
         The run ends with {covered} of 8 clouds covered (ringed).
         {#if best > covered}Its best moment was {best} of 8.{/if}
+        {#if covered <= 2 && clumped}All of G's points sit in one clump: mode collapse.{/if}
         {#if id === 'slow_d'}The nearly even gray means that D can hardly tell real from fake
           anywhere.{/if}
+      {:else if covered <= 2 && !clumped}
+        G's points are spread out, and cover {covered} of 8 clouds so far.
       {:else if covered === 0}
-        The generated points are on their way between clouds, and D is learning to spot them.
+        G's points form one clump between the clouds, where D learns to spot them.
       {:else if covered <= 2}
         Many different inputs, almost the same output: G's points form a clump that moves from cloud
         to cloud. This is mode collapse. A ring marks a cloud that G covers.

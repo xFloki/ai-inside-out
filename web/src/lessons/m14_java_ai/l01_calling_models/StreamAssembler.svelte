@@ -72,7 +72,7 @@
 <Piece
   id="stream-assembler"
   title="A streamed reply, event by event"
-  data="real"
+  data="scripted"
   prompt="Press play. Then step back to the last three events and find where the stop reason arrives."
   source="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/Export.java"
   width="text"
