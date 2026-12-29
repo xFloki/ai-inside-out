@@ -19,12 +19,26 @@ from lessons.m13_capstones.c01_chat_with_your_documents.retrieve import Hit, Ret
 NOT_FOUND = "I could not find that in your documents."
 
 # region: rewrite
-REWRITE_PROMPT = (
-    "Conversation so far:\n{history}\n\nFollow-up message: {message}\n\n"
-    "Rewrite the follow-up message as one question that can be understood without the "
-    "conversation: replace words such as 'it', 'that' or 'there' with what they refer to. "
-    "If it is already complete, repeat it unchanged. Write only the question."
-)
+REWRITE_PROMPT = """Rewrite the user's last message as one complete question that makes sense \
+without the conversation. Replace words such as "it", "that", "there" or "who is that" with the \
+thing they refer to. If the last message is already complete, or changes the subject, copy it.
+
+Example 1
+User: When does the museum open?
+Assistant: The museum opens at 9:00.
+Last message: and on Sundays?
+Complete question: When does the museum open on Sundays?
+
+Example 2
+User: Who runs the library?
+Assistant: The head librarian runs it.
+Last message: What is their phone number?
+Complete question: What is the phone number of the head librarian?
+
+Now the real one.
+{history}
+Last message: {message}
+Complete question:"""
 
 
 def standalone_question(message: str, history: list[tuple[str, str]], llm: LLM) -> str:
@@ -33,7 +47,8 @@ def standalone_question(message: str, history: list[tuple[str, str]], llm: LLM) 
         return message
     lines = "\n".join(f"User: {q}\nAssistant: {a}" for q, a in history[-3:])
     reply = llm.complete(REWRITE_PROMPT.format(history=lines, message=message), max_tokens=60)
-    return (reply.strip().splitlines() or [message])[0].strip(' "')
+    first_line = (reply.strip().splitlines() or [message])[0]
+    return first_line.removeprefix("Complete question:").strip(' "') or message
 
 
 # endregion

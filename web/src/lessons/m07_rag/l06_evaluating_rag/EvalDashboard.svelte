@@ -73,7 +73,7 @@
   id="eval-dashboard"
   title="One test set, five systems"
   data="real"
-  prompt="Find a question lost in retrieval and one lost in generation. Then switch to Closed book and watch the middle row."
+  prompt="This question is lost in retrieval. Find one that is lost in generation, then switch to Closed book and watch the middle row."
   source="lessons/m07_rag/l06_evaluating_rag/evaluating_rag.py"
   onreset={reset}
 >
@@ -179,13 +179,6 @@
                   </li>
                 {/each}
               </ol>
-              {#if question.answer !== null && !(record.rank !== null && record.rank <= system.k)}
-                <p class="empty">
-                  {record.rank === null
-                    ? `The evidence is not in the top ${data.k_max}.`
-                    : `The evidence sits at rank ${record.rank}, outside the prompt.`}
-                </p>
-              {/if}
             {/if}
           </div>
 

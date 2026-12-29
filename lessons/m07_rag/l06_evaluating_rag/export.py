@@ -21,6 +21,7 @@ from lessons.m07_rag.l06_evaluating_rag.evaluating_rag import (
     K_MAX,
     SYSTEMS,
     Record,
+    check_judge,
     diagnose,
     evaluate,
     judge_agreement,
@@ -91,6 +92,13 @@ def build(embedders: dict[str, Embedder] | None = None, llm: LLM | None = None) 
             "lexical": recall_curve(results["lexical_k3"], answerable),
         },
         "agreement": judge_agreement(results, questions),
+        "judge_check": check_judge(
+            results["closed_book"],
+            results["dense_k3"],
+            3,
+            build_chunks(load_documents()),
+            llm,
+        ),
         "worked_example": {
             "questions": list(WORKED_EXAMPLE),
             "ranks": example_ranks,

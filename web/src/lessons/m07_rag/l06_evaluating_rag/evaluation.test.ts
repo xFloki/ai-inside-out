@@ -1,9 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  JUDGE_ROUNDS,
   cellState,
   evidenceInPrompt,
   explain,
+  judgeItems,
   split,
+  type EvalData,
   type EvalRecord,
   type Question,
   type System,
@@ -101,5 +105,21 @@ describe('explain', () => {
     expect(explain(record({ abstained: false, correct: false }), noAnswer, dense3)).toContain(
       'answered anyway',
     );
+  });
+});
+
+describe('judgeItems', () => {
+  const url = new URL(
+    '../../../../public/data/m07_rag/l06_evaluating_rag/eval.json',
+    import.meta.url,
+  );
+  const data = (JSON.parse(readFileSync(url, 'utf8')) as { data: EvalData }).data;
+
+  it('builds every round from the exported data, half of them judged wrong', () => {
+    const items = judgeItems(data);
+    expect(items).toHaveLength(JUDGE_ROUNDS.length);
+    for (const item of items) expect(item.excerpt.length).toBeGreaterThan(20);
+    expect(items.filter((i) => i.supported).length).toBe(3);
+    expect(items.filter((i) => i.judge !== i.supported).length).toBe(items.length / 2);
   });
 });

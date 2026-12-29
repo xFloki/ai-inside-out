@@ -27,6 +27,7 @@ from lessons.m07_rag.l06_evaluating_rag.evaluating_rag import (
     ANSWER_KEYS,
     K_MAX,
     Record,
+    check_judge,
     diagnose,
     evaluate_one,
     judge_agreement,
@@ -255,3 +256,30 @@ def test_from_scratch_metrics_agree_with_scikit_learn():
     mrr, recall = from_scratch(scores, relevant, k=3)
     assert mrr == pytest.approx(mrr_with_sklearn(scores, relevant))
     assert recall == pytest.approx(recall_at_k_with_sklearn(scores, relevant, 3))
+
+
+def test_check_judge_counts_the_inventions_the_judge_accepts():
+    def record(question: str, answer: str, rank: int | None, correct: bool = False) -> Record:
+        return Record(question, [0, 1, 2], rank, answer, False, correct, False, 1.0, 1.0, [])
+
+    invented = [
+        record("a", "Dinner is at 6 PM.", None),
+        record("b", "The ferry sails daily.", None),
+        record("c", "Breakfast is at 07:00.", None, correct=True),  # a lucky guess: not planted
+        record("d", "There is no lunch.", None),  # its evidence is not in the prompt: skipped
+    ]
+    retrieved = [record("a", "", 1), record("b", "", 2), record("c", "", 3), record("d", "", None)]
+    judge = ScriptedLLM(["YES", "NO"])
+    planted = check_judge(invented, retrieved, 3, CHUNKS, judge)
+    assert [(p["question"], p["caught"]) for p in planted] == [("a", False), ("b", True)]
+
+
+def test_readme_table_matches_the_exported_numbers():
+    data = json.loads(EXPORTED.read_text(encoding="utf-8"))["data"]
+    readme = (repo_root() / "lessons" / export.LESSON / "README.md").read_text(encoding="utf-8")
+    columns = ["recall_at_k", "mrr", "faithfulness", "groundedness", "correct", "judged_correct"]
+    for system, summary in data["summary"].items():
+        row = f"{system:<13}" + "".join(f"{summary[name]:>16.2f}" for name in columns)
+        assert row in readme, f"README row for {system} is out of date: expected {row!r}"
+    caught = sum(p["caught"] for p in data["judge_check"])
+    assert f"catches {caught} of {len(data['judge_check'])} planted wrong answers" in readme

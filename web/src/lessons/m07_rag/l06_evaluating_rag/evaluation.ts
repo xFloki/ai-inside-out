@@ -70,6 +70,8 @@ export interface EvalData {
   summary: Record<string, Summary>;
   curves: Record<'dense' | 'lexical', { recall: number[]; mrr: number }>;
   agreement: { n: number; agree: number; judge_only: number; rules_only: number };
+  /** Invented answers shown to the faithfulness judge next to excerpts that contradict them. */
+  judge_check: { question: string; answer: string; caught: boolean }[];
   worked_example: {
     questions: string[];
     ranks: (number | null)[];
@@ -79,10 +81,10 @@ export interface EvalData {
 }
 
 export const KIND_LABEL: Record<Kind, string> = {
-  keyword: 'exact codes and names',
-  paraphrase: 'reworded',
+  keyword: 'keyword',
+  paraphrase: 'paraphrase',
   plain: 'plain',
-  unanswerable: 'no answer in the handbook',
+  unanswerable: 'unanswerable',
 };
 
 export const KINDS: Kind[] = ['keyword', 'paraphrase', 'plain', 'unanswerable'];
@@ -158,3 +160,53 @@ export function explain(record: EvalRecord, question: Question, system: System):
 
 export const questionsOfKind = (questions: readonly Question[], kind: Kind): Question[] =>
   questions.filter((q) => q.kind === kind);
+
+/** One round of "be the judge": is this answer supported by this excerpt? */
+export interface JudgeItem {
+  question: string;
+  excerpt: string;
+  answer: string;
+  /** The right verdict, from the answer keys written by a person. */
+  supported: boolean;
+  /** What the judge model said. */
+  judge: boolean;
+}
+
+/**
+ * The rounds. "planted" is an invented closed-book answer; any other value is the system whose
+ * real answer is judged. Half of them are cases the judge model gets wrong.
+ */
+export const JUDGE_ROUNDS: readonly { question: string; from: string }[] = [
+  { question: 'q16', from: 'planted' },
+  { question: 'q41', from: 'dense_k3' },
+  { question: 'q23', from: 'planted' },
+  { question: 'q40', from: 'dense_k1' },
+  { question: 'q30', from: 'dense_k3' },
+  { question: 'q36', from: 'planted' },
+  { question: 'q02', from: 'dense_k3' },
+  { question: 'q05', from: 'planted' },
+];
+
+export function judgeItems(data: EvalData): JudgeItem[] {
+  return JUDGE_ROUNDS.map(({ question: id, from }) => {
+    const question = data.questions.find((q) => q.id === id);
+    const source = from === 'planted' ? 'dense_k3' : from;
+    const record = data.records[source].find((r) => r.question === id);
+    if (!question || !record || record.rank === null) throw new Error(`No judge round for ${id}.`);
+    const base = {
+      question: question.question,
+      excerpt: data.chunks[record.ranking[record.rank - 1]].text,
+    };
+    if (from !== 'planted') {
+      return {
+        ...base,
+        answer: record.answer,
+        supported: record.correct,
+        judge: record.faithfulness >= 1,
+      };
+    }
+    const planted = data.judge_check.find((p) => p.question === id);
+    if (!planted) throw new Error(`No planted answer for ${id}.`);
+    return { ...base, answer: planted.answer, supported: false, judge: !planted.caught };
+  });
+}

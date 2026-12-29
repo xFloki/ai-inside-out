@@ -25,11 +25,11 @@ from lessons.m13_capstones.c01_chat_with_your_documents.retrieve import Retrieve
 
 HANDBOOK = repo_root() / "lessons" / "m07_rag" / "l01_rag_from_scratch" / "corpus"
 DEMO_CONVERSATION = (
-    "What should I do when the dashboard shows E-520?",
-    "Who is that?",
-    "When does the ferry leave the mainland?",
+    "When does the ferry leave Port Aldous?",
     "And in winter?",
-    "How many people can sleep at the station?",
+    "How much luggage can I bring on it?",
+    "What should I do when the dashboard shows E-520?",
+    "What is the name of that person?",
     "What is the password of the Reef wireless network?",
 )
 

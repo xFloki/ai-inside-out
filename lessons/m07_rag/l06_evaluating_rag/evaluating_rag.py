@@ -77,7 +77,7 @@ def evaluate_one(
 
     # 3. Scores. Against the context: is the answer supported by what the model was shown?
     faithful, claims = faithfulness(reply, context, llm)
-    grounded = groundedness(reply, " ".join(c.text for c in context))
+    grounded = 1.0 if abstained(reply) else groundedness(reply, " ".join(c.text for c in context))
     # Against the reference: is the answer right?
     if q.answer is None:  # the handbook does not say: the only right answer is to say so
         correct = judged = abstained(reply)
@@ -171,12 +171,38 @@ def judge_agreement(results: dict[str, list[Record]], questions: list[Question])
     }
 
 
+# region: check_judge
+def check_judge(
+    closed_book: list[Record], with_context: list[Record], k: int, chunks: list[Chunk], llm: LLM
+) -> list[dict]:
+    """Give the faithfulness judge answers we know are wrong, and see how many it catches.
+
+    The closed-book answers are inventions. Judge each wrong one against excerpts that hold the
+    real answer: a working judge says NO every time.
+    """
+    planted = []
+    for invented, record in zip(closed_book, with_context):
+        evidence_in_prompt = record.rank is not None and record.rank <= k
+        if invented.correct or not evidence_in_prompt:
+            continue
+        context = [chunks[i] for i in record.ranking[:k]]
+        score, _ = faithfulness(invented.answer, context, llm)
+        planted.append(
+            {"question": invented.question, "answer": invented.answer, "caught": score < 1.0}
+        )
+    return planted
+
+
+# endregion
+
+
 def main() -> None:
     from lessons.m07_rag.l06_evaluating_rag.embedder import embed, toy_embed
     from lessons.m07_rag.l06_evaluating_rag.recorded import RecordedLLM
 
     questions = load_questions()
-    results = evaluate(SYSTEMS, {"dense": embed, "lexical": toy_embed}, RecordedLLM())
+    llm = RecordedLLM()
+    results = evaluate(SYSTEMS, {"dense": embed, "lexical": toy_embed}, llm)
     columns = ["recall_at_k", "mrr", "faithfulness", "groundedness", "correct", "judged_correct"]
     print(
         f"{len(questions)} questions, {sum(q.answer is not None for q in questions)} answerable\n"
@@ -189,6 +215,12 @@ def main() -> None:
     print(
         f"\njudge and rule-based check agree on {agreement['agree']} of {agreement['n']} answers "
         f"({agreement['judge_only']} judge-only, {agreement['rules_only']} rules-only)"
+    )
+    chunks = build_chunks(load_documents())
+    planted = check_judge(results["closed_book"], results["dense_k3"], 3, chunks, llm)
+    print(
+        f"faithfulness judge catches {sum(p['caught'] for p in planted)} "
+        f"of {len(planted)} planted wrong answers"
     )
 
 
