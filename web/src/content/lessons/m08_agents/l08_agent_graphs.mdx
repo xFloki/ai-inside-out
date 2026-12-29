@@ -46,8 +46,8 @@ Write an agent as nodes that change a shared <span class="k-token">state</span> 
   steps={[
     { label: 'Run', note: 'the nodes that are due', kind: 'tool' },
     { label: 'Merge', note: 'what they return', kind: 'token' },
-    { label: 'Save', note: 'a checkpoint', kind: 'token' },
     { label: 'Choose', note: 'who is due next' },
+    { label: 'Save', note: 'a checkpoint', kind: 'token' },
   ]}
   loop="until nobody is due"
 />
@@ -70,13 +70,15 @@ A **checkpoint** is that board. This is the one saved when the chair ticket stop
 
 It is plain data. You can write it to a database, turn the computer off, and continue tomorrow on another one. The answer "yes" is one more key in the state.
 
+That settles the server at three in the morning. Nothing was running, so nothing is lost, as long as the checkpoint was written to disk or a database. The engine here keeps its checkpoints in a list, which is enough to show how it works and lasts only as long as the program.
+
 ## Inside
 
 <Walkthrough>
 
 <WalkStep title="A node reads the state and returns what it changes">
 
-A node is a function. It may call a model, call a tool, or be three lines of ordinary code. `decide` returns one key, `decision`, and touches nothing else. In the piece, the lit rows are the keys that the last step wrote.
+A node is a function. It may call a model, call a tool, or be three lines of ordinary code. `decide` returns one key, `decision`, and touches nothing else. In the piece, the lit rows are the keys that just changed.
 
 <Sketch
   slot="visual"
@@ -85,24 +87,24 @@ A node is a function. It may call a model, call a tool, or be three lines of ord
 >
   <rect class="ink" x="8" y="20" width="96" height="70" rx="4" />
   <text x="18" y="42">
-    order
+    {'order'}
   </text>
   <text x="18" y="60">
-    details
+    {'details'}
   </text>
   <text x="18" y="78">
-    notes
+    {'notes'}
   </text>
   <path class="ink-2" d="M108 55H138" />
   <path class="fill-ink" d="M138 50 146 55 138 60Z" />
-  <rect class="t-tool s-tool" x="148" y="36" width="70" height="38" rx="4" />
+  <rect class="ink" x="148" y="36" width="70" height="38" rx="4" />
   <text class="strong" x="160" y="59">
-    decide
+    {'decide'}
   </text>
   <path class="ink-2" d="M222 55H244" />
   <path class="fill-ink" d="M244 50 252 55 244 60Z" />
   <text class="strong" x="256" y="59">
-    decision
+    {'decision'}
   </text>
 </Sketch>
 
@@ -126,32 +128,32 @@ A plain edge always goes to the same node. A **conditional edge** is a function 
 
 <WalkStep title="Nodes that are due together share one step">
 
-`policy` and `history` do not need each other, so `lookup` sends the run to both. Both see the same copy of the state. Both add to `notes`, so the engine has to know how to combine two writes. That rule is a **reducer**; here it joins two lists. Without one, this engine refuses, because keeping either list would silently lose the other.
+`policy` and `history` do not need each other, so `lookup` sends the run to both. Both see the same copy of the state. Both add to `notes`, so the engine has to know how to combine two writes. That rule is a **reducer**; here it joins two lists. Without one, this engine refuses, because keeping either list would silently lose the other. This engine runs the two one after the other. Neither sees the result of the other, so a faster one could run them at the same time.
 
 <Sketch
   slot="visual"
   viewBox="0 0 320 120"
   alt="Two nodes write to notes and a reducer joins their lists"
 >
-  <rect class="ink" x="8" y="14" width="110" height="34" rx="4" />
+  <rect class="ink" x="8" y="14" width="150" height="34" rx="4" />
   <text x="18" y="36">
-    "in 30 days"
+    {'within 30 days'}
   </text>
-  <rect class="ink" x="8" y="72" width="110" height="34" rx="4" />
+  <rect class="ink" x="8" y="72" width="150" height="34" rx="4" />
   <text x="18" y="94">
-    "0 refunds"
+    {'earlier refunds: 1'}
   </text>
-  <path class="ink-2" d="M118 31 160 56M118 89 160 64" />
-  <rect class="t-token s-token" x="162" y="42" width="62" height="36" rx="4" />
-  <text class="strong" x="172" y="65">
-    a + b
+  <path class="ink-2" d="M158 31 188 54M158 89 188 66" />
+  <rect class="t-token s-token" x="190" y="42" width="58" height="36" rx="4" />
+  <text class="strong" x="199" y="65">
+    {'a + b'}
   </text>
-  <path class="ink-2" d="M224 60H246" />
-  <text class="strong" x="250" y="56">
-    both
+  <path class="ink-2" d="M248 60H266" />
+  <text class="strong" x="272" y="56">
+    {'both'}
   </text>
-  <text class="strong" x="250" y="72">
-    notes
+  <text class="strong" x="272" y="72">
+    {'notes'}
   </text>
 </Sketch>
 
@@ -159,7 +161,7 @@ A plain edge always goes to the same node. A **conditional edge** is a function 
 
 <WalkStep title="Every finished step is saved">
 
-A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. Switching "yes" to "no" in the piece does that.
+A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. "Yes" and "no" in the piece are two such futures, recorded separately; they are the same up to checkpoint 4.
 
 <CodeFromRepo
   slot="visual"
@@ -174,9 +176,9 @@ A step is saved whole or not at all. That gives you three things. **Pause:** sto
 
 ### What a checkpoint cannot undo
 
-Now choose the lamp and turn on the crash. The payment service pays and the connection drops before it answers. The step failed, so the last checkpoint is the one before `refund`. Resuming runs `refund` again, and the customer has 60 euros for a 30 euro lamp.
+Now choose the lamp, turn on the crash and pick "Resume". The payment service pays and the connection drops before it answers. The step failed, so the last checkpoint is the one before `refund`. Resuming runs `refund` again, and the customer has 60 euros for a 30 euro lamp.
 
-The checkpoint is right about the state and knows nothing about the world. The repair is on the other side of the call: send an **idempotency key**, a name for this refund that stays the same when the request is repeated. The service has seen the key and does not pay again.
+The checkpoint is right about the state and knows nothing about the world. Going back has the same limit: an old checkpoint does not bring the money back. The repair is on the other side of the call: send an **idempotency key**, a name for this refund that stays the same when the request is repeated. The service has seen the key and does not pay again.
 
 | after the crash       | model calls | refunds paid |
 | --------------------- | ----------- | ------------ |
@@ -189,7 +191,7 @@ One model call is little here. In an agent that has worked for an hour, it is th
 
 ## Code
 
-The heart of the engine is one method. Find the four parts: run, merge, choose, save.
+The heart of the engine is one method. Find three of the four parts: run, merge, choose. It returns the new checkpoint, and `run`, below, does the saving.
 
 <CodeFromRepo
   file="lessons/m08_agents/l08_agent_graphs/graph.py"
@@ -232,7 +234,15 @@ LangGraph is a widely used library built on this idea, and the names match: stat
   title="Decide, approve, write"
 />
 
-One difference matters. Our engine pauses _before_ a node. LangGraph's `interrupt` pauses _inside_ one, and on resume the node runs again from its first line, so code above the `interrupt` runs twice. The checkpoints here are kept in memory; a real service gives `compile` a checkpointer that writes to a database.
+One difference matters. Our engine pauses _before_ a node. LangGraph's `interrupt` pauses _inside_ one, and on resume the node runs again from its first line, so code above the `interrupt` runs twice. The thread id says whose history to continue:
+
+<CodeFromRepo
+  file="lessons/m08_agents/l08_agent_graphs/with_langgraph.py"
+  region="resume"
+  title="Run until the pause, then continue with the answer"
+/>
+
+`InMemorySaver` keeps the checkpoints in memory. A real service gives `compile` a checkpointer that writes to a database.
 
 ## Pitfalls
 

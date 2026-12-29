@@ -48,13 +48,13 @@ const PLACES: Record<string, Place> = {
   policy: ['Policy', 'code', 2, 0, 0.5, 2],
   history: ['History', 'tool', 2, 2, 1.5, 2],
   decide: ['Decide', 'code', 3, 1, 1, 3],
-  approve: ['Approve', 'a person', 4, 2, 0, 4],
-  refund: ['Refund', 'tool', 4, 1, 1, 4],
-  write: ['Write', 'model', 5, 1, 1, 5],
-  check: ['Check', 'code', 6, 1, 1, 6],
-  END: ['End', '', 7, 1, 1, 7],
+  approve: ['Approve', 'person', 4, 2, 0, 4],
+  refund: ['Refund', 'tool', 5, 1, 1, 4],
+  write: ['Write', 'model', 6, 1, 1, 5],
+  check: ['Check', 'code', 7, 1, 1, 6],
+  END: ['End', '', 8, 1, 1, 7],
 };
-const KIND = { model: 'token', tool: 'tool', code: 'neutral', 'a person': 'neutral' } as const;
+const KIND = { model: 'token', tool: 'tool', code: 'neutral', person: 'neutral' } as const;
 
 export function toNodes(): FlowNode[] {
   return Object.entries(PLACES).map(([id, [label, sub, x, y, cx, cy]]) => ({
@@ -62,7 +62,7 @@ export function toNodes(): FlowNode[] {
     label,
     sub: sub || undefined,
     kind: KIND[sub as keyof typeof KIND] ?? 'neutral',
-    shape: id === 'END' ? 'pill' : id === 'approve' ? 'actor' : 'box',
+    shape: id === 'END' ? 'pill' : 'box',
     x,
     y,
     cx,
@@ -80,8 +80,17 @@ export function toEdges(data: GraphData, narrow: boolean): FlowEdge[] {
       return {
         from: e.from,
         to: e.to,
-        label: (back && narrow ? '' : e.label) || undefined,
-        ...(back ? { curve: narrow ? 0.5 : -0.5, fromSide: side, toSide: side, dashed: true } : {}),
+        label: e.label || undefined,
+        ...(back
+          ? { ...(narrow ? {} : { curve: -0.5 }), fromSide: side, toSide: side, dashed: true }
+          : {}),
+        // On a wide screen, "yes" and "no" leave the person by different sides.
+        ...(!narrow && e.from === 'approve'
+          ? {
+              fromSide: e.to === 'refund' ? ('right' as const) : ('bottom' as const),
+              toSide: 'bottom' as const,
+            }
+          : {}),
       };
     });
 }
@@ -132,7 +141,7 @@ export const KEYS = [
   'decision',
   'answer',
   'receipt',
-  'draft',
   'drafts',
   'problem',
+  'draft',
 ];

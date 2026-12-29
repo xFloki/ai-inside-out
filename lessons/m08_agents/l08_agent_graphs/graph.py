@@ -6,7 +6,7 @@
 * A **checkpoint** is a copy of the state after a step, plus the nodes that run next.
 
 The engine runs in steps. All nodes that are due run on the same copy of the state, their
-updates are merged, a checkpoint is saved, and the edges decide who is due next. That is
+updates are merged, the edges decide who is due next, and a checkpoint is saved. That is
 the whole engine, and everything else (branches, loops, parallel nodes, pausing for a
 person, resuming after a crash) falls out of it.
 """
@@ -77,7 +77,10 @@ class Graph:
 
     # region: run
     def run(self, history: list[Checkpoint], *, max_steps: int = 25) -> str:
-        """Continue from the last checkpoint. Returns "done" or "paused"; appends to history."""
+        """Continue from the last checkpoint. Returns "done" or "paused"; appends to history.
+
+        Running a paused history again goes past the pause, so add the answer first (``edit``).
+        """
         resuming = True  # the first step may be one we paused before
         for _ in range(max_steps):
             last = history[-1]
