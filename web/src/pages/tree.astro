@@ -1,0 +1,49 @@
+---
+import Base from '@/layouts/Base.astro';
+import SkillTree from '@/tree/SkillTree.astro';
+import { href } from '@core/paths';
+---
+
+<Base
+  title="Skill tree"
+  description="Every lesson of the course as a lamp in one tree. It lights up as you finish lessons, and shows which ones you can take next."
+>
+  <header class="page head">
+    <h1>Light up the course</h1>
+    <p class="lead">
+      Every lamp is a lesson, tied to the ones it builds on. Finish its exercises and it lights up.
+      Nothing is locked: open any lesson you like.
+    </p>
+  </header>
+  <div class="page">
+    <SkillTree />
+    <p class="foot">
+      Your progress stays in this browser. For lessons that are still being made, see the{' '}
+      <a href={href('/roadmap/')}>roadmap</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-block: var(--sp-7) var(--sp-4);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 1.4rem + 5vw, 4.75rem);
+    font-weight: 520;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-width: var(--w-text);
+  }
+  .foot {
+    padding-block: var(--sp-6);
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,152 @@
+---
+/** The panel about the lesson you picked. `explore.ts` fills it. The slot takes more controls. */
+---
+
+<aside class="detail" data-detail aria-label="The lesson you picked" hidden>
+  <div class="scroller" data-d-scroller>
+    <div>
+      <p class="state" data-d-state></p>
+      <p class="title" data-d-title tabindex="-1"></p>
+      <p class="text" data-d-text></p>
+      <slot name="before" />
+      <div class="actions">
+        <a class="open" data-d-open>
+          Open the lesson
+        </a>
+        <slot />
+      </div>
+    </div>
+    <dl>
+      <div data-d-needs-row>
+        <dt data-d-needs-title>Builds on</dt>
+        <dd data-d-needs></dd>
+      </div>
+      <div data-d-next-row>
+        <dt>Opens the way to</dt>
+        <dd data-d-next></dd>
+      </div>
+    </dl>
+  </div>
+  <button type="button" class="close" data-d-close aria-label="Close">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path
+        d="M3 3l10 10M13 3 3 13"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+  </button>
+</aside>
+
+<style>
+  .detail {
+    position: sticky;
+    bottom: var(--sp-3);
+    z-index: 20;
+    border: 1.5px solid var(--ink);
+    border-radius: var(--r-ctl);
+    background: var(--paper);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+  }
+  .scroller {
+    display: grid;
+    gap: var(--sp-2) var(--sp-6);
+    max-height: 45vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--sp-4) 3.5rem var(--sp-3) var(--sp-5);
+  }
+  .detail[data-more]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3rem;
+    border-radius: 0 0 var(--r-ctl) var(--r-ctl);
+    background: linear-gradient(transparent, var(--paper) 90%);
+    pointer-events: none;
+  }
+  .title:focus {
+    outline: none;
+  }
+  .detail[hidden],
+  .detail [hidden] {
+    display: none;
+  }
+  .title {
+    font-family: var(--font-display);
+    font-size: var(--fs-4);
+    font-weight: 560;
+    line-height: 1.2;
+  }
+  .state,
+  .text,
+  dt {
+    color: var(--ink-2);
+  }
+  .text {
+    margin-top: var(--sp-1);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1) var(--sp-5);
+    margin-top: var(--sp-3);
+  }
+  .open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--sp-4);
+    border-radius: var(--r-ctl);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    align-content: start;
+    gap: var(--sp-2);
+  }
+  dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--sp-4);
+  }
+  dd :global(.jump) {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+  .close {
+    position: absolute;
+    top: var(--sp-2);
+    right: var(--sp-2);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  @media (min-width: 60rem) {
+    .scroller {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+</style>

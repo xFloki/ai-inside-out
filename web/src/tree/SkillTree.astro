@@ -1,0 +1,679 @@
+---
+/**
+ * The course as a skill tree. Every lamp is a lesson, tied to the ones it builds on. It lights
+ * when the learner finishes the lesson or says they know it, and the ones they can take next glow.
+ * Wide screens get a tree that grows to the right; narrow ones get a vertical line with branches.
+ * Without JavaScript every lamp is a plain link to its lesson.
+ */
+import DetailPanel from '@/roadmap/DetailPanel.astro';
+import { getTree, LANE, LINE, narrowPath, UNIT, widePath } from './build';
+
+const tree = await getTree();
+const data = {
+  // Suggestions follow the reading order of the roadmap, not the order of the rails.
+  order: Object.keys(tree.stops),
+  items: Object.fromEntries(
+    tree.order.map((id) => {
+      const { title, text, href } = tree.stops[id];
+      const needs = tree.stops[id].needs.filter((need) => tree.stops[need]);
+      const label = tree.projects.has(id) ? 'Project' : '';
+      return [id, { title, text, needs, href, label }];
+    }),
+  ),
+};
+const total = tree.order.length;
+const rails = tree.edges.filter((edge) => edge.hangs);
+/** Lessons that also build on another module. */
+const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => edge.to));
+---
+
+<div
+  class="tree"
+  data-tree
+  style={`--cols: ${tree.cols}; --rows: ${tree.rows}; --lines: ${tree.lines}; --lane: ${LANE}px; --line: ${LINE}px`}
+>
+  <div class="top">
+    <p class="score" data-score hidden>
+      <strong>
+        <span data-lit>0</span> of {total}
+      </strong>{' '}
+      lit
+    </p>
+    <p class="suggest" data-suggest hidden>
+      <span data-suggest-label>Start here:</span>
+      <button type="button" data-suggest-go></button>
+    </p>
+    <ul class="key">
+      <li>
+        <span class="orb" data-glow="done">
+          <i />
+        </span>{' '}
+        Done
+      </li>
+      <li>
+        <span class="orb is-half">
+          <i />
+        </span>{' '}
+        Some exercises done
+      </li>
+      <li>
+        <span class="orb" data-glow="known">
+          <i />
+        </span>{' '}
+        You know it already
+      </li>
+      <li>
+        <span class="orb" data-glow="open">
+          <i />
+        </span>{' '}
+        You can take it next
+      </li>
+      <li>
+        <span class="orb">
+          <i />
+        </span>{' '}
+        Builds on others first
+      </li>
+      <li>
+        <span class="orb is-project">
+          <i />
+        </span>{' '}
+        A project
+      </li>
+    </ul>
+    <p class="hint">
+      Pick a lamp to see everything it builds on. A dotted end above a lamp means that some of it is
+      in another module.
+    </p>
+  </div>
+
+  <p class="news" data-news role="status"></p>
+
+  <div class="canvas">
+    <svg
+      class="links wide"
+      viewBox={`0 0 ${tree.cols * UNIT} ${tree.rows * UNIT}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {tree.edges.map((edge) => (
+        <path
+          d={widePath(edge, tree)}
+          class={edge.inside ? undefined : 'far'}
+          data-from={edge.from}
+          data-to={edge.to}
+        />
+      ))}
+    </svg>
+    <svg class="links narrow" width={LANE * 5} height={tree.lines * LINE} aria-hidden="true">
+      {rails.map((edge) => (
+        <path d={narrowPath(edge, tree)} data-from={edge.from} data-to={edge.to} />
+      ))}
+    </svg>
+
+    {tree.parts.map((part, i) => (
+      <h2 style={`--row: ${part.row}; --at: ${part.line}`}>
+        <span class="n">{i + 1}</span> {tree.partTitles[part.id]}
+      </h2>
+    ))}
+    {tree.titled.map((group) => (
+      <section aria-labelledby={`tree-${group.id}`}>
+        <h3
+          id={`tree-${group.id}`}
+          style={`--col: ${group.col}; --row: ${group.row}; --at: ${group.line}`}
+        >
+          {group.title} <span class="tally" data-tally={group.id} />
+        </h3>
+        <ol>
+          {group.stops.map(({ id, title, href }) => {
+            const { col, row, lane, line } = tree.places[id];
+            return (
+              <li>
+                <a
+                  class="node"
+                  href={href}
+                  data-stop={id}
+                  data-group={group.id}
+                  data-glow="dim"
+                  data-outer={outer.has(id) ? '' : undefined}
+                  style={`--col: ${col}; --row: ${row}; --in: ${lane}; --at: ${line}`}
+                >
+                  <span class:list={['orb', { 'is-project': tree.projects.has(id) }]}>
+                    <i />
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 8.5l3 3 6-7" />
+                    </svg>
+                  </span>
+                  <span class="name">
+                    {/* The subtitle is in the panel. */}
+                    {title.split(':')[0]}
+                    <span class="visually-hidden" data-says />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <DetailPanel>
+    <p class="mine" slot="before" data-mine aria-live="polite"></p>
+    <button type="button" class="know" data-know aria-pressed="false">
+      <span class="box" aria-hidden="true"></span>I know this already
+    </button>
+  </DetailPanel>
+  <script
+    type="application/json"
+    data-tree-data
+    set:html={JSON.stringify(data).replaceAll('<', '\\u003c')}
+  />
+</div>
+
+<script>
+  import { explore, type Item } from '@/roadmap/explore';
+  import { readProgress } from '@kit/exercises/progress';
+  import { newlyLit, onKnown, readKnown, toggleKnown } from './known';
+  import { isLit, suggest, treeState, type NodeState } from './state';
+
+  const root = document.querySelector<HTMLElement>('[data-tree]');
+  const raw = root?.querySelector('[data-tree-data]')?.textContent;
+  if (root && raw) {
+    const { items, order } = JSON.parse(raw) as { items: Record<string, Item>; order: string[] };
+    const graph = Object.fromEntries(Object.entries(items).map(([id, item]) => [id, item.needs]));
+    const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-stop]'));
+    const byId = new Map(nodes.map((node) => [node.dataset.stop ?? '', node]));
+    const links = Array.from(root.querySelectorAll<SVGPathElement>('path[data-from]'));
+    let states: Record<string, NodeState> = {};
+    let picked = '';
+    let next: string | undefined;
+
+    const paintPanel = () => {
+      if (!picked) return;
+      const state = states[picked];
+      find('mine').textContent = state.text && `${state.text}.`;
+      const know = find<HTMLButtonElement>('know');
+      know.hidden = state.glow === 'done';
+      know.setAttribute('aria-pressed', String(state.glow === 'known'));
+    };
+    /** The lines to everything the picked lesson builds on. */
+    const paintPath = () => {
+      const on = (id = '') => ['picked', 'needs'].includes(byId.get(id)?.dataset.role ?? '');
+      for (const link of links) {
+        link.toggleAttribute('data-path', on(link.dataset.from) && on(link.dataset.to));
+      }
+    };
+    const paint = () => {
+      states = treeState(graph, readProgress(), readKnown());
+      for (const [id, node] of byId) {
+        const state = states[id];
+        node.dataset.glow = state.glow;
+        node.toggleAttribute('data-begun', state.begun);
+        node.style.setProperty('--share', String(state.share));
+        node.querySelector('[data-says]')!.textContent = state.text ? ` (${state.text})` : '';
+      }
+      for (const link of links) {
+        const [from, to] = [states[link.dataset.from ?? ''], states[link.dataset.to ?? '']];
+        link.dataset.glow = !isLit(from) ? 'dim' : isLit(to) ? 'lit' : 'open';
+      }
+      for (const tally of root.querySelectorAll<HTMLElement>('[data-tally]')) {
+        const mine = nodes.filter((node) => node.dataset.group === tally.dataset.tally);
+        const lit = mine.filter((node) => isLit(states[node.dataset.stop ?? ''])).length;
+        const full = lit === mine.length;
+        tally.textContent = full ? `All ${lit} lit` : lit ? `${lit} of ${mine.length}` : '';
+        tally.closest('h3')?.toggleAttribute('data-full', full);
+      }
+      const lit = order.filter((id) => isLit(states[id])).length;
+      find('lit').textContent = String(lit);
+      find('score').hidden = false;
+      next = suggest(order, states);
+      find('suggest').hidden = !next;
+      if (next) {
+        find('suggest-label').textContent = states[next].begun
+          ? 'Carry on with'
+          : lit
+            ? 'Next for you:'
+            : 'Start here:';
+        const go = find('suggest-go');
+        go.textContent = items[next].title;
+        go.setAttribute('aria-label', `${find('suggest-label').textContent} ${items[next].title}`);
+      }
+      paintPanel();
+      celebrate();
+    };
+    /** What lit up since the last look flashes once, and then what it opened. */
+    const celebrate = () => {
+      const fresh = newlyLit(order.filter((id) => isLit(states[id])));
+      const opened = order.filter(
+        (id) => states[id].glow === 'open' && graph[id].some((need) => fresh.includes(need)),
+      );
+      for (const [id, node] of byId) {
+        node.dataset.flash = fresh.includes(id) ? 'lit' : opened.includes(id) ? 'opened' : '';
+      }
+      const some = (ids: string[]) =>
+        ids.length > 3
+          ? `${ids.length} lessons`
+          : new Intl.ListFormat('en').format(ids.map((id) => items[id].title));
+      find('news').textContent = fresh.length
+        ? `You lit ${some(fresh)}.${opened.length ? ` That opens the way to ${some(opened)}.` : ''}`
+        : '';
+    };
+
+    const { jump } = explore(root, items, (id) => {
+      picked = id;
+      paintPath();
+      paintPanel();
+    });
+    find('suggest-go').addEventListener('click', () => next && jump(next));
+    find('know').addEventListener('click', () => {
+      toggleKnown(picked);
+      paint();
+    });
+    paint();
+    onKnown(paint);
+  }
+</script>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-6);
+    padding-block: var(--sp-3) var(--sp-5);
+  }
+  .top p[hidden] {
+    display: none;
+  }
+  .score strong {
+    font-family: var(--font-display);
+    font-size: var(--fs-4);
+    font-weight: 560;
+    font-variant-numeric: lining-nums;
+  }
+  .suggest button {
+    min-height: 2.75rem;
+    padding: 0 var(--sp-4);
+    margin-left: var(--sp-2);
+    border: 0;
+    border-radius: var(--r-ctl);
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hint {
+    flex-basis: 100%;
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+  .key {
+    flex-basis: 100%;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-5);
+    margin: 0;
+    padding: 0;
+    font-size: var(--fs-1);
+    color: var(--ink-2);
+  }
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin: 0;
+  }
+  .key .orb {
+    --size: 1.1rem;
+  }
+
+  /* --- a lamp --- */
+  .orb {
+    --size: 2rem;
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    color: var(--ink-3);
+  }
+  .orb i {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    background: var(--paper);
+    transition:
+      background-color var(--t-med) var(--ease),
+      box-shadow var(--t-med) var(--ease);
+  }
+  .orb.is-project i {
+    inset: 8%;
+    border-radius: var(--r-chip);
+    rotate: 45deg;
+  }
+  .orb svg {
+    position: relative;
+    width: 55%;
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+  }
+  .node[data-begun] .orb,
+  [data-glow='done'] .orb,
+  [data-glow='known'] .orb,
+  [data-glow='open'] .orb,
+  .orb:is([data-glow='done'], [data-glow='known'], [data-glow='open']) {
+    color: var(--ink);
+  }
+  [data-glow='done'] .orb i,
+  .orb[data-glow='done'] i {
+    background: var(--ink);
+    box-shadow: 0 0 1rem color-mix(in oklab, var(--ink) 45%, transparent);
+  }
+  [data-glow='known'] .orb i,
+  .orb[data-glow='known'] i {
+    background: color-mix(in oklab, var(--ink) 45%, var(--paper));
+  }
+  [data-glow='open'] .orb i,
+  .orb[data-glow='open'] i {
+    border-width: 2.5px;
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--ink) 18%, transparent);
+  }
+  :is([data-glow='done'], [data-glow='known']) .orb svg {
+    opacity: 1;
+  }
+  /* Half done: the lamp fills from the bottom. */
+  .node:is([data-glow='open'], [data-glow='dim']) .orb:not(.is-project) i {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--ink) 60%, var(--paper)) calc(var(--share, 0) * 100%),
+      var(--paper) 0
+    );
+  }
+
+  .key .is-half i {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--ink) 60%, var(--paper)) 50%,
+      var(--paper) 0
+    );
+  }
+
+  /* --- the drawing --- */
+  .canvas {
+    position: relative;
+    height: calc(var(--lines) * var(--line));
+  }
+  .links {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .links path {
+    fill: none;
+    stroke: color-mix(in oklab, var(--ink-3) 78%, var(--paper));
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    transition: stroke var(--t-med) var(--ease);
+  }
+  .links .far {
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+  .links [data-glow='open'] {
+    stroke: var(--ink-2);
+  }
+  .links [data-glow='lit'] {
+    stroke: var(--ink);
+  }
+  .links [data-path] {
+    stroke: var(--c-attention);
+    stroke-width: 2.5;
+  }
+  /* Lines between modules appear with the lesson that needs them. */
+  .links .far {
+    opacity: 0;
+    transition: opacity var(--t-med) var(--ease);
+  }
+  .links .far[data-path] {
+    opacity: 1;
+  }
+  .wide {
+    display: none;
+  }
+  h2,
+  h3,
+  .node {
+    position: absolute;
+    top: calc(var(--at) * var(--line));
+    height: var(--line);
+  }
+  h2,
+  h3 {
+    display: flex;
+    align-items: end;
+    gap: var(--sp-3);
+    padding-bottom: var(--sp-1);
+    line-height: 1.15;
+  }
+  h2 {
+    right: 0;
+    left: 0;
+    align-items: center;
+    padding: 0;
+    height: calc(2 * var(--line));
+    border-top: 1px solid var(--rule-strong);
+    font-size: var(--fs-3);
+  }
+  h3 {
+    font-size: var(--fs-2);
+  }
+  .n {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+  }
+  .tally {
+    font-family: var(--font-body);
+    font-size: var(--fs-0);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    margin: 0;
+  }
+  .node {
+    left: calc(var(--in) * var(--lane));
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--fs-1);
+    line-height: 1.2;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .node .orb {
+    --size: 1.6rem;
+    margin-left: calc((var(--lane) - var(--size)) / 2);
+  }
+  .node:is([data-glow='done'], [data-glow='known'], [data-glow='open']) .name {
+    color: var(--ink);
+  }
+  .node[data-begun] .name,
+  .node[data-glow='open'] .name {
+    font-weight: 600;
+  }
+  .node:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* A dotted end above the lamp: it also builds on another module. */
+  .node[data-outer] .orb::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: calc(50% - 1px);
+    height: 0.7rem;
+    border-left: 2px dotted var(--ink-3);
+  }
+  h3[data-full] {
+    text-shadow: 0 0 0.9rem color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .news {
+    padding-bottom: var(--sp-5);
+    font-weight: 600;
+  }
+  .news:empty {
+    display: none;
+  }
+  @keyframes light {
+    0% {
+      scale: 0.6;
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--ink) 80%, transparent);
+    }
+    40% {
+      scale: 1.25;
+    }
+    100% {
+      scale: 1;
+      box-shadow: 0 0 0 1.75rem transparent;
+    }
+  }
+  .node[data-flash='lit'] .orb i {
+    animation: light 900ms var(--ease) 300ms backwards;
+  }
+  .node[data-flash='opened'] .orb i {
+    animation: light 900ms var(--ease) 1000ms;
+  }
+
+  /* --- a lesson is picked --- */
+  .node[data-role='picked'] .orb i {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+  .node[data-role='picked'] .name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .node[data-role='needs'] .orb i {
+    border-color: var(--c-attention);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--c-attention) 40%, transparent);
+  }
+  .node[data-role='needs'] .name {
+    color: var(--ink);
+  }
+
+  .mine {
+    margin-top: var(--sp-2);
+    color: var(--ink);
+  }
+  .mine:empty {
+    display: none;
+  }
+  .know {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .know[hidden] {
+    display: none;
+  }
+  .box {
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+  }
+  .know[aria-pressed='true'] .box {
+    background: currentColor;
+    box-shadow: inset 0 0 0 2.5px var(--paper);
+  }
+
+  @media (min-width: 70rem) {
+    .canvas {
+      --pitch: 6rem;
+      height: calc(var(--rows) * var(--pitch));
+    }
+    .narrow {
+      display: none;
+    }
+    .wide {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    h2,
+    h3,
+    .node {
+      top: calc(var(--row) * var(--pitch));
+      height: auto;
+    }
+    h2 {
+      padding-top: var(--sp-3);
+      font-size: var(--fs-4);
+    }
+    .node {
+      left: calc(var(--col) / var(--cols) * 100%);
+    }
+    h3 {
+      left: calc(var(--col) / var(--cols) * 100% + 0.6rem);
+      padding: 0;
+      white-space: nowrap;
+    }
+    .node {
+      right: auto;
+      width: calc(100% / var(--cols));
+      height: var(--pitch);
+      flex-direction: column;
+      gap: 0.4rem;
+      /* The middle of the lamp is at 0.3 of the row, where the lines meet it. */
+      padding: calc(0.3 * var(--pitch) - 1.05rem) 0.35rem 0;
+      font-size: var(--fs-0);
+      text-align: center;
+      text-wrap: balance;
+    }
+    .node .orb {
+      --size: 2.1rem;
+      margin: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb i,
+    .links path {
+      animation: none !important;
+      transition: none;
+    }
+  }
+</style>
