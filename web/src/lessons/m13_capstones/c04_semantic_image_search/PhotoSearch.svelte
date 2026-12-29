@@ -43,6 +43,9 @@
     return rank(photos, query, mode === 'corrected' ? info.usual : undefined);
   });
   const shown = $derived(hits.slice(0, 8));
+  // Corrected scores can be negative, so the bars run from the lowest score to the highest.
+  const low = $derived(hits.at(-1)?.score ?? 0);
+  const share = (score: number) => (100 * (score - low)) / ((hits[0]?.score ?? 0) - low || 1);
   const byName = $derived(mode === 'names' && like === null);
 
   function choose() {
@@ -89,8 +92,7 @@
           <span class="name">{name}.jpg</span>
           {#if !byName}
             <span class="score">
-              <span class="bar" style:width={`${Math.max(0, (hit.score / shown[0].score) * 100)}%`}
-              ></span>{fmt(hit.score, 3)}
+              <span class="bar" style:width={`${share(hit.score)}%`}></span>{fmt(hit.score, 3)}
             </span>
           {/if}
         </button>
@@ -105,8 +107,8 @@
   {#snippet readout()}
     <Readout
       label="photos found"
-      value={byName ? `${hits.length} of 60` : 'all 60, sorted'}
-      hint={byName ? '' : 'the best 8 are shown'}
+      value={byName ? `${hits.length} of 60` : `all ${hits.length}, sorted`}
+      hint={byName ? '' : 'only the best are shown'}
     />
     {#if shown[0] && !byName}
       <Readout label="best score" value={fmt(shown[0].score, 3)} kind="attention" />
@@ -121,6 +123,7 @@
     <Segmented
       label="How"
       bind:value={mode}
+      disabled={like !== null}
       options={[
         { value: 'names', label: 'File names' },
         { value: 'clip', label: 'CLIP' },
@@ -198,6 +201,11 @@
   @media (max-width: 46rem) {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 18rem;
+    }
+    /* Four photos, so that the controls and their effect fit on one screen. */
+    .photo:nth-child(n + 5) {
+      display: none;
     }
   }
 </style>

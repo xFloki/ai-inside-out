@@ -74,7 +74,7 @@
             class:is-pair={i === j}
             style:background={kindMix(
               view === 'similarity' ? 'attention' : 'prob',
-              ink(value) * 0.75,
+              ink(value) * 0.45,
             )}
           >
             {view === 'similarity' ? fmt(value, 2) : fmtPct(value, 0)}

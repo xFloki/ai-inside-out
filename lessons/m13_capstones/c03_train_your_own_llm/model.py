@@ -1,7 +1,8 @@
 """Step 3: the model, a small GPT sized for a laptop.
 
-The architecture is the one built line by line in m04_transformer/l05_build_a_gpt. Two things
-change. Attention uses PyTorch's fused function, which computes the same numbers faster, and the
+The architecture is the one built line by line in m04_transformer/l05_build_a_gpt, without its
+dropout and with a smaller start for the layers that write into the residual stream. Two more
+things change. Attention uses PyTorch's fused function, which computes the same numbers faster, and the
 output layer reuses the token embedding table (weight tying), which saves 197,000 parameters.
 
 ``B`` is batch, ``T`` time, ``C`` ``d_model`` and ``V`` the vocabulary size.
@@ -20,7 +21,7 @@ import torch.nn.functional as F
 @dataclass
 class GPTConfig:
     vocab_size: int = 1024
-    block_size: int = 192  # context: about 700 characters, most of a story
+    block_size: int = 192  # context: about 620 characters, most of a story
     n_layer: int = 4
     n_head: int = 6
     d_model: int = 192

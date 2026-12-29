@@ -22,8 +22,11 @@
 
   interface Written {
     id: number;
+    /** Probability of the chosen token. */
+    p: number;
     /** What the sampler could choose from at this place, most likely first. */
     options: Choice[];
+    allowed: number;
   }
 
   const START = 'One day, a little dragon named Max';
@@ -88,7 +91,12 @@
       const options = candidates(logits, temperature, TOP_P);
       const id = pick(options, rng());
       if (id === 0) break;
-      tokens.push({ id, options: options.slice(0, 40) });
+      tokens.push({
+        id,
+        p: options.find((o) => o.id === id)?.p ?? 0,
+        options: options.slice(0, 6),
+        allowed: options.length,
+      });
       if (tokens.length % 3 === 0) {
         written = tokens.slice();
         await new Promise(requestAnimationFrame);
@@ -123,7 +131,6 @@
   const show = (id: number) =>
     id === 0 ? 'end of story' : showWhitespace(info && tokenizer ? tokenizer.vocab[id] : '');
   const here = $derived(written[Math.min(selected, written.length - 1)]);
-  const chance = $derived(here?.options.find((o) => o.id === here.id)?.p ?? null);
 </script>
 
 <Piece
@@ -165,12 +172,12 @@
           <BarList
             label="What could have stood here"
             max={1}
-            items={here.options.slice(0, 6).map((o) => ({ label: show(o.id), value: o.p }))}
+            items={here.options.map((o) => ({ label: show(o.id), value: o.p }))}
             kind="prob"
           />
           <p class="cap">
-            {here.options.length >= 40 ? '40 or more' : here.options.length}
-            {here.options.length === 1 ? 'token was' : 'tokens were'} allowed here
+            {here.allowed}
+            {here.allowed === 1 ? 'token was' : 'tokens were'} allowed here
           </p>
         {/if}
       </div>
@@ -185,7 +192,7 @@
     />
     <Readout
       label="chance of the chosen token"
-      value={chance === null ? '–' : fmtPct(chance, 0)}
+      value={here ? (here.p < 0.01 ? fmtPct(here.p, 1) : fmtPct(here.p, 0)) : '–'}
       kind="prob"
     />
   {/snippet}
@@ -254,9 +261,12 @@
   .token.is-odd {
     background: color-mix(in oklab, var(--c-token) 28%, transparent);
   }
-  .token:hover,
+  .token:hover {
+    background: color-mix(in oklab, var(--c-token) 50%, transparent);
+  }
   .token.is-here {
-    outline: 2px solid var(--c-prob);
+    background: var(--text);
+    color: var(--surface);
   }
   .end {
     font-family: var(--font-mono);

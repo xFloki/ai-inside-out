@@ -3,7 +3,8 @@
     uv run python -m lessons.m13_capstones.c04_semantic_image_search.evaluate
 
 The searches in ``SEARCHES`` were written by looking at the photos. Neither they nor the plain
-sentences of ``search.py`` were changed after the first score. A search counts as right when any
+sentences of ``search.py`` were changed after the first score. The answers were corrected once: a
+reviewer saw that ``reading_room`` has chandeliers too, so finding it was right all along. A search counts as right when any
 of its listed photos comes first (or among the first three).
 """
 
@@ -37,7 +38,7 @@ SEARCHES: dict[str, tuple[str, ...]] = {
     "a place to lift weights": ("gym_01",),
     "a fire burning at home": ("fireplace",),
     "water lilies": ("chinese_garden",),
-    "a chandelier": ("ballroom",),
+    "a chandelier": ("ballroom", "reading_room"),
     "rows of red seats and an organ": ("music_hall_01",),
     "a stage with a red curtain": ("theater_01",),
     "where I parked the car": ("parking_garage", "autoshop_01"),
@@ -111,7 +112,8 @@ def main() -> None:
     print(f"{len(SEARCHES)} searches over {len(index.names)} photos")
     print("right photo                              first   in top 3")
     for row in evaluate(index, encoder):
-        print(f"{row['method']:40s} {row['top_1']:5.0%}   {row['top_3']:5.0%}")
+        first, three = (round(row[k] * len(SEARCHES)) for k in ("top_1", "top_3"))
+        print(f"{row['method']:40s} {first:5d}   {three:8d}")
     hub = np.bincount(
         [int(np.argmax(index.vectors @ q)) for q in encoder.texts(list(SEARCHES))],
         minlength=len(index.names),

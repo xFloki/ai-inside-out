@@ -62,7 +62,7 @@ Follow one sentence through the pipeline, with the real numbers of this run.
 
 <Walkthrough label="One sentence through the pipeline">
 <WalkStep title="Text becomes tokens">
-"Once upon a time, a hippopotamus wanted to dance." has 49 characters and becomes **19 tokens**. The common words are one token each. The hippopotamus is cut into eight, because it was too rare to earn its own.
+"Once upon a time, a hippopotamus wanted to dance." has 49 characters and becomes **19 tokens**. The common words are one token each. The hippopotamus is in none of the training stories, so it is spelled out in eight pieces.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="The word wanted is one token, hippopotamus is eight">
@@ -82,12 +82,36 @@ Follow one sentence through the pipeline, with the real numbers of this run.
 </WalkStep>
 <WalkStep title="Every token is a question">
 Hide the token that comes next and ask for it. Our 20,979 training stories hold 5,654,732 tokens, so they are more than five million questions, with the answers included.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 96" alt="The input tokens in one row, and the same tokens one place to the left as targets">
+    <text x="10" y="28">sees</text>
+    <path class="s-token" d="M64 10h60v28h-60zM128 10h60v28h-60zM192 10h60v28h-60z" />
+    <text x="94" y="29" text-anchor="middle">Once</text>
+    <text x="158" y="29" text-anchor="middle">upon</text>
+    <text x="222" y="29" text-anchor="middle">a</text>
+    <text x="10" y="76">next</text>
+    <path class="s-prob" d="M64 58h60v28h-60zM128 58h60v28h-60zM192 58h60v28h-60z" />
+    <text x="94" y="77" text-anchor="middle">upon</text>
+    <text x="158" y="77" text-anchor="middle">a</text>
+    <text x="222" y="77" text-anchor="middle">time</text>
+    <path class="ink-3" d="M94 38v20M158 38v20M222 38v20" />
+  </Sketch>
+</Fragment>
 </WalkStep>
 <WalkStep title="The score of a blind guess is known">
 Before training, all 1,024 tokens look about equally likely. The loss of that guess is $\ln 1024 = 6.93$. Our untrained model scores 6.97. If your first number is far from this, stop and look for a bug.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`\kgrad{\mathcal{L}} = -\ln \kprob{\tfrac{1}{1024}} = 6.93`} />
+</Fragment>
 </WalkStep>
 <WalkStep title="An hour later">
 The loss on stories the model never saw is **1.87**. Turn it back into a number of choices: $e^{1.87} = 6.5$. On average the model is as unsure as if it had to pick among 6.5 equally likely tokens, not 1,024.
+
+<Fragment slot="visual">
+  <Formula tex={String.raw`e^{\kgrad{1.873}} = 6.5`} />
+</Fragment>
 </WalkStep>
 </Walkthrough>
 
@@ -104,9 +128,9 @@ Cleaning removes little here: 1 story that is too short and 10 with stray charac
 ### Tokenizer: 941 merges
 
 <Term id="bpe">Byte-pair encoding</Term> starts from the 82 characters of the corpus and joins the
-most frequent neighbors, 941 times. The first merge is `h` + `e`. The last ones are `" first"`,
-`"Look"` and `"Sara"`: by then it is learning this particular corpus. The result is 3.2 characters
-per token, so the model's 192-token context holds about 620 characters.
+most frequent neighbors, 941 times. The first merge is `h` + `e`. The last ones are `first`, `Look`
+and `Sara`: by then it is learning this particular corpus. The result is 3.2 characters per token,
+so the model's 192-token context holds about 620 characters.
 
 ### Training: the same loop as always
 
@@ -114,7 +138,7 @@ The model is the GPT from <LessonLink id="m04_transformer/l05_build_a_gpt">the l
 
 <TrainingRun client:visible />
 
-Each step reads 16 windows of 192 tokens. After 12,000 steps the model has seen every story about 6.5 times. The two curves stay close, 1.73 against 1.87, so there is little sign of memorizing.
+Each step reads 16 windows of 192 tokens. After 12,000 steps the model has seen every story about 6.5 times. The two curves stay close, 1.73 against 1.89, so there is little sign of memorizing. (The curves use 40 random batches per point. Measured over all the held-out stories, the final loss is the 1.87 you saw above.)
 
 ### Evaluation: what the loss hides
 
@@ -138,16 +162,19 @@ Each step reads 16 windows of 192 tokens. After 12,000 steps the model has seen 
 
 <EndingJudge client:visible />
 
-Skills do not arrive together. This is the number of right endings out of 8 at four moments:
+Skills do not arrive together. This is the number of right endings, out of 8:
 
-| After step | Grammar | Everyday facts | Who is who | One step of thinking |
-| ---------- | ------- | -------------- | ---------- | -------------------- |
-| 0          | 6       | 4              | 5          | 3                    |
-| 300        | 8       | 3              | 4          | 5                    |
-| 3,000      | 8       | 5              | 6          | 4                    |
-| 12,000     | 8       | 8              | 8          | 5                    |
+| Model after step           | Grammar | Everyday facts | Who is who | One step of thinking |
+| -------------------------- | ------- | -------------- | ---------- | -------------------- |
+| 0                          | 5       | 3              | 4          | 4                    |
+| 300                        | 8       | 2              | 4          | 4                    |
+| 1,000                      | 8       | 5              | 4          | 5                    |
+| 12,000                     | 8       | 7              | 5          | 4                    |
+| Counting what follows what | 8       | 4              | 4          | 4                    |
 
-Read it with care. A coin gets 4 of 8 on average, and the untrained model got 6 in grammar by luck. The fourth skill was added because the first three ended at 24 of 24: a test that everything passes measures nothing. There the model is still near a coin.
+Read it from the bottom. Grammar this simple needs no Transformer: counting pairs is enough. Everyday facts are what an hour of training added. In the last two columns the model is no better than a coin.
+
+We nearly missed that. Our first version of this test gave the model 24 of 24 in the first three skills. Then a reviewer swapped the roles: "Sue pushed Tim. Mom was angry with…" and the model still said Tim. It was not following the story. It had a favorite word, and our stories happened to agree with it. Now every story in those two columns appears twice, once per role, so a favorite word wins exactly one of the two.
 
 **Is it copying?** We looked for the longest run of words each new story shares with the training stories. At temperature 0.8 the median is 9 words. For the held-out stories of the dataset it is 11: stories like these share many phrases. So the model does not copy more than its dataset repeats itself.
 
@@ -178,7 +205,8 @@ The model already is PyTorch. This is the whole of it, apart from the blocks:
 Run it all yourself. The first command is a taste of a few minutes, and the second is the full hour:
 
 ```bash
-uv run python -m lessons.m13_capstones.c03_train_your_own_llm.train --steps 300
+uv run python -m lessons.m13_capstones.c03_train_your_own_llm.train \
+  --steps 300
 uv run python -m lessons.m13_capstones.c03_train_your_own_llm.train
 uv run python -m lessons.m13_capstones.c03_train_your_own_llm.evaluate
 ```
@@ -188,6 +216,14 @@ uv run python -m lessons.m13_capstones.c03_train_your_own_llm.evaluate
 <Tiles>
 <Tile mark="pitfall" title="Judging by one good story">
 Samples are easy to pick. The model on this page also wrote that "Lily flew away and the bird flew away". Read many, from fixed seeds, and keep a test with numbers.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A row of story pages, one of them picked out">
+    <path class="ink-3" d="M30 20h34v48h-34zM76 20h34v48h-34zM122 20h34v48h-34zM214 20h34v48h-34zM260 20h34v48h-34z" />
+    <path class="s-prob" data-draw="stroke" pathLength="1" d="M168 10h34v48h-34z" />
+    <text x="185" y="82" text-anchor="middle">the one you show</text>
+  </Sketch>
+</Fragment>
 </Tile>
 <Tile mark="pitfall" title="Comparing losses across tokenizers">
 Loss is per token. With a bigger vocabulary each token covers more text and is harder to guess, so the loss goes up even if the model is as good. Compare per character, or keep the tokenizer.
@@ -196,8 +232,8 @@ Loss is per token. With a bigger vocabulary each token covers more text and is h
   <Sketch viewBox="0 0 320 90" alt="The same text cut into many small tokens or a few large ones">
     <path class="s-token" d="M20 14h20v22h-20zM44 14h20v22h-20zM68 14h20v22h-20zM92 14h20v22h-20zM116 14h20v22h-20zM140 14h20v22h-20zM164 14h20v22h-20zM188 14h20v22h-20z" />
     <path class="s-token" d="M20 54h68v22h-68zM92 54h44v22h-44zM140 54h68v22h-68z" />
-    <text x="222" y="30">8 easy</text>
-    <text x="222" y="70">3 hard</text>
+    <text x="222" y="30">8 easy guesses</text>
+    <text x="222" y="70">3 hard guesses</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -214,7 +250,7 @@ This model continues stories. It does not answer questions, because nobody showe
 <OrderSteps
   client:visible
   id="m13-c03-order"
-  question="Put the project in order. One step out of place would leak the exam into the lesson."
+  question="Put the project in order."
   steps={[
     'Clean the stories',
     'Set 1,000 whole stories aside for validation',
@@ -223,7 +259,7 @@ This model continues stories. It does not answer questions, because nobody showe
     'Train, and measure the loss on both sides',
     'Compare with counting baselines and read samples',
   ]}
-  explain="The split comes before anything is learned, the tokenizer included. Otherwise the vocabulary would already know something about the validation stories."
+  explain="Cleaning comes first because it removes duplicates, which could otherwise land on both sides of the split. The split comes before anything is learned, the tokenizer included, so that the exam stays unseen."
 />
 
 <Predict
@@ -245,7 +281,11 @@ This model continues stories. It does not answer questions, because nobody showe
     y = windows[:, {{1}}]
   `}
   blanks={[
-    { accept: ['1:'], hint: 'x leaves out the last token. What must y leave out?', width: 10 },
+    {
+      accept: ['1:', '1:block_size + 1', '1:block_size+1'],
+      hint: 'x leaves out the last token. What must y leave out?',
+      width: 10,
+    },
   ]}
   explain="Both arrays have block_size columns, and y[:, t] is the token that follows x[:, t]."
 />
@@ -266,12 +306,14 @@ This model continues stories. It does not answer questions, because nobody showe
 <Exercise title="Your own corpus" difficulty="stretch">
   Train the model on something else: song lyrics you wrote, the text of a public-domain author, or your own notes. Aim for at least 5 MB of plain text. What changes in `data.py`, and what do you check first?
 
-  <Fragment slot="hint">Only `load_corpus` knows about stories. Everything after it receives two lists of strings.</Fragment>
+  <Fragment slot="hint">Training receives two lists of strings and does not care what they are. The test in `evaluate.py` does.</Fragment>
   <Fragment slot="solution">
-    Return your documents from `load_corpus`, split by document, not by line. `clean` drops every
-    text that is not plain ASCII, so change that rule if your language has accents. Check the first
-    loss against ln 1024, then the gap between training and validation: a small corpus starts to
-    overfit early, and a smaller model or fewer steps will do better.
+    Return your documents from `load_corpus`, and cut long texts into chapters or pages: `split`
+    holds back 1,000 documents, so lower `N_VAL` to about 5% of what you have. `clean` drops every
+    text that is not plain ASCII, so change that rule if your language has accents. Copy the old
+    run out of `.cache` first, because a full run overwrites it. In `evaluate.py`, write new pairs
+    and new beginnings. Check the first loss against ln 1024, then the gap between training and
+    validation: a small corpus starts to overfit early.
   </Fragment>
 </Exercise>
 
@@ -279,7 +321,7 @@ This model continues stories. It does not answer questions, because nobody showe
 
 - Run every stage yourself: data, tokenizer, training, evaluation, sampling.
 - Know the loss of a blind guess before you start.
-- Compare with counting models, and use tests that the model can fail.
+- Compare with counting models, and build tests that a favorite word cannot win.
 - Choose a temperature by measuring loops and invented words.
 
 </Recap>
