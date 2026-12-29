@@ -6,7 +6,7 @@ order: 7
 block: B05
 level: core
 prerequisites: ['m07_rag/l01_rag_from_scratch']
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -31,7 +31,7 @@ import {
   Walkthrough,
 } from '@kit/prose';
 
-So far the handbook of Skerra Station was clean text. Here is one page of it the way documents reach you: as a PDF. Every letter is there, and yet the text that comes out answers nothing. Where did the sentences go?
+So far the handbook of Skerra Station was clean text. Here is one page of it the way documents reach you: as a PDF. Every letter is there. Read it straight across, line by line, and the sentences fall apart. Where did they go?
 
 <PageReader client:visible />
 
@@ -116,7 +116,7 @@ Look at the left and right edges of all the words of running text. If a vertical
 </Fragment>
 </WalkStep>
 <WalkStep title="Join the lines">
-Lines that follow each other at the normal distance belong to one paragraph. The printer also cut words: "sun-" and "light". Drop the hyphen, unless the document has the same word with a hyphen in the middle of a line.
+Lines that follow each other at the normal distance belong to one paragraph. The printer also cut words: "sun-" and "light". Drop the hyphen, unless the document has the same word with a hyphen in the middle of a line, or the next line starts with a digit or a capital ("E-204").
 
 That rule can fail. The handbook says "sign-off" and "man-overboard" once each, and both times the line ends at the hyphen. They come back as "signoff" and "manoverboard". The file does not say whether a hyphen belonged to the word.
 
@@ -143,13 +143,13 @@ With all five steps, 23 of the 24 pages of running text come back exactly as the
 
 ### The same band can mean something else
 
-In the piece at the top, switch the page to **A table** and read it column by column. You get all the codes, then all the meanings, then all the actions, and no code is next to its meaning. Straight across keeps some rows, but where two cells of a row take two lines, as in "E-520", it mixes them. Only **Row by row** keeps every code with its remedy.
+In the piece at the top, switch the page to **A table** and read it column by column. You get all the codes, then all the meanings, then all the actions, and no code is next to its meaning. Straight across keeps some rows, but where a cell takes two lines, as in "E-520", it can mix them. Only **Row by row** keeps every code with its remedy.
 
-The white bands look the same as before. In one page they separate columns to read one after the other, in the other they are the borders of cells. Our code is told which page is a table. Tools that work on any document use a model trained on pictures of pages to tell them apart, and that model can be wrong too.
+The white bands look the same as before. In one page they separate columns to read one after the other, in the other they are the borders of cells. Our code is told which page is a table. Some tools use a model trained on pictures of pages to tell them apart, and that model can be wrong too.
 
 ### What it costs to skip this
 
-Index the handbook as it comes out when you read straight across, and ask it the 46 questions about the station that it can answer.
+This file happens to draw its left column first: in the order of the file, 40 of 46 answers survive. The format promises no such order. To see the case where it does not help, read by position, straight across. Index that text, and ask it the 46 questions about the station that it can answer.
 
 <Predict
   client:visible
@@ -210,7 +210,7 @@ Then test it, because one option can undo everything. The same handbook, Decembe
 | pdftotext 24.02      | 46 of 46            | 40 of 46             |
 | pdftotext, `-layout` | 5 of 46             | 3 of 46              |
 
-The layout modes copy how the page looks, with both columns side by side. That suits a table and ruins running text. Chrome happened to write its columns one after the other, which is why plain pypdf does well; other programs may not.
+The layout modes copy how the page looks, with both columns side by side. That suits a table and ruins running text. Plain pypdf keeps the order of the file, which is why it does well on this one.
 
 For scans, forms and mixed layouts, there are tools with layout models, such as Docling, and vision models that read an image of the page. We did not run them here.
 
@@ -227,7 +227,7 @@ A scanned page is one picture. Our code returns an empty text for it, with no er
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Checking only that search finds the page">
-By that count the scrambled handbook looks fine: 40 of 46. Look at the text the model receives. Printing ten chunks and reading them takes two minutes and shows most of these problems.
+By that count the scrambled handbook looks fine: 40 of 46. Look at the text the model receives. Print ten chunks and read them: most of these problems show at once.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A long bar for pages found next to a very short bar for answers intact">
@@ -268,7 +268,7 @@ A PDF can carry tags that mark headings, paragraphs and reading order. Chrome ad
     'Join the lines of a column and the words cut by a hyphen',
     'Cut the text into chunks',
   ]}
-  explain="Lines can only be joined once they are in reading order, and chunks can only be cut once there are sentences to respect."
+  explain="Lines can only be joined once they are in reading order, or halves of different sentences get glued together. Chunks come last: cutting also works on scrambled text, with no error, and the damage stays inside every chunk."
 />
 
 <Quiz

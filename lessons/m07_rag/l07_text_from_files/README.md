@@ -66,6 +66,8 @@ no simple 8-bit fonts. The handbook was printed without the accessibility tags C
 default, which would give the reading order when present. The thresholds were chosen for this
 handbook.
 
+**The models** are `all-MiniLM-L6-v2` and `Qwen/Qwen3-1.7B`, both Apache-2.0.
+
 **The recorded answers** are judged by a fixed list of facts per question (`FACTS` in `record.py`).
 The judge is simple: it does not notice a wrong detail next to the right fact.
 

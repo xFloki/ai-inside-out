@@ -133,3 +133,10 @@ def test_a_scanned_page_gives_an_empty_text(pages):
     repaired = repair([*pages[:4], []])
     assert repaired[4] == ""
     assert "Power system" in repaired[3]
+
+
+def test_this_file_happens_to_draw_its_columns_in_order(pages):
+    """The page says that 40 of 46 answers survive in the order of the file."""
+    texts = [" ".join(word.text for word in page) for page in plain_letters(pages)]
+    ids = [doc.id for doc in load_documents()]
+    assert sum(q.evidence in texts[ids.index(q.doc)] for q in load_questions()) == 40
