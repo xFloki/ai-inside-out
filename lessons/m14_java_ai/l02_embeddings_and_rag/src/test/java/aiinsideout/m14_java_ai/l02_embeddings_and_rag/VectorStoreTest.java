@@ -2,9 +2,11 @@ package aiinsideout.m14_java_ai.l02_embeddings_and_rag;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -76,6 +78,28 @@ class VectorStoreTest {
     assertEquals("Error LK-207", best(store, "What does LK-207 mean?"));
     assertEquals(
         0f, store.search("What happens to a purchase when the card company is down?", 1).getFirst().score());
+  }
+
+  @Test
+  void aWordScoreAboveZeroMeansASharedWord() {
+    VectorStore store = VectorStore.of(new WordCountEmbedder(), Runbook.chunks());
+    for (RunbookReader.Question question : RunbookReader.QUESTIONS) {
+      List<String> asked = WordCountEmbedder.words(question.text());
+      for (VectorStore.Hit hit : store.search(question.text(), 13)) {
+        boolean shared =
+            WordCountEmbedder.words(hit.chunk().content()).stream().anyMatch(asked::contains);
+        assertEquals(shared, hit.score() > 0, question.text() + " / " + hit.chunk().title());
+      }
+    }
+  }
+
+  @Test
+  void theModelReadsOnly126TokensOfAText() {
+    Embedder embedder = new MiniLmEmbedder();
+    String read = "dog ".repeat(125);
+    String cut = "dog ".repeat(126);
+    assertFalse(Arrays.equals(embedder.embed(read + "penguin"), embedder.embed(read + "invoice")));
+    assertArrayEquals(embedder.embed(cut + "penguin"), embedder.embed(cut + "invoice"));
   }
 
   @Test
