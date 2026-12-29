@@ -18,11 +18,13 @@ from lessons.m11_beyond_transformers.l02_text_diffusion.diffusion import (
     load_model,
     share_correct,
     unmask,
+    variety,
     write_left_to_right,
 )
 from lessons.m11_beyond_transformers.l02_text_diffusion.sentences import (
     ALPHABET,
     LENGTH,
+    all_sentences,
     decode,
     encode,
 )
@@ -64,12 +66,20 @@ def build_quality(n: int = 1000) -> dict:
     """How many of n sentences are correct, for each number of rounds."""
     diffusion, left_to_right = load_model("diffusion"), load_model("left_to_right")
     seed_everything(SEED)
-    shares = [share_correct(unmask(diffusion, blank(n), rounds)[-1]) for rounds in CURVE]
+    lines = [unmask(diffusion, blank(n), rounds)[-1] for rounds in CURVE]
+    twin = write_left_to_right(left_to_right, n)
+    seed_everything(SEED)
+    shuffled = unmask(diffusion, blank(n), LENGTH, surest_first=False)[-1]
     return {
         "n": n,
         "rounds": list(CURVE),
-        "diffusion": shares,
-        "left_to_right": share_correct(write_left_to_right(left_to_right, n)),
+        "diffusion": [share_correct(line) for line in lines],
+        "diffusion_variety": [variety(line) for line in lines],
+        "left_to_right": share_correct(twin),
+        "left_to_right_variety": variety(twin),
+        "random_place": share_correct(shuffled),
+        "random_place_variety": variety(shuffled),
+        "n_sentences": len(all_sentences()),
         "n_params": sum(p.numel() for p in diffusion.parameters()),
     }
 

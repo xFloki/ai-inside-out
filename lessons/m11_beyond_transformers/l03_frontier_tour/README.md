@@ -14,6 +14,7 @@ improving its own answer.
 | `maze.py` | Mazes with one route, and the classic way to find it. |
 | `train.py` | Trains on 11 × 11 mazes and tests on bigger ones (a few minutes). |
 | `graph.py` | Message passing, the core of a graph neural network, in one function. |
+| `with_pytorch.py` | Message passing with a sparse matrix, for graphs too large for a table. |
 | `export.py` | Writes `mazes.json` and `accuracy.json`. |
 | `test_frontier_tour.py` | Routes are unbroken, one round sees three cells away, more rounds solve more. |
 
@@ -24,6 +25,7 @@ From the repository root:
 ```bash
 uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.recursive   # solve one maze
 uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.graph   # news traveling along a chain
+uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.with_pytorch   # a ring of 100,000 nodes
 uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.train   # train it again
 uv run python -m lessons.m11_beyond_transformers.l03_frontier_tour.export   # regenerate the page's data
 uv run pytest lessons/m11_beyond_transformers/l03_frontier_tour   # tests

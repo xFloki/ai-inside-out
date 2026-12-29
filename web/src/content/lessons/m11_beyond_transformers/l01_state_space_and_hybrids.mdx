@@ -51,7 +51,7 @@ The piece computes the memory of one made-up mid-size model with 48 layers. Only
       label="A state-space layer reading one token"
       steps={[
         { label: 'Token', note: 'the next one', kind: 'token' },
-        { label: 'Keep how much?', note: 'the gate', kind: 'attention' },
+        { label: 'Keep how much?', note: 'set by the token', kind: 'param' },
         { label: 'State', note: 'old, faded + new', kind: 'vector' },
       ]}
       loop="next token, same state"
@@ -81,7 +81,7 @@ The fix is not to use a fixed percentage. When noise arrives, keep the page as i
     <text class="strong" x="0" y="14">always keep 80%</text>
     <path class="hair" d="M0 90H390" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M0 26 20 39 40 49 60 57 80 64 110 71 150 79 200 85 270 88 390 89" />
-    <text x="250" y="78">almost nothing left</text>
+    <text x="390" y="74" text-anchor="end">almost nothing left</text>
     <text class="strong" x="0" y="130">keep, unless it matters</text>
     <path class="hair" d="M0 206H390" />
     <path class="s-vector" data-draw="stroke" pathLength="1" style="--i: 2" d="M0 142H260V205" />
@@ -96,7 +96,9 @@ Here is that difference in two trained models. A dungeon game sends 64 events. M
 
 <KeyTracker client:visible />
 
-Look at the "keeps" bar while it plays. The plain model has one setting for every event. The selective one drops to about 9% when a key arrives and goes back up for the noise. Nobody told it which events matter.
+Look at the squares while it plays. The plain model has 64 slots with different speeds, but the same speeds for every event, and none of them lasts. The selective one holds some slots almost still during noise, and lets most of them go when a key arrives. Nobody told it which events matter.
+
+At the last event, 52 after the blue key, the best slot of the plain model has 5% of it left. In the selective model it is 80%. (The selective model is also larger, with 700 parameters against 316. Size is not the reason: we also trained a plain model of 772 parameters, and after 40 events it is right only about two times in three.)
 
 ## Inside
 
@@ -108,10 +110,10 @@ The output is a readout of the state. There is no list of earlier tokens anywher
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\begin{aligned} \kvector{\mathbf{h}_t} &= \kattention{a_t}\, \kvector{\mathbf{h}_{t-1}} + (1 - \kattention{a_t})\, \kparam{\mathbf{b}_t}\, \ktoken{x_t} \\[0.4em] y_t &= \kparam{\mathbf{c}_t} \cdot \kvector{\mathbf{h}_t} \end{aligned}`}
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{h}_t} &= \kparam{a_t}\, \kvector{\mathbf{h}_{t-1}} + (1 - \kparam{a_t})\, \kparam{\mathbf{b}_t}\, \ktoken{x_t} \\[0.4em] y_t &= \kparam{\mathbf{c}_t} \cdot \kvector{\mathbf{h}_t} \end{aligned}`}
     legend={[
       { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'the state' },
-      { kind: 'attention', symbol: 'a_t', text: 'how much to keep' },
+      { kind: 'param', symbol: 'a_t', text: 'how much to keep' },
       { kind: 'token', symbol: 'x_t', text: 'the token, as a number' },
       { kind: 'param', symbol: String.raw`\mathbf{b}_t, \mathbf{c}_t`, text: 'how to write and read' },
     ]}
@@ -126,7 +128,7 @@ The name comes from control engineering, where the same equation describes a sys
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 150" alt="A curve that falls from 1 to 0 as the step grows. Noise sits at the left end, a key at the right end.">
     <path class="hair" d="M40 120H380M40 120V16" />
-    <path class="s-attention" data-draw="stroke" pathLength="1" d="M40 22 70 46 100 65 130 79 170 93 220 104 290 113 380 117" />
+    <path class="s-param" data-draw="stroke" pathLength="1" d="M40 22 70 46 100 65 130 79 170 93 220 104 290 113 380 117" />
     <text x="32" y="26" text-anchor="end">1</text>
     <text x="32" y="124" text-anchor="end">0</text>
     <text x="210" y="142" text-anchor="middle">step size of this token</text>
@@ -185,7 +187,7 @@ As of December 2026 you can find them here:
 
 ## Code
 
-<Tabs label="The three files of the lesson">
+<Tabs label="Code of the lesson">
 <Tab label="The game">
 Each stream is random, so the models can never learn an answer by heart.
 
@@ -200,6 +202,14 @@ All the numbers of the first piece come from these three functions.
 <CodeFromRepo
   file="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/ssm.py"
   region="memory"
+/>
+</Tab>
+<Tab label="With real libraries">
+Hugging Face Transformers has the full layer. Here a tiny Mamba with random weights reads 10 tokens and then 1,000. What it carries afterwards has the same shape both times: 64 channels of 16 numbers.
+
+<CodeFromRepo
+  file="lessons/m11_beyond_transformers/l01_state_space_and_hybrids/with_transformers.py"
+  region="transformers"
 />
 </Tab>
 </Tabs>
@@ -295,14 +305,14 @@ Older recurrent networks also carried a state. They had to be trained one token 
 <Quiz
   client:visible
   id="m11-l01-gate"
-  question="Play the key tracker and watch the selective model's “keeps” bar when a key arrives. Why does it drop?"
+  question="Play the key tracker and watch the squares of the selective model when the green key arrives. Why do they go dark?"
   options={[
     'The model runs out of memory and has to delete something',
-    'A new key makes the old one worthless, so the model wipes the state and writes the new one',
+    'A new key makes the old one worthless, so the model clears most of its state and writes the new one',
     'Keys are rare, so the model is not sure what they mean',
   ]}
   answer={1}
-  explain="It learned that a key replaces everything it knew. For noise the bar goes back up, because there is nothing worth writing."
+  explain="It learned that a key replaces everything it knew. For noise the brightest squares come back, because there is nothing worth writing."
   explanations={[
     'The state has the same size at every event. Nothing runs out.',
     '',
@@ -339,8 +349,8 @@ Older recurrent networks also carried a state. They had to be trained one token 
 
 <Fragment slot="solution">
   Overall accuracy goes up, from 95% to about 98%, because most waits are now short. But the model
-  tuned itself to them and fades faster: 16 events after a key it is right about half of the time,
-  against 93% before. The average and the hard cases moved in opposite directions.
+  tuned itself to them and fades faster: 20 events after a key it is right about 35% of the time,
+  against 90% before. (Nobody waits 40 events now, so that column shows a dash.) The average and the hard cases moved in opposite directions.
 </Fragment>
 </Exercise>
 

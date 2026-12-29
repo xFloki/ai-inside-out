@@ -8,8 +8,9 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Button, Legend, Piece, Scene, Segmented, Timeline } from '@kit';
+  import { Button, Piece, Scene, Segmented, Timeline } from '@kit';
   import { loadData } from '@core/data';
+  import CellLegend from './CellLegend.svelte';
   import CharCells from './CharCells.svelte';
 
   interface Runs {
@@ -49,7 +50,13 @@
   const typed = (n: number) => (other ? other.text.slice(0, n) : '') + hidden.slice(n);
 
   const verdict = (correct: boolean | undefined, done: boolean) =>
-    !done ? 'writing' : correct ? 'a correct sentence' : 'not a sentence of the game';
+    calls === 0
+      ? ''
+      : !done
+        ? 'writing'
+        : correct
+          ? 'a correct sentence'
+          : 'not a sentence of the game';
 </script>
 
 <Piece
@@ -96,13 +103,7 @@
             label="Left-to-right model"
           />
         </section>
-        <Legend
-          items={[
-            { kind: 'neutral', label: 'hidden' },
-            { kind: 'prob', label: 'written in this call' },
-            { kind: 'token', label: 'written before' },
-          ]}
-        />
+        <CellLegend />
       </div>
     {/snippet}
     {#snippet position()}
@@ -115,7 +116,7 @@
       options={OPTIONS}
       bind:value={() => rounds, (v) => restart(() => (rounds = v))}
     />
-    <Button onclick={() => restart(() => (which = (which + 1) % 4))}>
+    <Button variant="quiet" onclick={() => restart(() => (which = (which + 1) % 4))}>
       Next sentence ({which + 1} of 4)
     </Button>
   {/snippet}

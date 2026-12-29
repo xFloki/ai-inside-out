@@ -22,7 +22,7 @@ export const BETS: Bet[] = [
   {
     id: 'jepa',
     name: 'JEPA',
-    bet: 'Predict the meaning of what is hidden, not its pixels',
+    bet: 'Predict meaning, not pixels',
     predicts: 'A vector for the hidden part',
     result: 'Plans robot arm moves after 62 hours of robot video',
     doubt: 'Short plans, and it says nothing by itself',
