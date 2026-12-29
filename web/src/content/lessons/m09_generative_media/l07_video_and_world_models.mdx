@@ -174,8 +174,8 @@ From a prompt to a finished clip, all frames at once. You cannot step in while i
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 220 90" alt="A prompt leads to four frames that appear together">
-    <text x="4" y="50">prompt</text>
-    <path class="ink-2" d="M54 46H76M70 40 76 46 70 52" />
+    <text x="4" y="30">prompt</text>
+    <path class="ink-2" d="M14 46H76M70 40 76 46 70 52" />
     <rect class="t-prob s-prob" x="86" y="26" width="28" height="40" />
     <rect class="t-prob s-prob" x="118" y="26" width="28" height="40" />
     <rect class="t-prob s-prob" x="150" y="26" width="28" height="40" />
@@ -269,7 +269,7 @@ OpenAI's own report on Sora showed glass that did not shatter properly. A model 
     <path class="ink-2" data-draw="stroke" pathLength="1" d="M106 50H146M138 43 146 50 138 57" />
     <path class="ink" d="M184 56V84L214 78V62ZM214 70H230M230 58V82" />
     <path class="s-grad t-grad" d="M176 88Q212 76 262 88Z" />
-    <text x="240" y="50">spilled, not broken</text>
+    <text x="310" y="30" text-anchor="end">spilled, not broken</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -292,10 +292,12 @@ Our network remembers two frames. Cover the ball for three and it is gone for go
 ## Check yourself
 
 <Recap>
-  - Explain why predicting an uncertain future gives a blur, and two ways out: more memory, or
-  sampling one future. - Describe a rollout and why its errors grow. - Tell a clip generator, a
-  playable world and a planning model apart. - Say why a video model works on compressed spacetime
-  patches.
+
+- Explain why predicting an uncertain future gives a blur, and two ways out: more memory, or sampling one future.
+- Describe a rollout and why its errors grow.
+- Tell a clip generator, a playable world and a planning model apart.
+- Say why a video model works on compressed spacetime patches.
+
 </Recap>
 
 <Quiz

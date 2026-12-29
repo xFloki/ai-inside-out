@@ -80,12 +80,12 @@ The similarities look almost the same. CLIP multiplies them by 100 before the <T
     <circle class="fill-ink" cx="30" cy="170" r="3" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M30 170 205 60" />
     <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 1" d="M30 170 180 45" />
-    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M30 170 232 100" />
+    <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 2" d="M30 170 215 106" />
     <path class="s-token" data-draw="stroke" pathLength="1" style="--i: 3" d="M30 170 236 176" />
     <text class="strong" x="210" y="60">the photo</text>
     <text x="150" y="34">“a cat”</text>
-    <text x="238" y="102">“a tiger”</text>
-    <text x="238" y="162">“breakfast”</text>
+    <text x="318" y="104" text-anchor="end">“a tiger”</text>
+    <text x="316" y="160" text-anchor="end">“breakfast”</text>
   </Sketch>
 </Fragment>
 </Spread>
@@ -283,8 +283,8 @@ A paper sticker that says "rocket" makes the cat a rocket at 99%. Do not let CLI
     <circle class="fill-ink" cx="98" cy="46" r="3" />
     <rect class="ink fill-paper" x="50" y="60" width="64" height="22" />
     <text x="82" y="75" text-anchor="middle">rocket</text>
-    <path class="ink-2" data-draw="stroke" pathLength="1" d="M138 55H186M178 48 186 55 178 62" />
-    <text class="strong" x="198" y="59">a rocket, 99%</text>
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M136 55H174M166 48 174 55 166 62" />
+    <text class="strong" x="318" y="59" text-anchor="end">a rocket, 99%</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -293,9 +293,12 @@ A paper sticker that says "rocket" makes the cat a rocket at 99%. Do not let CLI
 ## Check yourself
 
 <Recap>
-  - Work out how many tokens a photo costs from its size and the patch size. - Explain how captions
-  alone teach a model what a cat looks like. - Classify photos into labels you just made up, and say
-  when not to trust the result. - Describe how a photo gets into a language model's context.
+
+- Work out how many tokens a photo costs from its size and the patch size.
+- Explain how captions alone teach a model what a cat looks like.
+- Classify photos into labels you just made up, and say when not to trust the result.
+- Describe how a photo gets into a language model's context.
+
 </Recap>
 
 <Quiz
