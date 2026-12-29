@@ -10,7 +10,7 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import MatrixWalkthrough from '@lessons/m04_transformer/l02_self_attention/MatrixWalkthrough.svelte';
 import HeadGallery from '@lessons/m04_transformer/l02_self_attention/HeadGallery.svelte';
@@ -47,9 +47,9 @@ products, divided by $\sqrt{2}$ because the keys have 2 numbers:
 
 **Mask.** "sat" and "down" come after "cat". Their scores are replaced by $-\infty$.
 
-**Blend.** <Term id="softmax">Softmax</Term> over what is left gives 0.11 for "the" and 0.89 for
-"cat". The values are $[-1, -1]$ and $[0, 2.5]$, so "cat" takes home
-$0.11 \cdot [-1, -1] + 0.89 \cdot [0, 2.5] = [-0.11, 2.13]$.
+**Blend.** <Term id="softmax">Softmax</Term> over what is left gives 0.107 for "the" and 0.893
+for "cat". The values are $[-1, -1]$ and $[0, 2.5]$, so "cat" takes home
+$0.107 \cdot [-1, -1] + 0.893 \cdot [0, 2.5] \approx [-0.11, 2.13]$.
 
 That is one row of one head. Pause the scene on "Blend" and point at the second row to find these
 numbers.
@@ -67,9 +67,7 @@ $$
 Q = X W_Q \qquad K = X W_K \qquad V = X W_V
 $$
 
-Each result has shape `(T, d_k)`. The three matrices are the only
-
-<Term id="parameter">parameters</Term> of a head, and training is what makes a query mean something.
+Each result has shape `(T, d_k)`. These three matrices are the only <Term id="parameter">parameters</Term> of a head, and training is what makes a query mean something.
 
 **3. Score.** One product compares every query with every key:
 
@@ -155,7 +153,9 @@ Libraries do not loop. They store the matrices of all heads side by side and res
 function `multi_head_attention_batched` in the same file does. A test checks that both versions
 give the same numbers.
 
-**With real libraries.** PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
+### With real libraries
+
+PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
 
 <CodeFromRepo
   file="lessons/m04_transformer/l02_self_attention/with_pytorch.py"
@@ -165,9 +165,12 @@ give the same numbers.
 
 ## Pitfalls
 
-- **Masking after the softmax.** If you zero the forbidden weights afterwards, the rows no longer
-  sum to 1, and the forbidden scores have already influenced the allowed ones. Mask the scores,
-  with $-\infty$, before the softmax.
+<Callout kind="pitfall" title="Masking after the softmax">
+  If you zero the forbidden weights afterwards, the rows no longer sum to 1, and the forbidden
+  scores have already influenced the allowed ones. Mask the scores, with $-\infty$, before the
+  softmax.
+</Callout>
+
 - **Giving every head the full width.** A head works in $d_k = d_\text{model} / n_\text{head}$
   dimensions. Twelve heads of width 768 would be 12 times the parameters, not the same layer.
 - **Expecting one clear job per head.** Some heads have one. Many do not, and Michel, Levy and

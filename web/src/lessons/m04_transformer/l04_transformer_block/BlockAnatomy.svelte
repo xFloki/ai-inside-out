@@ -12,7 +12,7 @@
 
   const PARTS: { value: Part; label: string }[] = [
     { value: 'stream', label: 'Stream' },
-    { value: 'norm', label: 'LayerNorm' },
+    { value: 'norm', label: 'Norm' },
     { value: 'attention', label: 'Attention' },
     { value: 'mlp', label: 'MLP' },
     { value: 'add', label: 'Add' },
@@ -74,7 +74,7 @@
   id="block-anatomy"
   title="Inside one block"
   data="real"
-  prompt="Select each part in turn, top to bottom. Then drag the width up: which part grows fastest?"
+  prompt="Select each part in turn, from Stream to Add. Then drag the width from 768 to 1536: by how much does one block grow?"
   source="lessons/m04_transformer/l04_transformer_block/transformer_block.py"
   onreset={() => {
     part = 'stream';

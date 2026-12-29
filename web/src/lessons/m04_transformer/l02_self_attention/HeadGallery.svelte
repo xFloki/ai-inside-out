@@ -7,16 +7,29 @@
   import { Piece, Readout, kindMix } from '@kit';
   import { loadData } from '@core/data';
   import { fmt, showWhitespace } from '@core/format';
+  import { clamp } from '@core/math';
   import { LESSON, type GptLayerFile } from './walkthrough';
 
   let file = $state<GptLayerFile | null>(null);
   let failed = $state('');
   let head = $state(3);
+  // The cell the readout describes: the one under the pointer, otherwise the one last picked by
+  // a tap, a click or the arrow keys. It starts on the pair the lesson talks about.
   let hover = $state<{ from: number; to: number } | null>(null);
+  let picked = $state<{ from: number; to: number }>({ from: 0, to: 0 });
+
+  function startCell(data: GptLayerFile): { from: number; to: number } {
+    const from = data.tokens.findIndex((t) => t.trim() === 'it');
+    const to = data.tokens.findIndex((t) => t.trim() === 'animal');
+    return from > 0 && to >= 0 && to <= from ? { from, to } : { from: 1, to: 0 };
+  }
 
   onMount(() => {
     loadData<GptLayerFile>(LESSON, 'gpt2_layer')
-      .then((data) => (file = data))
+      .then((data) => {
+        file = data;
+        picked = startCell(data);
+      })
       .catch((error: Error) => (failed = error.message));
   });
 
@@ -26,8 +39,26 @@
   const n = $derived(tokens.length);
   const weights = $derived(file ? file.weights[head] : []);
   const THUMB = 5;
-  const CELL = 19;
-  const LABEL = 62;
+  const CELL = 22;
+  const LABEL = 66;
+  const shown = $derived(hover ?? picked);
+
+  function onkeydown(event: KeyboardEvent) {
+    const move: Record<string, [number, number]> = {
+      ArrowUp: [-1, 0],
+      ArrowDown: [1, 0],
+      ArrowLeft: [0, -1],
+      ArrowRight: [0, 1],
+    };
+    const step = move[event.key];
+    if (!step) return;
+    event.preventDefault();
+    hover = null;
+    // A token looks only at itself and at earlier tokens: stay inside the triangle.
+    const from = clamp(picked.from + step[0], 0, n - 1);
+    const to = clamp(picked.to + step[1], 0, from);
+    picked = { from, to };
+  }
 
   const shade = (w: number) => kindMix('attention', 0.06 + 0.94 * w);
 </script>
@@ -36,11 +67,12 @@
   id="gpt2-heads"
   title="Twelve heads, one sentence"
   data="real"
-  prompt="Compare head 3 with head 11. Then find a head that mostly stares at ‹start›."
+  prompt="Compare head 3 with head 11. Tap or point at a cell to read its weight. Then find a head that mostly stares at ‹start›."
   source="lessons/m04_transformer/l02_self_attention/gpt2_heads.py"
   onreset={() => {
     head = 3;
     hover = null;
+    if (file) picked = startCell(file);
   }}
 >
   {#if failed}
@@ -75,18 +107,22 @@
         <p class="big-title">
           layer {file.layer}, head {head}: row = token that asks, column = where it looks
         </p>
+        <!-- One tab stop for the whole map; the arrow keys move over its cells. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
         <svg
           width={LABEL + n * CELL}
           height={LABEL + n * CELL}
           viewBox={`0 0 ${LABEL + n * CELL} ${LABEL + n * CELL}`}
-          role="img"
-          aria-label={`Attention weights of layer ${file.layer}, head ${head}`}
+          role="application"
+          tabindex="0"
+          aria-label={`Attention weights of layer ${file.layer}, head ${head}. Arrow keys move over the cells. ${tokens[picked.from]} looks at ${tokens[picked.to]} with weight ${fmt(weights[picked.from][picked.to], 2)}.`}
           onpointerleave={() => (hover = null)}
+          {onkeydown}
         >
           {#each tokens as token, i (i)}
             <text
               class="tick"
-              class:is-lit={hover?.from === i}
+              class:is-lit={shown.from === i}
               x={LABEL - 6}
               y={LABEL + (i + 0.5) * CELL + 4}
               text-anchor="end"
@@ -95,7 +131,7 @@
             </text>
             <text
               class="tick"
-              class:is-lit={hover?.to === i}
+              class:is-lit={shown.to === i}
               transform={`translate(${LABEL + (i + 0.5) * CELL + 4}, ${LABEL - 6}) rotate(-90)`}
             >
               {token}
@@ -105,7 +141,7 @@
             {#each row.slice(0, i + 1) as w, j (j)}
               <rect
                 class="cell"
-                class:is-on={hover?.from === i && hover?.to === j}
+                class:is-on={shown.from === i && shown.to === j}
                 x={LABEL + j * CELL + 1}
                 y={LABEL + i * CELL + 1}
                 width={CELL - 2}
@@ -113,7 +149,13 @@
                 rx="2"
                 fill={shade(w)}
                 role="presentation"
-                onpointerenter={() => (hover = { from: i, to: j })}
+                onpointerenter={(event) => {
+                  if (event.pointerType === 'mouse') hover = { from: i, to: j };
+                }}
+                onpointerdown={() => {
+                  hover = null;
+                  picked = { from: i, to: j };
+                }}
               />
             {/each}
           {/each}
@@ -123,14 +165,19 @@
   {/if}
 
   {#snippet readout()}
-    {#if file && hover}
-      <Readout label="asks" value={tokens[hover.from]} kind="token" />
-      <Readout label="looks at" value={tokens[hover.to]} kind="token" />
-      <Readout label="weight" value={fmt(weights[hover.from][hover.to], 2)} kind="attention" />
+    {#if file}
+      <Readout label="asks" value={tokens[shown.from]} kind="token" />
+      <Readout label="looks at" value={tokens[shown.to]} kind="token" />
+      <Readout
+        label="weight"
+        value={fmt(weights[shown.from][shown.to], 2)}
+        kind="attention"
+        hint="tap or point at a cell"
+      />
     {:else}
       <Readout label="asks" value="–" kind="token" />
       <Readout label="looks at" value="–" kind="token" />
-      <Readout label="weight" value="–" kind="attention" hint="hover a cell" />
+      <Readout label="weight" value="–" kind="attention" hint="tap or point at a cell" />
     {/if}
   {/snippet}
 </Piece>
@@ -201,14 +248,19 @@
     font-size: var(--fs-00);
     color: var(--text-3);
   }
+  .big svg:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+  }
   .tick {
-    font-size: 11px;
+    font-size: var(--fs-00);
     fill: var(--text-3);
   }
   .tick.is-lit {
     fill: var(--text);
   }
   .cell {
+    cursor: pointer;
     stroke: transparent;
     stroke-width: 1.5;
   }

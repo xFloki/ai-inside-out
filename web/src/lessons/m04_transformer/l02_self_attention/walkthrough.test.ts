@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { unwrapData } from '@core/data';
-import { buildSteps, dotTerms, fillOrder, short, STEP_LABELS, type StepsFile } from './walkthrough';
+import {
+  buildSteps,
+  dotTerms,
+  equals,
+  fillOrder,
+  short,
+  STEP_LABELS,
+  type StepsFile,
+} from './walkthrough';
 
 const url = new URL(
   '../../../../public/data/m04_transformer/l02_self_attention/steps.json',
@@ -9,13 +17,23 @@ const url = new URL(
 );
 const file = unwrapData<StepsFile>(JSON.parse(readFileSync(url, 'utf8'))).data;
 
+describe('equals', () => {
+  it('says when a printed number was rounded', () => {
+    expect(equals(1.5)).toBe('=');
+    expect(equals(-0.88)).toBe('=');
+    expect(equals(1 / Math.SQRT2)).toBe('≈');
+  });
+});
+
 describe('short', () => {
   it('keeps small numbers small', () => {
     expect(short(1)).toBe('1');
     expect(short(-0.5)).toBe('−0.5');
     expect(short(1.9445)).toBe('1.94');
     expect(short(null)).toBe('−∞');
-    expect(short(-0.001)).toBe('0');
+    expect(short(-0.001)).toBe('0.00');
+    expect(short(0.004)).toBe('0.00');
+    expect(short(0)).toBe('0');
   });
 });
 
@@ -47,7 +65,7 @@ describe('buildSteps', () => {
 
   it('explains the score the Python test computes by hand', () => {
     // q("the") = [-1, -1.5], k("the") = [-0.5, -1.5]: 2.75 / sqrt(2) = 1.94
-    expect(steps[2].explain('scores', 0, 0)).toContain('(−1)×(−0.5) + (−1.5)×(−1.5)) ÷ √2 = 1.94');
+    expect(steps[2].explain('scores', 0, 0)).toContain('(−1)×(−0.5) + (−1.5)×(−1.5)) ÷ √2 ≈ 1.94');
   });
 
   it('the terms of every product add up to the exported result', () => {

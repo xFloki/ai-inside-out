@@ -51,6 +51,22 @@ export interface Toy {
   queries: { label: string; query: number[]; weights: number[] }[];
 }
 
+/**
+ * Titles of the six presets, in order. The scene needs them before the data arrives; a test
+ * checks that they match the exported presets.
+ */
+export const TOUR = [
+  'A pronoun finds its noun',
+  'One step back',
+  'Who gets the drink?',
+  'A verb finds its subject',
+  'What came next last time?',
+  'Nothing to find',
+] as const;
+
+/** A head is called parked when it puts at least this much weight on the start token. */
+export const PARKED = 0.8;
+
 /** Attention weights are stored as bytes: weight = byte / SCALE. */
 export const SCALE = 255;
 

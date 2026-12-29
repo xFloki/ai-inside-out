@@ -1,0 +1,209 @@
+---
+title: Memory
+summary: A model remembers nothing between calls. An agent's memory is what your code decides to send again, and what it writes down for next time.
+module: m08_agents
+order: 3
+block: B06
+level: core
+prerequisites:
+  - m08_agents/l01_agent_loop
+  - m06_working_with_llms/l03_context_engineering
+status: ready
+updated: 2026-12-29
+---
+
+import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import ContextOverTime from '@lessons/m08_agents/l03_memory/ContextOverTime.svelte';
+import TwoVisits from '@lessons/m08_agents/l03_memory/TwoVisits.svelte';
+
+A customer tells an assistant her budget and her helmet size, then asks six more things. On the fourth question the conversation no longer fits in the model's window. Something has to go. What do you throw away, and will the model still know the budget when she asks for it at the end?
+
+<ContextOverTime client:load />
+
+Each block is one message, as wide as its size in <Term id="token">tokens</Term>. The block marked "facts" is the message with the budget and the size. Follow it under each policy.
+
+## The idea in one sentence
+
+A model keeps nothing between calls, so an agent's memory is what your code sends again: a context it trims when full, and a file of notes for the next conversation.
+
+## Intuition
+
+The recording above is a real conversation with Qwen3-1.7B, a small open model running on a CPU. Ada has 300 euros and needs helmets in size S. She says so once, in her first message. Then she asks about prices, orders, notes, returns and suppliers, and each question makes the assistant read a file with a tool.
+
+The model has no state. On every call it reads the whole conversation again, from the system prompt down. So every call is larger than the one before:
+
+| Call | New since the last call                       | Tokens sent |
+| ---- | --------------------------------------------- | ----------- |
+| 1    | system prompt and tool list (231), question 1 | 281         |
+| 2    | the tool call, and the price list it returned | 415         |
+| 3    | answer 1, question 2                          | 448         |
+| 4    | the tool call, and the March orders           | 633         |
+| 6    | two calls later, with the April orders        | 857         |
+| 7    | answer 3, question 4                          | 892         |
+| 8    | the tool call, and the notes file             | 1,001       |
+
+Look at what grows. The three questions of turns 1 to 3 take 82 tokens. The three files the assistant read to answer them take 416. In an <Term id="agent">agent</Term>, tool results fill the context far faster than the conversation does.
+
+The <Term id="context-window">context window</Term> here is 1,024 tokens, and 124 of them are kept free for the reply, so a call may send at most 900. Call 8 needs 1,001. With no policy the request fails, and the conversation is over before Ada's last question.
+
+That window is a teaching size. The real window of Qwen3-1.7B is 32,768 tokens, and the largest models take about a million (as of December 2026). A bigger window moves the wall. It does not remove it: an agent that reads files and web pages for an hour reaches any limit.
+
+## Inside
+
+**1. Two lists.** The code keeps a `transcript`, which only grows, and a `context`, which is what the next call will send. Before every call the context passes through a policy, and the policy's answer becomes the new context. If the result is still over the limit, the call is not made.
+
+**2. Sizes are counted in tokens, by the model's own tokenizer.** The window is a number of tokens, and nothing else predicts it well. The system prompt is three sentences, yet the first block is 231 tokens, because the description of the tool travels in the prompt too.
+
+**3. A policy decides what to give up.** The four in the piece make four different trades.
+
+- **Keep everything** gives up nothing. It works for seven calls and fails on the eighth.
+- **Sliding window** drops the oldest turns until the rest fits. At call 8 it drops turn 1 and sends 804 tokens. Turn 1 held the budget and the size. At call 13 the model is asked for them and answers: "The budget for the helmets was 100 euros, and the helmet size needed was medium." Both are invented. This is a <Term id="hallucination">hallucination</Term> with a plain cause: the question arrived and the facts did not.
+- **Clearing old tool results** replaces file contents with a short placeholder and keeps every question and answer. At call 8 the files of turns 1 and 2 shrink from 259 tokens to 22. The first message survives, and the last answer is right.
+- **Compaction** asks the model to summarize everything before the current turn, and puts the summary in its place. At call 8 a 102-token summary replaces 647 tokens, and the call sends 460. The summary kept "300 euros to spend" and "every helmet must be size S", so the last answer is right too.
+
+**4. Each trade has a price.** The window policy is free and blind: it cannot know that the oldest message was the important one. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens, one turn away from failing. Compaction costs an extra model call each time, and it loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered without reading the file again.
+
+**5. Memory that outlives the conversation is a file.** Everything so far is short-term memory: it lives in one context and ends with it. For the next conversation you need something outside the model.
+
+<TwoVisits client:visible />
+
+In the first visit the model calls a `remember` tool, and your code appends one line to a Markdown file. The second visit starts with an empty context. The only thing that connects the two is that file, copied into the system prompt. Switch it off and the same model, asked the same question, answers: "I cannot recall your budget or helmet size."
+
+Loading the whole file works while it is small. When notes run into thousands of lines, agents search them instead and load only what matches, which is retrieval, the subject of module 7.
+
+## Code
+
+A turn is a user message and everything up to the next one. The window policy drops whole turns, so a tool result never stays behind without the call that asked for it:
+
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="sliding_window" />
+
+Compaction is a model call inside the policy. Look for what is protected: the turn in progress is never summarized.
+
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="compact" />
+
+`fitted` binds a policy to a limit, and turns "still too big" into an error instead of a request that the API would reject:
+
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="fit" />
+
+The loop is the tool loop you know from the agent loop lesson, with one new line: the policy runs before every model call, not once per turn, because a single tool result can be what fills the window.
+
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="ask" />
+
+Long-term memory is the smallest class in the file:
+
+<CodeFromRepo file="lessons/m08_agents/l03_memory/memory.py" region="memory_file_class" />
+
+Run `uv run python -m lessons.m08_agents.l03_memory.memory` to see three of the policies on a scripted conversation, with no model needed.
+
+### With real APIs
+
+You rarely write these policies yourself now. As of December 2026, Anthropic's API takes them as request options: `clear_tool_uses_20250919` clears old tool results on the server, `compact_20260112` summarizes the history, and the memory tool (`memory_20250818`) lets the model read and write files in a `/memories` folder that your application stores. The trades are the ones above, whoever runs the code.
+
+## Pitfalls
+
+<Callout kind="pitfall" title="A summary that drops a constraint">
+  Compaction keeps what its prompt asks for. A summary that says "the user wants helmets" and omits
+  "size S" produces an agent that is confidently wrong ten turns later. Name what must survive
+  (requirements, decisions, open tasks), and read real summaries before you trust them.
+</Callout>
+
+- **Cutting between a tool call and its result.** Drop one without the other and most APIs reject the request. Trim whole turns.
+- **Filling the window to the last token.** The reply needs room too. Reserve it, and act before the limit, not at it.
+- **Trusting a long context because it fits.** Models use the middle of a long input worse than its start and end, so answers can degrade well before the window is full.
+- **A memory file that only grows.** Notes are never checked again, so a wrong note is trusted in every later session, and the file itself eats the window. Review, dedupe and expire entries.
+- **Private data in memory.** A memory file is a database of what users said. Decide what may be written, who can read it, and how it gets deleted.
+
+## Check yourself
+
+<Quiz
+  client:visible
+  id="m08-l03-window-call-10"
+  question="In the first piece, choose Sliding window and go to call 10. What did the policy do there?"
+  options={[
+    'It dropped turn 1 and sent 804 tokens',
+    'It dropped turn 2 and sent 713 tokens',
+    'It cleared the March orders and sent 764 tokens',
+  ]}
+  answer={1}
+  explain="Turn 1 was already gone since call 8. At call 10 the returns file arrived, the context no longer fit, and the oldest turn still present, turn 2, was dropped: 713 tokens."
+  explanations={[
+    'That is call 8, the first time the context was too large.',
+    '',
+    'Clearing file contents is what the third policy does. The window policy drops whole turns.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m08-l03-clearing-later"
+  question="With clearing, the conversation ends at 889 of 900 tokens. Ada asks three more questions that need three more files. What happens?"
+  options={[
+    'Nothing: clearing keeps the context under the limit forever',
+    'The policy clears the last two files, and a few calls later nothing is left to clear and the call fails',
+    'The policy starts dropping old questions to make room',
+  ]}
+  answer={1}
+  explain="Clearing can only shrink tool results. Every question and answer stays, about 80 tokens per turn in this run, so the context keeps growing until no policy move is left. That is why real agents pair clearing with compaction."
+  explanations={[
+    'The questions and answers are never cleared, and they add up.',
+    '',
+    '`clear_tool_results` never removes a message. It only replaces the content of tool results.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m08-l03-second-visit"
+  question="In the second piece, with the memory file switched off, the model cannot answer. It is the same model that saved the note a moment ago. Why does it not know?"
+  options={[
+    'Its weights forgot the note because too much time passed',
+    'Nothing from the first visit is in the second context, and the context is all the model reads',
+    'The remember tool failed in the first visit',
+  ]}
+  answer={1}
+  explain="A model call depends on the weights and the context. The weights did not change, and the second context starts empty. The note reaches the model only if your code puts the file's text into the prompt."
+  explanations={[
+    'The weights are frozen: a conversation does not change them, so there is nothing to forget.',
+    '',
+    'The tool returned "Saved." and the file holds the note. Switch the file on and the answer is right.',
+  ]}
+/>
+
+<Exercise title="A window that pins the first message" difficulty="practice">
+  The sliding window lost the budget because it treats every turn alike. Write a policy
+  `pinned_window` that never drops the first user message and otherwise behaves like
+  `sliding_window`. Check it on the conversation in `test_memory.py` with a limit of 70: the
+  first question must still be there.
+
+<Fragment slot="hint">
+  Split the first turn in two: its user message, which you keep apart, and the rest of the turn,
+  which may be dropped like any other.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.m08_agents.l03_memory.memory import split_turns
+
+    def pinned_window(context, *, size, limit):
+        head, turns = split_turns(context)
+        pin = turns[0][:1]  # the first user message, without its tool call and result
+        rest = [turns[0][1:], *turns[1:]]
+        while len(rest) > 1 and size(head + pin + [m for turn in rest for m in turn]) > limit:
+            rest = rest[1:]
+        return head + pin + [m for turn in rest for m in turn]
+    ```
+
+    With the limit at 70 it keeps "question 1" and all of turn 3, where `sliding_window` keeps
+    turns 2 and 3. Pinning works when you know in advance which message matters. Usually you do
+    not, which is the case for a summary.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Anthropic, _Effective context engineering for AI agents_ (September 2025), [anthropic.com/engineering/effective-context-engineering-for-ai-agents](https://anthropic.com/engineering/effective-context-engineering-for-ai-agents). Compaction, note-taking and sub-agents as used in production agents, and why a fuller context is not a better one.
+- Packer et al., _MemGPT: Towards LLMs as Operating Systems_ (2023), [arXiv:2310.08560](https://arxiv.org/abs/2310.08560v2). Treats the context as RAM and external storage as disk, with the model paging its own memory through tool calls.
+- Liu et al., _Lost in the Middle: How Language Models Use Long Contexts_ (2023), [arXiv:2307.03172](https://arxiv.org/abs/2307.03172v3). The measurement behind the third pitfall: accuracy depends on where in the context a fact sits.
+- Anthropic, _Context editing_ in the API documentation, [platform.claude.com/docs/en/build-with-claude/context-editing](https://platform.claude.com/docs/en/build-with-claude/context-editing). The built-in versions of clearing and compaction, with their defaults (read in December 2026).

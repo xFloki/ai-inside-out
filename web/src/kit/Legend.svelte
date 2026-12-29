@@ -46,10 +46,12 @@
     font-size: var(--fs-00);
     color: var(--text-2);
   }
-  li {
+  /* `.legend li` and not `li`: it has to outweigh `.prose li + li` on a lesson page. */
+  .legend li {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
+    margin: 0;
     white-space: nowrap;
   }
   .mark {
