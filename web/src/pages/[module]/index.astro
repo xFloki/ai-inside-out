@@ -17,49 +17,52 @@ const { module: m } = Astro.props;
 
 <Base title={m.spec.title} description={m.spec.tagline}>
   <header class="page head">
-    <p class="crumb"><a href={href('/') + '#course'}>Course</a> / Module {moduleNumber(m.spec.id)}</p>
+    <p class="crumb">
+      <a href={href('/') + '#course'}>Course</a> / Module {moduleNumber(m.spec.id)}
+    </p>
     <h1>{m.spec.title}</h1>
     <p class="lead">{m.spec.tagline}</p>
   </header>
 
   <section class="page">
     <ol class="lessons">
-      {
-        m.lessons.map((l) => (
-          <li class:list={['lesson', `is-${l.state}`]}>
-            <span class="n num" aria-hidden="true">
-              {String(l.number).padStart(2, '0')}
-            </span>
-            <div class="body">
-              <h2>
-                {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
-                {l.state === 'planned' && <span class="state">planned</span>}
-                {l.state === 'draft' && <span class="state">draft</span>}
-              </h2>
-              <dl>
-                <div>
-                  <dt>You will understand</dt>
-                  <dd>{l.spec.understand}</dd>
-                </div>
-                <div>
-                  <dt>You will run</dt>
-                  <dd>{l.spec.code}</dd>
-                </div>
-                <div>
-                  <dt>You will play with</dt>
-                  <dd>
-                    {l.spec.piece}
-                    {l.spec.star > 0 && <span class="star"> ★</span>}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </li>
-        ))
-      }
+      {m.lessons.map((l) => (
+        <li class:list={['lesson', `is-${l.state}`]}>
+          <span class="n num" aria-hidden="true">
+            {String(l.number).padStart(2, '0')}
+          </span>
+          <div class="body">
+            <h2>
+              {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
+              {l.state === 'planned' && <span class="state">planned</span>}
+              {l.state === 'draft' && <span class="state">draft</span>}
+            </h2>
+            <dl>
+              <div>
+                <dt>You will understand</dt>
+                <dd>{l.spec.understand}</dd>
+              </div>
+              <div>
+                <dt>You will run</dt>
+                <dd>{l.spec.code}</dd>
+              </div>
+              <div>
+                <dt>You will play with</dt>
+                <dd>
+                  {l.spec.piece}
+                  {l.spec.star > 0 && <span class="star"> ★</span>}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </li>
+      ))}
     </ol>
     <p class="code-link">
-      Code for this module:{' '}<a href={repoUrl(`lessons/${m.spec.id}`)}><code>lessons/{m.spec.id}</code></a>
+      Code for this module:{' '}
+      <a href={repoUrl(`lessons/${m.spec.id}`)}>
+        <code>lessons/{m.spec.id}</code>
+      </a>
     </p>
   </section>
 </Base>

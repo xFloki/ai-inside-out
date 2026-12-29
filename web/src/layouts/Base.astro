@@ -17,7 +17,10 @@ interface Props {
 }
 
 const SITE_NAME = 'AI Inside Out';
-const { title, description = 'Learn AI by opening it up: clear explanations, code written from scratch, and interactive pieces that show what happens inside.' } = Astro.props;
+const {
+  title,
+  description = 'Learn AI by opening it up: clear explanations, code written from scratch, and interactive pieces that show what happens inside.',
+} = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: learn AI by opening it up`;
 ---
 
@@ -41,7 +44,10 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: learn AI by
           stored = localStorage.getItem('aio-theme');
         } catch (e) {}
         var forced = new URLSearchParams(location.search).get('theme');
-        var theme = forced || stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var theme =
+          forced ||
+          stored ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
         if (new URLSearchParams(location.search).has('capture')) {
           document.documentElement.classList.add('is-capture');
@@ -50,7 +56,9 @@ const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME}: learn AI by
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
     <SiteHeader />
     <main id="main">
       <slot />

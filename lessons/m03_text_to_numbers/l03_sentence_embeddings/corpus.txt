@@ -1,0 +1,146 @@
+# A small corpus written for this lesson: 12 topics, 12 sentences each.
+# One sentence per line: topic<TAB>sentence. Lines starting with # are ignored.
+space	The Moon orbits the Earth about once every 27 days.
+space	Mars is called the red planet because of iron oxide on its surface.
+space	Light from the Sun takes about eight minutes to reach the Earth.
+space	Jupiter is the largest planet in the solar system.
+space	A light-year is the distance light travels in one year.
+space	Astronauts on the space station see sixteen sunrises every day.
+space	Saturn's rings are made mostly of ice and rock.
+space	A black hole's gravity is so strong that not even light can escape it.
+space	The Milky Way contains hundreds of billions of stars.
+space	Telescopes in orbit avoid the blurring caused by the atmosphere.
+space	Venus is the hottest planet, even though Mercury is closer to the Sun.
+space	Rockets burn most of their fuel in the first few minutes of flight.
+cooking	Bread dough rises because yeast produces carbon dioxide.
+cooking	Salt the pasta water generously before adding the spaghetti.
+cooking	Let the steak rest for five minutes after grilling so it stays juicy.
+cooking	Whisk the eggs with sugar until the mixture turns pale and fluffy.
+cooking	Onions turn sweet when you cook them slowly over low heat.
+cooking	A sharp knife is safer than a dull one because it slips less.
+cooking	Simmer the tomato sauce for an hour to deepen its flavor.
+cooking	Rice needs roughly twice its volume in water to cook.
+cooking	Preheat the oven to 200 degrees Celsius before baking the pizza.
+cooking	Marinate the chicken overnight in yogurt and spices.
+cooking	Toast the spices in a dry pan to release their aroma.
+cooking	Butter burns quickly, so add a little oil when frying.
+sports	The marathon is a running race of just over 42 kilometers.
+sports	A football match lasts ninety minutes plus stoppage time.
+sports	In tennis, a player must win by at least two games to take a set.
+sports	The Olympic Games are held every four years.
+sports	A basketball team has five players on the court at a time.
+sports	Swimmers push off the wall to gain speed at every turn.
+sports	The goalkeeper is the only player allowed to handle the ball.
+sports	Cyclists ride close behind each other to save energy.
+sports	A hat-trick means one player scores three goals in a game.
+sports	Sprinters start from blocks to accelerate faster.
+sports	The team that scores the most points wins the championship.
+sports	Stretching after exercise helps your muscles recover.
+programming	A function is a reusable block of code that performs one task.
+programming	Version control lets a team track every change to the source code.
+programming	An infinite loop happens when the exit condition is never met.
+programming	Unit tests check that small pieces of a program behave correctly.
+programming	A compiler translates source code into machine instructions.
+programming	Recursion is when a function calls itself to solve a smaller problem.
+programming	A hash table looks up a value by its key in constant time on average.
+programming	Comments explain why the code does something, not what it does.
+programming	An off-by-one error makes a loop run one time too many or too few.
+programming	Memory leaks occur when a program never frees memory it no longer needs.
+programming	An API defines how two pieces of software talk to each other.
+programming	Debugging means finding and fixing the cause of a wrong result.
+health	Adults should sleep between seven and nine hours a night.
+health	Washing your hands with soap removes most germs.
+health	Regular exercise lowers the risk of heart disease.
+health	Vaccines train the immune system to recognize a virus.
+health	Drinking enough water helps you avoid headaches and tiredness.
+health	Too much sugar increases the risk of type 2 diabetes.
+health	A fever is the body's way of fighting an infection.
+health	Sunscreen protects the skin from ultraviolet radiation.
+health	Antibiotics kill bacteria but do nothing against viruses.
+health	Stress over a long time can raise your blood pressure.
+health	Brushing your teeth twice a day prevents cavities.
+health	Smoking damages the lungs and narrows the blood vessels.
+money	Compound interest means you earn interest on your interest.
+money	Inflation reduces what the same amount of money can buy.
+money	A budget lists what you earn and what you plan to spend.
+money	Stocks are shares of ownership in a company.
+money	Diversifying your investments lowers the overall risk.
+money	A mortgage is a loan used to buy a house.
+money	Credit card debt is expensive because the interest rates are high.
+money	Central banks raise interest rates to slow down inflation.
+money	An emergency fund should cover a few months of living costs.
+money	Bonds pay a fixed amount of interest until they mature.
+money	Taxes fund public services such as roads and schools.
+money	The exchange rate tells you how much one currency is worth in another.
+travel	Your passport must be valid for six months beyond your trip.
+travel	Book the train tickets early to get the lowest fares.
+travel	The hotel offers free breakfast and a shuttle to the airport.
+travel	Pack light: a carry-on bag saves time at the airport.
+travel	Jet lag is worse when you fly east across several time zones.
+travel	Travel insurance covers medical costs if you get sick abroad.
+travel	The old town is best explored on foot.
+travel	Check the visa requirements before you buy the flight.
+travel	The ferry to the island leaves every two hours.
+travel	Learn a few phrases of the local language before you go.
+travel	Museums are often free on the first Sunday of the month.
+travel	Keep a copy of your documents in a separate bag.
+music	A piano has eighty-eight keys.
+music	The drummer keeps the tempo for the rest of the band.
+music	A symphony is usually written in four movements.
+music	Guitar strings are tuned by tightening or loosening the pegs.
+music	The chorus is the part of a song that repeats.
+music	An octave spans eight notes of a scale.
+music	Jazz musicians often improvise their solos.
+music	The conductor leads the orchestra with a baton.
+music	A violin is played with a bow drawn across the strings.
+music	Headphones let you listen without disturbing anyone else.
+music	The singer's voice cracked on the highest note.
+music	Vinyl records store sound in a spiral groove.
+animals	Cats sleep for up to sixteen hours a day.
+animals	Dogs can smell thousands of times better than humans.
+animals	Bees tell each other where the flowers are by dancing.
+animals	An octopus has three hearts and blue blood.
+animals	Elephants are the largest animals that live on land.
+animals	Migrating birds navigate using the Earth's magnetic field.
+animals	A cheetah can reach a hundred kilometers per hour in a sprint.
+animals	Whales are mammals and must surface to breathe.
+animals	Owls hunt at night and fly almost silently.
+animals	Kangaroos carry their young in a pouch.
+animals	Spiders spin webs to catch insects.
+animals	Penguins cannot fly, but they are excellent swimmers.
+weather	Thunder is the sound of air expanding around a lightning bolt.
+weather	Rain forms when water droplets in a cloud become too heavy.
+weather	Hurricanes draw their energy from warm ocean water.
+weather	Fog is a cloud that touches the ground.
+weather	Snowflakes always have six sides.
+weather	Wind is air moving from high pressure to low pressure.
+weather	A rainbow appears when sunlight passes through raindrops.
+weather	The forecast says it will be cold and windy tomorrow.
+weather	Humidity makes hot days feel even hotter.
+weather	Hail forms inside tall storm clouds.
+weather	A drought is a long period with very little rain.
+weather	Frost appears when the ground cools below freezing.
+history	The printing press made books cheap enough for ordinary people.
+history	The Roman Empire built roads across Europe.
+history	The first modern Olympic Games took place in Athens in 1896.
+history	The Berlin Wall fell in 1989.
+history	Ancient Egyptians built the pyramids as tombs for their kings.
+history	The Industrial Revolution began in Britain in the eighteenth century.
+history	Humans first walked on the Moon in 1969.
+history	The Silk Road connected China with the Mediterranean.
+history	Writing was invented in Mesopotamia more than five thousand years ago.
+history	The French Revolution began in 1789.
+history	Vikings sailed from Scandinavia as far as North America.
+history	The telephone was patented in 1876.
+support	To reset your password, click the link we send to your email.
+support	Refunds are issued within five business days.
+support	You can cancel your subscription at any time from the settings page.
+support	Our support team is available by chat from nine to five.
+support	Orders over fifty euros ship for free.
+support	Use the tracking number to see where your package is.
+support	Damaged items can be returned within thirty days.
+support	Update the app to the latest version to fix the login problem.
+support	We accept credit cards, bank transfers and PayPal.
+support	Your invoice is available in the billing section of your account.
+support	Two-factor authentication adds a second step when you sign in.
+support	Contact us if your delivery has not arrived after ten days.

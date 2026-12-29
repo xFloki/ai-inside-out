@@ -2,7 +2,7 @@
 // The single gate for this repository. Runs every deterministic check and prints one summary.
 //
 //   pnpm check                        everything, as CI runs it
-//   pnpm check:lesson <lessonId>      only what one lesson needs (its tests, doctor, site build, verify)
+//   pnpm check:lesson <lessonId>      only what one lesson needs (its tests, doctor, site checks, browser)
 //   pnpm check:lesson <lessonId> --fast   skip the site build and the browser check (inner loop)
 //   pnpm lint                         only the fast static checks
 //
@@ -107,7 +107,7 @@ const hasLessonPage = lesson
 
 // ---------------------------------------------------------------------------- lint
 if (wanted('lint')) {
-  // Ruff is fast enough to always lint the whole Python tree, so a lesson cannot break a neighbour.
+  // Ruff is fast enough to always lint the whole Python tree, so a lesson cannot break a neighbor.
   run('ruff check', 'uv', ['run', '--no-sync', 'ruff', 'check', '.'], {
     hint: 'Most findings fix themselves with `pnpm format`.',
   });
@@ -125,6 +125,17 @@ if (wanted('lint')) {
     );
   } else {
     skip('prettier --check (outside web/)', 'root node_modules missing; run `pnpm run setup`');
+  }
+  if (!lesson) {
+    // The doctor is a linter many threads depend on, so it has tests of its own.
+    run('lesson doctor self-tests', 'node', [
+      '--test',
+      '--test-reporter=dot',
+      'scripts/tests/*.test.mjs',
+    ]);
+    run('markdown links', 'node', ['scripts/check-links.mjs'], {
+      hint: 'Paths are relative to the file that contains the link.',
+    });
   }
 }
 
@@ -155,6 +166,9 @@ if (wanted('doctor')) {
 }
 
 // ----------------------------------------------------------------------------- web
+// `web check` is astro check plus svelte-check. For one lesson, the browser check builds the
+// site itself (with drafts), so there is no separate build step. The full gate builds what gets
+// deployed (no drafts) and then lets the browser check look at every page.
 if (wanted('web') && !(lesson && args.fast)) {
   if (lesson && !hasLessonPage) {
     skip(
@@ -162,25 +176,26 @@ if (wanted('web') && !(lesson && args.fast)) {
       `web/src/content/lessons/${lesson}.mdx does not exist yet (Python-first is fine)`,
     );
   } else {
-    web('astro check', 'check');
+    web('astro check + svelte-check', 'check');
     web('vitest', 'test');
-    web('astro build', 'build');
+    if (!lesson) web('astro build', 'build');
   }
 }
 
 // -------------------------------------------------------------------------- verify
-if (wanted('verify') && lesson && !args.fast) {
-  if (!hasLessonPage) skip('verify (browser)', 'the lesson page does not exist yet');
-  else web('verify (browser)', 'verify', [lesson]);
+if (wanted('verify') && !args.fast) {
+  if (lesson && !hasLessonPage) skip('verify (browser)', 'the lesson page does not exist yet');
+  else if (lesson) web('verify (browser)', 'verify', [lesson]);
+  else web('verify (browser, every page)', 'verify', ['--all']);
 }
 
 // ------------------------------------------------------------------------- summary
 const width = Math.max(...results.map((r) => r.name.length));
 console.log(`\n\x1b[1mSummary${lesson ? ` for ${lesson}` : ''}\x1b[0m`);
 for (const r of results) {
-  const colour = r.status === 'pass' ? '\x1b[32m' : r.status === 'skip' ? '\x1b[33m' : '\x1b[31m';
+  const color = r.status === 'pass' ? '\x1b[32m' : r.status === 'skip' ? '\x1b[33m' : '\x1b[31m';
   const detail = r.status === 'skip' ? `  (${r.printable})` : `  ${r.seconds}s`;
-  console.log(`  ${colour}${r.status.padEnd(4)}\x1b[0m  ${r.name.padEnd(width)}${detail}`);
+  console.log(`  ${color}${r.status.padEnd(4)}\x1b[0m  ${r.name.padEnd(width)}${detail}`);
 }
 const failed = results.filter((r) => r.status === 'FAIL');
 const skipped = results.filter((r) => r.status === 'skip');

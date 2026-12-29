@@ -5,7 +5,8 @@ export const clamp = (x: number, lo: number, hi: number): number => Math.min(hi,
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** Where x sits between a and b, as 0..1 (not clamped). */
-export const invLerp = (a: number, b: number, x: number): number => (b === a ? 0 : (x - a) / (b - a));
+export const invLerp = (a: number, b: number, x: number): number =>
+  b === a ? 0 : (x - a) / (b - a);
 
 /** Smooth 0..1 ramp between two edges. */
 export function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -13,7 +14,8 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export const easeInOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+export const easeInOut = (t: number): number =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 export const easeOut = (t: number): number => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 

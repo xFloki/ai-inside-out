@@ -136,7 +136,8 @@ values, back to back, each starting on a 4-byte boundary so the browser can view
 
 ## 6. Language and naming
 
-- All prose, comments, identifiers and UI text are in English.
+- All prose, comments, identifiers and UI text are in English, with American spelling (tokenization,
+  color), so prose matches identifiers and papers.
 - Standard ML names for standard things (`logits`, `embedding`, `attention`, `d_model`), so the
   code maps onto papers and libraries.
 - Voice: second person, direct, concrete numbers, no hype. Define a term the first time it appears
@@ -152,7 +153,7 @@ doctor checks the headings):
 1. **Hook**: one question and the star piece, playable immediately.
 2. **The idea in one sentence.**
 3. **Intuition**: one concrete example with small numbers.
-4. **Inside**: the mechanism step by step, with maths and a scene or figure.
+4. **Inside**: the mechanism step by step, with math and a scene or figure.
 5. **Code**: from scratch (shown with `CodeFromRepo`), then "with real libraries".
 6. **Pitfalls**: common mistakes and nuances.
 7. **Check yourself**: 3 to 5 `Quiz` or `Exercise` items.
@@ -163,8 +164,8 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 
 Every interactive piece has a title, a one-line "try this" prompt, keyboard-reachable controls, a
 reset button, a badge that says "real data" or "illustrative", and a link to the code that produced
-its data. Components use the design tokens only, never raw colour values. The data palette gives
-one colour to one kind of thing across the whole course (see [DESIGN.md](DESIGN.md)).
+its data. Components use the design tokens only, never raw color values. The data palette gives
+one color to one kind of thing across the whole course (see [DESIGN.md](DESIGN.md)).
 
 Code shown on a page is never pasted: `CodeFromRepo` reads a named region of the real file under
 `lessons/`, marked with `# region: name` and `# endregion`.
@@ -176,7 +177,7 @@ A lesson is done when all of these hold. `pnpm check:lesson <lessonId>` checks t
 1. `ruff check` and `ruff format --check` pass; `pytest lessons/<lessonId>` passes offline in
    under 60 s (longer tests are marked `slow`).
 2. `astro check`, Vitest and `astro build` pass.
-3. The lesson doctor passes (structure, ownership, tokens-only colours, base-path-safe links, data budgets).
+3. The lesson doctor passes (structure, ownership, tokens-only colors, base-path-safe links, data budgets).
 4. `pnpm verify <lessonId>` passes: the page loads in headless Chrome with no console errors,
    every island hydrates, and screenshots exist for desktop, 360 px mobile and dark theme.
 5. Star pieces have captured media, and the lesson README embeds the GIF.
