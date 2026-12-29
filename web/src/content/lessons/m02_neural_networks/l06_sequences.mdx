@@ -10,7 +10,21 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Term, Callout, CodeFromRepo, Exercise, LessonLink } from '@kit/prose';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
 import { Predict } from '@kit';
 import Quiz from '@kit/Quiz.svelte';
 import ReadingLine from '@lessons/m02_neural_networks/l06_sequences/ReadingLine.svelte';
@@ -23,13 +37,27 @@ A small network reads a line of Shakespeare, one character at a time, and guesse
 
 ## The idea in one sentence
 
-A recurrent network reads a sequence one step at a time and keeps everything it knows in one <Term id="vector">vector</Term>, the hidden state, so whatever it needs from far back must survive every step.
+<KeyIdea>
+  A recurrent network reads <span class="k-token">a sequence</span> one step at a time and keeps everything it knows in one <span class="k-vector">vector</span>, the hidden state, so whatever it needs from far back must survive every step.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="One step of a recurrent network"
+      steps={[
+        { label: 'Read', note: 'one character', kind: 'token' },
+        { label: 'Rewrite', note: 'the hidden state', kind: 'vector' },
+        { label: 'Guess', note: 'the next character', kind: 'prob' },
+      ]}
+      loop="with the same weights, for every character"
+    />
+  </Fragment>
+</KeyIdea>
 
 ## Intuition
 
 Text has an order, and its length is not fixed. The networks of the earlier lessons take an input of one fixed size, all at once. A **recurrent neural network** (RNN) takes a different route: it reads one character, updates a small memory, and moves on.
 
-Picture reading through a keyhole that shows one character at a time. You may not look back, only keep one index card with 64 numbers on it, and at every character you rewrite the whole card from two things: the old card and the character in front of you. That card is the **hidden state**.
+Picture an index card with 64 numbers on it. At every character you rewrite the whole card from two things: the old card and the character in front of you. That card is the **hidden state**.
 
 Here is one step with a card of a single number. The memory is 0.3 and is fed back with a weight of 2.0. The character "b" arrives with a weight of −1.0. The <Term id="bias">bias</Term> is 0.1.
 
@@ -48,50 +76,154 @@ The guess for the next character is read from the hidden state alone. In the pie
 
 ## Inside
 
-**Step 1: the recurrence.** With $\mathbf{x}_t$ the character at position $t$ as a one-hot vector (all zeros and a single 1) and $\mathbf{h}_{t-1}$ the hidden state so far,
+<Walkthrough label="How a recurrent network reads, learns and forgets">
+<WalkStep title="Mix the character with the memory">
+$\mathbf{x}_t$ is the character at position $t$, as a one-hot vector: all zeros and a single 1. One matrix reads it, another reads the old memory, and their sum is squashed.
 
-$$
-\mathbf{h}_t = \tanh(W_{xh}\, \mathbf{x}_t + W_{hh}\, \mathbf{h}_{t-1} + \mathbf{b}_h)
-$$
+The same weights are used at every position, the way a <LessonLink id="m02_neural_networks/l05_cnn">convolution</LessonLink> uses the same filter at every pixel.
 
-In words: one matrix reads the character, another reads the old memory, and their sum is squashed. The same $W_{xh}$ and $W_{hh}$ are used at every position, the way a <LessonLink id="m02_neural_networks/l05_cnn">convolution</LessonLink> uses the same filter at every pixel.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kvector{\mathbf{h}_t} = \tanh(\kparam{W_{xh}}\, \ktoken{\mathbf{x}_t} + \kparam{W_{hh}}\, \kvector{\mathbf{h}_{t-1}} + \kparam{\mathbf{b}_h})`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{h}`, text: 'the hidden state' },
+      { kind: 'token', symbol: String.raw`\mathbf{x}_t`, text: 'the character' },
+      { kind: 'param', symbol: String.raw`W, \mathbf{b}`, text: 'learned once, used at every step' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Guess, and measure the surprise">
+A linear <Term id="layer">layer</Term> turns the hidden state into 65 <Term id="logit">logits</Term>, one per character, and <Term id="softmax">softmax</Term> turns those into probabilities. The <Term id="loss">loss</Term> is the <Term id="cross-entropy">cross-entropy</Term> of the character that really came next.
 
-**Step 2: predict.** A linear <Term id="layer">layer</Term> turns $\mathbf{h}_t$ into 65 <Term id="logit">logits</Term>, one per character of the vocabulary, and <Term id="softmax">softmax</Term> turns those into probabilities. The <Term id="loss">loss</Term> is the <Term id="cross-entropy">cross-entropy</Term> of the character that really came next, averaged over all positions.
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\mathbf{p}_t} = \text{softmax}(\kparam{W_{hy}}\, \kvector{\mathbf{h}_t} + \kparam{\mathbf{b}_y})`}
+    legend={[{ kind: 'prob', symbol: String.raw`\mathbf{p}_t`, text: 'one probability per character' }]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Send the error back through time">
+Unrolled as in the diagram above, this is a deep network with one layer per character, and <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered" crosses every step between them.
 
-**Step 3: backpropagation through time.** Unrolled as in the diagram above, the network is a deep network with one layer per character, and <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered for this late guess" has to travel back through every step between them.
+Each step back multiplies it by the memory's weights and by the slope of tanh, $1 - h^2$, which is at most 1. In the one-number example the factor is $2.0 \times (1 - 0.29^2) = 1.83$, so there it would grow. In the trained RNN of this page it is about 0.62. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth.
 
-Each step back multiplies it by $W_{hh}$ and by the slope of tanh, $1 - h^2$, which is at most 1. In the one-number example that factor is $2.0 \times (1 - 0.29^2) = 1.83$, so there the gradient would grow.
+This is the **vanishing gradient**: the network is never told that something far back mattered, so it never learns to keep it.
 
-Multiply by the same kind of factor again and again and the result shrinks or grows exponentially. In the trained RNN of this page the factor is about 0.62 per character. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth. This is the **vanishing gradient**: the network is never told that something far back mattered, so it never learns to keep it.
+<Fragment slot="visual">
+  <Tiles>
+<Tile title="One vector for the whole sentence">
+The decoder sees the last state only.
 
-**Influence** here is how strongly the loss of one prediction reacts to a change in an earlier character (the length of that gradient). The chart shows the geometric mean (so a few very large values do not dominate) over 200 passages the models did not train on, relative to the character just read. That describes a typical passage; a few reach much further.
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 140" alt="Four encoder states in a row; only the last one is connected to the decoder">
+    <rect class="s-vector" x="30" y="100" width="30" height="30" />
+    <path class="ink-3" d="M60 115H100" />
+    <rect class="s-vector" x="100" y="100" width="30" height="30" />
+    <path class="ink-3" d="M130 115H170" />
+    <rect class="s-vector" x="170" y="100" width="30" height="30" />
+    <path class="ink-3" d="M200 115H240" />
+    <rect class="s-vector" x="240" y="100" width="30" height="30" />
+    <path class="ink" data-draw="stroke" pathLength="1" d="M255 100V52" />
+    <rect class="s-prob" x="215" y="20" width="80" height="32" />
+    <text x="255" y="40" text-anchor="middle">decoder</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile title="Attention: look back at all of them">
+The decoder mixes every state, with new weights for every word.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 140" alt="Four encoder states in a row, all connected to the decoder">
+    <rect class="s-vector" x="30" y="100" width="30" height="30" />
+    <path class="ink-3" d="M60 115H100" />
+    <rect class="s-vector" x="100" y="100" width="30" height="30" />
+    <path class="ink-3" d="M130 115H170" />
+    <rect class="s-vector" x="170" y="100" width="30" height="30" />
+    <path class="ink-3" d="M200 115H240" />
+    <rect class="s-vector" x="240" y="100" width="30" height="30" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M45 100 130 52M115 100 143 52M185 100 157 52M255 100 170 52" />
+    <rect class="s-prob" x="110" y="20" width="80" height="32" />
+    <text x="150" y="40" text-anchor="middle">decoder</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+</Fragment>
+</WalkStep>
+<WalkStep title="Add gates, so memory can be copied">
+A **long short-term memory** (LSTM) adds a second memory, the cell state $\mathbf{c}$. It is updated by keeping and adding, not by rewriting.
+
+The **forget gate** $\mathbf{f}_t$ holds numbers between 0 and 1: how much of each old value to keep. The **input gate** $\mathbf{i}_t$ says how much of the new candidate $\mathbf{g}_t$ to write, and the **output gate** $\mathbf{o}_t$ how much of the memory to show. The sign $\odot$ multiplies entry by entry. Where a forget gate is close to 1 the value is copied, and the gradient travels back through that copy.
+
+Each gate follows the recipe of step 1 with weights of its own, so the network learns what to keep. An LSTM hands on two vectors, 128 numbers here; the piece at the top shows only $\mathbf{h}$. A **gated recurrent unit** (GRU) has a single state and two gates: one blends old state and candidate, one limits how much old state the candidate sees.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kvector{\mathbf{c}_t} &= \kprob{\mathbf{f}_t} \odot \kvector{\mathbf{c}_{t-1}} + \kprob{\mathbf{i}_t} \odot \mathbf{g}_t \\[0.5em] \kvector{\mathbf{h}_t} &= \kprob{\mathbf{o}_t} \odot \tanh(\kvector{\mathbf{c}_t}) \end{aligned}`}
+    legend={[
+      { kind: 'vector', symbol: String.raw`\mathbf{c}, \mathbf{h}`, text: 'the two memories' },
+      { kind: 'prob', symbol: String.raw`\mathbf{f}, \mathbf{i}, \mathbf{o}`, text: 'gates, from 0 to 1' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### What the gates buy
+
+**Influence** here is how strongly the loss of one prediction reacts to a change in an earlier character (the length of that gradient). The chart shows a typical value: the geometric mean over 200 passages the models did not train on.
 
 <FadingReach client:visible />
 
-**Step 4: gates.** A **long short-term memory** (LSTM) adds a second memory, the cell state $\mathbf{c}$, and updates it by keeping and adding instead of rewriting:
-
-$$
-\mathbf{c}_t = \mathbf{f}_t \odot \mathbf{c}_{t-1} + \mathbf{i}_t \odot \mathbf{g}_t, \qquad
-\mathbf{h}_t = \mathbf{o}_t \odot \tanh(\mathbf{c}_t)
-$$
-
-In words: $\mathbf{f}_t$, the forget gate, is a vector of numbers between 0 and 1 that says how much of each old value to keep; $\mathbf{i}_t$, the input gate, says how much of the new candidate $\mathbf{g}_t$ to write; $\mathbf{o}_t$, the output gate, says how much of the memory to show in the hidden state, from which the prediction is read; $\odot$ multiplies entry by entry. Where a forget gate is close to 1, the value is copied to the next step, and the gradient travels back through that copy without a weight matrix or a tanh in its way.
-
-Each gate follows the recipe of the RNN step, with a sigmoid in place of tanh so that it lands between 0 and 1:
-
-$$
-\mathbf{f}_t = \sigma(W_f\, \mathbf{x}_t + U_f\, \mathbf{h}_{t-1} + \mathbf{b}_f)
-$$
-
-In words: the current character and the hidden state decide what to forget, with weights of their own, so the network learns what to keep and when. The candidate $\mathbf{g}_t$ is computed the same way, with tanh. An LSTM therefore hands on two vectors, 128 numbers here; the piece at the top shows only $\mathbf{h}$. A **gated recurrent unit** (GRU) has a single state and two gates: one blends old state and candidate, one limits how much old state the candidate sees.
-
-The chart shows what that buys. Up to about 5 characters back the three models are alike. Further back the LSTM fades more slowly: at 20 characters it keeps 0.2% where the RNN keeps 0.009%, and at 40 the gap is a factor of about 15,000. It still fades.
-
-The GRU's curve is the surprise: it falls almost as fast as the RNN's. Gates make a long memory possible, and training decides whether it is used. The GRU predicts best of the three (the table below), but it also has more than twice the RNN's parameters, so gates cannot take the credit.
+Up to about 5 characters back the three models are alike. Further back the LSTM fades more slowly: at 20 characters it keeps 0.2% where the RNN keeps 0.009%. The GRU is the surprise: it falls almost as fast as the RNN. Gates make a long memory possible, and training decides whether it is used.
 
 Back to the first question: after 40 characters, about one part in 130 million of the RNN's first character is left, and one part in 8,700 of the LSTM's. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
 
-**Step 5: the bottleneck.** In 2014, researchers began to build translation systems from two recurrent networks, a design called **sequence-to-sequence** (seq2seq): an encoder read the source sentence into its last hidden state, and a decoder wrote the translation from that one vector. A sentence of any length had to fit into a fixed number of values, and in several of those systems long sentences came out worse. The fix was to let the decoder look back at _all_ the encoder's hidden states and take a weighted mix of them at every word. That mechanism is <LessonLink id="m04_transformer/l01_attention_intuition">attention</LessonLink>, and three years later the Transformer kept the attention and dropped the recurrence.
+### The bottleneck that led to attention
+
+In 2014, researchers began to build translation systems from two recurrent networks, a design called **sequence-to-sequence**: an encoder read the source sentence into its last hidden state, and a decoder wrote the translation from that one vector. In several of those systems long sentences came out worse.
+
+<Sketch
+  viewBox="0 0 640 170"
+  alt="Left: the last encoder state alone feeds the decoder. Right: the decoder looks at every encoder state."
+>
+  <text x="20" y="20">
+    one vector for the whole sentence
+  </text>
+  <rect class="s-vector" x="20" y="110" width="30" height="30" />
+  <rect class="s-vector" x="70" y="110" width="30" height="30" />
+  <rect class="s-vector" x="120" y="110" width="30" height="30" />
+  <rect class="t-vector" x="170" y="110" width="30" height="30" />
+  <rect class="s-vector" x="170" y="110" width="30" height="30" />
+  <path class="ink-3" d="M50 125H70M100 125H120M150 125H170" />
+  <path class="ink" data-draw="stroke" pathLength="1" d="M185 110V72" />
+  <rect class="s-prob" x="150" y="40" width="70" height="32" />
+  <text x="185" y="60" text-anchor="middle">
+    decoder
+  </text>
+  <text x="360" y="20">
+    attention: look back at all of them
+  </text>
+  <rect class="s-vector" x="360" y="110" width="30" height="30" />
+  <rect class="s-vector" x="430" y="110" width="30" height="30" />
+  <rect class="s-vector" x="500" y="110" width="30" height="30" />
+  <rect class="s-vector" x="570" y="110" width="30" height="30" />
+  <path class="ink-3" d="M390 125H430M460 125H500M530 125H570" />
+  <path
+    class="s-attention"
+    data-draw="stroke"
+    pathLength="1"
+    style="--i: 2"
+    d="M375 110 470 72M445 110 475 72M515 110 485 72M585 110 490 72"
+  />
+  <rect class="s-prob" x="445" y="40" width="70" height="32" />
+  <text x="480" y="60" text-anchor="middle">
+    decoder
+  </text>
+</Sketch>
+
+The fix, on the right, is <LessonLink id="m04_transformer/l01_attention_intuition">attention</LessonLink>, and three years later the Transformer kept the attention and dropped the recurrence.
 
 ## Code
 
@@ -125,12 +257,37 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
 
 ## Pitfalls
 
-- **Gradients can also explode.** If the factor per step is above 1, the gradient grows exponentially and one update wrecks the weights. The standard fix is **gradient clipping**: when the gradient is longer than a limit (1.0 in `train.py`), scale it down to that limit.
-- **The fill in the top piece is relative.** A character at 100% is the most influential one for that guess, not an important one in absolute terms.
-- **A hidden unit rarely has a meaning you can name.** Turn on "Point out the space unit": the RNN's unit 12 averages −0.90 right after a space and +0.43 elsewhere, where it varies a lot. It is only the clearest of 13 units that react to spaces, so no single row is "the" space detector, and spaces are all we looked for.
-- **This is not a fair test of gates.** All three have 64 hidden units, not equal parameter counts, and part of the RNN's deficit is its smaller size. Between GRU and LSTM, a difference of 0.016 from one training run each is not evidence for either.
+<Tiles>
+  <Tile mark="pitfall" title="Gradients can also explode">
+    If the factor per step is above 1, the gradient grows exponentially and one update wrecks the
+    weights. The standard fix is **gradient clipping**: when the gradient is longer than a limit
+    (1.0 in `train.py`), scale it down to that limit.
+  </Tile>
+  <Tile mark="pitfall" title="Comparing models of different sizes">
+    All three have 64 hidden units, not equal parameter counts: the GRU has 2.3 times the RNN's. So
+    the table does not show what gates are worth. Between GRU and LSTM, a difference of 0.016 from
+    one training run each is no evidence either way.
+  </Tile>
+  <Tile mark="pitfall" title="Reading the fill as importance">
+    The fill in the top piece is relative. A character at 100% is the most influential one for that
+    guess, which can still be very little.
+  </Tile>
+  <Tile mark="pitfall" title="Naming a hidden unit">
+    Turn on "Point out the space unit": the RNN's unit 12 averages −0.90 right after a space and
+    +0.43 elsewhere. It is only the clearest of 13 units that react to spaces, and spaces are all we
+    looked for.
+  </Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Compute one step of a recurrent network by hand.
+- Explain why a gradient fades or explodes across many steps.
+- Say what a gate copies, and what attention changed.
+
+</Recap>
 
 <Quiz
   client:visible
@@ -141,7 +298,7 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
   explain="The same weights are used at every step, so the count does not depend on the length."
   explanations={[
     '',
-    'That would be a separate set of weights per position. A recurrent network has one set and reuses it.',
+    'That is one copy of the network for every 64 characters. A recurrent network has one copy and reuses it.',
     'The loop runs for as long as there is text. The window only limited how far gradients traveled during training.',
   ]}
 />
