@@ -131,7 +131,7 @@ def test_one_neuron_cannot_solve_circles_but_three_hidden_neurons_can():
     assert accuracy(hidden, X, y) > 0.97
 
 
-def test_zero_initialisation_never_breaks_the_symmetry():
+def test_zero_initialization_never_breaks_the_symmetry():
     """Pitfall from the lesson: neurons that start identical stay identical forever."""
     X, y = toy_dataset("circles")
     params = [

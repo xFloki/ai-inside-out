@@ -170,10 +170,10 @@ def toy_dataset(name: str, n: int = 200) -> tuple[np.ndarray, np.ndarray]:
 
 
 def grid_points(n: int) -> np.ndarray:
-    """Centres of an n x n grid over DOMAIN, row by row from the top: (n * n, 2)."""
+    """Centers of an n x n grid over DOMAIN, row by row from the top: (n * n, 2)."""
     lo, hi = DOMAIN
-    centres = lo + (np.arange(n) + 0.5) * (hi - lo) / n
-    x1, x2 = np.meshgrid(centres, centres[::-1])  # first row is the top of the picture
+    centers = lo + (np.arange(n) + 0.5) * (hi - lo) / n
+    x1, x2 = np.meshgrid(centers, centers[::-1])  # first row is the top of the picture
     return np.stack([x1.ravel(), x2.ravel()], axis=1)
 
 

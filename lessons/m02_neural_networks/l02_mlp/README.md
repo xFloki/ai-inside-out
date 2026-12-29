@@ -8,7 +8,7 @@ Layers compose simple features into complex ones.
 
 | File            | What it does                                                                                    |
 | --------------- | ----------------------------------------------------------------------------------------------- |
-| `mlp.py`        | A multilayer perceptron in NumPy: initialisation, forward pass, loss, gradients, training loop  |
+| `mlp.py`        | A multilayer perceptron in NumPy: initialization, forward pass, loss, gradients, training loop  |
 | `with_torch.py` | The same network with `nn.Sequential`, trained by PyTorch's autograd and SGD                    |
 | `export.py`     | Writes the data the page shows to `web/public/data/m02_neural_networks/l02_mlp/`                |
 | `test_mlp.py`   | Shapes, a forward pass by hand, gradients against nudges and against PyTorch, training outcomes |

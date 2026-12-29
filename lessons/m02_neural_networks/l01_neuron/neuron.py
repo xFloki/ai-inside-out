@@ -36,7 +36,7 @@ def sigmoid(z: np.ndarray) -> np.ndarray:
 
 
 def tanh(z: np.ndarray) -> np.ndarray:
-    """Like the sigmoid, but from -1 to 1 and centred on 0."""
+    """Like the sigmoid, but from -1 to 1 and centered on 0."""
     return np.tanh(z)
 
 
