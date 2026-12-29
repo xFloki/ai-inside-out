@@ -5,7 +5,13 @@ that shows what happens inside, a clear technical explanation, and small runnabl
 from scratch. From a single neuron to transformers, RAG and agents.
 
 <!-- gallery:start -->
-_Captured animations of the interactive pieces appear here as lessons are finished._
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/"><img src="web/public/media/m01_learning_from_data/l01_linear_regression/gradient-descent.gif" alt="Linear regression: animated capture of the interactive piece" width="100%"></a><br><sub><b>Linear regression</b><br>A model is a function with knobs, loss measures error, and gradient descent turns the knobs.</sub></td>
+</tr>
+</table>
+
+<sub>Every animation above is a capture of a piece you can play with on the site, made with `pnpm capture`.</sub>
 <!-- gallery:end -->
 
 ## What is in here
@@ -52,7 +58,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 16 have runnable code and tests. Lessons not built yet are listed as planned.
+**1 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 20 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -68,12 +74,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(0/4)</sub></summary>
+<details open>
+<summary><b>1. Learning from data</b> · Classic machine learning: models, loss, and generalization. <sub>(1/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | draft | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
+| ● | ★ Linear regression | A model is a function with knobs, loss measures error, and gradient descent turns the knobs. | [open](https://xfloki.github.io/ai-inside-out/learning-from-data/linear-regression/) | [code](lessons/m01_learning_from_data/l01_linear_regression/) |
 | ◐ | Classification | Logistic regression, decision boundaries and cross-entropy. | planned | [code](lessons/m01_learning_from_data/l02_classification/) |
 | ◐ | ★ Generalization | Overfitting, train/validation/test splits, bias and variance, and regularization. | planned | [code](lessons/m01_learning_from_data/l03_generalization/) |
 | ○ | Classic algorithms | k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. | planned | planned |
@@ -85,9 +91,9 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | The neuron | A weighted sum plus an activation, and why non-linearity matters. | planned | [code](lessons/m02_neural_networks/l01_neuron/) |
-| ◐ | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | planned | [code](lessons/m02_neural_networks/l02_mlp/) |
-| ◐ | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | planned | [code](lessons/m02_neural_networks/l03_backprop/) |
+| ◐ | The neuron | A weighted sum plus an activation, and why non-linearity matters. | draft | [code](lessons/m02_neural_networks/l01_neuron/) |
+| ◐ | ★ Multilayer perceptrons | Layers compose simple features into complex ones. | draft | [code](lessons/m02_neural_networks/l02_mlp/) |
+| ◐ | ★ Backpropagation | The chain rule on a computation graph, and how autograd automates it. | draft | [code](lessons/m02_neural_networks/l03_backprop/) |
 | ○ | ★ Training in practice | SGD, momentum, Adam, initialization, normalization, dropout, schedules and batch size. | planned | planned |
 | ○ | ★ Convolutional networks | Convolution, filters, pooling and feature hierarchies. | planned | planned |
 | ○ | Sequences | RNN, LSTM and GRU, vanishing gradients, seq2seq, and why attention appeared. | planned | planned |
@@ -154,10 +160,10 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | ★ RAG from scratch | Chunk, embed, retrieve, generate. | planned | planned |
-| ○ | Chunking | Size, overlap and structure-aware splitting. | planned | planned |
-| ○ | ★ Vector search | Brute force, IVF, HNSW and product quantization. | planned | planned |
-| ○ | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | planned | planned |
+| ◐ | ★ RAG from scratch | Chunk, embed, retrieve, generate. | planned | [code](lessons/m07_rag/l01_rag_from_scratch/) |
+| ◐ | Chunking | Size, overlap and structure-aware splitting. | planned | [code](lessons/m07_rag/l02_chunking/) |
+| ◐ | ★ Vector search | Brute force, IVF, HNSW and product quantization. | planned | [code](lessons/m07_rag/l03_vector_search/) |
+| ◐ | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | planned | [code](lessons/m07_rag/l04_hybrid_and_rerank/) |
 | ○ | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | planned | planned |
 | ○ | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | planned | planned |
 
