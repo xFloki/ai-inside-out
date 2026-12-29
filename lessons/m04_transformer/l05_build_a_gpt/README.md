@@ -13,6 +13,20 @@ the GPT-2 class of Hugging Face Transformers and gets the same logits.
 
 **Interactive lesson:** <https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/>
 
+## What is here
+
+| File                   | What it is                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `model.py`             | The GPT in PyTorch: attention, MLP, block, the model, `generate`. Start here.                  |
+| `data.py`              | The character tokenizer (65 characters) and the batches of 128-character windows.              |
+| `train.py`             | The training loop: AdamW, warm-up and cosine learning rate, 9 saved checkpoints.               |
+| `gap.py`               | Why unseen text has a higher loss: how much is memorization, how much is other plays.          |
+| `inference.py`         | The same forward pass in NumPy, keeping attention, residual stream and early guesses.          |
+| `anatomy.py`           | Where each attention head looks, and how good the guess is after every sublayer.               |
+| `with_transformers.py` | Our weights inside the GPT-2 class of Hugging Face Transformers.                               |
+| `export.py`            | Writes the int8 checkpoints, `model.json`, `anatomy.json` and `reference.json` for the page.   |
+| `test_*.py`            | Parameter count, causality, PyTorch against NumPy, export determinism, the claims of the page. |
+
 ## Run it
 
 From the repository root. The trained weights are in the repository, so everything except
@@ -91,19 +105,6 @@ GPT2LMHeadModel:   818,048 parameters (lm_head shares the embedding)
 largest difference between their logits on the same input: 4.8e-06
 ```
 
-## Files
-
-| File                   | What it is                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `model.py`             | The GPT in PyTorch: attention, MLP, block, the model, `generate`. Start here.                  |
-| `data.py`              | The character tokenizer (65 characters) and the batches of 128-character windows.              |
-| `train.py`             | The training loop: AdamW, warm-up and cosine learning rate, 9 saved checkpoints.               |
-| `inference.py`         | The same forward pass in NumPy, keeping attention, residual stream and early guesses.          |
-| `anatomy.py`           | Where each attention head looks, and how good the guess is after every sublayer.               |
-| `with_transformers.py` | Our weights inside the GPT-2 class of Hugging Face Transformers.                               |
-| `export.py`            | Writes the int8 checkpoints, `model.json`, `anatomy.json` and `reference.json` for the page.   |
-| `test_*.py`            | Parameter count, causality, PyTorch against NumPy, export determinism, the claims of the page. |
-
 ## How it works
 
 Each character becomes a vector: a row of the token embedding plus a row of the position
@@ -136,6 +137,9 @@ predictions at once, because the causal mask lets position $t$ see only position
 - **Training loss flatters.** 1.24 on the training text against 1.48 on unseen text at the end.
 - **One byte per parameter is enough here.** The page loads int8 weights (0.8 MB per checkpoint
   instead of 3.3 MB). On the same windows the loss is 1.448 before and after rounding.
+- `gap.py` splits the gap between training text and unseen text. With one seed, at step 8,000 the loss
+  is 1.241 on the text it trained on, 1.344 on unseen text from the same plays and 1.499 on other
+  plays: about 0.10 is memorization and 0.16 is the change of play.
 
 ## Go deeper
 

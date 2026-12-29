@@ -31,8 +31,8 @@ uv run python -m lessons.m07_rag.l04_hybrid_and_rerank.export           # regene
 uv run pytest lessons/m07_rag/l04_hybrid_and_rerank                     # tests
 ```
 
-The first run of `hybrid`, `evaluate` or `export` downloads three models (about 300 MB in total)
-and takes a few minutes on a laptop CPU. Embeddings and scores are cached under `.cache/`, so
+The first run of `evaluate` or `export` downloads three models (about 300 MB in total; `hybrid`
+needs two of them) and takes a few minutes on a laptop CPU. Embeddings and scores are cached under `.cache/`, so
 later runs take seconds.
 
 Expected output of `bm25`:
@@ -73,7 +73,7 @@ rerank:
   3.  -5.0890  [06_kitchen_and_meals#4] No food or drink is allowed in either lab. The filter coffee machine, ...
 ```
 
-Expected output of `evaluate` (first table and the last two blocks; the per-kind tables are in
+Expected output of `evaluate` (first table and the last three blocks; the per-kind tables are in
 between):
 
 ```text
@@ -94,6 +94,10 @@ depth  10: recall@10 0.957  mrr@10 0.816  gold in the top 20: 46 of 46
 depth  20: recall@10 0.957  mrr@10 0.807  gold in the top 20: 46 of 46
 depth  50: recall@10 0.935  mrr@10 0.806  gold in the top 20: 44 of 46
 depth 114: recall@10 0.935  mrr@10 0.806  gold in the top 20: 45 of 46
+
+--- Is it the fusion or the reranker? The cross-encoder over two pools (all questions)
+fused, top 20  gold first for 39 of 46  recall@10 1.000  mrr@10 0.915
+dense, top 10  gold first for 39 of 46  recall@10 1.000  mrr@10 0.915
 
 --- BM25 alone: the tokenizer matters (all questions)
 plain          gold first for 23 of 46  recall@10 0.826  mrr@10 0.613

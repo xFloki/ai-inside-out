@@ -6,7 +6,7 @@ order: 2
 block: B12
 level: core
 prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -145,7 +145,7 @@ What does a perfect D answer for given fakes? Only the mix of real and fake at t
 
 ### Mode collapse
 
-In the first piece, D's learning rate starts out 5 times smaller than G's: 0.0002 against 0.001. G squeezes its points into one clump and moves it toward the place that D rates highest. By the time D has caught on, the clump is off to another cloud. This is **mode collapse**: many inputs, one output. Nothing in G's loss asks for variety. It scores each fake alone, and eight copies of one good forgery score as well as eight different ones.
+In the first run of the piece above, D's learning rate is 5 times smaller than G's: 0.0002 against 0.001. G squeezes its points into one clump and moves it toward the place that D rates highest. By the time D has caught on, the clump is off to another cloud. This is **mode collapse**: many inputs, one output. Nothing in G's loss asks for variety. It scores each fake alone, and eight copies of one good forgery score as well as eight different ones.
 
 Is that bad luck? We trained every setting four times, with four random seeds, for 6,000 rounds. A cloud counts when at least 2% of the points land on it:
 
@@ -156,7 +156,7 @@ Is that bad luck? We trained every setting four times, with four random seeds, f
 | 3× faster            | 8, 8, 7, 8        | 85% to 97%    |
 | same speed + penalty | 8, 8, 8, 8        | 75% to 95%    |
 
-A slow detective fails every time here, and a fast one works. The second row is the uncomfortable one: the same code works or fails depending on the seed.
+A slow detective fails every time here, and a fast one works. The second row is the uncomfortable one: the same code works or fails depending on the seed. Covering a cloud is not all, either. One of the runs with 8 clouds in that row leaves half its points between them.
 
 ### Why the game does not settle
 

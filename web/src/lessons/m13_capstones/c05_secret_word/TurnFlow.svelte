@@ -15,7 +15,10 @@
     type FlowNode,
   } from '@kit';
 
-  const tl = new Timeline({ duration: 7.5, steps: ['View', 'Prompt', 'Reply', 'Private', 'Public'] });
+  const tl = new Timeline({
+    duration: 7.5,
+    steps: ['View', 'Prompt', 'Reply', 'Private', 'Public'],
+  });
 
   const nodes: FlowNode[] = [
     {
@@ -66,7 +69,7 @@
     { from: 'context', to: 'model', kind: 'token' },
     { from: 'model', to: 'check', kind: 'prob' },
     { from: 'check', to: 'table', kind: 'token' },
-    { from: 'model', to: 'context', kind: 'prob', dashed: true, curve: 0.28 },
+    { from: 'model', to: 'context', kind: 'prob', dashed: true, curve: -0.28 },
     { from: 'table', to: 'keeper', kind: 'token' },
   ];
   const messages = [

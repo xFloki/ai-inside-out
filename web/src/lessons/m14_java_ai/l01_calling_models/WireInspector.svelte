@@ -119,7 +119,7 @@
 <Piece
   id="wire-inspector"
   title="One conversation, three requests"
-  data="real"
+  data="scripted"
   prompt="Step to request 3 and count the messages in it. Then switch to “Only the new message” and read the answers again."
   source="lessons/m14_java_ai/l01_calling_models/src/main/java/aiinsideout/m14_java_ai/l01_calling_models/Export.java"
   grid={false}
@@ -184,8 +184,7 @@
     {#snippet caption()}
       {#if mode === 'resend'}
         <Step at={0}>
-          The first request carries one message: your question. The request is real; the answers
-          come from a script, and the token counts are an estimate.
+          The first request carries one message: your question. (Real request, scripted answers.)
         </Step>
         <Step at={1}>
           The reply comes back with its token counts. Your code appends it to the list.
@@ -251,13 +250,13 @@
     gap: var(--sp-4);
     margin-top: var(--sp-3);
     /* Room for the longest request, so the transport does not move between steps. */
-    min-height: 31rem;
+    min-height: 31.5rem;
     align-content: start;
   }
   @media (max-width: 760px) {
     .panels {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 54rem;
+      min-height: 49.5rem;
     }
     .panels .history {
       min-height: 0;

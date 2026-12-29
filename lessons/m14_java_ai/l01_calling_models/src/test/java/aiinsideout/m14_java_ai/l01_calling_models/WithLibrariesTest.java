@@ -90,6 +90,30 @@ class WithLibrariesTest {
   }
 
   @Test
+  void langchain4jMemoryWindowMayStartWithAnAssistantMessage() {
+    WithLangChain4j.Tutor tutor =
+        WithLangChain4j.tutor(WithLangChain4j.model(server.baseUrl(), "test-key"));
+
+    for (int turn = 0; turn < 14; turn++) {
+      tutor.chat(JavaTutor.QUESTIONS.get(0));
+    }
+
+    JsonNode messages = requestBody(13).get("messages");
+    assertTrue(messages.size() <= 20, "the window drops the oldest messages");
+    assertEquals("assistant", messages.get(0).get("role").asText());
+  }
+
+  @Test
+  void langchain4jRetriesAServerErrorByItself() {
+    WithLangChain4j.Tutor tutor =
+        WithLangChain4j.tutor(WithLangChain4j.model(server.baseUrl(), "test-key"));
+    server.failNext(500, "api_error", "Internal server error");
+
+    assertTrue(tutor.chat(JavaTutor.QUESTIONS.get(0)).startsWith("A virtual thread"));
+    assertEquals(2, server.exchanges().size(), "one 500, then the retry that succeeded");
+  }
+
+  @Test
   void springAiEndsInTheSameRequestToo() {
     AnthropicClient sdk = WithSdk.client(server.baseUrl(), "test-key");
 

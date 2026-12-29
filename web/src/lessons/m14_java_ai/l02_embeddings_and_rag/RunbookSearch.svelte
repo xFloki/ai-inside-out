@@ -66,6 +66,7 @@
           <option value={i}>{q.text}</option>
         {/each}
       </select>
+      <span class="chosen">{question.text}</span>
     </label>
     <div class="questions" role="group" aria-label="Question">
       {#each data.questions as q, i (q.text)}
@@ -134,16 +135,17 @@
   {#snippet readout()}
     <Readout label="input tokens" value={String(asked?.inputTokens ?? 0)} kind="token" large />
     <Readout
-      label="right chunk is number"
+      label="rank of the right chunk"
       value={rank === null
-        ? 'none exists'
+        ? 'there is none'
         : answerScore === 0
           ? 'tied at 0'
           : `${rank} of ${data?.chunks.length ?? 0}`}
     />
     <Legend
       items={[
-        { kind: 'vector', label: 'sent to the model' },
+        { kind: 'vector', label: 'similarity' },
+        { kind: 'token', label: 'sent to the model' },
         { kind: 'prob', label: 'has the answer' },
       ]}
     />
@@ -157,7 +159,7 @@
       max={5}
       step={1}
       format={(v) => String(v)}
-      kind="vector"
+      kind="token"
     />
   {/snippet}
 </Piece>
@@ -175,6 +177,10 @@
     margin-bottom: var(--sp-4);
     font-size: var(--fs-0);
     color: var(--text-2);
+  }
+  .chosen {
+    font-family: var(--font-body);
+    color: var(--text);
   }
   .question-select select {
     width: 100%;
@@ -256,7 +262,7 @@
     color: var(--text-2);
   }
   .ranking li.is-in {
-    border-left-color: var(--c-vector);
+    border-left-color: var(--c-token);
     background: var(--surface-raised);
     color: var(--text);
   }
@@ -312,7 +318,7 @@
   .excerpt {
     margin-top: var(--sp-3);
     padding-left: var(--sp-2);
-    border-left: 3px solid var(--c-vector);
+    border-left: 3px solid var(--c-token);
   }
   .excerpt-title {
     font-family: var(--font-mono);

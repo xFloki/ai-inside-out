@@ -51,6 +51,13 @@ def test_dot_product_by_hand_and_with_numpy():
     assert dot(np.array([1.0, 0.0]), np.array([0.0, 1.0])) == 0.0  # right angle
 
 
+def test_matrix_product_worked_out_on_the_page():
+    a, b = np.array([[1, 2, 0], [0, 1, 3]]), np.array([[2, 1], [0, 1], [1, 0]])
+    assert (a @ b).tolist() == [[2, 3], [3, 1]]
+    by_dots = [[dot(row, column) for column in b.T] for row in a]
+    assert by_dots == [[2, 3], [3, 1]]
+
+
 def test_norm_is_pythagoras():
     assert norm(np.array([3.0, 4.0])) == pytest.approx(5.0)
 

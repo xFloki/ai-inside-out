@@ -1,12 +1,12 @@
 ---
 title: Autoencoders and VAEs
-summary: Squeeze an image into two numbers and draw it back. A VAE arranges those numbers so that any point you pick decodes to something plausible.
+summary: Squeeze an image into two numbers and draw it back. A VAE arranges those numbers so that almost any point you pick decodes to something plausible.
 module: m09_generative_media
 order: 1
 block: B12
 level: core
 prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -67,7 +67,7 @@ Follow one digit through both models. The VAE adds a little random noise, $\bold
 
 <EncodeDecode client:visible />
 
-For the 7, the plain autoencoder's code is $(-9.52, 8.87)$. The VAE describes the same 7 with a center $\boldsymbol{\mu} = (-1.43, 0.93)$ and a small spread $\boldsymbol{\sigma} = (0.058, 0.042)$, then draws the code from around that center. Both rebuilt images are a soft, generic 7: two numbers cannot hold the exact pen stroke.
+For the 7, the plain autoencoder's code is $(-9.52, 8.87)$. The VAE describes the same 7 with a center $\boldsymbol{\mu} = (-1.43, 0.93)$ and a small spread $\boldsymbol{\sigma} = (0.058, 0.042)$, then draws the code from around that center. Both rebuilt images are a soft, generic 7: two numbers cannot hold the exact pen stroke. Sometimes they even lose which digit it was: pick the 5, and both models draw something closer to a 4 or a 9.
 
 The plane of all possible codes is the **latent space**, and the first piece is a map of it. "Latent" means hidden: these numbers are not in the data, the network invented them.
 
@@ -77,13 +77,13 @@ Both models trained for 30 epochs on the 60,000 training digits, about two minut
 
 <Walkthrough label="From an autoencoder to a VAE">
 <WalkStep title="The loss compares the image with its copy">
-The encoder and decoder are two small <Term id="mlp">MLPs</Term>. The decoder's last layer gives one <Term id="logit">logit</Term> per pixel, a sigmoid turns it into a brightness between 0 and 1, and the loss is the <Term id="cross-entropy">cross-entropy</Term> between each output pixel $\hat{x}_i$ and the input pixel $x_i$, added up over the image.
+The encoder and decoder are two small <Term id="mlp">MLPs</Term>. The decoder's last layer gives one <Term id="logit">logit</Term> per pixel, a sigmoid turns it into a brightness between 0 and 1, and the loss is the <Term id="cross-entropy">cross-entropy</Term> between each output pixel $\hat{x}_i$ and the input pixel $x_i$, added up over the image. Here $\log$ is the natural logarithm.
 
 The piece above shows it for the 7: 92.1 for the plain autoencoder and 87.8 for the VAE. Averaged over the 10,000 test digits, the plain autoencoder does slightly better, at 133.6.
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\begin{aligned} \kgrad{\mathcal{L}_{\text{rec}}} = -\sum_{i=1}^{784} \big[ \, & \ktoken{x_i} \log \kprob{\hat{x}_i} \\ & + (1 - \ktoken{x_i}) \log (1 - \kprob{\hat{x}_i}) \, \big] \end{aligned}`}
+    tex={String.raw`\begin{aligned} &\kgrad{\mathcal{L}_{\text{rec}}} = -\sum_{i=1}^{784} \big[ \, \ktoken{x_i} \log \kprob{\hat{x}_i} \\ &\quad + (1 - \ktoken{x_i}) \log (1 - \kprob{\hat{x}_i}) \, \big] \end{aligned}`}
     legend={[
       { kind: 'token', symbol: 'x_i', text: 'pixel in' },
       { kind: 'prob', symbol: String.raw`\hat{x}_i`, text: 'pixel out' },
@@ -107,7 +107,7 @@ Nothing in that loss says where codes should go. Switch the first piece to the p
 </Fragment>
 </WalkStep>
 <WalkStep title="A VAE encodes each image as a cloud">
-The encoder of a **variational autoencoder** outputs two things per dimension: a center $\boldsymbol{\mu}$ and a spread $\boldsymbol{\sigma}$. The code is a random draw from that cloud:
+The encoder of a **variational autoencoder** outputs two things per dimension: a center $\boldsymbol{\mu}$ and a spread $\boldsymbol{\sigma}$ for its cloud. The code is a random draw from it, one dimension at a time.
 
 With the 7 and $\boldsymbol{\varepsilon} = (1, -0.5)$: $\mathbf{z} = (-1.434 + 0.058 \cdot 1,\; 0.925 + 0.042 \cdot (-0.5)) = (-1.376, 0.904)$. The decoder must now rebuild the 7 from any point of the cloud, so nearby codes are forced to decode to similar images. Writing the draw this way, with the randomness $\boldsymbol{\varepsilon}$ coming from outside, is the **reparameterization trick**: $\mathbf{z}$ is an ordinary function of $\boldsymbol{\mu}$ and $\boldsymbol{\sigma}$, and <Term id="backpropagation">backpropagation</Term> can pass through it.
 
@@ -120,7 +120,7 @@ With the 7 and $\boldsymbol{\varepsilon} = (1, -0.5)$: $\mathbf{z} = (-1.434 + 0
 </Fragment>
 </WalkStep>
 <WalkStep title="A penalty keeps the clouds near the origin">
-Left alone, the encoder would shrink every $\boldsymbol{\sigma}$ to zero and be a plain autoencoder again. The second term of the loss measures how far each cloud is from the standard normal, with the Kullback–Leibler divergence:
+Left alone, the encoder would shrink every $\boldsymbol{\sigma}$ to zero and be a plain autoencoder again. The second term of the loss measures how far each cloud is from the standard normal, with the Kullback–Leibler divergence.
 
 It is zero only when $\mu = 0$ and $\sigma = 1$. Each $\mu_j^2$ pulls centers toward the origin, and $-\log \sigma_j^2$ punishes clouds that are too narrow. For the 7 the two dimensions cost $3.37 + 3.09 = 6.46$, most of it for being so narrow: in the first, with $\sigma = 0.058$, the part $\frac{1}{2}(-\log \sigma^2)$ alone is 2.84 of the 3.37.
 
@@ -147,7 +147,7 @@ It is zero only when $\mu = 0$ and $\sigma = 1$. Each $\mu_j^2$ pulls centers to
 
 The VAE minimizes $\mathcal{L}_{\text{rec}} + \mathcal{L}_{\text{KL}}$. Reconstruction wants clouds far apart and tiny, so digits do not get confused. The KL term wants them all on top of each other at the origin. The compromise is the map you explored: many small clouds packed side by side. Together, their centers have a standard deviation of 1.02 and 1.05 along the two axes, close to the 1 of a standard normal.
 
-That is the answer to the opening question. In the VAE, $\mathcal{N}(0, I)$ covers the codes, so two numbers drawn from it land near codes the decoder has learned, and all ten digits get their share: each is the nearest one for between 6.8% and 13.5% of the samples. Some samples are still blends of two neighbors. The price is small here: the test reconstruction loss goes from 133.6 to 135.0, or 134.0 if you decode $\boldsymbol{\mu}$ without the noise.
+That is the answer to the opening question. In the VAE, nearly all codes lie where $\mathcal{N}(0, I)$ samples, so two numbers drawn from it can reach all ten digits: each is the nearest one for between 6.8% and 13.5% of the samples. Some samples are still blends of two neighbors. The price is small here: the test reconstruction loss goes from 133.6 to 135.0, or 134.0 if you decode $\boldsymbol{\mu}$ without the noise.
 
 ## Code
 
@@ -160,9 +160,9 @@ The network outputs $\log \sigma^2$ instead of $\boldsymbol{\sigma}$, so that an
 <FillCode
   client:visible
   id="m09-l01-draw"
-  question="Complete the draw of `z`. The encoder gave `mu` and `logvar`, the logarithm of σ²."
+  question="Complete the draw of `z`. The encoder gave `mu` and `log_var`, the logarithm of σ²."
   code={`
-    sigma = torch.exp({{1}} * logvar)
+    sigma = torch.exp({{1}} * log_var)
     eps = torch.randn_like(mu)
     z = mu + {{2}}
   `}
@@ -221,21 +221,22 @@ A point of the latent space must stand for every image encoded near it, and the 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Sampling from a plain autoencoder">
-It reconstructs slightly better, and single samples can look fine, but you do not know where its codes live, so whole classes go missing. Use it to compress, not to generate.
+It reconstructs slightly better, and single samples can look fine, but you do not know where its codes live, so some digits almost never appear: here, the 1s. Use it to compress, not to generate.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 130" alt="Most codes lie far from the small circle where samples are drawn">
+  <Sketch viewBox="0 0 400 130" alt="Half of the codes lie in or near the circle where samples are drawn, and two groups lie far away">
     <circle class="s-prob dashed" cx="200" cy="62" r="22" />
     <circle class="f-vector" cx="50" cy="30" r="4" />
+    <circle class="f-vector" cx="58" cy="54" r="4" />
+    <circle class="f-vector" cx="330" cy="96" r="4" />
+    <circle class="f-vector" cx="346" cy="104" r="4" />
+    <circle class="f-vector" cx="338" cy="84" r="4" />
+    <circle class="f-vector" cx="190" cy="72" r="4" />
+    <circle class="f-vector" cx="212" cy="54" r="4" />
+    <circle class="f-vector" cx="228" cy="66" r="4" />
+    <circle class="f-vector" cx="174" cy="60" r="4" />
+    <circle class="f-vector" cx="202" cy="42" r="4" />
     <circle class="f-vector" cx="66" cy="40" r="4" />
-    <circle class="f-vector" cx="82" cy="48" r="4" />
-    <circle class="f-vector" cx="320" cy="26" r="4" />
-    <circle class="f-vector" cx="338" cy="34" r="4" />
-    <circle class="f-vector" cx="356" cy="40" r="4" />
-    <circle class="f-vector" cx="330" cy="100" r="4" />
-    <circle class="f-vector" cx="346" cy="106" r="4" />
-    <circle class="f-vector" cx="60" cy="104" r="4" />
-    <circle class="f-vector" cx="78" cy="98" r="4" />
     <circle class="f-vector" cx="196" cy="56" r="4" />
     <circle class="f-vector" cx="206" cy="70" r="4" />
     <text x="162" y="112">samples</text>
@@ -278,7 +279,7 @@ Here both terms are summed per image. If you average the reconstruction over 784
 <Recap>
 
 - Follow an image through the encoder, the code and the decoder.
-- Say why sampling from a plain autoencoder misses whole classes.
+- Say why sampling from a plain autoencoder gives the wrong mix of digits.
 - Draw a code from a center and a spread, and say why it is written that way.
 - Name the two terms of the VAE loss and what each one wants.
 
@@ -298,7 +299,7 @@ Here both terms are summed per image. If you average the reconstruction over 784
   explanations={[
     'The samples stay inside the dashed ring, a small part of this map.',
     '',
-    'The decoder always draws something. The samples are inside the map, just never near most of the codes.',
+    'The decoder always draws something. The samples are inside the map, in its crowded middle, but far from nearly all the 1s.',
   ]}
 />
 

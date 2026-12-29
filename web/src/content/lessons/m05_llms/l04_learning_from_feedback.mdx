@@ -5,7 +5,7 @@ module: m05_llms
 order: 4
 block: B09
 level: core
-prerequisites: [m05_llms/l01_pretraining]
+prerequisites: [m05_llms/l01_pretraining, m05_llms/l02_base_to_chat]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -79,7 +79,7 @@ The words "than it did before training" matter. The starting model is kept as a 
 
 ### DPO: straight from pairs
 
-**DPO**, direct preference optimization, is the rule the first piece runs. Here $\pi$ is the policy, $\pi_\text{ref}$ is the frozen reference, $y_w$ is the winner and $y_l$ the loser.
+**DPO**, direct preference optimization, is the rule the first piece runs. Here $\pi$ is the usual name for the policy, not the number 3.14, and $\pi(y)$ is the probability it gives to reply $y$. $\pi_\text{ref}$ is the frozen reference, $y_w$ is the winner and $y_l$ the loser. Every $\log$ here is the natural logarithm, $\ln$.
 
 <Walkthrough label="One DPO update for one pair">
 <WalkStep title="Measure who gained">

@@ -57,7 +57,7 @@
     max-height: 2.6rem;
     width: 100%;
     border-radius: 3px;
-    background: color-mix(in oklab, var(--c-token) 16%, var(--surface));
+    background: color-mix(in oklab, var(--c-token) 36%, var(--surface));
     color: var(--text);
     font-family: var(--font-mono);
     font-size: clamp(0.8125rem, 3.4vw, 1.25rem);
@@ -72,7 +72,7 @@
   }
   .cell.is-given {
     background: transparent;
-    box-shadow: inset 0 -1px 0 var(--line-strong);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
   }
   .cell.is-new {
     background: color-mix(in oklab, var(--c-prob) 30%, var(--surface));

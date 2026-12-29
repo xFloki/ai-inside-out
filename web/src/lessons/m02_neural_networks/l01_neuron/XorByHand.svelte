@@ -14,10 +14,11 @@
   import { collapse, tinyNetwork, type TinyNetwork } from './neuron';
 
   const LESSON = 'm02_neural_networks/l01_neuron';
-  const XOR = [0, 1, 1, 0];
 
   interface XorFile extends TinyNetwork {
     inputs: number[][];
+    /** The XOR of each input pair, computed in Python. */
+    with_step: { output: number[] };
   }
 
   let net = $state<XorFile | null>(null);
@@ -33,7 +34,7 @@
   );
   const current = $derived(rows[row]);
   const single = $derived(net ? collapse(net) : null);
-  const right = $derived(rows.filter((r, i) => r.output === XOR[i]).length);
+  const right = $derived(rows.filter((r, i) => r.output === net?.with_step.output[i]).length);
   const n = (v: number) => fmt(v, Number.isInteger(v) ? 0 : 1);
 
   // The diagram is laid out in real pixels (the viewBox is the measured width),
@@ -166,7 +167,7 @@
       </thead>
       <tbody>
         {#each rows as r, i (i)}
-          {@const ok = r.output === XOR[i]}
+          {@const ok = r.output === net?.with_step.output[i]}
           <tr
             class:is-selected={i === row}
             tabindex="0"
@@ -181,7 +182,7 @@
             <td>{n(r.hidden[1])}</td>
             <td>{n(r.z)}</td>
             <td><b>{r.output}</b></td>
-            <td>{XOR[i]}</td>
+            <td>{net?.with_step.output[i]}</td>
             <td class="mark">{ok ? '✓' : '✗'}</td>
           </tr>
         {/each}

@@ -6,7 +6,7 @@ order: 4
 block: B14
 level: core
 prerequisites: [m08_agents/l01_agent_loop]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -37,7 +37,7 @@ Each diagram is a few lines of ordinary code around model calls. The amber boxes
 ## The idea in one sentence
 
 <KeyIdea>
-Most systems built on a language model are a few fixed shapes of <span class="k-token">model calls</span> wired together by code, and the first design decision is whether your code or the model chooses the next step.
+You can build many systems on a language model from a few fixed shapes of <span class="k-token">model calls</span>, wired together by code, and the first design decision is whether your code or the model chooses the next step.
 
 <Pipeline
   slot="visual"
@@ -52,7 +52,7 @@ Most systems built on a language model are a few fixed shapes of <span class="k-
 
 ## Intuition
 
-An <Term id="agent">agent</Term> lets the model choose every next step. A **workflow** fixes the steps in code and uses the model inside them. The agent is flexible. The workflow is predictable, cheaper and easier to test, and for most tasks you can see the steps in advance.
+An <Term id="agent">agent</Term> lets the model choose every next step. A **workflow** fixes the steps in code and uses the model inside them. The agent is flexible. The workflow is predictable, cheaper and easier to test, and when you can see the steps in advance, that is the better trade.
 
 Take the support desk. Tickets come in three kinds, and each kind has a prompt that knows its details. Watch the ticket "Do you offer a student discount?" in the Route pattern:
 
@@ -141,20 +141,20 @@ which is 0.90 for $p = 0.8$. Below $p = 0.5$ voting makes it worse. In the galle
   viewBox="0 0 320 130"
   alt="Three reviews run at the same time. The wait is the length of the longest bar"
 >
-  <rect class="t-token s-token" x="84" y="14" width="184" height="20" rx="3" />
-  <rect class="t-token s-token" x="84" y="44" width="202" height="20" rx="3" />
-  <rect class="t-token s-token" x="84" y="74" width="175" height="20" rx="3" />
-  <path class="ink dashed" d="M286 6V104" />
+  <rect class="t-token s-token" x="96" y="14" width="184" height="20" rx="3" />
+  <rect class="t-token s-token" x="96" y="44" width="202" height="20" rx="3" />
+  <rect class="t-token s-token" x="96" y="74" width="175" height="20" rx="3" />
+  <path class="ink dashed" d="M298 6V104" />
   <text x="8" y="28">
-    {'safety'}
+    {'Security'}
   </text>
   <text x="8" y="58">
-    {'speed'}
+    {'Speed'}
   </text>
   <text x="8" y="88">
-    {'bugs'}
+    {'Bugs'}
   </text>
-  <text class="strong" x="168" y="122">
+  <text class="strong" x="180" y="122">
     {'done at 0.88 s'}
   </text>
 </Sketch>
@@ -163,7 +163,7 @@ which is 0.90 for $p = 0.8$. Below $p = 0.5$ voting makes it worse. In the galle
 
 <WalkStep title="Orchestrator-workers">
 
-The first call writes a plan: a list of subtasks, one per line. Code reads the list and starts one worker per line, in parallel. A last call combines the results. The shape is fixed and the size is not: the FAQ entry needed 2 workers and the migration guide 4. You pay for that freedom with a bill you cannot predict, which is why the code caps the list at 4.
+The first call writes a plan: a list of subtasks, one per line. Code reads the list and starts one worker per line, in parallel. A last call combines the results. The shape is fixed and the size is not: the FAQ entry needed 2 workers and the migration guide 4. You pay for that freedom with a bill you cannot predict, which is why the code caps the list at 4. Later subtasks are dropped, and a real system should say so.
 
 <Pipeline
   slot="visual"
@@ -179,7 +179,7 @@ The first call writes a plan: a list of subtasks, one per line. Code reads the l
 
 <WalkStep title="Evaluator-optimizer">
 
-One call writes, a second judges against stated criteria, and the critique goes back to the writer. The description of offline mode passes in round 3. The description of encryption never passes, because the writer keeps using a word the evaluator rejects, and the loop ends only because the code allows 3 rounds.
+One call writes, a second judges against stated criteria, and the critique goes back to the writer. The description of offline mode passes in round 3. The description of encryption never passes, because every draft contains some word the evaluator rejects, and the loop ends only because the code allows 3 rounds.
 
 <Pipeline
   slot="visual"
@@ -196,7 +196,7 @@ One call writes, a second judges against stated criteria, and the critique goes 
 
 </Walkthrough>
 
-An agent is the next step on this ladder: the model also chooses which tool to call and when to stop, as in <LessonLink id="m08_agents/l01_agent_loop" />. Use the lowest rung that solves the task.
+An agent is the next step on this ladder: the model also chooses which tool to call and when to stop, as in <LessonLink id="m08_agents/l01_agent_loop" />. Use the lowest rung that solves the task. Often that is a single call with a good prompt.
 
 ## Code
 
@@ -269,11 +269,11 @@ Frameworks such as LangGraph give you nodes and edges to wire these shapes yours
 
 <Predict
   client:visible
-  id="vague-changelog"
-  question="The vague changelog goes into the chain: Summarize, Gate, Draft, Translate. How many model calls run?"
-  options={['1', '2', '3']}
-  answer={0}
-  explain="The summary leaves out the version number, the gate notices, and the chain stops. The gate itself is code, so it is not a call. Play Chain with the vague changelog to see it."
+  id="three-subtasks"
+  question="An orchestrator answers a request with a list of 3 subtasks. How many model calls does the whole run make?"
+  options={['3', '4', '5']}
+  answer={2}
+  explain="One call writes the plan, three workers do the parts, and one call merges them. Reading the list is code. Play Orchestrate: with 2 subtasks it makes 4 calls, and with 4 it makes 6."
 />
 
 <Quiz

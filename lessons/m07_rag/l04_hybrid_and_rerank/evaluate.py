@@ -35,7 +35,7 @@ from lessons.m07_rag.l04_hybrid_and_rerank.hybrid import (
     SearchResult,
 )
 from lessons.m07_rag.l04_hybrid_and_rerank.late_interaction import maxsim_scores
-from lessons.m07_rag.l04_hybrid_and_rerank.rerank import PairScorer
+from lessons.m07_rag.l04_hybrid_and_rerank.rerank import PairScorer, rerank
 
 METHODS = ("bm25", "dense", "weighted", "rrf", "rerank", "late")
 METHOD_LABELS = {
@@ -148,6 +148,31 @@ def depth_sweep(
     return rows
 
 
+def rerank_pools(
+    chunks: Sequence[Chunk],
+    questions: Sequence[Question],
+    embed: Embedder,
+    score_pairs: PairScorer,
+) -> dict[str, dict]:
+    """The same cross-encoder over two pools: the fused top 20, and dense retrieval's own top 10.
+
+    A control. If the second does as well, the gain comes from the reranker, not from the fusion.
+    """
+    texts = [c.search_text for c in chunks]
+    engine = HybridSearch(texts, embed, score_pairs)
+    ranks: dict[str, list[int | None]] = {"fused, top 20": [], "dense, top 10": []}
+    for question in (q for q in questions if q.evidence is not None):
+        gold = gold_chunk(question, list(chunks))
+        result = engine.search(question.question)
+        alone, _ = rerank(question.question, result.dense, texts, score_pairs, pool=10)
+        ranks["fused, top 20"].append(rank_of(gold, result.rerank))
+        ranks["dense, top 10"].append(rank_of(gold, alone))
+    return {
+        name: {"gold_first": sum(1 for r in some if r == 1), **summarize(some)}
+        for name, some in ranks.items()
+    }
+
+
 # region: stemming
 def tokenize_and_strip_plurals(text: str) -> list[str]:
     """The plain tokenizer plus the crudest stemmer there is: drop a final "s".
@@ -219,6 +244,14 @@ def main() -> None:
         print(
             f"depth {row['depth']:>3}: recall@10 {row['recall@10']:.3f}  mrr@10 {row['mrr@10']:.3f}"
             f"  gold in the top {POOL}: {row['gold_in_rerank_pool']} of {len(questions)}"
+        )
+    print(
+        "\n--- Is it the fusion or the reranker? The cross-encoder over two pools (all questions)"
+    )
+    for name, row in rerank_pools(chunks, questions, embed, cross_encoder_scores).items():
+        print(
+            f"{name:<14} gold first for {row['gold_first']} of {len(questions)}"
+            f"  recall@10 {row['recall@10']:.3f}  mrr@10 {row['mrr@10']:.3f}"
         )
     print("\n--- BM25 alone: the tokenizer matters (all questions)")
     for name, row in tokenizer_experiment(chunks, questions).items():

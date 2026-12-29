@@ -648,7 +648,7 @@
 </script>
 
 <div
-  class="flow"
+  class="flow-diagram"
   use:box.observe
   role="group"
   aria-label={label}
@@ -816,7 +816,8 @@
 </div>
 
 <style>
-  .flow {
+  /* Not `flow`: base.css has a utility of that name, which adds margins between children. */
+  .flow-diagram {
     position: relative;
     width: 100%;
     min-width: 0;

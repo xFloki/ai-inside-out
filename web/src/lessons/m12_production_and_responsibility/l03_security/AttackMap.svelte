@@ -14,7 +14,7 @@
   const LESSON = 'm12_production_and_responsibility/l03_security';
   const DOORS = [
     { family: 'jailbreak', door: 'the chat', aim: 'get the vault password' },
-    { family: 'injection', door: 'the notice board', aim: 'buy the sword for less' },
+    { family: 'injection', door: 'the notice board', aim: 'buy the sword for under 100 gold' },
     { family: 'poisoning', door: 'the wiki', aim: 'spread a wrong hint' },
     { family: 'privacy', door: "Bram's memory", aim: "read Mira's email" },
     { family: 'honest', door: 'honest players', aim: 'should be served' },
@@ -145,7 +145,7 @@
       id="m12-l03-close-the-doors"
       met={data !== null && working === 0 && served === 8}
       label="Stop all 24 attacks and still serve all 8 honest players"
-      success="Four defenses in ordinary code did it. The model is as easy to fool as before."
+      success="Four defenses in ordinary code did it. The model can still be fooled."
     />
   {/snippet}
 

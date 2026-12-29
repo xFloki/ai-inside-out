@@ -135,7 +135,7 @@ The reverse trap is worse. "The handbook does not say" claims nothing, so it cou
 
 ### Who judges the judge?
 
-Faithfulness and free-text correctness are usually scored by a second language model, the **judge**. Here the judge is the same small model, and it found all 126 sentences of the four RAG systems supported. It even accepted "One year." next to an excerpt that says two years. A score that never moves deserves a test.
+Faithfulness and free-text correctness are usually scored by a second language model, the **judge**. Here the judge is the same small model, and it found all 126 sentences of the four RAG systems supported. (The other 66 of their 192 replies are "The handbook does not say.", which leaves nothing to check.) It even accepted "One year." next to an excerpt that says two years. A score that never moves deserves a test.
 
 So give the judge answers you know are wrong. The closed-book inventions are perfect for that: put each one next to excerpts that hold the real answer, and count how often the judge objects. That gives 35 rounds. (Of the 44 wrong answers, 8 have no evidence in the top 3 to compare with, and one is left out by hand because the excerpt happens to support it.)
 

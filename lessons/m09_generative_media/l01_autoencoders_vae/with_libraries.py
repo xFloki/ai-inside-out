@@ -1,4 +1,4 @@
-"""The same loss with library pieces, and the decoder that real image generators use.
+"""The KL term and the reparameterized sample with torch.distributions.
 
 uv run python -m lessons.m09_generative_media.l01_autoencoders_vae.with_libraries
 """
@@ -15,6 +15,7 @@ from lessons.m09_generative_media.l01_autoencoders_vae.vae import kl_divergence 
 # region: torch_distributions
 def kl_with_torch_distributions(mu: torch.Tensor, log_var: torch.Tensor) -> torch.Tensor:
     """KL( N(mu, sigma²) || N(0, 1) ) per example, using torch.distributions."""
+    # Papers call the cloud of one image the posterior, and the standard normal the prior.
     posterior = Normal(mu, torch.exp(0.5 * log_var))
     prior = Normal(torch.zeros_like(mu), torch.ones_like(mu))
     return kl_divergence(posterior, prior).sum(dim=1)  # (batch,)

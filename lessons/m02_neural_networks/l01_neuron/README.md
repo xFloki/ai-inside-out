@@ -57,8 +57,8 @@ In code that is `activation(x @ w + b)`. The weighted sum `z` is zero along a st
 plane in more dimensions), so a single neuron always splits its input space in two with one
 straight cut. The weights set the direction of the cut and the bias slides it.
 
-`train_perceptron` is Rosenblatt's rule: for every point the neuron gets wrong, move the line
-toward it. It finds a line for AND and for OR within a handful of passes. It never settles on XOR,
+`train_perceptron` is Rosenblatt's rule: for every point the neuron gets wrong, push
+the weighted sum at that point the right way, up if it said 0 and down if it said 1. It finds a line for AND and for OR within a handful of passes. It never settles on XOR,
 because no straight line separates XOR's two classes.
 
 Three neurons solve XOR: an OR neuron and a NAND neuron feed an AND neuron. `collapse` shows why

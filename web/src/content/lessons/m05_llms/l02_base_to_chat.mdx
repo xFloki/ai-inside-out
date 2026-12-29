@@ -6,7 +6,7 @@ order: 2
 block: B09
 level: core
 prerequisites: [m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -101,7 +101,10 @@ and the generation prompt is `<|im_start|>assistant` with a newline. Together wi
   explain="The model only supplies the probabilities. Everything else is the program around it, and the third and fourth steps repeat once per token."
 />
 
-**Instruction tuning** is what teaches a base model to use the format: more training, starting from the pretrained parameters, on thousands of example conversations written in the template. It uses the same loop and the same next-token <Term id="loss">loss</Term> as <LessonLink id="m05_llms/l01_pretraining">pretraining</LessonLink>.
+<Term id="instruction-tuning">Instruction tuning</Term> is what teaches a base model to use the
+format: more training, starting from the pretrained parameters, on thousands of example
+conversations written in the template. It uses the same loop and the same next-token
+<Term id="loss">loss</Term> as <LessonLink id="m05_llms/l01_pretraining">pretraining</LessonLink>.
 
 <Walkthrough label="Instruction tuning on one conversation">
 <WalkStep title="Write the conversation in the template">
@@ -136,9 +139,9 @@ The model reads the whole conversation and is graded only on its own lines. Go t
 </WalkStep>
 </Walkthrough>
 
-**The model has no memory of the chat.** For the second question, "And of Italy?", the program sends the whole stream again, first question and first answer included. That is the only reason the model can tell what "of Italy" refers to. A long chat is a long prompt, up to the size of the <Term id="context-window">context window</Term>.
+**The model has no memory of the chat.** For the second question, "And of Italy?", the program sends the whole stream again, first question and first answer included. That is the only reason the model can tell what "of Italy" refers to. In effect it reads everything again; a cache of keys and values, from <LessonLink id="m04_transformer/l07_modern_variants" />, saves much of the repeated work. A long chat is a long prompt, up to the size of the <Term id="context-window">context window</Term>.
 
-**Each model family has its own format.** The same conversation takes 47 tokens for Phi-3 and 78 for TinyLlama, whose role markers are plain text cut into pieces.
+**Each model family has its own format.** With the system prompt on, the whole conversation takes 63 tokens for SmolLM2, 47 for Phi-3 and 78 for TinyLlama, whose role markers are plain text cut into pieces.
 
 <Predict
   client:visible
@@ -203,7 +206,7 @@ And this is the same loop on the real model: pick the most likely token, append 
 
 <Tiles>
 <Tile mark="pitfall" title="Forgetting the generation prompt">
-If the stream ends after the user's message, the model may write another user turn instead of a reply. In `transformers`, pass `add_generation_prompt=True`.
+If the stream ends after the user's message, the model has to write the assistant marker itself. SmolLM2 usually does, and the marker ends up in your reply. Nothing guarantees that another model will. In `transformers`, pass `add_generation_prompt=True`.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 100" alt="A stream of two blocks: the user's message, then an open assistant block that the model will fill">

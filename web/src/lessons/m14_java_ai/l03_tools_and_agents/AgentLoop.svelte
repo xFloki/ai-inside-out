@@ -143,7 +143,7 @@
 <Piece
   id="agent-loop"
   title="One question, several trips"
-  data="real"
+  data="scripted"
   prompt="Press play and count how often the model is asked. Then switch to the question that goes wrong."
   source="lessons/m14_java_ai/l03_tools_and_agents/src/main/java/aiinsideout/m14_java_ai/l03_tools_and_agents/Agent.java"
   grid={false}

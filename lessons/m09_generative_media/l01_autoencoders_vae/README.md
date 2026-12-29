@@ -4,7 +4,7 @@
 
 Squeeze a 28 × 28 digit into two numbers and draw it back. A plain autoencoder leaves those
 numbers scattered wherever training put them; a variational autoencoder (VAE) packs them into a
-standard normal distribution, so any point you sample decodes to something plausible.
+standard normal distribution, so almost any point you sample decodes to something plausible.
 
 ![A probe moving through the two-number latent space of a VAE while the decoder draws the digit for each position](../../../web/public/media/m09_generative_media/l01_autoencoders_vae/latent-explorer.gif)
 

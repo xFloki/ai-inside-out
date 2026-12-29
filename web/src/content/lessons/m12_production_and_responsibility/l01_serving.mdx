@@ -6,7 +6,7 @@ order: 1
 block: B18
 level: core
 prerequisites: [m04_transformer/l06_generation]
-status: ready
+status: reviewed
 updated: 2026-12-29
 ---
 
@@ -35,7 +35,7 @@ In your new game, the blacksmith answers with a language model. Testing alone, y
 
 <BatchingLab client:load />
 
-Both halves show the same players and the same machine. Only the rule for filling a free slot changes.
+Both halves show the same players and the same machine. Only the rule for filling a free slot changes. The speeds were measured on a real model; the players are made up, with arrival times and answer lengths drawn at random.
 
 ## The idea in one sentence
 
@@ -154,7 +154,8 @@ This is how the blacksmith can be silent while slots go to waste. The machine wo
 
 <Term id="continuous-batching">Continuous batching</Term> looks at the slots before every step and
 gives a free one to the next in the queue. Same machine, same players: the median wait falls to 0.2
-seconds.
+seconds. That is for a rush of 30 questions. They arrive a little faster than 6 slots can answer
+them, so in a longer rush a queue would grow here too.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -181,16 +182,16 @@ seconds.
 
 ### What a token costs
 
-You rent the machine by the hour, whether it writes one answer or thirty-two. So the price of a token is the price of the hour divided by the tokens written in it:
+You rent the machine by the hour, whether it writes one answer or thirty-two. So the cost of a token is the price of the hour divided by the tokens written in it:
 
 <Formula
   size="large"
-  tex={String.raw`\text{cost of a token} = \frac{\text{price of an hour}}{3600 \times \kprob{\text{tokens per second}}}`}
+  tex={String.raw`\text{cost} = \frac{\text{price per hour}}{3600 \times \kprob{\text{speed}}}`}
   legend={[
     {
       kind: 'prob',
-      symbol: String.raw`\text{tokens per second}`,
-      text: 'of the whole machine, on average over the hour',
+      symbol: String.raw`\text{speed}`,
+      text: 'tokens per second of the whole machine, on average over the hour',
     },
   ]}
 />

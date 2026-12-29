@@ -21,12 +21,12 @@ const hasVisual = Astro.slots.has('visual');
     <span class="line" data-draw="rise"></span>
   </div>
   <div class="content">
-    <div class="text flow">
+    <div class="text paper-flow">
       <h3 class="title">{title}</h3>
       <slot />
     </div>
     {hasVisual && (
-      <div class="visual flow">
+      <div class="visual paper-flow">
         <slot name="visual" />
       </div>
     )}

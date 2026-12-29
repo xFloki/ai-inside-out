@@ -159,19 +159,39 @@ function numberLiteral(text: string): { value: number; int: boolean } | null {
   return Number.isFinite(value) ? { value, int } : null;
 }
 
+/** `(a-b)` → `a-b`. Tuples such as `(n,)`, single names and `(a)*(b)` stay as they are. */
+function withoutOuterParens(text: string): string {
+  if (!text.startsWith('(') || !text.endsWith(')')) return text;
+  const inner = text.slice(1, -1);
+  let depth = 0;
+  let operator = false;
+  for (const [i, part] of inner.split(STRING_LITERAL).entries()) {
+    if (i % 2 === 1) continue;
+    for (const ch of part) {
+      if ('([{'.includes(ch)) depth++;
+      else if (')]}'.includes(ch)) depth--;
+      else if (depth === 0 && ch === ',') return text;
+      else if (/[^\p{L}\p{N}_ ]/u.test(ch)) operator = true;
+      if (depth < 0) return text;
+    }
+  }
+  return depth === 0 && operator ? inner : text;
+}
+
 /**
  * True when `value` is one of the accepted answers. Besides the normalization above, two
  * number literals of the same type match by value: `0.10`, `.1` and `1e-1` are all `0.1`,
- * and `1_000` is `1000`. An integer never matches a float (`range(50.0)` is an error).
+ * and `1_000` is `1000`. One pair of parentheses around the whole answer is ignored, except
+ * around a tuple. An integer never matches a float (`range(50.0)` is an error).
  */
 export function matchesAnswer(value: string, accept: string[]): boolean {
-  const typed = normalizeAnswer(value);
+  const typed = withoutOuterParens(normalizeAnswer(value));
   if (typed === '') return false;
   const typedNumber = numberLiteral(typed);
   return accept.some((answer) => {
     const wanted = normalizeAnswer(answer);
     if (wanted === '') return false;
-    if (wanted === typed) return true;
+    if (wanted === typed || wanted === normalizeAnswer(value)) return true;
     if (!typedNumber) return false;
     const wantedNumber = numberLiteral(wanted);
     return (
