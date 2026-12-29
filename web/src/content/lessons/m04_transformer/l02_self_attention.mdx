@@ -208,17 +208,17 @@ PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
   id="self-attention-mask-off"
   question="In the scene, switch the causal mask off and go to step 5, `Softmax`, for head 0. Where does `sat` put most of its weight?"
   options={[
-    'On `down`, with 0.85',
     'On itself, with 0.68',
     'On `the`, with 0.84',
+    'On `down`, with 0.85',
     'Evenly on all four tokens',
   ]}
-  answer={0}
+  answer={2}
   explain="Without the mask `sat` can see `down`, the token after it, and its query happens to match that key best. During training this would be reading the answer."
   explanations={[
-    '',
     'That is the row with the mask on: 0.68 on itself once `down` is hidden.',
     'That is the row of `the`, which mostly looks at itself.',
+    '',
     'A row is uniform only when all its scores are equal. These are not.',
   ]}
 />
@@ -228,16 +228,16 @@ PyTorch has steps 3 to 6 as one function. `is_causal=True` is the mask.
   id="self-attention-minus-infinity"
   question="Why does the mask write minus infinity into the scores, instead of 0?"
   options={[
-    'A score of 0 still gets a positive weight after softmax, minus infinity gets exactly 0',
     'Because 0 would make the row sum to less than 1',
+    'A score of 0 still gets a positive weight after softmax, minus infinity gets exactly 0',
     'Minus infinity is faster to compute',
     'Because scores are never negative otherwise',
   ]}
-  answer={0}
+  answer={1}
   explain="Softmax turns a score s into e to the power s. For s = 0 that is 1, a perfectly normal weight. Only minus infinity gives 0."
   explanations={[
-    '',
     'Softmax rows always sum to 1, whatever goes in.',
+    '',
     'Speed is not the reason. The value has to make the weight vanish.',
     'Scores are dot products and are often negative. Look at the scene.',
   ]}
