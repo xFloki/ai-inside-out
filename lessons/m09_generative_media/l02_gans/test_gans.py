@@ -17,6 +17,7 @@ from lessons.m09_generative_media.l02_gans.gans import (
     discriminator_loss,
     generate,
     generator_loss,
+    gradient_penalty,
     make_discriminator,
     make_generator,
     mode_centers,
@@ -25,6 +26,7 @@ from lessons.m09_generative_media.l02_gans.gans import (
     train_gan,
     xy_game,
 )
+from lessons.m09_generative_media.l02_gans.with_libraries import with_spectral_norm
 
 
 def test_losses_match_hand_computed_values():
@@ -66,6 +68,27 @@ def test_alternating_steps_stay_bounded():
     assert radius.min() > 1.2
 
 
+@pytest.mark.parametrize("alternating", [False, True])
+def test_a_penalty_makes_the_xy_game_settle(alternating):
+    path = xy_game(1.0, 1.0, lr=0.2, steps=40, alternating=alternating, penalty=1.0)
+    assert np.hypot(*path[-1]) < 0.06
+
+
+def test_gradient_penalty_of_a_linear_discriminator_is_its_squared_slope():
+    linear = torch.nn.Linear(2, 1)
+    linear.weight.data = torch.tensor([[3.0, 4.0]])
+    assert gradient_penalty(linear, torch.randn(5, 2)).item() == pytest.approx(25.0)
+
+
+def test_spectral_norm_limits_every_layer():
+    discriminator = with_spectral_norm(make_discriminator())
+    for _ in range(30):  # each call in training mode refines the estimate
+        discriminator(torch.randn(4, 2))
+    for layer in discriminator:
+        if isinstance(layer, torch.nn.Linear):
+            assert torch.linalg.matrix_norm(layer.weight, 2).item() == pytest.approx(1, abs=0.05)
+
+
 def test_real_data_sits_on_the_eight_clouds():
     points = ring_of_gaussians(4000, make_rng(0))
     report = mode_report(points)
@@ -105,13 +128,13 @@ def test_generator_step_does_not_move_the_discriminator_and_training_moves_point
 
 
 def test_export_is_reproducible(tmp_data_dir):
-    export.main(steps=60)
+    export.main(steps=60, seeds=(0,), processes=1)
     files = sorted(export_dir(export.LESSON).iterdir())
     assert [f.name for f in files] == [
         "heat.bin", "heat.tensors.json", "points.bin", "points.tensors.json", "runs.json"
     ]  # fmt: skip
     first = [f.read_bytes() for f in files]
-    export.main(steps=60)
+    export.main(steps=60, seeds=(0,), processes=1)
     assert [f.read_bytes() for f in files] == first
 
     runs = read_json(export.LESSON, "runs")

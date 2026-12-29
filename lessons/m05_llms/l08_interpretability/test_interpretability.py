@@ -15,6 +15,7 @@ from lessons.m05_llms.l08_interpretability.logit_lens import (
     read_lens,
     residual_stream,
 )
+from lessons.m05_llms.l08_interpretability.patch import patched_probs
 from lessons.m05_llms.l08_interpretability.probe import build_sentences, probe_accuracy
 from lessons.m05_llms.l08_interpretability.sae import (
     SparseAutoencoder,
@@ -83,6 +84,7 @@ def test_first_layer_with_answer():
 def test_probe_sentences_are_balanced_and_the_last_word_is_no_clue():
     sentences, labels = build_sentences(400, np.random.default_rng(0))
     assert labels.mean() == 0.5
+    assert len(set(sentences)) == 400  # nothing is in both training and test
     last_is_plural = np.array([s.endswith("s") for s in sentences])
     assert last_is_plural.mean() == 0.5
     assert (last_is_plural == labels.astype(bool)).mean() == 0.5  # independent of the label
@@ -98,6 +100,18 @@ def test_probe_finds_a_linear_signal_and_the_control_does_not():
     assert result["real"][0] < 0.65
     assert result["real"][1] > 0.95
     assert all(score < 0.65 for score in result["control"])
+
+
+def test_patching_swaps_only_what_one_block_adds(tiny_gpt2):
+    ids, other = [0, 5, 9, 3, 7], [0, 5, 2, 3, 7]
+    original = logit_lens(tiny_gpt2, residual_stream(tiny_gpt2, ids))[-1, -1]
+    # Patching a sentence with itself changes nothing.
+    assert torch.allclose(patched_probs(tiny_gpt2, ids, ids, 2), original, atol=1e-5)
+    # Patching the last block from another sentence gives neither run's output.
+    mixed = patched_probs(tiny_gpt2, ids, other, 3)
+    replaced = logit_lens(tiny_gpt2, residual_stream(tiny_gpt2, other))[-1, -1]
+    assert not torch.allclose(mixed, original, atol=1e-5)
+    assert not torch.allclose(mixed, replaced, atol=1e-5)
 
 
 def sparse_data(n: int = 2000, d: int = 16, n_true: int = 40) -> torch.Tensor:
@@ -155,8 +169,12 @@ def test_committed_export_shows_what_the_page_claims(monkeypatch):
     assert george["first_layer"][-1] == 11
     probe = read_json(export.LESSON, "probe")
     assert probe["real"][0] < 0.7
-    assert min(probe["real"][6:]) == 1.0
+    assert min(probe["real"][3:]) >= 0.98
     assert max(probe["control"]) < 0.6
+    patch = read_json(export.LESSON, "patch")
+    assert patch["original"] > 0.6
+    assert patch["patched"][8] > 0.6  # block 9 hardly matters
+    assert patch["patched"][9] < 0.25  # block 10 does
     sae = read_json(export.LESSON, "sae")
     assert sae["report"]["variance_explained"] > 0.8
     assert sae["report"]["active_per_token"] < 30

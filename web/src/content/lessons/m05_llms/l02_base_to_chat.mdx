@@ -64,7 +64,7 @@ That is the whole trick, and it has three parts:
 
 1. **A format.** A chat program writes the messages as one text with a marker before and after each one. This is the **chat template**.
 2. **An open turn.** The program ends the text with the marker that starts an assistant turn. This is the **generation prompt**. The most natural continuation is now a reply.
-3. **A way to stop.** The model writes one token at a time. When it picks the end-of-turn token, the program stops asking.
+3. **A way to stop.** The model writes one token at a time. When the end-of-turn token comes up, the program stops asking.
 
 The markers are **special tokens**: entries of the <Term id="vocabulary">vocabulary</Term> with one id each, reserved for this job. In the piece they have a thick border. `<|im_start|>` looks like 12 characters, but the model sees one token, number 1.
 
@@ -74,7 +74,7 @@ A model that comes straight out of <Term id="pretraining">pretraining</Term>, a 
 
 In the chat format the input also holds a short system prompt, which the template adds by itself.
 
-The base model does know the capital of France. What it lacks is the habit of answering once and stopping. The chat model has that habit, but only inside the format it was tuned on.
+The base model does know the capital of France. What it lacks is the habit of answering once and stopping. The chat model has that habit, but only inside the format it was tuned on. It also had a second round of training on preferences, the subject of <LessonLink id="m05_llms/l04_learning_from_feedback" />.
 
 ## Inside
 
@@ -94,11 +94,11 @@ and the generation prompt is `<|im_start|>assistant` with a newline. Together wi
   steps={[
     'The program adds your message to the list of messages',
     'The template writes the whole list as one text and opens an assistant turn',
-    'The model gives a probability to every possible next token, and one is picked',
-    'The picked token goes onto the end, and the model reads it all again',
-    'The end-of-turn token is picked, and the program hands the turn back to you',
+    'The model gives a probability to every possible next token',
+    'The program picks one, adds it to the end, and the model reads it all again',
+    'The program picks the end-of-turn token and hands the turn back to you',
   ]}
-  explain="The model only does the third step. Everything else is the program around it, and the third and fourth steps repeat once per token."
+  explain="The model only supplies the probabilities. Everything else is the program around it, and the third and fourth steps repeat once per token."
 />
 
 **Instruction tuning** is what teaches a base model to use the format: more training, starting from the pretrained parameters, on thousands of example conversations written in the template. It uses the same loop and the same next-token <Term id="loss">loss</Term> as <LessonLink id="m05_llms/l01_pretraining">pretraining</LessonLink>.
@@ -112,14 +112,14 @@ An example is a finished chat, with the good reply already in it. The template t
 </Fragment>
 </WalkStep>
 <WalkStep title="Mark what the model should have written">
-One detail usually changes from pretraining: the loss counts only the assistant's words and its end-of-turn token. Some recipes grade every token instead. `-100` is the label that PyTorch's cross-entropy skips.
+One detail usually changes from pretraining: the loss counts only the assistant's words and its end-of-turn token. Some recipes grade every token instead. `-100` is the label that PyTorch's cross-entropy skips. Each label here sits at its own token's position, and the library moves the labels by one, as `transformers` did in the last lesson. If you call cross-entropy yourself, compare `logits[:-1]` with `labels[1:]`.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m05_llms/l02_base_to_chat/base_to_chat.py" region="loss_mask" />
 </Fragment>
 </WalkStep>
 <WalkStep title="Grade only those tokens">
-The model reads the whole conversation and is graded only on its own lines. Go to the last step of the piece, in the SmolLM2 format, and switch on "Show what training grades": 16 of the 63 tokens stay bright. The end-of-turn token is one of them in each reply. Leave it out and the model never learns to stop.
+The model reads the whole conversation and is graded only on its own lines. Go to the last step of the piece, in the SmolLM2 format with the system prompt on, and switch on "Show what training grades": 16 of the 63 tokens stay bright. The end-of-turn token is one of them in each reply. Leave it out and the model never learns to stop.
 
 <Fragment slot="visual">
   <Formula
@@ -127,7 +127,9 @@ The model reads the whole conversation and is graded only on its own lines. Go t
     legend={[
       { kind: 'grad', symbol: String.raw`\mathcal{L}`, text: 'the loss' },
       { kind: 'prob', symbol: 'A', text: 'the positions the assistant writes' },
-      { kind: 'token', symbol: 'x_{<t}', text: 'everything before position t' },
+      { kind: 'prob', symbol: 'p', text: "the model's probability" },
+      { kind: 'token', symbol: 'x_t', text: 'the token at position t' },
+      { kind: 'token', symbol: 'x_{<t}', text: 'everything before it' },
     ]}
   />
 </Fragment>
@@ -175,7 +177,7 @@ You have read the template and the mask. This is the loop that turns a model int
       width: 7,
     },
   ]}
-  explain="The model never decides to stop talking. It picks a token, and the program treats that one as the end."
+  explain="The model only supplies probabilities. The program picks a token from them, and it stops when that token is the end-of-turn token."
 />
 
 ### With real libraries
@@ -220,7 +222,7 @@ It is text at the start of the stream. Tuning teaches the model to give it weigh
   <Sketch viewBox="0 0 320 100" alt="Two blocks in one line, system and user, separated by a thin dashed line and not by a wall">
     <rect class="s-token" x="10" y="34" width="140" height="34" />
     <text x="80" y="55" text-anchor="middle">system</text>
-    <path class="ink-3 dashed" data-draw="stroke" pathLength="1" d="M160 20V84" />
+    <path class="ink-3 dashed" data-draw="fade" d="M160 20V84" />
     <rect class="s-token" x="170" y="34" width="140" height="34" />
     <text x="240" y="55" text-anchor="middle">user</text>
   </Sketch>
@@ -230,9 +232,9 @@ It is text at the start of the stream. Tuning teaches the model to give it weigh
 Markers and role names are tokens too. In the 63-token stream of the piece, 10 are special and more are role names and line breaks.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 320 90" alt="A bar of 63 tokens with 10 of them marked as special">
+  <Sketch viewBox="0 0 320 100" alt="A bar of 63 tokens with 10 of them marked as special">
     <rect class="ink-2" x="10" y="36" width="300" height="20" />
-    <rect class="f-token" data-draw="fade" x="10" y="36" width="48" height="20" />
+    <rect class="fill-ink" data-draw="fade" x="10" y="36" width="48" height="20" />
     <text x="10" y="26">10 special</text>
     <text x="310" y="76" text-anchor="end">63 tokens</text>
   </Sketch>
@@ -246,7 +248,9 @@ Tuning changes how the model answers much more than what it knows. The base mode
     <text x="10" y="54">base</text>
     <text x="310" y="54" text-anchor="end">chat</text>
     <path class="ink-3 thin" data-draw="stroke" pathLength="1" d="M56 36H266" />
-    <path class="s-param" stroke-width="7" data-draw="stroke" pathLength="1" style="--i: 1" d="M56 66H266" />
+    <path class="ink" stroke-width="7" data-draw="stroke" pathLength="1" style="--i: 1" d="M56 66H266" />
+    <path class="ink-3 thin" d="M260 31 266 36 260 41" />
+    <path class="ink" d="M262 56 274 66 262 76" />
     <text x="160" y="28" text-anchor="middle">what it knows</text>
     <text x="160" y="90" text-anchor="middle">how it answers</text>
   </Sketch>
@@ -270,11 +274,11 @@ Tuning changes how the model answers much more than what it knows. The base mode
   question="In the first piece, step to the last token of the first reply. What does the model produce there?"
   options={['The period after “Paris”', '<|im_end|>', 'Nothing: the program cuts it off']}
   answer={1}
-  explain="The model itself chooses the end-of-turn token, like any other token, from a list of candidates with probabilities. The program only reacts to it."
+  explain="The end-of-turn token is a candidate with a probability, like any other token. Here the model gives it the highest one, so the program picks it, and then stops."
   explanations={[
     'The period comes one step earlier. After it the model still has to choose a next token.',
     '',
-    'A program does set a maximum length, but this reply ends because the model picked the end-of-turn token.',
+    'A program does set a maximum length, but this reply ends because the end-of-turn token was the most likely one.',
   ]}
 />
 
@@ -308,7 +312,7 @@ Tuning changes how the model answers much more than what it knows. The base mode
   answer={1}
   explain="Every token has a next token, so it could be graded. The model would then spend part of its training on imitating users, which is not the job you want it to do."
   explanations={[
-    'The label of a token is the token that follows it, and user messages have those too.',
+    'At each token the right answer is the token that follows it, and user messages have those too.',
     '',
     'They are given when you chat, but in training every graded token pushes the parameters.',
   ]}

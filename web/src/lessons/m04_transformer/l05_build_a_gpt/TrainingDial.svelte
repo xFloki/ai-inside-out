@@ -98,7 +98,7 @@
     border-radius: 3px;
     background: linear-gradient(
       90deg,
-      var(--c-grad) calc(var(--p) * 100%),
+      var(--text-2) calc(var(--p) * 100%),
       var(--line) calc(var(--p) * 100%)
     );
   }
@@ -110,7 +110,7 @@
   input::-moz-range-progress {
     height: 6px;
     border-radius: 3px;
-    background: var(--c-grad);
+    background: var(--text-2);
   }
   input::-webkit-slider-thumb {
     appearance: none;

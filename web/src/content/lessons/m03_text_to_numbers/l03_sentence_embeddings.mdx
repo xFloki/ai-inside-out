@@ -10,7 +10,24 @@ status: ready
 updated: 2026-12-29
 ---
 
-import { Callout, Term, CodeFromRepo, Exercise } from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import {
+  Callout,
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import SemanticSearch from '@lessons/m03_text_to_numbers/l03_sentence_embeddings/SemanticSearch.svelte';
 import PoolingPipeline from '@lessons/m03_text_to_numbers/l03_sentence_embeddings/PoolingPipeline.svelte';
@@ -25,26 +42,37 @@ sentence. Nobody told it that a refund is money coming back.
 
 ## The idea in one sentence
 
-A sentence embedding is one vector for a whole text, made by a transformer trained on pairs of
-texts that belong together, so that texts with the same meaning point in the same direction.
+<KeyIdea>
+A sentence embedding is <span class="k-vector">one vector for a whole text</span>, made by a transformer trained on pairs of texts that belong together, so that texts with the same meaning point in the same direction.
+
+<Fragment slot="visual">
+<Pipeline label="From a sentence to one vector" steps={[
+{ label: 'Tokens', note: 'the sentence in pieces', kind: 'token' },
+{ label: 'Transformer', note: 'one vector per token', kind: 'vector' },
+{ label: 'Average', note: 'one vector in all', kind: 'vector' },
+]} />
+</Fragment>
+</KeyIdea>
 
 ## Intuition
 
-The last lesson gave every word one vector. A sentence needs more than a bag of those: "mouse" had
-a single vector for the animal and the device, and nothing in a table of words can tell which one a
-sentence is about.
+<LessonLink id="m03_text_to_numbers/l02_word_embeddings">The last lesson</LessonLink> gave every
+word one vector. A sentence needs more than a bag of those: "mouse" had a single vector for the
+animal and the device, and nothing in a table of words can tell which one a sentence is about.
 
-A sentence embedding model reads the whole sentence first. It does so
-with a small neural network, a <Term id="transformer">transformer</Term>, which module 4 opens up. For now, treat it
-as a box with one property. It takes the tokens of a sentence and returns one vector per token, and
-each of those vectors has been adjusted by all the other tokens around it. The vectors are then
-averaged into one, which stands for the sentence.
+A sentence embedding model reads the whole sentence first. It does so with a small neural network, a <Term id="transformer">transformer</Term>, which <LessonLink id="m04_transformer/l04_transformer_block">module 4</LessonLink> opens up. For now, treat it as a box with one property. It takes the tokens of a sentence and returns one vector per token, and each of those vectors has been adjusted by all the other tokens around it. The vectors are then averaged into one, which stands for the sentence.
 
 Search by meaning needs nothing else:
 
-1. Turn every sentence of the collection into a vector, once, and keep the vectors.
-2. Turn the query into a vector with the same model.
-3. Compare the query vector with every stored vector, and sort.
+<Pipeline
+  label="Search by meaning"
+  steps={[
+    { label: 'Embed the texts', note: 'once, and keep the vectors', kind: 'vector' },
+    { label: 'Embed the query', note: 'with the same model', kind: 'vector' },
+    { label: 'Compare', note: 'the query with every text' },
+    { label: 'Sort', note: 'highest score first', kind: 'prob' },
+  ]}
+/>
 
 The comparison is the <Term id="cosine-similarity">cosine similarity</Term> from the last lesson: 1
 when two vectors point the same way, 0 when they have nothing in common.
@@ -72,35 +100,111 @@ sentence through it.
 
 <PoolingPipeline client:visible />
 
-**Tokens.** The tokenizer lower-cases the text and cuts it into pieces from a vocabulary of 30,522,
-as in the tokenization lesson. It adds two markers, `[CLS]` at the start and `[SEP]` at the end.
-Sentences are processed several at a time, in a <Term id="batch">batch</Term>, and a batch is a
-rectangle of numbers, so shorter sentences are filled up with `[PAD]`. A list of ones and zeros, the
-attention mask, records which positions are real.
+<Walkthrough label="From a sentence to a unit vector">
+<WalkStep title="Cut it into tokens">
+The tokenizer lower-cases the text and cuts it into pieces from a vocabulary of 30,522, as in <LessonLink id="m03_text_to_numbers/l01_tokenization">the tokenization lesson</LessonLink>. It adds two markers, `[CLS]` at the start and `[SEP]` at the end.
 
-**Token vectors.** The transformer returns a vector $\mathbf{h}_t$ of 384 numbers for each
-position $t$.
+Sentences are processed several at a time, in a <Term id="batch">batch</Term>, and a batch is a rectangle of numbers, so shorter sentences are filled up with `[PAD]`. A list of ones and zeros, the attention mask, records which positions are real.
 
-**Mean pooling.** Average the vectors of the real tokens. With the mask $m_t$ (1 for a real token,
-0 for padding), the sentence vector is
+<Fragment slot="visual">
 
-$$
-\mathbf{s} = \frac{\sum_t m_t \, \mathbf{h}_t}{\sum_t m_t}
-$$
+| Position | Token   | Mask |
+| -------- | ------- | ---- |
+| 1        | `[CLS]` | 1    |
+| 2        | `cats`  | 1    |
+| 3        | `nap`   | 1    |
+| 4        | `.`     | 1    |
+| 5        | `[SEP]` | 1    |
+| 6 to 9   | `[PAD]` | 0    |
 
-With two numbers per token you can do it by hand. Take the tokens $[2, 0]$ and $[4, 2]$ and one row
-of padding, $[100, 100]$. With the mask the average is $[3, 1]$. Without it, it would be
-$[35.3, 34]$: the padding would drown the sentence.
+</Fragment>
+</WalkStep>
+<WalkStep title="Give every token a vector">
+The transformer returns a vector $\mathbf{h}_t$ of 384 numbers for each position $t$. The padding positions get one too, which is why the mask matters in the next step.
 
-Switch the scene to "Cats nap." and go to the third step. The four padding rows fade out and the
-average runs over 5 rows, not 9.
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 150" alt="Five tokens enter the transformer and five vectors come out, one per token">
+<rect class="t-param s-param thin" x="118" y="14" width="84" height="122" rx="4" />
+<text class="strong" x="160" y="72" text-anchor="middle">trans-</text>
+<text class="strong" x="160" y="88" text-anchor="middle">former</text>
+<rect class="t-token s-token thin" x="4" y="14" width="60" height="22" rx="3" />
+<text class="strong" x="34" y="29" text-anchor="middle">[CLS]</text>
+<path class="ink-3 thin" d="M74 25H114M206 25H222" />
+<rect class="t-vector s-vector thin" x="228" y="16" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="244" y="16" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="260" y="16" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="276" y="16" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="292" y="16" width="14" height="18" />
+<rect class="t-token s-token thin" x="4" y="39" width="50" height="22" rx="3" />
+<text class="strong" x="29" y="54" text-anchor="middle">cats</text>
+<path class="ink-3 thin" d="M74 50H114M206 50H222" />
+<rect class="t-vector s-vector thin" x="228" y="41" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="244" y="41" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="260" y="41" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="276" y="41" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="292" y="41" width="14" height="18" />
+<rect class="t-token s-token thin" x="4" y="64" width="41" height="22" rx="3" />
+<text class="strong" x="24.5" y="79" text-anchor="middle">nap</text>
+<path class="ink-3 thin" d="M74 75H114M206 75H222" />
+<rect class="t-vector s-vector thin" x="228" y="66" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="244" y="66" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="260" y="66" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="276" y="66" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="292" y="66" width="14" height="18" />
+<rect class="t-token s-token thin" x="4" y="89" width="22" height="22" rx="3" />
+<text class="strong" x="15" y="104" text-anchor="middle">.</text>
+<path class="ink-3 thin" d="M74 100H114M206 100H222" />
+<rect class="t-vector s-vector thin" x="228" y="91" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="244" y="91" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="260" y="91" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="276" y="91" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="292" y="91" width="14" height="18" />
+<rect class="t-token s-token thin" x="4" y="114" width="60" height="22" rx="3" />
+<text class="strong" x="34" y="129" text-anchor="middle">[SEP]</text>
+<path class="ink-3 thin" d="M74 125H114M206 125H222" />
+<rect class="t-vector s-vector thin" x="228" y="116" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="244" y="116" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="260" y="116" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="276" y="116" width="14" height="18" />
+<rect class="t-vector s-vector thin" x="292" y="116" width="14" height="18" />
+</Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Average the real ones">
+This is mean pooling. The mask $m_t$ is 1 for a real token and 0 for padding.
 
-**Length 1.** Divide $\mathbf{s}$ by its length. The first sentence has length 6.18 before this
-step and 1 after it. Every number shrinks by the same factor, so the direction stays. The scene
-uses a finer color scale for the last row, so that you can see the pattern is the same. Once every
-vector has length 1, cosine similarity needs no division: it is
-the <Term id="dot-product">dot product</Term> of the two vectors. Multiply matching entries and add
-up.
+With two numbers per token you can do it by hand. Take the tokens $[2, 0]$ and $[4, 2]$ and one row of padding, $[100, 100]$. With the mask the average is $[3, 1]$. Without it, it would be $[35.3, 34]$: the padding would drown the sentence.
+
+Switch the scene to "Cats nap." and go to the third step. The four padding rows fade out and the average runs over 5 rows, not 9.
+
+<Fragment slot="visual">
+<Formula size="normal" tex={String.raw`\kvector{\mathbf{s}} = \frac{\sum_t \ktoken{m_t} \, \kvector{\mathbf{h}_t}}{\sum_t \ktoken{m_t}}`} legend={[
+{ kind: 'vector', symbol: String.raw`\mathbf{s}, \mathbf{h}_t`, text: 'the sentence, each token' },
+{ kind: 'token', symbol: String.raw`m_t`, text: 'the mask' }
+]} />
+</Fragment>
+</WalkStep>
+<WalkStep title="Scale it to length 1">
+Divide $\mathbf{s}$ by its length. "The cat sleeps on the sofa." has length 6.18 before this step and 1 after it. Every number shrinks by the same factor, so the direction stays. The scene uses a finer color scale for the last row, so that you can see the pattern is the same.
+
+Once every vector has length 1, cosine similarity needs no division: it is the <Term id="dot-product">dot product</Term> of the two vectors. Multiply matching entries and add up.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 150" alt="A long arrow is shortened to the circle of radius 1 without changing its direction">
+<path class="hair" d="M30 130H300M50 146V8" />
+<path class="ink-3 thin dashed" d="M110 130A60 60 0 0 0 50 70" />
+<path class="s-vector thin dashed" d="M50 130 230 30" />
+<circle class="t-vector s-vector thin" cx="230" cy="30" r="5" />
+<path class="s-vector" data-draw="stroke" pathLength="1" d="M50 130 102.5 100.8" />
+<circle class="f-vector" cx="102.5" cy="100.8" r="5" />
+<text x="216" y="20" text-anchor="end">before: length 6.18</text>
+<text x="124" y="112">after: length 1</text>
+</Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### Where the meaning comes from
 
 Nothing in that arithmetic knows about meaning. The meaning comes from training. The makers of the
 model collected more than a billion pairs of texts that belong together: a comment and its reply on Reddit
@@ -123,6 +227,18 @@ that contradict each other are still about the same thing.
 
 The next piece compares ten sentences with each other. Five pairs were written to go together.
 
+<Predict
+  client:visible
+  id="m03-l03-word-order"
+  question="“The dog bit the man.” and “The man bit the dog.” use the same words and say different things. What cosine similarity does the model give them?"
+  answer={0.978}
+  min={0}
+  max={1}
+  step={0.01}
+  tolerance={0.03}
+  explain="The model gives 0.98: for it, the two are almost the same text. Find the pair in the grid below."
+/>
+
 <SimilarityMatrix client:visible />
 
 The cat and the kitten score 0.74, the guitar and the instrument 0.59, and unrelated sentences stay
@@ -131,8 +247,25 @@ near 0. Now read the last two pairs. "The dog bit the man" and "The man bit the 
 
 ## Code
 
-The pooling and the normalization are two short functions. Look at how the mask gets a
-third axis so that it can multiply every one of the 384 numbers of a token.
+The mask is the detail people get wrong. Put it in place.
+
+<FillCode
+  client:visible
+  id="m03-l03-mean-pool"
+  question="`token_vectors` is (batch, time, d) and `mask` is (batch, time, 1), with 1 for real tokens. Complete the average so that padding does not count."
+  code={`
+    total = (token_vectors * {{1}}).sum(axis=1)
+    count = {{2}}.sum(axis=1)
+    sentence_vectors = total / count
+  `}
+  blanks={[
+    { accept: ['mask'], hint: 'Rows of padding have to become zero before the sum.', width: 8 },
+    { accept: ['mask'], hint: 'How many tokens are real? Add up the ones.', width: 8 },
+  ]}
+  explain="The mask appears twice: it removes the padding from the sum, and it counts only the real tokens in the division."
+/>
+
+The pooling and the normalization are two short functions. Look at how the mask gets a third axis so that it can multiply every one of the 384 numbers of a token.
 
 <CodeFromRepo
   file="lessons/m03_text_to_numbers/l03_sentence_embeddings/embed.py"
@@ -172,23 +305,81 @@ difference between `embed` and the library, over all 144 × 384 numbers, is 1.9e
 
 ## Pitfalls
 
-- **Taking the nearest sentence for an answer.** Something is always nearest. "How do I grow
-  tomatoes?" has no answer among the 144 sentences, and still returns a sentence about tomato
-  sauce with 0.48. That is higher than the 0.43 of the correct refund answer. No score threshold
-  separates right from wrong across queries.
-- **Trusting it with negation and word order.** "Which planet is not hot?" returns "Venus is the
-  hottest planet" with 0.77. Who bit whom changes the score by 0.02. Its training pairs mostly
-  reward a shared subject, so a flipped order or a "not" moves the vector very little.
-- **Using a model outside its language.** This one was trained on English. The Spanish query
-  about a cat's sleep scores 0.14 at best, and its top result is about bread dough. Multilingual
-  models exist. Check before you use one.
-- **Embedding long documents whole.** This model reads at most 256 tokens and drops the rest
-  without a warning. Even below that limit, one average over many subjects describes none of them
-  well. Splitting documents into chunks is part of the module on retrieval.
-- **Comparing scores between models.** A cosine of 0.5 is a strong match for one model and a weak
-  one for another. Compare the order of results, not raw scores across models.
+<Callout kind="pitfall" title="Comparing scores between models">
+
+A cosine of 0.5 is a strong match for one model and a weak one for another. Compare the order of results, not raw scores across models.
+
+</Callout>
+
+<Tiles>
+<Tile mark="pitfall" title="Taking the nearest sentence for an answer">
+Something is always nearest. "How do I grow tomatoes?" has no answer among the 144 sentences, and still returns a sentence about tomato sauce with a higher score than the correct refund answer gets. No score threshold separates right from wrong across queries.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="Best score for the tomato question 0.48, for the refund question 0.43">
+<text class="strong" x="100" y="25" text-anchor="end">tomatoes</text>
+<rect class="f-token" x="110" y="12" width="72" height="16" />
+<text x="190" y="25">0.48</text>
+<text class="strong" x="100" y="55" text-anchor="end">refund</text>
+<rect class="f-vector" x="110" y="42" width="64.5" height="16" />
+<text x="182.5" y="55">0.43</text>
+<text x="6" y="88">only the refund is answered</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Trusting it with negation and word order">
+Who bit whom changes the score by 0.02, and "not hot" finds the hottest planet. The training pairs mostly reward a shared subject, so a flipped order or a "not" moves the vector very little.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="The query asks for a planet that is not hot and the hottest planet comes first with 0.77">
+<text class="strong" x="4" y="20">Which planet is not hot?</text>
+<path class="ink-3 thin" data-draw="stroke" pathLength="1" d="M14 30V52H24" />
+<text class="strong" x="32" y="56">Venus is the hottest…</text>
+<rect class="f-vector" x="32" y="68" width="154" height="16" />
+<text x="194" y="81">0.77</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Using a model outside its language">
+This one was trained on English. The top result of the Spanish query about a cat's sleep is about bread dough. Multilingual models exist. Check before you use one.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="The Spanish question scores 0.14 at best, the nap question in English 0.55">
+<text class="strong" x="100" y="25" text-anchor="end">English</text>
+<rect class="f-vector" x="110" y="12" width="82.5" height="16" />
+<text x="200.5" y="25">0.55</text>
+<text class="strong" x="100" y="55" text-anchor="end">Spanish</text>
+<rect class="f-token" x="110" y="42" width="21" height="16" />
+<text x="139" y="55">0.14</text>
+<text x="6" y="88">best score on a cat’s sleep</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Embedding long documents whole">
+This model reads at most 256 tokens. Even below that limit, one average over many subjects describes none of them well. Cutting documents into pieces is the subject of <LessonLink id="m07_rag/l02_chunking" />.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 320 100" alt="A long document: the first 256 tokens are read, the rest is dropped">
+<rect class="t-token s-token thin" x="4" y="22" width="110" height="26" />
+<rect class="ink-3 thin dashed" x="114" y="22" width="200" height="26" />
+<text class="strong" x="59" y="39" text-anchor="middle">read</text>
+<text x="214" y="39" text-anchor="middle">silently dropped</text>
+<path class="ink-3 thin" d="M114 14V60" />
+<text x="114" y="78" text-anchor="middle">256 tokens</text>
+</Sketch>
+</Fragment>
+</Tile>
+</Tiles>
 
 ## Check yourself
+
+<Recap>
+
+- Follow a sentence from tokens to one unit vector, and say why padding has to be masked.
+- Explain how a search can find an answer that shares no word with the question.
+- Name three queries this kind of search gets wrong, and why.
+
+</Recap>
 
 <Quiz
   client:visible

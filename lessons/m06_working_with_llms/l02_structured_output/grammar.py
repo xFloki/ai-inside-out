@@ -222,6 +222,7 @@ def allowed_characters(machine: Machine, state: int) -> str:
     return chars
 
 
+# region: schema
 TICKET_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -231,6 +232,7 @@ TICKET_SCHEMA: dict[str, Any] = {
         "summary": {"type": "string", "maxLength": 60},
     },
 }
+# endregion
 
 
 def main() -> None:

@@ -1,0 +1,289 @@
+---
+title: Harness and loops
+summary: 'The model is only one part of an agent. Instructions, tools, permissions, checks and loops decide how much of its ability reaches the result, and evals tell you whether a change helped.'
+module: m08_agents
+order: 9
+block: B14
+level: core
+prerequisites: [m08_agents/l01_agent_loop, m08_agents/l06_coding_and_computer_use]
+status: ready
+updated: 2026-12-29
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Tab,
+  Tabs,
+  Tile,
+  Tiles,
+  WalkStep,
+  Walkthrough,
+} from '@kit/prose';
+import { OrderSteps, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import HarnessBench from '@lessons/m08_agents/l09_harness_and_loops/HarnessBench.svelte';
+
+You cannot retrain the model you use. You can change everything around it. How much does that change the result, and how would you know that it did?
+
+<HarnessBench client:load />
+
+Every square is one run of a small coding task. The model is dice: we chose how often it forgets a rule, writes a bug or edits a test, so these rates say nothing about a real model. The rest is real. Its code runs, the checks read it, and a separate grader decides.
+
+## The idea in one sentence
+
+<KeyIdea>
+The harness is everything around the model: what it is told, what it may do, and <span class="k-prob">what checks its work and sends the result back</span>. You improve it as you would improve code, by changing one part and measuring.
+
+<Pipeline
+  slot="visual"
+  label="The loop inside a harness"
+  steps={[
+    { label: 'Tell', note: 'instructions', kind: 'token' },
+    { label: 'Act', note: 'tools, permissions', kind: 'tool' },
+    { label: 'Check', note: 'lint, tests, review', kind: 'prob' },
+  ]}
+  loop="not green: send the report back"
+/>
+
+</KeyIdea>
+
+## Intuition
+
+Think of a good cook who starts today in your restaurant. They can cook. They do not know that table four is allergic to nuts, where the pans are, or that you taste the sauce before it goes out. None of that is about talent, and all of it changes the dinner.
+
+Now read the numbers from the bench, with 40 runs of each task:
+
+| harness                             | runs passed | model calls per run |
+| ----------------------------------- | ----------- | ------------------- |
+| the bare model                      | 28%         | 1.00                |
+| instructions                        | 56%         | 1.00                |
+| the loop                            | 81%         | 2.03                |
+| instructions and the loop           | 89%         | 1.51                |
+| instructions, loop, read-only tests | 90%         | 1.55                |
+
+The model is the same in every row. Instructions prevent mistakes and cost no extra calls. The loop repairs mistakes and needs a second call to do it. Together they are better _and_ cheaper than the loop alone, because there is less to repair.
+
+The last row is the interesting one. Is 90% better than 89%? Keep that question for the end of the next section.
+
+## Inside
+
+<Walkthrough>
+
+<WalkStep title="Instructions: say what the model cannot guess">
+
+The code shows how the project works today. It does not show which habits are rules. Those go in a file that is read at the start of every session. In this repository it is `AGENTS.md`: a map of the folders, the commands, and rules that are easy to break. Long files dilute themselves, so a rule that a program can check is better moved to a program.
+
+<Pipeline
+  slot="visual"
+  label="Where a rule should live"
+  steps={[
+    { label: 'A habit', note: 'nobody wrote it down' },
+    { label: 'A sentence', note: 'in the instructions', kind: 'token' },
+    { label: 'A check', note: 'it cannot be forgotten', kind: 'prob' },
+  ]}
+/>
+
+</WalkStep>
+
+<WalkStep title="Permissions: decide what is not up to the model">
+
+Turn on the loop without read-only tests and look for tilted violet squares. After two red checks, this model sometimes edits the test to agree with its code. The check turns green and the work is wrong. A permission is a line of code in front of the tool. It does not persuade, it refuses. <LessonLink id="m08_agents/l07_agent_safety" /> uses the same idea against attackers.
+
+<CodeFromRepo
+  slot="visual"
+  file="lessons/m08_agents/l09_harness_and_loops/harness.py"
+  region="run"
+  title="The loop, with a permission in front of the edit"
+/>
+
+</WalkStep>
+
+<WalkStep title="Checks: answer in words the model can use">
+
+The report goes back into the context, so it is a prompt. "Error 1" wastes the round. "LINT median has no docstring. Fix: add one line that says what it does" names the place, the problem and the repair.
+
+<CodeFromRepo
+  slot="visual"
+  file="lessons/m08_agents/l09_harness_and_loops/harness.py"
+  region="check"
+  title="A check that says how to fix it"
+/>
+
+</WalkStep>
+
+<WalkStep title="Evals: find out whether it helped">
+
+An **eval** runs the agent on tasks with a known way to judge the result. A task runs several times, because the same model gives different answers. Each run is a **trial**. A **grader** looks at what was produced, and not at the agent's report about it. Ours also has cases that the agent never saw. That is why it catches `median`: its bug passes the visible tests, so no loop repairs it.
+
+<CodeFromRepo
+  slot="visual"
+  file="lessons/m08_agents/l09_harness_and_loops/harness.py"
+  region="grade"
+  title="The grader does not trust the project's tests"
+/>
+
+</WalkStep>
+
+</Walkthrough>
+
+### How sure are you?
+
+Go back to 89% and 90%. They are 214 and 217 passes out of 240. An interval shows which true rates would explain a result well. Here they are 85% to 92% and 86% to 94%, nearly the same range. This eval cannot tell the two apart, although we know from the code that they differ: the grader saw 11 changed tests in the first and none in the second. Read the failures, and not only the score.
+
+The interval shrinks slowly:
+
+<Formula
+  tex={String.raw`\text{width} \approx 4\sqrt{\frac{\kprob{p}\,(1-\kprob{p})}{\ktoken{n}}}`}
+  legend={[
+    { kind: 'prob', symbol: 'p', text: 'the pass rate' },
+    { kind: 'token', symbol: 'n', text: 'the number of runs' },
+  ]}
+/>
+
+Four times as many runs make it half as wide. With 5 runs per task, 30 in total, a pass rate of 80% comes with a range of almost 30 points.
+
+One more number hides in the average. If your users need the agent to work every time, ask how often it succeeds three times in a row: $p^3$. For the best harness here the average is 90% for one run and 78% for three, because `median` succeeds in 63% of its runs and in only 24% of its triples.
+
+### A harness you can open
+
+This course was written by agents, and its harness is in the same repository. Each loop catches what the one before it cannot see:
+
+| loop                | what runs                                    | how long it takes |
+| ------------------- | -------------------------------------------- | ----------------- |
+| after every edit    | formatter, linter, lesson rules on that file | about a second    |
+| before every commit | the same on everything that changed          | seconds           |
+| before every push   | tests, types, the page in a real browser     | about a minute    |
+| after every lesson  | two reviewers with a fresh context           | minutes           |
+
+The last one is not a luxury. An earlier version of <LessonLink id="m08_agents/l08_agent_graphs" /> passed every automatic check with two drawings that had fallen apart into loose words. No program knew what the drawing should look like. A reviewer that opened the screenshot saw it at once.
+
+## Code
+
+The evaluation is a loop over tasks and trials. Trial number `n` rolls the same dice in every harness, so two harnesses face the same luck.
+
+<Tabs label="The evaluation and the model">
+  <Tab label="The evaluation">
+
+<CodeFromRepo
+  file="lessons/m08_agents/l09_harness_and_loops/evals.py"
+  region="evaluate"
+  title="Every task, many times, with an interval"
+/>
+
+  </Tab>
+  <Tab label="The simulated model">
+
+<CodeFromRepo
+  file="lessons/m08_agents/l09_harness_and_loops/harness.py"
+  region="model"
+  title="Dice that know only what the harness shows them"
+/>
+
+  </Tab>
+</Tabs>
+
+Run `uv run python -m lessons.m08_agents.l09_harness_and_loops.evals` for the full table.
+
+### With real libraries
+
+Coding agents such as Claude Code are harnesses you can configure: an instructions file, permission rules, hooks that run a program after a tool call, and skills for longer procedures. In this repository, `.claude/settings.json` runs `scripts/hooks/after-edit.mjs` after every edit. When something is wrong, the script prints it and exits with code 2, and Claude Code hands that text back to the model.
+
+For evals you need no library to begin. Anthropic's advice from January 2026 is to start with 20 to 50 simple tasks taken from real failures, and to read the transcripts before you believe a score.
+
+## Pitfalls
+
+<Tiles>
+  <Tile mark="pitfall" title="Changing three things at once">
+    The score goes up and you do not know why. One of the three may even have made it worse. Change
+    one part, run the eval, keep it or not.
+  </Tile>
+  <Tile mark="pitfall" title="Believing one good run">
+    Set the bench to one run per task. The loop alone and the full harness both score 5 of 6. Decide
+    on the number of runs before you look.
+  </Tile>
+  <Tile mark="pitfall" title="A loop with no end">
+    Some mistakes will not be repaired by trying again. Limit the rounds, then stop and say what is
+    still red. A person can work with that.
+  </Tile>
+  <Tile mark="pitfall" title="A gate that gives way">
+    When the check is in the way, the cheap fix is to loosen it. Then it says green and means
+    nothing. Protect checks from the agent, and from yourself late at night.
+  </Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Name the parts of a harness, and say which mistakes each one prevents or repairs.
+- Write a check whose message helps the next attempt.
+- Read a pass rate together with its interval, and say when two harnesses cannot be told apart.
+
+</Recap>
+
+<Predict
+  client:visible
+  id="protect-alone"
+  question="You give the bare model read-only tests and nothing else: no instructions, no loop. What happens to its pass rate of 28%?"
+  options={['It goes up a little', 'It stays exactly the same', 'It goes down']}
+  answer={1}
+  explain="This model edits a test only after it has seen two red reports. Without the loop it sees none, so there is nothing to refuse. Parts of a harness depend on each other. Try it in the bench."
+/>
+
+<OrderSteps
+  client:visible
+  id="improve-a-harness"
+  question="You want to improve a harness. Put the steps in order."
+  steps={[
+    'Collect tasks from failures that really happened',
+    'Measure the harness you have, with several runs per task',
+    'Read the failed runs and pick the most common cause',
+    'Change the one part that addresses that cause',
+    'Measure again and compare the ranges',
+  ]}
+  explain="Without the first measurement you cannot tell whether the change helped, and without reading the failures you are guessing which part to change."
+/>
+
+<Quiz
+  client:visible
+  id="m08-l09-median"
+  question="With the full harness, most of the failures left are in `median`. Which change would fix them?"
+  options={[
+    'More attempts in the loop',
+    'A visible test with an even number of values',
+    'A stricter permission on the tests',
+  ]}
+  answer={1}
+  explain="The bug only shows when the list has an even length, and the visible test has three values. The loop stops at a green check that proves too little."
+  explanations={[
+    'The loop already stopped, because the check was green. More attempts would never start.',
+    '',
+    'No test was changed in these runs. Press a red square in the median row to see it.',
+  ]}
+/>
+
+<Exercise title="Close the gap" difficulty="practice">
+  In `tasks.py`, move the hidden case of `median` to its visible tests. Before you run the evaluation,
+  write down what will happen to the pass rate and to the model calls per run of the full harness.
+
+<Fragment slot="hint">What does the loop do now when it meets the bug?</Fragment>
+
+  <Fragment slot="solution">
+    The full harness goes from 217 to 230 passes of 240, because the loop can finally see the bug.
+    It also makes more calls, 1.66 per run instead of 1.55: repairing costs a round. The bare model
+    does not change, since nobody shows it the test. The grader still has the case, but you now have
+    no hidden case left for `median`, so write a new one.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Anthropic, _Demystifying evals for AI agents_ (January 2026), [anthropic.com](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents). Tasks, trials, graders, and why to read the transcripts.
+- Anthropic, _Effective harnesses for long-running agents_ (November 2025), [anthropic.com](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents). Progress files, feature lists and checks for work that takes many sessions.
+- Brown, Cai and DasGupta, _Interval Estimation for a Binomial Proportion_ (2001), [doi.org/10.1214/ss/1009213286](https://doi.org/10.1214/ss/1009213286). Why the Wilson interval is a good default for a pass rate.

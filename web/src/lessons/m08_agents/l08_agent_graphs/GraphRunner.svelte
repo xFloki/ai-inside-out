@@ -54,9 +54,11 @@
   let data = $state<GraphData | null>(null);
   let choice = $state<Choice>({ ...START });
   let width = $state(0);
+  let filming = $state(false); // a film has no use for the controls, and needs the room
   let replay = false;
 
   onMount(async () => {
+    filming = isCapturing();
     data = await loadData<GraphData>(LESSON, 'runs');
   });
 
@@ -168,7 +170,7 @@
   source="lessons/m08_agents/l08_agent_graphs/export.py"
   onreset={reset}
 >
-  <div class="pick">
+  <div class="pick" class:is-filming={filming}>
     <Segmented
       label="Ticket"
       value={choice.ticket}
@@ -314,6 +316,9 @@
     align-items: end;
     gap: var(--sp-3) var(--sp-5);
     margin-bottom: var(--sp-4);
+  }
+  .pick.is-filming {
+    display: none;
   }
   /* A row of its own with a fixed height, so the graph does not move when a switch adds more. */
   .more {

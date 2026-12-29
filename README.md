@@ -75,7 +75,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**54 of 78 lessons** have their interactive page (20 of them passed the full review loop), and 58 have runnable code and tests. Lessons not built yet are listed as planned.
+**66 of 78 lessons** have their interactive page (23 of them passed the full review loop), and 67 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -130,7 +130,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(6/7)</sub></summary>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(7/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -140,12 +140,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | [open](https://xfloki.github.io/ai-inside-out/transformer/transformer-block/) | [code](lessons/m04_transformer/l04_transformer_block/) |
 | ● | ★ Build a GPT | The whole model end to end, and what training changes. | [open](https://xfloki.github.io/ai-inside-out/transformer/build-a-gpt/) | [code](lessons/m04_transformer/l05_build_a_gpt/) |
 | ● | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | [open](https://xfloki.github.io/ai-inside-out/transformer/generation/) | [code](lessons/m04_transformer/l06_generation/) |
-| ○ | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | planned | planned |
+| ● | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | [open](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/) | [code](lessons/m04_transformer/l07_modern_variants/) |
 
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(6/8)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(8/8)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -155,13 +155,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Learning from feedback | RLHF, DPO and reinforcement learning with verifiable rewards. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-feedback/) | [code](lessons/m05_llms/l04_learning_from_feedback/) |
 | ● | Reasoning | Chain of thought, reasoning models and test-time compute. | [open](https://xfloki.github.io/ai-inside-out/llms/reasoning/) | [code](lessons/m05_llms/l05_reasoning/) |
 | ● | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | [open](https://xfloki.github.io/ai-inside-out/llms/efficient-inference/) | [code](lessons/m05_llms/l06_efficient_inference/) |
-| ◐ | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | draft | [code](lessons/m05_llms/l07_evaluation/) |
-| ◐ | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | draft | [code](lessons/m05_llms/l08_interpretability/) |
+| ● | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | [open](https://xfloki.github.io/ai-inside-out/llms/evaluation/) | [code](lessons/m05_llms/l07_evaluation/) |
+| ● | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | [open](https://xfloki.github.io/ai-inside-out/llms/interpretability/) | [code](lessons/m05_llms/l08_interpretability/) |
 
 </details>
 
 <details open>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(4/5)</sub></summary>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(5/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -169,7 +169,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Structured output | JSON schemas and constrained decoding. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/structured-output/) | [code](lessons/m06_working_with_llms/l02_structured_output/) |
 | ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l03_context_engineering/) |
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l04_tool_use/) |
-| ○ | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | planned | planned |
+| ● | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting-claude/) | [code](lessons/m06_working_with_llms/l05_prompting_claude/) |
 
 </details>
 
@@ -188,7 +188,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(8/9)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(9/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -200,17 +200,17 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Coding agents and computer use | Coding agents, computer use and skills. | [open](https://xfloki.github.io/ai-inside-out/agents/coding-and-computer-use/) | [code](lessons/m08_agents/l06_coding_and_computer_use/) |
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ● | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) | [code](lessons/m08_agents/l08_agent_graphs/) |
-| ○ | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | planned | planned |
+| ● | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | [open](https://xfloki.github.io/ai-inside-out/agents/harness-and-loops/) | [code](lessons/m08_agents/l09_harness_and_loops/) |
 
 </details>
 
 <details open>
-<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(3/7)</sub></summary>
+<summary><b>9. Generative media</b> · Images, audio and video: latent spaces, GANs and diffusion. <sub>(4/7)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | ★ Autoencoders and VAEs | Latent spaces. | [open](https://xfloki.github.io/ai-inside-out/generative-media/autoencoders-vae/) | [code](lessons/m09_generative_media/l01_autoencoders_vae/) |
-| ◐ | GANs | Generator versus discriminator, and why training is unstable. | draft | [code](lessons/m09_generative_media/l02_gans/) |
+| ● | GANs | Generator versus discriminator, and why training is unstable. | [open](https://xfloki.github.io/ai-inside-out/generative-media/gans/) | [code](lessons/m09_generative_media/l02_gans/) |
 | ● | ★ Diffusion | Add noise, then learn to remove it. | [open](https://xfloki.github.io/ai-inside-out/generative-media/diffusion/) | [code](lessons/m09_generative_media/l03_diffusion/) |
 | ● | Latent diffusion and guidance | Latent diffusion, classifier-free guidance, flow matching and diffusion transformers. | [open](https://xfloki.github.io/ai-inside-out/generative-media/latent-diffusion/) | [code](lessons/m09_generative_media/l04_latent_diffusion/) |
 | ○ | Vision and language | ViT patches, CLIP and vision-language models. | planned | planned |
@@ -230,24 +230,24 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 </details>
 
-<details>
-<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(0/3)</sub></summary>
+<details open>
+<summary><b>11. Beyond transformers</b> · Architectures that bet on something else. <sub>(3/3)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | State-space models and hybrids | State-space models (Mamba), linear-attention hybrids and recurrent revivals. | planned | planned |
-| ○ | ★ Text diffusion | Generating text by iterative unmasking. | planned | planned |
-| ○ | A tour of the frontier | Small recursive reasoning models, JEPA and graph neural networks: what each one bets on. | planned | planned |
+| ● | State-space models and hybrids | State-space models (Mamba), linear-attention hybrids and recurrent revivals. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/state-space-and-hybrids/) | [code](lessons/m11_beyond_transformers/l01_state_space_and_hybrids/) |
+| ● | ★ Text diffusion | Generating text by iterative unmasking. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/) | [code](lessons/m11_beyond_transformers/l02_text_diffusion/) |
+| ● | A tour of the frontier | Small recursive reasoning models, JEPA and graph neural networks: what each one bets on. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/frontier-tour/) | [code](lessons/m11_beyond_transformers/l03_frontier_tour/) |
 
 </details>
 
-<details>
-<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(0/4)</sub></summary>
+<details open>
+<summary><b>12. Production and responsibility</b> · Running models for real, and doing it responsibly. <sub>(2/4)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ○ | Serving | Latency, throughput, batching, streaming and cost. | planned | planned |
-| ○ | Observability and guardrails | Tracing, production evals and guardrails. | planned | planned |
+| ● | Serving | Latency, throughput, batching, streaming and cost. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/serving/) | [code](lessons/m12_production_and_responsibility/l01_serving/) |
+| ● | Observability and guardrails | Tracing, production evals and guardrails. | [open](https://xfloki.github.io/ai-inside-out/production-and-responsibility/observability-and-guardrails/) | [code](lessons/m12_production_and_responsibility/l02_observability_and_guardrails/) |
 | ○ | Security | Jailbreaks, injection, poisoning and privacy. | planned | planned |
 | ○ | Limits and safety | Bias, limits, and alignment and safety as open problems. | planned | planned |
 
@@ -267,13 +267,13 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(2/5)</sub></summary>
+<summary><b>14. AI for Java programmers</b> · The same ideas from the JVM: calling models, RAG, tools, agents and local inference in Java. <sub>(3/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Calling a model from Java | A model API is an HTTP call with a list of messages: build it with java.net.http, stream the answer, then use an SDK. | [open](https://xfloki.github.io/ai-inside-out/java-ai/calling-models/) | [code](lessons/m14_java_ai/l01_calling_models/) |
 | ● | Embeddings and RAG in Java | Vectors, cosine similarity and retrieval in plain Java, then with the libraries Java teams use. | [open](https://xfloki.github.io/ai-inside-out/java-ai/embeddings-and-rag/) | [code](lessons/m14_java_ai/l02_embeddings_and_rag/) |
-| ○ | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | planned | planned |
+| ● | ★ Tools and agents in Java | Tool calling as a loop of typed messages: records for arguments, a registry of tools and an agent loop. | [open](https://xfloki.github.io/ai-inside-out/java-ai/tools-and-agents/) | [code](lessons/m14_java_ai/l03_tools_and_agents/) |
 | ○ | An MCP server in Java | What an MCP server is on the wire, and how to expose Java code as tools any client can call. | planned | planned |
 | ○ | A model inside the JVM | Running a small model inside the JVM: tensors, a forward pass and what a runtime does for you. | planned | planned |
 
