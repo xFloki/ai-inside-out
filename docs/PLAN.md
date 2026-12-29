@@ -259,7 +259,7 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 
 ## 7. Curriculum
 
-14 modules, 72 lessons, in learning order (69 in the original plan; three added during the night on alejandro's request: prompting Claude, agent graphs, harnesses and loops). ★ marks a star piece (a scene that gets the most care and is captured to video). For each lesson: **U** what the learner understands, **C** the runnable code, **P** the interactive piece.
+15 modules, 78 lessons, in learning order (69 in the original plan; nine added during the night on alejandro's request: prompting Claude, agent graphs, harnesses and loops, the secret word game, and a Java module of five lessons). ★ marks a star piece (a scene that gets the most care and is captured to video). For each lesson: **U** what the learner understands, **C** the runnable code, **P** the interactive piece.
 
 ### m00_start_here — orientation
 - **l01_map_of_ai** — U: how AI, ML, deep learning and generative AI nest, and the turning points from perceptron to agents. C: none. P: zoomable map and timeline of the field.
@@ -360,6 +360,15 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **c02_research_agent** — an agent with tools and MCP.
 - **c03_train_your_own_llm** — data to a working model with BPE, evaluation and sampling.
 - **c04_semantic_image_search** — CLIP-based search over a folder of images.
+- **c05_secret_word** — U: several agents share a secret word and one does not: deduction, bluffing and voting between language models. C: a game engine, agents with private information, recorded matches. P: ★ the match replayed in a small Three.js world. _(Added 02:41 on alejandro's request; block B21.)_
+
+### m14_java_ai
+_Added 02:41 on alejandro's request: he is a Java programmer. Pure Java, Maven, block B22 (decision 0009)._
+- **l01_calling_models** — U: a model API is an HTTP call with a list of messages. C: a chat client on `java.net.http` with streaming, then an SDK. P: a request and its streamed response.
+- **l02_embeddings_and_rag** — U: vectors, cosine similarity and retrieval in plain Java, then with libraries. C: an in-memory vector index and a RAG pipeline. P: a question followed through retrieval.
+- **l03_tools_and_agents** — U: tool calling as a loop of typed messages. C: a tool-calling agent with records and annotations. P: ★ messages between the JVM and the model, step by step.
+- **l04_mcp_server** — U: what an MCP server is on the wire. C: a minimal MCP server and client in Java. P: protocol messages.
+- **l05_local_inference** — U: running a small model inside the JVM. C: a forward pass in plain Java, then on a JVM runtime. P: the numbers of the forward pass.
 
 ---
 
@@ -413,6 +422,9 @@ One block is one thread. Each block needs only the foundation. Estimated effort 
 
 | Block | Scope |
 |---|---|
+| B21 | c05 secret word game (Three.js world) — added 02:41 |
+| B22 | m14 l01–l05, Java — added 02:41 |
+| FV | Visual layer: prose patterns, lesson shell, landing page, `docs/PATTERNS.md` — added 02:42 |
 | X1 | Integrator and refiner (FH after its foundation work): checkpoints below, root README with GIFs, `uv.lock`, link check, module trailers, morning status report |
 
 **Timeline for tonight**
