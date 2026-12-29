@@ -9,7 +9,14 @@
   import { loadData } from '@core/data';
   import { SteppingTimeline } from '@lessons/m04_transformer/_shared/stepping.svelte';
   import Matrix from './Matrix.svelte';
-  import { LESSON, STEP_LABELS, buildSteps, fillOrder, type StepsFile } from './walkthrough';
+  import {
+    LESSON,
+    STEP_LABELS,
+    buildSteps,
+    fillOrder,
+    type MatrixSpec,
+    type StepsFile,
+  } from './walkthrough';
 
   const ID = 'self-attention-steps';
   const STEP_SECONDS = 3;
@@ -40,6 +47,17 @@
 
   const steps = $derived(file ? buildSteps(file, head, causal) : []);
   const step = $derived(steps[tl.step]);
+  // Matrices with no operator between them stay together, so an equation wraps at its operators.
+  const groups = $derived.by(() => {
+    const out: { op: string; matrices: MatrixSpec[] }[] = [];
+    for (const part of step?.parts ?? []) {
+      const last = out[out.length - 1];
+      if ('op' in part) out.push({ op: part.op, matrices: [] });
+      else if (last && !last.op) last.matrices.push(part);
+      else out.push({ op: '', matrices: [part] });
+    }
+    return out;
+  });
   const order = $derived(step ? fillOrder(step) : []);
   const animating = $derived(tl.playing || capturing);
   // The first step computes nothing: its matrix is there from the start and the highlight
@@ -92,20 +110,24 @@
         <p class="status">Loading…</p>
       {:else}
         <div class="equation">
-          {#each step.parts as part, n (n)}
-            {#if 'op' in part}
-              <span class="op">{part.op}</span>
+          {#each groups as group, n (n)}
+            {#if group.op}
+              <span class="op">{group.op}</span>
             {:else}
-              <Matrix
-                spec={part}
-                filled={part.result ? filledIn(part.id) : Infinity}
-                active={current?.id === part.id ? current : null}
-                rows={lit[part.id]?.rows}
-                cols={lit[part.id]?.cols}
-                onpick={part.result
-                  ? (cell) => (picked = cell ? { id: part.id, ...cell } : null)
-                  : undefined}
-              />
+              <div class="group">
+                {#each group.matrices as part (part.id)}
+                  <Matrix
+                    spec={part}
+                    filled={part.result ? filledIn(part.id) : Infinity}
+                    active={current?.id === part.id ? current : null}
+                    rows={lit[part.id]?.rows}
+                    cols={lit[part.id]?.cols}
+                    onpick={part.result
+                      ? (cell) => (picked = cell ? { id: part.id, ...cell } : null)
+                      : undefined}
+                  />
+                {/each}
+              </div>
             {/if}
           {/each}
         </div>
@@ -188,6 +210,10 @@
     align-items: center;
     gap: var(--sp-4) var(--sp-3);
     min-height: 11.5rem;
+  }
+  .group {
+    display: flex;
+    gap: var(--sp-3);
   }
   .op {
     align-self: center;

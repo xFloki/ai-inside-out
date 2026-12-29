@@ -104,7 +104,7 @@ def evaluate(
     """Chunk the corpus one way, retrieve for every question, and measure."""
     index = chunk_corpus(documents, strategy, size, overlap)
     ranks, scores = rank_evidence(documents, questions, index, embed)
-    words = np.array([n_words(chunk.text) for _, chunk in index])
+    words = np.array([n_words(chunk.embed_text) for _, chunk in index])  # heading path included
     top3 = np.argsort(-scores, axis=1, kind="stable")[:, :3]  # (n_questions, 3)
     over_limit = None
     if count_tokens is not None:

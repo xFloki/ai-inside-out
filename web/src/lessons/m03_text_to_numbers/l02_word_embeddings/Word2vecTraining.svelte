@@ -15,6 +15,7 @@
     Readout,
     Timeline,
     isCapturing,
+    Legend,
     phase,
   } from '@kit';
   import { loadData } from '@core/data';
@@ -32,7 +33,7 @@
   let width = $state(480);
   let filming = $state(false);
   /** A film is seen at 720 px wide, so the picture is drawn larger for it. */
-  const HEIGHT = $derived(filming ? 420 : 380);
+  const HEIGHT = $derived(filming ? 400 : 340);
   const tl = new Timeline({ duration: 8.8, steps: 11 });
 
   onMount(() => {
@@ -55,11 +56,11 @@
     return values[Math.min(values.length - 1, Math.round(step / every))];
   };
 
-  /** The box that holds the final positions, with some air. Earlier snapshots fit inside. */
+  /** The box that holds every position of every snapshot. */
   const box = $derived.by(() => {
-    const last = file?.group_positions.at(-1) ?? [[0, 0]];
-    const xs = last.map(([x]) => x);
-    const ys = last.map(([, y]) => y);
+    const all = file?.group_positions.flat() ?? [[0, 0]];
+    const xs = all.map(([x]) => x);
+    const ys = all.map(([, y]) => y);
     return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
   });
   const px = (x: number) => PAD + ((x - box.x0) / (box.x1 - box.x0)) * (width - 2 * PAD - 60);
@@ -136,8 +137,8 @@
     if (s < 1.5) {
       return `Before training every vector is random. The words closest to "${probe}" mean nothing, and the loss is 4.16, the score of a coin flip on each of 6 guesses.`;
     }
-    if (s < 6.5) {
-      return 'First the model learns what all words have in common: every vector swings into the same direction, and the cloud shrinks to a dot. Every word now looks like every other.';
+    if (s < 7.5) {
+      return 'First every vector swings into the same direction and the cloud shrinks to a dot. All similarities are close to 1.00: at this stage every word looks like every other.';
     }
     return `Then the differences grow. Words that keep the same company drift together: follow the highlighted ${group}.`;
   });
@@ -203,6 +204,12 @@
                 <text class="word" x={label.x} y={label.y}>{label.word}</text>
               {/each}
             </svg>
+            <Legend
+              items={[
+                { kind: 'vector', label: `highlighted: ${group}`, mark: 'dot' },
+                { kind: 'neutral', label: 'the other words', mark: 'dot' },
+              ]}
+            />
           </figure>
 
           <div class="side">
@@ -227,7 +234,7 @@
                 items={neighbors.map(([word, cosine]) => ({ label: word, value: cosine }))}
                 max={1}
                 kind="vector"
-                format={(v) => fmt(v, 2)}
+                format={(v) => fmt(v, v > 0.995 ? 4 : 2)}
                 labelWidth="6.5rem"
                 label={`The six words closest to ${probe} at this point of training`}
               />
@@ -345,6 +352,7 @@
   }
   .note {
     margin: 0;
+    min-height: 4.4em;
   }
   .controls {
     display: flex;
@@ -354,6 +362,9 @@
   }
   :global(.instrument.is-capture) .word {
     font-size: 17px;
+  }
+  :global(.instrument.is-capture) .note {
+    min-height: 0;
   }
   :global(.instrument.is-capture) .topic {
     font-size: 15px;

@@ -9,7 +9,7 @@ Writes three files to web/public/data/m07_rag/l02_chunking/ (schemas in the READ
     document.json    two handbook pages with their chunk boundaries in every configuration
     truncation.json  what happens when a page is longer than the embedding model can read
 
-The first run embeds about 20,000 chunks with all-MiniLM-L6-v2 (a few minutes on 4 CPU
+The first run scores about 23,500 chunks with all-MiniLM-L6-v2 (a few minutes on 4 CPU
 cores); the vectors are cached under .cache/, so later runs take seconds. Running it twice
 gives identical files.
 """

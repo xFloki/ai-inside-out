@@ -143,7 +143,7 @@ def split_long(text: str, units: list[Span], size: int) -> list[Span]:
 
 # region: by_sentence
 def by_sentence(text: str, size: int = 60, overlap: int = 0) -> list[Chunk]:
-    """Pack whole sentences. A chunk ends where a sentence ends, never in the middle of one."""
+    """Pack whole sentences. Only a sentence longer than ``size`` is cut, at a word."""
     sentences = split_long(text, spans(text, SENTENCES), size)
     return pack(text, sentences, size, overlap)
 

@@ -67,8 +67,8 @@ def test_adam_first_step_has_length_lr_whatever_the_gradient():
 )
 def test_optimizers_match_pytorch(name, lr):
     surface = SURFACES["ravine"]
-    ours = race(surface, name, lr, steps=50)
-    assert np.allclose(ours, ravine_path(name, lr, steps=50), atol=1e-10)
+    ours = race(surface, name, lr, steps=150)
+    assert np.allclose(ours, ravine_path(name, lr, steps=150), rtol=0, atol=1e-10)
 
 
 def test_cosine_schedule():

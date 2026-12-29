@@ -1,0 +1,528 @@
+---
+/**
+ * Gallery of the paper patterns: the components that give a lesson page its
+ * rhythm between the instruments. Each one is shown live, with the job it does
+ * and the MDX that produced it. The guide is docs/PATTERNS.md.
+ */
+import { Code } from 'astro:components';
+import Base from '@/layouts/Base.astro';
+import {
+  CodeFromRepo,
+  Formula,
+  KeyIdea,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Stat,
+  Stats,
+  Tab,
+  Tabs,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { href, repoUrl } from '@core/paths';
+
+const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
+
+const usage = {
+  imports: `import {
+  Spread, Walkthrough, WalkStep, KeyIdea, Tiles, Tile, Tabs, Tab,
+  Formula, Pipeline, Sketch, Stats, Stat, Recap,
+} from '@kit/prose';`,
+
+  keyIdea: `## The idea in one sentence
+
+<KeyIdea>
+  Attention lets every <span class="k-token">token</span> look at all the others and take a
+  <span class="k-attention">weighted</span> mix of their <span class="k-vector">vectors</span>.
+
+  <Pipeline slot="visual" label="What attention does for one token"
+    steps={[
+      { label: 'Ask', note: 'a query', kind: 'vector' },
+      { label: 'Score', note: 'query · keys', kind: 'attention' },
+      { label: 'Mix', note: 'weighted values', kind: 'vector' },
+    ]} />
+</KeyIdea>`,
+
+  formula: `<Formula size="large"
+  tex={String.raw\`\\kprob{p_i} = \\frac{e^{\\kvector{z_i} / \\kparam{T}}}{\\sum_j e^{\\kvector{z_j} / \\kparam{T}}}\`}
+  legend={[
+    { kind: 'prob', symbol: 'p_i', text: 'probability of token i' },
+    { kind: 'vector', symbol: 'z_i', text: 'its logit' },
+    { kind: 'param', symbol: 'T', text: 'the temperature you set' },
+  ]}
+  caption="Softmax with temperature. Point at a legend entry to find its symbols." />`,
+
+  spread: `<Spread ratio="text" align="center">
+  Retrieval turns the question into a vector and looks for the stored chunks whose vectors
+  point the same way. Nothing is matched by keywords.
+
+  <Fragment slot="visual">
+    <Sketch viewBox="0 0 320 200" alt="…">…</Sketch>
+  </Fragment>
+</Spread>
+
+{/* ratio: "even" | "text" | "visual" · flip · align="center" · pin */}`,
+
+  walkthrough: `<Walkthrough label="One turn of an agent">
+  <WalkStep title="The model reads the conversation so far">
+    Everything the agent knows is in its context: the task, the tools it may call and
+    what earlier calls returned.
+  </WalkStep>
+  <WalkStep title="It answers with a tool call">
+    The reply is not prose. It is structured data that names a tool and its arguments.
+    <CodeFromRepo slot="visual" file="lessons/…/agent.py" region="tool_call" />
+  </WalkStep>
+  <WalkStep title="Your code runs the tool">…</WalkStep>
+</Walkthrough>`,
+
+  pipeline: `<Pipeline label="Retrieval-augmented generation"
+  steps={[
+    { label: 'Question', note: 'text', kind: 'token' },
+    { label: 'Embed', note: '384 numbers', kind: 'vector' },
+    { label: 'Retrieve', note: 'top 3 chunks', kind: 'attention' },
+    { label: 'Generate', note: 'answer with sources', kind: 'prob' },
+  ]}
+  caption="The model never searches. Your code does, and pastes what it finds into the prompt." />
+
+<Pipeline label="The agent loop" loop="until the model answers without a tool call"
+  steps={[
+    { label: 'Think', note: 'model call', kind: 'prob' },
+    { label: 'Act', note: 'tool call', kind: 'tool' },
+    { label: 'Observe', note: 'tool result', kind: 'token' },
+  ]} />`,
+
+  tiles: `<Tiles>
+  <Tile mark="pitfall" title="Chunks that cut a sentence in half">
+    A fixed-size window does not know where a thought ends.
+    <Sketch slot="visual" viewBox="0 0 320 120" alt="…">…</Sketch>
+  </Tile>
+  <Tile mark="pitfall" title="Asking for too many chunks">…</Tile>
+</Tiles>
+
+{/* columns={3} for three short tiles a row · mark: "pitfall" | "do" | "none" */}`,
+
+  tabs: `<Tabs label="Three ways to fit the line">
+  <Tab label="From scratch">
+    <CodeFromRepo file="lessons/…/gradient_descent.py" region="gradient_descent" />
+  </Tab>
+  <Tab label="scikit-learn">…</Tab>
+  <Tab label="PyTorch">…</Tab>
+</Tabs>`,
+
+  stats: `<Stats label="The model in this lesson">
+  <Stat value="65" label="characters it can write" kind="token" />
+  <Stat value="0.8 M" label="parameters" kind="param" />
+  <Stat value="1.48" label="loss after training" kind="grad" />
+</Stats>`,
+
+  recap: `<Recap>
+
+- Say what a model, a parameter and a loss are, with the line as the example.
+- Compute one step of gradient descent by hand.
+- Explain why a learning rate above 2 / λ makes the loss grow.
+
+</Recap>`,
+
+  sketch: `<Sketch viewBox="0 0 320 150" alt="A straight line through points that follow a curve"
+        caption="The best line through a curve is still the wrong shape.">
+  <path class="hair" d="M16 130H304" />
+  <path class="s-prob" data-draw="stroke" pathLength="1" style="--i: 3" d="M20 96 300 62" />
+  <circle class="f-token" data-draw="fade" style="--i: 0" cx="40" cy="120" r="4.5" />
+  …
+  <text x="232" y="52">best line</text>
+</Sketch>`,
+};
+
+const sections = [
+  ['key-idea', 'KeyIdea'],
+  ['formula', 'Formula'],
+  ['spread', 'Spread'],
+  ['walkthrough', 'Walkthrough'],
+  ['pipeline', 'Pipeline'],
+  ['tiles', 'Tiles'],
+  ['tabs', 'Tabs'],
+  ['stats', 'Stats'],
+  ['sketch', 'Sketch'],
+  ['recap', 'Recap'],
+] as const;
+---
+
+<Base
+  title="Paper patterns"
+  description="The components that give a lesson page its rhythm: text beside pictures, steps, colored formulas, flow diagrams and drawings."
+>
+  <div class="prose kit-patterns">
+    <header class="head">
+      <p class="crumb">
+        <a href={href('/kit/')}>Visual kit</a>
+      </p>
+      <h1>Paper patterns</h1>
+      <p class="lead">
+        A lesson is not a column of text with three pieces in it. These patterns put a picture
+        beside the words that explain it, turn mechanisms into steps and color the math with the
+        same code as the pieces. The reasons are in{' '}
+        <a href={repoUrl('docs/PATTERNS.md')}>docs/PATTERNS.md</a>.
+      </p>
+      <ul class="contents">
+        {sections.map(([id, name]) => (
+          <li>
+            <a href={`#${id}`}>{name}</a>
+          </li>
+        ))}
+      </ul>
+    </header>
+
+    <p>
+      All of them are Astro components, imported at the top of a lesson's MDX file. They render when
+      the site is built and add no JavaScript framework to the page.
+    </p>
+    <Code code={usage.imports} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="key-idea">KeyIdea</h2>
+    <p>
+      The one sentence of the lesson, set like a poster, with its parts drawn beside it. It names
+      the parts before the lesson explains them.
+    </p>
+    <KeyIdea>
+      Attention lets every <span class="k-token">token</span> look at all the others and take a{' '}
+      <span class="k-attention">weighted</span> mix of their <span class="k-vector">vectors</span>.
+      <Pipeline
+        slot="visual"
+        label="What attention does for one token"
+        steps={[
+          { label: 'Ask', note: 'a query', kind: 'vector' },
+          { label: 'Score', note: 'query · keys', kind: 'attention' },
+          { label: 'Mix', note: 'weighted values', kind: 'vector' },
+        ]}
+      />
+    </KeyIdea>
+    <Code code={usage.keyIdea} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="formula">Formula</h2>
+    <p>
+      A displayed formula whose symbols wear the data colors, with a legend that says what each one
+      is. Use it for the formula a section is about; ordinary <code>$$…$$</code> math is fine for
+      the rest.
+    </p>
+    <Formula
+      size="large"
+      tex={String.raw`\kprob{p_i} = \frac{e^{\kvector{z_i} / \kparam{T}}}{\sum_j e^{\kvector{z_j} / \kparam{T}}}`}
+      legend={[
+        { kind: 'prob', symbol: 'p_i', text: 'probability of token i' },
+        { kind: 'vector', symbol: 'z_i', text: 'its logit' },
+        { kind: 'param', symbol: 'T', text: 'the temperature you set' },
+      ]}
+      caption="Softmax with temperature. Point at a legend entry to find its symbols."
+    />
+    <Code code={usage.formula} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="spread">Spread</h2>
+    <p>
+      Words beside the picture they explain, at the width of a piece. Whenever a paragraph talks
+      about something the reader should be looking at, put the two side by side.
+    </p>
+    <Spread ratio="text" align="center">
+      <p>
+        Retrieval turns the question into a vector and looks for the stored chunks whose vectors
+        point the same way. Nothing is matched by keywords: a question about "pay" finds a chunk
+        about "salary" because the two sit close together.
+      </p>
+      <p>The three nearest chunks are pasted into the prompt. The rest are never read.</p>
+      <Fragment slot="visual">
+        <Sketch
+          viewBox="0 0 320 200"
+          alt="A question vector among stored chunk vectors; the three closest are linked to it"
+        >
+          <path class="hair" d="M20 180H300M20 20V180"></path>
+          <circle class="f-vector" data-draw="fade" cx="74" cy="60" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="96" cy="142" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="262" cy="150" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="250" cy="48" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="128" cy="44" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="196" cy="112" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="214" cy="78" r="4"></circle>
+          <circle class="f-vector" data-draw="fade" cx="164" cy="70" r="4"></circle>
+          <path
+            class="s-attention"
+            data-draw="stroke"
+            pathLength="1"
+            style="--i: 2"
+            d="M184 92 196 112"
+          ></path>
+          <path
+            class="s-attention"
+            data-draw="stroke"
+            pathLength="1"
+            style="--i: 3"
+            d="M184 92 214 78"
+          ></path>
+          <path
+            class="s-attention"
+            data-draw="stroke"
+            pathLength="1"
+            style="--i: 4"
+            d="M184 92 164 70"
+          ></path>
+          <circle class="f-token" data-draw="fade" style="--i: 1" cx="184" cy="92" r="6"></circle>
+          <text class="strong" x="194" y="98" data-draw="fade" style="--i: 1">
+            {' '}
+            question
+          </text>
+          <text x="232" y="170">
+            stored chunks
+          </text>
+        </Sketch>
+      </Fragment>
+    </Spread>
+    <Code code={usage.spread} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="walkthrough">Walkthrough</h2>
+    <p>
+      A mechanism told as numbered steps, each with what the reader should look at: a formula, a
+      region of code, a drawing. Use it instead of paragraphs that begin with a bold number.
+    </p>
+    <Walkthrough label="One turn of an agent">
+      <WalkStep title="The model reads the conversation so far">
+        <p>
+          Everything the agent knows is in its context: the task, the tools it may call and what
+          earlier calls returned. It has no other memory.
+        </p>
+      </WalkStep>
+      <WalkStep title="It answers with a tool call">
+        <p>
+          The reply is not prose. It is structured data that names a tool and its arguments, which
+          your code can read without guessing.
+        </p>
+        <Fragment slot="visual">
+          <Pipeline
+            label="A tool call"
+            steps={[
+              { label: 'search_docs', note: 'tool name', kind: 'tool' },
+              { label: '"refund policy"', note: 'argument', kind: 'token' },
+            ]}
+          />
+        </Fragment>
+      </WalkStep>
+      <WalkStep title="Your code runs the tool and appends the result">
+        <p>
+          The model never runs anything. The harness does, and writes the result back into the
+          context, where the next turn will read it.
+        </p>
+      </WalkStep>
+    </Walkthrough>
+    <Code code={usage.walkthrough} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="pipeline">Pipeline</h2>
+    <p>
+      A flow drawn as boxes and arrows on paper, with an optional way back for a loop. The mark on
+      each box takes the color of what that stage produces. For a flow the learner can play, with
+      messages moving along the arrows, use <code>FlowDiagram</code> inside a <code>Piece</code>.
+    </p>
+    <Pipeline
+      label="Retrieval-augmented generation"
+      steps={[
+        { label: 'Question', note: 'text', kind: 'token' },
+        { label: 'Embed', note: '384 numbers', kind: 'vector' },
+        { label: 'Retrieve', note: 'top 3 chunks', kind: 'attention' },
+        { label: 'Generate', note: 'answer with sources', kind: 'prob' },
+      ]}
+      caption="The model never searches. Your code does, and pastes what it finds into the prompt."
+    />
+    <Pipeline
+      label="The agent loop"
+      loop="until the model answers without a tool call"
+      steps={[
+        { label: 'Think', note: 'model call', kind: 'prob' },
+        { label: 'Act', note: 'tool call', kind: 'tool' },
+        { label: 'Observe', note: 'tool result', kind: 'token' },
+      ]}
+    />
+    <Code code={usage.pipeline} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="tiles">Tiles</h2>
+    <p>
+      A ruled grid of short, parallel items, each with a small drawing. Use it where a page would
+      have a bullet list of things that are alike: pitfalls, variants, tools.
+    </p>
+    <Tiles>
+      <Tile mark="pitfall" title="Chunks that cut a sentence in half">
+        <p>
+          A fixed-size window does not know where a thought ends. The retriever then finds half an
+          answer and the model completes the other half from imagination.
+        </p>
+        <Fragment slot="visual">
+          <Sketch viewBox="0 0 320 96" alt="A line of text cut into equal chunks in mid-word">
+            <rect class="t-token" x="8" y="30" width="96" height="36" rx="2"></rect>
+            <rect class="t-token" x="112" y="30" width="96" height="36" rx="2"></rect>
+            <rect class="t-token" x="216" y="30" width="96" height="36" rx="2"></rect>
+            <path class="ink thin" d="M20 48H92M124 48H196M228 48H300"></path>
+            <path class="s-grad" data-draw="stroke" pathLength="1" d="M108 18V78"></path>
+            <path
+              class="s-grad"
+              data-draw="stroke"
+              pathLength="1"
+              style="--i: 1"
+              d="M212 18V78"
+            ></path>
+            <text x="76" y="90">
+              …refunds are pos | sible within 30…
+            </text>
+          </Sketch>
+        </Fragment>
+      </Tile>
+      <Tile mark="pitfall" title="Asking for too many chunks">
+        <p>
+          Ten chunks are not safer than three. The useful one is diluted by nine that are only
+          nearby, and the model has to guess which to believe.
+        </p>
+        <Fragment slot="visual">
+          <Sketch viewBox="0 0 320 96" alt="One strong bar among nine weak ones">
+            <path class="hair" d="M8 80H312"></path>
+            <rect
+              class="f-attention"
+              data-draw="rise"
+              x="14"
+              y="16"
+              width="22"
+              height="64"
+              rx="3"
+            ></rect>
+            {[40, 34, 30, 27, 25, 22, 20, 19, 17].map((h, i) => (
+              <rect
+                class="t-attention"
+                data-draw="rise"
+                style={`--i: ${i + 1}`}
+                x={44 + i * 30}
+                y={80 - h}
+                width="22"
+                height={h}
+                rx="3"
+              />
+            ))}
+          </Sketch>
+        </Fragment>
+      </Tile>
+    </Tiles>
+    <Code code={usage.tiles} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="tabs">Tabs</h2>
+    <p>
+      The same thing done several ways, one at a time. Use it for alternatives the reader compares,
+      never to hide a long page.
+    </p>
+    <Tabs label="Two helpers of the course">
+      <Tab label="Seeds">
+        <CodeFromRepo file="lessons/common/seeds.py" />
+      </Tab>
+      <Tab label="Regions">
+        <CodeFromRepo file="web/src/lib/core/regions.ts" region="dedent" />
+      </Tab>
+    </Tabs>
+    <Code code={usage.tabs} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="stats">Stats</h2>
+    <p>
+      Two to four numbers that frame a lesson, set large. Only when the numbers are the point, and
+      only numbers that come from the lesson's code.
+    </p>
+    <Stats label="The model in this example">
+      <Stat value="65" label="characters it can write" kind="token" />
+      <Stat value="0.8 M" label="parameters" kind="param" />
+      <Stat value="1.48" label="loss after training" kind="grad" />
+    </Stats>
+    <Code code={usage.stats} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="sketch">Sketch</h2>
+    <p>
+      A small hand-made drawing in the site's ink and data colors. Its lines trace themselves once,
+      in the order you give them, when the reader reaches it. A sketch shows a shape or an idea; a
+      result belongs in a piece with exported data.
+    </p>
+    <Sketch
+      viewBox="0 0 320 150"
+      alt="A straight line through points that follow a curve"
+      caption="The best line through a curve is still the wrong shape."
+    >
+      <path class="hair" d="M16 130H304"></path>
+      {[
+        [40, 118],
+        [70, 84],
+        [100, 58],
+        [130, 42],
+        [160, 36],
+        [190, 42],
+        [220, 58],
+        [250, 86],
+        [280, 120],
+      ].map(([x, y], i) => (
+        <circle class="f-token" data-draw="fade" style={`--i: ${i * 0.4}`} cx={x} cy={y} r="4.5" />
+      ))}
+      <path
+        class="s-prob"
+        data-draw="stroke"
+        pathLength="1"
+        style="--i: 4"
+        d="M20 72 300 70"
+      ></path>
+      <text x="236" y="62" data-draw="fade" style="--i: 6">
+        best line
+      </text>
+    </Sketch>
+    <Code code={usage.sketch} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="recap">Recap</h2>
+    <p>
+      What the reader can do now, as a short checked list near the end of a lesson. It is a summary,
+      not a test.
+    </p>
+    <Recap>
+      <ul>
+        <li>Say what a model, a parameter and a loss are, with the line as the example.</li>
+        <li>Compute one step of gradient descent by hand.</li>
+        <li>Explain why a learning rate above 2 / λ makes the loss grow.</li>
+      </ul>
+    </Recap>
+    <Code code={usage.recap} lang="mdx" themes={themes} defaultColor={false} />
+  </div>
+</Base>
+
+<style>
+  .kit-patterns {
+    padding-bottom: var(--sp-7);
+  }
+  .head {
+    padding-block: var(--sp-7) var(--sp-5);
+  }
+  .crumb {
+    font-size: var(--fs-1);
+    color: var(--ink-3);
+    margin-bottom: var(--sp-4);
+  }
+  .crumb a {
+    color: var(--ink-2);
+  }
+  .lead {
+    margin-top: var(--sp-4);
+    font-size: var(--fs-3);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .contents {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-5);
+    margin: var(--sp-5) 0 0;
+    padding: var(--sp-3) 0 0;
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+  }
+  .contents li {
+    margin: 0;
+  }
+</style>

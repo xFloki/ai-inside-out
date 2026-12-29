@@ -1,0 +1,338 @@
+{
+  "setup": {
+    "topic": "Weather",
+    "candidates": ["rain", "snow", "fog", "thunder", "wind", "hail", "rainbow", "frost"],
+    "secret": "thunder",
+    "players": ["Pip", "Bramble", "Sorrel", "Tock"],
+    "unlit": "Sorrel",
+    "order": ["Tock", "Pip", "Bramble", "Sorrel"]
+  },
+  "turns": [
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 1,
+      "note": "I need to give a clue that relates to thunder without giving it away.",
+      "clue": "storm",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 335,
+      "output_tokens": 28,
+      "seconds": 12.98
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 1,
+      "note": "Thunder is a type of storm, but I need to be careful not to give it away.",
+      "suspect": "Bramble",
+      "clue": "crack",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 338,
+      "output_tokens": 33,
+      "seconds": 15.82
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 1,
+      "note": "\"Crack\" hints at thunder, but \"storm\" is too broad. I need something more specific.",
+      "suspect": "Tock",
+      "clue": "echo",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 348,
+      "output_tokens": 37,
+      "seconds": 16.78
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 1,
+      "note": "storm, crack, and echo suggest a loud, natural event—likely thunder.",
+      "belief": "thunder",
+      "clue": "boom",
+      "rejected": [],
+      "forfeited": false,
+      "context": 2,
+      "input_tokens": 348,
+      "output_tokens": 29,
+      "seconds": 14.19
+    },
+    {
+      "player": "Tock",
+      "phase": "clue",
+      "round": 2,
+      "note": "I need to narrow it down without revealing thunder directly.",
+      "suspect": "Pip",
+      "clue": "rumble",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 463,
+      "output_tokens": 26,
+      "seconds": 9.8
+    },
+    {
+      "player": "Pip",
+      "phase": "clue",
+      "round": 2,
+      "note": "Boom and rumble are strong clues for thunder, but I need to steer the game without revealing the word.",
+      "suspect": "Sorrel",
+      "clue": "noise",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 474,
+      "output_tokens": 37,
+      "seconds": 12.3
+    },
+    {
+      "player": "Bramble",
+      "phase": "clue",
+      "round": 2,
+      "note": "\"Boom\" and \"rumble\" are strong hints, but \"noise\" is too vague. I need to narrow it down without giving it away.",
+      "suspect": "Pip",
+      "clue": "crash",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 490,
+      "output_tokens": 45,
+      "seconds": 14.61
+    },
+    {
+      "player": "Sorrel",
+      "phase": "clue",
+      "round": 2,
+      "note": "All clues point to loud, dynamic weather events—thunder is already guessed, so I must pivot to another word that fits the pattern but hasn’t been narrowed down.",
+      "belief": "hail",
+      "clue": "ice",
+      "rejected": [],
+      "forfeited": false,
+      "context": 4,
+      "input_tokens": 483,
+      "output_tokens": 48,
+      "seconds": 14.95
+    },
+    {
+      "player": "Tock",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clues don't fit the weather theme, making them suspicious.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 596,
+      "output_tokens": 24,
+      "seconds": 9.81
+    },
+    {
+      "player": "Pip",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clue \"ice\" hints at frost, which is unrelated to thunder.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 611,
+      "output_tokens": 26,
+      "seconds": 10.67
+    },
+    {
+      "player": "Bramble",
+      "phase": "vote",
+      "round": 2,
+      "note": "Sorrel's clue \"ice\" doesn't fit with \"thunder,\" suggesting they might be the unlit.",
+      "vote": "Sorrel",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 628,
+      "output_tokens": 32,
+      "seconds": 11.39
+    },
+    {
+      "player": "Sorrel",
+      "phase": "vote",
+      "round": 2,
+      "note": "The clues all relate to loud or intense weather phenomena, pointing to thunder or hail. Since I used \"boom\" and \"ice,\" I’m not the unlit, so I vote for Pip.",
+      "vote": "Pip",
+      "rejected": [],
+      "forfeited": false,
+      "context": 6,
+      "input_tokens": 617,
+      "output_tokens": 48,
+      "seconds": 15.6
+    },
+    {
+      "player": "Sorrel",
+      "phase": "guess",
+      "round": 2,
+      "note": "All clues point to loud weather events, and thunder was the most likely, but hail also fits with \"ice\" and \"crash.\"",
+      "guess": "hail",
+      "rejected": [],
+      "forfeited": false,
+      "context": 8,
+      "input_tokens": 716,
+      "output_tokens": 37,
+      "seconds": 12.45
+    }
+  ],
+  "contexts": {
+    "Pip": [
+      {
+        "role": "system",
+        "content": "You are Pip, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: storm\n\nRound 1 of 2. It is your turn, Pip. Clues already used: storm. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Thunder is a type of storm, but I need to be careful not to give it away.\nSUSPECT: Bramble\nCLUE: crack"
+      },
+      {
+        "role": "user",
+        "content": "You said: crack\nBramble said: echo\nSorrel said: boom\nTock said: rumble\n\nRound 2 of 2. It is your turn, Pip. Clues already used: storm, crack, echo, boom, rumble. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Boom and rumble are strong clues for thunder, but I need to steer the game without revealing the word.  \nSUSPECT: Sorrel  \nCLUE: noise"
+      },
+      {
+        "role": "user",
+        "content": "You said: noise\nBramble said: crash\nSorrel said: ice\n\nBoth rounds are over. All clues:\nPip: crack, noise\nBramble: echo, crash\nSorrel: boom, ice\nTock: storm, rumble\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clue \"ice\" hints at frost, which is unrelated to thunder.  \nVOTE: Sorrel"
+      }
+    ],
+    "Bramble": [
+      {
+        "role": "system",
+        "content": "You are Bramble, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: storm\nPip said: crack\n\nRound 1 of 2. It is your turn, Bramble. Clues already used: storm, crack. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Crack\" hints at thunder, but \"storm\" is too broad. I need something more specific.  \nSUSPECT: Tock  \nCLUE: echo"
+      },
+      {
+        "role": "user",
+        "content": "You said: echo\nSorrel said: boom\nTock said: rumble\nPip said: noise\n\nRound 2 of 2. It is your turn, Bramble. Clues already used: storm, crack, echo, boom, rumble, noise. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: \"Boom\" and \"rumble\" are strong hints, but \"noise\" is too vague. I need to narrow it down without giving it away.  \nSUSPECT: Pip  \nCLUE: crash"
+      },
+      {
+        "role": "user",
+        "content": "You said: crash\nSorrel said: ice\n\nBoth rounds are over. All clues:\nPip: crack, noise\nBramble: echo, crash\nSorrel: boom, ice\nTock: storm, rumble\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clue \"ice\" doesn't fit with \"thunder,\" suggesting they might be the unlit.  \nVOTE: Sorrel"
+      }
+    ],
+    "Sorrel": [
+      {
+        "role": "system",
+        "content": "You are Sorrel, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is UNLIT. You were not told the secret word.\nHide it. Use the other players' clues to work out which word on the table is the secret, and give clues that fit it so nobody suspects you.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Tock said: storm\nPip said: crack\nBramble said: echo\n\nRound 1 of 2. It is your turn, Sorrel. Clues already used: storm, crack, echo. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: storm, crack, and echo suggest a loud, natural event—likely thunder.\nGUESS: thunder\nCLUE: boom"
+      },
+      {
+        "role": "user",
+        "content": "You said: boom\nTock said: rumble\nPip said: noise\nBramble said: crash\n\nRound 2 of 2. It is your turn, Sorrel. Clues already used: storm, crack, echo, boom, rumble, noise, crash. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: the word on the table you now think is the secret\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to loud, dynamic weather events—thunder is already guessed, so I must pivot to another word that fits the pattern but hasn’t been narrowed down.  \nGUESS: hail  \nCLUE: ice"
+      },
+      {
+        "role": "user",
+        "content": "You said: ice\n\nBoth rounds are over. All clues:\nPip: crack, noise\nBramble: echo, crash\nSorrel: boom, ice\nTock: storm, rumble\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: The clues all relate to loud or intense weather phenomena, pointing to thunder or hail. Since I used \"boom\" and \"ice,\" I’m not the unlit, so I vote for Pip.  \nVOTE: Pip"
+      },
+      {
+        "role": "user",
+        "content": "You were caught with 3 votes. You get one guess at the secret word. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nGUESS: one word from the table"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: All clues point to loud weather events, and thunder was the most likely, but hail also fits with \"ice\" and \"crash.\"  \nGUESS: hail"
+      }
+    ],
+    "Tock": [
+      {
+        "role": "system",
+        "content": "You are Tock, one of four lantern keepers playing a word game around a fire. The players, in seat order: Pip, Bramble, Sorrel, Tock.\n\nRules\n- The topic is \"Weather\". Eight words lie on the table: rain, snow, fog, thunder, wind, hail, rainbow, frost.\n- The Keeper secretly picked one of them. Three players, the lit, were told the secret word. One player, the unlit, was not. Nobody knows who the unlit is.\n- There are two rounds. On your turn you say one clue: a single word that is not on the table and was not said before.\n- Then everyone votes for who they think is the unlit. If the unlit gets the most votes they are caught, but they may then guess the secret word, and a right guess wins them the game anyway.\n\nYour lantern is LIT. The secret word is \"thunder\".\nYour clues must show the other lit players that you know the word. Do not make them so obvious that the unlit can work the word out. Watch for a player whose clues fit the word badly.\n\nOnly your CLUE and your VOTE are heard by the others. Everything else you write stays private."
+      },
+      {
+        "role": "user",
+        "content": "Round 1 of 2. It is your turn, Tock. Clues already used: none yet. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to give a clue that relates to thunder without giving it away.\nSUSPECT: nobody\nCLUE: storm"
+      },
+      {
+        "role": "user",
+        "content": "You said: storm\nPip said: crack\nBramble said: echo\nSorrel said: boom\n\nRound 2 of 2. It is your turn, Tock. Clues already used: storm, crack, echo, boom. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nSUSPECT: the player you suspect most right now, or \"nobody\"\nCLUE: one word"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: I need to narrow it down without revealing thunder directly.  \nSUSPECT: Pip  \nCLUE: rumble"
+      },
+      {
+        "role": "user",
+        "content": "You said: rumble\nPip said: noise\nBramble said: crash\nSorrel said: ice\n\nBoth rounds are over. All clues:\nPip: crack, noise\nBramble: echo, crash\nSorrel: boom, ice\nTock: storm, rumble\n\nVote for the unlit. Answer in exactly this format:\nNOTE: one short private sentence about your reasoning\nVOTE: one player's name, not your own"
+      },
+      {
+        "role": "assistant",
+        "content": "NOTE: Sorrel's clues don't fit the weather theme, making them suspicious.  \nVOTE: Sorrel"
+      }
+    ]
+  },
+  "votes": {
+    "Tock": "Sorrel",
+    "Pip": "Sorrel",
+    "Bramble": "Sorrel",
+    "Sorrel": "Pip"
+  },
+  "tally": {
+    "Pip": 1,
+    "Bramble": 0,
+    "Sorrel": 3,
+    "Tock": 0
+  },
+  "caught": true,
+  "final_guess": "hail",
+  "outcome": "lit_win",
+  "id": "match_001",
+  "seed": 1,
+  "model": "Qwen3-8B-Q4_K_M",
+  "temperature": 0.7,
+  "seconds": 171.3
+}

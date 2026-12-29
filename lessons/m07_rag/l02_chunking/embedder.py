@@ -4,7 +4,7 @@
 Apache-2.0, about 90 MB on first use). The model reads at most ``max_tokens`` tokens of each
 text, 256 by default, and silently ignores the rest. This lesson measures what that costs.
 
-The chunking sweep embeds about 20,000 chunks, and many configurations produce the same
+The chunking sweep scores about 23,500 chunks, and many configurations produce the same
 chunk, so the cache works per text: one vector per distinct (model, max_tokens, text).
 
 ``toy_embed`` needs no model: it counts words into buckets. The tests use it.

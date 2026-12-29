@@ -52,7 +52,7 @@ One round of tool use has six steps. Follow them in the piece with **One call** 
 
 **4. Your code checks the call and runs it.** The JSON is parsed, the name is looked up, the arguments are compared with the schema, and only then is the function called. Whatever it returns is turned into text. If it fails, the error message is the text.
 
-**5. The result goes back with the call's id.** In the second prompt the result appears between `<tool_response>` tags. The id matters when one reply holds several calls. Pick **Two calls**: the model asks for `get_weather` and `calculate` in the same reply, and each result is labeled `call_1` or `call_2` so they cannot be mixed up.
+**5. The result goes back.** In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here the order of the results is all that links them.
 
 **6. You call the model again.** It reads the whole conversation, including the result. If the new reply contains another tool call, you go back to step 4. If it contains none, that reply is the answer and the loop ends.
 
@@ -86,7 +86,7 @@ Arguments written by a model are input from outside your program. This function 
   title="Check the arguments"
 />
 
-Running one call has three ways to go wrong. Notice that none of them raises: each becomes an `{"error": …}` result.
+Running one call has three ways to go wrong. A wrong name, bad arguments and a crash inside the tool are all caught: each becomes an `{"error": …}` result.
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l04_tool_use/tool_use.py"
@@ -122,7 +122,7 @@ Getting a structured call back out of the text takes one regular expression and 
   title="From generated text to a tool call"
 />
 
-A hosted API does the rendering and the parsing on its side and hands you structured data, but the loop is still yours. As of December 2026, the Claude API takes `tools` with an `input_schema` each, replies with `stop_reason: "tool_use"` and `tool_use` blocks, and expects `tool_result` blocks that carry the `tool_use_id`. OpenAI's API takes functions with `parameters`, returns `tool_calls`, and expects each result with its `tool_call_id`. Both offer `strict: true` on a tool. The Claude documentation states the guarantee: the arguments then always match the schema.
+A hosted API does the rendering and the parsing on its side and hands you structured data, but the loop is still yours. As of December 2026, the Claude API takes `tools` with an `input_schema` each, replies with `stop_reason: "tool_use"` and `tool_use` blocks, and expects `tool_result` blocks that carry the `tool_use_id`. OpenAI's Chat Completions API takes functions with `parameters`, returns `tool_calls`, and expects each result with its `tool_call_id` (its Responses API calls the id `call_id`). Both offer `strict: true` on a tool. The Claude documentation states the guarantee: when the reply stops with `tool_use`, the arguments match the schema.
 
 ## Pitfalls
 

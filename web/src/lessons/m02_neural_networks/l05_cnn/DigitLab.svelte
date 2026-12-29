@@ -5,9 +5,19 @@
 -->
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { Piece, Segmented, Slider, Toggle, Button, Readout, BarList, registerPiece } from '@kit';
+  import {
+    Piece,
+    Segmented,
+    Slider,
+    Toggle,
+    Button,
+    Readout,
+    Legend,
+    BarList,
+    registerPiece,
+  } from '@kit';
   import { loadData, loadTensors } from '@core/data';
-  import { fmtPct } from '@core/format';
+  import { fmt, fmtPct } from '@core/format';
   import PixelMap from './PixelMap.svelte';
   import {
     CHANNELS,
@@ -199,7 +209,7 @@
   id={ID}
   title="A convolutional network reads your digit"
   data="real"
-  prompt="Draw a digit in the square. Then drag “Shift” and watch the maps slide and the answer break."
+  prompt="Draw a digit in the square. Then load the 7 and drag “Shift” to +8 px: the maps slide and the answer breaks."
   source="lessons/m02_neural_networks/l05_cnn/model.py"
   onreset={reset}
 >
@@ -276,19 +286,20 @@
       </div>
 
       {#each layers as layer, l (l)}
-        <div class="layer">
+        <div class="layer" class:is-second={l === 1}>
           <p class="cap">
             {layer.title}
             <span class="dim">
               · {layer.count} maps of {layer.size} × {layer.size}{stage === 'pool'
                 ? ', after pooling'
-                : ''}
+                : ''}{l === 0 ? ', each under its filter' : '; an empty map found nothing'}
             </span>
           </p>
           <div class="tiles" class:is-small={l === 1}>
             {#each { length: layer.count } as _, c (c)}
               <div class="tile">
                 {#if l === 0}
+                  <span class="number">{c + 1}</span>
                   <div class="filter" title={`Filter ${c + 1}: its nine weights`}>
                     <PixelMap
                       values={weights.conv1W.subarray(c * 9, c * 9 + 9)}
@@ -309,6 +320,8 @@
                   kind="vector"
                   max={layer.peak}
                   label={`Layer ${l + 1}, feature map ${c + 1}`}
+                  describe={(r, k, v) =>
+                    `map ${c + 1}, row ${r + 1}, column ${k + 1}: ${fmt(v, 2)}`}
                 />
               </div>
             {/each}
@@ -327,6 +340,13 @@
       hint={empty ? 'for a blank image' : undefined}
     />
     <Readout label="confidence" value={acts ? fmtPct(acts.probs[predicted], 0) : '–'} kind="prob" />
+    <Legend
+      items={[
+        { kind: 'pos', label: 'positive weight' },
+        { kind: 'neg', label: 'negative weight' },
+        { kind: 'vector', label: 'activation' },
+      ]}
+    />
     {#if source.kind === 'mnist'}
       <Readout label="true label" value={String(source.label)} kind="token" />
     {/if}
@@ -357,8 +377,8 @@
       ]}
     />
     <Toggle label="Center my drawing" bind:checked={center} />
-    <Button onclick={clear}>Clear</Button>
-    <Button variant="quiet" onclick={drawForMe}>Draw one for me</Button>
+    <Button onclick={drawForMe}>Draw one for me</Button>
+    <Button variant="quiet" onclick={clear}>Clear</Button>
     <Button variant="quiet" onclick={showMistake}>Show a mistake</Button>
   {/snippet}
 </Piece>
@@ -426,6 +446,15 @@
   }
   .tile > :global(canvas) {
     width: 100%;
+  }
+  .number {
+    font-size: var(--fs-00);
+    line-height: 1;
+    color: var(--text-2);
+  }
+  /* The film is 720px high: it shows the first layer whole instead of cutting the second one. */
+  :global(html.is-capture) .is-second {
+    display: none;
   }
   .filter {
     width: min(100%, 2rem);

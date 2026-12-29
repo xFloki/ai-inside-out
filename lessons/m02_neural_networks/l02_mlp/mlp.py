@@ -94,7 +94,7 @@ def backward(
     lesson derives each line; here it is enough to see that it is short.
     """
     grads: Params = [{} for _ in params]
-    # For a sigmoid output with cross-entropy, d loss / d z is simply (p - y) / batch.
+    # For a sigmoid output with cross-entropy, d loss / d z is (p - y) / batch.
     delta = (outputs[-1] - y[:, None]) / len(y)  # (batch, 1)
     for i in reversed(range(len(params))):
         grads[i] = {"W": delta.T @ outputs[i], "b": delta.sum(axis=0)}

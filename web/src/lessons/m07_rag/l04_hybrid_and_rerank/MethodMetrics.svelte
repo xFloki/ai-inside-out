@@ -113,7 +113,7 @@
   {#snippet readout()}
     {#if metrics}
       <Readout label="questions" value={String(n)} />
-      <Readout label="one question" value={fmt(1 / n, 3)} hint="per bar" />
+      <Readout label="one question is worth" value={fmt(1 / n, 3)} />
       <Readout
         label="best"
         value={ties > 1 ? `${ties} methods tie` : best.label}

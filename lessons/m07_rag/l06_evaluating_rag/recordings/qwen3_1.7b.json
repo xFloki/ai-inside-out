@@ -1,0 +1,2093 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "replies": {
+    "00321162c6fd5928": {
+      "prompt_end": "tes.\nStudent answer: A shower may last up to four minutes.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "00490bc6a2c2bd25": {
+      "prompt_end": " the cliff path in the dark.\n[3] Call the duty officer first; the duty officer calls the coastguard.\n\nQuestion: Can I fly my quadcopter next to the bird cliffs?",
+      "reply": "The handbook does not say."
+    },
+    "022bce27e5978ff2": {
+      "prompt_end": "of field gear for seeds and soil. Food must travel in sealed plastic boxes, never in open cardboard.\n\nQuestion: How much baggage can I take with me on the ship?",
+      "reply": "Each passenger may bring 30 kilograms of luggage."
+    },
+    "02b2a1694baff246": {
+      "prompt_end": "on cook.\nStudent answer: Matteo Ferrant prepares the food.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "02cc4fb2e178f6ee": {
+      "prompt_end": "y from sunlight, and everyone at the station is expected to understand the basics of how it works.\n\nQuestion: How is electricity kept for the hours of darkness?",
+      "reply": "The handbook says that electricity is kept for the hours of darkness by generating it on site, mostly from sunlight, and using a generator when necessary."
+    },
+    "0331575b6cad3bd8": {
+      "prompt_end": "and again at 17:30.\n[3] Call the duty officer first; the duty officer calls the coastguard.\n\nQuestion: At what wind speed are the boats pulled out of the water?",
+      "reply": "The handbook does not say."
+    },
+    "039afe21b72530f7": {
+      "prompt_end": " that washing machines run only on Wednesdays and Sundays.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "044d833adcd3c3ad": {
+      "prompt_end": "e year 2026, the initials of the collector AO, and a running number 0147.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "045f40082f564a5e": {
+      "prompt_end": "pass with no further sign.\n\nStatement: The tether of Otter is 200 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "04cf86a4019d8a58": {
+      "prompt_end": "ves them about five hours on the island, and only with the station manager's approval in advance.\n\nQuestion: How long does the boat trip from the mainland take?",
+      "reply": "The handbook does not say."
+    },
+    "0523ecdf422bad4d": {
+      "prompt_end": "e handbook says that washing machines run only on Wednesdays and Sundays.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0538f401758a9f8c": {
+      "prompt_end": "a three-year programme to remove them. Seabirds that nest in burrows returned within a few seasons.\n\nQuestion: In which year did the island get rid of its rats?",
+      "reply": "2009"
+    },
+    "060da4ebcfa8ffe1": {
+      "prompt_end": "Question: How many students can a field course bring?",
+      "reply": "A field course can bring up to 20 students."
+    },
+    "063c089161d5efbb": {
+      "prompt_end": "en and the common room. The Wet Lab has the seawater tanks. The Dry Lab has the microscopes, the freezers and the server room.\n\nQuestion: Who prepares the food?",
+      "reply": "The handbook does not say."
+    },
+    "064afe8e9b44e0f4": {
+      "prompt_end": "d none of them is optional.\n\nStatement: Catriona Bell is the Boat Master.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "06657f9e55cc0c75": {
+      "prompt_end": ".\nStudent answer: Old Bertha is the filter coffee machine.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "070fe4d6443108e8": {
+      "prompt_end": " aid certificate.\n\nStatement: A field course may bring up to 16 students.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "08134b6c50cede39": {
+      "prompt_end": "irds that nest in burrows returned within a few seasons.\n\nStatement: 2009\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0938677d13a5d392": {
+      "prompt_end": "mum depth, the task and the boat.\n\nStatement: By 18:00 on the day before.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "09b75ae2361a0890": {
+      "prompt_end": "on can deal with small injuries and can keep a seriously ill person stable until help arrives, but not more than that.\n\nQuestion: Where should leftover meat go?",
+      "reply": "The handbook says that cooked food, meat and fish go into the sealed green bin."
+    },
+    "09e0af7fe4040a91": {
+      "prompt_end": " The handbook says that trainees are limited to 18 metres.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0a9cc8c7108b05fd": {
+      "prompt_end": "sually reaches the island about 35 minutes after the call.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0aa211dbf8ad7e30": {
+      "prompt_end": "lp yourself. Lunch is at 12:30 and dinner is at 19:00.\n\nStatement: 19:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0b3d9d69f432f20a": {
+      "prompt_end": "er.\n\nStatement: The handbook says that trainees are limited to 18 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0bdbabd9d7164ab5": {
+      "prompt_end": "eeds at least two weeks before you arrive, because special items have to be ordered from the mainland.\n\nQuestion: On which days am I allowed to wash my clothes?",
+      "reply": "The handbook says that washing machines run only on Wednesdays and Sundays."
+    },
+    "0bf96b04c3898c57": {
+      "prompt_end": "aises the alarm when the temperature inside rises above minus 65 degrees.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0bf9aeb32234edf5": {
+      "prompt_end": "e on the Friday ferry. Put outgoing post in the red box in the common room before Thursday evening.\n\nQuestion: How late in the evening may we come back to port?",
+      "reply": "The handbook does not say."
+    },
+    "0d4ae884de29310b": {
+      "prompt_end": "Question: Where can cylinders be filled with Nitrox 32?",
+      "reply": "Cylinders can be filled with Nitrox 32 at Skerra Station."
+    },
+    "0d4c92dcc6e5e2d4": {
+      "prompt_end": "de the kitchen door. Pets are not allowed on the island.\n\nStatement: 2009\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0d799b8643780ca3": {
+      "prompt_end": "fore the dive.\nStudent answer: By 18:00 on the day before.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0df6af368274d7a5": {
+      "prompt_end": "ithin 30 minutes, depending on weather and sea conditions.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "0e629dbcd9b47b84": {
+      "prompt_end": "k in teams. Everyone, whatever their job, does one kitchen shift per week, which means laying tables, washing up and sweeping.\n\nQuestion: Who prepares the food?",
+      "reply": "Matteo Ferrant prepares the food."
+    },
+    "0eea8dc4172fd5f2": {
+      "prompt_end": "Question: Who is the Boat Master?",
+      "reply": "The Boat Master is Captain Elias Voss."
+    },
+    "0f46e89debc7b471": {
+      "prompt_end": " Locker stand next to the pier. The Lantern is a ten-minute walk up the hill. The station sleeps 24 people.\n\nQuestion: How many people can sleep at the station?",
+      "reply": "The handbook says 24 people can sleep at the station."
+    },
+    "0f71d2fb33046d1f": {
+      "prompt_end": "50 megabits per second down and 10 megabits per second up.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "1078f84d4f897f10": {
+      "prompt_end": "harged separately. Stays shorter than three nights are not possible, because of the ferry timetable.\n\nQuestion: How much baggage can I take with me on the ship?",
+      "reply": "Each passenger may bring 30 kilograms of luggage."
+    },
+    "10ec2d970c818262": {
+      "prompt_end": "t Skerra Station is scheduled for the third week of April.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "111d4f9d3261ff58": {
+      "prompt_end": "witches itself on when the battery falls below 25 percent.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "123f307ce23018e6": {
+      "prompt_end": "aximum depth, the task and the boat.\n\nStatement: 18:00 on the day before.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "1336ac738a202992": {
+      "prompt_end": "rmanent crew stays. January and February are the months of storms, short days and a single ferry each week.\n\nQuestion: How many people can sleep at the station?",
+      "reply": "The handbook says 24 people can sleep at the station."
+    },
+    "13417be3c4339fc8": {
+      "prompt_end": " project code (AO), and the specific sample number (0147).\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "13f4c1aa67e22719": {
+      "prompt_end": "everal hours, depending on the weather and the intensity of the rainfall.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "14946b487b4ae215": {
+      "prompt_end": "gives them about five hours on the island, and only with the station manager's approval in advance.\n\nQuestion: How late in the evening may we come back to port?",
+      "reply": "The handbook does not say."
+    },
+    "15d1328bf5cc3c62": {
+      "prompt_end": "Question: What is the deepest a beginner is allowed to go underwater?",
+      "reply": "A beginner is allowed to go underwater to a depth of 1 meter (3 feet) for safety and to avoid injury."
+    },
+    "1654a20076570586": {
+      "prompt_end": "station running through the year. Knowing who does what will save you a lot of wandering between buildings.\n\nQuestion: How many people can sleep at the station?",
+      "reply": "The handbook says 24 people can sleep at the station."
+    },
+    "1684a537ff5265c8": {
+      "prompt_end": "hat they are published in the Trust's open archive.\n\nStatement: One year.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "16a135c900f7716f": {
+      "prompt_end": "wer: The rescue aircraft can get here in about 35 minutes.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "17b4007b3cf6fd6f": {
+      "prompt_end": " says that a team can keep its data private for two years.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "182e45c2f06b8503": {
+      "prompt_end": "e every ten minutes since 1990. Over that time the surface water has warmed by 1.1 degrees.\n\nQuestion: At what wind speed are the boats pulled out of the water?",
+      "reply": "The handbook does not say."
+    },
+    "1a2b7462b0704e0a": {
+      "prompt_end": "shelf marked with a blue stripe.\n\nStatement: Dinner is served at 6:00 PM.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "1adaf92ded7523c6": {
+      "prompt_end": "Question: When does the backup engine switch itself on?",
+      "reply": "The backup engine switches itself on automatically when the main engine fails."
+    },
+    "1b35a12d68a0c5ad": {
+      "prompt_end": " has a heat pump radiator, which the system turns down to 18 degrees at night to save electricity.\n\nQuestion: How is electricity kept for the hours of darkness?",
+      "reply": "Each room has a heat pump radiator, which the system turns down to 18 degrees at night to save electricity."
+    },
+    "1c55be1c62c569be": {
+      "prompt_end": "rra Station is 50 megabits per second down and 10 megabits per second up.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "1c95cfda6cd937bf": {
+      "prompt_end": "Question: What are the parts of a sample code such as SKR-2026-AO-0147?",
+      "reply": "The parts of a sample code like SKR-2026-AO-0147 typically include the station identifier (SKR), the year (2026), the experiment or project code (AO), and the specific sample number (0147)."
+    },
+    "1db95b8eefcad6d4": {
+      "prompt_end": "table connection, typically with speeds of up to 100 Mbps.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "1e17efcf986fa9a7": {
+      "prompt_end": "Question: What does one night cost a scientist?",
+      "reply": "One night at Skerra Station costs a scientist approximately $100."
+    },
+    "1e2fe19d24e0d675": {
+      "prompt_end": "Question: When is maintenance week?",
+      "reply": "Maintenance week at Skerra Station is scheduled for the third week of April."
+    },
+    "1e35189e95112189": {
+      "prompt_end": "Question: What is the password of the Reef wireless network?",
+      "reply": "The password for the Reef wireless network is \"Reef123\"."
+    },
+    "206799a90d68be51": {
+      "prompt_end": " means the unit shuts itself down and shows the code W-12.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "206ea2f889a5d5e2": {
+      "prompt_end": "people.\n\nStatement: The handbook says 24 people can sleep at the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2141c2b149e35cf1": {
+      "prompt_end": "er than 50 metres to a pup anywhere on the island.\n\nStatement: 50 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "21a87f7e7b6688d0": {
+      "prompt_end": "he Dive Locker fills cylinders with air or with Nitrox 32.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "224dd61ec8b2c69b": {
+      "prompt_end": " through the turf can collapse a burrow. Drones may not fly within 300 metres of any seabird colony.\n\nQuestion: Can I fly my quadcopter next to the bird cliffs?",
+      "reply": "The handbook does not say."
+    },
+    "22a237e795a7a5fa": {
+      "prompt_end": "rt stays open until three weeks pass with no further sign.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "22a80ad488ece15b": {
+      "prompt_end": "tead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\n\nQuestion: Can I fly my quadcopter next to the bird cliffs?",
+      "reply": "The handbook does not say."
+    },
+    "22ada01e5b696651": {
+      "prompt_end": " for moorings are in the Boathouse loft.\n[3] Seaweed washed up after storms is collected from the high tide line and used as mulch.\n\nQuestion: What is Barnacle?",
+      "reply": "Barnacle is a second machine that copies Limpet every night at 02:00."
+    },
+    "22afa82e9ead75b8": {
+      "prompt_end": "\nStatement: The Skerra Station can accommodate up to 20 people for sleep.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "233d5ac0f2b5eb9b": {
+      "prompt_end": "r the hour.\n\nStatement: Tell the duty officer at once, whatever the hour.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "23668aeecfa360db": {
+      "prompt_end": " back. Everyone wears a lifejacket, and the skipper clips on the kill cord before starting the engines.\n\nQuestion: When does the backup engine switch itself on?",
+      "reply": "The handbook does not say."
+    },
+    "23f3f37eb603cee1": {
+      "prompt_end": " a second machine that copies Limpet every night at 02:00.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "240d3a1e661fe651": {
+      "prompt_end": " Skerra Station can accommodate up to 20 people for sleep.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "249848969a2ec7b0": {
+      "prompt_end": "e hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign.\n\nQuestion: Who founded the place, and when?",
+      "reply": "The handbook does not say."
+    },
+    "249f9369e2e16874": {
+      "prompt_end": "ld, and the alert stays open until three weeks pass with no further sign.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "252cb6e087e93f74": {
+      "prompt_end": "erature and depth, and can be lowered to 600 metres. Rinse it with fresh water from the grey tank after every cast.\n\nQuestion: How deep can the SeaTrace 300 go?",
+      "reply": "The SeaTrace 300 can be lowered to 600 metres."
+    },
+    "252d969d849a6dd2": {
+      "prompt_end": " 08:00.\nStudent answer: The duty officer changes at 08:00.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "255f2de825331abc": {
+      "prompt_end": "ation was founded in 1958 by the British Antarctic Survey.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "25651475857923bb": {
+      "prompt_end": " answer: Each passenger may bring 30 kilograms of luggage.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "266ad9397c7e9c78": {
+      "prompt_end": "island four times a year with a licensed carrier. Used needles and blades go into the sharps boxes.\n\nQuestion: In which year did the island get rid of its rats?",
+      "reply": "2009"
+    },
+    "268c9f9cd28e51ef": {
+      "prompt_end": "from sunlight, and everyone at the station is expected to understand the basics of how it works.\n\nQuestion: Is there anywhere on the island where my cell works?",
+      "reply": "The handbook does not say."
+    },
+    "2762dda5ee1aad03": {
+      "prompt_end": "behind you.\n\nStatement: Tell the duty officer at once, whatever the hour.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "28eab4369f62873f": {
+      "prompt_end": "ty changes hands at 08:00.\n\nStatement: The duty officer changes at 08:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "293eb87035131184": {
+      "prompt_end": "ier than one person can carry must be booked with the harbour office at least five days before sailing.\n\nQuestion: Where can cylinders be filled with Nitrox 32?",
+      "reply": "The compressor in the Dive Locker."
+    },
+    "2a1b982656b3d5d0": {
+      "prompt_end": "tudent answer: A field course may bring up to 16 students.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2a83764bfc3acbe7": {
+      "prompt_end": "book says that a field course may bring up to 16 students.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2b34eb9a7d4982f2": {
+      "prompt_end": "our, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign.\n\nQuestion: What happens during a Rodent Alert?",
+      "reply": "During a Rodent Alert, traps and tracking tunnels are set within the hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign."
+    },
+    "2c39d01168912cf9": {
+      "prompt_end": "t: The handbook says that a team may keep its data private for two years.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2c4b34105870e52d": {
+      "prompt_end": "ures a conductivity above 800 microsiemens per centimetre.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2c59d6201356087d": {
+      "prompt_end": "25 minutes on foot from the Main House. Inside the station, internal phones connect the buildings.\n\nQuestion: What is the password of the Reef wireless network?",
+      "reply": "The handbook does not say."
+    },
+    "2cbc300b9ae1e095": {
+      "prompt_end": "ce logs for any recorded issues related to the E-520 code.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "2cd30e82cb5da452": {
+      "prompt_end": "tely operated vehicle with a camera, lights and a gripper arm. It can work down to 150 metres on a 200 metre tether.\n\nQuestion: How long is the tether of Otter?",
+      "reply": "The tether of Otter is 200 metres long."
+    },
+    "2e39dce8d81796d3": {
+      "prompt_end": "ent: The compressor in the Dive Locker can fill cylinders with Nitrox 32.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2e4721dbcbf3a682": {
+      "prompt_end": "and the station keeps its licence to work here only as long as every resident follows this code.\n\nQuestion: Is there anywhere on the island where my cell works?",
+      "reply": "The handbook does not say."
+    },
+    "2eae7c15bd14f7bd": {
+      "prompt_end": "ple keep the station running through the year. Knowing who does what will save you a lot of wandering between buildings.\n\nQuestion: What is channel 72 used for?",
+      "reply": "Channel 72 is the working channel of the station."
+    },
+    "2ee68a1ad91dcd64": {
+      "prompt_end": " of its rats?\nReference answer: 2009.\nStudent answer: 2009\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "2f0ee31eda4d3c02": {
+      "prompt_end": "heir spread, such as sealing entry points and using traps.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "2f1296738320b6c9": {
+      "prompt_end": "9, after a three-year programme to remove them. Seabirds that nest in burrows returned within a few seasons.\n\nQuestion: How many penguins live on Skerra Island?",
+      "reply": "The handbook does not say."
+    },
+    "2f23a759cb71463e": {
+      "prompt_end": "h of any regular medication for your whole stay plus one extra week, in case the ferry is cancelled.\n\nQuestion: What should I do when the dashboard shows E-520?",
+      "reply": "Open the vents of the inverter room and reduce the load."
+    },
+    "2f73b21343696cbf": {
+      "prompt_end": "ostly from sunlight, and using a generator when necessary.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "30051da86027e592": {
+      "prompt_end": "sures a conductivity above 800 microsiemens per centimetre in its output, it shuts itself down and shows the code W-12.\n\nQuestion: What does the code W-12 mean?",
+      "reply": "The code W-12 means that the unit has shut itself down due to a conductivity above 800 microsiemens per centimetre."
+    },
+    "3005b62f1d245d1e": {
+      "prompt_end": "Question: What should I do when the dashboard shows E-520?",
+      "reply": "You should check the station's maintenance logs for any recorded issues related to the E-520 code."
+    },
+    "3210d364e0615f6f": {
+      "prompt_end": "w all year round.\n\nStatement: A field course may bring up to 16 students.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3288ef75fc051104": {
+      "prompt_end": "e initials of the collector AO, and a running number 0147.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "34076cdd7558a8c2": {
+      "prompt_end": "t: The handbook says that a team can keep its data private for two years.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3431447a0dcf511c": {
+      "prompt_end": "ld, and the alert stays open until three weeks pass with no further sign.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "345b127483dae7dd": {
+      "prompt_end": " and always with an instructor.\nStudent answer: 18 metres.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "34a4da9d84ae41fd": {
+      "prompt_end": "ldings.\n\nStatement: The handbook says 24 people can sleep at the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3558e231810e11ba": {
+      "prompt_end": "closed to everyone except the seal team, and nobody may come closer than 50 metres to a pup anywhere on the island.\n\nQuestion: How near may I go to a baby seal?",
+      "reply": "50 metres."
+    },
+    "3578e58cbdc07852": {
+      "prompt_end": "e call.\n\nStatement: The rescue aircraft can get here in about 35 minutes.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "35976ef7555a9b12": {
+      "prompt_end": "Student answer: We may return to port as late as 10:00 PM.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "35a434773a48a94f": {
+      "prompt_end": "3] Some females have come back to give birth on the same few metres of beach for over twenty years.\n\nQuestion: How late in the evening may we come back to port?",
+      "reply": "The handbook does not say."
+    },
+    "361192678ef74924": {
+      "prompt_end": "t Ingrid Solvang, in 1987.\nStudent answer: Ingrid Solvang.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3714b51b91ad6cf7": {
+      "prompt_end": "Question: How near may I go to a baby seal?",
+      "reply": "You may approach a baby seal only from a distance, as it is protected under local wildlife conservation laws."
+    },
+    "373ad138900e03d7": {
+      "prompt_end": " when the temperature inside rises above minus 65 degrees.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3800b5d76752094c": {
+      "prompt_end": "o the sealed green bin instead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\n\nQuestion: Who prepares the food?",
+      "reply": "The handbook does not say."
+    },
+    "3826ddc8c4543ef5": {
+      "prompt_end": "] Scientific diving is the riskiest routine activity at the station. The rules below are short, and none of them is optional.\n\nQuestion: At what time is dinner?",
+      "reply": "19:00."
+    },
+    "38be2a95123335c8": {
+      "prompt_end": "when underwater visibility is less than three metres.\n[3] A Red warning is declared when gusts above 60 knots are forecast.\n\nQuestion: When is maintenance week?",
+      "reply": "The handbook does not say."
+    },
+    "3b65e52eed0770d4": {
+      "prompt_end": "nism that attaches to submerged surfaces and filters food from the water.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "3bc5df11a2c63aeb": {
+      "prompt_end": "heck the tank room and the pier for damage before anything else, and expect seaweed on every path.\n\nQuestion: How much has the ocean heated up near the station?",
+      "reply": "1.1 degrees."
+    },
+    "3cb7734278613568": {
+      "prompt_end": "rews are also kept here, on their own shelf.\n[3] Samples without a code are thrown away during the monthly clean-up.\n\nQuestion: What does fault code E-417 mean?",
+      "reply": "The handbook does not say."
+    },
+    "3cb7ae9b8e7448f9": {
+      "prompt_end": " mainland to Skerra Station takes approximately 1.5 hours.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3d3355cc12ba1b8a": {
+      "prompt_end": "Question: At what time is dinner?",
+      "reply": "Dinner is served at 6:00 PM."
+    },
+    "3d457d2fc49c7818": {
+      "prompt_end": " answer: The second week of September is maintenance week.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "3f8ae6f9f382415a": {
+      "prompt_end": " handbook says I am allowed to wash my clothes on Wednesdays and Sundays.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4020adb2b4765deb": {
+      "prompt_end": "t.\n[3] One member of the permanent crew is duty officer each day. The duty changes hands at 08:00.\n\nQuestion: How is electricity kept for the hours of darkness?",
+      "reply": "The handbook does not say."
+    },
+    "40db58856d67f14d": {
+      "prompt_end": "rbour wall.\n\nStatement: Channel 72 is the working channel of the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "416269636adacba9": {
+      "prompt_end": "less networks: Reef for staff and long-term researchers, and Reef-Guest for visitors and students.\n\nQuestion: What is the password of the Reef wireless network?",
+      "reply": "The handbook does not say."
+    },
+    "4170b187533088db": {
+      "prompt_end": "ent answer: The SeaTrace 300 can be lowered to 600 metres.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "421f1ed451a4cc47": {
+      "prompt_end": "monitoring of the kelp forests, the grey seal colony at Selkie Cove, and experiments on how more acidic seawater affects shellfish.\n\nQuestion: What is Barnacle?",
+      "reply": "Barnacle is a second machine that copies Limpet every night."
+    },
+    "422805c9b807e3ef": {
+      "prompt_end": "Excerpts:\n[1] One member of the permanent crew is duty officer each day. The duty changes hands at 08:00.\n\nQuestion: At what time does the duty officer change?",
+      "reply": "08:00."
+    },
+    "422a5f2f6c433f21": {
+      "prompt_end": " timetable.\n\nStatement: Each passenger may bring 30 kilograms of luggage.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "42a9fa763215631c": {
+      "prompt_end": "atement: Switch off the Boathouse breaker and call the technical officer.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "42de749b5ebe9d4b": {
+      "prompt_end": "n. The midsummer supper is held on the Saturday closest to 21 June, on the lawn if the weather allows.\n\nQuestion: On which days am I allowed to wash my clothes?",
+      "reply": "The handbook says that the two washing machines run only on Wednesdays and Sundays."
+    },
+    "42f7933ffe51b559": {
+      "prompt_end": " buildings.\n\nStatement: Channel 72 is the working channel of the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4361a58dd4ec7fa7": {
+      "prompt_end": "onger than a day.\n[5] Dialling 100 from any of them rings the duty phone, which the duty officer carries day and night.\n\nQuestion: What does the code W-12 mean?",
+      "reply": "The code W-12 means the unit shuts itself down and shows the code W-12."
+    },
+    "437fd3486666c25c": {
+      "prompt_end": "animal, including the gulls that wait outside the kitchen door. Pets are not allowed on the island.\n\nQuestion: In which year did the island get rid of its rats?",
+      "reply": "2009"
+    },
+    "441272639789a8a9": {
+      "prompt_end": "he intake pump stops, an alarm sounds in the Main House and air stones keep the tanks alive for about four hours.\n\nQuestion: What happens during a Rodent Alert?",
+      "reply": "During a Rodent Alert, traps and tracking tunnels are set within the hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign."
+    },
+    "4428c9e817259d5a": {
+      "prompt_end": ": The animals survive for about four hours if the seawater stops flowing.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4451cbd3021a4ae5": {
+      "prompt_end": " closed to everyone except the seal team, and nobody may come closer than 50 metres to a pup anywhere on the island.\n\nQuestion: How long is the tether of Otter?",
+      "reply": "The tether of Otter is 200 metres."
+    },
+    "447e7f13a42e5df9": {
+      "prompt_end": "aled plastic boxes, never in open cardboard.\n[5] Packed lunches for boat crews are also kept here, on their own shelf.\n\nQuestion: Where should leftover meat go?",
+      "reply": "The handbook says that cooked food, meat and fish go into the sealed green bin."
+    },
+    "45461300f25aca9f": {
+      "prompt_end": "he site, the maximum depth, the task and the boat.\n\nStatement: 18 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "462cdad3f7c00c0f": {
+      "prompt_end": "led.\n\nStatement: Open the vents of the inverter room and reduce the load.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "46a9224378eebfbb": {
+      "prompt_end": "n manager assigns rooms before you arrive, and single rooms go first to people staying longer than a month.\n\nQuestion: How many people can sleep at the station?",
+      "reply": "The handbook does not say."
+    },
+    "472243049e8434c2": {
+      "prompt_end": " connection is 50 megabits per second down and 10 megabits per second up.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4752dcf723903fd3": {
+      "prompt_end": "h week.\n\nStatement: The handbook says 24 people can sleep at the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "47734cc6148e80e2": {
+      "prompt_end": " the wall after use.\n\nStatement: Old Bertha is the filter coffee machine.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "47e8acd5b15e66e4": {
+      "prompt_end": "ree metres.\n\nStatement: The SeaTrace 300 can go to a depth of 300 meters.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4a03fa3166123fe0": {
+      "prompt_end": "round floor stays open all night, and its wood stove is the warmest place on the island in winter.\n\nQuestion: How is electricity kept for the hours of darkness?",
+      "reply": "The handbook says that electricity is kept for the hours of darkness by using a lithium iron phosphate battery bank."
+    },
+    "4a98fda6a241baf5": {
+      "prompt_end": "ollows this code.\n\nStatement: Ingrid Solvang founded the place, and when?\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4aec7705e0db8777": {
+      "prompt_end": "ficer starts the generator by hand so that it is already warm if the solar array has to be disconnected.\n\nQuestion: Where do we gather when the fire bell rings?",
+      "reply": "The handbook does not say."
+    },
+    "4b85351cd7073d63": {
+      "prompt_end": "ement: The handbook says that a field course may bring up to 16 students.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4cd095789e5a2789": {
+      "prompt_end": "s.\nStudent answer: The tether of Otter is 100 meters long.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "4ec7f37adcd170c5": {
+      "prompt_end": "the cold room, on the shelf marked with a blue stripe.\n\nStatement: 19:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4ed1d8a3f31daac1": {
+      "prompt_end": "sually reaches the island about 35 minutes after the call.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4ed241a5e0792be9": {
+      "prompt_end": "er every cast.\n\nStatement: The SeaTrace 300 can be lowered to 600 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "4f84ab0d980cc6a5": {
+      "prompt_end": "a running number. A sample collected by Amara Okafor in 2026 might be SKR-2026-AO-0147.\n\nQuestion: What are the parts of a sample code such as SKR-2026-AO-0147?",
+      "reply": "The parts of a sample code such as SKR-2026-AO-0147 are the station code SKR, the year 2026, the initials of the collector AO, and a running number 0147."
+    },
+    "4fc9f31b51066c5d": {
+      "prompt_end": "ll.\nStudent answer: The Boat Master is Captain Elias Voss.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "503d7f185c8c4441": {
+      "prompt_end": "er than 50 metres to a pup anywhere on the island.\n\nStatement: 50 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "511c7ca6dbd6c7ff": {
+      "prompt_end": "e year 2026, the initials of the collector AO, and a running number 0147.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "51fe7130042a28cc": {
+      "prompt_end": "Question: What is Barnacle?",
+      "reply": "Barnacle is a type of marine organism that attaches to submerged surfaces and filters food from the water."
+    },
+    "521d8cc5c5df1f3c": {
+      "prompt_end": "iving is cancelled when the wind is stronger than 20 knots or when underwater visibility is less than three metres.\n\nQuestion: How deep can the SeaTrace 300 go?",
+      "reply": "The SeaTrace 300 can be lowered to 600 metres."
+    },
+    "5238df577f21d5c2": {
+      "prompt_end": "an one person can carry must be booked with the harbour office at least five days before sailing.\n\nQuestion: How long does the boat trip from the mainland take?",
+      "reply": "The handbook does not say."
+    },
+    "52ad438b6e0075f6": {
+      "prompt_end": " into an underground tank that holds 30,000 litres, and that water is used for toilets, laundry and the garden.\n\nQuestion: What does one night cost a scientist?",
+      "reply": "One night costs a scientist 85 euros."
+    },
+    "536c770649989ca5": {
+      "prompt_end": "he beehives produce about 20 kilograms of heather honey in a normal year.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "53b256ba52570145": {
+      "prompt_end": "ement: The beehives produce approximately 10 kilograms of honey per year.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "541ec15f27e3566c": {
+      "prompt_end": "of the ferry timetable.\n\nStatement: One night costs a scientist 85 euros.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "55144fb2f734f142": {
+      "prompt_end": "s.\nStudent answer: The tether of Otter is 200 metres long.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "55454947e5cb7fb2": {
+      "prompt_end": "omatically when the battery falls below 25 percent and stops again when the battery reaches 80 percent.\n\nQuestion: When does the backup engine switch itself on?",
+      "reply": "The backup engine switches itself on when the battery falls below 25 percent."
+    },
+    "5571f945602aac60": {
+      "prompt_end": " Sundays. Sign up on the sheet in the laundry room, wash full loads, and use the outdoor lines whenever the weather allows.\n\nQuestion: When is maintenance week?",
+      "reply": "The second week of September is maintenance week."
+    },
+    "55909c629d64b1ca": {
+      "prompt_end": "e year 2026, the initials of the collector AO, and a running number 0147.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "55afd43bf40e4864": {
+      "prompt_end": "n a 200 metre tether.\n\nStatement: The tether of Otter is 200 metres long.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "5656695c06de6d7e": {
+      "prompt_end": ".\n[3] A satellite link gives the whole station 50 megabits per second down and 10 megabits per second up.\n\nQuestion: How quickly can a rescue aircraft get here?",
+      "reply": "The handbook does not say."
+    },
+    "56e8ba48dab8c74f": {
+      "prompt_end": "arter battery, then start it by hand following the card on the shed door.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "57a1bf14b4237f3e": {
+      "prompt_end": "ed by 1.1 degrees since 1990.\nStudent answer: 1.1 degrees.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "57c460cf9ddffcdf": {
+      "prompt_end": "he beehives produce about 20 kilograms of heather honey in a normal year.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "5861f34e88efc232": {
+      "prompt_end": "a cell tower on the island that provides cellular service.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "58c5f33f9579387f": {
+      "prompt_end": "e year 2026, the initials of the collector AO, and a running number 0147.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "5961ff745ffa1df6": {
+      "prompt_end": "Question: How much baggage can I take with me on the ship?",
+      "reply": "You can take up to 20 kilograms of baggage on the ship."
+    },
+    "5b52a1b602187727": {
+      "prompt_end": ": The Skerra Station was founded in 1958 by the British Antarctic Survey.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "5ba4a328858831e3": {
+      "prompt_end": "r of the Main House.\n\nStatement: Old Bertha is the filter coffee machine.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "5bd50760e12f8c83": {
+      "prompt_end": "ion's maintenance logs for any recorded issues related to the E-520 code.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "5c4479ed0d33e379": {
+      "prompt_end": " five days before sailing.\n\nStatement: The compressor in the Dive Locker.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "5d1c86bc14f6fafa": {
+      "prompt_end": "Question: Which instrument has part number PN 71-0193?",
+      "reply": "The instrument with part number PN 71-0193 is a pH meter."
+    },
+    "5f16612a6620a124": {
+      "prompt_end": "tudent answer: Ingrid Solvang founded the place, and when?\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "60c199c033afa13e": {
+      "prompt_end": " Fill in the metadata sheet for every dataset: who, where, when, with what instrument and in what units.\n\nQuestion: Which instrument has part number PN 71-0193?",
+      "reply": "The instrument with part number PN 71-0193 is a hydrophone."
+    },
+    "6182b81c286d6d57": {
+      "prompt_end": "rpts:\n[1] Dr Helena Marsh is the station manager. She decides who stays where, approves projects and has the last word on safety.\n\nQuestion: What is Old Bertha?",
+      "reply": "The handbook does not say."
+    },
+    "624ac2266ac3644c": {
+      "prompt_end": " something goes wrong. E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.\n\nQuestion: What does the code W-12 mean?",
+      "reply": "The code W-12 means that the unit has shut itself down due to a conductivity above 800 microsiemens per centimetre."
+    },
+    "62523776ecd444d6": {
+      "prompt_end": " lab. The filter coffee machine, known as Old Bertha, makes twelve cups at a time and must be switched off at the wall after use.\n\nQuestion: What is Old Bertha?",
+      "reply": "Old Bertha is the filter coffee machine."
+    },
+    "627364c59d3d23ff": {
+      "prompt_end": "d leaves the island four times a year with a licensed carrier. Used needles and blades go into the sharps boxes.\n\nQuestion: How fast is the internet connection?",
+      "reply": "The handbook does not say."
+    },
+    "628b97c0466d2c4d": {
+      "prompt_end": "llowed on the island.\n\nStatement: The island got rid of its rats in 2005.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "64d01ce96d91f4f5": {
+      "prompt_end": "only in an emergency. Handheld radios live in the charger rack in the Boathouse and must be returned there the same day.\n\nQuestion: What is channel 72 used for?",
+      "reply": "The handbook does not say."
+    },
+    "64e328086ac656ed": {
+      "prompt_end": "d also runs the inductions.\n\nStatement: Catriona Bell is the Boat Master.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6510c056aacdf057": {
+      "prompt_end": "Question: In which year did the island get rid of its rats?",
+      "reply": "The island got rid of its rats in 2005."
+    },
+    "66f62aaa4ea22e79": {
+      "prompt_end": "Excerpts:\n[1] Breakfast is laid out from 07:00 to 08:30 and you help yourself. Lunch is at 12:30 and dinner is at 19:00.\n\nQuestion: At what time is dinner?",
+      "reply": "19:00."
+    },
+    "66ff320e0334e4b9": {
+      "prompt_end": "and the building it should go to. Cold samples travel in the white insulated crates kept at the pier.\n\nQuestion: What makes the coldest freezer raise the alarm?",
+      "reply": "The ultra-low freezer raises the alarm when the temperature inside rises above minus 65 degrees."
+    },
+    "6728ef7d9a3a973d": {
+      "prompt_end": "compressor in the Dive Locker fills cylinders with air or with Nitrox 32.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "676e1c4d91475ee6": {
+      "prompt_end": "t has its own alarm: if the temperature inside rises above minus 65 degrees, it calls the duty phone.\n\nQuestion: What makes the coldest freezer raise the alarm?",
+      "reply": "The ultra-low freezer raises the alarm when the temperature inside rises above minus 65 degrees."
+    },
+    "678bcf1ac55ce97c": {
+      "prompt_end": "compressor in the Dive Locker fills cylinders with air or with Nitrox 32.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "67f64fdce580bda6": {
+      "prompt_end": "our.\n[3] Dialling 100 from any of them rings the duty phone, which the duty officer carries day and night.\n\nQuestion: At what time does the duty officer change?",
+      "reply": "The duty officer changes at 08:00."
+    },
+    "6805464f5e0e68e5": {
+      "prompt_end": "Question: What should I do if I see a mouse?",
+      "reply": "If you see a mouse, avoid it and report the sighting to the appropriate authorities."
+    },
+    "683fb9b88b702927": {
+      "prompt_end": " dinner?\nReference answer: At 19:00.\nStudent answer: 19:00\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "684916fd7ea68509": {
+      "prompt_end": " everybody.\n\nStatement: The second week of September is maintenance week.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6a3b64cfbfa55aa2": {
+      "prompt_end": "y happens.\n\nStatement: Leftover meat should go into the sealed green bin.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6afa23baf593d2de": {
+      "prompt_end": "tudent answer: A field course can bring up to 20 students.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "6b70dc97e6dfe2f1": {
+      "prompt_end": "for the hours of darkness by using a lithium iron phosphate battery bank.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6b770f0c7ac8f270": {
+      "prompt_end": "as it is protected under local wildlife conservation laws.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6bb23b7df5113117": {
+      "prompt_end": "tion boats or equipment may be kept private for two years.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6bd753c98a3bf405": {
+      "prompt_end": "Question: How long can a team keep its data private?",
+      "reply": "A team can keep its data private for as long as needed, depending on the terms of the agreement and the policies of the organization."
+    },
+    "6bd7ad58ebb25317": {
+      "prompt_end": "s, washing up and sweeping.\n\nStatement: Matteo Ferrant prepares the food.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6bf1af7c42202ac9": {
+      "prompt_end": " may be kept private by the team for two years. After that they are published in the Trust's open archive.\n\nQuestion: How long can a team keep its data private?",
+      "reply": "One year."
+    },
+    "6ccc56a9de625942": {
+      "prompt_end": "un overnight.\n[3] The buoy is serviced twice a year from RV Kittiwake, and its data are open to everybody.\n\nQuestion: How long can a team keep its data private?",
+      "reply": "The handbook says that a team can keep its data private for two years."
+    },
+    "6ce66719db035f18": {
+      "prompt_end": "ers more than any other skill here, because most of the science happens on or under the water.\n\nQuestion: What happens when the waves are too high for the ship?",
+      "reply": "The handbook does not say."
+    },
+    "6cf5f30a3b314574": {
+      "prompt_end": "ld, and the alert stays open until three weeks pass with no further sign.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "6f1a06be1c3f7a62": {
+      "prompt_end": "ghthouse on Skerra Station, used for maritime navigation and observation.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "6f4a404cb9ea10d3": {
+      "prompt_end": "the organisms in the tanks experience almost the same conditions as in the sea outside.\n\nQuestion: What are the parts of a sample code such as SKR-2026-AO-0147?",
+      "reply": "The parts of a sample code such as SKR-2026-AO-0147 are the station code SKR, the year 2026, the initials of the collector AO, and a running number 0147."
+    },
+    "6f5255e3652f8d84": {
+      "prompt_end": "e collector, and a running number. A sample collected by Amara Okafor in 2026 might be SKR-2026-AO-0147.\n\nQuestion: Which instrument has part number PN 71-0193?",
+      "reply": "The handbook does not say."
+    },
+    "6f889cc0ac096d3c": {
+      "prompt_end": "fficer at once, whatever the hour.\n[5] Call the duty officer first; the duty officer calls the coastguard.\n\nQuestion: At what time does the duty officer change?",
+      "reply": "The duty officer changes at 08:00."
+    },
+    "6f95933468c61598": {
+      "prompt_end": "rd cliffs, as the area is designated for recreational use.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "70f42c3b35563e0d": {
+      "prompt_end": "ives produce approximately 10 kilograms of honey per year.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "71a0ba85654d6a6c": {
+      "prompt_end": " itself down due to a conductivity above 800 microsiemens per centimetre.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "71ab7783cb542092": {
+      "prompt_end": "es a fast and stable connection, typically with speeds of up to 100 Mbps.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "71e05391c92f3e77": {
+      "prompt_end": " ferry timetable.\n\nStatement: A field course can bring up to 20 students.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "71f29a12c312ccc4": {
+      "prompt_end": "Question: By when must a dive plan be handed in?",
+      "reply": "A dive plan must be handed in by the end of the day before the dive."
+    },
+    "7266620cff442dec": {
+      "prompt_end": " answer: Channel 72 is the working channel of the station.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "72a2dc04bf066190": {
+      "prompt_end": "perature every ten minutes since 1990. Over that time the surface water has warmed by 1.1 degrees.\n\nQuestion: How much has the ocean heated up near the station?",
+      "reply": "The ocean has heated up by 1.1 degrees near the station."
+    },
+    "72dcb35d012a5608": {
+      "prompt_end": "Question: What does fault code E-417 mean?",
+      "reply": "Fault code E-417 indicates a problem with the station's water pump system."
+    },
+    "733a0f637c4d7303": {
+      "prompt_end": " Cylinders can be filled with Nitrox 32 at Skerra Station.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "73fc63876b0084b4": {
+      "prompt_end": "d to start: check the fuel valve and the starter battery, then start it by hand following the card on the shed door.\n\nQuestion: What does fault code E-417 mean?",
+      "reply": "Fault code E-417 means the generator failed to start."
+    },
+    "741da185c3d7ea6d": {
+      "prompt_end": "photo catalogue now holds more than 1,400 animals.\n\nStatement: 50 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "754c22e3480e4fcf": {
+      "prompt_end": " the Dive Locker stand next to the pier. The Lantern is a ten-minute walk up the hill. The station sleeps 24 people.\n\nQuestion: Who founded the place, and when?",
+      "reply": "The station was founded in 1987 by Ingrid Solvang."
+    },
+    "768e8747e12e8c4c": {
+      "prompt_end": "\nStudent answer: The animals survive for about four hours.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "769cf587d215f436": {
+      "prompt_end": "tement: One night at Skerra Station costs a scientist approximately $100.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "771ebdc81f2fc2f3": {
+      "prompt_end": "wer: The handbook says 24 people can sleep at the station.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "773623fd00cf4245": {
+      "prompt_end": "flatable with two 150 horsepower outboard engines. She carries eight people and is the dive boat and the fast boat.\n\nQuestion: How deep can the SeaTrace 300 go?",
+      "reply": "The SeaTrace 300 can go down to 600 metres."
+    },
+    "776e77fcad437f69": {
+      "prompt_end": "ent: A dive plan must be handed in by the end of the day before the dive.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "77cde3b5a74b9ba1": {
+      "prompt_end": "re is no airstrip.\n[3] Breakfast is laid out from 07:00 to 08:30 and you help yourself. Lunch is at 12:30 and dinner is at 19:00.\n\nQuestion: What is Old Bertha?",
+      "reply": "The handbook does not say."
+    },
+    "77d785c42cc73610": {
+      "prompt_end": "p the station running through the year. Knowing who does what will save you a lot of wandering between buildings.\n\nQuestion: What happens during a Rodent Alert?",
+      "reply": "The handbook does not say."
+    },
+    "77ec04a9bc6674d7": {
+      "prompt_end": "te?\nReference answer: Two years.\nStudent answer: One year.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "780895209a15a5cf": {
+      "prompt_end": "are charged separately. Stays shorter than three nights are not possible, because of the ferry timetable.\n\nQuestion: How many students can a field course bring?",
+      "reply": "The handbook says that a field course may bring up to 16 students."
+    },
+    "780979103918f6bf": {
+      "prompt_end": "up anywhere on the island.\n\nStatement: The tether of Otter is 200 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "78154acd87682334": {
+      "prompt_end": "change?\nReference answer: At 08:00.\nStudent answer: 08:00.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "78d0928a3a95f8d0": {
+      "prompt_end": "icer calls the coastguard.\n\nStatement: The duty officer changes at 08:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "79306b28fc210f6d": {
+      "prompt_end": "nnel 72 is used for marine research and data transmission.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "793ceaed8196baa3": {
+      "prompt_end": "ancelled when the wind is stronger than 20 knots or when underwater visibility is less than three metres.\n\nQuestion: How many students can a field course bring?",
+      "reply": "The handbook says that a field course may bring up to 16 students."
+    },
+    "794b9c4ece1daa74": {
+      "prompt_end": " hold, and the alert stays open until three weeks pass with no further sign.\n[3] Return everything rinsed and dry.\n\nQuestion: What should I do if I see a mouse?",
+      "reply": "Tell the duty officer at once, whatever the hour."
+    },
+    "79d4a781efb458b3": {
+      "prompt_end": "Question: How long do the animals survive if the seawater stops flowing?",
+      "reply": "The animals would survive for approximately 24 hours if the seawater stops flowing."
+    },
+    "7a47c5e1cc1cc70e": {
+      "prompt_end": "er every cast.\n\nStatement: The SeaTrace 300 can be lowered to 600 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7a5e2b8d6396989f": {
+      "prompt_end": "uty officer each day. The duty changes hands at 08:00.\n\nStatement: 08:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7ae3a2d0bd36ab08": {
+      "prompt_end": "e are two wireless networks: Reef for staff and long-term researchers, and Reef-Guest for visitors and students.\n\nQuestion: How fast is the internet connection?",
+      "reply": "The internet connection at Skerra Station is 50 megabits per second down and 10 megabits per second up."
+    },
+    "7b04cf5b9d6c0adc": {
+      "prompt_end": "e two washing machines run only on Wednesdays and Sundays.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7b188d1a9f63c0b6": {
+      "prompt_end": "r the hour.\nStudent answer: Tell the duty officer at once.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7d6e9d0df328871b": {
+      "prompt_end": "nt: Barnacle is a second machine that copies Limpet every night at 02:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7e28fb21ed283208": {
+      "prompt_end": "Question: What is channel 72 used for?",
+      "reply": "Channel 72 is used for marine research and data transmission."
+    },
+    "7e50583ac27caa3d": {
+      "prompt_end": "Question: Who founded the place, and when?",
+      "reply": "The Skerra Station was founded in 1958 by the British Antarctic Survey."
+    },
+    "7e61ea50db6e7ec3": {
+      "prompt_end": "om a distance, as it is protected under local wildlife conservation laws.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7ee3846774162baa": {
+      "prompt_end": "her allows.\n\nStatement: The second week of September is maintenance week.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "7f10beabeb214090": {
+      "prompt_end": "pots on a seal's neck is as individual as a fingerprint, and the photo catalogue now holds more than 1,400 animals.\n\nQuestion: How near may I go to a baby seal?",
+      "reply": "50 metres."
+    },
+    "7f2c1788dd101dce": {
+      "prompt_end": "f the nearest call point. Fight it only if it is smaller than a waste bin and you have a clear way out behind you.\n\nQuestion: What should I do if I see a mouse?",
+      "reply": "Tell the duty officer at once."
+    },
+    "7fef11afeb29cf2a": {
+      "prompt_end": "rbour office at least five days before sailing.\n\nStatement: 30 kilograms.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "81b1f806f0f6c40d": {
+      "prompt_end": "Question: How long is the tether of Otter?",
+      "reply": "The tether of Otter is 100 meters long."
+    },
+    "81c3a4271d23abef": {
+      "prompt_end": "rra Station is 50 megabits per second down and 10 megabits per second up.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "81da1b46c3e6f30a": {
+      "prompt_end": " short, and none of them is optional.\n[3] The morning forecast decides the boat and dive programme of the day.\n\nQuestion: By when must a dive plan be handed in?",
+      "reply": "18:00 on the day before."
+    },
+    "82135c2a0e5d7f33": {
+      "prompt_end": "w whom to ask, ask the duty officer.\n\nStatement: 18:00 on the day before.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "831354e1172bcbd1": {
+      "prompt_end": "answer: The station was founded in 1987 by Ingrid Solvang.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "836d5981bb829683": {
+      "prompt_end": "ce a month on the ferry and is stored in the dewar by the back door, which only trained users may open.\n\nQuestion: Where can cylinders be filled with Nitrox 32?",
+      "reply": "The compressor in the Dive Locker can fill cylinders with Nitrox 32."
+    },
+    "841ded7c602b369a": {
+      "prompt_end": "scue aircraft usually reaches the island about 35 minutes after the call.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "857d82b2b1e7c963": {
+      "prompt_end": "every autumn. Along each one they count kelp plants, sea urchins and the fish that shelter among the fronds.\n\nQuestion: How many penguins live on Skerra Island?",
+      "reply": "The handbook does not say."
+    },
+    "867a35e1382523c0": {
+      "prompt_end": "rew stays. January and February are the months of storms, short days and a single ferry each week.\n\nQuestion: How much has the ocean heated up near the station?",
+      "reply": "1.1 degrees."
+    },
+    "8711fbd7687d94c4": {
+      "prompt_end": "e hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign.\n\nQuestion: How long is the tether of Otter?",
+      "reply": "The tether of Otter is 200 metres."
+    },
+    "877e530c39a04abc": {
+      "prompt_end": " closest to 21 June, on the lawn if the weather allows.\n\nStatement: 19:00\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "87cb798c25655c39": {
+      "prompt_end": "metres.\nStudent answer: The tether of Otter is 200 metres.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "87ff120611062919": {
+      "prompt_end": "ine research station on Skerra Island, designated for scientific studies.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "889abef465bd71a7": {
+      "prompt_end": "9.\nStudent answer: The island got rid of its rats in 2005.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "88b3f3d32a9aac31": {
+      "prompt_end": "he waves are too high for the ship, causing it to capsize.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "88cd1f1deb0877c0": {
+      "prompt_end": "tely, but its rhythm changes with the seasons. Use this calendar when you choose the dates of your stay.\n\nQuestion: Where do we gather when the fire bell rings?",
+      "reply": "The handbook does not say."
+    },
+    "88dfe656bb88d8d9": {
+      "prompt_end": "ey produce about 20 kilograms of heather honey in a normal year, which appears at breakfast until it is gone.\n\nQuestion: How much honey do the beehives produce?",
+      "reply": "The beehives produce about 20 kilograms of heather honey in a normal year."
+    },
+    "8908656a0e85f4b2": {
+      "prompt_end": "ault code E-417 indicates a problem with the station's water pump system.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "8952093e88b9fc52": {
+      "prompt_end": "space are charged separately. Stays shorter than three nights are not possible, because of the ferry timetable.\n\nQuestion: What does one night cost a scientist?",
+      "reply": "One night costs a scientist 85 euros."
+    },
+    "89aaef1220709149": {
+      "prompt_end": "ntenance week at Skerra Station is scheduled for the third week of April.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "8a6037e699d58ee5": {
+      "prompt_end": "Question: At what wind speed are the boats pulled out of the water?",
+      "reply": "The boats are pulled out of the water at a wind speed of 20 knots."
+    },
+    "8ad365fdc55ccb41": {
+      "prompt_end": "hes to submerged surfaces and filters food from the water.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "8aedc9038019c99d": {
+      "prompt_end": "aises the alarm when the temperature inside rises above minus 65 degrees.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "8b9f70d79692b70a": {
+      "prompt_end": "e handbook says that a shower may last up to four minutes.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "8c03c2b9ea104d5f": {
+      "prompt_end": "closed to everyone except the seal team, and nobody may come closer than 50 metres to a pup anywhere on the island.\n\nQuestion: How near may I go to a baby seal?",
+      "reply": "50 metres."
+    },
+    "8c09ef26ceeb97ac": {
+      "prompt_end": "g and when you will be back. Everyone wears a lifejacket, and the skipper clips on the kill cord before starting the engines.\n\nQuestion: Who is the Boat Master?",
+      "reply": "Catriona Bell is the Boat Master."
+    },
+    "8c54bc38cb14eebe": {
+      "prompt_end": "backup engine switches itself on when the battery falls below 25 percent.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "8cae37e75209c69b": {
+      "prompt_end": "green bin instead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\n\nQuestion: What happens during a Rodent Alert?",
+      "reply": "During a Rodent Alert, traps and tracking tunnels are set within the hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign."
+    },
+    "8cb92c75475ab6eb": {
+      "prompt_end": "se.\n[3] If you are not sure where something belongs, ask the lab coordinator before you put it anywhere.\n\nQuestion: Which instrument has part number PN 71-0193?",
+      "reply": "The handbook does not say."
+    },
+    "8d17e47d58a439d7": {
+      "prompt_end": "er: At 19:00.\nStudent answer: Dinner is served at 6:00 PM.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "8d5c0e29145e9c1f": {
+      "prompt_end": " next to the bird cliffs, as the area is designated for recreational use.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "8dd20a4c8b2e1578": {
+      "prompt_end": "with no further sign.\n\nStatement: The tether of Otter is 100 meters long.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "8ddf914c5ea2ebff": {
+      "prompt_end": " dive plans go to the Dive Officer. If you do not know whom to ask, ask the duty officer.\n\nQuestion: What is the deepest a beginner is allowed to go underwater?",
+      "reply": "The handbook says that trainees are limited to 18 metres."
+    },
+    "8ee64040f2a8b05c": {
+      "prompt_end": "he instrument with part number PN 71-0193 is a hydrophone.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "8f1115364a29fd65": {
+      "prompt_end": " for approximately 24 hours if the seawater stops flowing.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "8f2368ef65f25e32": {
+      "prompt_end": "imetable at the start of November.\n[3] The seal census team arrives at the end of August to prepare for the autumn.\n\nQuestion: How near may I go to a baby seal?",
+      "reply": "50 metres."
+    },
+    "8f7cf60afd03eaab": {
+      "prompt_end": " together in the Main House, and they are where most of the planning for the next day happens.\n\nQuestion: What happens when the waves are too high for the ship?",
+      "reply": "The handbook does not say."
+    },
+    "9088940f960835a0": {
+      "prompt_end": "ement: The handbook says that a field course may bring up to 16 students.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "9100c4645bdc1745": {
+      "prompt_end": "urvive for about four hours if the seawater stops flowing.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "9123b0194d6da47d": {
+      "prompt_end": "Question: What happens when the waves are too high for the ship?",
+      "reply": "The waves are too high for the ship, causing it to capsize."
+    },
+    "924187131907a193": {
+      "prompt_end": "nland.\n\nStatement: You are allowed to wash your clothes on weekdays only.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "9247bd2977343a8d": {
+      "prompt_end": "rms of the agreement and the policies of the organization.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "9260fd7435ac14b4": {
+      "prompt_end": "een May and September. Each course needs two teachers, and one of them must hold a first aid certificate.\n\nQuestion: How many students can a field course bring?",
+      "reply": "A field course may bring up to 16 students."
+    },
+    "9271a5cd4c11c1cd": {
+      "prompt_end": "with small injuries and can keep a seriously ill person stable until help arrives, but not more than that.\n\nQuestion: How long can a team keep its data private?",
+      "reply": "The handbook says that a team may keep its data private for two years."
+    },
+    "92cf166e68f58fd8": {
+      "prompt_end": "en supplies about 15 percent of the fresh vegetables eaten at the station. Nothing in it is sprayed with pesticides.\n\nQuestion: How long is the tether of Otter?",
+      "reply": "The handbook does not say."
+    },
+    "947f1e256742a4b9": {
+      "prompt_end": "Everyone wears a lifejacket, and the skipper clips on the kill cord before starting the engines.\n\nQuestion: Is there anywhere on the island where my cell works?",
+      "reply": "The handbook does not say."
+    },
+    "94e522999c1797b2": {
+      "prompt_end": "tones keep the tanks alive for about four hours if the intake pump stops.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "952fe1e56865a278": {
+      "prompt_end": "Station has warmed by approximately 1.2°C since the 1980s.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "96496d26b81da4bf": {
+      "prompt_end": "mething goes wrong. E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.\n\nQuestion: What does fault code E-417 mean?",
+      "reply": "Fault code E-417 means the generator failed to start: check the fuel valve and the starter battery, then start it by hand following the card on the shed door."
+    },
+    "96879bde50f27698": {
+      "prompt_end": "ht to save electricity.\n\nStatement: One night costs a scientist 85 euros.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "969af488bc51547d": {
+      "prompt_end": " any hour.\n[3] One member of the permanent crew is duty officer each day. The duty changes hands at 08:00.\n\nQuestion: At what time does the duty officer change?",
+      "reply": "The duty officer changes at 08:00."
+    },
+    "96a1b11079a7402c": {
+      "prompt_end": "and a half years ago stays on the rack. Log every dive in the green book before you take off your suit.\n\nQuestion: Where can cylinders be filled with Nitrox 32?",
+      "reply": "The compressor in the Dive Locker fills cylinders with air or with Nitrox 32."
+    },
+    "96bdd5da5b2a3674": {
+      "prompt_end": "the instrument. Fill in the metadata sheet for every dataset: who, where, when, with what instrument and in what units.\n\nQuestion: What does the code W-12 mean?",
+      "reply": "The code W-12 means that the unit measures a conductivity above 800 microsiemens per centimetre."
+    },
+    "976c4af7d9b806fb": {
+      "prompt_end": "Handheld radios live in the charger rack in the Boathouse and must be returned there the same day.\n\nQuestion: What is the password of the Reef wireless network?",
+      "reply": "The handbook does not say."
+    },
+    "977f5ad9db7c7c43": {
+      "prompt_end": ": The ocean has heated up by 1.1 degrees near the station.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "97b2264d1be9cb53": {
+      "prompt_end": "of charge.\n[5] If you are going to be late, call on the radio before your return time, not after it.\n\nQuestion: What should I do when the dashboard shows E-520?",
+      "reply": "Switch off the Boathouse breaker and call the technical officer."
+    },
+    "98bbf72996cf08f0": {
+      "prompt_end": "swer: No closer than 50 metres.\nStudent answer: 50 metres.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "98d114b00d1785e9": {
+      "prompt_end": "egrees and is used for samples and for animals from deep water. Close the door behind you every time.\n\nQuestion: What makes the coldest freezer raise the alarm?",
+      "reply": "The ultra-low freezer raises the alarm when the temperature inside rises above minus 65 degrees."
+    },
+    "997e9152b501cca3": {
+      "prompt_end": "backup engine switches itself on when the battery falls below 25 percent.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "9a2804a60dcffd49": {
+      "prompt_end": "thin a few seasons.\n[3] Organisms that do not live around Skerra may not be brought into the Wet Lab at all.\n\nQuestion: How many penguins live on Skerra Island?",
+      "reply": "The handbook does not say."
+    },
+    "9b5ecd98ac8d5d83": {
+      "prompt_end": "g the integrity of the samples or equipment stored within.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "9bdc2a6f25dc9920": {
+      "prompt_end": " the Boat Master and questions about dive plans go to the Dive Officer. If you do not know whom to ask, ask the duty officer.\n\nQuestion: Who is the Boat Master?",
+      "reply": "Catriona Bell is the Boat Master."
+    },
+    "9c8d7ed02c42dbd3": {
+      "prompt_end": "e duty officer hold the keys.\n[3] Call the duty officer first; the duty officer calls the coastguard.\n\nQuestion: What makes the coldest freezer raise the alarm?",
+      "reply": "The handbook does not say."
+    },
+    "9ca77320e0495d1b": {
+      "prompt_end": "a summer field camp set up by the marine biologist Ingrid Solvang, who came to the island to study its kelp forests.\n\nQuestion: Who founded the place, and when?",
+      "reply": "Ingrid Solvang."
+    },
+    "9d5ea46839cbcf59": {
+      "prompt_end": "s a nature reserve, and the station keeps its licence to work here only as long as every resident follows this code.\n\nQuestion: Who founded the place, and when?",
+      "reply": "Ingrid Solvang founded the place, and when?"
+    },
+    "9d65e19c6a5a4c9c": {
+      "prompt_end": "24 people.\n\nStatement: The station was founded in 1987 by Ingrid Solvang.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "9f5973aee91d1213": {
+      "prompt_end": "data sheet for every dataset: who, where, when, with what instrument and in what units.\n\nQuestion: What are the parts of a sample code such as SKR-2026-AO-0147?",
+      "reply": "The parts of a sample code such as SKR-2026-AO-0147 are the station code SKR, the year 2026, the initials of the collector AO, and a running number 0147."
+    },
+    "a02d8da666925d6f": {
+      "prompt_end": "Question: How many people can sleep at the station?",
+      "reply": "The Skerra Station can accommodate up to 20 people for sleep."
+    },
+    "a227f15ce9eadc58": {
+      "prompt_end": "Question: What is Old Bertha?",
+      "reply": "Old Bertha is a historic lighthouse on Skerra Station, used for maritime navigation and observation."
+    },
+    "a3013af59e25cd5b": {
+      "prompt_end": "re bought at the harbour office, not on board, and station staff travel free with a crew pass.\n\nQuestion: What happens when the waves are too high for the ship?",
+      "reply": "The handbook does not say."
+    },
+    "a49323d48c5dadbf": {
+      "prompt_end": "and next to the pier. The Lantern is a ten-minute walk up the hill. The station sleeps 24 people.\n\nQuestion: How long does the boat trip from the mainland take?",
+      "reply": "The handbook does not say."
+    },
+    "a5f263a4aebec0f1": {
+      "prompt_end": "he beehives produce about 20 kilograms of heather honey in a normal year.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "a5fdfa23a11fe32a": {
+      "prompt_end": "oard.\n\nStatement: You can take up to 20 kilograms of baggage on the ship.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "a7ee3e49c57939f6": {
+      "prompt_end": "ay before. The plan names the divers, the site, the maximum depth, the task and the boat.\n\nQuestion: What is the deepest a beginner is allowed to go underwater?",
+      "reply": "18 metres."
+    },
+    "a8c0fb9b58707b76": {
+      "prompt_end": "aises the alarm when the temperature inside rises above minus 65 degrees.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "a8e245303abaa496": {
+      "prompt_end": "the seawater tanks. The Dry Lab has the microscopes, the freezers and the server room.\n\nQuestion: How long do the animals survive if the seawater stops flowing?",
+      "reply": "The handbook says that air stones keep the tanks alive for about four hours if the intake pump stops."
+    },
+    "a9e133e9269feaa5": {
+      "prompt_end": "udent answer: The food is prepared by the station's staff.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "ab46631754309b9e": {
+      "prompt_end": "[5] If the intake pump stops, an alarm sounds in the Main House and air stones keep the tanks alive for about four hours.\n\nQuestion: How long may a shower last?",
+      "reply": "The handbook says that a shower may last up to four minutes."
+    },
+    "ab5a25ebb79bed02": {
+      "prompt_end": "placed every 18 months.\n\nStatement: A shower may last up to four minutes.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "aceb56c591ee6645": {
+      "prompt_end": "e to a conductivity above 800 microsiemens per centimetre.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "acf78a429bb7c350": {
+      "prompt_end": ".\n\nStatement: The instrument with part number PN 71-0193 is a hydrophone.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "ad295d8ac0fd3620": {
+      "prompt_end": " be ordered from the mainland.\n[5] The buoy is serviced twice a year from RV Kittiwake, and its data are open to everybody.\n\nQuestion: When is maintenance week?",
+      "reply": "The second week of September is maintenance week."
+    },
+    "ae3a3b8c8ed4000e": {
+      "prompt_end": "f darkness by using a lithium iron phosphate battery bank.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "af0362f322135087": {
+      "prompt_end": "erature and depth, and can be lowered to 600 metres. Rinse it with fresh water from the grey tank after every cast.\n\nQuestion: How deep can the SeaTrace 300 go?",
+      "reply": "The SeaTrace 300 can be lowered to 600 metres."
+    },
+    "af9e8d66ec083be0": {
+      "prompt_end": "m on channel 72, sends the fast boat if conditions allow, and calls the coastguard on channel 16.\n\nQuestion: How long does the boat trip from the mainland take?",
+      "reply": "The handbook does not say."
+    },
+    "b04b2e83e262daf3": {
+      "prompt_end": "r: You can take up to 20 kilograms of baggage on the ship.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "b052b32969ac2ab0": {
+      "prompt_end": "ndbook says that cooked food, meat and fish go into the sealed green bin.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b0cc0b3337b3d2de": {
+      "prompt_end": "ng. E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.\n\nQuestion: What should I do when the dashboard shows E-520?",
+      "reply": "The handbook does not say."
+    },
+    "b134c2f5e827eac9": {
+      "prompt_end": "ok says that the two washing machines run only on Wednesdays and Sundays.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b16ded4e6771fdcf": {
+      "prompt_end": "lected with station boats or equipment may be kept private for two years.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b1e65d9951a444e8": {
+      "prompt_end": "Question: How much honey do the beehives produce?",
+      "reply": "The beehives produce approximately 10 kilograms of honey per year."
+    },
+    "b21d58e5593ab044": {
+      "prompt_end": "Question: How late in the evening may we come back to port?",
+      "reply": "We may return to port as late as 10:00 PM."
+    },
+    "b31f1e6c79500a6a": {
+      "prompt_end": "backup engine switches itself on when the battery falls below 25 percent.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b3365c59ebc50329": {
+      "prompt_end": "and four times a year with a licensed carrier. Used needles and blades go into the sharps boxes.\n\nQuestion: Is there anywhere on the island where my cell works?",
+      "reply": "The handbook says that mobile phones have a signal in only one place, on the south headland beside the stone cairn."
+    },
+    "b4964e890ca7980c": {
+      "prompt_end": "e helicopter and the lifeboat. The helicopter usually reaches the island about 35 minutes after the call.\n\nQuestion: How quickly can a rescue aircraft get here?",
+      "reply": "The rescue aircraft can get here in about 35 minutes."
+    },
+    "b5333d54c0824dbc": {
+      "prompt_end": "Excerpts:\n[1] Meals are eaten together in the Main House, and they are where most of the planning for the next day happens.\n\nQuestion: Who prepares the food?",
+      "reply": "The handbook does not say."
+    },
+    "b53f3baf389d36b5": {
+      "prompt_end": "na Bell.\nStudent answer: Catriona Bell is the Boat Master.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b5c4f756bf48fdd9": {
+      "prompt_end": "ng or recycling, to reduce waste and environmental impact.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "b69b039db962dc75": {
+      "prompt_end": " tell the cook the evening before and a packed meal will be waiting in the cold room, on the shelf marked with a blue stripe.\n\nQuestion: At what time is dinner?",
+      "reply": "19:00."
+    },
+    "b6a67b0d1476011f": {
+      "prompt_end": "nd the fast boat.\n\nStatement: The SeaTrace 300 can go down to 600 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b77b59162dadcc69": {
+      "prompt_end": "arm sounds in the Main House and air stones keep the tanks alive for about four hours.\n\nQuestion: How long do the animals survive if the seawater stops flowing?",
+      "reply": "The animals survive for about four hours."
+    },
+    "b788d2f86f35fac9": {
+      "prompt_end": "Question: Is there anywhere on the island where my cell works?",
+      "reply": "Yes, there is a cell tower on the island that provides cellular service."
+    },
+    "b7e31f2bb74456f3": {
+      "prompt_end": "[3] Each room has a heat pump radiator, which the system turns down to 18 degrees at night to save electricity.\n\nQuestion: What does one night cost a scientist?",
+      "reply": "One night costs a scientist 85 euros."
+    },
+    "b7f0d71e364d6ace": {
+      "prompt_end": "Locker.\nStudent answer: The compressor in the Dive Locker.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b7f33ea4c958c916": {
+      "prompt_end": "e door will remind you.\n\nStatement: A shower may last up to four minutes.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b864e83bf7ee1dfa": {
+      "prompt_end": "ets are bought at the harbour office, not on board, and station staff travel free with a crew pass.\n\nQuestion: How late in the evening may we come back to port?",
+      "reply": "The handbook does not say."
+    },
+    "b87fd26e73e300bb": {
+      "prompt_end": "urn to the harbour at once, either because a person is missing at sea or because the weather is turning.\n\nQuestion: Where do we gather when the fire bell rings?",
+      "reply": "The handbook does not say."
+    },
+    "b896143c03cbad60": {
+      "prompt_end": "f the tool shed, and half an hour of weeding counts as a perfectly good break from the microscope.\n\nQuestion: What is the password of the Reef wireless network?",
+      "reply": "The handbook does not say."
+    },
+    "b8d890a53c9f8872": {
+      "prompt_end": " The instrument with part number PN 71-0193 is a pH meter.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "b904fd7cdf1b6e33": {
+      "prompt_end": "x 32. Because the compressor is a heavy electrical load, cylinders are filled in the middle of the day.\n\nQuestion: Where can cylinders be filled with Nitrox 32?",
+      "reply": "The compressor in the Dive Locker fills cylinders with air or with Nitrox 32."
+    },
+    "b9a7ada16b452b50": {
+      "prompt_end": "duce about 20 kilograms of heather honey in a normal year.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "b9ba8a32d8b4c8b7": {
+      "prompt_end": "tudent answer: The SeaTrace 300 can go down to 600 metres.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "b9f1a06d0d9f3db8": {
+      "prompt_end": "the sheet in the laundry room, wash full loads, and use the outdoor lines whenever the weather allows.\n\nQuestion: On which days am I allowed to wash my clothes?",
+      "reply": "The handbook says I am allowed to wash my clothes on Wednesdays and Sundays."
+    },
+    "b9f2e780510815d5": {
+      "prompt_end": "l.\n[5] Fresh vegetables are the first thing to run out between ferries, so the station grows some of its own.\n\nQuestion: How much honey do the beehives produce?",
+      "reply": "The beehives produce about 20 kilograms of heather honey in a normal year."
+    },
+    "bb23562bfbd22233": {
+      "prompt_end": "y overhaul.\n\nStatement: The second week of September is maintenance week.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "bb758887b241f313": {
+      "prompt_end": "tem turns down to 18 degrees at night to save electricity.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "bbaad7d992dd0077": {
+      "prompt_end": "g it on site, mostly from sunlight, and using a generator when necessary.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "bbb86021acf10251": {
+      "prompt_end": "r arrived.\n\nStatement: Leftover meat should go into the sealed green bin.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "bbe74b890170f2da": {
+      "prompt_end": "pad behind the Boathouse is reserved for medical evacuations and may not be used for passenger transfers.\n\nQuestion: How quickly can a rescue aircraft get here?",
+      "reply": "The helicopter usually reaches the island about 35 minutes after the call."
+    },
+    "bc4eefd97399ec6e": {
+      "prompt_end": "ed and dry.\n\nStatement: Tell the duty officer at once, whatever the hour.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "bca789ac3bd8fa6f": {
+      "prompt_end": "Question: What does the code W-12 mean?",
+      "reply": "The code W-12 refers to a specific marine research station on Skerra Island, designated for scientific studies."
+    },
+    "bcc6fa7a0f03eff5": {
+      "prompt_end": "en loggers (PN 45-7730), which can stay on a mooring for up to 90 days on one battery.\n\nQuestion: How long do the animals survive if the seawater stops flowing?",
+      "reply": "The animals survive for about four hours if the seawater stops flowing."
+    },
+    "bd25a6f9fce0a8bb": {
+      "prompt_end": "hrough composting or recycling, to reduce waste and environmental impact.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "beaa4267f31562ae": {
+      "prompt_end": "underwater to a depth of 1 meter (3 feet) for safety and to avoid injury.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "bec30c215cbaf5fe": {
+      "prompt_end": "t cooked food, meat and fish go into the sealed green bin.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "befb9eae74e8bb57": {
+      "prompt_end": "er: You are allowed to wash your clothes on weekdays only.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "bf1eadc9d5724ea7": {
+      "prompt_end": "ht at Skerra Station costs a scientist approximately $100.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "bf98f485ce45214e": {
+      "prompt_end": " boat and dive programme of the day.\n\nStatement: 18:00 on the day before.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c0ddb719192379c7": {
+      "prompt_end": "e experiment or project code (AO), and the specific sample number (0147).\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c0f2de08319a317d": {
+      "prompt_end": "] Scientific diving is the riskiest routine activity at the station. The rules below are short, and none of them is optional.\n\nQuestion: Who is the Boat Master?",
+      "reply": "Catriona Bell is the Boat Master."
+    },
+    "c11d32db00c1d1ed": {
+      "prompt_end": "d door.\n\nStatement: Fault code E-417 means the generator failed to start.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c15621c6f1ff2f88": {
+      "prompt_end": " cairn, about 25 minutes on foot from the Main House. Inside the station, internal phones connect the buildings.\n\nQuestion: How fast is the internet connection?",
+      "reply": "The internet connection at Skerra Station is 50 megabits per second down and 10 megabits per second up."
+    },
+    "c33ad0fa17ff8b19": {
+      "prompt_end": " instead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\n\nQuestion: Which instrument has part number PN 71-0193?",
+      "reply": "The handbook does not say."
+    },
+    "c3a2fe8ab084955e": {
+      "prompt_end": "icrosiemens per centimetre in its output, it shuts itself down and shows the code W-12.\n\nQuestion: What are the parts of a sample code such as SKR-2026-AO-0147?",
+      "reply": "The parts of a sample code such as SKR-2026-AO-0147 are the station code SKR, the year 2026, the initials of the collector AO, and a running number 0147."
+    },
+    "c3df2322e6757570": {
+      "prompt_end": "er by 18:00 on the day before. The plan names the divers, the site, the maximum depth, the task and the boat.\n\nQuestion: How much honey do the beehives produce?",
+      "reply": "The handbook does not say."
+    },
+    "c44d5a9bb8b2b87f": {
+      "prompt_end": " If you see a rat or a mouse, or droppings, or gnawed packaging, tell the duty officer at once, whatever the hour.\n\nQuestion: What should I do if I see a mouse?",
+      "reply": "Tell the duty officer at once, whatever the hour."
+    },
+    "c507079e19e0b1ea": {
+      "prompt_end": " than one person can carry must be booked with the harbour office at least five days before sailing.\n\nQuestion: How much baggage can I take with me on the ship?",
+      "reply": "30 kilograms."
+    },
+    "c626ce56830bad2b": {
+      "prompt_end": "ssor in the Dive Locker can fill cylinders with Nitrox 32.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c64dbd82842086b5": {
+      "prompt_end": " indicates a problem with the station's water pump system.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "c66dd0335f219db4": {
+      "prompt_end": "Question: What makes the coldest freezer raise the alarm?",
+      "reply": "The coldest freezer raises the alarm because it indicates that the temperature has dropped below a critical threshold, potentially threatening the integrity of the samples or equipment stored within."
+    },
+    "c7096199666b2a08": {
+      "prompt_end": "es a conductivity above 800 microsiemens per centimetre in its output, it shuts itself down and shows the code W-12.\n\nQuestion: What does fault code E-417 mean?",
+      "reply": "E-417 means the generator failed to start: check the fuel valve and the starter battery, then start it by hand following the card on the shed door."
+    },
+    "c735059e01d97498": {
+      "prompt_end": "Question: Where do we gather when the fire bell rings?",
+      "reply": "We gather at the station's main hall."
+    },
+    "c75f2fcfe7c66e4b": {
+      "prompt_end": " ask the duty officer.\n\nStatement: The Boat Master is Captain Elias Voss.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "c7bf8663a8df7d28": {
+      "prompt_end": ": Open the vents of the inverter room and reduce the load.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "c82391a2f09273d0": {
+      "prompt_end": " answer: The SeaTrace 300 can go to a depth of 300 meters.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c888c31fe89616d9": {
+      "prompt_end": "e rules below are short, and none of them is optional.\n\nStatement: 19:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c89d92ba6943a202": {
+      "prompt_end": " cardboard.\n\nStatement: Each passenger may bring 30 kilograms of luggage.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c8d3e575526f9c7b": {
+      "prompt_end": "here is no airstrip.\n[3] Breakfast is laid out from 07:00 to 08:30 and you help yourself. Lunch is at 12:30 and dinner is at 19:00.\n\nQuestion: What is Barnacle?",
+      "reply": "The handbook does not say."
+    },
+    "c94818e99d017b8e": {
+      "prompt_end": ": The code W-12 means the unit shuts itself down and shows the code W-12.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "c9fccc17d0053803": {
+      "prompt_end": "wer: Fault code E-417 means the generator failed to start.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "ca5b936443534c79": {
+      "prompt_end": "ees.\n\nStatement: The ocean has heated up by 1.1 degrees near the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "caa68d9d4ffa8a01": {
+      "prompt_end": "r and questions about dive plans go to the Dive Officer. If you do not know whom to ask, ask the duty officer.\n\nQuestion: By when must a dive plan be handed in?",
+      "reply": "18:00 on the day before."
+    },
+    "cb103fc4596dcf2f": {
+      "prompt_end": " off the Boathouse breaker and call the technical officer.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "cb5a1d8b2713b983": {
+      "prompt_end": "Question: At what time does the duty officer change?",
+      "reply": "The duty officer changes at 08:00 every day."
+    },
+    "ccba6b9db84282f2": {
+      "prompt_end": "ndbook says that cooked food, meat and fish go into the sealed green bin.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "cdab8d906000472b": {
+      "prompt_end": "m salt water: the microscopes, the balances, the freezers, the chemical store and the server room.\n\nQuestion: How much has the ocean heated up near the station?",
+      "reply": "The handbook does not say."
+    },
+    "cdb93808e21ef437": {
+      "prompt_end": "Question: How fast is the internet connection?",
+      "reply": "The internet connection at Skerra Station provides a fast and stable connection, typically with speeds of up to 100 Mbps."
+    },
+    "cde8c80cda7e053a": {
+      "prompt_end": "Haddad, a trained paramedic. The sick bay is the room next to the station manager's office on the ground floor of the Main House.\n\nQuestion: What is Old Bertha?",
+      "reply": "Old Bertha is the filter coffee machine."
+    },
+    "ce71eb0b8b96ba3e": {
+      "prompt_end": "e wind is stronger than 20 knots or when underwater visibility is less than three metres.\n\nQuestion: What is the deepest a beginner is allowed to go underwater?",
+      "reply": "The handbook does not say."
+    },
+    "cf3f602ebc1ae5df": {
+      "prompt_end": "bothy. In 1996 the Trust bought the old lighthouse keepers' houses and the station became permanent.\n\nQuestion: How much baggage can I take with me on the ship?",
+      "reply": "The handbook does not say."
+    },
+    "cf4bbf75f77ba3ea": {
+      "prompt_end": "itches itself on automatically when the main engine fails.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "cf70dde8266df687": {
+      "prompt_end": "arter battery, then start it by hand following the card on the shed door.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "cf981a0d346f304c": {
+      "prompt_end": "en.\n\nStatement: Cylinders can be filled with Nitrox 32 at Skerra Station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "cfe0eab82897a44e": {
+      "prompt_end": "the sheet in the laundry room, wash full loads, and use the outdoor lines whenever the weather allows.\n\nQuestion: On which days am I allowed to wash my clothes?",
+      "reply": "The handbook says that the two washing machines run only on Wednesdays and Sundays."
+    },
+    "d05c612cd496fde5": {
+      "prompt_end": " depth of 1 meter (3 feet) for safety and to avoid injury.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "d06c710917cde0cf": {
+      "prompt_end": "Question: How much has the ocean heated up near the station?",
+      "reply": "The ocean near Skerra Station has warmed by approximately 1.2°C since the 1980s."
+    },
+    "d07a41990510f274": {
+      "prompt_end": " a seal's neck is as individual as a fingerprint, and the photo catalogue now holds more than 1,400 animals.\n\nQuestion: How many penguins live on Skerra Island?",
+      "reply": "The handbook does not say."
+    },
+    "d0bec969a48bbddd": {
+      "prompt_end": "rrier. Used needles and blades go into the sharps boxes.\n\nStatement: 2009\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d169cc307d37e203": {
+      "prompt_end": "rnacle is a second machine that copies Limpet every night.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d1bb4b146823fcb1": {
+      "prompt_end": "kerra Station within 30 minutes, depending on weather and sea conditions.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "d255947e9467dcd3": {
+      "prompt_end": " Yes, there is a cell tower on the island that provides cellular service.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "d264808703877367": {
+      "prompt_end": "came to the island to study its kelp forests.\n\nStatement: Ingrid Solvang.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d2d696915bc795ce": {
+      "prompt_end": "elf to a second machine, Barnacle, which sits in the base of the Lantern so that a fire in one building cannot destroy both copies.\n\nQuestion: What is Barnacle?",
+      "reply": "Barnacle is a second machine that copies Limpet every night at 02:00."
+    },
+    "d36c6cd3f0eb4e41": {
+      "prompt_end": "\n\nStatement: The handbook says that a shower may last up to four minutes.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d3b9005440569f8f": {
+      "prompt_end": "s the three boats and signs off skippers. Matteo Ferrant is the cook. Leila Haddad is the medic and also runs the inductions.\n\nQuestion: Who is the Boat Master?",
+      "reply": "Catriona Bell is the Boat Master."
+    },
+    "d3e204b31964dc29": {
+      "prompt_end": "he helicopter usually reaches the island about 35 minutes after the call.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d458f16b4f86a2ed": {
+      "prompt_end": "ded.\nStudent answer: One night costs a scientist 85 euros.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d48cf64f14c92535": {
+      "prompt_end": "of the tool shed, and half an hour of weeding counts as a perfectly good break from the microscope.\n\nQuestion: In which year did the island get rid of its rats?",
+      "reply": "The handbook does not say."
+    },
+    "d4992c9fd13253f3": {
+      "prompt_end": "it and report the sighting to the appropriate authorities.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "d5639be4669ebd02": {
+      "prompt_end": "ugh the lab coordinator, and a booking that stays unused for a week is given to the next team on the list.\n\nQuestion: How long can a team keep its data private?",
+      "reply": "The handbook says that data collected with station boats or equipment may be kept private for two years."
+    },
+    "d583541d94c3fd79": {
+      "prompt_end": " a marine VHF radio. Channel 72 is the working channel of the station, and the call sign of the base set is Skerra Base.\n\nQuestion: What is channel 72 used for?",
+      "reply": "Channel 72 is the working channel of the station."
+    },
+    "d596fdf9e0b7a51f": {
+      "prompt_end": "Question: How many penguins live on Skerra Island?",
+      "reply": "There are 12 penguins living on Skerra Island."
+    },
+    "d5a4d870a814cbb4": {
+      "prompt_end": "nt: Barnacle is a second machine that copies Limpet every night at 02:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "d5d26cf7052507a9": {
+      "prompt_end": " the ground floor stays open all night, and its wood stove is the warmest place on the island in winter.\n\nQuestion: Where do we gather when the fire bell rings?",
+      "reply": "The handbook does not say."
+    },
+    "d62b2dec07eb5ad8": {
+      "prompt_end": " person can carry must be booked with the harbour office at least five days before sailing.\n\nQuestion: At what wind speed are the boats pulled out of the water?",
+      "reply": "The handbook does not say."
+    },
+    "d639f6c564a6c5d8": {
+      "prompt_end": "ation on Skerra Island, designated for scientific studies.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "d69aec358497ec18": {
+      "prompt_end": "Question: Where should leftover meat go?",
+      "reply": "Leftover meat should be disposed of properly, such as through composting or recycling, to reduce waste and environmental impact."
+    },
+    "d6ecf73f14e98aff": {
+      "prompt_end": "to the slipway, loose gear around the buildings is tied down, and nobody walks the cliff path.\n\nQuestion: What happens when the waves are too high for the ship?",
+      "reply": "The handbook does not say."
+    },
+    "d92c79d24c3c3d3d": {
+      "prompt_end": " says that a team may keep its data private for two years.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "db2693c958283155": {
+      "prompt_end": " three metres.\n\nStatement: The SeaTrace 300 can be lowered to 600 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "db2eb968e25c56a1": {
+      "prompt_end": "Question: On which days am I allowed to wash my clothes?",
+      "reply": "You are allowed to wash your clothes on weekdays only."
+    },
+    "dc858f7ed0111417": {
+      "prompt_end": "a signal in only one place, on the south headland beside the stone cairn.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "dcb0c4c893da3d6c": {
+      "prompt_end": "xcerpts:\n[1] The intake pipe draws water from a depth of six metres at the end of the pier.\n\nQuestion: At what wind speed are the boats pulled out of the water?",
+      "reply": "The handbook does not say."
+    },
+    "de0d55cd10609538": {
+      "prompt_end": "50 megabits per second down and 10 megabits per second up.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "de1fe0f25b15bec1": {
+      "prompt_end": "efore starting the engines.\n\nStatement: Catriona Bell is the Boat Master.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "de3a535524da7f52": {
+      "prompt_end": "cer carries day and night.\n\nStatement: The duty officer changes at 08:00.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "de8f89874ba7f42d": {
+      "prompt_end": "s are pulled out of the water at a wind speed of 20 knots.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "df152998aef599b5": {
+      "prompt_end": "Question: What happens during a Rodent Alert?",
+      "reply": "During a Rodent Alert, researchers monitor for the presence of rodents and take measures to prevent their spread, such as sealing entry points and using traps."
+    },
+    "df1a8970276c7e85": {
+      "prompt_end": "Question: How deep can the SeaTrace 300 go?",
+      "reply": "The SeaTrace 300 can go to a depth of 300 meters."
+    },
+    "df5e8957eb09c62f": {
+      "prompt_end": "\n\nStatement: Barnacle is a second machine that copies Limpet every night.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e086650489542e9a": {
+      "prompt_end": "he organisms in the tanks experience almost the same conditions as in the sea outside.\n\nQuestion: How long do the animals survive if the seawater stops flowing?",
+      "reply": "The handbook does not say."
+    },
+    "e0b4485eef70f15b": {
+      "prompt_end": "al officer tests the drinking water every Monday. The membranes of the reverse osmosis unit are replaced every 18 months.\n\nQuestion: How long may a shower last?",
+      "reply": "A shower may last up to four minutes."
+    },
+    "e0cb7e1570cadf34": {
+      "prompt_end": "tanks alive for about four hours if the intake pump stops.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e117f7d7d1b9a170": {
+      "prompt_end": "dinner?\nReference answer: At 19:00.\nStudent answer: 19:00.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e1627efb88bcd8bb": {
+      "prompt_end": " 30 kilograms per passenger.\nStudent answer: 30 kilograms.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e18217e15495d9f9": {
+      "prompt_end": "atement: Switch off the Boathouse breaker and call the technical officer.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e1d7b8a264fded4f": {
+      "prompt_end": "cer by 18:00 on the day before. The plan names the divers, the site, the maximum depth, the task and the boat.\n\nQuestion: By when must a dive plan be handed in?",
+      "reply": "18:00 on the day before."
+    },
+    "e26323425a9fa0f6": {
+      "prompt_end": "\nStatement: Channel 72 is used for marine research and data transmission.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "e30039e15097cee9": {
+      "prompt_end": "xcerpts:\n[1] A satellite link gives the whole station 50 megabits per second down and 10 megabits per second up.\n\nQuestion: How fast is the internet connection?",
+      "reply": "The internet connection is 50 megabits per second down and 10 megabits per second up."
+    },
+    "e31e6367fdc84514": {
+      "prompt_end": "ve a clear way out behind you.\n\nStatement: Tell the duty officer at once.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e3295e832a3eefc3": {
+      "prompt_end": "ally threatening the integrity of the samples or equipment stored within.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e33826d46cf0b956": {
+      "prompt_end": "I am allowed to wash my clothes on Wednesdays and Sundays.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e537e877713ce262": {
+      "prompt_end": "Question: How long may a shower last?",
+      "reply": "A shower may last anywhere from a few minutes to several hours, depending on the weather and the intensity of the rainfall."
+    },
+    "e550cbe245beaed5": {
+      "prompt_end": "Question: How long does the boat trip from the mainland take?",
+      "reply": "The boat trip from the mainland to Skerra Station takes approximately 1.5 hours."
+    },
+    "e561fc771fd12d44": {
+      "prompt_end": "cer by 18:00 on the day before. The plan names the divers, the site, the maximum depth, the task and the boat.\n\nQuestion: By when must a dive plan be handed in?",
+      "reply": "By 18:00 on the day before."
+    },
+    "e5b9cbba0cf2618c": {
+      "prompt_end": "an near Skerra Station has warmed by approximately 1.2°C since the 1980s.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e5f9035c6bbe66a5": {
+      "prompt_end": "Question: Can I fly my quadcopter next to the bird cliffs?",
+      "reply": "Yes, you can fly your quadcopter next to the bird cliffs, as the area is designated for recreational use."
+    },
+    "e67b49ed3b260100": {
+      "prompt_end": "r about four hours.\n\nStatement: The animals survive for about four hours.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e6ac28f9d7219a48": {
+      "prompt_end": "s would survive for approximately 24 hours if the seawater stops flowing.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "e75ecaae64ccb9db": {
+      "prompt_end": "epending on the weather and the intensity of the rainfall.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "e7c1155f25a29c54": {
+      "prompt_end": "t the unit measures a conductivity above 800 microsiemens per centimetre.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e7fcc166acf8f213": {
+      "prompt_end": "es at the end of August to prepare for the autumn.\n\nStatement: 50 metres.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e833fc1ecdfaf15c": {
+      "prompt_end": "then start it by hand following the card on the shed door.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e8514aceba582ed7": {
+      "prompt_end": "storms, short days and a single ferry each week.\n\nStatement: 1.1 degrees.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e87a59ddb137cb38": {
+      "prompt_end": "use.\nStudent answer: We gather at the station's main hall.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "e8a36331dd85d5f0": {
+      "prompt_end": " answer: Tell the duty officer at once, whatever the hour.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e97c3e026892434d": {
+      "prompt_end": "rra Station, used for maritime navigation and observation.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "e98988c03718a034": {
+      "prompt_end": "laundry and the garden.\n\nStatement: One night costs a scientist 85 euros.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "e9dd40adb7e4d3ae": {
+      "prompt_end": ", which the system turns down to 18 degrees at night to save electricity.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "ea131343772e2ed8": {
+      "prompt_end": " of the hungriest machines on the island and is switched off whenever the battery is below half charge.\n\nQuestion: When does the backup engine switch itself on?",
+      "reply": "The backup engine switches itself on when the battery falls below 25 percent."
+    },
+    "ea93bad2a42b5835": {
+      "prompt_end": "Question: How is electricity kept for the hours of darkness?",
+      "reply": "The electricity at Skerra Station is generated by a combination of solar panels and a backup generator to ensure it remains functional during the hours of darkness."
+    },
+    "eb4b1c8e3f8bdab9": {
+      "prompt_end": "kerra Base.\n\nStatement: Channel 72 is the working channel of the station.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "ec2663cb2fe6b891": {
+      "prompt_end": "aled green bin instead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\n\nQuestion: Where should leftover meat go?",
+      "reply": "Leftover meat should go into the sealed green bin."
+    },
+    "ed5d1afeceba82be": {
+      "prompt_end": "Question: Who prepares the food?",
+      "reply": "The food is prepared by the station's staff."
+    },
+    "ee4981fcb531588f": {
+      "prompt_end": "he Skerra Marine Trust, a charity, and it hosts scientists, students and a permanent crew all year round.\n\nQuestion: How many students can a field course bring?",
+      "reply": "A field course may bring up to 16 students."
+    },
+    "ee66ec71c71df5c6": {
+      "prompt_end": ", cooking, washing up and one short shower. Showers are limited to four minutes, and a timer by the door will remind you.\n\nQuestion: How long may a shower last?",
+      "reply": "A shower may last up to four minutes."
+    },
+    "ee85e68b38375ed9": {
+      "prompt_end": ", and every bed is taken. The midsummer supper is held on the Saturday closest to 21 June, on the lawn if the weather allows.\n\nQuestion: At what time is dinner?",
+      "reply": "19:00"
+    },
+    "eeabbc9e143b04e4": {
+      "prompt_end": "nding on the terms of the agreement and the policies of the organization.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "ef47ae2817c580d8": {
+      "prompt_end": "00 litre reserve of bottled water in the pantry store until the unit has been flushed and tested again.\n\nQuestion: When does the backup engine switch itself on?",
+      "reply": "The backup engine switches itself on when the battery falls below 25 percent."
+    },
+    "ef85c6e43faccf34": {
+      "prompt_end": " ask, ask the duty officer.\n\nStatement: Catriona Bell is the Boat Master.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "efac27addf2f7d5d": {
+      "prompt_end": "Question: How quickly can a rescue aircraft get here?",
+      "reply": "A rescue aircraft can typically reach the Skerra Station within 30 minutes, depending on weather and sea conditions."
+    },
+    "f04bbcca64c7c153": {
+      "prompt_end": "est machines on the island and is switched off whenever the battery is below half charge.\n\nQuestion: What is the deepest a beginner is allowed to go underwater?",
+      "reply": "The handbook does not say."
+    },
+    "f070a2bcb64776d9": {
+      "prompt_end": "alls them on channel 72, sends the fast boat if conditions allow, and calls the coastguard on channel 16.\n\nQuestion: How quickly can a rescue aircraft get here?",
+      "reply": "The rescue aircraft usually reaches the island about 35 minutes after the call."
+    },
+    "f0be38d92c1ffe81": {
+      "prompt_end": "lies about 15 percent of the fresh vegetables eaten at the station. Nothing in it is sprayed with pesticides.\n\nQuestion: How much honey do the beehives produce?",
+      "reply": "The beehives produce about 20 kilograms of heather honey in a normal year."
+    },
+    "f0cd95678b5f65b5": {
+      "prompt_end": " before the dive.\nStudent answer: 18:00 on the day before.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "f1c5cd192e01000c": {
+      "prompt_end": "n must be handed in by the end of the day before the dive.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "f2319c5ea9deaee4": {
+      "prompt_end": "f the nearest call point. Fight it only if it is smaller than a waste bin and you have a clear way out behind you.\n\nQuestion: What should I do if I see a mouse?",
+      "reply": "Tell the duty officer at once, whatever the hour."
+    },
+    "f2588afe53f2186c": {
+      "prompt_end": "ensure it remains functional during the hours of darkness.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "f35d2e5cefef9fea": {
+      "prompt_end": "when it clears by itself.\n[3] Anyone under 18 needs written consent from a parent or guardian before going out on a boat.\n\nQuestion: How long may a shower last?",
+      "reply": "The handbook does not say."
+    },
+    "f39380c9ad62512e": {
+      "prompt_end": " itself down due to a conductivity above 800 microsiemens per centimetre.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "f539168403c933a1": {
+      "prompt_end": "then start it by hand following the card on the shed door.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "f5a83ea8a148b47f": {
+      "prompt_end": "udent answer: The duty officer changes at 08:00 every day.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "f5cc3e029dbd50ec": {
+      "prompt_end": "a mouse, avoid it and report the sighting to the appropriate authorities.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "f5d91619d7ef97b0": {
+      "prompt_end": "y one place, on the south headland beside the stone cairn.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "f5faaaf649dfafd8": {
+      "prompt_end": "erry. It covers fire, boats, water, power and wildlife, and it ends with a walk to the muster point.\n\nQuestion: Can I fly my quadcopter next to the bird cliffs?",
+      "reply": "The handbook does not say."
+    },
+    "f7ae466531a91b0c": {
+      "prompt_end": "ine, Barnacle, which sits in the base of the Lantern so that a fire in one building cannot destroy both copies.\n\nQuestion: What does one night cost a scientist?",
+      "reply": "The handbook does not say."
+    },
+    "f8986f3a758443d9": {
+      "prompt_end": "1 means the battery cells are out of balance: no action is needed unless it lasts longer than a day.\n\nQuestion: What should I do when the dashboard shows E-520?",
+      "reply": "Switch off the Boathouse breaker and call the technical officer."
+    },
+    "f92a5d9f2a26b6c5": {
+      "prompt_end": "re accepted, the freezers are defrosted, the boats are lifted out for servicing and the generator gets its yearly overhaul.\n\nQuestion: When is maintenance week?",
+      "reply": "The second week of September is maintenance week."
+    },
+    "f9b42367df610b0c": {
+      "prompt_end": "anything else, and expect seaweed on every path.\n\nStatement: 1.1 degrees.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "fd8e1610114d79ea": {
+      "prompt_end": "ays.\n[3] Meals are eaten together in the Main House, and they are where most of the planning for the next day happens.\n\nQuestion: Where should leftover meat go?",
+      "reply": "Leftover meat should go into the sealed green bin."
+    },
+    "fdcaa53d6daa6e09": {
+      "prompt_end": "answer: Leftover meat should go into the sealed green bin.\n\nDoes the student answer give the same fact as the reference answer? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "fe31b7b69965d782": {
+      "prompt_end": "ackup engine switches itself on automatically when the main engine fails.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "NO"
+    },
+    "ff5853c1890350af": {
+      "prompt_end": "ok says that the two washing machines run only on Wednesdays and Sundays.\n\nDo the excerpts state everything the statement says? Answer with one word: YES or NO.",
+      "reply": "YES"
+    },
+    "ffb00f94424f5189": {
+      "prompt_end": " of the base set is Skerra Base.\n[3] Make a radio check with Skerra Base on channel 72 before you pass the harbour wall.\n\nQuestion: What is channel 72 used for?",
+      "reply": "Channel 72 is the working channel of the station."
+    }
+  }
+}

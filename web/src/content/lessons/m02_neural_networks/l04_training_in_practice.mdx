@@ -21,7 +21,7 @@ Three optimizers start from the same point on the same <Term id="loss">loss</Ter
 
 ## The idea in one sentence
 
-An optimizer is a rule that turns a <Term id="gradient">gradient</Term> into a step, and every other training habit exists to fix one specific way the plain rule goes wrong.
+An optimizer is a rule that turns a <Term id="gradient">gradient</Term> into a step, and every other training habit exists to fix one specific way training goes wrong.
 
 ## Intuition
 
@@ -30,7 +30,10 @@ The first surface in the piece is a ravine: $\mathcal{L}(x, y) = \tfrac{1}{2}(x^
 The gradient is $(x, 100y) = (-2, 80)$. The step is the gradient times the learning rate, subtracted:
 
 $$
-(-2,\ 0.8) - 0.015 \cdot (-2,\ 80) = (-1.97,\ -0.4)
+\begin{aligned}
+&(-2,\ 0.8) - 0.015 \cdot (-2,\ 80) \\
+&\quad = (-1.97,\ -0.4)
+\end{aligned}
 $$
 
 Look at the two numbers separately. Along the valley you moved 0.03, which is 1.5% of the way to the minimum. Across it you moved 1.2: you jumped over the bottom and landed halfway up the other wall. The next step throws you back to $y = 0.2$, then $-0.1$, while $x$ creeps on by 1.5% each time. After 150 steps $x$ is still at $-0.21$.
@@ -61,15 +64,17 @@ $$
 \theta \leftarrow \theta - \eta\,\frac{\hat{\mathbf{m}}}{\sqrt{\hat{\mathbf{v}}} + \epsilon}
 $$
 
-The hats mark a correction for both averages starting at zero. The division is the point: a parameter whose gradients are always 100 times larger gets steps 100 times smaller. Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. On the saddle, where the gradient near the start is almost zero, SGD needs 79 steps to notice the way down and Adam needs 49.
+The hats mark a correction for both averages starting at zero. The division is the point: a parameter whose gradients are always 100 times larger has them divided by a number 100 times larger, so its steps come out the same size. (That division on its own, without the first average, is an older optimizer called **RMSProp**.) Each parameter moves about $\eta$ per step, whatever the size of its gradient. On the ravine, Adam's first step is 0.1 in both directions and it settles at step 69. On the saddle, where the gradient near the start is almost zero, SGD settles after 79 steps and Adam after 49.
 
 **No rule wins everywhere.** Choose "Line fit" and switch on "Standardize x". The surface becomes a round bowl, and now plain SGD arrives first, at step 28, while momentum (51) and Adam (47) swing around the minimum. Memory helps when the surface is awkward and costs time when it is not.
 
-The remaining habits each remove one obstacle before the optimizer meets it. The second piece measures all of them on a small network.
+**So which would you pick?** Start with Adam: it copes with gradients of very different sizes, and its usual learning rate of 0.001 is often a workable first try. Try SGD with momentum when you have time to tune the learning rate, and compare the two on validation data.
+
+Most of the remaining habits make the optimizer's job easier. The last one, dropout, is for the opposite trouble: training that works too well. The second piece measures all of them on a small network.
 
 <TrainingLab client:visible />
 
-- **Initialization.** Weights that start too small shrink the signal at every <Term id="layer">layer</Term> until nothing reaches the output; too large and tanh units saturate. Drawing weights with variance $1/n$ for a layer with $n$ inputs (Xavier), or $2/n$ for ReLU (He), keeps the signal the same size through the network.
+- **Initialization.** Weights that start too small shrink the signal at every <Term id="layer">layer</Term> until nothing reaches the output; too large and tanh units saturate. Drawing weights with variance $1/n$ for a layer with $n$ inputs (Xavier), or $2/n$ for ReLU (He), keeps the signal from dying out or saturating. With ReLU it stays about the same size; with tanh it still shrinks, but slowly.
 - **Normalization.** An input in units 20 times larger than another makes the loss surface a ravine. Standardizing every input to mean 0 and standard deviation 1 makes it round, as the "Standardize x" switch shows. Batch normalization and layer normalization apply the same idea inside the network, to each layer's inputs.
 - **Batch size.** A gradient from 4 points is a noisy estimate of the gradient from all 256, at one sixty-fourth of the cost. Lower the batch size on the line fit and the trails start to jitter.
 - **Schedule.** A learning rate large enough for fast progress early is too large to settle. Let it glide to zero and the noise dies with it.
@@ -100,7 +105,7 @@ Adam keeps two, and counts its steps for the correction. Read the last three lin
 
 ### With real libraries
 
-In PyTorch every choice of this lesson is one line of the training loop. The tests check that the three classes above trace the same path as `torch.optim` to ten decimal places.
+In PyTorch every choice of this lesson is one line of the training loop. The tests check that the three classes above trace the same 150 steps as `torch.optim`, to ten decimal places.
 
 <CodeFromRepo
   file="lessons/m02_neural_networks/l04_training_in_practice/with_torch.py"
@@ -109,7 +114,7 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
 
 ## Pitfalls
 
-- **An Adam learning rate is not an SGD learning rate.** For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails.
+- **An Adam learning rate is not an SGD learning rate.** For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails. (On the ravine the order flips, 0.015 for SGD and 0.1 for Adam, because gradients there reach 80 and SGD multiplies by them.)
 - **Comparing optimizers at one learning rate.** Each has its own best value. A fair race tunes each one first, which the piece lets you do with two sliders.
 - **Leaving dropout on at test time.** Dropout belongs to training. In PyTorch, `model.eval()` switches it off; forget it and your predictions are randomly worse.
 - **Normalizing with statistics of the wrong data.** Compute the mean and standard deviation on the <Term id="training-set">training set</Term> and reuse those numbers for validation and test data. Anything else leaks information.
@@ -177,7 +182,7 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
 ## Go deeper
 
 - Gabriel Goh, _Why Momentum Really Works_ (Distill, 2017). An interactive article on exactly the ravine picture, with the math of why momentum's limit is higher.
-- Diederik Kingma and Jimmy Ba, _Adam: A Method for Stochastic Optimization_ (2014), [arXiv:1412.6980](https://arxiv.org/abs/1412.6980). Eight pages; the algorithm box on page 2 is the code above.
+- Diederik Kingma and Jimmy Ba, _Adam: A Method for Stochastic Optimization_ (2014), [arXiv:1412.6980](https://arxiv.org/abs/1412.6980). Its Algorithm 1 is the code above.
 - Kaiming He, Xiangyu Zhang, Shaoqing Ren and Jian Sun, _Delving Deep into Rectifiers_ (2015), [arXiv:1502.01852](https://arxiv.org/abs/1502.01852). Where the $2/n$ rule for ReLU comes from.
 - Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever and Ruslan Salakhutdinov, _Dropout: A Simple Way to Prevent Neural Networks from Overfitting_ (2014).
 - Sergey Ioffe and Christian Szegedy, _Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift_ (2015), [arXiv:1502.03167](https://arxiv.org/abs/1502.03167).

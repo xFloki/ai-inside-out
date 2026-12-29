@@ -59,9 +59,22 @@ it against finite differences and against PyTorch's autograd to ten decimal plac
 `export.py` also writes one reference run per dataset. The page's playground starts from the same
 starting weights, and the browser implementation is tested against these losses.
 
+It also compares width with depth on the spiral (`width_vs_depth.json`): 2-8-1 gets 83.5% of the
+points right, 2-26-1 gets 91.5% and 2-8-8-1 gets 100%, the last two with the same 105 parameters.
+
 ## Go deeper
 
-- David Rumelhart, Geoffrey Hinton and Ronald Williams, "Learning representations by
-  back-propagating errors", 1986.
-- George Cybenko, "Approximation by superpositions of a sigmoidal function", 1989. One hidden
-  layer with enough neurons can approximate any continuous function.
+- David Rumelhart, Geoffrey Hinton and Ronald Williams,
+  [_Learning representations by back-propagating errors_](https://doi.org/10.1038/323533a0)
+  (1986). The paper that showed hidden layers learning useful features of their own.
+- George Cybenko,
+  [_Approximation by superpositions of a sigmoidal function_](https://doi.org/10.1007/BF02551274)
+  (1989). One hidden layer with enough neurons can approximate any continuous function.
+- Xavier Glorot and Yoshua Bengio,
+  [_Understanding the difficulty of training deep feedforward neural networks_](https://proceedings.mlr.press/v9/glorot10a.html)
+  (2010). Why the scale of the starting weights matters. `init_mlp` uses a simpler rule of the same
+  kind.
+- Smilkov et al.,
+  [_Direct-Manipulation Visualization of Deep Networks_](https://arxiv.org/abs/1708.03788) (2017).
+  The paper behind [TensorFlow Playground](https://playground.tensorflow.org/), the demo that made
+  this kind of picture popular.
