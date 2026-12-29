@@ -62,7 +62,7 @@ The file is the small GPT from <LessonLink id="m04_transformer/l05_build_a_gpt">
 <Spread>
 In <LessonLink id="m14_java_ai/l01_calling_models">the first lesson</LessonLink> a model was an address you send JSON to. Behind such an address runs a program like this one: load the arrays once, then repeat the same calculation for each <Term id="token">token</Term>. In this small model a token is one character.
 
-You can estimate its cost without running it. To read one token, the program uses almost every weight once. (Here "weights" means all <Term id="parameter">parameters</Term>, the few biases included.) So one token costs about as many multiplications as the model has weights: here 0.8 million, for a model with 8 billion weights about 8 billion. The size of the weights in memory tells you how much the program has to read for each token.
+You can estimate its cost without running it. To read one token, the program uses almost every weight once. (Here "weights" means all <Term id="parameter">parameters</Term>, the few biases included.) So one token costs about as many multiplications as the model has weights: here 0.8 million, for a model with 8 billion weights about 8 billion. That holds while the text is short: attention adds a little work for every token already read, and in very long texts that part grows as large as the rest. The size of the weights in memory tells you how much the program has to read for each token.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 340 170" alt="A token passes through the arrays of the model and comes out as logits">
@@ -97,7 +97,7 @@ An index says where each array starts and what shape it has. Each weight is one 
 </Fragment>
 </WalkStep>
 <WalkStep title="Read one token">
-The token picks one row of the first array. Four blocks then add to that vector, one after the other. Each block has an attention part, which looks at the earlier tokens, and a part that works on this token alone.
+The token picks one row of the first array, and its position picks a row of a second one. Their sum is a vector. Four blocks then add to it, one after the other. Each block has an attention part, which looks at the earlier tokens, and a part that works on this token alone.
 
 <Fragment slot="visual">
 
@@ -136,7 +136,7 @@ The scores are the <Term id="logit">logits</Term> of module 4. Softmax turns the
 
 So the sentence about Capulet is not stored in the file. It is a chain of picks, each made with probabilities that the weights computed from the text so far.
 
-With the cache, each new character costs 0.8 to 0.9 million multiplications. Without it, the cost grows with the text: 44.0 million for the last of the 48 characters. Over the whole text that is 1,180 million against 44 million, 27 times as much, for exactly the same characters.
+With the cache, each new character costs 0.8 to 0.9 million multiplications. Without it, the cost grows with the text: 44.0 million for the last of the 48 characters. Over the whole text that is 1,180 million against 44 million, 27 times as much, for exactly the same characters. (The two 44s are no accident: the last character without the cache, and the whole text with it, both mean reading 54 characters once.)
 
 The next step makes the multiplications themselves faster. The plain loop adds one product at a time. The compiler may not change that, because with floats the order matters: `(1e8f - 1e8f) + 1f` is 1, but `1e8f + (-1e8f + 1f)` is 0. With the _Vector API_ you say yourself that several sums may run side by side:
 
