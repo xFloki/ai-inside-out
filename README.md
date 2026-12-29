@@ -52,7 +52,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 15 have runnable code and tests. Lessons not built yet are listed as planned.
+**0 of 69 lessons** have their interactive page (0 of them passed the full review loop), and 16 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -102,7 +102,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ◐ | ★ Tokenization | Characters, words and subwords; byte-pair encoding; why token counts matter. | planned | [code](lessons/m03_text_to_numbers/l01_tokenization/) |
 | ◐ | ★ Word embeddings | Meaning as direction and distance; word2vec. | planned | [code](lessons/m03_text_to_numbers/l02_word_embeddings/) |
 | ◐ | Sentence embeddings | Sentence vectors, cosine similarity and semantic search. | planned | [code](lessons/m03_text_to_numbers/l03_sentence_embeddings/) |
-| ○ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | planned |
+| ◐ | Embeddings in practice | Choosing models and dimensions, Matryoshka truncation, quantization and multimodal embeddings. | planned | [code](lessons/m03_text_to_numbers/l04_embeddings_in_practice/) |
 
 </details>
 
@@ -111,10 +111,10 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ◐ | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | planned | [code](lessons/m04_transformer/l01_attention_intuition/) |
-| ◐ | ★ Self-attention | The full computation, masking and multiple heads. | planned | [code](lessons/m04_transformer/l02_self_attention/) |
-| ◐ | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | planned | [code](lessons/m04_transformer/l03_position/) |
-| ◐ | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | planned | [code](lessons/m04_transformer/l04_transformer_block/) |
+| ◐ | ★ Attention, intuitively | Each token asks a question and collects answers from the others: query, key and value. | draft | [code](lessons/m04_transformer/l01_attention_intuition/) |
+| ◐ | ★ Self-attention | The full computation, masking and multiple heads. | draft | [code](lessons/m04_transformer/l02_self_attention/) |
+| ◐ | Position | Why order needs encoding: sinusoidal, learned and rotary (RoPE) positions. | draft | [code](lessons/m04_transformer/l03_position/) |
+| ◐ | The transformer block | The residual stream, normalization and the MLP; encoder, decoder and encoder-decoder families. | draft | [code](lessons/m04_transformer/l04_transformer_block/) |
 | ○ | ★ Build a GPT | The whole model end to end, and what training changes. | planned | planned |
 | ○ | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | planned | planned |
 | ○ | Modern variants | KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | planned | planned |

@@ -2,7 +2,7 @@
 // The single gate for this repository. Runs every deterministic check and prints one summary.
 //
 //   pnpm check                        everything, as CI runs it
-//   pnpm check:lesson <lessonId>      only what one lesson needs (its tests, doctor, site build, verify)
+//   pnpm check:lesson <lessonId>      only what one lesson needs (its tests, doctor, site checks, browser)
 //   pnpm check:lesson <lessonId> --fast   skip the site build and the browser check (inner loop)
 //   pnpm lint                         only the fast static checks
 //
@@ -166,6 +166,9 @@ if (wanted('doctor')) {
 }
 
 // ----------------------------------------------------------------------------- web
+// `web check` is astro check plus svelte-check. For one lesson, the browser check builds the
+// site itself (with drafts), so there is no separate build step. The full gate builds what gets
+// deployed (no drafts) and then lets the browser check look at every page.
 if (wanted('web') && !(lesson && args.fast)) {
   if (lesson && !hasLessonPage) {
     skip(
@@ -173,16 +176,17 @@ if (wanted('web') && !(lesson && args.fast)) {
       `web/src/content/lessons/${lesson}.mdx does not exist yet (Python-first is fine)`,
     );
   } else {
-    web('astro check', 'check');
+    web('astro check + svelte-check', 'check');
     web('vitest', 'test');
-    web('astro build', 'build');
+    if (!lesson) web('astro build', 'build');
   }
 }
 
 // -------------------------------------------------------------------------- verify
-if (wanted('verify') && lesson && !args.fast) {
-  if (!hasLessonPage) skip('verify (browser)', 'the lesson page does not exist yet');
-  else web('verify (browser)', 'verify', [lesson]);
+if (wanted('verify') && !args.fast) {
+  if (lesson && !hasLessonPage) skip('verify (browser)', 'the lesson page does not exist yet');
+  else if (lesson) web('verify (browser)', 'verify', [lesson]);
+  else web('verify (browser, every page)', 'verify', ['--all']);
 }
 
 // ------------------------------------------------------------------------- summary
