@@ -44,7 +44,7 @@ site with MDX lesson pages and Svelte 5 islands. It is a map; the rules live nex
    affects the picture; animate through a `Timeline`. Otherwise scrubbing and capture break.
 5. **Svelte 5 runes**, TypeScript strict, one component per file, PascalCase file names.
 6. **Every piece** sits in a `Piece` frame with a title, a "try this" line, a reset, a
-   "real data" or "illustrative" badge and a link to the code that produced its data, works from
+   "real data", "scripted model" or "illustrative" badge and a link to the code that produced its data, works from
    360 px to 1100 px, in the dark theme, with the keyboard, and with reduced motion.
 7. **Nothing from other hosts at runtime**: no CDN scripts, fonts or data.
 8. **Drafts.** A page with `status: draft` is left out of the production build. `pnpm verify`

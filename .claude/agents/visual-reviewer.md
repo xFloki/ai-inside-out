@@ -52,7 +52,7 @@ You are given a lesson id such as `m04_transformer/l05_build_a_gpt`. Work from t
   in the probability color), raw colors that are not in the palette, color used as decoration,
   two meanings sharing one color in the same piece.
 - **Not an instrument**: a piece without its frame, title, "try this" line, reset control,
-  "real data" or "illustrative" badge, or code link. Controls that do not look operable.
+  "real data", "scripted model" or "illustrative" badge, or code link. Controls that do not look operable.
 - **Dark theme**: the page goes dark, the instruments keep a distinct raised surface, nothing
   disappears, no white boxes.
 - **Hierarchy and rhythm**: the piece is reachable without scrolling far past the hook; headings,

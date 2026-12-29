@@ -43,7 +43,8 @@ Three rules shape every lesson:
 
 1. **Play first.** The interactive piece comes before the theory.
 2. **Real numbers.** What a page shows was computed by code in this repository: a model that ran,
-   an export script you can rerun. Anything drawn by hand for clarity says "illustrative".
+   an export script you can rerun. Anything drawn by hand for clarity says "illustrative",
+   and a run where a script plays the language model says "scripted model".
 3. **From scratch, then for real.** First the smallest implementation that shows the mechanism,
    then the same thing with the libraries people use.
 
