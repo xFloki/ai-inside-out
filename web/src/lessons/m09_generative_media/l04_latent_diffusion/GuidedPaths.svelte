@@ -223,8 +223,8 @@
         Only {hits} of {N} codes count as {digit}s. Most of the others are close to real {digit}s
         too, in a part of the map where other digits, above all {ends.rival}s, are more common.
       {:else if hits < 0.7 * N && scale > 3}
-        Only {hits} of {N} codes ended among the {digit}s. Most of the others are far from any real
-        {digit}.{nSteps < 50 ? ' Strong guidance takes long steps: try more, shorter ones.' : ''}
+        Only {hits} of {N} codes ended among the {digit}s. Most of the others are outside the {digit}s'
+        region.{nSteps < 50 ? ' Strong guidance takes long steps: try more, shorter ones.' : ''}
       {:else if hits < 0.7 * N}
         {hits} of {N} codes ended among the {digit}s. Try {nSteps < 20 ? 'more steps, or ' : ''}a
         different guidance.
