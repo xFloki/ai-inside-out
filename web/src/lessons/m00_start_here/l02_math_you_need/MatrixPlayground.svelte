@@ -1,0 +1,382 @@
+<!--
+  A 2×2 matrix shown as what it does to the whole plane. The scene walks through the
+  presets exported by Python (each step folds the plane back to the identity and then
+  applies the next matrix). The two column handles and the input vector can be dragged.
+-->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import {
+    ElementSize,
+    Piece,
+    Readout,
+    Scene,
+    Segmented,
+    Timeline,
+    kindMix,
+    kindVar,
+    phase,
+  } from '@kit';
+  import { loadData } from '@core/data';
+  import { fmt } from '@core/format';
+  import { easeInOut } from '@core/math';
+  import Arrow from './Arrow.svelte';
+  import DragHandle from './DragHandle.svelte';
+  import PlaneGrid from './PlaneGrid.svelte';
+  import {
+    IDENTITY,
+    apply,
+    blendFromIdentity,
+    columnOf,
+    determinant,
+    fromColumns,
+    type Mat2,
+    type Vec2,
+  } from './linalg';
+  import { num, planeScale, vecLabel } from './plane';
+
+  const LESSON = 'm00_start_here/l02_math_you_need';
+  const RANGE = 4;
+  const REACH = 9; // how far the transformed grid lines extend, in units
+  const NAMES = ['Identity', 'Scale', 'Rotate', 'Shear', 'Flip', 'Squash'] as const;
+  type Name = (typeof NAMES)[number];
+
+  interface Preset {
+    id: string;
+    matrix: Mat2;
+    determinant: number;
+    description: string;
+  }
+  interface Playground {
+    probe: Vec2;
+    presets: Preset[];
+  }
+
+  let presets = $state<Preset[]>([]);
+  let ready = $state(false);
+  let probe = $state<Vec2>([1, 2]);
+  /** A matrix the learner made by dragging. It applies until the timeline moves again. */
+  let custom = $state<{ m: Mat2; t: number } | null>(null);
+
+  // One step per preset after the identity: fold back, then apply the next matrix.
+  const tl = new Timeline({ duration: 10, steps: NAMES.slice(1) });
+  const uid = $props.id();
+
+  onMount(async () => {
+    const data = await loadData<Playground>(LESSON, 'playground');
+    presets = data.presets;
+    probe = data.probe;
+    ready = true;
+  });
+
+  const box = new ElementSize(440, 440);
+  const size = $derived(Math.max(240, Math.min(box.width, 460)));
+  const scale = $derived(planeScale(size, RANGE));
+
+  const matrixOf = (index: number): Mat2 => presets[index]?.matrix ?? IDENTITY;
+  const live = $derived(custom && custom.t === tl.t ? custom.m : null);
+
+  const shown = $derived.by((): Mat2 => {
+    if (live) return live;
+    const from = matrixOf(tl.step);
+    const to = matrixOf(tl.step + 1);
+    if (tl.step === 0) return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.08, 0.9)));
+    if (tl.stepT <= 0.32) return blendFromIdentity(from, 1 - easeInOut(phase(tl.stepT, 0, 0.3)));
+    return blendFromIdentity(to, easeInOut(phase(tl.stepT, 0.36, 0.92)));
+  });
+
+  // Which preset the picture is showing (or heading to), for the keys and the description.
+  const boundary = $derived(Math.round(tl.t / tl.stepDuration));
+  const atRest = $derived(Math.abs(tl.t / tl.stepDuration - boundary) < 1e-6);
+  // In the first third of a step the previous matrix is being undone.
+  const folding = $derived(!atRest && tl.step > 0 && tl.stepT <= 0.34);
+  const presetIndex = $derived(atRest ? boundary : folding ? tl.step : tl.step + 1);
+  const selected = $derived<Name | 'Custom'>(live ? 'Custom' : NAMES[presetIndex]);
+  const description = $derived(
+    live
+      ? 'Your own matrix. Its two columns are the two arrows you can drag.'
+      : folding
+        ? 'Undoing it: every point slides back to where it started.'
+        : (presets[presetIndex]?.description ?? ''),
+  );
+
+  const det = $derived(determinant(shown));
+  const image = $derived(apply(shown, probe));
+  const c1 = $derived(columnOf(shown, 0));
+  const c2 = $derived(columnOf(shown, 1));
+
+  const areaNote = $derived.by(() => {
+    if (Math.abs(det) < 0.005)
+      return 'Determinant 0: the plane is flattened onto a line, and no matrix can undo that.';
+    const flipped = det < 0 ? ' The sign is negative because the plane has been flipped over.' : '';
+    return `Every area is multiplied by ${fmt(Math.abs(det))}.${flipped}`;
+  });
+
+  const px = (v: Vec2) => `${scale.x(v[0])},${scale.y(v[1])}`;
+  const gridLines = $derived.by(() => {
+    const out: { key: string; x1: number; y1: number; x2: number; y2: number }[] = [];
+    for (let i = -REACH; i <= REACH; i++) {
+      const [a, b] = [apply(shown, [i, -REACH]), apply(shown, [i, REACH])];
+      const [c, d] = [apply(shown, [-REACH, i]), apply(shown, [REACH, i])];
+      out.push({
+        key: `v${i}`,
+        x1: scale.x(a[0]),
+        y1: scale.y(a[1]),
+        x2: scale.x(b[0]),
+        y2: scale.y(b[1]),
+      });
+      out.push({
+        key: `h${i}`,
+        x1: scale.x(c[0]),
+        y1: scale.y(c[1]),
+        x2: scale.x(d[0]),
+        y2: scale.y(d[1]),
+      });
+    }
+    return out;
+  });
+  const unitSquare = $derived(
+    [[0, 0] as Vec2, c1, [c1[0] + c2[0], c1[1] + c2[1]] as Vec2, c2].map(px).join(' '),
+  );
+
+  const colorI = kindVar('param');
+  const colorJ = kindMix('param', 0.62);
+
+  function choose(name: Name) {
+    custom = null;
+    const index = NAMES.indexOf(name);
+    if (index === 0) {
+      tl.reset();
+    } else {
+      tl.goToStep(index - 1);
+      tl.next();
+    }
+  }
+
+  function setColumn(j: 0 | 1, v: Vec2) {
+    tl.pause();
+    const base = shown;
+    const m = j === 0 ? fromColumns(v, columnOf(base, 1)) : fromColumns(columnOf(base, 0), v);
+    custom = { m, t: tl.t };
+  }
+
+  function reset() {
+    custom = null;
+    probe = [1, 2];
+    tl.reset();
+  }
+</script>
+
+<Piece
+  id="matrix-playground"
+  title="A matrix moves the whole plane"
+  data="real"
+  prompt="Press play and watch five matrices move the grid. Then drag the two blue arrows to build your own."
+  source="lessons/m00_start_here/l02_math_you_need/matrices.py"
+  grid={false}
+  onreset={reset}
+>
+  <Scene timeline={tl} {ready}>
+    {#snippet children()}
+      <div class="layout">
+        <div class="plane" use:box.observe>
+          <svg
+            width={size}
+            height={size}
+            viewBox={`0 0 ${size} ${size}`}
+            role="group"
+            aria-label="A grid transformed by a 2 by 2 matrix, with the two columns of the matrix drawn as arrows"
+          >
+            <defs>
+              <clipPath id={`${uid}-clip`}>
+                <rect
+                  x={scale.x(-RANGE)}
+                  y={scale.y(RANGE)}
+                  width={2 * RANGE * scale.unit}
+                  height={2 * RANGE * scale.unit}
+                />
+              </clipPath>
+            </defs>
+            <PlaneGrid {scale} faint />
+            <g clip-path={`url(#${uid}-clip)`}>
+              {#each gridLines as line (line.key)}
+                <line class="moved" x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
+              {/each}
+              <polygon class="unit" points={unitSquare} />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(probe[0])}
+                y2={scale.y(probe[1])}
+                color="var(--text-3)"
+                width={1.75}
+                dashed
+                label="v"
+              />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(image[0])}
+                y2={scale.y(image[1])}
+                color={kindVar('vector')}
+                label="Mv"
+              />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(c2[0])}
+                y2={scale.y(c2[1])}
+                color={colorJ}
+                width={3}
+              />
+              <Arrow
+                x1={scale.x(0)}
+                y1={scale.y(0)}
+                x2={scale.x(c1[0])}
+                y2={scale.y(c1[1])}
+                color={colorI}
+                width={3}
+              />
+            </g>
+            <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />
+            <DragHandle
+              value={c2}
+              {scale}
+              label="Second column of the matrix"
+              kind="param"
+              onchange={(v) => setColumn(1, v)}
+            />
+            <DragHandle
+              value={c1}
+              {scale}
+              label="First column of the matrix"
+              kind="param"
+              onchange={(v) => setColumn(0, v)}
+            />
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div
+            class="matrix"
+            role="img"
+            aria-label={`Matrix with rows ${num(shown[0][0])}, ${num(shown[0][1])} and ${num(shown[1][0])}, ${num(shown[1][1])}`}
+          >
+            <span class="name">M =</span>
+            <span class="bracket">
+              <span style:color={colorI}>{num(shown[0][0])}</span>
+              <span style:color={colorJ}>{num(shown[0][1])}</span>
+              <span style:color={colorI}>{num(shown[1][0])}</span>
+              <span style:color={colorJ}>{num(shown[1][1])}</span>
+            </span>
+          </div>
+          <p class="hint">
+            The <b style:color={colorI}>first column</b> is where (1, 0) lands. The
+            <b style:color={colorJ}>second column</b> is where (0, 1) lands.
+          </p>
+          <p class="eq">
+            M<b>v</b> = {num(probe[0])} · <span style:color={colorI}>{vecLabel(c1)}</span> + {num(
+              probe[1],
+            )} ·
+            <span style:color={colorJ}>{vecLabel(c2)}</span>
+          </p>
+          <p class="eq">= <strong>{vecLabel(image)}</strong></p>
+          <p class="note">{description}</p>
+          <p class="note">{areaNote}</p>
+        </div>
+      </div>
+    {/snippet}
+  </Scene>
+
+  {#snippet readout()}
+    <Readout label="determinant" value={fmt(det)} kind="param" large hint="ad − bc" />
+    <Readout label="v" value={vecLabel(probe)} />
+    <Readout label="Mv" value={vecLabel(image)} kind="vector" />
+  {/snippet}
+
+  {#snippet controls()}
+    <Segmented
+      label="Matrix"
+      value={selected}
+      options={[...NAMES]}
+      onchange={(name) => choose(name as Name)}
+    />
+  {/snippet}
+</Piece>
+
+<style>
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-5);
+    align-items: center;
+    justify-content: center;
+  }
+  .plane {
+    flex: 1 1 280px;
+    max-width: 460px;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .moved {
+    stroke: color-mix(in oklab, var(--c-param) 55%, transparent);
+    stroke-width: 1;
+  }
+  .unit {
+    fill: color-mix(in oklab, var(--c-param) 22%, transparent);
+    stroke: color-mix(in oklab, var(--c-param) 70%, transparent);
+    stroke-width: 1;
+  }
+  .panel {
+    flex: 1 1 260px;
+    min-width: 0;
+    max-width: 26rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-1);
+    color: var(--text);
+  }
+  .matrix {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    font-size: var(--fs-3);
+  }
+  .bracket {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(3.2rem, auto));
+    gap: var(--sp-1) var(--sp-4);
+    padding: var(--sp-2) var(--sp-3);
+    border-left: 2px solid var(--text-2);
+    border-right: 2px solid var(--text-2);
+    border-radius: var(--r-chip);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .hint,
+  .note {
+    margin: var(--sp-3) 0 0;
+    font-family: var(--font-body);
+    font-size: var(--fs-1);
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .note {
+    min-height: 2.9em;
+  }
+  .eq {
+    margin: var(--sp-3) 0 0;
+    line-height: 1.5;
+  }
+  .eq + .eq {
+    margin-top: 0;
+  }
+  .eq strong {
+    color: var(--c-vector);
+    font-size: var(--fs-3);
+  }
+</style>
