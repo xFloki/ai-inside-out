@@ -15,13 +15,13 @@ import numpy as np
 
 
 def curve(x):
-    """The example curve of the lesson page: f(x) = x³ - 3x."""
-    return x**3 - 3 * x
+    """The example curve of the lesson page, shaped like the simplest loss: f(x) = x²."""
+    return x**2
 
 
 def curve_derivative(x):
-    """Its exact derivative, from the power rule: f'(x) = 3x² - 3."""
-    return 3 * x**2 - 3
+    """Its exact derivative, from the power rule: f'(x) = 2x."""
+    return 2 * x
 
 
 # region: slope
@@ -59,8 +59,8 @@ def bowl(point: np.ndarray) -> float:
 
 
 def main() -> None:
-    x = 2.0
-    print(f"f(x) = x³ - 3x at x = {x:g}. Exact slope: {curve_derivative(x):g}")
+    x = 1.0
+    print(f"f(x) = x² at x = {x:g}. Exact slope: {curve_derivative(x):g}")
     for h in (1.0, 0.5, 0.1, 0.01, 0.001):
         print(f"  slope of the line through x and x + {h:<5g}: {secant_slope(curve, x, h):.4f}")
     print(f"  numerical derivative: {numerical_derivative(curve, x):.6f}")

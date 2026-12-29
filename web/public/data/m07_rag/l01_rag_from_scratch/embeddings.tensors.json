@@ -1,0 +1,1 @@
+{"meta":{"format":"aio-tensors/1","lesson":"m07_rag/l01_rag_from_scratch","generator":"lessons.m07_rag.l01_rag_from_scratch.export","seed":0},"file":"embeddings.bin","byteLength":172032,"littleEndian":true,"tensors":{"chunks":{"dtype":"float32","shape":[100,384],"offset":0,"byteLength":153600},"questions":{"dtype":"float32","shape":[12,384],"offset":153600,"byteLength":18432}}}

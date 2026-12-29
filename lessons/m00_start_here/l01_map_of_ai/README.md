@@ -10,6 +10,7 @@ How AI, machine learning, deep learning and generative AI nest, and the turning 
 | ------------------- | ------------------------------------------------------------------------------------------ |
 | `field.py`          | The map as data: four nested rings, their landmarks, 20 dated milestones with sources      |
 | `three_programs.py` | A hand-written rule, a learned rule and a generator on the same toy messages               |
+| `with_sklearn.py` | The learned rule again as scikit-learn's naive Bayes |
 | `export.py`         | Writes the data the page shows to `web/public/data/m00_start_here/l01_map_of_ai/`          |
 | `test_map.py`       | Dates in order, every link points at a real lesson, the three programs behave as described |
 
@@ -18,6 +19,7 @@ How AI, machine learning, deep learning and generative AI nest, and the turning 
 ```bash
 uv run python -m lessons.m00_start_here.l01_map_of_ai.three_programs   # demo
 uv run python -m lessons.m00_start_here.l01_map_of_ai.field            # print the map and the timeline
+uv run python -m lessons.m00_start_here.l01_map_of_ai.with_sklearn     # compare with a library
 uv run python -m lessons.m00_start_here.l01_map_of_ai.export           # regenerate the page's data
 uv run pytest lessons/m00_start_here/l01_map_of_ai                     # tests
 ```
