@@ -271,7 +271,7 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **l01_linear_regression** (reference lesson, FW) — U: a model is a function with knobs, loss measures error, gradient descent turns the knobs. C: regression and gradient descent in NumPy. P: ★ drag points, watch the fit, ball rolling on the loss surface, learning-rate slider that can diverge.
 - **l02_classification** — U: logistic regression, decision boundaries, cross-entropy. C: from scratch on 2D data. P: boundary that moves as it trains.
 - **l03_generalization** — U: overfitting, train/validation/test, bias–variance, regularisation. C: polynomial fits with a validation curve. P: ★ degree and regularisation sliders with train vs validation error.
-- **l04_classic_algorithms** — U: k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. C: k-means and a decision tree from scratch, the rest with scikit-learn. P: k-means stepping, tree splitting the plane.
+- **l05_classic_algorithms** — U: k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins. C: k-means and a decision tree from scratch, the rest with scikit-learn. P: k-means stepping, tree splitting the plane.
 
 ### m02_neural_networks
 
@@ -297,35 +297,35 @@ Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | 
 - **l04_transformer_block** — U: residual stream, normalisation, MLP; encoder, decoder and encoder–decoder families (BERT, GPT, T5). C: a block in PyTorch. P: the residual stream as a river that each layer writes into.
 - **l05_build_a_gpt** — U: the whole model end to end, and what training changes. C: a character-level GPT (~0.8 M parameters) trained on Tiny Shakespeare in ~15 minutes on CPU; checkpoints and weights exported. P: ★★ **the flagship**: the same model running in the browser in TypeScript, with every activation, attention map and logit inspectable while it writes, and a slider through training checkpoints from noise to language.
 - **l06_generation** — U: logits to text; temperature, top-k, top-p, repetition penalty, beam search. C: samplers from scratch. P: ★ sampling playground on the live model with the probability bars reshaping.
-- **l07_modern_variants** — U: KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. C: KV cache added to the mini GPT with a speed measurement. P: cache filling up vs recomputation.
+- **l08_modern_variants** — U: KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context. C: KV cache added to the mini GPT with a speed measurement. P: cache filling up vs recomputation.
 
 ### m05_llms — from model to assistant
 
 - **l01_pretraining** — U: data, next-token objective, scale, compute. C: training-loop anatomy on the mini GPT, loss curves. P: loss curve linked to sample quality.
-- **l02_base_to_chat** — U: instruction tuning, chat templates, special tokens, system prompts. C: apply real chat templates. P: ★ a conversation turning into the exact token stream the model sees.
-- **l03_fine_tuning_lora** — U: full fine-tuning vs LoRA and QLoRA. C: LoRA from scratch on a small model. P: ★ low-rank update with a rank slider.
-- **l04_learning_from_feedback** — U: RLHF, DPO, RL with verifiable rewards. C: DPO loss on a toy model. P: preference pairs pulling a distribution.
-- **l05_reasoning** — U: chain of thought, reasoning models, test-time compute. C: self-consistency and budget experiments on a small model. P: accuracy vs thinking budget.
-- **l06_efficient_inference** — U: quantisation, distillation, speculative decoding, local runtimes, models in the browser. C: quantise weights by hand and measure error. P: ★ quantisation explorer (bits slider, weight histogram, output drift).
-- **l07_evaluation** — U: benchmarks, custom evals, LLM-as-judge, calibration, hallucination. C: a small eval harness. P: eval results explorer.
-- **l08_interpretability** — U: logit lens, probing, sparse autoencoders, circuits. C: logit lens on GPT-2; a tiny SAE on mini-GPT activations. P: ★ logit lens through the layers.
+- **l03_base_to_chat** — U: instruction tuning, chat templates, special tokens, system prompts. C: apply real chat templates. P: ★ a conversation turning into the exact token stream the model sees.
+- **l04_fine_tuning_lora** — U: full fine-tuning vs LoRA and QLoRA. C: LoRA from scratch on a small model. P: ★ low-rank update with a rank slider.
+- **l05_learning_from_feedback** — U: RLHF, DPO, RL with verifiable rewards. C: DPO loss on a toy model. P: preference pairs pulling a distribution.
+- **l06_reasoning** — U: chain of thought, reasoning models, test-time compute. C: self-consistency and budget experiments on a small model. P: accuracy vs thinking budget.
+- **l07_efficient_inference** — U: quantisation, distillation, speculative decoding, local runtimes, models in the browser. C: quantise weights by hand and measure error. P: ★ quantisation explorer (bits slider, weight histogram, output drift).
+- **l08_evaluation** — U: benchmarks, custom evals, LLM-as-judge, calibration, hallucination. C: a small eval harness. P: eval results explorer.
+- **l09_interpretability** — U: logit lens, probing, sparse autoencoders, circuits. C: logit lens on GPT-2; a tiny SAE on mini-GPT activations. P: ★ logit lens through the layers.
 
 ### m06_working_with_llms
 
 - **l01_prompting** — U: instructions, examples, roles, structure; what changes the output. C: prompt experiments with measured results. P: prompt variations side by side.
 - **l02_structured_output** — U: JSON schemas and constrained decoding. C: grammar-constrained sampling from scratch. P: ★ tokens being masked by the grammar.
-- **l03_context_engineering** — U: the context window as a budget; caching, compaction, cost. C: a context budgeter and cost calculator. P: ★ context window filling and compacting.
-- **l04_tool_use** — U: function calling as a loop of structured messages. C: a tool-calling loop from scratch on `llm.py`. P: message flow between model and tools.
+- **l04_context_engineering** — U: the context window as a budget; caching, compaction, cost. C: a context budgeter and cost calculator. P: ★ context window filling and compacting.
+- **l03_tool_use** — U: function calling as a loop of structured messages. C: a tool-calling loop from scratch on `llm.py`. P: message flow between model and tools.
 - **l05_prompting_claude** — U: prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and testing a prompt instead of guessing. C: a prompt test bench that scores variants on a small eval set. P: a prompt built up layer by layer with the measured effect of each. _(Added 02:35 on the project owner's request.)_
 
 ### m07_rag
 
 - **l01_rag_from_scratch** — U: chunk, embed, retrieve, generate. C: a complete RAG in ~100 lines. P: ★ ask a question and follow it through the pipeline over a real corpus.
-- **l02_chunking** — U: size, overlap, structure-aware splitting. C: chunkers compared with retrieval metrics. P: chunk sliders on a document.
-- **l03_vector_search** — U: brute force, IVF, HNSW, product quantisation. C: HNSW from scratch. P: ★ HNSW search hopping through the graph.
-- **l04_hybrid_and_rerank** — U: BM25, fusion, cross-encoders, late interaction. C: BM25 from scratch, RRF, reranker. P: ranking changing across methods.
-- **l05_advanced_rag** — U: query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG, agentic RAG. C: three patterns implemented and compared. P: pattern selector on the pipeline diagram.
-- **l06_evaluating_rag** — U: recall@k, MRR, faithfulness, groundedness. C: evaluation harness. P: metric dashboard on real runs.
+- **l03_chunking** — U: size, overlap, structure-aware splitting. C: chunkers compared with retrieval metrics. P: chunk sliders on a document.
+- **l04_vector_search** — U: brute force, IVF, HNSW, product quantisation. C: HNSW from scratch. P: ★ HNSW search hopping through the graph.
+- **l05_hybrid_and_rerank** — U: BM25, fusion, cross-encoders, late interaction. C: BM25 from scratch, RRF, reranker. P: ranking changing across methods.
+- **l06_advanced_rag** — U: query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG, agentic RAG. C: three patterns implemented and compared. P: pattern selector on the pipeline diagram.
+- **l07_evaluating_rag** — U: recall@k, MRR, faithfulness, groundedness. C: evaluation harness. P: metric dashboard on real runs.
 
 ### m08_agents
 
@@ -407,31 +407,31 @@ One block is one thread. Each block needs only the foundation. Estimated effort 
 | B03   | m04 l01–l04              | attention hover, self-attention step-through                                                                      |
 | B02   | m03 l01–l04              | BPE merges, embedding map                                                                                         |
 | B01   | m02 l01–l03              | MLP playground, backprop graph                                                                                    |
-| B05   | m07 l01–l04              | RAG pipeline, HNSW search                                                                                         |
-| B06   | m06 l04, m08 l01–l03     | agent trace player, MCP sequence (also implements the real backends in `lessons/common/llm.py` as its first task) |
+| B05   | m07 l01–l05              | RAG pipeline, HNSW search                                                                                         |
+| B06   | m06 l03, m08 l01–l03     | agent trace player, MCP sequence (also implements the real backends in `lessons/common/llm.py` as its first task) |
 | B07   | m00 l01–l02, m01 l02–l03 | vector playground, generalisation sliders                                                                         |
 
 **Phase 2 — depth**
 
 | Block | Lessons          | Star pieces                          |
 | ----- | ---------------- | ------------------------------------ |
-| B09   | m05 l01–l04      | chat template stream, LoRA rank      |
-| B10   | m05 l05–l08      | quantisation explorer, logit lens    |
-| B11   | m06 l01–l03, l05 | constrained decoding, context budget |
+| B09   | m05 l01–l05      | chat template stream, LoRA rank      |
+| B10   | m05 l06–l09      | quantisation explorer, logit lens    |
+| B11   | m06 l01–l04, l05 | constrained decoding, context budget |
 | B08   | m02 l04–l06      | optimiser race, draw-a-digit CNN     |
 | B12   | m09 l01–l04      | VAE latent space, 2D diffusion       |
 | B14   | m08 l04–l09      | injection demo, agent graph          |
-| B13   | m07 l05–l06, c01 | —                                    |
+| B13   | m07 l06–l07, c01 | —                                    |
 
 **Phase 3 — breadth**
 
 | Block | Lessons              |
 | ----- | -------------------- |
 | B15   | m09 l05–l07          |
-| B17   | m04 l07, m11 l01–l03 |
+| B17   | m04 l08, m11 l01–l03 |
 | B16   | m10 l01–l03          |
 | B18   | m12 l01–l04          |
-| B19   | m01 l04, c03, c04    |
+| B19   | m01 l05, c03, c04    |
 | B20   | c02                  |
 
 **Cross-cutting**

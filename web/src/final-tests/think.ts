@@ -66,9 +66,9 @@ export const think: ThinkProblem[] = [
     trap: 'Treating fine-tuning as a way to load a document into a model. It is good at changing how a model answers, and unreliable at making it remember exact numbers.',
     lessons: [
       'm07_rag/l01_rag_from_scratch',
-      'm07_rag/l04_hybrid_and_rerank',
-      'm07_rag/l06_evaluating_rag',
-      'm05_llms/l03_fine_tuning_lora',
+      'm07_rag/l05_hybrid_and_rerank',
+      'm07_rag/l07_evaluating_rag',
+      'm05_llms/l04_fine_tuning_lora',
     ],
   },
   {
@@ -97,7 +97,7 @@ export const think: ThinkProblem[] = [
       'Tests on a later period, as in real use',
     ],
     trap: 'Looking only for bugs in the training code. The code can be perfect and the table can still contain the future.',
-    lessons: ['m01_learning_from_data/l03_generalization', 'm05_llms/l07_evaluation'],
+    lessons: ['m01_learning_from_data/l03_generalization', 'm05_llms/l08_evaluation'],
   },
   {
     id: 'npc-memory',
@@ -125,7 +125,7 @@ export const think: ThinkProblem[] = [
       'Says what she does when she does not know',
     ],
     trap: 'One running summary that is summarized again and again. The name of a horse is the kind of detail that disappears in the third summary.',
-    lessons: ['m08_agents/l03_memory', 'm06_working_with_llms/l03_context_engineering'],
+    lessons: ['m08_agents/l03_memory', 'm06_working_with_llms/l04_context_engineering'],
   },
   {
     id: 'agent-with-a-wallet',
@@ -185,7 +185,7 @@ export const think: ThinkProblem[] = [
     ],
     trap: 'Improving the new prompt on those same 20 messages until it gets all of them right. After that the 20 messages cannot tell you anything any more.',
     lessons: [
-      'm05_llms/l07_evaluation',
+      'm05_llms/l08_evaluation',
       'm06_working_with_llms/l01_prompting',
       'm12_production_and_responsibility/l01_serving',
     ],
@@ -216,8 +216,8 @@ export const think: ThinkProblem[] = [
     ],
     trap: 'Stopping after the parameters. A model that fits exactly has no room for a conversation.',
     lessons: [
-      'm05_llms/l06_efficient_inference',
-      'm04_transformer/l07_modern_variants',
+      'm05_llms/l07_efficient_inference',
+      'm04_transformer/l08_modern_variants',
       'm14_java_ai/l05_local_inference',
     ],
   },
@@ -249,7 +249,7 @@ export const think: ThinkProblem[] = [
     trap: 'Adding “minus 50 for driving in circles”. The agent will find a figure eight. A patch for one trick leaves the wrong goal in place.',
     lessons: [
       'm10_reinforcement_learning/l01_q_learning',
-      'm05_llms/l04_learning_from_feedback',
+      'm05_llms/l05_learning_from_feedback',
       'm12_production_and_responsibility/l04_limits_and_safety',
     ],
   },

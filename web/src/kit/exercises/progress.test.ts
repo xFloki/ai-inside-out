@@ -111,7 +111,7 @@ describe('lessonKey', () => {
   const EARLIER = '2026-12-28T10:00:00.000Z';
 
   it('drops the lesson number and nothing else', () => {
-    expect(lessonKey('m06_x/l04_tool_use')).toBe('m06_x/tool_use');
+    expect(lessonKey('m06_x/l03_tool_use')).toBe('m06_x/tool_use');
     expect(lessonKey('m13_x/c05_secret_word')).toBe('m13_x/secret_word');
     expect(lessonKey('m06_x/tool_use')).toBe('m06_x/tool_use');
     expect(lessonKey('page:/kit/')).toBe('page:/kit/');

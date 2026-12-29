@@ -6,7 +6,7 @@ order: 2
 block: B09
 level: core
 prerequisites:
-  [m06_working_with_llms/l01_prompting, m07_rag/l01_rag_from_scratch, m05_llms/l03_fine_tuning_lora]
+  [m06_working_with_llms/l01_prompting, m07_rag/l01_rag_from_scratch, m05_llms/l04_fine_tuning_lora]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -93,7 +93,7 @@ The 30 facts and each question are turned into <Term id="sentence-embedding">sen
 </Fragment>
 </WalkStep>
 <WalkStep title="Train LoRA adapters">
-The same <Term id="lora">LoRA</Term> as in <LessonLink id="m05_llms/l03_fine_tuning_lora">Fine-tuning and LoRA</LessonLink>: the model is frozen, and the four attention projections (q, k, v, o) of each of the 28 layers get two thin matrices whose product is added to its output. B starts at zero, so training starts from the model as it was. The loss counts only the tokens of the answer.
+The same <Term id="lora">LoRA</Term> as in <LessonLink id="m05_llms/l04_fine_tuning_lora">Fine-tuning and LoRA</LessonLink>: the model is frozen, and the four attention projections (q, k, v, o) of each of the 28 layers get two thin matrices whose product is added to its output. B starts at zero, so training starts from the model as it was. The loss counts only the tokens of the answer.
 
 <Fragment slot="visual">
   <Formula
@@ -198,7 +198,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
 
 ### With real libraries
 
-`peft` builds the same adapters in one call, `LoraConfig(r=8, lora_alpha=16, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"])`, as shown in <LessonLink id="m05_llms/l03_fine_tuning_lora">Fine-tuning and LoRA</LessonLink>.
+`peft` builds the same adapters in one call, `LoraConfig(r=8, lora_alpha=16, target_modules=["q_proj", "k_proj", "v_proj", "o_proj"])`, as shown in <LessonLink id="m05_llms/l04_fine_tuning_lora">Fine-tuning and LoRA</LessonLink>.
 
 ## Pitfalls
 
@@ -218,7 +218,7 @@ uv run python -m lessons.m15_ai_engineering.l02_prompt_rag_or_fine_tune.record -
   </Tile>
   <Tile mark="pitfall" title="Blaming the model for retrieval misses">
     Five of RAG's six wrong answers had the wrong three facts in the prompt. Measure retrieval on
-    its own first, as in <LessonLink id="m07_rag/l06_evaluating_rag">Evaluating RAG</LessonLink>.
+    its own first, as in <LessonLink id="m07_rag/l07_evaluating_rag">Evaluating RAG</LessonLink>.
   </Tile>
 </Tiles>
 

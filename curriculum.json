@@ -62,20 +62,20 @@
           "summary": "Overfitting, train/validation/test splits, bias and variance, and regularization."
         },
         {
-          "id": "m01_learning_from_data/l04_classic_algorithms",
-          "title": "Classic algorithms",
+          "id": "m01_learning_from_data/l04_judging_a_detector",
+          "title": "Judging a detector",
           "order": 4,
           "block": "B19",
           "star": false,
-          "summary": "k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins."
+          "summary": "When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs."
         },
         {
-          "id": "m01_learning_from_data/l05_judging_a_detector",
-          "title": "Judging a detector",
+          "id": "m01_learning_from_data/l05_classic_algorithms",
+          "title": "Classic algorithms",
           "order": 5,
           "block": "B19",
           "star": false,
-          "summary": "When the thing you look for is rare: precision, recall, and a threshold set by what each mistake costs."
+          "summary": "k-NN, decision trees and ensembles, k-means, PCA, and when classic ML still wins."
         }
       ]
     },
@@ -227,20 +227,20 @@
           "summary": "From logits to text: temperature, top-k, top-p, repetition penalty and beam search."
         },
         {
-          "id": "m04_transformer/l07_modern_variants",
-          "title": "Modern variants",
-          "order": 7,
-          "block": "B17",
-          "star": false,
-          "summary": "KV cache, grouped-query and latent attention, mixture of experts, flash and linear attention, long context."
-        },
-        {
-          "id": "m04_transformer/l08_kv_cache",
+          "id": "m04_transformer/l07_kv_cache",
           "title": "The KV cache",
-          "order": 8,
+          "order": 7,
           "block": "B10",
           "star": false,
           "summary": "Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read."
+        },
+        {
+          "id": "m04_transformer/l08_modern_variants",
+          "title": "Modern variants",
+          "order": 8,
+          "block": "B17",
+          "star": false,
+          "summary": "Grouped-query and latent attention, mixture of experts, flash and linear attention, long context."
         }
       ]
     },
@@ -258,68 +258,68 @@
           "summary": "Data, the next-token objective, scale and compute."
         },
         {
-          "id": "m05_llms/l02_base_to_chat",
-          "title": "From base model to chat",
+          "id": "m05_llms/l02_scaling",
+          "title": "Scaling up",
           "order": 2,
+          "block": "B09",
+          "star": false,
+          "summary": "Scaling laws, where the training text comes from, and training on thousands of GPUs."
+        },
+        {
+          "id": "m05_llms/l03_base_to_chat",
+          "title": "From base model to chat",
+          "order": 3,
           "block": "B09",
           "star": true,
           "summary": "Instruction tuning, chat templates, special tokens and system prompts."
         },
         {
-          "id": "m05_llms/l03_fine_tuning_lora",
+          "id": "m05_llms/l04_fine_tuning_lora",
           "title": "Fine-tuning and LoRA",
-          "order": 3,
+          "order": 4,
           "block": "B09",
           "star": true,
           "summary": "Full fine-tuning versus LoRA and QLoRA."
         },
         {
-          "id": "m05_llms/l04_learning_from_feedback",
+          "id": "m05_llms/l05_learning_from_feedback",
           "title": "Learning from feedback",
-          "order": 4,
+          "order": 5,
           "block": "B09",
           "star": false,
           "summary": "RLHF, DPO and reinforcement learning with verifiable rewards."
         },
         {
-          "id": "m05_llms/l05_reasoning",
+          "id": "m05_llms/l06_reasoning",
           "title": "Reasoning",
-          "order": 5,
+          "order": 6,
           "block": "B10",
           "star": false,
           "summary": "Chain of thought, reasoning models and test-time compute."
         },
         {
-          "id": "m05_llms/l06_efficient_inference",
+          "id": "m05_llms/l07_efficient_inference",
           "title": "Efficient inference",
-          "order": 6,
+          "order": 7,
           "block": "B10",
           "star": true,
           "summary": "Quantization, distillation, speculative decoding, local runtimes and models in the browser."
         },
         {
-          "id": "m05_llms/l07_evaluation",
+          "id": "m05_llms/l08_evaluation",
           "title": "Evaluation",
-          "order": 7,
+          "order": 8,
           "block": "B10",
           "star": false,
           "summary": "Benchmarks, custom evals, LLM-as-judge, calibration and hallucination."
         },
         {
-          "id": "m05_llms/l08_interpretability",
+          "id": "m05_llms/l09_interpretability",
           "title": "Interpretability",
-          "order": 8,
+          "order": 9,
           "block": "B10",
           "star": true,
           "summary": "Logit lens, probing, sparse autoencoders and circuits."
-        },
-        {
-          "id": "m05_llms/l09_scaling",
-          "title": "Scaling up",
-          "order": 9,
-          "block": "B09",
-          "star": false,
-          "summary": "Scaling laws, where the training text comes from, and training on thousands of GPUs."
         }
       ]
     },
@@ -345,20 +345,20 @@
           "summary": "JSON schemas and constrained decoding."
         },
         {
-          "id": "m06_working_with_llms/l03_context_engineering",
-          "title": "Context engineering",
-          "order": 3,
-          "block": "B11",
-          "star": true,
-          "summary": "The context window as a budget: caching, compaction and cost."
-        },
-        {
-          "id": "m06_working_with_llms/l04_tool_use",
+          "id": "m06_working_with_llms/l03_tool_use",
           "title": "Tool use",
-          "order": 4,
+          "order": 3,
           "block": "B06",
           "star": false,
           "summary": "Function calling as a loop of structured messages."
+        },
+        {
+          "id": "m06_working_with_llms/l04_context_engineering",
+          "title": "Context engineering",
+          "order": 4,
+          "block": "B11",
+          "star": true,
+          "summary": "The context window as a budget: caching, compaction and cost."
         },
         {
           "id": "m06_working_with_llms/l05_prompting_claude",
@@ -384,52 +384,52 @@
           "summary": "Chunk, embed, retrieve, generate."
         },
         {
-          "id": "m07_rag/l02_chunking",
-          "title": "Chunking",
+          "id": "m07_rag/l02_text_from_files",
+          "title": "Text from files",
           "order": 2,
+          "block": "B05",
+          "star": false,
+          "summary": "What a PDF really contains, and how to get clean text out of it before you cut it into chunks."
+        },
+        {
+          "id": "m07_rag/l03_chunking",
+          "title": "Chunking",
+          "order": 3,
           "block": "B05",
           "star": false,
           "summary": "Size, overlap and structure-aware splitting."
         },
         {
-          "id": "m07_rag/l03_vector_search",
+          "id": "m07_rag/l04_vector_search",
           "title": "Vector search",
-          "order": 3,
+          "order": 4,
           "block": "B05",
           "star": true,
           "summary": "Brute force, IVF, HNSW and product quantization."
         },
         {
-          "id": "m07_rag/l04_hybrid_and_rerank",
+          "id": "m07_rag/l05_hybrid_and_rerank",
           "title": "Hybrid search and reranking",
-          "order": 4,
+          "order": 5,
           "block": "B05",
           "star": false,
           "summary": "BM25, fusion, cross-encoders and late interaction."
         },
         {
-          "id": "m07_rag/l05_advanced_rag",
+          "id": "m07_rag/l06_advanced_rag",
           "title": "Advanced RAG",
-          "order": 5,
+          "order": 6,
           "block": "B13",
           "star": false,
           "summary": "Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG."
         },
         {
-          "id": "m07_rag/l06_evaluating_rag",
+          "id": "m07_rag/l07_evaluating_rag",
           "title": "Evaluating RAG",
-          "order": 6,
+          "order": 7,
           "block": "B13",
           "star": false,
           "summary": "Recall@k, MRR, faithfulness and groundedness."
-        },
-        {
-          "id": "m07_rag/l07_text_from_files",
-          "title": "Text from files",
-          "order": 7,
-          "block": "B05",
-          "star": false,
-          "summary": "What a PDF really contains, and how to get clean text out of it before you cut it into chunks."
         }
       ]
     },

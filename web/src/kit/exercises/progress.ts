@@ -52,7 +52,7 @@ const COMPANION_KEYS = ['aio:known:v1', 'aio:tree:v1', 'aio:route:v1'];
 
 export type LessonState = 'new' | 'seen' | 'started' | 'done';
 
-/** `m06_x/l04_tool_use` → `m06_x/tool_use`. Anything that is not a lesson id stays as it is. */
+/** `m06_x/l03_tool_use` → `m06_x/tool_use`. Anything that is not a lesson id stays as it is. */
 export function lessonKey(lessonId: string): string {
   return lessonId.replace(/^(m\d+_[^/]+\/)[a-z]\d+_/, '$1');
 }

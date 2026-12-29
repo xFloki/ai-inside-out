@@ -5,7 +5,7 @@ module: m15_ai_engineering
 order: 1
 block: B11
 level: core
-prerequisites: [m06_working_with_llms/l01_prompting, m05_llms/l07_evaluation]
+prerequisites: [m06_working_with_llms/l01_prompting, m05_llms/l08_evaluation]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -199,7 +199,7 @@ If you pay per token, put a price on each rung in place of a time. Our prompt wi
 
 ### Is the lead real?
 
-Gemma 4 E2B gets 34 of the mixed messages right and Granite 4.2 3B gets 35. <LessonLink id="m05_llms/l07_evaluation" /> shows how little one message means on a test of 40. So count the messages that only one of two models gets right:
+Gemma 4 E2B gets 34 of the mixed messages right and Granite 4.2 3B gets 35. <LessonLink id="m05_llms/l08_evaluation" /> shows how little one message means on a test of 40. So count the messages that only one of two models gets right:
 
 | Two models                   | Only the first is right | Only the second is right |
 | ---------------------------- | ----------------------- | ------------------------ |
@@ -260,7 +260,7 @@ Now write the rule that picks a model:
 
 ### With real libraries
 
-Every answer here came from <LessonLink id="m05_llms/l06_efficient_inference">quantized</LessonLink> files with about 4 bits per weight, run by llama.cpp on four processor cores. Its server speaks the same HTTP format as many paid services, so one function can test all ten. For a paid service, change the address, add your key and the model's name, drop `cache_prompt`, and time the call yourself:
+Every answer here came from <LessonLink id="m05_llms/l07_efficient_inference">quantized</LessonLink> files with about 4 bits per weight, run by llama.cpp on four processor cores. Its server speaks the same HTTP format as many paid services, so one function can test all ten. For a paid service, change the address, add your key and the model's name, drop `cache_prompt`, and time the call yourself:
 
 <CodeFromRepo file="lessons/m15_ai_engineering/l01_choosing_a_model/record.py" region="ask" />
 

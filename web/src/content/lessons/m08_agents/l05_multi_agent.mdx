@@ -82,7 +82,7 @@ In <LessonLink id="m08_agents/l04_patterns" /> the orchestrator was code that re
 
 The cost of a run is the sum over its model calls.
 
-The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens. We count without prompt caching, which makes re-reading much cheaper (<LessonLink id="m06_working_with_llms/l03_context_engineering" />). With a cache, the slow agent can cost less than the team.
+The slow agent reads 58 tokens on its first call, 170 on the second, 269 on the third and about 1,000 on the tenth. Page one is paid for nine times. This is why long single runs get expensive, and why splitting them can save tokens. We count without prompt caching, which makes re-reading much cheaper (<LessonLink id="m06_working_with_llms/l04_context_engineering" />). With a cache, the slow agent can cost less than the team.
 
 <Formula
   slot="visual"

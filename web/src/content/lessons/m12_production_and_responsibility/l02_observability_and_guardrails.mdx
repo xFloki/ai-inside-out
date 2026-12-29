@@ -5,7 +5,7 @@ module: m12_production_and_responsibility
 order: 2
 block: B18
 level: core
-prerequisites: [m07_rag/l01_rag_from_scratch, m06_working_with_llms/l04_tool_use]
+prerequisites: [m07_rag/l01_rag_from_scratch, m06_working_with_llms/l03_tool_use]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -135,7 +135,7 @@ The output guard asks one question: how much of this answer is in the pages the 
 <WalkStep title="A person reads a sample">
 No score replaces reading. We read all 40 answers. One counts as right if it is true and the two pages that the model was given support it. By that rule, 21 were wrong. That is an error rate of 52%. Look closer before you blame the model: 12 of the 21 are questions that the pages do not answer, and our prompt never says that it may answer "I don't know".
 
-In production you cannot read everything, so you read a random sample of $n$ and accept a margin. For 40 answers it is 15 percentage points. (Ours were chosen for this lesson, so the 52% describes them and no real support desk.) To halve it you have to read four times as many. Often a larger model does a first pass and people check its verdicts, as in <LessonLink id="m05_llms/l07_evaluation" />.
+In production you cannot read everything, so you read a random sample of $n$ and accept a margin. For 40 answers it is 15 percentage points. (Ours were chosen for this lesson, so the 52% describes them and no real support desk.) To halve it you have to read four times as many. Often a larger model does a first pass and people check its verdicts, as in <LessonLink id="m05_llms/l08_evaluation" />.
 
 <Fragment slot="visual">
   <Formula
@@ -161,7 +161,7 @@ So far the output guard only took notes. Now let it act: below the threshold, th
 
 <GuardThreshold client:visible />
 
-At 0.7 the guard holds back 14 of the 21 wrong answers, and 3 right ones with them. At 0.9 it catches 18, and 10 of the 19 right answers go to a person for nothing. The threshold is a decision about which mistake costs you more, and <LessonLink id="m01_learning_from_data/l05_judging_a_detector" /> shows how to choose it from the price of each one.
+At 0.7 the guard holds back 14 of the 21 wrong answers, and 3 right ones with them. At 0.9 it catches 18, and 10 of the 19 right answers go to a person for nothing. The threshold is a decision about which mistake costs you more, and <LessonLink id="m01_learning_from_data/l04_judging_a_detector" /> shows how to choose it from the price of each one.
 
 The dots at the far right of the top row are the guard's blind spot. "Yes, the Ash King is weak to fire" uses words from the page, which says he is immune to it. This guard counts words. It does not read.
 
@@ -396,5 +396,5 @@ Traces are useful because they hold real questions, and dangerous for the same r
 - Benjamin Sigelman et al., [_Dapper, a Large-Scale Distributed Systems Tracing Infrastructure_](https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/) (2010). Google's paper on tracing requests across thousands of machines, built on the same trees of spans.
 - OpenTelemetry, [_Generative AI attributes_](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/registry/README.md). The list of standard names used in the code above.
 - NVIDIA, [_Rail types_](https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types.md) in the NeMo Guardrails documentation. The places in a pipeline where a guard can stand.
-- <LessonLink id="m07_rag/l06_evaluating_rag" /> measures retrieval and answers separately, with
+- <LessonLink id="m07_rag/l07_evaluating_rag" /> measures retrieval and answers separately, with
   labels.

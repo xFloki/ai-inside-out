@@ -1,5 +1,5 @@
 /**
- * Learning routes: a short way through the 78 lessons for one goal. A route only points at
+ * Learning routes: a short way through the course for one goal. A route only points at
  * lessons; it adds the order, the reason for each stop and what the learner can do after it.
  * Stops are lesson ids, checked at build time by `getRoutes` and in routes.test.ts.
  */
@@ -166,7 +166,7 @@ export const routes: RouteSpec[] = [
         title: 'Let it act',
         stops: [
           {
-            lesson: 'm06_working_with_llms/l04_tool_use',
+            lesson: 'm06_working_with_llms/l03_tool_use',
             after: 'explain who really runs a tool, and in what order',
           },
           {

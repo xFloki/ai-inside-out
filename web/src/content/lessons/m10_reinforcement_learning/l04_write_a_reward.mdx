@@ -6,7 +6,7 @@ order: 4
 block: B16
 level: core
 prerequisites:
-  [m10_reinforcement_learning/l02_policy_gradients, m05_llms/l04_learning_from_feedback]
+  [m10_reinforcement_learning/l02_policy_gradients, m05_llms/l05_learning_from_feedback]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -137,7 +137,7 @@ The same batch is used twice. **Clipping** keeps that safe: a word whose probabi
 <WalkStep title="A leash pulls back to where it started">
 The function subtracts one more thing, `beta * pull`. The pull compares each word with the **reference**, a frozen copy of the model before training. A word that is now more likely than it was there gets pushed back, and β says how hard.
 
-This is the KL penalty from <LessonLink id="m05_llms/l04_learning_from_feedback" />. The DeepSeekMath paper uses β = 0.04, with groups of 64.
+This is the KL penalty from <LessonLink id="m05_llms/l05_learning_from_feedback" />. The DeepSeekMath paper uses β = 0.04, with groups of 64.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 360 180" alt="A dot tied by a rope to a post marked reference. The reward pulls it to the right, the rope pulls it back">

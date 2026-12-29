@@ -121,7 +121,7 @@ export const training: FinalQuestion[] = [
       '10,000 × 64 × 256 = 163.84 million tokens, and 163.84 / 40 is about 4.1. It is a useful number to know before you start: the more often a model reads the same text, the more it can memorize, so watch the validation loss.',
   },
   {
-    lesson: 'm05_llms/l03_fine_tuning_lora',
+    lesson: 'm05_llms/l04_fine_tuning_lora',
     type: 'number',
     id: 'adam-memory',
     question:
@@ -203,7 +203,7 @@ export const training: FinalQuestion[] = [
       'A large network should have no trouble learning 16 examples by heart. If it cannot do that, more data and more hours will not help. This test takes a minute and finds many bugs before they cost you a night.',
   },
   {
-    lesson: 'm05_llms/l03_fine_tuning_lora',
+    lesson: 'm05_llms/l04_fine_tuning_lora',
     type: 'choice',
     id: 'two-thousand-tickets',
     question:
@@ -219,7 +219,7 @@ export const training: FinalQuestion[] = [
       'A model trained on 2,000 tickets alone would hardly learn the language. An existing model already has it, and only the style is missing. Swapping the tokenizer would make almost every token id mean something else. Keep some tickets aside to check that the tuned model is really better than the prompt.',
   },
   {
-    lesson: 'm05_llms/l04_learning_from_feedback',
+    lesson: 'm05_llms/l05_learning_from_feedback',
     type: 'choice',
     id: 'examples-or-pairs',
     question:

@@ -128,7 +128,7 @@ LANDMARKS = (
         "Trees and clustering",
         "ml",
         "Decision trees, random forests, k-means. On tables of data, tree ensembles are hard to beat.",
-        "m01_learning_from_data/l04_classic_algorithms",
+        "m01_learning_from_data/l05_classic_algorithms",
     ),
     Landmark(
         "rl",
@@ -385,7 +385,7 @@ MILESTONES = (
         "Stable Diffusion public release (Stability AI, August 2022); ChatGPT launch (OpenAI, "
         "30 November 2022)",
         major=True,
-        lessons=("m05_llms/l02_base_to_chat", "m09_generative_media/l04_latent_diffusion"),
+        lessons=("m05_llms/l03_base_to_chat", "m09_generative_media/l04_latent_diffusion"),
     ),
     Milestone(
         2023,
@@ -397,7 +397,7 @@ MILESTONES = (
         "genai",
         'Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" (2022); '
         "function calling in the OpenAI API (June 2023)",
-        lessons=("m06_working_with_llms/l04_tool_use", "m08_agents/l01_agent_loop"),
+        lessons=("m06_working_with_llms/l03_tool_use", "m08_agents/l01_agent_loop"),
     ),
     Milestone(
         2024,

@@ -23,7 +23,7 @@ export const fundamentals: FinalQuestion[] = [
       'What makes something machine learning is where its behavior comes from, not how good it is. Here a person wrote every rule. If the 400 rules had numbers in them that were adjusted on past matches, it would be learning.',
   },
   {
-    lesson: 'm01_learning_from_data/l04_classic_algorithms',
+    lesson: 'm01_learning_from_data/l05_classic_algorithms',
     type: 'choice',
     id: 'table-first-try',
     question:
@@ -167,7 +167,7 @@ export const fundamentals: FinalQuestion[] = [
       'Temperature 0 always takes the most probable token. If the model puts most probability on the wrong date, you now get the wrong date reliably. Low temperature buys repeatability. Truth has to come from somewhere else, such as a document in the prompt.',
   },
   {
-    lesson: 'm05_llms/l02_base_to_chat',
+    lesson: 'm05_llms/l03_base_to_chat',
     type: 'order',
     id: 'from-text-to-assistant',
     question: 'Put the making of a chat assistant in order.',
@@ -197,7 +197,7 @@ export const fundamentals: FinalQuestion[] = [
       'The loss of pretraining rewards the token that came next in real text. In real text, a question about a novel is mostly followed by a description, so that is what is likely. There is no lookup step that could fail and say “not found”. Later training can teach a model to say that it does not know, but it does not remove the problem.',
   },
   {
-    lesson: 'm06_working_with_llms/l03_context_engineering',
+    lesson: 'm06_working_with_llms/l04_context_engineering',
     type: 'choice',
     id: 'corrected-in-chat',
     question:
@@ -213,7 +213,7 @@ export const fundamentals: FinalQuestion[] = [
       'Talking to a model does not train it. Your correction became part of the context, and every new reply is computed from that context. Open a new conversation without a memory system and the correction is gone.',
   },
   {
-    lesson: 'm07_rag/l06_evaluating_rag',
+    lesson: 'm07_rag/l07_evaluating_rag',
     type: 'choice',
     id: 'faithful-and-wrong',
     question:

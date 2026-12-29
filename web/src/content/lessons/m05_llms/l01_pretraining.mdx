@@ -150,7 +150,7 @@ The step is the same in every row of this table. The numbers are not.
 | GPT-3 (2020)        | 175 billion | 300 billion             | not given as a GPU count |
 | Llama 3 405B (2024) | 405 billion | 15.6 trillion           | up to 16,000 H100 GPUs   |
 
-The figures for GPT-3 and Llama 3 come from their papers, listed under "Go deeper". Llama 3 read about 2.5 million times more tokens than the model on this page. With that much text, predicting the next token well takes more than spelling: it takes grammar, facts and some of the reasoning behind the text. That is the bet behind every <Term id="llm">large language model (LLM)</Term>. How large a model should be for a given budget, where the text comes from and how one run is split over thousands of GPUs is the subject of <LessonLink id="m05_llms/l09_scaling">Scaling up</LessonLink>.
+The figures for GPT-3 and Llama 3 come from their papers, listed under "Go deeper". Llama 3 read about 2.5 million times more tokens than the model on this page. With that much text, predicting the next token well takes more than spelling: it takes grammar, facts and some of the reasoning behind the text. That is the bet behind every <Term id="llm">large language model (LLM)</Term>. How large a model should be for a given budget, where the text comes from and how one run is split over thousands of GPUs is the subject of <LessonLink id="m05_llms/l02_scaling">Scaling up</LessonLink>.
 
 ## Code
 
@@ -248,7 +248,7 @@ If the targets are the inputs themselves, the model learns to copy. Within about
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Taking a pretrained model for an assistant">
-This model continues text. Give it a question and it writes more play. Turning it into something that answers is the subject of <LessonLink id="m05_llms/l02_base_to_chat">the next lesson</LessonLink>.
+This model continues text. Give it a question and it writes more play. Turning it into something that answers is the subject of <LessonLink id="m05_llms/l03_base_to_chat">the lesson on chat models</LessonLink>.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 100" alt="A question followed by an arrow to more text, not to an answer">
