@@ -113,17 +113,18 @@ def test_rotation_keeps_lengths_and_composition_order_matters():
 
 
 def test_secant_slopes_approach_the_exact_derivative():
-    exact = curve_derivative(2.0)
-    assert exact == 9.0
-    assert secant_slope(curve, 2.0, 1.0) == pytest.approx(16.0)  # (18 - 2) / 1
-    errors = [abs(secant_slope(curve, 2.0, h) - exact) for h in (1.0, 0.1, 0.01, 0.001)]
+    exact = curve_derivative(1.0)
+    assert exact == 2.0
+    assert secant_slope(curve, 1.0, 1.0) == pytest.approx(3.0)  # (4 - 1) / 1
+    assert secant_slope(curve, 1.0, 0.1) == pytest.approx(2.1)  # (1.21 - 1) / 0.1
+    errors = [abs(secant_slope(curve, 1.0, h) - exact) for h in (1.0, 0.1, 0.01, 0.001)]
     assert errors == sorted(errors, reverse=True)
-    assert numerical_derivative(curve, 2.0) == pytest.approx(exact, abs=1e-6)
+    assert numerical_derivative(curve, 1.0) == pytest.approx(exact, abs=1e-6)
 
 
-def test_slope_is_zero_at_the_top_and_bottom_of_the_curve():
-    assert numerical_derivative(curve, 1.0) == pytest.approx(0.0, abs=1e-6)
-    assert numerical_derivative(curve, -1.0) == pytest.approx(0.0, abs=1e-6)
+def test_slope_sign_says_which_way_is_downhill():
+    assert numerical_derivative(curve, 0.0) == pytest.approx(0.0, abs=1e-6)  # the bottom
+    assert numerical_derivative(curve, -2.0) < 0 < numerical_derivative(curve, 2.0)
 
 
 def test_gradient_points_uphill_and_vanishes_at_the_bottom():
@@ -175,7 +176,7 @@ def test_export_writes_reproducible_files(tmp_data_dir):
     assert set(first) == {"playground.json", "derivative.json", "distribution.json"}
 
     playground = read_json(export.LESSON, "playground")
-    assert playground["vectors"]["dot"] == 8.0
+    assert playground["vectors"]["dot"] == 6.0  # (3, 1) · (1, 3)
     assert [p["id"] for p in playground["presets"]] == list(PRESETS)
 
     distribution = read_json(export.LESSON, "distribution")
