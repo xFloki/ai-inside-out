@@ -167,3 +167,20 @@ def test_the_same_answers_over_a_real_port():
 def test_the_exported_data_is_up_to_date(name, build):
     saved = read_json(export.LESSON, name)
     assert saved == json.loads(json.dumps(build()))
+
+
+def test_the_words_of_the_query_did_the_work_not_the_longer_list():
+    data = read_json(export.LESSON, "tools")
+
+    def held(setup: str, limit: int) -> int:
+        return sum(
+            any(
+                request["wanted"] in names(search(step["query"], limit))
+                for step in run["steps"]
+                if step["query"]
+            )
+            for request, run in zip(data["requests"], data["runs"][setup], strict=True)
+        )
+
+    assert [held("search", 5), held("search", 10)] == [30, 35]
+    assert [held("better search", 5), held("better search", 10)] == [36, 36]

@@ -73,7 +73,11 @@ export const VISITORS: Visitor[] = [
   { name: 'none', says: 'no token at all', fails: [] },
   { name: 'forged', says: '“I am the director”, signed by nobody we know', fails: ['signature'] },
   { name: 'expired', says: 'Ines, valid until yesterday', fails: ['expiry'] },
-  { name: 'other server', says: 'Ines, for the calendar server', fails: ['audience'] },
+  {
+    name: 'other server',
+    says: 'Ines, may read and write, for the calendar server',
+    fails: ['audience'],
+  },
   { name: 'read only', says: 'Ines, may read', fails: ['scope'] },
   { name: 'read and write', says: 'Ines, may read and close rides', fails: [] },
 ];

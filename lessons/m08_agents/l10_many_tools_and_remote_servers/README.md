@@ -45,6 +45,12 @@ only `search_tools`. When the model calls it, `search` returns the tools that sh
 query, and these join the prompt of the next call. The better search returns ten tools in place of five and
 tells the model to search for an action and a thing.
 
+The score of a tool adds up the words it shares with the query, and a rare word counts for more:
+
+$$\text{score}(q, t) = \sum_{w \in q \cap t} \log \frac{100}{n_w}$$
+
+Here $n_w$ is how many of the 100 tools contain the word $w$.
+
 `answer` is the server as a function: headers and a message in, a status and a reply out. `check_token`
 refuses with 401 a token that is forged, expired or made for another server, and with 403 a real one that
 lacks the permission. `serve` puts it behind a port on this computer.

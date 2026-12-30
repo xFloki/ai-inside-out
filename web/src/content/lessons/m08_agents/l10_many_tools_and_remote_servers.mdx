@@ -6,7 +6,7 @@ order: 10
 block: B06
 level: advanced
 prerequisites: [m08_agents/l02_mcp]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -19,7 +19,6 @@ import {
   Pipeline,
   Recap,
   Sketch,
-  Spread,
   Term,
   Tile,
   Tiles,
@@ -30,7 +29,7 @@ import Quiz from '@kit/Quiz.svelte';
 import ToolHunt from '@lessons/m08_agents/l10_many_tools_and_remote_servers/ToolHunt.svelte';
 import TheDoor from '@lessons/m08_agents/l10_many_tools_and_remote_servers/TheDoor.svelte';
 
-A theme park connects its assistant to ten servers with ten tools each. Somebody writes "Nobody may get on the Kraken from this minute on, there is lightning." Should the model read a hundred descriptions first, or go and look for the right tool?
+A theme park connects its assistant to ten servers with ten tools each. Somebody writes "Write to Omar privately that his locker key is at the front desk." Should the model read a hundred descriptions first, or go and look for the right tool?
 
 <ToolHunt client:load start={13} />
 
@@ -71,9 +70,9 @@ Here is what that costs in the park. The model is Gemma 4 E4B, a small open one,
 | a search, first 5 results    | 617    | 30 of 40     |
 | a better search, first 10    | 834    | **36 of 40** |
 
-In the first two rows we made sure that the needed tool was in the list, so do not count on 615. We also reworded two requests after a first run, because the model asked back for a date they did not give.
+In the first two rows we made sure that the needed tool was in the list, so do not count on 615. The rows with a search add up two calls to the model, so the person also waits for one call more. We also reworded two requests after a first run, because the model asked back for a date they did not give.
 
-We expected the model to get lost among 100 tools, because you read that everywhere, also in our MCP lesson. It did not. The tokens did grow, by about 56 a tool. Our tools have short descriptions and different jobs. Real ones are longer and more alike, and there the picture changes: in the experiment of one paper, choosing among all tools worked 14% of the time and with a search 43%. So measure with your own tools before you decide.
+We expected the model to get lost among 100 tools, because you read that everywhere, and our MCP lesson warns of it too. It did not. The tokens did grow, by about 56 a tool. Our tools have short descriptions and different jobs. Other tools and other models give other results: in the experiment of the RAG-MCP paper, choosing among all tools worked 14% of the time and with a search 43%. So measure with your own tools before you decide.
 
 <Predict
   client:visible
@@ -127,18 +126,18 @@ The next call has the search and the tools it found. The model calls one, or sea
 
 ### What made it better
 
-We changed two things. The instructions now say to search for the action and the thing, as in "cancel order", and the search returns 10 tools and not 5. That brought 30 up to 36, for 217 tokens more.
+We changed two things. The instructions now say to search for the action and the thing, as in "cancel order", and the search returns 10 tools and not 5. That brought 30 up to 36, for 217 tokens more. The words did the work: with the new queries, the first 5 results already held the needed tool in the same 36 cases.
 
 The four that are left show the price of not seeing. Twice the model did not search at all: it read that Jonas has a fever, and wished him well. If a tool is not in view, the model does not know that it could help. Once it searched for "crowd level" and got only the stock level of the kitchen. And once it found `files_read` where `files_share` was needed, and the model used it.
 
-So, look first or read everything? In this park, reading all 100 was right more often, 40 against 36, and it cost seven times the tokens. If your list is this short and mistakes are expensive, show it. When it gets much longer, or the model begins to miss, keep the everyday tools in view and search for the rest. Also remember the <Term id="prompt-caching">prompt cache</Term>: a list of tools that never changes is read once and is cheaper after that, so 5,678 tokens may cost less than they seem.
+So, look first or read everything? In this park, reading all 100 was right more often, 40 against 36, and it cost seven times the tokens but one call less. If your list is this short and mistakes are expensive, show it. When it gets much longer, or the model begins to miss, keep the everyday tools in view and search for the rest. Also remember the <Term id="prompt-caching">prompt cache</Term>: a list of tools that never changes is read once and is cheaper after that, so 5,678 tokens may cost less than they seem.
 
 ### A server that is not on your computer
 
 In the MCP lesson the server was a program that the host started, and the messages went through a pipe. Whoever could start it could use it. A remote server has an address, and anybody can write to it. Three things change:
 
 - Each message is an HTTP `POST` to one address. That is the Streamable HTTP from the MCP lesson. A few headers repeat what is inside, so that the machines on the way can read them.
-- Each message brings an **access token**. It has nothing to do with the tokens that a model reads: it is a small signed note that says who is asking, for which server, what they may do, and until when.
+- Each message brings an **access token**. It has nothing to do with the tokens that a model reads: ours is a small signed note that says who is asking, for which server (the audience), what they may do (the scope), and until when. Other services use a random string and look it up.
 - The person gets that token by logging in once, in the browser, at a login service that the server names. This is OAuth, the same "Allow this app?" page that you know from other websites.
 
 The server reads the note and asks four questions:
@@ -171,7 +170,7 @@ This server is made to be read. A real one uses a library, HTTPS, and a signatur
 
 ### With real tools
 
-Several APIs have the search built in. With Claude you mark a tool as deferred, and the API loads it when the model finds it. The documentation, as of December 30, 2026, recommends this from 10 tools or 10,000 tokens on. We did not run this call:
+Several APIs have the search built in. With Claude you mark a tool as deferred, and the API loads it when the model finds it. The documentation, as of December 30, 2026, recommends this from 10 tools or 10,000 tokens on. Our park shows that this is a place to start, not a rule. We did not run this call:
 
 ```python
 tools = [
