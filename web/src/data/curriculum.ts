@@ -989,7 +989,7 @@ export const curriculum: ModuleSpec[] = [
   mod(
     'm15_ai_engineering',
     'AI engineering day to day',
-    'The decisions around a model: which one, how to teach it your facts, and how to change it safely.',
+    'The decisions around a model: which one, how to teach it your facts, how to change it safely, and how to keep it running.',
     [
       [
         'l01_choosing_a_model',

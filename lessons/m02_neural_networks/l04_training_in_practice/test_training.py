@@ -102,6 +102,9 @@ def test_sgd_diverges_past_two_over_the_steepness():
     ravine = SURFACES["ravine"]
     assert ravine.loss(race(ravine, "sgd", 0.0195)[-1]) < 0.02
     assert ravine.loss(race(ravine, "sgd", 0.0205)[-1]) > 1e3
+    # The limit comes from the curvature, not from the size of the first gradient.
+    near = race(ravine, "sgd", 0.021, start=(-2.0, 0.008))
+    assert abs(near[-1][1]) > 1e3
     # Momentum survives a learning rate that makes SGD explode: its limit is 2 * (1 + 0.9) / 100.
     assert ravine.loss(race(ravine, "momentum", 0.035)[-1]) < 1e-3
     assert ravine.loss(race(ravine, "momentum", 0.04)[-1]) > 1e3

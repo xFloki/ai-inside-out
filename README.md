@@ -300,7 +300,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(6/6)</sub></summary>
+<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, how to change it safely, and how to keep it running. <sub>(6/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |

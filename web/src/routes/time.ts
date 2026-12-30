@@ -23,6 +23,8 @@ export const PACE = {
   exercise: { 'warm-up': 5, practice: 15, stretch: 40 } as Record<string, number>,
 } as const;
 
+/** `WriteCode` is left out on purpose: writing a function takes longer than answering a question,
+ *  so it gets the time of a piece. */
 const CHECKS = /<(?:Quiz|Predict|OrderSteps|FillCode)\b/g;
 const ISLANDS = /\bclient:(?:load|visible|idle|only|media)\b/g;
 

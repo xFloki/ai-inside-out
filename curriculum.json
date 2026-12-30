@@ -829,7 +829,7 @@
     {
       "id": "m15_ai_engineering",
       "title": "AI engineering day to day",
-      "summary": "The decisions around a model: which one, how to teach it your facts, and how to change it safely.",
+      "summary": "The decisions around a model: which one, how to teach it your facts, how to change it safely, and how to keep it running.",
       "lessons": [
         {
           "id": "m15_ai_engineering/l01_choosing_a_model",

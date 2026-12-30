@@ -1,6 +1,6 @@
 # Module 15: AI engineering day to day
 
-The decisions around a model: which one, how to teach it your facts, and how to change it safely. Each
+The decisions around a model: which one, how to teach it your facts, how to change it safely, and how to keep it running. Each
 lesson has runnable code here and an interactive page on the site.
 
 | Lesson | You will understand | Page |
