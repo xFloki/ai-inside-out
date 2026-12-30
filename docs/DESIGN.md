@@ -40,7 +40,7 @@ Three rules follow from this and decide most questions:
 | ---------------------------------------------- | ------------------------------- | --------- | --------------------------------------- |
 | `--paper`                                      | `#eeece1`                       | `#171c20` | page background                         |
 | `--paper-raised`, `--paper-sunk`               | `#f7f5ee`, `#e4e1d3`            | dark pair | code blocks, inline code                |
-| `--ink`, `--ink-2`, `--ink-3`                  | `#18212b`, `#47525f`, `#616b77` | light set | text, secondary text, captions          |
+| `--ink`, `--ink-2`, `--ink-3`                  | `#18212b`, `#47525f`, `#5a6470` | light set | text, secondary text, captions          |
 | `--rule`, `--rule-strong`                      | `#d0ccbc`, `#a9a696`            |           | hairlines; section rules                |
 | `--inst-bg`                                    | `#0e1519`                       | `#0d1215` | instrument screen                       |
 | `--inst-panel`, `--inst-raised`, `--inst-edge` |                                 |           | instrument faceplate, controls, borders |

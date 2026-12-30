@@ -751,8 +751,8 @@
         <span class="tab" aria-hidden="true"></span>
       {/if}
       <span class="words">
-        {#each p.lines as line, k (k)}<span class="label">{line}</span>{/each}
-        {#each p.sub as line, k (k)}<span class="sub">{line}</span>{/each}
+        {#each p.lines as line, k (k)}<span class="label">{line}{' '}</span>{/each}
+        {#each p.sub as line, k (k)}<span class="sub">{line}{' '}</span>{/each}
       </span>
       {#if isDone(p.node.id)}
         <svg class="check" viewBox="0 0 12 12" aria-hidden="true">

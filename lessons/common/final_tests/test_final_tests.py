@@ -30,12 +30,20 @@ def results():
     return {name: run(setup) for name, setup in SETUPS.items()}
 
 
+# With a learning rate this high the run is chaotic: rounding differs in the 16th digit between
+# processors, and by step 310 that has grown to a loss that differs in the first. So the saved
+# numbers can only be compared up to here (step 250), and after it by what the test says of them.
+CHAOTIC = {"lr_too_high": 26}
+
+
 def test_the_exported_file_is_what_the_code_gives(results) -> None:
     saved = json.loads((repo_root() / export.OUT).read_text(encoding="utf-8"))["runs"]
     assert set(saved) == set(results)
     for name, (_, log) in results.items():
-        np.testing.assert_allclose(saved[name]["train"], log["train"], atol=2e-3)
-        np.testing.assert_allclose(saved[name]["val"], log["val"], atol=2e-3)
+        points = CHAOTIC.get(name, len(log["train"]))
+        for key in ("train", "val"):
+            assert len(saved[name][key]) == len(log[key])
+            np.testing.assert_allclose(saved[name][key][:points], log[key][:points], atol=2e-3)
 
 
 def test_gradients_match_finite_differences() -> None:
@@ -76,15 +84,24 @@ def test_overfit_knows_its_pictures_by_heart(results) -> None:
     assert log["val"][-1] > min(log["val"]) + 0.05
 
 
-def test_too_high_a_learning_rate_ends_with_a_dead_network(results) -> None:
+def frozen_at_chance(log: dict[str, list[float]]) -> bool:
+    late = [loss for step, loss in zip(log["step"], log["train"], strict=True) if step >= 430]
+    return all(abs(loss - CHANCE) < 0.03 for loss in late)
+
+
+def test_too_high_a_learning_rate_jumps_and_never_learns(results) -> None:
     params, log = results["lr_too_high"]
     assert SETUPS["lr_too_high"].lr == pytest.approx(5 * HEALTHY.lr)
-    late = [loss for step, loss in zip(log["step"], log["train"], strict=True) if step >= 430]
-    assert all(abs(loss - CHANCE) < 0.03 for loss in late)
     assert max(log["train"][:43]) - min(log["train"][1:43]) > 1
-    hidden = forward(params, digits(1000)[0])[0]
-    assert hidden.shape[1] == 64
-    assert not hidden.any()
+    assert min(log["train"][30:]) > 1.5
+    # The run on the page ends with every hidden neuron dead. Where rounding differs a neuron can
+    # survive for longer (it does with OPENBLAS_CORETYPE=Sandybridge), so here: frozen means dead.
+    saved = json.loads((repo_root() / export.OUT).read_text(encoding="utf-8"))["runs"]
+    assert frozen_at_chance(saved["lr_too_high"])
+    if frozen_at_chance(log):
+        hidden = forward(params, digits(1000)[0])[0]
+        assert hidden.shape[1] == 64
+        assert not hidden.any()
 
 
 def test_too_low_a_learning_rate_is_still_falling(results) -> None:
