@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Segmented } from '@kit';
+  import { Piece, Segmented, Select } from '@kit';
   import { loadData } from '@core/data';
   import {
     KINDS,
@@ -37,6 +37,13 @@
   });
 
   const question = $derived(data?.questions.find((q) => q.id === id) ?? null);
+  const options = $derived(
+    (data?.questions ?? []).map((q) => ({
+      value: q.id,
+      label: q.question,
+      group: KIND_LABEL[q.kind],
+    })),
+  );
   const info = $derived(METHODS.find((m) => m.id === method)!);
   const missed = $derived(
     question ? question.evidence.filter((c) => !question.top[method].includes(c)) : [],
@@ -67,6 +74,10 @@
       options={METHODS.map((m) => ({ value: m.id, label: m.label }))}
     />
     <p class="note">{info.note}</p>
+
+    <p class="note">
+      One square per question, filled by the share of its evidence that the search found.
+    </p>
 
     <div class="board">
       {#each KINDS as kind (kind)}
@@ -106,18 +117,7 @@
       {/each}
     </div>
 
-    <label class="picker">
-      <span class="tag">Question</span>
-      <select bind:value={id}>
-        {#each KINDS as kind (kind)}
-          <optgroup label={KIND_LABEL[kind]}>
-            {#each data.questions.filter((q) => q.kind === kind) as q (q.id)}
-              <option value={q.id}>{q.question}</option>
-            {/each}
-          </optgroup>
-        {/each}
-      </select>
-    </label>
+    <Select label="Question" bind:value={id} {options} width="100%" />
 
     <ol class="results">
       {#each question.top[method] as chunk, i (chunk)}
@@ -154,6 +154,7 @@
   }
   .note,
   .missed {
+    font-family: var(--font-body);
     margin: var(--sp-2) 0 0;
     font-size: var(--fs-0);
     color: var(--inst-ink-2);
@@ -226,21 +227,6 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .picker {
-    display: grid;
-    gap: var(--sp-1);
-  }
-  select {
-    width: 100%;
-    min-width: 0;
-    padding: var(--sp-2);
-    border: 1px solid var(--inst-edge);
-    border-radius: var(--r-chip);
-    background: var(--inst-bg);
-    color: var(--inst-ink);
-    font: inherit;
-    font-size: var(--fs-0);
-  }
   .results {
     display: grid;
     gap: var(--sp-1);
@@ -263,6 +249,7 @@
     color: var(--inst-ink-3);
   }
   mark {
+    font-family: var(--font-body);
     display: block;
     background: none;
     color: var(--c-prob);

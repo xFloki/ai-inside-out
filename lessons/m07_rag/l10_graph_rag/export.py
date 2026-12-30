@@ -26,6 +26,7 @@ from lessons.m07_rag.l10_graph_rag.evaluate import (
     score,
 )
 from lessons.m07_rag.l10_graph_rag.graph_rag import GraphSearch, walk
+from lessons.m07_rag.l10_graph_rag.names import compare_names, similar_pairs
 
 LESSON_ID = "m07_rag/l10_graph_rag"
 STEPS = (0, 1, 2, 3, 50)
@@ -137,10 +138,12 @@ def main() -> None:
             "depth": DEPTH,
             "counts": {kind: sum(q.kind == kind for q in questions) for kind in KINDS},
             "totals": compare(experiment, questions),
+            "names": compare_names(experiment, questions),
             "graph": {
                 "facts": len(graph.facts),
                 "things": len(graph.things),
                 "once": int((mentions == 1).sum()),
+                "similar": len(similar_pairs(experiment)),
             },
             "build": {
                 "model": llm.model,

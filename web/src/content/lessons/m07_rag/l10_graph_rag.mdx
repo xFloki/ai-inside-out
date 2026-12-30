@@ -24,7 +24,6 @@ import {
   Stats,
   Tab,
   Tabs,
-  Term,
   Tile,
   Tiles,
   WalkStep,
@@ -59,9 +58,9 @@ Before any question arrives, a model writes down <span class="k-token">which thi
 ## Intuition: a walker on a tiny graph
 
 <Spread>
-Take _How long is the boat that has a defibrillator on board?_ The medical page says the defibrillator is on RV Kittiwake. The page about boats says Kittiwake is 8.5 meters long, and it does not mention a defibrillator.
+Take _How long is the boat that has a defibrillator on board?_ The medical page says the defibrillator is on RV Kittiwake. The page about boats says Kittiwake is 8.5 metres long, and it does not mention a defibrillator.
 
-Put a walker on `defibrillator`. At every step it jumps back there half of the time. The other half, it follows one of the links of the place where it stands, each equally likely.
+Make a graph of just those two facts and one about the ferry, and put a walker on `defibrillator`. At every step it jumps back there half of the time. The other half, it follows one of the links of the place where it stands, each equally likely.
 
 After one step it is on `defibrillator` half of the time, and a quarter each on `Medical care` and `Kittiwake`. In the second step a piece of that quarter moves on. `Kittiwake` has 4 links, so `Boats` gets 0.25 / 4 / 2 = 0.031.
 
@@ -78,7 +77,10 @@ That is small, but `Getting here`, the page about the ferry, has exactly 0. The 
 | 8.5 metres       | 0     | 0      | 0.031  | 0.033   |
 | **Getting here** | 0     | 0      | 0      | 0       |
 
-Paragraphs in bold, things in plain type.
+<small>
+  Paragraphs in bold, things in plain type. This graph is made by hand; in the piece above the same
+  question runs on 909 facts, so its numbers differ.
+</small>
 
 </Fragment>
 </Spread>
@@ -100,7 +102,7 @@ The model decides what exists. A detail it skips is not in the graph, and no sea
 | duty officer | sends      | fast boat |
 | oxygen kit   | travels on | dive boat |
 
-Four of the 909, as the model wrote them.
+<small>Four of the 909, as the model wrote them.</small>
 
 </Fragment>
 </WalkStep>
@@ -111,7 +113,7 @@ Most of it joins nothing: 869 of the 992 things appear in a single paragraph. Th
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 130" alt="Two paragraphs joined by one shared thing, each with things of its own" caption="Illustrative. Only the thing in the middle joins the two paragraphs.">
-    <path class="s-attention" data-draw="stroke" pathLength="1" d="M74 34 160 64 246 34" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M84 38 150 64M170 64 236 38" />
     <path class="s-attention thin" d="M52 48 40 96M66 48 92 96M254 48 228 96M268 48 280 96" />
     <path class="t-prob s-prob" d="M34 16h50v32h-50zM236 16h50v32h-50z" />
     <circle class="f-token" cx="160" cy="68" r="11" />
@@ -180,7 +182,7 @@ We wrote the questions before the graph existed: 46 answered by one paragraph, 2
 
 <MethodBoard client:visible />
 
-With 24 and 10 questions, a difference of two is not proof. The direction agrees with a larger study: Han and others found plain RAG ahead on one-step questions (68.2 against 65.4 on Natural Questions) and GraphRAG ahead on multi-step ones (71.2 against 65.8 on MultiHop-RAG). Their plain RAG had no reranker in that comparison.
+With 24 and 10 questions, a difference of two is not proof. The direction agrees with a larger study that scores the final answers of Llama 3.1 70B. Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG).
 
 ### What it cost
 
@@ -244,7 +246,7 @@ In 8 of the 10 two-paragraph questions the graph loses, it finds the first parag
 
 <Tile mark="pitfall" title="One thing, several names">
 
-The model wrote `ferry`, `petrel`, `mv petrel` and `friday ferry` for one ship: four nodes. Merging them by hand brings back 2 of the 8 one-paragraph questions the graph misses.
+The model wrote `ferry`, `petrel`, `mv petrel` and `friday ferry` for one ship. Joining the four nodes brings back none of the 8 one-paragraph questions the graph misses. Writing `ferry` in the facts before they are embedded brings back 2: the walk then starts in a better place.
 
 <Sketch slot="visual" viewBox="0 0 320 110" alt="Four separate nodes for the same ship">
   <circle class="t-token s-token" cx="50" cy="34" r="12" />
@@ -301,11 +303,17 @@ This page builds the kind that finds text, close to HippoRAG. Microsoft's GraphR
   viewBox="0 0 320 110"
   alt="Two groups of nodes, each with a summary next to it"
 >
-  <ellipse class="ink dashed" fill="none" cx="70" cy="55" rx="54" ry="42" />
-  <ellipse class="ink dashed" fill="none" cx="216" cy="55" rx="54" ry="42" />
+  <ellipse class="ink dashed" fill="none" cx="70" cy="48" rx="54" ry="40" />
+  <ellipse class="ink dashed" fill="none" cx="216" cy="48" rx="54" ry="40" />
   <circle class="f-token" cx="52" cy="42" r="8" />
   <circle class="f-token" cx="88" cy="46" r="8" />
   <circle class="f-token" cx="68" cy="74" r="8" />
+  <text x="70" y="106" text-anchor="middle">
+    summary 1
+  </text>
+  <text x="216" y="106" text-anchor="middle">
+    summary 2
+  </text>
   <circle class="f-token" cx="198" cy="44" r="8" />
   <circle class="f-token" cx="234" cy="50" r="8" />
   <circle class="f-token" cx="212" cy="76" r="8" />
@@ -349,10 +357,10 @@ This page builds the kind that finds text, close to HippoRAG. Microsoft's GraphR
     'Through “fast boat”: a fact says Kittiwake is the fast boat, and the paragraph mentions the fast boat',
   ]}
   answer={2}
-  explain="The paragraph says “sends the fast boat if conditions allow”. The link between the two names comes from the page about boats."
+  explain="One of the five closest facts says “rv kittiwake is fast boat”, so the walk starts on “fast boat” too. One link from there is the paragraph, which says “sends the fast boat if conditions allow”."
   explanations={[
     'Read it under the graph: her name is not in it.',
-    'None of the five does. The two facts about the fast and the dive boat come from the page about boats.',
+    'None of the five does. The fact about the fast boat comes from the page about boats.',
     '',
   ]}
 />
@@ -371,8 +379,10 @@ This page builds the kind that finds text, close to HippoRAG. Microsoft's GraphR
   cross-encoder sort them, and score the result on the three kinds of questions.
 
 <Fragment slot="hint">
-  `experiment.run("graph", question)` and `experiment.run("hybrid", question)` return the lists.
-  Join them without repeats and pass them to `rerank`.
+  Start with `experiment = build_experiment(embed, cross_encoder_scores, RecordedLLM())`, as `main`
+  in `evaluate.py` does. `experiment.run("graph", text)` and `experiment.run("hybrid", text)` return
+  the two lists. Join them without repeats, then call `rerank(text, joined, experiment.hybrid.texts,
+  cross_encoder_scores)`.
 </Fragment>
 
   <Fragment slot="solution">

@@ -85,12 +85,12 @@ export function place(chunk: Chunk): string {
   return chunk.heading ? `${chunk.title} · ${chunk.heading}` : chunk.title;
 }
 
-/** The share of time per node, moving from the previous step to this one in the first half of it. */
+/** The share of time per node: this step's numbers, then a move to the next ones in its second half. */
 export function visitsAt(visits: number[][], step: number, progress: number): number[] {
   const now = visits[step];
-  const before = visits[Math.max(0, step - 1)];
-  const t = easeOut(clamp(progress * 2, 0, 1));
-  return now.map((value, i) => before[i] + (value - before[i]) * t);
+  const next = visits[Math.min(visits.length - 1, step + 1)];
+  const t = easeOut(clamp(progress * 2 - 1, 0, 1));
+  return now.map((value, i) => value + (next[i] - value) * t);
 }
 
 /** A paragraph cut at the first quote it contains, so the quote can be marked. */

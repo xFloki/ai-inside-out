@@ -184,7 +184,7 @@ def test_totals_of_the_page(methods: dict) -> None:
     assert [totals[m][0] for m in METHODS] == [42, 46, 40, 38, 38]
     assert [totals[m][1] for m in METHODS] == [11, 16, 15, 10, 14]
     assert [round(totals[m][2] * 10) for m in METHODS] == [68, 81, 73, 89, 92]
-    assert methods["graph"] == {"facts": 909, "things": 992, "once": 869}
+    assert methods["graph"] == {"facts": 909, "things": 992, "once": 869, "similar": 141}
     build = methods["build"]
     assert build["calls"] == 114
     assert build["minutes"] == 28
@@ -212,6 +212,13 @@ def test_kittiwake_is_reached_through_another_name(methods: dict, walks: dict) -
     named = [f for f in facts if f["text"][2] in ("dive boat", "fast boat")]
     assert len(named) == 2
     assert {methods["chunks"][f["chunk"]]["title"] for f in named} == {"Boats"}
+
+
+def test_joining_names_is_not_what_helps(methods: dict) -> None:
+    """The pitfall "One thing, several names"."""
+    one = {name: row["one"] for name, row in methods["names"].items()}
+    assert one == {"as it is": 38, "nodes": 38, "facts": 40, "similar": 38}
+    assert {row["two_hop"] for row in methods["names"].values()} == {14}
 
 
 def test_duty_officer_has_31_links() -> None:

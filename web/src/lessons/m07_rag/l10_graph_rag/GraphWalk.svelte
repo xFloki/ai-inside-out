@@ -93,7 +93,9 @@
   id="graph-walk"
   title="A walk from thing to paragraph"
   data="real"
-  prompt="Press play and watch the last paragraph on the right fill up. It holds part of the answer and never names the boat."
+  prompt={id === FIRST
+    ? 'Press play. The walk reaches the last paragraph on the right, although it never names the boat.'
+    : 'Press play and see which paragraphs the walk reaches. ✓ marks the ones that hold part of the answer.'}
   source={`${SOURCE_DIR}/graph_rag.py`}
   onreset={reset}
 >
@@ -148,7 +150,7 @@
                     style:width="{(100 * now[i]) / thingMax}%"
                     style:background={kindMix('token', 0.35)}
                   ></span>
-                  <span class="name">{thing}</span>
+                  <span class="name" title={thing}>{thing}</span>
                   <span class="share">{fmt(now[i] * 100, 1)}%</span>
                 </div>
               {/each}
@@ -209,8 +211,8 @@
             link of a thing is equally likely.
           </Step>
           <Step from={2} to={3}>
-            From a thing it can reach another thing, and from there a paragraph that no starting
-            fact came from.
+            Each step reaches one link further. A paragraph that names none of the starting things
+            can get its first visits here.
           </Step>
           <Step at={4}>
             After 50 steps the shares no longer move. Paragraphs are ranked by them, and ✓ marks the
@@ -352,6 +354,9 @@
     gap: 2px;
     padding: 0 6px;
   }
+  .is-narrow .name {
+    font-size: 12px;
+  }
   .is-chunk {
     cursor: pointer;
   }
@@ -389,6 +394,7 @@
     border-top: 1px solid var(--inst-edge);
   }
   .text {
+    font-family: var(--font-body);
     margin: var(--sp-1) 0 0;
     font-size: var(--fs-0);
     line-height: 1.5;

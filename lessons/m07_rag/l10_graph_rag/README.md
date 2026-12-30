@@ -45,6 +45,7 @@ graph          38 of 46        14 of 24                 92%
 | `graph_rag.py`      | The graph, the walk (personalized PageRank) and the search. Start here       |
 | `extract.py`        | The prompt that turns a paragraph into facts, and the parser                 |
 | `hybrid.py`         | The rival: BM25, embeddings, rank fusion, reranking                          |
+| `names.py`          | What joining the several names of one thing changes                           |
 | `loop.py`           | The other rival: search, read, search again                                  |
 | `evaluate.py`       | Five searches on the same questions                                          |
 | `questions.json`    | 24 questions of two paragraphs and 10 lists, written before the graph        |
