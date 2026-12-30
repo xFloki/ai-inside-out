@@ -73,11 +73,13 @@ Drag the point and move the step. At step 10, near a letter, the guess lands on 
 
 <Walkthrough label="From the noise schedule to new points">
 <WalkStep title="The schedule says how much noise each step adds">
-The numbers $\beta_1, \dots, \beta_T$ say how much noise each of the $T = 200$ steps adds. Here they grow in a line from 0.0005 to 0.1. One step shrinks the point a little and adds noise $\boldsymbol{\varepsilon} \sim \mathcal{N}(0, I)$, drawn from a bell curve with standard deviation 1:
+The numbers $\beta_1, \dots, \beta_T$ say how much noise each of the $T = 200$ steps adds. Here they grow in a line from 0.0005 to 0.1. One step shrinks the point a little and adds noise $\boldsymbol{\varepsilon} \sim \mathcal{N}(0, I)$, drawn for each coordinate from a bell curve with standard deviation 1:
 
 $$
 \mathbf{x}_t = \sqrt{1 - \beta_t}\, \mathbf{x}_{t-1} + \sqrt{\beta_t}\, \boldsymbol{\varepsilon}
 $$
+
+The shrink keeps the points from spreading out: the signal fades while the noise grows, so after 200 steps every point is a draw from the same bell curve, the one sampling starts from.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m09_generative_media/l03_diffusion/diffusion.py" region="schedule" />
@@ -398,7 +400,7 @@ With few sampling steps, adding $\mathbf{z}$ after the final update leaves visib
     x_T = rng.normal(size=(1000, 2))
     for name, z in (("fresh noise", rng), ("no noise", NoNoise())):
         points = sample(predictor(model), x_T, alpha_bar, z)[-1]
-        print(name, round(cloud_distance(points, data[:1000]), 3), points.std(axis=0).round(2))
+        print(name, round(cloud_distance(points, data[:1000]), 3), points.std(axis=0).round(3))
     ```
 
     With fresh noise the distance is 0.102 after this short training. Without it, the distance is
