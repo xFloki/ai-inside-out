@@ -29,6 +29,7 @@
     margin: 0;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
+    font-variant-ligatures: none;
     line-height: 1.55;
     color: var(--text);
     white-space: pre-wrap;

@@ -63,10 +63,10 @@ A model can <span class="k-prob">write the query</span>, but the <span class="k-
 
 ## Intuition
 
-SQL is the language most databases understand. You say what you want, not how to find it. Here is all you need today:
+SQL is the language most databases understand. You say what you want, not how to find it. Here is what you need today:
 
 <Spread ratio="visual">
-`SELECT` says what to return, `FROM` in which table, `WHERE` which rows count. `JOIN` puts two tables side by side, matching an order with its customer.
+`SELECT` says what to return, `FROM` in which table, `WHERE` which rows count. `JOIN` puts two tables side by side, matching an order with its customer. `count(*)` counts rows, `sum(price)` adds up a column, and `GROUP BY genre` does that once per genre.
 
 Now ask: "How many customers live in Spain?" The model sees that there is a table `customers` with a column `country`. It has never seen a row. So it guesses how the country is written, and it guesses like a person would: `'Spain'`.
 
@@ -79,6 +79,8 @@ The table says `ES`. The database looks for "Spain", finds nobody, and reports 0
 | Ana Garcia  | ES      |
 | Bruno Silva | GB      |
 | Diego Costa | ES      |
+
+Two ways to ask:
 
 ```sql
 -- finds 0
@@ -97,7 +99,7 @@ Think of a new colleague on the first day. They write good SQL, and nobody has t
 
 ## Inside
 
-We wrote 30 questions with a trusted query for each, and gave them to three models with three prompts: 270 queries. A square is <span class="k-prob">right</span> if the model's query brings back the same rows as ours.
+We wrote 30 questions with a trusted query for each, and gave them to three models with three prompts: 270 queries. A square is <span class="k-prob">right</span> if the model's query brings back the same rows as ours, on this store and on four others with different rows.
 
 <AnswerSheet client:visible />
 
@@ -107,7 +109,7 @@ We wrote 30 questions with a trusted query for each, and gave them to three mode
   question="Of the 270 answers, 129 were not right. For how many of those did the database report an error at the end?"
   options={['4', '43', '104']}
   answer={0}
-  explain="125 of the 129 ran and returned something wrong. An error is the lucky case: at least you know."
+  explain="125 of the 129 ran without an error. 105 gave a wrong answer here, and 20 were right only by luck. An error is the better way to fail: at least you know."
 />
 
 So four things stand between a question and an answer you can use.
@@ -116,7 +118,7 @@ So four things stand between a question and an answer you can use.
 <WalkStep title="Say what the data means">
 The table definitions say that `price` is a whole number. They do not say that it is in cents. The model needs the codes, the units and the rules of the house, such as "only paid orders count as sales".
 
-Six lines like these took Qwen3.5 9B from 10 right answers to 28. The first rows of each table, without a word of explanation, took it to 19: they show `ES`, but not what counts as a sale. With tables only, the smaller Gemma 4 E4B got 9: a larger model does not guess your rules either.
+Six lines like these took Qwen3.5 9B from 10 right answers to 28. The first rows of each table, without a word of explanation, took it to 19: they show `ES`, but not what counts as a sale. They also put real customers in the prompt, so invent the rows you show. With tables only, the smaller Gemma 4 E4B got 9: a larger model does not guess your rules either.
 
 <Fragment slot="visual">
 <CodeFromRepo
@@ -202,7 +204,7 @@ GRANT SELECT ON games, orders, reviews TO store_chat;
 ALTER ROLE store_chat SET statement_timeout = '5s';
 ```
 
-The role can change its own `statement_timeout`, so also refuse text with more than one statement.
+The role can change its own `statement_timeout`, even with a single `SELECT`. So refuse text with more than one statement, and open a new connection for each query.
 
 </Tab>
 <Tab label="As a tool">
@@ -290,13 +292,13 @@ And for the ten questions everybody asks, write the queries yourself. The model 
   id="m06-l06-order"
   question="A colleague wants a chat over the sales database by Friday. Put the work in a sensible order."
   steps={[
-    'Make an account that can only read the columns the chat needs',
     'Collect real questions and write a trusted query for each',
+    'Make an account that can only read the columns those questions need',
     'Describe codes, units and house rules in the prompt',
     'Score the model on the questions, and fix the notes where it fails',
     'Let people use it, with the query shown next to the answer',
   ]}
-  explain="The account comes first, because everything after it runs queries. The questions come before the notes, so that you do not only write down what you already thought of."
+  explain="The questions say which columns the account needs and which facts the notes must hold. The account has to exist before the model's first query runs, and the notes before there is something to score."
 />
 
 <Exercise title="Break the notes" difficulty="practice">

@@ -137,8 +137,9 @@ QUESTIONS = (
     Question(
         "rpg-revenue-reviewed",
         "For each RPG, give the title, the number of sales and the number of reviews.",
-        f"SELECT title, (SELECT count(*) FROM orders WHERE game_id = games.id AND {PAID}), "
-        "(SELECT count(*) FROM reviews WHERE game_id = games.id) FROM games WHERE genre = 'rpg'",
+        f"SELECT title, (SELECT count(*) FROM orders WHERE game_id = games.id AND {PAID}) AS sales, "
+        "(SELECT count(*) FROM reviews WHERE game_id = games.id) AS reviews "
+        "FROM games WHERE genre = 'rpg'",
     ),
     Question(
         "germans-racing",

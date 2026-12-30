@@ -47,5 +47,5 @@ def same_rows(found, expected):
     },
   ],
   right:
-    'With this function and a list of questions whose answers you trust, you can score any model, prompt or change on your own database.',
+    'This is the heart of the score. The version in `asking.py` also handles empty values, rounding and extra columns.',
 };

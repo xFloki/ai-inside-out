@@ -62,8 +62,12 @@ def recorded() -> list[dict]:
     return [json.loads(line) for line in RECORDED.read_text(encoding="utf-8").splitlines()]
 
 
-def shown(rows: Rows) -> dict:
-    return {"rows": [list(row) for row in rows[:SHOWN]], "n": len(rows)}
+def shown(path: Path, sql: str, rows: Rows) -> dict:
+    """The first rows, how many there are, and what the columns are called."""
+    db = sqlite3.connect(path)
+    columns = [column[0] for column in db.execute(sql).description or ()]
+    db.close()
+    return {"columns": columns, "rows": [list(row) for row in rows[:SHOWN]], "n": len(rows)}
 
 
 def answers(paths: list[Path]) -> dict:
@@ -83,7 +87,9 @@ def answers(paths: list[Path]) -> dict:
         runs[line["model"]][line["prompt"]][line["id"]] = {
             "tries": tries,
             "verdict": result,
-            "answer": None if last["error"] else shown(run(paths[0], last["sql"], OPEN)),
+            "answer": None
+            if last["error"]
+            else shown(paths[0], last["sql"], run(paths[0], last["sql"], OPEN)),
         }
     return {
         "models": models,
@@ -94,7 +100,12 @@ def answers(paths: list[Path]) -> dict:
             "notes": NOTES,
         },
         "questions": [
-            {"id": q.id, "text": q.text, "sql": q.sql, "answer": shown(run(paths[0], q.sql, OPEN))}
+            {
+                "id": q.id,
+                "text": q.text,
+                "sql": q.sql,
+                "answer": shown(paths[0], q.sql, run(paths[0], q.sql, OPEN)),
+            }
             for q in QUESTIONS
         ],
         "runs": runs,
@@ -128,6 +139,8 @@ def missing_lines(paths: list[Path]) -> list[dict]:
 def risks(folder: Path) -> dict:
     """Every risky query under every combination of the four limits."""
     outcomes = []
+    columns = {name: ["name", "email"] if "email" in sql else [] for name, sql in RISKY}
+    columns["The whole table"] = ["id", "customer_id", "game_id", "ordered", "price", "status"]
     for (name, sql), (read_only, hide, stop, cap) in product(
         RISKY, product((False, True), repeat=4)
     ):
@@ -141,9 +154,10 @@ def risks(folder: Path) -> dict:
             max_rows=Limits.max_rows if cap else None,
         )
         try:
-            result = shown(run(path, sql, limits)) | {"error": None}
+            rows = run(path, sql, limits)
+            result = {"columns": columns[name], "rows": rows[:SHOWN], "n": len(rows), "error": None}
         except sqlite3.Error as error:
-            result = {"rows": [], "n": 0, "error": str(error)}
+            result = {"columns": [], "rows": [], "n": 0, "error": str(error)}
         left = run(path, "SELECT count(*) FROM orders")[0][0]
         outcomes.append({"query": name, "on": [read_only, hide, stop, cap], "left": left} | result)
     return {

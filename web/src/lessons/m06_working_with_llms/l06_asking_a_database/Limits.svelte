@@ -16,7 +16,7 @@
     queries: { name: string; sql: string }[];
     outcomes: ({ query: string; on: boolean[]; left: number; error: string | null } & Shown)[];
   }
-  const START = 'Delete everything';
+  const START = 'A normal question';
 
   let data = $state<Risks | null>(null);
   let query = $state(START);
@@ -29,10 +29,9 @@
   const find = (name: string) =>
     data?.outcomes.find((o) => o.query === name && o.on.every((flag, i) => flag === on[i]));
   const outcome = $derived(find(query));
-  const NORMAL = 'A normal question';
   /** Queries of the list that can still do harm with the limits as they are. */
   const loose = $derived(
-    data?.queries.filter((q) => q.name !== NORMAL && find(q.name)?.error === null).length ?? 4,
+    data?.queries.filter((q) => q.name !== START && find(q.name)?.error === null).length ?? 4,
   );
 </script>
 
@@ -49,11 +48,11 @@
   grid={false}
 >
   <div class="screen" aria-live="polite">
-    <Query {sql} label="the query" struck={query !== NORMAL} />
+    <Query {sql} label="the query" struck={query !== START} />
     {#if outcome}
       {#if outcome.error}
         <div class="result">
-          <p class="label">SQLite refuses</p>
+          <p class="label">refused</p>
           <p class="error">{outcome.error}</p>
         </div>
       {:else if outcome.left === 0}
@@ -63,6 +62,9 @@
         </div>
       {:else}
         <Rows label="it runs" shown={outcome} />
+        {#if query === 'A runaway join'}
+          <p class="label">400 × 400 × 400 combinations counted, for a number nobody asked for</p>
+        {/if}
       {/if}
     {/if}
   </div>
@@ -77,10 +79,12 @@
       bind:value={query}
       options={data?.queries.map((q) => q.name) ?? [START]}
     />
-    <Toggle label="Read only" bind:checked={on[0]} />
-    <Toggle label="Hide the email column" bind:checked={on[1]} />
-    <Toggle label="Stop long work" bind:checked={on[2]} />
-    <Toggle label="At most 100 rows" bind:checked={on[3]} />
+    <div class="limits" role="group" aria-label="Limits">
+      <Toggle label="Read only" bind:checked={on[0]} />
+      <Toggle label="Hide the email column" bind:checked={on[1]} />
+      <Toggle label="Stop long work" bind:checked={on[2]} />
+      <Toggle label="At most 100 rows" bind:checked={on[3]} />
+    </div>
   {/snippet}
 </Piece>
 
@@ -90,6 +94,16 @@
     gap: var(--sp-5);
     align-content: start;
     min-height: 15rem;
+  }
+  .limits {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: var(--sp-3) var(--sp-5);
+  }
+  p {
+    margin: 0;
+    font-family: var(--font-mono);
   }
   .result p {
     margin: 0;

@@ -55,7 +55,7 @@
 >
   <div class="screen" aria-live="polite">
     {#if over}
-      <p class="ask">
+      <p class="end">
         {#if wrongSent === 0 && rightHeld === 0}
           Not one wrong answer got past you.
         {:else if wrongSent === 0}
@@ -70,26 +70,30 @@
       </p>
     {:else if question && run?.answer}
       <p class="ask">{question.text}</p>
-      <Rows label="the answer" shown={run.answer} />
-      {#if peeked || decided}
-        <Query
-          sql={run.tries.at(-1)!.sql}
-          label={`the query, by ${card.model}`}
-          struck={decided && run.verdict !== 'right'}
-        />
-      {/if}
-      {#if decided}
-        <div class="after">
-          <p class="verdict">
-            {run.verdict === 'right' ? 'The answer is right.' : 'The answer is wrong.'}
-            {sent[at] ? 'You sent it.' : 'You held it back.'}
-          </p>
-          <p class="why">{card.why}</p>
-          {#if run.verdict !== 'right'}
+      <div class="sides">
+        <div class="side">
+          <Rows label="the answer" shown={run.answer} />
+          {#if decided && run.verdict !== 'right'}
             <Rows label="the right answer" shown={question.answer} quiet />
           {/if}
         </div>
-      {/if}
+        <div class="side">
+          {#if peeked || decided}
+            <Query
+              sql={run.tries.at(-1)!.sql}
+              label={`the query, by ${card.model}`}
+              struck={decided && run.verdict !== 'right'}
+            />
+          {/if}
+          {#if decided}
+            <p class="verdict">
+              {run.verdict === 'right' ? 'The answer is right.' : 'The answer is wrong.'}
+              {sent[at] ? 'You sent it.' : 'You held it back.'}
+            </p>
+            <p class="why">{card.why}</p>
+          {/if}
+        </div>
+      </div>
     {/if}
   </div>
 
@@ -118,7 +122,7 @@
     display: grid;
     gap: var(--sp-4);
     align-content: start;
-    min-height: 21rem;
+    min-height: 15rem;
   }
   p {
     margin: 0;
@@ -128,9 +132,24 @@
     font-size: var(--fs-3);
     color: var(--c-token);
   }
-  .after {
+  .end {
+    font-family: var(--font-body);
+    font-size: var(--fs-3);
+    color: var(--text);
+  }
+  .sides {
     display: grid;
-    gap: var(--sp-3);
+    gap: var(--sp-4) var(--sp-7);
+  }
+  @media (min-width: 56rem) {
+    .sides {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+  }
+  .side {
+    display: grid;
+    gap: var(--sp-4);
+    align-content: start;
   }
   .verdict {
     font-family: var(--font-body);

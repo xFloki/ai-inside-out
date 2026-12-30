@@ -3,6 +3,7 @@ export const LESSON = 'm06_working_with_llms/l06_asking_a_database';
 
 export type Cell = string | number | null;
 export interface Shown {
+  columns: string[];
   rows: Cell[][];
   /** How many rows there were. `rows` holds the first few. */
   n: number;

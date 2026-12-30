@@ -44,7 +44,7 @@ export const DECK: Card[] = [
     model: 'Qwen3.5 9B',
     prompt: 'rows',
     id: 'rpg-revenue-reviewed',
-    why: 'Two equal columns are a hint. Joining orders and reviews at once pairs every order with every review: 13 orders times 7 reviews is 91.',
+    why: 'Two equal columns are a hint. Joining orders and reviews at once pairs every order with every review: 13 orders times 7 reviews is 91. And it forgets that 2 of the 13 were not paid.',
   },
   {
     model: 'Qwen3.5 9B',
