@@ -60,9 +60,11 @@ Before any question arrives, a model writes down <span class="k-token">which thi
 <Spread>
 Take _How long is the boat that has a defibrillator on board?_ The medical page says the defibrillator is on RV Kittiwake. The page about boats says Kittiwake is 8.5 metres long, and it does not mention a defibrillator.
 
-Make a graph of just those two facts and one about the ferry, and put a walker on `defibrillator`. At every step it jumps back there half of the time. The other half, it follows one of the links of the place where it stands, each equally likely.
+Make a graph of just those two facts and one about the ferry. Link the two things of each fact, and link each page to the things it mentions. `Kittiwake` then has 4 links: `defibrillator`, `8.5 metres`, `Medical care` and `Boats`.
 
-After one step it is on `defibrillator` half of the time, and a quarter each on `Medical care` and `Kittiwake`. In the second step a piece of that quarter moves on. `Kittiwake` has 4 links, so `Boats` gets 0.25 / 4 / 2 = 0.031.
+Put a walker on `defibrillator`. At every step it jumps back there half of the time. The other half, it follows one of the links of the place where it stands, each equally likely.
+
+After one step it is on `defibrillator` half of the time, and a quarter each on `Medical care` and `Kittiwake`. In the second step a piece of that quarter moves on. `Boats` gets 0.25 / 4 / 2 = 0.031.
 
 That is small, but `Getting here`, the page about the ferry, has exactly 0. The page about boats is now ahead of every page that has nothing to do with the question.
 
@@ -107,7 +109,7 @@ The model decides what exists. A detail it skips cannot lead the search to its p
 </Fragment>
 </WalkStep>
 <WalkStep title="Facts become a graph">
-Every thing is a node, and so is every paragraph. A fact links its two things. A paragraph is linked to every thing it mentions. This is a small **knowledge graph**.
+Every thing is a node, and so is every paragraph. A fact links its two things. A paragraph is linked to every thing it mentions. This is a small **knowledge graph**. The page about boats says Kittiwake is the dive boat and the fast boat. Those two facts lead from her name to the two paragraphs that never use it.
 
 Most of it joins nothing: 869 of the 992 things appear in a single paragraph. The other 123 are the bridges.
 
@@ -225,21 +227,30 @@ Run `uv run python -m lessons.m07_rag.l10_graph_rag.evaluate` to print the table
 
 <Tiles columns={2}>
 
-<Tile mark="pitfall" title="Expecting every bridge to be there">
+<Tile mark="pitfall" title="Expecting the links to fix a bad start">
 
-In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. In 3 of those 8, the two paragraphs share no thing: one says `base of the lantern`, the other `lantern`. In 3 more, the only thing they share is `duty officer`. It has 31 links, so each gets 1/31 of what leaves.
+In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. In all 8, none of the 5 starting facts comes from the second one. As a test, we linked the two paragraphs by hand: 0 of the 8 came back. When the walk also started on that link, 7 did.
 
 <Sketch
   slot="visual"
   viewBox="0 0 320 110"
-  alt="One wide line into a thing with many links, and many thin lines out of it"
+  alt="The start sits next to the first paragraph. The second one is far along a chain of links"
 >
-  <path class="s-attention" d="M20 55H130" stroke-width="7" />
-  <circle class="f-token" cx="146" cy="55" r="14" />
-  <path
-    class="s-attention thin"
-    d="M160 55 290 8M160 55 290 24M160 55 290 40M160 55 290 55M160 55 290 70M160 55 290 86M160 55 290 102"
-  />
+  <path class="s-attention" d="M44 60H104" stroke-width="7" />
+  <path class="s-attention" d="M136 60H196" stroke-width="3" />
+  <path class="s-attention thin" d="M212 60H262" />
+  <circle class="f-token" cx="32" cy="60" r="13" />
+  <path class="t-prob s-prob" d="M104 46h32v28h-32zM262 46h32v28h-32z" />
+  <circle class="t-token s-token" cx="204" cy="60" r="8" />
+  <text x="32" y="98" text-anchor="middle">
+    start
+  </text>
+  <text x="120" y="98" text-anchor="middle">
+    first
+  </text>
+  <text x="278" y="98" text-anchor="middle">
+    second
+  </text>
 </Sketch>
 
 </Tile>

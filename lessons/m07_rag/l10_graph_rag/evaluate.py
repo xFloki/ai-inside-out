@@ -67,6 +67,14 @@ def build_experiment(embed: Embedder, score_pairs: PairScorer, llm: LLM) -> Expe
     return Experiment(chunks, hybrid, graph, score_pairs, llm)
 
 
+def evidence_of(question: Question, experiment: Experiment) -> list[int]:
+    """The paragraph that holds each fact the question needs."""
+    return [
+        next(i for i, chunk in enumerate(experiment.chunks) if any(q in chunk.text for q in quotes))
+        for quotes in question.evidence
+    ]
+
+
 def score(question: Question, ranking: list[int], chunks: list[Chunk]) -> float:
     found = question.found([chunks[i] for i in ranking[: DEPTH[question.kind]]])
     return sum(found) / len(found) if question.kind == "list" else float(all(found))

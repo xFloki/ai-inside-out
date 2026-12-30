@@ -15,14 +15,15 @@ import numpy as np
 
 from lessons.common.export import write_json
 from lessons.common.seeds import seed_everything
+from lessons.m07_rag.l10_graph_rag.bridges import second_ranks
 from lessons.m07_rag.l10_graph_rag.corpus import Question, load_questions
 from lessons.m07_rag.l10_graph_rag.evaluate import (
     DEPTH,
     KINDS,
     METHODS,
-    Experiment,
     build_experiment,
     compare,
+    evidence_of,
     score,
 )
 from lessons.m07_rag.l10_graph_rag.graph_rag import GraphSearch, walk
@@ -32,14 +33,6 @@ LESSON_ID = "m07_rag/l10_graph_rag"
 STEPS = (0, 1, 2, 3, 50)
 SHOWN_CHUNKS = 6
 SHOWN_THINGS = 9
-
-
-def evidence_of(question: Question, experiment: Experiment) -> list[int]:
-    """The paragraph that holds each fact the question needs."""
-    return [
-        next(i for i, chunk in enumerate(experiment.chunks) if any(q in chunk.text for q in quotes))
-        for quotes in question.evidence
-    ]
 
 
 def picture(question: Question, search: GraphSearch, evidence: list[int]) -> dict[str, Any]:
@@ -138,6 +131,7 @@ def main() -> None:
             "depth": DEPTH,
             "counts": {kind: sum(q.kind == kind for q in questions) for kind in KINDS},
             "totals": compare(experiment, questions),
+            "bridges": second_ranks(experiment, questions),
             "names": compare_names(experiment, questions),
             "graph": {
                 "facts": len(graph.facts),

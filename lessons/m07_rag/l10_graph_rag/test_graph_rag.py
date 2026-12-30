@@ -221,28 +221,34 @@ def test_joining_names_is_not_what_helps(methods: dict) -> None:
     assert {row["two_hop"] for row in methods["names"].values()} == {14}
 
 
-def test_missing_bridges(methods: dict) -> None:
-    """The pitfall "Expecting every bridge to be there": the 8 questions with half the evidence."""
+def test_the_start_decides(methods: dict) -> None:
+    """The pitfall "Expecting the links to fix a bad start"."""
+    rows = methods["bridges"].values()
+    assert len(rows) == 8
+    assert all(row["facts_from_second"] == 0 for row in rows)
+    assert sum(row["link"] <= 5 for row in rows) == 0
+    assert sum(row["start"] <= 5 for row in rows) == 7
+
+
+def test_a_perfect_bridge_and_a_start_on_it() -> None:
+    """The two repairs on a graph small enough to check: a - 0, a - b - c - 1."""
+    links = np.zeros((6, 6))  # paragraphs 0 and 1, things a b c, and the bridge
+    for x, y in ((2, 0), (2, 3), (3, 4), (4, 1)):
+        links[x, y] = links[y, x] = 1.0
+    start = np.eye(6)[2]
+    far = walk(links, start)[1]
+    links[5, [0, 1]] = links[[0, 1], 5] = 1.0
+    near = walk(links, start)[1]
+    assert far < near < walk(links, (start + np.eye(6)[5]) / 2)[1]
+
+
+def test_skipped_name(methods: dict) -> None:
     graph = build_experiment(toy_embed, toy_scores, RecordedLLM()).graph.graph
-
-    def things(chunk: int) -> set[str]:
-        return {t for f in graph.facts if f.chunk == chunk for t in (f.subject, f.object)}
-
-    shared = []
-    for q in methods["questions"]:
-        first, second = q["evidence"][0], q["evidence"][-1]
-        top = q["top"]["graph"][:5]
-        if q["kind"] == "two_hop" and first in top and second not in top:
-            shared.append(things(first) & things(second))
-    assert len(shared) == 8
-    assert shared.count(set()) == 3
-    assert shared.count({"duty officer"}) == 3
     assert not any("bertha" in thing for thing in graph.things)
     bertha = next(q for q in methods["questions"] if q["question"] == "What is Old Bertha?")
     assert (bertha["score"]["hybrid"], bertha["score"]["graph"]) == (1, 0)
 
 
-def test_duty_officer_has_31_links() -> None:
+def test_one_ship_has_four_names() -> None:
     graph = build_experiment(toy_embed, toy_scores, RecordedLLM()).graph.graph
-    assert graph.links[graph.node["duty officer"]].sum() == 31
     assert {"ferry", "petrel", "mv petrel", "friday ferry"} <= set(graph.things)
