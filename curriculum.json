@@ -241,6 +241,14 @@
           "block": "B17",
           "star": false,
           "summary": "Grouped-query and latent attention, mixture of experts, flash and linear attention, long context."
+        },
+        {
+          "id": "m04_transformer/l09_read_a_model",
+          "title": "Reading a real model",
+          "order": 9,
+          "block": "B23",
+          "star": false,
+          "summary": "The configuration file of a published model, line by line: every part, every weight, all the memory."
         }
       ]
     },
@@ -320,6 +328,14 @@
           "block": "B10",
           "star": true,
           "summary": "Logit lens, probing, sparse autoencoders and circuits."
+        },
+        {
+          "id": "m05_llms/l10_learning_from_the_prompt",
+          "title": "Learning from the prompt",
+          "order": 10,
+          "block": "B23",
+          "star": false,
+          "summary": "In-context learning, and the attention heads that copy a pattern forward."
         }
       ]
     },

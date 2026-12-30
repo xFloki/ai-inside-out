@@ -132,7 +132,7 @@
 
   // --------------------------------------------------------- the error chart
   const E: [number, number] = [-3, 4]; // powers of ten on the vertical axis
-  const C = { left: 58, right: 12, top: 10, bottom: 38 };
+  const C = { left: 68, right: 12, top: 10, bottom: 38 };
   const cx = (d: number) => C.left + (d / MAX_DEGREE) * (chartW - C.left - C.right);
   const cy = (value: number) =>
     chartH -

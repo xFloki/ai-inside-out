@@ -111,7 +111,7 @@
             kind="token"
             max={maxIdf}
             format={(v) => fmt(v, 2)}
-            labelWidth="8.5rem"
+            labelWidth="10rem"
           />
           <p class="hint">
             “in 16” means that 16 of the {index.n_docs} chunks contain the term. A term in no chunk scores

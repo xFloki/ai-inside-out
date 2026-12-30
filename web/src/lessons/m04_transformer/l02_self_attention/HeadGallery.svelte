@@ -40,7 +40,7 @@
   const weights = $derived(file ? file.weights[head] : []);
   const THUMB = 5;
   const CELL = 22;
-  const LABEL = 66;
+  const LABEL = 74;
   const shown = $derived(hover ?? picked);
 
   function onkeydown(event: KeyboardEvent) {
