@@ -15,6 +15,7 @@ handwritten digits.
 | `conv.py`     | Convolution, ReLU and max pooling in NumPy, with the loops written out, and two hand-made filters |
 | `model.py`    | `SmallCNN` in PyTorch, and `forward_numpy`, which runs trained weights with the code of `conv.py` |
 | `train.py`    | Trains `SmallCNN` on MNIST and saves a checkpoint under `.cache/`                                 |
+| `transfer.py` | Learns five digits from a few examples, from zero or on top of a network that knows the other five |
 | `export.py`   | Writes the data the page shows to `web/public/data/m02_neural_networks/l05_cnn/`                  |
 | `test_cnn.py` | A patch by hand, agreement with PyTorch, and the exported weights against the exported digits     |
 
@@ -23,6 +24,7 @@ handwritten digits.
 ```bash
 uv run python -m lessons.m02_neural_networks.l05_cnn.conv     # demo: one filter on a 5x5 image
 uv run python -m lessons.m02_neural_networks.l05_cnn.train    # train on MNIST (downloads 11 MB once)
+uv run python -m lessons.m02_neural_networks.l05_cnn.transfer # few examples: reuse and nudging (two minutes)
 uv run python -m lessons.m02_neural_networks.l05_cnn.export   # regenerate the page's data
 uv run pytest lessons/m02_neural_networks/l05_cnn             # tests
 ```
