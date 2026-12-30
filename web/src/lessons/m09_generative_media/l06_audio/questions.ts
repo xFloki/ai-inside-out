@@ -23,6 +23,6 @@ export default defineQuestions([
     ],
     answer: 1,
     explain:
-      'The decoder always has a most likely next token. Without speech to hold on to, it continues with whatever its training made likely. Removing silent parts first avoids most of this.',
+      'Without speech to hold on to, the decoder continues with whatever its training made likely, and by default it is not even allowed to stop at once. Removing silent parts first avoids most of this.',
   },
 ]);

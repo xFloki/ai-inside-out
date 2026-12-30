@@ -5,7 +5,12 @@ module: m09_generative_media
 order: 7
 block: B15
 level: core
-prerequisites: [m02_neural_networks/l03_backprop, m09_generative_media/l03_diffusion]
+prerequisites:
+  [
+    m02_neural_networks/l03_backprop,
+    m09_generative_media/l03_diffusion,
+    m09_generative_media/l04_latent_diffusion,
+  ]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -168,7 +173,7 @@ No model predicts 664 million numbers directly. Large video models combine ideas
 
 1. **Compress.** An autoencoder squeezes the clip in space and in time, as in <LessonLink id="m09_generative_media/l04_latent_diffusion" />.
 2. **Cut.** The compressed clip is cut into blocks that span a few pixels and a few frames. They are called **spacetime patches**, and they are the tokens.
-3. **Denoise.** A diffusion transformer turns noise into patches. It samples _one_ possible future instead of averaging them all, so the result is sharp.
+3. **Denoise.** A diffusion transformer (the one that treats patches as tokens, from <LessonLink id="m09_generative_media/l04_latent_diffusion" />) turns noise into patches. It samples _one_ possible future instead of averaging them all, so the result is sharp.
 
 Models that predict the future come in three families:
 
@@ -202,7 +207,7 @@ Frame by frame, with your actions in between, like the game above. Genie 3 from 
 </Fragment>
 </Tile>
 <Tile title="Dreams for practice">
-No picture needed. An agent predicts compact states instead, and practices in them. The Dreamer agents learn their behavior from such imagined games.
+No picture needed. An agent, here a program that learns to act by trial and reward (<LessonLink id="m10_reinforcement_learning/l01_q_learning" />), predicts compact states instead, and practices in them. The Dreamer agents learn their behavior from such imagined games.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 220 90" alt="One state branches into three imagined futures, and the agent learns from them">
@@ -257,10 +262,10 @@ The code above already is PyTorch, and at this size there is nothing to hide. Fo
 ## Pitfalls
 
 <Callout kind="pitfall" title="A good next frame is not a good dream">
-  After 2,000 training steps the network's loss already looks tiny, because 251 of 256 pixels are
-  dark and easy. In the middle of a game it even gets 94% of single steps exactly right. Yet only
-  61% of its dreams that start there survive ten steps. Judge a world model by its rollouts, over
-  the length you need.
+  After 2,000 training steps the network's loss is already 0.002, because 251 of 256 pixels are dark
+  and easy. In the middle of a game it even gets 94% of single steps exactly right. Yet only 61% of
+  its dreams that start there survive ten steps. Judge a world model by its rollouts, over the
+  length you need.
 </Callout>
 
 <Tiles>
@@ -368,7 +373,7 @@ Give the world a wind: in `world.py`, make the ball move one pixel further to th
 </Fragment>
 
 <Fragment slot="solution">
-In `step`, after computing `x`, add `if y < 4: x = min(x + 1, SIZE - 1)`. Nothing in `model.py` changes: the rule is in the recorded games, so the network can find it. It does. In our run the network with 8,000 steps was still right in 95%, 77%, 72% and 72% of games after 1, 10, 50 and 150 steps, against 96%, 88%, 77% and 72% without wind. Keep a copy of `world.py`, because the tests check the original rules.
+In `step`, after computing `x`, add `if y < 4: x = min(x + 1, SIZE - 1)`. Nothing in `model.py` changes: the rule is in the recorded games, so the network can find it. It does. In our run the network with 8,000 steps was still right in 95%, 77%, 72% and 72% of games after 1, 10, 50 and 150 steps, against 96%, 88%, 77% and 72% without wind (200 unseen games, as `train` prints). Keep a copy of `world.py`, because the tests check the original rules.
 </Fragment>
 </Exercise>
 
