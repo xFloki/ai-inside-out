@@ -1,0 +1,27 @@
+name: Accessibility barrier
+description: Something in the course is hard or impossible for you to use.
+labels: [accessibility]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page or file?
+    validations:
+      required: true
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What could you not do?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser and assistive technology
+      description: Optional. You do not need to tell us anything about yourself.
+  - type: checkboxes
+    id: blocked
+    attributes:
+      label: Does it stop you?
+      options:
+        - label: Yes, I cannot follow the lesson because of this.
