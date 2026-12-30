@@ -1,0 +1,298 @@
+---
+title: Learning from the prompt
+summary: Show a model a few solved examples and it picks up the rule, although not one parameter changes. Watch the copying circuit behind part of that skill appear in training, then take it out of GPT-2.
+module: m05_llms
+order: 10
+block: B23
+level: core
+prerequisites: [m04_transformer/l02_self_attention, m05_llms/l01_pretraining]
+status: ready
+updated: 2026-12-30
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import TeachByExample from '@lessons/m05_llms/l10_learning_from_the_prompt/TeachByExample.svelte';
+import CopyCircuit from '@lessons/m05_llms/l10_learning_from_the_prompt/CopyCircuit.svelte';
+import HeadsOff from '@lessons/m05_llms/l10_learning_from_the_prompt/HeadsOff.svelte';
+
+An animal is a "blick" and a tool is a "wug". You just made that up. How could a model that finished training long ago ever get it right?
+
+<TeachByExample client:load />
+
+With no examples the model gets 29 of 60, a coin toss. With 8 it gets 57. Nobody trained it in between.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Training can teach a model <span class="k-param">how to use</span> what is in front of it, so a <span class="k-token">prompt</span> can carry a rule that the <span class="k-param">parameters</span> never held.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Where the rule lives"
+      steps={[
+        { label: 'Examples', note: 'the rule is here, in the prompt', kind: 'token' },
+        { label: 'Attention', note: 'finds the ones that matter now', kind: 'attention' },
+        { label: 'Answer', note: 'a rule used once, then gone', kind: 'prob' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Learning from examples in the prompt is called **in-context learning**. The prompts that use it are <Term id="few-shot">few-shot</Term> prompts, and <LessonLink id="m06_working_with_llms/l01_prompting" /> shows how to write them. This lesson asks what happens inside.
+
+Start with the simplest rule a text can hold: "this went before, so it comes again". Read this string and continue it.
+
+`k 7 q 2 k 7 q 2 k` …
+
+You say 7. You have never seen this string, so you did not remember it. You looked for the last k and read what came after it. In Python that is a dictionary that forgets everything between two strings:
+
+`came_after[previous] = letter`
+
+Can attention learn this habit? Take a model with nothing but attention, no MLP, and train it on random strings that repeat. Every string is new, and so is the length after which it repeats: 6 to 20 letters. There is nothing about the strings to store in the parameters.
+
+<Predict
+  client:visible
+  id="m05-l10-one-layer"
+  question="After 1,000 training steps, a model with two attention layers continues 92% of the letters correctly from the second copy on. How many does a model with one layer get right?"
+  options={[
+    '3%, the same as blind guessing among 36 letters and digits',
+    '27%',
+    '85%, a little behind',
+  ]}
+  answer={1}
+  explain="27%. It names a letter that the string has used almost every time, but not the right one. Picking one of those at random would give 11%. The next section says what one layer lacks."
+/>
+
+## Inside
+
+Two layers share the work, one attention head in each.
+
+<Walkthrough label="How two attention layers copy">
+<WalkStep title="Every letter notes who came before it">
+In the first layer each letter looks one place back and adds what it finds to its own vector. The first 7 becomes "7, after k". The q becomes "q, after 7". This is a **previous-token head**.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 360 130" alt="Four letters, k, 7, q and 2. Each has an arc to the letter on its left and gets a note: after k, after 7, after q">
+    <path class="s-attention" data-draw="stroke" pathLength="1" d="M130 46C120 18 70 18 60 46" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 1" d="M210 46C200 18 150 18 140 46" />
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="--i: 2" d="M290 46C280 18 230 18 220 46" />
+    <text class="strong" x="55" y="68" text-anchor="middle">k</text><text class="strong" x="135" y="68" text-anchor="middle">7</text><text class="strong" x="215" y="68" text-anchor="middle">q</text><text class="strong" x="295" y="68" text-anchor="middle">2</text>
+    <text x="135" y="100" text-anchor="middle">after k</text><text x="215" y="100" text-anchor="middle">after 7</text><text x="295" y="100" text-anchor="middle">after q</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="The new k asks for “after k”">
+In the second layer the last k sends out a query: who carries the note "after k"? The 7s do. This is an **induction head**: it looks at the letter that followed the current one last time.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 360 130" alt="A long arc from the last k to the earlier 7, whose note says after k">
+    <path class="s-attention" data-draw="stroke" pathLength="1" style="stroke-width: 4" d="M310 58C290 6 120 6 104 56" />
+    <text x="40" y="80" text-anchor="middle">k</text><text class="strong" x="100" y="80" text-anchor="middle">7</text><text x="160" y="80" text-anchor="middle">q</text><text x="220" y="80" text-anchor="middle">2</text><text class="strong" x="314" y="80" text-anchor="middle">k</text>
+    <text x="100" y="108" text-anchor="middle">after k</text><text x="314" y="108" text-anchor="middle">who is after k?</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="It copies what it finds">
+The value that travels back is the letter itself, 7, and it becomes the guess. If the string has repeated several times, the weight $w$ is shared among all the earlier 7s, and they all vote for the same letter.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\kprob{\text{guess}_{t+1}} \approx \sum_{j} \kattention{w_{t,j}}\, \ktoken{x_j} \qquad \kattention{w_{t,j}} \text{ is large when } \ktoken{x_{j-1}} = \ktoken{x_t}`}
+    legend={[
+      { kind: 'token', symbol: 'x_t', text: 'the letter now: k' },
+      { kind: 'attention', symbol: 'w_{t,j}', text: 'where it looks: letters after an earlier k' },
+      { kind: 'prob', symbol: String.raw`\text{guess}_{t+1}`, text: 'a vote among them: 7' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+One layer cannot do this. Its keys are made before any letter has looked around, so the key of 7 says "7, in second place" and nothing about k. The last k could find the earlier k, but copying that gives k, not 7.
+
+### Watch it appear
+
+Nobody programs those two steps. They come out of training, and they come late.
+
+<CopyCircuit client:visible />
+
+For 150 steps little happens. Then both maps change together: the first layer grows a line just below its diagonal, the second one grows stripes, and right guesses jump. Researchers saw the same jump in language models trained on ordinary text: induction heads form in a short stretch, and the model becomes better at using its context in the same stretch.
+
+The two layers need each other. Switch off the first in the finished model and it gets 16% right. Switch off the second and it gets 5%.
+
+### The same heads in GPT-2
+
+GPT-2 has 144 heads and learned from web pages. Give it 50 random tokens and the same 50 again, a text nobody ever wrote. In the second copy it gets 99% right. Which heads do that?
+
+<HeadsOff client:visible />
+
+Eight heads of 144 carry it: without them, 15% is left. Without eight random others, 97% is left. The strongest copier is layer 5, head 5, the head you met in <LessonLink id="m04_transformer/l01_attention_intuition" /> when it continued "Dursley".
+
+### From copying to rules
+
+"cat: blick" is not a repeat, though. The word is new, and the model has to notice that a cat resembles the dog and the cow above. Do the same heads do that? For small attention-only models the evidence is strong. For large models it is mixed: a 2025 comparison of 12 language models found that few-shot answers depend mostly on another kind, **function vector heads**, which pass on what the task is. Many of those began as induction heads during training.
+
+So take the copying circuit as the part we can see from end to end, and not as the full explanation.
+
+## Code
+
+The training data is the whole trick. Look at `position`: it runs from 0 to the period and starts again.
+
+<CodeFromRepo file="lessons/m05_llms/l10_learning_from_the_prompt/copy_model.py" region="data" />
+
+To recognize an induction head you do not need its weights, only its attention on random tokens that repeat:
+
+<CodeFromRepo
+  file="lessons/m05_llms/l10_learning_from_the_prompt/gpt2_heads.py"
+  region="induction"
+/>
+
+Run it with `uv run python -m lessons.m05_llms.l10_learning_from_the_prompt.copy_model` (about 20 seconds on 4 CPU cores), or `.gpt2_heads` and `.few_shot` for the other two pieces.
+
+### With real libraries
+
+The heads above are those of Hugging Face's `GPT2LMHeadModel`. A PyTorch hook silences a head: it runs just before the 12 results are mixed and sets some of them to zero.
+
+<CodeFromRepo file="lessons/m05_llms/l10_learning_from_the_prompt/gpt2_heads.py" region="ablate" />
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="“I taught the model”">
+The parameters are the same before and after. Start a new conversation without the examples and the rule is gone. To keep a rule you send it every time, or you fine-tune.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two conversations: the first holds examples and an answer, the second is empty and has a question mark">
+    <rect class="ink" x="24" y="18" width="150" height="94" rx="6" /><rect class="ink" x="226" y="18" width="150" height="94" rx="6" />
+    <path class="s-token" d="M42 40H140M42 56H128M42 72H136" />
+    <text class="strong" x="42" y="98">blick</text><text class="strong" x="244" y="98">?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Testing with a rule it already knows">
+With the true names the model sorts 51 of 60 words before it sees one example. That measures training, not the prompt. Use invented names to see what the examples add.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two pairs of bars. With true names the bar is already high without examples. With invented names it starts at half">
+    <path class="hair" d="M30 104H370" />
+    <path class="t-prob" d="M60 24h44v80h-44zM112 14h44v90h-44z" /><path class="f-prob" d="M236 60h44v44h-44zM288 18h44v86h-44z" />
+    <text x="108" y="124" text-anchor="middle">true names</text><text x="284" y="124" text-anchor="middle">invented</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Expecting the prompt to win">
+Call an animal "tool" and a tool "animal", and training pulls the other way. Two examples give 15 of 60, worse than a coin toss, and 32 give 47. Larger models follow swapped names better, but do not count on it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two arrows that point in opposite directions, from the prompt and from training">
+    <path class="s-token" style="stroke-width: 3" d="M196 62H70M82 52 70 62 82 72" /><path class="s-param" style="stroke-width: 5" d="M204 62H340M326 50 340 62 326 74" />
+    <text x="130" y="100" text-anchor="middle">the examples</text><text x="274" y="100" text-anchor="middle">training</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Training data with a shortcut">
+Let every string repeat after exactly 12 letters and one layer gets them all right. It learned "look 11 places back" and never compares letters: on strings of 13 it falls to 3%, blind guessing.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Three arcs of exactly the same length over a row of dots">
+    <path class="s-attention" d="M150 74C140 24 60 24 50 74M220 74C210 24 130 24 120 74M290 74C280 24 200 24 190 74" />
+    <path class="hair" d="M30 82H370" /><text x="200" y="110" text-anchor="middle">always 11 back</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say where a rule lives when you teach it with examples, and what happens to it afterwards.
+- Explain why copying a repeat takes two attention layers.
+- Find the copying heads of a model with random tokens, and prove that they matter by taking them out.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m05-l10-swapped"
+  question="In the first piece, choose the swapped names and no examples. The model gets 9 of 60, far below a coin toss. Why?"
+  options={[
+    'The prompt confuses it, so it answers at random',
+    'It answers with the true names, and swapped scoring counts those as wrong',
+    'It has learned the swapped rule and made mistakes',
+  ]}
+  answer={1}
+  explain="The prompt holds only the word, so the model says what it learned in training. With the true names that gave 51 right. The same answers are 51 wrong here, and 9 right."
+  explanations={[
+    'Random answers would land near 30 of 60.',
+    '',
+    'There is no example in the prompt yet, so it cannot know that the names are swapped.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m05-l10-first-copy"
+  question="In the second piece, go to the last step. The guesses under the first copy are still wrong. What would fix that?"
+  options={['A third layer', 'More training steps', 'Nothing']}
+  answer={2}
+  explain="The first copy is random, so there is nothing to look back at. No model can do better than one in 36 there. The loss on the first copy stays near blind guessing during the whole training."
+  explanations={[
+    'More layers can look back in more ways, but nothing has been written yet.',
+    'The next string is new again, so there is nothing to remember.',
+    '',
+  ]}
+/>
+
+<Exercise title="Break one layer at a time" difficulty="practice">
+  Train the two-layer model, then switch off one layer and see what it does with the string
+  `k7q2mwk7q2mw`. Before you run it, say which layer still lets it guess letters of the string.
+
+<Fragment slot="hint">
+  `model(ids, switched_off=0)` runs the model without its first layer.
+</Fragment>
+
+  <Fragment slot="solution">
+    ```python
+    from lessons.m05_llms.l10_learning_from_the_prompt.copy_model import ALPHABET, to_ids, train
+
+    model = train(2, 1000)
+    ids = to_ids("k7q2mwk7q2mw")[None]
+    for off in (None, 0, 1):
+        logits, _ = model(ids, switched_off=off)
+        print(off, "".join(ALPHABET[i] for i in logits[0].argmax(-1)))
+    ```
+
+    The whole model prints `kkkkkk7q2mwk`: useless guesses during the first copy, then the string.
+    Without the first layer it prints twelve times `k`. Without the second it prints
+    `3h7q2mwh7q2m`: from the third place on, mostly the letter **before** the current one. That is the
+    note the first layer writes, with nobody left to use it. It is a tendency, not a law: over all the
+    test strings it happens at 38% of the places.
+
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Catherine Olsson and others, _In-context Learning and Induction Heads_ (2022), [transformer-circuits.pub](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html). The jump during training and six lines of evidence, with a clear note on which hold for large models.
+- Kayo Yin and Jacob Steinhardt, _Which Attention Heads Matter for In-Context Learning?_ (2025), [arXiv:2502.14010](https://arxiv.org/abs/2502.14010). Takes both kinds of heads out of 12 models and compares.
+- Jerry Wei and others, _Larger language models do in-context learning differently_ (2023), [arXiv:2303.03846](https://arxiv.org/abs/2303.03846). Swapped and invented names, across model sizes.
+- Tom Brown and others, _Language Models are Few-Shot Learners_ (2020), [arXiv:2005.14165](https://arxiv.org/abs/2005.14165). The GPT-3 paper that made the effect famous.
