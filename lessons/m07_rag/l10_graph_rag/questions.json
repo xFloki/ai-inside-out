@@ -1,0 +1,431 @@
+[
+  {
+    "id": "m01",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "What is the name of the person I should call when the dashboard shows E-520?",
+    "answer": "Piotr Zielinski, the technical officer.",
+    "bridge": "the technical officer",
+    "evidence": [
+      ["switch off the Boathouse breaker and call the technical officer"],
+      ["Piotr Zielinski is the technical officer"]
+    ]
+  },
+  {
+    "id": "m02",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "How long is the walk to the machine that receives the nightly backup?",
+    "answer": "About ten minutes: Barnacle sits in the base of the Lantern, a ten-minute walk up the hill.",
+    "bridge": "the Lantern",
+    "evidence": [
+      ["Barnacle, which sits in the base of the Lantern"],
+      ["The Lantern is a ten-minute walk up the hill"]
+    ]
+  },
+  {
+    "id": "m03",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "How many people fit on the boat that launches Otter?",
+    "answer": "Eight. Otter is launched from RV Kittiwake, which carries eight people.",
+    "bridge": "RV Kittiwake",
+    "evidence": [["it is launched from RV Kittiwake"], ["She carries eight people"]]
+  },
+  {
+    "id": "m04",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "What is the name of the person I hand my dive plan to?",
+    "answer": "Jonas Reuter, the Dive Officer.",
+    "bridge": "the Dive Officer",
+    "evidence": [
+      ["Every dive needs a written plan, handed to the Dive Officer"],
+      ["Jonas Reuter is the Dive Officer"]
+    ]
+  },
+  {
+    "id": "m05",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "What is the name of the person who decides which room I sleep in?",
+    "answer": "Dr Helena Marsh, the station manager.",
+    "bridge": "the station manager",
+    "evidence": [
+      ["The station manager assigns rooms before you arrive"],
+      ["Dr Helena Marsh is the station manager"]
+    ]
+  },
+  {
+    "id": "m06",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "Who, by name, must hear about a damaged hydrophone within 24 hours?",
+    "answer": "Dr Amara Okafor, the lab coordinator.",
+    "bridge": "the lab coordinator",
+    "evidence": [
+      ["report loss or damage to the lab coordinator within 24 hours"],
+      ["Dr Amara Okafor is the lab coordinator"]
+    ]
+  },
+  {
+    "id": "m07",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "Which number do I dial from an internal phone when I see a rat?",
+    "answer": "100. A rodent sighting goes to the duty officer, and dialling 100 rings the duty phone.",
+    "bridge": "the duty officer",
+    "evidence": [
+      ["tell the duty officer at once"],
+      ["Dialling 100 from any of them rings the duty phone"]
+    ]
+  },
+  {
+    "id": "m08",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "Where do we gather when gusts above 60 knots are forecast?",
+    "answer": "In the common room: gusts above 60 knots mean a Red warning, and in a Red warning the muster point moves indoors.",
+    "bridge": "a Red warning",
+    "evidence": [
+      ["A Red warning is declared when gusts above 60 knots are forecast"],
+      ["In a Red storm warning the muster point moves indoors, to the common room"]
+    ]
+  },
+  {
+    "id": "m09",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "In which months are the hydrophones usually out around Selkie Cove?",
+    "answer": "From October to December, the seal pupping season.",
+    "bridge": "the seal pupping season",
+    "evidence": [
+      ["they are usually placed around Selkie Cove during the seal pupping season"],
+      ["Grey seals give birth at Selkie Cove from October to December"]
+    ]
+  },
+  {
+    "id": "m10",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "Who holds the keys to the room where the emergency bottled water is kept?",
+    "answer": "The cook and the duty officer: the reserve is in the pantry store, which is locked.",
+    "bridge": "the pantry store",
+    "evidence": [
+      ["the 2,000 litre reserve of bottled water in the pantry store"],
+      ["The pantry store is locked; the cook and the duty officer hold the keys"]
+    ]
+  },
+  {
+    "id": "m11",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "How deep can the vehicle work whose video is too large for the weekly transfer?",
+    "answer": "150 metres. The video comes from the underwater vehicle, Otter.",
+    "bridge": "the underwater vehicle",
+    "evidence": [["such as video from the underwater vehicle"], ["It can work down to 150 metres"]]
+  },
+  {
+    "id": "m12",
+    "kind": "two_hop",
+    "set": "seen",
+    "question": "What is the name of the person who runs the briefing I attend after stepping off the ferry?",
+    "answer": "Leila Haddad, the medic, who also runs the inductions.",
+    "bridge": "the induction briefing",
+    "evidence": [
+      ["attends the induction briefing within two hours of stepping off the ferry"],
+      ["Leila Haddad is the medic and also runs the inductions"]
+    ]
+  },
+  {
+    "id": "m13",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "Who, by name, looks after the rat traps' bait stations every two weeks?",
+    "answer": "Piotr Zielinski, the technical officer.",
+    "bridge": "the technical officer",
+    "evidence": [
+      ["the technical officer checks them every fortnight"],
+      ["Piotr Zielinski is the technical officer"]
+    ]
+  },
+  {
+    "id": "m14",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "Who, by name, has to say yes before I can come over as a day visitor?",
+    "answer": "Dr Helena Marsh, the station manager.",
+    "bridge": "the station manager",
+    "evidence": [
+      ["only with the station manager's approval in advance"],
+      ["Dr Helena Marsh is the station manager"]
+    ]
+  },
+  {
+    "id": "m15",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "How powerful are the engines of the boat that is used to service the temperature buoy?",
+    "answer": "Two engines of 150 horsepower each: the buoy is serviced from RV Kittiwake.",
+    "bridge": "RV Kittiwake",
+    "evidence": [
+      ["The buoy is serviced twice a year from RV Kittiwake"],
+      ["two 150 horsepower outboard engines"]
+    ]
+  },
+  {
+    "id": "m16",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "How long is the boat that has a defibrillator on board?",
+    "answer": "8.5 metres: it is RV Kittiwake.",
+    "bridge": "RV Kittiwake",
+    "evidence": [["one on board RV Kittiwake"], ["RV Kittiwake is an 8.5 metre"]]
+  },
+  {
+    "id": "m17",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "At what battery level does the machine that is overhauled in September start on its own?",
+    "answer": "25 percent: the generator starts when the battery falls below that.",
+    "bridge": "the generator",
+    "evidence": [
+      ["the generator gets its yearly overhaul"],
+      ["It starts automatically when the battery falls below 25 percent"]
+    ]
+  },
+  {
+    "id": "m18",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "How high can the swell be before the salad for the weekend does not arrive?",
+    "answer": "3.5 metres: fresh food comes on the ferry, which is cancelled above that.",
+    "bridge": "the ferry",
+    "evidence": [
+      ["Fresh food arrives on the Friday ferry"],
+      ["The Petrel is cancelled when the swell is higher than 3.5 metres"]
+    ]
+  },
+  {
+    "id": "m19",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "What do I dial to reach the person who writes the forecast on the board?",
+    "answer": "100: the duty officer posts the forecast and carries the duty phone.",
+    "bridge": "the duty officer",
+    "evidence": [
+      ["The duty officer posts a forecast on the board", "posts the weather forecast"],
+      ["Dialling 100 from any of them rings the duty phone"]
+    ]
+  },
+  {
+    "id": "m20",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "Between which hours may I use the welder?",
+    "answer": "Between 10:00 and 15:00: the welder is a heavy load.",
+    "bridge": "heavy loads",
+    "evidence": [
+      ["The welder and the drying oven count as heavy loads"],
+      ["Run them only between 10:00 and 15:00"]
+    ]
+  },
+  {
+    "id": "m21",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "In which year was the building automated where the second backup machine stands?",
+    "answer": "1979: Barnacle stands in the base of the Lantern, the old lighthouse.",
+    "bridge": "the Lantern",
+    "evidence": [["Barnacle, which sits in the base of the Lantern"], ["was automated in 1979"]]
+  },
+  {
+    "id": "m22",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "How long does the ferry take from the town that has the recompression chamber?",
+    "answer": "2 hours and 15 minutes: the chamber is in Port Aldous.",
+    "bridge": "Port Aldous",
+    "evidence": [
+      ["The nearest recompression chamber is at the hospital in Port Aldous"],
+      ["The crossing takes 2 hours and 15 minutes"]
+    ]
+  },
+  {
+    "id": "m23",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "What is the job of the person who collected sample SKR-2026-AO-0147?",
+    "answer": "Lab coordinator: the sample was collected by Amara Okafor.",
+    "bridge": "Amara Okafor",
+    "evidence": [
+      ["A sample collected by Amara Okafor in 2026 might be SKR-2026-AO-0147"],
+      ["Dr Amara Okafor is the lab coordinator"]
+    ]
+  },
+  {
+    "id": "m24",
+    "kind": "two_hop",
+    "set": "new",
+    "question": "What are the names of the two people who read my medical form?",
+    "answer": "Leila Haddad, the medic, and Dr Helena Marsh, the station manager.",
+    "bridge": "the medic and the station manager",
+    "evidence": [["only the medic and the station manager read it"], ["Leila Haddad is the medic"]]
+  },
+  {
+    "id": "l01",
+    "kind": "list",
+    "set": "new",
+    "question": "What are all the jobs of the technical officer?",
+    "answer": null,
+    "bridge": "the technical officer",
+    "evidence": [
+      ["switch off the Boathouse breaker and call the technical officer"],
+      ["The technical officer tests the drinking water every Monday"],
+      ["the technical officer starts the generator by hand"],
+      ["the technical officer checks them every fortnight"],
+      ["Piotr Zielinski is the technical officer"],
+      ["Ask the technical officer about anything that hums"]
+    ]
+  },
+  {
+    "id": "l02",
+    "kind": "list",
+    "set": "new",
+    "question": "What are all the duties of the duty officer?",
+    "answer": null,
+    "bridge": "the duty officer",
+    "evidence": [
+      ["the cook and the duty officer hold the keys"],
+      ["the duty officer calls the coastguard."],
+      ["The duty officer posts a forecast on the board"],
+      ["until the duty officer gives the all clear"],
+      ["the duty phone, which the duty officer carries day and night"],
+      ["the duty officer calls the coastguard, who decide"],
+      ["tell the duty officer at once"],
+      ["One member of the permanent crew is duty officer each day"],
+      ["The duty officer takes the roll"],
+      ["The duty officer calls them on channel 72"]
+    ]
+  },
+  {
+    "id": "l03",
+    "kind": "list",
+    "set": "new",
+    "question": "What is the lab coordinator in charge of?",
+    "answer": null,
+    "bridge": "the lab coordinator",
+    "evidence": [
+      ["Tank space is booked through the lab coordinator"],
+      ["ask the lab coordinator before you put it anywhere"],
+      ["report loss or damage to the lab coordinator"],
+      ["Dr Amara Okafor is the lab coordinator"],
+      ["Ask the lab coordinator about anything in a jar"]
+    ]
+  },
+  {
+    "id": "l04",
+    "kind": "list",
+    "set": "new",
+    "question": "What is RV Kittiwake used for?",
+    "answer": null,
+    "bridge": "RV Kittiwake",
+    "evidence": [
+      ["a second one travels on the dive boat"],
+      ["RV Kittiwake is an 8.5 metre"],
+      ["one on board RV Kittiwake"],
+      ["it is launched from RV Kittiwake"],
+      ["sends the fast boat if conditions allow"],
+      ["The buoy is serviced twice a year from RV Kittiwake"]
+    ]
+  },
+  {
+    "id": "l05",
+    "kind": "list",
+    "set": "new",
+    "question": "What is kept or done in the Boathouse?",
+    "answer": null,
+    "bridge": "the Boathouse",
+    "evidence": [
+      ["Write a float plan on the whiteboard in the Boathouse"],
+      ["the charger rack in the Boathouse"],
+      ["Freight is opened only in the inspection room of the Boathouse"],
+      ["moorings are in the Boathouse loft"]
+    ]
+  },
+  {
+    "id": "l06",
+    "kind": "list",
+    "set": "new",
+    "question": "What happens at Selkie Cove, and who may go there?",
+    "answer": null,
+    "bridge": "Selkie Cove",
+    "evidence": [
+      ["the grey seal colony at Selkie Cove"],
+      ["Grey seals give birth at Selkie Cove"],
+      ["usually placed around Selkie Cove"],
+      ["may not enter Selkie Cove"],
+      ["Selkie Cove is closed until the end of December"],
+      ["photographs every adult at Selkie Cove"]
+    ]
+  },
+  {
+    "id": "l07",
+    "kind": "list",
+    "set": "new",
+    "question": "What is the Lantern used for today?",
+    "answer": null,
+    "bridge": "the Lantern",
+    "evidence": [
+      ["carries the weather station and the radio antennas"],
+      ["The weather station on top of the Lantern"],
+      ["sits in the base of the Lantern"],
+      ["They are shown the Wet Lab and the Lantern"]
+    ]
+  },
+  {
+    "id": "l08",
+    "kind": "list",
+    "set": "new",
+    "question": "What does the ferry bring to the island and take away from it?",
+    "answer": null,
+    "bridge": "the ferry",
+    "evidence": [
+      ["Scientific freight, gas cylinders and anything heavier"],
+      ["Fresh food arrives on the Friday ferry"],
+      ["Liquid nitrogen arrives once a month on the ferry"],
+      ["Letters and parcels leave and arrive on the Friday ferry"],
+      ["Bagged waste goes to the mainland on the first ferry"],
+      ["leaves on encrypted drives in the ferry's mail bag"],
+      ["Day visitors are accepted only on Fridays, when the ferry"]
+    ]
+  },
+  {
+    "id": "l09",
+    "kind": "list",
+    "set": "new",
+    "question": "What does the station manager decide or approve?",
+    "answer": null,
+    "bridge": "the station manager",
+    "evidence": [
+      ["The station manager assigns rooms"],
+      ["only the medic and the station manager read it"],
+      ["Dr Helena Marsh is the station manager"],
+      ["Write to the station manager at least three months ahead"],
+      ["only with the station manager's approval in advance"]
+    ]
+  },
+  {
+    "id": "l10",
+    "kind": "list",
+    "set": "new",
+    "question": "What is rainwater used for at the station?",
+    "answer": null,
+    "bridge": "rainwater",
+    "evidence": [
+      ["that water is used for toilets, laundry and the garden"],
+      ["Toilets flush with rainwater"],
+      ["Plants are watered only with rainwater"]
+    ]
+  }
+]
