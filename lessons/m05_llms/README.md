@@ -15,6 +15,7 @@ the site.
 | [l07_efficient_inference](l07_efficient_inference/) | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | [Efficient inference](https://xfloki.github.io/ai-inside-out/llms/efficient-inference/) |
 | [l08_evaluation](l08_evaluation/) | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | [Evaluation](https://xfloki.github.io/ai-inside-out/llms/evaluation/) |
 | [l09_interpretability](l09_interpretability/) | Logit lens, probing, sparse autoencoders and circuits. | [Interpretability](https://xfloki.github.io/ai-inside-out/llms/interpretability/) |
+| [l10_learning_from_the_prompt](l10_learning_from_the_prompt/) | In-context learning, and the attention heads that copy a pattern forward. | [Learning from the prompt](https://xfloki.github.io/ai-inside-out/llms/learning-from-the-prompt/) |
 
 The first five lessons tell one story. Pretraining teaches a model to continue text, and nothing
 else. Scaling asks how large that model should be. Tuning it on conversations written in a fixed format gives it a role and a way to stop.

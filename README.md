@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned. 3 more are nice to know: optional, last in their module.
+**93 of 94 lessons** have their interactive page (91 of them passed the full review loop), and 94 have runnable code and tests. Lessons not built yet are listed as planned. 3 more are nice to know: optional, last in their module.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -141,7 +141,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(8/8)</sub></summary>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(8/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -153,11 +153,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | [open](https://xfloki.github.io/ai-inside-out/transformer/generation/) | [code](lessons/m04_transformer/l06_generation/) |
 | ● | The KV cache | Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read. | [open](https://xfloki.github.io/ai-inside-out/transformer/kv-cache/) | [code](lessons/m04_transformer/l07_kv_cache/) |
 | ● | Modern variants | Grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | [open](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/) | [code](lessons/m04_transformer/l08_modern_variants/) |
+| ◐ | Reading a real model | The configuration file of a published model, line by line: every part, every weight, all the memory. | draft | [code](lessons/m04_transformer/l09_read_a_model/) |
 
 </details>
 
 <details open>
-<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(9/9)</sub></summary>
+<summary><b>5. Large language models</b> · From a trained model to an assistant. <sub>(10/10)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -170,6 +171,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Efficient inference | Quantization, distillation, speculative decoding, local runtimes and models in the browser. | [open](https://xfloki.github.io/ai-inside-out/llms/efficient-inference/) | [code](lessons/m05_llms/l07_efficient_inference/) |
 | ● | Evaluation | Benchmarks, custom evals, LLM-as-judge, calibration and hallucination. | [open](https://xfloki.github.io/ai-inside-out/llms/evaluation/) | [code](lessons/m05_llms/l08_evaluation/) |
 | ● | ★ Interpretability | Logit lens, probing, sparse autoencoders and circuits. | [open](https://xfloki.github.io/ai-inside-out/llms/interpretability/) | [code](lessons/m05_llms/l09_interpretability/) |
+| ● | Learning from the prompt | In-context learning, and the attention heads that copy a pattern forward. | [open](https://xfloki.github.io/ai-inside-out/llms/learning-from-the-prompt/) | [code](lessons/m05_llms/l10_learning_from_the_prompt/) |
 
 </details>
 
