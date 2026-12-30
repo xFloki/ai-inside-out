@@ -99,12 +99,19 @@ class Night:
     answer: int = 150
 
 
-def night_bill(night: Night, price: Price, batch: bool = False, cache: bool = False) -> dict:
-    """Dollars for a whole night, by part. With a cache, the first call writes it and the rest read."""
+def night_bill(
+    night: Night, price: Price, batch: bool = False, cache: bool = False, hits: float | None = None
+) -> dict:
+    """Dollars for a whole night, by part.
+
+    With a cache, the first call writes it and the rest read it, unless ``hits`` says which share
+    of the calls finds it. Every call that does not find it writes it again.
+    """
     n, million = night.messages, 1_000_000
     shared = n * night.shared * price.input
     if cache:
-        shared = night.shared * (price.cache_write + (n - 1) * price.cache_read)
+        found = n - 1 if hits is None else n * hits
+        shared = night.shared * ((n - found) * price.cache_write + found * price.cache_read)
     parts = {
         "shared": shared / million,
         "own": n * night.own * price.input / million,

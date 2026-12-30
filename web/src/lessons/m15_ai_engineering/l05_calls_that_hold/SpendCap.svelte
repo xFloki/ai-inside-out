@@ -111,7 +111,9 @@
       { kind: 'neutral', label: 'not made' },
     ]}
   />
-  <p class="note">✓ right answer, × wrong answer, – stopped by the cap</p>
+  <p class="note">
+    <span>✓ right answer</span> <span>× wrong answer</span> <span>– stopped by the cap</span>
+  </p>
 
   {#snippet readout()}
     <Readout label="spent" value={result ? `$${fmt(result.spent, 2)}` : '–'} kind="token" />
@@ -121,7 +123,7 @@
       id="m15-l05-cap"
       label="Find the lowest cap that keeps 12 of the 13 right answers."
       met={result !== null && cents === lowest}
-      success="Four tasks stop here. Three of them were going to be wrong."
+      success="At 8 cents, four tasks stop. Three of them were going to be wrong."
     />
   {/snippet}
 
@@ -156,7 +158,7 @@
   }
   .call {
     fill: var(--c-neutral);
-    opacity: 0.3;
+    opacity: 0.55;
   }
   .call.is-made {
     fill: var(--c-token);
@@ -170,6 +172,10 @@
     font-family: var(--font-mono);
     font-size: var(--fs-00);
     fill: var(--text-2);
+  }
+  .note span {
+    margin-right: var(--sp-3);
+    white-space: nowrap;
   }
   .note {
     margin: var(--sp-2) 0 0;

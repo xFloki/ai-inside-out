@@ -54,7 +54,10 @@ def call(send, tries=6, deadline=60.0, clock=time, rng=random) -> Reply:
     """Send until it works, or until it is no longer worth it."""
     start = clock.monotonic()
     for attempt in range(tries):
-        reply = send()
+        try:
+            reply = send()
+        except TimeoutError:
+            reply = Reply(408)  # no reply in time
         if reply.status == 200:
             return reply
         wait = wait_before(attempt, reply.retry_after, rng)

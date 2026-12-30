@@ -37,6 +37,9 @@ def main() -> None:
     for batch, cache in ((False, False), (True, False), (False, True), (True, True)):
         name = " + ".join([n for n, on in (("batch", batch), ("cache", cache)) if on]) or "as is"
         print(f"{name:<16}${night_bill(Night(), OPUS, batch, cache)['total']:.2f}")
+    for hits in (0.98, 0.30):
+        total = night_bill(Night(), OPUS, batch=True, cache=True, hits=hits)["total"]
+        print(f"  {hits:.0%} hits      ${total:.2f}")
 
 
 if __name__ == "__main__":

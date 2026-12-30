@@ -65,9 +65,9 @@ Picture a jar that holds four coins. Two coins fall in every second, and what do
 <Spread ratio="visual">
 Forty requests arrive at second 0. Four get a coin and 36 are refused.
 
-If the 36 come back after exactly one second, two coins are waiting. Two get in and 34 are refused, again together. Six tries later, 15 have an answer and 25 have given up.
+A refusal takes 0.1 seconds. If the 36 then wait exactly one second, two coins are ready. Two get in and 34 are refused, again together. After six tries, 15 have an answer and 25 have given up.
 
-The service did nothing wrong. It had room for two more in every second that followed. Nobody came at the right moment, because everybody came at the same one.
+No coin was wasted. The requests gave up too soon: six tries were over after 5.5 seconds, and 36 more coins need 18. So they have to wait longer. Is that enough?
 
 <Fragment slot="visual">
 
@@ -89,7 +89,7 @@ A <Term id="rate-limit">rate limit</Term> often works this way, under the name t
   question="The refused requests now wait 1 second, then 2, then 4, doubling every time. All 40 follow the same rule. How many get an answer within six tries?"
   options={['All 40', '22', '5']}
   answer={1}
-  explain="Longer waits let coins gather, but the jar holds only four. All the refused ones still return in the same instant, so each wave wins four coins at most. The last try is at 31.5 seconds."
+  explain="This time the rule lasts 31.5 seconds, enough for all 40. But the refused ones still return in the same instant. Between two waves the jar fills up and coins are lost, so a wave wins four at most."
 />
 
 ## Inside
@@ -112,7 +112,7 @@ Doubling the longest wait is called <Term id="exponential-backoff">exponential b
   <Formula
     tex={String.raw`\text{wait} = \text{retry-after} + \text{random}\!\left(0,\ 2^{\kgrad{a}}\right)`}
     legend={[
-      { kind: 'grad', symbol: 'a', text: 'failed tries so far, minus one' },
+      { kind: 'grad', symbol: 'a', text: '0 after the first failure, then 1, 2 and so on' },
     ]}
   />
 </Fragment>
@@ -165,7 +165,7 @@ An agent makes many such calls, and each one sends the whole conversation again.
 
 <SpendCap client:visible />
 
-The four dearest tasks took a third of the money and gave one right answer. The agent was lost, so it kept going, and every step cost more than the one before.
+The four dearest tasks took a third of the money and gave one right answer. The agent kept searching, and almost every step had a longer prompt to read than the one before.
 
 This agent had a limit of 16 turns. Its longest prompts grew by about 107 tokens per call. Without that limit, 100 turns at the same pace would read \$2.32 of prompts instead of \$0.08: six times the turns, 28 times the money.
 
@@ -184,11 +184,15 @@ This made-up job sends the same 3,000 tokens of instructions with each of 1,000 
 - **Can it wait until tomorrow?** A <Term id="batch-api">batch API</Term> takes many requests at once and answers within 24 hours. Anthropic and OpenAI both charge half for it, and it has limits of its own (December 2026).
 - **Does every prompt begin the same way?** <Term id="prompt-caching">Prompt caching</Term> reads the repeated beginning at a twentieth of the price with Opus 5.6. <LessonLink id="m04_transformer/l07_kv_cache" /> explains why only the beginning can be reused.
 
-The two combine, though inside a batch a cache hit is likely and not certain. A cheaper model is the third way, and the only one that can change the answers. Measure that first, as in <LessonLink id="m15_ai_engineering/l01_choosing_a_model" />.
+The two combine, and \$2.21 is the best case. Calls in a batch run side by side, so some do not find the cache, and each of those pays to write it: a quarter more than normal reading. Anthropic reports that 30% to 98% find it. At 98% this night costs \$2.34, at 30% \$7.24. A cheaper model is the third way, and the only one that can change the answers. Measure that first, as in <LessonLink id="m15_ai_engineering/l01_choosing_a_model" />.
 
 ## Code
 
-The loop uses the two functions you have seen. Look at the three reasons to stop:
+The loop asks two small functions. `worth_retrying` you have seen, and `wait_before` is the formula with a ceiling of 30 seconds:
+
+<CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/calls.py" region="wait" />
+
+Look at the three reasons to stop. The time limit of a single call belongs to `send`:
 
 <CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/calls.py" region="call" />
 
@@ -290,6 +294,8 @@ Retries can hide a problem for weeks. Count them. Yesterday 1 call in 100 needed
     <rect class="f-grad" x="142" y="84" width="26" height="6" />
     <rect class="f-grad" x="188" y="83" width="26" height="7" />
     <rect class="f-grad" x="234" y="24" width="26" height="66" />
+    <text x="30" y="60">retries per day</text>
+    <text x="247" y="106" text-anchor="middle">today</text>
   </Sketch>
 </Fragment>
 </Tile>

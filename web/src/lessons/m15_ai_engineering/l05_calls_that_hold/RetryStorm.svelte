@@ -24,13 +24,14 @@
     requests: number;
     strategies: Strategy[];
   }
+  const START = 'one_second';
   const SPAN = 33; // seconds on the axis: the last try of the slowest rule is at 31.5
   const TOP = 6;
   const ROW = 7;
-  const LEFT = 8;
+  const LEFT = 10;
 
   let storm = $state.raw<Storm | null>(null);
-  let chosen = $state('at_once');
+  let chosen = $state(START);
   let hover = $state<{ row: number; x: number; y: number } | null>(null);
   const tl = new Timeline({ duration: 11 });
   const box = new ElementSize(640, 320);
@@ -69,7 +70,7 @@
     hover = rows[row] ? { row, x: event.clientX - frame.left, y } : null;
   }
   function reset() {
-    chosen = 'at_once';
+    chosen = START;
     tl.pause();
     tl.seek(tl.duration);
   }
@@ -105,12 +106,7 @@
               y1={TOP}
               y2={TOP + rows.length * ROW}
             />
-            <text
-              class="axis"
-              x={x(second)}
-              y={height - 4}
-              text-anchor={second ? 'middle' : 'start'}
-            >
+            <text class="axis" x={x(second)} y={height - 4} text-anchor="middle">
               {second}{second === 30 ? ' s' : ''}
             </text>
           {/each}
@@ -178,7 +174,7 @@
     display: block;
   }
   .tick {
-    stroke: var(--surface-sunk);
+    stroke: var(--grid-strong);
   }
   .axis {
     font-family: var(--font-mono);

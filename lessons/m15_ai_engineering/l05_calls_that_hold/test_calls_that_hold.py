@@ -52,6 +52,18 @@ def test_a_call_waits_and_then_works():
     assert 0 <= clock.waits[1] <= 2
 
 
+def test_no_reply_in_time_is_tried_again():
+    replies = [TimeoutError(), OK]
+
+    def send():
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    assert call(send, clock=Clock()) == OK
+
+
 def test_a_bad_request_is_sent_once():
     with pytest.raises(CallFailed) as failed:
         call(scripted(Reply(400), OK), clock=Clock())
@@ -86,6 +98,17 @@ def test_the_bucket_by_hand():
     assert [bucket.take(0) for _ in range(5)] == [True] * 4 + [False]
     assert [bucket.take(0.5), bucket.take(0.5)] == [True, False]
     assert [bucket.take(100) for _ in range(5)] == [True] * 4 + [False]  # never more than 4
+
+
+def test_why_each_rule_fails():
+    # After 1 s: every coin that falls is taken, the six tries are just over too soon.
+    one, doubling = (
+        storm.simulate(s) for s in storm.STRATEGIES if s.id in ("one_second", "doubling")
+    )
+    assert one.answered == int(storm.SIZE + storm.RATE * one.end)
+    # Doubling: there was time for everybody, but the jar overflowed between two waves.
+    assert storm.SIZE + storm.RATE * doubling.end > storm.REQUESTS
+    assert doubling.answered < storm.REQUESTS
 
 
 def test_the_storm_of_the_page():
@@ -157,6 +180,12 @@ def test_the_night_bill():
         for cache in (False, True)
     ]
     assert totals == pytest.approx([15.80, 4.41, 7.90, 2.21], abs=0.01)
+    # Anthropic reports hit rates from 30% to 98% inside batches: the saving can almost vanish.
+    few, many = (
+        budget.night_bill(night, budget.OPUS, batch=True, cache=True, hits=hits)["total"]
+        for hits in (0.30, 0.98)
+    )
+    assert (few, many) == pytest.approx((7.24, 2.34), abs=0.01)
 
 
 # What the real SDK does, against a transport that never leaves this process.

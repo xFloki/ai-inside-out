@@ -25,9 +25,9 @@
     data = await loadData<PriceData>(LESSON, 'prices');
   });
 
-  const full = $derived(data ? nightBill(data, model, false, false) : null);
+  const full = $derived(data ? nightBill(data, MODELS[0].value, false, false) : null);
   const bill = $derived(data ? nightBill(data, model, batch, cache) : null);
-  const dollars = (value: number) => `$${fmt(value, 2)}`;
+  const dollars = (value: number) => `$${fmt(value, value < 0.1 ? 3 : 2)}`;
   const PARTS = [
     { id: 'shared', label: 'instructions' },
     { id: 'own', label: 'messages' },
@@ -36,7 +36,7 @@
   const bars = $derived(
     full && bill
       ? [
-          { name: 'as is', bill: full },
+          { name: 'at first', bill: full },
           { name: 'your way', bill },
         ]
       : [],
@@ -117,6 +117,7 @@
     height: 1.8rem;
   }
   .bar > span {
+    min-width: 1px;
     border-radius: 2px;
     transition: width 250ms ease;
   }

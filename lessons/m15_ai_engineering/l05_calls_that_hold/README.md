@@ -49,6 +49,8 @@ as is           $15.80
 batch           $7.90
 cache           $4.41
 batch + cache   $2.21
+  98% hits      $2.34
+  30% hits      $7.24
 ```
 
 ## How it works
