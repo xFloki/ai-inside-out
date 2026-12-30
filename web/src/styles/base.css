@@ -165,6 +165,10 @@ hr {
 .k-attention {
   color: var(--c-attention);
 }
+/* The luminous pink is made for the darker instrument: on dark paper it needs a little more light. */
+:root[data-theme='dark'] .k-attention {
+  color: color-mix(in oklab, var(--c-attention) 90%, white);
+}
 .k-param {
   color: var(--c-param);
 }

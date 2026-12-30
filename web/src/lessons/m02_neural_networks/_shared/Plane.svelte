@@ -45,6 +45,8 @@
     ticks?: readonly number[];
     /** Radius of a data point, in pixels. */
     radius?: number;
+    /** True when the overlay holds something to focus, such as a handle: the drawing is then a group. */
+    interactive?: boolean;
     /** Names of the horizontal and vertical axes. Pass '' to leave one out. */
     xName?: string;
     yName?: string;
@@ -65,6 +67,7 @@
     onselect,
     ticks = [],
     radius = 4,
+    interactive = false,
     xName = 'x1',
     yName = 'x2',
     overlay,
@@ -85,7 +88,13 @@
   {#if field}
     <div class="field"><Field {...field} /></div>
   {/if}
-  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
+  <svg
+    width={size}
+    height={size}
+    viewBox={`0 0 ${size} ${size}`}
+    role={interactive ? 'group' : 'img'}
+    aria-label={label}
+  >
     {#each ticks as t (t)}
       <line class="tick" x1={sx(t)} x2={sx(t)} y1={0} y2={size} class:is-zero={t === 0} />
       <line class="tick" x1={0} x2={size} y1={sy(t)} y2={sy(t)} class:is-zero={t === 0} />

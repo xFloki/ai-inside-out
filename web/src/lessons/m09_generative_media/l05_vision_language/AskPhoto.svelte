@@ -83,7 +83,7 @@
         {#each item?.before ?? [] as text, i (i)}
           <span class="chip special">{showWhitespace(text)}</span>
         {/each}
-        <span class="patches" aria-label="{item?.image_tokens ?? 0} image tokens">
+        <span class="patches" role="img" aria-label="{item?.image_tokens ?? 0} image tokens">
           {#each { length: item?.image_tokens ?? 0 } as _, i (i)}
             <i class:is-in={i < imageShown}></i>
           {/each}

@@ -55,7 +55,11 @@
       <li>
         <div class="head">
           <span class="name">{row.name}</span>
-          <span class="layers" aria-label={`${row.n_attention} of 48 layers are attention`}>
+          <span
+            class="layers"
+            role="img"
+            aria-label={`${row.n_attention} of 48 layers are attention`}
+          >
             {#each { length: 48 } as _, i (i)}
               <!-- Attention layers are spread evenly through the stack, as in real hybrids. -->
               <span

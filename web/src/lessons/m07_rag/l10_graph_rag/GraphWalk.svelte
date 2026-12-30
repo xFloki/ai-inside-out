@@ -404,7 +404,7 @@
     font-family: var(--font-mono);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-    color: var(--inst-ink-2);
+    color: var(--inst-ink);
   }
   .read {
     margin-top: var(--sp-4);

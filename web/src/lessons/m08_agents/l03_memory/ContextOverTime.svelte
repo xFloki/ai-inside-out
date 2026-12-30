@@ -210,7 +210,7 @@
                       class:has-facts={cell.facts}
                       class:is-picked={picked === cell.key}
                       style:width={`${(cell.tokens / widest) * 100}%`}
-                      aria-label={`${where(cell)}: ${stateWord(cell)}${cell.facts ? '. Holds the budget and the size.' : ''}`}
+                      aria-label={`${where(cell)}: ${stateWord(cell)}${cell.facts ? '. Facts: it holds the budget and the size.' : ''}`}
                       aria-pressed={picked === cell.key}
                       onclick={() => (picked = picked === cell.key ? null : cell.key)}
                       onpointerenter={() => (hovered = cell.key)}

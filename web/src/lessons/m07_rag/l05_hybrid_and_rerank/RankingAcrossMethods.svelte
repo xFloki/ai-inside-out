@@ -325,7 +325,6 @@
             ? 0
             : -1}
           aria-pressed={cell.chunk === selected}
-          aria-label={describe(cell)}
           title={chunks[cell.chunk] ? longLabel(chunks[cell.chunk]) : undefined}
           onclick={() => (picked = cell.chunk)}
           onkeydown={(event) => onkeydown(event, cell)}
@@ -339,6 +338,7 @@
           {#if showScore && cell.score !== null && !cell.parked}
             <span class="score">{scoreText(COLUMNS[cell.column].id, cell.score)}</span>
           {/if}
+          <span class="visually-hidden">, {describe(cell)}</span>
         </button>
       {/each}
     </div>

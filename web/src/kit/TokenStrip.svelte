@@ -234,7 +234,7 @@
       style={paint(i)}
       tabindex={i === stop ? 0 : -1}
       aria-pressed={selected === i}
-      aria-label={`Token ${i + 1}: ${JSON.stringify(item.text)}${item.id !== undefined ? `, id ${item.id}` : ''}${weights ? `, ${format(weightOf(i))}` : ''}`}
+      aria-label={`Token ${i + 1}: ${JSON.stringify(item.text)}${item.id !== undefined ? `${showIds ? '' : ', id'} ${item.id}` : ''}${weights ? `, ${format(weightOf(i))}` : ''}`}
       onclick={() => select(i)}
       onkeydown={(event) => onkeydown(event, i)}
       onpointerenter={() => hover(i)}

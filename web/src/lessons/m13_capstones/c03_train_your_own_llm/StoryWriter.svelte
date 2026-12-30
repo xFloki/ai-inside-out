@@ -155,6 +155,7 @@
       <div class="story" {onkeydown}>
         <span class="given">{promptText}</span>{#each written as token, i (i)}<span
             class="token"
+            aria-label={word(token.id).trim() ? undefined : 'line break or space'}
             class:is-odd={i % 2 === 1}
             class:is-here={i === selected}
             role="button"

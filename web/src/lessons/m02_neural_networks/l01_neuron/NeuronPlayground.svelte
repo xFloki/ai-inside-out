@@ -228,6 +228,7 @@
     <div class="plane-col" use:box.observe>
       <div bind:this={planeEl} class="plane-wrap" style:width={`${size}px`}>
         <Plane
+          interactive
           {size}
           {domain}
           {ticks}

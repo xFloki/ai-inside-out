@@ -229,7 +229,7 @@
   }
   .task {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-columns: 5.25rem minmax(0, 1fr);
     align-items: center;
   }
   .name {
@@ -287,7 +287,7 @@
   }
   .rate {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr) 18rem;
+    grid-template-columns: 5.25rem minmax(0, 1fr) 18rem;
     align-items: center;
     column-gap: 0;
   }
@@ -373,6 +373,12 @@
     display: block;
     color: var(--text-2);
     overflow-wrap: anywhere;
+  }
+  /* Two rows of runs, so a mark always has room for a finger or a shaky pointer. */
+  @media (max-width: 1180px) {
+    .cells {
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+    }
   }
   @media (max-width: 700px) {
     .task,

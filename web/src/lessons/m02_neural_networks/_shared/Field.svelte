@@ -69,7 +69,14 @@
   });
 </script>
 
-<canvas bind:this={canvas} width={size} height={size} role="img" aria-label={label}></canvas>
+<canvas
+  bind:this={canvas}
+  width={size}
+  height={size}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : true}
+></canvas>
 
 <style>
   canvas {

@@ -119,7 +119,7 @@
           </p>
           <div class="output">
             <span class="who">output</span>
-            <p class="text" aria-label="The output so far">
+            <p class="text" role="group" aria-label="The output so far">
               {#each steps.slice(0, index) as s, i (i)}<span
                   class="tok"
                   class:is-overruled={s.rank > 1}
