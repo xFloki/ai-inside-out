@@ -16,6 +16,13 @@ tried it.**
 - Freezing the hidden layer still learns the page completely, and reads 56 of 100 hurried drawings
   against 65. The page says this too, so that backpropagation is not oversold.
 
+- After alejandro's first try (30 Dec, 21:24 Madrid): the foes are four goblins, drawing and casting are
+  two separate moments, and every spell travels and stops its goblin in its own way. The five steps
+  and the Python did not change. A drawn rune waits until you cast it (button, tap or space bar), so
+  you see what the network read before you spend the spell, and can draw again.
+- Lightning lights the corridor once and dims, and the skeleton shows twice in about a second, to
+  stay clear of flicker. With reduced motion there is no shaking and only one skeleton.
+
 ## Shared files touched (and why)
 
 - `web/src/build/python/harness.py`, `python.ts`: `fast` in a `draw` request, because counting lines

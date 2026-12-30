@@ -116,7 +116,7 @@ const neuronStep: BuildStep<RuneStageSpec> = {
   short: 'Neuron',
   title: 'Draw, then build the thing that reads',
   task: [
-    'Play first. Something is coming down the corridor. Pick the rune that stops it and draw it on the glass in one stroke. A ready-made neural network reads your drawing.',
+    'Play first. A goblin is coming down the corridor. Draw the rune that stops him on the glass, in one stroke. A ready-made neural network reads your drawing, and then you cast the spell.',
     'Then press Run, and your own code does the reading. It is not finished: the neuron adds 0 for every input, so all four runes look equally likely and every drawing comes out as fire.',
     'A neuron multiplies each input by its own weight and adds everything up. Change the line inside the loop. `look` below it is ready: 16 neurons look at the drawing, and 4 more, one for each rune, look at those 16.',
   ],

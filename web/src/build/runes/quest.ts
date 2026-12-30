@@ -1,53 +1,57 @@
 /**
  * The game: who comes down the corridor, how far away they are and what a spell does to them.
  * It knows nothing about networks, Python or drawing on a screen. Call `tick` with the seconds
- * that passed and `cast` with a rune.
+ * that passed, `load` with the rune that was read, and `cast` to let it go.
  */
 import { random } from '../ghost/learner.ts';
 import { ALL, type Rune } from './rune.ts';
 
-/** Each rune stops one of them: fire the snowman, water the candle, and so on. */
-export const FOES = ['snowman', 'candle', 'armor', 'door'] as const;
+/** Each rune stops one of them: fire the frozen one, water the burning one, and so on. */
+export const FOES = ['frozen goblin', 'burning goblin', 'tin goblin', 'door goblin'] as const;
 
 const RIGHT = [
-  'The snowman melts. The hat stays.',
-  'The candle goes out. It smells like a birthday.',
-  'The armor falls apart. Nobody was in it.',
-  'The door opens. It only wanted to be asked.',
+  'First the ice is gone, and then he is. Only his eyes are left. They look surprised.',
+  'The wave carries him off down the corridor. He waves back.',
+  'He was wearing a pot, a pan and a spoon. All three conduct.',
+  'He could not see the floor from behind his door. Now he can.',
 ];
-/** What the wrong spell does: WRONG[foe][spell]. */
+/** What the wrong spell does: WRONG[foe][spell]. The world plays one reaction for each spell. */
 const WRONG: Partial<Record<Rune, string>>[] = [
   {
-    1: 'Water on a snowman. Now there is more of him.',
-    2: 'His carrot spins once. He is fine.',
-    3: 'He opens his arms. He would like a hug.',
+    1: 'Water on a frozen goblin. Now he has more ice.',
+    2: 'He shivers from head to toe, but he did that before.',
+    3: 'He hops over the hole, ice and all.',
   },
   {
-    0: 'Fire, for a candle. It says thank you.',
-    2: 'It lights up. It already was.',
-    3: 'It opens up about its feelings. It is still in the way.',
+    0: 'Fire, for a burning goblin. He dances to say thank you.',
+    2: 'His hair stands on end. It is on fire, so it did that before.',
+    3: 'He hops over the hole, and the flames hop after him.',
   },
   {
-    0: 'He is warm now. He had been cold for 600 years.',
-    1: 'He rusts a little, and squeaks.',
-    3: 'The visor opens. Nobody is in there. He keeps walking.',
+    0: 'The pot gets hot. He dances, and smells lunch.',
+    1: 'He shakes himself dry. He will rust, but not today.',
+    3: 'He hops over the hole. It sounds like a kitchen falling downstairs.',
   },
   {
-    0: 'It is an oak door, and it is insured.',
-    1: 'The wood swells. It is more shut than before.',
-    2: 'Somebody inside shouts that the bell works.',
+    0: 'The door is oak, and it is insured.',
+    1: 'The door is wet. He is dry behind it.',
+    2: 'Wood is a poor conductor. It only tickles.',
   },
 ];
 const BUMP = [
-  'The snowman hugs you. It is cold in there. Again.',
-  'The candle leans on you and drips. Again.',
-  'The armor bumps into you and apologizes. Again.',
-  'You have walked into a door. Again.',
+  'He puts a cold hand down your neck and runs off laughing. Here he comes again.',
+  'He toasts your sleeve and runs off laughing. Here he comes again.',
+  'He hits you with a spoon and runs off laughing. Here he comes again.',
+  'He shuts his door in your face and runs off laughing. Here he comes again.',
 ];
 
 export type Phase = 'come' | 'fly' | 'gone' | 'react' | 'over';
-/** Seconds each phase takes. */
-export const LASTS = { fly: 0.45, gone: 1.5, react: 1.6 };
+/** Seconds each phase takes. Each spell travels, and stops its goblin, at its own speed. */
+export const LASTS = {
+  fly: [0.6, 0.85, 0.4, 0.55],
+  gone: [3, 2.5, 3.1, 2.7],
+  react: 1.7,
+} as const;
 export const ROUND = 8;
 
 export class Quest {
@@ -59,6 +63,9 @@ export class Quest {
   age = 0;
   /** Seconds since this foe showed up. */
   here = 0;
+  /** The rune that waits to be cast. Drawing again replaces it. */
+  loaded: Rune | null = null;
+  /** The last spell cast. */
   spell: Rune | null = null;
   /** Foes stopped, spells cast, spells that were the right one, and how often one reached you. */
   stopped = 0;
@@ -96,14 +103,21 @@ export class Quest {
     this.far = this.#start;
   }
   get #start() {
-    return this.pace === null ? 0.3 : 1;
+    return this.pace === null ? 0.04 : 1;
   }
   /** Whether a spell can be cast now. */
   get open() {
     return this.phase === 'come';
   }
-  cast(spell: Rune): boolean {
+  load(spell: Rune): boolean {
     if (!this.open) return false;
+    this.loaded = spell;
+    return true;
+  }
+  cast(): boolean {
+    const spell = this.loaded;
+    if (!this.open || spell === null) return false;
+    this.loaded = null;
     this.casts += 1;
     if (spell === this.foe) this.hits += 1;
     this.spell = spell;
@@ -115,6 +129,7 @@ export class Quest {
     this.foe = foe;
     this.far = this.#start;
     this.here = 0;
+    this.loaded = null;
     this.#enter('come');
   }
   #enter(phase: Phase) {
@@ -135,13 +150,13 @@ export class Quest {
         return BUMP[this.foe];
       }
     }
-    if (this.phase === 'fly' && this.age >= LASTS.fly) {
+    if (this.phase === 'fly' && this.age >= LASTS.fly[this.spell!]) {
       const right = this.spell === this.foe;
       this.#enter(right ? 'gone' : 'react');
       return right ? RIGHT[this.foe] : WRONG[this.foe][this.spell!]!;
     }
     if (this.phase === 'react' && this.age >= LASTS.react) this.#enter('come');
-    if (this.phase === 'gone' && this.age >= LASTS.gone) {
+    if (this.phase === 'gone' && this.age >= LASTS.gone[this.foe]) {
       this.stopped += 1;
       if (this.pace !== null && this.stopped === ROUND) this.#enter('over');
       else this.call(this.#order[this.stopped % this.#order.length]);

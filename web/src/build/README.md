@@ -45,7 +45,9 @@ lives in `runes/`:
 | `runes.ts`, `runes.test.ts` | The five steps, the ready-made Python, the known mistakes, and their tests in real Python     |
 | `rune.ts`                   | The runes, the glass as 12 × 12 squares, and made-up hands that draw                          |
 | `network.ts`                | The same math in TypeScript, for checks and measurements                                      |
-| `quest.ts`, `world.ts`      | The game without a clock or a screen, and the corridor in Three.js                            |
+| `quest.ts`                  | The game without a clock or a screen: draw, cast, hit                                         |
+| `world.ts`, `goblin.ts`     | The corridor in Three.js, and the four goblins and what they do                               |
+| `spells.ts`, `sparks.ts`    | The four spells, and the dots they are made of                                                |
 | `RuneStage.svelte`          | The glass, the game and what each step shows. Reads and trains with the learner's Python      |
 | `notebook.svelte.ts`        | The practice page, kept in this browser, and one you can borrow                               |
 | `measure.ts`                | Writes `measured.json`, every percentage in the text, and `ready.json`, the network of step 1 |

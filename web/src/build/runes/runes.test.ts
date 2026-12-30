@@ -164,7 +164,7 @@ describe('the game', () => {
     const met = new Set<Rune>();
     for (let i = 0; i < 5000 && quest.phase !== 'over'; i++) {
       met.add(quest.foe);
-      if (quest.open) quest.cast(quest.foe);
+      if (quest.load(quest.foe)) quest.cast();
       quest.tick(0.05);
     }
     expect(quest).toMatchObject({ phase: 'over', stopped: ROUND, hits: ROUND, bumps: 0 });
@@ -175,8 +175,12 @@ describe('the game', () => {
     for (const foe of ALL)
       for (const spell of ALL.filter((s) => s !== foe)) {
         const quest = new Quest(null, 1, foe);
-        expect(quest.cast(spell)).toBe(true);
-        expect(quest.cast(spell)).toBe(false);
+        expect(quest.cast()).toBe(false); // Nothing drawn yet.
+        quest.load(foe);
+        quest.load(spell); // Drawing again replaces the rune.
+        expect(quest.cast()).toBe(true);
+        expect(quest.cast()).toBe(false);
+        expect(quest.load(foe)).toBe(false);
         expect(quest.tick(1)).toMatch(/\w/);
         quest.tick(2);
         expect(quest).toMatchObject({ foe, phase: 'come', stopped: 0 });
@@ -187,7 +191,7 @@ describe('the game', () => {
     const quest = new Quest(10, 1);
     let said = '';
     for (let i = 0; i < 101; i++) said ||= quest.tick(0.1) ?? '';
-    expect(said).toMatch(/Again/);
+    expect(said).toMatch(/again/);
     expect(quest.bumps).toBe(1);
     expect(quest.far).toBeGreaterThan(0.4);
   });

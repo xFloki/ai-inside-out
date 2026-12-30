@@ -5,7 +5,15 @@
 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { Button, ElementSize, LineChart, kindColor, onThemeChange, readToken } from '@kit';
+  import {
+    Button,
+    ElementSize,
+    LineChart,
+    kindColor,
+    kindVar,
+    onThemeChange,
+    readToken,
+  } from '@kit';
   import type { DataKind } from '@kit/kinds';
   import { fmt } from '@core/format';
   import { clamp } from '@core/math';
@@ -46,7 +54,7 @@
   let status = $state('');
   let quest = new Quest(null, 3, 0);
   let wanted = $state<Rune>(0);
-  let hud = $state({ stopped: 0, open: true });
+  let hud = $state<{ stopped: number; loaded: Rune | null }>({ stopped: 0, loaded: null });
   /** The last drawing and what was read in it. */
   let last = $state.raw<{ drawing: Drawing; meant: Rune; sure: number[] | null } | null>(null);
   let added = $state(false);
@@ -150,6 +158,7 @@
     const both = show === 'vary';
     if (mode === 'round') leave();
     training = true;
+    quest.loaded = null;
     plain = varied = null;
     scores = {};
     added = false;
@@ -230,7 +239,8 @@
     const now = best(sure);
     if (now === last!.meant && sure[now] > 0.5 && quest.foe === now && quest.open) {
       flying = last!.drawing;
-      quest.cast(now);
+      quest.load(now);
+      status = `Now it says ${say(sure)}. Cast it.`;
     }
   }
 
@@ -238,6 +248,7 @@
   let flying = $state.raw<Drawing | null>(null);
   let squares: { ink: number[]; at: number } | null = null;
   let busy = false;
+  let queued: Drawing | null = null;
   async function finish(drawing: Drawing) {
     untouched = false;
     if (mode === 'page') {
@@ -252,7 +263,11 @@
       }
       return;
     }
-    if (!canRead || !quest.open || busy) return;
+    if (!canRead || busy) return;
+    if (!quest.open) {
+      queued = drawing; // The last goblin is not done yet: this one is for the next.
+      return;
+    }
     const meant = quest.foe;
     squares = { ink: pixels(drawing), at: clock };
     busy = true;
@@ -273,12 +288,22 @@
       status = `You meant ${RUNES[meant]}. The network says ${say(sure)}.`;
       return;
     }
+    const read = best(sure);
+    if (!quest.load(read)) return;
     flying = drawing;
-    quest.cast(best(sure));
+    status = even4(sure)
+      ? 'Your neurons gave all four runes 25%, so the first one, fire, wins every time.'
+      : `It reads ${say(sure)}. Cast it, or draw again.`;
   }
+  /** Lets the waiting spell go. */
+  function cast() {
+    if (busy || !quest.cast()) return;
+    status = '';
+  }
+  const even4 = (sure: number[]) => Math.max(...sure) - Math.min(...sure) < 1e-9;
   const say = (sure: number[]) => {
     const k = best(sure);
-    return Math.max(...sure) - Math.min(...sure) < 1e-9
+    return even4(sure)
       ? 'that all four are equally likely'
       : `${RUNES[k]}, and it is ${fmt(100 * sure[k], 0)}% sure`;
   };
@@ -291,7 +316,7 @@
     if (ghost || line) return;
     ghost = { line: moved(helper(rune, helperDice), size, 0, 0), from: clock };
   }
-  /** After Run in step 1: a borrowed hand draws water for the candle, and your neurons read it. */
+  /** After Run in step 1: a borrowed hand draws water for the burning goblin, and your neurons read it. */
   function demo() {
     leave();
     quest.call(1);
@@ -306,11 +331,12 @@
     mode = 'round';
     last = null;
     added = false;
-    status = `${ROUND} of them are coming. Draw the rune that stops each one.`;
+    status = `${ROUND} goblins are coming. Draw the rune that stops each one, and cast it.`;
     box.element?.scrollIntoView({ block: 'nearest' });
   }
   function leave() {
     mode = 'free';
+    queued = null;
     quest = new Quest(null, Math.floor(clock) + 2);
   }
   function over() {
@@ -320,19 +346,10 @@
     status =
       `The corridor is clear in ${fmt(seconds, 0)} s. ${hits} of ${casts} spells were the right one` +
       (bumps
-        ? `, and ${bumps} ${bumps === 1 ? 'visitor' : 'visitors'} reached you.`
+        ? `, and ${bumps} ${bumps === 1 ? 'goblin' : 'goblins'} reached you.`
         : ', and nobody reached you.') +
       (quickest ? ' That is your best time so far.' : ` Your best time is ${fmt(record!, 0)} s.`);
     leave();
-  }
-  function happened(what: string) {
-    const { spell, phase } = quest;
-    if (phase === 'react' && spell !== null && last?.sure) {
-      const flat = Math.max(...last.sure) - Math.min(...last.sure) < 1e-9;
-      status = flat
-        ? `${what} Your neurons gave all four runes 25%, so the first one, fire, wins every time.`
-        : `Read as ${RUNES[spell]}, ${fmt(100 * last.sure[spell], 0)}% sure. ${what}`;
-    } else status = what;
   }
   function keep() {
     if (!last) return;
@@ -391,6 +408,7 @@
   function take(drawn: Drawing) {
     const inside = drawn.filter(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1).length;
     if (lengthOf(drawn) < 0.35) {
+      if (quest.loaded !== null) return cast();
       status = 'That was very short. Draw the whole rune in one stroke, without lifting the pen.';
       return;
     }
@@ -499,6 +517,7 @@
     light: readToken(el, '--inst-ink'),
     dim: readToken(el, '--inst-ink-3'),
     spells: SPELLS.map((kind) => kindColor(el, kind)),
+    skin: kindColor(el, 'prob'),
   });
   const inks = (el: Element) => ({
     light: readToken(el, '--inst-ink'),
@@ -508,13 +527,18 @@
   function frame(dt: number) {
     clock += dt;
     const what = mode === 'page' ? null : quest.tick(dt, line !== null || ghost !== null || busy);
-    if (what) happened(what);
+    if (what) status = what;
+    if (queued && quest.open) {
+      const drawing = queued;
+      queued = null;
+      void finish(drawing);
+    }
     if (quest.phase === 'over') over();
     // In step 3 the same one comes back, because the network is still learning that drawing.
     if (show === 'blame' && last && quest.open && quest.foe !== last.meant) quest.call(last.meant);
     if (wanted !== quest.foe) wanted = quest.foe;
-    if (hud.stopped !== quest.stopped || hud.open !== quest.open)
-      hud = { stopped: quest.stopped, open: quest.open };
+    if (hud.stopped !== quest.stopped || hud.loaded !== quest.loaded)
+      hud = { stopped: quest.stopped, loaded: quest.loaded };
     scene?.draw({ quest, drawing: flying, t: clock, dt, calm });
     paint();
   }
@@ -588,14 +612,17 @@
     if (bench.version > 0) untrack(() => void renew());
   });
 
-  /** Keys 1 to 4 draw a rune, for those who cannot or do not want to draw. */
+  /** Keys 1 to 4 draw a rune, for those who cannot or do not want to draw. The space bar casts. */
   function onkey(event: KeyboardEvent) {
     const k = '1234'.indexOf(event.key);
-    if (k < 0 || !seen || mode === 'page' || !canRead || !quest.open) return;
+    if (!seen || mode === 'page' || !canRead || !quest.open) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const target = event.target as Element | null;
     if (target?.closest?.('[contenteditable="true"], input, textarea, select')) return;
-    drawFor(k as Rune);
+    if (event.key === ' ' && quest.loaded !== null && !target?.closest?.('button, a, summary')) {
+      event.preventDefault();
+      cast();
+    } else if (k >= 0) drawFor(k as Rune);
   }
   const percent = (v: number) => `${fmt(100 * v, 0)}%`;
   const misread = $derived(
@@ -637,14 +664,18 @@
       {#if mode === 'round'}<span>{hud.stopped} of {ROUND}</span>{/if}
     {/if}
   </div>
-  {#if untouched && mode === 'free' && canRead && !training && show === 'neuron'}
+  {#if hud.loaded !== null && mode !== 'page'}
+    <button type="button" class="cast" style:--spell={kindVar(SPELLS[hud.loaded])} onclick={cast}>
+      Cast {RUNES[hud.loaded]}
+    </button>
+  {:else if untouched && mode === 'free' && canRead && !training && show === 'neuron'}
     <p class="invite">Draw the dotted rune on the glass, in one stroke</p>
   {/if}
 </div>
 
 <p class="status" role="status">
   {#if status}{status}{:else if show === 'neuron'}
-    A snowman is in the way. Fire would help.{:else if show === 'surprise'}
+    A frozen goblin is in the way. Draw fire, and then cast it.{:else if show === 'surprise'}
     Draw the rune for whoever is in the way, well or badly.{:else if show === 'blame'}
     A network that knows nothing. Draw the rune for the {FOES[wanted]}, and then teach it.{:else if training}
     Every drawing on the page goes through your learn, again and again.{:else if notebook.own}
@@ -724,8 +755,9 @@
 </ul>
 {#if mode !== 'page'}
   <p class="note">
-    Each rune stops the one named under it. The bars show how sure the network is. Keys <kbd>1</kbd>
-    to <kbd>4</kbd> draw a rune for you.
+    Draw a rune, and it waits in front of you. Tap the glass or press the space bar to cast it, or
+    draw again to replace it. Each rune stops the goblin named under it. The bars show how sure the
+    network is. Keys <kbd>1</kbd> to <kbd>4</kbd> draw a rune for you.
   </p>
 {/if}
 
@@ -906,6 +938,24 @@
     text-align: center;
     pointer-events: none;
   }
+  .cast {
+    position: absolute;
+    left: 50%;
+    bottom: 3%;
+    translate: -50% 0;
+    min-height: 2.75rem;
+    padding: 0.4em 1.6em;
+    border: 2px solid var(--spell);
+    border-radius: var(--r-ctl);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cast:hover {
+    background: color-mix(in oklab, var(--spell) 25%, var(--surface));
+  }
   .flat {
     bottom: 45%;
   }
@@ -971,6 +1021,7 @@
   }
   .value {
     min-width: 2.6em;
+    min-height: 1.6em;
     font-family: var(--font-mono);
     font-size: var(--fs-0);
     font-variant-numeric: tabular-nums;
