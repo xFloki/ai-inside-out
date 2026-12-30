@@ -24,7 +24,13 @@
     live: { title: 'Live', note: 'after the release' },
   };
 
-  const SAYS = { passed: 'passes', failed: 'fails', warned: 'worse', skipped: 'does not run' };
+  const SAYS = {
+    passed: 'passes',
+    failed: 'fails',
+    warned: 'worse',
+    released: 'released',
+    skipped: 'does not run',
+  };
 
   let gates = $state<Gates | null>(null);
   let live = $state<Live | null>(null);
@@ -40,7 +46,7 @@
 
   interface Stop {
     gate: Gate;
-    state: 'passed' | 'failed' | 'warned' | 'skipped';
+    state: 'passed' | 'failed' | 'warned' | 'skipped' | 'released';
     seconds: number | null;
     says: string;
   }
@@ -74,7 +80,12 @@
       list.push({ gate, state, seconds: result.seconds, says: result.says });
       if (!result.passed) return list;
     }
-    list.push({ gate: 'live', state: 'passed', seconds: null, says: 'released' });
+    list.push({
+      gate: 'live',
+      state: 'released',
+      seconds: null,
+      says: 'we did not measure this one live',
+    });
     return list;
   });
   const seen = $derived(stops.slice(0, done));

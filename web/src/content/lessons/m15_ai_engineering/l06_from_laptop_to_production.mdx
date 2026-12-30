@@ -6,7 +6,7 @@ order: 6
 block: B14
 level: core
 prerequisites: [m15_ai_engineering/l03_changing_without_breaking]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -37,7 +37,7 @@ Your help desk assistant works on your laptop. Tomorrow a game store wants to us
 
 <ShipIt client:load />
 
-These runs are real: we made each edit, ran the gates and kept what they printed. The model is Qwen3-1.7B, a small open one. "Live" is our own test traffic.
+These runs are real: we made each edit, ran the gates and kept what they printed. The model is Qwen3-1.7B, a small open one. We measured "Live" for the last change only, with 240 messages of our own.
 
 ## The idea in one sentence
 
@@ -126,7 +126,7 @@ All nine tests of the app take about a second, so you can run them after every e
 </Fragment>
 </WalkStep>
 <WalkStep title="Pack the machine along with the code">
-The recipe of a container is a `Dockerfile`, and the result is an **image**: 43 MB here to download. It runs the same way on your laptop, in the pipeline and on the server.
+Docker is a program that builds and runs containers. The recipe is a `Dockerfile`. `docker build` turns it into an **image**, 43 MB here to download, and `docker run` starts it. The image behaves the same on your laptop, on the machine that runs these gates and on the server, as long as they have the same kind of processor.
 
 The third line is where "Prompt in a new file" fails. The image has what you copy, and nothing else from your laptop. The address and the key of the model are not in it. They come from outside, when it starts.
 
@@ -139,9 +139,9 @@ The third line is where "Prompt in a new file" fails. The image has what you cop
 </Fragment>
 </WalkStep>
 <WalkStep title="Ask the real model a few fixed questions">
-Now the slow gate: 32 messages with known answers go to the running container. The version in use gets 28 right, so a new one needs at least 28.
+Now the slow gate: 32 messages with known answers go to the running container. The version in use gets 28 right, so a new one needs at least 28. With so few messages, one or two answers are luck: repeat a near miss, and read 29 as "no worse", not as "better".
 
-"Ask for a reason" got 24. Its tests passed, because a stand-in does not read the prompt. "Shorter prompt" got 29 and went on. <LessonLink id="m15_ai_engineering/l03_changing_without_breaking" /> shows how to compare case by case, which tells you more than a total.
+"Ask for a reason" got 24, a clear fall. Its tests passed, because a stand-in does not read the prompt. "Shorter prompt" got 29 and went on. <LessonLink id="m15_ai_engineering/l03_changing_without_breaking" /> shows how to compare case by case, which tells you more than a total.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -165,7 +165,9 @@ The check inside the service did notice. It had sent nobody to a person before t
 
 The last signal is the uncomfortable one. After the swap, 30 answers were wrong and passed the check, such as a gift card that went to `technical`. Before it there were 14: the first model makes mistakes too. Nobody would have known about any of them. That is why you also read a sample by hand, as in <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" />.
 
-The gate was not blind here. It was asleep. We ran the 32 messages by hand after the swap, and 15 came back right where 28 are needed. So run them every night too, even if nobody touched the code. And ask your provider for a model name with a date in it, which should not change under you.
+The gate was not blind here. It was asleep. We ran the 32 messages by hand after the swap, and 15 came back right where 28 are needed. So run them every night too, even if nobody touched the code. <LessonLink id="m15_ai_engineering/l04_a_loop_that_runs_without_you" /> shows how. And ask your provider for a model name with a date in it, which should not change under you.
+
+One warning about our numbers: the traffic and the gate use the same 32 kinds of message. Real users will write others. Add the ones that go wrong to the gate.
 
 ## Code
 
@@ -248,7 +250,7 @@ Whoever has the image can read every file in it. Give the key to the container w
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Status 200 means all is well">
-It means that your code did not crash. Every one of the 240 requests came back with 200. Put a signal about the answers next to it.
+It means that your code did not crash. All 240 requests came back with 200, and 73 were not right: 44 wrong answers, and 29 left to a person. Put a signal about the answers next to it.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two gauges: 240 of 240 requests with status 200, and 73 wrong or unsolved">
@@ -262,7 +264,7 @@ It means that your code did not crash. Every one of the 240 requests came back w
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Notes full of private data">
-These notes hold what people type. Remove private details before you write them, and delete old ones after a fixed time.
+These notes hold what people type. Remove private details before you write them, and delete old ones after a fixed time. Our service does not do this yet, because its messages are invented.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A phone number is replaced before the note is written">
@@ -286,7 +288,7 @@ These notes hold what people type. Remove private details before you write them,
 
 </Recap>
 
-The check missed "The download stays at 99 percent for hours." The small model gave 99 as the order number, and 99 is in the message.
+The check in the service only asks whether the order number is in the message. For "The download stays at 99 percent for hours." the small model gave the number 99, and the check let it pass. Write a better one:
 
 <WriteCode client:visible {...orderProblem} />
 

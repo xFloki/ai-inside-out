@@ -22,7 +22,9 @@ jobs:
       - name: Build the container and start it
         run: |
           docker build -t $IMAGE $LESSON
-          docker run -d -p 8000:8000 -e MODEL_URL -e MODEL_KEY $IMAGE
+          docker run -d --name desk -p 8000:8000 -e MODEL_URL -e MODEL_KEY $IMAGE
+          curl -sf --retry 9 --retry-all-errors localhost:8000/health ||
+            { docker logs desk; exit 1; }
         env:
           MODEL_URL: ${{ vars.MODEL_URL }}
           MODEL_KEY: ${{ secrets.MODEL_KEY }}

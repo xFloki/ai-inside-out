@@ -34,7 +34,7 @@ A customer wants 180 euros back. Your agent has read the ticket and found the or
 
 <GraphRunner client:load />
 
-The model is scripted, so every run repeats exactly. The engine around it is real: it saved those checkpoints, stopped, crashed and went on, and the pretend payment service really was asked twice.
+The model is scripted, so every run repeats exactly. The engine around it is real: it saved those checkpoints and stopped. With the crash turned on, in the lamp ticket, the pretend payment service really is asked twice.
 
 ## The idea in one sentence
 
@@ -162,7 +162,7 @@ A plain edge always goes to the same node. A **conditional edge** is a function 
 
 <WalkStep title="Every finished step is saved">
 
-A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. "Yes" and "no" in the piece are two such futures, recorded separately; they are the same up to checkpoint 4.
+A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. Who is due stays as it was saved, so to take another branch, go back to before the node that chose it. "Yes" and "no" in the piece are two such futures, recorded separately; they are the same up to checkpoint 4.
 
 <CodeFromRepo
   slot="visual"

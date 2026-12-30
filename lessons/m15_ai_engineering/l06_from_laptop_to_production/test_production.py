@@ -102,6 +102,7 @@ def test_the_pipeline_runs_the_same_gates():
     steps = (
         "test_app.py",
         "docker build",
+        "/health",
         f"gate http://localhost:8000 {changes.NEEDED}",
         "push $",
     )
