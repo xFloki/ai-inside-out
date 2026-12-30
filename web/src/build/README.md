@@ -37,6 +37,19 @@ The game lives in `ghost/`:
 | `learner.ts`, `drivers.ts`      | The same math in TypeScript for checks, and simulated drivers                                   |
 | `measure.ts`, `measured.json`   | 60 simulated drivers behind every percentage in the text: `node web/src/build/ghost/measure.ts` |
 
+`/build/rune-spells/` is another game: you draw a rune, and the neural network you wrote reads it. It
+lives in `runes/`:
+
+| File                        | What it does                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| `runes.ts`, `runes.test.ts` | The five steps, the ready-made Python, the known mistakes, and their tests in real Python     |
+| `rune.ts`                   | The runes, the glass as 12 × 12 squares, and made-up hands that draw                          |
+| `network.ts`                | The same math in TypeScript, for checks and measurements                                      |
+| `quest.ts`, `world.ts`      | The game without a clock or a screen, and the corridor in Three.js                            |
+| `RuneStage.svelte`          | The glass, the game and what each step shows. Reads and trains with the learner's Python      |
+| `notebook.svelte.ts`        | The practice page, kept in this browser, and one you can borrow                               |
+| `measure.ts`                | Writes `measured.json`, every percentage in the text, and `ready.json`, the network of step 1 |
+
 Rules that keep it honest:
 
 - **The picture never does the exercise's math.** It shows what the learner's functions return.
@@ -53,7 +66,8 @@ a component like `LineFit.svelte` that joins them, and a page like
 gives a wrong answer. `pictureFirst` puts the picture above the code on a phone.
 
 A single request may run 200,000 lines of the learner's code before it is stopped; `limit` raises
-that. `given` holds Python that is ready for the learner and is neither shown line by line nor counted.
+that. For training loops, `fast` in a `python.draw` request stops counting, which is about four times
+faster; the page then stops an endless loop after 8 seconds. `given` holds Python that is ready for the learner and is neither shown line by line nor counted.
 
 The workbench takes `after`, a
 snippet shown below the steps with the learner's code, and `inRepo={false}` when no lesson in the

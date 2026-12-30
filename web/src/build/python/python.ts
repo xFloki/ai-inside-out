@@ -77,6 +77,8 @@ export interface RunResult {
 export interface DrawRequest {
   ask: Record<string, [fn: string, rows: unknown[][]]>;
   limit?: number;
+  /** Runs without counting lines, for training loops. See `draw` in harness.py. */
+  fast?: boolean;
 }
 export type DrawResult = Record<string, Value[]>;
 

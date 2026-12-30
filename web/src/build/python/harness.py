@@ -367,7 +367,11 @@ def watch(request, names, tree, last, result):
 
 
 def draw(request):
-    """What the picture asks for: many calls of the learner's functions with no recording."""
+    """What the picture asks for: many calls of the learner's functions with no recording.
+
+    `fast` also stops counting lines, which makes loops about four times faster. An endless loop is
+    then only stopped by the page, after LIMIT_MS, so use it for functions that already ran once.
+    """
     request = json.loads(request)
     names = getattr(run, "names", None)
     if names is None:
@@ -378,8 +382,9 @@ def draw(request):
         for key, (function, rows) in request["ask"].items():
             if not callable(names.get(function)):
                 continue
-            guard = Recorder("", None, False, request.get("limit", MAX_LINES))
-            sys.settrace(guard.trace)
+            if not request.get("fast"):
+                guard = Recorder("", None, False, request.get("limit", MAX_LINES))
+                sys.settrace(guard.trace)
             try:
                 out[key] = [plain(names[function](*row)) for row in rows]
             except (Exception, TooLong):

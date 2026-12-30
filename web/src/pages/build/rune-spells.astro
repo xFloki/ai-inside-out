@@ -1,0 +1,53 @@
+---
+/**
+ * /build/rune-spells/: a game you play by drawing. The learner builds the neural network that reads it.
+ * What it is made of: web/src/build/README.md.
+ */
+import Base from '@/layouts/Base.astro';
+import RuneSpells from '@/build/runes/RuneSpells.svelte';
+
+const title = 'Draw a rune, cast a spell';
+---
+
+<Base
+  title={title}
+  description="Draw runes to get down a corridor, and write the neural network that reads them: a neuron, a loss, backpropagation, training and data augmentation."
+>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      <p>
+        A small game you play by drawing. You draw a rune, a neural network reads it, and the spell
+        flies. You start with a ready-made network and replace it with your own, in five short
+        Python functions, without any library.
+      </p>
+      <noscript>
+        <p>This page runs Python and a game in your browser, so it needs JavaScript.</p>
+      </noscript>
+    </header>
+    <RuneSpells
+      client:only="svelte"
+      lesson="m02_neural_networks/l03_backprop"
+      next="m02_neural_networks/l05_cnn"
+      nextLabel="A network that looks for a shape everywhere: convolution"
+    />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-bottom: var(--sp-8);
+  }
+  header {
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  h1 {
+    font-size: var(--fs-5);
+  }
+  header p {
+    max-width: 60rem;
+    margin-top: var(--sp-2);
+    font-size: 1.0625rem;
+    color: var(--text-2);
+  }
+</style>

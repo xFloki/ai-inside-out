@@ -1,0 +1,21 @@
+{
+  "people": 60,
+  "weights": 2388,
+  "plainOwn": 100,
+  "plainCareful": 100,
+  "plainWild": 65,
+  "plainOthers": 62,
+  "variedOwn": 99,
+  "variedCareful": 99,
+  "variedWild": 96,
+  "variedOthers": 89,
+  "longerWild": 65,
+  "moreDrawingsWild": 65,
+  "lastOnlyWild": 56,
+  "lastOnlyOwn": 100,
+  "blankWild": 24,
+  "surpriseOwn": 0,
+  "surpriseWild": 1.07,
+  "surpriseVariedWild": 0.15,
+  "ready": 99
+}
