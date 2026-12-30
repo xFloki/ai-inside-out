@@ -1,0 +1,38 @@
+# A GitHub Actions workflow for your own project: copy it to .github/workflows/.
+# This file is an example and does not run in this repository.
+# region: workflow
+name: ship
+on:
+  push:
+    branches: [main]
+permissions: { contents: read, packages: write }
+env:
+  LESSON: lessons/m15_ai_engineering/l06_from_laptop_to_production
+  IMAGE: ghcr.io/your-name/desk:${{ github.sha }}
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Tests, with no model
+        run: uv run pytest $LESSON/test_app.py
+
+      - name: Build the container and start it
+        run: |
+          docker build -t $IMAGE $LESSON
+          docker run -d -p 8000:8000 -e MODEL_URL -e MODEL_KEY $IMAGE
+        env:
+          MODEL_URL: ${{ vars.MODEL_URL }}
+          MODEL_KEY: ${{ secrets.MODEL_KEY }}
+
+      - name: 32 messages, with the real model
+        run: uv run python -m ${LESSON//\//.}.gate http://localhost:8000 28
+
+      - name: Publish the container that was tested
+        run: |
+          echo ${{ github.token }} | docker login ghcr.io -u ci --password-stdin
+          docker push $IMAGE
+
+# endregion
