@@ -743,6 +743,12 @@ const entries = {
     lesson: `${M07}/l05_hybrid_and_rerank`,
     aka: ['ColBERT'],
   },
+  coverage: {
+    term: 'Coverage',
+    short: 'Of all the questions, the share that a system answers instead of passing on.',
+    long: 'It is read together with the error rate of the answers given: a stricter threshold usually lowers both.',
+    lesson: `${M07}/l09_knowing_when_not_to_answer`,
+  },
   'recall-at-k': {
     term: 'Recall@k',
     short: 'The share of the relevant passages that appear among the first k results.',
