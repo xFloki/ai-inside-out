@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**90 of 92 lessons** have their interactive page (89 of them passed the full review loop), and 90 have runnable code and tests. Lessons not built yet are listed as planned.
+**91 of 92 lessons** have their interactive page (90 of them passed the full review loop), and 91 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -188,7 +188,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(8/9)</sub></summary>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(9/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -200,7 +200,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | [open](https://xfloki.github.io/ai-inside-out/rag/advanced-rag/) | [code](lessons/m07_rag/l06_advanced_rag/) |
 | ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l07_evaluating_rag/) |
 | ● | A vector database in use | What changes when documents have owners and dates and the index changes every day: filters, updates and deletions. | [open](https://xfloki.github.io/ai-inside-out/rag/vector-database-in-use/) | [code](lessons/m07_rag/l08_vector_database_in_use/) |
-| ○ | Knowing when not to answer | How to let a system say "I do not know", and what each saved mistake costs in answers you lose. | planned | planned |
+| ● | Knowing when not to answer | How to let a system say "I do not know", and what each saved mistake costs in answers you lose. | [open](https://xfloki.github.io/ai-inside-out/rag/knowing-when-not-to-answer/) | [code](lessons/m07_rag/l09_knowing_when_not_to_answer/) |
 | ○ | GraphRAG (nice to know) | An index of things and how they relate, the questions it helps with, and what it costs to build. | planned | planned |
 
 </details>
