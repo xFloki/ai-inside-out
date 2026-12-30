@@ -6,7 +6,7 @@ order: 8
 block: B05
 level: core
 prerequisites: ['m07_rag/l03_chunking', 'm07_rag/l04_vector_search']
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -109,7 +109,7 @@ Find the matching rows with an ordinary database index: a sorted list of owners 
 </WalkStep>
 </Walkthrough>
 
-The same three on 10,000 lines of Shakespeare, with a condition on who speaks. You ask for 10 rows and the search keeps 50.
+The same three on 10,000 lines of Shakespeare, with a condition on who speaks. You ask for 10 rows and the search keeps 50. Recall is the share of the true 10 that comes back.
 
 <Predict
   client:visible
@@ -193,7 +193,7 @@ PostgreSQL does all this with the pgvector extension. A row has its text, its ow
 
 <CodeFromRepo file="lessons/m07_rag/l08_vector_database_in_use/with_postgres.py" region="sql" />
 
-Juliet has 215 of the 10,000 lines. We asked for her 10 nearest lines 50 times (pgvector 1.0.0, December 2026):
+Juliet has 215 of the 10,000 lines. We asked for her 10 nearest lines 50 times, with the default `ef` of 40 (pgvector 1.0.0, December 2026):
 
 | Search                | Rows | Recall | Pages |
 | --------------------- | ---- | ------ | ----- |
@@ -201,7 +201,7 @@ Juliet has 215 of the 10,000 lines. We asked for her 10 nearest lines 50 times (
 | Graph, until 10 match | 10   | 0.94   | 5,517 |
 | Index on `speaker`    | 10   | 1.00   | 209   |
 
-"Pages" are the 8 KB blocks PostgreSQL read. The second row is the default since version 1.0 (`hnsw.iterative_scan`). Before 1.0 you get the first row unless you turn it on: the condition is applied after the search. With an ordinary index on `speaker`, PostgreSQL sees that few rows match and skips the vector index. The best tool for this vector search was one line of plain SQL.
+"Pages" are the 8 KB blocks PostgreSQL read. The second row is the default since version 1.0 (`hnsw.iterative_scan`). From 0.8 until 1.0 you got the first row unless you turned it on: the condition is applied after the search. With an ordinary index on `speaker`, PostgreSQL sees that few rows match and skips the vector index. The best tool for this vector search was one line of plain SQL.
 
 <Optional title="Graphs that expect a condition">
   Some engines change the graph itself. Qdrant adds links between points that share a value of a
@@ -300,7 +300,7 @@ At 50% every way returns 10 rows. The empty answers appear with your smallest cu
 <Fragment slot="hint">You need 10 rows and 0.026 of the candidates survive.</Fragment>
 
   <Fragment slot="solution">
-    The formula gives 10 / 0.026, about 385. With `EF = 385` the benchmark returns 7.9 rows on average, with recall 0.78, for 4,197 distances. With 800 it is 9.9 rows for 6,318. Measuring the 262 matching rows gives all 10, exactly, for 262 distances. The formula is an average: some queries sit where few rows match.
+    The formula gives 10 / 0.026, about 385. With `EF = 385` the benchmark returns 7.9 rows on average, with recall 0.78, for 4,197 distances. With 800 it is 9.9 rows for 6,318. Measuring the 262 matching rows gives all 10, exactly, for 262 distances. The formula is an average. Some queries find more than 10 rows, but you only take 10, so they cannot make up for the others.
   </Fragment>
 </Exercise>
 
