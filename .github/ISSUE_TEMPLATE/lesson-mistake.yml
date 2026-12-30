@@ -1,0 +1,24 @@
+name: Mistake or confusing part in a lesson
+description: Something is wrong, does not match the code, or lost you.
+labels: [documentation]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Which lesson?
+      description: The link to the page, or its folder in lessons/.
+      placeholder: m04_transformer/l02_self_attention
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or confusing?
+      description: Quote the sentence, formula or number if you can. "I got lost here" is a good report too.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should it say?
+      description: Optional. If you have a source, link it.

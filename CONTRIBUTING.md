@@ -12,6 +12,10 @@ Thanks for wanting to improve AI Inside Out. This page is for people; AI agents 
 - **A new lesson** from the list in [curriculum.json](curriculum.json) that is still planned.
   Open an issue first so two people do not build the same one.
 
+Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md). Report security problems in private,
+as [SECURITY.md](SECURITY.md) says. What we know about barriers on the site is in
+[ACCESSIBILITY.md](ACCESSIBILITY.md).
+
 The course has one voice and one visual language on purpose. Before writing, read
 [docs/WRITING.md](docs/WRITING.md); before building anything visual, [docs/DESIGN.md](docs/DESIGN.md).
 The structure every lesson follows is in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).

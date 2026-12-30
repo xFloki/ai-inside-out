@@ -1,0 +1,22 @@
+name: Idea for a lesson or an improvement
+description: A topic that is missing, or a better way to show one.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you add or change?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would a learner understand after it?
+    validations:
+      required: true
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: Yes, and I will wait for an answer here before I start.
