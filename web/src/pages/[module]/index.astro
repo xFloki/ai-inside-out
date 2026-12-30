@@ -43,6 +43,7 @@ const questionCount = (await getModuleQuestions(m.spec.id)).length;
               {l.href ? <a href={l.href}>{l.spec.title}</a> : l.spec.title}
               {l.state === 'planned' && <span class="state">planned</span>}
               {l.state === 'draft' && <span class="state">draft</span>}
+              {l.spec.optional && <span class="state">optional</span>}
               {l.href && <span class="pmark" data-lesson-id={l.spec.id} />}
             </h2>
             <dl>

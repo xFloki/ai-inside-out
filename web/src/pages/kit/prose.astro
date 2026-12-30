@@ -5,14 +5,14 @@
  */
 import { Code } from 'astro:components';
 import Base from '@/layouts/Base.astro';
-import { Callout, Term, Figure, Exercise, CodeFromRepo } from '@kit/prose';
+import { Callout, Term, Figure, Exercise, Optional, CodeFromRepo } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';
 import { href, repoUrl } from '@core/paths';
 
 const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
 
 const usage = {
-  imports: `import { Callout, Term, Figure, Exercise, CodeFromRepo } from '@kit/prose';
+  imports: `import { Callout, Term, Figure, Exercise, Optional, CodeFromRepo } from '@kit/prose';
 import Quiz from '@kit/Quiz.svelte';`,
 
   callout: `<Callout kind="pitfall" title="A learning rate that is too high">
@@ -65,6 +65,10 @@ Pick a <Term id="learning-rate" /> first.`,
 
 {/* difficulty: "warm-up" | "practice" | "stretch"; hint and solution are optional */}`,
 
+  optional: `<Optional title="Why it is called a gradient">
+  The word comes from the Latin for a step.
+</Optional>`,
+
   code: `<CodeFromRepo file="web/src/lib/core/regions.ts" region="dedent"
               title="Removing the indentation a region shares" lines />
 
@@ -88,6 +92,7 @@ const sections = [
   ['figure', 'Figure'],
   ['quiz', 'Quiz'],
   ['exercise', 'Exercise'],
+  ['optional', 'Optional'],
   ['code-from-repo', 'CodeFromRepo'],
 ] as const;
 ---
@@ -274,6 +279,17 @@ const sections = [
       </p>
     </Exercise>
     <Code code={usage.exercise} lang="mdx" themes={themes} defaultColor={false} />
+
+    <h2 id="optional">Optional</h2>
+    <p>
+      A side topic that is nice to know and that no later lesson needs. It stays folded, and the
+      lesson doctor counts its words apart from the page.
+    </p>
+    <Optional title="Why it is called a gradient">
+      The word comes from the Latin <em>gradus</em>, a step. It named the slope of a road before it
+      named the slope of a loss.
+    </Optional>
+    <Code code={usage.optional} lang="mdx" themes={themes} defaultColor={false} />
 
     <h2 id="code-from-repo">CodeFromRepo</h2>
     <p>

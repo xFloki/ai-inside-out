@@ -40,7 +40,8 @@ export function proseWords(body: string): number {
 }
 
 export function lessonTime(body: string | undefined): LessonTime {
-  const source = body ?? '';
+  // A folded side topic is extra: it isn't part of the time a lesson asks for.
+  const source = (body ?? '').replace(/<Optional\b[\s\S]*?<\/Optional>/g, ' ');
   const count = (pattern: RegExp) => (source.match(pattern) ?? []).length;
   const questions = count(CHECKS);
   // Every question is an island too, so what is left is the pieces.
