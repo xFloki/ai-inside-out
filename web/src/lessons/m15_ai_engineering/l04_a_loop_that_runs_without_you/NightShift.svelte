@@ -6,14 +6,14 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Piece, Readout, Segmented, Slider, Toggle } from '@kit';
+  import { Piece, Readout, Segmented, Toggle } from '@kit';
   import { loadData } from '@core/data';
   import { LESSON, count, play, type Closeness, type Night, type Outcome } from './night';
 
   const START = {
     others: false,
     yesterday: 'off' as Closeness,
-    attempts: 3,
+    attempts: '3',
     breaker: false,
     truth: false,
   };
@@ -35,7 +35,9 @@
     night = await loadData<Night>(LESSON, 'night');
   });
 
-  const outcomes = $derived<Outcome[]>(night ? play(night, s) : []);
+  const outcomes = $derived<Outcome[]>(
+    night ? play(night, { ...s, attempts: Number(s.attempts) }) : [],
+  );
   const total = $derived(count(outcomes));
   const alarm = $derived(night?.alarms[selected] ?? null);
   const outcome = $derived(outcomes[selected] ?? null);
@@ -95,6 +97,33 @@
         {/if}
         <li><i class="chip person">?</i>waits for a person</li>
       </ul>
+      <div class="knobs">
+        <Toggle label="Show the truth" bind:checked={s.truth} />
+        <Toggle label="Stop in a storm of alarms" bind:checked={s.breaker} />
+        <Toggle label="Check two more pages" bind:checked={s.others} />
+      </div>
+      <div class="knobs">
+        <Segmented
+          label="Check yesterday’s name and price"
+          options={[
+            { value: 'off', label: 'off' },
+            { value: 'yesterday', label: 'within 30%' },
+            { value: 'yesterday-strict', label: 'within 2%' },
+          ]}
+          bind:value={s.yesterday}
+        />
+        <Segmented label="Attempts" options={['1', '2', '3']} bind:value={s.attempts} />
+      </div>
+      <div class="knobs numbers">
+        {#if s.truth}
+          <Readout label="right" value={String(total.right)} kind="prob" large />
+          <Readout label="wrong, unseen" value={String(total.wrong)} kind="grad" large />
+        {:else}
+          <Readout label="all checks passed" value={String(total.right + total.wrong)} large />
+        {/if}
+        <Readout label="for a person" value={String(total.person)} large />
+        <Readout label="model calls" value={String(total.calls)} large />
+      </div>
     </section>
 
     {#if alarm && outcome}
@@ -107,6 +136,8 @@
         <ol>
           {#each outcome.attempts as attempt, i (i)}
             <li>
+              <span>attempt {i + 1}: the rule</span>
+              <span>finds</span>
               <code>{attempt.rules?.name ?? '?'}</code>
               <b>{attempt.name ?? 'nothing'}</b>
               <code>{attempt.rules?.price ?? '?'}</code>
@@ -130,40 +161,6 @@
       </section>
     {/if}
   </div>
-
-  {#snippet readout()}
-    {#if s.truth}
-      <Readout label="right" value={String(total.right)} kind="prob" large />
-      <Readout label="wrong, unseen" value={String(total.wrong)} kind="grad" large />
-    {:else}
-      <Readout label="all checks passed" value={String(total.right + total.wrong)} large />
-    {/if}
-    <Readout label="for a person" value={String(total.person)} large />
-    <Readout label="model calls" value={String(total.calls)} large />
-  {/snippet}
-
-  {#snippet controls()}
-    <Toggle label="Show the truth" bind:checked={s.truth} />
-    <Toggle label="Check two more pages" bind:checked={s.others} />
-    <Segmented
-      label="Check yesterday’s name and price"
-      options={[
-        { value: 'off', label: 'off' },
-        { value: 'yesterday', label: 'within 30%' },
-        { value: 'yesterday-strict', label: 'within 2%' },
-      ]}
-      bind:value={s.yesterday}
-    />
-    <Slider
-      label="Attempts at most"
-      min={1}
-      max={3}
-      step={1}
-      bind:value={s.attempts}
-      format={String}
-    />
-    <Toggle label="Stop in a storm of alarms" bind:checked={s.breaker} />
-  {/snippet}
 </Piece>
 
 <style>
@@ -247,6 +244,15 @@
     font-style: normal;
     color: var(--text);
   }
+  .knobs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3) var(--sp-5);
+    margin-top: var(--sp-2);
+  }
+  .numbers {
+    min-height: 3.6rem;
+  }
   h4 {
     margin: 0;
     font-family: var(--font-mono);
@@ -256,6 +262,7 @@
     color: var(--text);
   }
   h4 span {
+    margin-top: 0.25rem;
     display: block;
     font-size: var(--fs-00);
     font-weight: 400;
@@ -267,14 +274,14 @@
     background: var(--surface-raised);
     border-radius: var(--r-chip);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: var(--fs-00);
     line-height: 1.45;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--text-2);
   }
   .one {
-    min-height: 25rem;
+    min-height: 34rem;
   }
   .one p {
     margin: 0;
@@ -297,6 +304,9 @@
     border-top: 1px solid var(--line);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
+  }
+  ol span {
+    color: var(--text-2);
   }
   ol code {
     padding: 0;
@@ -328,7 +338,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .one {
-      min-height: 30rem;
+      min-height: 0;
     }
   }
 </style>

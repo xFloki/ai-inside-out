@@ -57,7 +57,7 @@ That night 24 alarms went off. With one simple check, 23 repairs look fine and 1
 
 ## Intuition
 
-The program compares the prices of board games. For each shop it has two rules that say where on the page the name and the price are. When a shop changes its page, the rules find nothing and an alarm goes off. Somebody then looks at the new page and writes new rules. It is dull work that comes back every week, and that makes it a good job for a loop.
+The program compares the prices of board games. For each shop it has two rules that say where on the page the name and the price are. They are CSS selectors: `h1` is the first element with that tag, `.price` the first with that class, and `main .price` one that sits inside `main`. When a shop changes its page, the rules find nothing and an alarm goes off. Somebody then looks at the new page and writes new rules. It is dull work that comes back every week, and that makes it a good job for a loop.
 
 <Spread ratio="visual">
 You already know the <Term id="agent-loop">agent loop</Term>: the model acts, the program answers, and it goes round until the work is done. In <LessonLink id="m08_agents/l09_harness_and_loops" /> you sat next to it. At three in the morning nobody does, so each thing you would have done needs a part in the program.
@@ -137,7 +137,7 @@ Six alarms in six minutes are not six repairs. One thing broke, and it is not th
 
 ### What each check is worth
 
-The replies are recorded from Gemma 4 E4B, a small open model, with up to three attempts and no breaker. We wrote the 24 pages, so we know the truth. The loop never does:
+The replies are recorded from Gemma 4 E4B, a small open model, with up to three attempts and no breaker. We wrote the 24 pages, so we know the truth, and the loop never does. Some are hard on purpose, so these shares say nothing about real shops:
 
 | Checks                        | Right | Wrong, unseen | For a person | Calls |
 | ----------------------------- | ----- | ------------- | ------------ | ----- |
@@ -148,7 +148,7 @@ The replies are recorded from Gemma 4 E4B, a small open model, with up to three 
 
 Two wrong repairs pass the 30% check. The Card Barn shows a lower price for card holders first, and the rule takes that one: 10% off, close enough. Table Nine prints euros and cents in separate pieces, and the rule reads 24 for 24.99.
 
-A limit of 2% catches both. It also refuses two good repairs, because those shops had really lowered a price by 6% and 10% that day. And no limit helps with Red Tag, where a page changed on the day of a half-price sale: the rules were right, and both limits refused them. A check that compares with yesterday cannot tell a sale from a mistake. A person can, with one look at the page.
+A limit of 2% catches both. It also refuses two good repairs, because those shops had really lowered a price by 6% and 10% that day. And both refuse Red Tag, where the page changed on the day of a half-price sale and the rules were right. A limit of 55% would let that sale through, and with it any mistake up to that size. A check that compares with yesterday cannot tell a sale from a mistake. A person can, with one look at the page.
 
 ### The message is part of the prompt
 
@@ -171,7 +171,7 @@ If reading a repair takes almost as long as writing one, the loop saves nothing.
 A night is one call. `ask` can be any model, or here the recording:
 
 ```python
-results = run_night(NIGHT, ask, ["fields", "others", "yesterday"], max_attempts=2)
+results = run_night(NIGHT, ask, ["fields", "others", "yesterday"], max_attempts=3)
 ```
 
 Run `uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play`. It prints the 24 alarms, what was handed over and why.
@@ -196,7 +196,7 @@ claude -p "Repair the rules of the shop in alarm.json" \
   --output-format json
 ```
 
-`--allowedTools` says what it may use without asking, `--max-budget-usd` is the budget, and the JSON goes into your log. The checks still run afterwards, in your own code. Do not leave them to the agent whose work they judge.
+`--allowedTools` says what it may use without asking, `--permission-prompts none` refuses what would need your yes, `--max-budget-usd` is the budget, and the JSON goes into your log. The checks still run afterwards, in your own code. Do not leave them to the agent whose work they judge.
 
 ## Pitfalls
 
@@ -246,8 +246,8 @@ Each repair you reject is a case that the checks missed. Save the page and the r
   <Sketch viewBox="0 0 320 110" alt="A cross for a rejected repair with an arrow to a stack of cards labeled cases">
     <path class="s-grad" d="M52 42L78 68M78 42L52 68" />
     <path class="ink thin" data-draw="stroke" pathLength="1" d="M98 55H160M160 55l-9-6M160 55l-9 6" />
-    <rect class="ink-3" x="190" y="26" width="84" height="46" rx="4" />
-    <rect class="ink-3" x="182" y="34" width="84" height="46" rx="4" />
+    <path class="ink-3" d="M190 34V30a4 4 0 0 1 4-4H270a4 4 0 0 1 4 4V68a4 4 0 0 1-4 4H266" />
+    <path class="ink-3" d="M182 42V38a4 4 0 0 1 4-4H262a4 4 0 0 1 4 4V76a4 4 0 0 1-4 4H258" />
     <rect class="ink" x="174" y="42" width="84" height="46" rx="4" />
     <text class="strong" x="216" y="70" text-anchor="middle">cases</text>
   </Sketch>
@@ -259,7 +259,7 @@ Each repair you reject is a case that the checks missed. Save the page and the r
 
 <Recap>
 
-- Name the five parts of a loop that runs alone, and what replaces you in each.
+- Name six things you do when you watch a loop, and what does each one when you do not.
 - Choose checks that use something the model did not write.
 - Explain why a stricter check also refuses good work.
 - Decide when a person accepts, and what has to be true before a repair goes in alone.
@@ -318,10 +318,12 @@ Each repair you reject is a case that the checks missed. Save the page and the r
 ```python
 if not found["price"]:
     text = read(parse(alarm.page(alarm.games[0])), rules["price"])
-    return f'The price rule reads "{text}", which is not a price.'
+    if text:
+        return f'The price rule reads "{text}", which is not a price.'
+    return "The price rule finds no price on the page."
 ```
 
-Tin Soldier now says `reads "€0.00"`. That points at the sample, and whether the model then finds `main .p` is something you have to try: the recorded replies answer the old message. Table Nine is a different problem. No single rule can read a price that sits in two elements, so the best thing the loop can do there is stop early and ask you.
+Tin Soldier now says `reads "€0.00"`, which points at the sample. Whether the model then finds `main .p` is something you have to try. The recorded replies answer the old message, so `play` stops until you run `record.py` with a local model. Table Nine is a different problem. No single rule can read a price that sits in two elements, so the best thing the loop can do there is stop early and ask you.
 
 </Fragment>
 </Exercise>
@@ -329,4 +331,4 @@ Tin Soldier now says `reads "€0.00"`. That points at the sample, and whether t
 ## Go deeper
 
 - [Eliminating toil](https://sre.google/workbook/eliminating-toil/), in Google's Site Reliability Workbook. Which dull work to automate first, and why automation should hand over to people when it meets something unsafe.
-- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless), the documentation behind the command above, with every option.
+- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless), the documentation behind the command above, with the options for runs nobody watches.

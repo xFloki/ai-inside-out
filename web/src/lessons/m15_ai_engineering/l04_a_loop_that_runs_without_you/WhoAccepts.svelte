@@ -108,6 +108,7 @@
     color: var(--text);
   }
   h4 span {
+    margin-top: 0.25rem;
     display: block;
     font-size: var(--fs-00);
     font-weight: 400;

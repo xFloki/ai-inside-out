@@ -7,6 +7,7 @@ import pytest
 from lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you import export
 from lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.loop import (
     CHECKS,
+    check_yesterday,
     is_right,
     judge,
     repair,
@@ -177,3 +178,8 @@ def test_export_is_reproducible(tmp_data_dir):
     export.main()
     assert path.read_bytes() == first
     assert len(json.loads(first)["data"]["alarms"]) == 24
+
+
+def test_a_limit_of_55_percent_accepts_the_sale_and_not_the_monthly_price():
+    assert check_yesterday(shop("Red Tag"), {"name": "h1", "price": "span.now"}, 0.55) is None
+    assert check_yesterday(shop("Easy Pay Games"), {"name": "h1", "price": "p.big"}, 0.55)
