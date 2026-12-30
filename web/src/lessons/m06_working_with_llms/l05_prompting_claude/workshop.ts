@@ -119,7 +119,8 @@ export function whyFailed(
   const missing = c.needs.filter((need) => !text.includes(need)).map((need) => `"${need}"`);
   const why: Record<string, string> = {
     short: `It has ${graded.words} words, and the limit is 80.`,
-    plain: 'It contains Markdown marks, which an email shows as stars and dashes.',
+    plain:
+      'It contains Markdown, the stars and dashes that a chat window turns into bold text and lists. An email shows them as they are.',
     fact: `It never says ${missing.join(' or ')}.`,
     'no promise': `It contains ${said.join(' and ')}, on the list of forbidden words for this case.`,
   };
