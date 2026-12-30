@@ -125,7 +125,13 @@
     <div class="card" aria-live="polite">
       {#if item}
         <p class="cap">
-          <span>{opened === null ? 'last one let through' : 'the one you opened'}</span>
+          <span>
+            {opened !== null
+              ? 'the one you opened'
+              : shown
+                ? 'last one let through'
+                : 'none let through; the surest is'}
+          </span>
         </p>
         <p class="question">{item.question}</p>
         <dl>

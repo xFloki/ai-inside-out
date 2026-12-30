@@ -11,7 +11,7 @@ prerequisites:
     m07_rag/l07_evaluating_rag,
     m01_learning_from_data/l04_judging_a_detector,
   ]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -151,7 +151,7 @@ For a dial you need a number for each answer. The piece at the top has three:
 
 <ErrorCoverage client:visible />
 
-At the coverage of the prompt that may decline, 64 answers, that prompt has 7 wrong. Similarity and word probability let 12 through each. The second look lets 4 through.
+At the coverage of the prompt that may decline, 64 answers, that prompt has 7 wrong. Similarity and word probability let 12 through each. The second look lets 4 through. A little further right, at 67 answers, it keeps 63 of the 66 right answers with the same 4 mistakes. At 4 mistakes, similarity keeps 44 and word probability 38.
 
 Similarity says that an excerpt is about the topic, not that it holds the answer. "How many buildings does the station have?" finds three excerpts about its buildings, more similar than for most questions. None of them has the number, and the model says three. There are six. Word probability says that the sentence was easy to write. "The discount for groups of researchers is 30 euros" came out with nearly 100% on every token. The handbook mentions no discount. It does give two prices, 85 euros for researchers and 55 for students, which are 30 apart.
 
@@ -171,7 +171,7 @@ Always answering costs 232. The prompt that may decline costs 105. Both are wors
 | Word probability       | 89          | 114               | 4%              |
 | Second look            | 60          | 80                | 86%             |
 
-Only the second look earns its place, and even its promise was too good. With 60 questions, one more wrong answer moves the bill by 17.
+Here only the second look earns its place, and even its promise was too good. With 60 questions, one more wrong answer moves the bill by about 17. And this is one small model with one handbook: measure your own.
 
 A dial cannot add answers. Only a better search can: these three excerpts miss the sentence for 14 of the 80 questions that have an answer. Moving the threshold hides those failures from the reader. It does not fix them.
 
@@ -241,7 +241,7 @@ The handbook answers 80 of these 120 questions. The best possible system covers 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Testing only questions with answers">
-Then declining is never the correct reply, and a count of right answers favors the system that always answers: 66 against 57 here. <LessonLink id="m07_rag/l07_evaluating_rag" /> made the same point. Put in questions that your documents do not cover, as close to them as your users would ask.
+Then declining never scores a point, and a count of right answers favors the system that always answers: 66 against 57 here. <LessonLink id="m07_rag/l07_evaluating_rag" /> made the same point. Put in questions that your documents do not cover, as close to them as your users would ask.
 </Tile>
 <Tile mark="pitfall" title="A dead end instead of an answer">
 "I don't know" alone makes people try again until something comes out. Say what was searched, show the closest page, and pass the question to somebody. Those questions also tell you what to write next.
@@ -291,7 +291,7 @@ Then declining is never the correct reply, and a count of right answers favors t
   explanations={[
     '',
     'The curve is the same, but the prices moved, and the best point moves with them.',
-    'That is what a higher price does.',
+    'A higher price can push it left, but here even 30 leaves it at 44, because none of those answers is wrong.',
   ]}
 />
 
