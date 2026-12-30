@@ -12,7 +12,8 @@
   import { onMount, type Snippet } from 'svelte';
   import { ElementSize, kindColor, onThemeChange, readToken } from '@kit';
   import { clamp, easeInOut } from '@core/math';
-  import { placeBubbles } from './bubbles';
+  import { placeBubbles, type Bubble } from './bubbles';
+  import KeeperFace from './KeeperFace.svelte';
   import type { Palette, Projection, World } from './world';
 
   interface Props {
@@ -67,7 +68,6 @@
   /** Fraction of a turn after which the word has been said. */
   const SAID_AT = 0.3;
 
-  const uid = $props.id();
   const box = new ElementSize(640, 440);
   let canvas: HTMLCanvasElement | undefined = $state();
   let world = $state.raw<World | null>(null);
@@ -161,9 +161,11 @@
     };
   }
 
-  const seat = (name: string) => players.indexOf(name);
+  // A vote takes the place of the clue. The clues stay in the table beside the scene.
   const words = $derived(
-    players.map((name) => (name === speaker && speakT < SAID_AT ? '…' : (said[name] ?? ''))),
+    players.map((name) =>
+      votes[name] ? votes[name] : name === speaker && speakT < SAID_AT ? '…' : (said[name] ?? ''),
+    ),
   );
   // Second lines need room: on a narrow screen only the speaker's (or the selected one's) is shown.
   const seconds = $derived(
@@ -171,12 +173,26 @@
       box.width >= 520 || name === (speaker ?? selected) ? (thoughts[name] ?? '') : '',
     ),
   );
+  /** An accusation holds a face and a name. On a phone it is smaller, so that four fit. */
+  const small = $derived(box.width < 480);
+  const accusation = (name: string) =>
+    small
+      ? { width: 46 + name.length * 8.5, height: 30 }
+      : { width: 66 + name.length * 10.9, height: 44 };
+  /** Where the tail leaves a comic bubble: as near to the head as its round corners allow. */
+  const footOf = (bubble: Bubble, head: number) =>
+    clamp(head, bubble.x - bubble.width / 2 + 16, bubble.x + bubble.width / 2 - 16);
   const bubbles = $derived(
     projection
       ? placeBubbles(
-          projection.heads
-            .slice(0, players.length)
-            .map((head, i) => ({ ...head, word: words[i], second: seconds[i] })),
+          projection.heads.slice(0, players.length).map((head, i) => ({
+            x: head.x,
+            // Room for the tail between the head and the bubble.
+            y: head.y - 12,
+            word: words[i],
+            second: seconds[i],
+            size: votes[players[i]] ? accusation(votes[players[i]]) : undefined,
+          })),
           box.width,
         )
       : [],
@@ -187,6 +203,11 @@
     return counts;
   });
 
+  /** A phone has no room for four roles next to the votes, so there only the unlit is named. */
+  const roleShown = (name: string) =>
+    roles && open > 0.5 && (box.width >= 480 || roles[name] === 'unlit') ? roles[name] : null;
+  const voteCount = (n: number) => (box.width < 480 ? `${n}` : n === 1 ? '1 vote' : `${n} votes`);
+
   // ── Dragging sideways turns the island a little ──
   let drag: { x: number; azimuth: number } | null = null;
   function onDragStart(event: PointerEvent) {
@@ -195,7 +216,7 @@
     (event.currentTarget as Element).setPointerCapture(event.pointerId);
   }
   function onDragMove(event: PointerEvent) {
-    if (drag) azimuth = clamp(drag.azimuth - (event.clientX - drag.x) * 0.005, -0.7, 0.7);
+    if (drag) azimuth = clamp(drag.azimuth - (event.clientX - drag.x) * 0.005, -0.45, 0.45);
   }
 </script>
 
@@ -218,38 +239,15 @@
       <div class="flat-fire" style:left={`${at.fire.x}px`} style:top={`${at.fire.y}px`}></div>
     {/if}
     <svg class="over" width={box.width} {height} aria-hidden="true">
-      <defs>
-        <marker
-          id={`${uid}-head`}
-          viewBox="0 0 10 10"
-          refX="7"
-          refY="5"
-          markerWidth="6"
-          markerHeight="6"
-          orient="auto-start-reverse"
-        >
-          <path d="M1 1 9 5 1 9z" />
-        </marker>
-      </defs>
       {#each bubbles as bubble, i (players[i])}
-        {#if bubble && bubble.lifted}
-          <path class="leader" d={`M${bubble.x},${bubble.y} L${at.heads[i].x},${at.heads[i].y}`} />
+        {#if bubble}
+          {@const foot = footOf(bubble, at.heads[i].x)}
+          <path
+            class="tail"
+            class:is-new={players[i] === speaker}
+            d={`M${foot - 8},${bubble.y - 3} L${at.heads[i].x},${Math.max(at.heads[i].y - 1, bubble.y + 9)} L${foot + 8},${bubble.y - 3}Z`}
+          />
         {/if}
-      {/each}
-      {#each Object.entries(votes) as [voter, target] (voter)}
-        {@const a = at.chests[seat(voter)]}
-        {@const c = at.chests[seat(target)]}
-        {@const b = {
-          x: c.x + clamp((a.x - c.x) * 0.1, -20, 20),
-          y: c.y + (seat(voter) - 1.5) * 9,
-        }}
-        {@const side = seat(voter) < seat(target) ? 1 : -1}
-        {@const bend = -30 - Math.abs(a.x - b.x) * 0.2 - (side > 0 ? 0 : 26)}
-        <path
-          class="vote"
-          d={`M${a.x},${a.y} Q${(a.x + b.x) / 2},${(a.y + b.y) / 2 + bend} ${b.x},${b.y}`}
-          marker-end={`url(#${uid}-head)`}
-        />
       {/each}
     </svg>
 
@@ -259,11 +257,19 @@
         <div
           class="bubble"
           class:is-new={name === speaker}
+          class:is-accusing={votes[name]}
+          class:is-small={small}
+          style:--foot={`${footOf(bubble, at.heads[i].x) - bubble.x}px`}
           style:left={`${bubble.x}px`}
           style:top={`${bubble.y}px`}
           aria-hidden="true"
         >
-          {words[i]}
+          {#if votes[name]}
+            <KeeperFace seat={players.indexOf(votes[name])} size={small ? 23 : 34} />
+            <span>{votes[name]}!</span>
+          {:else}
+            {words[i]}
+          {/if}
           {#if seconds[i]}<span class="thought">{seconds[i]}</span>{/if}
         </div>
       {/if}
@@ -278,14 +284,14 @@
         onclick={onselect ? () => onselect(name) : undefined}
       >
         <span class="name">{name}</span>
-        {#if (roles && open > 0.5) || tally[name]}
+        {#if roleShown(name) || tally[name]}
           <span class="facts">
-            {#if roles && open > 0.5}
-              <span class="role" class:is-lit={roles[name] === 'lit'}>{roles[name]}</span>
+            {#if roleShown(name)}
+              <span class="role" class:is-lit={roleShown(name) === 'lit'}>{roleShown(name)}</span>
             {/if}
             {#if tally[name]}
               <span class="count" aria-label="{tally[name]} votes">
-                {tally[name]}{box.width < 480 ? '' : tally[name] === 1 ? ' vote' : ' votes'}
+                {voteCount(tally[name])}
               </span>
             {/if}
           </span>
@@ -330,19 +336,6 @@
     inset: 0;
     pointer-events: none;
   }
-  .vote {
-    fill: none;
-    stroke: var(--c-prob);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-  marker path {
-    fill: var(--c-prob);
-  }
-  .leader {
-    stroke: var(--line-strong);
-    stroke-width: 1;
-  }
   .bubble {
     position: absolute;
     transform: translate(-50%, -100%);
@@ -350,23 +343,57 @@
     flex-direction: column;
     align-items: center;
     padding: 2px var(--sp-2);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-ctl);
-    background: var(--inst-panel);
-    color: var(--text);
+    border: 2px solid var(--inst-ink);
+    border-radius: 14px;
+    background: var(--inst-ink);
+    /* A dark rim, so that two bubbles that touch stay two. */
+    outline: 2px solid var(--inst-bg);
+    color: var(--inst-bg);
     font-size: var(--fs-1);
     font-weight: 600;
     line-height: 1.4;
     white-space: nowrap;
     pointer-events: none;
   }
+  /* Opens the rim where the tail begins. */
+  .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: calc(50% + var(--foot) - 7px);
+    width: 14px;
+    height: 5px;
+    background: var(--inst-ink);
+    clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+  }
+  .bubble.is-new::after {
+    background: var(--c-token);
+  }
   .bubble.is-new {
     border-color: var(--c-token);
-    box-shadow: inset 0 -2px 0 var(--c-token);
+    background: var(--c-token);
+  }
+  .bubble.is-accusing {
+    flex-direction: row;
+    gap: var(--sp-2);
+    height: 44px;
+    padding: 0 var(--sp-2);
+    font-size: var(--fs-2);
+    font-weight: 700;
+  }
+  .bubble.is-accusing.is-small {
+    gap: var(--sp-1);
+    height: 30px;
+    font-size: var(--fs-0);
+  }
+  .tail {
+    fill: var(--inst-ink);
+  }
+  .tail.is-new {
+    fill: var(--c-token);
   }
   .thought {
-    border-top: 1px dashed var(--line-strong);
-    color: var(--text-2);
+    border-top: 1px dashed currentColor;
     font-size: var(--fs-00);
     font-weight: 400;
   }
@@ -411,6 +438,10 @@
     box-shadow: inset 0 -2px 0 var(--c-token);
   }
   .count {
-    box-shadow: inset 0 -2px 0 var(--c-prob);
+    padding: 0 0.5em;
+    border-radius: var(--r-chip);
+    background: var(--c-prob);
+    color: var(--inst-bg);
+    font-weight: 600;
   }
 </style>
