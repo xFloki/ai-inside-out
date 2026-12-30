@@ -7,7 +7,7 @@ block: B19
 level: core
 prerequisites: [m03_text_to_numbers/l04_embeddings_in_practice]
 status: reviewed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 import {
@@ -126,7 +126,7 @@ The right answers are on the diagonal. Every row is one multiple-choice question
   ]}
 />
 
-The scale matters. The foggy forest scores 0.30 with its caption and 0.21 with "gravestones". At a scale of 1 that difference is almost a blind guess: 18% against 17%. At 100 it is certainty. In training, the batch had 32,768 pairs, so each question had 32,768 options.
+The scale matters. The foggy forest scores 0.30 with its caption and 0.21 with "gravestones". Among the six captions of the piece, at a scale of 1, that difference is almost a blind guess: 18% against 17%. At 100 it is certainty. In training, the batch had 32,768 pairs, so each question had 32,768 options.
 
 After this game a new sentence needs no training. It lands near the photos that its words would have been found beside.
 

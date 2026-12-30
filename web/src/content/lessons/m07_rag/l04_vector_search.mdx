@@ -7,7 +7,7 @@ block: B05
 level: core
 prerequisites: ['m07_rag/l01_rag_from_scratch']
 status: reviewed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 import { FillCode, Predict } from '@kit';
@@ -107,7 +107,7 @@ The bet is usually right, not always. Choose preset 7 and drag `ef` down to 3. T
 
 The 300 points are randomly generated in two dimensions, so what you see is the true geometry, not a projection. The benchmark below runs the same code on 10,000 real <Term id="embedding">embeddings</Term>: lines of Shakespeare, embedded with all-MiniLM-L6-v2 into 384 numbers each.
 
-## Inside: three ways to avoid measuring everything
+## Inside: three ways to make a search cheaper
 
 Two measures are used throughout. **Cost** is the number of distance computations per query, which is the same on every machine. **Recall@k** is the fraction of the true $k$ nearest neighbors that the index returned: 1 means nothing was missed. (The chunking lesson used the name for whether the evidence was found. Here it only asks whether the index agrees with an exact search.) The benchmark uses $k = 10$ and 200 queries. Its baseline is **brute force**, which compares the query with all $N$ vectors and is always right.
 
@@ -186,9 +186,9 @@ On the real embeddings, HNSW with $M = 16$ reaches a recall of 0.960 with 947 di
 ### Product quantization: store codes, not vectors
 
 <Spread align="center">
-Product quantization (PQ) saves memory instead of time. PQ cuts a vector into $m$ pieces and replaces each piece with the number of the nearest of 256 centroids learned for that piece, which fits in 1 byte.
+Product quantization (PQ) skips nothing. It makes every vector smaller, and every comparison cheaper. PQ cuts a vector into $m$ pieces and replaces each piece with the number of the nearest of 256 centroids learned for that piece, which fits in 1 byte.
 
-At query time you build one table: the distance from each piece of the query to each of the 256 centroids of that piece. The distance to any stored vector is then the sum of $m$ table lookups.
+At query time you build one table: the distance from each piece of the query to each of the 256 centroids of that piece. The distance to any stored vector is then the sum of $m$ table lookups: 32 additions, where a full distance works through 384 numbers. The table itself costs as much as 256 full distances.
 
 Codes are blurry. At 32 bytes the recall is 0.601. The standard repair is to **rerank**: take the 100 best candidates by code distance, fetch their original vectors, and sort those by exact distance. Recall rises to 0.978.
 
