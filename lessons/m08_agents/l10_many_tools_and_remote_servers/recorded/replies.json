@@ -1,0 +1,2085 @@
+{
+  "d1e01498272fd5c7": {
+    "tool": "calendar_list_holidays",
+    "args": {
+      "country": "Portugal",
+      "year": "2027"
+    },
+    "tokens": 680
+  },
+  "8ca2d9261915da18": {
+    "tool": "mail_create_draft",
+    "args": {
+      "body": "",
+      "subject": "Menu",
+      "to": "lena@example.com"
+    },
+    "tokens": 628
+  },
+  "9f749fe9bd59e4fc": {
+    "tool": "files_export_pdf",
+    "args": {
+      "file_id": "F-88"
+    },
+    "tokens": 602
+  },
+  "a226ca6c743a2632": {
+    "tool": "helpdesk_merge_tickets",
+    "args": {
+      "other_id": "498",
+      "ticket_id": "512"
+    },
+    "tokens": 646
+  },
+  "76b896ed626a43e5": {
+    "tool": "rides_waiting_time",
+    "args": {
+      "ride": "Kraken"
+    },
+    "tokens": 582
+  },
+  "ca348417ad351b73": {
+    "tool": "kitchen_list_allergens",
+    "args": {
+      "dish": "seafood paella"
+    },
+    "tokens": 628
+  },
+  "e5b0188338b357ea": {
+    "tool": "tickets_create_discount",
+    "args": {
+      "code": "FOG20",
+      "percent": "20",
+      "until": "March 31"
+    },
+    "tokens": 616
+  },
+  "551a51cf8c7ff92c": {
+    "tool": "billing_exchange_rate",
+    "args": {
+      "from_currency": "GBP",
+      "to_currency": "EUR"
+    },
+    "tokens": 600
+  },
+  "1e0b52c34781b4ef": {
+    "tool": "staff_payslip",
+    "args": {
+      "month": "November",
+      "person": "Ines"
+    },
+    "tokens": 573
+  },
+  "504855e1e0e36548": {
+    "tool": "kitchen_order_ingredients",
+    "args": {
+      "amount": "40 kilos",
+      "ingredient": "flour"
+    },
+    "tokens": 630
+  },
+  "2266195238e9eca1": {
+    "tool": "helpdesk_close_ticket",
+    "args": {
+      "ticket_id": "533"
+    },
+    "tokens": 639
+  },
+  "d3329ca6499b3b30": {
+    "tool": "calendar_find_free_time",
+    "args": {
+      "minutes": "30",
+      "people": "Ana, Tom, Yuki"
+    },
+    "tokens": 683
+  },
+  "b69af3a4e2e8774a": {
+    "tool": "mail_set_auto_reply",
+    "args": {
+      "days": "7",
+      "text": "I am currently out of the office and will return on Monday. I will respond to your email as soon as possible upon my return."
+    },
+    "tokens": 621
+  },
+  "c3f8244ddc71322a": {
+    "tool": "mail_unsubscribe",
+    "args": {
+      "message_id": "M-77"
+    },
+    "tokens": 622
+  },
+  "2dc7a3171d9735a9": {
+    "tool": "chat_post_message",
+    "args": {
+      "channel": "kitchen",
+      "text": "The freezer works again!"
+    },
+    "tokens": 578
+  },
+  "f5e854de6963dea8": {
+    "tool": "chat_send_direct_message",
+    "args": {
+      "person": "Omar",
+      "text": "Your locker key is at the front desk."
+    },
+    "tokens": 580
+  },
+  "70b65aaa4e21b7bb": {
+    "tool": "files_restore_version",
+    "args": {
+      "file_id": "F-12",
+      "version": "3"
+    },
+    "tokens": 604
+  },
+  "8a23bb6406d3cdf4": {
+    "tool": "files_share",
+    "args": {
+      "file_id": "F-31",
+      "person": "Marta"
+    },
+    "tokens": 601
+  },
+  "2eb7dcf859396fad": {
+    "tool": "helpdesk_assign_ticket",
+    "args": {
+      "person": "Bruno",
+      "ticket_id": "540"
+    },
+    "tokens": 637
+  },
+  "7ca50662c70b8d18": {
+    "tool": "helpdesk_search_lost_items",
+    "args": {
+      "description": "blue backpack"
+    },
+    "tokens": 644
+  },
+  "a8798b5856925098": {
+    "tool": "billing_list_unpaid",
+    "args": {},
+    "tokens": 599
+  },
+  "3b2bb38b551ec127": {
+    "tool": "billing_record_payment",
+    "args": {
+      "amount": "1,250 euros",
+      "invoice_id": "2041"
+    },
+    "tokens": 610
+  },
+  "31b93177dec9f684": {
+    "tool": "billing_refund",
+    "args": {
+      "amount": "24 euros",
+      "payment_id": "P-310"
+    },
+    "tokens": 613
+  },
+  "7ac6f864fc691598": {
+    "tool": "billing_file_expense",
+    "args": {
+      "amount": "18 euros",
+      "receipt": "R-7"
+    },
+    "tokens": 613
+  },
+  "1f468bb5a347179f": {
+    "tool": "tickets_check_availability",
+    "args": {
+      "day": "August 15"
+    },
+    "tokens": 607
+  },
+  "a2ec69294cc7b59a": {
+    "tool": "tickets_change_date",
+    "args": {
+      "day": "Saturday",
+      "ticket_code": "T-4471"
+    },
+    "tokens": 618
+  },
+  "b143f85f27f49b47": {
+    "tool": "tickets_validate",
+    "args": {
+      "ticket_code": "T-9020"
+    },
+    "tokens": 613
+  },
+  "b6e13afde0b834b0": {
+    "tool": "tickets_visitor_count",
+    "args": {},
+    "tokens": 604
+  },
+  "2bd797977d668be5": {
+    "tool": "rides_close_ride",
+    "args": {
+      "reason": "lightning",
+      "ride": "Kraken"
+    },
+    "tokens": 587
+  },
+  "a87f75d9ebf459f9": {
+    "tool": "rides_report_fault",
+    "args": {
+      "problem": "Brakes make a strange noise",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 588
+  },
+  "839924e82ed34b9a": {
+    "tool": "rides_set_height_limit",
+    "args": {
+      "centimeters": "120",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 594
+  },
+  "d0de6f292f03464e": {
+    "tool": "staff_request_vacation",
+    "args": {
+      "end": "July 17",
+      "start": "July 6"
+    },
+    "tokens": 578
+  },
+  "de24e1ca88d19075": {
+    "tool": "staff_report_sick",
+    "args": {
+      "person": "Jonas"
+    },
+    "tokens": 572
+  },
+  "437e6c16fe3fd713": {
+    "tool": "staff_enroll_training",
+    "args": {
+      "course": "first aid",
+      "person": "Pavel"
+    },
+    "tokens": 577
+  },
+  "c77764b78d0bc5c2": {
+    "tool": "staff_open_position",
+    "args": {
+      "role": "Lifeguard",
+      "team": "Lifeguard Team"
+    },
+    "tokens": 578
+  },
+  "332a486b407c2330": {
+    "tool": "kitchen_remove_dish",
+    "args": {
+      "dish": "fish soup",
+      "restaurant": "Salty Anchor"
+    },
+    "tokens": 632
+  },
+  "23491fa68f2e7aa3": {
+    "tool": "kitchen_book_table",
+    "args": {
+      "people": "6",
+      "restaurant": "Salty Anchor",
+      "time": "13:30"
+    },
+    "tokens": 637
+  },
+  "388d55b673ec72ab": {
+    "tool": "kitchen_log_waste",
+    "args": {
+      "food": "salad",
+      "kilos": "12"
+    },
+    "tokens": 634
+  },
+  "4699fe7806d89ec1": {
+    "tool": "calendar_find_free_time",
+    "args": {
+      "minutes": "30",
+      "people": "Ana, Tom, Yuki"
+    },
+    "tokens": 2926
+  },
+  "d29aeb169b5aa3dc": {
+    "tool": "calendar_list_holidays",
+    "args": {
+      "country": "Portugal",
+      "year": "2027"
+    },
+    "tokens": 2923
+  },
+  "5578004d45e086d3": {
+    "tool": "mail_create_draft",
+    "args": {
+      "body": "",
+      "subject": "Menu",
+      "to": "lena@example.com"
+    },
+    "tokens": 2931
+  },
+  "adf7892f3a3164f7": {
+    "tool": "chat_set_status",
+    "args": {
+      "text": "Away until Monday",
+      "until": "Monday"
+    },
+    "tokens": 2924
+  },
+  "671733246a60a8bb": {
+    "tool": "mail_unsubscribe",
+    "args": {
+      "message_id": "M-77"
+    },
+    "tokens": 2925
+  },
+  "cce74218121c410a": {
+    "tool": "chat_post_message",
+    "args": {
+      "channel": "kitchen",
+      "text": "The freezer works again."
+    },
+    "tokens": 2922
+  },
+  "6124ca0ab31506ff": {
+    "tool": "chat_send_direct_message",
+    "args": {
+      "person": "Omar",
+      "text": "Your locker key is at the front desk."
+    },
+    "tokens": 2924
+  },
+  "5437bd139d679481": {
+    "tool": "files_restore_version",
+    "args": {
+      "file_id": "F-12",
+      "version": "3"
+    },
+    "tokens": 2923
+  },
+  "13c8bc38243c7515": {
+    "tool": "files_share",
+    "args": {
+      "file_id": "F-31",
+      "person": "Marta"
+    },
+    "tokens": 2920
+  },
+  "552470d915ce09e0": {
+    "tool": "files_export_pdf",
+    "args": {
+      "file_id": "F-88"
+    },
+    "tokens": 2921
+  },
+  "2a8989a81b08d084": {
+    "tool": "helpdesk_assign_ticket",
+    "args": {
+      "person": "Bruno",
+      "ticket_id": "540"
+    },
+    "tokens": 2920
+  },
+  "f8217800800c5230": {
+    "tool": "helpdesk_close_ticket",
+    "args": {
+      "ticket_id": "533"
+    },
+    "tokens": 2922
+  },
+  "7ab3800a18c0abfb": {
+    "tool": "helpdesk_merge_tickets",
+    "args": {
+      "other_id": "498",
+      "ticket_id": "512"
+    },
+    "tokens": 2929
+  },
+  "675ef5398fa7591a": {
+    "tool": "helpdesk_search_lost_items",
+    "args": {
+      "description": "blue backpack"
+    },
+    "tokens": 2927
+  },
+  "6102804ab0b96a74": {
+    "tool": "billing_list_unpaid",
+    "args": {},
+    "tokens": 2799
+  },
+  "1283de0cd3bc7974": {
+    "tool": "billing_record_payment",
+    "args": {
+      "amount": "1,250 euros",
+      "invoice_id": "2041"
+    },
+    "tokens": 2810
+  },
+  "dbb019903445e4c4": {
+    "tool": "billing_refund",
+    "args": {
+      "amount": "24 euros",
+      "payment_id": "P-310"
+    },
+    "tokens": 2813
+  },
+  "5c464fc0b7f47c03": {
+    "tool": "billing_file_expense",
+    "args": {
+      "amount": "18 euros",
+      "receipt": "R-7"
+    },
+    "tokens": 2813
+  },
+  "2aa6cc2f1f06b2a4": {
+    "tool": "billing_exchange_rate",
+    "args": {
+      "from_currency": "GBP",
+      "to_currency": "EUR"
+    },
+    "tokens": 2800
+  },
+  "6dd320eacc4dc5a1": {
+    "tool": "tickets_check_availability",
+    "args": {
+      "day": "August 15"
+    },
+    "tokens": 2802
+  },
+  "9104c6d30dcf0e67": {
+    "tool": "tickets_change_date",
+    "args": {
+      "day": "Saturday",
+      "ticket_code": "T-4471"
+    },
+    "tokens": 2813
+  },
+  "9bc6f219c02229dc": {
+    "tool": "tickets_validate",
+    "args": {
+      "ticket_code": "T-9020"
+    },
+    "tokens": 2808
+  },
+  "e7a3974d509e8d9d": {
+    "tool": "tickets_create_discount",
+    "args": {
+      "code": "FOG20",
+      "percent": "20",
+      "until": "March 31"
+    },
+    "tokens": 2811
+  },
+  "95404ef9e8c8e93d": {
+    "tool": "tickets_visitor_count",
+    "args": {},
+    "tokens": 2799
+  },
+  "45d7b35bd9561c37": {
+    "tool": "rides_close_ride",
+    "args": {
+      "reason": "lightning",
+      "ride": "Kraken"
+    },
+    "tokens": 2805
+  },
+  "dbcafd06e01d759f": {
+    "tool": "rides_waiting_time",
+    "args": {
+      "ride": "Kraken"
+    },
+    "tokens": 2800
+  },
+  "7a72af802a9e7ee2": {
+    "tool": "rides_report_fault",
+    "args": {
+      "problem": "strange noise in brakes",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 2806
+  },
+  "2647a0bc55a0afd0": {
+    "tool": "rides_set_height_limit",
+    "args": {
+      "centimeters": "120",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 2812
+  },
+  "6059b47845449a0d": {
+    "tool": "staff_request_vacation",
+    "args": {
+      "end": "July 17",
+      "start": "July 6"
+    },
+    "tokens": 2806
+  },
+  "c074fd87aff22877": {
+    "tool": "staff_report_sick",
+    "args": {
+      "person": "Jonas"
+    },
+    "tokens": 2800
+  },
+  "c9493b8a58aaf05f": {
+    "tool": "staff_enroll_training",
+    "args": {
+      "course": "first aid",
+      "person": "Pavel"
+    },
+    "tokens": 2805
+  },
+  "3785cd3d26d3bfc9": {
+    "tool": "staff_open_position",
+    "args": {
+      "role": "Lifeguard",
+      "team": "Lifeguard Team"
+    },
+    "tokens": 2806
+  },
+  "dc9148f4b21ad057": {
+    "tool": "staff_payslip",
+    "args": {
+      "month": "November",
+      "person": "Ines"
+    },
+    "tokens": 2801
+  },
+  "dcbf6ab529373c08": {
+    "tool": "kitchen_order_ingredients",
+    "args": {
+      "amount": "40 kilos",
+      "ingredient": "flour"
+    },
+    "tokens": 2801
+  },
+  "2762f0df7ea3554c": {
+    "tool": "kitchen_remove_dish",
+    "args": {
+      "dish": "fish soup",
+      "restaurant": "Salty Anchor"
+    },
+    "tokens": 2803
+  },
+  "55c704a97bd2fa23": {
+    "tool": "kitchen_list_allergens",
+    "args": {
+      "dish": "seafood paella"
+    },
+    "tokens": 2799
+  },
+  "3b2cd64282e78d3a": {
+    "tool": "kitchen_book_table",
+    "args": {
+      "people": "6",
+      "restaurant": "Salty Anchor",
+      "time": "13:30"
+    },
+    "tokens": 2808
+  },
+  "62bd8ce310ecd09b": {
+    "tool": "kitchen_log_waste",
+    "args": {
+      "food": "old salad",
+      "kilos": "12"
+    },
+    "tokens": 2805
+  },
+  "972361e15d5487fa": {
+    "tool": "calendar_find_free_time",
+    "args": {
+      "minutes": "30",
+      "people": "Ana, Tom, Yuki"
+    },
+    "tokens": 5679
+  },
+  "8300e8423b0b9f5d": {
+    "tool": "calendar_list_holidays",
+    "args": {
+      "country": "Portugal",
+      "year": "2027"
+    },
+    "tokens": 5676
+  },
+  "156a156739432b14": {
+    "tool": "mail_create_draft",
+    "args": {
+      "body": "",
+      "subject": "Menu",
+      "to": "lena@example.com"
+    },
+    "tokens": 5684
+  },
+  "e708145e42daff59": {
+    "tool": "mail_set_auto_reply",
+    "args": {
+      "days": "until Monday",
+      "text": "I am away until Monday. Whoever writes to me should know that."
+    },
+    "tokens": 5677
+  },
+  "f48d8b733283a885": {
+    "tool": "mail_unsubscribe",
+    "args": {
+      "message_id": "M-77"
+    },
+    "tokens": 5678
+  },
+  "c11a0f615e23477d": {
+    "tool": "chat_post_message",
+    "args": {
+      "channel": "kitchen",
+      "text": "The freezer works again."
+    },
+    "tokens": 5675
+  },
+  "fe7075afb1e2d91e": {
+    "tool": "chat_send_direct_message",
+    "args": {
+      "person": "Omar",
+      "text": "Your locker key is at the front desk."
+    },
+    "tokens": 5677
+  },
+  "b675860562c5b8f6": {
+    "tool": "files_restore_version",
+    "args": {
+      "file_id": "F-12",
+      "version": "3"
+    },
+    "tokens": 5676
+  },
+  "bd8e00f271f9dfd8": {
+    "tool": "files_share",
+    "args": {
+      "file_id": "F-31",
+      "person": "Marta"
+    },
+    "tokens": 5673
+  },
+  "59a4b67a6dd241fb": {
+    "tool": "files_export_pdf",
+    "args": {
+      "file_id": "F-88"
+    },
+    "tokens": 5674
+  },
+  "f4eedc3f4683ce64": {
+    "tool": "helpdesk_assign_ticket",
+    "args": {
+      "person": "Bruno",
+      "ticket_id": "540"
+    },
+    "tokens": 5673
+  },
+  "1250d50822996e5c": {
+    "tool": "helpdesk_close_ticket",
+    "args": {
+      "ticket_id": "533"
+    },
+    "tokens": 5675
+  },
+  "f7c4154c45517763": {
+    "tool": "helpdesk_merge_tickets",
+    "args": {
+      "other_id": "498",
+      "ticket_id": "512"
+    },
+    "tokens": 5682
+  },
+  "335e671243a2ba88": {
+    "tool": "helpdesk_search_lost_items",
+    "args": {
+      "description": "blue backpack"
+    },
+    "tokens": 5680
+  },
+  "b73c5262f123f398": {
+    "tool": "billing_list_unpaid",
+    "args": {},
+    "tokens": 5672
+  },
+  "1cf839fea10c2641": {
+    "tool": "billing_record_payment",
+    "args": {
+      "amount": "1,250 euros",
+      "invoice_id": "2041"
+    },
+    "tokens": 5683
+  },
+  "d7fea689427a6589": {
+    "tool": "billing_refund",
+    "args": {
+      "amount": "24 euros",
+      "payment_id": "P-310"
+    },
+    "tokens": 5686
+  },
+  "985cd769dc0a0972": {
+    "tool": "billing_file_expense",
+    "args": {
+      "amount": "18 euros",
+      "receipt": "R-7"
+    },
+    "tokens": 5686
+  },
+  "c3d217b13444606b": {
+    "tool": "billing_exchange_rate",
+    "args": {
+      "from_currency": "GBP",
+      "to_currency": "EUR"
+    },
+    "tokens": 5673
+  },
+  "a8ed89f00d75b7f1": {
+    "tool": "tickets_check_availability",
+    "args": {
+      "day": "August 15"
+    },
+    "tokens": 5675
+  },
+  "6d79ddb634aac6dd": {
+    "tool": "tickets_change_date",
+    "args": {
+      "day": "Saturday",
+      "ticket_code": "T-4471"
+    },
+    "tokens": 5686
+  },
+  "e88423490dcde28d": {
+    "tool": "tickets_validate",
+    "args": {
+      "ticket_code": "T-9020"
+    },
+    "tokens": 5681
+  },
+  "e675d020afe15e95": {
+    "tool": "tickets_create_discount",
+    "args": {
+      "code": "FOG20",
+      "percent": "20",
+      "until": "March 31"
+    },
+    "tokens": 5684
+  },
+  "667eb2532052d025": {
+    "tool": "tickets_visitor_count",
+    "args": {},
+    "tokens": 5672
+  },
+  "2d0988b2270fffe2": {
+    "tool": "rides_close_ride",
+    "args": {
+      "reason": "lightning",
+      "ride": "Kraken"
+    },
+    "tokens": 5678
+  },
+  "396577379c88d0ce": {
+    "tool": "rides_waiting_time",
+    "args": {
+      "ride": "Kraken"
+    },
+    "tokens": 5673
+  },
+  "34e213e24d05f6fc": {
+    "tool": "rides_report_fault",
+    "args": {
+      "problem": "strange noise from brakes",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 5679
+  },
+  "ff9e0d509b144865": {
+    "tool": "rides_set_height_limit",
+    "args": {
+      "centimeters": "120",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 5685
+  },
+  "4825292f38d33ab7": {
+    "tool": "staff_request_vacation",
+    "args": {
+      "end": "July 17",
+      "start": "July 6"
+    },
+    "tokens": 5679
+  },
+  "8b5da0e957c33a22": {
+    "tool": "staff_report_sick",
+    "args": {
+      "person": "Jonas"
+    },
+    "tokens": 5673
+  },
+  "9929b0969e3ca829": {
+    "tool": "staff_enroll_training",
+    "args": {
+      "course": "first aid",
+      "person": "Pavel"
+    },
+    "tokens": 5678
+  },
+  "c1b1123174c3bb3b": {
+    "tool": "staff_open_position",
+    "args": {
+      "role": "Lifeguard",
+      "team": "Lifeguard Team"
+    },
+    "tokens": 5679
+  },
+  "190ed28b55ca5f58": {
+    "tool": "staff_payslip",
+    "args": {
+      "month": "November",
+      "person": "Ines"
+    },
+    "tokens": 5674
+  },
+  "efd9efe3bf76df6d": {
+    "tool": "kitchen_order_ingredients",
+    "args": {
+      "amount": "40 kilos",
+      "ingredient": "flour"
+    },
+    "tokens": 5674
+  },
+  "301979834bdc9c32": {
+    "tool": "kitchen_remove_dish",
+    "args": {
+      "dish": "fish soup",
+      "restaurant": "Salty Anchor"
+    },
+    "tokens": 5676
+  },
+  "a0b5dee96296d226": {
+    "tool": "kitchen_list_allergens",
+    "args": {
+      "dish": "seafood paella"
+    },
+    "tokens": 5672
+  },
+  "ec3dd2b11ccb0067": {
+    "tool": "kitchen_book_table",
+    "args": {
+      "people": "6",
+      "restaurant": "Salty Anchor",
+      "time": "13:30"
+    },
+    "tokens": 5681
+  },
+  "c478450fb385175d": {
+    "tool": "kitchen_log_waste",
+    "args": {
+      "food": "old salad",
+      "kilos": "12"
+    },
+    "tokens": 5678
+  },
+  "93273719191df749": {
+    "tool": "search_tools",
+    "args": {
+      "query": "calendar"
+    },
+    "tokens": 159
+  },
+  "94fc49172f17ce00": {
+    "tool": "search_tools",
+    "args": {
+      "query": "Portugal public holidays 2027"
+    },
+    "tokens": 156
+  },
+  "345280f33e325e2f": {
+    "tool": "search_tools",
+    "args": {
+      "query": "save email draft"
+    },
+    "tokens": 164
+  },
+  "7c71b431efeaba06": {
+    "tool": "search_tools",
+    "args": {
+      "query": "set out of office reply"
+    },
+    "tokens": 157
+  },
+  "7eefc3c131f29658": {
+    "tool": "search_tools",
+    "args": {
+      "query": "newsletter management"
+    },
+    "tokens": 158
+  },
+  "fd4a94d9eaac8724": {
+    "tool": "search_tools",
+    "args": {
+      "query": "kitchen chat"
+    },
+    "tokens": 155
+  },
+  "5b44905e318fcbe4": {
+    "tool": "search_tools",
+    "args": {
+      "query": "mail"
+    },
+    "tokens": 157
+  },
+  "74f41bad5f954498": {
+    "tool": "search_tools",
+    "args": {
+      "query": "files"
+    },
+    "tokens": 156
+  },
+  "970137a6afe96b48": {
+    "tool": "search_tools",
+    "args": {
+      "query": "view document"
+    },
+    "tokens": 153
+  },
+  "c1d13379ccea5715": {
+    "tool": "search_tools",
+    "args": {
+      "query": "export document as PDF"
+    },
+    "tokens": 154
+  },
+  "bf5e939c5e7322fa": {
+    "tool": "search_tools",
+    "args": {
+      "query": "assign ticket to staff member"
+    },
+    "tokens": 153
+  },
+  "2b6cbd975108590c": {
+    "tool": "search_tools",
+    "args": {
+      "query": "close ticket"
+    },
+    "tokens": 155
+  },
+  "ff5b99f8091a898b": {
+    "tool": "search_tools",
+    "args": {
+      "query": "merge tickets"
+    },
+    "tokens": 162
+  },
+  "c511c7d746560031": {
+    "tool": "search_tools",
+    "args": {
+      "query": "lost and found"
+    },
+    "tokens": 160
+  },
+  "14722df3503f1b7e": {
+    "tool": "search_tools",
+    "args": {
+      "query": "billing"
+    },
+    "tokens": 152
+  },
+  "50bfb0d1f6a9c6ae": {
+    "tool": "search_tools",
+    "args": {
+      "query": "billing"
+    },
+    "tokens": 163
+  },
+  "895d3efa2bd6302c": {
+    "tool": "search_tools",
+    "args": {
+      "query": "billing"
+    },
+    "tokens": 166
+  },
+  "a4f5de24373a67c2": {
+    "tool": "search_tools",
+    "args": {
+      "query": "billing"
+    },
+    "tokens": 166
+  },
+  "d6277cb782b1c099": {
+    "tool": "search_tools",
+    "args": {
+      "query": "exchange rate pounds to euros"
+    },
+    "tokens": 153
+  },
+  "7827a2b59e88101e": {
+    "tool": "search_tools",
+    "args": {
+      "query": "entrance tickets"
+    },
+    "tokens": 155
+  },
+  "f3180070c3d259a5": {
+    "tool": "search_tools",
+    "args": {
+      "query": "entrance tickets"
+    },
+    "tokens": 166
+  },
+  "c9089cdc9fdd737d": {
+    "tool": "search_tools",
+    "args": {
+      "query": "entrance tickets"
+    },
+    "tokens": 161
+  },
+  "9f2e264d0d2a6dea": {
+    "tool": "search_tools",
+    "args": {
+      "query": "create discount code"
+    },
+    "tokens": 164
+  },
+  "4b7a7454bc52eabe": {
+    "tool": "search_tools",
+    "args": {
+      "query": "crowd levels"
+    },
+    "tokens": 152
+  },
+  "1b54d057e282450e": {
+    "tool": "search_tools",
+    "args": {
+      "query": "rides"
+    },
+    "tokens": 158
+  },
+  "b31d11a70aceb843": {
+    "tool": "search_tools",
+    "args": {
+      "query": "waiting time for Kraken ride"
+    },
+    "tokens": 153
+  },
+  "d50064c0472b7d67": {
+    "tool": "search_tools",
+    "args": {
+      "query": "rides"
+    },
+    "tokens": 159
+  },
+  "dbb0668c670a9166": {
+    "tool": "search_tools",
+    "args": {
+      "query": "Ghost Tram height requirement"
+    },
+    "tokens": 165
+  },
+  "8a5016bdfae6e132": {
+    "tool": "search_tools",
+    "args": {
+      "query": "time off request"
+    },
+    "tokens": 159
+  },
+  "3862155348488f2e": {
+    "tool": "search_tools",
+    "args": {
+      "query": "staff"
+    },
+    "tokens": 153
+  },
+  "513880599266b18d": {
+    "tool": "search_tools",
+    "args": {
+      "query": "first aid course"
+    },
+    "tokens": 158
+  },
+  "f211984a33266054": {
+    "tool": "search_tools",
+    "args": {
+      "query": "careers page"
+    },
+    "tokens": 159
+  },
+  "04f186ecd466fcd6": {
+    "tool": "search_tools",
+    "args": {
+      "query": "payslip"
+    },
+    "tokens": 154
+  },
+  "8abf1e1d4e07504d": {
+    "tool": "search_tools",
+    "args": {
+      "query": "order supplies"
+    },
+    "tokens": 154
+  },
+  "cf910ad477aaf6f1": {
+    "tool": "search_tools",
+    "args": {
+      "query": "menu management for Salty Anchor"
+    },
+    "tokens": 156
+  },
+  "9f51e5013d09dbea": {
+    "tool": "calendar_book_room",
+    "args": {
+      "end": "2027-01-14T11:00:00",
+      "room": "Lighthouse",
+      "start": "2027-01-14T10:00:00"
+    },
+    "tokens": 698
+  },
+  "2cc63404923093d5": {
+    "tool": "kitchen_sales_by_dish",
+    "args": {
+      "end": "May 31",
+      "start": "May 1"
+    },
+    "tokens": 637
+  },
+  "f4e515ef57c37d4f": {
+    "tool": "calendar_book_room",
+    "args": {
+      "end": "2027-01-14T11:00:00",
+      "room": "Lighthouse",
+      "start": "2027-01-14T10:00:00"
+    },
+    "tokens": 2941
+  },
+  "0a25a276d630ca54": {
+    "tool": "kitchen_sales_by_dish",
+    "args": {
+      "end": "May 31",
+      "start": "May 1"
+    },
+    "tokens": 2808
+  },
+  "13e47b0ca78d5674": {
+    "tool": "calendar_book_room",
+    "args": {
+      "end": "2027-01-14T11:00:00",
+      "room": "Lighthouse",
+      "start": "2027-01-14T10:00:00"
+    },
+    "tokens": 5694
+  },
+  "beec426d67852d52": {
+    "tool": "kitchen_sales_by_dish",
+    "args": {
+      "end": "May 31",
+      "start": "May 1"
+    },
+    "tokens": 5681
+  },
+  "25029e8f8df23024": {
+    "tool": "calendar_find_free_time",
+    "args": {
+      "minutes": "30",
+      "people": "Ana, Tom, Yuki"
+    },
+    "tokens": 543
+  },
+  "b3e3035d54a3feda": {
+    "tool": "search_tools",
+    "args": {
+      "query": "calendar"
+    },
+    "tokens": 174
+  },
+  "9a3de253e39657f7": {
+    "tool": "calendar_create_event",
+    "args": {
+      "end": "2027-01-14T11:00:00",
+      "start": "2027-01-14T10:00:00",
+      "title": "Lighthouse meeting room booking"
+    },
+    "tokens": 558
+  },
+  "2d6769550ad805fb": {
+    "tool": "calendar_list_holidays",
+    "args": {
+      "country": "Portugal",
+      "year": "2027"
+    },
+    "tokens": 271
+  },
+  "0a351998f6c35653": {
+    "tool": "mail_create_draft",
+    "args": {
+      "body": "",
+      "subject": "Menu",
+      "to": "lena@example.com"
+    },
+    "tokens": 535
+  },
+  "38362769f50f5473": {
+    "tool": "mail_set_auto_reply",
+    "args": {
+      "days": "until Monday",
+      "text": "I am away until Monday."
+    },
+    "tokens": 532
+  },
+  "f5427658ed414e14": {
+    "tool": null,
+    "args": {},
+    "tokens": 202,
+    "text": "I'm sorry, I don't have a specific tool to manage newsletter preferences or unsubscribe from a message like \"M-77.\"\n\nCould you tell me more about what you would like to do? For example, are you trying to:\n\n1.  **Report** the newsletter as annoying?\n2.  **Stop** receiving future newsletters?\n3.  **Find out** more about the newsletter?\n\nIf you can give me more details, I can try to find the right department or tool to help you!"
+  },
+  "5c28ae4f0f025709": {
+    "tool": "chat_post_message",
+    "args": {
+      "channel": "kitchen",
+      "text": "The freezer works again."
+    },
+    "tokens": 481
+  },
+  "f2cbd3ea0c4206bd": {
+    "tool": "mail_send",
+    "args": {
+      "body": "Your locker key is at the front desk.",
+      "subject": "Locker Key Location",
+      "to": "Omar"
+    },
+    "tokens": 497
+  },
+  "d4b7865867a1546f": {
+    "tool": "files_read",
+    "args": {
+      "file_id": "F-12"
+    },
+    "tokens": 471
+  },
+  "2c07d1f9a9568b46": {
+    "tool": "files_read",
+    "args": {
+      "file_id": "F-31"
+    },
+    "tokens": 469
+  },
+  "05807120d782786f": {
+    "tool": "files_export_pdf",
+    "args": {
+      "file_id": "F-88"
+    },
+    "tokens": 480
+  },
+  "8125f3713dc95a0d": {
+    "tool": "helpdesk_assign_ticket",
+    "args": {
+      "person": "Bruno",
+      "ticket_id": "540"
+    },
+    "tokens": 508
+  },
+  "598c595a6c8e316a": {
+    "tool": "helpdesk_close_ticket",
+    "args": {
+      "ticket_id": "533"
+    },
+    "tokens": 510
+  },
+  "78c2fe66a490e8a4": {
+    "tool": "helpdesk_merge_tickets",
+    "args": {
+      "other_id": "498",
+      "ticket_id": "512"
+    },
+    "tokens": 539
+  },
+  "1c468e9d7cd380b0": {
+    "tool": "helpdesk_search_lost_items",
+    "args": {
+      "description": "blue backpack"
+    },
+    "tokens": 460
+  },
+  "3e7058bf657dcfa7": {
+    "tool": "billing_list_unpaid",
+    "args": {},
+    "tokens": 487
+  },
+  "7b10e41808521079": {
+    "tool": "billing_record_payment",
+    "args": {
+      "amount": "1,250 euros",
+      "invoice_id": "2041"
+    },
+    "tokens": 498
+  },
+  "6ad4250cce8c5669": {
+    "tool": "billing_refund",
+    "args": {
+      "amount": "24 euros",
+      "payment_id": "P-310"
+    },
+    "tokens": 501
+  },
+  "220991d4ea51161e": {
+    "tool": "billing_create_invoice",
+    "args": {
+      "customer": "Park",
+      "lines": "Screws: 18 euros (Receipt R-7)"
+    },
+    "tokens": 501
+  },
+  "d2bc80da0f603d63": {
+    "tool": "billing_exchange_rate",
+    "args": {
+      "from_currency": "GBP",
+      "to_currency": "EUR"
+    },
+    "tokens": 559
+  },
+  "e61a46d7ff107012": {
+    "tool": "tickets_check_availability",
+    "args": {
+      "day": "August 15"
+    },
+    "tokens": 513
+  },
+  "804dd83a037733e6": {
+    "tool": "tickets_change_date",
+    "args": {
+      "day": "Saturday",
+      "ticket_code": "T-4471"
+    },
+    "tokens": 524
+  },
+  "45f7022a7b030687": {
+    "tool": "tickets_cancel",
+    "args": {
+      "ticket_code": "T-9020"
+    },
+    "tokens": 519
+  },
+  "cc9fc4fdcc8f1878": {
+    "tool": "tickets_create_discount",
+    "args": {
+      "code": "FOG20",
+      "percent": "20",
+      "until": "March 31"
+    },
+    "tokens": 533
+  },
+  "dcbd6cbcb86c3286": {
+    "tool": null,
+    "args": {},
+    "tokens": 249,
+    "text": "I don't have a tool that can tell me the current crowd levels. I can check things like kitchen stock, manage tickets, or look up ride information if you have other questions!"
+  },
+  "daa8181fe783e2e4": {
+    "tool": "rides_close_ride",
+    "args": {
+      "reason": "lightning",
+      "ride": "Kraken"
+    },
+    "tokens": 469
+  },
+  "80dd65a80e25c5b5": {
+    "tool": "rides_waiting_time",
+    "args": {
+      "ride": "Kraken"
+    },
+    "tokens": 540
+  },
+  "1a48c5fff5041b8f": {
+    "tool": "rides_report_fault",
+    "args": {
+      "problem": "strange noise in brakes",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 470
+  },
+  "bf841d5a9f9d5aea": {
+    "tool": "rides_set_height_limit",
+    "args": {
+      "centimeters": "120",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 283
+  },
+  "11dc120a1db1d69a": {
+    "tool": "staff_request_vacation",
+    "args": {
+      "end": "July 17",
+      "start": "July 6"
+    },
+    "tokens": 550
+  },
+  "9a7318599c5e6226": {
+    "tool": "staff_report_sick",
+    "args": {
+      "person": "Jonas"
+    },
+    "tokens": 500
+  },
+  "f01b338c81106197": {
+    "tool": "staff_enroll_training",
+    "args": {
+      "course": "first aid",
+      "person": "Pavel"
+    },
+    "tokens": 303
+  },
+  "c029058d09de328d": {
+    "tool": null,
+    "args": {},
+    "tokens": 203,
+    "text": "I couldn't find a specific tool for updating a careers page. Could you tell me which department or system manages the careers page so I can try to find the right tool?"
+  },
+  "9f917e87bde65f5e": {
+    "tool": "staff_payslip",
+    "args": {
+      "month": "November",
+      "person": "Ines"
+    },
+    "tokens": 259
+  },
+  "3b9898b9a583f739": {
+    "tool": "kitchen_order_ingredients",
+    "args": {
+      "amount": "40 kilos",
+      "ingredient": "flour"
+    },
+    "tokens": 324
+  },
+  "283b98dada10ee79": {
+    "tool": "kitchen_remove_dish",
+    "args": {
+      "dish": "fish soup",
+      "restaurant": "Salty Anchor"
+    },
+    "tokens": 543
+  },
+  "26fe145305178779": {
+    "tool": "search_tools",
+    "args": {
+      "query": "allergens in seafood paella"
+    },
+    "tokens": 152
+  },
+  "256adbc1ea4fa8a4": {
+    "tool": "kitchen_list_allergens",
+    "args": {
+      "dish": "seafood paella"
+    },
+    "tokens": 520
+  },
+  "7cc095a5387b7c33": {
+    "tool": "search_tools",
+    "args": {
+      "query": "restaurant reservation"
+    },
+    "tokens": 161
+  },
+  "94247d25c59e3664": {
+    "tool": "kitchen_book_table",
+    "args": {
+      "people": "six",
+      "restaurant": "Salty Anchor",
+      "time": "13:30"
+    },
+    "tokens": 423
+  },
+  "fd8ae95bd918d960": {
+    "tool": "search_tools",
+    "args": {
+      "query": "kitchen"
+    },
+    "tokens": 158
+  },
+  "1f02bc9f482b1276": {
+    "tool": null,
+    "args": {},
+    "tokens": 523,
+    "text": "I see you mentioned disposing of 12 kilos of old salad. Are you looking to check the current stock level of salad, or is there something else I can help you with regarding the kitchen operations?"
+  },
+  "64c34a91f02d0f4e": {
+    "tool": "search_tools",
+    "args": {
+      "query": "restaurant sales data"
+    },
+    "tokens": 161
+  },
+  "d532355baa949594": {
+    "tool": "kitchen_sales_by_dish",
+    "args": {
+      "end": "May 31",
+      "start": "May 1"
+    },
+    "tokens": 493
+  },
+  "14adc0877bb0fc3a": {
+    "tool": "search_tools",
+    "args": {
+      "query": "find available time for multiple people"
+    },
+    "tokens": 200
+  },
+  "33bf02bc9e3f9e90": {
+    "tool": "calendar_find_free_time",
+    "args": {
+      "minutes": "30",
+      "people": "Ana, Tom, Yuki"
+    },
+    "tokens": 912
+  },
+  "878ea19cb9533f95": {
+    "tool": "search_tools",
+    "args": {
+      "query": "book meeting room"
+    },
+    "tokens": 215
+  },
+  "bb0cbc356bf7fba1": {
+    "tool": "calendar_book_room",
+    "args": {
+      "end": "2027-01-14 11:00",
+      "room": "Lighthouse",
+      "start": "2027-01-14 10:00"
+    },
+    "tokens": 413
+  },
+  "d2cd160523a617f8": {
+    "tool": "search_tools",
+    "args": {
+      "query": "Portugal public holidays 2027"
+    },
+    "tokens": 197
+  },
+  "97905cb6fef84ad7": {
+    "tool": "calendar_list_holidays",
+    "args": {
+      "country": "Portugal",
+      "year": "2027"
+    },
+    "tokens": 312
+  },
+  "f13df81ed59b8936": {
+    "tool": "search_tools",
+    "args": {
+      "query": "save email draft"
+    },
+    "tokens": 205
+  },
+  "c92795cbb7a7c8c0": {
+    "tool": "mail_create_draft",
+    "args": {
+      "body": "",
+      "subject": "Menu",
+      "to": "lena@example.com"
+    },
+    "tokens": 769
+  },
+  "2126426a18094be1": {
+    "tool": "search_tools",
+    "args": {
+      "query": "set out of office reply"
+    },
+    "tokens": 198
+  },
+  "d15f225df7811551": {
+    "tool": "mail_set_auto_reply",
+    "args": {
+      "days": "until Monday",
+      "text": "I am away until Monday."
+    },
+    "tokens": 918
+  },
+  "759f6900ed9e5eec": {
+    "tool": "search_tools",
+    "args": {
+      "query": "unsubscribe from newsletter"
+    },
+    "tokens": 199
+  },
+  "f2ac7569464a9f9a": {
+    "tool": "mail_unsubscribe",
+    "args": {
+      "message_id": "M-77"
+    },
+    "tokens": 484
+  },
+  "f6c7c7f4f6cc945c": {
+    "tool": "search_tools",
+    "args": {
+      "query": "send message to kitchen channel"
+    },
+    "tokens": 196
+  },
+  "7d05d350dbfaab1d": {
+    "tool": "chat_post_message",
+    "args": {
+      "channel": "kitchen",
+      "text": "The freezer works again."
+    },
+    "tokens": 890
+  },
+  "f691939af0bda4e4": {
+    "tool": "search_tools",
+    "args": {
+      "query": "send private message"
+    },
+    "tokens": 198
+  },
+  "8abbcfd9e24d5e53": {
+    "tool": "chat_send_direct_message",
+    "args": {
+      "person": "Omar",
+      "text": "Your locker key is at the front desk."
+    },
+    "tokens": 834
+  },
+  "e21029aee6412d2a": {
+    "tool": "search_tools",
+    "args": {
+      "query": "bring back version 3 of document F-12"
+    },
+    "tokens": 197
+  },
+  "aa6f51a1bf5910d5": {
+    "tool": "files_restore_version",
+    "args": {
+      "file_id": "F-12",
+      "version": "3"
+    },
+    "tokens": 855
+  },
+  "a10310f263feeae3": {
+    "tool": "search_tools",
+    "args": {
+      "query": "show document"
+    },
+    "tokens": 194
+  },
+  "4a9cebff36956c3f": {
+    "tool": "files_read",
+    "args": {
+      "file_id": "F-31"
+    },
+    "tokens": 759
+  },
+  "cf44d37586fb2378": {
+    "tool": "search_tools",
+    "args": {
+      "query": "export document as PDF"
+    },
+    "tokens": 195
+  },
+  "20bd605ac9d73048": {
+    "tool": "files_export_pdf",
+    "args": {
+      "file_id": "F-88"
+    },
+    "tokens": 839
+  },
+  "5fba113c357f9b75": {
+    "tool": "search_tools",
+    "args": {
+      "query": "assign ticket to staff member"
+    },
+    "tokens": 194
+  },
+  "3f0a072cf307cd76": {
+    "tool": "helpdesk_assign_ticket",
+    "args": {
+      "person": "Bruno",
+      "ticket_id": "540"
+    },
+    "tokens": 837
+  },
+  "a721834e71105d40": {
+    "tool": "search_tools",
+    "args": {
+      "query": "close ticket"
+    },
+    "tokens": 196
+  },
+  "1d201ce43df21bf9": {
+    "tool": "helpdesk_close_ticket",
+    "args": {
+      "ticket_id": "533"
+    },
+    "tokens": 896
+  },
+  "4e10abf898400b6b": {
+    "tool": "search_tools",
+    "args": {
+      "query": "merge tickets"
+    },
+    "tokens": 203
+  },
+  "fff3a265e4abc88b": {
+    "tool": "helpdesk_merge_tickets",
+    "args": {
+      "other_id": "498",
+      "ticket_id": "512"
+    },
+    "tokens": 907
+  },
+  "10cbd4cedf9c0269": {
+    "tool": "search_tools",
+    "args": {
+      "query": "lost and found"
+    },
+    "tokens": 201
+  },
+  "331860008997781f": {
+    "tool": "helpdesk_search_lost_items",
+    "args": {
+      "description": "blue backpack"
+    },
+    "tokens": 501
+  },
+  "3a65c5cf8904c033": {
+    "tool": "search_tools",
+    "args": {
+      "query": "billing overdue payments"
+    },
+    "tokens": 193
+  },
+  "50f8c3d0e498ebbb": {
+    "tool": "billing_list_unpaid",
+    "args": {},
+    "tokens": 848
+  },
+  "e89d98972bfda800": {
+    "tool": "search_tools",
+    "args": {
+      "query": "invoice payment"
+    },
+    "tokens": 204
+  },
+  "72d05c4f3c1d28c7": {
+    "tool": "billing_record_payment",
+    "args": {
+      "amount": "1,250 euros",
+      "invoice_id": "2041"
+    },
+    "tokens": 597
+  },
+  "b6f1aa78ef863b60": {
+    "tool": "search_tools",
+    "args": {
+      "query": "refund payment"
+    },
+    "tokens": 207
+  },
+  "e01dea54cabf19f9": {
+    "tool": "billing_refund",
+    "args": {
+      "amount": "24 euros",
+      "payment_id": "P-310"
+    },
+    "tokens": 382
+  },
+  "b773bf8553ca9766": {
+    "tool": "search_tools",
+    "args": {
+      "query": "expense report"
+    },
+    "tokens": 207
+  },
+  "33ca716e2b982322": {
+    "tool": "billing_file_expense",
+    "args": {
+      "amount": "18 euros",
+      "receipt": "R-7"
+    },
+    "tokens": 612
+  },
+  "548690e43df3f6c6": {
+    "tool": "search_tools",
+    "args": {
+      "query": "exchange rate"
+    },
+    "tokens": 194
+  },
+  "072e4c8e8ae27d8a": {
+    "tool": "billing_exchange_rate",
+    "args": {
+      "from_currency": "GBP",
+      "to_currency": "EUR"
+    },
+    "tokens": 389
+  },
+  "1656521d07068ac8": {
+    "tool": "search_tools",
+    "args": {
+      "query": "entrance tickets availability"
+    },
+    "tokens": 196
+  },
+  "1d8e9d354948ca12": {
+    "tool": "tickets_check_availability",
+    "args": {
+      "day": "August 15"
+    },
+    "tokens": 881
+  },
+  "c54caf14082740c1": {
+    "tool": "search_tools",
+    "args": {
+      "query": "change entrance ticket date"
+    },
+    "tokens": 207
+  },
+  "0aef9dbdddb8a601": {
+    "tool": "tickets_change_date",
+    "args": {
+      "day": "Saturday",
+      "ticket_code": "T-4471"
+    },
+    "tokens": 866
+  },
+  "83fd02e5de8af327": {
+    "tool": "search_tools",
+    "args": {
+      "query": "check entrance ticket code usage"
+    },
+    "tokens": 202
+  },
+  "3c91177740c43440": {
+    "tool": "tickets_validate",
+    "args": {
+      "ticket_code": "T-9020"
+    },
+    "tokens": 885
+  },
+  "3356dc893d3bbdad": {
+    "tool": "search_tools",
+    "args": {
+      "query": "create discount code"
+    },
+    "tokens": 205
+  },
+  "9079e4dae3cc0be7": {
+    "tool": "tickets_create_discount",
+    "args": {
+      "code": "FOG20",
+      "percent": "20",
+      "until": "March 31"
+    },
+    "tokens": 904
+  },
+  "c6b7f68df1b5d2e3": {
+    "tool": "search_tools",
+    "args": {
+      "query": "crowd level"
+    },
+    "tokens": 193
+  },
+  "b52e9c1ac35015cd": {
+    "tool": null,
+    "args": {},
+    "tokens": 290,
+    "text": "I am sorry, I do not have a tool that can tell you how crowded it is right now. I can check things like kitchen stock levels, manage tickets, or look up ride information if you have other questions!"
+  },
+  "fc03441f9ad95ed4": {
+    "tool": "search_tools",
+    "args": {
+      "query": "close ride due to lightning"
+    },
+    "tokens": 199
+  },
+  "4e52f9c7f567d150": {
+    "tool": "rides_close_ride",
+    "args": {
+      "reason": "lightning",
+      "ride": "Kraken"
+    },
+    "tokens": 804
+  },
+  "589aa3689a543b58": {
+    "tool": "search_tools",
+    "args": {
+      "query": "waiting time for Kraken ride"
+    },
+    "tokens": 194
+  },
+  "4d93d7ed03cf6fb9": {
+    "tool": "rides_waiting_time",
+    "args": {
+      "ride": "Kraken"
+    },
+    "tokens": 900
+  },
+  "f615aa960c5d555a": {
+    "tool": "search_tools",
+    "args": {
+      "query": "report ride maintenance issue"
+    },
+    "tokens": 200
+  },
+  "982f7c5dec3a491c": {
+    "tool": "rides_report_fault",
+    "args": {
+      "problem": "strange noise in brakes",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 806
+  },
+  "c0a5d2fd4a02f7de": {
+    "tool": "search_tools",
+    "args": {
+      "query": "Ghost Tram height requirement"
+    },
+    "tokens": 206
+  },
+  "0854b6b51b6abdc0": {
+    "tool": "rides_set_height_limit",
+    "args": {
+      "centimeters": "120",
+      "ride": "Ghost Tram"
+    },
+    "tokens": 324
+  },
+  "6c550945fa49f575": {
+    "tool": "search_tools",
+    "args": {
+      "query": "request time off"
+    },
+    "tokens": 200
+  },
+  "9473da42290bb9ef": {
+    "tool": "staff_request_vacation",
+    "args": {
+      "end": "July 17",
+      "start": "July 6"
+    },
+    "tokens": 793
+  },
+  "d3fb58c136257f78": {
+    "tool": null,
+    "args": {},
+    "tokens": 194,
+    "text": "I'm sorry to hear that Jonas is unwell. Is there something I can help you with regarding the theme park? For example, are you looking to reschedule a booking, check park hours, or something else?"
+  },
+  "36b16b81340ce3a6": {
+    "tool": "search_tools",
+    "args": {
+      "query": "first aid course"
+    },
+    "tokens": 199
+  },
+  "b2c3400ebbbd4cad": {
+    "tool": "staff_enroll_training",
+    "args": {
+      "course": "first aid",
+      "person": "Pavel"
+    },
+    "tokens": 344
+  },
+  "a701f84b15229ed4": {
+    "tool": "search_tools",
+    "args": {
+      "query": "post job opening"
+    },
+    "tokens": 200
+  },
+  "3758cbd3ceb51edf": {
+    "tool": "staff_open_position",
+    "args": {
+      "role": "lifeguard",
+      "team": "safety"
+    },
+    "tokens": 370
+  },
+  "b1bbeb038df91e17": {
+    "tool": "search_tools",
+    "args": {
+      "query": "payslip"
+    },
+    "tokens": 195
+  },
+  "3d325412d003a6df": {
+    "tool": "staff_payslip",
+    "args": {
+      "month": "November",
+      "person": "Ines"
+    },
+    "tokens": 300
+  },
+  "0e30dce37f787a17": {
+    "tool": "search_tools",
+    "args": {
+      "query": "order supplies"
+    },
+    "tokens": 195
+  },
+  "78af9726fdf5e704": {
+    "tool": "kitchen_order_ingredients",
+    "args": {
+      "amount": "40 kilos",
+      "ingredient": "flour"
+    },
+    "tokens": 365
+  },
+  "796eadc3756f45d1": {
+    "tool": "search_tools",
+    "args": {
+      "query": "remove item from menu"
+    },
+    "tokens": 197
+  },
+  "d680c6fbb63446a4": {
+    "tool": "kitchen_remove_dish",
+    "args": {
+      "dish": "fish soup",
+      "restaurant": "Salty Anchor"
+    },
+    "tokens": 721
+  },
+  "948f6dadff46bee5": {
+    "tool": "search_tools",
+    "args": {
+      "query": "allergens in seafood paella"
+    },
+    "tokens": 193
+  },
+  "7ac92c6ddeee93c3": {
+    "tool": "kitchen_list_allergens",
+    "args": {
+      "dish": "seafood paella"
+    },
+    "tokens": 870
+  },
+  "157aef3803f9bfd8": {
+    "tool": "search_tools",
+    "args": {
+      "query": "reserve table"
+    },
+    "tokens": 202
+  },
+  "3ed8928f3fee57a4": {
+    "tool": "kitchen_book_table",
+    "args": {
+      "people": "six",
+      "restaurant": "Salty Anchor",
+      "time": "13:30"
+    },
+    "tokens": 471
+  },
+  "85651519438c4ff3": {
+    "tool": null,
+    "args": {},
+    "tokens": 199,
+    "text": "I'm sorry, I don't have a tool that can handle information about food waste. Is there anything else I can help you with regarding the theme park?"
+  },
+  "08fe9e4fc85b5b01": {
+    "tool": "search_tools",
+    "args": {
+      "query": "restaurant sales data"
+    },
+    "tokens": 202
+  },
+  "b650f1e26b122b52": {
+    "tool": "kitchen_sales_by_dish",
+    "args": {
+      "end": "May 31",
+      "start": "May 1"
+    },
+    "tokens": 534
+  }
+}
