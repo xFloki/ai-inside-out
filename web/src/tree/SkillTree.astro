@@ -24,12 +24,19 @@ const data = {
     tree.order.map((id) => {
       const { title, text, href } = tree.stops[id];
       const needs = tree.stops[id].needs.filter((need) => tree.stops[need]);
-      const label = tree.projects.has(id) ? 'Project' : '';
-      return [id, { title, text, needs, href, label, group: groupOf[id].title }];
+      const optional = tree.stops[id].optional || undefined;
+      const label = optional
+        ? 'Nice to know: you can finish the module without it'
+        : tree.projects.has(id)
+          ? 'Project'
+          : '';
+      return [id, { title, text, needs, href, label, group: groupOf[id].title, optional }];
     }),
   ),
 };
-const total = tree.order.length;
+/** Optional lessons light up too, but nothing counts them as missing. */
+const total = tree.order.filter((id) => !tree.stops[id].optional).length;
+const anyOptional = total < tree.order.length;
 /** Each part with its modules and its lines in the narrow drawing, where parts fold. */
 const stages = tree.parts.map((part, i) => {
   const from = part.line + 2;
@@ -67,6 +74,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
         <span data-lit>0</span> of {total}
       </strong>{' '}
       lit
+      <span data-extra />
     </p>
     <p class="suggest" data-suggest hidden>
       <span data-suggest-label>Start here:</span>
@@ -91,6 +99,14 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
         </span>{' '}
         Next
       </li>
+      {anyOptional && (
+        <li>
+          <span class="orb is-optional">
+            <i />
+          </span>{' '}
+          Nice to know
+        </li>
+      )}
     </ul>
     <p class="hint">
       Pick a lamp to see what it builds on. It lights in the color of what the lesson is about.
@@ -169,7 +185,7 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
                 )}
               </h4>
               <ol>
-                {group.stops.map(({ id, title, href }) => {
+                {group.stops.map(({ id, title, href, optional }) => {
                   const { col, row, lane, line } = tree.places[id];
                   return (
                     <li>
@@ -179,10 +195,16 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
                         data-stop={id}
                         data-group={group.id}
                         data-glow="dim"
+                        data-optional={optional ? '' : undefined}
                         data-outer={outer.has(id) ? '' : undefined}
                         style={`--col: ${col}; --row: ${row}; --in: ${lane}; --at: ${line}; --hue: ${hue(id)}`}
                       >
-                        <span class:list={['orb', { 'is-project': tree.projects.has(id) }]}>
+                        <span
+                          class:list={[
+                            'orb',
+                            { 'is-project': tree.projects.has(id), 'is-optional': optional },
+                          ]}
+                        >
                           <i />
                           <svg viewBox="0 0 16 16" aria-hidden="true">
                             <path d="M3.5 8.5l3 3 6-7" />
@@ -191,6 +213,11 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
                         <span class="name">
                           {/* The subtitle is in the panel. */}
                           {title.split(':')[0]}
+                          {optional && (
+                            <span class="nice">
+                              <span class="visually-hidden">, </span>nice to know
+                            </span>
+                          )}
                           <span class="visually-hidden" data-says />
                         </span>
                       </a>
@@ -261,7 +288,11 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
   const root = document.querySelector<HTMLElement>('[data-tree]');
   const raw = root?.querySelector('[data-tree-data]')?.textContent;
   if (root && raw) {
-    const { items, order } = JSON.parse(raw) as { items: Record<string, Item>; order: string[] };
+    const { items, order } = JSON.parse(raw) as {
+      items: Record<string, Item & { optional?: true }>;
+      order: string[];
+    };
+    const isOptional = (id: string) => Boolean(items[id].optional);
     const graph = Object.fromEntries(Object.entries(items).map(([id, item]) => [id, item.needs]));
     const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
     const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-stop]'));
@@ -274,6 +305,12 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
       stage?.querySelector('.fold')?.setAttribute('aria-expanded', String(open));
     };
     const stageOf = (id = '') => byId.get(id)?.closest('[data-stage]');
+    /** The main lessons among some lamps, and how many of them are lit. */
+    const count = (some: HTMLElement[]) => {
+      const main = some.filter((node) => !isOptional(node.dataset.stop ?? ''));
+      const lit = main.filter((node) => isLit(states[node.dataset.stop ?? ''])).length;
+      return { lit, all: main.length };
+    };
     let states: Record<string, NodeState> = {};
     let picked = '';
     let next: string | undefined;
@@ -307,15 +344,14 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
         link.dataset.glow = !isLit(from) ? 'dim' : isLit(to) ? 'lit' : 'open';
       }
       for (const tally of root.querySelectorAll<HTMLElement>('[data-tally]')) {
-        const mine = nodes.filter((node) => node.dataset.group === tally.dataset.tally);
-        const lit = mine.filter((node) => isLit(states[node.dataset.stop ?? ''])).length;
-        const full = lit === mine.length;
-        tally.textContent = full ? `All ${lit} lit` : lit ? `${lit} of ${mine.length}` : '';
+        const { lit, all } = count(
+          nodes.filter((node) => node.dataset.group === tally.dataset.tally),
+        );
+        tally.textContent = lit === all ? `All ${lit} lit` : lit ? `${lit} of ${all}` : '';
       }
       for (const stage of stages) {
-        const mine = Array.from(stage.querySelectorAll<HTMLElement>('[data-stop]'));
-        const lit = mine.filter((node) => isLit(states[node.dataset.stop ?? ''])).length;
-        stage.querySelector('[data-stage-tally]')!.textContent = `${lit} of ${mine.length}`;
+        const { lit, all } = count(Array.from(stage.querySelectorAll<HTMLElement>('[data-stop]')));
+        stage.querySelector('[data-stage-tally]')!.textContent = `${lit} of ${all}`;
       }
       for (const test of root.querySelectorAll<HTMLElement>('[data-test]')) {
         const result = readProgress().tests[test.dataset.test ?? ''];
@@ -324,17 +360,21 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
           : '';
         test.querySelector('[data-best]')!.textContent = text;
       }
-      const lit = order.filter((id) => isLit(states[id])).length;
+      const { lit } = count(nodes);
+      const extra = nodes.filter((node) => isLit(states[node.dataset.stop ?? ''])).length - lit;
+      find('extra').textContent = extra ? `, and ${extra} nice to know` : '';
       find('lit').textContent = String(lit);
       find('score').hidden = false;
-      next = suggest(order, states);
+      next = suggest(order, states, isOptional);
       find('suggest').hidden = !next;
       if (next) {
         find('suggest-label').textContent = states[next].begun
           ? 'Carry on with'
-          : lit
-            ? 'Next for you:'
-            : 'Start here:';
+          : isOptional(next)
+            ? 'Nice to know:'
+            : lit
+              ? 'Next for you:'
+              : 'Start here:';
         const go = find('suggest-go');
         go.textContent = items[next].title;
         go.setAttribute('aria-label', `${find('suggest-label').textContent} ${items[next].title}`);
@@ -476,6 +516,17 @@ const outer = new Set(tree.edges.filter((edge) => !edge.inside).map((edge) => ed
     inset: 8%;
     border-radius: var(--r-chip);
     rotate: 45deg;
+  }
+  /* Nice to know: a smaller lamp with a dashed rim. */
+  .orb.is-optional i {
+    inset: 12%;
+    border-style: dashed;
+  }
+  .name .nice {
+    display: block;
+    font-size: var(--fs-0);
+    font-weight: 400;
+    color: var(--ink-2);
   }
   .orb svg {
     position: relative;

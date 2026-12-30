@@ -40,7 +40,11 @@ export interface ModuleSpec {
  * Lessons that are nice to know. The same ones have `"optional": true` in curriculum.json (the
  * lesson doctor compares them).
  */
-const OPTIONAL = new Set<string>([]);
+const OPTIONAL = new Set<string>([
+  'm06_working_with_llms/l06_asking_a_database',
+  'm07_rag/l10_graph_rag',
+  'm08_agents/l10_many_tools_and_remote_servers',
+]);
 
 type Row = [
   slug: string,
@@ -479,6 +483,15 @@ export const curriculum: ModuleSpec[] = [
         'A prompt test bench that scores prompt variants on a small eval set.',
         'A prompt built up layer by layer, with the measured effect of each layer.',
       ],
+      [
+        'l06_asking_a_database',
+        'Asking a database',
+        'B17',
+        0,
+        'How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it.',
+        'A question-to-SQL loop on a small SQLite database, with read-only access.',
+        'A question, the query a model wrote for it and the rows it returned, next to the right ones.',
+      ],
     ],
   ),
 
@@ -549,6 +562,33 @@ export const curriculum: ModuleSpec[] = [
         'Recall@k, MRR, faithfulness and groundedness.',
         'An evaluation harness.',
         'A metric dashboard on real runs.',
+      ],
+      [
+        'l08_vector_database_in_use',
+        'A vector database in use',
+        'B05',
+        0,
+        'What changes when documents have owners and dates and the index changes every day: filters, updates and deletions.',
+        'Filters before and after an HNSW search, and an index that is updated in place.',
+        'Search with a filter and watch where the right answers get lost.',
+      ],
+      [
+        'l09_knowing_when_not_to_answer',
+        'Knowing when not to answer',
+        'B19',
+        0,
+        'How to let a system say "I do not know", and what each saved mistake costs in answers you lose.',
+        'Several signals of doubt, compared by errors against coverage.',
+        'Move a cutoff and trade wrong answers for questions left open.',
+      ],
+      [
+        'l10_graph_rag',
+        'GraphRAG',
+        'B13',
+        0,
+        'An index of things and how they relate, the questions it helps with, and what it costs to build.',
+        'A small knowledge graph, measured against hybrid search on the same questions.',
+        'One question followed through the graph and through hybrid search.',
       ],
     ],
   ),
@@ -638,6 +678,15 @@ export const curriculum: ModuleSpec[] = [
         'The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better.',
         'A tiny harness with a check-and-retry loop, and an eval suite scored over many runs.',
         'A loop of attempt, check and feedback, with the pass rate over rounds.',
+      ],
+      [
+        'l10_many_tools_and_remote_servers',
+        'Many tools and remote servers',
+        'B06',
+        0,
+        'What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking.',
+        'Tool search over a large catalog, and a remote MCP server that checks a token.',
+        'Add tools to an agent and watch the prompt grow and the choice get worse.',
       ],
     ],
   ),
@@ -969,13 +1018,41 @@ export const curriculum: ModuleSpec[] = [
         'A regression gate over recorded answers, and a gradual release.',
         'Two versions compared case by case: a better average that breaks one kind of message.',
       ],
+      [
+        'l04_a_loop_that_runs_without_you',
+        'A loop that runs without you',
+        'B06',
+        0,
+        'How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off.',
+        'A loop that repairs a broken parser, checks itself and leaves the change for a person.',
+        'One night of alarms: set the limits and see what the loop fixes, hands over or gets wrong.',
+      ],
+      [
+        'l05_calls_that_hold',
+        'Calls that hold',
+        'B10',
+        0,
+        'What to do when a model is slow, busy or down, and how to know and limit what each task costs.',
+        'A client with deadlines, retries, limits and a spending cap, against a server that fails on purpose.',
+        'A busy provider: change the retry rules and watch the queue, the failures and the bill.',
+      ],
+      [
+        'l06_from_laptop_to_production',
+        'From laptop to production',
+        'B14',
+        0,
+        'How a program that calls a model is tested, packaged, released and watched.',
+        'Tests without a model, a container, a pipeline and live traces.',
+        'Follow one change from an edit to real users, and break it at each gate.',
+      ],
     ],
   ),
 ];
 
 export const allLessons: LessonSpec[] = curriculum.flatMap((m) => m.lessons);
 
-export const lessonCount = allLessons.length;
+/** How many lessons the course has, without the optional ones. */
+export const lessonCount = allLessons.filter((lesson) => !lesson.optional).length;
 
 export function findModule(moduleId: string): ModuleSpec | undefined {
   return curriculum.find((m) => m.id === moduleId);

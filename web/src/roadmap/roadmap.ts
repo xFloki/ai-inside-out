@@ -6,7 +6,8 @@
  * order of the modules in them, and the work that is not in the course yet.
  *
  * When a new lesson joins the course, its entry here is matched by `id` and shows as a normal
- * lesson, with the title and page of the course. The entry keeps only its place (`after`).
+ * lesson, with the title and page of the course. Remove the entry then: only labs, which are not
+ * lessons, stay here once they are open, with their `page`.
  */
 
 export type Wave = 'now' | 'next' | 'later';
@@ -18,6 +19,8 @@ export interface PlannedItem {
   wave: Wave;
   /** A lesson of its own, or something added to a page that exists. */
   form: 'lesson' | 'section' | 'exercise' | 'page' | 'guided lab';
+  /** Its address once it is open. A lesson needs none: its id says it. */
+  page?: string;
   why: string;
   /** Lesson ids it builds on. */
   needs: string[];
@@ -80,6 +83,7 @@ const L = {
   audio: 'm09_generative_media/l06_audio',
   policy: 'm10_reinforcement_learning/l02_policy_gradients',
   search: 'm10_reinforcement_learning/l03_search_and_self_play',
+  reward: 'm10_reinforcement_learning/l04_write_a_reward',
   frontier: 'm11_beyond_transformers/l03_frontier_tour',
   security: 'm12_production_and_responsibility/l03_security',
   limits: 'm12_production_and_responsibility/l04_limits_and_safety',
@@ -95,23 +99,14 @@ export const parts: RoadmapPart[] = [
     modules: [
       {
         id: 'm00_start_here',
-        planned: [
-          {
-            id: 'm00_start_here/l03_python_for_java',
-            title: 'Python for Java readers',
-            wave: 'now',
-            form: 'page',
-            why: 'Every module but one shows its code in Python, and no page gathers its shortcuts in one place.',
-            needs: [],
-          },
-        ],
       },
       {
         id: 'm01_learning_from_data',
         planned: [
           {
             id: 'lab-line-fit',
-            title: 'Program gradient descent',
+            title: 'Write gradient descent yourself',
+            page: '/build/gradient-descent/',
             wave: 'now',
             form: 'guided lab',
             why: 'Write it in five steps in the browser, and watch your own code draw the line.',
@@ -121,20 +116,12 @@ export const parts: RoadmapPart[] = [
           {
             id: 'lab-bank-statement',
             title: 'Teach your bank statement to sort itself',
+            page: '/build/bank-statement/',
             wave: 'now',
             form: 'guided lab',
             why: 'Five short functions that learn from a few answers and ask only about what they do not know.',
             needs: [L.classification],
             after: L.classification,
-          },
-          {
-            id: 'm01_learning_from_data/l04_judging_a_detector',
-            title: 'Judging a detector',
-            wave: 'now',
-            form: 'lesson',
-            why: 'When 5% of cases are bad, always saying “all fine” is right 95% of the time. False alarms, missed cases, and where to put the limit.',
-            needs: [L.classification, L.generalization],
-            after: L.generalization,
           },
           {
             id: 'a-real-table',
@@ -201,15 +188,6 @@ export const parts: RoadmapPart[] = [
         id: 'm05_llms',
         planned: [
           {
-            id: 'm05_llms/l02_scaling',
-            title: 'Scaling up',
-            wave: 'now',
-            form: 'lesson',
-            why: 'Why models get better with more data and computing power, and how far you can predict it.',
-            needs: [L.pretraining],
-            after: L.pretraining,
-          },
-          {
             id: 'speculative-decoding',
             title: 'Faster, with the same answer',
             wave: 'later',
@@ -217,15 +195,6 @@ export const parts: RoadmapPart[] = [
             why: 'A cheap helper guesses the next words and the large model checks them.',
             needs: [L.inference],
             after: L.inference,
-          },
-          {
-            id: 'i-dont-know',
-            title: 'When to answer “I don’t know”',
-            wave: 'later',
-            form: 'lesson',
-            why: 'Someone has to decide which answers go to a person first.',
-            needs: [L.evaluation],
-            after: L.evaluation,
           },
           {
             id: 'steering',
@@ -252,80 +221,11 @@ export const parts: RoadmapPart[] = [
       { id: 'm06_working_with_llms', move: [{ lesson: L.context, after: L.tools }] },
       {
         id: 'm07_rag',
-        planned: [
-          {
-            id: 'm07_rag/l02_text_from_files',
-            title: 'Text from files',
-            wave: 'now',
-            form: 'lesson',
-            why: 'Real documents are PDFs and tables, rarely clean text, and when this step fails, nothing warns you.',
-            needs: [L.rag],
-            after: L.rag,
-          },
-          {
-            id: 'filters',
-            title: 'Permissions and filters in search',
-            wave: 'next',
-            form: 'exercise',
-            why: 'Filter after the search and you can end up with no results and no error.',
-            needs: [L.vectors],
-            after: L.vectors,
-          },
-        ],
       },
       {
         id: 'm08_agents',
-        planned: [
-          {
-            id: 'many-tools',
-            title: 'Many tools at once',
-            wave: 'next',
-            form: 'lesson',
-            why: 'Several MCP servers fill the context. Search for the right tool, or let the model write code that calls them.',
-            needs: [L.tools, L.mcp],
-            after: L.mcp,
-          },
-        ],
       },
-      {
-        id: 'm15_ai_engineering',
-        title: 'AI engineering day to day',
-        tagline: 'The decisions you make every week when a model is part of your product.',
-        planned: [
-          {
-            id: 'm15_ai_engineering/l01_choosing_a_model',
-            title: 'Choosing a model',
-            wave: 'now',
-            form: 'lesson',
-            why: 'Quality, cost, speed, license, and what to do when the model is retired.',
-            needs: [L.prompting, L.evaluation],
-          },
-          {
-            id: 'm15_ai_engineering/l02_prompt_rag_or_fine_tune',
-            title: 'Prompt, RAG or fine-tune',
-            wave: 'now',
-            form: 'lesson',
-            why: 'The course explains the three techniques, but not when to use each one.',
-            needs: [L.prompting, L.rag, L.lora],
-          },
-          {
-            id: 'm15_ai_engineering/l03_changing_without_breaking',
-            title: 'Changing without breaking',
-            wave: 'now',
-            form: 'lesson',
-            why: 'Read the failures, name them, turn them into tests, and stop a bad change before it ships.',
-            needs: [L.prompting, L.evaluation],
-          },
-          {
-            id: 'asking-a-database',
-            title: 'Asking a SQL database',
-            wave: 'next',
-            form: 'lesson',
-            why: 'A model can write a valid query and still give you a false number.',
-            needs: [L.tools],
-          },
-        ],
-      },
+      { id: 'm15_ai_engineering' },
       {
         id: 'm12_production_and_responsibility',
         planned: [
@@ -350,17 +250,6 @@ export const parts: RoadmapPart[] = [
       },
       {
         id: 'm14_java_ai',
-        planned: [
-          {
-            id: 'robust-calls',
-            title: 'Calls that fail',
-            wave: 'next',
-            form: 'section',
-            why: 'It already teaches retries. Deadlines, parallel calls and batches are missing.',
-            needs: [L.java],
-            after: L.java,
-          },
-        ],
       },
     ],
     projects: [
@@ -396,6 +285,7 @@ export const parts: RoadmapPart[] = [
           {
             id: 'lab-ghost-driver',
             title: 'Teach a ghost to drive like you',
+            page: '/build/ghost-driver/',
             wave: 'now',
             form: 'guided lab',
             why: 'Drive one lap, and your code trains a car that copies you. Then it meets something you never showed it.',
@@ -403,13 +293,14 @@ export const parts: RoadmapPart[] = [
             after: START,
           },
           {
-            id: 'm10_reinforcement_learning/l04_write_a_reward',
-            title: 'Write a reward',
+            id: 'lab-grpo',
+            title: 'Write GRPO yourself',
+            page: '/build/grpo/',
             wave: 'now',
-            form: 'lesson',
-            why: 'Pay a small language model with one line of Python and watch it find the loophole.',
-            needs: [L.policy, L.feedback],
-            after: L.search,
+            form: 'guided lab',
+            why: 'You decide what a small language model gets paid for, and it takes you at your word.',
+            needs: [L.reward],
+            after: L.reward,
           },
         ],
       },

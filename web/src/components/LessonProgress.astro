@@ -8,6 +8,7 @@
  * a page without exercises, it shows nothing.
  */
 import { getEntry } from 'astro:content';
+import { findLesson } from '@/data/curriculum';
 import { getModuleQuestions, moduleTestHref } from '@/lib/course';
 
 interface Props {
@@ -16,7 +17,8 @@ interface Props {
 }
 const { lessonId } = Astro.props;
 const moduleId = lessonId.split('/')[0];
-const hasTest = (await getModuleQuestions(moduleId)).length > 0;
+// An optional lesson has no questions in the module test, so finishing it does not lead there.
+const hasTest = !findLesson(lessonId)?.optional && (await getModuleQuestions(moduleId)).length > 0;
 // The exercises are islands inside the page body. Where the source has some, the line's
 // space is kept free from the start, so nothing moves when the script fills it in.
 const body = (await getEntry('lessons', lessonId))?.body ?? '';

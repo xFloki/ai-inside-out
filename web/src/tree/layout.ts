@@ -163,7 +163,8 @@ export function layout(
     }
     const start = left;
     left += room;
-    floor = Math.max(floor, top + HEAD + Math.max(...rows.values()) + 1);
+    // A little more than the row: the last name may have three lines.
+    floor = Math.max(floor, top + HEAD + Math.max(...rows.values()) + 1.1);
     groups.push({ id: group, col: start, row: top, line });
     line += 1;
 
