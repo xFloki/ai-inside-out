@@ -7,7 +7,7 @@ block: B08
 level: core
 prerequisites: [m02_neural_networks/l02_mlp, m02_neural_networks/l03_backprop]
 status: reviewed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 import {
@@ -89,7 +89,7 @@ The steep direction sets the speed limit, and the flat direction pays for it. Th
 
 <Walkthrough label="Three optimizers, each adding one memory">
 <WalkStep title="SGD: subtract the gradient, scaled">
-The name, stochastic gradient descent, comes from computing $\mathbf{g}$ on a random <Term id="batch">batch</Term> of the data instead of all of it. On a surface whose steepest curvature is $c$, it is stable only while $\eta < 2/c$: here, 0.02.
+The name, stochastic gradient descent, comes from computing $\mathbf{g}$ on a random <Term id="batch">batch</Term> of the data instead of all of it. Call $c$ the steepest curvature: how fast the slope grows as you move away from the bottom. SGD is stable only while $\eta < 2/c$. Across this valley the slope is $100y$, so $c = 100$ and the limit is 0.02.
 
 <Fragment slot="visual">
   <Formula
@@ -220,7 +220,7 @@ A gradient from 4 points is a noisy estimate of the gradient from all 256, at on
 </Fragment>
 </Tile>
 <Tile title="Schedule">
-A learning rate large enough for fast progress early is too large to settle. Let it glide to zero and the noise dies with it.
+With mini-batches, a learning rate large enough for fast progress early keeps you jittering around the minimum at the end. Let it glide to zero and the jitter dies with it.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The learning rate starts high and glides down to zero">
@@ -291,7 +291,7 @@ In PyTorch every choice of this lesson is one line of the training loop. The tes
 
 <Tiles>
 <Tile mark="pitfall" title="Giving Adam an SGD learning rate">
-For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails. (On the ravine the order flips, 0.015 for SGD and 0.1 for Adam, because gradients there reach 80 and SGD multiplies by them.)
+For SGD it multiplies the gradient; for Adam it is roughly the distance each parameter moves per step. Typical starting values differ by a factor of 10 to 100 (0.1 and 0.001), and swapping the optimizer without changing the number usually fails. (On the ravine the order flips, 0.015 for SGD and 0.1 for Adam, because the ravine is so steep that SGD explodes above 0.02, however close to the bottom it starts.)
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Three gradients of different lengths. SGD's steps keep the proportion; Adam's steps are all the same length">

@@ -1,0 +1,108 @@
+---
+/**
+ * Optional: a side topic that is nice to know and that nobody needs for the next lesson.
+ * It stays folded, so the main line of the page reads the same without it.
+ *
+ *   import { Optional } from '@kit/prose';
+ *
+ *   <Optional title="Where the name comes from">
+ *     One or two short paragraphs.
+ *   </Optional>
+ *
+ * At most two a page and 300 words each; the lesson doctor counts them apart from the page.
+ * Never put here something a later lesson, a quiz or an exercise relies on.
+ */
+interface Props {
+  /** What the topic is, as a short heading. It is all a reader sees before opening it. */
+  title: string;
+}
+
+const { title } = Astro.props;
+if (!title) throw new Error(`Optional: the "title" prop is missing (on ${Astro.url.pathname}).`);
+---
+
+<details class="optional">
+  <summary>
+    <span class="kind">Nice to know</span>
+    <span class="title">{title}</span>
+  </summary>
+  <div class="body">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .optional {
+    margin-block: var(--sp-6);
+    border-block: 1px dashed var(--line-strong);
+    font-size: 1rem;
+    line-height: 1.58;
+  }
+  summary {
+    display: grid;
+    grid-template-columns: 11px minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    align-items: center;
+    padding-block: var(--sp-3);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* A plus that turns into a minus, as in Exercise. */
+  summary::before {
+    content: '';
+    width: 11px;
+    height: 11px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
+  }
+  details[open] > summary::before {
+    background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
+  }
+  .kind {
+    font-family: var(--font-mono);
+    font-size: var(--fs-0);
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+  .title {
+    grid-column: 2;
+    margin-top: var(--sp-1);
+    font-family: var(--font-display);
+    font-size: var(--fs-3);
+    font-weight: 560;
+    line-height: 1.22;
+    letter-spacing: -0.008em;
+    font-variation-settings:
+      'opsz' 24,
+      'SOFT' 30,
+      'WONK' 0;
+    text-wrap: balance;
+  }
+  summary:hover .title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.2em;
+  }
+  summary:focus-visible {
+    outline: var(--focus);
+    outline-offset: 2px;
+  }
+  .body {
+    padding: 0 0 var(--sp-4) calc(11px + var(--sp-3));
+  }
+  .body > :global(* + *) {
+    margin-top: var(--sp-3);
+  }
+  .body > :global(:first-child) {
+    margin-top: 0;
+  }
+  @media (max-width: 30rem) {
+    .body {
+      padding-left: 0;
+    }
+  }
+</style>

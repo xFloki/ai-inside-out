@@ -113,6 +113,13 @@ def test_backward_by_hand():
     assert module.two_backwards() == (pytest.approx(-24), pytest.approx(-48))
 
 
+def test_backward_twice_on_the_same_loss_is_an_error():
+    loss = (module.Line()(3.0) - 10.0) ** 2
+    loss.backward()
+    with pytest.raises(RuntimeError, match="second time"):
+        loss.backward()
+
+
 def test_export_is_reproducible(tmp_data_dir):
     export.main()
     file = tmp_data_dir / export.LESSON / "idioms.json"

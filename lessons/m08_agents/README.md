@@ -13,6 +13,7 @@ Models that act: loops, tools, memory and safety. Each lesson has runnable code 
 | [l07_agent_safety](l07_agent_safety/) | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [Agent safety](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) |
 | [l08_agent_graphs](l08_agent_graphs/) | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [Agent graphs](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) |
 | [l09_harness_and_loops](l09_harness_and_loops/) | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | [Harnesses and loops](https://xfloki.github.io/ai-inside-out/agents/harness-and-loops/) |
+| [l10_many_tools_and_remote_servers](l10_many_tools_and_remote_servers/) (optional) | What a hundred tools cost, how to search for the right one, and how a remote server knows who is asking. | [Many tools and remote servers](https://xfloki.github.io/ai-inside-out/agents/many-tools-and-remote-servers/) |
 
 An agent is a model, tools and a loop. The first lessons build that loop and the parts around it. The
 middle ones ask when more structure, or more agents, helps. The last ones cover what keeps an agent

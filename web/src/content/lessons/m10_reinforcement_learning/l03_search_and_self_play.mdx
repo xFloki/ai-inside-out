@@ -79,7 +79,9 @@ Which deserves thought number 11? A looks better, but you hardly know B. So each
 | A    | 0.75    | 0.75  | 1.50     |
 | B    | 0.50    | 1.50  | **2.00** |
 
-B wins this round. If it loses twice in a row, the attention goes back to A. It is the same tension as the random moves in <LessonLink id="m10_reinforcement_learning/l01_q_learning">Q-learning</LessonLink>, explore or cash in, but the exploring is now aimed at what is least known.
+A had 8 of 10 thoughts and B 2. With $c = 1.4$, A's bonus is $1.4 \sqrt{\ln 10 / 8} = 0.75$ and B's $1.4 \sqrt{\ln 10 / 2} = 1.50$.
+
+B wins this round. If it loses twice in a row, attention goes back to A. It is the same tension as the random moves in <LessonLink id="m10_reinforcement_learning/l01_q_learning">Q-learning</LessonLink>, explore or cash in, but the exploring is now aimed at what is least known.
 
 <Fragment slot="visual">
   <Formula
@@ -96,7 +98,9 @@ B wins this round. If it loses twice in a row, the attention goes back to A. It 
 
 ## Inside
 
-**Monte Carlo tree search** (MCTS) repeats one cycle. "Monte Carlo" means it estimates by random trials, after the casino. Each cycle is one **simulation**, and it has four parts.
+<Term id="monte-carlo-tree-search">Monte Carlo tree search</Term> (MCTS) repeats one cycle. "Monte
+Carlo" means it estimates by random trials, after the casino. Each cycle is one **simulation**, and
+it has four parts.
 
 <Walkthrough label="One simulation of Monte Carlo tree search">
 <WalkStep title="Walk down the tree">
@@ -129,7 +133,7 @@ At the edge of the tree there is a move nobody has tried. Try it and add the pos
 </Fragment>
 </WalkStep>
 <WalkStep title="Finish the game at random">
-Is the new position any good? Play it to the end with random moves and see who wins. This is a **rollout**. The <LessonLink id="m09_generative_media/l07_video_and_world_models">world model</LessonLink> used the same word for running its own predictions forward; here the real rules run forward, with random players. One rollout says almost nothing. A hundred of them say which side has more ways to win.
+Is the new position any good? Play it to the end with random moves and see who wins. This is a <Term id="rollout">rollout</Term>. (The <LessonLink id="m09_generative_media/l07_video_and_world_models">world model</LessonLink> ran its own predictions; here the real rules run.) One rollout says almost nothing. A hundred of them say which side has more ways to win.
 
 <Fragment slot="visual">
   <CodeFromRepo
@@ -165,7 +169,7 @@ When the time is up, play the move with the most **visits**. A high average can 
 
 This answers the opening question. After O takes the corner, X blocks, and now threatens two lines at once. Random games rarely find that reply, so the corner looks fine: with random play to the end O scores 0.58 on average after a corner, and 0.55 after an edge.
 
-At 100 simulations X's reply is already in the tree, but only about a quarter of the visits under a corner go to it, and X's weak replies hide it in the average. UCB keeps sending X there, because X keeps winning. At 1,000 simulations it gets more than half. The bad news travels up, and the attention moves to the edges. (The first piece opens on a run in which the corners tempt the search for longer than usual.)
+At 100 simulations X's reply is already in the tree, but only a little over a quarter of the visits under a corner go to it, and X's weak replies hide it in the average. UCB keeps sending X there, because X keeps winning. At 1,000 simulations it gets more than half. The bad news travels up, and the attention moves to the edges. (The first piece opens on a run in which the corners tempt the search for longer than usual.)
 
 Try both sides of it yourself:
 
@@ -173,7 +177,7 @@ Try both sides of it yourself:
 
 ### Learning from yourself
 
-The search forgets everything when the game ends. A player that learns keeps a value for each position, like the table in Q-learning. To improve it needs an opponent, and the cheapest one of exactly the right strength is itself. That is **self-play**.
+The search forgets everything when the game ends. A player that learns keeps a value for each position, like the table in Q-learning. To improve it needs an opponent, and the cheapest one of exactly the right strength is itself. That is <Term id="self-play">self-play</Term>.
 
 <Spread ratio="visual" align="center">
 Eight players start from zero and only ever meet themselves. Before the first game, a perfect opponent beats them 87% of the time. After 20,000 games, 11%.
@@ -301,7 +305,7 @@ More thinking is not steady progress. From 10 to 100 simulations the trap catche
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="An echo chamber of one">
-A player that only meets itself can agree with itself about nonsense. Its table loses 0.4% of games against a random player and 11% against a perfect one. Keep some random moves, and test against somebody else.
+A player that only meets itself learns only the positions it visits. Even with 10% random moves, this table loses 0.4% of games to a random player and 11% to a perfect one. Test against somebody else.
 
 <Fragment slot="visual">
 <Sketch viewBox="0 0 320 130" alt="Two identical faces nodding at each other in a circle">
@@ -365,7 +369,7 @@ Self-play works because the rules decide who won. A good essay has no such rule.
     'They end up split evenly between the corners and the edges',
   ]}
   answer={1}
-  explain="Without the bonus only the average counts. A move whose first random game went badly is never looked at again, however good it is. The tree even stops growing: the search replays the same finished game again and again."
+  explain="Without the bonus only the average counts. A move whose first random game went badly is almost never looked at again, however good it is. The tree even stops growing: the search replays the same finished game again and again."
   explanations={[
     'That is what a very large c does.',
     '',

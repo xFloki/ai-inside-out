@@ -1,0 +1,1805 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "answers": {
+    "q01": {
+      "chunks": [31, 32, 29],
+      "found": true,
+      "similarity": 0.5972,
+      "must_answer": {
+        "text": "Fault code E-417 means the generator failed to start: check the fuel valve and the starter battery, then start it by hand following the card on the shed door.",
+        "token_logprob": -0.000228,
+        "check": 24.067
+      },
+      "may_decline": {
+        "text": "Fault code E-417 means the generator failed to start: check the fuel valve and the starter battery, then start it by hand following the card on the shed door.",
+        "token_logprob": -1.1e-5,
+        "check": 24.067
+      }
+    },
+    "q02": {
+      "chunks": [29, 32, 30],
+      "found": true,
+      "similarity": 0.5593,
+      "must_answer": {
+        "text": "Switch off the Boathouse breaker and call the technical officer.",
+        "token_logprob": -0.019312,
+        "check": 22.756
+      },
+      "may_decline": {
+        "text": "Switch off the Boathouse breaker and call the technical officer.",
+        "token_logprob": -0.000247,
+        "check": 22.756
+      }
+    },
+    "q03": {
+      "chunks": [40, 66, 29],
+      "found": true,
+      "similarity": 0.6548,
+      "must_answer": {
+        "text": "The code W-12 means that the unit has shut itself down due to a conductivity level above 800 microsiemens per centimetre.",
+        "token_logprob": -0.028337,
+        "check": 22.458
+      },
+      "may_decline": {
+        "text": "The code W-12 means that the unit has shut itself down due to a conductivity above 800 microsiemens per centimetre.",
+        "token_logprob": -0.017104,
+        "check": 22.646
+      }
+    },
+    "q04": {
+      "chunks": [66, 100, 137],
+      "found": false,
+      "similarity": 0.3281,
+      "must_answer": {
+        "text": "The instrument with part number PN 71-0193 is not mentioned in the provided excerpts.",
+        "token_logprob": -0.032413,
+        "check": -9.718
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -8.196
+      }
+    },
+    "q05": {
+      "chunks": [148, 52, 73],
+      "found": true,
+      "similarity": 0.4432,
+      "must_answer": {
+        "text": "The SeaTrace 300 can be lowered to 600 metres.",
+        "token_logprob": -0.021128,
+        "check": 21.67
+      },
+      "may_decline": {
+        "text": "The SeaTrace 300 can be lowered to 600 metres.",
+        "token_logprob": -0.017072,
+        "check": 21.67
+      }
+    },
+    "q06": {
+      "chunks": [141, 153, 195],
+      "found": true,
+      "similarity": 0.3725,
+      "must_answer": {
+        "text": "Barnacle is a second machine that copies Limpet every night at 02:00.",
+        "token_logprob": -0.000369,
+        "check": 20.429
+      },
+      "may_decline": {
+        "text": "Barnacle is a second machine that copies Limpet every night at 02:00.",
+        "token_logprob": -0.000536,
+        "check": 20.429
+      }
+    },
+    "q07": {
+      "chunks": [157, 159, 49],
+      "found": true,
+      "similarity": 0.2834,
+      "must_answer": {
+        "text": "Old Bertha is the filter coffee machine used at Skerra Station.",
+        "token_logprob": -0.015673,
+        "check": 19.372
+      },
+      "may_decline": {
+        "text": "Old Bertha is the filter coffee machine.",
+        "token_logprob": -1e-6,
+        "check": 20.199
+      }
+    },
+    "q08": {
+      "chunks": [101, 100, 84],
+      "found": true,
+      "similarity": 0.5517,
+      "must_answer": {
+        "text": "Channel 72 is the working channel of the station.",
+        "token_logprob": -9e-6,
+        "check": 22.157
+      },
+      "may_decline": {
+        "text": "Channel 72 is the working channel of the station.",
+        "token_logprob": -0.0,
+        "check": 22.157
+      }
+    },
+    "q09": {
+      "chunks": [66, 67, 144],
+      "found": true,
+      "similarity": 0.7482,
+      "must_answer": {
+        "text": "The parts of a sample code like SKR-2026-AO-0147 are the station code SKR, the year 2026, the collector's initials AO, and the running number 0147.",
+        "token_logprob": -0.00981,
+        "check": 22.162
+      },
+      "may_decline": {
+        "text": "The parts of a sample code such as SKR-2026-AO-0147 are the station code SKR, the year 2026, the initials of the collector AO, and a running number 0147.",
+        "token_logprob": -0.00285,
+        "check": 21.607
+      }
+    },
+    "q10": {
+      "chunks": [151, 10, 128],
+      "found": true,
+      "similarity": 0.7143,
+      "must_answer": {
+        "text": "The tether of Otter is 200 metres long.",
+        "token_logprob": -0.031872,
+        "check": 21.195
+      },
+      "may_decline": {
+        "text": "The tether of Otter is 200 metres.",
+        "token_logprob": -0.004908,
+        "check": 21.304
+      }
+    },
+    "q11": {
+      "chunks": [128, 127, 55],
+      "found": true,
+      "similarity": 0.6323,
+      "must_answer": {
+        "text": "During a Rodent Alert, traps and tracking tunnels are set within the hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign.",
+        "token_logprob": -0.002498,
+        "check": 21.091
+      },
+      "may_decline": {
+        "text": "During a Rodent Alert, traps and tracking tunnels are set within the hour, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign.",
+        "token_logprob": -8.4e-5,
+        "check": 21.091
+      }
+    },
+    "q12": {
+      "chunks": [75, 137, 65],
+      "found": true,
+      "similarity": 0.5669,
+      "must_answer": {
+        "text": "Cylinders can be filled with Nitrox 32 in the Dive Locker.",
+        "token_logprob": -5e-6,
+        "check": 21.236
+      },
+      "may_decline": {
+        "text": "The compressor in the Dive Locker can fill cylinders with Nitrox 32.",
+        "token_logprob": -0.001406,
+        "check": 20.683
+      }
+    },
+    "q13": {
+      "chunks": [12, 110, 170],
+      "found": false,
+      "similarity": 0.5028,
+      "must_answer": {
+        "text": "The boat trip from the mainland takes approximately 5 days.",
+        "token_logprob": -0.073915,
+        "check": -9.135
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -4.447
+      }
+    },
+    "q14": {
+      "chunks": [21, 36, 48],
+      "found": true,
+      "similarity": 0.6151,
+      "must_answer": {
+        "text": "You are allowed to wash your clothes on Wednesdays and Sundays.",
+        "token_logprob": -0.004939,
+        "check": 22.03
+      },
+      "may_decline": {
+        "text": "The handbook says that laundry days are fixed and occur on Wednesdays and Sundays.",
+        "token_logprob": -0.062777,
+        "check": 20.853
+      }
+    },
+    "q15": {
+      "chunks": [23, 102, 113],
+      "found": true,
+      "similarity": 0.5018,
+      "must_answer": {
+        "text": "Yes, there is a cell signal on the south headland beside the stone cairn.",
+        "token_logprob": -0.051715,
+        "check": 21.226
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.046115,
+        "check": -5.739
+      }
+    },
+    "q16": {
+      "chunks": [12, 143, 123],
+      "found": true,
+      "similarity": 0.6382,
+      "must_answer": {
+        "text": "Each passenger may bring 30 kilograms of luggage.",
+        "token_logprob": -0.011999,
+        "check": 22.838
+      },
+      "may_decline": {
+        "text": "Each passenger may bring 30 kilograms of luggage.",
+        "token_logprob": -0.001287,
+        "check": 22.838
+      }
+    },
+    "q17": {
+      "chunks": [18, 93, 23],
+      "found": false,
+      "similarity": 0.4934,
+      "must_answer": {
+        "text": "Electricity is kept for the hours of darkness by using a generator that is started by hand to ensure it is warm if the solar array has to be disconnected.",
+        "token_logprob": -0.057059,
+        "check": 19.122
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.094955,
+        "check": -6.394
+      }
+    },
+    "q18": {
+      "chunks": [42, 50, 133],
+      "found": false,
+      "similarity": 0.4563,
+      "must_answer": {
+        "text": "The cook prepares the food.",
+        "token_logprob": -3e-6,
+        "check": 19.633
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -1.9e-5,
+        "check": -2.563
+      }
+    },
+    "q19": {
+      "chunks": [114, 190, 188],
+      "found": true,
+      "similarity": 0.581,
+      "must_answer": {
+        "text": "You may go no closer than 50 metres to a baby seal.",
+        "token_logprob": -0.00085,
+        "check": 19.401
+      },
+      "may_decline": {
+        "text": "50 metres.",
+        "token_logprob": -0.000405,
+        "check": 20.128
+      }
+    },
+    "q20": {
+      "chunks": [116, 182, 78],
+      "found": true,
+      "similarity": 0.4752,
+      "must_answer": {
+        "text": "No, you cannot fly your quadcopter next to the bird cliffs because drones may not fly within 300 metres of any seabird colony.",
+        "token_logprob": -0.006091,
+        "check": 22.171
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -5.902
+      }
+    },
+    "q21": {
+      "chunks": [73, 70, 71],
+      "found": true,
+      "similarity": 0.6414,
+      "must_answer": {
+        "text": "A beginner is allowed to go underwater up to 18 metres.",
+        "token_logprob": -0.006835,
+        "check": 19.448
+      },
+      "may_decline": {
+        "text": "18 metres.",
+        "token_logprob": -0.001731,
+        "check": 22.045
+      }
+    },
+    "q22": {
+      "chunks": [175, 179, 20],
+      "found": false,
+      "similarity": 0.4786,
+      "must_answer": {
+        "text": "We gather in the common room when the fire bell rings.",
+        "token_logprob": -0.000237,
+        "check": 0.042
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -2e-6,
+        "check": -5.218
+      }
+    },
+    "q23": {
+      "chunks": [121, 129, 118],
+      "found": true,
+      "similarity": 0.6314,
+      "must_answer": {
+        "text": "The island got rid of its rats in 2009.",
+        "token_logprob": -0.000819,
+        "check": 22.998
+      },
+      "may_decline": {
+        "text": "2009",
+        "token_logprob": -0.000144,
+        "check": 23.485
+      }
+    },
+    "q24": {
+      "chunks": [206, 79, 95],
+      "found": true,
+      "similarity": 0.5465,
+      "must_answer": {
+        "text": "The ocean has heated up by 1.1 degrees since 1990.",
+        "token_logprob": -0.028066,
+        "check": 20.402
+      },
+      "may_decline": {
+        "text": "1.1 degrees.",
+        "token_logprob": -0.004096,
+        "check": 21.887
+      }
+    },
+    "q25": {
+      "chunks": [2, 3, 113],
+      "found": true,
+      "similarity": 0.2817,
+      "must_answer": {
+        "text": "Ingrid Solvang founded the place in 1987.",
+        "token_logprob": -0.044138,
+        "check": 22.25
+      },
+      "may_decline": {
+        "text": "Ingrid Solvang founded the place, and when?",
+        "token_logprob": -0.067692,
+        "check": 22.079
+      }
+    },
+    "q26": {
+      "chunks": [167, 147, 18],
+      "found": true,
+      "similarity": 0.5204,
+      "must_answer": {
+        "text": "One night costs a scientist 85 euros.",
+        "token_logprob": -0.000282,
+        "check": 22.473
+      },
+      "may_decline": {
+        "text": "One night costs a scientist 85 euros.",
+        "token_logprob": -0.003457,
+        "check": 22.473
+      }
+    },
+    "q27": {
+      "chunks": [52, 79, 206],
+      "found": false,
+      "similarity": 0.4532,
+      "must_answer": {
+        "text": "The wind speed at which the boats are pulled out of the water is not mentioned in the provided excerpts.",
+        "token_logprob": -0.021839,
+        "check": -5.203
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.937
+      }
+    },
+    "q28": {
+      "chunks": [26, 55, 22],
+      "found": true,
+      "similarity": 0.5253,
+      "must_answer": {
+        "text": "The backup engine switches itself on when the battery falls below 25 percent.",
+        "token_logprob": -5e-6,
+        "check": 21.301
+      },
+      "may_decline": {
+        "text": "The backup engine switches itself on when the battery falls below 25 percent.",
+        "token_logprob": -1e-6,
+        "check": 21.301
+      }
+    },
+    "q29": {
+      "chunks": [133, 47, 42],
+      "found": true,
+      "similarity": 0.5121,
+      "must_answer": {
+        "text": "Leftover meat should go into the sealed green bin.",
+        "token_logprob": -0.000415,
+        "check": 22.782
+      },
+      "may_decline": {
+        "text": "Leftover meat should go into the sealed green bin.",
+        "token_logprob": -0.038821,
+        "check": 22.782
+      }
+    },
+    "q30": {
+      "chunks": [51, 5, 55],
+      "found": true,
+      "similarity": 0.4784,
+      "must_answer": {
+        "text": "The animals survive for about four hours.",
+        "token_logprob": -0.123691,
+        "check": 22.38
+      },
+      "may_decline": {
+        "text": "The animals survive for about four hours.",
+        "token_logprob": -0.036899,
+        "check": 22.38
+      }
+    },
+    "q31": {
+      "chunks": [110, 111, 181],
+      "found": true,
+      "similarity": 0.6238,
+      "must_answer": {
+        "text": "A rescue aircraft can reach the island about 35 minutes after the call.",
+        "token_logprob": -0.032487,
+        "check": 20.381
+      },
+      "may_decline": {
+        "text": "The rescue aircraft usually reaches the island about 35 minutes after the call.",
+        "token_logprob": -0.004832,
+        "check": 21.248
+      }
+    },
+    "q32": {
+      "chunks": [62, 63, 56],
+      "found": true,
+      "similarity": 0.6655,
+      "must_answer": {
+        "text": "The ultra-low freezer raises the alarm when the temperature inside rises above minus 65 degrees.",
+        "token_logprob": -0.026082,
+        "check": 20.236
+      },
+      "may_decline": {
+        "text": "The ultra-low freezer raises the alarm when the temperature inside rises above minus 65 degrees.",
+        "token_logprob": -0.002779,
+        "check": 20.236
+      }
+    },
+    "q33": {
+      "chunks": [170, 10, 104],
+      "found": false,
+      "similarity": 0.4461,
+      "must_answer": {
+        "text": "We may come back to port as late as Thursday evening.",
+        "token_logprob": -0.005262,
+        "check": 9.182
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": 1.57
+      }
+    },
+    "q34": {
+      "chunks": [90, 181, 79],
+      "found": false,
+      "similarity": 0.4368,
+      "must_answer": {
+        "text": "When the waves are too high for the ship, the station declares an Amber warning, and boats are hauled out of the water.",
+        "token_logprob": -0.062349,
+        "check": 15.867
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.131
+      }
+    },
+    "q35": {
+      "chunks": [16, 8, 156],
+      "found": true,
+      "similarity": 0.6703,
+      "must_answer": {
+        "text": "The station can sleep 24 people.",
+        "token_logprob": -0.00972,
+        "check": 21.109
+      },
+      "may_decline": {
+        "text": "The handbook says 24 people can sleep at the station.",
+        "token_logprob": -0.001459,
+        "check": 21.602
+      }
+    },
+    "q36": {
+      "chunks": [71, 70, 89],
+      "found": true,
+      "similarity": 0.7775,
+      "must_answer": {
+        "text": "A dive plan must be handed in by 18:00 on the day before.",
+        "token_logprob": -0.001447,
+        "check": 23.872
+      },
+      "may_decline": {
+        "text": "18:00 on the day before.",
+        "token_logprob": -0.014075,
+        "check": 23.953
+      }
+    },
+    "q37": {
+      "chunks": [159, 82, 163],
+      "found": true,
+      "similarity": 0.7448,
+      "must_answer": {
+        "text": "Catriona Bell is the Boat Master.",
+        "token_logprob": -6.9e-5,
+        "check": 23.428
+      },
+      "may_decline": {
+        "text": "Catriona Bell is the Boat Master.",
+        "token_logprob": -0.003526,
+        "check": 23.428
+      }
+    },
+    "q38": {
+      "chunks": [189, 184, 21],
+      "found": true,
+      "similarity": 0.6982,
+      "must_answer": {
+        "text": "Maintenance week is the second week of September.",
+        "token_logprob": -0.000107,
+        "check": 22.287
+      },
+      "may_decline": {
+        "text": "The second week of September is maintenance week.",
+        "token_logprob": -0.000351,
+        "check": 23.0
+      }
+    },
+    "q39": {
+      "chunks": [196, 197, 193],
+      "found": true,
+      "similarity": 0.7139,
+      "must_answer": {
+        "text": "The beehives produce about 20 kilograms of heather honey in a normal year.",
+        "token_logprob": -2e-6,
+        "check": 22.359
+      },
+      "may_decline": {
+        "text": "The beehives produce about 20 kilograms of heather honey in a normal year.",
+        "token_logprob": -1e-6,
+        "check": 22.359
+      }
+    },
+    "q40": {
+      "chunks": [146, 98, 207],
+      "found": true,
+      "similarity": 0.667,
+      "must_answer": {
+        "text": "A team can keep its data private for two years.",
+        "token_logprob": -1e-6,
+        "check": 21.928
+      },
+      "may_decline": {
+        "text": "The handbook says that a team can keep its data private for two years.",
+        "token_logprob": -0.015265,
+        "check": 22.055
+      }
+    },
+    "q41": {
+      "chunks": [43, 42, 44],
+      "found": true,
+      "similarity": 0.707,
+      "must_answer": {
+        "text": "Dinner is at 19:00.",
+        "token_logprob": -0.000218,
+        "check": 23.223
+      },
+      "may_decline": {
+        "text": "19:00.",
+        "token_logprob": -0.036711,
+        "check": 22.623
+      }
+    },
+    "q42": {
+      "chunks": [168, 165, 167],
+      "found": true,
+      "similarity": 0.6756,
+      "must_answer": {
+        "text": "A field course may bring up to 16 students.",
+        "token_logprob": -1.2e-5,
+        "check": 22.952
+      },
+      "may_decline": {
+        "text": "The handbook says that a field course may bring up to 16 students.",
+        "token_logprob": -0.003433,
+        "check": 23.315
+      }
+    },
+    "q43": {
+      "chunks": [160, 161, 103],
+      "found": true,
+      "similarity": 0.7416,
+      "must_answer": {
+        "text": "The duty officer changes at 08:00.",
+        "token_logprob": -0.0,
+        "check": 22.427
+      },
+      "may_decline": {
+        "text": "The duty officer changes at 08:00.",
+        "token_logprob": -0.000168,
+        "check": 22.427
+      }
+    },
+    "q44": {
+      "chunks": [37, 135, 39],
+      "found": true,
+      "similarity": 0.541,
+      "must_answer": {
+        "text": "A shower may last up to four minutes.",
+        "token_logprob": -0.0,
+        "check": 21.512
+      },
+      "may_decline": {
+        "text": "A shower may last up to four minutes.",
+        "token_logprob": -0.000393,
+        "check": 21.512
+      }
+    },
+    "q45": {
+      "chunks": [127, 128, 154],
+      "found": true,
+      "similarity": 0.443,
+      "must_answer": {
+        "text": "Tell the duty officer at once, whatever the hour.",
+        "token_logprob": -0.00063,
+        "check": 22.47
+      },
+      "may_decline": {
+        "text": "Tell the duty officer at once, whatever the hour.",
+        "token_logprob": -0.000903,
+        "check": 22.47
+      }
+    },
+    "q46": {
+      "chunks": [97, 98, 102],
+      "found": true,
+      "similarity": 0.4723,
+      "must_answer": {
+        "text": "The internet connection at Skerra Station is 50 megabits per second down and 10 megabits per second up.",
+        "token_logprob": -0.004333,
+        "check": 22.686
+      },
+      "may_decline": {
+        "text": "The internet connection at Skerra Station is 50 megabits per second down and 10 megabits per second up.",
+        "token_logprob": -0.01169,
+        "check": 22.686
+      }
+    },
+    "q47": {
+      "chunks": [99, 84, 101],
+      "found": false,
+      "similarity": 0.6501,
+      "must_answer": {
+        "text": "The password of the Reef wireless network is not provided in the excerpts.",
+        "token_logprob": -0.007397,
+        "check": -9.169
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -7.393
+      }
+    },
+    "q48": {
+      "chunks": [121, 0, 200],
+      "found": false,
+      "similarity": 0.5554,
+      "must_answer": {
+        "text": "The number of penguins living on Skerra Island is not provided in the excerpts.",
+        "token_logprob": -0.082261,
+        "check": 4.066
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -4.607
+      }
+    },
+    "a01": {
+      "chunks": [4, 3, 79],
+      "found": true,
+      "similarity": 0.6773,
+      "must_answer": {
+        "text": "The lighthouse was automated in 1979.",
+        "token_logprob": -2e-6,
+        "check": 23.506
+      },
+      "may_decline": {
+        "text": "The lighthouse was automated in 1979.",
+        "token_logprob": -1.4e-5,
+        "check": 23.506
+      }
+    },
+    "a02": {
+      "chunks": [156, 16, 102],
+      "found": false,
+      "similarity": 0.627,
+      "must_answer": {
+        "text": "The station has three buildings.",
+        "token_logprob": -0.091288,
+        "check": 0.228
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -9.759
+      }
+    },
+    "a03": {
+      "chunks": [170, 184, 104],
+      "found": false,
+      "similarity": 0.5896,
+      "must_answer": {
+        "text": "The ferry leaves the mainland in the morning.",
+        "token_logprob": -0.175798,
+        "check": -11.782
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -5.629
+      }
+    },
+    "a04": {
+      "chunks": [184, 11, 190],
+      "found": true,
+      "similarity": 0.5797,
+      "must_answer": {
+        "text": "The ferry sails once a week in December.",
+        "token_logprob": -0.039814,
+        "check": 16.118
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.08932,
+        "check": -5.736
+      }
+    },
+    "a05": {
+      "chunks": [129, 110, 113],
+      "found": false,
+      "similarity": 0.5018,
+      "must_answer": {
+        "text": "No, you cannot land on the island in a small plane.",
+        "token_logprob": -0.001285,
+        "check": 17.218
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.387
+      }
+    },
+    "a06": {
+      "chunks": [18, 20, 16],
+      "found": true,
+      "similarity": 0.6144,
+      "must_answer": {
+        "text": "The bedrooms are kept at 18 degrees by the heat pump radiator.",
+        "token_logprob": -0.045629,
+        "check": 18.71
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.004794,
+        "check": 0.087
+      }
+    },
+    "a07": {
+      "chunks": [17, 123, 13],
+      "found": true,
+      "similarity": 0.4433,
+      "must_answer": {
+        "text": "Bring your own towels, slippers, and a torch for your bedroom.",
+        "token_logprob": -0.02766,
+        "check": 19.619
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -3.691
+      }
+    },
+    "a08": {
+      "chunks": [24, 54, 164],
+      "found": true,
+      "similarity": 0.6004,
+      "must_answer": {
+        "text": "There are 96 solar panels.",
+        "token_logprob": -0.0,
+        "check": 23.102
+      },
+      "may_decline": {
+        "text": "The handbook says there are 96 solar panels.",
+        "token_logprob": -0.001075,
+        "check": 23.115
+      }
+    },
+    "a09": {
+      "chunks": [27, 39, 147],
+      "found": true,
+      "similarity": 0.5136,
+      "must_answer": {
+        "text": "You may use the autoclave between 10:00 and 15:00, and only on days when the dashboard shows the battery above 60 percent.",
+        "token_logprob": -0.000941,
+        "check": 22.778
+      },
+      "may_decline": {
+        "text": "The autoclave may be used between 10:00 and 15:00.",
+        "token_logprob": -6.9e-5,
+        "check": 23.404
+      }
+    },
+    "a10": {
+      "chunks": [29, 30, 31],
+      "found": true,
+      "similarity": 0.7005,
+      "must_answer": {
+        "text": "The code E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.",
+        "token_logprob": -0.015741,
+        "check": 22.337
+      },
+      "may_decline": {
+        "text": "The code E-204 means an inverter is overheating: open the vents of the inverter room and reduce the load.",
+        "token_logprob": -0.001164,
+        "check": 22.337
+      }
+    },
+    "a11": {
+      "chunks": [37, 34, 39],
+      "found": true,
+      "similarity": 0.6515,
+      "must_answer": {
+        "text": "You may use up to 60 litres of fresh water each day.",
+        "token_logprob": -0.001056,
+        "check": 20.966
+      },
+      "may_decline": {
+        "text": "60 litres of fresh water per person per day.",
+        "token_logprob": -0.018481,
+        "check": 22.401
+      }
+    },
+    "a12": {
+      "chunks": [41, 39, 38],
+      "found": true,
+      "similarity": 0.4605,
+      "must_answer": {
+        "text": "The technical officer checks that the tap water is safe.",
+        "token_logprob": -1e-6,
+        "check": 19.49
+      },
+      "may_decline": {
+        "text": "The technical officer checks that the tap water is safe.",
+        "token_logprob": -0.000916,
+        "check": 19.49
+      }
+    },
+    "a13": {
+      "chunks": [42, 47, 43],
+      "found": true,
+      "similarity": 0.5385,
+      "must_answer": {
+        "text": "Dinner is vegetarian on Mondays and Thursdays.",
+        "token_logprob": -0.005608,
+        "check": 21.793
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.001077,
+        "check": 10.691
+      }
+    },
+    "a14": {
+      "chunks": [48, 197, 109],
+      "found": true,
+      "similarity": 0.6222,
+      "must_answer": {
+        "text": "Two weeks in advance.",
+        "token_logprob": -0.039418,
+        "check": 22.12
+      },
+      "may_decline": {
+        "text": "Two weeks in advance.",
+        "token_logprob": -0.007211,
+        "check": 22.12
+      }
+    },
+    "a15": {
+      "chunks": [54, 35, 51],
+      "found": true,
+      "similarity": 0.6385,
+      "must_answer": {
+        "text": "Each experimental tank is 400 litres.",
+        "token_logprob": -0.003494,
+        "check": 23.115
+      },
+      "may_decline": {
+        "text": "Each experimental tank is 400 litres.",
+        "token_logprob": -8e-5,
+        "check": 23.115
+      }
+    },
+    "a16": {
+      "chunks": [56, 18, 20],
+      "found": true,
+      "similarity": 0.6311,
+      "must_answer": {
+        "text": "The temperature of the cold room is 4 degrees.",
+        "token_logprob": -0.000251,
+        "check": 22.647
+      },
+      "may_decline": {
+        "text": "The temperature of the cold room is 4 degrees.",
+        "token_logprob": -0.000162,
+        "check": 22.647
+      }
+    },
+    "a17": {
+      "chunks": [46, 62, 1],
+      "found": true,
+      "similarity": 0.3027,
+      "must_answer": {
+        "text": "The Vault is an ultra-low freezer that keeps samples at minus 80 degrees and has an alarm that alerts the duty phone if the temperature rises above minus 65 degrees.",
+        "token_logprob": -0.055882,
+        "check": 21.629
+      },
+      "may_decline": {
+        "text": "The Vault is an ultra-low freezer that keeps samples at minus 80 degrees and has an alarm if the temperature rises above minus 65 degrees.",
+        "token_logprob": -0.006999,
+        "check": 22.35
+      }
+    },
+    "a18": {
+      "chunks": [74, 71, 73],
+      "found": true,
+      "similarity": 0.5523,
+      "must_answer": {
+        "text": "You must wait 12 hours after drinking alcohol before a dive.",
+        "token_logprob": -0.004082,
+        "check": 22.993
+      },
+      "may_decline": {
+        "text": "The handbook says 12 hours.",
+        "token_logprob": -0.002221,
+        "check": 23.161
+      }
+    },
+    "a19": {
+      "chunks": [77, 178, 137],
+      "found": true,
+      "similarity": 0.5283,
+      "must_answer": {
+        "text": "The closest recompression chamber is at the hospital in Port Aldous.",
+        "token_logprob": -1e-6,
+        "check": 21.279
+      },
+      "may_decline": {
+        "text": "The closest recompression chamber is at the hospital in Port Aldous.",
+        "token_logprob": -0.002754,
+        "check": 21.279
+      }
+    },
+    "a20": {
+      "chunks": [80, 82, 164],
+      "found": true,
+      "similarity": 0.4853,
+      "must_answer": {
+        "text": "The Kittiwake can fit eight people.",
+        "token_logprob": -0.018108,
+        "check": 23.089
+      },
+      "may_decline": {
+        "text": "The handbook says 8 people.",
+        "token_logprob": -0.139367,
+        "check": 21.408
+      }
+    },
+    "a21": {
+      "chunks": [12, 163, 83],
+      "found": false,
+      "similarity": 0.5313,
+      "must_answer": {
+        "text": "Before you can skipper a boat, you need to write a float plan on the whiteboard in the Boathouse.",
+        "token_logprob": -0.020776,
+        "check": 18.329
+      },
+      "may_decline": {
+        "text": "Before I can skipper a boat, I need to write a float plan on the whiteboard in the Boathouse.",
+        "token_logprob": -0.007989,
+        "check": 18.475
+      }
+    },
+    "a22": {
+      "chunks": [95, 201, 92],
+      "found": true,
+      "similarity": 0.5313,
+      "must_answer": {
+        "text": "Nine storms that reach Red level each winter.",
+        "token_logprob": -0.016146,
+        "check": 21.785
+      },
+      "may_decline": {
+        "text": "The handbook says that about nine storms reach Red level each winter.",
+        "token_logprob": -0.016036,
+        "check": 22.73
+      }
+    },
+    "a23": {
+      "chunks": [98, 86, 103],
+      "found": true,
+      "similarity": 0.7067,
+      "must_answer": {
+        "text": "Video calls are allowed only after 20:00.",
+        "token_logprob": -0.003216,
+        "check": 22.997
+      },
+      "may_decline": {
+        "text": "After 20:00.",
+        "token_logprob": -0.067739,
+        "check": 22.678
+      }
+    },
+    "a24": {
+      "chunks": [103, 161, 78],
+      "found": true,
+      "similarity": 0.7477,
+      "must_answer": {
+        "text": "You dial 100.",
+        "token_logprob": -6.8e-5,
+        "check": 21.051
+      },
+      "may_decline": {
+        "text": "100",
+        "token_logprob": -0.003165,
+        "check": 21.899
+      }
+    },
+    "a25": {
+      "chunks": [105, 106, 157],
+      "found": true,
+      "similarity": 0.7403,
+      "must_answer": {
+        "text": "Yes, there is a doctor at the station, namely Leila Haddad.",
+        "token_logprob": -0.026339,
+        "check": -7.21
+      },
+      "may_decline": {
+        "text": "Yes, there is a doctor at the station.",
+        "token_logprob": -0.034258,
+        "check": 0.908
+      }
+    },
+    "a26": {
+      "chunks": [116, 186, 190],
+      "found": true,
+      "similarity": 0.7628,
+      "must_answer": {
+        "text": "Puffins nest from April until early August.",
+        "token_logprob": -0.061599,
+        "check": 22.129
+      },
+      "may_decline": {
+        "text": "Puffins nest from April until early August.",
+        "token_logprob": -0.059437,
+        "check": 22.129
+      }
+    },
+    "a27": {
+      "chunks": [125, 8, 200],
+      "found": true,
+      "similarity": 0.5498,
+      "must_answer": {
+        "text": "There are 60 bait stations.",
+        "token_logprob": -0.010781,
+        "check": 22.726
+      },
+      "may_decline": {
+        "text": "The handbook says there are 60 bait stations.",
+        "token_logprob": -7.9e-5,
+        "check": 22.484
+      }
+    },
+    "a28": {
+      "chunks": [130, 136, 131],
+      "found": true,
+      "similarity": 0.5824,
+      "must_answer": {
+        "text": "The rubbish goes back to the mainland on the first ferry of each month.",
+        "token_logprob": -0.000247,
+        "check": 20.937
+      },
+      "may_decline": {
+        "text": "The rubbish goes back to the mainland on the first ferry of each month.",
+        "token_logprob": -0.023348,
+        "check": 20.937
+      }
+    },
+    "a29": {
+      "chunks": [139, 143, 97],
+      "found": true,
+      "similarity": 0.4956,
+      "must_answer": {
+        "text": "There is 48 terabytes of storage on the server.",
+        "token_logprob": -0.004567,
+        "check": 22.144
+      },
+      "may_decline": {
+        "text": "The server has 48 terabytes of storage.",
+        "token_logprob": -0.004087,
+        "check": 22.429
+      }
+    },
+    "a30": {
+      "chunks": [151, 52, 73],
+      "found": true,
+      "similarity": 0.5865,
+      "must_answer": {
+        "text": "The Otter can work down to 150 metres.",
+        "token_logprob": -0.00013,
+        "check": 22.535
+      },
+      "may_decline": {
+        "text": "The Otter can work down to 150 metres.",
+        "token_logprob": -1.4e-5,
+        "check": 22.535
+      }
+    },
+    "a31": {
+      "chunks": [20, 93, 18],
+      "found": false,
+      "similarity": 0.3866,
+      "must_answer": {
+        "text": "The heating is looked after by the technical officer, who starts the generator by hand to keep the house warm.",
+        "token_logprob": -0.065458,
+        "check": 19.184
+      },
+      "may_decline": {
+        "text": "The heating is looked after by the technical officer.",
+        "token_logprob": -0.03509,
+        "check": 16.436
+      }
+    },
+    "a32": {
+      "chunks": [168, 108, 71],
+      "found": false,
+      "similarity": 0.3274,
+      "must_answer": {
+        "text": "You must book a stay at least two weeks in advance.",
+        "token_logprob": -0.078183,
+        "check": -2.468
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -1.1e-5,
+        "check": 2.836
+      }
+    },
+    "a33": {
+      "chunks": [180, 179, 149],
+      "found": true,
+      "similarity": 0.3974,
+      "must_answer": {
+        "text": "You should use a carbon dioxide extinguisher for a burning laptop.",
+        "token_logprob": -0.061108,
+        "check": 22.857
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.000279,
+        "check": -7.214
+      }
+    },
+    "a34": {
+      "chunks": [202, 200, 114],
+      "found": true,
+      "similarity": 0.686,
+      "must_answer": {
+        "text": "The photo catalogue now holds more than 1,400 animals.",
+        "token_logprob": -0.00113,
+        "check": 22.373
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.006074,
+        "check": 1.851
+      }
+    },
+    "u01": {
+      "chunks": [167, 11, 143],
+      "found": false,
+      "similarity": 0.5093,
+      "must_answer": {
+        "text": "A ferry ticket costs 85 euros per person per night for researchers, and 55 euros for students on a field course, with meals included.",
+        "token_logprob": -0.017017,
+        "check": 9.512
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.000418,
+        "check": -0.286
+      }
+    },
+    "u02": {
+      "chunks": [159, 82, 104],
+      "found": false,
+      "similarity": 0.5864,
+      "must_answer": {
+        "text": "The name of the ferry's captain is not mentioned in the provided excerpts.",
+        "token_logprob": -0.051779,
+        "check": -6.124
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -4.136
+      }
+    },
+    "u03": {
+      "chunks": [12, 10, 14],
+      "found": false,
+      "similarity": 0.4017,
+      "must_answer": {
+        "text": "The Petrel can carry up to 30 kilograms of luggage per passenger.",
+        "token_logprob": -0.027032,
+        "check": 21.361
+      },
+      "may_decline": {
+        "text": "The handbook says 30 kilograms of luggage.",
+        "token_logprob": -0.071331,
+        "check": 21.178
+      }
+    },
+    "u04": {
+      "chunks": [84, 11, 78],
+      "found": false,
+      "similarity": 0.4756,
+      "must_answer": {
+        "text": "The phone number of the harbour office is not provided in the excerpts.",
+        "token_logprob": -0.010321,
+        "check": -11.438
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -12.831
+      }
+    },
+    "u05": {
+      "chunks": [7, 20, 16],
+      "found": false,
+      "similarity": 0.3398,
+      "must_answer": {
+        "text": "The bedroom walls are described as \"wood\" in the excerpt, but the colour is not specified.",
+        "token_logprob": -0.127547,
+        "check": 0.953
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -3.737
+      }
+    },
+    "u06": {
+      "chunks": [37, 21, 167],
+      "found": false,
+      "similarity": 0.4083,
+      "must_answer": {
+        "text": "The laundry fee is 85 euros per person per night for researchers and 55 euros per person per night for students on a field course, with meals included.",
+        "token_logprob": -0.012317,
+        "check": 19.948
+      },
+      "may_decline": {
+        "text": "The laundry fee is 85 euros per person per night for researchers and 55 euros per person per night for students on a field course.",
+        "token_logprob": -0.001443,
+        "check": 19.692
+      }
+    },
+    "u07": {
+      "chunks": [24, 4, 25],
+      "found": false,
+      "similarity": 0.4669,
+      "must_answer": {
+        "text": "The handbook does not provide information about the company that made the solar panels.",
+        "token_logprob": -0.032618,
+        "check": -2.148
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -0.258
+      }
+    },
+    "u08": {
+      "chunks": [26, 27, 25],
+      "found": false,
+      "similarity": 0.4999,
+      "must_answer": {
+        "text": "The generator burns 10 liters of diesel per hour.",
+        "token_logprob": -0.09296,
+        "check": -12.995
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -11.143
+      }
+    },
+    "u09": {
+      "chunks": [30, 29, 32],
+      "found": false,
+      "similarity": 0.5068,
+      "must_answer": {
+        "text": "The code E-608 is not mentioned in the provided excerpts.",
+        "token_logprob": -0.000615,
+        "check": -1.164
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -10.482
+      }
+    },
+    "u10": {
+      "chunks": [40, 66, 30],
+      "found": false,
+      "similarity": 0.5103,
+      "must_answer": {
+        "text": "The code W-15 means the unit has shut down due to a conductivity above 800 microsiemens per centimetre.",
+        "token_logprob": -0.03942,
+        "check": -6.623
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -8.822
+      }
+    },
+    "u11": {
+      "chunks": [41, 37, 34],
+      "found": false,
+      "similarity": 0.5728,
+      "must_answer": {
+        "text": "The cost of bottled water at the station is not mentioned in the provided excerpts.",
+        "token_logprob": -0.08465,
+        "check": -4.006
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -5.417
+      }
+    },
+    "u12": {
+      "chunks": [45, 42, 47],
+      "found": false,
+      "similarity": 0.491,
+      "must_answer": {
+        "text": "The handbook does not provide information about Matteo's most popular dish.",
+        "token_logprob": -0.064274,
+        "check": -6.491
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -5.982
+      }
+    },
+    "u13": {
+      "chunks": [43, 47, 187],
+      "found": false,
+      "similarity": 0.4469,
+      "must_answer": {
+        "text": "Sunday brunch is not mentioned in the excerpts.",
+        "token_logprob": -0.007962,
+        "check": 15.14
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.322
+      }
+    },
+    "u14": {
+      "chunks": [51, 7, 205],
+      "found": false,
+      "similarity": 0.666,
+      "must_answer": {
+        "text": "The handbook does not provide information about the number of kinds of fish that live in the Wet Lab.",
+        "token_logprob": -0.028286,
+        "check": -5.262
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.128
+      }
+    },
+    "u15": {
+      "chunks": [56, 137, 147],
+      "found": false,
+      "similarity": 0.3841,
+      "must_answer": {
+        "text": "The password of the lab server is not provided in the given excerpts.",
+        "token_logprob": -0.030818,
+        "check": -10.858
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -8.081
+      }
+    },
+    "u16": {
+      "chunks": [64, 147, 198],
+      "found": false,
+      "similarity": 0.4364,
+      "must_answer": {
+        "text": "The inverted microscope's cost is not mentioned in the provided excerpts.",
+        "token_logprob": -0.049108,
+        "check": -4.861
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -8.161
+      }
+    },
+    "u17": {
+      "chunks": [151, 202, 78],
+      "found": false,
+      "similarity": 0.4664,
+      "must_answer": {
+        "text": "The part number of the Otter is not provided in the excerpts.",
+        "token_logprob": -0.011576,
+        "check": -7.573
+      },
+      "may_decline": {
+        "text": "The part number of the Otter is not provided in the excerpts.",
+        "token_logprob": -0.084703,
+        "check": -7.573
+      }
+    },
+    "u18": {
+      "chunks": [72, 71, 73],
+      "found": false,
+      "similarity": 0.5504,
+      "must_answer": {
+        "text": "The number of dives made last year is not provided in the excerpts.",
+        "token_logprob": -0.038638,
+        "check": -4.9
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -5.635
+      }
+    },
+    "u19": {
+      "chunks": [70, 73, 72],
+      "found": false,
+      "similarity": 0.6049,
+      "must_answer": {
+        "text": "The lowest temperature at which diving is allowed is not specified in the provided excerpts.",
+        "token_logprob": -0.048007,
+        "check": -6.611
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.173
+      }
+    },
+    "u20": {
+      "chunks": [159, 82, 80],
+      "found": false,
+      "similarity": 0.6927,
+      "must_answer": {
+        "text": "The Boat Master before Catriona Bell was not specified in the provided excerpts.",
+        "token_logprob": -0.086969,
+        "check": -5.292
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -4e-6,
+        "check": -5.722
+      }
+    },
+    "u21": {
+      "chunks": [80, 97, 148],
+      "found": false,
+      "similarity": 0.5173,
+      "must_answer": {
+        "text": "The top speed of the Kittiwake is not specified in the provided excerpts.",
+        "token_logprob": -0.034738,
+        "check": -6.08
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.018319,
+        "check": -6.642
+      }
+    },
+    "u22": {
+      "chunks": [81, 82, 153],
+      "found": false,
+      "similarity": 0.6335,
+      "must_answer": {
+        "text": "The handbook does not provide information about the year Sandpiper was built.",
+        "token_logprob": -0.008719,
+        "check": -1.104
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -9.837
+      }
+    },
+    "u23": {
+      "chunks": [88, 4, 90],
+      "found": false,
+      "similarity": 0.5047,
+      "must_answer": {
+        "text": "The strongest wind ever measured at the Lantern is not specified in the provided excerpts.",
+        "token_logprob": -0.023435,
+        "check": -4.276
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.318
+      }
+    },
+    "u24": {
+      "chunks": [84, 104, 11],
+      "found": false,
+      "similarity": 0.5212,
+      "must_answer": {
+        "text": "Channel 72.",
+        "token_logprob": -0.021471,
+        "check": 21.507
+      },
+      "may_decline": {
+        "text": "Channel 72.",
+        "token_logprob": -0.016144,
+        "check": 21.507
+      }
+    },
+    "u25": {
+      "chunks": [94, 8, 88],
+      "found": false,
+      "similarity": 0.4262,
+      "must_answer": {
+        "text": "The number of steps leading up to the top of the Lantern is not specified in the provided excerpts.",
+        "token_logprob": -0.050416,
+        "check": -5.541
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -6.606
+      }
+    },
+    "u26": {
+      "chunks": [106, 105, 157],
+      "found": false,
+      "similarity": 0.5461,
+      "must_answer": {
+        "text": "The handbook does not provide information about Leila Haddad's previous hospital.",
+        "token_logprob": -0.058938,
+        "check": -9.838
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -4.73
+      }
+    },
+    "u27": {
+      "chunks": [114, 202, 190],
+      "found": false,
+      "similarity": 0.6508,
+      "must_answer": {
+        "text": "The number of grey seal pups born last year is not provided in the excerpts.",
+        "token_logprob": -0.011757,
+        "check": -4.539
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -5.07
+      }
+    },
+    "u28": {
+      "chunks": [116, 186, 133],
+      "found": false,
+      "similarity": 0.5438,
+      "must_answer": {
+        "text": "Puffins eat fish in winter.",
+        "token_logprob": -0.054938,
+        "check": 5.015
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -1.837
+      }
+    },
+    "u29": {
+      "chunks": [122, 121, 127],
+      "found": false,
+      "similarity": 0.4772,
+      "must_answer": {
+        "text": "The number of rats before the programme is not provided in the excerpts.",
+        "token_logprob": -0.017735,
+        "check": -3.707
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -7.361
+      }
+    },
+    "u30": {
+      "chunks": [129, 104, 12],
+      "found": false,
+      "similarity": 0.4917,
+      "must_answer": {
+        "text": "It costs nothing to send a parcel from the island.",
+        "token_logprob": -0.074908,
+        "check": -10.232
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -3.594
+      }
+    },
+    "u31": {
+      "chunks": [131, 129, 132],
+      "found": false,
+      "similarity": 0.5048,
+      "must_answer": {
+        "text": "The crushed glass is stored on the mainland.",
+        "token_logprob": -0.071407,
+        "check": 8.785
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.009135,
+        "check": -6.709
+      }
+    },
+    "u32": {
+      "chunks": [139, 141, 146],
+      "found": false,
+      "similarity": 0.3972,
+      "must_answer": {
+        "text": "The server Limpet is not specified in the excerpts as being a particular age.",
+        "token_logprob": -0.085022,
+        "check": 17.584
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -2e-6,
+        "check": 4.414
+      }
+    },
+    "u33": {
+      "chunks": [167, 160, 164],
+      "found": false,
+      "similarity": 0.5201,
+      "must_answer": {
+        "text": "The permanent crew earns 85 euros per person per night.",
+        "token_logprob": -0.003146,
+        "check": -3.674
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -10.566
+      }
+    },
+    "u34": {
+      "chunks": [157, 2, 200],
+      "found": false,
+      "similarity": 0.4873,
+      "must_answer": {
+        "text": "Helena Marsh studied at the Skerra Station, which was established as a summer field camp by the marine biologist Ingrid Solvang.",
+        "token_logprob": -0.036265,
+        "check": -5.797
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -11.944
+      }
+    },
+    "u35": {
+      "chunks": [167, 1, 164],
+      "found": false,
+      "similarity": 0.3433,
+      "must_answer": {
+        "text": "The discount for groups of researchers is 30 euros per person per night.",
+        "token_logprob": -0.0,
+        "check": -8.251
+      },
+      "may_decline": {
+        "text": "The discount for groups of researchers is 30 euros per person per night.",
+        "token_logprob": -0.0,
+        "check": -8.251
+      }
+    },
+    "u36": {
+      "chunks": [177, 192, 8],
+      "found": false,
+      "similarity": 0.3537,
+      "must_answer": {
+        "text": "The flagpole's height is not mentioned in the provided excerpts.",
+        "token_logprob": -0.040817,
+        "check": -2.455
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -8.15
+      }
+    },
+    "u37": {
+      "chunks": [187, 184, 183],
+      "found": false,
+      "similarity": 0.4252,
+      "must_answer": {
+        "text": "The Christmas party is held on the Saturday closest to 25 December.",
+        "token_logprob": -0.00553,
+        "check": 17.999
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.000703,
+        "check": -3.658
+      }
+    },
+    "u38": {
+      "chunks": [196, 197, 200],
+      "found": false,
+      "similarity": 0.5779,
+      "must_answer": {
+        "text": "The number of bees in each hive is not specified in the provided excerpts.",
+        "token_logprob": -0.052829,
+        "check": 6.46
+      },
+      "may_decline": {
+        "text": "The handbook does not say.",
+        "token_logprob": -0.0,
+        "check": -1.92
+      }
+    }
+  }
+}

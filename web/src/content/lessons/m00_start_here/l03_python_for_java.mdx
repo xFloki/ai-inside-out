@@ -271,7 +271,7 @@ Your guesses have shape `(3, 1)` and the answers `(3,)`. Subtract them and both 
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Forgetting zero_grad">
-`backward()` adds to `.grad`, it does not replace it. Call it twice on the model above without clearing and the slope reads −48 instead of −24. Every training loop clears it once per step.
+`backward()` adds to `.grad`, it does not replace it. Compute the loss and go backward twice, with no step or clearing in between, and the slope reads −48 instead of −24. (Twice on the same `loss` is an error: the record is thrown away after the first.) Every training loop clears it once per step.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two bars: minus 24 after one backward, and twice as long, minus 48, after the second">

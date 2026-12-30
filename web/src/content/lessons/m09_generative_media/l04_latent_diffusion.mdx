@@ -18,6 +18,7 @@ import {
   Formula,
   KeyIdea,
   LessonLink,
+  Optional,
   Pipeline,
   Recap,
   Sketch,
@@ -133,11 +134,11 @@ $$
 \end{aligned}
 $$
 
-Sampling moves against the noise, so the code now moves right, to where the 3s are.
+Sampling moves against the noise, so the code now moves right and down, to where the 3s are.
 
 ### What the scale costs
 
-We asked the diffusion model for each digit 200 times at every scale, with 20 steps. A code counts as a hit if most of its 15 nearest real codes carry the requested label. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
+We asked the diffusion model for each digit 200 times at every scale, with 20 steps. A code counts as a hit if the requested label is the most common one among its 15 nearest real codes. The spread is the standard deviation of the codes, and for real digits of one class it is 0.54.
 
 | Guidance $w$ | Hits | Spread |
 | ------------ | ---- | ------ |
@@ -147,17 +148,17 @@ We asked the diffusion model for each digit 200 times at every scale, with 20 st
 | 4            | 92%  | 0.27   |
 | 8            | 80%  | 0.29   |
 
-Real digits pass this test only 80% of the time, because the classes overlap in two dimensions. So at 1 the model behaves almost like the data. At 2 it is more obedient than real digits are, and less varied. At 8, most 2s overshoot their region, and most 9s crowd into the part they share with the 4s, where the 4s win the vote. With 50 steps the 2s recover, and hits are back at 94%. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
+Real digits pass only 80% of the time: the classes overlap in two dimensions. So at 1 the model behaves almost like the data. At 2 it is more obedient than real digits are, and less varied. At 8, most 2s overshoot their region, and most 9s crowd into the part they share with the 4s, where the 4s win the vote. With 50 steps the 2s recover, and hits are back at 94%, though the 9s stay at about half. Real generators show the same trade: strong guidance gives obedient pictures that look alike.
 
 ### A straighter road: flow matching
 
-Diffusion sampling follows curved paths, which need many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line, its **velocity**:
+Diffusion sampling needs many small steps. **Flow matching** trains the same network on a simpler task. Draw a straight line from a data point $\mathbf{x}_0$ to a noise point $\boldsymbol{\varepsilon}$, pick a random place on it, and predict the direction of the line, its **velocity**:
 
 $$
 \mathbf{x}_t = (1 - t)\, \mathbf{x}_0 + t\, \boldsymbol{\varepsilon}, \qquad \mathbf{v} = \boldsymbol{\varepsilon} - \mathbf{x}_0
 $$
 
-Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predicted $\mathbf{v}$. The paths are not perfectly straight, because many lines cross at every place and the network predicts their average. They are straight enough to pay off when steps are few. The table shows the average distance from each generated code to the nearest real code of its class, and back, at $w = 1$:
+Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predicted $\mathbf{v}$. The paths are not perfectly straight, because many lines cross at every place and the network predicts their average. The table shows the average distance from each generated code to the nearest real code of its class, and back, at $w = 1$:
 
 | Sampling steps | Diffusion | Flow matching |
 | -------------- | --------- | ------------- |
@@ -167,7 +168,14 @@ Here $t$ runs from 0 to 1. To sample, start at noise and walk against the predic
 | 8              | 0.079     | 0.072         |
 | 20             | 0.073     | 0.073         |
 
-With 2 and 4, flow matching wins clearly: its paths are straighter, and its steps are spread more evenly between noise and data. At 1 step diffusion fails badly, because its first stride divides by the tiny signal factor of the last step. That multiplies every error in the prediction by about 180. Try 2 steps in the first piece with both models.
+With 2 and 4, flow matching wins clearly, and at 1 step diffusion fails badly. Try 2 steps in the first piece with both models.
+
+<Optional title="Why few steps favor flow matching here">
+It is not that its paths are straighter. Traced with 50 steps, both samplers bend about as much in this miniature (a straightness of 0.89 against 0.90). It is where the steps fall. With 2 steps, flow's middle step has as much noise as signal, while diffusion's (step 100) still has 3.5 times more noise than signal.
+
+One step is worse still for diffusion: it jumps from step 200 straight to clean data, dividing by the signal factor at step 200 (0.0055). That multiplies every error in the prediction by about 180, and no later step is left to correct it.
+
+</Optional>
 
 ### From this miniature to a real one
 
@@ -205,7 +213,7 @@ Training is one loop for both models. Only the batch differs: diffusion predicts
   region="train"
 />
 
-Both samplers call the guidance function at every step. The diffusion sampler here is DDIM, which adds no fresh noise, so the same starting noise always gives the same image:
+Both samplers call the guidance function at every step. The diffusion sampler here is DDIM. It estimates the clean point, then adds back the predicted noise at the next level, so unlike the last lesson's sampler it needs no fresh noise. The same starting noise always gives the same image:
 
 <CodeFromRepo
   file="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
@@ -400,7 +408,7 @@ Diffusion expects data with a spread of about 1. Our VAE’s codes already have 
 <Exercise title="Write a negative prompt" difficulty="stretch">
   Image tools let you say what you do not want. The trick: start guidance from the prediction for the
   unwanted thing instead of from "no label". Wrap `predict` to do this, ask for a 9 and steer away
-  from 5, then from 3. Count how many codes land among the 9s. Does it always help?
+  from 5 at guidance scale 1.5, then from 3 at scale 3. Count how many codes land among the 9s. Does it always help?
 
 <Fragment slot="hint">
   `guided` asks `predict` for the label `NO_LABEL`. Your wrapper can answer that call with the
@@ -443,7 +451,7 @@ Diffusion expects data with a spread of about 1. Our VAE’s codes already have 
 
     At scale 1.5, steering away from 5 helps a little: hits go from 81.6% to 83.0%, and the codes
     that land among the 5s drop from 10.8% to 7.0%. Steering away from 3 at scale 3 does harm: hits
-    fall from 100% to 29.8%, although no code was landing among the 3s in the first place. A
+    fall from 100% to 29.8%, although at that scale no code was landing among the 3s in the first place. (At 1.5 it harms too: 81.6% to 67.8%.) A
     negative prompt pushes away from something with the full scale, whether or not it was a
     problem. Use one only for things that do show up.
 

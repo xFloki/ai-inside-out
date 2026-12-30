@@ -196,8 +196,8 @@ def main() -> None:
     print(f"{len(VOCAB)} words, {n:,} parameters")
     s = write(policy, CUSTOMERS * 500, seed_everything(1))
     print(f"good replies before any reward: {good_share(s.replies):.1%}")
-    for item, words, _ in s.replies[:8]:
-        mark = "good" if is_good_reply(words, True, item) else "    "
+    for item, words, done in s.replies[:8]:
+        mark = "good" if is_good_reply(words, done, item) else "    "
         print(f"  {mark}  {item:7s} {' '.join(words)}")
 
 

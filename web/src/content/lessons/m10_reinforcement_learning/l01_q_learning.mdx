@@ -102,7 +102,7 @@ The dungeon has 40 cells. The small chest pays 1, the big one 10, lava pays −5
 <WalkStep title="A table holds one expectation per choice">
 $Q(s, a)$ is the reward the agent expects if it does $a$ in $s$ and plays well from then on. The table has 40 rows and 4 columns, 160 numbers, all zero before the first game.
 
-Later rewards count for less. A reward that comes $k$ moves after this one is multiplied by $\gamma^k$, where the **discount** $\gamma$ (gamma) is the agent's patience. With $\gamma = 0.9$, the big chest, nine moves from the start, is worth $10 \cdot 0.9^8 = 4.30$ there. The small one, five moves away, is worth $0.9^4 = 0.66$.
+Later rewards count for less. A reward that comes $k$ moves after this one is multiplied by $\gamma^k$, where the **discount** $\gamma$ (gamma) is the agent's patience. With $\gamma = 0.9$, the big chest, nine moves from the start, is worth $10 \cdot 0.9^8 = 4.30$ there: its reward comes with the ninth move, eight moves after the first. The small one, five moves away, is worth $0.9^4 = 0.66$.
 
 <Fragment slot="visual">
   <Formula
@@ -226,7 +226,7 @@ The training loop plays, corrects and repeats. Write its key line first.
   explain="The reward is certain and the future is the table's own estimate, discounted by gamma."
 />
 
-Here is the whole loop. Look at `explore`: it is the fading $\varepsilon$.
+Here is the whole loop; the code calls a game an episode. Look at `explore`: it is the fading $\varepsilon$.
 
 <CodeFromRepo
   file="lessons/m10_reinforcement_learning/l01_q_learning/q_learning.py"
@@ -239,7 +239,7 @@ A table works for 40 cells. A video game screen has more possible states than an
 
 <Tabs label="The update in PyTorch">
 <Tab label="The training step">
-The error becomes a squared loss, and PyTorch finds the gradient. With a table inside, this step gives exactly the numbers of `q_update`; a test in the repository checks it.
+The error becomes a squared loss, and PyTorch finds the gradient. With a table inside and plain SGD at learning rate $\alpha$, this step gives exactly the numbers of `q_update`; a test in the repository checks it.
 
 <CodeFromRepo
   file="lessons/m10_reinforcement_learning/l01_q_learning/with_pytorch.py"

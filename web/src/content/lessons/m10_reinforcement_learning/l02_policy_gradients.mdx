@@ -67,9 +67,9 @@ Q-learning, in the <LessonLink id="m10_reinforcement_learning/l01_q_learning">pr
 <Spread>
 Take the smallest policy there is: one number $z$ and two buttons. The probability of pressing right is $\sigma(z)$, the sigmoid from the <LessonLink id="m02_neural_networks/l01_neuron">neuron lesson</LessonLink>. With $z = 0$ it is 50%.
 
-**Press right.** It pays 3. The update makes "right" more likely, in proportion to the pay. With a learning rate of 0.5, $z$ moves by $0.5 \cdot 3 \cdot (1 - 0.5) = 0.75$, and $\sigma(0.75)$ is 67.9%.
+**Press right.** It pays 3. The update makes "right" more likely, in proportion to the pay. With a learning rate of 0.5, $z$ moves by $0.5 \cdot 3 \cdot (1 - 0.5) = 0.75$, and $\sigma(0.75)$ is 67.9%. The factor $(1 - 0.5)$ is the room "right" still has to grow: 1 for pressed, minus its probability.
 
-**Start again and press left.** It pays 1, which is the worse button. But 1 is still more than 0, so "left" also becomes more likely: 56.2%.
+**Start again and press left.** It pays 1, which is the worse button. But 1 is still more than 0, so "left" also becomes more likely: $z$ moves by $0.5 \cdot 1 \cdot (0 - 0.5) = -0.25$, and left gets $\sigma(0.25)$ = 56.2%.
 
 That is silly, and it is how the simplest version works. It gets there in the end, because right is rewarded three times as hard. The cure is to subtract what you usually get, 2 here. Then left counts as −1, and pressing it makes it less likely.
 
@@ -206,7 +206,7 @@ For one trained agent the weight of the angle is 26.3 and that of the angular sp
 
 ### With real libraries
 
-An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want. In PyTorch, `Categorical` applies <Term id="softmax">softmax</Term> to turn logits into probabilities, and `log_prob` gives the log of the probability of each action you took.
+An optimizer goes downhill on a loss, so you write a loss whose gradient is the one you want. In PyTorch, `Categorical` applies <Term id="softmax">softmax</Term> to turn logits into probabilities, and `log_prob` gives the log of the probability of each action you took. Give it two logits, 0 for left and $\theta \cdot s$ for right: softmax over them is exactly our sigmoid.
 
 <FillCode
   client:visible
@@ -255,12 +255,12 @@ That last step is not a joke. When a language model is trained with a <LessonLin
 The loss of the PyTorch version is a trick to get the gradient. With plain REINFORCE it often goes up because the agent improves: longer games add more terms to the sum. Plot the reward instead.
 
 <Fragment slot="visual">
-<Sketch viewBox="0 0 320 130" alt="Reward rises steadily while the loss wanders up and down">
+<Sketch viewBox="0 0 320 130" alt="Reward rises steadily, and the noisy loss climbs too">
   <path class="hair" d="M20 112H300" />
   <path class="s-prob" data-draw="stroke" pathLength="1" d="M20 102C90 100 130 40 300 26" />
-  <path class="s-grad thin" d="M20 70l24-18 22 34 26-44 24 40 26-22 24 30 28-46 26 36 26-16 28 22" />
+  <path class="s-grad thin" d="M20 100l24-12 22 14 26-22 24 10 26-18 24 8 28-20 26 6 26-14 28 4 26-10" />
   <text x="236" y="20">reward</text>
-  <text x="26" y="42">"loss"</text>
+  <text x="250" y="76">"loss"</text>
 </Sketch>
 </Fragment>
 </Tile>

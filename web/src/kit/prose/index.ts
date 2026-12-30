@@ -15,6 +15,7 @@ export { default as Callout } from './Callout.astro';
 export { default as Term } from './Term.astro';
 export { default as Figure } from './Figure.astro';
 export { default as Exercise } from './Exercise.astro';
+export { default as Optional } from './Optional.astro';
 export { default as LessonLink } from './LessonLink.astro';
 export { default as CodeFromRepo } from './CodeFromRepo.astro';
 

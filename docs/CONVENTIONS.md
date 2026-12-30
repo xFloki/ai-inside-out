@@ -165,6 +165,14 @@ doctor checks the headings):
    `Quiz` and `Exercise` complete the set.
 8. **Go deeper**: verified papers and resources.
 
+**Optional topics.** Something that is nice to know but that no later lesson, quiz or exercise needs
+goes in an `Optional` section beside the idea it belongs to: folded, at most two a page and 300 words
+each, not counted in the page's words. A topic too big for that, and worth it, is an optional lesson at
+the end of its module: `"optional": true` in `curriculum.json` and its id in `OPTIONAL` in
+`web/src/data/curriculum.ts`. If you are not sure that something is needed, it is optional.
+The site labels it "Nice to know". "Next" passes it by, the module test, the counts and the times
+leave it out, and it needs no `questions.ts`. No main lesson and no route may depend on it.
+
 **Not a wall of text.** The page follows [PATTERNS.md](PATTERNS.md): the idea sentence in a
 `KeyIdea`, the steps of a mechanism in a `Walkthrough`, the main formula in a `Formula`, pitfalls in
 `Tiles`. **Any process with more than two steps gets a diagram** (`Pipeline` on the page,

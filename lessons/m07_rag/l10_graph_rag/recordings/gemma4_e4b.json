@@ -1,0 +1,1363 @@
+{
+  "model": "gemma-4-E4B-it-Q4_K_M",
+  "replies": {
+    "03853dc74a6788bf": {
+      "prompt_end": "Each room has a heat pump radiator, which the system turns down to 18 degrees at night to save electricity.\nNext search:",
+      "reply": "ultra-low freezer alarm temperature",
+      "input_tokens": 346,
+      "output_tokens": 7,
+      "seconds": 2.8
+    },
+    "03fcfadf1e9bcb78": {
+      "prompt_end": "mall welder. The welder and the drying oven count as heavy loads, so check the power dashboard before using them.\nFacts:",
+      "reply": "workshop | is behind | Boathouse\nworkshop | has | hand tools\nworkshop | has | drill press\nworkshop | has | small welder\nsmall welder | counts as | heavy loads\ndrying oven | counts as | heavy loads\npower dashboard | must be checked before using | small welder\npower dashboard | must be checked before using | drying oven",
+      "input_tokens": 275,
+      "output_tokens": 72,
+      "seconds": 13.0
+    },
+    "04890349a89b9bb0": {
+      "prompt_end": " to be disconnected. Nobody goes to the Lantern, the pier or the labs until the duty officer gives the all clear.\nFacts:",
+      "reply": "Red warning | is declared when | gusts above 60 knots are forecast\nEveryone | stays inside | Main House\nstorm shutters on the seaward windows | are closed | Main House\ntechnical officer | starts | generator by hand\ngenerator | is | warm\nsolar array | has to be disconnected | generator\nNobody | goes to | Lantern\nNobody | goes to | pier\nNobody | goes to | labs\nduty officer | gives | all clear",
+      "input_tokens": 315,
+      "output_tokens": 92,
+      "seconds": 16.8
+    },
+    "05e258137ec0288c": {
+      "prompt_end": "e Dive Locker stand next to the pier. The Lantern is a ten-minute walk up the hill. The station sleeps 24 people.\nFacts:",
+      "reply": "six buildings | is a count of | buildings\nMain House | holds | bedrooms\nMain House | holds | kitchen\nMain House | holds | common room\nWet Lab | has | seawater tanks\nDry Lab | has | microscopes\nDry Lab | has | freezers\nDry Lab | has | server room\nBoathouse | stands next to | pier\nDive Locker | stands next to | pier\nLantern | is a | ten-minute walk\nLantern | is up | hill\nSkerra Station | sleeps | 24 people",
+      "input_tokens": 317,
+      "output_tokens": 112,
+      "seconds": 21.8
+    },
+    "06fe0fbc22a201e9": {
+      "prompt_end": "he roll from the arrivals board. In a Red storm warning the muster point moves indoors, to the common room.\nNext search:",
+      "reply": "duty officer phone number",
+      "input_tokens": 350,
+      "output_tokens": 5,
+      "seconds": 3.8
+    },
+    "087e89a25d69e945": {
+      "prompt_end": ". Take off wet clothes, wrap the person in blankets, give warm sweet drinks, and do not put them in a hot shower.\nFacts:",
+      "reply": "Anyone who has fallen into the sea | is treated for | hypothermia\nAnyone who has fallen into the sea | is treated for | hypothermia\nAnyone who has fallen into the sea | condition | feels fine",
+      "input_tokens": 287,
+      "output_tokens": 45,
+      "seconds": 9.5
+    },
+    "08d24e2e1f008e0a": {
+      "prompt_end": "crew. In January and February the station runs with a crew of six, and visiting teams are limited to four people.\nFacts:",
+      "reply": "winter crew | runs at | station\nstation | runs with | crew of six\nJanuary | is in | time period\nFebruary | is in | time period\nvisiting teams | are limited to | four people",
+      "input_tokens": 261,
+      "output_tokens": 44,
+      "seconds": 7.5
+    },
+    "08f28de01cc20e9b": {
+      "prompt_end": "e reserve, and the station keeps its licence to work here only as long as every resident follows this code.\nNext search:",
+      "reply": "2009",
+      "input_tokens": 331,
+      "output_tokens": 5,
+      "seconds": 2.9
+    },
+    "0a52fad9e2003bee": {
+      "prompt_end": "k space are charged separately. Stays shorter than three nights are not possible, because of the ferry timetable.\nFacts:",
+      "reply": "Visitors | must write to | station manager\nstation manager | is addressed by | Visitors\nVisitors | must provide | dates\nVisitors | must provide | size of team\nVisitors | must provide | what Visitors need from station\nResearchers | pay | 85 euros per person per night\nStudents on a field course | pay | 55 euros\n55 euros | includes | meals\nBoat time | is charged separately | Stays\nTank space | is charged separately | Stays\nStays shorter than three nights | are not possible | ferry timetable",
+      "input_tokens": 316,
+      "output_tokens": 113,
+      "seconds": 19.5
+    },
+    "0bd33a30f7690eed": {
+      "prompt_end": "sing them well matters more than any other skill here, because most of the science happens on or under the water.\nFacts:",
+      "reply": "station | has | three boats\nthree boats | is a type of | boat\nscience | happens on | water\nscience | happens under | water",
+      "input_tokens": 262,
+      "output_tokens": 31,
+      "seconds": 7.1
+    },
+    "0d12033e52be37ee": {
+      "prompt_end": "t be switched off at the wall after use. The pantry store is locked; the cook and the duty officer hold the keys.\nFacts:",
+      "reply": "filter coffee machine | makes | twelve cups\nfilter coffee machine | must be switched off at | wall\npantry store | is locked | pantry store\ncook | holds the keys to | pantry store\nduty officer | holds the keys to | pantry store\nfood or drink | is not allowed in | lab\nfood or drink | is not allowed in | lab",
+      "input_tokens": 291,
+      "output_tokens": 74,
+      "seconds": 12.9
+    },
+    "0fc436840754dce4": {
+      "prompt_end": "itchen peelings into soil. Seaweed washed up after storms is collected from the high tide line and used as mulch.\nFacts:",
+      "reply": "Plants | are watered with | rainwater from the butts at the end of the tunnel\nPlants | are not watered with | drinking water\nCompost | comes from | bays beside the tunnel\nbays beside the tunnel | take | a year\nbays beside the tunnel | turn | kitchen peelings into soil\nSeaweed washed up after storms | is collected from | high tide line\nSeaweed washed up after storms | is used as | mulch",
+      "input_tokens": 299,
+      "output_tokens": 91,
+      "seconds": 13.1
+    },
+    "1059d9c28cdddb2d": {
+      "prompt_end": "nd garden. Fresh vegetables are the first thing to run out between ferries, so the station grows some of its own.\nFacts:",
+      "reply": "fresh vegetables | runs out between | ferries\nstation | grows | fresh vegetables",
+      "input_tokens": 256,
+      "output_tokens": 16,
+      "seconds": 4.4
+    },
+    "10c9acde970cf8df": {
+      "prompt_end": "e are charged separately. Stays shorter than three nights are not possible, because of the ferry timetable.\nNext search:",
+      "reply": "field course students",
+      "input_tokens": 308,
+      "output_tokens": 4,
+      "seconds": 3.1
+    },
+    "1108bf4cd132713b": {
+      "prompt_end": "it continuously, so the organisms in the tanks experience almost the same conditions as in the sea outside.\nNext search:",
+      "reply": "Barnacle",
+      "input_tokens": 351,
+      "output_tokens": 3,
+      "seconds": 3.3
+    },
+    "12abf6ccb34c78dd": {
+      "prompt_end": "our, the ferry is told to inspect its hold, and the alert stays open until three weeks pass with no further sign.\nFacts:",
+      "reply": "rodent | is a | rodent\nrat | is a | rodent\nmouse | is a | rodent\ndroppings | is a | rodent\ngnawed packaging | is a | rodent\nyou | tell | duty officer\nduty officer | is at | location\nyou | tell | duty officer | at once\nRodent Alert | is triggered by | rodent\ntraps | are set within | hour\ntracking tunnels | are set within | hour\nferry | is told to inspect | hold\nalert | stays open until | three weeks\nthree weeks | is a | time",
+      "input_tokens": 310,
+      "output_tokens": 119,
+      "seconds": 16.0
+    },
+    "136f91e46f5a6bc6": {
+      "prompt_end": " an emergency. Handheld radios live in the charger rack in the Boathouse and must be returned there the same day.\nFacts:",
+      "reply": "boat | has | marine VHF radio\nbuilding | has | marine VHF radio\nChannel 72 | is the working channel of | station\nSkerra Base | is the call sign of | base set\nChannel 16 | is | international distress channel\nHandheld radios | live in | charger rack in the Boathouse\nHandheld radios | must be returned to | Boathouse\nHandheld radios | must be returned on | same day",
+      "input_tokens": 316,
+      "output_tokens": 94,
+      "seconds": 17.1
+    },
+    "14a7d825064b7a8f": {
+      "prompt_end": ", on the lawn if the weather allows. The seal census team arrives at the end of August to prepare for the autumn.\nFacts:",
+      "reply": "summer | is in | Skerra\nJune | is a | busiest month\nJuly | is a | busiest month\nAugust | is a | busiest month\nbed | is taken in | summer\nmidsummer supper | is held on | Saturday closest to 21 June\nmidsummer supper | is held on | lawn\nseal census team | arrives at | end of August\nseal census team | prepares for | autumn",
+      "input_tokens": 296,
+      "output_tokens": 87,
+      "seconds": 12.4
+    },
+    "153ccc117e712a66": {
+      "prompt_end": "uildings. Dialling 100 from any of them rings the duty phone, which the duty officer carries day and night.\nNext search:",
+      "reply": "duty changes hands at 08:00",
+      "input_tokens": 341,
+      "output_tokens": 11,
+      "seconds": 4.4
+    },
+    "154d4633d3dea999": {
+      "prompt_end": "hing larger, such as video from the underwater vehicle, leaves on encrypted drives in the ferry's mail bag.\nNext search:",
+      "reply": "generator starts automatically when battery falls below 25 percent",
+      "input_tokens": 507,
+      "output_tokens": 12,
+      "seconds": 4.7
+    },
+    "1cd1e1ade1e59752": {
+      "prompt_end": "ferry sails, whether boats launch and whether divers get wet. Learn to read the forecast board on your first day.\nFacts:",
+      "reply": "Weather | decides | whether the ferry sails\nWeather | decides | whether boats launch\nWeather | decides | whether divers get wet\nforecast board | is located on | Skerra",
+      "input_tokens": 269,
+      "output_tokens": 37,
+      "seconds": 8.1
+    },
+    "1d844583ac90182f": {
+      "prompt_end": " you leave. There is no fire brigade on the island: the buildings are stone, and we protect people, not property.\nFacts:",
+      "reply": "fire | requires action | raise the alarm\nyou | must do | break the glass of the nearest call point\nyou | can fight fire if | fire is smaller than a waste bin\nyou | must have | clear way out behind you\nCarbon dioxide extinguishers | are for | electrical fires\nfoam extinguishers | are for | everything else\nyou | must do | close doors as you leave\nfire brigade | is not on | island\nbuildings | are made of | stone\nwe | protect | people\nwe | do not protect | property",
+      "input_tokens": 322,
+      "output_tokens": 110,
+      "seconds": 18.5
+    },
+    "1ec1840153ffc888": {
+      "prompt_end": " is missing at sea or because the weather is turning. When you hear either signal, stop what you are doing.\nNext search:",
+      "reply": "technical officer phone number",
+      "input_tokens": 436,
+      "output_tokens": 5,
+      "seconds": 3.9
+    },
+    "231287e9889707eb": {
+      "prompt_end": "ne kitchen shift per week, which means laying tables, washing up and sweeping. The rota hangs on the pantry door.\nFacts:",
+      "reply": "Matteo Ferrant | is | station cook\nMatteo Ferrant | started since | 2014\nMatteo Ferrant | cooks | 6 days a week\nresidents | cook | on Sundays\nEveryone | does | 1 kitchen shift per week\nkitchen shift | includes | laying tables\nkitchen shift | includes | washing up\nkitchen shift | includes | sweeping\nrota | hangs on | pantry door",
+      "input_tokens": 302,
+      "output_tokens": 86,
+      "seconds": 13.7
+    },
+    "238f1ecc4ac81dcd": {
+      "prompt_end": " automatically when the battery falls below 25 percent and stops again when the battery reaches 80 percent.\nNext search:",
+      "reply": "building automated year",
+      "input_tokens": 430,
+      "output_tokens": 4,
+      "seconds": 3.0
+    },
+    "25252afe2aeccfa4": {
+      "prompt_end": " 2,000 litre reserve of bottled water in the pantry store until the unit has been flushed and tested again.\nNext search:",
+      "reply": "keys bottled water",
+      "input_tokens": 336,
+      "output_tokens": 4,
+      "seconds": 3.1
+    },
+    "27dd6d74185d4933": {
+      "prompt_end": " Fridays. Tickets are bought at the harbour office, not on board, and station staff travel free with a crew pass.\nFacts:",
+      "reply": "Petrel | leaves from | Port Aldous\nPetrel | leaves on | Tuesdays\nPetrel | leaves on | Fridays\nPetrel | leaves at | 07:40\nPetrel | returns from | island\nPetrel | returns at | 15:10\nPetrel | crossing takes | 2 hours and 15 minutes\nPetrel | operates from | March\nPetrel | operates until | October\nPetrel | operates from | November\nPetrel | operates until | February\nsingle sailing | occurs on | Fridays\nTickets | bought at | harbour office\nstation staff | travel free with | crew pass",
+      "input_tokens": 329,
+      "output_tokens": 133,
+      "seconds": 26.2
+    },
+    "29a89da9af132e30": {
+      "prompt_end": "e starting the engines. Make a radio check with Skerra Base on channel 72 before you pass the harbour wall.\nNext search:",
+      "reply": "channel 72 use",
+      "input_tokens": 369,
+      "output_tokens": 6,
+      "seconds": 4.0
+    },
+    "29c5828309bd416b": {
+      "prompt_end": " dashboard is the screen in the Dry Lab corridor; it shows production, consumption and the state of charge.\nNext search:",
+      "reply": "tank space shared instruments chemicals sample storage",
+      "input_tokens": 380,
+      "output_tokens": 8,
+      "seconds": 2.9
+    },
+    "2a35cbb95a86e7d1": {
+      "prompt_end": "e coastguard on channel 16. Shore searches go in pairs, with a radio, and never along the cliff path in the dark.\nFacts:",
+      "reply": "person or a boat | is treated as missing if | 30 minutes overdue\nduty officer | calls | person or a boat\nduty officer | calls on | channel 72\nduty officer | sends | fast boat\nduty officer | calls | coastguard\ncoastguard | is on | channel 16\nshore searches | go in | pairs\nshore searches | use | radio\nshore searches | never go along | cliff path in the dark",
+      "input_tokens": 304,
+      "output_tokens": 93,
+      "seconds": 12.3
+    },
+    "2b3ae09e713057ba": {
+      "prompt_end": "ther forecast, keeps track of boats at sea and is the first person to call when anything goes wrong, at any hour.\nFacts:",
+      "reply": "duty officer | is a member of | permanent crew\nduty officer | is | duty officer\nduty officer | changes hands at | 08:00\nduty officer | carries | duty phone\nduty officer | posts | weather forecast\nduty officer | keeps track of | boats at sea\nduty officer | is | first person to call when anything goes wrong\nfirst person to call when anything goes wrong | is | duty officer\nfirst person to call when anything goes wrong | happens at | any hour",
+      "input_tokens": 298,
+      "output_tokens": 103,
+      "seconds": 18.0
+    },
+    "2b8829a924a6b832": {
+      "prompt_end": "s through a reed bed below the Main House before it reaches the sea, so use only the biodegradable soap provided.\nFacts:",
+      "reply": "waste water | flushes with | rainwater\nrainwater | goes into | septic system\nseptic system | was built for | 30 people\nperson | should flush | toilet paper\nwater from sinks and showers | runs through | reed bed\nreed bed | is below | Main House\nreed bed | reaches | sea\nbiodegradable soap | is provided by | Main House",
+      "input_tokens": 292,
+      "output_tokens": 79,
+      "seconds": 13.0
+    },
+    "2bfa7f6690d833a1": {
+      "prompt_end": "yer is one of the hungriest machines on the island and is switched off whenever the battery is below half charge.\nFacts:",
+      "reply": "washing machines | run on | Wednesday\nwashing machines | run on | Sunday\nSign up on the sheet | is in | laundry room\ntumble dryer | is one of | hungriest machines on the island\ntumble dryer | is switched off whenever | battery is below half charge",
+      "input_tokens": 302,
+      "output_tokens": 59,
+      "seconds": 14.0
+    },
+    "2ea686202dfd1be6": {
+      "prompt_end": " automatically when the battery falls below 25 percent and stops again when the battery reaches 80 percent.\nNext search:",
+      "reply": "electricity hours of darkness",
+      "input_tokens": 352,
+      "output_tokens": 5,
+      "seconds": 3.9
+    },
+    "2fd919330851ca6b": {
+      "prompt_end": "chen shift per week, which means laying tables, washing up and sweeping. The rota hangs on the pantry door.\nNext search:",
+      "reply": "second week of September",
+      "input_tokens": 344,
+      "output_tokens": 5,
+      "seconds": 2.6
+    },
+    "30135a31c59bb119": {
+      "prompt_end": "ater. Close the door behind you every time. Packed lunches for boat crews are also kept here, on their own shelf.\nFacts:",
+      "reply": "Wet Lab | has | cold room\ncold room | is at | back of Wet Lab\ncold room | is held at | 4 degrees\ncold room | is used for | samples\ncold room | is used for | animals from deep water\nperson | must close | door behind person\nPacked lunches for boat crews | are kept in | cold room\nPacked lunches for boat crews | are on | own shelf",
+      "input_tokens": 289,
+      "output_tokens": 85,
+      "seconds": 15.1
+    },
+    "30ac93ffeffddd01": {
+      "prompt_end": ", where, when, with what instrument and in what units. All instrument clocks are set to UTC, never to local time.\nFacts:",
+      "reply": "file name | starts with | date in the form year, month, day\nfile name | includes | project code\nfile name | includes | instrument\nmetadata sheet | requires | who\nmetadata sheet | requires | where\nmetadata sheet | requires | when\nmetadata sheet | requires | instrument\nmetadata sheet | requires | units\ninstrument clock | is set to | UTC\ninstrument clock | is not set to | local time",
+      "input_tokens": 302,
+      "output_tokens": 86,
+      "seconds": 10.0
+    },
+    "30fbe99a87dbbc69": {
+      "prompt_end": "bin instead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\nNext search:",
+      "reply": "cook",
+      "input_tokens": 324,
+      "output_tokens": 2,
+      "seconds": 3.1
+    },
+    "31ee206877fb986b": {
+      "prompt_end": "ldings and the pier, and the technical officer checks them every fortnight. Do not move them or cover them.\nNext search:",
+      "reply": "Otter tether length",
+      "input_tokens": 334,
+      "output_tokens": 5,
+      "seconds": 3.5
+    },
+    "3231b8605d25e940": {
+      "prompt_end": "gic to bee stings, tell the medic, and keep away from the hives in August when the colonies are at their largest.\nFacts:",
+      "reply": "Two beehives | were brought to | island\nTwo beehives | was brought in | 2015\nTwo beehives | stand at | sheltered end of the garden\nTwo beehives | produce | 20 kilograms of heather honey\nheather honey | appears at | breakfast\nallergy to bee stings | requires action by | medic\nmedic | is told by | person allergic to bee stings\nperson allergic to bee stings | must keep away from | hives\nhives | are in | August\ncolonies | are at | largest in August",
+      "input_tokens": 315,
+      "output_tokens": 118,
+      "seconds": 14.8
+    },
+    "36cfc7f725780c63": {
+      "prompt_end": "akes the roll from the arrivals board. In a Red storm warning the muster point moves indoors, to the common room.\nFacts:",
+      "reply": "Muster point | is | lawn around the flagpole in front of Main House\nperson | must go to | Muster point\nperson | must not collect | belongings\nperson | must wait to be counted | Muster point\nduty officer | takes the roll from | arrivals board\nRed storm warning | causes | muster point to move indoors\nmuster point | moves to | common room",
+      "input_tokens": 295,
+      "output_tokens": 76,
+      "seconds": 13.8
+    },
+    "37cc2081317bed17": {
+      "prompt_end": "ldings and the pier, and the technical officer checks them every fortnight. Do not move them or cover them.\nNext search:",
+      "reply": "technical officer power system",
+      "input_tokens": 398,
+      "output_tokens": 5,
+      "seconds": 2.9
+    },
+    "37e16e1b27050195": {
+      "prompt_end": " on site, mostly from sunlight, and everyone at the station is expected to understand the basics of how it works.\nFacts:",
+      "reply": "island | has | no cable to mainland\nelectricity | is made on site | island\nelectricity | is mostly from | sunlight\neveryone at the station | is expected to understand | basics of how power system works",
+      "input_tokens": 270,
+      "output_tokens": 43,
+      "seconds": 9.9
+    },
+    "38bda820e130044b": {
+      "prompt_end": "here on the day they are collected. Raw files are never edited; work on a copy in the folder named working.\nNext search:",
+      "reply": "two years",
+      "input_tokens": 290,
+      "output_tokens": 3,
+      "seconds": 2.4
+    },
+    "39281e47428aae17": {
+      "prompt_end": "sh. Visiting teams bring their own projects, but these three have priority when boat time or tank space is short.\nFacts:",
+      "reply": "kelp forests | is subject of | monitoring\ngrey seal colony | is located at | Selkie Cove\nexperiments on how more acidic seawater affects shellfish | is a programme at | Skerra Station\nmonitoring of the kelp forests | is a programme at | Skerra Station\nexperiments on how more acidic seawater affects shellfish | is a programme at | Skerra Station\ngrey seal colony | is a programme at | Skerra Station\nVisiting teams | bring | own projects\nthree programmes | have priority when | boat time or tank space is short",
+      "input_tokens": 299,
+      "output_tokens": 114,
+      "seconds": 22.2
+    },
+    "3a116106124f3d8a": {
+      "prompt_end": "s on the door of the tool shed, and half an hour of weeding counts as a perfectly good break from the microscope.\nFacts:",
+      "reply": "garden | is looked after by | volunteers\nrota | is on | tool shed door\nhalf an hour of weeding | counts as | perfectly good break from microscope",
+      "input_tokens": 273,
+      "output_tokens": 33,
+      "seconds": 5.1
+    },
+    "3aa533acea22b684": {
+      "prompt_end": "s on Skerra Island. Drinking water is made from the sea, rain is collected from the roofs, and both are precious.\nFacts:",
+      "reply": "Fresh water | is not found in | streams on Skerra Island\nDrinking water | is made from | sea\nrain | is collected from | roofs\nsea | is | precious\nrain | is | precious",
+      "input_tokens": 264,
+      "output_tokens": 44,
+      "seconds": 11.5
+    },
+    "3c19a2c5bdb6340b": {
+      "prompt_end": "t arriving in a crate of food could undo all of that, so biosecurity applies to every person and every box.\nNext search:",
+      "reply": "technical officer name",
+      "input_tokens": 358,
+      "output_tokens": 4,
+      "seconds": 3.2
+    },
+    "3c1fac9bbc024d54": {
+      "prompt_end": "e starting the engines. Make a radio check with Skerra Base on channel 72 before you pass the harbour wall.\nNext search:",
+      "reply": "day visitor approval",
+      "input_tokens": 338,
+      "output_tokens": 4,
+      "seconds": 2.8
+    },
+    "3d34b84f5e63c2f9": {
+      "prompt_end": " 71-0193) record underwater sound, and they are usually placed around Selkie Cove during the seal pupping season.\nFacts:",
+      "reply": "SeaTrace 300 profiler | has part number | PN 88-2041\nSeaTrace 300 profiler | measures | conductivity\nSeaTrace 300 profiler | measures | temperature\nSeaTrace 300 profiler | measures | depth\nSeaTrace 300 profiler | can be lowered to | 600 metres\nfresh water from grey tank | is used to rinse | SeaTrace 300 profiler\ntwo dissolved oxygen loggers | have part number | PN 45-7730\ndissolved oxygen loggers | can stay on a mooring for | 90 days\ndissolved oxygen loggers | use | one battery\nfour hydrophones | have part number | PN 71-0193\nfour hydrophones | record | underwater sound\nfour hydrophones | are usually placed around | Selkie Cove\nfour hydrophones | are placed during | seal pupping season",
+      "input_tokens": 360,
+      "output_tokens": 204,
+      "seconds": 23.6
+    },
+    "3d5e83dc983da5e2": {
+      "prompt_end": "two and a half years ago stays on the rack. Log every dive in the green book before you take off your suit.\nNext search:",
+      "reply": "baggage limit",
+      "input_tokens": 340,
+      "output_tokens": 4,
+      "seconds": 4.3
+    },
+    "418c8b74af2428b8": {
+      "prompt_end": "h your name and the building it should go to. Cold samples travel in the white insulated crates kept at the pier.\nFacts:",
+      "reply": "passenger | may bring | 30 kilograms of luggage\nScientific freight | must be booked with | harbour office\ngas cylinders | must be booked with | harbour office\nanything heavier than one person | must be booked with | harbour office\nharbour office | requires booking at least | five days before sailing\nevery box | must be labeled with | name\nevery box | must be labeled with | building it should go to\nCold samples | travel in | white insulated crates\nwhite insulated crates | are kept at | pier",
+      "input_tokens": 306,
+      "output_tokens": 106,
+      "seconds": 21.4
+    },
+    "41ad35cb28d0dd20": {
+      "prompt_end": " nature reserve, and the station keeps its licence to work here only as long as every resident follows this code.\nFacts:",
+      "reply": "Wildlife code | is a | code\nanimals | were here first | animals\nisland | is a | nature reserve\nstation | keeps | licence\nstation | keeps licence to work here | Wildlife code\nevery resident | follows | Wildlife code",
+      "input_tokens": 268,
+      "output_tokens": 49,
+      "seconds": 8.2
+    },
+    "41ae479909873022": {
+      "prompt_end": "st three people: two divers in the water and one tender who stays at the surface. Solo diving is never permitted.\nFacts:",
+      "reply": "dive | needs | written plan\nwritten plan | is handed to | Dive Officer\nwritten plan | must be handed to | 18:00 on the day before\nwritten plan | names | divers\nwritten plan | names | site\nwritten plan | names | maximum depth\nwritten plan | names | task\nwritten plan | names | boat\ndive team | is at least | three people\ndive team | includes | two divers in the water\ndive team | includes | one tender\none tender | stays at | surface\nSolo diving | is never permitted | rule",
+      "input_tokens": 310,
+      "output_tokens": 118,
+      "seconds": 24.0
+    },
+    "42cc79658fa6064b": {
+      "prompt_end": " name and the building it should go to. Cold samples travel in the white insulated crates kept at the pier.\nNext search:",
+      "reply": "rescue helicopter time",
+      "input_tokens": 325,
+      "output_tokens": 4,
+      "seconds": 2.2
+    },
+    "43e9cf7accb57770": {
+      "prompt_end": "to the 2,000 litre reserve of bottled water in the pantry store until the unit has been flushed and tested again.\nFacts:",
+      "reply": "technical officer | tests | drinking water\ntechnical officer | tests | every Monday\nmembranes of the reverse osmosis unit | are replaced | every 18 months\nreverse osmosis unit | measures | conductivity\nconductivity | is above | 800 microsiemens per centimetre\nreverse osmosis unit | shuts itself down | when conductivity is above 800 microsiemens per centimetre in its output\nreverse osmosis unit | shows | W-12\nstation | switches to | 2,000 litre reserve of bottled water\n2,000 litre reserve of bottled water | is in | pantry store\nstation | switches to | 2,000 litre reserve of bottled water | until unit has been flushed and tested again",
+      "input_tokens": 331,
+      "output_tokens": 154,
+      "seconds": 28.2
+    },
+    "44005c52a10d7bcc": {
+      "prompt_end": "r around the buildings is tied down, and nobody walks the cliff path. Work in the labs continues as normal.\nNext search:",
+      "reply": "wind speed boats pulled out",
+      "input_tokens": 294,
+      "output_tokens": 6,
+      "seconds": 3.7
+    },
+    "470d8b954b642694": {
+      "prompt_end": "chen shift per week, which means laying tables, washing up and sweeping. The rota hangs on the pantry door.\nNext search:",
+      "reply": "station manager decisions",
+      "input_tokens": 282,
+      "output_tokens": 4,
+      "seconds": 3.0
+    },
+    "49fa8819f1b4c4da": {
+      "prompt_end": " metres. No one dives within 24 hours before a helicopter flight or within 12 hours after drinking alcohol.\nNext search:",
+      "reply": "shower limit",
+      "input_tokens": 343,
+      "output_tokens": 3,
+      "seconds": 3.3
+    },
+    "4adcfd4a94a04401": {
+      "prompt_end": "e, when, with what instrument and in what units. All instrument clocks are set to UTC, never to local time.\nNext search:",
+      "reply": "initials of the collector",
+      "input_tokens": 347,
+      "output_tokens": 6,
+      "seconds": 4.0
+    },
+    "4b087078ead8d10a": {
+      "prompt_end": "lcomes visiting researchers and university field courses, within the limits of its beds, its water and its boats.\nFacts:",
+      "reply": "Visitors | are welcomed by | station\nstudents | are welcomed by | station\nstation | welcomes | visiting researchers\nstation | welcomes | university field courses\nstation | has limits on | beds\nstation | has limits on | water\nstation | has limits on | boats",
+      "input_tokens": 258,
+      "output_tokens": 55,
+      "seconds": 10.5
+    },
+    "4c59a84068ab21f6": {
+      "prompt_end": "arrives once a month on the ferry and is stored in the dewar by the back door, which only trained users may open.\nFacts:",
+      "reply": "Dry Lab | has | stereo microscopes\nDry Lab | has | compound microscopes\nDry Lab | has | inverted microscope with a camera\nbalances | are calibrated on | first Monday of every month\nLiquid nitrogen | arrives on | ferry\nLiquid nitrogen | is stored in | dewar\ndewar | is by | back door\nback door | restricts access to | trained users",
+      "input_tokens": 301,
+      "output_tokens": 78,
+      "seconds": 15.1
+    },
+    "4dbbe054509edf7d": {
+      "prompt_end": "Close the door behind you every time. Packed lunches for boat crews are also kept here, on their own shelf.\nNext search:",
+      "reply": "SeaTrace 300 depth",
+      "input_tokens": 403,
+      "output_tokens": 8,
+      "seconds": 3.5
+    },
+    "4fefe8aa4227621b": {
+      "prompt_end": "siting teams bring their own projects, but these three have priority when boat time or tank space is short.\nNext search:",
+      "reply": "air stones tanks alive",
+      "input_tokens": 355,
+      "output_tokens": 5,
+      "seconds": 2.6
+    },
+    "51c63d01330be6ea": {
+      "prompt_end": "n room on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter.\nFacts:",
+      "reply": "quiet hours | runs from | 22:00\nquiet hours | runs until | 06:30\nDivers | often start early | early\nboat crews | often start early | early\nupstairs corridor | must be silent in | evening\ncommon room | is on | ground floor\ncommon room | stays open all night | all night\nwood stove | is in | common room\nwood stove | is the warmest place on | island in winter",
+      "input_tokens": 299,
+      "output_tokens": 96,
+      "seconds": 20.1
+    },
+    "52f34e12b50e971f": {
+      "prompt_end": " Locker stand next to the pier. The Lantern is a ten-minute walk up the hill. The station sleeps 24 people.\nNext search:",
+      "reply": "ocean heated up",
+      "input_tokens": 294,
+      "output_tokens": 4,
+      "seconds": 3.3
+    },
+    "53f70e1348da17dd": {
+      "prompt_end": " than two and a half years ago stays on the rack. Log every dive in the green book before you take off your suit.\nFacts:",
+      "reply": "compressor | is in | Dive Locker\ncompressor | fills cylinders with | air\ncompressor | fills cylinders with | Nitrox 32\ncompressor | is | heavy electrical load\ncylinders | are filled in | middle of the day\ncylinder | has | test date stamped on the neck\ncylinder | tested more than | two and a half years ago\ncylinder | stays on | rack\ndiver | logs every dive in | green book\ndiver | takes off | suit",
+      "input_tokens": 317,
+      "output_tokens": 100,
+      "seconds": 17.4
+    },
+    "540b86ea5cff92e3": {
+      "prompt_end": "afor in 2026 might be SKR-2026-AO-0147. Samples without a code are thrown away during the monthly clean-up.\nNext search:",
+      "reply": "generator failed to start",
+      "input_tokens": 432,
+      "output_tokens": 5,
+      "seconds": 4.0
+    },
+    "549f3a01466b1ecb": {
+      "prompt_end": "use breaker and call the technical officer. Write every code in the power logbook, even when it clears by itself.\nFacts:",
+      "reply": "E-204 | means | inverter is overheating\ninverter | has part | inverter room\ninverter room | has part | vents\nE-311 | means | battery cells are out of balance\nE-417 | means | generator failed to start\nfuel valve | is part of | generator\nstarter battery | is part of | generator\ngenerator | is started by | hand\nhand | follows | card on the shed door\nE-520 | means | ground fault on the Boathouse circuit\nsalt water | causes | ground fault on the Boathouse circuit\nBoathouse breaker | is switched off by | technical officer\ntechnical officer | is called by | person\nevery code | is written in | power logbook",
+      "input_tokens": 384,
+      "output_tokens": 158,
+      "seconds": 33.1
+    },
+    "592612c726aa97ad": {
+      "prompt_end": "ster and questions about dive plans go to the Dive Officer. If you do not know whom to ask, ask the duty officer.\nFacts:",
+      "reply": "technical officer | is responsible for | anything that hums\ntechnical officer | is responsible for | anything that drips\ntechnical officer | is responsible for | anything that shows a fault code\nlab coordinator | is responsible for | anything in a jar\nBoat Master | is responsible for | questions about boats\nDive Officer | is responsible for | questions about dive plans\nduty officer | is responsible for | questions",
+      "input_tokens": 299,
+      "output_tokens": 81,
+      "seconds": 13.3
+    },
+    "5a77a263bd3f2aba": {
+      "prompt_end": "ervised trips and a man-overboard drill. Anyone may row Dory inside the harbour wall after their induction.\nNext search:",
+      "reply": "Leila Haddad briefing",
+      "input_tokens": 396,
+      "output_tokens": 6,
+      "seconds": 3.6
+    },
+    "5ad16e8b876b88a8": {
+      "prompt_end": "se needs two teachers, and one of them must hold a first aid certificate. Students may not skipper boats or dive.\nFacts:",
+      "reply": "field course | may bring up to | 16 students\nfield course | may stay for at most | 14 days\nfield course | runs between | May\nfield course | runs between | September\nfield course | needs | 2 teachers\n1 teacher | must hold | first aid certificate\nStudents | may not skipper | boats\nStudents | may not dive | boats",
+      "input_tokens": 291,
+      "output_tokens": 78,
+      "seconds": 14.0
+    },
+    "5d16aef1f447b5ac": {
+      "prompt_end": "ins, rare birds or tagged seals, in the sightings book in the common room, with the date, the time and the place.\nFacts:",
+      "reply": "unusual sightings | is an example of | whales\nunusual sightings | is an example of | dolphins\nunusual sightings | is an example of | rare birds\nunusual sightings | is an example of | tagged seals\nsightings book | is in | common room\nsightings book | requires | date\nsightings book | requires | time\nsightings book | requires | place",
+      "input_tokens": 272,
+      "output_tokens": 80,
+      "seconds": 12.0
+    },
+    "5d1ad1e9f12ac98a": {
+      "prompt_end": "he buildings and the pier, and the technical officer checks them every fortnight. Do not move them or cover them.\nFacts:",
+      "reply": "freight | is opened in | inspection room of the Boathouse\ninspection room of the Boathouse | is on | island\nfloor | is in | inspection room of the Boathouse\ndoor | is in | inspection room of the Boathouse\n60 bait stations | are around | buildings\n60 bait stations | are around | pier\ntechnical officer | checks | bait stations\ntechnical officer | checks every | fortnight",
+      "input_tokens": 295,
+      "output_tokens": 90,
+      "seconds": 16.4
+    },
+    "64d7a2017a95e5e9": {
+      "prompt_end": "witched off at the wall after use. The pantry store is locked; the cook and the duty officer hold the keys.\nNext search:",
+      "reply": "dinner time",
+      "input_tokens": 352,
+      "output_tokens": 3,
+      "seconds": 3.6
+    },
+    "65c4668b2e3a8f79": {
+      "prompt_end": " before starting the engines. Make a radio check with Skerra Base on channel 72 before you pass the harbour wall.\nFacts:",
+      "reply": "float plan | is written on | whiteboard\nwhiteboard | is in | Boathouse\nEveryone | wears | lifejacket\nskipper | clips on | kill cord\nskipper | starts | engines\nradio check | is made with | Skerra Base\nSkerra Base | is on | channel 72\nradio check | is before | passing the harbour wall",
+      "input_tokens": 306,
+      "output_tokens": 78,
+      "seconds": 14.5
+    },
+    "699d86cd558ca5ac": {
+      "prompt_end": "s once a month on the ferry and is stored in the dewar by the back door, which only trained users may open.\nNext search:",
+      "reply": "honey production",
+      "input_tokens": 358,
+      "output_tokens": 3,
+      "seconds": 3.4
+    },
+    "6a6aab04a3603281": {
+      "prompt_end": "green bin instead, because compost that smells of meat attracts gulls and would attract rats if one ever arrived.\nFacts:",
+      "reply": "vegetable peelings | goes into | compost bays\ncoffee grounds | goes into | compost bays\ntea leaves | goes into | compost bays\ncompost bays | are beside | polytunnel\ncooked food | goes into | sealed green bin\nmeat | goes into | sealed green bin\nfish | goes into | sealed green bin\ncompost | smells of | meat\nmeat | attracts | gulls\nrats | would attract | compost",
+      "input_tokens": 290,
+      "output_tokens": 89,
+      "seconds": 13.9
+    },
+    "6ec70a6f077b5aa0": {
+      "prompt_end": " everybody calls the Lantern, was automated in 1979 and today carries the weather station and the radio antennas.\nFacts:",
+      "reply": "Skerra Station | began in | 1987\nsummer field camp | set up by | Ingrid Solvang\nIngrid Solvang | is a | marine biologist\nIngrid Solvang | came to | island\nIngrid Solvang | came to study | kelp forests\ncamp | was | row of canvas tents\ncamp | was | one stone bothy\nrow of canvas tents | lasted for | nine years\none stone bothy | lasted for | nine years\nTrust | bought | old lighthouse keepers' houses\nTrust | bought in | 1996\nstation | became | permanent\nLantern | is | lighthouse\nLantern | was automated in | 1979\nLantern | carries | weather station\nLantern | carries | radio antennas",
+      "input_tokens": 344,
+      "output_tokens": 159,
+      "seconds": 30.7
+    },
+    "73b1f6d9507de21a": {
+      "prompt_end": "mmon room at 07:15 and again at 17:30. The morning forecast decides the boat and dive programme of the day.\nNext search:",
+      "reply": "Lantern weather station",
+      "input_tokens": 399,
+      "output_tokens": 4,
+      "seconds": 3.5
+    },
+    "75303f4a0137acd4": {
+      "prompt_end": "the common room at 07:15 and again at 17:30. The morning forecast decides the boat and dive programme of the day.\nFacts:",
+      "reply": "weather station | measures | wind\nweather station | measures | pressure\nweather station | measures | temperature\nweather station | measures | rain\nweather station | is on top of | Lantern\nduty officer | posts a forecast on | board outside the common room\nduty officer | posts a forecast on | 07:15\nduty officer | posts a forecast on | 17:30\nmorning forecast | decides | boat programme of the day\nmorning forecast | decides | dive programme of the day",
+      "input_tokens": 298,
+      "output_tokens": 104,
+      "seconds": 18.5
+    },
+    "758573a81d6f1b03": {
+      "prompt_end": "ed through the lab coordinator, and a booking that stays unused for a week is given to the next team on the list.\nFacts:",
+      "reply": "Wet Lab | has rule | Never pour chemicals, fixatives or stained water into the seawater drains\nchemicals | flow into | seawater drains\nfixatives | flow into | seawater drains\nstained water | flow into | seawater drains\nseawater drains | flow back to | cove\nblue carboys | are under | benches\nperson | writes on | label\nOrganisms that do not live around Skerra | may not be brought into | Wet Lab\nTank space | is booked through | lab coordinator\nbooking | stays unused for | week\nunused booking | is given to | next team on the list",
+      "input_tokens": 326,
+      "output_tokens": 124,
+      "seconds": 21.2
+    },
+    "78857f6db1eca59f": {
+      "prompt_end": "fter a storm, check the tank room and the pier for damage before anything else, and expect seaweed on every path.\nFacts:",
+      "reply": "island | sees | nine storms\nnine storms | reach | Red level\nnine storms | occur between | December and February\nStorm | requires checking | tank room\nStorm | requires checking | pier\nStorm | results in | seaweed on every path",
+      "input_tokens": 285,
+      "output_tokens": 50,
+      "seconds": 9.9
+    },
+    "7a46a04c3e7ebc71": {
+      "prompt_end": "run by the Skerra Marine Trust, a charity, and it hosts scientists, students and a permanent crew all year round.\nFacts:",
+      "reply": "Skerra Station | is a | marine research station\nSkerra Station | is on | north shore of Skerra Island\nSkerra Station | is | 38 kilometres off the mainland\nSkerra Marine Trust | runs | Skerra Station\nSkerra Marine Trust | is a | charity\nSkerra Station | hosts | scientists\nSkerra Station | hosts | students\nSkerra Station | hosts | permanent crew\npermanent crew | is present | all year round",
+      "input_tokens": 293,
+      "output_tokens": 105,
+      "seconds": 20.8
+    },
+    "7a9c6994d7f336b8": {
+      "prompt_end": "Close the door behind you every time. Packed lunches for boat crews are also kept here, on their own shelf.\nNext search:",
+      "reply": "rainwater use",
+      "input_tokens": 355,
+      "output_tokens": 4,
+      "seconds": 3.8
+    },
+    "7af5721723b2c66a": {
+      "prompt_end": " peelings into soil. Seaweed washed up after storms is collected from the high tide line and used as mulch.\nNext search:",
+      "reply": "swell",
+      "input_tokens": 370,
+      "output_tokens": 2,
+      "seconds": 2.4
+    },
+    "7b40360fd3dcf1ca": {
+      "prompt_end": "ys. Tickets are bought at the harbour office, not on board, and station staff travel free with a crew pass.\nNext search:",
+      "reply": "ferry time Port Aldous",
+      "input_tokens": 394,
+      "output_tokens": 7,
+      "seconds": 3.3
+    },
+    "7b636d6aadbe94bf": {
+      "prompt_end": "uildings. Dialling 100 from any of them rings the duty phone, which the duty officer carries day and night.\nNext search:",
+      "reply": "fire bell location",
+      "input_tokens": 357,
+      "output_tokens": 4,
+      "seconds": 3.2
+    },
+    "7ba9f954893f3f8d": {
+      "prompt_end": "t may be kept private by the team for two years. After that they are published in the Trust's open archive.\nNext search:",
+      "reply": "Boathouse contents",
+      "input_tokens": 314,
+      "output_tokens": 5,
+      "seconds": 2.4
+    },
+    "7d4ea0d173bac6ad": {
+      "prompt_end": "brought here and not eaten, burned in the stove or composted has to be carried back to the mainland on the ferry.\nFacts:",
+      "reply": "waste | cannot be thrown away on | island\nthing | has to be carried back to | mainland\nthing | is carried back to | mainland\nmainland | is reached by | ferry\nthing | is burned in | stove\nthing | is composted | thing",
+      "input_tokens": 271,
+      "output_tokens": 55,
+      "seconds": 7.7
+    },
+    "7ee3e27ccbdc6f32": {
+      "prompt_end": "The two ordinary freezers next to it run at minus 20 degrees and are defrosted during the maintenance week.\nNext search:",
+      "reply": "duty officer phone number",
+      "input_tokens": 379,
+      "output_tokens": 5,
+      "seconds": 2.7
+    },
+    "7fa2d0925a3b4166": {
+      "prompt_end": "n deal with small injuries and can keep a seriously ill person stable until help arrives, but not more than that.\nFacts:",
+      "reply": "station | can deal with | small injuries\nstation | can keep stable | seriously ill person\nstation | cannot keep stable | more than that",
+      "input_tokens": 270,
+      "output_tokens": 29,
+      "seconds": 6.0
+    },
+    "804a0a70b3d4dfe5": {
+      "prompt_end": "uipment may be kept private by the team for two years. After that they are published in the Trust's open archive.\nFacts:",
+      "reply": "Data collected with station boats or equipment | may be kept private by | team\nData collected with station boats or equipment | is kept private for | two years\nData collected with station boats or equipment | is published in | Trust's open archive\nTrust's open archive | is | open archive",
+      "input_tokens": 268,
+      "output_tokens": 61,
+      "seconds": 7.3
+    },
+    "80a1f7cb98818339": {
+      "prompt_end": "undry and the garden. In a dry summer the rain tank can fall very low, which is why laundry days are fixed.\nNext search:",
+      "reply": "laundry days",
+      "input_tokens": 375,
+      "output_tokens": 4,
+      "seconds": 3.9
+    },
+    "84fd4cc1f2f1d542": {
+      "prompt_end": "ant rat arriving in a crate of food could undo all of that, so biosecurity applies to every person and every box.\nFacts:",
+      "reply": "Skerra Island | has been free of | rats\nSkerra Island | free of rats since | 2009\nthree-year programme | is for | remove rats\nSeabirds | nest in | burrows\nSeabirds | returned within | few seasons\nsingle pregnant rat | could undo | biosecurity\nbiosecurity | applies to | every person\nbiosecurity | applies to | every box",
+      "input_tokens": 302,
+      "output_tokens": 90,
+      "seconds": 10.8
+    },
+    "862e712257970ac7": {
+      "prompt_end": "re are two wireless networks: Reef for staff and long-term researchers, and Reef-Guest for visitors and students.\nFacts:",
+      "reply": "satellite link | gives | whole station\nsatellite link | provides | 50 megabits per second down\nsatellite link | provides | 10 megabits per second up\nvideo calls | allowed only after | 20:00\nlarge downloads | should be left to run | overnight\ntwo wireless networks | exists | Reef\ntwo wireless networks | exists | Reef-Guest\nReef | is for | staff\nReef | is for | long-term researchers\nReef-Guest | is for | visitors\nReef-Guest | is for | students",
+      "input_tokens": 321,
+      "output_tokens": 120,
+      "seconds": 20.8
+    },
+    "878235fa55b12f50": {
+      "prompt_end": " is remote, but it is not cut off. This page explains how to reach the outside world and how to reach each other.\nFacts:",
+      "reply": "Skerra | is | remote\nThis page | explains | how to reach the outside world\nThis page | explains | how to reach each other",
+      "input_tokens": 262,
+      "output_tokens": 31,
+      "seconds": 7.1
+    },
+    "882bc725497c837c": {
+      "prompt_end": "se gear around the buildings is tied down, and nobody walks the cliff path. Work in the labs continues as normal.\nFacts:",
+      "reply": "Amber warning | is declared when | gusts above 40 knots are forecast\nAll boats | are hauled out onto | slipway\nloose gear around the buildings | is tied down | Amber warning\nnobody | walks | cliff path",
+      "input_tokens": 287,
+      "output_tokens": 47,
+      "seconds": 8.7
+    },
+    "884cf1befb7ac837": {
+      "prompt_end": "rps boxes. If you are not sure where something belongs, ask the lab coordinator before you put it anywhere.\nNext search:",
+      "reply": "compressor Nitrox 32",
+      "input_tokens": 362,
+      "output_tokens": 8,
+      "seconds": 4.3
+    },
+    "8886770b3cce9208": {
+      "prompt_end": "ures. Read this page on your first day and again every month. In an emergency there is no time to look things up.\nFacts:",
+      "reply": "emergency procedures | must be read on | first day\nemergency procedures | must be read again every | month\nemergency | has | no time to look things up",
+      "input_tokens": 258,
+      "output_tokens": 33,
+      "seconds": 7.1
+    },
+    "8a8a6d422debf7b8": {
+      "prompt_end": " is missing at sea or because the weather is turning. When you hear either signal, stop what you are doing.\nNext search:",
+      "reply": "conductivity above 800 microsiemens per centimetre",
+      "input_tokens": 378,
+      "output_tokens": 13,
+      "seconds": 3.7
+    },
+    "8b6c5ddc196b1c80": {
+      "prompt_end": " on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter.\nNext search:",
+      "reply": "scientist cost",
+      "input_tokens": 353,
+      "output_tokens": 3,
+      "seconds": 3.6
+    },
+    "8ca90c9b41779875": {
+      "prompt_end": "torms, short days and a single ferry each week. It is the best time for writing and the worst time for fieldwork.\nFacts:",
+      "reply": "Skerra | has season | Winter\nstation | is closed to visitors | from 15 December to 10 January\npermanent crew | stays at | station\nJanuary | is a month of | storms\nFebruary | is a month of | storms\nstorms | include | short days\nstorms | include | single ferry each week\nwriting | is best time for | Skerra\nfieldwork | is worst time for | Skerra",
+      "input_tokens": 295,
+      "output_tokens": 92,
+      "seconds": 12.8
+    },
+    "8cbd59ac34c4e2bf": {
+      "prompt_end": "e starting the engines. Make a radio check with Skerra Base on channel 72 before you pass the harbour wall.\nNext search:",
+      "reply": "RV Kittiwake length",
+      "input_tokens": 372,
+      "output_tokens": 6,
+      "seconds": 2.7
+    },
+    "8cdcac23b46127ea": {
+      "prompt_end": "tguard on channel 16. Shore searches go in pairs, with a radio, and never along the cliff path in the dark.\nNext search:",
+      "reply": "Otter capacity",
+      "input_tokens": 340,
+      "output_tokens": 4,
+      "seconds": 3.6
+    },
+    "8d337cfa63891f77": {
+      "prompt_end": " Book it on the equipment sheet in the Dry Lab, and report loss or damage to the lab coordinator within 24 hours.\nFacts:",
+      "reply": "equipment sheet | is in | Dry Lab\nBook | is on | equipment sheet\nloss or damage | is reported to | lab coordinator\nlab coordinator | receives report within | 24 hours",
+      "input_tokens": 268,
+      "output_tokens": 40,
+      "seconds": 5.7
+    },
+    "8f7da327e7756297": {
+      "prompt_end": "rps boxes. If you are not sure where something belongs, ask the lab coordinator before you put it anywhere.\nNext search:",
+      "reply": "meat disposal",
+      "input_tokens": 281,
+      "output_tokens": 3,
+      "seconds": 2.1
+    },
+    "91ecceaa3074de0f": {
+      "prompt_end": "on manager's approval in advance. They are shown the Wet Lab and the Lantern but may not enter Selkie Cove.\nNext search:",
+      "reply": "seal pupping season months",
+      "input_tokens": 403,
+      "output_tokens": 6,
+      "seconds": 3.2
+    },
+    "941f22ae59746a7a": {
+      "prompt_end": "t arriving in a crate of food could undo all of that, so biosecurity applies to every person and every box.\nNext search:",
+      "reply": "Rodent Alert traps and tracking tunnels",
+      "input_tokens": 343,
+      "output_tokens": 8,
+      "seconds": 3.8
+    },
+    "95a5d3c7ace2e9d1": {
+      "prompt_end": "orecast, keeps track of boats at sea and is the first person to call when anything goes wrong, at any hour.\nNext search:",
+      "reply": "duty officer phone number",
+      "input_tokens": 315,
+      "output_tokens": 5,
+      "seconds": 2.3
+    },
+    "96e5d1f0e38680a1": {
+      "prompt_end": " to the muster point. Anyone under 18 needs written consent from a parent or guardian before going out on a boat.\nFacts:",
+      "reply": "Visitors | attends | induction briefing\nStudents | attends | induction briefing\ninduction briefing | occurs within | two hours of stepping off the ferry\ninduction briefing | covers | fire\ninduction briefing | covers | boats\ninduction briefing | covers | water\ninduction briefing | covers | power\ninduction briefing | covers | wildlife\ninduction briefing | ends with | walk to the muster point\nAnyone under 18 | needs | written consent from a parent or guardian\nwritten consent from a parent or guardian | is required before | going out on a boat",
+      "input_tokens": 300,
+      "output_tokens": 109,
+      "seconds": 19.0
+    },
+    "982b734be19b9bd8": {
+      "prompt_end": "kie Cove is closed until the end of December. The ferry changes to its winter timetable at the start of November.\nFacts:",
+      "reply": "Skerra | has season | Autumn\nsecond week of September | is | maintenance week\nNo visitors | are accepted | maintenance week\nfreezers | are defrosted | maintenance week\nboats | are lifted out for servicing | maintenance week\ngenerator | gets | yearly overhaul\nSeal pupping | starts in | October\nSelkie Cove | is closed until | end of December\nferry | changes to | winter timetable\nwinter timetable | starts at | start of November",
+      "input_tokens": 308,
+      "output_tokens": 97,
+      "seconds": 16.5
+    },
+    "98920b2addc9fc75": {
+      "prompt_end": "e, when, with what instrument and in what units. All instrument clocks are set to UTC, never to local time.\nNext search:",
+      "reply": "instrument part number PN 71-0193",
+      "input_tokens": 425,
+      "output_tokens": 13,
+      "seconds": 4.0
+    },
+    "99137c94c81b494d": {
+      "prompt_end": "in the fume hood, and wear a lab coat and goggles. Hazardous waste goes into the yellow drums, never into a sink.\nFacts:",
+      "reply": "Dry Lab | has | Chemicals\nChemicals | are listed in | inventory folder\ninventory folder | is by | fume hood\nWork with fixatives such as formalin | must be done in | fume hood\nperson | must wear | lab coat\nperson | must wear | goggles\nHazardous waste | goes into | yellow drums\nHazardous waste | must not go into | sink",
+      "input_tokens": 284,
+      "output_tokens": 78,
+      "seconds": 14.5
+    },
+    "9979277bfd7ff4a6": {
+      "prompt_end": "icopter pad behind the Boathouse is reserved for medical evacuations and may not be used for passenger transfers.\nFacts:",
+      "reply": "Petrel | is cancelled when | swell is higher than 3.5 metres\nswell | happens often in | winter\ncancelled Friday sailing | is not replaced |\nwinter | requires carrying | medication and essentials for one extra week\nisland | has no | airstrip\nhelicopter pad behind Boathouse | is reserved for | medical evacuations\nhelicopter pad behind Boathouse | may not be used for | passenger transfers",
+      "input_tokens": 316,
+      "output_tokens": 86,
+      "seconds": 17.9
+    },
+    "9bb425fc7e00f88c": {
+      "prompt_end": "In January and February the station runs with a crew of six, and visiting teams are limited to four people.\nNext search:",
+      "reply": "Main House capacity",
+      "input_tokens": 241,
+      "output_tokens": 4,
+      "seconds": 2.4
+    },
+    "9d5dc3e56307dc25": {
+      "prompt_end": " metres. No one dives within 24 hours before a helicopter flight or within 12 hours after drinking alcohol.\nNext search:",
+      "reply": "50 metres",
+      "input_tokens": 359,
+      "output_tokens": 4,
+      "seconds": 3.8
+    },
+    "9dfa544791e06254": {
+      "prompt_end": "gine, used for sampling inside the bay. Dory is a wooden rowing tender for reaching the moorings in calm weather.\nFacts:",
+      "reply": "RV Kittiwake | is a | rigid-hull inflatable\nRV Kittiwake | has length | 8.5 metre\nRV Kittiwake | has engine | two 150 horsepower outboard engines\nRV Kittiwake | carries | eight people\nRV Kittiwake | is | dive boat\nRV Kittiwake | is | fast boat\nSandpiper | is a | aluminium skiff\nSandpiper | has length | five metre\nSandpiper | has engine | single 40 horsepower engine\nSandpiper | is used for | sampling inside the bay\nDory | is a | wooden rowing tender\nDory | is used for | reaching the moorings in calm weather",
+      "input_tokens": 316,
+      "output_tokens": 143,
+      "seconds": 24.5
+    },
+    "9dfda76ad960ada4": {
+      "prompt_end": "and signs off skippers. Matteo Ferrant is the cook. Leila Haddad is the medic and also runs the inductions.\nNext search:",
+      "reply": "Dr Helena Marsh room",
+      "input_tokens": 364,
+      "output_tokens": 5,
+      "seconds": 4.0
+    },
+    "9e03454a63ea323e": {
+      "prompt_end": "he sharps boxes. If you are not sure where something belongs, ask the lab coordinator before you put it anywhere.\nFacts:",
+      "reply": "chemical waste | is collected in | yellow drums\nyellow drums | are in | Dry Lab store\nchemical waste | leaves the island | four times a year\nchemical waste | is transported by | licensed carrier\nused needles and blades | go into | sharps boxes\nlab coordinator | is asked for | unsure item",
+      "input_tokens": 293,
+      "output_tokens": 63,
+      "seconds": 10.7
+    },
+    "9e8ed66f53521c3a": {
+      "prompt_end": "d. Tell the medic about anything that could matter in an emergency, such as asthma, diabetes or a severe allergy.\nFacts:",
+      "reply": "medical form | must be filled in by | you\nmedic | reads | medical form\nstation manager | reads | medical form\nyou | must bring | regular medication\nregular medication | must be enough for | whole stay\nregular medication | must be enough for | one extra week\nferry | can be | cancelled\nyou | must tell | medic\nasthma | is an example of | anything that could matter in an emergency\ndiabetes | is an example of | anything that could matter in an emergency\nsevere allergy | is an example of | anything that could matter in an emergency",
+      "input_tokens": 302,
+      "output_tokens": 119,
+      "seconds": 18.9
+    },
+    "9f502cba7c87b539": {
+      "prompt_end": " with small injuries and can keep a seriously ill person stable until help arrives, but not more than that.\nNext search:",
+      "reply": "cell works island",
+      "input_tokens": 280,
+      "output_tokens": 4,
+      "seconds": 3.9
+    },
+    "a1779def0acde580": {
+      "prompt_end": "ts, laundry and the garden. In a dry summer the rain tank can fall very low, which is why laundry days are fixed.\nFacts:",
+      "reply": "reverse osmosis unit | is in | pump house\nreverse osmosis unit | turns | seawater\nreverse osmosis unit | turns into | fresh water\nreverse osmosis unit | has a rate of | 2,400 litres per day\nrain | comes from | roofs of Main House\nrain | comes from | roofs of labs\nrain | runs into | underground tank\nunderground tank | holds | 30,000 litres\nunderground tank | is used for | toilets\nunderground tank | is used for | laundry\nunderground tank | is used for | garden\ndry summer | causes | rain tank to fall very low\nlaundry days | are fixed | because of dry summer",
+      "input_tokens": 324,
+      "output_tokens": 143,
+      "seconds": 27.1
+    },
+    "a2d06169265761bd": {
+      "prompt_end": "nute. The two ordinary freezers next to it run at minus 20 degrees and are defrosted during the maintenance week.\nFacts:",
+      "reply": "ultra-low freezer | is nicknamed | Vault\nVault | keeps samples at | minus 80 degrees\nVault | has | alarm\nalarm | calls | duty phone\ntemperature inside Vault | rises above | minus 65 degrees\nperson | should not hold door open for longer than | 1 minute\ntwo ordinary freezers | run at | minus 20 degrees\ntwo ordinary freezers | are defrosted during | maintenance week",
+      "input_tokens": 318,
+      "output_tokens": 91,
+      "seconds": 17.2
+    },
+    "a41a8e03b257019b": {
+      "prompt_end": " launched from RV Kittiwake. Its video files are large, so read the data page before your first deployment.\nNext search:",
+      "reply": "beginner underwater depth limit",
+      "input_tokens": 361,
+      "output_tokens": 5,
+      "seconds": 2.9
+    },
+    "a422f72ed8d491cb": {
+      "prompt_end": "Read this page on your first day and again every month. In an emergency there is no time to look things up.\nNext search:",
+      "reply": "station manager name",
+      "input_tokens": 323,
+      "output_tokens": 4,
+      "seconds": 2.2
+    },
+    "a853ae441fc2ccf2": {
+      "prompt_end": "ake pump stops, an alarm sounds in the Main House and air stones keep the tanks alive for about four hours.\nNext search:",
+      "reply": "lab coordinator",
+      "input_tokens": 344,
+      "output_tokens": 3,
+      "seconds": 2.5
+    },
+    "a9f775719d545390": {
+      "prompt_end": "r will remind you. Rinse dive gear only in the grey rinse tank beside the Dive Locker, never under a running tap.\nFacts:",
+      "reply": "allowance | is | 60 litres of fresh water per person per day\nallowance | covers | drinking\nallowance | covers | cooking\nallowance | covers | washing up\nallowance | covers | one short shower\nShowers | are limited to | four minutes\ntimer by the door | will remind | person\ndive gear | rinse in | grey rinse tank beside the Dive Locker\ndive gear | never rinse in | running tap",
+      "input_tokens": 303,
+      "output_tokens": 92,
+      "seconds": 18.4
+    },
+    "aafe43634cb141b6": {
+      "prompt_end": "person is missing at sea or because the weather is turning. When you hear either signal, stop what you are doing.\nFacts:",
+      "reply": "continuous ringing bell | means | fire\nthree long blasts of the horn | means | every boat must return to the harbour at once\nevery boat | must return to | harbour\nevery boat | must return to | harbour\nperson | is missing at sea | true\nweather | is turning | true\nyou | hear | either signal\nyou | must | stop what you are doing",
+      "input_tokens": 289,
+      "output_tokens": 78,
+      "seconds": 12.1
+    },
+    "ad4e8d6c848acd97": {
+      "prompt_end": " diving is the riskiest routine activity at the station. The rules below are short, and none of them is optional.\nFacts:",
+      "reply": "Scientific diving | is | riskiest routine activity\nScientific diving | is at | station\nrules | are | short\nrules | are | not optional",
+      "input_tokens": 260,
+      "output_tokens": 32,
+      "seconds": 7.3
+    },
+    "ad632b09523e3b3a": {
+      "prompt_end": " remind you. Rinse dive gear only in the grey rinse tank beside the Dive Locker, never under a running tap.\nNext search:",
+      "reply": "dive plan submission time",
+      "input_tokens": 363,
+      "output_tokens": 5,
+      "seconds": 2.6
+    },
+    "b015967c920d22bd": {
+      "prompt_end": "es completely, but its rhythm changes with the seasons. Use this calendar when you choose the dates of your stay.\nFacts:",
+      "reply": "station | never closes completely | true\nrhythm | changes with | seasons\ncalendar | is used for | choosing dates of stay",
+      "input_tokens": 264,
+      "output_tokens": 27,
+      "seconds": 4.2
+    },
+    "b0c99a63c63cf2f9": {
+      "prompt_end": "sday's tide again. Treat the copy on your laptop as temporary and the copy on the station server as the real one.\nFacts:",
+      "reply": "Data collected at Skerra | is | irreplaceable\nlast Tuesday's tide | is | tide\ncopy on your laptop | is | temporary\ncopy on the station server | is | real one",
+      "input_tokens": 277,
+      "output_tokens": 41,
+      "seconds": 7.4
+    },
+    "b24f4bd76a1eb9af": {
+      "prompt_end": "en cardboard. At the pier in Port Aldous, walk through the disinfectant boot bath before you step onto the ferry.\nFacts:",
+      "reply": "boots | must be checked for | seeds and soil\ntent bags | must be checked for | seeds and soil\npockets of field gear | must be checked for | seeds and soil\nFood | must travel in | sealed plastic boxes\nFood | must not travel in | open cardboard\npier in Port Aldous | has | disinfectant boot bath\nperson | must walk through | disinfectant boot bath\nperson | must walk through | disinfectant boot bath before stepping onto ferry",
+      "input_tokens": 304,
+      "output_tokens": 94,
+      "seconds": 16.5
+    },
+    "b4eec7d6748249bf": {
+      "prompt_end": " metres. No one dives within 24 hours before a helicopter flight or within 12 hours after drinking alcohol.\nNext search:",
+      "reply": "welder hours",
+      "input_tokens": 317,
+      "output_tokens": 4,
+      "seconds": 2.2
+    },
+    "b75f8932f18a7a7b": {
+      "prompt_end": "t Aldous on the mainland. Plan your trip around the ferry, because nothing else about your stay is as inflexible.\nFacts:",
+      "reply": "MV Petrel | sails from | Port Aldous\nMV Petrel | is the only regular way to reach | Skerra Island",
+      "input_tokens": 280,
+      "output_tokens": 28,
+      "seconds": 7.4
+    },
+    "b822f449b7808078": {
+      "prompt_end": "dous, about 50 minutes away in the fast boat. Call the duty officer first; the duty officer calls the coastguard.\nFacts:",
+      "reply": "oxygen kit | hangs inside | door of Dive Locker\noxygen kit | travels on | dive boat\nrecompression chamber | is at | hospital in Port Aldous\nhospital in Port Aldous | is | 50 minutes away\ncoastguard | is called by | duty officer",
+      "input_tokens": 299,
+      "output_tokens": 57,
+      "seconds": 11.4
+    },
+    "ba728862c40c3e6b": {
+      "prompt_end": "starts automatically when the battery falls below 25 percent and stops again when the battery reaches 80 percent.\nFacts:",
+      "reply": "solar array of 96 panels | is on | slope behind the Dry Lab\nsolar array of 96 panels | delivers up to | 38 kilowatts\nsolar array of 96 panels | charges | lithium iron phosphate battery bank\nlithium iron phosphate battery bank | stores | 120 kilowatt-hours\n120 kilowatt-hours | is enough to run | station for about a day and a half without sun\n45 kVA diesel generator | is in | shed next to the Boathouse\n45 kVA diesel generator | is | backup\n45 kVA diesel generator | starts automatically when | battery falls below 25 percent\n45 kVA diesel generator | stops again when | battery reaches 80 percent",
+      "input_tokens": 342,
+      "output_tokens": 157,
+      "seconds": 30.3
+    },
+    "bb8518cb1615d49f": {
+      "prompt_end": " three metres. No one dives within 24 hours before a helicopter flight or within 12 hours after drinking alcohol.\nFacts:",
+      "reply": "Certified scientific divers | may go to | 30 metres\nTrainees | are limited to | 18 metres\nTrainees | always dive with | instructor\nDiving | is cancelled when | wind is stronger than 20 knots\nDiving | is cancelled when | underwater visibility is less than three metres\nNo one | dives within | 24 hours before a helicopter flight\nNo one | dives within | 12 hours after drinking alcohol",
+      "input_tokens": 308,
+      "output_tokens": 96,
+      "seconds": 29.1
+    },
+    "bbab1beafe22f699": {
+      "prompt_end": "he intake pump stops, an alarm sounds in the Main House and air stones keep the tanks alive for about four hours.\nFacts:",
+      "reply": "intake pipe | draws water from | depth of six metres\nintake pipe | is at | end of the pier\nwater | passes through | sand filter\nwater | reaches | header tank\nheader tank | is on | roof\nwater | flows to | benches\nWet Lab | has | 12 experimental tanks\nexperimental tanks | have | 400 litres\nrow of smaller aquaria | is along | window\nintake pump | stops | alarm sounds in Main House\nalarm | sounds in | Main House\nair stones | keep | tanks alive\nair stones | keep tanks alive for | about four hours",
+      "input_tokens": 335,
+      "output_tokens": 128,
+      "seconds": 21.3
+    },
+    "bbd8a76241b74853": {
+      "prompt_end": "boats and signs off skippers. Matteo Ferrant is the cook. Leila Haddad is the medic and also runs the inductions.\nFacts:",
+      "reply": "Dr Helena Marsh | is | station manager\nDr Helena Marsh | decides who stays where | staff\nDr Helena Marsh | approves | projects\nDr Helena Marsh | has the last word on | safety\nPiotr Zielinski | is | technical officer\nPiotr Zielinski | looks after | power system\nPiotr Zielinski | looks after | water plant\nPiotr Zielinski | looks after | heating\nPiotr Zielinski | looks after | buildings\nDr Amara Okafor | is | lab coordinator\ntank space | goes through | Dr Amara Okafor\nshared instruments | goes through | Dr Amara Okafor\nchemicals | goes through | Dr Amara Okafor\nsample storage | goes through | Dr Amara Okafor\nJonas Reuter | is | Dive Officer\nCatriona Bell | is | Boat Master\nCatriona Bell | maintains | three boats\nCatriona Bell | signs off | skippers\nMatteo Ferrant | is | cook\nLeila Haddad | is | medic\nLeila Haddad | runs | inductions",
+      "input_tokens": 360,
+      "output_tokens": 224,
+      "seconds": 33.7
+    },
+    "beef399e3eb1f990": {
+      "prompt_end": "rough it continuously, so the organisms in the tanks experience almost the same conditions as in the sea outside.\nFacts:",
+      "reply": "Wet Lab | is a place | Wet Lab\nWet Lab | keeps | living animals\nWet Lab | keeps | seaweeds\nSeawater | is pumped through | Wet Lab\norganisms in the tanks | experience | almost the same conditions as in the sea outside",
+      "input_tokens": 275,
+      "output_tokens": 55,
+      "seconds": 7.4
+    },
+    "c277246f9380c87e": {
+      "prompt_end": "dinner is fine, but lobsters and crabs may be taken only by the research teams, under the station's permit.\nNext search:",
+      "reply": "drone flight distance seabird colony",
+      "input_tokens": 344,
+      "output_tokens": 7,
+      "seconds": 4.2
+    },
+    "c2f86e5de7517d02": {
+      "prompt_end": "supplies about 15 percent of the fresh vegetables eaten at the station. Nothing in it is sprayed with pesticides.\nFacts:",
+      "reply": "polytunnel | is 12 metres long | polytunnel\npolytunnel | stands in the shelter of | garden wall\npolytunnel | is behind | Main House\npolytunnel | grows | salad leaves\npolytunnel | grows | herbs\npolytunnel | grows | tomatoes\npolytunnel | grows | courgettes\npolytunnel | grows | strawberries\ngarden | supplies | 15 percent of the fresh vegetables eaten at the station\ngarden | is in | summer\nnothing in polytunnel | is sprayed with | pesticides",
+      "input_tokens": 311,
+      "output_tokens": 115,
+      "seconds": 15.5
+    },
+    "c3df57dcf5ee04de": {
+      "prompt_end": "r dietary needs at least two weeks before you arrive, because special items have to be ordered from the mainland.\nFacts:",
+      "reply": "fresh food | arrives on | Friday ferry\nbest salads | are eaten at | weekend\nbest salads | are eaten at | last days before a delivery\ntins | are eaten at | last days before a delivery\nroot vegetables | are eaten at | last days before a delivery\nDinner | is | vegetarian on Mondays\nDinner | is | vegetarian on Thursdays\nstation | requires notification of | allergies or dietary needs\nallergies or dietary needs | must be told to | station\nallergies or dietary needs | must be told at least | two weeks before you arrive\nspecial items | have to be ordered from | mainland",
+      "input_tokens": 304,
+      "output_tokens": 126,
+      "seconds": 23.4
+    },
+    "c55d4a7b074414a1": {
+      "prompt_end": "wait, keep the casualty warm, stay with them, and send somebody to clear the helicopter pad behind the Boathouse.\nFacts:",
+      "reply": "duty officer | calls | coastguard\ncoastguard | decides between | rescue helicopter\ncoastguard | decides between | lifeboat\nrescue helicopter | reaches | island\nrescue helicopter | reaches about | 35 minutes after the call\nperson | keep warm | casualty\nperson | stay with | casualty\nperson | send | somebody\nsomebody | clear | helicopter pad\nhelicopter pad | is behind | Boathouse",
+      "input_tokens": 306,
+      "output_tokens": 84,
+      "seconds": 11.0
+    },
+    "c6e74c0ada8fda82": {
+      "prompt_end": "n the island. A pup that seems to be alone has not been abandoned; its mother is feeding at sea. Never touch one.\nFacts:",
+      "reply": "Grey seals | give birth at | Selkie Cove\nGrey seals | give birth during | October to December\nbeach | is closed to | everyone\nseal team | is allowed on | beach\nnobody | may come closer than | 50 metres to a pup\npup | is not | abandoned\nmother | is feeding at | sea\npup | should not be touched by | nobody",
+      "input_tokens": 306,
+      "output_tokens": 79,
+      "seconds": 10.6
+    },
+    "c74391e805f8589e": {
+      "prompt_end": " on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter.\nNext search:",
+      "reply": "return time",
+      "input_tokens": 312,
+      "output_tokens": 3,
+      "seconds": 2.1
+    },
+    "c77913eeee812b70": {
+      "prompt_end": " two wireless networks: Reef for staff and long-term researchers, and Reef-Guest for visitors and students.\nNext search:",
+      "reply": "how deep can Otter work",
+      "input_tokens": 417,
+      "output_tokens": 6,
+      "seconds": 3.1
+    },
+    "cbb7be63f5c46be9": {
+      "prompt_end": " is missing at sea or because the weather is turning. When you hear either signal, stop what you are doing.\nNext search:",
+      "reply": "technical officer phone number",
+      "input_tokens": 430,
+      "output_tokens": 5,
+      "seconds": 4.3
+    },
+    "cbc98c62f93eae84": {
+      "prompt_end": "h the University of Aldous. New proposals are reviewed by the Trust's science panel in February and in September.\nFacts:",
+      "reply": "Research programmes | involves working with | University of Aldous\nNew proposals | reviewed by | Trust's science panel\nTrust's science panel | reviews | New proposals\nFebruary | is a time for | New proposals review\nSeptember | is a time for | New proposals review",
+      "input_tokens": 267,
+      "output_tokens": 57,
+      "seconds": 7.2
+    },
+    "cdb0b7c6692a0f33": {
+      "prompt_end": "ve is closed until the end of December. The ferry changes to its winter timetable at the start of November.\nNext search:",
+      "reply": "Selkie Cove entry restrictions",
+      "input_tokens": 348,
+      "output_tokens": 6,
+      "seconds": 2.6
+    },
+    "cfd28f464f82c2da": {
+      "prompt_end": "d in each boat. There are two defibrillators: one in the hallway of the Main House and one on board RV Kittiwake.\nFacts:",
+      "reply": "station medic | is | Leila Haddad\nLeila Haddad | is | trained paramedic\nsick bay | is next to | station manager's office\nstation manager's office | is in | Main House\nsick bay | is on | ground floor\nFirst aid kits | hang by the door of | every building\nFirst aid kits | are in | each boat\ndefibrillator | is | one\ndefibrillator | is in | hallway of Main House\ndefibrillator | is | one\ndefibrillator | is on board | RV Kittiwake",
+      "input_tokens": 315,
+      "output_tokens": 117,
+      "seconds": 20.4
+    },
+    "d2445fa7159bde24": {
+      "prompt_end": "e, when, with what instrument and in what units. All instrument clocks are set to UTC, never to local time.\nNext search:",
+      "reply": "Amara Okafor role",
+      "input_tokens": 435,
+      "output_tokens": 6,
+      "seconds": 3.1
+    },
+    "d24cd8f01f57c045": {
+      "prompt_end": "station running through the year. Knowing who does what will save you a lot of wandering between buildings.\nNext search:",
+      "reply": "DONE",
+      "input_tokens": 349,
+      "output_tokens": 2,
+      "seconds": 3.3
+    },
+    "d2dc4338981d3da8": {
+      "prompt_end": "airs. Each room has a heat pump radiator, which the system turns down to 18 degrees at night to save electricity.\nFacts:",
+      "reply": "bedding | is provided | Accommodation\nreading lamp | is provided | Accommodation\ntowels | is not provided | Accommodation\nslippers | is not provided | Accommodation\ntorch | is not provided | Accommodation\nOutdoor boots | stay in | drying room\ndrying room | is by | back door\nOutdoor boots | never go upstairs | drying room\nroom | has | heat pump radiator\nsystem | turns down | heat pump radiator\nsystem | turns down to | 18 degrees\nsystem | turns down | night",
+      "input_tokens": 296,
+      "output_tokens": 105,
+      "seconds": 20.8
+    },
+    "d2f35d9ab3856b72": {
+      "prompt_end": "n 1,400 animals. Some females have come back to give birth on the same few metres of beach for over twenty years.\nFacts:",
+      "reply": "seal team | photographs | adult Grey seals\nadult Grey seals | are at | Selkie Cove\nphoto catalogue | holds | 1,400 animals\nsome females | have come back to give birth on | few metres of beach\nsome females | have been doing this for | over twenty years",
+      "input_tokens": 301,
+      "output_tokens": 62,
+      "seconds": 8.6
+    },
+    "d5b4c09173f34d41": {
+      "prompt_end": "l 30 minutes before sunset. If you are going to be late, call on the radio before your return time, not after it.\nFacts:",
+      "reply": "Petrol | is kept in | red bunker\nred bunker | is 40 metres from | Boathouse\nengines | are refuelled on | slipway\nslipway | is never | afloat\nBoats | must be back inside | harbour wall\nBoats | must be back inside | 30 minutes before sunset\nperson | must call on | radio\nperson | must call on | before return time",
+      "input_tokens": 306,
+      "output_tokens": 86,
+      "seconds": 15.6
+    },
+    "d64683e5e52f127b": {
+      "prompt_end": "ls. Meals are eaten together in the Main House, and they are where most of the planning for the next day happens.\nFacts:",
+      "reply": "Main House | is location for | Meals\nMeals | are eaten in | Main House\nMeals | is place for | planning for the next day",
+      "input_tokens": 258,
+      "output_tokens": 30,
+      "seconds": 5.3
+    },
+    "d6e5f34519d36b14": {
+      "prompt_end": "pied there on the day they are collected. Raw files are never edited; work on a copy in the folder named working.\nFacts:",
+      "reply": "station server | is called | Limpet\nLimpet | lives in | server room of the Dry Lab\nLimpet | offers | 48 terabytes of storage\nproject | gets | folder\nraw data | are copied to | folder\nraw data | are copied on | day they are collected\nraw files | are never edited |\nwork on copy | is in | folder named working",
+      "input_tokens": 301,
+      "output_tokens": 81,
+      "seconds": 12.5
+    },
+    "d7b51146152343e6": {
+      "prompt_end": " two wireless networks: Reef for staff and long-term researchers, and Reef-Guest for visitors and students.\nNext search:",
+      "reply": "walk to the machine",
+      "input_tokens": 449,
+      "output_tokens": 5,
+      "seconds": 4.0
+    },
+    "d81299775793a927": {
+      "prompt_end": "ara Okafor in 2026 might be SKR-2026-AO-0147. Samples without a code are thrown away during the monthly clean-up.\nFacts:",
+      "reply": "Dry Lab | has process | Labelling samples\nsample | gets code built from | four parts\nstation code SKR | is a part of | code\nyear | is a part of | code\ninitials of the collector | is a part of | code\nrunning number | is a part of | code\nAmara Okafor | collected sample in | 2026\nSKR-2026-AO-0147 | is an example of | sample code\nsample without a code | is thrown away during | monthly clean-up",
+      "input_tokens": 314,
+      "output_tokens": 117,
+      "seconds": 20.3
+    },
+    "d9cb032dab7c9d29": {
+      "prompt_end": "; anything larger, such as video from the underwater vehicle, leaves on encrypted drives in the ferry's mail bag.\nFacts:",
+      "reply": "Limpet | copies itself to | Barnacle\nLimpet | copies itself to | second machine\nBarnacle | sits in | base of the Lantern\nfire in one building | cannot destroy | both copies\nEvery Sunday | sends | week's new files\nweek's new files | sent to | Trust's storage on the mainland\nweekly transfer | is capped at | 20 gigabytes\nvideo from the underwater vehicle | leaves on | encrypted drives\nencrypted drives | are in | ferry's mail bag\nLimpet | copies itself to | Barnacle\nLimpet | copies itself to | second machine\nBarnacle | sits in | base of the Lantern\nfire in one building | cannot destroy | both copies\nEvery Sunday | sends | week's new files\nweek's new files | sent to | Trust's storage on the mainland\nweekly transfer | is capped at | 20 gigabytes\nvideo from the underwater vehicle | leaves on | encrypted drives\nencrypted drives | are in | ferry's mail bag",
+      "input_tokens": 338,
+      "output_tokens": 214,
+      "seconds": 23.1
+    },
+    "dade3a507dd3e559": {
+      "prompt_end": "eave and arrive on the Friday ferry. Put outgoing post in the red box in the common room before Thursday evening.\nFacts:",
+      "reply": "letters and parcels | leave on | Friday ferry\nletters and parcels | arrive on | Friday ferry\noutgoing post | goes in | red box\nred box | is in | common room\noutgoing post | must be in | red box before Thursday evening",
+      "input_tokens": 261,
+      "output_tokens": 51,
+      "seconds": 10.0
+    },
+    "dbd60ce3ce283192": {
+      "prompt_end": "nd questions about dive plans go to the Dive Officer. If you do not know whom to ask, ask the duty officer.\nNext search:",
+      "reply": "Catriona Bell",
+      "input_tokens": 382,
+      "output_tokens": 5,
+      "seconds": 2.7
+    },
+    "dd2621c0bb1f5d3c": {
+      "prompt_end": " automatically when the battery falls below 25 percent and stops again when the battery reaches 80 percent.\nNext search:",
+      "reply": "battery level generator starts",
+      "input_tokens": 485,
+      "output_tokens": 5,
+      "seconds": 3.3
+    },
+    "e0393973401c3684": {
+      "prompt_end": " on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter.\nNext search:",
+      "reply": "boat trip mainland time",
+      "input_tokens": 318,
+      "output_tokens": 5,
+      "seconds": 2.4
+    },
+    "e066c2a9ff1df1ad": {
+      "prompt_end": "et of sieves. Ropes, shackles and buoys for moorings are in the Boathouse loft. Return everything rinsed and dry.\nFacts:",
+      "reply": "plankton nets | has mesh size | 200 micrometre\nVan Veen grab | is for | sediment\nsix quadrats | has size | half a metre\nset of sieves | is in | Equipment catalogue\nropes | are in | Boathouse loft\nshackles | are in | Boathouse loft\nbuoys | are in | Boathouse loft\nEquipment catalogue | contains | sampling gear",
+      "input_tokens": 298,
+      "output_tokens": 89,
+      "seconds": 12.6
+    },
+    "e0e8d5d16ab23dea": {
+      "prompt_end": "Close the door behind you every time. Packed lunches for boat crews are also kept here, on their own shelf.\nNext search:",
+      "reply": "engine horsepower",
+      "input_tokens": 352,
+      "output_tokens": 3,
+      "seconds": 2.4
+    },
+    "e0f85dd8c17cb20b": {
+      "prompt_end": " it is launched from RV Kittiwake. Its video files are large, so read the data page before your first deployment.\nFacts:",
+      "reply": "Otter | is a | remotely operated vehicle\nOtter | has | camera\nOtter | has | lights\nOtter | has | gripper arm\nOtter | can work down to | 150 metres\nOtter | can work down to | 200 metre tether\nOtter | needs | pilot\nOtter | needs | tether handler\nOtter | is launched from | RV Kittiwake\ndata page | is about | video files",
+      "input_tokens": 308,
+      "output_tokens": 97,
+      "seconds": 17.3
+    },
+    "e2fb92b893941171": {
+      "prompt_end": "ed by 1.1 degrees. The buoy is serviced twice a year from RV Kittiwake, and its data are open to everybody.\nNext search:",
+      "reply": "dive boat",
+      "input_tokens": 370,
+      "output_tokens": 3,
+      "seconds": 3.4
+    },
+    "e33952ba3ef9ea50": {
+      "prompt_end": " on the ground floor stays open all night, and its wood stove is the warmest place on the island in winter.\nNext search:",
+      "reply": "founder year",
+      "input_tokens": 264,
+      "output_tokens": 3,
+      "seconds": 2.8
+    },
+    "e501aac8c5c35279": {
+      "prompt_end": "wo supervised trips and a man-overboard drill. Anyone may row Dory inside the harbour wall after their induction.\nFacts:",
+      "reply": "Boat Master | signs off | people\npeople | may skipper | Kittiwake\npeople | may skipper | Sandpiper\nsign-off | takes | two supervised trips\nsign-off | takes | a man-overboard drill\nAnyone | may row | Dory\nDory | is inside | harbour wall",
+      "input_tokens": 283,
+      "output_tokens": 65,
+      "seconds": 12.2
+    },
+    "e68c4c84dd9a4923": {
+      "prompt_end": "hem well matters more than any other skill here, because most of the science happens on or under the water.\nNext search:",
+      "reply": "swell higher than 3.5 metres",
+      "input_tokens": 313,
+      "output_tokens": 9,
+      "seconds": 2.8
+    },
+    "e803260c4fd19310": {
+      "prompt_end": "s. The record shows that the forest shrinks after winters with many storms and usually recovers within two years.\nFacts:",
+      "reply": "divers | surveyed | 12 fixed transects\ndivers | surveyed | Kelp forests\n1998 | is a date of | divers surveyed Kelp forests\ndivers | survey | every spring\ndivers | survey | every autumn\ndivers | count | kelp plants\ndivers | count | sea urchins\ndivers | count | fish\nforest | shrinks after | winters with many storms\nforest | recovers within | two years",
+      "input_tokens": 304,
+      "output_tokens": 89,
+      "seconds": 13.2
+    },
+    "e8e8ecdb9cd951f5": {
+      "prompt_end": "p the station running through the year. Knowing who does what will save you a lot of wandering between buildings.\nFacts:",
+      "reply": "Seven people | keep running | station",
+      "input_tokens": 259,
+      "output_tokens": 8,
+      "seconds": 2.5
+    },
+    "e92aa642ad0126ae": {
+      "prompt_end": "he acidity is set to the levels expected later this century, and compare them with animals kept in today's water.\nFacts:",
+      "reply": "seawater | takes up | carbon dioxide\nseawater | becomes | more acidic\nmore acidic | makes it harder for | mussels to build shells\nmore acidic | makes it harder for | oysters to build shells\nmore acidic | makes it harder for | sea snails to build shells\nteams | raise | young shellfish\nteams | raise | young shellfish in tanks\ntanks | have | acidity set to the levels expected later this century\nteams | compare | young shellfish in tanks\nteams | compare | animals kept in today's water",
+      "input_tokens": 299,
+      "output_tokens": 111,
+      "seconds": 13.5
+    },
+    "ea19512667609368": {
+      "prompt_end": "t stay away from salt water: the microscopes, the balances, the freezers, the chemical store and the server room.\nFacts:",
+      "reply": "Dry Lab | holds | microscopes\nDry Lab | holds | balances\nDry Lab | holds | freezers\nDry Lab | holds | chemical store\nDry Lab | holds | server room\nmicroscopes | must stay away from | salt water\nbalances | must stay away from | salt water\nfreezers | must stay away from | salt water\nchemical store | must stay away from | salt water\nserver room | must stay away from | salt water",
+      "input_tokens": 267,
+      "output_tokens": 93,
+      "seconds": 17.3
+    },
+    "ebd19ba567c21545": {
+      "prompt_end": "r own dinner is fine, but lobsters and crabs may be taken only by the research teams, under the station's permit.\nFacts:",
+      "reply": "wildlife code | applies around | station\nwild animal | is excluded from | do not feed any wild animal\ngulls | wait outside | kitchen door\nPets | are not allowed on | island\nFishing from the pier | is fine for | own dinner\nlobsters | may be taken by | research teams\ncrabs | may be taken by | research teams\nresearch teams | require | station's permit",
+      "input_tokens": 296,
+      "output_tokens": 85,
+      "seconds": 13.8
+    },
+    "f2723b1d235c9a99": {
+      "prompt_end": "ok the evening before and a packed meal will be waiting in the cold room, on the shelf marked with a blue stripe.\nFacts:",
+      "reply": "breakfast | is laid out from | 07:00 to 08:30\nlunch | is at | 12:30\ndinner | is at | 19:00\nperson | must tell | cook\nperson | must tell | evening before\npacked meal | will be waiting in | cold room\npacked meal | is on | shelf marked with a blue stripe",
+      "input_tokens": 317,
+      "output_tokens": 84,
+      "seconds": 11.4
+    },
+    "f27aac0938f11ed0": {
+      "prompt_end": "s warmed by 1.1 degrees. The buoy is serviced twice a year from RV Kittiwake, and its data are open to everybody.\nFacts:",
+      "reply": "moored buoy | is located | one kilometre north of the pier\nmoored buoy | measures | sea temperature\nmoored buoy | has measured sea temperature since | 1990\nsea temperature | has warmed by | 1.1 degrees\nbuoy | is serviced by | RV Kittiwake\nRV Kittiwake | services | buoy\nbuoy | has data open to | everybody",
+      "input_tokens": 296,
+      "output_tokens": 83,
+      "seconds": 10.5
+    },
+    "f2dd9ff90605fc67": {
+      "prompt_end": " and come back to them only in darkness, so between May and September do not shine torches at the walls at night.\nFacts:",
+      "reply": "Puffins | nest in | burrows on the west cliffs\nPuffins | nest in | April\nPuffins | nest in | early August\nperson | must keep to | marked path\nfoot | can collapse | burrow\nDrone | may not fly within | 300 metres of any seabird colony\nStorm petrels | nest inside | old stone walls\nStorm petrels | come back to | old stone walls\nStorm petrels | come back to | darkness\nperson | must not shine torches at | old stone walls at night\nperson | must not shine torches at | between May and September",
+      "input_tokens": 320,
+      "output_tokens": 127,
+      "seconds": 15.2
+    },
+    "f3ae60b67859d476": {
+      "prompt_end": " in used washing-up water, not under the tap. Bagged waste goes to the mainland on the first ferry of each month.\nFacts:",
+      "reply": "rubbish | is sorted into | five streams\npaper and card | is one of | five streams\nglass | is one of | five streams\nmetal | is one of | five streams\nplastic | is one of | five streams\nresidual waste | is one of | five streams\nbins | are in | lean-to behind the kitchen\nglass | is crushed in | hand crusher\nhand crusher | is used for | glass\ntins | are rinsed in | used washing-up water\ntins | are not rinsed in | tap\nbagged waste | goes to | mainland\nfirst ferry of each month | transports | bagged waste",
+      "input_tokens": 313,
+      "output_tokens": 131,
+      "seconds": 15.8
+    },
+    "f41200b36f585f35": {
+      "prompt_end": "te, mostly from sunlight, and everyone at the station is expected to understand the basics of how it works.\nNext search:",
+      "reply": "internet speed",
+      "input_tokens": 294,
+      "output_tokens": 3,
+      "seconds": 3.0
+    },
+    "f573c0d82787a393": {
+      "prompt_end": "long records are the main scientific treasure of the station, and visiting projects are asked to fit around them.\nFacts:",
+      "reply": "Research programmes | has | three\nResearch programmes | has run for | decades\nlong records | is | main scientific treasure of the station\nvisiting projects | is asked to fit around | Research programmes",
+      "input_tokens": 263,
+      "output_tokens": 41,
+      "seconds": 8.4
+    },
+    "f5994a396452ff10": {
+      "prompt_end": "t. The dashboard is the screen in the Dry Lab corridor; it shows production, consumption and the state of charge.\nFacts:",
+      "reply": "autoclave | draws a lot of power | Power system\ndive compressor | draws a lot of power | Power system\ndrying oven | draws a lot of power | Power system\nRun | between | 10:00 and 15:00\nRun | on days when | dashboard shows the battery above 60 percent\ndashboard | is | screen in Dry Lab corridor\ndashboard | shows | production\ndashboard | shows | consumption\ndashboard | shows | state of charge",
+      "input_tokens": 309,
+      "output_tokens": 101,
+      "seconds": 20.2
+    },
+    "f605d33c6e22495b": {
+      "prompt_end": " remind you. Rinse dive gear only in the grey rinse tank beside the Dive Locker, never under a running tap.\nNext search:",
+      "reply": "Dive Officer",
+      "input_tokens": 360,
+      "output_tokens": 3,
+      "seconds": 3.6
+    },
+    "f792d71409a63c1f": {
+      "prompt_end": "mmon room at 07:15 and again at 17:30. The morning forecast decides the boat and dive programme of the day.\nNext search:",
+      "reply": "gusts above 60 knots",
+      "input_tokens": 348,
+      "output_tokens": 8,
+      "seconds": 3.3
+    },
+    "f85d85c7db341a66": {
+      "prompt_end": " station manager's approval in advance. They are shown the Wet Lab and the Lantern but may not enter Selkie Cove.\nFacts:",
+      "reply": "Visitors | are accepted on | Fridays\nferry | gives | five hours on the island\nDay visitors | require approval from | station manager\nstation manager | approves | Day visitors\nDay visitors | are shown | Wet Lab\nDay visitors | are shown | Lantern\nDay visitors | may not enter | Selkie Cove",
+      "input_tokens": 287,
+      "output_tokens": 65,
+      "seconds": 10.8
+    },
+    "f9fae27d5749529a": {
+      "prompt_end": "nd questions about dive plans go to the Dive Officer. If you do not know whom to ask, ask the duty officer.\nNext search:",
+      "reply": "duty officer duties",
+      "input_tokens": 336,
+      "output_tokens": 4,
+      "seconds": 2.4
+    },
+    "faad1a24bd557c44": {
+      "prompt_end": "station manager assigns rooms before you arrive, and single rooms go first to people staying longer than a month.\nFacts:",
+      "reply": "Main House | is a location for | Everyone\nMain House | has | ten twin rooms\nMain House | has | four single rooms\nten twin rooms | is on | upper floor\nfour single rooms | is on | upper floor\nstation manager | assigns | rooms\nsingle rooms | go first to | people staying longer than a month",
+      "input_tokens": 278,
+      "output_tokens": 69,
+      "seconds": 14.3
+    },
+    "facb66e957e4129b": {
+      "prompt_end": " name and the building it should go to. Cold samples travel in the white insulated crates kept at the pier.\nNext search:",
+      "reply": "ferry waste recycling",
+      "input_tokens": 341,
+      "output_tokens": 5,
+      "seconds": 3.0
+    },
+    "fb4919aa1b240859": {
+      "prompt_end": "rn to the west cliffs in April, and the first field course of the year usually arrives in the second week of May.\nFacts:",
+      "reply": "kelp survey | begins in | March\nPuffins | return to | west cliffs\nfirst field course of the year | arrives in | second week of May",
+      "input_tokens": 282,
+      "output_tokens": 34,
+      "seconds": 5.8
+    },
+    "fe46ee12b67140b0": {
+      "prompt_end": " the buildings. Dialling 100 from any of them rings the duty phone, which the duty officer carries day and night.\nFacts:",
+      "reply": "mobile phones | have a signal in | south headland\nsouth headland | is beside | stone cairn\nsouth headland | is 25 minutes on foot from | Main House\ninternal phones | connect | buildings\ndialling 100 | rings | duty phone\nduty officer | carries | duty phone\nduty officer | carries | day and night",
+      "input_tokens": 302,
+      "output_tokens": 75,
+      "seconds": 14.0
+    }
+  }
+}

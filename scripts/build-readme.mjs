@@ -46,12 +46,17 @@ const lessons = allLessons().map((lesson) => {
 });
 
 // ---------------------------------------------------------------------------- stats
-const built = lessons.filter((l) => l.built).length;
-const reviewed = lessons.filter((l) => l.status === 'reviewed').length;
-const withCode = lessons.filter((l) => l.hasCode).length;
+const main = lessons.filter((l) => !l.optional);
+const built = main.filter((l) => l.built).length;
+const reviewed = main.filter((l) => l.status === 'reviewed').length;
+const withCode = main.filter((l) => l.hasCode).length;
+const nice = lessons.filter((l) => l.optional && l.built).length;
 const stats =
-  `**${built} of ${lessons.length} lessons** have their interactive page (${reviewed} of them passed the full review loop), ` +
-  `and ${withCode} have runnable code and tests. Lessons not built yet are listed as planned.`;
+  `**${built} of ${main.length} lessons** have their interactive page (${reviewed} of them passed the full review loop), ` +
+  `and ${withCode} have runnable code and tests. Lessons not built yet are listed as planned.` +
+  (nice
+    ? ` ${nice} more ${nice === 1 ? 'is' : 'are'} nice to know: optional, last in their module.`
+    : '');
 
 // -------------------------------------------------------------------------- gallery
 // One picture per stop of the course, in course order, so that the first screen of the README shows
@@ -98,7 +103,7 @@ const sections = loadCurriculum().modules.map((module) => {
   const rows = lessons
     .filter((l) => l.module.id === module.id)
     .map((l) => {
-      const title = `${l.star ? '★ ' : ''}${l.title}`;
+      const title = `${l.star ? '★ ' : ''}${l.title}${l.optional ? ' (nice to know)' : ''}`;
       const page = l.built
         ? `[open](${SITE_URL}${lessonUrlPath(l.id)})`
         : l.status
@@ -112,10 +117,12 @@ const sections = loadCurriculum().modules.map((module) => {
       return `| ${mark(l)} | ${title} | ${l.summary} | ${page} | ${code} |`;
     });
   const number = Number(module.id.slice(1, 3));
-  const done = lessons.filter((l) => l.module.id === module.id && l.built).length;
+  // Optional lessons are listed, but a module is complete without them.
+  const main = lessons.filter((l) => l.module.id === module.id && !l.optional);
+  const done = main.filter((l) => l.built).length;
   return [
     `<details${done ? ' open' : ''}>`,
-    `<summary><b>${number}. ${module.title}</b> · ${module.summary} <sub>(${done}/${module.lessons.length})</sub></summary>`,
+    `<summary><b>${number}. ${module.title}</b> · ${module.summary} <sub>(${done}/${main.length})</sub></summary>`,
     '',
     '|  | Lesson | You will understand | Page | Code |',
     '| --- | --- | --- | --- | --- |',
@@ -151,5 +158,5 @@ if (process.argv.includes('--check')) {
 }
 if (text !== original) writeFileSync(file, text);
 console.log(
-  `README.md: ${built}/${lessons.length} lessons built, ${withCode} with code, ${featured.length} GIF(s) in the gallery${text === original ? ' (unchanged)' : ''}.`,
+  `README.md: ${built}/${main.length} lessons built, ${withCode} with code, ${featured.length} GIF(s) in the gallery${text === original ? ' (unchanged)' : ''}.`,
 );

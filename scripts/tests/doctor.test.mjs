@@ -343,6 +343,21 @@ test('word-count: code, math and tags do not count', () => {
     }),
   });
 });
+const optional = (words) => `<Optional title="More">\n${prose(words)}\n</Optional>\n`;
+test('word-count: an <Optional> section does not count', () =>
+  expectClean({ [PAGE]: page({ words: 1750, extra: optional(280) }) }));
+test('optional: a section that is too long', () =>
+  expectError('optional', { [PAGE]: page({ extra: optional(320) }) }));
+test('optional: too many sections', () =>
+  expectError('optional', { [PAGE]: page({ extra: optional(20).repeat(3) }) }));
+test('curriculum-sync: optional in only one of the two maps', () =>
+  expectError(
+    'curriculum-sync',
+    {
+      'web/src/data/curriculum.ts': `const OPTIONAL = new Set<string>(['${OTHER}']);\nmod('m01_basics', 'Basics', '', [\n['${ID.split('/')[1]}', 'First lesson', 'B01'],\n['${OTHER.split('/')[1]}', 'Second lesson', 'B02'],\n]);\n`,
+    },
+    { mentions: /optional in only one/ },
+  ));
 test('lesson-links: unknown lesson id in the text', () =>
   expectError('lesson-links', { [PAGE]: page({ extra: 'See m07_rag/l09_nope for more.' }) }));
 test('base-path: hard-coded link in the page', () =>
@@ -358,6 +373,8 @@ test('page-python: finished page without Python', () => {
 });
 test('unknown-lesson: folder that is not in the curriculum', () =>
   expectError('unknown-lesson', { 'lessons/m01_basics/l07_extra/__init__.py': '' }));
+test('unknown-lesson: only caches left where a renamed lesson was', () =>
+  expectClean({ 'lessons/m01_basics/l07_old/__pycache__/x.cpython-313.pyc': 'x' }));
 test('unknown-lesson: stray module folder', () =>
   expectError('unknown-lesson', { 'lessons/utils/x.py': '' }));
 
@@ -647,4 +664,13 @@ test('hands-on: a finished page needs an exercise and module-test questions', ()
     { warns: 'hands-on' },
   );
   expectClean({ ...kit, ...questions, [PAGE]: page({ extra: '<Predict client:visible />' }) });
+});
+test('hands-on: an optional lesson needs no module-test questions', () => {
+  const map = JSON.parse(files()['curriculum.json']);
+  map.modules[0].lessons[0].optional = true;
+  expectClean({
+    'web/src/kit/exercises/Predict.svelte': '<div></div>\n',
+    'curriculum.json': JSON.stringify(map),
+    [PAGE]: page({ extra: '<Predict client:visible />' }),
+  });
 });

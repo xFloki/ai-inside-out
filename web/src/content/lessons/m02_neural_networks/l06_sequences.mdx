@@ -7,7 +7,7 @@ block: B08
 level: core
 prerequisites: [m02_neural_networks/l03_backprop, m02_neural_networks/l04_training_in_practice]
 status: reviewed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 import {
@@ -72,7 +72,7 @@ The new memory depends on the new character and on the old memory, squeezed betw
 
 <UnrolledSteps client:visible />
 
-The guess for the next character is read from the hidden state alone. In the piece at the top, step through "I have": after "v" the RNN gives "e" 92%, after "e" it gives a space 87%. The second one takes memory: overall, a space follows an "e" only 29% of the time. Near the end of a common word the 64 numbers are often enough. After the space that follows, its best guess, "t", gets 16%: nothing on the card says which word comes next.
+The guess for the next character is read from the hidden state alone. In the piece at the top, step through "I have": after "v" the RNN gives "e" 92%, after "e" it gives a space 87%. The second one takes memory: overall, a space follows an "e" only 29% of the time. Near the end of a common word the 64 numbers are often enough. After the space that follows, its best guess, "t", gets only 16%, close to the 14% that "t" gets after any space in this text: the card says little about which word comes next.
 
 ## Inside
 
@@ -104,7 +104,7 @@ A linear <Term id="layer">layer</Term> turns the hidden state into 65 <Term id="
 </Fragment>
 </WalkStep>
 <WalkStep title="Send the error back through time">
-Unrolled as in the diagram above, this is a deep network with one layer per character, and <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink> works on it unchanged. The <Term id="gradient">gradient</Term> that tells an early character "you mattered" crosses every step between them.
+Unrolled as in the diagram above, this is a deep network with one layer per character, and <LessonLink id="m02_neural_networks/l03_backprop">backpropagation</LessonLink> works on it unchanged. Every layer shares the same weights, so their gradients from all the steps are added up. The <Term id="gradient">gradient</Term> that tells an early character "you mattered" crosses every step between them.
 
 Each step back multiplies it by the memory's weights and by the slope of tanh, $1 - h^2$, which is at most 1. In the one-number example the factor is $2.0 \times (1 - 0.29^2) = 1.83$, so there it would grow. In the trained RNN of this page it is about 0.62. A character 5 steps back keeps 9.3% of its influence, 10 steps back 0.9%, 20 steps back less than a ten-thousandth.
 
@@ -157,7 +157,7 @@ Each gate follows the recipe of step 1 with weights of its own, and with a sigmo
 
 Up to about 5 characters back the three models are alike. Further back the LSTM fades more slowly: at 20 characters it keeps 0.2% where the RNN keeps 0.009%. The GRU is the surprise: it falls almost as fast as the RNN. Gates make a long memory possible, and training decides whether it is used.
 
-Back to the first question: after 40 characters, about one part in 130 million of the RNN's first character is left, and one part in 8,700 of the LSTM's. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
+Back to the first question: after 40 characters, the first character typically keeps about one part in 130 million of its influence in the RNN, and one part in 8,700 in the LSTM. At some places the LSTM reaches much further: at the end of the first line in the top piece, the "I" 39 characters back still has 21% of the strongest influence.
 
 ### The bottleneck that led to attention
 
@@ -238,7 +238,7 @@ A loss of 1.8 means the model is about as unsure as someone choosing among $e^{1
 
 <Tiles>
   <Tile mark="pitfall" title="Gradients can also explode">
-    If the factor per step is above 1, the gradient grows exponentially and one update wrecks the
+    If the factor per step is above 1, the gradient grows exponentially and one update can wreck the
     weights. The standard fix is **gradient clipping**: when the gradient is longer than a limit
     (1.0 in `train.py`), scale it down to that limit.
   </Tile>

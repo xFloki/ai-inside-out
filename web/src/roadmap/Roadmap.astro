@@ -24,11 +24,16 @@ const states = [
   { id: 'later', ...WAVES.later },
 ] as const;
 const label = Object.fromEntries(states.map((s) => [s.id, s.label]));
+const labelOf = (s: Stop) =>
+  [
+    s.optional && 'Nice to know: you can finish the module without it',
+    s.state !== 'ready' && `${label[s.state]}, ${s.form}`,
+    s.state === 'ready' && s.form !== 'lesson' && 'Guided lab, in your browser',
+  ]
+    .filter(Boolean)
+    .join('. ');
 const data = Object.fromEntries(
-  stops.map((s) => [
-    s.id,
-    { ...s, state: s.state, label: s.state === 'ready' ? '' : `${label[s.state]}, ${s.form}` },
-  ]),
+  stops.map((s) => [s.id, { ...s, state: s.state, label: labelOf(s) }]),
 );
 const list = (names: string[]) => new Intl.ListFormat('en').format(names);
 ---
@@ -279,6 +284,15 @@ const list = (names: string[]) => new Intl.ListFormat('en').format(names);
   }
   .roadmap :global(.stop:hover) {
     border-color: var(--ink);
+  }
+  .roadmap :global(.nice) {
+    display: block;
+    font-size: var(--fs-0);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  [data-picked] :global(.stop[data-role='picked'] .nice) {
+    color: inherit;
   }
   .roadmap :global(.stop.is-now) {
     border-style: dashed;

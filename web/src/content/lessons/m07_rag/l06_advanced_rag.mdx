@@ -7,7 +7,7 @@ block: B13
 level: advanced
 prerequisites: [m07_rag/l01_rag_from_scratch]
 status: reviewed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 import {
@@ -15,6 +15,7 @@ import {
   CodeFromRepo,
   Exercise,
   KeyIdea,
+  Optional,
   Pipeline,
   Sketch,
   Tile,
@@ -104,7 +105,7 @@ A question and its answer are different kinds of text. "At what wind speed are t
 
 > The boats are pulled out of the water when the wind speed reaches 25 knots, ensuring the crew remains safely secured. This speed is carefully monitored to prevent any accidental drift or loss of control.
 
-The number is wrong: the handbook says 40 knots. It does not matter. The passage is a statement about boats, wind and knots, so the real chunk moves from tenth place to third. Only the search uses the passage. The answer is written later, from the real chunk.
+The number is wrong: the handbook says 40 knots. It does not matter: the real chunk, about storm warnings, moves from tenth place to third, and it would with 40 in the passage too. What helps is the invented detail. A plain claim, "The boats are pulled out of the water when the wind speed reaches 25 knots.", leaves the chunk in tenth place. Add the sentence about drift and loss of control, and it is third. Only the search uses the passage. The answer is written later, from the real chunk.
 
 Now the other side. For "What is Barnacle?" the model writes about a small invertebrate that attaches to shipwrecks. At Skerra, Barnacle is the machine that holds the nightly backup. The question as typed found the right chunk in first place, and the passage does not find it at all. HyDE works when the model knows roughly what an answer looks like. On names that exist only in your documents, it searches with a confident <Term id="hallucination">hallucination</Term>. In all it wins 2 questions and loses 6: two private names, two paraphrases and two multi-hop questions, where invented details misled the search. This is the simplest HyDE. The paper averages several passages and the question itself, and the first exercise shows what that changes.
 
@@ -122,7 +123,7 @@ Now the other side. For "What is Barnacle?" the model writes about a small inver
 
 One chunk says "From March to October the Petrel leaves Port Aldous on Tuesdays and Fridays" and "The crossing takes 2 hours and 15 minutes". It never says that the Petrel is a ferry or that Port Aldous is on the mainland. The page it was cut from does. Contextual retrieval gives the model the whole page and the chunk, asks for one sentence that situates the chunk, and embeds that sentence together with the chunk. For this chunk the model wrote that it "discusses the ferry's schedule from March to October". With those words attached, "How long does the boat trip from the mainland take?" now finds it.
 
-It wins 4 questions and loses 1, the best balance of the three. Not every win is earned. The context for the Dive Officer chunk only copies its first sentences and is cut off. Repeating the names moved that chunk from 7th to 3rd, so the dive question is answered by luck.
+It wins 4 questions and loses 1, the best balance of the three. But look at why. The context for the Dive Officer chunk only copies its first sentences and is cut off. Alone, it moves that chunk from 7th to 6th. Add contexts to all the other chunks instead, and it is 5th, because some rivals moved away from the question. With both, it is 3rd. Of the four wins, only the boat trip owes its place to its own context. A better total does not prove that the pattern worked for the reason you had in mind.
 
 ### Multi-hop retrieval changes the loop
 
@@ -144,13 +145,15 @@ It also loses 3 questions that the basic search had right. For "Which instrument
 
 HyDE and multi-hop retrieval make 1 model call per question, and multi-hop also searches twice. Contextual retrieval makes 1 call per chunk, 209 here, and none per question.
 
-### Three more names you will meet
+<Optional title="Three more names you will meet">
 
 This page does not run them, but they fit the same map.
 
 - **Query rewriting** changes the query without inventing an answer: the model expands abbreviations, or turns "and in winter?" into a full question using the chat history. <LessonLink id="m13_capstones/c01_chat_with_your_documents" /> does that.
-- **GraphRAG** changes the index. A model extracts the people, places and things each chunk mentions and how they relate, then writes summaries of groups of related entities. Questions about the whole collection ("what are the main risks?") are answered from those summaries, because no single chunk holds the answer.
+- **GraphRAG** changes the index. A model extracts the people, places and things each chunk mentions and how they relate, then writes summaries of groups of related entities. Questions about the whole collection ("what are the main risks?") are answered from those summaries, because no single chunk holds the answer. <LessonLink id="m07_rag/l10_graph_rag" /> builds a small one.
 - **Agentic RAG** changes the loop. Search becomes a tool that an <Term id="agent">agent</Term> calls as often as it decides, with any query.
+
+</Optional>
 
 ## Code
 
@@ -266,11 +269,11 @@ The table is true for this handbook and these two models. Measure on your own do
   question="HyDE's made-up passage says the boats come out at 25 knots. The handbook says 40. Why does the search still find the right chunk?"
   options={[
     'The embedding model corrects the number before it compares vectors',
-    'The passage has the same topic and form as the real chunk, so their vectors are close, and the number changes the vector very little',
+    'The rest of the passage brings its vector closer to the real chunk, and the number changes the vector very little',
     'HyDE checks the passage against the handbook and repairs it before searching',
   ]}
   answer={1}
-  explain="An embedding captures what a text is about much more than its exact figures. A statement about boats, wind and knots lands near other statements about boats, wind and knots."
+  explain="Write 40 instead of 25 and the passage keeps almost the same vector: the two have a cosine similarity of 0.996, and the chunk is third either way. An embedding captures what a text is about much more than its exact figures."
   explanations={[
     'The embedding model has never seen the handbook. It only turns text into a vector.',
     '',

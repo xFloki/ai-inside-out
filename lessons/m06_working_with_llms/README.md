@@ -11,6 +11,7 @@ here and an interactive page on the site.
 | [l03_tool_use](l03_tool_use/)                      | The loop of messages that lets a model call your functions             | [Tool use](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/)                                |
 | [l04_context_engineering](l04_context_engineering/) | A long chat replayed under different ways of managing its context      | [Context engineering](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/)          |
 | [l05_prompting_claude](l05_prompting_claude/)      | A repaired request for a current Claude model, and checks for a prompt | [Prompting Claude](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting-claude/)                |
+| [l06_asking_a_database](l06_asking_a_database/) | How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it. | [Asking a database](https://xfloki.github.io/ai-inside-out/working-with-llms/asking-a-database/) |
 
 One idea runs through the module: the model only knows what is in its context, and you decide what
 goes in. Lessons 1, 2 and 4 use answers recorded from a small open model, Qwen3-1.7B, so you can

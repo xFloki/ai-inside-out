@@ -9,6 +9,7 @@ import { href, lessonHref, modulePath } from '@core/paths';
 import type { ModuleQuestion } from '@kit/exercises/module-test';
 import { defineQuestions, type TestQuestion } from '@kit/exercises/questions';
 import { lessonTime } from '@/routes/time';
+import { around, type Around } from './order';
 
 export type LessonEntry = CollectionEntry<'lessons'>;
 
@@ -22,12 +23,14 @@ export interface CourseLesson {
   /** Set only when the page exists in this build. */
   href?: string;
   number: number;
+  /** "Nice to know": not needed to finish its module, a route or the course. */
+  optional: boolean;
 }
 
 export interface CourseModule {
   spec: ModuleSpec;
   lessons: CourseLesson[];
-  /** Lessons that are ready to read. Drafts do not count, as in scripts/build-readme.mjs. */
+  /** Main lessons that are ready to read. Drafts do not count, as in scripts/build-readme.mjs. */
   availableCount: number;
 }
 
@@ -64,21 +67,26 @@ export async function getCourse(): Promise<CourseModule[]> {
         state,
         href: entry ? lessonHref(lesson.id) : undefined,
         number: i + 1,
+        optional: lesson.optional,
       };
     });
-    return { spec, lessons, availableCount: lessons.filter((l) => l.state === 'available').length };
+    const available = lessons.filter((l) => l.state === 'available' && !l.optional);
+    return { spec, lessons, availableCount: available.length };
   });
 }
 
-/** Previous and next lessons that have a page, in course order. */
+/** Previous and next lessons that have a page, in course order (order.ts). */
 export async function getNeighbors(
   lessonId: string,
-): Promise<{ prev?: CourseLesson; next?: CourseLesson }> {
+): Promise<Around<CourseLesson & { module: string }>> {
   const course = await getCourse();
-  const flat = course.flatMap((m) => m.lessons).filter((l) => l.href);
-  const i = flat.findIndex((l) => l.spec.id === lessonId);
-  if (i < 0) return {};
-  return { prev: flat[i - 1], next: flat[i + 1] };
+  const flat = course
+    .flatMap((m) => m.lessons.map((lesson) => ({ ...lesson, module: m.spec.id })))
+    .filter((l) => l.href);
+  return around(
+    flat,
+    flat.findIndex((l) => l.spec.id === lessonId),
+  );
 }
 
 /** Every lesson's questions.ts, keyed by its path from here: "../lessons/<module>/<lesson>/questions.ts". */
@@ -90,11 +98,14 @@ const QUESTION_FILES = import.meta.glob<{ default: TestQuestion[] }>(
 /**
  * The questions of a module's test: the `questions.ts` of every lesson of the module that has
  * a page in this build (so a draft's questions stay out of production), in lesson order.
+ * Optional lessons add none: the test is about what everyone who finishes the module has read.
  * An empty list means the module has no test page.
  */
 export async function getModuleQuestions(moduleId: string): Promise<ModuleQuestion[]> {
   const built = new Set((await getBuiltLessons()).map((entry) => entry.id));
-  const lessons = (findModule(moduleId)?.lessons ?? []).filter((lesson) => built.has(lesson.id));
+  const lessons = (findModule(moduleId)?.lessons ?? []).filter(
+    (lesson) => built.has(lesson.id) && !lesson.optional,
+  );
   return lessons.flatMap((lesson) => {
     const file = QUESTION_FILES[`../lessons/${lesson.id}/questions.ts`];
     if (!file) return [];
