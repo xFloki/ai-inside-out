@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**87 of 95 lessons** have their interactive page (86 of them passed the full review loop), and 87 have runnable code and tests. Lessons not built yet are listed as planned.
+**87 of 92 lessons** have their interactive page (86 of them passed the full review loop), and 87 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -174,7 +174,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(5/6)</sub></summary>
+<summary><b>6. Working with LLMs</b> · Prompts, structure, context and tools. <sub>(5/5)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -183,12 +183,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l03_tool_use/) |
 | ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l04_context_engineering/) |
 | ● | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting-claude/) | [code](lessons/m06_working_with_llms/l05_prompting_claude/) |
-| ○ | Asking a database (optional) | How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it. | planned | planned |
+| ○ | Asking a database (nice to know) | How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it. | planned | planned |
 
 </details>
 
 <details open>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(7/10)</sub></summary>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(7/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -201,12 +201,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l07_evaluating_rag/) |
 | ○ | A vector database in use | What changes when documents have owners and dates and the index changes every day: filters, updates and deletions. | planned | planned |
 | ○ | Knowing when not to answer | How to let a system say "I do not know", and what each saved mistake costs in answers you lose. | planned | planned |
-| ○ | GraphRAG (optional) | An index of things and how they relate, the questions it helps with, and what it costs to build. | planned | planned |
+| ○ | GraphRAG (nice to know) | An index of things and how they relate, the questions it helps with, and what it costs to build. | planned | planned |
 
 </details>
 
 <details open>
-<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(9/10)</sub></summary>
+<summary><b>8. Agents</b> · Models that act: loops, tools, memory and safety. <sub>(9/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -219,7 +219,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ● | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) | [code](lessons/m08_agents/l08_agent_graphs/) |
 | ● | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | [open](https://xfloki.github.io/ai-inside-out/agents/harness-and-loops/) | [code](lessons/m08_agents/l09_harness_and_loops/) |
-| ○ | Many tools and remote servers (optional) | What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking. | planned | planned |
+| ○ | Many tools and remote servers (nice to know) | What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking. | planned | planned |
 
 </details>
 
