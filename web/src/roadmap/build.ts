@@ -1,5 +1,6 @@
 /** Server-side view of the roadmap: the parts joined with the lessons that exist. */
 import { getCourse, type CourseLesson } from '@/lib/course';
+import { href } from '@core/paths';
 import { parts, START, type PlannedItem, type RoadmapPart, type Wave } from './roadmap';
 
 export interface Stop {
@@ -11,6 +12,8 @@ export interface Stop {
   text: string;
   needs: string[];
   href?: string;
+  /** "Nice to know": last in its module, and not needed to finish it. */
+  optional?: boolean;
 }
 export interface BuiltModule {
   id: string;
@@ -37,6 +40,7 @@ function ready(lesson: CourseLesson): Stop {
     text: lesson.entry?.data.summary ?? lesson.spec.understand,
     needs: lesson.entry?.data.prerequisites ?? [],
     href: lesson.href,
+    optional: lesson.optional,
   };
 }
 
@@ -71,9 +75,12 @@ export function placeItems(
   }
   for (const item of planned) {
     const known = out.find((s) => s.id === item.id);
-    place(known ?? { ...item, state: item.wave, text: item.why }, item.after);
+    const { page, wave, why, ...rest } = item;
+    const stop: Stop = { ...rest, text: why, state: page ? 'ready' : wave };
+    place(known ?? (page ? { ...stop, href: href(page) } : stop), item.after);
   }
-  return out;
+  // Work that is planned for the end of the module still comes before its optional lessons.
+  return [...out.filter((stop) => !stop.optional), ...out.filter((stop) => stop.optional)];
 }
 
 export async function getRoadmap(): Promise<BuiltPart[]> {
@@ -125,8 +132,9 @@ export async function getRoadmap(): Promise<BuiltPart[]> {
       };
       modulesOf(mod.stops); // Checks the needs of planned work too.
       // Lessons that exist decide, because planned ones may change. A new module has no others.
-      const ready = mod.stops.filter((stop) => stop.state === 'ready');
-      const lessons = ready.length > 0 ? ready : mod.stops;
+      const main = mod.stops.filter((stop) => !stop.optional);
+      const ready = main.filter((stop) => stop.state === 'ready');
+      const lessons = ready.length > 0 ? ready : main;
       mod.buildsOn = modulesOf(lessons.slice(0, 1));
       mod.alsoUses = modulesOf(lessons).filter((name) => !mod.buildsOn.includes(name));
     }
