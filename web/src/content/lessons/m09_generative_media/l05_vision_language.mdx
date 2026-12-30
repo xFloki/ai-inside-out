@@ -176,11 +176,11 @@ The two dashed pairs were kept out of training, and their diagonal cells light u
 
 ### From matching to talking
 
-CLIP can only score sentences you give it. A **vision-language model** (VLM) writes its own. The usual recipe takes a pretrained vision encoder, puts a small adapter behind it that turns patch vectors into vectors the size of word embeddings, and places those in the language model's sequence, before your question.
+CLIP can only score sentences you give it. A **vision-language model** (VLM) writes its own. The usual recipe takes a pretrained vision encoder, puts a small adapter behind it that turns patch vectors into vectors the size of word embeddings, and places those in the language model's sequence, before your question. The piece below shows SmolVLM-256M, a small open VLM that Hugging Face released in January 2025.
 
 <AskPhoto client:visible />
 
-Between encoder and language model, SmolVLM saves tokens. It first enlarges the photo to 512 × 512 and cuts 16-pixel patches, which makes 32 × 32 = 1,024. Then it merges each 4 × 4 group of patch vectors into one, and 64 tokens are left. Fewer tokens are cheaper, and small print is the first thing to get lost.
+Between encoder and language model, SmolVLM saves tokens. It first enlarges the photo to 512 × 512 and cuts 16-pixel patches, which makes 32 × 32 = 1,024. Then it merges each 4 × 4 group of patch vectors into one, and 64 tokens are left. (We turn off its default tiling, `do_image_splitting=False`; with it on, each 512-pixel tile costs another 64 tokens.) Fewer tokens are cheaper, and small print is the first thing to get lost.
 
 <OrderSteps
   client:visible
@@ -242,7 +242,7 @@ The library hides the resizing, the patches and the tokenizer. `logits_per_image
 />
 </Tab>
 <Tab label="SmolVLM: ask a question">
-The chat template inserts a placeholder for the photo, and the processor swaps it for 64 image tokens.
+The chat template inserts a placeholder for the photo, and the processor swaps it for 64 image tokens (with `do_image_splitting=False`; by default it also cuts the photo into tiles of 64 tokens each).
 
 <CodeFromRepo
   file="lessons/m09_generative_media/l05_vision_language/with_libraries.py"
@@ -256,9 +256,9 @@ The chat template inserts a placeholder for the photo, and the processor swaps i
 <Callout kind="pitfall" title="A fluent answer to a question that makes no sense">
   Asked to read the text in the cat photo, SmolVLM quotes a sentence that is not there. A
   vision-language model continues the sequence, and a quotation is what usually follows that
-  question. This is <Term id="hallucination">hallucination</Term> with a photo attached. Ask "is
-  there any text?" first. With a model this small, the exact wording matters. The numbers under the
-  tokens help too: the first four tokens of the answer got between 9% and 19%.
+  question. This is <Term id="hallucination">hallucination</Term> with a photo attached. With a
+  model this small, the exact wording matters. The numbers under the tokens help too: the first four
+  tokens of the answer got between 9% and 19%.
 </Callout>
 
 <Tiles>
@@ -365,10 +365,11 @@ In `tiny_clip.py`, keep more pairs out of training: also hold out `red cross`, `
 
 <Fragment slot="hint">
   Change `HELD_OUT` and run the module. The last lines print the accuracy on each held-out caption.
-  Try two or three seeds before you believe a difference.
+  Try two or three seeds (change the 0 in `seed_everything(0)` in `main()`) before you believe a
+  difference.
 </Fragment>
 
-<Fragment slot="solution">Run `uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip`. Much worse. In our runs with four seeds, the average on unseen pairs fell from between 55% and 82% to between 20% and 37%, and `blue cross` was almost never recognized. The trained pairs stayed at 98% or more. The likely reason: blue is down to two shapes, so the model has little chance to learn blue apart from them. Green lost nothing, and `green triangle` still works most of the time. The exact figure changes with the seed; the drop does not.</Fragment>
+<Fragment slot="solution">Run `uv run python -m lessons.m09_generative_media.l05_vision_language.tiny_clip`. Much worse. In our runs with four seeds, the average on unseen pairs fell from between 55% and 82% to between 20% and 37%, and `blue cross` was almost never recognized. The trained pairs stayed at about 97% to 98%. The likely reason: blue is down to two shapes, so the model has little chance to learn blue apart from them. Green lost nothing, and `green triangle` still works most of the time. The exact figure changes with the seed; the drop does not.</Fragment>
 </Exercise>
 
 ## Go deeper

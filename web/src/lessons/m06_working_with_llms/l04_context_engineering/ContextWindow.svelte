@@ -278,7 +278,7 @@
 <Piece
   id="context-window"
   title="The context window, call by call"
-  data="real"
+  data="scripted"
   prompt="Press play and watch the window fill until a prompt is too long. Then pick Sliding window and step to call 15."
   source="lessons/m06_working_with_llms/l04_context_engineering/context.py"
   grid={false}

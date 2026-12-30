@@ -17,6 +17,7 @@ import {
   Exercise,
   Formula,
   KeyIdea,
+  LessonLink,
   Pipeline,
   Recap,
   Sketch,
@@ -135,11 +136,11 @@ The data is fixed, so the loss depends only on $w$ and $b$. Every possible line 
 <WalkStep title="The gradient says which way is uphill">
 The <Term id="gradient">gradient</Term> is the slope of the loss along each knob. Each point pulls on the knobs in proportion to its error.
 
-The slope of a squared error is twice the error. Raising $b$ moves a prediction by the same amount, so that point's slope along $b$ is $2 \cdot \text{error}$. Raising $w$ moves it $x$ times as much, so its slope along $w$ is $2 \cdot \text{error} \cdot x$.
+The slope of a squared error is twice the error, just as $x^2$ has the slope $2x$ (<LessonLink id="m00_start_here/l02_math_you_need" /> draws it). Raising $b$ moves a prediction by the same amount, so that point's slope along $b$ is $2 \cdot \text{error}$. Raising $w$ moves it $x$ times as much, so its slope along $w$ is $2 \cdot \text{error} \cdot x$.
 
 For the three points at $w = 1$, $b = 0$ the errors are −1, −2 and 0, so the gradient is $-1.33$ along $w$ and $-2$ along $b$. Both are negative: raising either knob lowers the loss.
 
-Look for the one difference between the two lines of code: the slope's gradient multiplies each error by its `x`.
+In the formulas, the curly $\partial$ asks for the slope along one knob while the other stays still, and $\sum$ adds up over the points. Look for the one difference between the two lines of code: the slope's gradient multiplies each error by its `x`.
 
 <Fragment slot="visual">
   <Formula

@@ -155,7 +155,7 @@
     <Legend
       items={[
         { kind: 'tool', label: 'pushes made, last 0.2 s', mark: 'line' },
-        { kind: 'prob', label: 'odds of right, from 50% at the center', mark: 'line' },
+        { kind: 'prob', label: 'chance of right, from 50% at the center', mark: 'line' },
       ]}
     />
     <Goal
@@ -165,7 +165,7 @@
         shove > 0 &&
         (games.at(-1)?.actions.length ?? 0) > SHOVE_AT &&
         (lanes.at(-1)?.fallen ?? false)}
-      success="Nobody ever shoved it in training. A policy is only as good as the situations it has met."
+      success="Nobody ever shoved it in training, so nothing there checked how it reacts to one. Try the same shove on another method: they do not fail alike, and a quiz below says why."
     />
   {/snippet}
 

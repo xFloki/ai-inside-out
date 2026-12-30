@@ -147,7 +147,7 @@ The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 o
 <WalkStep title="The gradient is the error times the input">
 The slope of one point's loss along its logit is exactly $p_i - y_i$, its error. Take that on trust for now: the logarithm cancels the slope of the sigmoid, and the tool to show it, the chain rule, comes in <LessonLink id="m02_neural_networks/l03_backprop" />. Nothing is squared, so there is no factor 2 this time. Each point pulls on the weights with a strength equal to that error. In the table, the fourth point has an error of $0.27 - 1 = -0.73$ and pulls hard. The second has an error of $-0.02$ and barely pulls at all. The model spends its effort on the points it gets wrong.
 
-In the code, `p - y` is the error of every point, and `X.T @ error` adds up error times input.
+In the code, `p - y` is the error of every point, and `X.T @ error` adds up error times input. `X` has one row per point, so `.T` turns it on its side: one row per input, ready to be multiplied by the errors.
 
 <Fragment slot="visual">
   <Formula

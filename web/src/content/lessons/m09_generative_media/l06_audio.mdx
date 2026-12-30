@@ -38,7 +38,7 @@ import FrequencyFinder from '@lessons/m09_generative_media/l06_audio/FrequencyFi
 import WhisperReads from '@lessons/m09_generative_media/l06_audio/WhisperReads.svelte';
 import RebuildVoice from '@lessons/m09_generative_media/l06_audio/RebuildVoice.svelte';
 
-A microphone gives a computer 16,000 numbers per second and nothing else. No letters, no words, no pauses marked. How does a model find "stuff it into you, his belly counselled him" in there?
+A speech model gets 16,000 numbers per second and nothing else. No letters, no words, no pauses marked. How does a model find "stuff it into you, his belly counselled him" in there?
 
 <LiveSpectrogram client:load />
 
@@ -110,11 +110,11 @@ In the formula, $N$ is the slice length, 400 samples, and $H$ the step to the ne
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\begin{aligned} \kvector{X[t, f]} = \sum_{n}\; & \ktoken{x[n + tH]}\; \kparam{w[n]} \\ & \cdot e^{-2\pi i f n / N} \end{aligned}`}
+    tex={String.raw`\begin{aligned} \kvector{X[t, f]} = \sum_{n}\; & \ktoken{x[n + tH - N/2]}\; \kparam{w[n]} \\ & \cdot e^{-2\pi i f n / N} \end{aligned}`}
     legend={[
       { kind: 'token', symbol: 'x', text: 'the sound' },
       { kind: 'param', symbol: 'w', text: 'the fade' },
-      { kind: 'vector', symbol: 'X[t, f]', text: 'pitch number f in slice t' },
+      { kind: 'vector', symbol: 'X[t, f]', text: 'pitch number f (f × 40 Hz) in slice t, centered on sample tH' },
     ]}
   />
   <CodeFromRepo file="lessons/m09_generative_media/l06_audio/spectrogram.py" region="stft" />
@@ -149,7 +149,7 @@ A voice across the room carries a hundredth of the power of one next to you, yet
 
 ### Reading the picture
 
-Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. On the way in, a small convolution that moves two columns at a time halves the 3,000 columns to 1,500 positions. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right. For the final period it looks mostly at the quiet end of the clip, with one spike at the very start.
+Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</Term> in two halves. The **encoder** reads the whole picture. On the way in, two small <LessonLink id="m02_neural_networks/l05_cnn">convolutions</LessonLink>, the second moving two columns at a time, halve the 3,000 columns to 1,500 positions. The **decoder** writes text one <Term id="token">token</Term> at a time, like a language model, but each of its layers can also attend to the encoder's output. That is **cross-attention**, and you can watch it move from left to right. For the final period it looks mostly at the quiet end of the clip, with one spike at the very start.
 
 <Predict
   client:visible
@@ -157,7 +157,7 @@ Whisper, published by OpenAI in 2022, is a <Term id="transformer">transformer</T
   question="We give Whisper tiny two seconds of perfect silence. What does it write?"
   options={['Nothing', 'The word `you`', 'A row of dots']}
   answer={1}
-  explain="It writes `you`. The decoder is a language model: it always has a most likely next token, also when there is nothing to hear. Likely reason: it learned from web transcripts, where the text does not always match the sound."
+  explain="It writes `you`. Stopping at once is a token too, but the default settings forbid it as the first token. Even with that ban lifted, the model still put `you` ahead of stopping. Likely reason: it learned from web transcripts, where the text does not always match the sound."
 />
 
 <WhisperReads client:visible />
@@ -314,12 +314,14 @@ Long slices separate close pitches but blur moments. Short slices do the opposit
 How much noise can Whisper tiny take? In the export the noise is as loud as the speech (0 dB), or ten times more powerful (−10 dB). Find the level at which the transcript stops being about bellies.
 
 <Fragment slot="hint">
-  Call `add_noise(load_clip(), decibels, rng)` from `export.py` for 20, 15, 10, 5 and 0, and pass
-  each result to `transcribe`. Convert to `np.float32` first.
+  Import `add_noise` from `export.py`, and `load_clip` and `transcribe` from `with_libraries.py`.
+  Make `rng = seed_everything(0)` from `lessons.common.seeds`. Call `add_noise(load_clip(),
+  decibels, rng)` for 20, 15, 10, 5 and 0, and pass each result to `transcribe`. Convert to
+  `np.float32` first.
 </Fragment>
 
 <Fragment slot="solution">
-Between 5 and 0 dB. In our runs with three seeds the belly survived every time down to 5 dB, and was lost in two of three at 0 dB. On the way come invented words such as “cowtled”. At 0 dB the words are real and the sentences mostly wrong: “It's fairly powerful, then.” Nothing in the transcript warns you.
+The answer moves with the random noise, so try each level with a few seeds. In the exported run (seed 0) the belly is already gone at 0 dB: “Stuff it into you. It's fairly powerful, then.” The words are real and the sentence is wrong, and nothing in the transcript warns you. At −10 dB only “That's the door.” is left.
 </Fragment>
 </Exercise>
 

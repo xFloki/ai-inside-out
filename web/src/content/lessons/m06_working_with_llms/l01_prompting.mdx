@@ -5,7 +5,7 @@ module: m06_working_with_llms
 order: 1
 block: B11
 level: intro
-prerequisites: []
+prerequisites: [m05_llms/l03_base_to_chat]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -146,7 +146,7 @@ This is <Term id="few-shot">few-shot prompting</Term>: a handful of solved cases
 </Fragment>
 </WalkStep>
 <WalkStep title="The role sets a point of view">
-It goes in the <Term id="system-prompt">system prompt</Term>, a separate message that comes before the user's and holds what stays the same for every request. Here it adds one right answer, too few to count, to a prompt that already has the instruction, the definitions and the format rule. In one combination it helps a lot: with only definitions and format, the role takes the score from 11 to 25.
+It goes in the <Term id="system-prompt">system prompt</Term>, a separate message that comes before the user's, where the application sets who the model is and the standing rules. Here it adds one right answer, too few to count, to a prompt that already has the instruction, the definitions and the format rule. In one combination it helps a lot: with only definitions and format, the role takes the score from 11 to 25.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l01_prompting/prompts.py" region="role" />
@@ -177,7 +177,7 @@ The definitions do two things at once. They repeat the four names as a list, and
 | four empty lines                | 34                   | 21                  |
 | the real definitions            | 37                   | 40                  |
 
-Lines that say nothing get 34 right, almost as many as the definitions. If you stopped there, you would conclude that the facts hardly matter. Move the _billing_ line to the end, and the empty lines fall to 21 while the definitions hold. So here the list alone helps by luck, and the facts make the gain hold.
+Lines that say nothing get 34 right, almost as many as the definitions. If you stopped there, you would conclude that the facts hardly matter. Move the _billing_ line to the end, and the empty lines fall to 21 while the definitions hold. So the list alone helps, but by an amount that depends on an order that should not matter (21 to 34). The facts make the gain hold.
 
 This is a **control**: a prompt that differs in the one thing you want to explain.
 
@@ -201,7 +201,7 @@ Run `uv run python -m lessons.m06_working_with_llms.l01_prompting.experiment` to
 
 ### With real libraries
 
-The network has no separate input for "system" and "user". The model's **chat template** turns the messages into one text, with special tokens that mark where each one begins and ends. The model learned to read those marks when it was trained to chat:
+The network has no separate input for "system" and "user". The model's **chat template** (from <LessonLink id="m05_llms/l03_base_to_chat" />) turns the messages into one text, with special tokens that mark where each one begins and ends. The model learned to read those marks when it was trained to chat:
 
 <CodeFromRepo
   file="lessons/m06_working_with_llms/l01_prompting/with_libraries.py"
