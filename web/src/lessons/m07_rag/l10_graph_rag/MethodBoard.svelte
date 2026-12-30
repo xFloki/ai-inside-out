@@ -59,7 +59,7 @@
   id="method-board"
   title="Five searches, 80 questions"
   data="real"
-  prompt="The walk finds the bait stations but not who looks after them. Switch to Reranked, then press any half-filled square."
+  prompt="The walk finds the bait stations but not who looks after them. Switch to Reranked, then press any half-filled square: its results appear below the board."
   source={`${SOURCE_DIR}/evaluate.py`}
   onreset={reset}
 >
@@ -253,5 +253,14 @@
     display: block;
     background: none;
     color: var(--c-prob);
+  }
+  @container (max-width: 560px) {
+    .cells {
+      gap: 5px;
+    }
+    .cell {
+      width: 19px;
+      height: 19px;
+    }
   }
 </style>

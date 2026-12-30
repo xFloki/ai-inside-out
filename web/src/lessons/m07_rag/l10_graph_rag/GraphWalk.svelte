@@ -62,9 +62,11 @@
   const rows = $derived(Math.max(nThings, nChunks));
   const topOf = (i: number, n: number) => ((rows - n) / 2 + i) * ROW;
   const middle = (node: number) =>
-    node < nThings ? topOf(node, nThings) + ROW / 2 : topOf(node - nThings, nChunks) + ROW / 2;
+    node < nThings
+      ? topOf(node, nThings) + (ROW - 6) / 2
+      : topOf(node - nThings, nChunks) + (ROW - 6) / 2;
 
-  /** One scale per column, fixed for the question, so the bars can be compared across steps. */
+  /** One scale per column (named in its heading), fixed for the question, so the bars can be compared across steps. */
   const thingMax = $derived(
     walk ? Math.max(...walk.visits.flatMap((v) => v.slice(0, nThings))) : 1,
   );
@@ -81,6 +83,8 @@
   const parts = $derived(readChunk && question ? markQuote(readChunk.text, question.quotes) : null);
   const foundBy = (method: 'graph' | 'hybrid' | 'rerank') =>
     question ? question.evidence.filter((c) => question.top[method].includes(c)).length : 0;
+  /** Whether a drawn paragraph is still at zero after the first step. */
+  const late = $derived(walk?.visits[1].slice(nThings).some((v) => v === 0) ?? false);
   const depth = $derived(question && methods ? methods.depth[question.kind] : 5);
 
   function reset() {
@@ -104,6 +108,10 @@
   {:else if !walk || !question || !walks || !methods}
     <p class="status">Loading…</p>
   {:else}
+    <p class="tag key">
+      Lines join what is linked; the thick ones lead to the paragraph printed below. ✓ holds part of
+      the answer.
+    </p>
     <div class="facts">
       <p class="tag">The five facts closest to the question</p>
       <ul>
@@ -121,7 +129,8 @@
         {#snippet children(tl)}
           {@const now = visitsAt(walk.visits, tl.step, tl.stepT)}
           <div class="heads">
-            <span class="tag">Things</span><span class="tag">Paragraphs</span>
+            <span class="tag">Things (full bar: {fmt(thingMax * 100, 0)}%)</span>
+            <span class="tag">Paragraphs (full bar: {fmt(chunkMax * 100, 0)}%)</span>
           </div>
           <div
             class="stage"
@@ -211,8 +220,13 @@
             link of a thing is equally likely.
           </Step>
           <Step from={2} to={3}>
-            Each step reaches one link further. A paragraph that names none of the starting things
-            can get its first visits here.
+            {#if late}
+              Each step reaches one link further. A paragraph that names none of the starting things
+              can only be reached from here on.
+            {:else}
+              Every paragraph drawn here was reached at step 1. From now on the shares only shift a
+              little.
+            {/if}
           </Step>
           <Step at={4}>
             After 50 steps the shares no longer move. Paragraphs are ranked by them, and ✓ marks the
@@ -224,7 +238,7 @@
     {#if readChunk && parts}
       <div class="read">
         <p class="tag">
-          {place(readChunk)}{walk.places[shown] ? ` · rank ${walk.places[shown]}` : ''}
+          {place(readChunk)}{walk.places[shown] ? ` · rank ${walk.places[shown]} once settled` : ''}
         </p>
         <p class="text">
           {parts.before}{#if parts.quote}<mark>{parts.quote}</mark>{/if}{parts.after}
@@ -236,7 +250,7 @@
   {#snippet readout()}
     {#if question}
       <Readout
-        label={`facts found by the walk, first ${depth}`}
+        label={`found by the walk, first ${depth}`}
         value={`${foundBy('graph')} of ${question.evidence.length}`}
         kind="prob"
         large
@@ -276,6 +290,10 @@
     font-family: var(--font-mono);
     font-size: var(--fs-00);
     color: var(--inst-ink-3);
+  }
+  .key {
+    margin-bottom: var(--sp-3);
+    font-family: var(--font-body);
   }
   .facts {
     margin-bottom: var(--sp-4);

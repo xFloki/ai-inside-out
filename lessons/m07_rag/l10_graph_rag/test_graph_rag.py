@@ -221,6 +221,27 @@ def test_joining_names_is_not_what_helps(methods: dict) -> None:
     assert {row["two_hop"] for row in methods["names"].values()} == {14}
 
 
+def test_missing_bridges(methods: dict) -> None:
+    """The pitfall "Expecting every bridge to be there": the 8 questions with half the evidence."""
+    graph = build_experiment(toy_embed, toy_scores, RecordedLLM()).graph.graph
+
+    def things(chunk: int) -> set[str]:
+        return {t for f in graph.facts if f.chunk == chunk for t in (f.subject, f.object)}
+
+    shared = []
+    for q in methods["questions"]:
+        first, second = q["evidence"][0], q["evidence"][-1]
+        top = q["top"]["graph"][:5]
+        if q["kind"] == "two_hop" and first in top and second not in top:
+            shared.append(things(first) & things(second))
+    assert len(shared) == 8
+    assert shared.count(set()) == 3
+    assert shared.count({"duty officer"}) == 3
+    assert not any("bertha" in thing for thing in graph.things)
+    bertha = next(q for q in methods["questions"] if q["question"] == "What is Old Bertha?")
+    assert (bertha["score"]["hybrid"], bertha["score"]["graph"]) == (1, 0)
+
+
 def test_duty_officer_has_31_links() -> None:
     graph = build_experiment(toy_embed, toy_scores, RecordedLLM()).graph.graph
     assert graph.links[graph.node["duty officer"]].sum() == 31

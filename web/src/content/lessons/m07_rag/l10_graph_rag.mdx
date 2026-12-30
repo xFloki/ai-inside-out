@@ -91,7 +91,7 @@ That is small, but `Getting here`, the page about the ferry, has exactly 0. The 
 <WalkStep title="A model reads every paragraph once">
 It writes one fact per line: thing, relation, thing. We used Gemma 4 E4B, an open model, on a CPU. It turned the 114 paragraphs of the handbook from <LessonLink id="m07_rag/l01_rag_from_scratch" /> into 909 facts about 992 things.
 
-The model decides what exists. A detail it skips is not in the graph, and no search over the graph can find it.
+The model decides what exists. A detail it skips cannot lead the search to its paragraph. It skipped the name Old Bertha, so the graph misses _What is Old Bertha?_, and plain hybrid search finds it.
 
 <Fragment slot="visual">
 
@@ -102,7 +102,7 @@ The model decides what exists. A detail it skips is not in the graph, and no sea
 | duty officer | sends      | fast boat |
 | oxygen kit   | travels on | dive boat |
 
-<small>Four of the 909, as the model wrote them.</small>
+<small>Four of the 909, after cleaning the names.</small>
 
 </Fragment>
 </WalkStep>
@@ -170,19 +170,19 @@ We wrote the questions before the graph existed: 46 answered by one paragraph, 2
   explain="It finds 92% of the paragraphs about one thing, against 81%. With two paragraphs it finds 14 of 24, against 16. Following links beats plain hybrid search there, but a reranker does better and needs no graph."
 />
 
-| Search           | One paragraph | Two paragraphs | Everything about X |
-| ---------------- | ------------- | -------------- | ------------------ |
-| Hybrid           | 42 of 46      | 11 of 24       | 68%                |
-| Hybrid, reranked | **46 of 46**  | **16 of 24**   | 81%                |
-| Two searches     | 40 of 46      | 15 of 24       | 73%                |
-| Facts, no links  | 38 of 46      | 10 of 24       | 89%                |
-| Graph            | 38 of 46      | 14 of 24       | **92%**            |
+| Search       | One paragraph | Two paragraphs | Everything about X |
+| ------------ | ------------- | -------------- | ------------------ |
+| Hybrid       | 42 of 46      | 11 of 24       | 68%                |
+| Reranked     | **46 of 46**  | **16 of 24**   | 81%                |
+| Two searches | 40 of 46      | 15 of 24       | 73%                |
+| Facts only   | 38 of 46      | 10 of 24       | 89%                |
+| Graph        | 38 of 46      | 14 of 24       | **92%**            |
 
-"Two searches" is the multi-hop loop of <LessonLink id="m07_rag/l06_advanced_rag" />. "Facts, no links" searches the same 909 facts and skips the walk. It separates two effects: the facts alone already bring most of the gain in the last column, and the links bring the gain with two paragraphs, from 10 to 14.
+"Two searches" is the multi-hop loop of <LessonLink id="m07_rag/l06_advanced_rag" />. "Facts only" searches the same 909 facts and skips the walk. It separates two effects: the facts alone already bring most of the gain in the last column, and the links bring the gain with two paragraphs, from 10 to 14.
 
 <MethodBoard client:visible />
 
-With 24 and 10 questions, a difference of two is not proof. The direction agrees with a larger study that scores the final answers of Llama 3.1 70B. Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG).
+With 24 and 10 questions, a difference of two is not proof. A larger study compares a graph with plain RAG and scores the final answers of Llama 3.1 70B. Its direction matches our first and last rows: Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG). Their plain RAG takes the 10 closest passages and mentions no reranker, so the study says nothing about our strongest rival.
 
 ### What it cost
 
@@ -225,9 +225,9 @@ Run `uv run python -m lessons.m07_rag.l10_graph_rag.evaluate` to print the table
 
 <Tiles columns={2}>
 
-<Tile mark="pitfall" title="Expecting the walk to go far">
+<Tile mark="pitfall" title="Expecting every bridge to be there">
 
-In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. `duty officer` has 31 links, so a paragraph behind it gets 1/31 of what leaves.
+In 8 of the 10 two-paragraph questions the graph loses, it finds the first paragraph and not the second. In 3 of those 8, the two paragraphs share no thing: one says `base of the lantern`, the other `lantern`. In 3 more, the only thing they share is `duty officer`. It has 31 links, so each gets 1/31 of what leaves.
 
 <Sketch
   slot="visual"
@@ -246,7 +246,7 @@ In 8 of the 10 two-paragraph questions the graph loses, it finds the first parag
 
 <Tile mark="pitfall" title="One thing, several names">
 
-The model wrote `ferry`, `petrel`, `mv petrel` and `friday ferry` for one ship. Joining the four nodes brings back none of the 8 one-paragraph questions the graph misses. Writing `ferry` in the facts before they are embedded brings back 2: the walk then starts in a better place.
+The model wrote `ferry`, `petrel`, `mv petrel` and `friday ferry` for one ship. Joining the four nodes brings back none of the 8 one-paragraph questions the graph misses. Writing `ferry` in the facts before they are embedded brings back 2: the walk then starts in a better place. It costs a little on everything about X: 91%, not 92%.
 
 <Sketch slot="visual" viewBox="0 0 320 110" alt="Four separate nodes for the same ship">
   <circle class="t-token s-token" cx="50" cy="34" r="12" />

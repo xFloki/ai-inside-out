@@ -72,9 +72,8 @@ describe('helpers', () => {
       new URL('../../../content/lessons/m07_rag/l10_graph_rag.mdx', import.meta.url),
       'utf8',
     ).replaceAll('*', '');
-    const names = ['Hybrid', 'Hybrid, reranked', 'Two searches', 'Facts, no links', 'Graph'];
-    METHODS.forEach((m, i) => {
-      const line = page.split('\n').find((l) => l.startsWith(`| ${names[i]} `))!;
+    METHODS.forEach((m) => {
+      const line = page.split('\n').find((l) => l.startsWith(`| ${m.label} `))!;
       const cells = line
         .split('|')
         .slice(2, 5)
