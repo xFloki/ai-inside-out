@@ -150,7 +150,7 @@ HyDE and multi-hop retrieval make 1 model call per question, and multi-hop also 
 This page does not run them, but they fit the same map.
 
 - **Query rewriting** changes the query without inventing an answer: the model expands abbreviations, or turns "and in winter?" into a full question using the chat history. <LessonLink id="m13_capstones/c01_chat_with_your_documents" /> does that.
-- **GraphRAG** changes the index. A model extracts the people, places and things each chunk mentions and how they relate, then writes summaries of groups of related entities. Questions about the whole collection ("what are the main risks?") are answered from those summaries, because no single chunk holds the answer.
+- **GraphRAG** changes the index. A model extracts the people, places and things each chunk mentions and how they relate, then writes summaries of groups of related entities. Questions about the whole collection ("what are the main risks?") are answered from those summaries, because no single chunk holds the answer. <LessonLink id="m07_rag/l10_graph_rag" /> builds a small one.
 - **Agentic RAG** changes the loop. Search becomes a tool that an <Term id="agent">agent</Term> calls as often as it decides, with any query.
 
 </Optional>

@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned.
+**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned. 1 more is nice to know: optional, last in their module.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -201,7 +201,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l07_evaluating_rag/) |
 | ● | A vector database in use | What changes when documents have owners and dates and the index changes every day: filters, updates and deletions. | [open](https://xfloki.github.io/ai-inside-out/rag/vector-database-in-use/) | [code](lessons/m07_rag/l08_vector_database_in_use/) |
 | ● | Knowing when not to answer | How to let a system say "I do not know", and what each saved mistake costs in answers you lose. | [open](https://xfloki.github.io/ai-inside-out/rag/knowing-when-not-to-answer/) | [code](lessons/m07_rag/l09_knowing_when_not_to_answer/) |
-| ○ | GraphRAG (nice to know) | An index of things and how they relate, the questions it helps with, and what it costs to build. | planned | planned |
+| ● | GraphRAG (nice to know) | An index of things and how they relate, the questions it helps with, and what it costs to build. | [open](https://xfloki.github.io/ai-inside-out/rag/graph-rag/) | [code](lessons/m07_rag/l10_graph_rag/) |
 
 </details>
 
