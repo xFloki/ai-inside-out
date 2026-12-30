@@ -1,0 +1,345 @@
+---
+title: Knowing when not to answer
+summary: How to let a system say "I do not know", and what each saved mistake costs in answers you lose.
+module: m07_rag
+order: 9
+block: B19
+level: core
+prerequisites:
+  [
+    m07_rag/l01_rag_from_scratch,
+    m07_rag/l07_evaluating_rag,
+    m01_learning_from_data/l04_judging_a_detector,
+  ]
+status: ready
+updated: 2026-12-30
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Optional,
+  Pipeline,
+  Recap,
+  Sketch,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { FillCode, Predict } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import AnswerOrPass from '@lessons/m07_rag/l09_knowing_when_not_to_answer/AnswerOrPass.svelte';
+import ErrorCoverage from '@lessons/m07_rag/l09_knowing_when_not_to_answer/ErrorCoverage.svelte';
+
+A system answers 120 questions about a staff handbook. The handbook does not answer 40 of them, and the system still answers some of those. How do you make it say "I don't know" without losing the good answers?
+
+<AnswerOrPass client:load />
+
+Each square is one question. Click any of them to read what the model said.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Give every answer a <span class="k-prob">score</span>, show only the ones above a <span class="k-param">threshold</span>, and judge the system by two numbers at once: how many questions it answers and <span class="k-grad">how many of those answers are wrong</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="Every answer goes through a gate"
+      steps={[
+        { label: 'Answer', note: 'the model always tries' },
+        { label: 'Score', note: 'how sure are we?', kind: 'prob' },
+        { label: 'Threshold', note: 'above it, show', kind: 'param' },
+        { label: 'Show or pass on', note: 'to a person, or a search page' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Ten questions, sorted by how sure the system is of its answer. Six answers are right. A wrong answer costs you 10. A question passed on to a person costs 1, whoever is right.
+
+<Walkthrough label="Where to stop answering">
+<WalkStep title="Answer everything">
+Four of ten answers are wrong. The <Term id="coverage">coverage</Term>, the share of questions answered, is 100%, and the **error rate** is 40%. The bill is 4 × 10 = 40.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 70" alt="Ten answers from surest to least sure. Numbers 4, 7, 9 and 10 are wrong. All are shown">
+    <path class="f-prob" d="M10 16h24v24h-24zM40 16h24v24h-24zM70 16h24v24h-24zM130 16h24v24h-24zM160 16h24v24h-24zM220 16h24v24h-24z" />
+    <path class="f-grad" d="M100 16h24v24h-24zM190 16h24v24h-24zM250 16h24v24h-24zM280 16h24v24h-24z" />
+    <text x="10" y="60">surest</text>
+    <text x="304" y="60" text-anchor="end">least sure</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Keep the six surest">
+One of six is wrong: 17%. Coverage falls to 60%. The bill is 10 for the wrong one and 4 for those passed on: 14. You also withheld one right answer.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 70" alt="The same ten answers. The six surest are shown, one of them wrong, and four are passed on">
+    <path class="f-prob" d="M10 16h24v24h-24zM40 16h24v24h-24zM70 16h24v24h-24zM130 16h24v24h-24zM160 16h24v24h-24z" />
+    <path class="f-grad" d="M100 16h24v24h-24z" />
+    <path class="s-grad" d="M190 16h24v24h-24zM250 16h24v24h-24zM280 16h24v24h-24z" />
+    <path class="s-prob" d="M220 16h24v24h-24z" />
+    <path class="ink" d="M187 8v40" />
+    <text x="10" y="60">shown</text>
+    <text x="304" y="60" text-anchor="end">passed on</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+<WalkStep title="Keep the three surest">
+No answer is wrong. The bill is 7 for the seven passed on, the lowest of the three. But the system now helps with only 3 questions of 10, and three right answers never reach anybody.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\begin{aligned} \kgrad{\text{error rate}} &= \frac{\text{wrong}}{\text{answered}} = \frac{0}{3} \\[0.5em] \text{coverage} &= \frac{\text{answered}}{\text{questions}} = \frac{3}{10} \end{aligned}`}
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Either number alone is easy to make perfect. Answer everything, and coverage is 100%. Answer nothing, and there are no errors. Always read them together.
+
+## Inside
+
+### Where the wrong answers come from
+
+The system is the RAG pipeline of this module: search the handbook, paste three excerpts, ask a small model (Qwen3-1.7B). It is told to always give its best answer. There are only 120 answers, so each one was read and marked instead of scored by a rule. The handbook answers 80 of the questions. The other 40 ask for things it could well say and does not, such as the price of the ferry.
+
+<Predict
+  client:visible
+  id="m07-l09-with-evidence"
+  question="For 66 questions the search did find the sentence with the answer. How many of those 66 does this small model get wrong?"
+  answer={1}
+  min={0}
+  max={66}
+  step={1}
+  tolerance={1}
+  explain="One. It read that there is no doctor on the island and that the medic is Leila Haddad, and answered “Yes, there is a doctor”. The other 23 wrong answers come from excerpts that do not hold the answer."
+/>
+
+So the system fails almost only when the model has nothing to go on. In 13 cases the handbook does not say, and in 10 the search missed the page. Then it uses what lies nearby. Asked for the price of a ferry ticket, it gives the price of a night at the station. That is a <Term id="hallucination">hallucination</Term> with a source.
+
+### Ask it to decline
+
+The simplest gate is a sentence in the prompt: "If the excerpts do not contain the answer, reply exactly: The handbook does not say." The same model, with the same excerpts:
+
+| Prompt        | Right | Wrong | None | Coverage | Error |
+| ------------- | ----- | ----- | ---- | -------- | ----- |
+| Always answer | 67    | 24    | 29   | 76%      | 26%   |
+| May decline   | 57    | 7     | 56   | 53%      | 11%   |
+
+It works: 17 fewer wrong answers. (Even the first prompt could not stop it from declining 29 times.) It also declined 10 questions that the first prompt got right, and for 8 of them the answer was in the excerpts. And you cannot adjust it. The prompt gives you one point, not a dial.
+
+### Give it a dial
+
+For a dial you need a number for each answer. The piece at the top has three:
+
+- **Search similarity.** How close the best excerpt is to the question, from the <Term id="embedding">embedding</Term> search. It is free.
+- **Word probability.** The average log-probability the model gave to the tokens it wrote. It is also free, if your provider returns it.
+- **Second look.** Show the model the excerpts, the question and its own answer, and ask: do the excerpts state this? The score is how far it leans to YES over NO. It costs one more call that writes a single token.
+
+<ErrorCoverage client:visible />
+
+At the coverage of the prompt that may decline, 64 answers, that prompt has 7 wrong. Similarity lets 12 through and word probability 11. The second look lets 3 through.
+
+Similarity says that an excerpt is about the topic, not that it holds the answer. "Who was the Boat Master before Catriona Bell?" has the 14th most similar excerpt of all 120 questions, and the handbook does not know. Word probability says that the sentence was easy to write. "The discount for groups of researchers is 30 euros" came out with nearly 100% on every token, and there is no discount.
+
+The second look asks the question you care about. It still fails. The answer it trusts most among the wrong ones is "Channel 72", for the channel on which the ferry talks to the harbor. The excerpts do mention channel 72, for the station's own boats.
+
+### Where to put the threshold
+
+<LessonLink id="m01_learning_from_data/l04_judging_a_detector" /> showed how prices decide. Here a
+wrong answer costs 10 and passing a question on costs 1, so 100 questions with no system at all cost
+100.
+
+Always answering costs 224. The prompt that may decline costs 105. Both are worse than having no system. To test a threshold, choose the cheapest one on 60 questions and pay on the other 60. Averages of 1,000 shuffles:
+
+| Bill per 100 questions | As promised | On the other half | Beats no system |
+| ---------------------- | ----------- | ----------------- | --------------- |
+| Search similarity      | 81          | 101               | 60%             |
+| Word probability       | 83          | 105               | 40%             |
+| Second look            | 59          | 79                | 88%             |
+
+Only the second look earns its place, and even its promise was too good. With 60 questions, one more wrong answer moves the bill by 17.
+
+A dial cannot add answers. Only a better search can: these three excerpts miss the sentence for 14 of the 80 questions that have an answer. Moving the threshold hides those failures from the reader. It does not fix them.
+
+## Code
+
+Two shares and a comparison. Look at what each share divides by:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l09_knowing_when_not_to_answer/answer_or_pass.py"
+  region="outcome"
+/>
+
+<Tabs>
+<Tab label="Threshold">
+
+<CodeFromRepo
+  file="lessons/m07_rag/l09_knowing_when_not_to_answer/answer_or_pass.py"
+  region="choose"
+/>
+
+</Tab>
+<Tab label="Second look">
+
+<CodeFromRepo file="lessons/m07_rag/l09_knowing_when_not_to_answer/rag.py" region="check" />
+
+</Tab>
+<Tab label="Its score">
+
+<CodeFromRepo file="lessons/m07_rag/l09_knowing_when_not_to_answer/record.py" region="sure" />
+
+</Tab>
+</Tabs>
+
+### With real libraries
+
+The error rate is one minus the precision of the answers shown, so scikit-learn already has the curve:
+
+<CodeFromRepo
+  file="lessons/m07_rag/l09_knowing_when_not_to_answer/with_libraries.py"
+  region="library"
+/>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Reading the score as a probability">
+Turned into a probability, the second look gives 9 of the 24 wrong answers more than 99.99%. Its order is useful, its value is not. Plain YES or NO would let 14 wrong answers through.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A scale from 0 to 100 percent with right and wrong answers crowded at the top end">
+    <path class="hair" d="M20 50H300" />
+    <circle class="f-grad" cx="286" cy="50" r="5" />
+    <circle class="f-prob" cx="297" cy="50" r="5" />
+    <text x="20" y="76">0%</text>
+    <text x="300" y="76" text-anchor="end">100%</text>
+    <text x="300" y="30" text-anchor="end">right and wrong</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Aiming for 100% coverage">
+The handbook answers 80 of these 120 questions. The best possible system covers 67%. Anything above that is invented.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 90" alt="A bar of 120 questions: 80 have an answer and 40 do not">
+    <rect class="f-prob" x="20" y="24" width="186" height="24" />
+    <rect class="ink dashed" fill="none" x="206" y="24" width="94" height="24" />
+    <text x="20" y="70">80 have an answer</text>
+    <text x="300" y="70" text-anchor="end">40 do not</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Testing only questions with answers">
+Then silence never looks right, and the system that always answers wins every test. Put in questions that your documents do not cover, as close to them as your users would ask.
+</Tile>
+<Tile mark="pitfall" title="A dead end instead of an answer">
+"I don't know" alone makes people try again until something comes out. Say what was searched, show the closest page, and pass the question to somebody. Those questions also tell you what to write next.
+</Tile>
+</Tiles>
+
+<Optional title="Two more ways to get a score">
+
+**Ask several times.** Sample five answers and see whether they mean the same. A model that invents tends to invent something different each time. Farquhar and others (2024) group the answers by meaning and measure the spread. It needs several calls per question, and it cannot catch a model that repeats the same mistake.
+
+**Ask for a guarantee.** Geifman and El-Yaniv (2017) choose the threshold with a safety margin that depends on how many examples you tested. In exchange for lower coverage, the error rate on new questions stays under your limit with a probability you set. It holds only while new questions look like the ones you tested.
+
+</Optional>
+
+## Check yourself
+
+<FillCode
+  client:visible
+  id="m07-l09-two-shares"
+  question="Complete the two numbers."
+  code={`
+    answered = right + wrong
+    error_rate = wrong / {{1}}
+    coverage = answered / (answered + {{2}})
+  `}
+  blanks={[
+    {
+      accept: ['answered', '(right + wrong)', '(right+wrong)'],
+      hint: 'Of the answers given, which share is wrong?',
+    },
+    { accept: ['passed'], hint: 'All questions: the ones answered and the ones …' },
+  ]}
+  explain="The error rate looks only at the answers people see. Coverage looks at all the questions."
+/>
+
+<Quiz
+  client:visible
+  id="m07-l09-price"
+  question="In the piece, sort by “Second look” and move the slider to the lowest bill with a wrong answer at 10. Then set its price to 3. Where is the lowest bill now?"
+  options={[
+    'Further right: it pays to answer more',
+    'In the same place',
+    'Further left: it pays to answer less',
+  ]}
+  answer={0}
+  explain="At 10 the lowest bill, 63, is at 44 answers, where none is wrong. At 3 it is 52, at 67 answers with 3 wrong: a mistake is now cheap enough to risk for the right answers around it."
+  explanations={[
+    '',
+    'The curve is the same, but the prices moved, and the best point moves with them.',
+    'That is what a higher price does.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m07-l09-search"
+  question="Your system passes on 40% of the questions, and most of those do have an answer in the documents. What do you work on?"
+  options={[
+    'A lower threshold',
+    'The search, if the excerpts do not hold the answers',
+    'A prompt that forbids declining',
+  ]}
+  answer={1}
+  explain="The gate is doing its job: it stops answers that have nothing behind them. More right answers come from putting the evidence in the prompt."
+  explanations={[
+    'That shows the answers written without evidence, which here were mostly wrong.',
+    '',
+    'That prompt gave the most wrong answers of all.',
+  ]}
+/>
+
+<Exercise title="Be strict on purpose" difficulty="practice">
+  In `evaluate.py`, set `PRICE_WRONG = 30` and run it. Which scores still beat passing every question on, on the other half?
+
+<Fragment slot="hint">
+  Compare the column "bill paid" with 100, and "bill promised" with "bill paid".
+</Fragment>
+
+  <Fragment slot="solution">
+    None, on average. The second look promises 60 and pays 110, and it beats 100 in about half of the
+    shuffles. The other two pay 129 and 136. One wrong answer now adds 50 to the bill of 60
+    questions, and 60 questions are too few to know where the next one hides.
+  </Fragment>
+</Exercise>
+
+<Recap>
+
+- Judge a system that may stay silent by its error rate and its coverage together.
+- Say why a prompt gives you one point and a score gives you a dial.
+- Compare two scores by the wrong answers they let through at the same coverage.
+- Choose a threshold from prices, and test it on questions that did not choose it.
+
+</Recap>
+
+## Go deeper
+
+- Hailey Joren and others, _Sufficient Context: A New Lens on Retrieval Augmented Generation Systems_ (2024), [arXiv:2411.06037](https://arxiv.org/abs/2411.06037). Larger models, same trouble: when the excerpts are not enough, they often answer instead of declining.
+- Saurav Kadavath and others, _Language Models (Mostly) Know What They Know_ (2022), [arXiv:2207.05221](https://arxiv.org/abs/2207.05221). Where the second look comes from: asking a model whether its own answer is true.
+- Yonatan Geifman and Ran El-Yaniv, _Selective Classification for Deep Neural Networks_ (2017), [arXiv:1705.08500](https://arxiv.org/abs/1705.08500). Coverage against risk, and how to promise a limit.
+- Sebastian Farquhar and others, _Detecting hallucinations in large language models using semantic entropy_ (2024), [Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC11186750/). Asking several times, done with care.
+- The habit of guessing starts in training and in tests that never reward "I don't know": <LessonLink id="m05_llms/l08_evaluation" />.

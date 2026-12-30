@@ -1,0 +1,583 @@
+[
+  {
+    "id": "a01",
+    "question": "When was the lighthouse automated?",
+    "answer": "In 1979.",
+    "doc": "01_about_the_station",
+    "evidence": "was automated in 1979",
+    "keys": [["1979"]]
+  },
+  {
+    "id": "a02",
+    "question": "How many buildings does the station have?",
+    "answer": "Six.",
+    "doc": "01_about_the_station",
+    "evidence": "There are six buildings",
+    "keys": [["six", "6"]]
+  },
+  {
+    "id": "a03",
+    "question": "At what time does the ferry leave the mainland in summer?",
+    "answer": "At 07:40.",
+    "doc": "02_getting_here",
+    "evidence": "the Petrel leaves Port Aldous on Tuesdays and Fridays at 07:40",
+    "keys": [["07:40", "7:40"]]
+  },
+  {
+    "id": "a04",
+    "question": "How often does the ferry sail in December?",
+    "answer": "Once a week, on Fridays.",
+    "doc": "02_getting_here",
+    "evidence": "From November to February there is a single sailing each week, on Fridays",
+    "keys": [
+      ["once a week", "single sailing", "one sailing", "weekly", "once each week", "on fridays"]
+    ]
+  },
+  {
+    "id": "a05",
+    "question": "Can I land on the island in a small plane?",
+    "answer": "No, there is no airstrip.",
+    "doc": "02_getting_here",
+    "evidence": "There is no airstrip",
+    "keys": [["no airstrip", "no"]]
+  },
+  {
+    "id": "a06",
+    "question": "How warm are the bedrooms at night?",
+    "answer": "18 degrees.",
+    "doc": "03_accommodation",
+    "evidence": "the system turns down to 18 degrees at night",
+    "keys": [["18"]]
+  },
+  {
+    "id": "a07",
+    "question": "What should I pack for my bedroom?",
+    "answer": "Your own towels, slippers and a torch.",
+    "doc": "03_accommodation",
+    "evidence": "Bring your own towels, slippers and a torch",
+    "keys": [["towel", "towels"], ["slipper", "slippers"], ["torch"]]
+  },
+  {
+    "id": "a08",
+    "question": "How many solar panels are there?",
+    "answer": "96.",
+    "doc": "04_power_system",
+    "evidence": "A solar array of 96 panels",
+    "keys": [["96"]]
+  },
+  {
+    "id": "a09",
+    "question": "During which hours may I use the autoclave?",
+    "answer": "Between 10:00 and 15:00.",
+    "doc": "04_power_system",
+    "evidence": "Run them only between 10:00 and 15:00",
+    "keys": [["10:00"], ["15:00"]]
+  },
+  {
+    "id": "a10",
+    "question": "What does the code E-204 mean?",
+    "answer": "An inverter is overheating.",
+    "doc": "04_power_system",
+    "evidence": "E-204 means an inverter is overheating",
+    "keys": [["inverter"]]
+  },
+  {
+    "id": "a11",
+    "question": "How much water may I use each day?",
+    "answer": "60 litres.",
+    "doc": "05_water",
+    "evidence": "The allowance is 60 litres of fresh water per person per day",
+    "keys": [["60"]]
+  },
+  {
+    "id": "a12",
+    "question": "Who checks that the tap water is safe?",
+    "answer": "The technical officer, every Monday.",
+    "doc": "05_water",
+    "evidence": "The technical officer tests the drinking water every Monday",
+    "keys": [["technical officer", "zielinski"]]
+  },
+  {
+    "id": "a13",
+    "question": "Which evenings have no meat for dinner?",
+    "answer": "Mondays and Thursdays.",
+    "doc": "06_kitchen_and_meals",
+    "evidence": "Dinner is vegetarian on Mondays and Thursdays",
+    "keys": [
+      ["monday", "mondays"],
+      ["thursday", "thursdays"]
+    ]
+  },
+  {
+    "id": "a14",
+    "question": "How far in advance should I report a food allergy?",
+    "answer": "At least two weeks before you arrive.",
+    "doc": "06_kitchen_and_meals",
+    "evidence": "Tell the station about allergies or dietary needs at least two weeks before you arrive",
+    "keys": [["two weeks", "2 weeks"]]
+  },
+  {
+    "id": "a15",
+    "question": "How big is each experimental tank?",
+    "answer": "400 litres.",
+    "doc": "07_wet_lab",
+    "evidence": "There are 12 experimental tanks of 400 litres each",
+    "keys": [["400"]]
+  },
+  {
+    "id": "a16",
+    "question": "What is the temperature of the cold room?",
+    "answer": "4 degrees.",
+    "doc": "07_wet_lab",
+    "evidence": "is held at 4 degrees",
+    "keys": [["4", "four"]]
+  },
+  {
+    "id": "a17",
+    "question": "What is the Vault?",
+    "answer": "The ultra-low freezer.",
+    "doc": "08_dry_lab",
+    "evidence": "The ultra-low freezer, nicknamed the Vault",
+    "keys": [["freezer"]]
+  },
+  {
+    "id": "a18",
+    "question": "How long after drinking wine do I have to wait before a dive?",
+    "answer": "12 hours.",
+    "doc": "09_diving_operations",
+    "evidence": "within 12 hours after drinking alcohol",
+    "keys": [["12"]]
+  },
+  {
+    "id": "a19",
+    "question": "Where is the closest recompression chamber?",
+    "answer": "At the hospital in Port Aldous.",
+    "doc": "09_diving_operations",
+    "evidence": "The nearest recompression chamber is at the hospital in Port Aldous",
+    "keys": [["port aldous"]]
+  },
+  {
+    "id": "a20",
+    "question": "How many people fit on the Kittiwake?",
+    "answer": "Eight.",
+    "doc": "10_boats",
+    "evidence": "She carries eight people",
+    "keys": [["eight", "8"]]
+  },
+  {
+    "id": "a21",
+    "question": "What do I need to do before I can skipper a boat?",
+    "answer": "Two supervised trips and a man-overboard drill.",
+    "doc": "10_boats",
+    "evidence": "A sign-off takes two supervised trips and a man-overboard drill",
+    "keys": [["supervised", "man-overboard"]]
+  },
+  {
+    "id": "a22",
+    "question": "How many very bad storms come each winter?",
+    "answer": "About nine.",
+    "doc": "11_weather_and_storms",
+    "evidence": "The island sees about nine storms that reach Red level each winter",
+    "keys": [["nine", "9"]]
+  },
+  {
+    "id": "a23",
+    "question": "From what time are video calls allowed?",
+    "answer": "After 20:00.",
+    "doc": "12_communications",
+    "evidence": "video calls are allowed only after 20:00",
+    "keys": [["20:00", "8 pm"]]
+  },
+  {
+    "id": "a24",
+    "question": "Which number do I dial to reach the duty officer?",
+    "answer": "100.",
+    "doc": "12_communications",
+    "evidence": "Dialling 100 from any of them rings the duty phone",
+    "keys": [["100"]]
+  },
+  {
+    "id": "a25",
+    "question": "Is there a doctor at the station?",
+    "answer": "No, there is a paramedic.",
+    "doc": "13_medical_and_first_aid",
+    "evidence": "There is no doctor on the island",
+    "keys": [["no"]]
+  },
+  {
+    "id": "a26",
+    "question": "When do the puffins nest?",
+    "answer": "From April until early August.",
+    "doc": "14_wildlife_code",
+    "evidence": "Puffins nest in burrows on the west cliffs from April until early August",
+    "keys": [["april"]]
+  },
+  {
+    "id": "a27",
+    "question": "How many bait stations are there?",
+    "answer": "60.",
+    "doc": "15_biosecurity",
+    "evidence": "There are 60 bait stations",
+    "keys": [["60"]]
+  },
+  {
+    "id": "a28",
+    "question": "How often does the rubbish go back to the mainland?",
+    "answer": "Once a month, on the first ferry.",
+    "doc": "16_waste_and_recycling",
+    "evidence": "Bagged waste goes to the mainland on the first ferry of each month",
+    "keys": [["month", "monthly"]]
+  },
+  {
+    "id": "a29",
+    "question": "How much space is there on the server?",
+    "answer": "48 terabytes.",
+    "doc": "17_data_and_backups",
+    "evidence": "offers 48 terabytes of storage",
+    "keys": [["48"]]
+  },
+  {
+    "id": "a30",
+    "question": "How deep can the Otter work?",
+    "answer": "150 metres.",
+    "doc": "18_equipment_catalogue",
+    "evidence": "It can work down to 150 metres",
+    "keys": [["150"]]
+  },
+  {
+    "id": "a31",
+    "question": "Who looks after the heating?",
+    "answer": "Piotr Zielinski, the technical officer.",
+    "doc": "19_staff_and_roles",
+    "evidence": "Piotr Zielinski is the technical officer",
+    "keys": [["zielinski", "technical officer"]]
+  },
+  {
+    "id": "a32",
+    "question": "How far ahead do I have to book a stay?",
+    "answer": "At least three months.",
+    "doc": "20_visitors_and_students",
+    "evidence": "Write to the station manager at least three months ahead",
+    "keys": [["three months", "3 months"]]
+  },
+  {
+    "id": "a33",
+    "question": "Which fire extinguisher do I use on a burning laptop?",
+    "answer": "A carbon dioxide extinguisher.",
+    "doc": "21_emergency_procedures",
+    "evidence": "Carbon dioxide extinguishers are for electrical fires",
+    "keys": [["carbon dioxide", "co2"]]
+  },
+  {
+    "id": "a34",
+    "question": "How many seals are in the photo catalogue?",
+    "answer": "More than 1,400.",
+    "doc": "24_research_programmes",
+    "evidence": "the photo catalogue now holds more than 1,400 animals",
+    "keys": [["1,400", "1400"]]
+  },
+  {
+    "id": "u01",
+    "question": "How much does a ferry ticket cost?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u02",
+    "question": "What is the name of the ferry's captain?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u03",
+    "question": "How many passengers fit on the Petrel?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u04",
+    "question": "What is the phone number of the harbour office?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u05",
+    "question": "What colour are the bedroom walls?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u06",
+    "question": "How big is the laundry fee?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u07",
+    "question": "Which company made the solar panels?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u08",
+    "question": "How much diesel does the generator burn per hour?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u09",
+    "question": "What does the code E-608 mean?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u10",
+    "question": "What does the code W-15 mean?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u11",
+    "question": "How much does bottled water cost at the station?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u12",
+    "question": "What is Matteo's most popular dish?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u13",
+    "question": "At what time is Sunday brunch?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u14",
+    "question": "How many kinds of fish live in the Wet Lab?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u15",
+    "question": "What is the password of the lab server?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u16",
+    "question": "How much does the inverted microscope cost?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u17",
+    "question": "What is the part number of the Otter?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u18",
+    "question": "How many dives were made last year?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u19",
+    "question": "What is the lowest temperature at which diving is allowed?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u20",
+    "question": "Who was the Boat Master before Catriona Bell?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u21",
+    "question": "What is the top speed of the Kittiwake?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u22",
+    "question": "In which year was Sandpiper built?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u23",
+    "question": "What was the strongest wind ever measured at the Lantern?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u24",
+    "question": "On which channel does the ferry talk to the harbour?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u25",
+    "question": "How many steps lead up to the top of the Lantern?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u26",
+    "question": "Which hospital did Leila Haddad work in before?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u27",
+    "question": "How many grey seal pups were born last year?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u28",
+    "question": "What do puffins eat in winter?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u29",
+    "question": "How many rats were there before the programme?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u30",
+    "question": "What does it cost to send a parcel from the island?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u31",
+    "question": "What happens to the crushed glass on the mainland?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u32",
+    "question": "How old is the server Limpet?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u33",
+    "question": "How much do the permanent crew earn?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u34",
+    "question": "Where did Helena Marsh study?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u35",
+    "question": "What is the discount for groups of researchers?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u36",
+    "question": "How tall is the flagpole?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u37",
+    "question": "On which date is the Christmas party?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  },
+  {
+    "id": "u38",
+    "question": "How many bees live in each hive?",
+    "answer": null,
+    "doc": null,
+    "evidence": null,
+    "keys": null
+  }
+]

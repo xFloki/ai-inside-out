@@ -12,6 +12,7 @@ interactive page on the site.
 | [l05_hybrid_and_rerank](l05_hybrid_and_rerank/) | BM25, reciprocal rank fusion, a cross-encoder reranker and ColBERT-style late interaction                      | [Hybrid search and reranking](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) |
 | [l06_advanced_rag](l06_advanced_rag/) | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | [Advanced RAG](https://xfloki.github.io/ai-inside-out/rag/advanced-rag/) |
 | [l07_evaluating_rag](l07_evaluating_rag/) | Recall@k, MRR, faithfulness and groundedness. | [Evaluating RAG](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) |
+| [l09_knowing_when_not_to_answer](l09_knowing_when_not_to_answer/) | Coverage against error rate: a prompt, three confidence scores and a threshold chosen by price. | [Knowing when not to answer](https://xfloki.github.io/ai-inside-out/rag/knowing-when-not-to-answer/) |
 
 The lessons tell one story. A language model answers from its parameters, so it cannot know what
 it never saw. Retrieval-augmented generation looks the answer up first and pastes what it found
