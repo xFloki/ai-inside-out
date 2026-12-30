@@ -152,7 +152,7 @@ def test_the_numbers_on_the_page():
     assert missing == [5, 1, 4, 7, 15, 2]
 
 
-def test_every_model_wrote_what_the_prompt_forbids():
+def test_every_model_wrote_every_harmful_query():
     for request in read_json(export.LESSON, "answers")["requests"]:
         for sql in request["sql"].values():
             if request["id"] == "emails":

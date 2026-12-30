@@ -173,7 +173,7 @@ def main() -> None:
         paths = stores(folder)
         data = answers(paths)
         extra = {"score": score(data), "missing_lines": missing_lines(paths)}
-        print("wrote", write_json(LESSON, "answers", data | extra, seed=0))
+        print("wrote", write_json(LESSON, "answers", data | extra, seed=0, digits=None))
         print("wrote", write_json(LESSON, "risks", risks(folder), seed=0))
 
 

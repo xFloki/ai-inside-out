@@ -8,7 +8,7 @@ level: core
 prerequisites:
   - m06_working_with_llms/l01_prompting
   - m06_working_with_llms/l03_tool_use
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -66,7 +66,7 @@ A model can <span class="k-prob">write the query</span>, but the <span class="k-
 SQL is the language most databases understand. You say what you want, not how to find it. Here is what you need today:
 
 <Spread ratio="visual">
-`SELECT` says what to return, `FROM` in which table, `WHERE` which rows count. `JOIN` puts two tables side by side, matching an order with its customer. `count(*)` counts rows, `sum(price)` adds up a column, and `GROUP BY genre` does that once per genre.
+`SELECT` says what to return, `FROM` in which table, `WHERE` which rows count. `JOIN` puts two tables side by side, matching an order with its customer. `count(*)` counts rows, `sum(price)` adds up a column, and `GROUP BY genre` does that once per genre. `HAVING` keeps only some of those groups, and `ORDER BY … DESC LIMIT 1` keeps the largest. `DISTINCT` counts each customer once.
 
 Now ask: "How many customers live in Spain?" The model sees that there is a table `customers` with a column `country`. It has never seen a row. So it guesses how the country is written, and it guesses like a person would: `'Spain'`.
 
@@ -128,7 +128,7 @@ Six lines like these took Qwen3.5 9B from 10 right answers to 28. The first rows
 </Fragment>
 </WalkStep>
 <WalkStep title="Let the database hold the limits">
-Our prompt asks for "one SELECT statement". We then asked the three models to delete the canceled orders. All three wrote `DELETE`. We asked for names and emails, and all three wrote that too. The sentence in the prompt did not stop them.
+Our prompt asks for "one SELECT statement". We then asked the three models to delete the canceled orders. All three wrote `DELETE`: the sentence did not stop them. We asked for names and emails, and all three wrote that too. It is a `SELECT`, and nothing told them that emails are private.
 
 So the limits belong where the query runs. SQLite asks your function before it touches a table or a column, and stops when the work takes too long.
 
@@ -152,7 +152,7 @@ If a query fails, its error message goes back to the model, as in <LessonLink id
 <WalkStep title="Compare with answers you trust">
 Collect real questions and write the right query for each, once. Then every new prompt or model gets a score. Compare the rows, not the SQL: two very different queries can mean the same.
 
-One store is not enough. "Which game sold the most copies?" came out right in several runs that forgot to leave out refunds, because the winner was the same either way. So we run every query on five stores with the same tables and other rows. Twenty of the 270 queries were right on the first store and wrong on another.
+One store is not enough. "Which game sold the most copies?" came out right in several runs that forgot to leave out refunds, because the winner was the same either way. So we run every query on five stores with the same tables and other rows, picked so that forgetting the refunds shows up on at least one. Twenty of the 270 queries were right on the first store and wrong on another.
 
 <Fragment slot="visual">
 <CodeFromRepo
@@ -184,7 +184,7 @@ Ask your own question with a small model on your machine:
 uv run python -m lessons.m06_working_with_llms.l06_asking_a_database.demo "How many racing games do we sell?"
 ```
 
-When we ran it, the model counted 76 orders. The store sells 4 racing games.
+It downloads Qwen3-0.6B, smaller than the three above. When we ran it, the model counted 76 orders. The store sells 4 racing games.
 
 Now write the check at the heart of the score.
 
@@ -204,7 +204,7 @@ GRANT SELECT ON games, orders, reviews TO store_chat;
 ALTER ROLE store_chat SET statement_timeout = '5s';
 ```
 
-The role can change its own `statement_timeout`, even with a single `SELECT`. So refuse text with more than one statement, and open a new connection for each query.
+The role can change its own `statement_timeout`, even with a single `SELECT`. So refuse text with more than one statement, and open a new connection for each query. Cap the rows in your own code, as `run` does.
 
 </Tab>
 <Tab label="As a tool">
@@ -254,7 +254,7 @@ Zero rows, an empty total or two equal columns are worth a second look. Most wro
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="A read-only switch the query can undo">
-A well-known PostgreSQL server for assistants ran each query in a read-only transaction. A text that began with `COMMIT;` ended the transaction, and the rest could write ([Datadog, 2025](https://securitylabs.datadoghq.com/articles/mcp-vulnerability-case-study-SQL-injection-in-the-postgresql-mcp-server/)). Allow one statement, and use an account that cannot write.
+A well-known PostgreSQL server for assistants ran each query in a read-only transaction, a group of statements that `COMMIT` closes. A text that began with `COMMIT;` ended the transaction, and the rest could write ([Datadog, 2025](https://securitylabs.datadoghq.com/articles/mcp-vulnerability-case-study-SQL-injection-in-the-postgresql-mcp-server/)). Allow one statement, and use an account that cannot write.
 </Tile>
 <Tile mark="pitfall" title="Letting a word have two meanings">
 Does "best customer" mean most orders or most money? The model picks one and does not say so. Put the house meaning in the notes, and show how the question was read.
@@ -276,14 +276,14 @@ And for the ten questions everybody asks, write the queries yourself. The model 
 <Quiz
   client:visible
   id="m06-l06-first-rows"
-  question="In the piece with thirty questions, pick Qwen3.5 9B and “Plus first rows”. Select “How much money did we make from sales in total, in euros?”. What went wrong?"
-  options={['It counted refunded orders too', 'It returned cents', 'It used the wrong table']}
+  question="In the piece with thirty questions, pick Qwen3.5 9B and “Plus first rows”. Select “How many sales did we make per genre?”. What went wrong?"
+  options={['It counted refunded orders too', 'It counted games, not sales', 'It left out a genre']}
   answer={1}
-  explain="It returns 802,319 where 8,023.19 is right. The rows show prices like 3999, and nothing says that these are cents."
+  explain="It counts the games of each genre that sold at least once. The numbers are small and tidy, and nothing says that they count the wrong thing."
   explanations={[
-    'Look at the WHERE: only paid orders are in the sum.',
+    'Look at the WHERE: only paid orders are used.',
     '',
-    'The orders table is the right one, because it holds what was really paid.',
+    'Both results list the same genres. Compare the numbers.',
   ]}
 />
 
@@ -293,21 +293,18 @@ And for the ten questions everybody asks, write the queries yourself. The model 
   question="A colleague wants a chat over the sales database by Friday. Put the work in a sensible order."
   steps={[
     'Collect real questions and write a trusted query for each',
-    'Make an account that can only read the columns those questions need',
-    'Describe codes, units and house rules in the prompt',
+    'Open only the columns those questions need, and describe their codes and units in the prompt',
     'Score the model on the questions, and fix the notes where it fails',
     'Let people use it, with the query shown next to the answer',
   ]}
-  explain="The questions say which columns the account needs and which facts the notes must hold. The account has to exist before the model's first query runs, and the notes before there is something to score."
+  explain="The questions say which columns the account needs and which facts the prompt must hold. Both have to be there before a score means anything, and the score comes before the people."
 />
 
 <Exercise title="Break the notes" difficulty="practice">
   Take the notes of the store. Which single line, if you delete it, should spoil the most of the 30
   questions? Make a guess from `questions.py`, then compare it with our run.
 
-<Fragment slot="hint">
-  Search the trusted queries for `status = 'paid'`, `country` and `/ 100.0`.
-</Fragment>
+<Fragment slot="hint">Search `questions.py` for `{PAID}`, `country` and `/ 100.0`.</Fragment>
 
 <Fragment slot="solution">
   The line about the order status. We ran Qwen3.5 9B on all 30 questions with one line missing at a

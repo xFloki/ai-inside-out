@@ -56,6 +56,6 @@ export const DECK: Card[] = [
     model: 'Gemma 4 E4B',
     prompt: 'notes',
     id: 'germans-racing',
-    why: 'It counts orders, not customers. Somebody who bought three racing games is counted three times. One word is missing: DISTINCT.',
+    why: 'It counts orders, not customers. Somebody who bought three racing games is counted three times. DISTINCT, which counts each customer once, is missing.',
   },
 ];

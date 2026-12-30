@@ -26,7 +26,7 @@ uv run python -m lessons.m06_working_with_llms.l06_asking_a_database.export     
 uv run pytest lessons/m06_working_with_llms/l06_asking_a_database                 # tests
 ```
 
-The second command downloads Qwen3-1.7B. Expected output of the first:
+The second command downloads Qwen3-0.6B. Expected output of the first:
 
 ```text
 right answers out of 30, and wrong ones that raised no error
