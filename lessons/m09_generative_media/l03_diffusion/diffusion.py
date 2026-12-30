@@ -247,6 +247,7 @@ def cloud_distance(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def main() -> None:
+    torch.set_num_threads(1)  # small tensors: one thread is several times faster
     rng = seed_everything(0)
     data = shape_points("letters", 4000, rng)
     betas = linear_betas()

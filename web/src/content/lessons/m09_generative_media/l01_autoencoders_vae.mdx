@@ -61,13 +61,13 @@ Take one image from the MNIST test set, a handwritten 7. It is 28 × 28 pixels, 
 
 An **autoencoder** is two networks trained together. The **encoder** reads the 784 pixels and outputs a short list of numbers, the **code**. The **decoder** reads only the code and outputs 784 pixels again. The <Term id="loss">loss</Term> compares the output with the input. Nobody labels anything: the image is its own target.
 
-The code here has two numbers, so the decoder must rebuild the image from a 392 times smaller description. The only way to do well is to spend those two numbers on what matters most: which digit it is, how it leans, how wide it is.
+The code here has two numbers, so the decoder must rebuild the image from a 392 times smaller description. The only way to do well is to spend those two numbers on what matters most: mostly which digit it is, how it leans, how wide it is.
 
 Follow one digit through both models. The VAE adds a little random noise, $\boldsymbol{\varepsilon}$, to its code, and pays an extra cost called KL; the next section explains both.
 
 <EncodeDecode client:visible />
 
-For the 7, the plain autoencoder's code is $(-9.52, 8.87)$. The VAE describes the same 7 with a center $\boldsymbol{\mu} = (-1.43, 0.93)$ and a small spread $\boldsymbol{\sigma} = (0.058, 0.042)$, then draws the code from around that center. Both rebuilt images are a soft, generic 7: two numbers cannot hold the exact pen stroke. Sometimes they even lose which digit it was: pick the 5, and both models draw something closer to a 4 or a 9.
+For the 7, the plain autoencoder's code is $(-9.52, 8.87)$. The VAE describes the same 7 with a center $\boldsymbol{\mu} = (-1.43, 0.93)$ and a small spread $\boldsymbol{\sigma} = (0.058, 0.042)$, then draws the code from around that center. Both rebuilt images are a soft, generic 7: two numbers cannot hold the exact pen stroke. Often, about one pick in three or four, they even lose which digit it was: pick the 5, and both models draw something closer to a 4 or a 9.
 
 The plane of all possible codes is the **latent space**, and the first piece is a map of it. "Latent" means hidden: these numbers are not in the data, the network invented them.
 
@@ -79,7 +79,7 @@ Both models trained for 30 epochs on the 60,000 training digits, about two minut
 <WalkStep title="The loss compares the image with its copy">
 The encoder and decoder are two small <Term id="mlp">MLPs</Term>. The decoder's last layer gives one <Term id="logit">logit</Term> per pixel, a sigmoid turns it into a brightness between 0 and 1, and the loss is the <Term id="cross-entropy">cross-entropy</Term> between each output pixel $\hat{x}_i$ and the input pixel $x_i$, added up over the image. Here $\log$ is the natural logarithm.
 
-The piece above shows it for the 7: 92.1 for the plain autoencoder and 87.8 for the VAE. Averaged over the 10,000 test digits, the plain autoencoder does slightly better, at 133.6.
+The piece above shows it for the 7: 92.1 for the plain autoencoder and 87.8 for the VAE. Averaged over the 10,000 test digits, the plain autoencoder does slightly better, at 133.6 against 135.0 for the VAE. Neither can reach 0: each input brightness plays the role of the label, and a gray pixel is not a sure 0 or 1, so even a perfect copy pays.
 
 <Fragment slot="visual">
   <Formula
@@ -173,7 +173,9 @@ The network outputs $\log \sigma^2$ instead of $\boldsymbol{\sigma}$, so that an
   explain="Half of log σ² is log σ, and `exp` undoes the logarithm. The noise is scaled by the spread and moved to the center."
 />
 
-In the loss, `beta` weighs the KL term; 1 is the standard VAE.
+In the loss, `beta` weighs the KL term; 1 is the standard VAE. The training loop is the usual one:
+
+<CodeFromRepo file="lessons/m09_generative_media/l01_autoencoders_vae/vae.py" region="train" />
 
 Once trained, the decoder is three matrix multiplications. This NumPy function is what the page runs, ported line for line to TypeScript and tested against it:
 

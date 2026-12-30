@@ -5,7 +5,7 @@ module: m06_working_with_llms
 order: 2
 block: B11
 level: core
-prerequisites: [m06_working_with_llms/l01_prompting]
+prerequisites: [m04_transformer/l06_generation, m06_working_with_llms/l01_prompting]
 status: reviewed
 updated: 2026-12-29
 ---
@@ -170,7 +170,7 @@ So use both. The prompt tells the model what you want, and the grammar makes sur
 
 ### What it costs
 
-Testing 150,198 tokens takes this Python code between 0.03 and 0.12 seconds per position, timed by hand on one cloud CPU. For one ticket that is fine. Production engines serve many requests at once and write hundreds of tokens per second, so they do that work once per state and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). XGrammar (Dong et al., 2024) extends it to nested formats, where a machine also needs a stack to remember which brackets are open.
+Testing 150,198 tokens takes this Python code between 0.03 and 0.12 seconds per position, timed by hand on one cloud CPU. For one ticket that is fine. Production engines serve many requests at once and write hundreds of tokens per second, so they do that work once per state and then look the answer up. Outlines introduced that index (Willard and Louf, 2023). Lists and objects of fixed depth fit a machine like this one. Only recursive formats, where a value can contain another value of its own kind nested to any depth, need a stack to remember which brackets are open. Willard and Louf already covered those, and XGrammar (Dong et al., 2024) made them fast.
 
 ## Code
 
@@ -197,7 +197,7 @@ Hosted models do this on the server: you send the schema with the request. With 
   region="claude"
 />
 
-Check why the model stopped before you use the ticket. A refusal, or an answer cut by the token limit, may not fit the schema. Claude's API also does not enforce string lengths, so a limit of 60 characters belongs in the description and in your own check. OpenAI's Responses API takes a schema in `text.format`, with `strict` set to true, and reports refusals and cut answers separately too.
+Check why the model stopped before you use the ticket. A refusal, or an answer cut by the token limit, may not fit the schema. Claude's API also does not enforce string lengths, so if you need a limit of 60 characters, say it in the description and check it in your own code. OpenAI's Responses API takes a schema in `text.format`, with `strict` set to true, and reports refusals and cut answers separately too.
 
 For a model on your own machine, the open-source libraries Outlines and XGrammar do the masking.
 
@@ -315,13 +315,13 @@ If the prompt describes other keys than the schema, the mask fights the model ag
 
 <Fragment slot="hint">
 
-The machine is built back to front, and a list has a maximum length, so you don't need a stack. Build the last item first: after it, only `]` may follow. After the item before it, either `]` or `, ` and another item.
+The machine is built back to front. Build the last item first: after it, only `]` may follow. After the item before it, either `]` or `, ` and another item.
 
 </Fragment>
 
 <Fragment slot="solution">
 
-Start with `close`, a state whose only edge is `]` to `then`. Loop `maxItems` times. In each round, build the item with `_value(machine, items, after, name)`, where `after` is a state with two edges: `]` to `then`, and `,` to the start of the item built in the round before (with the space in between, through `_literal`). The state that opens the list has an edge `[` to a state that offers both `]` and the first characters of an item, as the union does. Without `maxItems`, the edge after `, ` would lead back to the same item, and the machine would have a loop.
+Start with `close`, a state whose only edge is `]` to `then`. Loop `maxItems` times. In each round, build the item with `_value(machine, items, after, name)`. In the first round `after` is `close`. In each later round it is a state with two edges: `]` to `then`, and `,` to the start of the item built in the round before (with the space in between, through `_literal`). The state that opens the list has an edge `[` to a state that offers both `]` and the first characters of an item, as the union does. Without `maxItems`, the edge after `, ` would lead back to the same item, and the machine would have a loop.
 
 </Fragment>
 </Exercise>

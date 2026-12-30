@@ -161,7 +161,7 @@ This matters for <Term id="hallucination">hallucination</Term>: a false statemen
 
 ### When the exam itself is broken
 
-The first way to spoil a benchmark is a leak: public questions end up in training text, and the model remembers answers instead of finding them. In <LessonLink id="m05_llms/l02_scaling">the scaling lesson</LessonLink>, later in this module, 100 of 200 test passages go into a small model's training text. With four copies, its share of correctly guessed next characters rises 4.4 points on those passages and about one on the others, without the model reciting them. Leaks are hard to see from outside, so researchers write fresh questions: on GSM1k, new school math problems in the style of GSM8K, some models scored up to 8 points lower.
+The first way to spoil a benchmark is a leak: public questions end up in training text, and the model remembers answers instead of finding them. In <LessonLink id="m05_llms/l02_scaling">the scaling lesson</LessonLink>, earlier in this module, 100 of 200 test passages go into a small model's training text. With four copies, its share of correctly guessed next characters rises 4.4 points on those passages and about one on the others, without the model reciting them. Leaks are hard to see from outside, so researchers write fresh questions: on GSM1k, new school math problems in the style of GSM8K, some models scored up to 8 points lower.
 
 The second is a wrong answer key. The authors of MMLU-Redux checked 5,700 questions of MMLU by hand and estimate that 6.49% of its questions contain errors; in its virology section, 57% of the questions they checked did. A model that is right where the key is wrong loses a point. Read a sample of the questions before you trust a score.
 

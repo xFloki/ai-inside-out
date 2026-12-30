@@ -115,7 +115,7 @@ An example is a finished chat, with the good reply already in it. The template t
 </Fragment>
 </WalkStep>
 <WalkStep title="Mark what the model should have written">
-One detail usually changes from pretraining: the loss counts only the assistant's words and its end-of-turn token. Some recipes grade every token instead. `-100` is the label that PyTorch's cross-entropy skips. Each label here sits at its own token's position, and the library moves the labels by one, as `transformers` did in the last lesson. If you call cross-entropy yourself, compare `logits[:-1]` with `labels[1:]`.
+One detail usually changes from pretraining: the loss counts only the assistant's words and its end-of-turn token. Some recipes grade every token instead. `-100` is the label that PyTorch's cross-entropy skips. Each label here sits at its own token's position, and the library moves the labels by one, as `transformers` did in <LessonLink id="m05_llms/l01_pretraining">the pretraining lesson</LessonLink>. If you call cross-entropy yourself, compare `logits[:-1]` with `labels[1:]`.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m05_llms/l03_base_to_chat/base_to_chat.py" region="loss_mask" />

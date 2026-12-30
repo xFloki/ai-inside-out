@@ -40,7 +40,7 @@ Every arrow is a message that was recorded while a small model answered the ques
 ## The idea in one sentence
 
 <KeyIdea>
-The <Term id="mcp">Model Context Protocol (MCP)</Term> is a small set of JSON messages that lets any AI application discover and use the <span class="k-tool">tools and documents</span> of any other program, without custom glue.
+The <Term id="mcp">Model Context Protocol (MCP)</Term> is a small set of JSON messages that lets any AI application discover and use the <span class="k-tool">tools and documents</span> of any program that offers an MCP server, without custom glue.
 
 <Fragment slot="visual">
 <Sketch
@@ -122,9 +122,9 @@ The <Term id="mcp">Model Context Protocol (MCP)</Term> is a small set of JSON me
 
 ## Intuition
 
-In the lesson on <Term id="tool-use">tool use</Term> the tool lived inside your own program: you wrote its description, its function and the loop that called it. That works for one application. Now count pairs. Five applications that each want to reach ten systems (a calendar, a database, a code host) need fifty pieces of glue, and every one breaks when either side changes.
+In the lesson on <Term id="tool-use">tool use</Term> the tool lived inside your own program: you wrote its description, its function and the loop that called it. That works for one application. Five applications that each want to reach ten systems (a calendar, a database, a code host) need fifty pieces of glue, and every one breaks when either side changes.
 
-MCP replaces the pairs with one agreement. A system is wrapped once, as a **server**. An application learns the protocol once, and can then use every server. Anthropic published the protocol in November 2024, and since December 2025 it is maintained under the Linux Foundation.
+MCP replaces the pairs with one agreement. A system is wrapped once, as a **server**. An application learns the protocol once, and can use every server. Fifty pieces become fifteen. Anthropic published the protocol in November 2024, and since December 2025 it is maintained under the Linux Foundation.
 
 Three roles appear in every MCP setup:
 
@@ -341,7 +341,7 @@ Tool descriptions and tool results go straight into the model's context. A serve
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Connecting everything">
-Every tool's name, description and schema is sent to the model on every call. Ten servers with thirty tools each fill the context before the user has typed a word, and the model picks worse from a long list. Connect what the task needs.
+Every tool's name, description and schema is sent to the model on every call, unless the application loads tools on demand. Ten servers with thirty tools each fill the context before the user has typed a word, and the model picks worse from a long list.
 
 <Fragment slot="visual">
 <Sketch

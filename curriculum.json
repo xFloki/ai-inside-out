@@ -668,7 +668,7 @@
           "order": 1,
           "block": "B17",
           "star": false,
-          "summary": "State-space models (Mamba), linear-attention hybrids and recurrent revivals."
+          "summary": "A model that reads with a memory of fixed size, what it forgets, and why hybrids keep a few attention layers."
         },
         {
           "id": "m11_beyond_transformers/l02_text_diffusion",
@@ -676,7 +676,7 @@
           "order": 2,
           "block": "B17",
           "star": true,
-          "summary": "Generating text by iterative unmasking."
+          "summary": "A model that starts from a line of blanks and fills them in any order, several at a time."
         },
         {
           "id": "m11_beyond_transformers/l03_frontier_tour",

@@ -229,7 +229,7 @@ A network is a list of layers, and a layer is a weight matrix and a bias vector.
 </Fragment>
 </WalkStep>
 <WalkStep title="Forward pass">
-A loop over the layers. `outputs[-1] @ layer["W"].T` computes every neuron's weighted sum for every point of the batch in one matrix product.
+A loop over the layers. `outputs[-1] @ layer["W"].T` computes every neuron's weighted sum for the whole batch at once. Points are rows here, not columns, so `.T` turns $W$ on its side.
 
 <Fragment slot="visual">
   <CodeFromRepo

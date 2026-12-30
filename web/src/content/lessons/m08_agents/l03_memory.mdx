@@ -332,7 +332,9 @@ Asks the model to summarize everything before the current turn, and puts the sum
 
 ### What each trade costs
 
-The window policy needs no extra model call, but it is blind: it cannot know that the oldest message was the important one. Cutting near the start can also <LessonLink id="m06_working_with_llms/l04_context_engineering">break the prompt cache</LessonLink>, which may cost more than the tokens saved. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens. Compaction costs an extra model call, and loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered.
+The window policy is free but blind: it cannot know that the oldest message was the important one. Clearing only delays the wall. The questions and answers still pile up, and this run ends at 889 of 900 tokens. Compaction costs an extra model call, and loses whatever the summary leaves out. Here the summary kept the answers and dropped the files, so "which customer bought a lock in March?" can no longer be answered.
+
+All three change text near the start, which <LessonLink id="m06_working_with_llms/l04_context_engineering">breaks the prompt cache</LessonLink> from there on. Shrink rarely and by a lot, not a little on every call.
 
 ### Memory that outlives the conversation
 
@@ -376,7 +378,7 @@ Run `uv run python -m lessons.m08_agents.l03_memory.memory` to see three of the 
 
 ### With real APIs
 
-You rarely write these policies yourself now. As of December 2026, Anthropic's API takes them as request options. Clearing old tool results looks like this. It is in beta, so the request needs the beta header:
+You rarely write these policies yourself now. As of December 2026, Anthropic's API takes them as request options. Clearing old tool results looks like this (in beta, hence the header):
 
 ```python
 client.beta.messages.create(
@@ -449,16 +451,16 @@ The reply needs room too. Reserve it, and act before the limit, not at it.
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="Trusting a long context because it fits">
-Models use the middle of a long input worse than its start and end, so answers can degrade well before the window is full.
+Models can miss a fact in the middle of a long input that they find at its start or end, so answers can degrade well before the window is full.
 
 <Fragment slot="visual">
 <Sketch
   viewBox="0 0 400 110"
-  alt="Attention to a long input is high at both ends and lower in the middle."
+  alt="Share of right answers by where the fact sits in the input: higher at both ends, lower in the middle."
 >
   <path class="hair" d="M10 92H390" />
   <path
-    class="s-attention"
+    class="s-prob"
     data-draw="stroke"
     pathLength="1"
     d="M10 22C70 30 100 78 200 78S330 34 390 26"
