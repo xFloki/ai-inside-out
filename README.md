@@ -23,7 +23,7 @@ from scratch. From a single neuron to transformers, RAG and agents.
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/reinforcement-learning/q-learning/"><img src="web/public/media/m10_reinforcement_learning/l01_q_learning/dungeon-agent.gif" alt="Q-learning: animated capture of the interactive piece" width="100%"></a><br><sub><b>Q-learning</b><br>States, actions, rewards and exploration.</sub></td>
-<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/"><img src="web/public/media/m11_beyond_transformers/l02_text_diffusion/unmasking.gif" alt="Text diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Text diffusion</b><br>Generating text by iterative unmasking.</sub></td>
+<td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/"><img src="web/public/media/m11_beyond_transformers/l02_text_diffusion/unmasking.gif" alt="Text diffusion: animated capture of the interactive piece" width="100%"></a><br><sub><b>Text diffusion</b><br>A model that starts from a line of blanks and fills them in any order, several at a time.</sub></td>
 <td width="33%" valign="top"><a href="https://xfloki.github.io/ai-inside-out/capstones/secret-word/"><img src="web/public/media/m13_capstones/c05_secret_word/unlit-table.gif" alt="The odd one out: agents with hidden information: animated capture of the interactive piece" width="100%"></a><br><sub><b>The odd one out: agents with hidden information</b><br>Several agents share a secret word and one does not: deduction, bluffing and voting between language models.</sub></td>
 </tr>
 </table>
@@ -255,8 +255,8 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
-| ● | State-space models and hybrids | State-space models (Mamba), linear-attention hybrids and recurrent revivals. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/state-space-and-hybrids/) | [code](lessons/m11_beyond_transformers/l01_state_space_and_hybrids/) |
-| ● | ★ Text diffusion | Generating text by iterative unmasking. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/) | [code](lessons/m11_beyond_transformers/l02_text_diffusion/) |
+| ● | State-space models and hybrids | A model that reads with a memory of fixed size, what it forgets, and why hybrids keep a few attention layers. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/state-space-and-hybrids/) | [code](lessons/m11_beyond_transformers/l01_state_space_and_hybrids/) |
+| ● | ★ Text diffusion | A model that starts from a line of blanks and fills them in any order, several at a time. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/text-diffusion/) | [code](lessons/m11_beyond_transformers/l02_text_diffusion/) |
 | ● | A tour of the frontier | Small recursive reasoning models, JEPA and graph neural networks: what each one bets on. | [open](https://xfloki.github.io/ai-inside-out/beyond-transformers/frontier-tour/) | [code](lessons/m11_beyond_transformers/l03_frontier_tour/) |
 
 </details>
