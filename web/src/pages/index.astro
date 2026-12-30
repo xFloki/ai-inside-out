@@ -146,7 +146,7 @@ const plates = (Object.keys(PLATE_NAMES) as FlatKind[]).map((kind) => {
 const sample = 'm01_learning_from_data/l01_linear_regression';
 const sampleFilm = findFilm(sample);
 const hasSample = course.some((m) => m.lessons.some((l) => l.spec.id === sample && l.href));
-const themes = { light: 'github-light', dark: 'github-dark-dimmed' } as const;
+const themes = { light: 'github-light-high-contrast', dark: 'github-dark-dimmed' } as const;
 const runIt = `git clone ${REPO_URL}.git
 cd ai-inside-out
 pnpm run setup        # Python and site dependencies

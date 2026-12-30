@@ -83,7 +83,6 @@
   }
   .policy span {
     font-size: var(--fs-00);
-    color: var(--text-2);
   }
   .said {
     min-height: 4.5em;

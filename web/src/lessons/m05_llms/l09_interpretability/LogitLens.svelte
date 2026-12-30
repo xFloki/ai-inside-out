@@ -128,7 +128,7 @@
                             class="cell"
                             class:is-answer={sentence.answer_rank[d][p] === 0}
                             style:opacity={opacity(d)}
-                            style:background={kindMix('prob', prob * 0.5)}
+                            style:background={kindMix('prob', prob * 0.42)}
                           >
                             {show(sentence.top_tokens[d][p][0])}
                           </span>

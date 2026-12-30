@@ -136,7 +136,7 @@
               <span class="op">×</span>
               <div class="grid3" aria-label="The filter's nine weights">
                 {#each kernel as w, i (i)}
-                  <span class="cell" style:background={signMix((w / kernelPeak) * 0.8)}>
+                  <span class="cell" style:background={signMix((w / kernelPeak) * 0.7)}>
                     {fmt(w, 2)}
                   </span>
                 {/each}
@@ -144,7 +144,7 @@
               <span class="op">=</span>
               <div class="grid3" aria-label="The nine products">
                 {#each here.products as p, i (i)}
-                  <span class="cell" style:background={signMix((p / kernelPeak) * 0.8)}>
+                  <span class="cell" style:background={signMix((p / kernelPeak) * 0.7)}>
                     {fmt(p, 2)}
                   </span>
                 {/each}

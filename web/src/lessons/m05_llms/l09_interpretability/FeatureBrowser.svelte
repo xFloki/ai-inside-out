@@ -72,7 +72,7 @@
               <span class="text">
                 {visible(e.before.trimStart() || e.before)}<mark
                   class:is-break={isBreak(e.token)}
-                  style:--strength={`${Math.round((e.activation / strongest) * 60)}%`}
+                  style:--strength={`${Math.round((e.activation / strongest) * 36)}%`}
                 >
                   {visible(e.token)}
                 </mark>{visible(e.after)}
