@@ -6,7 +6,7 @@ order: 10
 block: B23
 level: core
 prerequisites: [m04_transformer/l02_self_attention, m05_llms/l01_pretraining]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -35,7 +35,7 @@ An animal is a "blick" and a tool is a "wug". You just made that up. How could a
 
 <TeachByExample client:load />
 
-With no examples the model says "blick" to almost everything and gets 29 of 60, no better than a coin toss. With 8 it gets 57. Nobody trained it in between.
+Made to choose with no examples, the model picks "blick" for almost everything and gets 29 of 60, no better than a coin toss. With 8 it gets 57. Nobody trained it in between. (Each count comes from one random draw of examples, so a few words up or down mean nothing.)
 
 ## The idea in one sentence
 
@@ -126,7 +126,7 @@ The value that travels back is the letter itself, 7, and it becomes the guess. I
 </WalkStep>
 </Walkthrough>
 
-One layer cannot do this. Its keys are made before any letter has looked around, so the key of 7 says "7, in second place" and nothing about k. The last k could find the earlier k, but copying that gives k, not 7.
+One layer cannot do this. Its keys are made before any letter has looked around, so the key of 7 says "7, in second place" and nothing about k. The last k could find the earlier k, but copying that gives k, not 7. The 27% it does get come from places that are good bets, whatever letter stands there.
 
 ### Watch it appear
 
@@ -146,7 +146,9 @@ GPT-2 has 144 heads and learned from web pages. Give it 50 random tokens and the
 
 <HeadsOff client:visible />
 
-Eight heads of 144 carry it: without them, 15% is left. Without eight random others, 97% is left. The strongest copier is layer 5, head 5, the head you met in <LessonLink id="m04_transformer/l01_attention_intuition" /> when it continued "Dursley".
+Copying depends on eight heads of 144: without them, 15% is left. Without eight random others, 97% is left. The strongest copier is layer 5, head 5, the head you met in <LessonLink id="m04_transformer/l01_attention_intuition" /> when it continued "Dursley".
+
+Those eight do the second half of the work. The first half is there too: layer 4, head 11 puts 99% of its attention one token back. Several heads share that job, and with the eight best at it switched off, 76% is left.
 
 ### From copying to rules
 

@@ -45,6 +45,8 @@ layer  7, head  2: 83%
 0 heads off: second copy 0.27, 99% right
 4 heads off: second copy 2.26, 72% right
 8 heads off: second copy 8.95, 15% right
+looks one token back: layer 4, head 11, 99%
+8 such heads off: 76% right
 ```
 
 ## How it works
@@ -67,7 +69,11 @@ others leave it at 97%.
 The few-shot experiment shows the skill from outside. The model picks between two labels by the
 logits of the next token (the first token of each: the invented names are longer than one). With invented labels it goes from 29 to 57 of 60 with eight examples.
 
+GPT-2 is published under the MIT license, Qwen3 0.6B under Apache 2.0.
+
 ## Go deeper
 
 - Catherine Olsson and others, _In-context Learning and Induction Heads_ (2022), [arXiv:2209.11895](https://arxiv.org/abs/2209.11895).
 - Kayo Yin and Jacob Steinhardt, _Which Attention Heads Matter for In-Context Learning?_ (2025), [arXiv:2502.14010](https://arxiv.org/abs/2502.14010).
+- Jerry Wei and others, _Larger language models do in-context learning differently_ (2023), [arXiv:2303.03846](https://arxiv.org/abs/2303.03846).
+- Tom Brown and others, _Language Models are Few-Shot Learners_ (2020), [arXiv:2005.14165](https://arxiv.org/abs/2005.14165).

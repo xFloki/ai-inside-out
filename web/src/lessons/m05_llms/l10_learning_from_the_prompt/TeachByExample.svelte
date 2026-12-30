@@ -78,8 +78,8 @@
         </div>
         <p class="note">
           The last word is the model's pick between “{names[0]}” and “{names[1]}”. Here an animal is
-          called “{names[0]}” and a tool “{names[1]}”. We compare the first token of each name and
-          write out the winner.
+          called “{names[0]}” and a tool “{names[1]}”. We compare the first token of each name (for
+          an invented one, its first letter) and write out the winner.
         </p>
       </section>
       <section aria-label="Words sorted correctly">

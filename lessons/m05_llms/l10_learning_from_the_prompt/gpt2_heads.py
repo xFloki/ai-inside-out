@@ -51,6 +51,14 @@ def induction_scores(model, ids: torch.Tensor) -> torch.Tensor:
 # endregion
 
 
+@torch.no_grad()
+def previous_scores(model, ids: torch.Tensor) -> torch.Tensor:
+    """For every head: how much a token of copy 2 looks at the token right before it."""
+    now = torch.arange(N_COPY + 1, 2 * N_COPY + 1)
+    layers = model(ids, output_attentions=True).attentions
+    return torch.stack([w[:, :, now, now - 1].mean(dim=(0, 2)) for w in layers])
+
+
 # region: ablate
 def switch_off(model, heads: list[Head]) -> list:
     """Make some heads write zeros. Returns the hooks; call ``remove()`` on each to undo it."""
@@ -110,6 +118,11 @@ def main() -> None:
     for n in (0, 4, 8):
         s = copy_scores(model, ids, best[:n])
         print(f"{n} heads off: second copy {s['second_loss']:.2f}, {s['second_right']:.0%} right")
+    before = previous_scores(model, ids)
+    layer, head = ranked(before)[0]
+    print(f"looks one token back: layer {layer}, head {head}, {before[layer, head]:.0%}")
+    s = copy_scores(model, ids, ranked(before)[:8])
+    print(f"8 such heads off: {s['second_right']:.0%} right")
 
 
 if __name__ == "__main__":

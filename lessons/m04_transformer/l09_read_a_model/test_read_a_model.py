@@ -56,13 +56,13 @@ def test_only_eight_experts_of_128_work_per_token():
     assert count.used_per_token("smollm3") == sum(count.parts("smollm3").values())
 
 
-def test_rmsnorm_matches_pytorch_and_keeps_the_mean():
+def test_rmsnorm_matches_pytorch_and_does_not_center():
     seed_everything(0)
     x = torch.randn(3, 8) + 5
     ours = RMSNorm(8)(x)
     assert torch.allclose(ours, torch.nn.RMSNorm(8, eps=1e-6)(x))
     assert torch.allclose(ours.pow(2).mean(-1), torch.ones(3))
-    # LayerNorm would move the mean to 0. RMSNorm leaves it where it is.
+    # LayerNorm would move the mean to 0. RMSNorm only divides.
     assert (ours.mean(-1) > 0.5).all()
 
 

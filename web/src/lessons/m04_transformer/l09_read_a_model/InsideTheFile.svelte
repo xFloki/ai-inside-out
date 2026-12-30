@@ -60,7 +60,7 @@
           </p>
         {/if}
         <p class="tensor">
-          Largest matrix: {group.largest.shape.map((s) => s.toLocaleString('en-US')).join(' × ')}
+          Largest tensor: {group.largest.shape.map((s) => s.toLocaleString('en-US')).join(' × ')}
         </p>
       </div>
     </div>

@@ -59,7 +59,10 @@ export function partsOf(key: string, config: ModelFile['config']): Part[] {
     case 'num_attention_heads':
     case 'num_key_value_heads':
     case 'head_dim':
+    case 'attention_bias':
       return ['attention'];
+    case 'mlp_bias':
+      return ['mlp'];
     case 'intermediate_size':
       return 'num_experts' in config ? [] : ['mlp'];
     case 'hidden_act':
@@ -102,6 +105,10 @@ export function explain(key: string, c: ModelFile['config']): string {
       return `Grouped-query attention: ${n(heads)} query heads share ${n(v)} key heads and ${n(v)} value heads. The KV cache is ${n(heads / Number(v))} times smaller than with one key head each.`;
     case 'head_dim':
       return `Each head works with ${n(v)} numbers. Together the query heads have ${n(heads * Number(v))}, ${heads * Number(v) === width ? 'exactly the width of the stream' : `more than the ${n(width)} of the stream`}.`;
+    case 'attention_bias':
+      return `No bias vectors beside the matrices for queries, keys, values and output. GPT-2 had them.`;
+    case 'mlp_bias':
+      return 'No bias vectors in the MLP either, so its matrices are all there is to count.';
     case 'intermediate_size':
       if ('num_experts' in c)
         return `The width of an ordinary MLP, ${n(v)}. No block of this model has one: all ${n(c.num_hidden_layers)} have experts, so nothing uses this line.`;
@@ -149,13 +156,13 @@ export function describe(
   switch (group) {
     case 'experts':
       return {
-        text: `${n(c.num_experts)} experts in each of ${n(blocks)} blocks, three matrices each. A token visits ${n(c.num_experts_per_tok)} per block.`,
+        text: `${n(c.num_experts)} experts in each of ${n(blocks)} blocks, three matrices each. A token visits ${n(c.num_experts_per_tok)} per block. The file stacks all the experts of a block, and two of their three matrices, into one tensor.`,
         lines: ['num_experts', 'num_experts_per_tok', 'moe_intermediate_size'],
       };
     case 'ngram':
       return {
-        text: 'A table of token pairs and triples that is looked up, not multiplied: the last two or three tokens pick a few of its rows. It is read once, near the start of the model, so it does not have to sit on the graphics card.',
-        lines: ['ngram_size', 'ngram_vocab_size_base'],
+        text: `Looked up, not multiplied: the last two or three tokens pick a few rows. There are ${n(c.heads_per_ngram)} tables for pairs and ${n(c.heads_per_ngram)} for triples, each of about ${n(c.ngram_vocab_size_base / 1e6)} million rows of 128 numbers. They are read once, near the start of the model, so they do not have to sit on the graphics card.`,
+        lines: ['ngram_size', 'heads_per_ngram', 'ngram_vocab_size_base'],
       };
     case 'tables':
       return {
@@ -179,7 +186,7 @@ export function describe(
       };
     case 'mtp':
       return {
-        text: 'A small extra block that guesses tokens ahead, for speculative decoding. The answers do not depend on it.',
+        text: 'A small extra block that guesses tokens ahead. The model checks them all in one go, so it writes faster and the answers do not depend on the guesses.',
         lines: ['mtp_num_hidden_layers'],
       };
     case 'vision':

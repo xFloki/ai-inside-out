@@ -124,3 +124,6 @@ def test_exported_numbers_that_the_page_quotes():
     assert copy["two_layers"][-1]["repeat_accuracy"] > 0.9
     gpt2 = read_json(export.LESSON, "gpt2")
     assert gpt2["best"][0] == [5, 5]
+    assert gpt2["one_back"]["head"] == [4, 11]
+    assert gpt2["one_back"]["score"] > 0.985
+    assert round(gpt2["one_back"]["without_eight"]["second_right"], 2) == 0.76

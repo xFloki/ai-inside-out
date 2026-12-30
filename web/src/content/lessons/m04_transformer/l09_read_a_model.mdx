@@ -1,6 +1,6 @@
 ---
 title: Reading a real model
-summary: A published model comes with a text file of some thirty lines. Read it, count every parameter from it, and find out what fills the files of today's models.
+summary: A published model comes with a small text file that describes it. Read it, count every parameter from it, and find out what fills the files of today's models.
 module: m04_transformer
 order: 9
 block: B23
@@ -34,7 +34,7 @@ Every open model is published with a small text file, `config.json`. It looks li
 
 <ConfigReader client:load />
 
-Almost all of it. These are the lines that decide something (the real files have more, such as the number of the token that ends a text). They fix the shape of every matrix, and with the shapes you can count the parameters, the memory and the work.
+Almost all of it. These are the lines that decide something (the real files have more, such as the number of the token that ends a text, and some repeat a line for every block). They fix the shape of every matrix, and with the shapes you can count the parameters, the memory and the work.
 
 ## The idea in one sentence
 
@@ -82,7 +82,7 @@ That makes 196. A real model is the same table with larger numbers, and the coun
 
 ## Inside
 
-Follow a token through SmolLM3 with the file beside you. Four things have changed since GPT-2: the positions, the norm, the sharing of keys, and the MLP.
+Follow a token through SmolLM3 with the file beside you. Four parts have changed since GPT-2: the positions, the norm, the sharing of keys, and the MLP. One is gone: GPT-2 had a bias vector beside every matrix, and here the lines that end in `_bias` say false.
 
 <Walkthrough label="The lines of the file, in the order a token meets them">
 <WalkStep title="A row of the token table">
@@ -99,7 +99,7 @@ Follow a token through SmolLM3 with the file beside you. Four things have change
 </Fragment>
 </WalkStep>
 <WalkStep title="A norm before each part">
-`rms_norm_eps` gives away the kind: **RMSNorm**. <LessonLink id="m04_transformer/l04_transformer_block">LayerNorm</LessonLink> subtracts the mean and then divides by the spread. RMSNorm leaves the mean alone and divides by the typical size, the root of the mean square. The vector (3, 4) has size 3.54 and becomes (0.85, 1.13).
+`rms_norm_eps` gives away the kind: **RMSNorm**. <LessonLink id="m04_transformer/l04_transformer_block">LayerNorm</LessonLink> subtracts the mean and then divides by the spread. RMSNorm skips the subtraction and only divides by the typical size, the root of the mean square. The vector (3, 4) has size 3.54 and becomes (0.85, 1.13).
 
 <Fragment slot="visual">
   <Formula
@@ -137,7 +137,7 @@ GPT-2's MLP has two matrices, up and down. This one is a **SwiGLU** and has thre
 </Fragment>
 </WalkStep>
 <WalkStep title="Back to tokens">
-After 36 blocks and a last norm, every token in the vocabulary gets a score. `tie_word_embeddings: true` means the token table does that job as well. The larger Qwen3 has a table of its own for it, 311 million numbers more.
+After 36 blocks and a last norm, every token in the vocabulary gets its <Term id="logit">logit</Term>. `tie_word_embeddings: true` means the token table does that job as well. The larger Qwen3 has a table of its own for it, 311 million numbers more.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 360 150" alt="The same table at the start and at the end of the model, joined by a dashed arc">
@@ -301,7 +301,7 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
     print(sum(count(config).values()))  # 1720574976
     ```
 
-    1.72 billion, as the name says, and 3.4 GB. The MLPs hold 61% of it.
+    1.72 billion, as the name says, and 3.4 GB. The MLPs hold 61% of it. The file holds 2.03 billion numbers, because the shared table is in it twice.
 
   </Fragment>
 </Exercise>
@@ -310,5 +310,5 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
 
 - Biao Zhang and Rico Sennrich, _Root Mean Square Layer Normalization_ (2019), [arXiv:1910.07467](https://arxiv.org/abs/1910.07467). The norm of step 2, tested against LayerNorm.
 - Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202). The paper that tried SwiGLU and its relatives.
-- Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B). Compare its description with the bars above. The card gives 2 billion for the block that guesses ahead; the file holds 0.86.
+- Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B). Compare its description with the bars above. The card gives 2 billion for the block that guesses ahead, and the file holds 0.86; the card probably counts the token tables that this block shares.
 - Sebastian Raschka, _Ahead of AI_, [magazine.sebastianraschka.com](https://magazine.sebastianraschka.com). Drawings of new open models, part by part.

@@ -13,6 +13,7 @@
     "head_dim": 256,
     "ngram_size": 3,
     "ngram_vocab_size_base": 10000000,
+    "heads_per_ngram": 8,
     "hc_count": 4,
     "mtp_num_hidden_layers": 1,
     "full_attention_interval": 4

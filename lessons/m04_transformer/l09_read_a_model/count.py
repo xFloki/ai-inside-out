@@ -29,7 +29,7 @@ def read(name: str) -> dict:
 
 # region: count
 def count(c: dict) -> dict[str, int]:
-    """Parameters of a model of 2025, part by part."""
+    """Parameters of a model of 2025, part by part. None of its matrices has a bias."""
     d = c["hidden_size"]
     heads = c["num_attention_heads"]
     head = c.get("head_dim", d // heads)

@@ -52,4 +52,11 @@ describe('the Qwen4 file', () => {
     expect(about('linear', qwen4.config).text).toContain('In 30 of the 40 blocks');
     expect(about('sparse', qwen4.config).text).toContain('The other 10 blocks');
   });
+
+  it('has a pair table as large as its lines say', () => {
+    const c = qwen4.config;
+    const rows = 2 * c.heads_per_ngram * c.ngram_vocab_size_base;
+    const table = qwen4.groups.find((g) => g.id === 'ngram')!.numbers;
+    expect(table / (rows * 128)).toBeCloseTo(1, 2);
+  });
 });

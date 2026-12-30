@@ -71,6 +71,8 @@ def build_gpt2(model, heads_off=HEADS_OFF, n_random: int = N_RANDOM) -> dict:
     scores = gpt2_heads.induction_scores(model, ids)
     best = gpt2_heads.ranked(scores)
     others = best[max(heads_off) :]
+    back = gpt2_heads.previous_scores(model, ids)
+    back_heads = gpt2_heads.ranked(back)[:8]
     # Five random orders of the heads that are not among the 16 best copiers.
     orders = [
         [others[i] for i in torch.randperm(len(others), generator=rng)[: max(heads_off)].tolist()]
@@ -85,6 +87,11 @@ def build_gpt2(model, heads_off=HEADS_OFF, n_random: int = N_RANDOM) -> dict:
         "off_random": [
             [gpt2_heads.copy_scores(model, ids, order[:n]) for n in heads_off] for order in orders
         ],
+        "one_back": {
+            "head": back_heads[0],
+            "score": back[back_heads[0]],
+            "without_eight": gpt2_heads.copy_scores(model, ids, back_heads),
+        },
     }
 
 
