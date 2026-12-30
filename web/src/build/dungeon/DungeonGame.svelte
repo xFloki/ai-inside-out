@@ -677,6 +677,8 @@
     font-size: var(--fs-5);
   }
   kbd {
+    background: none;
+    color: inherit;
     padding: 0.05em 0.45em;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-chip);
