@@ -170,6 +170,8 @@ goes in an `Optional` section beside the idea it belongs to: folded, at most two
 each, not counted in the page's words. A topic too big for that, and worth it, is an optional lesson at
 the end of its module: `"optional": true` in `curriculum.json` and its id in `OPTIONAL` in
 `web/src/data/curriculum.ts`. If you are not sure that something is needed, it is optional.
+The site labels it "Nice to know". "Next" passes it by, the module test, the counts and the times
+leave it out, and it needs no `questions.ts`. No main lesson and no route may depend on it.
 
 **Not a wall of text.** The page follows [PATTERNS.md](PATTERNS.md): the idea sentence in a
 `KeyIdea`, the steps of a mechanism in a `Walkthrough`, the main formula in a `Formula`, pitfalls in

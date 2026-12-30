@@ -52,7 +52,15 @@ export function treeState(
   );
 }
 
-/** The lesson to suggest: one that is half done, or the first one that is open. */
-export function suggest(order: string[], states: Record<string, NodeState>): string | undefined {
-  return order.find((id) => states[id].begun) ?? order.find((id) => states[id].glow === 'open');
+/**
+ * The lesson to suggest: one that is half done, or the first one that is open. An optional lesson
+ * comes up only when it is half done, or when no main lesson is left.
+ */
+export function suggest(
+  order: string[],
+  states: Record<string, NodeState>,
+  isOptional: (id: string) => boolean = () => false,
+): string | undefined {
+  const open = order.filter((id) => states[id].glow === 'open');
+  return order.find((id) => states[id].begun) ?? open.find((id) => !isOptional(id)) ?? open.at(0);
 }

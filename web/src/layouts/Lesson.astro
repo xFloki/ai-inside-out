@@ -18,11 +18,11 @@ interface Props {
 
 const { entry, headings } = Astro.props;
 const { data } = entry;
-const optional = findLesson(entry.id)?.optional ?? false;
 const mod = findModule(data.module);
 const number = lessonNumber(entry.id);
-const total = mod?.lessons.length ?? 0;
-const { prev, next } = await getNeighbors(entry.id);
+const total = mod?.lessons.filter((lesson) => !lesson.optional).length ?? 0;
+const optional = findLesson(entry.id)?.optional ?? false;
+const { prev, next, extras } = await getNeighbors(entry.id);
 const time = lessonTime(entry.body);
 const sections = headings.filter((h) => h.depth === 2);
 const levelLabel = { intro: 'Introductory', core: 'Core', advanced: 'Advanced' }[data.level];
@@ -55,6 +55,7 @@ const lit = litPlates(entry.id);
 const siblings = (mod?.lessons ?? []).map((lesson, i) => ({
   title: lesson.title,
   number: i + 1,
+  optional: lesson.optional,
   current: lesson.id === entry.id,
   href: builtIds.has(lesson.id) ? lessonHref(lesson.id) : undefined,
 }));
@@ -86,19 +87,29 @@ const updated = data.updated.toLocaleDateString('en-GB', {
               {siblings.map((lesson) => (
                 <li>
                   {lesson.href && !lesson.current ? (
-                    <a href={lesson.href} title={lesson.title}>
+                    <a
+                      href={lesson.href}
+                      title={lesson.optional ? `${lesson.title} (nice to know)` : lesson.title}
+                      class:list={{ optional: lesson.optional }}
+                    >
                       <span class="visually-hidden">
-                        Lesson {lesson.number}: {lesson.title}
+                        {lesson.optional ? 'Nice to know' : `Lesson ${lesson.number}`}:{' '}
+                        {lesson.title}
                       </span>
                     </a>
                   ) : (
                     <span
-                      class:list={{ current: lesson.current, planned: !lesson.href }}
+                      class:list={{
+                        current: lesson.current,
+                        planned: !lesson.href,
+                        optional: lesson.optional,
+                      }}
                       aria-current={lesson.current ? 'page' : undefined}
                       title={lesson.title}
                     >
                       <span class="visually-hidden">
-                        Lesson {lesson.number}: {lesson.title}
+                        {lesson.optional ? 'Nice to know' : `Lesson ${lesson.number}`}:{' '}
+                        {lesson.title}
                         {!lesson.href && ' (not written yet)'}
                       </span>
                     </span>
@@ -106,9 +117,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
                 </li>
               ))}
             </ol>
-            <span class="of num">
-              Lesson {number} of {total}
-            </span>
+            <span class="of num">{optional ? 'Nice to know' : `Lesson ${number} of ${total}`}</span>
           </nav>
         )}
       </div>
@@ -117,7 +126,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
         <div class="head-text">
           <p class="summary">{data.summary}</p>
           <ul class="meta" data-pagefind-ignore>
-            {optional && <li>optional, nice to know</li>}
+            {optional && <li class="nice">Nice to know: you can finish the module without it</li>}
             <li>{levelLabel}</li>
             <li>
               about {timeLabel(data.minutes ?? time.play)}, or {timeLabel(time.full)} with code and
@@ -170,7 +179,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
         )}
         {next ? (
           <a class="np next" href={next.href}>
-            <span class="np-label">{next.spec.optional ? 'Next, optional' : 'Next'}</span>
+            <span class="np-label">{next.spec.optional ? 'Next, nice to know' : 'Next'}</span>
             <span class="np-title">{next.spec.title}</span>
             {next.entry && <span class="np-summary">{next.entry.data.summary}</span>}
           </a>
@@ -183,6 +192,14 @@ const updated = data.updated.toLocaleDateString('en-GB', {
           )
         )}
       </div>
+      {extras.length > 0 && (
+        <p class="extras">
+          <span class="np-label">Nice to know, if you want more of this module</span>
+          {extras.map((lesson) => (
+            <a href={lesson.href}>{lesson.spec.title}</a>
+          ))}
+        </p>
+      )}
       <p class="colophon">
         Code for this lesson lives in{' '}
         <a href={repoUrl(`lessons/${entry.id}`)}>
@@ -309,6 +326,13 @@ const updated = data.updated.toLocaleDateString('en-GB', {
   .strip li > .planned {
     background-image: linear-gradient(var(--rule), var(--rule));
   }
+  /* Optional lessons: a dotted tick after the others. */
+  .strip li > .optional:not(.current) {
+    background: linear-gradient(90deg, var(--ink-3) 50%, transparent 0) center / 4px 2px repeat-x;
+  }
+  .strip li > a.optional:hover {
+    background: linear-gradient(var(--ink), var(--ink)) center / 100% 6px no-repeat;
+  }
   .of {
     font-size: var(--fs-0);
     white-space: nowrap;
@@ -347,6 +371,10 @@ const updated = data.updated.toLocaleDateString('en-GB', {
   }
   .draft {
     color: var(--c-grad);
+  }
+  .nice {
+    font-weight: 600;
+    color: var(--ink);
   }
   .where {
     margin: 0;
@@ -419,6 +447,19 @@ const updated = data.updated.toLocaleDateString('en-GB', {
     line-height: 1.4;
     color: var(--ink-2);
     text-wrap: pretty;
+  }
+  .extras {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: var(--sp-5);
+    text-align: right;
+  }
+  .extras a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
   }
   .np:hover .np-title {
     text-decoration: underline;

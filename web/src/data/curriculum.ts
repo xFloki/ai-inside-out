@@ -1051,7 +1051,8 @@ export const curriculum: ModuleSpec[] = [
 
 export const allLessons: LessonSpec[] = curriculum.flatMap((m) => m.lessons);
 
-export const lessonCount = allLessons.length;
+/** How many lessons the course has, without the optional ones. */
+export const lessonCount = allLessons.filter((lesson) => !lesson.optional).length;
 
 export function findModule(moduleId: string): ModuleSpec | undefined {
   return curriculum.find((m) => m.id === moduleId);

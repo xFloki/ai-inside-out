@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**87 of 87 lessons** have their interactive page (86 of them passed the full review loop), and 87 have runnable code and tests. Lessons not built yet are listed as planned.
+**87 of 92 lessons** have their interactive page (86 of them passed the full review loop), and 87 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -183,11 +183,12 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Tool use | Function calling as a loop of structured messages. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/tool-use/) | [code](lessons/m06_working_with_llms/l03_tool_use/) |
 | ● | ★ Context engineering | The context window as a budget: caching, compaction and cost. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/context-engineering/) | [code](lessons/m06_working_with_llms/l04_context_engineering/) |
 | ● | Prompting Claude | Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing. | [open](https://xfloki.github.io/ai-inside-out/working-with-llms/prompting-claude/) | [code](lessons/m06_working_with_llms/l05_prompting_claude/) |
+| ○ | Asking a database (nice to know) | How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it. | planned | planned |
 
 </details>
 
 <details open>
-<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(7/7)</sub></summary>
+<summary><b>7. Retrieval-augmented generation</b> · Giving a model knowledge it was not trained on. <sub>(7/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -198,6 +199,9 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Hybrid search and reranking | BM25, fusion, cross-encoders and late interaction. | [open](https://xfloki.github.io/ai-inside-out/rag/hybrid-and-rerank/) | [code](lessons/m07_rag/l05_hybrid_and_rerank/) |
 | ● | Advanced RAG | Query rewriting, HyDE, multi-hop, contextual retrieval, GraphRAG and agentic RAG. | [open](https://xfloki.github.io/ai-inside-out/rag/advanced-rag/) | [code](lessons/m07_rag/l06_advanced_rag/) |
 | ● | Evaluating RAG | Recall@k, MRR, faithfulness and groundedness. | [open](https://xfloki.github.io/ai-inside-out/rag/evaluating-rag/) | [code](lessons/m07_rag/l07_evaluating_rag/) |
+| ○ | A vector database in use | What changes when documents have owners and dates and the index changes every day: filters, updates and deletions. | planned | planned |
+| ○ | Knowing when not to answer | How to let a system say "I do not know", and what each saved mistake costs in answers you lose. | planned | planned |
+| ○ | GraphRAG (nice to know) | An index of things and how they relate, the questions it helps with, and what it costs to build. | planned | planned |
 
 </details>
 
@@ -215,6 +219,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ● | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) | [code](lessons/m08_agents/l08_agent_graphs/) |
 | ● | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | [open](https://xfloki.github.io/ai-inside-out/agents/harness-and-loops/) | [code](lessons/m08_agents/l09_harness_and_loops/) |
+| ○ | Many tools and remote servers (nice to know) | What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking. | planned | planned |
 
 </details>
 
@@ -295,13 +300,16 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(3/3)</sub></summary>
+<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(3/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
 | ● | Choosing a model | Compare models on your own task: right answers against time, memory and price. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/choosing-a-model/) | [code](lessons/m15_ai_engineering/l01_choosing_a_model/) |
 | ● | Prompt, RAG or fine-tune | Three ways to make a model do your job, and what each one can and cannot fix. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/prompt-rag-or-fine-tune/) | [code](lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/) |
 | ● | Changing without breaking | Change a prompt or a model and know what got worse before your users do. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/changing-without-breaking/) | [code](lessons/m15_ai_engineering/l03_changing_without_breaking/) |
+| ○ | A loop that runs without you | How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off. | planned | planned |
+| ○ | Calls that hold | What to do when a model is slow, busy or down, and how to know and limit what each task costs. | planned | planned |
+| ○ | From laptop to production | How a program that calls a model is tested, packaged, released and watched. | planned | planned |
 
 </details>
 <!-- course-map:end -->
