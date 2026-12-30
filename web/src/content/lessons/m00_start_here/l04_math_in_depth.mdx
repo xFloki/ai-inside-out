@@ -141,7 +141,7 @@ A matrix with 2 rows and 3 columns has the **shape** $(2, 3)$. Here $(2, 3)$ tim
   explain="The inner 3s match and disappear. There are 4 rows in A and 5 columns in B, so there are 4 × 5 dot products."
 />
 
-When the shapes do not fit, one matrix is often turned on its side. The **transpose** $A^\top$ has the rows of $A$ as its columns, so $(2, 3)$ becomes $(3, 2)$. For two column vectors, $a^\top b$ is a row times a column: the dot product once more.
+When the shapes do not fit, one matrix is often turned on its side. The **transpose** $A^\top$ has the rows of $A$ as its columns, so $(2, 3)$ becomes $(3, 2)$. Which one you turn decides which rows meet which columns, so check what each axis means. For two column vectors, $\mathbf{a}^\top \mathbf{b}$ is a row times a column: the dot product once more.
 
 A layer of a neural network is a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
 
@@ -426,7 +426,16 @@ In NumPy and PyTorch, `*` multiplies entry by entry and `@` is the matrix produc
     print(p.round(2))
   `}
   blanks={[
-    { accept: ['logits'], hint: 'Exponentiate every raw number.', width: 8 },
+    {
+      accept: [
+        'logits',
+        'logits - logits.max()',
+        'logits - np.max(logits)',
+        'logits - max(logits)',
+      ],
+      hint: 'Exponentiate every raw number.',
+      width: 22,
+    },
     {
       accept: ['exps.sum()', 'np.sum(exps)', 'sum(exps)'],
       hint: 'Divide by the total, so that the results add up to 1.',
