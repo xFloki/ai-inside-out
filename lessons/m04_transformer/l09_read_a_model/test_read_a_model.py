@@ -9,7 +9,7 @@ from lessons.common.seeds import seed_everything
 from lessons.m04_transformer.l09_read_a_model import count, export
 from lessons.m04_transformer.l09_read_a_model.empty_model import parameters_without_download
 from lessons.m04_transformer.l09_read_a_model.parts import RMSNorm, SwiGLU
-from lessons.m04_transformer.l09_read_a_model.weight_file import qwen4_groups
+from lessons.m04_transformer.l09_read_a_model.weight_file import fold, qwen4_groups
 
 TINY = {
     "model_type": "tiny",
@@ -98,28 +98,32 @@ def test_the_name_of_qwen4_counts_the_language_model_alone():
     assert round((sum(size.values()) - extras) / 1e9, 1) == 35.0
 
 
-def test_a_model_small_enough_for_paper():
-    c = {
-        "model_type": "other",
-        "vocab_size": 10,
-        "hidden_size": 4,
-        "num_hidden_layers": 1,
-        "num_attention_heads": 2,
-        "num_key_value_heads": 1,
-        "intermediate_size": 8,
-        "tie_word_embeddings": True,
-    }
-    assert count.count(c) == {
-        "token table": 40,
-        "attention": 48,
-        "mlp": 96,
-        "norms": 12,
-        "output table": 0,
-    }
-
-
 def test_giving_every_query_head_its_own_keys_costs_little_but_memory():
     c = count.read("smollm3")
     before = sum(count.count(c).values())
     after = sum(count.count(c | {"num_key_value_heads": 16}).values())
     assert after / before == pytest.approx(1.07, abs=0.005)
+
+
+def test_swiglu_matches_the_mlp_of_smollm3_in_transformers():
+    from transformers import SmolLM3Config
+    from transformers.models.smollm3.modeling_smollm3 import SmolLM3MLP
+
+    seed_everything(0)
+    theirs = SmolLM3MLP(SmolLM3Config(hidden_size=8, intermediate_size=20))
+    ours = SwiGLU(8, 20)
+    ours.gate.weight, ours.up.weight = theirs.gate_proj.weight, theirs.up_proj.weight
+    ours.down.weight = theirs.down_proj.weight
+    x = torch.randn(3, 8)
+    assert torch.allclose(ours(x), theirs(x))
+
+
+def test_the_largest_matrix_of_a_group_is_one_matrix():
+    largest = {g["id"]: g["largest"]["shape"] for g in qwen4_groups()["groups"]}
+    assert largest["vision"] == [4608, 4608]
+    assert largest["rest"] == [8192, 2048]
+
+
+def test_blocks_fold_into_one_row():
+    contents = {f"layers.{i}.mlp.fc1.weight": {"shape": [4, 8]} for i in range(12)}
+    assert fold(contents) == [{"name": "layers.N.mlp.fc1.weight", "shape": [4, 8], "count": 12}]

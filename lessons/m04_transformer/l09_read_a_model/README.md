@@ -11,17 +11,17 @@ The configuration file of a published model, line by line: every part, every wei
 | `count.py` | Counts the parameters of four real models from their configuration alone |
 | `models.json` | The lines of their `config.json` that decide something, and how many numbers each weight file holds |
 | `parts.py` | RMSNorm and SwiGLU, the two parts of the block that changed since GPT-2 |
-| `weight_file.py` | Reads the table of contents of a weight file on the web without downloading it |
+| `weight_file.py` | Reads the table of contents of a model's weight files on the web without downloading them |
 | `qwen4_tensors.json` | The matrices of Qwen4-35B-A3B, read that way in December 2026 |
 | `empty_model.py` | Builds a model with shapes and no memory, with `transformers` |
 | `export.py` | Writes the data the page shows to `web/public/data/m04_transformer/l09_read_a_model/` |
-| `test_read_a_model.py` | Tests: the count against the files, the two parts against PyTorch |
+| `test_read_a_model.py` | Tests: the count against the files, RMSNorm against PyTorch, SwiGLU against `transformers` |
 
 ## Run it
 
 ```bash
 uv run python -m lessons.m04_transformer.l09_read_a_model.count         # offline
-uv run python -m lessons.m04_transformer.l09_read_a_model.weight_file   # reads 40 kB of the web
+uv run python -m lessons.m04_transformer.l09_read_a_model.weight_file   # reads 40 kB of the web; takes any model name
 uv run python -m lessons.m04_transformer.l09_read_a_model.empty_model   # downloads 1 kB
 uv run python -m lessons.m04_transformer.l09_read_a_model.export        # regenerate the page's data
 uv run pytest lessons/m04_transformer/l09_read_a_model                  # tests
@@ -58,10 +58,12 @@ One part cannot be read in the file at all: Qwen3 normalizes queries and keys, a
 that family says so.
 
 Qwen4-35B-A3B has parts that `count` does not know, so its numbers come from the weight file. Its
-name counts 35 billion parameters; a table of word pairs and triples, a block that guesses ahead and
+name counts 35 billion parameters; a table of token pairs and triples, a block that guesses ahead and
 a part that reads images bring the file to 56.8 billion.
 
 ## Go deeper
 
 - Biao Zhang and Rico Sennrich, _Root Mean Square Layer Normalization_ (2019), [arXiv:1910.07467](https://arxiv.org/abs/1910.07467).
 - Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202).
+- Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B).
+- Sebastian Raschka, _Ahead of AI_, [magazine.sebastianraschka.com](https://magazine.sebastianraschka.com).

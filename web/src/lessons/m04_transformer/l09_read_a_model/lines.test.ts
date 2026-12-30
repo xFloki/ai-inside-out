@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { explain, LESSON, partsOf, QWEN4_NOTES, type ModelFile, type Qwen4File } from './lines';
+import {
+  describe as about,
+  explain,
+  LESSON,
+  partsOf,
+  type ModelFile,
+  type Qwen4File,
+} from './lines';
 
 const load = <T>(name: string): T =>
   JSON.parse(readFileSync(`public/data/${LESSON}/${name}.json`, 'utf8')).data as T;
@@ -38,6 +45,11 @@ describe('the Qwen4 file', () => {
   it('explains every group with lines that exist', () => {
     expect(qwen4.groups.reduce((a, g) => a + g.numbers, 0)).toBe(qwen4.total);
     for (const g of qwen4.groups)
-      for (const line of QWEN4_NOTES[g.id].lines) expect(qwen4.config).toHaveProperty(line);
+      for (const line of about(g.id, qwen4.config).lines) expect(qwen4.config).toHaveProperty(line);
+  });
+
+  it('tells the split of the 40 blocks from the file', () => {
+    expect(about('linear', qwen4.config).text).toContain('In 30 of the 40 blocks');
+    expect(about('sparse', qwen4.config).text).toContain('The other 10 blocks');
   });
 });

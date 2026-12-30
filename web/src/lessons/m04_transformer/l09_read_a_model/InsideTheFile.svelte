@@ -8,11 +8,11 @@
   import { Piece, BarList, Readout } from '@kit';
   import { loadData } from '@core/data';
   import { fmtPct } from '@core/format';
-  import { LESSON, QWEN4_NOTES, type Qwen4File } from './lines';
+  import { describe, LESSON, type Qwen4File } from './lines';
 
   let file = $state.raw<Qwen4File | null>(null);
   let failed = $state('');
-  let picked = $state(1);
+  let picked = $state(0);
 
   onMount(() => {
     loadData<Qwen4File>(LESSON, 'qwen4')
@@ -21,7 +21,7 @@
   });
 
   const group = $derived(file?.groups[picked]);
-  const note = $derived(group ? QWEN4_NOTES[group.id] : null);
+  const note = $derived(file && group ? describe(group.id, file.config) : null);
   const billions = (v: number) => `${(v / 1e9).toFixed(v < 1e10 ? 2 : 1)} B`;
 </script>
 
@@ -32,7 +32,7 @@
   prompt="Click the bars from the top. Which one explains why the file is so much larger than the name says?"
   source="lessons/m04_transformer/l09_read_a_model/weight_file.py"
   grid={false}
-  onreset={() => (picked = 1)}
+  onreset={() => (picked = 0)}
 >
   {#if failed}
     <p class="status">{failed}</p>
@@ -60,9 +60,7 @@
           </p>
         {/if}
         <p class="tensor">
-          Largest matrix: {group.largest.shape
-            .map((s) => s.toLocaleString('en-US'))
-            .join(' × ')}{group.largest.count > 1 ? `, ${group.largest.count} times` : ''}
+          Largest matrix: {group.largest.shape.map((s) => s.toLocaleString('en-US')).join(' × ')}
         </p>
       </div>
     </div>

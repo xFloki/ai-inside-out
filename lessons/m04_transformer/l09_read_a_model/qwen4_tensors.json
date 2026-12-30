@@ -69,7 +69,7 @@
       "count": 40
     },
     {
-      "name": "model.language_model.layers.N.linear_attn.convNd.weight",
+      "name": "model.language_model.layers.N.linear_attn.conv1d.weight",
       "shape": [8192, 1, 4],
       "count": 30
     },
@@ -384,7 +384,7 @@
       "count": 1
     },
     {
-      "name": "model.language_model.layers.N.ple.convNd.weight",
+      "name": "model.language_model.layers.N.ple.conv1d.weight",
       "shape": [8192, 1, 4],
       "count": 1
     },

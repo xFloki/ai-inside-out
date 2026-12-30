@@ -139,35 +139,55 @@ export function explain(key: string, c: ModelFile['config']): string {
   }
 }
 
-/** Where the numbers of Qwen4 come from: what each group is, and which lines announce it. */
-export const QWEN4_NOTES: Record<string, { text: string; lines: string[] }> = {
-  experts: {
-    text: '256 experts in each of 40 blocks, three matrices each. A token visits 8 per block.',
-    lines: ['num_experts', 'num_experts_per_tok', 'moe_intermediate_size'],
-  },
-  ngram: {
-    text: 'A table of word pairs and triples that is looked up, not multiplied: the last two or three tokens pick a few of its rows. It is read once, near the start of the model, so it does not have to sit on the graphics card.',
-    lines: ['ngram_size', 'ngram_vocab_size_base'],
-  },
-  tables: {
-    text: 'One row of 2,048 numbers per token, at the start and again at the end.',
-    lines: ['vocab_size', 'hidden_size'],
-  },
-  linear: {
-    text: 'Thirty of the 40 blocks keep a state of fixed size in place of a growing cache.',
-    lines: ['full_attention_interval'],
-  },
-  sparse: {
-    text: 'The other ten blocks have keys and values, 16 query heads for 2 key heads, and looks at a selection of the text.',
-    lines: ['full_attention_interval', 'num_attention_heads', 'num_key_value_heads', 'head_dim'],
-  },
-  mtp: {
-    text: 'A small extra block that guesses tokens ahead, for speculative decoding. The answers do not depend on it.',
-    lines: ['mtp_num_hidden_layers'],
-  },
-  vision: { text: 'A separate transformer that turns an image into tokens.', lines: [] },
-  rest: {
-    text: 'One expert that every token visits, the routers, the norms, and matrices that mix four copies of the stream.',
-    lines: ['hc_count'],
-  },
-};
+/** What each group of Qwen4's weights is, told with the numbers of its own configuration. */
+export function describe(
+  group: string,
+  c: Record<string, number>,
+): { text: string; lines: string[] } {
+  const blocks = c.num_hidden_layers;
+  const sparse = blocks / c.full_attention_interval;
+  switch (group) {
+    case 'experts':
+      return {
+        text: `${n(c.num_experts)} experts in each of ${n(blocks)} blocks, three matrices each. A token visits ${n(c.num_experts_per_tok)} per block.`,
+        lines: ['num_experts', 'num_experts_per_tok', 'moe_intermediate_size'],
+      };
+    case 'ngram':
+      return {
+        text: 'A table of token pairs and triples that is looked up, not multiplied: the last two or three tokens pick a few of its rows. It is read once, near the start of the model, so it does not have to sit on the graphics card.',
+        lines: ['ngram_size', 'ngram_vocab_size_base'],
+      };
+    case 'tables':
+      return {
+        text: `One row of ${n(c.hidden_size)} numbers per token, at the start and again at the end.`,
+        lines: ['vocab_size', 'hidden_size'],
+      };
+    case 'linear':
+      return {
+        text: `In ${n(blocks - sparse)} of the ${n(blocks)} blocks, attention keeps a state of fixed size in place of a growing cache.`,
+        lines: ['full_attention_interval'],
+      };
+    case 'sparse':
+      return {
+        text: `The other ${n(sparse)} blocks have keys and values, ${n(c.num_attention_heads)} query heads for ${n(c.num_key_value_heads)} key heads, and look at a selection of the text.`,
+        lines: [
+          'full_attention_interval',
+          'num_attention_heads',
+          'num_key_value_heads',
+          'head_dim',
+        ],
+      };
+    case 'mtp':
+      return {
+        text: 'A small extra block that guesses tokens ahead, for speculative decoding. The answers do not depend on it.',
+        lines: ['mtp_num_hidden_layers'],
+      };
+    case 'vision':
+      return { text: 'A separate transformer that turns an image into tokens.', lines: [] };
+    default:
+      return {
+        text: `One expert that every token visits, the routers, the norms, and matrices that mix ${n(c.hc_count)} copies of the stream.`,
+        lines: ['hc_count'],
+      };
+  }
+}

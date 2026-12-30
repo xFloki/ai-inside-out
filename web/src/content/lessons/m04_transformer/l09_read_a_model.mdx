@@ -47,7 +47,7 @@ Almost all of it. These are the lines that decide something (the real files have
       steps={[
         { label: 'Lines', note: 'width 2,048, 36 blocks', kind: 'token' },
         { label: 'Shapes', note: 'a matrix of 2,048 × 11,008', kind: 'param' },
-        { label: 'Size', note: '3.08 billion, 6.2 GB', kind: 'prob' },
+        { label: 'Size', note: '3.08 billion, 6.2 GB', kind: 'param' },
       ]}
     />
   </Fragment>
@@ -55,7 +55,7 @@ Almost all of it. These are the lines that decide something (the real files have
 
 ## Intuition
 
-Count a model small enough for paper. It knows 10 tokens, its vectors have 4 numbers, and it has one block, with 2 query heads that share 1 key head and 1 value head. The MLP is 8 wide.
+Count a model small enough for paper. It knows 10 tokens, its vectors have 4 numbers, and it has one block, with 2 query heads that share 1 key head and 1 value head. So a head is 4 / 2 = 2 wide. The MLP is 8 wide and, as in today's models, has three matrices. Each norm has one number per dimension. _Inside_ explains both.
 
 | Part         | Matrices                                              | Numbers |
 | ------------ | ----------------------------------------------------- | ------- |
@@ -82,7 +82,7 @@ That makes 196. A real model is the same table with larger numbers, and the coun
 
 ## Inside
 
-Follow a token through SmolLM3 with the file beside you. Three things are new since GPT-2: the sharing of keys, the norm, and the MLP.
+Follow a token through SmolLM3 with the file beside you. Four things have changed since GPT-2: the positions, the norm, the sharing of keys, and the MLP.
 
 <Walkthrough label="The lines of the file, in the order a token meets them">
 <WalkStep title="A row of the token table">
@@ -155,7 +155,7 @@ After 36 blocks and a last norm, every token in the vocabulary gets a score. `ti
 In Qwen3 30B the line `intermediate_size` is still there, but nothing uses it. Three others replace it: each block has 128 small MLPs, and each token goes through 8 of them. That is <Term id="mixture-of-experts">mixture of experts</Term>, and it splits the size in two:
 
 - **30.5 billion** parameters have to be in memory: 61 GB at 2 bytes each.
-- **3.35 billion** work on any one token. This is the "A3B" in the model's name: 3 billion active.
+- **3.35 billion** work on any one token, counting the whole token table. This is the "A3B" in the model's name: 3 billion active.
 
 ### What fills a file at the end of 2026
 
@@ -163,7 +163,7 @@ Qwen4-35B-A3B came out in December 2026, and its file holds 56.8 billion numbers
 
 <InsideTheFile client:visible />
 
-The name counts the language model that does the reading and writing. The table of word pairs and triples, the block that guesses ahead and the part that reads images come on top. Take those three away and 35.0 billion are left.
+The name counts the language model that does the reading and writing. The table of token pairs and triples, the block that guesses ahead and the part that reads images come on top. Take those three away and 35.0 billion are left.
 
 This file also has lines that our count does not know, such as `full_attention_interval`. That is normal: a new family brings new parts, and its lines tell you which ones to look up.
 
@@ -179,7 +179,7 @@ If you do not trust the configuration, ask the weights. A `.safetensors` file be
 
 <CodeFromRepo file="lessons/m04_transformer/l09_read_a_model/weight_file.py" region="header" />
 
-The numbers for Qwen4 come from there. Reading them did not take one weight.
+The numbers for Qwen4 come from there. Reading them did not take one weight: `weight_file` prints them for other models on Hugging Face too.
 
 ### With real libraries
 
@@ -187,7 +187,7 @@ Hugging Face's `transformers` can build the whole model with shapes and no memor
 
 <CodeFromRepo file="lessons/m04_transformer/l09_read_a_model/empty_model.py" region="empty" />
 
-The two new parts are in PyTorch and `transformers` too. Ours are in `parts.py`, a few lines each, and a test checks that they give the same results.
+PyTorch has `nn.RMSNorm`, and `transformers` has a SwiGLU in the code of each family. Ours are in `parts.py`, a few lines each, and the tests check that they give the same results.
 
 ## Pitfalls
 
@@ -209,7 +209,7 @@ In Qwen3 0.6B, 16 heads split a stream of 1,024. So 64 each? No: `head_dim` says
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A stream 1,024 wide above a row of heads that is 2,048 wide">
     <rect class="s-vector t-vector" x="115" y="24" width="170" height="26" rx="4" /><rect class="s-attention t-attention" x="30" y="78" width="340" height="26" rx="4" />
-    <path class="s-attention thin" d="M72 78V104M115 78V104M157 78V104M200 78V104M242 78V104M285 78V104M327 78V104" />
+    <path class="s-attention thin" d="M51.25 78V104M72.5 78V104M93.75 78V104M115 78V104M136.25 78V104M157.5 78V104M178.75 78V104M200 78V104M221.25 78V104M242.5 78V104M263.75 78V104M285 78V104M306.25 78V104M327.5 78V104M348.75 78V104" />
     <text x="200" y="42" text-anchor="middle">1,024</text><text x="200" y="124" text-anchor="middle">16 × 128 = 2,048</text>
   </Sketch>
 </Fragment>
@@ -221,13 +221,13 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
   <Sketch viewBox="0 0 400 130" alt="A short list of lines on the left, and a program on the right with two parts that no line points to">
     <path class="ink-2" d="M34 30H140M34 52H120M34 74H132M34 96H108" /><rect class="ink" x="220" y="16" width="146" height="98" rx="6" />
     <path class="s-token" d="M150 30H212M202 23 212 30 202 37" />
-    <rect class="s-param t-param" x="238" y="74" width="50" height="26" rx="4" /><rect class="s-param t-param" x="298" y="74" width="50" height="26" rx="4" />
-    <text x="293" y="48" text-anchor="middle">the family</text>
+    <rect class="s-param t-param" x="230" y="70" width="60" height="30" rx="4" /><rect class="s-param t-param" x="296" y="70" width="60" height="30" rx="4" />
+    <text x="293" y="46" text-anchor="middle">qwen3</text><text x="260" y="90" text-anchor="middle">q norm</text><text x="326" y="90" text-anchor="middle">k norm</text>
   </Sketch>
 </Fragment>
 </Tile>
 <Tile mark="pitfall" title="A long context for free">
-`max_position_embeddings: 65536` adds no parameters, but a text that long fills 4.8 GB of cache in SmolLM3, next to 6.2 GB of weights. The line says what the model accepts, not how well it uses it.
+`max_position_embeddings: 65536` adds no parameters. But each token leaves a key and a value in 36 blocks, 4 heads of 128 numbers at 2 bytes: 2 × 36 × 4 × 128 × 2 = 73,728 bytes. Times 65,536 tokens, that is 4.8 GB, next to 6.2 GB of weights.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="Two bars: the weights, 6.2 GB, and almost as much cache, 4.8 GB">
@@ -309,6 +309,6 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
 ## Go deeper
 
 - Biao Zhang and Rico Sennrich, _Root Mean Square Layer Normalization_ (2019), [arXiv:1910.07467](https://arxiv.org/abs/1910.07467). The norm of step 2, tested against LayerNorm.
-- Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202). Five pages, SwiGLU among them.
-- Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B). Compare its table of parts with the bars above.
+- Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202). The paper that tried SwiGLU and its relatives.
+- Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B). Compare its description with the bars above. The card gives 2 billion for the block that guesses ahead; the file holds 0.86.
 - Sebastian Raschka, _Ahead of AI_, [magazine.sebastianraschka.com](https://magazine.sebastianraschka.com). Drawings of new open models, part by part.

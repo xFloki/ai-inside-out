@@ -127,44 +127,53 @@
   {:else if !model}
     <p class="status">Loading the files…</p>
   {:else}
-    <div class="panels">
-      <section aria-label="The configuration file">
-        <h4>config.json <span>{model.repo}, {model.released}</span></h4>
-        <div class="file">
-          {#each keys as key (key)}
-            <button
-              type="button"
-              class:is-on={key === selected}
-              aria-pressed={key === selected}
-              onclick={() => (line = key)}
-            >
-              <span class="key">{key}</span><span class="val">{show(model.config[key])}</span>
-            </button>
-          {/each}
-        </div>
-      </section>
-      <section aria-label="The network it describes">
-        <h4>The network <span>and its parameters</span></h4>
-        <div class="network">
-          {#each boxes.filter((b) => !b.inBlock && b.part !== 'output table') as b (b.part)}
-            {@render box(b)}
-          {/each}
-          <div class="block" class:is-lit={modernName(selected) === 'num_hidden_layers'}>
-            <p>× {layers} blocks</p>
-            {#each boxes.filter((b) => b.inBlock) as b (b.part)}
+    <div class="reader">
+      <div class="models">
+        <Segmented
+          label="Model"
+          bind:value={id}
+          options={Object.entries(NAMES).map(([value, label]) => ({ value, label }))}
+        />
+      </div>
+      <div class="panels">
+        <section class="config" aria-label="The configuration file">
+          <h4>config.json <span>{model.repo}, {model.released}</span></h4>
+          <div class="file">
+            {#each keys as key (key)}
+              <button
+                type="button"
+                class:is-on={key === selected}
+                aria-pressed={key === selected}
+                onclick={() => (line = key)}
+              >
+                <span class="key">{key}</span><span class="val">{show(model.config[key])}</span>
+              </button>
+            {/each}
+          </div>
+        </section>
+        <p class="explain" aria-live="polite">
+          <strong>{selected}</strong>
+          {explain(selected, model.config)}
+        </p>
+        <section class="net" aria-label="The network it describes">
+          <h4>The network <span>and its parameters</span></h4>
+          <div class="network">
+            {#each boxes.filter((b) => !b.inBlock && b.part !== 'output table') as b (b.part)}
+              {@render box(b)}
+            {/each}
+            <div class="block" class:is-lit={modernName(selected) === 'num_hidden_layers'}>
+              <p>× {layers} blocks</p>
+              {#each boxes.filter((b) => b.inBlock) as b (b.part)}
+                {@render box(b)}
+              {/each}
+            </div>
+            {#each boxes.filter((b) => b.part === 'output table') as b (b.part)}
               {@render box(b)}
             {/each}
           </div>
-          {#each boxes.filter((b) => b.part === 'output table') as b (b.part)}
-            {@render box(b)}
-          {/each}
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
-    <p class="explain" aria-live="polite">
-      <strong>{selected}</strong>
-      {explain(selected, model.config)}
-    </p>
   {/if}
 
   {#snippet readout()}
@@ -177,7 +186,7 @@
     />
     <Readout
       label="cache per token"
-      value={model ? `${Math.round(model.cache_bytes_per_token / 1024)} KB` : '–'}
+      value={model ? `${(model.cache_bytes_per_token / 1000).toFixed(1)} kB` : '–'}
       kind="attention"
     />
     <Goal
@@ -185,14 +194,6 @@
       label="In Qwen3 30B, find the line that makes the KV cache 8 times smaller."
       met={id === 'qwen3_moe' && selected === 'num_key_value_heads'}
       success="32 query heads share 4 key heads. GPT-2 has no such line: each head had its own."
-    />
-  {/snippet}
-
-  {#snippet controls()}
-    <Segmented
-      label="Model"
-      bind:value={id}
-      options={Object.entries(NAMES).map(([value, label]) => ({ value, label }))}
     />
   {/snippet}
 </Piece>
@@ -204,10 +205,29 @@
     color: var(--text-2);
     text-align: center;
   }
+  .reader {
+    container-type: inline-size;
+  }
+  .models {
+    margin-bottom: var(--sp-4);
+  }
   .panels {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-    gap: var(--sp-5);
+    grid-template-areas: 'config' 'explain' 'net';
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-4) var(--sp-5);
+  }
+  .config {
+    grid-area: config;
+  }
+  .net {
+    grid-area: net;
+  }
+  @container (min-width: 44rem) {
+    .panels {
+      grid-template-areas: 'config net' 'explain explain';
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   section {
     min-width: 0;
@@ -253,8 +273,8 @@
   }
   .file button.is-on {
     color: var(--text);
-    background: color-mix(in oklab, var(--c-param) 28%, var(--surface));
-    border-color: var(--c-param);
+    background: var(--surface-raised);
+    border-color: var(--line-strong);
   }
   .val {
     color: var(--text);
@@ -324,8 +344,9 @@
     border-radius: 2px;
   }
   .explain {
+    grid-area: explain;
     min-height: 4.6em;
-    margin: var(--sp-4) 0 0;
+    margin: 0;
     font-family: var(--font-body);
     font-size: var(--fs-0);
     line-height: 1.5;

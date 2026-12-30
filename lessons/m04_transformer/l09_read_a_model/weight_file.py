@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import struct
 import sys
+from collections import Counter
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 HERE = Path(__file__).parent
@@ -36,7 +39,7 @@ def table_of_contents(url: str) -> dict:
 # Qwen4-35B-A3B, December 2026: which matrices belong together, first match wins.
 GROUPS = (
     ("mtp", "mtp.", "Guessing ahead"),
-    ("ngram", "ngram_embedding", "Pairs and triples"),
+    ("ngram", "ngram_embedding", "Pair table"),
     ("experts", "mlp.experts", "Experts"),
     ("linear", "linear_attn", "Linear attention"),
     ("sparse", "self_attn", "Sparse attention"),
@@ -54,13 +57,10 @@ def qwen4_groups() -> dict:
     for tensor in file["tensors"]:
         key, _, label = next(g for g in GROUPS if g[1] in tensor["name"])
         size = tensor["count"] * math.prod(tensor["shape"])
-        group = groups.setdefault(
-            key, {"id": key, "label": label, "numbers": 0, "largest": None, "largest_size": 0}
-        )
+        group = groups.setdefault(key, {"id": key, "label": label, "numbers": 0, "largest": tensor})
         group["numbers"] += size
-        if size > group["largest_size"]:
-            group["largest_size"] = size
-            group["largest"] = {k: tensor[k] for k in ("name", "shape", "count")}
+        if math.prod(tensor["shape"]) > math.prod(group["largest"]["shape"]):
+            group["largest"] = tensor
     order = sorted(groups.values(), key=lambda g: -g["numbers"])
     return {
         "repo": file["repo"],
@@ -71,13 +71,39 @@ def qwen4_groups() -> dict:
     }
 
 
+def all_contents(repo: str) -> dict:
+    """The matrices of a model on Hugging Face, also when its weights are split over many files."""
+    root = f"https://huggingface.co/{repo}/resolve/main/"
+    try:
+        with urlopen(root + "model.safetensors.index.json", timeout=30) as answer:
+            files = sorted(set(json.loads(answer.read())["weight_map"].values()))
+    except HTTPError:  # a small model has one file and no index
+        files = ["model.safetensors"]
+    found: dict = {}
+    for file in files:
+        found |= table_of_contents(root + file)
+    found.pop("__metadata__", None)
+    return found
+
+
+def fold(contents: dict) -> list[dict]:
+    """One row for matrices that differ only in a number, such as the block they belong to."""
+    rows = Counter(
+        (re.sub(r"(?<=[._])\d+(?=\.)", "N", name), tuple(m["shape"]))
+        for name, m in contents.items()
+    )
+    return [{"name": name, "shape": list(shape), "count": n} for (name, shape), n in rows.items()]
+
+
 def main(repo: str) -> None:
-    url = f"https://huggingface.co/{repo}/resolve/main/model.safetensors"
-    contents = table_of_contents(url)
-    sizes = {k: math.prod(v["shape"]) for k, v in contents.items() if k != "__metadata__"}
-    for name in list(sizes)[:8]:
-        print(f"{sizes[name]:>13,}  {contents[name]['shape']}  {name}")
-    print(f"{sum(sizes.values()):>13,}  in {len(sizes)} matrices")
+    contents = all_contents(repo)
+    rows = sorted(fold(contents), key=lambda r: -r["count"] * math.prod(r["shape"]))
+    for row in rows[:12]:
+        print(
+            f"{row['count'] * math.prod(row['shape']):>14,}  {row['count']:>4} × {row['shape']}  {row['name']}"
+        )
+    total = sum(math.prod(m["shape"]) for m in contents.values())
+    print(f"{total:>14,}  in {len(contents):,} matrices")
 
 
 if __name__ == "__main__":
