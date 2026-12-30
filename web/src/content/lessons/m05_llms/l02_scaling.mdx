@@ -39,7 +39,7 @@ Every budget has a best size, and it grows with the budget. The best loss also f
 ## The idea in one sentence
 
 <KeyIdea>
-  Training compute is <span class="k-param">parameters</span> times <span class="k-token">tokens read</span>, and for each budget one size wins; the best <span class="k-grad">loss</span> falls as a smooth power of the budget, which is how labs size a run they can afford only once.
+  Training compute grows with <span class="k-param">parameters</span> times <span class="k-token">tokens read</span>, and for each budget one size wins; the best <span class="k-grad">loss</span> falls as a smooth power of the budget, which is how labs size a run they can afford only once.
 
   <Fragment slot="visual">
     <Pipeline
@@ -147,7 +147,7 @@ Pasted once, the leaked half rose by 1.7 points; pasted four times, by 4.4, whil
 
 ### One model, thousands of GPUs
 
-Training needs memory for more than the weights. With AdamW in mixed precision (computing in 16-bit numbers while the optimizer keeps 32-bit ones), every parameter costs 16 bytes: 2 for the weight in 16 bits, 2 for its gradient, and 12 for a 32-bit copy and the optimizer's two running averages. For Llama 3 405B that is 6,480 GB before a single activation, and an H100 GPU holds 80 GB. So the run is split four ways at once, which Meta calls 4D parallelism, on up to 16,000 GPUs:
+Training needs memory for more than the weights. With AdamW in mixed precision (computing in 16-bit numbers while the optimizer keeps 32-bit ones), every parameter costs 16 bytes: 2 for the weight in 16 bits, 2 for its gradient, and 12 for a 32-bit copy and the optimizer's two running averages. For Llama 3 405B that is 6,480 GB before a single activation (the intermediate results of the forward pass, kept for the backward pass), and an H100 GPU holds 80 GB. So the run is split four ways at once, which Meta calls 4D parallelism, on up to 16,000 GPUs:
 
 <Walkthrough label="Four ways to split one training run">
 <WalkStep title="Data: copies, different batches">

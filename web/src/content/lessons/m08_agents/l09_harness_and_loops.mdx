@@ -74,7 +74,7 @@ The model did not get better between steps 1 and 3. It got information. Now read
 | instructions and the loop           | 89%         | 1.51                |
 | instructions, loop, read-only tests | 90%         | 1.55                |
 
-The model is the same in every row. Instructions prevent mistakes and cost no extra calls. The loop repairs mistakes and needs a second call to do it. Together they are better _and_ cheaper than the loop alone, because there is less to repair.
+The model is the same in every row. Instructions prevent mistakes and cost no extra calls. The loop repairs mistakes and needs a second call to do it. Together they pass more often _and_ need fewer calls than the loop alone, because there is less to repair.
 
 The last row is the interesting one. Is 90% better than 89%? Keep that question for the end of the next section. You improve a harness as you improve code: change one part, then measure.
 

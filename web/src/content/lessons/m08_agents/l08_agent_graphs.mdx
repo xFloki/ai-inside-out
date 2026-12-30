@@ -7,7 +7,7 @@ block: B14
 level: advanced
 prerequisites: [m08_agents/l01_agent_loop, m08_agents/l04_patterns]
 status: reviewed
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 import {
@@ -15,6 +15,7 @@ import {
   Exercise,
   KeyIdea,
   LessonLink,
+  Optional,
   Pipeline,
   Recap,
   Sketch,
@@ -33,7 +34,7 @@ A customer wants 180 euros back. Your agent has read the ticket and found the or
 
 <GraphRunner client:load />
 
-The model is scripted, so every run repeats exactly. The engine around it is real: it saved those checkpoints, stopped, crashed and went on, and the pretend payment service really was asked twice.
+The model is scripted, so every run repeats exactly. The engine around it is real: it saved those checkpoints and stopped. With the crash turned on, in the lamp ticket, the pretend payment service really is asked twice.
 
 ## The idea in one sentence
 
@@ -161,7 +162,7 @@ A plain edge always goes to the same node. A **conditional edge** is a function 
 
 <WalkStep title="Every finished step is saved">
 
-A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. "Yes" and "no" in the piece are two such futures, recorded separately; they are the same up to checkpoint 4.
+A step is saved whole or not at all. That gives you three things. **Pause:** stop before a node and continue later. **Resume:** after a crash, go on from the last checkpoint and keep the model calls you already paid for. **Go back:** copy an old checkpoint, change one key, and run a different future from there. Who is due stays as it was saved, so to take another branch, go back to before the node that chose it. "Yes" and "no" in the piece are two such futures, recorded separately; they are the same up to checkpoint 4.
 
 <CodeFromRepo
   slot="visual"
@@ -243,6 +244,31 @@ One difference matters. Our engine pauses _before_ a node. LangGraph's `interrup
 />
 
 `InMemorySaver` keeps the checkpoints in memory. A real service gives `compile` a checkpointer that writes to a database.
+
+<Optional title="LangChain, LangGraph, Langflow: which one is which">
+
+Job ads often list the three together. They sit on different floors of the same house:
+
+| Name      | What you write                                | Good for                                  |
+| --------- | --------------------------------------------- | ----------------------------------------- |
+| LangGraph | nodes, edges and a state, as on this page     | pauses, resuming, unusual shapes          |
+| LangChain | a model and a list of tools; it runs the loop | a standard agent, changing model provider |
+| Langflow  | boxes and lines, drawn in the browser         | trying an idea, showing it to others      |
+
+LangChain's `create_agent` is built on LangGraph: it gives you the loop of <LessonLink id="m08_agents/l01_agent_loop" />, already drawn as a graph. So you can start there and go down a floor when the loop is not enough. Langflow began as a screen for LangChain. Now it has parts of its own, it can serve a flow at a web address, and it saves the drawing as a JSON file.
+
+Choose by the question you have, not by the name:
+
+- The steps never change: write plain functions. You need none of the three.
+- A model picks tools until it is done: a loop of your own, or `create_agent`.
+- It must wait for a person, survive a restart or branch often: a graph.
+- People who do not program want to change it: a drawing tool. Keep the JSON under version control, because a drawing is hard to review.
+
+A framework does not write the tools, the test cases or the limits. Those are most of the work, and they stay yours when you change framework.
+
+Checked on 30 December 2026: LangChain 1.7.1, LangGraph 1.3.6 and Langflow 1.14.1, all under the MIT license. Read the documentation of the version you install, because older tutorials for LangChain use a different way to build agents.
+
+</Optional>
 
 ## Pitfalls
 

@@ -36,6 +36,15 @@ from lessons.m09_generative_media.l03_diffusion.with_libraries import diffusers_
 COMMITTED = repo_root() / "web" / "public" / "data" / export.LESSON
 
 
+@pytest.fixture(autouse=True)
+def _one_thread():
+    """Small tensors train several times faster on one thread than on many."""
+    before = torch.get_num_threads()
+    torch.set_num_threads(1)
+    yield
+    torch.set_num_threads(before)
+
+
 def test_schedules_start_clean_and_end_as_noise():
     for betas in (linear_betas(), cosine_betas()):
         alpha_bar = alpha_bars(betas)

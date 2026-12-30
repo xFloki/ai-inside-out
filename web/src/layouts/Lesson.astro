@@ -45,7 +45,7 @@ const goals = Object.entries(pieceSources).filter(
 ).length;
 const questions = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b/g) + goals;
 const islands = count(/\bclient:(?:load|visible|idle|only|media)\b/g);
-const checks = count(/<(?:Quiz|Predict|OrderSteps|FillCode)\b[^>]*\bclient:/g);
+const checks = count(/<(?:Quiz|Predict|OrderSteps|FillCode|WriteCode)\b[^>]*\bclient:/g);
 const inside = [
   { n: Math.max(0, islands - checks), one: 'piece', many: 'pieces' },
   { n: count(/<CodeFromRepo\b/g), one: 'code listing', many: 'code listings' },

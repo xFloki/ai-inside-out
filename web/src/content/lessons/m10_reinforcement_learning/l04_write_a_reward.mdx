@@ -92,7 +92,7 @@ The rule that turns points into learning is <Term id="grpo">GRPO</Term>, group r
 
 <Walkthrough label="One update of GRPO">
 <WalkStep title="The model writes a group of replies">
-The blacksmith picks one word at a time from 30. Three things decide the odds: the last word, what the customer wants, and how far into the reply it is. Each has a table of <Term id="logit">logits</Term>, 1,410 numbers in all. It first learned from 600 old letters, and in half of them the price was drawn at random. So it can write sentences and gets prices wrong.
+The blacksmith picks one word at a time from 30. Three things decide the odds: the last word, what the customer wants, and how far into the reply it is. Each has a table of <Term id="logit">logits</Term>, 1,410 numbers in all. It first learned from 266 old letters, and in half of them the price was drawn at random. So it can write sentences and gets prices wrong.
 
 It answers the **same** customer 16 times. The replies differ because every word is drawn at random.
 
@@ -256,7 +256,7 @@ blanks={[
 explain="Counting closes the loophole of saying it twice. The rest of the goal is still unpaid, so look at the replies too. Real text also needs its punctuation stripped first, or “30.” does not count as “30”."
 />
 
-For agents, TRL also accepts an `environment_factory`: a class with `reset`, methods the model can call as tools, and an optional `get_reward`. [OpenEnv](https://github.com/openenv/OpenEnv) can run each environment as a separate server, for example in a container, behind the same `reset` and `step`.
+For agents, TRL also accepts, experimentally as of December 2026, an `environment_factory`: a class with `reset`, methods the model can call as tools, and an optional `get_reward`. [OpenEnv](https://github.com/openenv/OpenEnv) can run each environment as a separate server, for example in a container, behind the same `reset` and `step`.
 
 ## Pitfalls
 
@@ -410,7 +410,7 @@ And this reply to a customer who wants a sword breaks it: "sword 30 gold ." It e
 
 ## Go deeper
 
-- Zhihong Shao and others, _DeepSeekMath_ (2024), [arXiv:2402.03300](https://arxiv.org/abs/2402.03300). Section 3.2 introduces GRPO.
+- Zhihong Shao and others, _DeepSeekMath_ (2024), [arXiv:2402.03300](https://arxiv.org/abs/2402.03300). Section 4.1 introduces GRPO.
 - Victoria Krakovna and others, [_Specification gaming: the flip side of AI ingenuity_](https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/) (2020). A collection of agents that did what was asked and not what was meant.
 - Leo Gao, John Schulman and Jacob Hilton, _Scaling Laws for Reward Model Overoptimization_ (2022), [arXiv:2210.10760](https://arxiv.org/abs/2210.10760). The rise and fall from this lesson, measured on language models.
 - [TRL's GRPO documentation](https://huggingface.co/docs/trl/grpo_trainer), for the same loop on a real model.

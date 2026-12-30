@@ -82,7 +82,7 @@ $$
 \mathbf{a} \cdot \mathbf{b} = \lvert\mathbf{a}\rvert \, \lvert\mathbf{b}\rvert \cos\varphi
 $$
 
-Here $\varphi$ is the angle between the two arrows. Both have length $\sqrt{3^2 + 1^2} = \sqrt{10} = 3.16$, so $\cos\varphi = 6 / 10 = 0.6$ and the angle is 53.1°.
+Here $\varphi$ is the angle between the two arrows, and $\lvert\mathbf{a}\rvert$ is the length of $\mathbf{a}$. The cosine goes from 1 (same direction) through 0 (right angle) to −1 (opposite). Both arrows here have length $\sqrt{3^2 + 1^2} = \sqrt{10} = 3.16$, so $\cos\varphi = 6 / 10 = 0.6$ and the angle is 53.1°.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 220" alt="The arrows a = (3, 1) and b = (1, 3) from one corner, the angle of 53.1 degrees between them, and the shadow of a on b">
@@ -103,7 +103,7 @@ Here $\varphi$ is the angle between the two arrows. Both have length $\sqrt{3^2 
 
 <Tiles columns={3}>
 <Tile title="Same way: large and positive">
-Arrows that point in similar directions agree, and the products add up.
+The products add up.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Two arrows close together">
@@ -113,7 +113,7 @@ Arrows that point in similar directions agree, and the products add up.
 </Fragment>
 </Tile>
 <Tile title="At a right angle: zero">
-Neither arrow has a shadow on the other. They share nothing.
+Neither arrow has a shadow on the other.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Two arrows at a right angle">
@@ -135,7 +135,7 @@ The shadow falls on the far side of the corner.
 </Tile>
 </Tiles>
 
-That is the answer to the opening question. A model decides that two things are similar by turning each into a vector and taking their dot product. The value $\cos\varphi$ alone, which ignores the lengths, is called <Term id="cosine-similarity">cosine similarity</Term>, and it is how the retrieval lessons rank documents.
+So a model decides that two things are similar by turning each into a vector and taking their dot product. The value $\cos\varphi$ alone, which ignores the lengths, is called <Term id="cosine-similarity">cosine similarity</Term>, and it is how the retrieval lessons rank documents.
 
 ## Inside
 
@@ -147,7 +147,7 @@ A **matrix** is a table of numbers. Multiplying it by a vector gives a new vecto
   tex={String.raw`\kparam{\begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}} \kvector{\begin{pmatrix} 1 \\ 2 \end{pmatrix}} = \begin{pmatrix} 1 \cdot 1 + 1 \cdot 2 \\ 0 \cdot 1 + 1 \cdot 2 \end{pmatrix} = \kvector{\begin{pmatrix} 3 \\ 2 \end{pmatrix}}`}
 />
 
-The same matrix moves every point of the plane by the same rule, so you can watch it act on a whole grid.
+The same matrix moves every point of the plane, so you can watch it act on a grid.
 
 <MatrixPlayground client:visible />
 

@@ -220,7 +220,7 @@ Training repeats one short loop 8,000 times. Each step draws a <Term id="batch">
   title="One training step"
 />
 
-Writing is a loop around the forward pass. Complete it first. If you come from Java, read `idx[:, -n:]` as "every row, last `n` columns" and an index of `-1` as "the last one". `torch.cat` returns a new, longer array.
+Writing is a loop around the forward pass. Complete it first. In Java terms, read `idx[:, -n:]` as "every row, last `n` columns" and an index of `-1` as "the last one". `torch.cat` returns a longer copy. <LessonLink id="m00_start_here/l03_python_for_java">Python for Java readers</LessonLink> has more.
 
 <FillCode
   client:visible

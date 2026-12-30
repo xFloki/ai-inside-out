@@ -1,0 +1,20 @@
+# An example for your own project: copy it to .github/workflows/. It does not run in this repository.
+# region: workflow
+name: night repairs
+on:
+  schedule:
+    - cron: '0 3 * * *' # every night at 03:00 UTC
+concurrency: night-repairs # never two at once
+jobs:
+  repair:
+    if: vars.LOOP_ENABLED == 'true' # the off switch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # push a branch
+      pull-requests: write # open a pull request
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./repair.sh # calls the model, runs the checks
+      - run: ./open-pull-request.sh # a person merges it
+# endregion

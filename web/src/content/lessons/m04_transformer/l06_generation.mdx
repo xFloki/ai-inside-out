@@ -275,7 +275,7 @@ open-ended writing, sampling with the tail cut off is the usual choice.
 
 ## Code
 
-Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try its key lines yourself. `np.cumsum` is a running total: `[0.5, 0.3, 0.2]` becomes `[0.5, 0.8, 1.0]`. An array indexed with a condition keeps the entries where it is true, like `filter` on a Java stream.
+Each edit is a few lines of NumPy. Top-p is the only one that needs care, so try its key lines yourself. `np.cumsum` is a running total: `[0.5, 0.3, 0.2]` becomes `[0.5, 0.8, 1.0]`. An array indexed with a condition keeps the entries where it is true, like `filter` on a Java stream (<LessonLink id="m00_start_here/l03_python_for_java">Python for Java readers</LessonLink> has more of these).
 
 <FillCode
   client:visible
