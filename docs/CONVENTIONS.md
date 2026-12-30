@@ -180,6 +180,11 @@ it stays plain text until the target page is published, so no page ships a dead 
 Frontmatter: `title`, `summary`, `module`, `order`, `block`, `level` (`intro` | `core` |
 `advanced`), `prerequisites` (lesson ids), `status` (`draft` | `ready` | `reviewed`), `updated`.
 
+A **nice-to-know** lesson is marked in the course map only: `"optional": true` in `curriculum.json` and
+`'optional'` as the last field of its row in `web/src/data/curriculum.ts`. It comes last in its module, and
+nobody needs it to finish the module or a route, so no other lesson may list it as a prerequisite. Inside a
+lesson, optional material is the last subsection of "Inside", titled `### Nice to know: …`.
+
 Every interactive piece has a title, a one-line "try this" prompt, keyboard-reachable controls, a
 reset button, a badge that says "real data", "scripted model" or "illustrative" (DESIGN.md says when),
 and a link to the code that produced its data. Components use the design tokens only, never raw color values. The data palette gives

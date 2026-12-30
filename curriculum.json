@@ -1,5 +1,5 @@
 {
-  "$comment": "The course map: every module and lesson, its owning block and whether it has a star piece. Source: docs/PLAN.md sections 7 and 8. Read by scripts/ (lesson doctor, scaffolder). Owner: FH/X1. Do not edit from a section thread.",
+  "$comment": "The course map: every module and lesson, its owning block and whether it has a star piece. Source: docs/PLAN.md sections 7 and 8. Read by scripts/ (lesson doctor, scaffolder). Owner: FH/X1. Do not edit from a section thread. \"optional\": true marks a nice-to-know lesson: last in its module and not needed to finish it.",
   "modules": [
     {
       "id": "m00_start_here",
@@ -367,6 +367,15 @@
           "block": "B11",
           "star": false,
           "summary": "Prompting a current Claude model: clear instructions, XML tags, examples, system prompts and thinking, and how to test a prompt instead of guessing."
+        },
+        {
+          "id": "m06_working_with_llms/l06_asking_a_database",
+          "title": "Asking a database",
+          "order": 6,
+          "block": "B17",
+          "star": false,
+          "summary": "How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it.",
+          "optional": true
         }
       ]
     },
@@ -430,6 +439,31 @@
           "block": "B13",
           "star": false,
           "summary": "Recall@k, MRR, faithfulness and groundedness."
+        },
+        {
+          "id": "m07_rag/l08_vector_database_in_use",
+          "title": "A vector database in use",
+          "order": 8,
+          "block": "B05",
+          "star": false,
+          "summary": "What changes when documents have owners and dates and the index changes every day: filters, updates and deletions."
+        },
+        {
+          "id": "m07_rag/l09_knowing_when_not_to_answer",
+          "title": "Knowing when not to answer",
+          "order": 9,
+          "block": "B19",
+          "star": false,
+          "summary": "How to let a system say \"I do not know\", and what each saved mistake costs in answers you lose."
+        },
+        {
+          "id": "m07_rag/l10_graph_rag",
+          "title": "GraphRAG",
+          "order": 10,
+          "block": "B13",
+          "star": false,
+          "summary": "An index of things and how they relate, the questions it helps with, and what it costs to build.",
+          "optional": true
         }
       ]
     },
@@ -509,6 +543,15 @@
           "block": "B14",
           "star": false,
           "summary": "The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better."
+        },
+        {
+          "id": "m08_agents/l10_many_tools_and_remote_servers",
+          "title": "Many tools and remote servers",
+          "order": 10,
+          "block": "B06",
+          "star": false,
+          "summary": "What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking.",
+          "optional": true
         }
       ]
     },
@@ -811,6 +854,30 @@
           "block": "B06",
           "star": false,
           "summary": "Change a prompt or a model and know what got worse before your users do."
+        },
+        {
+          "id": "m15_ai_engineering/l04_a_loop_that_runs_without_you",
+          "title": "A loop that runs without you",
+          "order": 4,
+          "block": "B06",
+          "star": false,
+          "summary": "How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off."
+        },
+        {
+          "id": "m15_ai_engineering/l05_calls_that_hold",
+          "title": "Calls that hold",
+          "order": 5,
+          "block": "B10",
+          "star": false,
+          "summary": "What to do when a model is slow, busy or down, and how to know and limit what each task costs."
+        },
+        {
+          "id": "m15_ai_engineering/l06_from_laptop_to_production",
+          "title": "From laptop to production",
+          "order": 6,
+          "block": "B14",
+          "star": false,
+          "summary": "How a program that calls a model is tested, packaged, released and watched."
         }
       ]
     }
