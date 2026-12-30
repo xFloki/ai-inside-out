@@ -78,6 +78,9 @@ statement. The file never leaves the browser and is not stored.
 A small dungeon crawler whose maps are made in the page. There is nothing to program yet: it is the
 playable part, and the programming steps come after people have tried it.
 
+Traps, archers and barrels always show one turn ahead which cells they will hit: `Game.danger(cell)` in
+`game.ts` is the one place that says so. A new trap has to go through it.
+
 | File in `dungeon/`                    | What it does                                                                               |
 | ------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `map.ts`                              | The two builders: rules and dice, or counts learned from one drawing. Also the path search |

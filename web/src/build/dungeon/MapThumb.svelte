@@ -9,9 +9,17 @@
     /** Where you are, and which monsters are left, while a game is on. */
     you?: number | null;
     monsters?: readonly Monster[] | null;
+    barrels?: readonly number[] | null;
     label: string;
   }
-  let { floor, dungeon = null, you = null, monsters = null, label }: Props = $props();
+  let {
+    floor,
+    dungeon = null,
+    you = null,
+    monsters = null,
+    barrels = null,
+    label,
+  }: Props = $props();
 
   const ends = $derived(doors(floor));
   const path = $derived(
@@ -22,6 +30,16 @@
 <svg viewBox="0 0 {COLS} {ROWS}" role="img" aria-label={label}>
   <path class="floor" d={path} />
   {#if dungeon}
+    {#each dungeon.traps as trap (trap.kind + trap.cell)}
+      {#each trap.over as cell (cell)}
+        {@const [x, y] = spot(cell)}
+        <rect class="trap" x={x + 0.18} y={y + 0.18} width="0.64" height="0.64" />
+      {/each}
+    {/each}
+    {#each barrels ?? dungeon.barrels as cell (cell)}
+      {@const [x, y] = spot(cell)}
+      <rect class="barrel" x={x + 0.12} y={y + 0.12} width="0.76" height="0.76" rx="0.25" />
+    {/each}
     {#each [...dungeon.things] as [cell, thing] (cell)}
       {@const [x, y] = spot(cell)}
       <circle class={thing} cx={x + 0.5} cy={y + 0.5} r="0.3" />
@@ -50,6 +68,16 @@
   }
   .monster {
     fill: var(--c-grad);
+  }
+  .trap {
+    fill: color-mix(in srgb, var(--c-grad) 38%, var(--surface));
+  }
+  .barrel {
+    fill: color-mix(in srgb, var(--c-grad) 45%, var(--c-token));
+  }
+  .sword,
+  .shield {
+    fill: var(--text);
   }
   .gem {
     fill: var(--c-vector);

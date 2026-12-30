@@ -26,12 +26,12 @@ export const write = (floor: Floor): string[] =>
 /** Up, right, down, left, as steps in the list of cells. The edge is wall, so none falls off. */
 export const STEPS = [-COLS, 1, COLS, -1] as const;
 
-/** Steps from every cell to `goal`, or -1 where there is no way. */
-export function distances(floor: Floor, goal: number): Int16Array {
+/** Steps from every cell to `goal`, or -1 where there is no way or it is further than `most`. */
+export function distances(floor: Floor, goal: number, most = Infinity): Int16Array {
   const far = new Int16Array(floor.length).fill(-1);
   const queue = [goal];
   far[goal] = 0;
-  for (let k = 0; k < queue.length; k++)
+  for (let k = 0; k < queue.length && far[queue[k]] < most; k++)
     for (const step of STEPS) {
       const next = queue[k] + step;
       if (floor[next] && far[next] < 0) {

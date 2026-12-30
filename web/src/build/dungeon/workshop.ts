@@ -21,32 +21,57 @@ const PATIENCE = 200;
 
 /**
  * A simulated player. It walks to the way out by the shortest way, hits what stands next to it,
- * goes for the potion when it is hurt, and one turn in eight it does something silly.
+ * goes for the potion when it is hurt, and keeps off a cell that is about to be struck. One turn in
+ * eight it does something silly.
  */
-export function decide(game: Game, toExit: Int16Array, next: Dice): Move {
-  const { you, dungeon, monsters, things, hearts } = game;
-  if (next() < 1 / 8) return Math.floor(next() * 4) as Move;
-  const beside = monsters
-    .filter((m) => STEPS.includes((m.cell - you) as (typeof STEPS)[number]))
-    .sort((a, b) => a.hits - b.hits || KINDS[b.kind].bite - KINDS[a.kind].bite)[0];
-  if (beside) return STEPS.indexOf((beside.cell - you) as (typeof STEPS)[number]) as Move;
-  let far = toExit;
-  if (hearts <= 2) {
-    const potion = [...things].find(([, t]) => t === 'potion');
-    if (potion) far = distances(dungeon.floor, potion[0]);
+export class Bot {
+  private next: Dice;
+  private open: Floor | null = null;
+  private toExit = new Int16Array() as Int16Array;
+
+  constructor(seed: number) {
+    this.next = dice(seed);
   }
-  const step = STEPS.findIndex((s) => dungeon.floor[you + s] && far[you + s] === far[you] - 1);
-  return (step < 0 ? 4 : step) as Move;
+  decide(game: Game): Move {
+    const { you, dungeon, monsters, things, hearts } = game;
+    if (this.next() < 1 / 8) return Math.floor(this.next() * 4) as Move;
+    const stay = game.danger(you);
+    const beside = monsters
+      .filter((m) => STEPS.includes((m.cell - you) as (typeof STEPS)[number]))
+      .sort((a, b) => a.hits - b.hits || KINDS[b.kind].bite - KINDS[a.kind].bite)[0];
+    if (beside && !stay)
+      return STEPS.indexOf((beside.cell - you) as (typeof STEPS)[number]) as Move;
+    if (this.open !== game.open) {
+      this.open = game.open;
+      this.toExit = distances(game.open, dungeon.exit);
+    }
+    let far = this.toExit;
+    if (hearts <= 2) {
+      const potion = [...things].find(([, t]) => t === 'potion');
+      if (potion) {
+        const there = distances(game.open, potion[0]);
+        if (there[you] >= 0) far = there;
+      }
+    }
+    // The nearest safe cell, or a safe place to wait.
+    const steps = STEPS.map((s, i) => ({ i, cell: you + s })).filter(
+      ({ cell }) => game.open[cell] && !monsters.some((m) => m.cell === cell),
+    );
+    const good = steps.filter(({ cell }) => far[cell] === far[you] - 1);
+    const safe = good.find(({ cell }) => !game.danger(cell));
+    if (safe) return safe.i as Move;
+    if (!stay) return 4;
+    return (steps.find(({ cell }) => !game.danger(cell))?.i ?? good[0]?.i ?? 4) as Move;
+  }
 }
 
 /** The share of simulated players that lose in this dungeon. */
 export function difficulty(dungeon: Dungeon, seed: number, players = PLAYERS): number {
-  const toExit = distances(dungeon.floor, dungeon.exit);
   let lost = 0;
   for (let p = 0; p < players; p++) {
     const game = new Game(dungeon, seed + p);
-    const next = dice(seed * 77 + p);
-    while (!game.over && game.turn < PATIENCE) game.play(decide(game, toExit, next));
+    const bot = new Bot(seed * 77 + p);
+    while (!game.over && game.turn < PATIENCE) game.play(bot.decide(game));
     if (game.over !== 'out') lost++;
   }
   return lost / players;

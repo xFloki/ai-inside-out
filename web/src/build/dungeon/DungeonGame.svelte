@@ -9,13 +9,25 @@
   import { fmt } from '@core/format';
   import { clamp } from '@core/math';
   import { EXAMPLES } from './examples';
-  import { Game, HEARTS, KINDS, type Dungeon, type Kind, type Move } from './game';
-  import { byExample, byRules, distances, learn, read, route, dice, type Floor } from './map';
+  import { Game, HEARTS, KINDS, type Dungeon, type Harm, type Kind, type Move } from './game';
+  import { byExample, byRules, learn, read, route, type Floor } from './map';
   import MapEditor from './MapEditor.svelte';
   import MapThumb from './MapThumb.svelte';
-  import { LEVELS, PLAYERS, decide, pick, trials, type Trial } from './workshop';
-  import type { DungeonWorld, Palette } from './world';
+  import { Bot, LEVELS, PLAYERS, pick, trials, type Trial } from './workshop';
+  import type { DungeonWorld, Palette, Theme } from './world';
 
+  const HURT: Record<Harm, string> = {
+    spikes: 'Spikes: one heart. They show their tips a turn before.',
+    fire: 'Fire: one heart. The floor glows a turn before.',
+    blast: 'The blast takes two hearts. Two steps away is far enough.',
+    arrow: 'An arrow: one heart. Leave the red line in time.',
+  };
+  const TRAPPED: Record<Harm, string> = {
+    spikes: 'spikes',
+    fire: 'fire',
+    blast: 'blast',
+    arrow: 'archer',
+  };
   type Builder = 'rules' | 'learned';
   const TRIED = 300;
 
@@ -46,16 +58,17 @@
   let chosen = $state(-1);
   let building = $state(false);
   /** The difficulty and the builder of the maps in the list, which the controls may have left. */
-  let made = $state.raw<{ level: (typeof LEVELS)[number]; builder: Builder }>({
+  let made = $state.raw<{ level: (typeof LEVELS)[number]; builder: Builder; theme: Theme }>({
     level: LEVELS[0],
     builder: 'rules',
+    theme: 'castle',
   });
   let job = 0;
   function build() {
     const mine = ++job;
     const goal = wanted;
     const run = trials(maker(), goal, seed++);
-    made = { level: goal, builder };
+    made = { level: goal, builder, theme: builder === 'rules' ? 'castle' : (style as Theme) };
     building = true;
     watching = false;
     list = [];
@@ -77,6 +90,8 @@
   /** Grows with every turn: the game itself is a plain object. */
   let turn = $state(0);
   let watching = $state(false);
+  /** Grows every time you lose hearts, for the red flash. */
+  let ouch = $state(0);
   let news = $state('');
   let score = $state<Record<string, { played: number; lost: number }>>({});
   let games = 0;
@@ -90,6 +105,10 @@
         over: game.over,
         turns: game.turn,
         monsters: [...game.monsters],
+        barrels: [...game.barrels.keys()],
+        sword: game.sword,
+        shield: game.shield,
+
         left: game.monsters.length,
       }
     );
@@ -107,18 +126,29 @@
     game = new Game(dungeon, 900 + games++);
     turn = 0;
     news = '';
+    ouch = 0;
     cut = true;
-    world?.load(dungeon);
+    world?.load(dungeon, made.theme);
   }
   function act(move: Move) {
     if (!game || game.over) return;
     const events = game.play(move);
     turn++;
     world?.show(events, move);
+    if (events.some((e) => e.what === 'bite' || e.what === 'hurt')) ouch++;
     for (const e of events) {
       if (e.what === 'bite') {
         const m = game.monsters.find((x) => x.id === e.id);
         news = `${m ? KINDS[m.kind].name : 'Something'} bites: ${e.hearts === 1 ? 'one heart' : 'two hearts'}.`;
+      } else if (e.what === 'hurt') news = HURT[e.by];
+      else if (e.what === 'block')
+        news = `Your shield takes it. ${game.shield ? 'It holds one more.' : 'It breaks.'}`;
+      else if (e.what === 'sword') news = 'A sword! Your hits count double.';
+      else if (e.what === 'shield') news = 'A shield! It takes the next two blows.';
+      else if (e.what === 'light') news = 'The fuse burns. Get away!';
+      else if (e.what === 'blast') news = 'Boom.';
+      else if ((e.what === 'kill' || e.what === 'hit') && e.by) {
+        if (e.what === 'kill') news = `The ${TRAPPED[e.by]} got one for you.`;
       } else if (e.what === 'kill') news = 'Got it.';
       else if (e.what === 'hit') news = 'It is still standing.';
       else if (e.what === 'gem') news = `Gem ${game.gems} of 3.`;
@@ -138,14 +168,12 @@
   }
 
   // ── A simulated player, at a speed you can follow ──
-  let botDice = dice(1);
-  let toExit: Int16Array = new Int16Array();
+  let bot = new Bot(1);
   let botClock = 0;
   function watch() {
     if (!game) return;
     load(game.dungeon);
-    botDice = dice(500 + games);
-    toExit = distances(game.dungeon.floor, game.dungeon.exit);
+    bot = new Bot(500 + games);
     botClock = -0.5;
     watching = true;
   }
@@ -252,6 +280,7 @@
     gem: kindColor(el, 'vector'),
     potion: kindColor(el, 'attention'),
     exit: kindColor(el, 'prob'),
+    barrel: kindColor(el, 'tool'),
   });
 
   onMount(() => {
@@ -271,7 +300,7 @@
         botClock += dt;
         if (botClock > 0.17) {
           botClock = 0;
-          act(decide(game, toExit, botDice));
+          act(bot.decide(game));
         }
       }
       world?.draw(game, ms / 1000, dt, cut);
@@ -284,7 +313,7 @@
       try {
         world = new DungeonWorld(canvas, palette(canvas));
         world.resize(box.width, box.height, window.devicePixelRatio || 1);
-        if (game) world.load(game.dungeon);
+        if (game) world.load(game.dungeon, made.theme);
         cut = true;
       } catch {
         flat = true;
@@ -306,11 +335,39 @@
 
   const percent = (v: number) => `${fmt(100 * v, 0)}%`;
   const thrown = $derived(list.filter((t) => !t.dungeon).length);
-  const crowd = $derived.by(() => {
-    const all = trial?.dungeon?.monsters ?? [];
-    return (Object.keys(KINDS) as Kind[])
-      .map((k) => ({ kind: k, count: all.filter((m) => m.kind === k).length }))
-      .filter(({ count }) => count);
+  /** What is in this dungeon, for the strip under the game. */
+  const guide = $derived.by(() => {
+    const d = game?.dungeon;
+    if (!d) return [];
+    const list: { name: string; about: string; kind: string; count: number | null }[] = [];
+    for (const k of Object.keys(KINDS) as Kind[]) {
+      const count = d.monsters.filter((m) => m.kind === k).length;
+      if (count) list.push({ name: KINDS[k].name, about: KINDS[k].about, kind: 'foe', count });
+    }
+    const spikes = d.traps.filter((t) => t.kind === 'spikes').length;
+    const add = (when: boolean, name: string, about: string, kind: string) =>
+      when && list.push({ name, about, kind, count: null });
+    add(
+      spikes > 0,
+      'Spikes',
+      'The tips show, and on the next turn they hurt. Monsters too, except bats.',
+      'foe',
+    );
+    add(
+      d.traps.length > spikes,
+      'Fire',
+      'The floor glows, and on the next turn it burns whoever is there.',
+      'foe',
+    );
+    add(
+      d.barrels.length > 0,
+      'Barrels',
+      'Hit one and take two steps away. It blows up everything around it.',
+      'barrel',
+    );
+    add(true, 'Chest', 'A sword that hits twice as hard, or a shield for two blows.', 'you');
+    add(true, 'Potion', 'Two hearts, if you have lost any.', 'potion');
+    return list;
   });
   const mine = $derived(score[made.level.id]);
   const stale = $derived(
@@ -338,6 +395,10 @@
       role="img"
       aria-label="A dungeon seen from above. You carry the lantern."
     ></canvas>
+    <div class="shade"></div>
+    {#key ouch}
+      {#if ouch}<div class="ouch"></div>{/if}
+    {/key}
     {#if game && now}
       <div class="map" class:is-big={flat}>
         <MapThumb
@@ -345,6 +406,7 @@
           dungeon={{ ...game.dungeon, things: (void turn, new Map(game.things)) }}
           you={now.you}
           monsters={now.monsters}
+          barrels={now.barrels}
           label="The whole dungeon, with you, the monsters and the way out"
         />
       </div>
@@ -354,6 +416,8 @@
           {#each { length: HEARTS } as _, i (i)}<i class:is-gone={i >= now.hearts}>♥</i>{/each}
         </span>
         <span class="gems">◆ {now.gems} of 3</span>
+        {#if now.sword}<span>Sword</span>{/if}
+        {#if now.shield}<span>Shield ×{now.shield}</span>{/if}
       </div>
       {#if now.over && !building}
         <div class="over">
@@ -398,7 +462,7 @@
 
   <div class="panel" onclick={release} role="presentation">
     <p class="how">
-      Walk into a monster to hit it. They move when you move, so <b>every turn counts</b>, and
+      Walk into a monster to hit it. Everything moves when you move, so <b>take your time</b>, and
       <span class="by-key"><kbd>space</kbd></span><span class="by-hand">the middle button</span> waits
       one. The gems are optional.
     </p>
@@ -424,16 +488,6 @@
         Watch a simulated player
       </Button>
     </div>
-    {#if crowd.length && !building}
-      <dl>
-        {#each crowd as { kind, count } (kind)}
-          <div>
-            <dt>{count} × {KINDS[kind].name.toLowerCase()}</dt>
-            <dd>{KINDS[kind].about}</dd>
-          </div>
-        {/each}
-      </dl>
-    {/if}
     {#if mine}
       <p class="note">
         You have lost {mine.lost} of {mine.played} at “{made.level.name}”. The simulated players
@@ -441,6 +495,14 @@
       </p>
     {/if}
   </div>
+  <dl class="guide">
+    {#each guide as { name, about, kind, count } (name)}
+      <div>
+        <dt class={kind}>{count === null ? name : `${count} × ${name.toLowerCase()}`}</dt>
+        <dd>{about}</dd>
+      </div>
+    {/each}
+  </dl>
 </div>
 
 <section>
@@ -617,6 +679,29 @@
     inset: 3.5rem var(--sp-3) auto;
     width: auto;
   }
+  /* Darker corners, and a red flash when you lose a heart. */
+  .shade,
+  .ouch {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 52%, var(--surface-sunk) 118%);
+  }
+  .ouch {
+    background: radial-gradient(ellipse at center, transparent 45%, var(--c-grad) 130%);
+    opacity: 0;
+    animation: ouch 0.45s ease-out;
+  }
+  @keyframes ouch {
+    from {
+      opacity: 0.85;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ouch {
+      animation: none;
+    }
+  }
   .hud {
     position: absolute;
     top: var(--sp-3);
@@ -763,15 +848,28 @@
     align-items: center;
     gap: var(--sp-2) var(--sp-3);
   }
-  dl {
+  .guide {
     display: grid;
-    gap: var(--sp-2);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    grid-column: 1 / -1;
+    gap: var(--sp-3) var(--sp-5);
+    padding: var(--sp-4);
+    border-top: 1px solid var(--line);
     margin: 0;
     font-size: var(--fs-0);
   }
   dt {
     font-family: var(--font-mono);
     color: var(--c-grad);
+  }
+  dt.barrel {
+    color: color-mix(in srgb, var(--c-grad) 45%, var(--c-token));
+  }
+  dt.you {
+    color: var(--c-token);
+  }
+  dt.potion {
+    color: var(--c-attention);
   }
   dd {
     margin: 0;
