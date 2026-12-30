@@ -341,14 +341,14 @@ The top examples are the ones that fit. Look at weak activations too, and test t
     )
 
     model, tokenizer = load_gpt2()
-    for text in ["New York", "The Great Wall of", "Happy birthday to"]:
+    for text in ["New York", "The United", "My favorite food is", "Happy birthday to"]:
         stream = residual_stream(model, encode(tokenizer, text))
         lens = read_lens(logit_lens(model, stream), tokenizer)
         print(text, "->", lens["answer"][-1], first_layer_with_answer(lens["answer_rank"])[-1])
     ```
 
     "New York" (City) and "The United" (States) settle at block 1. "My favorite food is" settles
-    at block 12. A phrase that is fixed for you need not be early for GPT-2: "Happy birthday to"
+    on "the" at block 12. A phrase that is fixed for you need not be early for GPT-2: "Happy birthday to"
     reaches "you" only at block 12.
 
   </Fragment>
