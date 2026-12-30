@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned. 2 more are nice to know: optional, last in their module.
+**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned. 3 more are nice to know: optional, last in their module.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -219,7 +219,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Agent safety | Prompt injection, sandboxing, permissions, human approval and evaluating agents. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-safety/) | [code](lessons/m08_agents/l07_agent_safety/) |
 | ● | ★ Agent graphs | Agents as graphs: nodes, edges, shared state, branches, cycles and checkpoints. | [open](https://xfloki.github.io/ai-inside-out/agents/agent-graphs/) | [code](lessons/m08_agents/l08_agent_graphs/) |
 | ● | Harnesses and loops | The harness around the model: instructions, tools, permissions, checks and feedback loops, and the evals that say whether the agent got better. | [open](https://xfloki.github.io/ai-inside-out/agents/harness-and-loops/) | [code](lessons/m08_agents/l09_harness_and_loops/) |
-| ○ | Many tools and remote servers (nice to know) | What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking. | planned | planned |
+| ● | Many tools and remote servers (nice to know) | What happens to an agent with a hundred tools, how to find the right one, and how a remote MCP server knows who is asking. | [open](https://xfloki.github.io/ai-inside-out/agents/many-tools-and-remote-servers/) | [code](lessons/m08_agents/l10_many_tools_and_remote_servers/) |
 
 </details>
 
