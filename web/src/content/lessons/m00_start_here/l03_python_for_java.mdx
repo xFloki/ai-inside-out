@@ -67,7 +67,7 @@ A Java `int[][]` is an array of arrays. A NumPy array, or a PyTorch **tensor**, 
 | `x[:, -2:]`     | everything, then the last two   | both stay   | `(3, 2)`      |
 | `x[x > 5]`      | where the condition is true     | one is left | `(6,)`        |
 
-A slice `a:b` includes `a` and excludes `b`, like `substring(a, b)`. A negative index counts from the end, so `-1` is the last one. The comma in `(4,)` marks a tuple of one number, a flat array.
+A slice `a:b` includes `a` and excludes `b`, like `substring(a, b)`, but one that runs past the end is cut short instead of throwing. A negative index counts from the end, so `-1` is the last one. The comma in `(4,)` marks a tuple of one number, a flat array.
 
 <Predict
   client:visible
@@ -193,6 +193,18 @@ Functions differ in three small ways:
 </Fragment>
 </Spread>
 
+Seven more that the lessons use without comment:
+
+| Python            | In Java                                                                     |
+| ----------------- | --------------------------------------------------------------------------- |
+| `x ** 2`          | `Math.pow(x, 2)`, but an integer stays an integer                           |
+| `"!" * n`         | `"!".repeat(n)`                                                             |
+| `f"{p:.2f}"`      | `String.format` with `%.2f`, always with a decimal point                    |
+| `enumerate(xs)`   | in a `for i, x in …`: the index and the entry together                      |
+| `zip(xs, ys)`     | in a `for x, y in …`: one loop over two lists, up to the end of the shorter |
+| `with no_grad():` | shaped like try-with-resources: inside, PyTorch records no operations       |
+| `x: float`        | a type as a note for people and tools, not checked at run time              |
+
 ### A model is an object you can call
 
 When a lesson trains a model with PyTorch, the model is a class. This one has a single weight:
@@ -206,6 +218,7 @@ When a lesson trains a model with PyTorch, the model is a class. This one has a 
 | -------------------- | ------------------------------------------------- |
 | `Line(nn.Module)`    | `class Line extends Module`                       |
 | `__init__`, `self`   | the constructor, `this`                           |
+| `super().__init__()` | `super()`, which Python never adds for you        |
 | `nn.Parameter(…)`    | a field that training may change                  |
 | `model.parameters()` | all of those fields, also those of nested modules |
 | `model(3.0)`         | `model.forward(3.0)`, plus some bookkeeping       |
@@ -223,7 +236,7 @@ A training step has the same four parts for one weight or for billions: compute 
 
 <Tiles>
 <Tile mark="pitfall" title="Writing to a slice">
-A slice is a window onto the same memory. Set `x[:, 1][0] = 99` and `x` changes too. Reading with a condition, `y = x[x > 5]`, gives you a copy, but assigning to it, `x[x > 5] = 0`, changes `x`. When you want to keep the original, write `.copy()`, or `.clone()` in PyTorch.
+A slice is a window onto the same memory. Set `x[:, 1][0] = 99` and `x` changes too. Reading with a condition, `y = x[x > 5]`, gives you a copy, but assigning to it, `x[x > 5] = 0`, changes `x`. When you want to keep the original, write `.copy()`, or `.clone()` in PyTorch. (Python's own lists differ: `words[1:]` is a copy.)
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="A slice drawn as a frame around one column of the table, so writing 99 in it changes the table">
@@ -284,7 +297,7 @@ Your guesses have shape `(3, 1)` and the answers `(3,)`. Subtract them and both 
 </Tile>
 </Tiles>
 
-Three smaller differences: `7 / 2` is 3.5, and `//` rounds down to 3. `-1 % 5` is 4, where Java gives −1. And `==` compares the content of two strings, like `equals`.
+Three smaller differences: `7 / 2` is 3.5, and `//` rounds down to 3. `-1 % 5` is 4, where Java gives −1. And `==` compares the content of two strings, like `equals`, but between two arrays it gives an array of booleans, one per entry.
 
 ## Check yourself
 

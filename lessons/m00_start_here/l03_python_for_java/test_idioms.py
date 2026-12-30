@@ -8,6 +8,7 @@ import subprocess
 
 import numpy as np
 import pytest
+import torch
 
 from lessons.common.export import read_json
 from lessons.m00_start_here.l03_python_for_java import export, idioms, module
@@ -96,6 +97,28 @@ def test_softmax_needs_the_kept_axis():
 
 def test_small_differences_from_java():
     assert list(idioms.small_differences().values()) == [3.5, 3, 4, "fig"]
+
+
+def test_claims_the_page_makes_in_words():
+    x = ARRAYS["x"]
+    assert x[:, 2:99].shape == (3, 2)  # cut short, no error
+    assert "fig"[1:10] == "ig"
+    part = idioms.words[1:]
+    part[0] = "pear"
+    assert idioms.words[1] == "apple"  # a slice of a list is a copy
+    assert (x == x).shape == (3, 4)
+    assert isinstance(3**2, int)
+    assert f"{0.5:.2f}" == "0.50"
+    assert list(zip([1, 2, 3], "ab", strict=False)) == [(1, "a"), (2, "b")]
+    with torch.no_grad():
+        assert not module.Line()(3.0).requires_grad
+
+    class NoSuper(torch.nn.Module):
+        def __init__(self):
+            self.w = torch.nn.Parameter(torch.tensor(2.0))
+
+    with pytest.raises(AttributeError, match="before Module"):
+        NoSuper()
 
 
 def test_the_readme_shows_the_real_output(capsys):
