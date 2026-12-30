@@ -1,0 +1,46 @@
+---
+/**
+ * /build/dungeon/: a small game whose maps are made by rules or learned from a drawing, checked and
+ * measured before you play them. What it is made of: web/src/build/README.md.
+ */
+import Base from '@/layouts/Base.astro';
+import DungeonGame from '@/build/dungeon/DungeonGame.svelte';
+
+const title = 'A dungeon that builds itself';
+---
+
+<Base
+  title={title}
+  description="Play a dungeon nobody designed. Then look into the workshop that made it: rules, a generator that learns from a drawing, and simulated players that measure how hard each map is."
+>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      <p>
+        Nobody designed the dungeon below: a program has just made it, tested it and put you at the
+        door. Play it first. Then see how it was made, and draw one for the program to imitate.
+      </p>
+      <noscript>
+        <p>This page is a game that runs in your browser, so it needs JavaScript.</p>
+      </noscript>
+    </header>
+    <DungeonGame client:only="svelte" />
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding-bottom: var(--sp-8);
+  }
+  header {
+    padding-block: var(--sp-5) var(--sp-4);
+  }
+  h1 {
+    font-size: var(--fs-5);
+  }
+  header p {
+    max-width: 60rem;
+    margin-top: var(--sp-2);
+    font-size: 1.0625rem;
+  }
+</style>

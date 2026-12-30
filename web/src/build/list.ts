@@ -17,6 +17,11 @@ const programs: Program[] = [
     about: 'You drive one lap, your code learns from it, and then come the sheep.',
   },
   {
+    path: '/build/dungeon/',
+    title: 'A dungeon that builds itself',
+    about: 'Play maps made by rules or learned from a drawing, and measured before you come in.',
+  },
+  {
     path: '/build/bank-statement/',
     title: 'Teach your bank statement to sort itself',
     about: 'It learns from your answers, and you can use it on your own expenses.',

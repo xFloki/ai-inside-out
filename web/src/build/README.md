@@ -72,3 +72,19 @@ statement. The file never leaves the browser and is not stored.
 | `size.ts`                                  | Cuts a long statement into calls that fit Python's limit                                |
 | `trust.ts`                                 | When the tool may decide alone. `trust.test.ts` measures it on other seeds              |
 | `StatementStage.svelte`, `SortMine.svelte` | The picture of each step, and the tool. The tool's guesses come from the learner's code |
+
+## A game to play first: `/build/dungeon/`
+
+A small dungeon crawler whose maps are made in the page. There is nothing to program yet: it is the
+playable part, and the programming steps come after people have tried it.
+
+| File in `dungeon/`                    | What it does                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `map.ts`                              | The two builders: rules and dice, or counts learned from one drawing. Also the path search |
+| `examples.ts`                         | The three drawings, made by hand                                                           |
+| `game.ts`                             | The rules, one turn at a time. You and the simulated players use the same ones             |
+| `workshop.ts`                         | Throws away maps without a way out, and measures the rest with 40 simulated players        |
+| `world.ts`                            | The dungeon in Three.js                                                                    |
+| `DungeonGame.svelte`                  | The page: the game, the maps that were tried, the drawing, the comparison                  |
+| `MapThumb.svelte`, `MapEditor.svelte` | A map from above, and the drawing you can change                                           |
+| `dungeon.test.ts`                     | The rules of the game, and every number the page states                                    |
