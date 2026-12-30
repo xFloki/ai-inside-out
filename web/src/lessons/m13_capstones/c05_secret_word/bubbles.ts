@@ -14,6 +14,8 @@ export interface BubbleRequest {
   word: string;
   /** Optional smaller second line. */
   second: string;
+  /** Size in pixels, when it is not a line of text. */
+  size?: { width: number; height: number };
 }
 
 export interface Bubble {
@@ -22,8 +24,6 @@ export interface Bubble {
   y: number;
   width: number;
   height: number;
-  /** True when it had to move far enough from the head to need a line back to it. */
-  lifted: boolean;
 }
 
 const CHAR = 9.1; // 15px mono
@@ -40,8 +40,10 @@ export function placeBubbles(requests: readonly BubbleRequest[], width: number):
   for (const i of ORDER) {
     const request = requests[i];
     if (!request || !request.word) continue;
-    const w = PAD + Math.max(request.word.length * CHAR, request.second.length * CHAR_SMALL);
-    const h = LINE + (request.second ? SECOND : 0);
+    const w =
+      request.size?.width ??
+      PAD + Math.max(request.word.length * CHAR, request.second.length * CHAR_SMALL);
+    const h = request.size?.height ?? LINE + (request.second ? SECOND : 0);
     const x = Math.min(width - w / 2 - GAP, Math.max(w / 2 + GAP, request.x));
     let y = request.y;
     for (let guard = 0; guard < requests.length; guard++) {
@@ -61,7 +63,6 @@ export function placeBubbles(requests: readonly BubbleRequest[], width: number):
       y,
       width: w,
       height: h,
-      lifted: request.y - y > 14 || Math.abs(request.x - x) > 14,
     };
   }
   return placed;

@@ -118,6 +118,19 @@
     pickMatch(0);
   }
 
+  /** The first turn, when the unlit has it: it then knows neither the word nor a clue. */
+  const blind = $derived(
+    match && match.turns[0]?.player === match.setup.unlit ? match.turns[0] : null,
+  );
+  /** Said with the first clue. With the lanterns shut it must not tell who is unlit. */
+  const opening = $derived.by(() => {
+    if (!match || tl.step !== 1) return '';
+    if (!xray) return 'Whoever opens has heard no clue. An unlit here has to guess.';
+    return blind?.belief
+      ? `It is unlit and has heard no clue: it guessed “${blind.belief}” from the eight words alone.`
+      : '';
+  });
+
   const lastGuess = $derived(match ? guessTurn(match) : null);
   const guessed = $derived(myGuess && myGuess !== '-' ? myGuess : null);
   const verdict = $derived.by(() => {
@@ -216,12 +229,12 @@
         {#if match && frame}
           {#if tl.step === 0}
             The Keeper deals: three players are told which of the eight words is the secret, one is
-            told nothing.
+            told nothing. They speak in this order: {match.setup.order.join(', ')}.
           {:else if frame.speaking}
             Round {frame.speaking.round}: {frame.speaking.player}
-            {#if stepT < CLUE_AT}thinks of a clue.{:else}says “{frame.speaking.clue}”.{/if}
+            {#if stepT < CLUE_AT}thinks of a clue.{:else}says “{frame.speaking.clue}”. {opening}{/if}
           {:else if tl.step === VOTE}
-            Everyone votes at the same time. No one sees another vote first.
+            Each player names who it thinks is unlit. No one sees another vote first.
           {:else if tl.step === REVEAL}
             The lanterns open. {match.setup.unlit} was the unlit{match.caught
               ? ' and is caught.'
@@ -274,6 +287,14 @@
           <p class="result">
             The secret word was “{match.setup.secret}”. {match.setup.unlit} never knew it.
           </p>
+          {#if blind?.belief}
+            <p class="result">
+              {blind.player} spoke first, before any clue. It guessed “{blind.belief}” from the
+              eight words and said “{blind.clue}”. {#if blind.belief === match.setup.secret}The
+                guess was right, but nobody told it: read “A right guess is not always a leak”
+                below.{/if}
+            </p>
+          {/if}
           {#if frame.ended}<p class="result">{ENDINGS[match.outcome]}</p>{/if}
           {#if verdict}<p class="result">{verdict}</p>{/if}
           <Button onclick={() => ((xray = true), tl.goToStep(1))}>See what each agent knew</Button>
