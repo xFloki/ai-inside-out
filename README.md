@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**91 of 92 lessons** have their interactive page (90 of them passed the full review loop), and 91 have runnable code and tests. Lessons not built yet are listed as planned.
+**92 of 92 lessons** have their interactive page (91 of them passed the full review loop), and 92 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -300,7 +300,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(5/6)</sub></summary>
+<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(6/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -309,7 +309,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Changing without breaking | Change a prompt or a model and know what got worse before your users do. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/changing-without-breaking/) | [code](lessons/m15_ai_engineering/l03_changing_without_breaking/) |
 | ● | A loop that runs without you | How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/a-loop-that-runs-without-you/) | [code](lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/) |
 | ● | Calls that hold | What to do when a model is slow, busy or down, and how to know and limit what each task costs. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/calls-that-hold/) | [code](lessons/m15_ai_engineering/l05_calls_that_hold/) |
-| ○ | From laptop to production | How a program that calls a model is tested, packaged, released and watched. | planned | planned |
+| ● | From laptop to production | How a program that calls a model is tested, packaged, released and watched. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/from-laptop-to-production/) | [code](lessons/m15_ai_engineering/l06_from_laptop_to_production/) |
 
 </details>
 <!-- course-map:end -->
