@@ -6,7 +6,7 @@ order: 5
 block: B10
 level: core
 prerequisites: [m06_working_with_llms/l04_context_engineering, m08_agents/l01_agent_loop]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -37,7 +37,7 @@ It is 3 a.m. Your program wakes up, finds 40 new messages and sends them all to 
 
 <RetryStorm client:load />
 
-Each row is one request. A red mark is a refusal, a green dot an answer.
+This is a simulation. Each row is one request. A red mark is a refusal, a green dot an answer.
 
 ## The idea in one sentence
 
@@ -108,7 +108,7 @@ A request with a mistake in it fails the same way every time. A busy service (42
 </Fragment>
 </WalkStep>
 <WalkStep title="Wait longer each time, by chance">
-Doubling the longest wait is called <Term id="exponential-backoff">exponential backoff</Term>. Drawing the real wait at random below it is called jitter, and it breaks up the crowd. In the piece, doubling alone gets 22 answers and doubling with chance 37. If the service says how long to wait, in a header named `retry-after`, wait at least that long.
+Doubling the longest wait is called <Term id="exponential-backoff">exponential backoff</Term>. Drawing the real wait at random below it is called jitter, and it breaks up the crowd. In the piece, doubling alone gets 22 answers and doubling with chance 37 (37.3 on average over 200 runs). If the service says how long to wait, in a header named `retry-after`, wait at least that long.
 
 <Fragment slot="visual">
   <Formula

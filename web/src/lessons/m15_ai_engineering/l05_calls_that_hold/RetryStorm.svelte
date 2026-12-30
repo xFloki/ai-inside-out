@@ -80,7 +80,7 @@
   id="retry-storm"
   title="Forty requests in the same second"
   data="real"
-  prompt="Change when a refused request tries again. Which rule gets all forty answered?"
+  prompt="Change when a request is sent, or sent again. Which rule gets all forty answered?"
   source="lessons/m15_ai_engineering/l05_calls_that_hold/storm.py"
   onreset={reset}
   grid={false}

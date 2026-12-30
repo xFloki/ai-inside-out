@@ -84,3 +84,4 @@ kept. The dollars are what those tokens would cost with Claude Opus 5.6, at the 
 - Marc Brooker, [Exponential Backoff And Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), AWS Architecture Blog, 2015.
 - [Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter), Amazon Builders' Library.
 - Anthropic, [Rate limits](https://platform.claude.com/docs/en/api/rate-limits) and [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing), read on 30 December 2026.
+- OpenAI, [Batch API](https://developers.openai.com/api/docs/guides/batch), read on 30 December 2026.
