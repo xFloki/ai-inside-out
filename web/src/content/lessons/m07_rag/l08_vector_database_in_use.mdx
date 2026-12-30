@@ -60,7 +60,7 @@ In the map, the search keeps the 12 nearest points of any kind. That is the `ef`
 
 If half of the points match, about 6 of the 12 survive, and you asked for 3. If 15 of the 300 match, that is 5%, and 5% of 12 is 0.6. Most of the time you get one row or none.
 
-The search did nothing wrong. It found the nearest points, and they belong to somebody else.
+The search did nothing wrong. It found the nearest points, and they belong to somebody else. (These points, and which of them match, are random. Real data comes next.)
 
 <Fragment slot="visual">
   <Formula
@@ -90,7 +90,7 @@ Search as if there were no condition, then drop what does not match. The cost ne
 </Fragment>
 </WalkStep>
 <WalkStep title="During it">
-Walk through every point, but keep only those that match. A point that does not match is still a stepping stone. The search goes on until it holds enough matching rows, so a rare condition makes it walk through most of the graph.
+Walk through every point, but keep only those that match. A point that does not match is still a stepping stone. The search goes on until it holds `ef` matching rows, so a rare condition makes it walk through most of the graph.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="A walk that steps on points that do not match to reach the ones that do">
@@ -99,7 +99,7 @@ Walk through every point, but keep only those that match. A point that does not 
 </Fragment>
 </WalkStep>
 <WalkStep title="Before it">
-Find the matching rows with an ordinary database index, then measure the distance to each of them. No graph is used, so nothing is missed. It costs one distance per matching row: little for a rare condition, a lot for a common one.
+Find the matching rows with an ordinary database index: a sorted list of owners that points to their rows. Then measure the distance to each of them. No graph is used, so nothing is missed. It costs one distance per matching row: little for a rare condition, a lot for a common one.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="Only the three matching rows are measured, straight from the query">
@@ -119,7 +119,7 @@ The same three on 10,000 lines of Shakespeare, with a condition on who speaks. Y
   max={10}
   step={0.5}
   answer={1.1}
-  format="fixed1"
+  digits={1}
   unit="rows"
   tolerance={1}
   explain="1.1 rows. The formula gives 50 · 0.026 = 1.3, close to what we measured."
@@ -127,7 +127,7 @@ The same three on 10,000 lines of Shakespeare, with a condition on who speaks. Y
 
 <CostCurves client:visible view="filters" />
 
-There is no winner for every condition. Down to about a quarter of the rows, walking the graph is cheaper. Below that, measuring every match is cheaper, and exact. The crossing depends on size: we found it between 40% and 50% with 2,500 rows, and between 20% and 30% with 10,000. That is why good databases estimate how many rows match and then choose.
+There is no winner for every condition. Down to about a quarter of the rows, walking the graph is cheaper. Below that, measuring every match is cheaper, and exact. The crossing depends on size: we found it above 40% with 2,500 rows, and at about 26% with 10,000. That is why good databases estimate how many rows match and then choose.
 
 ### Documents change
 
@@ -189,7 +189,7 @@ Three ways to name a row, and what each one does with the old ones.
 
 ### With a real database
 
-PostgreSQL does all this with the pgvector extension. A row has its text, its owner and its vector, and the condition is a plain `WHERE`:
+PostgreSQL does all this with the pgvector extension. A row has its text, its owner and its vector, and the condition is a plain `WHERE`. `<=>` is the cosine distance, so `ORDER BY … LIMIT 10` asks for the 10 nearest:
 
 <CodeFromRepo file="lessons/m07_rag/l08_vector_database_in_use/with_postgres.py" region="sql" />
 
@@ -227,7 +227,7 @@ A name made from the text does not change when only the owner or the date does. 
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 90" alt="Two rows with the same text and vector and a different owner">
-    <path class="ink-3" d="M30 16h90v24h-90zM30 50h90v24h-90z" /><path class="t-token s-token" d="M126 16h70v24h-70z" /><path class="t-grad s-grad" d="M126 50h70v24h-70z" /><path class="t-vector s-vector" d="M202 16h88v24h-88zM202 50h88v24h-88z" /><text x="75" y="33" text-anchor="middle">same text</text><text x="75" y="67" text-anchor="middle">same text</text><text x="161" y="33" text-anchor="middle">sales</text><text x="161" y="67" text-anchor="middle">legal</text>
+    <path class="ink-3" d="M30 16h90v24h-90zM30 50h90v24h-90z" /><path class="t-token s-token" d="M126 16h70v24h-70z" /><path class="t-token s-token" stroke-dasharray="4 3" d="M126 50h70v24h-70z" /><path class="t-vector s-vector" d="M202 16h88v24h-88zM202 50h88v24h-88z" /><text x="75" y="33" text-anchor="middle">same text</text><text x="75" y="67" text-anchor="middle">same text</text><text x="161" y="33" text-anchor="middle">sales</text><text x="161" y="67" text-anchor="middle">legal</text>
   </Sketch>
 </Fragment>
 </Tile>
@@ -268,10 +268,10 @@ At 50% every way returns 10 rows. The empty answers appear with your smallest cu
   question="In the first piece, choose 6 rows that match. Which place for the condition gives all 3 rows with the fewest distances?"
   options={['After the search', 'During it', 'Before it']}
   answer={2}
-  explain="6 distances, one per matching row. During the search, the walk measures almost the whole map to collect 6 rows."
+  explain="6 distances, one per matching row. During the search, the walk wants 12 matching rows and there are only 6, so it measures the whole map."
   explanations={[
     'It is cheap, but look at the rows returned: with the starting query there are none.',
-    'It finds them, after more than 300 distances.',
+    'It finds them, but it measures all 300 points.',
     '',
   ]}
 />
@@ -300,7 +300,7 @@ At 50% every way returns 10 rows. The empty answers appear with your smallest cu
 <Fragment slot="hint">You need 10 rows and 0.026 of the candidates survive.</Fragment>
 
   <Fragment slot="solution">
-    The formula gives 10 / 0.026, about 385. On the first 100 queries we got 7.9 rows on average, with recall 0.79, for 4,140 distances. At `ef = 800` it is 9.9 rows for 6,290. Measuring the 262 matching rows gives all 10, exactly, for 262 distances. The formula is an average: some queries sit where few rows match.
+    The formula gives 10 / 0.026, about 385. With `EF = 385` the benchmark returns 7.9 rows on average, with recall 0.78, for 4,197 distances. With 800 it is 9.9 rows for 6,318. Measuring the 262 matching rows gives all 10, exactly, for 262 distances. The formula is an average: some queries sit where few rows match.
   </Fragment>
 </Exercise>
 

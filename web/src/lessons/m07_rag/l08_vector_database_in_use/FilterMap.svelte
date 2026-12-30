@@ -62,6 +62,7 @@
 
   const shown = $derived(run ? Math.ceil(tl.progress * run.measured.length - 1e-9) : 0);
   const measured = $derived(new Set(run?.measured.slice(0, shown)));
+  const repeated = $derived(run ? run.measured.length - new Set(run.measured).size : 0);
   const latest = $derived(tl.atEnd ? -1 : (run?.measured[shown - 1] ?? -1));
 
   const width = $derived(Math.max(200, frame.width));
@@ -118,6 +119,7 @@
             { label: 'does not match', kind: 'neutral' },
             { label: 'measured', kind: 'vector' },
             { label: 'returned', kind: 'prob' },
+            { label: 'missed', kind: 'grad', mark: 'dash' },
           ]}
         />
         <div class="map" use:frame.observe>
@@ -182,7 +184,13 @@
               (row) => matches[row],
             ).length} of them match.
           {:else if way === 'inside'}
-            The search went on until it had {Math.min(map.ef, size)} rows that match.
+            {#if size < map.ef}
+              Only {size} rows match and it wants {map.ef}, so it never stops early: it measures the
+              whole map.
+            {:else}
+              The search went on until it had the {map.ef} nearest rows that match.
+            {/if}
+            {#if repeated}{repeated} were measured twice, on two layers of the graph.{/if}
           {:else}
             No graph: the distance to each of the {size} matching rows.
           {/if}
@@ -193,9 +201,17 @@
 
   {#snippet readout()}
     {#if run && map}
-      <Readout label="rows returned" value={`${run.found.length} of ${map.k}`} kind="prob" />
-      <Readout label="of the true 3" value={`${right} of ${truth.length}`} kind="prob" />
-      <Readout label="distances" value={String(run.measured.length)} kind="vector" />
+      <Readout
+        label="rows returned"
+        value={tl.atEnd ? `${run.found.length} of ${map.k}` : '–'}
+        kind="prob"
+      />
+      <Readout
+        label="of the true 3"
+        value={tl.atEnd ? `${right} of ${truth.length}` : '–'}
+        kind="prob"
+      />
+      <Readout label="distances" value={String(shown)} kind="vector" />
     {/if}
     <Goal
       id="filter-map-empty"

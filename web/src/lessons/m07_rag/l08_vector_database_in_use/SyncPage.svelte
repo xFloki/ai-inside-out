@@ -46,11 +46,15 @@
   );
   const place = (id: string) => (run?.found.findIndex((hit) => hit.id === id) ?? -1) + 1;
 
-  /** The few words that tell a row apart: the dinner time if it has one, else its beginning. */
+  /** The few words that tell a row apart: the dinner time if it has one, else its beginning. CSS cuts what does not fit. */
   function excerpt(text: string): [string, string, string] {
     const time = text.match(/dinner is at \d\d:\d\d/);
-    if (!time || time.index === undefined) return [`${text.slice(0, 62)}…`, '', ''];
-    return [`${text.slice(0, 20)}… `, time[0], ' …'];
+    if (!time || time.index === undefined) return [text, '', ''];
+    return [
+      `${text.split(' ').slice(0, 2).join(' ')} … `,
+      time[0],
+      text.slice(time.index + time[0].length),
+    ];
   }
 
   function reset() {
@@ -182,6 +186,9 @@
     font-family: var(--font-body);
     font-size: var(--fs-0);
     color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .state,
   .hit {

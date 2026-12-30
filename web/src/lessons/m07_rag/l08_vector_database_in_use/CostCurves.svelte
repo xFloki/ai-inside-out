@@ -72,7 +72,7 @@
   grid={false}
   width="text"
   prompt={view === 'filters'
-    ? 'Find where “before it” starts to need fewer distances than “during it”.'
+    ? 'Switch to Distances, then find where “before it” starts to need fewer distances than “during it”.'
     : 'Two of the three keep their recall. Switch to Distances to see what each one pays.'}
   source={`${SOURCE_DIR}/benchmark.py`}
   onreset={() => (count = 'recall')}
@@ -88,7 +88,7 @@
       xLabel={view === 'filters' ? '% of rows that match' : '% of rows deleted'}
       yLabel={count === 'recall' ? 'recall@10' : 'distances per query'}
       logX={view === 'filters'}
-      yDomain={count === 'recall' ? [0, 1] : [0, view === 'filters' ? 10_000 : 5_000]}
+      yDomain={count === 'recall' ? [0, 1] : [0, view === 'filters' ? 12_000 : 5_000]}
       xFormat={(v) => `${Number(v.toFixed(1))}%`}
       yFormat={(v) => (count === 'recall' ? fmt(v, 2) : fmtCount(v))}
       showPoints
