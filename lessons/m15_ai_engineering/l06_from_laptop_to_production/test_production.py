@@ -76,6 +76,7 @@ def test_each_gate_stops_what_the_page_says():
         "new prompt file": "container",
         "explain first": "answers",
         "shorter prompt": None,
+        "smaller model": "answers",
     }
 
 

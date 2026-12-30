@@ -24,6 +24,7 @@
     { value: 'person', label: 'Sent to a person' },
     { value: 'truth', label: 'Wrong answers' },
   ];
+  const MARKS = { errors: 'no reply', person: 'sent to a person', truth: 'not right', speed: '' };
   const START = { signal: 'errors' as Signal, window: 20, limit: 20, at: 138 };
   const W = 720;
   const H = 150;
@@ -66,13 +67,17 @@
     const count = (list: Note[]) => list.filter(isBad).length;
     if (signal === 'speed') {
       const ms = [first, second].map((list) => Math.round(median(list.map((n) => n.ms))));
-      return `The typical reply took ${ms[0]} ms with the first model and ${ms[1]} ms with the second. This dashboard shows good news.`;
+      return `The typical reply took ${ms[0]} ms with the first model and ${ms[1]} ms with the second. Good news, unless somebody asks why it changed.`;
     }
     if (signal === 'errors') return 'Every request came back with status 200. Nothing to see.';
+    const early =
+      alarm && alarm <= swap
+        ? ` The alarm rings at ${alarm}, before the swap: the first model makes mistakes too.`
+        : '';
     const pair = `${count(first)} of the first ${first.length} and ${count(second)} of the last ${second.length}`;
     return signal === 'person'
       ? `The check in the service sent ${pair} to a person.`
-      : `${pair} were wrong or went to a person for nothing. We can count this because we wrote the messages. A live service cannot.`;
+      : `${pair} were wrong or went to a person for nothing. We can count this because we wrote the messages. A live service cannot.${early}`;
   });
   const picked = $derived(notes[at - 1] ?? null);
   /** Wrong answers that reached a queue between the swap and the alarm. */
@@ -90,7 +95,7 @@
   grid={false}
   onreset={() => ({ signal, window, limit, at } = START)}
 >
-  <div class="day">
+  <div class="day" class:is-truth={signal === 'truth'}>
     <div class="axis" aria-hidden="true">
       <span>first model</span><span>smaller model</span>
     </div>
@@ -130,6 +135,11 @@
       {/each}
     </svg>
     <div class="pointer" aria-hidden="true"><i style="left: {((at - 0.5) / 240) * 100}%"></i></div>
+    {#if signal !== 'speed'}
+      <p class="key">
+        line: share of the last {window} · tall marks: {MARKS[signal]}
+      </p>
+    {/if}
     <p class="says" aria-live="polite">{says}</p>
 
     {#if picked}
@@ -153,8 +163,8 @@
   {#snippet readout()}
     <Readout label="alarm at message" value={alarm ? String(alarm) : 'never'} large />
     <Readout
-      label="wrong answers sent out before it rang"
-      value={alarm && alarm <= swap ? '–' : String(slipped)}
+      label="wrong answers between swap and alarm"
+      value={alarm && alarm <= swap ? 'too early' : String(slipped)}
       kind="grad"
       large
     />
@@ -193,6 +203,7 @@
 
 <style>
   .day {
+    --mark: var(--c-tool);
     display: grid;
     gap: var(--sp-2);
     font-family: var(--font-mono);
@@ -227,8 +238,15 @@
     stroke-width: 1;
     stroke-dasharray: 3 4;
   }
+  .is-truth {
+    --mark: var(--c-grad);
+  }
+  .key {
+    margin: 0;
+    font-size: var(--fs-00);
+  }
   .share {
-    stroke: var(--c-grad);
+    stroke: var(--mark);
     stroke-width: 2.5;
   }
   .limit {
@@ -247,6 +265,7 @@
     font-size: var(--fs-00);
     line-height: 1.2;
     white-space: nowrap;
+    background: var(--surface);
   }
   .top {
     top: 0.25rem;
@@ -268,7 +287,7 @@
     fill: color-mix(in oklab, var(--text-3) 55%, var(--surface));
   }
   .bad {
-    fill: var(--c-grad);
+    fill: var(--mark);
   }
   .pointer {
     position: relative;

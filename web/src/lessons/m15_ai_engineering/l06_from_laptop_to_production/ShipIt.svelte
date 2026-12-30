@@ -24,6 +24,8 @@
     live: { title: 'Live', note: 'after the release' },
   };
 
+  const SAYS = { passed: 'passes', failed: 'fails', warned: 'worse', skipped: 'does not run' };
+
   let gates = $state<Gates | null>(null);
   let live = $state<Live | null>(null);
   let chosen = $state('new prompt file');
@@ -38,15 +40,32 @@
 
   interface Stop {
     gate: Gate;
-    state: 'passed' | 'failed' | 'warned';
+    state: 'passed' | 'failed' | 'warned' | 'skipped';
     seconds: number | null;
     says: string;
   }
 
   const stops = $derived.by((): Stop[] => {
     if (!gates || !live) return [];
-    // The smaller model changes nothing in the repository, so its gates are those of no change.
-    const results = gates.changes[chosen === SMALLER ? 'no change' : chosen];
+    const results = gates.changes[chosen];
+    if (chosen === SMALLER) {
+      // Nothing was pushed, so no gate ran. changes.py ran them by hand afterwards.
+      const nothing = { state: 'skipped' as const, seconds: null, says: 'nothing was pushed' };
+      const after = live.notes.slice(swapAfter(live.notes));
+      const people = after.filter((note) => note.problem !== null).length;
+      const byHand = results.answers!.says;
+      return [
+        { gate: 'tests', ...nothing },
+        { gate: 'container', ...nothing },
+        { gate: 'answers', ...nothing, says: `nothing was pushed. By hand, later: ${byHand}` },
+        {
+          gate: 'live',
+          state: 'warned',
+          seconds: null,
+          says: `${people} of ${after.length} messages went to a person. Before: none`,
+        },
+      ];
+    }
     const list: Stop[] = [];
     for (const gate of GATES) {
       const result = results[gate];
@@ -55,14 +74,7 @@
       list.push({ gate, state, seconds: result.seconds, says: result.says });
       if (!result.passed) return list;
     }
-    if (chosen === SMALLER) {
-      const after = live.notes.slice(swapAfter(live.notes));
-      const people = after.filter((note) => note.problem !== null).length;
-      const says = `${people} of ${after.length} messages went to a person. Before: none`;
-      list.push({ gate: 'live', state: 'warned', seconds: null, says });
-    } else {
-      list.push({ gate: 'live', state: 'passed', seconds: null, says: 'released' });
-    }
+    list.push({ gate: 'live', state: 'passed', seconds: null, says: 'released' });
     return list;
   });
   const seen = $derived(stops.slice(0, done));
@@ -89,7 +101,7 @@
   id="ship-it"
   title="How far does this change get?"
   data="real"
-  prompt="Press “Next gate” until the change stops. Then try the others: which one do all three gates let through by mistake?"
+  prompt="Press “Next gate” until the change stops. Then try the others: which one goes live without meeting a gate?"
   source="lessons/m15_ai_engineering/l06_from_laptop_to_production/changes.py"
   grid={false}
   onreset={() => pick('new prompt file')}
@@ -114,6 +126,13 @@
       {/each}
     </div>
 
+    <div class="go">
+      <Button onclick={() => (done += 1)} disabled={finished || !stops.length}>Next gate</Button>
+      <Button variant="quiet" onclick={() => (done = 0)} disabled={done === 0}>
+        Back to the laptop
+      </Button>
+    </div>
+
     <ol class="track" aria-live="polite">
       {#each GATES as gate, i (gate)}
         {@const stop = seen[i]}
@@ -126,7 +145,7 @@
           <span class="says">
             {#if stop}
               <em>
-                {stop.state === 'passed' ? 'passes' : stop.state === 'failed' ? 'fails' : 'worse'}
+                {SAYS[stop.state]}
                 {#if stop.seconds !== null}· {stop.seconds.toFixed(1)} s{/if}
               </em>
               {stop.says.replaceAll(/E\s{3,}/g, '')}
@@ -142,13 +161,6 @@
   {#snippet readout()}
     <Readout label="the change is" value={verdict} large />
     <Readout label="time so far" value={`${seconds.toFixed(1)} s`} large />
-  {/snippet}
-
-  {#snippet controls()}
-    <Button onclick={() => (done += 1)} disabled={finished || !stops.length}>Next gate</Button>
-    <Button variant="quiet" onclick={() => (done = 0)} disabled={done === 0}>
-      Back to the laptop
-    </Button>
   {/snippet}
 </Piece>
 
@@ -216,6 +228,11 @@
     color: var(--text);
   }
 
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
   .track {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -229,7 +246,7 @@
     display: grid;
     grid-template-rows: auto 1fr;
     gap: var(--sp-3);
-    min-height: 11.5rem;
+    min-height: 10rem;
     margin: 0;
     padding: var(--sp-3);
     border: 1px solid var(--line);
@@ -304,7 +321,7 @@
     .track li {
       grid-template-columns: 8.2rem minmax(0, 1fr);
       grid-template-rows: auto;
-      min-height: 4.4rem;
+      min-height: 5.6rem;
       padding: var(--sp-2) var(--sp-3);
     }
     .head {

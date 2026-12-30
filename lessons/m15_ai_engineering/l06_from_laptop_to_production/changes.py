@@ -6,13 +6,15 @@
 Needs Docker and a model server. For each change, it copies the lesson to a new folder, makes
 the edit there and runs the same commands as the pipeline until one fails. What they printed
 is saved in ``recorded/gates.json``, which is what the page shows.
+
+With a name at the end, it runs the gates on the app as it is and saves them under that name.
+This is how "smaller model" was recorded, with the other model at MODEL_URL.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -128,28 +130,37 @@ def copy_of_the_repo(folder: Path) -> None:
     (folder / parent).write_text((repo_root() / parent).read_text(encoding="utf-8"))
 
 
-def main() -> None:
+def through_the_gates(edit: Callable[[Path], None]) -> dict:
+    """Run the gates in order on an edited copy, up to the first one that fails."""
     results = {}
-    for name, edit in {"no change": lambda folder: None, **CHANGES}.items():
-        results[name] = {}
-        with tempfile.TemporaryDirectory() as folder:
-            copy = Path(folder)
-            copy_of_the_repo(copy)
-            edit(copy / LESSON)
-            for gate, check in GATES.items():
-                start = time.perf_counter()
-                passed, output = check(copy)
-                seconds = round(time.perf_counter() - start, 1)
-                output = re.sub(r"\x1b\[[0-9;]*m", "", output).replace(str(copy), "")
-                results[name][gate] = {"passed": passed, "seconds": seconds, "output": output}
-                print(name, gate, passed, seconds, output[-300:], flush=True)
-                if not passed:
-                    break
-    subprocess.run(["docker", "rm", "-f", "desk"], check=False, capture_output=True)
-    RECORDED.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder)
+        copy_of_the_repo(copy)
+        edit(copy / LESSON)
+        for gate, check in GATES.items():
+            start = time.perf_counter()
+            passed, output = check(copy)
+            results[gate] = {
+                "passed": passed,
+                "seconds": round(time.perf_counter() - start, 1),
+                "output": output.replace(str(copy), ""),
+            }
+            print(f"  {gate}: {output.strip().splitlines()[-1]}", flush=True)
+            if not passed:
+                break
+    return results
+
+
+def main(only: str | None = None) -> None:
     path = RECORDED / "gates.json"
+    results = json.loads(path.read_text(encoding="utf-8")) if only else {}
+    runs = {only: None} if only else {"no change": None, **CHANGES}
+    for name, edit in runs.items():
+        print(name)
+        results[name] = through_the_gates(edit or (lambda folder: None))
+    subprocess.run(["docker", "rm", "-f", "desk"], check=False, capture_output=True)
     path.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

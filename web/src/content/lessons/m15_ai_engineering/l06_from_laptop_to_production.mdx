@@ -1,6 +1,6 @@
 ---
 title: From laptop to production
-summary: 'Tests without a model, a container, a pipeline and live notes: four changes and what stopped each one.'
+summary: 'Tests without a model, a container, a pipeline and live notes: five changes, and how far each one got.'
 module: m15_ai_engineering
 order: 6
 block: B14
@@ -42,16 +42,16 @@ These runs are real: we made each edit, ran the gates and kept what they printed
 ## The idea in one sentence
 
 <KeyIdea>
-  Put the cheap checks first, ship the <span class="k-tool">same container</span> that you tested, and keep <span class="k-prob">notes on every request</span>, because some mistakes only exist in production.
+  Put the cheap checks first, ship the <span class="k-tool">same container</span> that you tested, and keep notes on every request, because some mistakes only exist in production.
 
   <Fragment slot="visual">
     <Pipeline
       label="From an edit to real users"
       steps={[
-        { label: 'Tests', note: 'one second, no model', kind: 'prob' },
+        { label: 'Tests', note: 'one second, no model' },
         { label: 'Container', note: 'build it, start it', kind: 'tool' },
-        { label: '32 messages', note: 'the real model', kind: 'token' },
-        { label: 'Live', note: 'a note per request', kind: 'prob' },
+        { label: '32 messages', note: 'the real model' },
+        { label: 'Live', note: 'a note per request' },
       ]}
       loop="what goes wrong live becomes a new test"
     />
@@ -65,18 +65,18 @@ The service does one thing. A message comes in, a model picks a queue and copies
 
 "Where is order 58231?" becomes `shipping, 58231`. If the model says 91827, the code sees that this number is not in the message, and a person takes over.
 
-Three things can break here, and they break in different places. Your **code** is the same everywhere, so you can test it at your desk. The **machine** changes: a file that is on your laptop may be missing on the server. The **model** is the odd one. It is a service that somebody else can replace, and nothing in your repository changes when they do.
+Three things can break here, and they break in different places. Your **code** is the same everywhere, so you can test it at your desk. The **machine** changes: a file that is on your laptop may be missing on the server. That is why programs travel in a **container**, a package with your code, its files and its Python. The **model** is the odd one. It is a service that somebody else can replace, and nothing in your repository changes when they do.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 190" alt="Your code runs inside a machine and asks a model that lives outside both">
     <rect class="s-tool" x="14" y="24" width="210" height="140" rx="6" />
     <text x="28" y="48">{'the machine'}</text>
-    <rect class="t-prob s-prob" x="44" y="66" width="150" height="72" rx="5" />
+    <rect class="ink-2" x="44" y="66" width="150" height="72" rx="5" />
     <text class="strong" x="119" y="98" text-anchor="middle">{'your code'}</text>
     <text x="119" y="118" text-anchor="middle">{'+ the prompt'}</text>
-    <path class="ink-2" data-draw="stroke" pathLength="1" d="M194 92H286M286 114H194" />
-    <path class="fill-ink" d="M286 87 296 92 286 97ZM204 109 194 114 204 119Z" />
-    <rect class="t-token s-token" x="298" y="66" width="88" height="72" rx="5" />
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M194 92H280M280 114H204" />
+    <path class="fill-ink" d="M280 87 290 92 280 97ZM204 109 194 114 204 119Z" />
+    <rect class="ink-2" x="292" y="66" width="100" height="72" rx="5" />
     <text class="strong" x="342" y="98" text-anchor="middle">{'a model'}</text>
     <text x="342" y="118" text-anchor="middle">{'not yours'}</text>
   </Sketch>
@@ -126,7 +126,7 @@ All nine tests of the app take about a second, so you can run them after every e
 </Fragment>
 </WalkStep>
 <WalkStep title="Pack the machine along with the code">
-A **container** holds your program with the files and the Python it needs. The recipe is a `Dockerfile`, and the result is an **image**: 43 MB here to download. It runs the same way on your laptop, in the pipeline and on the server.
+The recipe of a container is a `Dockerfile`, and the result is an **image**: 43 MB here to download. It runs the same way on your laptop, in the pipeline and on the server.
 
 The third line is where "Prompt in a new file" fails. The image has what you copy, and nothing else from your laptop. The address and the key of the model are not in it. They come from outside, when it starts.
 
@@ -153,9 +153,9 @@ Now the slow gate: 32 messages with known answers go to the running container. T
 </WalkStep>
 </Walkthrough>
 
-### The mistake that no gate can see
+### The change that meets no gate
 
-One change in the piece got past all three gates. Somebody replaced the model by a smaller one at the same address. The repository did not change, so no pipeline ran. We sent 240 messages to the running container and swapped the model after the first 120:
+In the last change of the piece, somebody replaces the model by a smaller one at the same address. Nothing in the repository changes, so no gate runs. We sent 240 messages to the running container and swapped the model after the first 120:
 
 <LiveDay client:visible />
 
@@ -163,7 +163,9 @@ Look at the first two signals. There was no error, and replies came twice as fas
 
 The check inside the service did notice. It had sent nobody to a person before the swap, and sent 29 of 120 after it. In 12 of those 29, the small model gave order 91827, which it had copied from the example in our prompt. In the other 17 it wrote the word "null" in quotes, where the program expects an empty value.
 
-The last signal is the uncomfortable one. Thirty more answers were wrong and passed the check, such as a gift card that went to `technical`. Nobody would have known. That is why you also read a sample by hand, as in <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" />.
+The last signal is the uncomfortable one. After the swap, 30 answers were wrong and passed the check, such as a gift card that went to `technical`. Before it there were 14: the first model makes mistakes too. Nobody would have known about any of them. That is why you also read a sample by hand, as in <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" />.
+
+The gate was not blind here. It was asleep. We ran the 32 messages by hand after the swap, and 15 came back right where 28 are needed. So run them every night too, even if nobody touched the code. And ask your provider for a model name with a date in it, which should not change under you.
 
 ## Code
 

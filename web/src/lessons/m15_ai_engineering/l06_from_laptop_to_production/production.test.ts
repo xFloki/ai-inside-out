@@ -52,10 +52,10 @@ describe('what the page says about the day', () => {
     expect(after.filter((n) => !n.right && n.problem === null)).toHaveLength(30);
   });
 
-  it('every change that fails stops at a different gate', () => {
+  it('the changes that fail stop where the page says', () => {
     const stops = Object.values(gates.changes).map(
       (results) => Object.entries(results).find(([, result]) => !result.passed)?.[0],
     );
-    expect(stops.filter(Boolean)).toEqual(['tests', 'container', 'answers']);
+    expect(stops.filter(Boolean)).toEqual(['tests', 'container', 'answers', 'answers']);
   });
 });
