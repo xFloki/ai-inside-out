@@ -1,5 +1,5 @@
 /**
- * The whole course, in learning order: 16 modules, 83 lessons.
+ * The whole course, in learning order.
  *
  * This manifest is the single source for the course map, module pages and
  * "planned" placeholders. A lesson becomes available when its MDX exists in
@@ -23,6 +23,8 @@ export interface LessonSpec {
   star: 0 | 1 | 2;
   /** The block (thread) that owns the lesson. */
   block: string;
+  /** Nice to know: no other lesson needs it, and every page that lists it says so. */
+  optional: boolean;
 }
 
 export interface ModuleSpec {
@@ -33,6 +35,12 @@ export interface ModuleSpec {
   tagline: string;
   lessons: LessonSpec[];
 }
+
+/**
+ * Lessons that are nice to know. The same ones have `"optional": true` in curriculum.json (the
+ * lesson doctor compares them).
+ */
+const OPTIONAL = new Set<string>([]);
 
 type Row = [
   slug: string,
@@ -53,6 +61,7 @@ function mod(id: string, title: string, tagline: string, rows: Row[]): ModuleSpe
       id: `${id}/${slug}`,
       title: lessonTitle,
       block,
+      optional: OPTIONAL.has(`${id}/${slug}`),
       star,
       understand,
       code,

@@ -98,7 +98,7 @@ const sections = loadCurriculum().modules.map((module) => {
   const rows = lessons
     .filter((l) => l.module.id === module.id)
     .map((l) => {
-      const title = `${l.star ? '★ ' : ''}${l.title}`;
+      const title = `${l.star ? '★ ' : ''}${l.title}${l.optional ? ' (optional)' : ''}`;
       const page = l.built
         ? `[open](${SITE_URL}${lessonUrlPath(l.id)})`
         : l.status

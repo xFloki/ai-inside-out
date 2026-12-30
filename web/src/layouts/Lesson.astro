@@ -18,6 +18,7 @@ interface Props {
 
 const { entry, headings } = Astro.props;
 const { data } = entry;
+const optional = findLesson(entry.id)?.optional ?? false;
 const mod = findModule(data.module);
 const number = lessonNumber(entry.id);
 const total = mod?.lessons.length ?? 0;
@@ -116,6 +117,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
         <div class="head-text">
           <p class="summary">{data.summary}</p>
           <ul class="meta" data-pagefind-ignore>
+            {optional && <li>optional, nice to know</li>}
             <li>{levelLabel}</li>
             <li>
               about {timeLabel(data.minutes ?? time.play)}, or {timeLabel(time.full)} with code and
@@ -168,7 +170,7 @@ const updated = data.updated.toLocaleDateString('en-GB', {
         )}
         {next ? (
           <a class="np next" href={next.href}>
-            <span class="np-label">Next</span>
+            <span class="np-label">{next.spec.optional ? 'Next, optional' : 'Next'}</span>
             <span class="np-title">{next.spec.title}</span>
             {next.entry && <span class="np-summary">{next.entry.data.summary}</span>}
           </a>

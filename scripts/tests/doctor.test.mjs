@@ -343,6 +343,21 @@ test('word-count: code, math and tags do not count', () => {
     }),
   });
 });
+const optional = (words) => `<Optional title="More">\n${prose(words)}\n</Optional>\n`;
+test('word-count: an <Optional> section does not count', () =>
+  expectClean({ [PAGE]: page({ words: 1750, extra: optional(280) }) }));
+test('optional: a section that is too long', () =>
+  expectError('optional', { [PAGE]: page({ extra: optional(320) }) }));
+test('optional: too many sections', () =>
+  expectError('optional', { [PAGE]: page({ extra: optional(20).repeat(3) }) }));
+test('curriculum-sync: optional in only one of the two maps', () =>
+  expectError(
+    'curriculum-sync',
+    {
+      'web/src/data/curriculum.ts': `const OPTIONAL = new Set<string>(['${OTHER}']);\nmod('m01_basics', 'Basics', '', [\n['${ID.split('/')[1]}', 'First lesson', 'B01'],\n['${OTHER.split('/')[1]}', 'Second lesson', 'B02'],\n]);\n`,
+    },
+    { mentions: /optional in only one/ },
+  ));
 test('lesson-links: unknown lesson id in the text', () =>
   expectError('lesson-links', { [PAGE]: page({ extra: 'See m07_rag/l09_nope for more.' }) }));
 test('base-path: hard-coded link in the page', () =>

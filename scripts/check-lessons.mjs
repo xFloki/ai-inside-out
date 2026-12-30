@@ -33,6 +33,9 @@ const MAX_MEDIA_FILE = 8 * MB;
 const MAX_MEDIA_LESSON = 24 * MB;
 const WORDS_MIN = 900;
 const WORDS_MAX = 1800;
+/** <Optional> sections are counted apart from the page. */
+const OPTIONAL_MAX = 2;
+const OPTIONAL_WORDS_MAX = 300;
 const SUMMARY_MAX = 220;
 const TRUNK = 'origin/claude/project-thread-dj56k0';
 
@@ -175,6 +178,7 @@ const RULES = {
   'hands-on': 'a finished page has a hands-on exercise and questions for the module test',
   'code-from-repo': 'every CodeFromRepo points at an existing file and region',
   'word-count': `a finished page has ${WORDS_MIN} to ${WORDS_MAX} words of prose`,
+  optional: `at most ${OPTIONAL_MAX} <Optional> sections a page, of ${OPTIONAL_WORDS_MAX} words each`,
   'lesson-links': 'lesson ids mentioned on a page exist, and links go to pages that are built',
   'page-python': 'a finished page has its Python folder, tests and README',
   'raw-color': 'lesson components use design tokens, never raw color values',
@@ -545,6 +549,24 @@ function checkCurriculumSync() {
       'If the format of curriculum.ts changed, update checkCurriculumSync() in scripts/check-lessons.mjs.',
     );
     return;
+  }
+  const optionalIds = new Set(
+    [
+      ...(/const OPTIONAL = new Set<string>\(\[([\s\S]*?)\]\)/.exec(text)?.[1] ?? '').matchAll(
+        /'([^']+)'/g,
+      ),
+    ].map((match) => match[1]),
+  );
+  for (const id of new Set([...optionalIds, ...lessonsById.keys()])) {
+    if (optionalIds.has(id) !== Boolean(lessonsById.get(id)?.optional))
+      error(
+        'curriculum-sync',
+        null,
+        file,
+        null,
+        `${id} is optional in only one of curriculum.json and curriculum.ts.`,
+        'An optional lesson has "optional": true in curriculum.json and its id in OPTIONAL in curriculum.ts.',
+      );
   }
   for (const [id, lesson] of lessonsById) {
     const other = seen.get(id);
@@ -1337,7 +1359,18 @@ function checkPage(id, lesson) {
   checkProse(id, file, prose, bodyLine);
 
   // --- word count
-  const words = countWords(body);
+  const extras = body.match(/<Optional\b[\s\S]*?<\/Optional>/g) ?? [];
+  const words = countWords(extras.reduce((text, extra) => text.replace(extra, ''), body));
+  const longest = Math.max(0, ...extras.map(countWords));
+  if (extras.length > OPTIONAL_MAX || longest > OPTIONAL_WORDS_MAX)
+    error(
+      'optional',
+      id,
+      file,
+      null,
+      `The page has ${extras.length} <Optional> section(s), the longest of about ${longest} words.`,
+      `At most ${OPTIONAL_MAX} a page and ${OPTIONAL_WORDS_MAX} words each. A bigger topic is an optional lesson.`,
+    );
   if (words < WORDS_MIN || words > WORDS_MAX) {
     const message = `The page has about ${words} words of prose; the range is ${WORDS_MIN} to ${WORDS_MAX}.`;
     if (finished)
