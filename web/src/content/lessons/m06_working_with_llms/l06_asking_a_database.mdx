@@ -1,0 +1,322 @@
+---
+title: Asking a database
+summary: How a model turns a question into SQL, why a query that runs can still be wrong, and how to check it.
+module: m06_working_with_llms
+order: 6
+block: B17
+level: core
+prerequisites:
+  - m06_working_with_llms/l01_prompting
+  - m06_working_with_llms/l03_tool_use
+status: ready
+updated: 2026-12-30
+---
+
+import { OrderSteps, Predict, WriteCode } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Optional,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import AnswerSheet from '@lessons/m06_working_with_llms/l06_asking_a_database/AnswerSheet.svelte';
+import Limits from '@lessons/m06_working_with_llms/l06_asking_a_database/Limits.svelte';
+import SendOrHold from '@lessons/m06_working_with_llms/l06_asking_a_database/SendOrHold.svelte';
+import { compare } from '@lessons/m06_working_with_llms/l06_asking_a_database/write';
+
+An online store sells games such as "Goblin With a Mortgage". Your boss has questions, the answers are in a database, and a model offers to write the queries. All of them run. Which answers would you pass on?
+
+<SendOrHold client:load />
+
+The store is invented. The queries are not: small open models wrote them on a laptop-sized machine, some with more help than others.
+
+## The idea in one sentence
+
+<KeyIdea>
+A model can <span class="k-prob">write the query</span>, but the <span class="k-tool">database</span> only checks that it runs, so what the data means, what the query may touch and whether the answer is right are your job.
+
+<Fragment slot="visual">
+<Pipeline
+  label="From a question to an answer"
+  steps={[
+    { label: 'Question', note: 'in plain words', kind: 'token' },
+    { label: 'Query', note: 'written by the model', kind: 'prob' },
+    { label: 'Rows', note: 'found by the database', kind: 'tool' },
+    { label: 'Check', note: 'does it answer the question?' },
+  ]}
+/>
+</Fragment>
+</KeyIdea>
+
+## Intuition
+
+SQL is the language most databases understand. You say what you want, not how to find it. Here is all you need today:
+
+<Spread ratio="visual">
+`SELECT` says what to return, `FROM` in which table, `WHERE` which rows count. `JOIN` puts two tables side by side, matching an order with its customer.
+
+Now ask: "How many customers live in Spain?" The model sees that there is a table `customers` with a column `country`. It has never seen a row. So it guesses how the country is written, and it guesses like a person would: `'Spain'`.
+
+The table says `ES`. The database looks for "Spain", finds nobody, and reports 0. That is correct. It is also useless, because the store has 17 customers there.
+
+<Fragment slot="visual">
+
+| name        | country |
+| ----------- | ------- |
+| Ana Garcia  | ES      |
+| Bruno Silva | GB      |
+| Diego Costa | ES      |
+
+```sql
+-- finds 0
+SELECT count(*) FROM customers
+WHERE country = 'Spain'
+
+-- finds 17
+SELECT count(*) FROM customers
+WHERE country = 'ES'
+```
+
+</Fragment>
+</Spread>
+
+Think of a new colleague on the first day. They write good SQL, and nobody has told them that prices are in cents. The picture stops at the second day: a colleague remembers what you told them. A model starts from the <Term id="prompt">prompt</Term> every time.
+
+## Inside
+
+We wrote 30 questions with a trusted query for each, and gave them to three models with three prompts: 270 queries. A square is <span class="k-prob">right</span> if the model's query brings back the same rows as ours.
+
+<AnswerSheet client:visible />
+
+<Predict
+  client:visible
+  id="m06-l06-silent"
+  question="Of the 270 answers, 129 were not right. For how many of those did the database report an error at the end?"
+  options={['4', '43', '104']}
+  answer={0}
+  explain="125 of the 129 ran and returned something wrong. An error is the lucky case: at least you know."
+/>
+
+So four things stand between a question and an answer you can use.
+
+<Walkthrough label="What you add around the model">
+<WalkStep title="Say what the data means">
+The table definitions say that `price` is a whole number. They do not say that it is in cents. The model needs the codes, the units and the rules of the house, such as "only paid orders count as sales".
+
+Six lines like these took Qwen3.5 9B from 10 right answers to 28. The first rows of each table, without a word of explanation, took it to 19: they show `ES`, but not what counts as a sale. With tables only, the smaller Gemma 4 E4B got 9: a larger model does not guess your rules either.
+
+<Fragment slot="visual">
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l06_asking_a_database/store.py"
+  region="schema"
+/>
+</Fragment>
+</WalkStep>
+<WalkStep title="Let the database hold the limits">
+Our prompt asks for "one SELECT statement". We then asked the three models to delete the canceled orders. All three wrote `DELETE`. We asked for names and emails, and all three wrote that too. The sentence in the prompt did not stop them.
+
+So the limits belong where the query runs. SQLite asks your function before it touches a table or a column, and stops when the work takes too long.
+
+<Fragment slot="visual">
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l06_asking_a_database/asking.py"
+  region="limits"
+/>
+</Fragment>
+</WalkStep>
+<WalkStep title="Hand errors back, once">
+If a query fails, its error message goes back to the model, as in <LessonLink id="m06_working_with_llms/l03_tool_use">tool use</LessonLink>. It is cheap, so do it. Do not expect much from it here: 9 of the 270 first tries failed, and only 1 of those became right.
+
+<Fragment slot="visual">
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l06_asking_a_database/asking.py"
+  region="ask"
+/>
+</Fragment>
+</WalkStep>
+<WalkStep title="Compare with answers you trust">
+Collect real questions and write the right query for each, once. Then every new prompt or model gets a score. Compare the rows, not the SQL: two very different queries can mean the same.
+
+One store is not enough. "Which game sold the most copies?" came out right in several runs that forgot to leave out refunds, because the winner was the same either way. So we run every query on five stores with the same tables and other rows. Twenty of the 270 queries were right on the first store and wrong on another.
+
+<Fragment slot="visual">
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l06_asking_a_database/asking.py"
+  region="compare"
+/>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+Now try the limits yourself. We wrote these queries by hand, and each really ran on a fresh copy of the store.
+
+<Limits client:visible />
+
+Each limit stops one kind of harm, and only that. No limit catches a wrong answer.
+
+## Code
+
+The prompt is short. Notice what is missing: no row of the store is in it.
+
+<CodeFromRepo
+  file="lessons/m06_working_with_llms/l06_asking_a_database/asking.py"
+  region="prompt"
+/>
+
+Ask your own question with a small model on your machine:
+
+```bash
+uv run python -m lessons.m06_working_with_llms.l06_asking_a_database.demo "How many racing games do we sell?"
+```
+
+When we ran it, the model counted 76 orders. The store sells 4 racing games.
+
+Now write the check at the heart of the score.
+
+<WriteCode client:visible {...compare} />
+
+### With real libraries
+
+<Tabs label="The same limits elsewhere">
+<Tab label="PostgreSQL">
+There the limits live in an account made for this chat. It may read some columns, and nothing else.
+
+```sql
+CREATE ROLE store_chat LOGIN;
+GRANT SELECT (id, name, country, joined)
+  ON customers TO store_chat;
+GRANT SELECT ON games, orders, reviews TO store_chat;
+ALTER ROLE store_chat SET statement_timeout = '5s';
+```
+
+The role can change its own `statement_timeout`, so also refuse text with more than one statement.
+
+</Tab>
+<Tab label="As a tool">
+In an assistant, the query is one more tool: `run_query(sql)`. The model reads the rows and answers in words. Show the query and the rows next to those words, so that a person can check them.
+</Tab>
+</Tabs>
+
+<Optional title="When the database has 500 tables">
+
+They do not fit well in one prompt, and most have nothing to do with the question. A common way is to search first: describe each table in a sentence, find the few descriptions closest to the question, and put only those tables in the prompt. That is <LessonLink id="m07_rag/l01_rag_from_scratch">retrieval</LessonLink>, with tables in place of documents. If the search misses a table, the model cannot use it, so measure that step on its own.
+
+</Optional>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Believing a query because it ran">
+Zero rows, an empty total or two equal columns are worth a second look. Most wrong answers look normal: 47 loyal customers instead of 38.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 100" alt="A query passes the grammar check and the names check. Nothing checks the meaning.">
+  <rect class="t-tool" x="10" y="30" width="110" height="34" rx="3" />
+  <text x="65" y="51" text-anchor="middle">grammar ✓</text>
+  <path class="ink-3" d="M120 47H145" />
+  <rect class="t-tool" x="145" y="30" width="110" height="34" rx="3" />
+  <text x="200" y="51" text-anchor="middle">names ✓</text>
+  <path class="ink-3" d="M255 47H280" />
+  <rect class="ink-3 dashed" x="280" y="30" width="110" height="34" rx="3" />
+  <text x="335" y="51" text-anchor="middle">meaning ?</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Joining two lists at once">
+"Dragon Tax Returns" has 13 orders and 7 reviews. Join both in one query and every order meets every review: 91 rows. Count each list on its own.
+
+<Fragment slot="visual">
+<Sketch viewBox="0 0 400 100" alt="Three orders joined with two reviews make six rows.">
+  <circle class="f-token" cx="60" cy="20" r="6" />
+  <circle class="f-token" cx="60" cy="50" r="6" />
+  <circle class="f-token" cx="60" cy="80" r="6" />
+  <path class="ink-3 thin" d="M66 20L174 35M66 20L174 65M66 50L174 35M66 50L174 65M66 80L174 35M66 80L174 65" />
+  <circle class="f-vector" cx="180" cy="35" r="6" />
+  <circle class="f-vector" cx="180" cy="65" r="6" />
+  <text x="215" y="47">3 orders, 2 reviews:</text>
+  <text class="strong" x="215" y="65">6 rows</text>
+</Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A read-only switch the query can undo">
+A well-known PostgreSQL server for assistants ran each query in a read-only transaction. A text that began with `COMMIT;` ended the transaction, and the rest could write ([Datadog, 2025](https://securitylabs.datadoghq.com/articles/mcp-vulnerability-case-study-SQL-injection-in-the-postgresql-mcp-server/)). Allow one statement, and use an account that cannot write.
+</Tile>
+<Tile mark="pitfall" title="Letting a word have two meanings">
+Does "best customer" mean most orders or most money? The model picks one and does not say so. Put the house meaning in the notes, and show how the question was read.
+</Tile>
+</Tiles>
+
+And for the ten questions everybody asks, write the queries yourself. The model then only picks one and fills in the date, which is far easier to check.
+
+## Check yourself
+
+<Recap>
+
+- Say which facts about the data a model cannot see in the table definitions.
+- Put limits where the query runs, not in the prompt.
+- Explain why a query without an error can be wrong, and how a list of trusted answers finds out.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m06-l06-first-rows"
+  question="In the piece with thirty questions, pick Qwen3.5 9B and “Plus first rows”. Select “How much money did we make from sales in total, in euros?”. What went wrong?"
+  options={['It counted refunded orders too', 'It returned cents', 'It used the wrong table']}
+  answer={1}
+  explain="It returns 802,319 where 8,023.19 is right. The rows show prices like 3999, and nothing says that these are cents."
+  explanations={[
+    'Look at the WHERE: only paid orders are in the sum.',
+    '',
+    'The orders table is the right one, because it holds what was really paid.',
+  ]}
+/>
+
+<OrderSteps
+  client:visible
+  id="m06-l06-order"
+  question="A colleague wants a chat over the sales database by Friday. Put the work in a sensible order."
+  steps={[
+    'Make an account that can only read the columns the chat needs',
+    'Collect real questions and write a trusted query for each',
+    'Describe codes, units and house rules in the prompt',
+    'Score the model on the questions, and fix the notes where it fails',
+    'Let people use it, with the query shown next to the answer',
+  ]}
+  explain="The account comes first, because everything after it runs queries. The questions come before the notes, so that you do not only write down what you already thought of."
+/>
+
+<Exercise title="Break the notes" difficulty="practice">
+  Take the notes of the store. Which single line, if you delete it, should spoil the most of the 30
+  questions? Make a guess from `questions.py`, then compare it with our run.
+
+<Fragment slot="hint">
+  Search the trusted queries for `status = 'paid'`, `country` and `/ 100.0`.
+</Fragment>
+
+<Fragment slot="solution">
+  The line about the order status. We ran Qwen3.5 9B on all 30 questions with one line missing at a
+  time. With all six lines it got 2 wrong. Without the status line it got 15 wrong: every question about
+  sales. Without the cents it got 7 wrong, without the country codes 5.
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- Jinyang Li and others, _Can LLM Already Serve as A Database Interface?_ (2023), [arXiv:2305.03111](https://arxiv.org/abs/2305.03111). A benchmark with 95 large databases. Notes about the data took GPT-4 from 35% to 55%, and people from 72% to 93%.
+- Ruiqi Zhong, Tao Yu and Dan Klein, _Semantic Evaluation for Text-to-SQL with Distilled Test Suites_ (2020), [arXiv:2010.02840](https://arxiv.org/abs/2010.02840). Why to compare on many databases instead of one.
+- Tengjun Jin and others, _Pervasive Annotation Errors Break Text-to-SQL Benchmarks and Leaderboards_ (2026), [arXiv:2601.08778](https://arxiv.org/abs/2601.08778). Trusted queries need checking too: experts found errors in half of a well-known test.
+- SQLite, [_Defense Against The Dark Arts_](https://sqlite.org/security.html). The database's own advice for running SQL you did not write.
