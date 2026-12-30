@@ -1,0 +1,236 @@
+{
+  "61fbd1b7e1b6a2a1": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"span.product-price\"\n}\n```",
+    "tokens_in": 313,
+    "tokens_out": 34,
+    "seconds": 6.6
+  },
+  "b18f0ae70093bb45": {
+    "reply": "```json\n{\n  \"name\": \"h2#item-name\",\n  \"price\": \"strong#item-price\"\n}\n```",
+    "tokens_in": 310,
+    "tokens_out": 34,
+    "seconds": 6.4
+  },
+  "81e2383948cfa3fe": {
+    "reply": "```json\n{\n  \"name\": \"h1.item-name\",\n  \"price\": \"p.deal b.amount\"\n}\n```",
+    "tokens_in": 330,
+    "tokens_out": 35,
+    "seconds": 6.8
+  },
+  "a0ff9f45df5842a6": {
+    "reply": "```json\n{\n  \"name\": \"h1.name\",\n  \"price\": \"div.box:nth-child(2) span.value\"\n}\n```",
+    "tokens_in": 347,
+    "tokens_out": 40,
+    "seconds": 7.4
+  },
+  "b3f6f6980ffeb4c9": {
+    "reply": "{\"name\": \"div.card:nth-child(1) b.card-name\", \"price\": \"div.card:nth-child(1) i.card-price\"}",
+    "tokens_in": 361,
+    "tokens_out": 41,
+    "seconds": 7.7
+  },
+  "23876bea721e62f4": {
+    "reply": "```json\n{\n  \"name\": \"h1[itemprop='name']\",\n  \"price\": \"meta[itemprop='price']@content\"\n}\n```",
+    "tokens_in": 313,
+    "tokens_out": 40,
+    "seconds": 7.2
+  },
+  "41932bc70ae74edf": {
+    "reply": "```json\n{\n  \"name\": \"h1.pdp-name\",\n  \"price\": \"div.pdp-price span.whole@text\"\n}\n```",
+    "tokens_in": 319,
+    "tokens_out": 41,
+    "seconds": 7.4
+  },
+  "31e75f237f2d9294": {
+    "reply": "```json\n{\n  \"name\": \"h1.pdp-name\",\n  \"price\": \"div.pdp-price span.whole\"\n}\n```",
+    "tokens_in": 387,
+    "tokens_out": 39,
+    "seconds": 7.8
+  },
+  "915458c311f1c52f": {
+    "reply": "```json\n{\n  \"name\": \"h1.offer-name\",\n  \"price\": \"ul li:nth-child(2) span.cost\"\n}\n```",
+    "tokens_in": 338,
+    "tokens_out": 41,
+    "seconds": 7.6
+  },
+  "165a31c0557812a3": {
+    "reply": "```json\n{\n  \"name\": \"tr:nth-child(1) td\",\n  \"price\": \"tr:nth-child(3) td\"\n}\n```",
+    "tokens_in": 327,
+    "tokens_out": 41,
+    "seconds": 8.7
+  },
+  "a87f7bc3f7e22cce": {
+    "reply": "```json\n{\n  \"name\": \"h1\",\n  \"price\": \"button.buy\"\n}\n```",
+    "tokens_in": 318,
+    "tokens_out": 28,
+    "seconds": 6.5
+  },
+  "bb691e3911c3d16a": {
+    "reply": "{\"name\": \"h1\", \"price\": \"body\"}",
+    "tokens_in": 261,
+    "tokens_out": 14,
+    "seconds": 4.4
+  },
+  "38a6a22b7e7c7fd3": {
+    "reply": "```json\n{\n  \"name\": \"h1.t\",\n  \"price\": \"em.p\"\n}\n```",
+    "tokens_in": 326,
+    "tokens_out": 30,
+    "seconds": 6.4
+  },
+  "8b3bd31e9ebedef9": {
+    "reply": "```json\n{\n  \"name\": \"h1.t\",\n  \"price\": \"em.p\"\n}\n```",
+    "tokens_in": 383,
+    "tokens_out": 30,
+    "seconds": 6.7
+  },
+  "e5f0104438eaa001": {
+    "reply": "```json\n{\n  \"name\": \"h1.t\",\n  \"price\": \"em\"\n}\n```",
+    "tokens_in": 440,
+    "tokens_out": 28,
+    "seconds": 7.1
+  },
+  "2c1a60efce525b23": {
+    "reply": "{\"name\": \"h1.x03f3b\", \"price\": \"span.x03f3d\"}",
+    "tokens_in": 329,
+    "tokens_out": 28,
+    "seconds": 6.3
+  },
+  "eabb7a9414ef0ed9": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"p.small:nth-child(2) @ text\"\n}\n```",
+    "tokens_in": 323,
+    "tokens_out": 41,
+    "seconds": 8.2
+  },
+  "91224c595405720e": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"p.small\"\n}\n```",
+    "tokens_in": 391,
+    "tokens_out": 32,
+    "seconds": 7.2
+  },
+  "c1e809c504085486": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"p.gross@textContent\"\n}\n```",
+    "tokens_in": 319,
+    "tokens_out": 34,
+    "seconds": 6.5
+  },
+  "9df9f241e54bcc6b": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"p.gross\"\n}\n```",
+    "tokens_in": 380,
+    "tokens_out": 32,
+    "seconds": 7.1
+  },
+  "5fe5d52488864347": {
+    "reply": "{\"name\": \"h1.product-name\", \"price\": \".total\"}",
+    "tokens_in": 334,
+    "tokens_out": 18,
+    "seconds": 4.8
+  },
+  "6382eb53967dd347": {
+    "reply": "```json\n{\n  \"name\": \"h1.produkt-name\",\n  \"price\": \"div.preis\"\n}\n```",
+    "tokens_in": 300,
+    "tokens_out": 32,
+    "seconds": 6.2
+  },
+  "e242ef9bfdcd5e1c": {
+    "reply": "```json\n{\n  \"name\": \"h1.game-name\",\n  \"price\": \"span.now\"\n}\n```",
+    "tokens_in": 317,
+    "tokens_out": 32,
+    "seconds": 6.3
+  },
+  "2f65e47533fe8679": {
+    "reply": "```json\n{\n  \"name\": \"h1 span\",\n  \"price\": \".entry-price\"\n}\n```",
+    "tokens_in": 308,
+    "tokens_out": 29,
+    "seconds": 5.9
+  },
+  "7e4b34e0135869b4": {
+    "reply": "{\"name\": \"p\", \"price\": \"p\"}",
+    "tokens_in": 303,
+    "tokens_out": 13,
+    "seconds": 4.0
+  },
+  "b5d7d7b3d32c9b8d": {
+    "reply": "{\"name\": \"h1\", \"price\": \"p\"}",
+    "tokens_in": 344,
+    "tokens_out": 14,
+    "seconds": 4.6
+  },
+  "349a4f2e44a416bd": {
+    "reply": "{\"name\": \"h1\", \"price\": \"span\"}",
+    "tokens_in": 386,
+    "tokens_out": 14,
+    "seconds": 4.7
+  },
+  "137ff76a9f3db2a8": {
+    "reply": "{\"name\": \"h1\", \"price\": \"p\"}",
+    "tokens_in": 312,
+    "tokens_out": 14,
+    "seconds": 4.2
+  },
+  "8c822977aaf647f3": {
+    "reply": "{\"name\": \"h1\", \"price\": \"p\"}",
+    "tokens_in": 363,
+    "tokens_out": 14,
+    "seconds": 4.8
+  },
+  "815d911d14a88afd": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"p.big\"\n}\n```",
+    "tokens_in": 460,
+    "tokens_out": 32,
+    "seconds": 7.8
+  },
+  "e425b3f65bd3ebc3": {
+    "reply": "```json\n{\n  \"name\": \"h1.game-name\",\n  \"price\": \"span.now@textContent\"\n}\n```",
+    "tokens_in": 387,
+    "tokens_out": 34,
+    "seconds": 7.4
+  },
+  "a9ee80d0bfcfe884": {
+    "reply": "```json\n{\n  \"name\": \"h1.game-name\",\n  \"price\": \"span.now\"\n}\n```",
+    "tokens_in": 448,
+    "tokens_out": 32,
+    "seconds": 7.7
+  },
+  "c533b2e809067be8": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"span.product-price\"\n}\n```",
+    "tokens_in": 385,
+    "tokens_out": 34,
+    "seconds": 7.5
+  },
+  "329ded288889bb53": {
+    "reply": "```json\n{\n  \"name\": \"h1.product-name\",\n  \"price\": \"span.product-price\"\n}\n```",
+    "tokens_in": 457,
+    "tokens_out": 34,
+    "seconds": 8.0
+  },
+  "90b9fb4492f933b6": {
+    "reply": "```json\n{\n  \"name\": \"h1.name\",\n  \"price\": \"div.box:nth-child(1) span.value\"\n}\n```",
+    "tokens_in": 425,
+    "tokens_out": 40,
+    "seconds": 8.5
+  },
+  "20b2ac2d37687a75": {
+    "reply": "```json\n{\n  \"name\": \"h1.name\",\n  \"price\": \"span.value\"\n}\n```",
+    "tokens_in": 492,
+    "tokens_out": 30,
+    "seconds": 7.8
+  },
+  "89faaf634f3db953": {
+    "reply": "```json\n{\n  \"name\": \"h1.pdp-name\",\n  \"price\": \"div.pdp-price span.whole\"\n}\n```",
+    "tokens_in": 464,
+    "tokens_out": 39,
+    "seconds": 8.8
+  },
+  "6972d42b9e1537c9": {
+    "reply": "```json\n{\n  \"name\": \"h1.produkt-name\",\n  \"price\": \"div.preis@text\"\n}\n```",
+    "tokens_in": 370,
+    "tokens_out": 34,
+    "seconds": 7.3
+  },
+  "41fa3949f76b1481": {
+    "reply": "```json\n{\n  \"name\": \"h1.produkt-name\",\n  \"price\": \"div.preis\"\n}\n```",
+    "tokens_in": 431,
+    "tokens_out": 32,
+    "seconds": 7.6
+  }
+}

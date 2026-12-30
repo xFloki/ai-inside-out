@@ -140,12 +140,16 @@
       large
     />
     <Readout label="loss" value={fmt(frame?.loss ?? 0)} kind="grad" />
-    <Readout label="drawings that pick their own caption" value="{winners} of 8" kind="prob" />
+    <Readout
+      label="drawings that pick their own caption, among these 8"
+      value="{winners} of 8"
+      kind="prob"
+    />
     <Goal
       id="m09-l05-first-match"
       label="Pause at the first recorded step where all 8 drawings pick their own caption."
       met={!tl.playing && frame !== undefined && frame === firstPerfect}
-      success="The last two pairs were never in the training set. The model put them together from parts it knew."
+      success="The last two pairs were never in the training set. The model put them together from parts it knew, although against all 16 captions “blue cross” is right only about half the time."
     />
   {/snippet}
 </Piece>

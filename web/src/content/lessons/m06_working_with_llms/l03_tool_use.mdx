@@ -72,7 +72,7 @@ You send that result back and call the model a second time. Now it writes: "The 
 That exchange is <Term id="tool-use">tool use</Term>, also known as function calling. A useful picture is a colleague who cannot leave their desk and passes you notes: "look this up for me". The picture is exact in the part that matters. The model only writes the note. You do the walking, and you can refuse.
 
 <Spread ratio="text" align="center">
-It stops being true in one place. A colleague remembers the first note. The model remembers nothing between calls. The first call read 277 tokens and the second read 338, because the second prompt contains the whole conversation again plus the result.
+It stops being true in one place. A colleague remembers the first note. The model remembers nothing between calls. The first call read 277 tokens and the second read 338, because the second prompt contains the whole conversation again plus the result. (Almost whole: the template drops an empty block of 4 tokens, so 273 tokens are shared and 65 are new.)
 
 <Fragment slot="visual">
 <Sketch
@@ -89,7 +89,7 @@ It stops being true in one place. A colleague remembers the first note. The mode
   <g data-draw="fade" style="--i: 1">
     <rect class="t-token" x="0" y="84" width="277" height="26" rx="3" />
     <rect class="s-token thin" x="0" y="84" width="277" height="26" rx="3" />
-    <text x="138.5" y="101" text-anchor="middle">the same 277</text>
+    <text x="138.5" y="101" text-anchor="middle">almost the same 277</text>
   </g>
   <g data-draw="fade" style="--i: 2">
     <rect class="t-tool" x="277" y="84" width="61" height="26" rx="3" />
@@ -160,7 +160,7 @@ The JSON is parsed, the name is looked up, the arguments are compared with the s
 </Fragment>
 </WalkStep>
 <WalkStep title="The result goes back">
-In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here only their order, and what each result says, links them. It also puts results in a `user` message, because they come from outside the model.
+In the second prompt the result appears between `<tool_response>` tags. When one reply holds several calls, results must be matched with requests. Pick **Two calls**: your code labels them `call_1` and `call_2`, and hosted APIs require such an id on every result. This model's template drops the ids, as the raw prompt shows, so here only their order, and what each result says, links them. It also puts results in a `user` message.
 
 <Fragment slot="visual">
 
@@ -246,7 +246,7 @@ Each prompt ends with an empty `<think>` block. That is this model's switch for 
 
 Pick each one in the piece. The model is Qwen3-1.7B (1.7 billion parameters), always taking the most likely token.
 
-Whether to call a tool is a prediction, like every other token the model writes. Larger models are generally better at it, and none is guaranteed to call a tool every time it should. That is also the full answer to the opening question. The assistant does not check the weather. It asks for it in text, and a program you control does the checking.
+Whether to call a tool is a prediction, like every other token the model writes. Larger models are generally better at it, and none is guaranteed to call a tool every time it should. That is also the full answer to the opening question. The assistant does not check the weather. It asks for it in text, and a program, not the model, does the checking: yours here, the provider's in a hosted assistant.
 
 ## Code
 
@@ -262,7 +262,7 @@ The loop ties them together. The stop reason decides whether to go around again,
   title="The tool loop"
 />
 
-Run `uv run python -m lessons.m06_working_with_llms.l03_tool_use.tool_use` to see a three-call conversation printed message by message.
+Run `uv run python -m lessons.m06_working_with_llms.l03_tool_use.tool_use` to see a conversation with three model calls printed message by message. It plays a scripted model (`model: scripted`), so it always behaves; with `AIO_LLM=local` the real small model can miss the call.
 
 ### With real libraries
 

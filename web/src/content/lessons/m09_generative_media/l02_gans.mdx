@@ -117,7 +117,7 @@ G wants its fakes called real. The <Term id="gradient">gradient</Term> of its lo
 
 With the fake at 0.2: $-\ln 0.2 = 1.61$.
 
-The original game has G minimize $\ln(1 - D(G(\mathbf{z})))$ instead. It has the same goal but a weak start. When D gives a fake 0.01, that version passes back a slope of 0.01 at D's last <Term id="logit">logit</Term>, and ours passes back 0.99.
+The original game has G minimize $\ln(1 - D(G(\mathbf{z})))$ instead. It has the same goal but a weak start. When D gives a fake 0.01, that version passes back a slope of 0.01 at D's output <Term id="logit">logit</Term>, and ours passes back 0.99.
 
 <Fragment slot="visual">
   <Formula
@@ -147,7 +147,7 @@ What does a perfect D answer for given fakes? Only the mix of real and fake at t
 
 In the first run of the piece above, D's learning rate is 5 times smaller than G's: 0.0002 against 0.001. G squeezes its points into one clump and moves it toward the place that D rates highest. By the time D has caught on, the clump is off to another cloud. This is **mode collapse**: many inputs, one output. Nothing in G's loss asks for variety. It scores each fake alone, and eight copies of one good forgery score as well as eight different ones.
 
-Is that bad luck? We trained every setting four times, with four random seeds, for 6,000 rounds. A cloud counts when at least 2% of the points land on it:
+Is that bad luck? We trained every setting four times, with four random seeds, for 6,000 rounds. A cloud counts when at least 2% of the points land on it, within 0.12 of its center. "Time on all 8" is the share of snapshots, one every 30 rounds, in which all eight count:
 
 | D learns             | Clouds at the end | Time on all 8 |
 | -------------------- | ----------------- | ------------- |
@@ -162,7 +162,7 @@ A slow detective fails every time here, and a fast one works. The second row is 
 
 Ordinary training walks down one fixed hill. Here every step of one player changes the hill of the other. The smallest example has two numbers: one player moves $x$ to make $x \cdot y$ small, and the other moves $y$ to make it large.
 
-From $(1, 1)$ with a learning rate of 0.5, $x$ goes down by $0.5 \cdot 1$ and $y$ goes up by $0.5 \cdot 1$. The new point is $(0.5, 1.5)$, and its distance from the balance at $(0, 0)$ has grown from 1.41 to 1.58. Both players made the right move.
+From $(1, 1)$ with a learning rate of 0.5, $x$ goes down by $0.5 \cdot 1$ and $y$ goes up by $0.5 \cdot 1$. The new point is $(0.5, 1.5)$, and its distance from the balance at $(0, 0)$ has grown from 1.41 to 1.58. Both players made the right move. Think of $x$ as where G puts its fakes and $y$ as how steeply D's answer changes there; the penalty slider below pulls $y$ back to 0, as R1 pulls D flat.
 
 <PullAndPush client:visible />
 

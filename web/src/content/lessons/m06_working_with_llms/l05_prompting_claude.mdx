@@ -87,7 +87,7 @@ The **system prompt** holds what stays the same for every question. One sentence
 </Fragment>
 </WalkStep>
 <WalkStep title="Rules with a reason">
-A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that Claude Opus 4.5 and 4.6 can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
+A rule covers the cases you thought of. A reason also helps with the ones you did not. The calm tone matters too: the documentation warns that recent Claude models, since Opus 4.5, can overreact to "CRITICAL" and "MUST", for example by using a tool far too often.
 
 <Fragment slot="visual">
   <CodeFromRepo file="lessons/m06_working_with_llms/l05_prompting_claude/request.py" region="rules" />
@@ -137,8 +137,7 @@ Long documents go first and the question goes after them. In Anthropic's tests t
   steps={[
     'System prompt: who reads the comparison, and the form it takes',
     '`<documents>`: both reports, each with its name',
-    'A request to first quote the passages that matter',
-    '`<question>`: which report supports the lower budget?',
+    'The request, last: first quote the passages that matter, then answer the `<question>`: which report supports the lower budget?',
   ]}
   explain="The system prompt is always first. The long material goes at the top of your message, and what you want done goes after it, with the question at the very end."
 />

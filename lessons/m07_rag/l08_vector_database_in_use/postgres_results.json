@@ -1,0 +1,26 @@
+{
+  "pgvector": "1.0.0",
+  "postgres": "PostgreSQL 19.0 (PGlite 0.6.4)",
+  "speaker": "JULIET",
+  "matching": 215,
+  "n": 10000,
+  "n_queries": 50,
+  "off": {
+    "returned": 1.36,
+    "recall": 0.136,
+    "pages": 1005.8,
+    "plan": "Index Scan on lines_embedding_idx"
+  },
+  "iterative": {
+    "returned": 10.0,
+    "recall": 0.942,
+    "pages": 5517.4,
+    "plan": "Index Scan on lines_embedding_idx"
+  },
+  "speaker_index": {
+    "returned": 10.0,
+    "recall": 1.0,
+    "pages": 209.0,
+    "plan": "Bitmap Index Scan on lines_speaker_idx"
+  }
+}

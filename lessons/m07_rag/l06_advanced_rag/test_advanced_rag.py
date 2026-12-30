@@ -33,6 +33,7 @@ from lessons.m07_rag.l06_advanced_rag.corpus import (
 )
 from lessons.m07_rag.l06_advanced_rag.embedder import toy_embed
 from lessons.m07_rag.l06_advanced_rag.recorded import NotRecordedError, RecordedLLM
+from lessons.m07_rag.l06_advanced_rag.why import context_ranks
 
 EXPORTED = repo_root() / "web" / "public" / "data" / export.LESSON / "patterns.json"
 
@@ -100,6 +101,14 @@ def test_context_sentence_puts_back_the_subject_a_chunk_lost():
     context = write_context(plain.chunks[0], page, ScriptedLLM(["About the boat RV Kittiwake."]))
     contextual = tiny_index([f"{context} {chunk}", distractor])
     assert contextual.search(question, 1)[0][0] == 0
+
+
+def test_a_chunk_can_climb_because_only_its_rivals_got_a_context():
+    texts = ["red boat", "blue boat boat", "green lamp"]
+    chunks = [Chunk(i, "doc", "Title", "", text) for i, text in enumerate(texts)]
+    contexts = ["", "a long note about paint", ""]
+    ranks = context_ranks(0, "boat", chunks, contexts, toy_embed)
+    assert ranks == {"nobody": 2, "only it": 2, "only the others": 1, "everybody": 1}
 
 
 def test_multi_hop_finds_the_second_fact_with_a_follow_up_query():

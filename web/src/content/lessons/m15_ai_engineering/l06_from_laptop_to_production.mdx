@@ -1,0 +1,351 @@
+---
+title: From laptop to production
+summary: 'Tests without a model, a container, a pipeline and live notes: five changes, and how far each one got.'
+module: m15_ai_engineering
+order: 6
+block: B14
+level: core
+prerequisites: [m15_ai_engineering/l03_changing_without_breaking]
+status: reviewed
+updated: 2026-12-30
+---
+
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Tab,
+  Tabs,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import { Predict, WriteCode } from '@kit';
+import Quiz from '@kit/Quiz.svelte';
+import ShipIt from '@lessons/m15_ai_engineering/l06_from_laptop_to_production/ShipIt.svelte';
+import LiveDay from '@lessons/m15_ai_engineering/l06_from_laptop_to_production/LiveDay.svelte';
+import { orderProblem } from '@lessons/m15_ai_engineering/l06_from_laptop_to_production/write';
+
+Your help desk assistant works on your laptop. Tomorrow a game store wants to use it. What has to happen in between, and which mistakes does each step catch?
+
+<ShipIt client:load />
+
+These runs are real: we made each edit, ran the gates and kept what they printed. The model is Qwen3-1.7B, a small open one. We measured "Live" for the last change only, with 240 messages of our own.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Put the cheap checks first, ship the <span class="k-tool">same container</span> that you tested, and keep notes on every request, because some mistakes only exist in production.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="From an edit to real users"
+      steps={[
+        { label: 'Tests', note: 'one second, no model' },
+        { label: 'Container', note: 'build it, start it', kind: 'tool' },
+        { label: '32 messages', note: 'the real model' },
+        { label: 'Live', note: 'a note per request' },
+      ]}
+      loop="what goes wrong live becomes a new test"
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+<Spread>
+The service does one thing. A message comes in, a model picks a queue and copies the order number, ordinary code checks the answer, and a doubtful one goes to a person.
+
+"Where is order 58231?" becomes `shipping, 58231`. If the model says 91827, the code sees that this number is not in the message, and a person takes over.
+
+Three things can break here, and they break in different places. Your **code** is the same everywhere, so you can test it at your desk. The **machine** changes: a file that is on your laptop may be missing on the server. That is why programs travel in a **container**, a package with your code, its files and its Python. The **model** is the odd one. It is a service that somebody else can replace, and nothing in your repository changes when they do.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 190" alt="Your code runs inside a machine and asks a model that lives outside both">
+    <rect class="s-tool" x="14" y="24" width="210" height="140" rx="6" />
+    <text x="28" y="48">{'the machine'}</text>
+    <rect class="ink-2" x="44" y="66" width="150" height="72" rx="5" />
+    <text class="strong" x="119" y="98" text-anchor="middle">{'your code'}</text>
+    <text x="119" y="118" text-anchor="middle">{'+ the prompt'}</text>
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M194 92H280M280 114H204" />
+    <path class="fill-ink" d="M280 87 290 92 280 97ZM204 109 194 114 204 119Z" />
+    <rect class="ink-2" x="292" y="66" width="100" height="72" rx="5" />
+    <text class="strong" x="342" y="98" text-anchor="middle">{'a model'}</text>
+    <text x="342" y="118" text-anchor="middle">{'not yours'}</text>
+  </Sketch>
+</Fragment>
+</Spread>
+
+<Predict
+  client:visible
+  id="m15-l06-laptop"
+  question="You move the prompt to a new file, and all tests pass on your laptop. Can the service still fail to start on the server?"
+  options={[
+    'No, the tests read the same file',
+    'Yes',
+    'Only if the server has another version of Python',
+  ]}
+  answer={1}
+  explain="The tests found the file because it is on your laptop. The list of files to copy into the container still had the old name only, so the service stopped with FileNotFoundError before the first request."
+/>
+
+## Inside
+
+<Walkthrough label="Three gates before anybody uses it">
+<WalkStep title="Test your code with a stand-in for the model">
+A real model is slow, may cost money and can answer differently next time. So the tests replace it with a function that always gives the same answer, and ask what your code does with it. This also lets you test answers that a good model rarely gives.
+
+These are **unit tests**: one function at a time. "Simplify a check" fails here after 1.3 seconds, because every message without an order would go to a person.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l06_from_laptop_to_production/test_app.py"
+    region="unit"
+    title="What the code does with an answer"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Test that the parts talk to each other">
+An **integration test** starts the whole service, with a small fake model server next to it, and sends one request through both. It catches a missing field, a reply the service cannot unpack, or a prompt that never gets sent.
+
+All nine tests of the app take about a second, so you can run them after every edit.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l06_from_laptop_to_production/test_app.py"
+    region="integration"
+    title="One request through everything"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Pack the machine along with the code">
+Docker is a program that builds and runs containers. The recipe is a `Dockerfile`. `docker build` turns it into an **image**, 43 MB here to download, and `docker run` starts it. The image behaves the same on your laptop, on the machine that runs these gates and on the server, as long as they have the same kind of processor.
+
+The third line is where "Prompt in a new file" fails. The image has what you copy, and nothing else from your laptop. The address and the key of the model are not in it. They come from outside, when it starts.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l06_from_laptop_to_production/Dockerfile"
+    lang="docker"
+    title="The whole recipe"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Ask the real model a few fixed questions">
+Now the slow gate: 32 messages with known answers go to the running container. The version in use gets 28 right, so a new one needs at least 28. With so few messages, one or two answers are luck: repeat a near miss, and read 29 as "no worse", not as "better".
+
+"Ask for a reason" got 24, a clear fall. Its tests passed, because a stand-in does not read the prompt. "Shorter prompt" got 29 and went on. <LessonLink id="m15_ai_engineering/l03_changing_without_breaking" /> shows how to compare case by case, which tells you more than a total.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l06_from_laptop_to_production/gate.py"
+    region="gate"
+    title="The gate, as a program that can fail"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### The change that meets no gate
+
+In the last change of the piece, somebody replaces the model by a smaller one at the same address. Nothing in the repository changes, so no gate runs. We sent 240 messages to the running container and swapped the model after the first 120:
+
+<LiveDay client:visible />
+
+Look at the first two signals. There was no error, and replies came twice as fast: 508 ms instead of 1,034 for the typical one. A dashboard with those two would look better than ever.
+
+The check inside the service did notice. It had sent nobody to a person before the swap, and sent 29 of 120 after it. In 12 of those 29, the small model gave order 91827, which it had copied from the example in our prompt. In the other 17 it wrote the word "null" in quotes, where the program expects an empty value.
+
+The last signal is the uncomfortable one. After the swap, 30 answers were wrong and passed the check, such as a gift card that went to `technical`. Before it there were 14: the first model makes mistakes too. Nobody would have known about any of them. That is why you also read a sample by hand, as in <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" />.
+
+The gate was not blind here. It was asleep. We ran the 32 messages by hand after the swap, and 15 came back right where 28 are needed. So run them every night too, even if nobody touched the code. <LessonLink id="m15_ai_engineering/l04_a_loop_that_runs_without_you" /> shows how. And ask your provider for a model name with a date in it, which should not change under you.
+
+One warning about our numbers: the traffic and the gate use the same 32 kinds of message. Real users will write others. Add the ones that go wrong to the gate.
+
+## Code
+
+The part worth testing fits on one screen. `ask` comes in as an argument, and that is what lets a test put a stand-in there:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l06_from_laptop_to_production/app.py"
+  region="route"
+/>
+
+The result is also the note. The service prints it as one line of JSON, and Docker keeps what a program prints. It includes the name of the model that answered, so the alarm and its cause are in the same place. The alarm is a few lines:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l06_from_laptop_to_production/monitor.py"
+  region="alarm"
+/>
+
+### With real tools
+
+<Tabs label="The same steps with the tools teams use">
+<Tab label="The pipeline">
+
+In a <Term id="continuous-integration">continuous integration</Term> service, each push runs the gates in order, and the first one that fails stops the rest. The last step publishes the image that was tested, under the name of its commit:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l06_from_laptop_to_production/ship.yml"
+  region="workflow"
+  lang="yaml"
+/>
+
+We ran the gates by hand and checked this file with a linter. We have not run it on GitHub. A server then starts the new image. To go back, it starts the one before.
+
+</Tab>
+<Tab label="The notes, in Langfuse">
+
+A folder of JSON lines is hard to search with a team. Langfuse is an open-source tool that stores each request as a <Term id="trace">trace</Term>, shows it on a page, and can send an alert when a score crosses a limit:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l06_from_laptop_to_production/with_langfuse.py"
+  region="langfuse"
+/>
+
+We ran this on 30 December 2026 with version 5.4.0 of the library and a Langfuse 4.107 server on our own machine. It took 40 messages, and 40 traces arrived. LangSmith and Arize Phoenix do a similar job.
+
+</Tab>
+</Tabs>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Building again after the tests">
+If the server builds its own image, it runs something that nobody tested. Build once, test that image, and publish the same one.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="One image goes through the tests to the server; a second build next to it was never tested">
+    <rect class="s-tool" x="24" y="16" width="76" height="40" rx="4" />
+    <text x="62" y="41" text-anchor="middle">{'image'}</text>
+    <path class="ink-2" data-draw="stroke" pathLength="1" d="M100 36H282" />
+    <text x="190" y="28" text-anchor="middle">{'tested'}</text>
+    <rect class="t-prob s-prob" x="284" y="16" width="92" height="40" rx="4" />
+    <text class="strong" x="330" y="41" text-anchor="middle">{'server'}</text>
+    <rect class="s-grad" x="24" y="76" width="76" height="40" rx="4" stroke-dasharray="4 4" />
+    <text x="62" y="101" text-anchor="middle">{'rebuilt'}</text>
+    <text x="118" y="101">{'tested by nobody'}</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="The key inside the image">
+Whoever has the image can read every file in it. Give the key to the container when it starts, and keep it in the pipeline's secrets.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="The key enters the container from outside when it starts">
+    <rect class="s-tool" x="206" y="22" width="160" height="86" rx="5" />
+    <text x="286" y="70" text-anchor="middle">{'container'}</text>
+    <circle class="ink-2" cx="48" cy="65" r="13" />
+    <path class="ink-2" d="M61 65H104M92 65V76M102 65V76" />
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M122 65H196M188 59 196 65 188 71" />
+    <text x="78" y="106" text-anchor="middle">{'at the start'}</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Status 200 means all is well">
+It means that your code did not crash. All 240 requests came back with 200, and 73 were not right: 44 wrong answers, and 29 left to a person. Put a signal about the answers next to it.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="Two gauges: 240 of 240 requests with status 200, and 73 wrong or unsolved">
+    <circle class="s-prob" cx="120" cy="52" r="36" />
+    <text class="strong" x="120" y="57" text-anchor="middle">{'240'}</text>
+    <text x="120" y="114" text-anchor="middle">{'status 200'}</text>
+    <circle class="s-grad" data-draw="stroke" pathLength="1" cx="284" cy="52" r="36" />
+    <text class="strong" x="284" y="57" text-anchor="middle">{'73'}</text>
+    <text x="284" y="114" text-anchor="middle">{'not right'}</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Notes full of private data">
+These notes hold what people type. Remove private details before you write them, and delete old ones after a fixed time. Our service does not do this yet, because its messages are invented.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 400 130" alt="A phone number is replaced before the note is written">
+    <text x="24" y="70">{'555 48213'}</text>
+    <path class="ink thin" d="M112 65H160M152 59 160 65 152 71" />
+    <rect class="s-tool" x="168" y="28" width="28" height="74" rx="4" />
+    <path class="ink thin" d="M204 65H252M244 59 252 65 244 71" />
+    <text class="strong" x="264" y="70">{'[phone]'}</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Say what each gate can catch and what it cannot.
+- Test code that calls a model without calling one.
+- Choose a live signal that notices a worse model.
+
+</Recap>
+
+The check in the service only asks whether the order number is in the message. For "The download stays at 99 percent for hours." the small model gave the number 99, and the check let it pass. Write a better one:
+
+<WriteCode client:visible {...orderProblem} />
+
+<Quiz
+  client:visible
+  id="m15-l06-reason"
+  question="In the first piece, “Ask for a reason” passed the tests and the container. Why did the tests not notice?"
+  options={[
+    'There were too few of them',
+    'The stand-in gives its fixed answer whatever the prompt says',
+    'The tests ran on a laptop and not in the container',
+  ]}
+  answer={1}
+  explain="The edit only changes the prompt. A stand-in never reads it, so a hundred more tests of this kind would pass as well. A change of prompt needs the real model."
+  explanations={[
+    'Add as many as you like: none of them asks a model.',
+    '',
+    'Inside the container they would pass too, for the same reason.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m15-l06-window"
+  question="In the second piece, watch “Sent to a person” with the alarm above 20%. Move “Look at the last” from 20 messages to 40. What happens?"
+  options={[
+    'It rings later, and more wrong answers have gone out',
+    'It rings earlier, because it sees more messages',
+    'It never rings',
+  ]}
+  answer={0}
+  explain="It rings at message 160 instead of 147. A long window still holds many good answers from before the swap. A short one reacts sooner, and a couple of unlucky messages can set it off."
+  explanations={[
+    '',
+    'More messages means more old ones, and those were fine.',
+    'It does, at message 160.',
+  ]}
+/>
+
+<Exercise title="Break it yourself" difficulty="practice">
+  In `app.py`, change the address `/v1/chat/completions` to `/v1/chat`. Which gate stops it? Run
+  `uv run pytest lessons/m15_ai_engineering/l06_from_laptop_to_production/test_app.py` and see. Then
+  make the tests stop it.
+
+<Fragment slot="hint">
+  What does the fake model server do with the address it is asked for?
+</Fragment>
+
+  <Fragment slot="solution">
+    The tests pass, because the fake server answers at any address. The container starts too. Only
+    the 32 messages fail: the real server refuses, and every message goes to a person. To catch it
+    in a second, save `self.path` in `FakeModel` and compare it in the integration test. A stand-in
+    only checks what you make it check.
+  </Fragment>
+</Exercise>
+
+## Go deeper
+
+- Docker, [Building best practices](https://docs.docker.com/build/building/best-practices/). How to keep images small and safe, from the makers.
+- Langfuse, [SDK overview](https://langfuse.com/docs/observability/sdk/overview.md) and [Monitors and alerts](https://langfuse.com/changelog/2026-06-19-monitors). Traces and alerts in the tool used above.

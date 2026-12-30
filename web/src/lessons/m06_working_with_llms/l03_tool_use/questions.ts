@@ -6,7 +6,7 @@ export default defineQuestions([
     type: 'choice',
     id: 'no-tool-ran',
     question:
-      'Your program calls a model with a `send_email` tool. The reply contains a `send_email` call, and then your program crashes. Was the email sent?',
+      'Your program calls a model with a `send_email` tool. The reply contains a `send_email` call, and then your program crashes before it runs any tool. Was the email sent?',
     options: [
       'Yes: the model sent it when it wrote the call',
       'No: a tool call is only text until your code runs it',
