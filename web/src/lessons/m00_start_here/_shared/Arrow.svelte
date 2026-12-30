@@ -20,6 +20,8 @@
     tagWithin?: number;
     /** Points, in pixels, that the tag must not cover: the tips of other arrows. */
     tagAvoid?: [number, number][];
+    /** Which side of the arrow the tag tries first (1 or -1), so two arrows on one line keep theirs apart. */
+    tagSide?: -1 | 1;
   }
 
   let {
@@ -34,6 +36,7 @@
     labelSide = 0,
     tagWithin,
     tagAvoid = [],
+    tagSide = 1,
   }: Props = $props();
 
   const HEAD = 10;
@@ -83,8 +86,8 @@
     const middle = tagWithin / 2;
     const spots = [
       spot(ux, uy),
-      spot(-uy, ux),
-      spot(uy, -ux),
+      spot(-uy * tagSide, ux * tagSide),
+      spot(uy * tagSide, -ux * tagSide),
       // In a corner: back towards the middle.
       spot(0, y2 > middle ? -1 : 1),
       spot(x2 > middle ? -1 : 1, 0),

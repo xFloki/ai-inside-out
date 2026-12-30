@@ -166,6 +166,9 @@
 
   const pixel = ([x, y]: Vec2): [number, number] => [scale.x(x), scale.y(y)];
 
+  /** What the names of the columns must leave visible: v, Mv and the middle of its arrow. */
+  const busy = $derived([pixel(probe), pixel(image), pixel([image[0] * 0.75, image[1] * 0.75])]);
+
   function reset() {
     custom = null;
     probe = [1, 2];
@@ -237,7 +240,7 @@
                 width={3}
                 label="col 2"
                 tagWithin={size}
-                tagAvoid={[pixel(probe), pixel(c1)]}
+                tagAvoid={[...busy, pixel(c1)]}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -248,7 +251,8 @@
                 width={3}
                 label="col 1"
                 tagWithin={size}
-                tagAvoid={[pixel(probe), pixel(c2)]}
+                tagSide={-1}
+                tagAvoid={[...busy, pixel(c2)]}
               />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />

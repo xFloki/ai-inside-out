@@ -6,7 +6,7 @@ order: 2
 block: B07
 level: intro
 prerequisites: []
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -85,7 +85,7 @@ To compare two characters, multiply strength by strength and magic by magic, and
   tex={String.raw`\kvector{\text{knight}} \cdot \kvector{\text{wizard}} = 3 \cdot 1 + 1 \cdot 3 = 6`}
 />
 
-The sign of the result tells you how the two arrows stand to each other:
+These are the two arrows of the first piece: `a` starts as the knight and `b` as the wizard. The sign of the result tells you how the two arrows stand to each other:
 
 <Tiles columns={3}>
 <Tile title="Same way: large and positive">
@@ -95,6 +95,7 @@ What one has a lot of, the other has too, and the products add up.
   <Sketch viewBox="0 0 320 120" alt="Two arrows close together">
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M90 100 240 44M227 43 241 43 233 54" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M90 100 210 22M197 24 211 21 206 34" />
+    <circle class="f-vector" cx="90" cy="100" r="4" />
   </Sketch>
 </Fragment>
 </Tile>
@@ -106,6 +107,7 @@ The products cancel out, or there is nothing to add.
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M110 104H234M224 98 235 104 224 110" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M110 104V16M104 26 110 15 116 26" />
     <path class="ink thin" d="M110 90H124V104" />
+    <circle class="f-vector" cx="110" cy="104" r="4" />
   </Sketch>
 </Fragment>
 </Tile>
@@ -114,8 +116,9 @@ Where one has a plus the other has a minus, and minus wins.
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 320 120" alt="Two arrows that point in opposite directions">
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M160 66 276 40M264 36 277 40 268 49" />
-    <path class="s-vector" data-draw="stroke" pathLength="1" d="M160 66 46 78M56 71 45 78 57 83" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M160 94 276 60M264 56 277 60 268 70" />
+    <path class="s-vector" data-draw="stroke" pathLength="1" d="M160 94 62 32M74 32 61 31 68 43" />
+    <circle class="f-vector" cx="160" cy="94" r="4" />
   </Sketch>
 </Fragment>
 </Tile>
@@ -188,7 +191,7 @@ Inside, the model starts with a raw number for each word, called a <Term id="log
 </Fragment>
 </Spread>
 
-To write a word, the model draws one at random with those chances, like a loaded die. That is called **sampling**.
+To write a word, the model usually draws one at random with those chances, like a loaded die. That is called **sampling**.
 
 <DistributionSampler client:visible />
 
@@ -203,7 +206,7 @@ Each number of the result is a dot product, of one row of the table with the vec
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\begin{aligned} \kparam{(2, 0)} \cdot \kvector{(3, 1)} &= 2 \cdot 3 + 0 \cdot 1 = 6 \\ \kparam{(0, 1)} \cdot \kvector{(3, 1)} &= 0 \cdot 3 + 1 \cdot 1 = 1 \end{aligned}`}
+    tex={String.raw`\begin{gathered} \begin{pmatrix} \kparam{2} & \kparam{0} \\ \kparam{0} & \kparam{1} \end{pmatrix} \kvector{\begin{pmatrix} 3 \\ 1 \end{pmatrix}} = \begin{pmatrix} 6 \\ 1 \end{pmatrix} \\[1em] \begin{aligned} \kparam{(2, 0)} \cdot \kvector{(3, 1)} &= 2 \cdot 3 + 0 \cdot 1 = 6 \\ \kparam{(0, 1)} \cdot \kvector{(3, 1)} &= 0 \cdot 3 + 1 \cdot 1 = 1 \end{aligned} \end{gathered}`}
     legend={[
       { kind: 'param', symbol: String.raw`(2, 0),\ (0, 1)`, text: 'the two rows of the table' },
       { kind: 'vector', symbol: '(3, 1)', text: 'the knight' },
@@ -241,7 +244,7 @@ Draw many words with the given chances, and count the share of each.
 Make an arrow twice as long and its dot products double, although it points the same way. Use the cosine similarity when only the direction matters.
 
 <Fragment slot="visual">
-  <Sketch viewBox="0 0 400 150" alt="The same arrow drawn once and then twice as long; only the length differs">
+  <Sketch viewBox="0 20 400 130" alt="The same arrow drawn once and then twice as long; only the length differs">
     <path class="s-vector" d="M40 112 118 86M106 84 119 85 110 95" />
     <path class="s-vector" data-draw="stroke" pathLength="1" d="M200 112 356 60M344 58 357 59 348 69" />
     <text class="strong" x="80" y="140" text-anchor="middle">a · b = 6</text><text class="strong" x="284" y="140" text-anchor="middle">2a · b = 12</text>
@@ -277,9 +280,9 @@ In a game, someone decided that the first number is strength. In a trained model
 
 <Fragment slot="visual">
   <Sketch viewBox="0 0 400 130" alt="The knight's two numbers have the names strength and magic. A trained vector has many numbers, each with a question mark">
-    <path class="f-vector" d="M36 90V30h26v60zM86 90V70h26v20z" />
+    <path class="f-vector" d="M36 90V30h26v60zM126 90V70h26v20z" />
     <path class="f-vector" data-draw="fade" style="--i: 1" d="M200 90V52h20v38zM232 90V24h20v66zM264 90V74h20v16zM296 90V40h20v50zM328 90V62h20v28zM360 90V34h20v56z" />
-    <text x="49" y="112" text-anchor="middle">strength</text><text x="106" y="112" text-anchor="middle">magic</text>
+    <text x="49" y="112" text-anchor="middle">strength</text><text x="139" y="112" text-anchor="middle">magic</text>
     <text x="210" y="112" text-anchor="middle">?</text><text x="242" y="112" text-anchor="middle">?</text><text x="274" y="112" text-anchor="middle">?</text><text x="306" y="112" text-anchor="middle">?</text><text x="338" y="112" text-anchor="middle">?</text><text x="370" y="112" text-anchor="middle">?</text>
   </Sketch>
 </Fragment>

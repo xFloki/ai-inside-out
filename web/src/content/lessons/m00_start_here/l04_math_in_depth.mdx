@@ -6,7 +6,7 @@ order: 4
 block: B07
 level: core
 prerequisites: [m00_start_here/l02_math_you_need]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -35,8 +35,8 @@ import MatrixPlayground from '@lessons/m00_start_here/l04_math_in_depth/MatrixPl
 import SlopeExplorer from '@lessons/m00_start_here/l04_math_in_depth/SlopeExplorer.svelte';
 
 <LessonLink id="m00_start_here/l02_math_you_need" /> has what you need to start the course. This
-page has the formulas, for the day one of them puzzles you. Every layer of a network begins with a
-table of numbers: what does multiplying by a table do?
+page has the formulas, for the day one of them puzzles you. Most layers of a network multiply by a
+table of numbers: what does that do?
 
 <MatrixPlayground client:visible />
 
@@ -72,6 +72,8 @@ A **matrix** is a table of numbers. Multiplying it by a vector gives a new vecto
 The same matrix moves every point of the plane, which is what the first piece shows on a grid.
 
 Read a matrix by its columns: they are where the two unit arrows $(1, 0)$ and $(0, 1)$ land. Take the matrix of the example, called a shear, and choose Shear in the piece: the first arrow stays put and the second leans over to $(1, 1)$.
+
+Those two arrows decide everything else. The point $(1, 2)$ is one of the first arrow plus two of the second, so it lands on $1 \cdot (1, 0) + 2 \cdot (1, 1) = (3, 2)$, the same answer as with rows.
 
 ## Inside
 
@@ -125,7 +127,7 @@ The same two steps in the other order give rows $(0, -1)$ and $(2, 0)$. The orde
 Without arrows, use dot products again. The entry in row $i$ and column $j$ of $AB$ is row $i$ of $A$ times column $j$ of $B$:
 
 <Formula
-  tex={String.raw`\kparam{\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \end{pmatrix}} \ktoken{\begin{pmatrix} 2 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}} = \begin{pmatrix} 2 & 3 \\ 3 & 1 \end{pmatrix}`}
+  tex={String.raw`\underbrace{\kparam{\begin{pmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \end{pmatrix}}}_{A} \; \underbrace{\kparam{\begin{pmatrix} 2 & 1 \\ 0 & 1 \\ 1 & 0 \end{pmatrix}}}_{B} = \begin{pmatrix} 2 & 3 \\ 3 & 1 \end{pmatrix}`}
 />
 
 The 2 in the corner is $1 \cdot 2 + 2 \cdot 0 + 0 \cdot 1$. The 3 beside it uses the same row and the next column: $1 \cdot 1 + 2 \cdot 1 + 0 \cdot 0$.
@@ -143,7 +145,7 @@ A matrix with 2 rows and 3 columns has the **shape** $(2, 3)$. Here $(2, 3)$ tim
 
 When the shapes do not fit, one matrix is often turned on its side. The **transpose** $A^\top$ has the rows of $A$ as its columns, so $(2, 3)$ becomes $(3, 2)$. Which one you turn decides which rows meet which columns, so check what each axis means. For two column vectors, $\mathbf{a}^\top \mathbf{b}$ is a row times a column: the dot product once more.
 
-A layer of a neural network is a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
+The basic layer of a neural network is a matrix times a vector, plus a shift (the bias), followed by a simple nonlinear function applied to each entry. Module 2 builds one.
 
 ### A derivative is a slope
 
@@ -199,7 +201,7 @@ Subtract a tenth of the gradient from the point. That tenth is called the <Term 
 </Fragment>
 </WalkStep>
 <WalkStep title="Repeat">
-You walk down to the bottom. This walk has a name, <Term id="gradient-descent">gradient descent</Term>.
+Each step takes you closer to the bottom. This walk has a name, <Term id="gradient-descent">gradient descent</Term>.
 
 <Fragment slot="visual">
   <BowlWalk alt="The bowl seen from above as nested ovals. A path of steps goes from (3, 0) toward the lowest point at (1, -2), with shorter and shorter steps" />

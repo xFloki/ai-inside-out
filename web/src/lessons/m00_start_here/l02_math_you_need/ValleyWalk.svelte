@@ -9,8 +9,8 @@
   import { START, height, slope, stepDown } from './valley';
 
   const X: [number, number] = [-3, 3];
-  const TOP = 9.6;
-  const PAD = { left: 14, right: 14, top: 14, bottom: 30 };
+  const TOP = 10.4;
+  const PAD = { left: 28, right: 28, top: 16, bottom: 30 };
 
   let x = $state(START);
   let trail = $state<number[]>([]);
@@ -30,11 +30,17 @@
       .join(''),
   );
   const steep = $derived(slope(x));
-  // Half of the line's length on screen stays the same, however steep it is.
-  const reach = $derived.by(() => {
+  // The line reaches 80 pixels to each side of the ball, or less where the drawing ends.
+  const line = $derived.by(() => {
     const dx = sx(1) - sx(0);
     const dy = (sy(0) - sy(1)) * steep;
-    return 80 / Math.hypot(dx, dy);
+    const half = 80 / Math.hypot(dx, dy);
+    const end = (way: 1 | -1) => {
+      const side = (way * steep > 0 ? TOP - height(x) : Infinity) / Math.max(Math.abs(steep), 1e-9);
+      const at = x + way * Math.min(half, side, 3.2 - way * x);
+      return { x: sx(at), y: sy(height(x) + (at - x) * steep) };
+    };
+    return [end(-1), end(1)];
   });
 
   const flat = $derived(Math.abs(steep) < 0.1);
@@ -95,17 +101,15 @@
   <div use:box.observe>
     <svg {width} height={tall} role="group" aria-label="A valley with a ball on its side">
       <path class="ground" d={ground} />
-      <text class="lowest" x={sx(0)} y={tall - 8} text-anchor="middle">lowest place</text>
+      <text class="lowest" x={sx(0)} y={tall - 8} text-anchor="middle">0, the lowest</text>
+      <text class="lowest" x={sx(0)} y={PAD.top + 12} text-anchor="middle">height: how wrong</text>
+      {#each [-2, 2] as tick (tick)}
+        <text class="lowest" x={sx(tick)} y={tall - 8} text-anchor="middle">{num(tick)}</text>
+      {/each}
       {#each trail as place, i (i)}
         <circle class="trail" cx={sx(place)} cy={sy(height(place))} r="4" />
       {/each}
-      <line
-        class="slope"
-        x1={sx(x - reach)}
-        y1={sy(height(x) - reach * steep)}
-        x2={sx(x + reach)}
-        y2={sy(height(x) + reach * steep)}
-      />
+      <line class="slope" x1={line[0].x} y1={line[0].y} x2={line[1].x} y2={line[1].y} />
       <g
         class="ball"
         class:is-dragging={dragging}

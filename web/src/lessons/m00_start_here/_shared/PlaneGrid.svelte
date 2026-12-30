@@ -67,5 +67,8 @@
     fill: var(--text-3);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
   }
 </style>

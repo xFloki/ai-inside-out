@@ -87,11 +87,12 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 10:50 Europe/Madri
   GPT" route have an exercise: they wait for alejandro's opinion before the rest get one.
 - `aria-live` announcements were checked by reading the region's text, not with a screen reader.
 
-## Trial, 30 December 2026: easier math and visible handles (local only)
+## 30 December 2026: easier math and visible handles
 
 - `Named` and `Grip` in the kit: names in a prompt or a slider label stand out as tags, and what can
   be dragged shows arrowheads before anyone touches it (`docs/DESIGN.md`, "Names and handles").
 - "The math you need" keeps vectors, slopes and probabilities, almost without formulas. Matrices,
   derivatives and softmax with their formulas moved to an optional lesson, `m00_start_here/l04_math_in_depth`.
   Links from modules 0, 1, 2 and 4 that need them point there.
-- Both pages are `ready`, not `reviewed`: the reviewers run if the trial is accepted.
+- Reviews, must-fix / should-fix / nit: l02 content 3/3/2, 1/1/1, 0/1/2; l04 content 1/1/2, 1/0/2, 0/2/3. Looks: l02 0/4/2, 0/4/3;
+  l04 1/5/3, 0/3/4. All must-fix and should-fix findings are fixed, except that the `col 1` tag can cover a number of the axis. Kept on purpose: exercise ids in l04 that say `l02`, so saved answers survive the move.
