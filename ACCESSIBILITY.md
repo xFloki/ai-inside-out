@@ -24,7 +24,7 @@ a bug.
 - **On December 30, 2026**, we ran [axe-core](https://github.com/dequelabs/axe-core) 4.14.1 with its
   WCAG 2.0, 2.1 and 2.2 A and AA rules on all 143 pages of the site, in Chrome 159 at 1280 pixels
   wide, in both themes, with reduced motion on. The first run found low contrast, small targets and
-  missing labels. We fixed them, and the last run found no failures. Each page was tested as it loads,
+  missing labels. We fixed them and tested again until none were left. Each page was tested as it loads,
   without using its controls. This run is not part of `pnpm check`, so a later change can break it.
 
 Automatic tools find only some of the barriers. **Nobody has tested the course with a screen reader**,
