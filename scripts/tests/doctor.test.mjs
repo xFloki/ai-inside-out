@@ -373,6 +373,8 @@ test('page-python: finished page without Python', () => {
 });
 test('unknown-lesson: folder that is not in the curriculum', () =>
   expectError('unknown-lesson', { 'lessons/m01_basics/l07_extra/__init__.py': '' }));
+test('unknown-lesson: only caches left where a renamed lesson was', () =>
+  expectClean({ 'lessons/m01_basics/l07_old/__pycache__/x.cpython-313.pyc': 'x' }));
 test('unknown-lesson: stray module folder', () =>
   expectError('unknown-lesson', { 'lessons/utils/x.py': '' }));
 
