@@ -1,0 +1,332 @@
+---
+title: A loop that runs without you
+summary: 'How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off.'
+module: m15_ai_engineering
+order: 4
+block: B06
+level: core
+prerequisites: [m08_agents/l09_harness_and_loops, m15_ai_engineering/l03_changing_without_breaking]
+status: ready
+updated: 2026-12-30
+---
+
+import { Predict } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  KeyIdea,
+  LessonLink,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import NightShift from '@lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/NightShift.svelte';
+import WhoAccepts from '@lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/WhoAccepts.svelte';
+
+It is one in the morning and a program that reads prices stops working, because a shop changed its page. By breakfast a model has written a repair, and every check is green. Do you use it?
+
+<NightShift client:load />
+
+That night 24 alarms went off. With one simple check, 23 repairs look fine and 10 of them are wrong.
+
+## The idea in one sentence
+
+<KeyIdea>
+  A loop can work without you when <span class="k-prob">checks</span> it cannot argue with judge its work, and when it knows <span class="k-tool">when to stop and call you</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The five parts of a loop that runs alone"
+      steps={[
+        { label: 'Notice', note: 'an alarm, a clock', kind: 'token' },
+        { label: 'Gather', note: 'page, old rules, yesterday' },
+        { label: 'Work', note: 'the model proposes', kind: 'param' },
+        { label: 'Check', note: 'plain code decides', kind: 'prob' },
+        { label: 'Hand over', note: 'a proposal, or a question', kind: 'tool' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+The program compares the prices of board games. For each shop it has two rules that say where on the page the name and the price are. When a shop changes its page, the rules find nothing and an alarm goes off. Somebody then looks at the new page and writes new rules. It is dull work that comes back every week, and that makes it a good job for a loop.
+
+<Spread ratio="visual">
+You already know the <Term id="agent-loop">agent loop</Term>: the model acts, the program answers, and it goes round until the work is done. In <LessonLink id="m08_agents/l09_harness_and_loops" /> you sat next to it. At three in the morning nobody does, so each thing you would have done needs a part in the program.
+
+<Fragment slot="visual">
+
+| When you are there         | When you are not    |
+| -------------------------- | ------------------- |
+| You say "start"            | An alarm or a clock |
+| You frown at a result      | A check             |
+| You say "enough"           | A limit of attempts |
+| You ask "what is going on" | A breaker           |
+| You press Ctrl+C           | An off switch       |
+| You remember what happened | A log               |
+
+</Fragment>
+</Spread>
+
+<Predict
+  client:visible
+  id="m15-l04-error-503"
+  question="At 02:58 the shops' pages show only “Error 503”. The model has to write rules that find a name and a price. What does it do?"
+  options={[
+    'It says that there is no product on the page',
+    'It finds a price',
+    'It gives an answer that the program cannot read',
+  ]}
+  answer={1}
+  explain="It writes rules that read the number of the error message, so the game costs €503. The check asked for a name and a price, and there they are."
+/>
+
+## Inside
+
+<Walkthrough label="One repair, from the alarm to the morning">
+<WalkStep title="Give the model one small thing to change">
+The model answers with two rules and nothing else. It cannot touch the program, the checks or the prices already saved. The smaller the thing it may change, the less can go wrong, and the easier it is to check.
+
+<Fragment slot="visual">
+
+```json
+{ "name": "h1", "price": "span" }
+```
+
+</Fragment>
+</WalkStep>
+<WalkStep title="Check it with things you already know">
+The first check asks if the rules find anything. The second tries them on two more pages of the shop. The third remembers yesterday: the name should be the same, and the price should be close. None of them asks a model.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/loop.py"
+    region="checks"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Send the problem back, a few times">
+When a check fails, its message goes to the model and it tries again. Nordic Play gives its classes new random names on every page. The first rules used those names. After "The rules find nothing on another product page of this shop", the model wrote `h1` and `span`, which work.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/loop.py"
+    region="repair"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Watch the night, not only the repair">
+Six alarms in six minutes are not six repairs. One thing broke, and it is not the rules. A breaker counts the alarms of the last ten minutes, and from the fourth on it stops asking the model. A budget limits the calls of the whole night, and an off switch stops everything without a new release.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/loop.py"
+    region="night"
+  />
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### What each check is worth
+
+The replies are recorded from Gemma 4 E4B, a small open model, with up to three attempts and no breaker. We wrote the 24 pages, so we know the truth. The loop never does:
+
+| Checks                        | Right | Wrong, unseen | For a person | Calls |
+| ----------------------------- | ----- | ------------- | ------------ | ----- |
+| finds something               | 13    | **10**        | 1            | 29    |
+| + two more pages              | 14    | 3             | 7            | 42    |
+| + yesterday, price within 30% | 13    | 2             | 9            | 45    |
+| + yesterday, price within 2%  | 11    | **0**         | 13           | 52    |
+
+Two wrong repairs pass the 30% check. The Card Barn shows a lower price for card holders first, and the rule takes that one: 10% off, close enough. Table Nine prints euros and cents in separate pieces, and the rule reads 24 for 24.99.
+
+A limit of 2% catches both. It also refuses two good repairs, because those shops had really lowered a price by 6% and 10% that day. And no limit helps with Red Tag, where a page changed on the day of a half-price sale: the rules were right, and both limits refused them. A check that compares with yesterday cannot tell a sale from a mistake. A person can, with one look at the page.
+
+### The message is part of the prompt
+
+Tin Soldier hides a sample product with the price €0.00 in the page. The rule took that one, three times. A working rule existed, `main .p`, but the loop only said "The price rule finds no price on the page", which was no help. A better message would say what it did find: "€0.00, in a template that nobody sees".
+
+Look also at the third attempt. Set the attempts to 2 and then to 3, with any checks you like. The number of right repairs does not move, and only the calls go up. After two failures of this kind, a person is the better next step.
+
+### Who accepts the repair?
+
+Our loop never uses its own repair. It proposes, and somebody accepts in the morning. That costs reading time, so try what it is worth. The repairs are the ones of the table above, over the 18 shops that really changed their page. The minutes are yours:
+
+<WhoAccepts client:visible />
+
+If reading a repair takes almost as long as writing one, the loop saves nothing. So make it easy to read: the old and the new rule, the page, yesterday's price and today's, side by side.
+
+"0 wrong" is not a promise either. It is 11 repairs out of 11, and even a loop that gets one in five wrong has a run like that about 9% of the time. Begin with a person who accepts everything. Keep count. Let a kind of repair go in alone when its record is long, a mistake is cheap, and you can undo it.
+
+## Code
+
+A night is one call. `ask` can be any model, or here the recording:
+
+```python
+results = run_night(NIGHT, ask, ["fields", "others", "yesterday"], max_attempts=2)
+```
+
+Run `uv run python -m lessons.m15_ai_engineering.l04_a_loop_that_runs_without_you.play`. It prints the 24 alarms, what was handed over and why.
+
+### With real tools
+
+You do not need a server for this. A scheduled workflow is a clock, a machine and a log. The repair arrives as a pull request, which is the place where people already say yes or no:
+
+<CodeFromRepo
+  file="lessons/m15_ai_engineering/l04_a_loop_that_runs_without_you/night.yml"
+  region="workflow"
+  lang="yaml"
+/>
+
+If a coding agent does the work, give it the same limits. Claude Code runs without a screen with `claude -p`. These options are in its documentation as of December 30, 2026; we did not run this command for the lesson:
+
+```bash
+claude -p "Repair the rules of the shop in alarm.json" \
+  --allowedTools "Read" "Edit(rules/**)" \
+  --permission-prompts none \
+  --max-budget-usd 0.50 \
+  --output-format json
+```
+
+`--allowedTools` says what it may use without asking, `--max-budget-usd` is the budget, and the JSON goes into your log. The checks still run afterwards, in your own code. Do not leave them to the agent whose work they judge.
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="The loop judges itself">
+"Are you sure?" often gets a yes. Let plain code check what the model did, against something it did not write: other pages, yesterday, a test.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A box labeled model with an arrow that leaves it and comes back to it, crossed out in red">
+    <rect class="ink" x="110" y="52" width="100" height="38" rx="4" />
+    <text class="strong" x="160" y="76" text-anchor="middle">model</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M194 48C194 12 126 12 126 46M126 46l-7-9M126 46l9-7" />
+    <path class="s-grad" d="M148 10L172 34M172 10L148 34" />
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="An off switch nobody has tried">
+Switch the loop off once, on a quiet day, and see that it stays off. Write down where the switch is. The person who needs it at night may not be you.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A switch in the off position with the words who knows where it is">
+    <rect class="ink" x="40" y="36" width="76" height="38" rx="19" />
+    <circle class="f-grad" cx="60" cy="55" r="13" />
+    <text class="strong" x="136" y="52">off</text>
+    <text x="136" y="72">who knows where it is?</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A page that talks to your loop">
+Fair Deal hid a note for AI assistants in its page, with orders in it. This model did not follow it. Another one might: that is <Term id="prompt-injection">prompt injection</Term>. It could do little here, because all the model can write is two rules.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A page with a hidden note, an arrow to a small box that says two rules">
+    <rect class="ink-3" x="30" y="16" width="100" height="78" rx="4" />
+    <path class="hair" d="M44 34H116M44 48H100" />
+    <rect class="f-grad" x="44" y="62" width="72" height="16" />
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M140 55H190M190 55l-9-6M190 55l-9 6" />
+    <rect class="ink" x="202" y="38" width="90" height="34" rx="4" />
+    <text class="strong" x="247" y="60" text-anchor="middle">two rules</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Correcting it and moving on">
+Each repair you reject is a case that the checks missed. Save the page and the right answer. Last night's 24 alarms are the test set for your next prompt, as in <LessonLink id="m15_ai_engineering/l03_changing_without_breaking" />.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A cross for a rejected repair with an arrow to a stack of cards labeled cases">
+    <path class="s-grad" d="M52 42L78 68M78 42L52 68" />
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M98 55H160M160 55l-9-6M160 55l-9 6" />
+    <rect class="ink-3" x="190" y="26" width="84" height="46" rx="4" />
+    <rect class="ink-3" x="182" y="34" width="84" height="46" rx="4" />
+    <rect class="ink" x="174" y="42" width="84" height="46" rx="4" />
+    <text class="strong" x="216" y="70" text-anchor="middle">cases</text>
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Name the five parts of a loop that runs alone, and what replaces you in each.
+- Choose checks that use something the model did not write.
+- Explain why a stricter check also refuses good work.
+- Decide when a person accepts, and what has to be true before a repair goes in alone.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m15-l04-breaker"
+  question="In the piece, keep only the first check and switch on “Stop in a storm of alarms”. Wrong repairs fall from 10 to 7. Why not to 4, when 6 of them come from the error page?"
+  options={[
+    'The model gets some of the error pages right',
+    'The breaker needs three alarms before it knows that it is a storm',
+    'The breaker only counts alarms from the same shop',
+  ]}
+  answer={1}
+  explain="The first three alarms look like any others. The breaker acts from the fourth on. The other checks catch the first three, so you want both."
+  explanations={[
+    'There is nothing to get right: the page has no product.',
+    '',
+    'The six alarms come from six shops, and it stopped three of them.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m15-l04-which-job"
+  question="Which of these jobs would you give to a loop that runs without you first?"
+  options={[
+    'Answering angry customers, with a check that the answer is polite',
+    'Updating a library each week, when your tests cover how you use it',
+    'Deleting accounts that look unused',
+  ]}
+  answer={1}
+  explain="It comes back every week, tests you already have can judge it, and you can undo it."
+  explanations={[
+    'A polite answer can promise something false, and the check does not see it.',
+    '',
+    'You cannot undo it, and “looks unused” is a guess.',
+  ]}
+/>
+
+<Exercise title="Tell the model what you found" difficulty="practice">
+  The price check in `check_fields` says that the rule finds no price. For Tin Soldier that is
+  not the whole story. Change the message so that it includes the text the rule did read, and
+  write a test for it. Would the new message also have helped with Table Nine?
+
+<Fragment slot="hint">
+
+`extract` turns the text into a number and drops the text. Read it again with `read(parse(html), rules["price"])`.
+
+</Fragment>
+
+<Fragment slot="solution">
+
+```python
+if not found["price"]:
+    text = read(parse(alarm.page(alarm.games[0])), rules["price"])
+    return f'The price rule reads "{text}", which is not a price.'
+```
+
+Tin Soldier now says `reads "€0.00"`. That points at the sample, and whether the model then finds `main .p` is something you have to try: the recorded replies answer the old message. Table Nine is a different problem. No single rule can read a price that sits in two elements, so the best thing the loop can do there is stop early and ask you.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Eliminating toil](https://sre.google/workbook/eliminating-toil/), in Google's Site Reliability Workbook. Which dull work to automate first, and why automation should hand over to people when it meets something unsafe.
+- [Run Claude Code programmatically](https://code.claude.com/docs/en/headless), the documentation behind the command above, with every option.
