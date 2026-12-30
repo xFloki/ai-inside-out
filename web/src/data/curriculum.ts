@@ -1033,8 +1033,8 @@ export const curriculum: ModuleSpec[] = [
         'B10',
         0,
         'What to do when a model is slow, busy or down, and how to know and limit what each task costs.',
-        'A client with deadlines, retries, limits and a spending cap, against a server that fails on purpose.',
-        'A busy provider: change the retry rules and watch the queue, the failures and the bill.',
+        'Retries with a deadline, a pacer and a spending cap, and a simulated service that refuses calls.',
+        'Forty calls against a busy service, a spending cap on 22 recorded agent tasks, and the bill of a night.',
       ],
       [
         'l06_from_laptop_to_production',

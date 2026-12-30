@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**87 of 92 lessons** have their interactive page (86 of them passed the full review loop), and 87 have runnable code and tests. Lessons not built yet are listed as planned.
+**88 of 92 lessons** have their interactive page (87 of them passed the full review loop), and 88 have runnable code and tests. Lessons not built yet are listed as planned.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -300,7 +300,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(3/6)</sub></summary>
+<summary><b>15. AI engineering day to day</b> · The decisions around a model: which one, how to teach it your facts, and how to change it safely. <sub>(4/6)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -308,7 +308,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | Prompt, RAG or fine-tune | Three ways to make a model do your job, and what each one can and cannot fix. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/prompt-rag-or-fine-tune/) | [code](lessons/m15_ai_engineering/l02_prompt_rag_or_fine_tune/) |
 | ● | Changing without breaking | Change a prompt or a model and know what got worse before your users do. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/changing-without-breaking/) | [code](lessons/m15_ai_engineering/l03_changing_without_breaking/) |
 | ○ | A loop that runs without you | How to let an agent work while nobody watches: what starts it, how it checks itself, when it asks, and how you switch it off. | planned | planned |
-| ○ | Calls that hold | What to do when a model is slow, busy or down, and how to know and limit what each task costs. | planned | planned |
+| ● | Calls that hold | What to do when a model is slow, busy or down, and how to know and limit what each task costs. | [open](https://xfloki.github.io/ai-inside-out/ai-engineering/calls-that-hold/) | [code](lessons/m15_ai_engineering/l05_calls_that_hold/) |
 | ○ | From laptop to production | How a program that calls a model is tested, packaged, released and watched. | planned | planned |
 
 </details>
