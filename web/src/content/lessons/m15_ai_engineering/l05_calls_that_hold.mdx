@@ -1,0 +1,376 @@
+---
+title: Calls that hold
+summary: What to do when a model is slow, busy or down, and how to know and limit what each task costs.
+module: m15_ai_engineering
+order: 5
+block: B10
+level: core
+prerequisites: [m06_working_with_llms/l04_context_engineering, m08_agents/l01_agent_loop]
+status: ready
+updated: 2026-12-30
+---
+
+import { Predict, FillCode } from '@kit';
+import {
+  CodeFromRepo,
+  Exercise,
+  Formula,
+  KeyIdea,
+  LessonLink,
+  Optional,
+  Pipeline,
+  Recap,
+  Sketch,
+  Spread,
+  Term,
+  Tile,
+  Tiles,
+  Walkthrough,
+  WalkStep,
+} from '@kit/prose';
+import Quiz from '@kit/Quiz.svelte';
+import RetryStorm from '@lessons/m15_ai_engineering/l05_calls_that_hold/RetryStorm.svelte';
+import SpendCap from '@lessons/m15_ai_engineering/l05_calls_that_hold/SpendCap.svelte';
+import NightBill from '@lessons/m15_ai_engineering/l05_calls_that_hold/NightBill.svelte';
+
+It is 3 a.m. Your program wakes up, finds 40 new messages and sends them all to a model. The service accepts two per second. How do you get 40 answers without anybody awake?
+
+<RetryStorm client:load />
+
+Each row is one request. A red mark is a refusal, a green dot an answer.
+
+## The idea in one sentence
+
+<KeyIdea>
+  Decide before you send a call how long you will wait, how often you will <span class="k-grad">try again</span> and how much you may <span class="k-token">spend</span>.
+
+  <Fragment slot="visual">
+    <Pipeline
+      label="The way of a call"
+      steps={[
+        { label: 'Afford it?', note: 'the worst case', kind: 'token' },
+        { label: 'Our turn?', note: 'our own pace' },
+        { label: 'Send', note: 'with a time limit', kind: 'tool' },
+        { label: 'Failed?', note: 'wait, try again', kind: 'grad' },
+        { label: 'Pay', note: 'the real tokens', kind: 'token' },
+      ]}
+    />
+  </Fragment>
+</KeyIdea>
+
+## Intuition
+
+Picture a jar that holds four coins. Two coins fall in every second, and what does not fit is lost. Each request takes a coin. With no coin left, the service refuses it.
+
+<Spread ratio="visual">
+Forty requests arrive at second 0. Four get a coin and 36 are refused.
+
+If the 36 come back after exactly one second, two coins are waiting. Two get in and 34 are refused, again together. Six tries later, 15 have an answer and 25 have given up.
+
+The service did nothing wrong. It had room for two more in every second that followed. Nobody came at the right moment, because everybody came at the same one.
+
+<Fragment slot="visual">
+
+| Second | Come | Coins | Refused |
+| ------ | ---- | ----- | ------- |
+| 0      | 40   | 4     | 36      |
+| 1.1    | 36   | 2     | 34      |
+| 2.2    | 34   | 2     | 32      |
+| 3.3    | 32   | 2     | 30      |
+
+</Fragment>
+</Spread>
+
+A <Term id="rate-limit">rate limit</Term> often works this way, under the name token bucket. Anthropic documents it for the Claude API, with limits for requests, tokens read and tokens written per minute (December 2026). Our jar is far smaller than theirs, so that you can watch it.
+
+<Predict
+  client:visible
+  id="m15-l05-doubling"
+  question="The refused requests now wait 1 second, then 2, then 4, doubling every time. All 40 follow the same rule. How many get an answer within six tries?"
+  options={['All 40', '22', '5']}
+  answer={1}
+  explain="Longer waits let coins gather, but the jar holds only four. All the refused ones still return in the same instant, so each wave wins four coins at most. The last try is at 31.5 seconds."
+/>
+
+## Inside
+
+<Walkthrough label="A call that survives a bad minute">
+<WalkStep title="Ask whether trying again can help">
+A request with a mistake in it fails the same way every time. A busy service (429, 529), an internal fault (500) or no reply in time may pass. One 429 is different: the monthly spending limit of your account is used up. It carries its own code, and trying again only fails again.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l05_calls_that_hold/calls.py"
+    region="worth"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Wait longer each time, by chance">
+Doubling the longest wait is called <Term id="exponential-backoff">exponential backoff</Term>. Drawing the real wait at random below it is called jitter, and it breaks up the crowd. In the piece, doubling alone gets 22 answers and doubling with chance 37. If the service says how long to wait, in a header named `retry-after`, wait at least that long.
+
+<Fragment slot="visual">
+  <Formula
+    tex={String.raw`\text{wait} = \text{retry-after} + \text{random}\!\left(0,\ 2^{\kgrad{a}}\right)`}
+    legend={[
+      { kind: 'grad', symbol: 'a', text: 'failed tries so far, minus one' },
+    ]}
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Better: do not get refused">
+All 40 requests are ours, so we can send one every half second. Choose "no hurry": 40 calls, 40 answers, nothing refused, and the last one leaves at 19.5 seconds. Retries are for what you cannot foresee, such as other programs that share your limit.
+
+<Fragment slot="visual">
+  <CodeFromRepo
+    file="lessons/m15_ai_engineering/l05_calls_that_hold/storm.py"
+    region="pacer"
+  />
+</Fragment>
+</WalkStep>
+<WalkStep title="Know when to stop">
+Set a number of tries and a deadline for all of them together. Then hand the task to something that is not in a hurry: a queue, a cheaper answer, a person in the morning. A program that never gives up hides the fault from you.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Three tries with growing waits between them on a line that ends at a deadline, and an arrow from there to a queue">
+    <path class="ink-3" d="M20 60H230" />
+    <circle class="f-grad" cx="30" cy="60" r="6" />
+    <circle class="f-grad" cx="70" cy="60" r="6" />
+    <circle class="f-grad" cx="150" cy="60" r="6" />
+    <path class="ink" d="M230 40V80" />
+    <text x="230" y="30" text-anchor="middle">deadline</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M238 60H268M260 55l8 5-8 5" />
+    <text class="strong" x="274" y="64">queue</text>
+    <text x="90" y="98" text-anchor="middle">tries</text>
+  </Sketch>
+</Fragment>
+</WalkStep>
+</Walkthrough>
+
+### What it costs
+
+You pay for every token the model reads and for every token it writes. Prices are given per million:
+
+<Formula
+  tex={String.raw`\text{cost} = \frac{\ktoken{\text{read}} \cdot p_\text{in} + \kprob{\text{written}} \cdot p_\text{out}}{1{,}000{,}000}`}
+  legend={[
+    { kind: 'token', symbol: String.raw`\text{read}`, text: 'tokens in the prompt' },
+    { kind: 'prob', symbol: String.raw`\text{written}`, text: 'tokens in the answer' },
+    { symbol: 'p', text: 'dollars per million tokens' },
+  ]}
+/>
+
+With Claude Opus 5.6 at \$4 and \$20 (prices read on 30 December 2026), a prompt of 1,000 tokens and an answer of 100 cost $0.004 + 0.002 = 0.006$ dollars.
+
+An agent makes many such calls, and each one sends the whole conversation again. We took 22 tasks of the agent in <LessonLink id="m13_capstones/c02_research_agent" />, as it was before its repairs. Its calls came from a small open-source model on our own machine. Here each has the price it would have with Opus 5.6:
+
+<SpendCap client:visible />
+
+The four dearest tasks took a third of the money and gave one right answer. The agent was lost, so it kept going, and every step cost more than the one before.
+
+This agent had a limit of 16 turns. Its longest prompts grew by about 107 tokens per call. Without that limit, 100 turns at the same pace would read \$2.32 of prompts instead of \$0.08: six times the turns, 28 times the money.
+
+**The cap has to come before the call.** You know how many tokens you are about to send, and `max_tokens` limits what can come back. If that worst case does not fit in what is left, do not send it.
+
+<CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/budget.py" region="budget" />
+
+A cap does not make a normal night cheap. At 8 cents it saves 9 cents of \$1.13 and loses one right answer. What it gives you is a bill that you know in advance: 22 tasks can never cost more than \$1.76, whatever goes wrong.
+
+### Pay less for the same answers
+
+<NightBill client:visible />
+
+This made-up job sends the same 3,000 tokens of instructions with each of 1,000 messages. Two switches change the bill without changing the model:
+
+- **Can it wait until tomorrow?** A <Term id="batch-api">batch API</Term> takes many requests at once and answers within 24 hours. Anthropic and OpenAI both charge half for it, and it has limits of its own (December 2026).
+- **Does every prompt begin the same way?** <Term id="prompt-caching">Prompt caching</Term> reads the repeated beginning at a twentieth of the price with Opus 5.6. <LessonLink id="m04_transformer/l07_kv_cache" /> explains why only the beginning can be reused.
+
+The two combine, though inside a batch a cache hit is likely and not certain. A cheaper model is the third way, and the only one that can change the answers. Measure that first, as in <LessonLink id="m15_ai_engineering/l01_choosing_a_model" />.
+
+## Code
+
+The loop uses the two functions you have seen. Look at the three reasons to stop:
+
+<CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/calls.py" region="call" />
+
+<FillCode
+  client:visible
+  id="m15-l05-fill"
+  question="Complete the check that keeps a task under its cap."
+  code={`
+    def allows(self, price, input_tokens, max_tokens):
+        worst = cost(price, input_tokens, {{1}})
+        return {{2}} + worst <= self.cap
+  `}
+  blanks={[
+    {
+      accept: ['max_tokens'],
+      hint: 'The answer does not exist yet. How long can it be at most?',
+    },
+    {
+      accept: ['self.spent'],
+      hint: 'The cap is for the whole task, not for one call.',
+    },
+  ]}
+  explain="Before the call, the length of the answer is unknown, so the check uses the longest one allowed. After the call, pay() records what it really was."
+/>
+
+### With real libraries
+
+You rarely write the loop yourself. The official SDKs retry for you:
+
+<CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/with_sdk.py" region="sdk" />
+
+By default, the Python SDK (version 2.25) tries again twice and waits up to 10 minutes for each reply. So one call can take half an hour to fail. It obeys `retry-after`, but adds no chance to it. What it does not have is your cap: that stays in your code.
+
+A batch is one more call. Collect the answers by their names, because they come back in any order:
+
+<CodeFromRepo file="lessons/m15_ai_engineering/l05_calls_that_hold/with_sdk.py" region="batch" />
+
+<Optional title="Limits in tokens, and why a cache helps there too">
+
+Large services count more than requests. The Claude API also limits the tokens you send and the tokens the model writes in a minute. For most jobs with long prompts, the first is the one you meet.
+
+As of December 2026, tokens read from the cache do not count toward that limit. Anthropic's own example: with 2 million tokens per minute and 80% of the prompt cached, you can send 10 million.
+
+There is also a limit on how fast your use may grow. A program that sleeps all day and sends everything at 3 a.m. can be refused while it is under its other limits. The advice is the same as in the lesson: start slowly, and spread the calls.
+
+</Optional>
+
+## Pitfalls
+
+<Tiles>
+<Tile mark="pitfall" title="Retries on top of retries">
+Your loop tries three times. It calls a library that tries three times, which calls a client that tries three times. One request becomes 27, sent to a service that is already in trouble. Retry in one place.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Three boxes in a row, each labeled times 3, leading to the number 27">
+    <rect class="ink-3" x="14" y="36" width="58" height="34" rx="4" /><text x="43" y="58" text-anchor="middle">×3</text>
+    <rect class="ink-3" x="92" y="36" width="58" height="34" rx="4" /><text x="121" y="58" text-anchor="middle">×3</text>
+    <rect class="ink-3" x="170" y="36" width="58" height="34" rx="4" /><text x="199" y="58" text-anchor="middle">×3</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M234 53H258M250 48l8 5-8 5" />
+    <text class="strong" x="268" y="58">27</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Doing it twice">
+No reply does not mean that nothing happened. A question can be asked again. A refund or an email cannot. Give each action a name that the other side remembers, so that the second request finds the first.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Two requests with the same name, refund 7, reach a box that has done it once">
+    <text x="20" y="44">refund-7</text>
+    <text x="20" y="84">refund-7</text>
+    <path class="ink thin" data-draw="stroke" pathLength="1" d="M98 40H178M98 80H178" />
+    <rect class="ink" x="184" y="24" width="112" height="70" rx="4" />
+    <text class="strong" x="240" y="64" text-anchor="middle">done once</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="Counting after the call">
+"Stop when the spent money passes the cap" stops one call too late, and that call can be the largest. Check the worst case first.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="Four blocks in a row, the fourth reaching past a vertical line labeled cap">
+    <rect class="f-token" x="20" y="40" width="40" height="28" />
+    <rect class="f-token" x="64" y="40" width="54" height="28" />
+    <rect class="f-token" x="122" y="40" width="70" height="28" />
+    <rect class="ink-3 dashed" x="196" y="40" width="90" height="28" />
+    <path class="ink" d="M226 26V84" />
+    <text x="226" y="102" text-anchor="middle">cap</text>
+  </Sketch>
+</Fragment>
+</Tile>
+<Tile mark="pitfall" title="A silent rescue">
+Retries can hide a problem for weeks. Count them. Yesterday 1 call in 100 needed a second try and today 30 do: somebody should know. <LessonLink id="m12_production_and_responsibility/l02_observability_and_guardrails" /> shows where to write it down.
+
+<Fragment slot="visual">
+  <Sketch viewBox="0 0 320 110" alt="A row of short bars and one tall bar at the end">
+    <path class="ink-3" d="M30 90H290" />
+    <rect class="f-grad" x="50" y="84" width="26" height="6" />
+    <rect class="f-grad" x="96" y="82" width="26" height="8" />
+    <rect class="f-grad" x="142" y="84" width="26" height="6" />
+    <rect class="f-grad" x="188" y="83" width="26" height="7" />
+    <rect class="f-grad" x="234" y="24" width="26" height="66" />
+  </Sketch>
+</Fragment>
+</Tile>
+</Tiles>
+
+## Check yourself
+
+<Recap>
+
+- Tell the failures that a second try can fix from those it cannot.
+- Explain why waiting longer is not enough when many wait together.
+- Compute what a call costs, and its worst case before it is sent.
+- Say what a batch, a cache and a cap each do to a bill.
+
+</Recap>
+
+<Quiz
+  client:visible
+  id="m15-l05-waves"
+  question="In the first piece, compare “doubling” with “doubling, random”. Why does the first one draw vertical lines?"
+  options={[
+    'The service answers only at certain moments',
+    'All the refused requests wait exactly the same time',
+    'Its requests are sent in groups of four',
+  ]}
+  answer={1}
+  explain="They were refused together, so the same rule brings them back together. Chance gives each its own moment, and the coins that fall in between find somebody."
+  explanations={[
+    'Coins fall all the time, two per second. In the random version you see answers at any moment.',
+    '',
+    'Four is what the jar holds. The groups that come are much larger: 36, then 34.',
+  ]}
+/>
+
+<Quiz
+  client:visible
+  id="m15-l05-which"
+  question="A nightly job sorts 5,000 messages with long, identical instructions. It must be ready at 8 a.m., and it starts at 9 p.m. What do you try first?"
+  options={[
+    'A batch, with a plan for the messages that are not ready in time',
+    'More tries for each call',
+    'A lower cap for each message',
+  ]}
+  answer={0}
+  explain="It halves the price and leaves your normal limits alone. Most of Anthropic's batches end within an hour, but the promise is 24 hours and you have 11. So decide what happens with the rest at, say, 6 a.m."
+  explanations={[
+    '',
+    'Tries help with failures. They make nothing cheaper.',
+    'A cap stops tasks that run away. A message that needs a single call cannot run away.',
+  ]}
+/>
+
+<Exercise title="A cap for the whole night" difficulty="practice">
+  `Budget` protects one task. A thousand tasks with a cap of 8 cents can still cost \$80. Add a second
+  limit for the night, without changing `Budget`: a call may go out only if both agree.
+
+<Fragment slot="hint">
+
+A night is a `Budget` too, with a larger cap. Ask both before the call, and pay both after it.
+
+</Fragment>
+
+<Fragment slot="solution">
+
+```python
+night, task = Budget(cap=5.00), Budget(cap=0.08)
+
+if all(b.allows(price, read, max_tokens) for b in (task, night)):
+    reply = send()
+    for b in (task, night):
+        b.pay(price, read, reply.output_tokens)
+```
+
+If several tasks run at the same time, this is not enough. Two of them can ask before either has paid, and both hear yes. Then `allows` has to set the worst case aside at once, and `pay` gives back what was not used.
+
+</Fragment>
+</Exercise>
+
+## Go deeper
+
+- [Exponential backoff and jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), Marc Brooker (2015). The same experiment as the first piece, with other ways to add chance.
+- [Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter), Amazon Builders' Library. Why to retry in a single place, and what makes an action safe to repeat.
+- [Rate limits](https://platform.claude.com/docs/en/api/rate-limits) and [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing), Anthropic. The real limits, headers and error codes behind this page.
+- [Batch API](https://developers.openai.com/api/docs/guides/batch), OpenAI. The same idea from another provider.
