@@ -188,7 +188,7 @@ On the real embeddings, HNSW with $M = 16$ reaches a recall of 0.960 with 947 di
 <Spread align="center">
 Product quantization (PQ) skips nothing. It makes every vector smaller, and every comparison cheaper. PQ cuts a vector into $m$ pieces and replaces each piece with the number of the nearest of 256 centroids learned for that piece, which fits in 1 byte.
 
-At query time you build one table: the distance from each piece of the query to each of the 256 centroids of that piece. The distance to any stored vector is then the sum of $m$ table lookups: 32 additions, where a full distance works through 384 numbers. The table itself costs as much as 256 full distances.
+At query time you build one table: the distance from each piece of the query to each of the 256 centroids of that piece. The distance to any stored vector is then the sum of $m$ table lookups. With 32 pieces that is 32 additions, where a full distance works through 384 numbers. The table itself costs as much as 256 full distances.
 
 Codes are blurry. At 32 bytes the recall is 0.601. The standard repair is to **rerank**: take the 100 best candidates by code distance, fetch their original vectors, and sort those by exact distance. Recall rises to 0.978.
 
