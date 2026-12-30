@@ -6,7 +6,7 @@ order: 10
 block: B13
 level: advanced
 prerequisites: [m07_rag/l05_hybrid_and_rerank, m07_rag/l06_advanced_rag]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -184,7 +184,7 @@ We wrote the questions before the graph existed: 46 answered by one paragraph, 2
 
 <MethodBoard client:visible />
 
-With 24 and 10 questions, a difference of two is not proof. A larger study compares a graph with plain RAG and scores the final answers of Llama 3.1 70B. Its direction matches our first and last rows: Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG). With Llama 3.1 8B they also add a reranker to both on MultiHop-RAG, and plain RAG draws level: 69.9% against 69.8%. HippoRAG 2, a walk like ours, stays ahead with 72.3%.
+With 24 and 10 questions, a difference of two is not proof. A larger study compares a graph with plain RAG and scores the final answers of Llama 3.1 70B. Its direction matches our first and last rows: Han and others found plain RAG ahead of a local GraphRAG on one-step questions (F1 of 68.2 against 65.4 on Natural Questions) and behind it on multi-step ones (accuracy of 65.8% against 71.2% on MultiHop-RAG). With Llama 3.1 8B they also add a reranker to both on MultiHop-RAG, and plain RAG draws level: 69.9% against 69.8%. HippoRAG 2, a walk like ours, with the same reranker, stays ahead at 72.3%.
 
 ### What it cost
 
