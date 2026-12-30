@@ -107,7 +107,7 @@ A float32 vector of $d$ numbers takes $4d$ bytes. `compress.py` has two ways to 
 Models trained with Matryoshka representation learning are optimized so that the first numbers
 carry the most information.
 
-**Fewer bits.** `to_int8` maps each dimension's observed range onto 256 integer steps (1 byte per
+**Fewer bits.** `to_int8` maps each dimension's observed range onto 256 integer levels (1 byte per
 number). `to_binary` keeps only the sign (1 bit per number); similarity becomes the Hamming
 distance, the count of differing bits. `search_binary_rescored` takes 40 candidates by Hamming
 distance and re-ranks them with the full-precision query.
@@ -137,8 +137,8 @@ These numbers describe this task and these models. Measure on your own data befo
 
 `multimodal.py` runs CLIP, which has one encoder for images and one for text, trained so that an
 image and its caption get nearby vectors. On 16 drawn shapes, "the sun" lands on the yellow circle
-and "a Christmas tree" on the green triangle. It always gets the color right, but it confuses
-squares with triangles in 3 of 16 exact captions.
+and "a Christmas tree" on the green triangle. For the 16 captions that name
+a shape, it always gets the color right, but it confuses squares with triangles in 3.
 
 ## Go deeper
 

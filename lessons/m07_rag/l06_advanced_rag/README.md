@@ -23,12 +23,13 @@ From the repository root:
 
 ```bash
 uv run python -m lessons.m07_rag.l06_advanced_rag.advanced_rag    # print the comparison
+uv run python -m lessons.m07_rag.l06_advanced_rag.why             # why two patterns won what they won
 uv run python -m lessons.m07_rag.l06_advanced_rag.export          # regenerate the page's data
 uv run python -m lessons.m07_rag.l06_advanced_rag.with_libraries  # HyDE with sentence-transformers
 uv run pytest lessons/m07_rag/l06_advanced_rag                    # the tests
 ```
 
-The first three commands embed text with `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB,
+The first four commands embed text with `sentence-transformers/all-MiniLM-L6-v2` (about 90 MB,
 downloaded on first use). They take a few seconds on a laptop CPU. The tests download nothing.
 
 To record the model's replies again, or to try another model (about 15 minutes on 4 CPU cores
@@ -58,6 +59,7 @@ multi_hop                92%             73%            100%             67%    
 | File                      | What it is                                                                         |
 | ------------------------- | ---------------------------------------------------------------------------------- |
 | `advanced_rag.py`         | The index, the three patterns and the comparison. Start here.                      |
+| `why.py`                  | Changes one thing at a time to see what moved a chunk: its context, or its rivals'. |
 | `corpus.py`               | Loads the handbook and the questions, cuts chunks, checks which evidence was found. |
 | `multihop_questions.json` | 12 questions whose answer needs two chunks from two different pages.               |
 | `embedder.py`             | The real embedder (MiniLM) and a bag-of-words one for the tests.                   |
@@ -95,7 +97,11 @@ A question counts as found when the 5 chunks hold the evidence for every hop of 
   loses 6.
 - **The cheapest pattern at query time wins.** Contextual retrieval finds 49 of 58, with all 209
   model calls made once, at index time. The context sentences are plain (107 of them start with
-  "The chunk discusses") and still add the missing words.
+  "The chunk discusses").
+- **A win is not a proof of the reason.** `why.py` gives a context to one chunk only, or to all the
+  others. Of the four wins, only the boat trip owes its place to its own context; the other three
+  chunks climb because some rivals moved away from the question. And HyDE finds the wind speed
+  thanks to an invented detail: its made-up claim alone leaves the chunk in tenth place.
 - **Multi-hop retrieval pays for its wins.** It takes the multi-hop questions from 5 to 8 of 12,
   and loses 3 questions the basic search had right (2 one-hop, 1 multi-hop), because 2 of the 5
   places go to the second search. The model

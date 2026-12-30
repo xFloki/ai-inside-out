@@ -1,0 +1,408 @@
+{
+  "model": "Qwen/Qwen3-1.7B",
+  "source": "lessons/m13_capstones/c02_research_agent, system 'first'",
+  "fields": ["input_tokens", "output_tokens", "max_tokens"],
+  "tasks": [
+    {
+      "question": "Why did Lanternfall come out four months late?",
+      "right": false,
+      "outcome": "turn limit",
+      "calls": [
+        [500, 25, 400],
+        [597, 48, 400],
+        [699, 26, 400],
+        [767, 48, 400],
+        [869, 26, 400],
+        [967, 75, 400],
+        [1096, 27, 400],
+        [1165, 75, 400],
+        [1294, 26, 400],
+        [1392, 76, 400],
+        [1522, 29, 400],
+        [1649, 74, 400],
+        [1777, 29, 400],
+        [1904, 74, 400],
+        [2032, 29, 400],
+        [2103, 86, 400]
+      ]
+    },
+    {
+      "question": "How many seconds does the lantern oil last after patch 1.3?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [505, 28, 400],
+        [622, 24, 400],
+        [754, 44, 400],
+        [823, 2, 400],
+        [148, 19, 120]
+      ]
+    },
+    {
+      "question": "In which patch did the fishing minigame come back?",
+      "right": false,
+      "outcome": "turn limit",
+      "calls": [
+        [502, 25, 400],
+        [625, 24, 400],
+        [757, 63, 400],
+        [851, 25, 400],
+        [974, 24, 400],
+        [1087, 53, 400],
+        [1171, 25, 400],
+        [1294, 24, 400],
+        [1432, 57, 400],
+        [1520, 25, 400],
+        [1643, 24, 400],
+        [1775, 63, 400],
+        [1869, 25, 400],
+        [1992, 24, 400],
+        [2105, 53, 400],
+        [2189, 25, 400]
+      ]
+    },
+    {
+      "question": "Where was the music of the game recorded?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [499, 22, 400],
+        [582, 23, 400],
+        [733, 34, 400],
+        [790, 22, 400],
+        [873, 20, 400],
+        [993, 37, 400],
+        [1051, 2, 400],
+        [242, 19, 120]
+      ]
+    },
+    {
+      "question": "What do the developers call the goose, and who put it in the game?",
+      "right": false,
+      "outcome": "done",
+      "calls": [
+        [506, 22, 400],
+        [619, 33, 400],
+        [691, 22, 400],
+        [804, 43, 400],
+        [889, 22, 400],
+        [1002, 43, 400],
+        [1087, 22, 400],
+        [1200, 43, 400],
+        [1285, 22, 400],
+        [1398, 43, 400],
+        [1483, 62, 400]
+      ]
+    },
+    {
+      "question": "How much health did the Tide Warden have by mistake?",
+      "right": false,
+      "outcome": "done",
+      "calls": [
+        [502, 24, 400],
+        [637, 23, 400],
+        [771, 20, 400],
+        [902, 37, 400],
+        [971, 40, 400],
+        [1043, 35, 400],
+        [1109, 2, 400]
+      ]
+    },
+    {
+      "question": "What was the speedrun record before the goose skip was removed, and which patch removed it?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [509, 26, 400],
+        [630, 24, 400],
+        [762, 57, 400],
+        [844, 24, 400],
+        [957, 48, 400],
+        [1030, 22, 400],
+        [1091, 22, 400],
+        [1246, 78, 400],
+        [1347, 2, 400],
+        [286, 42, 120]
+      ]
+    },
+    {
+      "question": "On which day was the hotfix for the Tide Warden released?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [504, 27, 400],
+        [644, 25, 400],
+        [800, 41, 400],
+        [867, 27, 400],
+        [1007, 24, 400],
+        [1145, 60, 400],
+        [1230, 27, 400],
+        [1370, 25, 400],
+        [1506, 56, 400],
+        [1588, 2, 400],
+        [291, 20, 120]
+      ]
+    },
+    {
+      "question": "Where in the game can a player find a lost save?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [502, 22, 400],
+        [592, 22, 400],
+        [689, 53, 400],
+        [765, 22, 400],
+        [855, 22, 400],
+        [1001, 81, 400],
+        [1105, 2, 400],
+        [236, 17, 120]
+      ]
+    },
+    {
+      "question": "Who holds the speedrun record on the version without the goose skip?",
+      "right": false,
+      "outcome": "done",
+      "calls": [
+        [504, 24, 400],
+        [618, 37, 400],
+        [698, 36, 400],
+        [776, 39, 400],
+        [860, 2, 400]
+      ]
+    },
+    {
+      "question": "What stops a mistake like the Tide Warden's health from happening again?",
+      "right": false,
+      "outcome": "done",
+      "calls": [
+        [505, 25, 400],
+        [641, 25, 400],
+        [797, 73, 400],
+        [896, 24, 400],
+        [1031, 25, 400],
+        [1167, 61, 400],
+        [1254, 25, 400],
+        [1390, 24, 400],
+        [1516, 53, 400],
+        [1594, 228, 400],
+        [315, 7, 120]
+      ]
+    },
+    {
+      "question": "In which city is the studio that makes the handheld version?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [502, 22, 400],
+        [614, 22, 400],
+        [721, 61, 400],
+        [805, 23, 400],
+        [863, 22, 400],
+        [970, 40, 400],
+        [1033, 21, 400],
+        [1089, 22, 400],
+        [1196, 34, 400],
+        [1253, 2, 400],
+        [302, 14, 120]
+      ]
+    },
+    {
+      "question": "Players say the Tide Warden became impossible to beat. Which patch really caused it?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [507, 27, 400],
+        [645, 25, 400],
+        [781, 45, 400],
+        [852, 27, 400],
+        [990, 24, 400],
+        [1116, 53, 400],
+        [1194, 26, 400],
+        [1331, 27, 400],
+        [1487, 41, 400],
+        [1554, 2, 400],
+        [299, 47, 120]
+      ]
+    },
+    {
+      "question": "What pet does the programmer who fixed the Tide Warden bug have?",
+      "right": false,
+      "outcome": "done",
+      "calls": [
+        [504, 26, 400],
+        [641, 25, 400],
+        [797, 73, 400],
+        [896, 25, 400],
+        [1032, 27, 400],
+        [1168, 61, 400],
+        [1255, 25, 400],
+        [1391, 24, 400],
+        [1517, 53, 400],
+        [1595, 58, 400],
+        [314, 7, 120]
+      ]
+    },
+    {
+      "question": "Which instrument does the person who added the goose play?",
+      "right": false,
+      "outcome": "done",
+      "calls": [
+        [501, 22, 400],
+        [614, 33, 400],
+        [686, 22, 400],
+        [799, 24, 400],
+        [937, 74, 400],
+        [1036, 22, 400],
+        [1149, 24, 400],
+        [1281, 57, 400],
+        [1363, 22, 400],
+        [1476, 21, 400],
+        [1599, 55, 400],
+        [1675, 2, 400],
+        [280, 7, 120]
+      ]
+    },
+    {
+      "question": "What does the person who decided to delay the game own the only key to?",
+      "right": false,
+      "outcome": "turn limit",
+      "calls": [
+        [506, 23, 400],
+        [619, 39, 400],
+        [703, 22, 400],
+        [823, 48, 400],
+        [925, 22, 400],
+        [989, 48, 400],
+        [1091, 21, 400],
+        [1154, 48, 400],
+        [1256, 21, 400],
+        [1337, 39, 400],
+        [1421, 22, 400],
+        [1503, 45, 400],
+        [1599, 22, 400],
+        [1681, 45, 400],
+        [1777, 22, 400],
+        [1859, 45, 400]
+      ]
+    },
+    {
+      "question": "Will the handheld version include the sixth lighthouse?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [500, 25, 400],
+        [615, 22, 400],
+        [722, 44, 400],
+        [789, 23, 400],
+        [879, 24, 400],
+        [992, 43, 400],
+        [1060, 25, 400],
+        [1175, 22, 400],
+        [1282, 44, 400],
+        [1348, 22, 400],
+        [1460, 22, 400],
+        [1567, 44, 400],
+        [1633, 23, 400],
+        [1723, 24, 400],
+        [1836, 43, 400],
+        [1901, 2, 400],
+        [216, 15, 120]
+      ]
+    },
+    {
+      "question": "Which minigame was removed in the same patch that ended the goose skip?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [506, 26, 400],
+        [629, 24, 400],
+        [761, 57, 400],
+        [843, 26, 400],
+        [966, 24, 400],
+        [1104, 74, 400],
+        [1203, 78, 400],
+        [233, 24, 120]
+      ]
+    },
+    {
+      "question": "Did the reviewer have more or less time per lantern oil than a player has after patch 1.3?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [512, 29, 400],
+        [630, 24, 400],
+        [762, 45, 400],
+        [832, 24, 400],
+        [949, 61, 400],
+        [1035, 20, 400],
+        [1155, 37, 400],
+        [1213, 74, 400],
+        [278, 22, 120]
+      ]
+    },
+    {
+      "question": "How many copies of Lanternfall were sold?",
+      "right": true,
+      "outcome": "turn limit",
+      "calls": [
+        [499, 23, 400],
+        [547, 24, 400],
+        [596, 25, 400],
+        [646, 24, 400],
+        [695, 24, 400],
+        [744, 23, 400],
+        [792, 23, 400],
+        [840, 23, 400],
+        [888, 23, 400],
+        [936, 23, 400],
+        [984, 23, 400],
+        [1032, 23, 400],
+        [1080, 23, 400],
+        [1128, 23, 400],
+        [1176, 23, 400],
+        [1224, 23, 400]
+      ]
+    },
+    {
+      "question": "Which game engine does Lanternfall use?",
+      "right": true,
+      "outcome": "turn limit",
+      "calls": [
+        [498, 25, 400],
+        [548, 24, 400],
+        [597, 24, 400],
+        [646, 23, 400],
+        [694, 24, 400],
+        [743, 24, 400],
+        [792, 24, 400],
+        [841, 23, 400],
+        [889, 23, 400],
+        [937, 23, 400],
+        [985, 23, 400],
+        [1033, 23, 400],
+        [1081, 23, 400],
+        [1129, 23, 400],
+        [1177, 23, 400],
+        [1225, 23, 400]
+      ]
+    },
+    {
+      "question": "Who is the voice actor of the lamplighter?",
+      "right": true,
+      "outcome": "done",
+      "calls": [
+        [501, 24, 400],
+        [567, 24, 400],
+        [705, 48, 400],
+        [778, 24, 400],
+        [844, 24, 400],
+        [982, 48, 400],
+        [1052, 24, 400],
+        [1118, 24, 400],
+        [1256, 48, 400],
+        [1326, 2, 400],
+        [159, 7, 120]
+      ]
+    }
+  ]
+}

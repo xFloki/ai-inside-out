@@ -141,7 +141,8 @@ heuristic), which preserves links between clusters.
 **PQ** (`pq.py`) cuts each vector into `m` pieces and stores, for each piece, the number of the
 nearest of 256 learned centroids: `m` bytes per vector. The distance from a query to a stored
 vector is the sum of `m` look-ups in a table built once per query, and it equals the exact distance
-to the decoded vector.
+to the decoded vector. It skips no vector, but each one costs `m` additions instead of `d` steps,
+so PQ saves time as well as memory. The table itself costs as much as 256 full distances.
 
 The code follows Algorithms 1, 2, 4 and 5 of the HNSW paper. Simplifications: no deletions; the
 heuristic neither extends its candidate set nor keeps pruned connections; a new node gets up to `M`
