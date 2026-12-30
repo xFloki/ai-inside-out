@@ -66,4 +66,4 @@ a part that reads images bring the file to 56.8 billion.
 - Biao Zhang and Rico Sennrich, _Root Mean Square Layer Normalization_ (2019), [arXiv:1910.07467](https://arxiv.org/abs/1910.07467).
 - Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202).
 - Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B).
-- Sebastian Raschka, _Ahead of AI_, [magazine.sebastianraschka.com](https://magazine.sebastianraschka.com).
+- Sebastian Raschka, [a roundup of new open models](https://magazine.sebastianraschka.com/p/roundup-looped-transformers-qwen4) (December 2026).

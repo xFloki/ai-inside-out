@@ -39,7 +39,7 @@ def table_of_contents(url: str) -> dict:
 # Qwen4-35B-A3B, December 2026: which matrices belong together, first match wins.
 GROUPS = (
     ("mtp", "mtp.", "Guessing ahead"),
-    ("ngram", "ngram_embedding", "Pair table"),
+    ("ngram", ".ple.", "Pair table"),
     ("experts", "mlp.experts", "Experts"),
     ("linear", "linear_attn", "Linear attention"),
     ("sparse", "self_attn", "Sparse attention"),

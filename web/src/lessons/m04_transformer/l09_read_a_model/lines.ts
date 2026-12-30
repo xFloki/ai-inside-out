@@ -58,9 +58,11 @@ export function partsOf(key: string, config: ModelFile['config']): Part[] {
       return ['attention', 'mlp', 'norms'];
     case 'num_attention_heads':
     case 'num_key_value_heads':
-    case 'head_dim':
     case 'attention_bias':
       return ['attention'];
+    case 'head_dim':
+      // Qwen3 normalizes queries and keys, so the head width sizes two norms as well.
+      return String(config.model_type).startsWith('qwen3') ? ['attention', 'norms'] : ['attention'];
     case 'mlp_bias':
       return ['mlp'];
     case 'intermediate_size':
@@ -104,7 +106,7 @@ export function explain(key: string, c: ModelFile['config']): string {
     case 'num_key_value_heads':
       return `Grouped-query attention: ${n(heads)} query heads share ${n(v)} key heads and ${n(v)} value heads. The KV cache is ${n(heads / Number(v))} times smaller than with one key head each.`;
     case 'head_dim':
-      return `Each head works with ${n(v)} numbers. Together the query heads have ${n(heads * Number(v))}, ${heads * Number(v) === width ? 'exactly the width of the stream' : `more than the ${n(width)} of the stream`}.`;
+      return `Each head works with ${n(v)} numbers. Together the query heads have ${n(heads * Number(v))}, ${heads * Number(v) === width ? 'exactly the width of the stream' : `more than the ${n(width)} of the stream`}. In this family it also sizes two small norms, for queries and keys.`;
     case 'attention_bias':
       return `No bias vectors beside the matrices for queries, keys, values and output. GPT-2 had them.`;
     case 'mlp_bias':

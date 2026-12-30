@@ -6,7 +6,7 @@ order: 9
 block: B23
 level: core
 prerequisites: [m04_transformer/l04_transformer_block, m04_transformer/l08_modern_variants]
-status: ready
+status: reviewed
 updated: 2026-12-30
 ---
 
@@ -30,7 +30,7 @@ import Quiz from '@kit/Quiz.svelte';
 import ConfigReader from '@lessons/m04_transformer/l09_read_a_model/ConfigReader.svelte';
 import InsideTheFile from '@lessons/m04_transformer/l09_read_a_model/InsideTheFile.svelte';
 
-Every open model is published with a small text file, `config.json`. It looks like a form filled in by a machine. How much of the model can you read in it?
+Almost every open model on Hugging Face comes with a small text file, `config.json`. It looks like a form filled in by a machine. How much of the model can you read in it?
 
 <ConfigReader client:load />
 
@@ -82,7 +82,7 @@ That makes 196. A real model is the same table with larger numbers, and the coun
 
 ## Inside
 
-Follow a token through SmolLM3 with the file beside you. Four parts have changed since GPT-2: the positions, the norm, the sharing of keys, and the MLP. One is gone: GPT-2 had a bias vector beside every matrix, and here the lines that end in `_bias` say false.
+Follow a token through SmolLM3 with the file beside you. Four parts have changed since GPT-2: the positions, the norm, the sharing of keys, and the MLP. One is gone: in its blocks, GPT-2 had a bias vector beside every matrix, and here the lines that end in `_bias` say false.
 
 <Walkthrough label="The lines of the file, in the order a token meets them">
 <WalkStep title="A row of the token table">
@@ -103,10 +103,10 @@ Follow a token through SmolLM3 with the file beside you. Four parts have changed
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\text{RMSNorm}(\kvector{x}) = \kparam{g} \odot \frac{\kvector{x}}{\sqrt{\frac{1}{d}\sum_i \kvector{x_i}^2 + \epsilon}}`}
+    tex={String.raw`\text{RMSNorm}(\kvector{\mathbf{x}}) = \kparam{\mathbf{g}} \odot \frac{\kvector{\mathbf{x}}}{\sqrt{\frac{1}{d}\sum_i \kvector{x_i}^2 + \epsilon}}`}
     legend={[
-      { kind: 'vector', symbol: 'x', text: 'the vector, d numbers' },
-      { kind: 'param', symbol: 'g', text: 'one learned scale per number' },
+      { kind: 'vector', symbol: String.raw`\mathbf{x}`, text: 'the vector, d numbers' },
+      { kind: 'param', symbol: String.raw`\mathbf{g}`, text: 'one learned scale per number' },
       { symbol: String.raw`\epsilon`, text: 'rms_norm_eps, against dividing by zero' },
     ]}
   />
@@ -127,11 +127,11 @@ GPT-2's MLP has two matrices, up and down. This one is a **SwiGLU** and has thre
 
 <Fragment slot="visual">
   <Formula
-    tex={String.raw`\kvector{y} = \kparam{W_{\text{down}}}\big(\text{SiLU}(\kparam{W_{\text{gate}}}\, \kvector{x}) \odot \kparam{W_{\text{up}}}\, \kvector{x}\big)`}
+    tex={String.raw`\kvector{\mathbf{y}} = \kparam{W_{\text{down}}}\big(\text{SiLU}(\kparam{W_{\text{gate}}}\, \kvector{\mathbf{x}}) \odot \kparam{W_{\text{up}}}\, \kvector{\mathbf{x}}\big)`}
     legend={[
       { kind: 'param', symbol: 'W', text: 'three matrices of 2,048 × 11,008' },
       { symbol: String.raw`\odot`, text: 'number by number' },
-      { kind: 'vector', symbol: 'x, y', text: 'the vector before and after' },
+      { kind: 'vector', symbol: String.raw`\mathbf{x}, \mathbf{y}`, text: 'the vector before and after' },
     ]}
   />
 </Fragment>
@@ -152,7 +152,7 @@ After 36 blocks and a last norm, every token in the vocabulary gets its <Term id
 
 ### Many MLPs, few used
 
-In Qwen3 30B the line `intermediate_size` is still there, but nothing uses it. Three others replace it: each block has 128 small MLPs, and each token goes through 8 of them. That is <Term id="mixture-of-experts">mixture of experts</Term>, and it splits the size in two:
+In Qwen3 30B the line `intermediate_size` is still there, but nothing uses it. (Two lines we left out, `decoder_sparse_step` and `mlp_only_layers`, say that every block has experts.) Three others replace it: each block has 128 small MLPs, and each token goes through 8 of them. That is <Term id="mixture-of-experts">mixture of experts</Term>, and it splits the size in two:
 
 - **30.5 billion** parameters have to be in memory: 61 GB at 2 bytes each.
 - **3.35 billion** work on any one token, counting the whole token table. This is the "A3B" in the model's name: 3 billion active.
@@ -264,19 +264,15 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
 
 <Quiz
   client:visible
-  id="m04-l09-moe"
-  question="You have a graphics card with 24 GB. Does Qwen3 30B fit at 2 bytes per number, if only 3.35 billion parameters work on each token?"
-  options={[
-    'Yes, 3.35 billion are 6.7 GB',
-    'No, all 30.5 billion have to be at hand, 61 GB',
-    'Yes, but only for short texts',
-  ]}
+  id="m04-l09-cache"
+  question="In the first piece, compare Qwen3 0.6B with SmolLM3 3B. The small one has a fifth of the parameters and needs more cache per token. Which line is behind it?"
+  options={['hidden_size', 'num_key_value_heads', 'max_position_embeddings']}
   answer={1}
-  explain="The next token may go to other experts, so all of them have to be within reach. To run it on that card you store fewer bytes per number, or keep part of the experts in the computer's own memory."
+  explain="Qwen3 0.6B keeps 8 key heads and SmolLM3 only 4, all 128 wide. It has fewer blocks, 28 against 36, but twice the keys and values in each: 114.7 kB per token against 73.7."
   explanations={[
-    'That is the work per token, not the memory.',
+    'The stream of Qwen3 0.6B is half as wide. Its heads do not follow the width, because head_dim fixes them at 128.',
     '',
-    'The length of the text changes the cache. The weights alone are already too large.',
+    'That line says how many tokens fit. It does not change the cost of one.',
   ]}
 />
 
@@ -285,8 +281,8 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
   or with `count`, and say how much memory they take at 2 bytes each.
 
 <Fragment slot="hint">
-  You need vocabulary, width, blocks, both kinds of heads, `head_dim`, the width of the MLP, and
-  whether the table is shared.
+  You need vocabulary, width, blocks, both kinds of heads, `head_dim`, the width of the MLP, whether
+  the table is shared, and the family, `model_type`, for the part that no line mentions.
 </Fragment>
 
   <Fragment slot="solution">
@@ -311,4 +307,4 @@ The Qwen3 family also normalizes queries and keys, with two small norms per bloc
 - Biao Zhang and Rico Sennrich, _Root Mean Square Layer Normalization_ (2019), [arXiv:1910.07467](https://arxiv.org/abs/1910.07467). The norm of step 2, tested against LayerNorm.
 - Noam Shazeer, _GLU Variants Improve Transformer_ (2020), [arXiv:2002.05202](https://arxiv.org/abs/2002.05202). The paper that tried SwiGLU and its relatives.
 - Qwen team, _Qwen4-35B-A3B_ (2026), [model card](https://huggingface.co/Qwen/Qwen4-35B-A3B). Compare its description with the bars above. The card gives 2 billion for the block that guesses ahead, and the file holds 0.86; the card probably counts the token tables that this block shares.
-- Sebastian Raschka, _Ahead of AI_, [magazine.sebastianraschka.com](https://magazine.sebastianraschka.com). Drawings of new open models, part by part.
+- Sebastian Raschka, [a roundup of new open models](https://magazine.sebastianraschka.com/p/roundup-looped-transformers-qwen4) (December 2026). Qwen4 and others, drawn part by part.

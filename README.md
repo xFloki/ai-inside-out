@@ -84,7 +84,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 ## The course
 
 <!-- stats:start -->
-**93 of 94 lessons** have their interactive page (91 of them passed the full review loop), and 94 have runnable code and tests. Lessons not built yet are listed as planned. 3 more are nice to know: optional, last in their module.
+**94 of 94 lessons** have their interactive page (93 of them passed the full review loop), and 94 have runnable code and tests. Lessons not built yet are listed as planned. 3 more are nice to know: optional, last in their module.
 <!-- stats:end -->
 
 <!-- course-map:start -->
@@ -141,7 +141,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 </details>
 
 <details open>
-<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(8/9)</sub></summary>
+<summary><b>4. The transformer</b> · The center of the course: attention, the block, and a GPT you build and run. <sub>(9/9)</sub></summary>
 
 |  | Lesson | You will understand | Page | Code |
 | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ Claude API are also supported (see [`lessons/common/llm.py`](lessons/common/llm.
 | ● | ★ Generation | From logits to text: temperature, top-k, top-p, repetition penalty and beam search. | [open](https://xfloki.github.io/ai-inside-out/transformer/generation/) | [code](lessons/m04_transformer/l06_generation/) |
 | ● | The KV cache | Why the first word of an answer is slow and the rest is fast, and what may be reused from a text already read. | [open](https://xfloki.github.io/ai-inside-out/transformer/kv-cache/) | [code](lessons/m04_transformer/l07_kv_cache/) |
 | ● | Modern variants | Grouped-query and latent attention, mixture of experts, flash and linear attention, long context. | [open](https://xfloki.github.io/ai-inside-out/transformer/modern-variants/) | [code](lessons/m04_transformer/l08_modern_variants/) |
-| ◐ | Reading a real model | The configuration file of a published model, line by line: every part, every weight, all the memory. | draft | [code](lessons/m04_transformer/l09_read_a_model/) |
+| ● | Reading a real model | The configuration file of a published model, line by line: every part, every weight, all the memory. | [open](https://xfloki.github.io/ai-inside-out/transformer/read-a-model/) | [code](lessons/m04_transformer/l09_read_a_model/) |
 
 </details>
 

@@ -83,7 +83,7 @@ def test_every_matrix_of_qwen4_is_in_one_group():
     data = qwen4_groups()
     assert data["total"] == 56_823_261_843
     by_id = {g["id"]: g["numbers"] for g in data["groups"]}
-    assert by_id["ngram"] == 20_480_458_752
+    assert by_id["ngram"] == 20_501_487_651
     assert by_id["experts"] == 40 * 256 * 3 * 2048 * 512
 
 
@@ -121,7 +121,7 @@ def test_swiglu_matches_the_mlp_of_smollm3_in_transformers():
 def test_the_largest_matrix_of_a_group_is_one_matrix():
     largest = {g["id"]: g["largest"]["shape"] for g in qwen4_groups()["groups"]}
     assert largest["vision"] == [4608, 4608]
-    assert largest["rest"] == [8192, 2048]
+    assert largest["rest"] == [256, 8192]
 
 
 def test_blocks_fold_into_one_row():
