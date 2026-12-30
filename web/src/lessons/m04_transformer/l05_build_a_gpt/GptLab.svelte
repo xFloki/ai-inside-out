@@ -231,7 +231,7 @@
   id={ID}
   title="GPT, opened up"
   data="real"
-  prompt="Press Write and click any character to see what the model computed there. Then drag Training back to step 0."
+  prompt="Press Write and click any character to see what the model computed there. Then drag `Training` back to step 0."
   source="lessons/m04_transformer/l05_build_a_gpt/inference.py"
   onreset={reset}
 >

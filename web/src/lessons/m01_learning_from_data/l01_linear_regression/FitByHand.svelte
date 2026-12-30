@@ -68,7 +68,7 @@
   id="fit-by-hand"
   title="Fit the line by hand"
   data="illustrative"
-  prompt="Move w and b, watch the three squares, and make the loss as small as you can."
+  prompt="Move `w` and `b`, watch the three squares, and make the loss as small as you can."
   source="web/src/lessons/m01_learning_from_data/l01_linear_regression/FitByHand.svelte"
   width="text"
   grid={false}
@@ -175,7 +175,7 @@
 
   {#snippet controls()}
     <Slider
-      label="w, the slope"
+      label="`w`, the slope"
       bind:value={w}
       min={-1}
       max={2}
@@ -184,7 +184,7 @@
       kind="param"
     />
     <Slider
-      label="b, the height"
+      label="`b`, the height"
       bind:value={b}
       min={-1}
       max={3}

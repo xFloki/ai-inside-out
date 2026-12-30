@@ -13,6 +13,11 @@
     label?: string;
     /** Shifts the label to one side of the arrow (1 or -1), so two arrows that overlap keep theirs apart. */
     labelSide?: -1 | 0 | 1;
+    /**
+     * Draw the label as the tag that names it in the prompt, clear of the handle on the tip, and
+     * inside a square drawing with this side.
+     */
+    tagWithin?: number;
   }
 
   let {
@@ -25,6 +30,7 @@
     dashed = false,
     label,
     labelSide = 0,
+    tagWithin,
   }: Props = $props();
 
   const HEAD = 10;
@@ -55,6 +61,32 @@
       anchor: sideways ? (ox > 0 ? 'start' : 'end') : 'middle',
     };
   });
+
+  /** Center of the tag: past the tip, or beside it where the drawing ends. */
+  const tag = $derived.by(() => {
+    if (!geometry || !label || tagWithin === undefined) return null;
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const [ux, uy] = [(x2 - x1) / length, (y2 - y1) / length];
+    const w = 14 + label.length * 8;
+    const fits = (x: number, y: number) =>
+      x > w / 2 - 2 && x < tagWithin - w / 2 + 2 && y > 9 && y < tagWithin - 9;
+    // Far enough to clear the handle and its arrowheads, whichever way the tag lies.
+    const spot = (dx: number, dy: number) => {
+      const far = 24 + (Math.abs(dx) * w) / 2 + Math.abs(dy) * 11;
+      return [x2 + dx * far, y2 + dy * far];
+    };
+    const middle = tagWithin / 2;
+    const spots = [
+      spot(ux, uy),
+      spot(-uy, ux),
+      spot(uy, -ux),
+      // In a corner: back towards the middle.
+      spot(0, y2 > middle ? -1 : 1),
+      spot(x2 > middle ? -1 : 1, 0),
+    ];
+    const [x, y] = spots.find(([sx, sy]) => fits(sx, sy)) ?? spots[0];
+    return { x, y, w };
+  });
 </script>
 
 {#if geometry}
@@ -70,7 +102,18 @@
       stroke-dasharray={dashed ? '5 5' : undefined}
     />
     <polygon points={geometry.points} fill={color} />
-    {#if label}
+    {#if tag}
+      <rect
+        class="tag"
+        x={tag.x - tag.w / 2}
+        y={tag.y - 11}
+        width={tag.w}
+        height="22"
+        rx="4"
+        style:--tag={color}
+      />
+      <text class="label is-tag" x={tag.x} y={tag.y + 5} text-anchor="middle">{label}</text>
+    {:else if label}
       <text class="label" x={geometry.lx} y={geometry.ly} text-anchor={geometry.anchor}>
         {label}
       </text>
@@ -81,6 +124,15 @@
 {/if}
 
 <style>
+  .tag {
+    fill: color-mix(in oklab, var(--tag) 16%, var(--surface));
+    stroke: var(--tag);
+    stroke-width: 1.5;
+  }
+  .label.is-tag {
+    font-size: 15px;
+    stroke: none;
+  }
   .label {
     font-family: var(--font-mono);
     font-size: 13px;

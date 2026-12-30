@@ -7,7 +7,7 @@
   import { fmt } from '@core/format';
   import { linspace } from '@core/math';
   import { curve, curveDerivative, secantSlope } from './calculus';
-  import { num } from './plane';
+  import { num } from '../_shared/plane';
 
   const X_RANGE: [number, number] = [-3, 3];
   const Y_RANGE: [number, number] = [-1.5, 9];
@@ -65,8 +65,8 @@
   id="slope"
   title="A derivative is a slope"
   data="real"
-  prompt="Drag h toward 0 and watch the orange line settle onto the dashed one."
-  source="lessons/m00_start_here/l02_math_you_need/derivatives.py"
+  prompt="Drag `h` toward 0 and watch the orange line settle onto the dashed one."
+  source="lessons/m00_start_here/l04_math_in_depth/derivatives.py"
   width="text"
   grid={false}
   onreset={reset}
@@ -105,6 +105,9 @@
         <!-- rise over run -->
         <line class="run" x1={sx(x)} y1={sy(curve(x))} x2={sx(x + h)} y2={sy(curve(x))} />
         <line class="run" x1={sx(x + h)} y1={sy(curve(x))} x2={sx(x + h)} y2={sy(curve(x + h))} />
+        {#if sx(x + h) - sx(x) > 14}
+          <text class="gap" x={sx(x + h / 2)} y={sy(curve(x)) + 17} text-anchor="middle">h</text>
+        {/if}
         <circle class="point" cx={sx(x + h)} cy={sy(curve(x + h))} r="4.5" />
         <circle class="point is-main" cx={sx(x)} cy={sy(curve(x))} r="5.5" />
       </g>
@@ -132,9 +135,9 @@
   {/snippet}
 
   {#snippet controls()}
-    <Slider label="x" bind:value={x} min={-2} max={2} step={0.1} format={(v) => num(v, 1)} />
+    <Slider label="`x`" bind:value={x} min={-2} max={2} step={0.1} format={(v) => num(v, 1)} />
     <Slider
-      label="h, the gap"
+      label="`h`, the gap"
       bind:value={gap}
       min={0.01}
       max={1}
@@ -156,6 +159,15 @@
     fill: var(--text-3);
     font-family: var(--font-mono);
     font-size: var(--fs-00);
+  }
+  .gap {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
   }
   .secant {
     stroke: var(--c-grad);

@@ -47,7 +47,7 @@
   id="hit-rate"
   title="Is the evidence among the k chunks?"
   data="real"
-  prompt="Drag k from 1 to 10. Which kind of question stays below 100% to the end?"
+  prompt="Drag `k` from 1 to 10. Which kind of question stays below 100% to the end?"
   source="lessons/m07_rag/l01_rag_from_scratch/evaluate.py"
   width="text"
   grid={false}
@@ -82,7 +82,7 @@
 
   {#snippet controls()}
     <Slider
-      label="Chunks retrieved (k)"
+      label="Chunks retrieved, `k`"
       bind:value={position}
       min={0}
       max={ks.length - 1}

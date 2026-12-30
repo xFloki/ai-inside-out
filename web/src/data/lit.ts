@@ -8,6 +8,7 @@ import { PLATE_NAMES } from '@/components/landing/plates';
  */
 const LIT: Record<string, readonly FlatKind[]> = {
   'm00_start_here/l02_math_you_need': ['vector', 'grad', 'prob'],
+  'm00_start_here/l04_math_in_depth': ['param', 'grad', 'prob'],
   'm00_start_here/l03_python_for_java': ['vector', 'grad'],
   'm01_learning_from_data/l01_linear_regression': ['param', 'grad'],
   'm01_learning_from_data/l02_classification': ['prob', 'grad'],

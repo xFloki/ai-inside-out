@@ -19,9 +19,9 @@
   import { loadData } from '@core/data';
   import { fmt } from '@core/format';
   import { easeInOut } from '@core/math';
-  import Arrow from './Arrow.svelte';
-  import DragHandle from './DragHandle.svelte';
-  import PlaneGrid from './PlaneGrid.svelte';
+  import Arrow from '../_shared/Arrow.svelte';
+  import DragHandle from '../_shared/DragHandle.svelte';
+  import PlaneGrid from '../_shared/PlaneGrid.svelte';
   import {
     IDENTITY,
     apply,
@@ -31,10 +31,10 @@
     fromColumns,
     type Mat2,
     type Vec2,
-  } from './linalg';
-  import { num, planeScale, vecLabel } from './plane';
+  } from '../_shared/linalg';
+  import { num, planeScale, vecLabel } from '../_shared/plane';
 
-  const LESSON = 'm00_start_here/l02_math_you_need';
+  const LESSON = 'm00_start_here/l04_math_in_depth';
   const RANGE = 4;
   const REACH = 9; // how far the transformed grid lines extend, in units
   const NAMES = ['Identity', 'Scale', 'Rotate', 'Shear', 'Flip', 'Squash'] as const;
@@ -110,8 +110,6 @@
   const image = $derived(apply(shown, probe));
   // v and Mv share a tip near the identity: one label is enough there.
   const apart = $derived(Math.hypot(image[0] - probe[0], image[1] - probe[1]));
-  // After a flip the columns swap sides, and so do their labels.
-  const side = $derived(det < 0 ? -1 : 1);
   const c1 = $derived(columnOf(shown, 0));
   const c2 = $derived(columnOf(shown, 1));
 
@@ -177,8 +175,9 @@
   id="matrix-playground"
   title="A matrix moves the whole plane"
   data="real"
-  prompt="Press play and watch five matrices move the grid. Then drag the two blue arrows to build your own."
-  source="lessons/m00_start_here/l02_math_you_need/matrices.py"
+  prompt="Press play and watch five matrices move the grid. Then drag the tips of `col 1` and `col 2` to build your own."
+  names={{ 'col 1': colorI, 'col 2': colorJ }}
+  source="lessons/m00_start_here/l04_math_in_depth/matrices.py"
   grid={false}
   onreset={reset}
 >
@@ -235,7 +234,7 @@
                 color={colorJ}
                 width={3}
                 label="col 2"
-                labelSide={side === 1 ? -1 : 1}
+                tagWithin={size}
               />
               <Arrow
                 x1={scale.x(0)}
@@ -245,7 +244,7 @@
                 color={colorI}
                 width={3}
                 label="col 1"
-                labelSide={side}
+                tagWithin={size}
               />
             </g>
             <DragHandle bind:value={probe} {scale} label="Input vector v" kind="neutral" />

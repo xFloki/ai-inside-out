@@ -1,18 +1,18 @@
 <!--
-  Two draggable vectors and everything the dot product says about them:
-  the term-by-term sum, the lengths, the angle, and the shadow of a on b.
+  Two draggable vectors and what the dot product says about them: the sum entry by entry, the
+  angle, and the similarity from -1 to 1.
 -->
 <script lang="ts">
   import { ElementSize, Piece, Readout, kindMix, kindVar } from '@kit';
   import { fmt } from '@core/format';
   import { cosine, dot, norm } from '@core/math';
-  import Arrow from './Arrow.svelte';
-  import DragHandle from './DragHandle.svelte';
-  import PlaneGrid from './PlaneGrid.svelte';
-  import { angleDegrees, project, type Vec2 } from './linalg';
-  import { num, planeScale } from './plane';
+  import Arrow from '../_shared/Arrow.svelte';
+  import DragHandle from '../_shared/DragHandle.svelte';
+  import PlaneGrid from '../_shared/PlaneGrid.svelte';
+  import { angleDegrees, type Vec2 } from '../_shared/linalg';
+  import { num, planeScale } from '../_shared/plane';
 
-  // The same starting vectors as export.py (linalg.test.ts checks the arithmetic against it).
+  // The same starting vectors as export.py (math.test.ts checks the arithmetic against it).
   const START_A: Vec2 = [3, 1];
   const START_B: Vec2 = [1, 3];
   const RANGE = 4;
@@ -27,7 +27,6 @@
   const product = $derived(dot(a, b));
   const cos = $derived(cosine(a, b));
   const angle = $derived(angleDegrees(a, b));
-  const shadow = $derived(project(a, b));
   const hasAngle = $derived(norm(a) > 0 && norm(b) > 0);
 
   const colorA = kindVar('vector');
@@ -36,7 +35,7 @@
   const verdict = $derived.by(() => {
     if (!hasAngle) return 'A vector of length 0 has no direction, so the dot product is 0.';
     if (Math.abs(product) < 1e-9)
-      return 'Exactly 0: the arrows are at right angles. Neither says anything about the other.';
+      return 'Exactly 0: the arrows are at a right angle. Neither says anything about the other.';
     if (product > 0)
       return 'Positive: the arrows point broadly the same way (less than 90° apart).';
     return 'Negative: the arrows point broadly opposite ways (more than 90° apart).';
@@ -68,7 +67,8 @@
   id="dot-product"
   title="The dot product"
   data="real"
-  prompt="Drag a until the dot product is exactly 0. What is the angle between the two arrows?"
+  prompt="Drag the tip of arrow `a` until the dot product is exactly 0. What is the angle between the two arrows?"
+  names={{ a: colorA }}
   source="lessons/m00_start_here/l02_math_you_need/vectors.py"
   onreset={reset}
 >
@@ -83,21 +83,6 @@
       >
         <PlaneGrid {scale} />
         {#if hasAngle}
-          <!-- the shadow of a on the line of b -->
-          <line
-            class="construction"
-            x1={scale.x(a[0])}
-            y1={scale.y(a[1])}
-            x2={scale.x(shadow[0])}
-            y2={scale.y(shadow[1])}
-          />
-          <line
-            class="shadow"
-            x1={scale.x(0)}
-            y1={scale.y(0)}
-            x2={scale.x(shadow[0])}
-            y2={scale.y(shadow[1])}
-          />
           <path class="arc" d={arc} />
         {/if}
         <Arrow
@@ -107,6 +92,7 @@
           y2={scale.y(b[1])}
           color={colorB}
           label="b"
+          tagWithin={size}
         />
         <Arrow
           x1={scale.x(0)}
@@ -115,6 +101,7 @@
           y2={scale.y(a[1])}
           color={colorA}
           label="a"
+          tagWithin={size}
         />
         <DragHandle bind:value={b} {scale} label="Vector b" />
         <DragHandle bind:value={a} {scale} label="Vector a" />
@@ -145,7 +132,7 @@
         role="img"
         aria-label={`Cosine similarity ${fmt(cos)}, on a scale from -1 to 1`}
       >
-        <p class="meter-name">Cosine similarity: {fmt(cos)}</p>
+        <p class="meter-name">Similarity, whatever the lengths: {fmt(cos)}</p>
         <div class="track">
           <span class="zero"></span>
           <span class="needle" style:left={`${((cos + 1) / 2) * 100}%`}></span>
@@ -160,16 +147,8 @@
   </div>
 
   {#snippet readout()}
-    <Readout label="a · b" value={num(product, 3)} kind="vector" large />
-    <Readout label="|a|" value={fmt(norm(a))} kind="vector" />
-    <Readout label="|b|" value={fmt(norm(b))} kind="vector" />
-    <Readout label="cosine" value={hasAngle ? fmt(cos) : '–'} hint="a·b / (|a||b|)" />
+    <Readout label="dot product" value={num(product, 3)} kind="vector" large />
     <Readout label="angle" value={hasAngle ? `${fmt(angle, 1)}°` : '–'} />
-    <Readout
-      label="shadow of a on b"
-      value={hasAngle ? fmt(product / norm(b)) : '–'}
-      hint="a·b / |b|"
-    />
   {/snippet}
 </Piece>
 
@@ -263,16 +242,6 @@
     line-height: 1.45;
     color: var(--text-2);
     min-height: 2.9em;
-  }
-  .construction {
-    stroke: var(--text-3);
-    stroke-width: 1.25;
-    stroke-dasharray: 3 4;
-  }
-  .shadow {
-    stroke: color-mix(in oklab, var(--c-vector) 35%, transparent);
-    stroke-width: 9;
-    stroke-linecap: round;
   }
   .arc {
     fill: none;

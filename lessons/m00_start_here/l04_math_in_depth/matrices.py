@@ -3,7 +3,7 @@
 A matrix is a machine that moves every point of space at once. Its columns say where the two
 basis arrows (1, 0) and (0, 1) land; every other point follows.
 
-    uv run python -m lessons.m00_start_here.l02_math_you_need.matrices
+    uv run python -m lessons.m00_start_here.l04_math_in_depth.matrices
 """
 
 from __future__ import annotations

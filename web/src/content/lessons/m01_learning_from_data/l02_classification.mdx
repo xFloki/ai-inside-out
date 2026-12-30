@@ -130,7 +130,7 @@ In the code, look for the single `@`: it computes the logits of every point at o
 <WalkStep title="The loss is the cross-entropy">
 The <Term id="cross-entropy">cross-entropy</Term> of $N$ points with labels $y_i$ is the average of one loss $\ell_i$ per point.
 
-Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class. That is the surprise from <LessonLink id="m00_start_here/l02_math_you_need" />.
+Each label is 0 or 1, so one of the two terms is always zero. What remains is minus the logarithm of the probability the model gave to the true class. That is the surprise from <LessonLink id="m00_start_here/l04_math_in_depth" />: 0 for a sure thing, and larger the smaller the probability.
 
 The `clip` keeps $\ln 0$ from appearing when a probability rounds to exactly 0 or 1.
 
@@ -218,7 +218,7 @@ On Circles one class surrounds the other. More steps do not help, because no str
 
 ### More than two classes
 
-With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function from <LessonLink id="m00_start_here/l02_math_you_need" />, turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
+With $K$ classes the model computes one logit per class, and <Term id="softmax">softmax</Term>, the function you met in <LessonLink id="m00_start_here/l02_math_you_need" /> (its formula is in <LessonLink id="m00_start_here/l04_math_in_depth" />), turns the $K$ logits into probabilities that add up to 1. The sigmoid is the softmax of two classes with one logit held at 0, and the loss stays the same: minus the logarithm of the probability given to the true class.
 
 ## Code
 

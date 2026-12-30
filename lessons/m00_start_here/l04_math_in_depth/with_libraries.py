@@ -1,6 +1,6 @@
 """The same four tools with the libraries the rest of the course uses.
 
-    uv run python -m lessons.m00_start_here.l02_math_you_need.with_libraries
+    uv run python -m lessons.m00_start_here.l04_math_in_depth.with_libraries
 
 NumPy does the linear algebra in one operator, and PyTorch finds derivatives by itself.
 """

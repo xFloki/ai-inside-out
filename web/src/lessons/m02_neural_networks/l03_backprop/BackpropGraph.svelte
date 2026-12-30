@@ -74,10 +74,10 @@
     neuron: 'Forward for values, backward for gradients',
   };
   const PROMPTS: Record<ExampleName, string> = {
-    chain: 'Step through to the end. Then drag x to 6. What happens to the gradient of w?',
-    reuse: 'Step through to the end and watch x receive 5 from the product, then 3 from the sum.',
+    chain: 'Step through to the end. Then drag `x` to 6. What happens to the gradient of `w`?',
+    reuse: 'Step through to the end and watch `x` receive 5 from the product, then 3 from the sum.',
     neuron:
-      'Step through to the end. Then drag x1 to 0. Which parameter stops receiving a gradient?',
+      'Step through to the end. Then drag `x1` to 0. Which parameter stops receiving a gradient?',
   };
   /** Slider ranges per input: [min, max, step]. Data inputs snap to halves, so 0 is easy to hit. */
   const RANGES: Record<ExampleName, Record<string, [number, number, number]>> = {
@@ -572,7 +572,7 @@
       <div class="sliders">
         {#each Object.keys(spec.inputs) as label (label)}
           <Slider
-            {label}
+            label={`\`${label}\``}
             bind:value={() => inputs[label] ?? 0, (v) => (inputs[label] = v)}
             {...range(label)}
             format={(v) => fmt(v)}

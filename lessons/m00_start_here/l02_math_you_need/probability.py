@@ -1,8 +1,8 @@
 """Probability distributions.
 
 A model that predicts does not answer with one thing. It answers with a distribution: a
-probability for every option, all adding up to 1. This file turns logits into a distribution,
-samples from it, and measures surprise.
+probability for every option, all adding up to 1. This file turns logits into a distribution and
+samples from it.
 
     uv run python -m lessons.m00_start_here.l02_math_you_need.probability
 """
@@ -43,20 +43,6 @@ def frequencies(draws: np.ndarray, n_options: int) -> np.ndarray:
 # endregion
 
 
-# region: expectation
-def expected_value(values: np.ndarray, probs: np.ndarray) -> float:
-    """The long-run average: every value weighted by how often it happens."""
-    return float(values @ probs)
-
-
-def surprise(p: float) -> float:
-    """-log(p): 0 for a sure thing, large for something the model thought unlikely."""
-    return float(-np.log(p))
-
-
-# endregion
-
-
 def main() -> None:
     rng = seed_everything(0)
     probs = softmax(LOGITS)
@@ -66,11 +52,6 @@ def main() -> None:
     draws = sample(rng, probs, 10_000)
     for n in (10, 100, 1_000, 10_000):
         print(f"after {n:>6} draws:", frequencies(draws[:n], len(OPTIONS)).round(3).tolist())
-
-    die = np.arange(1, 7)
-    print("\nexpected value of a fair die:", expected_value(die, np.full(6, 1 / 6)))
-    print(f"surprise of 'mat' (p = {probs[0]:.2f}): {surprise(probs[0]):.2f}")
-    print(f"surprise of 'moon' (p = {probs[3]:.2f}): {surprise(probs[3]):.2f}")
 
 
 if __name__ == "__main__":

@@ -54,8 +54,14 @@ export const routes: RouteSpec[] = [
         stops: [
           {
             lesson: 'm00_start_here/l02_math_you_need',
-            after: 'read a dot product, a matrix product and a slope',
-            skip: 'you can multiply two matrices, and say what a dot product, a derivative and a softmax tell you',
+            after: 'read a dot product, a slope and a list of probabilities',
+            skip: 'you can say what a dot product, a slope and a probability tell you',
+          },
+          {
+            lesson: 'm00_start_here/l04_math_in_depth',
+            after:
+              'multiply two matrices, and follow a derivative and a softmax with their formulas',
+            skip: 'you can do all three, or you prefer to come back when a formula puzzles you',
           },
           {
             lesson: 'm00_start_here/l03_python_for_java',

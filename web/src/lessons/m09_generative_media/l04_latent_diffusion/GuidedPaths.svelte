@@ -172,7 +172,7 @@
   id="guided-paths"
   title="Ask for a digit, and choose how hard to insist"
   data="real"
-  prompt="Drag Guidance from 0 to 8 and compare the images. Then pick another digit."
+  prompt="Drag `Guidance` from 0 to 8 and compare the images. Then pick another digit."
   source="lessons/m09_generative_media/l04_latent_diffusion/latent_diffusion.py"
   grid={false}
   onreset={reset}

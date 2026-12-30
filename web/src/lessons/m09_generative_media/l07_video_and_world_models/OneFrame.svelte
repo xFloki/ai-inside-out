@@ -82,6 +82,7 @@
         label="The current frame. Click to place the ball."
         ghost={model === 'long' ? beforeY * SIZE + beforeX : null}
         onpick={place}
+        grip={y * SIZE + x}
       />
     </figure>
     <figure>

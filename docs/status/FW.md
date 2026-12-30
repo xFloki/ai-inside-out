@@ -86,3 +86,12 @@ Branch: `claude/project-thread-nncsxd` · Updated: 2026-12-29 10:50 Europe/Madri
   loaded; PyTorch has none, so training never runs in a page. Only the eight lessons of the "Open a
   GPT" route have an exercise: they wait for alejandro's opinion before the rest get one.
 - `aria-live` announcements were checked by reading the region's text, not with a screen reader.
+
+## Trial, 30 December 2026: easier math and visible handles (local only)
+
+- `Named` and `Grip` in the kit: names in a prompt or a slider label stand out as tags, and what can
+  be dragged shows arrowheads before anyone touches it (`docs/DESIGN.md`, "Names and handles").
+- "The math you need" keeps vectors, slopes and probabilities, almost without formulas. Matrices,
+  derivatives and softmax with their formulas moved to an optional lesson, `m00_start_here/l04_math_in_depth`.
+  Links from modules 0, 1, 2 and 4 that need them point there.
+- Both pages are `ready`, not `reviewed`: the reviewers run if the trial is accepted.

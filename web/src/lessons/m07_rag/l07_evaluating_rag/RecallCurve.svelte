@@ -45,7 +45,7 @@
   title="Recall@k as the prompt gets more room"
   data="real"
   width="text"
-  prompt="Find the k where another chunk stops helping MiniLM much."
+  prompt="Find the `k` where another chunk stops helping MiniLM much."
   source="lessons/m07_rag/l07_evaluating_rag/metrics.py"
 >
   {#if failed}

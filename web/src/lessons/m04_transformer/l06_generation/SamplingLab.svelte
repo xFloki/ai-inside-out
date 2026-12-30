@@ -212,7 +212,7 @@
   id={ID}
   title="Sampling playground"
   data="real"
-  prompt="Slide Temperature to 0.2, then to 2, and watch the bars. Then press Write at each end."
+  prompt="Slide `Temperature` to 0.2, then to 2, and watch the bars. Then press Write at each end."
   source="lessons/m04_transformer/l06_generation/sampling.py"
   onreset={reset}
 >

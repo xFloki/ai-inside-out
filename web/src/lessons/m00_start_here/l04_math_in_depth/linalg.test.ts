@@ -1,26 +1,23 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cosine, dot, norm, softmax } from '@core/math';
 import { curve, curveDerivative, secantSlope } from './calculus';
 import {
-  angleDegrees,
   apply,
   blendFromIdentity,
   determinant,
   fromColumns,
   IDENTITY,
-  project,
   snap,
   type Mat2,
   type Vec2,
-} from './linalg';
+} from '../_shared/linalg';
 
-// The data Python exported for this lesson (web/public/data/m00_start_here/l02_math_you_need/).
+// The data Python exported for this lesson (web/public/data/m00_start_here/l04_math_in_depth/).
 const load = (name: string) =>
   JSON.parse(
     readFileSync(
       new URL(
-        `../../../../public/data/m00_start_here/l02_math_you_need/${name}.json`,
+        `../../../../public/data/m00_start_here/l04_math_in_depth/${name}.json`,
         import.meta.url,
       ),
       'utf8',
@@ -29,24 +26,6 @@ const load = (name: string) =>
 
 describe('the playground arithmetic matches the Python export', () => {
   const playground = load('playground');
-  const a = playground.vectors.a as Vec2;
-  const b = playground.vectors.b as Vec2;
-
-  it('dot product, lengths, cosine and angle', () => {
-    expect(dot(a, b)).toBeCloseTo(playground.vectors.dot, 5);
-    expect(norm(a)).toBeCloseTo(playground.vectors.norm_a, 5);
-    expect(norm(b)).toBeCloseTo(playground.vectors.norm_b, 5);
-    expect(cosine(a, b)).toBeCloseTo(playground.vectors.cosine, 5);
-    expect(angleDegrees(a, b)).toBeCloseTo(playground.vectors.angle_degrees, 3);
-  });
-
-  it('projection', () => {
-    const shadow = project(a, b);
-    expect(shadow[0]).toBeCloseTo(playground.vectors.projection_of_a_onto_b[0], 5);
-    expect(shadow[1]).toBeCloseTo(playground.vectors.projection_of_a_onto_b[1], 5);
-    expect(project(a, [0, 0])).toEqual([0, 0]);
-  });
-
   it('every preset: determinant and where the probe lands', () => {
     for (const preset of playground.presets) {
       const m = preset.matrix as Mat2;
@@ -119,12 +98,5 @@ describe('the derivative figure matches the Python export', () => {
     const { at, h, slope, exact } = derivative.secant;
     h.forEach((step: number, i: number) => expect(secantSlope(at, step)).toBeCloseTo(slope[i], 3));
     expect(curveDerivative(at)).toBe(exact);
-  });
-});
-
-describe('the distribution figure matches the Python export', () => {
-  const distribution = load('distribution');
-  it('softmax of the exported logits gives the exported probabilities', () => {
-    softmax(distribution.logits).forEach((p, i) => expect(p).toBeCloseTo(distribution.probs[i], 5));
   });
 });

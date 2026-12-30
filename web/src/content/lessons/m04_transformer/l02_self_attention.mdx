@@ -64,7 +64,7 @@ Follow one token, "cat", in the sequence "the cat sat down". It arrives as a vec
 
 <Walkthrough label="One token through one head">
 <WalkStep title="Make a query">
-Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. In the <LessonLink id="m00_start_here/l02_math_you_need">math lesson</LessonLink> the matrix stood on the left of a column. Tokens are rows now, so the vector goes on the left, $\mathbf{x} W_Q$, and each number of the result is a dot product of $\mathbf{x}$ with one column. The first is $-1 + 0.5 + 0.5 - 0.5 = -0.5$. Out comes the query of "cat", $[-0.5, 1]$.
+Multiply $\mathbf{x}$ by a matrix $W_Q$ with 4 rows and 2 columns. In the <LessonLink id="m00_start_here/l04_math_in_depth">math lesson</LessonLink> the matrix stood on the left of a column. Tokens are rows now, so the vector goes on the left, $\mathbf{x} W_Q$, and each number of the result is a dot product of $\mathbf{x}$ with one column. The first is $-1 + 0.5 + 0.5 - 0.5 = -0.5$. Out comes the query of "cat", $[-0.5, 1]$.
 
 Two more matrices, $W_K$ and $W_V$, turn the same $\mathbf{x}$ into its key and its value.
 

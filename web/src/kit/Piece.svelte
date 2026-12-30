@@ -17,6 +17,7 @@
   import { onMount, type Snippet } from 'svelte';
   import { captureTarget, registerPiece, type CaptureApi } from './capture';
   import { setPieceContext } from './context';
+  import Named from './Named.svelte';
   import { repoUrl } from '@core/paths';
 
   const BADGE = {
@@ -29,8 +30,13 @@
     /** Unique on the page, kebab-case. Used for the anchor and for capture. */
     id: string;
     title: string;
-    /** One line that tells the learner what to try first. */
+    /**
+     * One line that tells the learner what to try first. Put the name of a thing they handle between
+     * backticks ("Drag `k` from 1 to 10."), so that it does not read like a word of the sentence.
+     */
     prompt?: string;
+    /** The color that each `name` of the prompt has in the drawing, as CSS. */
+    names?: Record<string, string>;
     /**
      * "real": numbers come from code in the repo. "scripted": the code really ran, but a hand-written
      * stand-in plays the language model, so nothing here measures a model. "illustrative": hand-made
@@ -59,6 +65,7 @@
     id,
     title,
     prompt,
+    names,
     data,
     source,
     onreset,
@@ -109,7 +116,9 @@
   </header>
 
   {#if prompt}
-    <p class="prompt"><span class="visually-hidden">Try this: </span>{prompt}</p>
+    <p class="prompt">
+      <span class="visually-hidden">Try this: </span><Named text={prompt} colors={names} />
+    </p>
   {/if}
 
   <div class="screen" class:has-grid={grid} class:is-flush={flush}>

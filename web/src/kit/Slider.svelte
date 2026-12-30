@@ -7,8 +7,10 @@
 <script lang="ts">
   import type { ColorKind } from './kinds';
   import { fmtAuto } from '@core/format';
+  import Named from './Named.svelte';
 
   interface Props {
+    /** `Backticks` mark a short name that the prompt uses too: "`h`, the gap". */
     label: string;
     value: number;
     min?: number;
@@ -96,7 +98,7 @@
   style:--fill={kind ? `var(--c-${kind})` : 'var(--text)'}
 >
   <span class="row">
-    <span class="label">{label}</span>
+    <span class="label"><Named text={label} /></span>
     <output class="value">{format(value)}</output>
   </span>
   <input
@@ -108,7 +110,7 @@
     {disabled}
     oninput={handle}
     {onkeydown}
-    aria-label={label}
+    aria-label={label.replaceAll('`', '')}
     aria-valuetext={format(value)}
   />
 </label>

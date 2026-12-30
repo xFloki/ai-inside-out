@@ -258,6 +258,14 @@ Keep a scene at 8 seconds or less at normal speed where you can, so the GIF need
   errors, islands that did not hydrate, horizontal overflow, images without alt text and dead
   internal links. Its screenshots land in `web/.verify/<lessonId>/`: open them and look.
 
+## Names and handles
+
+- **A name is not a word.** In a prompt, put the name of something the learner handles between
+  backticks: ``Drag the tip of arrow `a` …``. It becomes a tag, and `names` on `Piece` gives it the
+  color it has in the drawing. A `Slider` label takes backticks too, so both show the same tag.
+- **What can be dragged looks draggable before anyone touches it.** Draw a `Grip` on it: arrowheads
+  for the ways it moves, and a ring that spreads three times when it comes into view.
+
 ## Checklist for a piece
 
 1. It sits in a `Piece` with `id`, `title`, `prompt`, `data`, `source` and `onreset`.

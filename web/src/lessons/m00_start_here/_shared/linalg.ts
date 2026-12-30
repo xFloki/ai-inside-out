@@ -1,9 +1,8 @@
 /**
- * The 2D arithmetic behind the playground, mirroring
- * lessons/m00_start_here/l02_math_you_need/vectors.py and matrices.py.
- * linalg.test.ts checks every function against the values Python exported.
+ * The 2D arithmetic behind the two math lessons, mirroring l02_math_you_need/vectors.py and
+ * l04_math_in_depth/matrices.py. Their tests check it against the values Python exported.
  */
-import { clamp, cosine, dot, lerp } from '@core/math';
+import { clamp, cosine, lerp } from '@core/math';
 
 export type Vec2 = [number, number];
 /** A 2×2 matrix as rows: [[a, b], [c, d]]. Its columns are (a, c) and (b, d). */
@@ -17,14 +16,6 @@ export const IDENTITY: Mat2 = [
 /** Angle between two vectors in degrees, 0 to 180. Zero vectors give 0. */
 export function angleDegrees(a: Vec2, b: Vec2): number {
   return (Math.acos(clamp(cosine(a, b), -1, 1)) * 180) / Math.PI;
-}
-
-/** The shadow of `a` on the line through `onto`. */
-export function project(a: Vec2, onto: Vec2): Vec2 {
-  const length2 = dot(onto, onto);
-  if (length2 === 0) return [0, 0];
-  const k = dot(a, onto) / length2;
-  return [k * onto[0], k * onto[1]];
 }
 
 /** Matrix times vector, as "v[0] of the first column plus v[1] of the second". */
