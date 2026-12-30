@@ -64,7 +64,7 @@
       kind="attention"
       max={1}
       format={(value) => fmtPct(value, 0)}
-      labelWidth="9.5rem"
+      labelWidth="13rem"
     />
   {/if}
 
