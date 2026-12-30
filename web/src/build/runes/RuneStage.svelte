@@ -54,7 +54,7 @@
   let status = $state('');
   let quest = new Quest(null, 3, 0);
   let wanted = $state<Rune>(0);
-  let hud = $state<{ stopped: number; loaded: Rune | null }>({ stopped: 0, loaded: null });
+  let stopped = $state(0);
   /** The last drawing and what was read in it. */
   let last = $state.raw<{ drawing: Drawing; meant: Rune; sure: number[] | null } | null>(null);
   let added = $state(false);
@@ -240,7 +240,7 @@
     if (now === last!.meant && sure[now] > 0.5 && quest.foe === now && quest.open) {
       flying = last!.drawing;
       quest.load(now);
-      status = `Now it says ${say(sure)}. Cast it.`;
+      status = `Now it says ${say(sure)}.`;
     }
   }
 
@@ -291,15 +291,12 @@
     const read = best(sure);
     if (!quest.load(read)) return;
     flying = drawing;
-    status = even4(sure)
+    status = heard(sure);
+  }
+  const heard = (sure: number[]) =>
+    even4(sure)
       ? 'Your neurons gave all four runes 25%, so the first one, fire, wins every time.'
-      : `It reads ${say(sure)}. Cast it, or draw again.`;
-  }
-  /** Lets the waiting spell go. */
-  function cast() {
-    if (busy || !quest.cast()) return;
-    status = '';
-  }
+      : `It reads ${say(sure)}.`;
   const even4 = (sure: number[]) => Math.max(...sure) - Math.min(...sure) < 1e-9;
   const say = (sure: number[]) => {
     const k = best(sure);
@@ -331,7 +328,7 @@
     mode = 'round';
     last = null;
     added = false;
-    status = `${ROUND} goblins are coming. Draw the rune that stops each one, and cast it.`;
+    status = `${ROUND} goblins are coming. Draw the rune that stops each one.`;
     box.element?.scrollIntoView({ block: 'nearest' });
   }
   function leave() {
@@ -408,7 +405,6 @@
   function take(drawn: Drawing) {
     const inside = drawn.filter(([x, y]) => Math.abs(x) < 1 && Math.abs(y) < 1).length;
     if (lengthOf(drawn) < 0.35) {
-      if (quest.loaded !== null) return cast();
       status = 'That was very short. Draw the whole rune in one stroke, without lifting the pen.';
       return;
     }
@@ -527,7 +523,7 @@
   function frame(dt: number) {
     clock += dt;
     const what = mode === 'page' ? null : quest.tick(dt, line !== null || ghost !== null || busy);
-    if (what) status = what;
+    if (what) status = quest.phase === 'react' && last?.sure ? `${heard(last.sure)} ${what}` : what;
     if (queued && quest.open) {
       const drawing = queued;
       queued = null;
@@ -537,8 +533,7 @@
     // In step 3 the same one comes back, because the network is still learning that drawing.
     if (show === 'blame' && last && quest.open && quest.foe !== last.meant) quest.call(last.meant);
     if (wanted !== quest.foe) wanted = quest.foe;
-    if (hud.stopped !== quest.stopped || hud.loaded !== quest.loaded)
-      hud = { stopped: quest.stopped, loaded: quest.loaded };
+    if (stopped !== quest.stopped) stopped = quest.stopped;
     scene?.draw({ quest, drawing: flying, t: clock, dt, calm });
     paint();
   }
@@ -612,17 +607,14 @@
     if (bench.version > 0) untrack(() => void renew());
   });
 
-  /** Keys 1 to 4 draw a rune, for those who cannot or do not want to draw. The space bar casts. */
+  /** Keys 1 to 4 draw a rune, for those who cannot or do not want to draw. */
   function onkey(event: KeyboardEvent) {
     const k = '1234'.indexOf(event.key);
     if (!seen || mode === 'page' || !canRead || !quest.open) return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     const target = event.target as Element | null;
     if (target?.closest?.('[contenteditable="true"], input, textarea, select')) return;
-    if (event.key === ' ' && quest.loaded !== null && !target?.closest?.('button, a, summary')) {
-      event.preventDefault();
-      cast();
-    } else if (k >= 0) drawFor(k as Rune);
+    if (k >= 0) drawFor(k as Rune);
   }
   const percent = (v: number) => `${fmt(100 * v, 0)}%`;
   const misread = $derived(
@@ -661,21 +653,17 @@
       <b>Your code is training…</b>
     {:else if canRead}
       <b>{who}</b>
-      {#if mode === 'round'}<span>{hud.stopped} of {ROUND}</span>{/if}
+      {#if mode === 'round'}<span>{stopped} of {ROUND}</span>{/if}
     {/if}
   </div>
-  {#if hud.loaded !== null && mode !== 'page'}
-    <button type="button" class="cast" style:--spell={kindVar(SPELLS[hud.loaded])} onclick={cast}>
-      Cast {RUNES[hud.loaded]}
-    </button>
-  {:else if untouched && mode === 'free' && canRead && !training && show === 'neuron'}
+  {#if untouched && mode === 'free' && canRead && !training && show === 'neuron'}
     <p class="invite">Draw the dotted rune on the glass, in one stroke</p>
   {/if}
 </div>
 
 <p class="status" role="status">
   {#if status}{status}{:else if show === 'neuron'}
-    A frozen goblin is in the way. Draw fire, and then cast it.{:else if show === 'surprise'}
+    A frozen goblin is in the way. Fire would help.{:else if show === 'surprise'}
     Draw the rune for whoever is in the way, well or badly.{:else if show === 'blame'}
     A network that knows nothing. Draw the rune for the {FOES[wanted]}, and then teach it.{:else if training}
     Every drawing on the page goes through your learn, again and again.{:else if notebook.own}
@@ -755,9 +743,10 @@
 </ul>
 {#if mode !== 'page'}
   <p class="note">
-    Draw a rune, and it waits in front of you. Tap the glass or press the space bar to cast it, or
-    draw again to replace it. Each rune stops the goblin named under it. The bars show how sure the
-    network is. Keys <kbd>1</kbd> to <kbd>4</kbd> draw a rune for you.
+    Each rune stops the goblin named under it. The bars show how sure the network is. Keys <kbd>
+      1
+    </kbd>
+    to <kbd>4</kbd> draw a rune for you.
   </p>
 {/if}
 
@@ -937,24 +926,6 @@
     font-size: var(--fs-1);
     text-align: center;
     pointer-events: none;
-  }
-  .cast {
-    position: absolute;
-    left: 50%;
-    bottom: 3%;
-    translate: -50% 0;
-    min-height: 2.75rem;
-    padding: 0.4em 1.6em;
-    border: 2px solid var(--spell);
-    border-radius: var(--r-ctl);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .cast:hover {
-    background: color-mix(in oklab, var(--spell) 25%, var(--surface));
   }
   .flat {
     bottom: 45%;

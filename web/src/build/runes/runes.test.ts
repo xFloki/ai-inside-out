@@ -187,6 +187,15 @@ describe('the game', () => {
       }
   });
 
+  it('casts a rune on its own, a moment after it was read', () => {
+    const quest = new Quest(null, 1, 0);
+    quest.load(0);
+    quest.tick(0.5);
+    expect(quest).toMatchObject({ phase: 'come', loaded: 0, casts: 0 });
+    quest.tick(0.3);
+    expect(quest).toMatchObject({ phase: 'fly', loaded: null, spell: 0, casts: 1 });
+  });
+
   it('lets a foe reach you, and sends it back', () => {
     const quest = new Quest(10, 1);
     let said = '';

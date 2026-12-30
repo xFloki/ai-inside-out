@@ -1,7 +1,7 @@
 /**
  * The game: who comes down the corridor, how far away they are and what a spell does to them.
  * It knows nothing about networks, Python or drawing on a screen. Call `tick` with the seconds
- * that passed, `load` with the rune that was read, and `cast` to let it go.
+ * that passed and `load` with the rune that was read: it glows for a moment and casts itself.
  */
 import { random } from '../ghost/learner.ts';
 import { ALL, type Rune } from './rune.ts';
@@ -48,6 +48,7 @@ const BUMP = [
 export type Phase = 'come' | 'fly' | 'gone' | 'react' | 'over';
 /** Seconds each phase takes. Each spell travels, and stops its goblin, at its own speed. */
 export const LASTS = {
+  load: 0.75,
   fly: [0.6, 0.85, 0.4, 0.55],
   gone: [3, 2.5, 3.1, 2.7],
   react: 1.7,
@@ -63,7 +64,8 @@ export class Quest {
   age = 0;
   /** Seconds since this foe showed up. */
   here = 0;
-  /** The rune that waits to be cast. Drawing again replaces it. */
+  /** The rune that glows in front of you, and since when. */
+  #held = 0;
   loaded: Rune | null = null;
   /** The last spell cast. */
   spell: Rune | null = null;
@@ -112,6 +114,7 @@ export class Quest {
   load(spell: Rune): boolean {
     if (!this.open) return false;
     this.loaded = spell;
+    this.#held = 0;
     return true;
   }
   cast(): boolean {
@@ -150,6 +153,7 @@ export class Quest {
         return BUMP[this.foe];
       }
     }
+    if (this.loaded !== null && (this.#held += dt) >= LASTS.load) this.cast();
     if (this.phase === 'fly' && this.age >= LASTS.fly[this.spell!]) {
       const right = this.spell === this.foe;
       this.#enter(right ? 'gone' : 'react');
